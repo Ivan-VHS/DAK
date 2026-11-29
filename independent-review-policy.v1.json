@@ -16,12 +16,15 @@
       "duckos/",
       "foundation/",
       "security/",
-      ".github/workflows/"
+      ".github/workflows/",
+      ".github/scripts/"
     ],
     "exact_paths": [
       "CMakeLists.txt",
       "package.json",
-      "vercel.json"
+      "vercel.json",
+      "independent-review-policy.v1.json",
+      "schemas/independent-review-policy.v1.schema.json"
     ]
   }
 }
