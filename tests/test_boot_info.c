@@ -65,6 +65,31 @@ static duckos_boot_info_v1 valid_info(void) {
     return info;
 }
 
+static void test_status_names_are_stable(void) {
+    static const struct {
+        duckos_boot_info_status status;
+        const char *name;
+    } cases[] = {
+        {DUCKOS_BOOT_INFO_OK, "ok"},
+        {DUCKOS_BOOT_INFO_INVALID_ARGUMENT, "invalid argument"},
+        {DUCKOS_BOOT_INFO_UNSUPPORTED_VERSION, "unsupported boot-info version"},
+        {DUCKOS_BOOT_INFO_INVALID_KERNEL_RANGE, "invalid kernel range"},
+        {DUCKOS_BOOT_INFO_INVALID_INITRAMFS_RANGE, "invalid initramfs range"},
+        {DUCKOS_BOOT_INFO_INVALID_FRAMEBUFFER, "invalid framebuffer description"},
+        {DUCKOS_BOOT_INFO_INVALID_MEMORY_MAP, "invalid memory map"},
+        {DUCKOS_BOOT_INFO_OVERLAPPING_IMAGES, "kernel and initramfs overlap"},
+        {DUCKOS_BOOT_INFO_KERNEL_NOT_RESERVED, "kernel range is not reserved"},
+        {DUCKOS_BOOT_INFO_INITRAMFS_NOT_RESERVED, "initramfs range is not reserved"},
+        {DUCKOS_BOOT_INFO_FRAMEBUFFER_NOT_MMIO, "framebuffer range is not MMIO"},
+    };
+    for (size_t index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
+        assert(strcmp(duckos_boot_info_status_name(cases[index].status),
+                      cases[index].name) == 0);
+    }
+    assert(strcmp(duckos_boot_info_status_name((duckos_boot_info_status)999),
+                  "unknown boot-info status") == 0);
+}
+
 static void test_valid_handoff(void) {
     duckos_boot_info_v1 info = valid_info();
 
@@ -229,6 +254,7 @@ static void test_v1_prefix_accepts_appended_compatible_extension(void) {
 }
 
 int main(void) {
+    test_status_names_are_stable();
     test_valid_handoff();
     test_initramfs_is_optional_but_must_be_consistent();
     test_kernel_and_initramfs_ranges_are_checked();
