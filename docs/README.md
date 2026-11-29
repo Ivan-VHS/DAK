@@ -11,7 +11,6 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 ## Desktop and application interfaces
 
 - [DAK Desktop](DAK_DESKTOP.md) — native host shell, Reaper session policies and interactive HTML demo.
-
 - [DAK native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
 - [DAK Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
 - [DAK design system](../MORA_DESIGN_SYSTEM.md) — versioned interface tokens and visual language.
@@ -38,6 +37,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Planning and evidence
 
+- [Reaper + Pytyliki-only migration program](REAPER_PYTYLIKI_ONLY_MIGRATION_PROGRAM.md) — 50 dependency-ordered PR slices, source-language boundaries and auto-merge gates.
 - [Project evolution ladder](PROJECT_EVOLUTION_LADDER.md) — cumulative evidence gates.
 - [Implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged native implementation.
 - [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md) — terminology, maturity states and evidence rules.
