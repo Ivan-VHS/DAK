@@ -1,5 +1,17 @@
 # DAK documentation
 
+
+## 🧸 Kids’ Corner
+
+**What is this?** This page is a map of Duck/DAK technical documents. It points to system parts, services, boot evidence and project rules.
+
+**How do I use it?** Choose one topic and open its page. Read the status and safety limits before following any build or boot instructions.
+
+**Remember:** A design or roadmap describes a plan; it does not prove that the feature is already working on a real computer.
+
+**Little dictionary:** architecture = the system’s plan; boot = the computer starting; evidence = a record of what was actually tested.
+
+
 > **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-25 (UTC)
 
 Start with the [project README](../README.md) for the current Stage 1 boot evidence, native DAK host application and release boundary. The [documentation map](INFORMATION_ARCHITECTURE.md) links the full catalogue.

@@ -1,5 +1,17 @@
 # 🦆 DAK — операционная система с приоритетом Reaper
 
+
+## 🧸 Детский отдел
+
+**Что это?** DAK — это дом проекта операционной системы Duck и связанных инструментов. Операционная система — главный управляющий компьютера: она помогает ему запускаться, открывать программы и общаться с устройствами.
+
+**Как начать?** Начни с описания сборки и текущего состояния в этом README. Системные эксперименты проводи только в документированной тестовой среде, например в виртуальной машине, если это прямо указано.
+
+**Важно помнить:** Проект находится в разработке. Не заменяй им свою основную систему, не меняй загрузку компьютера и не устанавливай драйверы или прошивки только потому, что где-то описана будущая идея.
+
+**Маленький словарик:** kernel — главный управляющий компьютера; app — программа-инструмент; driver — переводчик между системой и устройством.
+
+
 <p align="center">[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/DAK/ci.yml?branch=main&label=CI)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml) [![Boot image](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/DAK/boot-image.yml?branch=main&label=Boot%20image)](https://github.com/Ivan-VHS/DAK/actions/workflows/boot-image.yml) [![Native DAK](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/DAK/native-mora.yml?branch=main&label=Native%20DAK)](https://github.com/Ivan-VHS/DAK/actions/workflows/native-mora.yml)
