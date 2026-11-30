@@ -81,7 +81,7 @@ export craft framebuffer_valid(info) {
         yield false
     }
 
-    make bytes_per_pixel := 0
+    vary bytes_per_pixel := 0
     when info[12] == 16 {
         change bytes_per_pixel := 2
     }
@@ -132,7 +132,7 @@ export craft validation_status(info, regions) {
         (info[5] != 0 and info[6] == 0) {
         yield "invalid-initramfs-range"
     }
-    make initramfs_end := 0
+    vary initramfs_end := 0
     when info[6] != 0 {
         change initramfs_end := range_end(info[5], info[6])
         when initramfs_end < 0 {
