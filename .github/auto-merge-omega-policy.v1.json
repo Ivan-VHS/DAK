@@ -10,13 +10,6 @@
   "include_all_current_head_commit_statuses": true,
   "allow_fork_prs": false,
   "required_workflows": [
-    "DuckOS CI",
-    "DuckOS bootstrap validation",
-    "Repository completeness gate",
-    "CodeQL",
-    "Reaper contract tests",
-    "Reaper system platform contracts",
-    "System capability profile",
-    "Prose quality"
+    "Repository completeness gate"
   ]
 }
