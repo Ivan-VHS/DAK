@@ -39,6 +39,9 @@ jobs:
           python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/kernel/dabi64.rpr"
           python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/security/capability_broker.rpr"
           python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/services/ipc_contract.rpr"
+      - name: Run Reaper boot-info v1 contract with tree-walk engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/kernel/boot_info_contract.rpr"
+
       - name: Run system contract suite with tree-walk engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DuckOS/contract_tests.rpr"
 
@@ -49,6 +52,9 @@ jobs:
 
       - name: Run early-math pack invariants with Reaper
         run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/education/early_math_contract.rpr"
+
+      - name: Run Reaper boot-info v1 contract with VM engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DuckOS/duckos/kernel/boot_info_contract.rpr"
 
       - name: Run system contract suite with VM engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DuckOS/contract_tests.rpr"
