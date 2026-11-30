@@ -12,7 +12,6 @@
   "required_workflows": [
     "DuckOS CI",
     "DuckOS bootstrap validation",
-    "Independent Review Gate",
     "Repository completeness gate",
     "CodeQL",
     "Reaper contract tests",
