@@ -1,1 +1,45 @@
-![DAK operating system ecosystem visual atlas](assets/readme/visual-atlas.svg)
+# DAK
+
+**A new operating system, built from first principles—and one verifiable layer at a time.**
+
+DAK is a Reaper-first operating-system project exploring what a coherent system foundation can become when the kernel, policy language, desktop and local-first tools are designed as connected parts of one architecture.
+
+The work brings together an x86_64 boot foundation, Reaper-based reference policy contracts and a native desktop application. Its defining idea is engineering transparency: each layer has a clear responsibility, every boundary is explicit, and a prototype is never presented as a finished subsystem.
+
+[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
+## The system, in layers
+
+- **A real boot foundation.** The x86_64 Stage 1 path validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB memory frame and completes its current boot sequence. The path is exercised in QEMU with BIOS and UEFI configurations.
+- **Reaper policy architecture.** A reference contract track defines 40 Core Subsystem MVP policy contracts. Native kernel enforcement is a separate engineering step.
+- **A native desktop surface.** The Qt 6 Widgets DAK desktop provides host-managed windows and a local application catalogue. It runs as a host application; it is not yet launched by the Stage 1 kernel.
+- **A browser reference.** The interactive local demo offers a convenient way to explore desktop concepts. Its illustrative resource and device values are not live system telemetry.
+- **A federated toolchain.** Pinned source inputs and explicit build steps connect the project ecosystem while keeping provenance and boundaries visible.
+
+## One architecture. Clearly separated realities.
+
+DAK is an experimental system foundation, not yet a complete daily-driver operating system. The current kernel stage does not provide process isolation, a scheduler, a syscall ABI, a filesystem, driver loading, networking or a persistent user session. The desktop application and browser preview are separate from the booting kernel. These distinctions are intentional: the architecture advances through testable layers instead of claims that outrun implementation.
+
+## Build the native desktop
+
+**Requirements:** CMake, a C++ toolchain, Qt 6 Widgets and the dependencies described in the build documentation.
+
+~~~sh
+cmake -S . -B build/dak-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_DESKTOP=ON
+cmake --build build/dak-native --target dak_desktop_native --parallel
+ctest --test-dir build/dak-native --output-on-failure
+~~~
+
+The desktop target is optional and is skipped when Qt 6 Widgets is unavailable.
+
+## Explore DAK
+
+[System documentation](docs/README.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [Architecture and engineering direction](docs/) · [Boot foundation](boot/) · [Federated source map](federation/repositories.v1.json)
+
+The [browser reference preview](desktop/demo/index.html) can be launched locally. It illustrates interface concepts; it is not a kernel compositor.
+
+## The DAK principle
+
+Build the foundation before the spectacle. Keep policy separate from enforcement. Keep the host desktop distinct from the kernel. Make each capability earn its place through an explicit contract and a reproducible check.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. DAK is distributed under the license terms in [LICENSE](LICENSE).
