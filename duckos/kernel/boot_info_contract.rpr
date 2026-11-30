@@ -1,5 +1,5 @@
 # Executable Reaper contract tests for the DAK boot-info v1 decoded record.
-import "duckos/kernel/boot_info.rpr" as boot_info
+import "boot_info.rpr" as boot_info
 
 make valid_regions := [
     [4096, 651264, 1, 0],
