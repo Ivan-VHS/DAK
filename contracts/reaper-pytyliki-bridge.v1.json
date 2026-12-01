@@ -13,7 +13,7 @@
       "repository": "Ivan-VHS/Reaper",
       "schema": "reaper.plan-ir/v1",
       "authority": "policy-dependency-state-transition-compatibility",
-      "commit": "2315d1580fd6c0f54b1f2a6c55a6cea0e9157724"
+      "commit": "30de2260be3d0bbf382c0ef7fa88c42a5b29f679"
     },
     "pytyliki_layout": {
       "repository": "Ivan-VHS/Pytyliki",
