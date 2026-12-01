@@ -34,7 +34,7 @@ Desktop-ціль необов’язкова й пропускається, як
 
 ## Досліджуйте DAK
 
-[Документація системи](docs/README.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [Архітектура](docs/) · [Завантажувальна основа](boot/) · [Карта вихідних компонентів](federation/repositories.v1.json)
+[Документація системи](docs/README.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [Архітектура](docs/) · [Завантажувальна основа](boot/README.md) · [Карта вихідних компонентів](federation/repositories.v1.json)
 
 [Браузерний еталон](desktop/demo/index.html) запускається локально. Він ілюструє концепції інтерфейсу, але не є композитором ядра.
 
