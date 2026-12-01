@@ -1,6 +1,19 @@
 # DuckOS implementation status
 
-Updated: 2026-11-25
+Updated: 2026-12-01
+
+## Repository architecture and governance — 2026-12-01
+
+- [x] Added the machine-readable repository layout registry and JSON Schema: `.architecture/repository-layout.v1.json` and `schemas/repository-layout.v1.schema.json`.
+- [x] Added a read-only Node validator and tests for physical-path existence, canonical identity, duplicate paths/IDs, planned-subsystem gates and path traversal.
+- [x] Added structured GitHub issue intake, pull-request template, private security disclosure policy and pinned dependency/build documentation.
+- [x] Corrected the integration graph host identity to `Ivan-VHS/DAK`.
+- [x] Updated the repository profile to distinguish current canonical paths from planned subsystems and host-only surfaces.
+- [ ] Select and add a root DAK project license before external redistribution. Third-party license notices remain separate.
+- [ ] Verify GitHub remote rulesets: protected `main`, two approvals, signed commits, required checks, private vulnerability reporting and secret scanning. Tracked documents do not prove remote settings.
+
+The layout validator checks repository structure and ownership metadata only. It does not prove a kernel capability, compile source, boot an image or replace QEMU/native tests.
+
 
 ## Ecosystem source and interface integration — 2026-11-25
 
