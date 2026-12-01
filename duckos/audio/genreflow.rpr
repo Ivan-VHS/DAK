@@ -20,26 +20,26 @@ export craft genref_midi_admission(record) {
     when record[0] != "SMF0" and record[0] != "SMF1" {
         yield "REJECT_FORMAT"
     }
-    when record[1] < 24 or record[1] > 9600 {
+    when record[1] % 1 != 0 or record[1] < 24 or record[1] > 9600 {
         yield "REJECT_DIVISION"
     }
     when record[2] < 20 or record[2] > 400 {
         yield "REJECT_TEMPO"
     }
-    when record[3] < 1 or record[3] > 32 {
+    when record[3] % 1 != 0 or record[3] < 1 or record[3] > 32 {
         yield "REJECT_METER"
     }
     when record[4] != 1 and record[4] != 2 and record[4] != 4 and
          record[4] != 8 and record[4] != 16 {
         yield "REJECT_METER"
     }
-    when record[5] < 1 or record[5] > 256 {
+    when record[5] % 1 != 0 or record[5] < 1 or record[5] > 256 {
         yield "REJECT_TRACK_LIMIT"
     }
-    when record[6] < 1 or record[6] > 1000000 {
+    when record[6] % 1 != 0 or record[6] < 1 or record[6] > 1000000 {
         yield "REJECT_EVENT_LIMIT"
     }
-    when record[7] < 0 {
+    when record[7] % 1 != 0 or record[7] < 0 {
         yield "REJECT_SEED"
     }
     when record[8] != true or record[9] != false or record[10] != false {
