@@ -1,10 +1,13 @@
-# DuckOS engineering agreement
+# DAK engineering agreement
 
-DuckOS is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
+DAK is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
 
 ## Code and architecture
 
-- Prefer plain, idiomatic C, C++ and Python that follows the surrounding module's conventions.
+- Reaper is the canonical native language for new DAK system behavior, system contracts, examples and system-level tests. Prefer executable Reaper modules over HTML-style mockups or parallel implementations.
+- Do not introduce Python implementations or Python test runners for DAK OS behavior. Existing Python-based repository governance, metadata validation and non-system host tooling may remain where they are the established implementation and are not substitutes for Reaper system code.
+- Retain existing C/C++ only where a documented boot, compiler, hardware, toolchain or ABI boundary currently requires it; do not make C/C++ the default for new system features. A Reaper replacement must preserve the versioned binary and hardware contracts.
+- For remaining host tooling, follow the surrounding module's language and conventions.
 - Use names that communicate responsibility. Keep functions cohesive and control flow direct.
 - Add an abstraction when it represents a real boundary or removes meaningful duplication, not to make the architecture look larger.
 - Keep comments for invariants, hardware constraints, failure handling and decisions that are not obvious from the code.
