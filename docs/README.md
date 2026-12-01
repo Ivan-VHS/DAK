@@ -8,6 +8,12 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 [NEXUS System Components and Internal Services v1](NEXUS_SYSTEM_SERVICES_V1.md) defines component ownership, the six internal service descriptors, cross-repository boundaries and implementation gates. Its machine-readable registry is `../catalogs/nexus-system-services.v1.json` and its schema is `../schemas/nexus-system-services.v1.schema.json`.
 
+## Repository OS and distribution lifecycle
+
+- [Repository OS v1](REPOSITORY_OS_V1.md) — canonical engineering/package repository ontology, evidence/provenance model, immutable snapshots, APT trust chain, atomic publication and recovery gates.
+- [Repository OS federation registry](../federation/repository-os.v1.json) — machine-readable ownership and maturity map for five software repositories.
+- [Repository OS record schema](../schemas/repository-os.v1.schema.json) and [federation schema](../schemas/repository-os-federation.v1.schema.json) — versioned entity and registry contracts.
+
 ## Desktop and application interfaces
 
 - [DAK Desktop](DAK_DESKTOP.md) — native host shell, Reaper session policies and interactive HTML demo.
