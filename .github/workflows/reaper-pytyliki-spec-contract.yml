@@ -54,9 +54,6 @@ jobs:
           cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I_deps/Pytyliki/src _deps/Pytyliki/src/kremniy_elf64.c _deps/Pytyliki/src/kremniy_elf64_cli.c -o _deps/Pytyliki/pytyliki-elf64
           cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I_deps/Pytyliki/src _deps/Pytyliki/src/kremniy_elf64.c _deps/Pytyliki/tests/test_kremniy_elf64.c -o kremniy-elf64-tests
           ./kremniy-elf64-tests
-          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I_deps/Pytyliki/src _deps/Pytyliki/src/kremniy_elf64.c _deps/Pytyliki/src/kremniy_elf64_cli.c -o _deps/Pytyliki/pytyliki-elf64
-          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I_deps/Pytyliki/src _deps/Pytyliki/src/kremniy_elf64.c _deps/Pytyliki/tests/test_kremniy_elf64.c -o kremniy-elf64-tests
-          ./kremniy-elf64-tests
       - name: Run the pinned KREMNIY .ptl fixture corpus
         run: |
           for fixture in _deps/Pytyliki/conformance/kremniy/v1/valid/*.ptl; do
@@ -74,17 +71,6 @@ jobs:
           grep -q KREMNIY-0012 irq.txt
           if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/unknown-memory-order.ptl > barrier.txt 2>&1; then exit 1; fi
           grep -q KREMNIY-0013 barrier.txt
-      - name: Verify deterministic ELF64 ET_REL object generation
-        run: |
-          _deps/Pytyliki/pytyliki-elf64 --output kremniy-probe-a.o
-          _deps/Pytyliki/pytyliki-elf64 --output kremniy-probe-b.o
-          cmp kremniy-probe-a.o kremniy-probe-b.o
-          readelf -h kremniy-probe-a.o | grep -q "Class:.*ELF64"
-          readelf -h kremniy-probe-a.o | grep -q "Type:.*REL (Relocatable file)"
-          readelf -h kremniy-probe-a.o | grep -q "Machine:.*Advanced Micro Devices X86-64"
-          readelf -s kremniy-probe-a.o | grep -q "kremniy_contract_probe"
-          readelf -r kremniy-probe-a.o | grep -q "There are no relocations"
-          objdump -dr kremniy-probe-a.o | grep -q "0x2a"
       - name: Verify deterministic ELF64 ET_REL object generation
         run: |
           _deps/Pytyliki/pytyliki-elf64 --output kremniy-probe-a.o
