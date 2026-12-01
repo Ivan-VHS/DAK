@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/repository-layout.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "schema": "duckos.repository-layout.v1",
   "version": 1,
   "repository": "Ivan-VHS/DAK",
@@ -578,5 +578,6 @@
       "status": "remote-settings-unverified",
       "description": "Branch protection, required approvals, signed commits and required CI checks are GitHub settings and cannot be proven by tracked files alone."
     }
-  ]
+  ],
+  "schema_ref": "../schemas/repository-layout.v1.schema.json"
 }
