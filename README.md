@@ -34,7 +34,7 @@ The desktop target is optional and is skipped when Qt 6 Widgets is unavailable.
 
 ## Explore DAK
 
-[System documentation](docs/README.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [Architecture and engineering direction](docs/) · [Boot foundation](boot/) · [Federated source map](federation/repositories.v1.json)
+[System documentation](docs/README.md) · [Repository layout and governance](docs/REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md) · [Pinned dependencies](DEPENDENCIES.md) · [Security policy](SECURITY.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [Architecture and engineering direction](docs/) · [Boot foundation](boot/) · [Federated source map](federation/repositories.v1.json)
 
 The [browser reference preview](desktop/demo/index.html) can be launched locally. It illustrates interface concepts; it is not a kernel compositor.
 
