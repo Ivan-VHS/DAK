@@ -1,10 +1,19 @@
-# DuckOS engineering agreement
+# DAK engineering agreement
 
-DuckOS is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
+DAK is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
+
+## Language and architecture boundary
+
+- Reaper is the canonical language for DAK policy, service contracts, system configuration, user-space behavior, desktop/session logic, applications and orchestration.
+- Pytyliki is the only language/toolchain for native boot, kernel, memory, processor, driver, device, interrupt, storage, network and other hardware-facing mechanisms.
+- New executable DAK product logic and canonical tests must use Reaper or Pytyliki only. Do not add new Python, C/C++, Rust, JavaScript/TypeScript, HTML-based application logic, Lua, Java, Go, PowerShell or shell-program implementations.
+- Existing C/C++ boot and hardware sources, Python/JavaScript tooling and other non-target components are bootstrap/compatibility sources only. Keep them until an equivalent Reaper/Pytyliki replacement is built and passes parity checks; do not add new features to them except narrowly scoped bootstrap maintenance required to keep migration possible.
+- A source file is not migrated by changing its extension or adding a contract stub. The replacement must compile or execute in its target toolchain and preserve documented behavior, interfaces, safety and error handling.
+- Declarative workflow/build configuration, JSON schemas/data and documentation remain data/configuration. Do not hide third-language programs inside workflow steps or build scripts.
+- Reaper policy must never bypass Pytyliki native capability enforcement. Reaper describes the typed request and admission decision; Pytyliki implements the authorized mechanism.
 
 ## Code and architecture
 
-- Prefer plain, idiomatic C, C++ and Python that follows the surrounding module's conventions.
 - Use names that communicate responsibility. Keep functions cohesive and control flow direct.
 - Add an abstraction when it represents a real boundary or removes meaningful duplication, not to make the architecture look larger.
 - Keep comments for invariants, hardware constraints, failure handling and decisions that are not obvious from the code.
@@ -30,6 +39,7 @@ DuckOS is built in small, verifiable layers. Keep the implementation understanda
 - Distinguish implemented, experimental, host-dependent, simulated and planned functionality in documentation.
 - Record the exact command and result when a capability claim depends on a local or CI run.
 - Keep generated images, manifests and reports reproducible where practical; verify hashes before trusting transported build inputs.
+- During migration, compare Reaper/Pytyliki replacements against the legacy baseline. Legacy-only tests are not migration evidence.
 
 ## Changes and review
 
