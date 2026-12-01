@@ -69,6 +69,35 @@ static int test_minimum_address_and_partial_pages(void) {
     return 1;
 }
 
+static int test_mmio_and_bad_memory_are_excluded(void) {
+    const duckos_memory_region regions[] = {
+        {0x00100000u, 0x00002000u, DUCKOS_MEMORY_USABLE, 0u},
+        {0x00102000u, 0x00001000u, DUCKOS_MEMORY_MMIO, 0u},
+        {0x00103000u, 0x00001000u, DUCKOS_MEMORY_BAD, 0u},
+        {0x00104000u, 0x00001000u, DUCKOS_MEMORY_RESERVED, 0u}
+    };
+    duckos_frame_allocator allocator;
+    uint64_t page = 0u;
+
+    CHECK(duckos_frame_allocator_init(&allocator, regions, 4u, 0u) ==
+        DUCKOS_FRAME_ALLOCATOR_OK);
+    CHECK(allocator.total_pages == 2u);
+    CHECK(allocator.reserved_pages == 1u);
+    CHECK(allocator.managed_pages == 3u);
+    CHECK(duckos_frame_allocator_accounting_valid(&allocator));
+
+    CHECK(duckos_frame_allocator_allocate(&allocator, &page) ==
+        DUCKOS_FRAME_ALLOCATOR_OK);
+    CHECK(page == 0x00100000u);
+    CHECK(duckos_frame_allocator_allocate(&allocator, &page) ==
+        DUCKOS_FRAME_ALLOCATOR_OK);
+    CHECK(page == 0x00101000u);
+    CHECK(duckos_frame_allocator_allocate(&allocator, &page) ==
+        DUCKOS_FRAME_ALLOCATOR_EXHAUSTED);
+    CHECK(duckos_frame_allocator_accounting_valid(&allocator));
+    return 1;
+}
+
 static int test_rejects_bad_maps(void) {
     duckos_frame_allocator allocator;
     const duckos_memory_region overflow[] = {
@@ -165,6 +194,7 @@ int main(void) {
     if (!test_failed_reinitialization_preserves_existing_allocator() ||
         !test_allocates_only_usable_aligned_pages() ||
         !test_minimum_address_and_partial_pages() ||
+        !test_mmio_and_bad_memory_are_excluded() ||
         !test_rejects_bad_maps() ||
         !test_rejects_invalid_allocate_arguments()) {
         return 1;
