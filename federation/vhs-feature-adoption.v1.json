@@ -1,0 +1,52 @@
+{
+  "schema": "vhs.feature-adoption.v1",
+  "portfolio": {
+    "repository": "Ivan-VHS/DAK",
+    "path": "docs/VHS_ECOSYSTEM_2035_FEATURE_PORTFOLIO.md"
+  },
+  "repository": "Ivan-VHS/DAK",
+  "features": [
+    {
+      "id": "DAK-01",
+      "name": "Deadline Admission Guard",
+      "status": "implemented_in_branch",
+      "module": "duckos/kernel/deadline_admission.rpr",
+      "tests": "contract_tests.rpr"
+    },
+    {
+      "id": "DAK-02",
+      "name": "Capability Lease Expiry",
+      "status": "planned"
+    },
+    {
+      "id": "DAK-03",
+      "name": "Boot Checkpoint Explorer",
+      "status": "planned"
+    },
+    {
+      "id": "DAK-04",
+      "name": "Memory Pressure Forecast",
+      "status": "planned"
+    },
+    {
+      "id": "DAK-05",
+      "name": "IPC Backpressure Predictor",
+      "status": "planned"
+    },
+    {
+      "id": "DAK-06",
+      "name": "Power-State Budget Planner",
+      "status": "planned"
+    },
+    {
+      "id": "DAK-07",
+      "name": "Snapshot Restore Dry-Run",
+      "status": "planned"
+    },
+    {
+      "id": "DAK-08",
+      "name": "Per-App Input Latency Budget",
+      "status": "planned"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import "duckos/system/ergonomic_time.rpr" as human_time
 import "duckos/kernel/memory.rpr" as memory
 import "duckos/kernel/arena.rpr" as arena
 import "duckos/kernel/scheduler.rpr" as scheduler
+import "duckos/kernel/deadline_admission.rpr" as admission
 import "duckos/kernel/flock.rpr" as flock
 import "duckos/kernel/ipc.rpr" as ipc
 import "duckos/kernel/zero_copy_bus.rpr" as bus
@@ -79,6 +80,16 @@ make tasks := [
 ]
 assert(scheduler["pick_ready"](tasks) == "desktop", "scheduler priority/deadline ordering")
 assert(scheduler["pick_ready"]([["sleeping", 7, 1, "blocked"]]) == "", "blocked task must not run")
+
+make schedulable_tasks := [["audio", 2000, 10000], ["input", 1000, 10000]]
+assert(admission["tasks_valid"](schedulable_tasks), "periodic task set is structurally valid")
+assert(admission["utilization_ppm"](schedulable_tasks) == 300000, "admission uses ceiling utilization in parts per million")
+assert(admission["admission_decision"](schedulable_tasks, 800000) == "admit-policy-only", "load below declared capacity is policy-admissible")
+make overloaded_tasks := [["audio", 7000, 10000], ["input", 4000, 10000]]
+assert(admission["admission_decision"](overloaded_tasks, 800000) == "reject-overcommit", "load above declared capacity is rejected")
+assert(not admission["tasks_valid"]([["bad", 10000, 9000]]), "execution time cannot exceed period")
+assert(not admission["tasks_valid"]([["dup", 1, 10], ["dup", 1, 10]]), "duplicate task identities are rejected")
+assert(admission["admission_decision"](schedulable_tasks, 0) == "invalid-capacity", "zero admission capacity is invalid")
 make workers := [["cpu0", 8, 10, true], ["cpu1", 1, 4, true], ["offline", 0, 64, false]]
 assert(flock["choose_worker"](workers, 1) == ["assigned", "cpu1", 2], "flock chooses the least-loaded eligible worker")
 assert(flock["choose_worker"]([["full", 4, 4, true]], 1) == ["backpressure", "", 0], "flock refuses a saturated worker")
