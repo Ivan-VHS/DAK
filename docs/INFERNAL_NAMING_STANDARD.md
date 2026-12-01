@@ -139,9 +139,9 @@ A naming change is accepted only when:
 
 **Decision rule:** if the Infernal alternative is less precise than the minimalist or domain alternative, do not select it. If renaming adds no meaningful clarity, retain the existing name.
 
-## Pytyliki-specific boundaries
+## DAK-specific boundaries
 
-- Follow idiomatic C11 naming and the repository formatter; do not impose Reaper, Python or another language's identifier conventions on C.
-- Preserve exported C symbols, headers, calling conventions, layout, macro contracts and FFI names unless a separately versioned migration is approved.
-- Include physical units and widths where they are part of the contract (for example, `timeout_ms`, `buffer_bytes`, `queue_depth`, `sample_count`); do not encode a type prefix when the type system already provides it.
-- Keep hardware-facing names literal about capability and side effects. A name must not imply a register write, firmware operation or hardware deployment when the code only inspects or simulates it.
+- Keep the Reaper policy layer and Pytyliki native-mechanism layer explicit in names and ownership.
+- Distinguish kernel, boot, driver, service, desktop, package and host-tool concepts. Do not use a single generic term such as `system` where the layer matters.
+- Preserve boot protocol fields, syscall numbers/names, driver ABI, package/manifests, on-disk structures, IPC contracts and cross-repository Reaper/Pytyliki names unless a versioned migration is approved.
+- A name must not imply native enforcement or privileged hardware action when the implementation is a host-side policy check, simulation or read-only inspection.
