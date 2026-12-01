@@ -66,3 +66,18 @@ jobs:
           readelf -h kremniy-abi-probe.o | grep -q "Class:.*ELF64"
           readelf -h kremniy-abi-probe.o | grep -q "Machine:.*Advanced Micro Devices X86-64"
           objdump -f kremniy-abi-probe.o | grep -q "architecture: i386:x86-64"
+      - name: Record conformance provenance and artifact digests
+        run: |
+          {
+            echo "reaper_commit=$(git -C _deps/Reaper rev-parse HEAD)"
+            echo "pytyliki_commit=$(git -C _deps/Pytyliki rev-parse HEAD)"
+            echo "compiler=$(cc --version | head -n 1)"
+            echo "python=$(python --version 2>&1)"
+            sha256sum _deps/Reaper/conformance/plan-ir/manifest.v1.json
+            sha256sum _deps/Pytyliki/conformance/kremniy/v1/manifest.json
+            sha256sum kremniy-abi-probe.o
+          } | tee spec-v1-evidence.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reaper-pytyliki-spec-v1-evidence
+          path: spec-v1-evidence.txt
