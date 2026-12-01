@@ -53,7 +53,7 @@ The integration must be recorded as separate evidence for each artifact and impl
 
 `specification_only -> contract_only -> source_generated -> compiled -> tested -> installable -> released`.
 
-The current change supplies upstream specification/contract artifacts and native layout/ABI tests. It does not establish a .ptl parser, automatic Reaper Plan IR producer, full x86-64 ELF object writer, installed package or DAK release. Those remain distinct evidence transitions and must not be collapsed into a single "implemented" flag.
+The current change supplies upstream specification/contract artifacts, a bounded .ptl layout/contracts frontend subset, a fixed-probe deterministic ELF64 ET_REL writer and native ABI/layout tests. It does not establish a complete .ptl frontend, automatic Reaper Plan IR producer, source-integrated ELF object backend, installed package or DAK release. Those remain distinct evidence transitions and must not be collapsed into a single "implemented" flag.
 
 Repository OS should record at minimum: upstream repository and commit, contract schema/version, target profile, fixture manifest digest, CI run URL/status, toolchain identity, artifact digest (when an artifact exists), and the authority that approved any state transition.
 
