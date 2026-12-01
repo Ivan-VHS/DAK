@@ -13,14 +13,14 @@
       "repository": "Ivan-VHS/Reaper",
       "schema": "reaper.plan-ir/v1",
       "authority": "policy-dependency-state-transition-compatibility",
-      "commit": "8a7e7cd35f7092592cc2fef3b8c02193324830c8"
+      "commit": "be3b1189aeee3ad5aa5102afcc4988eea4b3564e"
     },
     "pytyliki_layout": {
       "repository": "Ivan-VHS/Pytyliki",
       "schema": "pytyliki.layout-contract/v1",
       "profile": "pytyliki.kremniy/v1",
       "authority": "bounded-native-layout-and-target-validation",
-      "commit": "6d96308ad38e852dc730510d446ef9201915b747"
+      "commit": "3f6f38c6dc5a28618d6053ffb0cd5a9db527cf5e"
     }
   },
   "dak_authority": {
