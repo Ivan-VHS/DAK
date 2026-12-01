@@ -1,7 +1,6 @@
 name: Architecture or feature proposal
 description: Propose a bounded subsystem, contract or developer workflow improvement.
 title: "[Proposal]: "
-labels: ["enhancement", "needs-triage"]
 body:
   - type: dropdown
     id: layer
