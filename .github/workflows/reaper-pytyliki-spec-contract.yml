@@ -32,11 +32,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Ivan-VHS/Pytyliki
-          ref: 31818ddb897dd9b57f28b0e06bdf529a6e1045cb
+          ref: 25c077402fee46b0491b8295faecaf4154ed491c
           path: _deps/Pytyliki
       - name: Validate pinned bridge schemas and target identity
         run: |
-          jq -e '.schema == "dak.reaper-pytyliki-bridge/v1" and .upstream_contracts.reaper_plan_ir.commit == "2315d1580fd6c0f54b1f2a6c55a6cea0e9157724" and .upstream_contracts.pytyliki_layout.commit == "31818ddb897dd9b57f28b0e06bdf529a6e1045cb"' contracts/reaper-pytyliki-bridge.v1.json
+          jq -e '.schema == "dak.reaper-pytyliki-bridge/v1" and .upstream_contracts.reaper_plan_ir.commit == "2315d1580fd6c0f54b1f2a6c55a6cea0e9157724" and .upstream_contracts.pytyliki_layout.commit == "25c077402fee46b0491b8295faecaf4154ed491c"' contracts/reaper-pytyliki-bridge.v1.json
           jq -e '.title == "Reaper Plan IR v1" and .properties.schema.const == "reaper.plan-ir/v1"' _deps/Reaper/schemas/reaper.plan_ir.v1.schema.json
           jq -e '.schema == "pytyliki.layout-contract/v1" and .frontend.status == "implemented_subset" and .object_emitter.status == "bootstrap_probe" and .target.id == "x86_64-sysv64-lp64"' _deps/Pytyliki/contracts/pytyliki-layout.v1.json
       - name: Run Reaper Plan IR v1 positive and negative corpus
@@ -66,6 +66,14 @@ jobs:
           grep -q PYT-LAYOUT-0006 overlap.txt
           if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/misaligned-offset.ptl > alignment.txt 2>&1; then exit 1; fi
           grep -q PYT-LAYOUT-0005 alignment.txt
+          if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/overlapping-regions.ptl > regions.txt 2>&1; then exit 1; fi
+          grep -q KREMNIY-0011 regions.txt
+          if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/port-range-overflow.ptl > port.txt 2>&1; then exit 1; fi
+          grep -q KREMNIY-0011 port.txt
+          if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/duplicate-irq-vector.ptl > irq.txt 2>&1; then exit 1; fi
+          grep -q KREMNIY-0012 irq.txt
+          if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/unknown-memory-order.ptl > barrier.txt 2>&1; then exit 1; fi
+          grep -q KREMNIY-0013 barrier.txt
       - name: Verify deterministic ELF64 ET_REL object generation
         run: |
           _deps/Pytyliki/pytyliki-elf64 --output kremniy-probe-a.o
