@@ -216,6 +216,17 @@ Before merging a documentation change, check:
 
 A documentation-only change does not change implementation maturity. A source change that changes behavior MUST trigger a review of the affected README, feature matrix, architecture page, user guide, schema and localized documentation.
 
+
+## 9. Scientific corpus revision and semantic consolidation
+
+Every repository MUST apply the [Scientific Corpus Revision Standard v1](SCIENTIFIC_CORPUS_REVISION_STANDARD_V1.md) to its complete inventoried scientific/theoretical corpus and to factual or measurable technical claims. This is the NTSR module of the КНФ-20 cascade. The twenty stages are distinct checks, not repeated copies of one generic review.
+
+The procedure requires provenance, epistemic classification, axiomatic and assumption audits, terminology/notation normalization, logical and proof checks, counterexample search, methodology/data/reproducibility review, computational-evidence boundaries, semantic deduplication and controlled compaction. Every reviewed item must retain its scope, evidence, uncertainty, limitations and source trace.
+
+A document may be shortened only when meaning and verifiability are preserved. Tests do not prove general mathematical claims; finite verification is limited to the enumerated domain; schemas establish structure, not implementation; simulations and models are not direct observations. Unique results, proofs, counterexamples, negative findings and caveats MUST NOT be removed as redundant.
+
+The procedure is domain-sensitive: Kaskad applies mathematical proof discipline; other repositories apply the relevant parts to formal semantics, hardware, kernel, security, DSP, measurements, performance and compatibility claims. Every excluded or not-applicable area must be recorded. Full completion requires a reconciled inventory and a revision-specific evidence report; a sampled review MUST be labelled sampled.
+
 ---
 
 **Attribution:** Preserve the authorship and copyright notices already present in each repository. Attribute Ivan-VHS as project author/developer where appropriate; do not replace the authorship of other contributors or third-party works.
