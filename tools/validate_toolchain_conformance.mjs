@@ -47,7 +47,7 @@ export function validateToolchainManifest(value, schemaValue = schema) {
       if (!["Ivan-VHS/Reaper", "Ivan-VHS/Pytyliki"].includes(item.repository) ||
           !/^[0-9a-f]{40}$/.test(item.commit) || !Number.isSafeInteger(item.pull_request) ||
           item.pull_request < 1 || typeof item.branch !== "string" || item.branch.length === 0 ||
-          typeof item.schema_path !== "string" || item.schema_path.length === 0 ||
+          typeof item.contract_path !== "string" || item.contract_path.length === 0 ||
           typeof item.schema_id !== "string" || item.schema_id.length === 0 ||
           item.status !== "candidate") {
         issue("upstream entry is malformed or incorrectly marked adopted: " + item.contract_id);
