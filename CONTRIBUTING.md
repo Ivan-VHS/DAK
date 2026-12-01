@@ -49,3 +49,7 @@ These checks do not qualify physical hardware, a native process model, a kernel 
 6. Use Conventional Commit messages and avoid unrelated formatting churn.
 
 Required CI entry points: `.github/workflows/ci.yml` and `.github/workflows/completeness-check.yml`.
+
+## Naming review
+
+For a naming change, follow [the Infernal naming standard](docs/INFERNAL_NAMING_STANDARD.md). Include the current name, A/B/C alternatives, selected canonical name (or a reason to retain the existing name), semantic rationale, compatibility impact and exact verification evidence in the PR. Keep naming-only changes focused and do not silently break public, persisted or cross-repository contracts.
