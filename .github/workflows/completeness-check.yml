@@ -85,6 +85,12 @@ jobs:
       - name: Test repository layout validator
         run: node --test tests/repository-layout.test.mjs
 
+      - name: Validate normative requirement traceability
+        run: node tools/validate_traceability.mjs
+
+      - name: Test normative requirement traceability gate
+        run: node --test tests/traceability.test.mjs
+
       - name: Test Mora shell contracts
         run: node --test tests/mora-*.test.mjs
 
@@ -110,6 +116,12 @@ jobs:
             "schemas/repository-layout.v1.schema.json"
             "tools/validate_repository_layout.mjs"
             "tests/repository-layout.test.mjs"
+            "spec/DAK_KERNEL_REQUIREMENTS_V1.md"
+            "docs/RELEASE_EVIDENCE_CONTRACT_V1.md"
+            "evidence/requirements.v1.json"
+            "schemas/requirements-traceability.v1.schema.json"
+            "tools/validate_traceability.mjs"
+            "tests/traceability.test.mjs"
             ".architecture/system-capabilities.v1.json"
             "engineering-evolution.v1.json"
             "schemas/engineering-evolution.v1.schema.json"
