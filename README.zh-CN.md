@@ -42,4 +42,4 @@ Qt 6 Widgets 为可选依赖；未检测到时将跳过桌面目标。
 
 先构建基础，再打造外观。策略与执行分离。宿主桌面与内核分离。每一项能力都必须通过明确契约和可重复验证来证明。
 
-贡献前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。DAK 按 [LICENSE](LICENSE) 中的条款分发。
+贡献前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)、[SECURITY.md](SECURITY.md) 和 [DEPENDENCIES.md](DEPENDENCIES.md)。DAK 尚未选择根项目许可证；对外分发前必须添加 LICENSE。
