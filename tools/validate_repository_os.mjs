@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -96,13 +96,19 @@ export function validateRepositoryOs(root = ROOT) {
     }
     if (peer.adapter_document !== undefined && peer.adapter_schema !== undefined) {
       try {
-        safeFile(root, peer.adapter_document);
-        safeFile(root, peer.adapter_schema);
-        const adapterSchema = readJson(root, peer.adapter_schema);
-        if (typeof adapterSchema.$schema !== "string" || typeof adapterSchema.$id !== "string") {
-          add(peer.id + ": adapter schema must declare a dialect and stable schema ID");
+        const documentExists = existsSync(resolve(root, peer.adapter_document));
+        const schemaExists = existsSync(resolve(root, peer.adapter_schema));
+        if (documentExists !== schemaExists) {
+          add(peer.id + ": pinned adapter checkout contains only part of its document/schema pair");
+        } else if (documentExists) {
+          safeFile(root, peer.adapter_document);
+          safeFile(root, peer.adapter_schema);
+          const adapterSchema = readJson(root, peer.adapter_schema);
+          if (typeof adapterSchema.$schema !== "string" || typeof adapterSchema.$id !== "string") {
+            add(peer.id + ": adapter schema must declare a dialect and stable schema ID");
+          }
+          checkLocalRefs(adapterSchema, peer.id + " adapter schema", errors);
         }
-        checkLocalRefs(adapterSchema, peer.id + " adapter schema", errors);
       } catch (error) {
         add(peer.id + ": " + error.message);
       }
