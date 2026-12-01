@@ -74,8 +74,19 @@ jobs:
       - name: Test Markdown integrity validator
         run: python -m unittest discover -s tests -p "test_markdown_inventory.py" -v
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Validate repository layout and governance contract
+        run: node tools/validate_repository_layout.mjs
+
+      - name: Test repository layout validator
+        run: node --test tests/repository-layout.test.mjs
+
       - name: Test Mora and ecosystem cloud contracts
-        run: node --test tests/mora-*.test.mjs
+        run: node --test tests/mora-*.test.mjs tests/ecosystem-federation.test.mjs
 
       - name: Check repository completeness inputs
         shell: bash
@@ -84,6 +95,21 @@ jobs:
 
           required=(
             "README.md"
+            "CONTRIBUTING.md"
+            "SECURITY.md"
+            "DEPENDENCIES.md"
+            ".github/CODEOWNERS"
+            ".github/PULL_REQUEST_TEMPLATE.md"
+            ".github/ISSUE_TEMPLATE/config.yml"
+            ".github/ISSUE_TEMPLATE/bug_report.yml"
+            ".github/ISSUE_TEMPLATE/feature_request.yml"
+            "docs/REPOSITORY_STRUCTURE_PROFILE.md"
+            "docs/REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md"
+            "docs/GITHUB_GOVERNANCE.md"
+            ".architecture/repository-layout.v1.json"
+            "schemas/repository-layout.v1.schema.json"
+            "tools/validate_repository_layout.mjs"
+            "tests/repository-layout.test.mjs"
             ".architecture/system-capabilities.v1.json"
             "engineering-evolution.v1.json"
             "schemas/engineering-evolution.v1.schema.json"
