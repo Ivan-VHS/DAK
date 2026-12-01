@@ -46,9 +46,9 @@ Use these terms consistently:
 
 Use **capability** for atomic status claims. Avoid assigning one maturity value to a broad product area when its constituent capabilities have different maturity.
 
-## 3. Keep four status dimensions separate
+## 3. Keep status dimensions separate
 
-A bare word such as “status” is ambiguous. New documentation SHOULD name the dimension explicitly: `maturity_status`, `runtime_state`, `verification_status` or `integration_policy`.
+A bare word such as “status” is ambiguous. New documentation SHOULD name the dimension explicitly: `maturity_status`, `runtime_state`, `verification_status`, `integration_policy` or `inventory_state`.
 
 ### 3.1 Implementation maturity
 
@@ -128,6 +128,28 @@ Describe current availability separately: available, unavailable in this environ
 Some existing project-contract v1 files use a generic `status` property in more than one object type. Interpret it according to that object's schema and context; do not infer that every `status` field means capability maturity.
 
 This standard does not silently change existing manifest schemas or field meanings. Any schema migration MUST be versioned, validated by the repository's contract checks and documented with a compatibility path. New schemas SHOULD use explicit property names for each status dimension.
+
+### 3.6 Repository completeness inventory state (RCS)
+
+Use the following five values only for the state of an item in a repository-completeness inventory. This is a separate axis from capability maturity, runtime state, verification result and integration policy.
+
+| Inventory state | Meaning | Minimum acceptance evidence |
+|---|---|---|
+| `DONE` | The in-scope item exists and all item-specific acceptance criteria are satisfied. | Source or authoritative artifact, linked tests/checks, exact revision and reproducible evidence. |
+| `PARTIAL` | A real subset exists, but one or more declared criteria remain unmet. | Evidence for the working subset plus explicit gaps and next acceptance criteria. |
+| `STUB` | Only a placeholder, scaffold, reserved identifier, mock, design-only artifact or non-operational shell exists. | Exact placeholder location and the missing behavior; never imply that it works. |
+| `MISSING` | No qualifying artifact or implementation exists in the audited scope. | Inventory/search scope and the unmet requirement; absence claims must state the checked revision and scope. |
+| `DEPRECATED` | The item is retained only for compatibility or has been superseded and must not be extended for new work. | Deprecation reason, replacement, compatibility boundary and migration/removal policy. |
+
+Rules:
+
+- `DONE` is not automatically equal to capability maturity `implemented` or verification result `passed`; the axes answer different questions. A RCS item may be DONE because the required documentation, design or inventory itself is complete while the product capability remains only `specified`.
+- `PARTIAL` must name the unmet criteria; it must not be used as a vague synonym for uncertain.
+- `STUB` must not be promoted to `PARTIAL` or `DONE` merely because its identifier, schema or UI shell exists.
+- `MISSING` is a scoped finding, not a claim that no such capability exists anywhere. Record repository, branch/revision, directories and search method.
+- `DEPRECATED` requires a migration path and must not erase historical evidence.
+- Every RCS row MUST carry a stable item ID, owner, scope, status, evidence references, acceptance criteria, reviewer/date and next action or an explicit no-action rationale.
+- The audit summary MUST report counts by state and identify unassessed or excluded areas; do not silently omit them.
 
 ## 4. Evidence and claims
 
