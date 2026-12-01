@@ -63,7 +63,16 @@ The Reaper Plan IR, Pytyliki layout descriptor, existing Pytyliki C ABI and DAK 
 
 An incompatible field layout, calling convention, ownership rule, effect meaning or target profile requires a new major contract version and updated positive/negative conformance corpus. DAK must never guess a newer layout from a prefix or accept an unknown reserved field.
 
-## 7. Acceptance gates
+## 7. Pinned upstream evidence
+
+The bridge CI checks immutable upstream snapshots rather than a moving default branch:
+
+- Reaper: `2315d1580fd6c0f54b1f2a6c55a6cea0e9157724`
+- Pytyliki: `236983c0a564cac3478e635e166dc9cca97abef6`
+
+Changing either pin is a reviewed compatibility update. The DAK workflow runs the Plan IR corpus from the pinned Reaper snapshot and the native layout/ELF64 ABI checks from the pinned Pytyliki snapshot.
+
+## 8. Acceptance gates
 
 DAK may label this bridge `contract-integrated` only after:
 

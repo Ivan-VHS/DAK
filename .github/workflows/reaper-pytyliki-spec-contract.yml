@@ -1,0 +1,64 @@
+name: Reaper / Pytyliki Spec v1 bridge
+
+on:
+  pull_request:
+    paths:
+      - "contracts/reaper-pytyliki-bridge.v1.json"
+      - "docs/REAPER_PYTYLIKI_SPEC_V1_ADOPTION.md"
+      - ".github/workflows/reaper-pytyliki-spec-contract.yml"
+  push:
+    branches: [main]
+    paths:
+      - "contracts/reaper-pytyliki-bridge.v1.json"
+      - "docs/REAPER_PYTYLIKI_SPEC_V1_ADOPTION.md"
+      - ".github/workflows/reaper-pytyliki-spec-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pinned-cross-repository-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out pinned Reaper semantic and Plan IR contract
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 2315d1580fd6c0f54b1f2a6c55a6cea0e9157724
+          path: _deps/Reaper
+      - name: Check out pinned Pytyliki native layout contract
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Pytyliki
+          ref: 236983c0a564cac3478e635e166dc9cca97abef6
+          path: _deps/Pytyliki
+      - name: Validate bridge and upstream contract identities
+        run: |
+          jq -e '.schema == "dak.reaper-pytyliki-bridge/v1" and .upstream_contracts.reaper_plan_ir.commit == "2315d1580fd6c0f54b1f2a6c55a6cea0e9157724" and .upstream_contracts.pytyliki_layout.commit == "236983c0a564cac3478e635e166dc9cca97abef6"' contracts/reaper-pytyliki-bridge.v1.json
+          jq -e '.schema == "reaper.plan-ir/v1" or .schema == "reaper.semantic-core/v1"' _deps/Reaper/schemas/reaper.plan_ir.v1.schema.json >/dev/null 2>&1 || jq -e '.title == "Reaper Plan IR v1"' _deps/Reaper/schemas/reaper.plan_ir.v1.schema.json
+          jq -e '.schema == "pytyliki.layout-contract/v1" and .target.id == "x86_64-sysv64-lp64"' _deps/Pytyliki/contracts/pytyliki-layout.v1.json
+      - name: Run Reaper Plan IR v1 positive and negative corpus
+        working-directory: _deps/Reaper
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m unittest tests.test_plan_ir_conformance -v
+      - name: Compile and run Pytyliki KREMNIY native layout corpus
+        run: |
+          mkdir -p build
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -I_deps/Pytyliki/src \
+            _deps/Pytyliki/src/layout_contract.c \
+            _deps/Pytyliki/tests/test_layout_contract.c \
+            -o build/kremniy-layout-tests
+          ./build/kremniy-layout-tests
+      - name: Verify freestanding x86-64 LP64 ABI and ELF64 metadata
+        run: |
+          cc -std=c11 -m64 -ffreestanding -fno-stack-protector \
+            -Wall -Wextra -Wpedantic -Werror \
+            -I_deps/Pytyliki/src -c \
+            _deps/Pytyliki/tests/x86_64_abi_probe.c -o build/kremniy-abi-probe.o
+          readelf -h build/kremniy-abi-probe.o | grep -q "Class:.*ELF64"
+          readelf -h build/kremniy-abi-probe.o | grep -q "Machine:.*Advanced Micro Devices X86-64"
+          objdump -f build/kremniy-abi-probe.o | grep -q "architecture: i386:x86-64"
