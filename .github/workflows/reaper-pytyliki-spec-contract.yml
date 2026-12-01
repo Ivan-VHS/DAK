@@ -37,7 +37,7 @@ jobs:
       - name: Validate bridge and upstream contract identities
         run: |
           jq -e '.schema == "dak.reaper-pytyliki-bridge/v1" and .upstream_contracts.reaper_plan_ir.commit == "2315d1580fd6c0f54b1f2a6c55a6cea0e9157724" and .upstream_contracts.pytyliki_layout.commit == "236983c0a564cac3478e635e166dc9cca97abef6"' contracts/reaper-pytyliki-bridge.v1.json
-          jq -e '.schema == "reaper.plan-ir/v1" or .schema == "reaper.semantic-core/v1"' _deps/Reaper/schemas/reaper.plan_ir.v1.schema.json >/dev/null 2>&1 || jq -e '.title == "Reaper Plan IR v1"' _deps/Reaper/schemas/reaper.plan_ir.v1.schema.json
+          jq -e '.title == "Reaper Plan IR v1" and .properties.schema.const == "reaper.plan-ir/v1"' _deps/Reaper/schemas/reaper.plan_ir.v1.schema.json
           jq -e '.schema == "pytyliki.layout-contract/v1" and .target.id == "x86_64-sysv64-lp64"' _deps/Pytyliki/contracts/pytyliki-layout.v1.json
       - name: Run Reaper Plan IR v1 positive and negative corpus
         working-directory: _deps/Reaper
