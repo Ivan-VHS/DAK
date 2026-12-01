@@ -20,7 +20,7 @@
       "schema": "pytyliki.layout-contract/v1",
       "profile": "pytyliki.kremniy/v1",
       "authority": "bounded-native-layout-and-target-validation",
-      "commit": "5b1d0c819de950490809f8986cbea1cfdf5c735f"
+      "commit": "31818ddb897dd9b57f28b0e06bdf529a6e1045cb"
     }
   },
   "dak_authority": {
