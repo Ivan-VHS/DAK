@@ -67,8 +67,8 @@ An incompatible field layout, calling convention, ownership rule, effect meaning
 
 The bridge CI checks immutable upstream snapshots rather than a moving default branch:
 
-- Reaper: `30de2260be3d0bbf382c0ef7fa88c42a5b29f679`
-- Pytyliki: `1d4059b0aabaa16bd62e1ef62a8742cfec377f1a`
+- Reaper: `8a7e7cd35f7092592cc2fef3b8c02193324830c8`
+- Pytyliki: `6d96308ad38e852dc730510d446ef9201915b747`
 
 Changing either pin is a reviewed compatibility update. The DAK workflow runs the Plan IR corpus from the pinned Reaper snapshot and the native layout, .ptl frontend, deterministic ELF64 probe-writer and ABI checks from the pinned Pytyliki snapshot.
 
