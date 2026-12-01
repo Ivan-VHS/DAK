@@ -3,7 +3,18 @@
 # Records are supplied by a bounded parser such as VentuSample.
 
 export craft genref_midi_admission(record) {
+    when kind(record) != "list" {
+        yield "REJECT_SCHEMA"
+    }
     when size(record) != 11 {
+        yield "REJECT_SCHEMA"
+    }
+    when kind(record[0]) != "text" or
+         kind(record[1]) != "number" or kind(record[2]) != "number" or
+         kind(record[3]) != "number" or kind(record[4]) != "number" or
+         kind(record[5]) != "number" or kind(record[6]) != "number" or
+         kind(record[7]) != "number" or kind(record[8]) != "boolean" or
+         kind(record[9]) != "boolean" or kind(record[10]) != "boolean" {
         yield "REJECT_SCHEMA"
     }
     when record[0] != "SMF0" and record[0] != "SMF1" {
