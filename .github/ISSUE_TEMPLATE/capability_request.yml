@@ -1,0 +1,82 @@
+name: Capability or improvement request
+description: Describe the user goal and the smallest useful improvement for DAK.
+title: "[Capability]: "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to accomplish?
+      description: Describe the desired outcome, not just a button, command or implementation idea.
+    validations:
+      required: true
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: What kind of change is this?
+      options:
+        - New system or product capability
+        - Improve an existing workflow
+        - Connect an existing subsystem
+        - Diagnostics, verification or recovery
+        - Build, release or automation improvement
+        - Documentation or learning experience
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: affected_surface
+    attributes:
+      label: Which part of DAK is involved?
+      options:
+        - Boot and kernel foundation
+        - Reaper system contracts
+        - Native desktop and applications
+        - Browser reference preview
+        - Build, ISO and release pipeline
+        - Repository federation and integrations
+        - Documentation and onboarding
+        - Multiple areas or not sure
+    validations:
+      required: true
+  - type: textarea
+    id: current_state
+    attributes:
+      label: What happens today?
+      description: Link source files, existing issues or PRs and include evidence of the current limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_outcome
+    attributes:
+      label: What would a successful result look like?
+      description: Describe the smallest useful vertical slice and how a person would discover and complete it.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Contracts and compatibility
+      description: Identify affected Reaper interfaces, boot/ABI contracts, kernel boundaries, application manifests, data formats, platforms or integrations. State what must remain compatible.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance and verification
+      description: List observable outcomes, positive and negative tests, platform coverage and evidence needed to show completion.
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks, permissions and recovery
+      description: Note security implications, privileged actions, resource limits, external effects, dependencies and rollback/recovery expectations. Driver, firmware, device and destructive system changes must never be implicit.
+    validations:
+      required: true
+  - type: textarea
+    id: related_work
+    attributes:
+      label: Related work
+      description: Link related issues, pull requests or repositories and note any required implementation order.
+    validations:
+      required: false

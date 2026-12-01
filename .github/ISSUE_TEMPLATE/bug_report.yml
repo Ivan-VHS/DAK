@@ -1,0 +1,70 @@
+name: Bug report
+description: Report a reproducible problem in DAK with its affected system or product surface.
+title: "[Bug]: "
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: Describe the observed behaviour and its impact. Include the exact message or status where possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened?
+      description: Describe the expected result from the user's point of view.
+    validations:
+      required: true
+  - type: dropdown
+    id: affected_surface
+    attributes:
+      label: Which part of DAK is affected?
+      options:
+        - x86_64 boot path or boot information
+        - Kernel or low-level system contract
+        - Reaper policy or native contract
+        - Native desktop application
+        - Browser reference preview
+        - Build, ISO or release pipeline
+        - Application catalogue or integration
+        - Documentation
+        - Other or not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DAK version, release or commit
+      description: Provide a release identifier or commit SHA.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include OS, architecture, firmware/virtual machine where relevant, compiler/toolchain versions and build options. Do not include serial numbers, device identifiers or private system details.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Give the smallest input and exact commands or UI steps that reproduce the problem.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs and evidence
+      description: Include relevant logs, test output or screenshots. Redact credentials, personal data and private host identifiers.
+    validations:
+      required: false
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safe reporting
+      options:
+        - label: I have removed credentials, tokens, private device identifiers and unrelated personal data from this report.
+          required: true
