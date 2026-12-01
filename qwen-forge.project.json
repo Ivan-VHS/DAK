@@ -1,0 +1,69 @@
+{
+  "schema": "qwen-forge.project.v1",
+  "schema_version": 1,
+  "project": {
+    "id": "dak",
+    "name": "DAK",
+    "repository": "Ivan-VHS/DAK",
+    "role": "Reaper-first operating-system foundation with separate boot, policy, native desktop and federated source tracks."
+  },
+  "engineering": {
+    "primary_languages": [
+      "Reaper for OS policy and service contracts",
+      "C11 freestanding boot/architecture boundary",
+      "C++/Qt 6 host desktop"
+    ],
+    "build_systems": [
+      "CMake",
+      "CTest",
+      "QEMU",
+      "Qt 6 Widgets",
+      "Reaper tooling"
+    ],
+    "authoritative_sources": [
+      "federation/repositories.v1.json",
+      "CONTRIBUTING.md",
+      "docs/IMPLEMENTATION_STATUS.md",
+      "boot/",
+      "docs/",
+      "docs/DAK_QWEN_FORGE_BOUNDARY_V1.md"
+    ],
+    "validation_commands": [
+      "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON",
+      "cmake --build build --parallel",
+      "ctest --test-dir build --output-on-failure",
+      "npm test (only when host desktop sources are changed and package.json defines the test suite)",
+      "Use the repository's QEMU boot workflows for BIOS/UEFI boot claims."
+    ],
+    "evidence_expectations": [
+      "Distinguish host-tested policy, QEMU-tested boot behavior and hardware-qualified behavior.",
+      "An initialized submodule or catalogue entry is not proof of a shipped/runtime capability."
+    ]
+  },
+  "policy": {
+    "enforcement_boundary": "advisory-context-only; core-enforcement-and-github-rules-remain-authoritative",
+    "execution_default": "plan-only",
+    "application": "isolated-git-worktree-only",
+    "publishing": "explicit-confirmation-only",
+    "protected_branches": [
+      "main",
+      "master",
+      "production",
+      "release",
+      "develop"
+    ],
+    "cross_repository_changes": "separate-reviewable-pull-request-per-repository",
+    "cloud_context": "Send selected repository context to a provider only when repository policy permits that transfer. Never include credentials, secret files, private keys, or unrelated local data. This profile is advisory and is not data-sharing consent.",
+    "forbidden_actions": [
+      "Do not integrate QWEN FORGE into the DAK kernel, boot chain, syscall layer or privileged runtime.",
+      "Do not add hidden network access, telemetry, remote execution or cloud dependencies to DAK.",
+      "Do not silently advance pinned submodule commits or copy federated upstream source into DAK.",
+      "Do not claim process isolation, scheduler, filesystem, driver loading or networking without implementation evidence."
+    ]
+  },
+  "agent_guidance": [
+    "QWEN FORGE is an external user-space developer tool, not a DAK subsystem or build dependency.",
+    "Use separate reviewable PRs for changes to each federated repository and preserve exact source pins.",
+    "Keep Reaper as the primary OS policy language and C11 limited to the low-level freestanding boundary."
+  ]
+}
