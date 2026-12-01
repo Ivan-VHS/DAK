@@ -50,3 +50,7 @@ DAK is built in small, verifiable layers. Keep the implementation understandable
 - CI may build and test a proposal. It must not approve or merge its own changes or bypass branch protection.
 
 The goal is not maximum code volume. The goal is a boot path and system whose behavior can be explained, reproduced and checked.
+
+## Architectural naming
+
+Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code and repository structure. For every candidate rename, record the A/B/C alternatives, selected name, rationale, compatibility impact and verification. Preserve established language conventions, public contracts and repository-specific boundaries; do not rename for decoration.
