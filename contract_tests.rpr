@@ -35,6 +35,7 @@ import "duckos/ui/canvas.rpr" as canvas
 import "duckos/input/spatial.rpr" as spatial_input
 import "duckos/ui/desktop.rpr" as desktop
 import "duckos/ui/shell_policy.rpr" as shell_policy
+import "duckos/compat/game_launch_policy.rpr" as game_launch_policy
 import "duckos/ui/intent_centers.rpr" as intent_centers
 import "duckos/ui/window_manager.rpr" as window_manager
 import "duckos/ui/taskbar.rpr" as taskbar
@@ -249,6 +250,40 @@ make invalid_desktop_session := ["dak.session.v1", "main", "standard", 17, "poi"
 assert(shell_policy["session_snapshot_valid"](valid_desktop_session), "versioned desktop session is accepted")
 assert(not shell_policy["session_snapshot_valid"](invalid_desktop_session), "invalid session snapshot is rejected")
 assert(shell_policy["layout_for"]("engineering") == "editor-diagnostics-inspector", "engineering workspace selects its task layout")
+
+make valid_game_profile := [
+    "duckos.game-launch-profile.v1", "sample-game", "Sample Game",
+    ["games", "sample", "game.exe"], ["."],
+    ["-window", "-language", "en"], "wine",
+    ["usr", "bin", "wine"], ["games", "prefix"], true
+]
+assert(game_launch_policy["profile_valid"](valid_game_profile), "valid game profile must pass")
+assert(game_launch_policy["launch_plan"](valid_game_profile) == ["ready-for-explicit-approval", false, false], "planning must not execute a game")
+make uninitialized_game_profile := [
+    "duckos.game-launch-profile.v1", "sample-game", "Sample Game",
+    ["games", "sample", "game.exe"], ["."],
+    ["-window"], "wine", ["usr", "bin", "wine"], ["games", "prefix"], false
+]
+assert(game_launch_policy["launch_plan"](uninitialized_game_profile) == ["blocked-uninitialized-prefix", false, false], "uninitialized prefix must block launch")
+make escaping_game_profile := [
+    "duckos.game-launch-profile.v1", "sample-game", "Sample Game",
+    ["games", "..", "outside.exe"], ["."],
+    ["-window"], "wine", ["usr", "bin", "wine"], ["games", "prefix"], true
+]
+assert(not game_launch_policy["profile_valid"](escaping_game_profile), "path traversal must be rejected")
+make nested_game_profile := [
+    "duckos.game-launch-profile.v1", "sample-game", "Sample Game",
+    ["games", "sample", "game.exe"], ["."],
+    ["-window", "bad\\0arg"], "wine", ["usr", "bin", "wine"], ["games", "prefix"], true
+]
+assert(not game_launch_policy["profile_valid"](nested_game_profile), "NUL argument must be rejected")
+make shell_game_profile := [
+    "duckos.game-launch-profile.v1", "sample-game", "Sample Game",
+    ["games", "sample", "game.exe"], ["."],
+    ["-window"], "unknown-shell", ["usr", "bin", "wine"], ["games", "prefix"], true
+]
+assert(not game_launch_policy["profile_valid"](shell_game_profile), "unknown runtime backend must be rejected")
+assert(not game_launch_policy["execution_allowed_by_policy"](["ready-for-explicit-approval", false, false], true, true), "this policy slice never executes payloads")
 
 assert(intent_centers["center_valid"]("work"), "work is a semantic center")
 assert(not intent_centers["center_valid"]("unknown"), "unknown semantic centers are rejected")
