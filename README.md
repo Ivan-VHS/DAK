@@ -8,6 +8,20 @@ The work brings together an x86_64 boot foundation, Reaper-based reference polic
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
+## Implementation status and evidence
+
+The verified kernel scope is the x86_64 Stage 1 path: Limine handoff and Boot Info v1 validation, exception IDT entries for vectors 0–31, a monotonic bootstrap allocator for 4 KiB physical frames, and QEMU BIOS/UEFI boot checks. This is a boot foundation, not a usable kernel session.
+
+The Qt 6 Widgets desktop is a native application hosted by the current operating system; it is not launched by the Stage 1 kernel. Reaper policy contracts are a reference layer and are not yet enforced by the kernel. The browser preview is illustrative and is not a kernel compositor.
+
+| Area | Status | Boundary |
+|---|---|---|
+| x86_64 Stage 1 boot, Boot Info validation, exception IDT and bootstrap frame allocation | `DONE` | Verified in the declared QEMU BIOS/UEFI configurations only; not physical-hardware certification |
+| Qt 6 host desktop, Reaper policy contracts and federated toolchain | `PARTIAL` | Host/reference layers; not a kernel-owned user session or native enforcement |
+| Process isolation, scheduler, syscall ABI, page tables, filesystem, driver loading, networking and persistent user session | `MISSING` | Not provided by the current kernel stage |
+
+`DONE` requires shipped code and relevant verification. `PARTIAL` means only the stated slice is delivered. `STUB` means placeholder behavior, `MISSING` means absent, and `DEPRECATED` means superseded. See [implementation status](docs/IMPLEMENTATION_STATUS.md), [boot image instructions](docs/BOOTABLE_IMAGE.md) and [pinned dependencies](DEPENDENCIES.md).
+
 ## The system, in layers
 
 - **A real boot foundation.** The x86_64 Stage 1 path validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB memory frame and completes its current boot sequence. The path is exercised in QEMU with BIOS and UEFI configurations.
