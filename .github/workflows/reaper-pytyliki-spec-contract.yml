@@ -32,13 +32,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Ivan-VHS/Pytyliki
-          ref: 5b1d0c819de950490809f8986cbea1cfdf5c735f
+          ref: 31818ddb897dd9b57f28b0e06bdf529a6e1045cb
           path: _deps/Pytyliki
       - name: Validate pinned bridge schemas and target identity
         run: |
-          jq -e '.schema == "dak.reaper-pytyliki-bridge/v1" and .upstream_contracts.reaper_plan_ir.commit == "2315d1580fd6c0f54b1f2a6c55a6cea0e9157724" and .upstream_contracts.pytyliki_layout.commit == "5b1d0c819de950490809f8986cbea1cfdf5c735f"' contracts/reaper-pytyliki-bridge.v1.json
+          jq -e '.schema == "dak.reaper-pytyliki-bridge/v1" and .upstream_contracts.reaper_plan_ir.commit == "2315d1580fd6c0f54b1f2a6c55a6cea0e9157724" and .upstream_contracts.pytyliki_layout.commit == "31818ddb897dd9b57f28b0e06bdf529a6e1045cb"' contracts/reaper-pytyliki-bridge.v1.json
           jq -e '.title == "Reaper Plan IR v1" and .properties.schema.const == "reaper.plan-ir/v1"' _deps/Reaper/schemas/reaper.plan_ir.v1.schema.json
-          jq -e '.schema == "pytyliki.layout-contract/v1" and .frontend.status == "implemented_subset" and .target.id == "x86_64-sysv64-lp64"' _deps/Pytyliki/contracts/pytyliki-layout.v1.json
+          jq -e '.schema == "pytyliki.layout-contract/v1" and .frontend.status == "implemented_subset" and .object_emitter.status == "bootstrap_probe" and .target.id == "x86_64-sysv64-lp64"' _deps/Pytyliki/contracts/pytyliki-layout.v1.json
       - name: Run Reaper Plan IR v1 positive and negative corpus
         working-directory: _deps/Reaper
         env:
@@ -51,6 +51,9 @@ jobs:
           cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I_deps/Pytyliki/src _deps/Pytyliki/src/layout_contract.c _deps/Pytyliki/tests/test_layout_contract.c -o kremniy-layout-tests
           ./kremniy-frontend-tests
           ./kremniy-layout-tests
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I_deps/Pytyliki/src _deps/Pytyliki/src/kremniy_elf64.c _deps/Pytyliki/src/kremniy_elf64_cli.c -o _deps/Pytyliki/pytyliki-elf64
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I_deps/Pytyliki/src _deps/Pytyliki/src/kremniy_elf64.c _deps/Pytyliki/tests/test_kremniy_elf64.c -o kremniy-elf64-tests
+          ./kremniy-elf64-tests
       - name: Run the pinned KREMNIY .ptl fixture corpus
         run: |
           for fixture in _deps/Pytyliki/conformance/kremniy/v1/valid/*.ptl; do
@@ -60,6 +63,17 @@ jobs:
           grep -q PYT-LAYOUT-0006 overlap.txt
           if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/misaligned-offset.ptl > alignment.txt 2>&1; then exit 1; fi
           grep -q PYT-LAYOUT-0005 alignment.txt
+      - name: Verify deterministic ELF64 ET_REL object generation
+        run: |
+          _deps/Pytyliki/pytyliki-elf64 --output kremniy-probe-a.o
+          _deps/Pytyliki/pytyliki-elf64 --output kremniy-probe-b.o
+          cmp kremniy-probe-a.o kremniy-probe-b.o
+          readelf -h kremniy-probe-a.o | grep -q "Class:.*ELF64"
+          readelf -h kremniy-probe-a.o | grep -q "Type:.*REL (Relocatable file)"
+          readelf -h kremniy-probe-a.o | grep -q "Machine:.*Advanced Micro Devices X86-64"
+          readelf -s kremniy-probe-a.o | grep -q "kremniy_contract_probe"
+          readelf -r kremniy-probe-a.o | grep -q "There are no relocations"
+          objdump -dr kremniy-probe-a.o | grep -q "0x2a"
       - name: Verify freestanding x86-64 LP64 ABI probe
         run: |
           cc -std=c11 -m64 -ffreestanding -fno-stack-protector -Wall -Wextra -Wpedantic -Werror -I_deps/Pytyliki/src -c _deps/Pytyliki/tests/x86_64_abi_probe.c -o kremniy-abi-probe.o
@@ -75,7 +89,7 @@ jobs:
             echo "python=$(python --version 2>&1)"
             sha256sum _deps/Reaper/conformance/plan-ir/manifest.v1.json
             sha256sum _deps/Pytyliki/conformance/kremniy/v1/manifest.json
-            sha256sum kremniy-abi-probe.o
+            sha256sum kremniy-probe-a.o kremniy-probe-b.o kremniy-abi-probe.o
           } | tee spec-v1-evidence.txt
       - uses: actions/upload-artifact@v4
         with:
