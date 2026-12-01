@@ -38,7 +38,7 @@ export function validateToolchainManifest(value, schemaValue = schema) {
   } else {
     const ids = new Set();
     for (const item of value.candidate_upstream) {
-      if (!exactKeys(item, ["contract_id", "repository", "branch", "commit", "pull_request", "schema_path", "schema_id", "status"])) {
+      if (!exactKeys(item, ["contract_id", "repository", "branch", "commit", "pull_request", "contract_path", "schema_id", "status"])) {
         issue("upstream entry has missing or unknown fields");
         continue;
       }
