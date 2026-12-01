@@ -4,6 +4,8 @@
 
 Start with the [project README](../README.md) for the current Stage 1 boot evidence, native DAK host application and release boundary. Read [the repository layout](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md), [GitHub governance requirements](GITHUB_GOVERNANCE.md), [pinned dependencies](../DEPENDENCIES.md) and [security policy](../SECURITY.md) before changing repository infrastructure. The [documentation map](INFORMATION_ARCHITECTURE.md) links the full catalogue.
 
+- [Duck OS brand positioning](BRAND_POSITIONING_V1.md) — product naming, public category and kernel/host communication boundaries.
+
 ## Current maturity boundary
 
 The verified kernel milestone is the x86_64 Stage 1 boot path and its host/QEMU checks. The Qt desktop is a host application; Reaper policy descriptors are reference contracts; the browser preview is illustrative. None of these is evidence of a kernel-owned user session or privileged subsystem. For current delivered, partial and pending work, use [Implementation status](IMPLEMENTATION_STATUS.md) and the project [README](../README.md).
