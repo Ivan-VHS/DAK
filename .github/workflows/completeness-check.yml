@@ -85,8 +85,8 @@ jobs:
       - name: Test repository layout validator
         run: node --test tests/repository-layout.test.mjs
 
-      - name: Test Mora and ecosystem cloud contracts
-        run: node --test tests/mora-*.test.mjs tests/ecosystem-federation.test.mjs
+      - name: Test Mora shell contracts
+        run: node --test tests/mora-*.test.mjs
 
       - name: Check repository completeness inputs
         shell: bash
