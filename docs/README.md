@@ -56,4 +56,6 @@ Describe behavior from source, build configuration, schemas, tests and CI. Mark 
 ## Repository structure
 
 - [Repository structure standard](REPOSITORY_STRUCTURE_STANDARD.md) — shared logical architecture and adoption requirements for the Ivan-VHS repositories.
-- [DAK repository profile](REPOSITORY_STRUCTURE_PROFILE.md) — maps the standard to the Reaper-native OS, kernel, desktop and test layout.
+- [DAK repository profile](REPOSITORY_STRUCTURE_PROFILE.md) — actual canonical source paths and subsystem boundaries.
+- [Repository layout and governance v1](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md) — physical tree, source ownership, runtime boundaries and planned subsystem gates.
+- [GitHub governance](GITHUB_GOVERNANCE.md) — desired main-branch rules and remote settings that still require verification. — maps the standard to the Reaper-native OS, kernel, desktop and test layout.
