@@ -9,7 +9,7 @@
       "branch": "feat/spec-conformance-v1-reaper",
       "commit": "f4b1ec0c77b61c8b0012948dee780af719508112",
       "pull_request": 500,
-      "schema_path": "spec/reaper-plan-ir.v1.schema.json",
+      "contract_path": "spec/reaper-plan-ir.v1.schema.json",
       "schema_id": "reaper.plan-ir/v1",
       "status": "candidate"
     },
@@ -19,7 +19,7 @@
       "branch": "feat/spec-conformance-v1-pytyliki",
       "commit": "088212e29b8a01e6e953e5952f3acf4d8ffcb3b9",
       "pull_request": 384,
-      "schema_path": "spec/abi-layout.v1.schema.json",
+      "contract_path": "spec/abi-layout.v1.schema.json",
       "schema_id": "pytyliki.abi-layout/v1",
       "status": "candidate"
     },
@@ -29,7 +29,7 @@
       "branch": "feat/spec-conformance-v1-pytyliki",
       "commit": "088212e29b8a01e6e953e5952f3acf4d8ffcb3b9",
       "pull_request": 384,
-      "schema_path": "spec/targets/x86_64-sysv64-freestanding-noalloc.v1.json",
+      "contract_path": "spec/targets/x86_64-sysv64-freestanding-noalloc.v1.json",
       "schema_id": "pytyliki.target-profile/v1",
       "status": "candidate"
     }
