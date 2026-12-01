@@ -1,0 +1,59 @@
+name: Architecture or feature proposal
+description: Propose a bounded subsystem, contract or developer workflow improvement.
+title: "[Proposal]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Target layer
+      options:
+        - Boot and firmware boundary
+        - Kernel / architecture
+        - Reaper policy and system contracts
+        - HAL / driver boundary
+        - User-space services
+        - Desktop / applications
+        - Build, verification and release
+        - Cross-repository integration
+        - Documentation / governance
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and motivation
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior and ownership
+      description: Separate policy, native mechanism, host tooling and user-space responsibilities.
+    validations:
+      required: true
+  - type: textarea
+    id: contracts
+    attributes:
+      label: Contracts and compatibility
+      description: Describe ABI/schema changes, resource bounds, failure modes and migration impact.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Acceptance evidence
+      description: Name unit/integration/contract tests, CTest, Reaper fixtures or QEMU evidence.
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Engineering constraints
+      options:
+        - label: The proposal does not claim a host prototype is kernel enforcement.
+          required: true
+        - label: The proposal preserves pinned dependencies and third-party licenses.
+          required: true
+        - label: The proposal avoids placeholder directories and unrelated runtime dependencies.
+          required: true
