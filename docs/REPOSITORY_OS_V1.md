@@ -94,6 +94,8 @@ DAK's target is hybrid: ordinary versioned packages for applications and immutab
 
 These are logical ownership boundaries first. They do not imply six running services or kernel components today. The DAK Stage 1 kernel lacks the filesystem, service supervisor and transaction substrate required for the Execution & Recovery path.
 
+The adapter paths in the federation registry are declarative until each companion PR is reviewed and merged. Only then should DAK advance the corresponding exact submodule pins and require those adapter files in its federated checkout. This keeps source provenance and review order explicit.
+
 ## 8. Ownership across repositories
 
 | Project | Repository OS responsibility | Does not own |
