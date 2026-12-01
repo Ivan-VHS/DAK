@@ -34,7 +34,7 @@ Qt 6 Widgets 为可选依赖；未检测到时将跳过桌面目标。
 
 ## 探索 DAK
 
-[系统文档](docs/README.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [架构资料](docs/) · [启动基础](boot/) · [源码联邦清单](federation/repositories.v1.json)
+[系统文档](docs/README.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [架构资料](docs/) · [启动基础](boot/README.md) · [源码联邦清单](federation/repositories.v1.json)
 
 [浏览器参考预览](desktop/demo/index.html)可在本地启动。它用于展示界面概念，并不是内核合成器。
 
