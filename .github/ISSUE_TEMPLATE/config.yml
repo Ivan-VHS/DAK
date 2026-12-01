@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/Ivan-VHS/DAK/security/advisories/new
+    about: Do not publish suspected vulnerabilities in a public issue.
+  - name: Read the contribution and architecture boundaries
+    url: https://github.com/Ivan-VHS/DAK/blob/main/CONTRIBUTING.md
+    about: Check source ownership, runtime boundaries and required verification before proposing a change.

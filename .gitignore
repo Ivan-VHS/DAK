@@ -3,3 +3,19 @@
 /dist/
 *.iso
 *.iso.sha256
+
+# CMake / Ninja host build metadata
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+.ninja_deps
+.ninja_log
+
+# Local editor, OS and temporary files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+*.log

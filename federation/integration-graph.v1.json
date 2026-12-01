@@ -3,7 +3,7 @@
   "version": 1,
   "host": {
     "id": "duckos",
-    "repository": "Ivan-VHS/DuckOS",
+    "repository": "Ivan-VHS/DAK",
     "role": "federation-host-and-operating-system",
     "runtime_boundary": "kernel-and-user-space-separate",
     "kernel_may_load_peer_code": false

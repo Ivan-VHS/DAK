@@ -34,6 +34,8 @@ This map is the canonical navigation graph for DuckOS. It describes the document
 
 ### 3. Engineering and language standards
 
+- [Repository layout and governance v1](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md) — actual source roots, ownership, native/host boundaries and repository acceptance gates.
+- [GitHub governance](GITHUB_GOVERNANCE.md) — branch protection and review configuration requirements.
 - [Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md) — maturity, runtime state, evidence and terminology.
 - [Language quality standard](LANGUAGE_QUALITY.md) — editorial conventions and diagnostic scope.
 - [Ecosystem branch consolidation v1](ECOSYSTEM_BRANCH_CONSOLIDATION_V1.md) — verified five-repository branch inventory, merge dependency graph, mainline rulesets and release-safe execution procedure.

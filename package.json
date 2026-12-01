@@ -6,7 +6,9 @@
   "scripts": {
     "test": "node --test tests/mora-*.test.mjs",
     "validate:ecosystem": "node tools/validate_ecosystem.mjs",
-    "test:ecosystem": "node --test tests/ecosystem-federation.test.mjs"
+    "test:ecosystem": "node --test tests/ecosystem-federation.test.mjs",
+    "validate:layout": "node tools/validate_repository_layout.mjs",
+    "test:layout": "node --test tests/repository-layout.test.mjs"
   },
   "engines": {
     "node": ">=18"

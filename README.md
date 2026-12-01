@@ -34,7 +34,7 @@ The desktop target is optional and is skipped when Qt 6 Widgets is unavailable.
 
 ## Explore DAK
 
-[System documentation](docs/README.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [Architecture and engineering direction](docs/) · [Boot foundation](boot/) · [Federated source map](federation/repositories.v1.json)
+[System documentation](docs/README.md) · [Repository layout and governance](docs/REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md) · [Pinned dependencies](DEPENDENCIES.md) · [Security policy](SECURITY.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [Architecture and engineering direction](docs/) · [Boot foundation](boot/) · [Federated source map](federation/repositories.v1.json)
 
 The [browser reference preview](desktop/demo/index.html) can be launched locally. It illustrates interface concepts; it is not a kernel compositor.
 
@@ -42,4 +42,4 @@ The [browser reference preview](desktop/demo/index.html) can be launched locally
 
 Build the foundation before the spectacle. Keep policy separate from enforcement. Keep the host desktop distinct from the kernel. Make each capability earn its place through an explicit contract and a reproducible check.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. DAK is distributed under the license terms in [LICENSE](LICENSE).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. Security reports use the private route in [SECURITY.md](SECURITY.md); pinned build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md). The repository does not yet contain a root project license; select one before external redistribution.
