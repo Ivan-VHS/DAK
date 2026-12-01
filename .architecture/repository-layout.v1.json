@@ -5,67 +5,578 @@
   "repository": "Ivan-VHS/DAK",
   "profile_version": "1.1.0",
   "entries": [
-    {"id":"project.readme","path":"README.md","kind":"file","layer":"project-identity","owner":"duckos","state":"present","required":true,"purpose":"Project overview, runtime scope and public entry point."},
-    {"id":"project.contributing","path":"CONTRIBUTING.md","kind":"file","layer":"project-identity","owner":"duckos","state":"present","required":true,"purpose":"Contribution boundaries, native build commands and evidence requirements."},
-    {"id":"project.security","path":"SECURITY.md","kind":"file","layer":"project-identity","owner":"duckos","state":"present","required":true,"purpose":"Private vulnerability disclosure and safe research boundary."},
-    {"id":"project.dependencies","path":"DEPENDENCIES.md","kind":"file","layer":"project-identity","owner":"build","state":"present","required":true,"purpose":"Pinned boot inputs, peer commits, host tools and reproducible build rules."},
-    {"id":"project.license","path":"LICENSE","kind":"file","layer":"project-identity","owner":"duckos","state":"planned","required":false,"purpose":"Root project license; requires an explicit maintainer decision before external redistribution."},
-    {"id":"governance.codeowners","path":".github/CODEOWNERS","kind":"file","layer":"github-governance","owner":"governance","state":"present","required":true,"purpose":"Current repository code ownership."},
-    {"id":"governance.pull-request-template","path":".github/PULL_REQUEST_TEMPLATE.md","kind":"file","layer":"github-governance","owner":"governance","state":"present","required":true,"purpose":"OS-specific change, boundary and evidence checklist."},
-    {"id":"governance.issue-config","path":".github/ISSUE_TEMPLATE/config.yml","kind":"file","layer":"github-governance","owner":"governance","state":"present","required":true,"purpose":"Structured issue intake and private security-report route."},
-    {"id":"governance.bug-template","path":".github/ISSUE_TEMPLATE/bug_report.yml","kind":"file","layer":"github-governance","owner":"governance","state":"present","required":true,"purpose":"Reproducible bug reports with revision, platform and evidence."},
-    {"id":"governance.feature-template","path":".github/ISSUE_TEMPLATE/feature_request.yml","kind":"file","layer":"github-governance","owner":"governance","state":"present","required":true,"purpose":"Architecture proposals with ownership, compatibility and acceptance gates."},
-    {"id":"governance.ci","path":".github/workflows/ci.yml","kind":"file","layer":"github-governance","owner":"build","state":"present","required":true,"purpose":"Host tests, Node tests and native CMake/CTest gate."},
-    {"id":"governance.completeness","path":".github/workflows/completeness-check.yml","kind":"file","layer":"github-governance","owner":"build","state":"present","required":true,"purpose":"Repository metadata, schema, documentation and capability checks."},
-    {"id":"governance.release","path":".github/workflows/release-iso.yml","kind":"file","layer":"github-governance","owner":"build","state":"present","required":true,"purpose":"Federated release and image evidence workflow."},
-    {"id":"docs.index","path":"docs/README.md","kind":"file","layer":"documentation","owner":"docs","state":"present","required":true,"purpose":"Canonical documentation navigation."},
-    {"id":"docs.architecture","path":"docs/ARCHITECTURE.md","kind":"file","layer":"documentation","owner":"docs","state":"present","required":true,"purpose":"System layers, ownership and native/host boundaries."},
-    {"id":"docs.foundation","path":"docs/FOUNDATION_ARCHITECTURE.md","kind":"file","layer":"documentation","owner":"docs","state":"present","required":true,"purpose":"Long-term OS architecture and decision gates."},
-    {"id":"docs.implementation-status","path":"docs/IMPLEMENTATION_STATUS.md","kind":"file","layer":"documentation","owner":"docs","state":"present","required":true,"purpose":"Implemented, partial and pending subsystem evidence."},
-    {"id":"docs.implementation-roadmap","path":"docs/IMPLEMENTATION_ROADMAP.md","kind":"file","layer":"documentation","owner":"docs","state":"present","required":true,"purpose":"Dependency-ordered native implementation stages."},
-    {"id":"docs.structure-standard","path":"docs/REPOSITORY_STRUCTURE_STANDARD.md","kind":"file","layer":"documentation","owner":"docs","state":"present","required":true,"purpose":"Shared Ivan-VHS logical repository standard."},
-    {"id":"docs.structure-profile","path":"docs/REPOSITORY_STRUCTURE_PROFILE.md","kind":"file","layer":"documentation","owner":"docs","state":"present","required":true,"purpose":"DAK-specific canonical path mapping."},
-    {"id":"docs.layout-governance","path":"docs/REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md","kind":"file","layer":"documentation","owner":"docs","state":"present","required":true,"purpose":"DuckOS repository layout, governance and source-of-truth contract."},
-    {"id":"boot.iso-builder","path":"boot/build-iso.sh","kind":"file","layer":"boot-and-image","owner":"boot","state":"present","required":true,"purpose":"Pinned Limine BIOS/UEFI Stage 1 image assembly."},
-    {"id":"boot.release-builder","path":"boot/build-release-iso.sh","kind":"file","layer":"boot-and-image","owner":"build","state":"present","required":true,"purpose":"Federated host-workbench validation and release image packaging."},
-    {"id":"boot.qemu-test","path":"boot/test-qemu.sh","kind":"file","layer":"boot-and-image","owner":"verification","state":"present","required":true,"purpose":"Bounded QEMU BIOS/UEFI serial-marker verification."},
-    {"id":"boot.toolchain-lock","path":"boot/limine-toolchain.lock","kind":"file","layer":"boot-and-image","owner":"boot","state":"present","required":true,"purpose":"Limine binary hash and protocol/header revision pins."},
-    {"id":"kernel.entry","path":"kernel/boot/entry.c","kind":"file","layer":"native-kernel","owner":"kernel","state":"partial","required":true,"purpose":"Freestanding x86_64 firmware handoff, early diagnostics and bootstrap initialization."},
-    {"id":"kernel.linker","path":"kernel/linker.ld","kind":"file","layer":"native-kernel","owner":"kernel","state":"present","required":true,"purpose":"ELF64 x86_64 image layout and Limine request section placement."},
-    {"id":"kernel.arch-x86_64","path":"kernel/arch/x86_64","kind":"directory","layer":"native-kernel","owner":"kernel","state":"partial","required":true,"purpose":"Owned x86_64 GDT, IDT, exception and assembly entry primitives."},
-    {"id":"foundation.boot-info","path":"foundation/boot_info.c","kind":"file","layer":"native-foundation","owner":"kernel","state":"present","required":true,"purpose":"Host-tested Boot Info v1 validation."},
-    {"id":"foundation.frame-allocator","path":"foundation/frame_allocator.c","kind":"file","layer":"native-foundation","owner":"kernel","state":"partial","required":true,"purpose":"Monotonic early 4 KiB physical-frame allocation; no free/reclaim path."},
-    {"id":"foundation.invariants","path":"kernel/core/invariants.c","kind":"file","layer":"native-foundation","owner":"kernel","state":"present","required":true,"purpose":"Freestanding invariant helpers with host CTest coverage."},
-    {"id":"reaper.policy-root","path":"duckos","kind":"directory","layer":"reaper-policy","owner":"reaper","state":"partial","required":true,"purpose":"Canonical Reaper system policy and service contract source tree."},
-    {"id":"reaper.contract-tests","path":"contract_tests.rpr","kind":"file","layer":"reaper-policy","owner":"reaper","state":"present","required":true,"purpose":"Root Reaper contract test suite."},
-    {"id":"reaper.core-mvp-tests","path":"core_mvp_tests.rpr","kind":"file","layer":"reaper-policy","owner":"reaper","state":"present","required":true,"purpose":"Core subsystem policy conformance fixtures."},
-    {"id":"reaper.platform-tests","path":"system_platform_tests.rpr","kind":"file","layer":"reaper-policy","owner":"reaper","state":"present","required":true,"purpose":"System platform contract fixtures."},
-    {"id":"desktop.native-host","path":"mora/native/main.cpp","kind":"file","layer":"host-desktop","owner":"mora","state":"present","required":true,"purpose":"Qt host-native desktop entry; not a kernel-owned compositor."},
-    {"id":"desktop.catalogue","path":"mora/apps.json","kind":"file","layer":"host-desktop","owner":"mora","state":"present","required":true,"purpose":"Local host application catalogue; command strings are not executed implicitly."},
-    {"id":"desktop.browser-reference","path":"desktop/demo/index.html","kind":"file","layer":"host-desktop","owner":"mora","state":"present","required":true,"purpose":"Browser reference prototype, explicitly separate from native desktop and kernel."},
-    {"id":"federation.submodules","path":".gitmodules","kind":"file","layer":"ecosystem-federation","owner":"federation","state":"present","required":true,"purpose":"Independent Reaper, Pytyliki, OPlague and VentuSample Git submodule declarations."},
-    {"id":"federation.registry","path":"federation/repositories.v1.json","kind":"file","layer":"ecosystem-federation","owner":"federation","state":"present","required":true,"purpose":"Exact peer commit, license, owner and runtime-boundary registry."},
-    {"id":"federation.graph","path":"federation/integration-graph.v1.json","kind":"file","layer":"ecosystem-federation","owner":"federation","state":"present","required":true,"purpose":"Versioned producer/consumer edges and actual integration maturity."},
-    {"id":"build.cmake","path":"CMakeLists.txt","kind":"file","layer":"build-and-tooling","owner":"build","state":"present","required":true,"purpose":"C11 host contracts, ISO targets and optional C++17/Qt host shell."},
-    {"id":"build.package","path":"package.json","kind":"file","layer":"build-and-tooling","owner":"build","state":"present","required":true,"purpose":"Node test and ecosystem validation entry points."},
-    {"id":"build.ecosystem-validator","path":"tools/validate_ecosystem.mjs","kind":"file","layer":"build-and-tooling","owner":"build","state":"present","required":true,"purpose":"Read-only source-pin, license and interface federation validation."},
-    {"id":"verification.tests","path":"tests","kind":"directory","layer":"verification","owner":"verification","state":"present","required":true,"purpose":"C, Node and repository contract tests."},
-    {"id":"verification.schemas","path":"schemas","kind":"directory","layer":"verification","owner":"verification","state":"present","required":true,"purpose":"Versioned boot, device, app and federation schemas."},
-    {"id":"verification.capability-profile","path":".architecture/system-capabilities.v1.json","kind":"file","layer":"verification","owner":"architecture","state":"present","required":true,"purpose":"Machine-readable capability and maturity profile."},
-    {"id":"verification.evolution-profile","path":"engineering-evolution.v1.json","kind":"file","layer":"verification","owner":"architecture","state":"present","required":true,"purpose":"Engineering completeness and evolution acceptance contract."},
-    {"id":"third-party.limine-protocol","path":"third_party/limine-protocol/limine.h","kind":"file","layer":"third-party","owner":"external-input","state":"present","required":true,"purpose":"Pinned protocol declaration with upstream 0BSD attribution."}
+    {
+      "id": "project.readme",
+      "path": "README.md",
+      "kind": "file",
+      "layer": "project-identity",
+      "owner": "duckos",
+      "state": "present",
+      "required": true,
+      "purpose": "Project overview, runtime scope and public entry point."
+    },
+    {
+      "id": "project.contributing",
+      "path": "CONTRIBUTING.md",
+      "kind": "file",
+      "layer": "project-identity",
+      "owner": "duckos",
+      "state": "present",
+      "required": true,
+      "purpose": "Contribution boundaries, native build commands and evidence requirements."
+    },
+    {
+      "id": "project.security",
+      "path": "SECURITY.md",
+      "kind": "file",
+      "layer": "project-identity",
+      "owner": "duckos",
+      "state": "present",
+      "required": true,
+      "purpose": "Private vulnerability disclosure and safe research boundary."
+    },
+    {
+      "id": "project.dependencies",
+      "path": "DEPENDENCIES.md",
+      "kind": "file",
+      "layer": "project-identity",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Pinned boot inputs, peer commits, host tools and reproducible build rules."
+    },
+    {
+      "id": "governance.codeowners",
+      "path": ".github/CODEOWNERS",
+      "kind": "file",
+      "layer": "github-governance",
+      "owner": "governance",
+      "state": "present",
+      "required": true,
+      "purpose": "Current repository code ownership."
+    },
+    {
+      "id": "governance.pull-request-template",
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "kind": "file",
+      "layer": "github-governance",
+      "owner": "governance",
+      "state": "present",
+      "required": true,
+      "purpose": "OS-specific change, boundary and evidence checklist."
+    },
+    {
+      "id": "governance.issue-config",
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "kind": "file",
+      "layer": "github-governance",
+      "owner": "governance",
+      "state": "present",
+      "required": true,
+      "purpose": "Structured issue intake and private security-report route."
+    },
+    {
+      "id": "governance.bug-template",
+      "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "kind": "file",
+      "layer": "github-governance",
+      "owner": "governance",
+      "state": "present",
+      "required": true,
+      "purpose": "Reproducible bug reports with revision, platform and evidence."
+    },
+    {
+      "id": "governance.feature-template",
+      "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "kind": "file",
+      "layer": "github-governance",
+      "owner": "governance",
+      "state": "present",
+      "required": true,
+      "purpose": "Architecture proposals with ownership, compatibility and acceptance gates."
+    },
+    {
+      "id": "governance.ci",
+      "path": ".github/workflows/ci.yml",
+      "kind": "file",
+      "layer": "github-governance",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Host tests, Node tests and native CMake/CTest gate."
+    },
+    {
+      "id": "governance.completeness",
+      "path": ".github/workflows/completeness-check.yml",
+      "kind": "file",
+      "layer": "github-governance",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Repository metadata, schema, documentation and capability checks."
+    },
+    {
+      "id": "governance.release",
+      "path": ".github/workflows/release-iso.yml",
+      "kind": "file",
+      "layer": "github-governance",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Federated release and image evidence workflow."
+    },
+    {
+      "id": "docs.index",
+      "path": "docs/README.md",
+      "kind": "file",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "Canonical documentation navigation."
+    },
+    {
+      "id": "docs.architecture",
+      "path": "docs/ARCHITECTURE.md",
+      "kind": "file",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "System layers, ownership and native/host boundaries."
+    },
+    {
+      "id": "docs.foundation",
+      "path": "docs/FOUNDATION_ARCHITECTURE.md",
+      "kind": "file",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "Long-term OS architecture and decision gates."
+    },
+    {
+      "id": "docs.implementation-status",
+      "path": "docs/IMPLEMENTATION_STATUS.md",
+      "kind": "file",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "Implemented, partial and pending subsystem evidence."
+    },
+    {
+      "id": "docs.implementation-roadmap",
+      "path": "docs/IMPLEMENTATION_ROADMAP.md",
+      "kind": "file",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "Dependency-ordered native implementation stages."
+    },
+    {
+      "id": "docs.structure-standard",
+      "path": "docs/REPOSITORY_STRUCTURE_STANDARD.md",
+      "kind": "file",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "Shared Ivan-VHS logical repository standard."
+    },
+    {
+      "id": "docs.structure-profile",
+      "path": "docs/REPOSITORY_STRUCTURE_PROFILE.md",
+      "kind": "file",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "DAK-specific canonical path mapping."
+    },
+    {
+      "id": "docs.layout-governance",
+      "path": "docs/REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md",
+      "kind": "file",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "DuckOS repository layout, governance and source-of-truth contract."
+    },
+    {
+      "id": "boot.iso-builder",
+      "path": "boot/build-iso.sh",
+      "kind": "file",
+      "layer": "boot-and-image",
+      "owner": "boot",
+      "state": "present",
+      "required": true,
+      "purpose": "Pinned Limine BIOS/UEFI Stage 1 image assembly."
+    },
+    {
+      "id": "boot.release-builder",
+      "path": "boot/build-release-iso.sh",
+      "kind": "file",
+      "layer": "boot-and-image",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Federated host-workbench validation and release image packaging."
+    },
+    {
+      "id": "boot.qemu-test",
+      "path": "boot/test-qemu.sh",
+      "kind": "file",
+      "layer": "boot-and-image",
+      "owner": "verification",
+      "state": "present",
+      "required": true,
+      "purpose": "Bounded QEMU BIOS/UEFI serial-marker verification."
+    },
+    {
+      "id": "boot.toolchain-lock",
+      "path": "boot/limine-toolchain.lock",
+      "kind": "file",
+      "layer": "boot-and-image",
+      "owner": "boot",
+      "state": "present",
+      "required": true,
+      "purpose": "Limine binary hash and protocol/header revision pins."
+    },
+    {
+      "id": "kernel.entry",
+      "path": "kernel/boot/entry.c",
+      "kind": "file",
+      "layer": "native-kernel",
+      "owner": "kernel",
+      "state": "partial",
+      "required": true,
+      "purpose": "Freestanding x86_64 firmware handoff, early diagnostics and bootstrap initialization."
+    },
+    {
+      "id": "kernel.linker",
+      "path": "kernel/linker.ld",
+      "kind": "file",
+      "layer": "native-kernel",
+      "owner": "kernel",
+      "state": "present",
+      "required": true,
+      "purpose": "ELF64 x86_64 image layout and Limine request section placement."
+    },
+    {
+      "id": "kernel.arch-x86_64",
+      "path": "kernel/arch/x86_64",
+      "kind": "directory",
+      "layer": "native-kernel",
+      "owner": "kernel",
+      "state": "partial",
+      "required": true,
+      "purpose": "Owned x86_64 GDT, IDT, exception and assembly entry primitives."
+    },
+    {
+      "id": "foundation.boot-info",
+      "path": "foundation/boot_info.c",
+      "kind": "file",
+      "layer": "native-foundation",
+      "owner": "kernel",
+      "state": "present",
+      "required": true,
+      "purpose": "Host-tested Boot Info v1 validation."
+    },
+    {
+      "id": "foundation.frame-allocator",
+      "path": "foundation/frame_allocator.c",
+      "kind": "file",
+      "layer": "native-foundation",
+      "owner": "kernel",
+      "state": "partial",
+      "required": true,
+      "purpose": "Monotonic early 4 KiB physical-frame allocation; no free/reclaim path."
+    },
+    {
+      "id": "foundation.invariants",
+      "path": "kernel/core/invariants.c",
+      "kind": "file",
+      "layer": "native-foundation",
+      "owner": "kernel",
+      "state": "present",
+      "required": true,
+      "purpose": "Freestanding invariant helpers with host CTest coverage."
+    },
+    {
+      "id": "reaper.policy-root",
+      "path": "duckos",
+      "kind": "directory",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "partial",
+      "required": true,
+      "purpose": "Canonical Reaper system policy and service contract source tree."
+    },
+    {
+      "id": "reaper.contract-tests",
+      "path": "contract_tests.rpr",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Root Reaper contract test suite."
+    },
+    {
+      "id": "reaper.core-mvp-tests",
+      "path": "core_mvp_tests.rpr",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Core subsystem policy conformance fixtures."
+    },
+    {
+      "id": "reaper.platform-tests",
+      "path": "system_platform_tests.rpr",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "System platform contract fixtures."
+    },
+    {
+      "id": "desktop.native-host",
+      "path": "mora/native/main.cpp",
+      "kind": "file",
+      "layer": "host-desktop",
+      "owner": "mora",
+      "state": "present",
+      "required": true,
+      "purpose": "Qt host-native desktop entry; not a kernel-owned compositor."
+    },
+    {
+      "id": "desktop.catalogue",
+      "path": "mora/apps.json",
+      "kind": "file",
+      "layer": "host-desktop",
+      "owner": "mora",
+      "state": "present",
+      "required": true,
+      "purpose": "Local host application catalogue; command strings are not executed implicitly."
+    },
+    {
+      "id": "desktop.browser-reference",
+      "path": "desktop/demo/index.html",
+      "kind": "file",
+      "layer": "host-desktop",
+      "owner": "mora",
+      "state": "present",
+      "required": true,
+      "purpose": "Browser reference prototype, explicitly separate from native desktop and kernel."
+    },
+    {
+      "id": "federation.submodules",
+      "path": ".gitmodules",
+      "kind": "file",
+      "layer": "ecosystem-federation",
+      "owner": "federation",
+      "state": "present",
+      "required": true,
+      "purpose": "Independent Reaper, Pytyliki, OPlague and VentuSample Git submodule declarations."
+    },
+    {
+      "id": "federation.registry",
+      "path": "federation/repositories.v1.json",
+      "kind": "file",
+      "layer": "ecosystem-federation",
+      "owner": "federation",
+      "state": "present",
+      "required": true,
+      "purpose": "Exact peer commit, license, owner and runtime-boundary registry."
+    },
+    {
+      "id": "federation.graph",
+      "path": "federation/integration-graph.v1.json",
+      "kind": "file",
+      "layer": "ecosystem-federation",
+      "owner": "federation",
+      "state": "present",
+      "required": true,
+      "purpose": "Versioned producer/consumer edges and actual integration maturity."
+    },
+    {
+      "id": "build.cmake",
+      "path": "CMakeLists.txt",
+      "kind": "file",
+      "layer": "build-and-tooling",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "C11 host contracts, ISO targets and optional C++17/Qt host shell."
+    },
+    {
+      "id": "build.package",
+      "path": "package.json",
+      "kind": "file",
+      "layer": "build-and-tooling",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Node test and ecosystem validation entry points."
+    },
+    {
+      "id": "build.ecosystem-validator",
+      "path": "tools/validate_ecosystem.mjs",
+      "kind": "file",
+      "layer": "build-and-tooling",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Read-only source-pin, license and interface federation validation."
+    },
+    {
+      "id": "verification.tests",
+      "path": "tests",
+      "kind": "directory",
+      "layer": "verification",
+      "owner": "verification",
+      "state": "present",
+      "required": true,
+      "purpose": "C, Node and repository contract tests."
+    },
+    {
+      "id": "verification.schemas",
+      "path": "schemas",
+      "kind": "directory",
+      "layer": "verification",
+      "owner": "verification",
+      "state": "present",
+      "required": true,
+      "purpose": "Versioned boot, device, app and federation schemas."
+    },
+    {
+      "id": "verification.capability-profile",
+      "path": ".architecture/system-capabilities.v1.json",
+      "kind": "file",
+      "layer": "verification",
+      "owner": "architecture",
+      "state": "present",
+      "required": true,
+      "purpose": "Machine-readable capability and maturity profile."
+    },
+    {
+      "id": "verification.evolution-profile",
+      "path": "engineering-evolution.v1.json",
+      "kind": "file",
+      "layer": "verification",
+      "owner": "architecture",
+      "state": "present",
+      "required": true,
+      "purpose": "Engineering completeness and evolution acceptance contract."
+    },
+    {
+      "id": "third-party.limine-protocol",
+      "path": "third_party/limine-protocol/limine.h",
+      "kind": "file",
+      "layer": "third-party",
+      "owner": "external-input",
+      "state": "present",
+      "required": true,
+      "purpose": "Pinned protocol declaration with upstream 0BSD attribution."
+    }
   ],
   "planned_subsystems": [
-    {"id":"kernel.virtual-memory","layer":"native-kernel","status":"planned","blocked_by":["page-tables","physical-frame-reclaim"],"acceptance":"Host-tested address-space/page-table invariants plus QEMU mapping and permission-fault evidence."},
-    {"id":"kernel.process-and-syscall","layer":"native-kernel","status":"planned","blocked_by":["virtual-memory","context-switching","syscall-abi"],"acceptance":"Ring 3 entry/return, isolated address spaces and invalid-syscall denial tests."},
-    {"id":"kernel.scheduler-runtime","layer":"native-kernel","status":"planned","blocked_by":["interrupt-routing","timer-source","context-switching"],"acceptance":"Preemptive scheduling, bounded latency and deterministic stress evidence in QEMU."},
-    {"id":"kernel.vfs-and-storage","layer":"system-services","status":"planned","blocked_by":["process-and-syscall","block-device-driver","persistent-memory-model"],"acceptance":"Read-only filesystem fixture, transactional write/rollback tests and corruption recovery."},
-    {"id":"kernel.driver-runtime","layer":"hal-and-drivers","status":"planned","blocked_by":["device-enumeration","dma-contract","capability-enforcement","signature-verifier"],"acceptance":"Mock driver lifecycle, resource conflict tests, signature verification and isolated load denial."},
-    {"id":"kernel.network-stack","layer":"system-services","status":"planned","blocked_by":["process-and-syscall","network-device-driver","bounded-ipc"],"acceptance":"Loopback protocol tests and bounded, capability-gated network service."},
-    {"id":"kernel.user-session","layer":"userland-and-desktop","status":"planned","blocked_by":["process-and-syscall","vfs-and-storage","service-supervisor","native-input","compositor"],"acceptance":"Kernel-launched init, isolated user process, input-to-compositor path and clean shutdown."}
+    {
+      "id": "kernel.virtual-memory",
+      "layer": "native-kernel",
+      "status": "planned",
+      "blocked_by": [
+        "page-tables",
+        "physical-frame-reclaim"
+      ],
+      "acceptance": "Host-tested address-space/page-table invariants plus QEMU mapping and permission-fault evidence."
+    },
+    {
+      "id": "kernel.process-and-syscall",
+      "layer": "native-kernel",
+      "status": "planned",
+      "blocked_by": [
+        "virtual-memory",
+        "context-switching",
+        "syscall-abi"
+      ],
+      "acceptance": "Ring 3 entry/return, isolated address spaces and invalid-syscall denial tests."
+    },
+    {
+      "id": "kernel.scheduler-runtime",
+      "layer": "native-kernel",
+      "status": "planned",
+      "blocked_by": [
+        "interrupt-routing",
+        "timer-source",
+        "context-switching"
+      ],
+      "acceptance": "Preemptive scheduling, bounded latency and deterministic stress evidence in QEMU."
+    },
+    {
+      "id": "kernel.vfs-and-storage",
+      "layer": "system-services",
+      "status": "planned",
+      "blocked_by": [
+        "process-and-syscall",
+        "block-device-driver",
+        "persistent-memory-model"
+      ],
+      "acceptance": "Read-only filesystem fixture, transactional write/rollback tests and corruption recovery."
+    },
+    {
+      "id": "kernel.driver-runtime",
+      "layer": "hal-and-drivers",
+      "status": "planned",
+      "blocked_by": [
+        "device-enumeration",
+        "dma-contract",
+        "capability-enforcement",
+        "signature-verifier"
+      ],
+      "acceptance": "Mock driver lifecycle, resource conflict tests, signature verification and isolated load denial."
+    },
+    {
+      "id": "kernel.network-stack",
+      "layer": "system-services",
+      "status": "planned",
+      "blocked_by": [
+        "process-and-syscall",
+        "network-device-driver",
+        "bounded-ipc"
+      ],
+      "acceptance": "Loopback protocol tests and bounded, capability-gated network service."
+    },
+    {
+      "id": "kernel.user-session",
+      "layer": "userland-and-desktop",
+      "status": "planned",
+      "blocked_by": [
+        "process-and-syscall",
+        "vfs-and-storage",
+        "service-supervisor",
+        "native-input",
+        "compositor"
+      ],
+      "acceptance": "Kernel-launched init, isolated user process, input-to-compositor path and clean shutdown."
+    }
   ],
   "known_gaps": [
-    {"id":"governance.root-license","status":"owner-decision-required","description":"No root LICENSE file exists. The maintainer must select and add a project license before external redistribution."},
-    {"id":"governance.remote-branch-rules","status":"remote-settings-unverified","description":"Branch protection, required approvals, signed commits and required CI checks are GitHub settings and cannot be proven by tracked files alone."}
+    {
+      "id": "governance.root-license",
+      "status": "owner-decision-required",
+      "description": "No root LICENSE file exists. The maintainer must select and add a project license before external redistribution."
+    },
+    {
+      "id": "governance.remote-branch-rules",
+      "status": "remote-settings-unverified",
+      "description": "Branch protection, required approvals, signed commits and required CI checks are GitHub settings and cannot be proven by tracked files alone."
+    }
   ]
 }
