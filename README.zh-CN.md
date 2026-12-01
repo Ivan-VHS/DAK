@@ -8,6 +8,20 @@ DAK 是一个以 Reaper 为核心的操作系统工程项目，探索如何将�
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
+## 实现状态与证据
+
+目前已验证的内核范围是 x86_64 Stage 1 启动路径：验证 Limine 引导交接和 Boot Info v1、安装 CPU 异常向量 0–31 的 IDT 条目、使用单调分配器分配 4 KiB 物理帧，并通过 QEMU BIOS/UEFI 启动检查。这是启动基础，并非可供使用的内核会话。
+
+基于 Qt 6 Widgets 的桌面端是运行在当前宿主操作系统中的原生应用；Stage 1 内核尚不能启动它。Reaper 策略契约属于参考层，尚未由内核强制执行。浏览器预览仅用于展示界面概念，并不是内核合成器。
+
+| 领域 | 状态 | 边界 |
+|---|---|---|
+| x86_64 Stage 1 启动、Boot Info 验证、异常 IDT 和初始物理帧分配 | `DONE` | 仅在声明的 QEMU BIOS/UEFI 配置中验证；不代表通过物理硬件认证 |
+| Qt 6 宿主桌面、Reaper 策略契约和联邦工具链 | `PARTIAL` | 宿主/参考层，不是内核拥有的用户会话，也不是内核原生策略执行 |
+| 进程隔离、调度器、syscall ABI、页表、文件系统、驱动加载、网络和持久用户会话 | `MISSING` | 当前内核阶段尚未提供 |
+
+`DONE` 要求已有交付代码及相关验证。`PARTIAL` 表示仅交付了明确限定的部分。`STUB` 表示占位实现，`MISSING` 表示仓库中不存在，`DEPRECATED` 表示已被替代。详见[实现状态](docs/IMPLEMENTATION_STATUS.md)、[启动镜像说明](docs/BOOTABLE_IMAGE.md)和[固定依赖](DEPENDENCIES.md)。
+
 ## 分层构建系统
 
 - **真实的启动基础。** x86_64 Stage 1 路径验证 Limine 固件交接与 Boot Info v1，分配早期 4 KiB 内存帧，并完成当前启动阶段。该路径通过 QEMU BIOS 与 UEFI 配置进行验证。
