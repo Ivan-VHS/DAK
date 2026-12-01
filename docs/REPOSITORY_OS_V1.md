@@ -54,7 +54,7 @@ Repository OS uses SHA-256 for byte identity and RFC 8785 JSON Canonicalization 
 
 A detached signature covers the contract ID, repository ID, snapshot ID, generation, content_hash, metadata_hash and validity interval. This avoids circular hashing. Recomputing hashes establishes integrity; verifying a signature against an explicitly trusted, valid and non-revoked key establishes authenticity under that trust policy. Neither proves that software is safe.
 
-Snapshots and referenced artifacts are immutable after publication. Content-addressed storage may deduplicate identical blobs, but it may not mutate a published object. A parent link is history, not a trust shortcut: every child passes its own verification policy.
+Snapshot identity is stable and independent of channel pointers: it is derived from a domain-separated canonical descriptor containing repository ID, generation, content_hash and metadata_hash. Snapshots and referenced artifacts are immutable after publication. Content-addressed storage may deduplicate identical blobs, but it may not mutate a published object. A parent link is history, not a trust shortcut: every child passes its own verification policy.
 
 ## 5. APT reference driver v1
 
@@ -83,7 +83,18 @@ A channel pointer is a separate versioned object with compare-and-swap generatio
 
 DAK's target is hybrid: ordinary versioned packages for applications and immutable system images/snapshots for the kernel and base system. Activation must be a recoverable transaction with a known-good boot target and post-activation health gate. This depends on filesystem, boot-slot, service and package-manager capabilities not provided by the current Stage 1 kernel.
 
-## 7. Ownership across repositories
+## 7. Six Repository OS subsystems
+
+1. Repository Kernel — canonical entity identity, schema/version registry, relation vocabulary and legal lifecycle transitions. It owns the ontology, not package execution.
+2. Knowledge Engine — provenance graph, evidence index, history, snapshot lineage, deterministic diffs and cross-source claim resolution.
+3. Infrastructure Engine — Git adapters, package-repository drivers, index readers, artifact stores, mirrors and transport boundaries.
+4. Verification Engine — bounded parsing, digest/signature/freshness checks, dependency and conflict analysis, ABI/license/policy compatibility and negative evidence.
+5. Execution & Recovery — separately authorized staging/publication transactions, compare-and-swap channel promotion, system snapshot activation, health gates and rollback records.
+6. Universe Engine — cross-repository dependency and contract compatibility, build/source lineage, schema/API/ABI drift and ecosystem-wide impact analysis.
+
+These are logical ownership boundaries first. They do not imply six running services or kernel components today. The DAK Stage 1 kernel lacks the filesystem, service supervisor and transaction substrate required for the Execution & Recovery path.
+
+## 8. Ownership across repositories
 
 | Project | Repository OS responsibility | Does not own |
 |---|---|---|
@@ -95,7 +106,7 @@ DAK's target is hybrid: ordinary versioned packages for applications and immutab
 
 Kaskad remains outside this software lifecycle federation: its project contract defines an independent mathematical research corpus, not an OS or software-product runtime.
 
-## 8. Non-negotiable invariants
+## 9. Non-negotiable invariants
 
 - Engineering and Package Repositories remain distinct entity types.
 - All external input is untrusted until parsed, bounded and validated.
@@ -108,7 +119,7 @@ Kaskad remains outside this software lifecycle federation: its project contract 
 - Rollback is preflighted against target ABI, dependencies, data migration and bootability.
 - A source checkout, schema test or signed artifact alone is not proof of a working OS integration.
 
-## 9. Implementation gates
+## 10. Implementation gates
 
 1. Foundation: freeze ontology, record schema, canonicalization and evidence semantics.
 2. Pytyliki: bounded repository scanners, APT/YUM/custom metadata adapters, digest/signature verification, dependency graph and immutable local snapshot comparison.
