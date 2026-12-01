@@ -2,12 +2,18 @@
 
 DAK is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
 
+## Language and architecture boundary
+
+- Reaper is the canonical language for DAK policy, service contracts, system configuration, user-space behavior, desktop/session logic, applications and orchestration.
+- Pytyliki is the only language/toolchain for native boot, kernel, memory, processor, driver, device, interrupt, storage, network and other hardware-facing mechanisms.
+- New executable DAK product logic and canonical tests must use Reaper or Pytyliki only. Do not add new Python, C/C++, Rust, JavaScript/TypeScript, HTML-based application logic, Lua, Java, Go, PowerShell or shell-program implementations.
+- Existing C/C++ boot and hardware sources, Python/JavaScript tooling and other non-target components are bootstrap/compatibility sources only. Keep them until an equivalent Reaper/Pytyliki replacement is built and passes parity checks; do not add new features to them except narrowly scoped bootstrap maintenance required to keep migration possible.
+- A source file is not migrated by changing its extension or adding a contract stub. The replacement must compile or execute in its target toolchain and preserve documented behavior, interfaces, safety and error handling.
+- Declarative workflow/build configuration, JSON schemas/data and documentation remain data/configuration. Do not hide third-language programs inside workflow steps or build scripts.
+- Reaper policy must never bypass Pytyliki native capability enforcement. Reaper describes the typed request and admission decision; Pytyliki implements the authorized mechanism.
+
 ## Code and architecture
 
-- Reaper is the canonical native language for new DAK system behavior, system contracts, examples and system-level tests. Prefer executable Reaper modules over HTML-style mockups or parallel implementations.
-- Do not introduce Python implementations or Python test runners for DAK OS behavior. Existing Python-based repository governance, metadata validation and non-system host tooling may remain where they are the established implementation and are not substitutes for Reaper system code.
-- Retain existing C/C++ only where a documented boot, compiler, hardware, toolchain or ABI boundary currently requires it; do not make C/C++ the default for new system features. A Reaper replacement must preserve the versioned binary and hardware contracts.
-- For remaining host tooling, follow the surrounding module's language and conventions.
 - Use names that communicate responsibility. Keep functions cohesive and control flow direct.
 - Add an abstraction when it represents a real boundary or removes meaningful duplication, not to make the architecture look larger.
 - Keep comments for invariants, hardware constraints, failure handling and decisions that are not obvious from the code.
@@ -33,6 +39,7 @@ DAK is built in small, verifiable layers. Keep the implementation understandable
 - Distinguish implemented, experimental, host-dependent, simulated and planned functionality in documentation.
 - Record the exact command and result when a capability claim depends on a local or CI run.
 - Keep generated images, manifests and reports reproducible where practical; verify hashes before trusting transported build inputs.
+- During migration, compare Reaper/Pytyliki replacements against the legacy baseline. Legacy-only tests are not migration evidence.
 
 ## Changes and review
 
