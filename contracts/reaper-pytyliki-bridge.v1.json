@@ -1,0 +1,68 @@
+{
+  "schema": "dak.reaper-pytyliki-bridge/v1",
+  "version": 1,
+  "status": "contract_only",
+  "target": {
+    "profile": "x86_64-sysv64-lp64",
+    "byte_order": "little",
+    "execution": "freestanding",
+    "no_alloc": true
+  },
+  "upstream_contracts": {
+    "reaper_plan_ir": {
+      "repository": "Ivan-VHS/Reaper",
+      "schema": "reaper.plan-ir/v1",
+      "authority": "policy-dependency-state-transition-compatibility"
+    },
+    "pytyliki_layout": {
+      "repository": "Ivan-VHS/Pytyliki",
+      "schema": "pytyliki.layout-contract/v1",
+      "profile": "pytyliki.kremniy/v1",
+      "authority": "bounded-native-layout-and-target-validation"
+    }
+  },
+  "dak_authority": {
+    "privileged_execution": true,
+    "memory_mapping": true,
+    "mmio": true,
+    "dma": true,
+    "irq_dispatch": true,
+    "driver_lifecycle": true
+  },
+  "rules": {
+    "validation_executes_plan": false,
+    "validation_touches_hardware": false,
+    "implicit_address_domain_casts": false,
+    "unknown_versions_fail_closed": true,
+    "capabilities_revalidated_at_execution": true
+  },
+  "repository_os_evidence": {
+    "lifecycle": [
+      "specification_only",
+      "contract_only",
+      "source_generated",
+      "compiled",
+      "tested",
+      "installable",
+      "released"
+    ],
+    "required_provenance": [
+      "upstream_commit",
+      "contract_version",
+      "target_profile",
+      "fixture_manifest_digest",
+      "ci_run",
+      "toolchain_identity",
+      "artifact_digest"
+    ],
+    "artifact_digest_required_when": "artifact_exists"
+  },
+  "unimplemented_gates": [
+    "reaper_plan_ir_source_producer",
+    "reaper_native_plan_ir_validator",
+    "pytyliki_ptl_lexer_parser",
+    "pytyliki_layout_expression_evaluator",
+    "pytyliki_elf64_object_emitter",
+    "dak_end_to_end_adapter_fixture"
+  ]
+}
