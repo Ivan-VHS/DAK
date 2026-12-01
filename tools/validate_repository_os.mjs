@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -95,8 +95,17 @@ export function validateRepositoryOs(root = ROOT) {
       add(peer.id + ": adapter document/schema paths differ from the canonical map");
     }
     if (peer.adapter_document !== undefined && peer.adapter_schema !== undefined) {
-      try { safeFile(root, peer.adapter_document); safeFile(root, peer.adapter_schema); }
-      catch (error) { add(peer.id + ": " + error.message); }
+      try {
+        safeFile(root, peer.adapter_document);
+        safeFile(root, peer.adapter_schema);
+        const adapterSchema = readJson(root, peer.adapter_schema);
+        if (typeof adapterSchema.$schema !== "string" || typeof adapterSchema.$id !== "string") {
+          add(peer.id + ": adapter schema must declare a dialect and stable schema ID");
+        }
+        checkLocalRefs(adapterSchema, peer.id + " adapter schema", errors);
+      } catch (error) {
+        add(peer.id + ": " + error.message);
+      }
     }
   }
 
