@@ -41,6 +41,18 @@ jobs:
           python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/ai/neural_service.rpr" | tee neural-service.txt
           grep -qx "DAK_REAPER_NEURAL_SERVICE:PASS" neural-service.txt
           python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/services/ipc_contract.rpr"
+      - name: Run GENREFLOW MIDI admission with tree-walk engine
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper"
+          python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/audio/genreflow_tests.rpr" | tee genreflow-treewalk.txt
+          grep -qx "DAK_GENREFLOW_MIDI_ADMISSION:PASS" genreflow-treewalk.txt
+      - name: Run GENREFLOW MIDI admission with VM engine
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper"
+          python -m reaper --engine vm "$GITHUB_WORKSPACE/DuckOS/duckos/audio/genreflow_tests.rpr" | tee genreflow-vm.txt
+          grep -qx "DAK_GENREFLOW_MIDI_ADMISSION:PASS" genreflow-vm.txt
       - name: Run Reaper boot-info v1 contract with tree-walk engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/kernel/boot_info_contract.rpr"
 
