@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/toolchain-conformance.v1.schema.json",
+  "title": "DuckOS toolchain conformance adoption v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "adoption_status",
+    "candidate_upstream",
+    "baseline_target",
+    "abi_boundary",
+    "authority",
+    "repository_os"
+  ],
+  "properties": {
+    "schema": {"const": "duckos.toolchain-conformance.v1"},
+    "version": {"const": "1.0.0"},
+    "adoption_status": {"enum": ["candidate-upstream-pull-requests", "adopted"]},
+    "candidate_upstream": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["contract_id", "repository", "branch", "commit", "pull_request", "schema_path", "schema_id", "status"],
+        "properties": {
+          "contract_id": {"type": "string", "minLength": 1},
+          "repository": {"enum": ["Ivan-VHS/Reaper", "Ivan-VHS/Pytyliki"]},
+          "branch": {"type": "string", "minLength": 1},
+          "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+          "pull_request": {"type": "integer", "minimum": 1},
+          "schema_path": {"type": "string", "minLength": 1},
+          "schema_id": {"type": "string", "minLength": 1},
+          "status": {"enum": ["candidate", "adopted"]}
+        }
+      }
+    },
+    "baseline_target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_id", "architecture", "data_model", "endianness", "calling_convention", "object_format", "execution_model", "allocator", "red_zone_bytes"],
+      "properties": {
+        "profile_id": {"const": "x86_64-sysv64-freestanding-noalloc"},
+        "architecture": {"const": "x86_64"},
+        "data_model": {"const": "LP64"},
+        "endianness": {"const": "little"},
+        "calling_convention": {"const": "sysv64"},
+        "object_format": {"const": "ELF64"},
+        "execution_model": {"const": "freestanding"},
+        "allocator": {"const": "none"},
+        "red_zone_bytes": {"const": 0}
+      }
+    },
+    "abi_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_abi", "kernel_abi", "direct_object_load_allowed", "abi_recompile_or_adapter_required"],
+      "properties": {
+        "object_abi": {"const": "SYSV64"},
+        "kernel_abi": {"const": "DABI64"},
+        "direct_object_load_allowed": {"const": false},
+        "abi_recompile_or_adapter_required": {"const": true}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan_ir_grants_capabilities", "target_profile_grants_capabilities", "capability_broker", "device_execution_requires_dak_adapter"],
+      "properties": {
+        "plan_ir_grants_capabilities": {"const": false},
+        "target_profile_grants_capabilities": {"const": false},
+        "capability_broker": {"const": "duckos/security/capability_broker.rpr"},
+        "device_execution_requires_dak_adapter": {"const": true}
+      }
+    },
+    "repository_os": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engineering_repository_is_package_repository", "lifecycle", "artifact_evidence", "promotion_rule"],
+      "properties": {
+        "engineering_repository_is_package_repository": {"const": false},
+        "lifecycle": {
+          "type": "array",
+          "prefixItems": [
+            {"const": "source"},
+            {"const": "build"},
+            {"const": "package"},
+            {"const": "artifact"},
+            {"const": "publish"}
+          ],
+          "minItems": 5,
+          "items": {"type": "string"}
+        },
+        "artifact_evidence": {"type": "array", "minItems": 6, "uniqueItems": true, "items": {"type": "string"}},
+        "promotion_rule": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

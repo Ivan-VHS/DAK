@@ -1,0 +1,73 @@
+{
+  "schema": "duckos.toolchain-conformance.v1",
+  "version": "1.0.0",
+  "adoption_status": "candidate-upstream-pull-requests",
+  "candidate_upstream": [
+    {
+      "contract_id": "reaper.plan-ir.v1",
+      "repository": "Ivan-VHS/Reaper",
+      "branch": "feat/spec-conformance-v1-reaper",
+      "commit": "f4b1ec0c77b61c8b0012948dee780af719508112",
+      "pull_request": 500,
+      "schema_path": "spec/reaper-plan-ir.v1.schema.json",
+      "schema_id": "reaper.plan-ir/v1",
+      "status": "candidate"
+    },
+    {
+      "contract_id": "pytyliki.abi-layout.v1",
+      "repository": "Ivan-VHS/Pytyliki",
+      "branch": "feat/spec-conformance-v1-pytyliki",
+      "commit": "088212e29b8a01e6e953e5952f3acf4d8ffcb3b9",
+      "pull_request": 384,
+      "schema_path": "spec/abi-layout.v1.schema.json",
+      "schema_id": "pytyliki.abi-layout/v1",
+      "status": "candidate"
+    },
+    {
+      "contract_id": "pytyliki.target-profile.v1",
+      "repository": "Ivan-VHS/Pytyliki",
+      "branch": "feat/spec-conformance-v1-pytyliki",
+      "commit": "088212e29b8a01e6e953e5952f3acf4d8ffcb3b9",
+      "pull_request": 384,
+      "schema_path": "spec/targets/x86_64-sysv64-freestanding-noalloc.v1.json",
+      "schema_id": "pytyliki.target-profile/v1",
+      "status": "candidate"
+    }
+  ],
+  "baseline_target": {
+    "profile_id": "x86_64-sysv64-freestanding-noalloc",
+    "architecture": "x86_64",
+    "data_model": "LP64",
+    "endianness": "little",
+    "calling_convention": "sysv64",
+    "object_format": "ELF64",
+    "execution_model": "freestanding",
+    "allocator": "none",
+    "red_zone_bytes": 0
+  },
+  "abi_boundary": {
+    "object_abi": "SYSV64",
+    "kernel_abi": "DABI64",
+    "direct_object_load_allowed": false,
+    "abi_recompile_or_adapter_required": true
+  },
+  "authority": {
+    "plan_ir_grants_capabilities": false,
+    "target_profile_grants_capabilities": false,
+    "capability_broker": "duckos/security/capability_broker.rpr",
+    "device_execution_requires_dak_adapter": true
+  },
+  "repository_os": {
+    "engineering_repository_is_package_repository": false,
+    "lifecycle": ["source", "build", "package", "artifact", "publish"],
+    "artifact_evidence": [
+      "source_commit",
+      "plan_ir_schema",
+      "abi_layout_schema",
+      "target_profile",
+      "output_sha256",
+      "provenance"
+    ],
+    "promotion_rule": "promote only after upstream contracts are merged, pins are updated, and artifact evidence is verified"
+  }
+}
