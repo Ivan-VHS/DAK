@@ -160,3 +160,8 @@ S_{t+1}=\delta(S_t,event_t).
 [Машиночитаемая карта](MATHEMATICAL_FORMALIZATION_COVERAGE.v1.json) охватывает **все 425 tracked files**: kernel, drivers, boot, memory, IPC, scheduler, storage, network, security, services, UI, applications, tests, schemas, CI, SQL, deployment и external dependencies.
 
 Файл без числовой математики сохраняется в формальной карте состояний, геометрии, политики, происхождения, доверия или проверяемых требований. Наличие карты не является свидетельством завершённой реализации; hardware-specific свойства остаются target-scoped.
+
+
+## Центральная интеграция Kaskad
+
+Канонический межрепозиторный математический атлас, формульный каталог и реестр утверждений находятся в [Ivan-VHS/Kaskad](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/ECOSYSTEM_FULL_FORMALIZATION_ATLAS.md). Каждая локальная формула должна иметь ссылку на исходный commit, реализацию, контракт и применимые тесты. Математическая запись не меняет права доступа, полномочия, runtime и статус реализации.
