@@ -20,9 +20,7 @@ The interface supports English, Ukrainian, Russian and Simplified Chinese. The f
 
 The workflow at `.github/workflows/portal-pages.yml` publishes this directory to GitHub Pages when changes reach `main`.
 
-Before deployment, open **DAK → Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The expected project-site URL is:
-
-`https://ivan-vhs.github.io/DAK/`
+Before deployment, open **DAK → Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The published URL is determined by the repository's Pages configuration; verify it in Settings after Pages is enabled.
 
 ## Vercel
 
