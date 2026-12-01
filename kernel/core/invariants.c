@@ -55,6 +55,24 @@ int duckos_kernel_aligned_range_valid(
     return 1;
 }
 
+int duckos_kernel_ranges_overlap(
+    uint64_t left_base,
+    uint64_t left_bytes,
+    uint64_t right_base,
+    uint64_t right_bytes
+) {
+    uint64_t left_end;
+    uint64_t right_end;
+
+    if (left_bytes == 0u || right_bytes == 0u ||
+        add_overflow_u64(left_base, left_bytes, &left_end) ||
+        add_overflow_u64(right_base, right_bytes, &right_end)) {
+        return -1;
+    }
+
+    return left_base < right_end && right_base < left_end;
+}
+
 int duckos_kernel_slice_valid(uint64_t total_bytes, uint64_t offset, uint64_t length) {
     if (offset > total_bytes) return 0;
     return length <= total_bytes - offset;

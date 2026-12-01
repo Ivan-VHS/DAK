@@ -55,6 +55,14 @@ int duckos_kernel_aligned_range_valid(
     uint64_t alignment
 );
 
+/* Half-open range comparison: -1 invalid/overflow, 0 disjoint, 1 overlap. */
+int duckos_kernel_ranges_overlap(
+    uint64_t left_base,
+    uint64_t left_bytes,
+    uint64_t right_base,
+    uint64_t right_bytes
+);
+
 int duckos_kernel_slice_valid(uint64_t total_bytes, uint64_t offset, uint64_t length);
 int duckos_kernel_retry_allowed(uint32_t attempts, uint32_t maximum_attempts);
 int duckos_kernel_frequency_slew_valid(
