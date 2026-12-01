@@ -24,14 +24,14 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["contract_id", "repository", "branch", "commit", "pull_request", "schema_path", "schema_id", "status"],
+        "required": ["contract_id", "repository", "branch", "commit", "pull_request", "contract_path", "schema_id", "status"],
         "properties": {
           "contract_id": {"type": "string", "minLength": 1},
           "repository": {"enum": ["Ivan-VHS/Reaper", "Ivan-VHS/Pytyliki"]},
           "branch": {"type": "string", "minLength": 1},
           "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
           "pull_request": {"type": "integer", "minimum": 1},
-          "schema_path": {"type": "string", "minLength": 1},
+          "contract_path": {"type": "string", "minLength": 1},
           "schema_id": {"type": "string", "minLength": 1},
           "status": {"enum": ["candidate", "adopted"]}
         }
