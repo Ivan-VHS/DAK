@@ -55,6 +55,9 @@ export function validateRepositoryLayout(layout, options = {}) {
     if (layout.repository !== "Ivan-VHS/DAK") {
         errors.push("repository identity must be Ivan-VHS/DAK");
     }
+    if (layout.schema_ref !== "../schemas/repository-layout.v1.schema.json") {
+        errors.push("schema_ref must identify the canonical repository-layout schema");
+    }
     if (typeof layout.profile_version !== "string" ||
         !/^[0-9]+\.[0-9]+\.[0-9]+$/.test(layout.profile_version)) {
         errors.push("profile_version must use semantic version syntax");
