@@ -1,36 +1,48 @@
-# Repository Structure Profile — DAK
+# Repository Structure Profile — DAK / DuckOS
 
-**Normative reference:** [Ivan-VHS Repository Structure Standard](REPOSITORY_STRUCTURE_STANDARD.md).
+**Normative reference:** [Ivan-VHS Repository Structure Standard](REPOSITORY_STRUCTURE_STANDARD.md).  
+**Machine-readable map:** [`repository-layout.v1.json`](../.architecture/repository-layout.v1.json).  
+**Repository identity:** `Ivan-VHS/DAK`; product/system identity: DuckOS.
 
-This profile maps the shared logical structure to DAK's Reaper-native operating-system and desktop architecture. It is an architectural map, not a claim that every planned subsystem has shipped.
+This profile maps the shared logical architecture to the paths that exist in this repository. It is not a list of future directories and does not claim that every planned subsystem has shipped.
 
-## Canonical layout
+## Canonical physical layout
 
-| Concern | Existing canonical location | Responsibility |
+| Concern | Canonical location | Responsibility and maturity |
 |---|---|---|
-| Project entry and policy | `README*.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | Product scope, supported targets, release boundaries and governance |
-| Architecture and status | `docs/README.md`, `docs/ARCHITECTURE.md`, `docs/FOUNDATION_ARCHITECTURE.md`, `docs/IMPLEMENTATION_STATUS.md` | Layer ownership, implementation maturity and navigation |
-| Reaper-native OS contracts | `duckos/` — especially `kernel/`, `drivers/`, `runtime/`, `graphics/`, `network/`, `security/` | Canonical DAK subsystem and hardware-facing Reaper source |
-| Kernel and boot | `kernel/`, `boot/`, `foundation/` | Boot/runtime primitives, native core and system foundations |
-| Desktop and applications | `desktop/`, `projects/`, `catalogs/`, `manifests/` | Native host, application ownership, catalogues and release manifests |
-| Verification | `tests/`, `contract_tests.rpr`, `core_mvp_tests.rpr`, `system_platform_tests.rpr` | Native contracts, platform checks and host-side integration tests |
-| Machine contracts | `schemas/`, `catalogs/`, `manifests/`, `federation/` | Versioned system, device, application, deployment and federation formats |
-| Reproducible tooling | `scripts/`, `tools/`, `CMakeLists.txt`, `package.json` | Build, validation, packaging and host-side automation |
-| CI | `.github/workflows/` | Boot image, native builds, system contracts, desktop and release gates |
-| Supporting material | `assets/`, `examples/`, `artifacts/` | Licensed media, examples and generated evidence with provenance |
+| Project identity | `README*.md`, `CONTRIBUTING.md`, `SECURITY.md`, `DEPENDENCIES.md` | Product boundary, engineering rules, private disclosure and reproducible inputs |
+| GitHub governance | `.github/CODEOWNERS`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/`, `.github/workflows/` | Review ownership, structured intake, CI and release workflows |
+| Architecture and status | `docs/README.md`, `docs/ARCHITECTURE.md`, `docs/FOUNDATION_ARCHITECTURE.md`, `docs/IMPLEMENTATION_STATUS.md`, `docs/IMPLEMENTATION_ROADMAP.md` | Layer ownership, maturity evidence, constraints and sequencing |
+| Reaper-native OS policy | `duckos/**/*.rpr`, `contract_tests.rpr`, `core_mvp_tests.rpr`, `system_platform_tests.rpr` | Declarative system policy and reference contract tests |
+| Native kernel boundary | `kernel/boot/`, `kernel/arch/x86_64/`, `kernel/linker.ld` | Freestanding x86_64 entry, GDT/IDT/exception setup and ELF layout; experimental Stage 1 |
+| Native foundation | `foundation/`, `kernel/core/` | Boot Info v1, early frame allocator, descriptor helpers and freestanding invariants |
+| Host desktop and user-facing prototypes | `mora/native/`, `mora/apps.json`, `mora/theme.json`, `desktop/demo/` | Qt host-native shell, local application catalogue and browser reference |
+| Peer repositories | `projects/`, `.gitmodules`, `federation/` | Exact independent Git submodules, license/provenance records and interface graph |
+| Build and release | `CMakeLists.txt`, `boot/`, `tools/`, `package.json` | Host contracts, pinned Limine image build, QEMU checks, federation and packaging |
+| Verification and contracts | `tests/`, `schemas/`, `.architecture/`, `engineering-evolution.v1.json` | C/Node/Reaper fixtures, JSON schemas and maturity/capability registries |
+| Third-party boot input | `third_party/limine-protocol/` | Pinned Limine protocol declaration with its upstream notice |
 
-## DAK-specific boundaries
+## Runtime and language boundaries
 
-- Reaper `.rpr` sources in the DAK subsystem tree are the native language lane for OS/kernel contracts. Kernel behavior must not be replaced with a Python implementation merely to satisfy a generic directory convention.
-- Existing host-side utilities and compatibility adapters retain their own boundaries; they are not automatically kernel code.
-- Bootable-image, QEMU, platform and native-host evidence must be described separately. A host test or source contract is not proof of a booted target.
-- Drivers, firmware flashing and device mutation remain out of scope for a structure-only validation job.
-- Product/catalogue/manifest data is not executable capability by itself.
+- Reaper `.rpr` sources under `duckos/` are the canonical policy and system-contract lane.
+- Freestanding C11 and x86_64 assembly are restricted to the current firmware/CPU/linker boundary. They do not represent a second general-purpose application runtime.
+- Node, CMake, shell and other host tools are build/verification infrastructure; they do not become DuckOS kernel services.
+- Mora's Qt windows belong to the host OS. The browser preview is illustrative. Neither is a kernel-owned compositor or a DuckOS user session.
+- `projects/*` are independently versioned submodules. A checked-out peer tool is not automatically executable by the kernel and is not a driver module.
 
-## Formal evidence
+## Deliberate non-directories
 
-DAK uses Reaper contract tests, native build checks, boot-image validation and platform-specific evidence. A separate theorem-prover directory is not a requirement for an operating-system repository. Keep formal language contracts distinct from mathematical proof claims.
+The repository does not currently need duplicate `src/`, `include/`, `lib/`, `src/arch/`, `src/drivers/` or POSIX `libc/` trees. Their logical concerns are mapped to the canonical paths above or remain planned until an implementation and owner exist. Do not create empty folders to satisfy a generic taxonomy.
+
+## Planned capabilities
+
+The page map in [`REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md`](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md) and the machine registry list planned virtual memory, process/syscall runtime, scheduler execution, VFS/storage, driver runtime, networking and user session separately from current physical paths. Their acceptance evidence is part of the registry.
+
+## Known repository-level gaps
+
+- No root `LICENSE` file currently exists. Third-party licenses remain preserved, but the DAK project license requires a maintainer decision before external redistribution.
+- Branch protection, required approvals, signed-commit enforcement and required status checks are remote GitHub settings. The tracked `CODEOWNERS` file alone does not prove those settings are active; see [GitHub governance](GITHUB_GOVERNANCE.md).
 
 ## Change rule
 
-A path migration must update Reaper module/source references, build targets, boot/image assembly, manifests, schemas, test registration, package tooling and cross-repository DAK integrations in the same reviewed change.
+A path move or ownership change must update Reaper module/source references, CMake targets, boot/image assembly, federation records, schemas, test registration, CI filters, localized documentation and downstream integration references in the same reviewed change. The repository-layout validator must pass on the resulting tree.
