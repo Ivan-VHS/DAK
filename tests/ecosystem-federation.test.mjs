@@ -8,6 +8,7 @@ const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const read=path=>JSON.parse(readFileSync(resolve(ROOT,path),"utf8"));
 const graph=read("federation/integration-graph.v1.json"),registry=read("federation/repositories.v1.json"),workbenches=read("federation/mora-workbenches.v1.json");
 test("graph matches all four exact source pins and evidence paths",()=>assert.deepEqual(validateEcosystem(graph,registry,workbenches,ROOT),[]));
+test("federation graph uses the canonical DAK host repository",()=>{const g=structuredClone(graph);g.host.repository="Ivan-VHS/DuckOS";assert.ok(validateEcosystem(g,registry,workbenches,ROOT).some(x=>x.includes("host repository must be Ivan-VHS/DAK")));});
 test("license mismatch is rejected",()=>{const g=structuredClone(graph);g.projects.find(x=>x.id==="pytyliki").license="Apache-2.0";assert.ok(validateEcosystem(g,registry,workbenches,ROOT).some(x=>x.includes("license")));});
 test("stale commit pin is rejected",()=>{const g=structuredClone(graph);g.projects.find(x=>x.id==="reaper").pinned_commit="0".repeat(40);assert.ok(validateEcosystem(g,registry,workbenches,ROOT).some(x=>x.includes("commit pin")));});
 test("invented source evidence is rejected",()=>{const g=structuredClone(graph);g.interfaces[0].artifacts.push("projects/pytyliki/src/no-such-file.c");assert.ok(validateEcosystem(g,registry,workbenches,ROOT).some(x=>x.includes("no-such-file.c")));});
