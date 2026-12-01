@@ -65,8 +65,8 @@ int duckos_kernel_ranges_overlap(
     uint64_t right_end;
 
     if (left_bytes == 0u || right_bytes == 0u ||
-        !add_overflow_u64(left_base, left_bytes, &left_end) ||
-        !add_overflow_u64(right_base, right_bytes, &right_end)) {
+        add_overflow_u64(left_base, left_bytes, &left_end) ||
+        add_overflow_u64(right_base, right_bytes, &right_end)) {
         return -1;
     }
 
