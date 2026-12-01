@@ -13,6 +13,16 @@ Duck is a Reaper-first operating-system project. Keep its native boot path, Reap
 
 ## Local checks
 
+Repository layout and governance contract:
+
+~~~sh
+node tools/validate_repository_layout.mjs
+node --test tests/repository-layout.test.mjs
+~~~
+
+The validator is read-only. It rejects missing required paths, duplicate layout identities, path traversal and paths that resolve outside the repository root.
+
+
 Native C11 boot-contract tests:
 
 ```sh
