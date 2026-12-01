@@ -1,0 +1,233 @@
+{
+  "schema": "dak.release-requirements/v1",
+  "policy": "docs/RELEASE_EVIDENCE_CONTRACT_V1.md",
+  "scope": "C11 boot-information, physical-frame allocator, x86-64 GDT/TSS and IDT bootstrap contracts only; not whole-OS release readiness.",
+  "requirements": [
+    {
+      "id": "DAK-MM-001",
+      "title": "Page-frame eligibility and alignment",
+      "statement": "Return only complete 4 KiB aligned frames contained in usable memory; exclude reserved, MMIO and bad regions.",
+      "normative": {
+        "file": "spec/DAK_KERNEL_REQUIREMENTS_V1.md",
+        "anchor": "DAK-MM-001"
+      },
+      "implementation": [
+        "foundation/frame_allocator.c",
+        "foundation/frame_allocator.h"
+      ],
+      "tests": {
+        "positive": [
+          {
+            "path": "tests/test_frame_allocator.c",
+            "symbol": "test_allocates_only_usable_aligned_pages"
+          },
+          {
+            "path": "tests/test_frame_allocator.c",
+            "symbol": "test_minimum_address_and_partial_pages"
+          },
+          {
+            "path": "tests/test_frame_allocator.c",
+            "symbol": "test_mmio_and_bad_memory_are_excluded"
+          }
+        ],
+        "negative": [
+          {
+            "path": "tests/test_frame_allocator.c",
+            "symbol": "test_rejects_bad_maps"
+          }
+        ]
+      },
+      "verification": {
+        "workflow": ".github/workflows/ci.yml",
+        "job": "Native C",
+        "command": "cmake configure/build followed by ctest --output-on-failure"
+      },
+      "status": "mapped"
+    },
+    {
+      "id": "DAK-MM-002",
+      "title": "Invalid maps and allocator failure",
+      "statement": "Reject malformed maps and invalid arguments explicitly; preserve a valid allocator after failed reinitialization.",
+      "normative": {
+        "file": "spec/DAK_KERNEL_REQUIREMENTS_V1.md",
+        "anchor": "DAK-MM-002"
+      },
+      "implementation": [
+        "foundation/frame_allocator.c",
+        "foundation/frame_allocator.h"
+      ],
+      "tests": {
+        "positive": [
+          {
+            "path": "tests/test_frame_allocator.c",
+            "symbol": "test_failed_reinitialization_preserves_existing_allocator"
+          }
+        ],
+        "negative": [
+          {
+            "path": "tests/test_frame_allocator.c",
+            "symbol": "test_rejects_bad_maps"
+          },
+          {
+            "path": "tests/test_frame_allocator.c",
+            "symbol": "test_rejects_invalid_allocate_arguments"
+          }
+        ]
+      },
+      "verification": {
+        "workflow": ".github/workflows/ci.yml",
+        "job": "Native C",
+        "command": "cmake configure/build followed by ctest --output-on-failure"
+      },
+      "status": "mapped"
+    },
+    {
+      "id": "DAK-BOOT-001",
+      "title": "Versioned boot handoff validation",
+      "statement": "Validate v1 boot-info fields, ranges, memory map, reserved fields and framebuffer; fail closed while preserving compatible v1-prefix extensions.",
+      "normative": {
+        "file": "spec/DAK_KERNEL_REQUIREMENTS_V1.md",
+        "anchor": "DAK-BOOT-001"
+      },
+      "implementation": [
+        "foundation/boot_info.c",
+        "foundation/boot_info.h"
+      ],
+      "tests": {
+        "positive": [
+          {
+            "path": "tests/test_boot_info.c",
+            "symbol": "test_status_names_are_stable"
+          },
+          {
+            "path": "tests/test_boot_info.c",
+            "symbol": "test_valid_handoff"
+          },
+          {
+            "path": "tests/test_boot_info.c",
+            "symbol": "test_initramfs_is_optional_but_must_be_consistent"
+          },
+          {
+            "path": "tests/test_boot_info.c",
+            "symbol": "test_reserved_and_mmio_ownership"
+          },
+          {
+            "path": "tests/test_boot_info.c",
+            "symbol": "test_framebuffer_contract"
+          },
+          {
+            "path": "tests/test_boot_info.c",
+            "symbol": "test_v1_prefix_accepts_appended_compatible_extension"
+          }
+        ],
+        "negative": [
+          {
+            "path": "tests/test_boot_info.c",
+            "symbol": "test_kernel_and_initramfs_ranges_are_checked"
+          },
+          {
+            "path": "tests/test_boot_info.c",
+            "symbol": "test_memory_map_order_overlap_and_count"
+          },
+          {
+            "path": "tests/test_boot_info.c",
+            "symbol": "test_reserved_fields_fail_closed"
+          },
+          {
+            "path": "tests/test_boot_info.c",
+            "symbol": "test_version_and_arguments_fail_closed"
+          }
+        ]
+      },
+      "verification": {
+        "workflow": ".github/workflows/ci.yml",
+        "job": "Native C",
+        "command": "cmake configure/build followed by ctest --output-on-failure"
+      },
+      "status": "mapped"
+    },
+    {
+      "id": "DAK-X86-GDT-001",
+      "title": "GDT and 64-bit TSS descriptor layout",
+      "statement": "Preserve x86-64 TSS layout and descriptor encoding and reject invalid descriptor arguments.",
+      "normative": {
+        "file": "spec/DAK_KERNEL_REQUIREMENTS_V1.md",
+        "anchor": "DAK-X86-GDT-001"
+      },
+      "implementation": [
+        "foundation/gdt_descriptor.c",
+        "foundation/gdt_descriptor.h"
+      ],
+      "tests": {
+        "positive": [
+          {
+            "path": "tests/test_gdt.c",
+            "symbol": "test_tss_layout"
+          },
+          {
+            "path": "tests/test_gdt.c",
+            "symbol": "test_segment_descriptors"
+          }
+        ],
+        "negative": [
+          {
+            "path": "tests/test_gdt.c",
+            "symbol": "test_invalid_descriptor_arguments"
+          }
+        ]
+      },
+      "verification": {
+        "workflow": ".github/workflows/ci.yml",
+        "job": "Native C",
+        "command": "cmake configure/build followed by ctest --output-on-failure"
+      },
+      "status": "mapped"
+    },
+    {
+      "id": "DAK-X86-IDT-001",
+      "title": "IDT gates, exception frame and IST routing",
+      "statement": "Preserve IDT gate and exception-frame layout, required NMI/double-fault/page-fault IST mapping, and fail-closed validation.",
+      "normative": {
+        "file": "spec/DAK_KERNEL_REQUIREMENTS_V1.md",
+        "anchor": "DAK-X86-IDT-001"
+      },
+      "implementation": [
+        "foundation/idt.c",
+        "foundation/idt.h",
+        "kernel/arch/x86_64/interrupts.h"
+      ],
+      "tests": {
+        "positive": [
+          {
+            "path": "tests/test_idt.c",
+            "symbol": "test_gate_layout_and_round_trip"
+          },
+          {
+            "path": "tests/test_idt.c",
+            "symbol": "test_exception_frame_matches_assembly_layout"
+          },
+          {
+            "path": "tests/test_idt.c",
+            "symbol": "test_exception_ist_routing"
+          },
+          {
+            "path": "tests/test_idt.c",
+            "symbol": "test_ist_is_bounded"
+          }
+        ],
+        "negative": [
+          {
+            "path": "tests/test_idt.c",
+            "symbol": "test_invalid_inputs_fail_closed"
+          }
+        ]
+      },
+      "verification": {
+        "workflow": ".github/workflows/ci.yml",
+        "job": "Native C",
+        "command": "cmake configure/build followed by ctest --test-dir build --output-on-failure"
+      },
+      "status": "mapped"
+    }
+  ]
+}

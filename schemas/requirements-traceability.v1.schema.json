@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/requirements-traceability.v1.schema.json",
+  "title": "DAK release requirement traceability v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "policy",
+    "scope",
+    "requirements"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.release-requirements/v1"
+    },
+    "policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "statement",
+          "normative",
+          "implementation",
+          "tests",
+          "verification",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DAK-[A-Z0-9]+-[0-9]{3}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "normative": {
+            "type": "object",
+            "required": [
+              "file",
+              "anchor"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "anchor": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "implementation": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "tests": {
+            "type": "object",
+            "required": [
+              "positive",
+              "negative"
+            ],
+            "properties": {
+              "positive": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/testReference"
+                }
+              },
+              "negative": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/testReference"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "verification": {
+            "type": "object",
+            "required": [
+              "workflow",
+              "job",
+              "command"
+            ],
+            "properties": {
+              "workflow": {
+                "type": "string"
+              },
+              "job": {
+                "type": "string"
+              },
+              "command": {
+                "type": "string"
+              },
+              "run_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "commit_sha": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{40}$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "status": {
+            "enum": [
+              "mapped",
+              "partial",
+              "planned",
+              "verified",
+              "blocked"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "testReference": {
+      "type": "object",
+      "required": [
+        "path",
+        "symbol"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string",
+          "pattern": "^test_[A-Za-z0-9_]+$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
