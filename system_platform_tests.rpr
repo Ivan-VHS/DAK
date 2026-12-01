@@ -82,6 +82,8 @@ assert(timing["irq_budget_decision"](80, 100, 0) == "near-budget-defer-telemetry
 assert(timing["irq_budget_decision"](100, 100, 0) == "deadline-miss", "IRQ budget overrun is visible")
 assert(timing["irq_budget_decision"](100, 100, 1) == "nested-overrun", "nested IRQ overrun is distinct")
 assert(timing["periodic_release_advance"](100, 10, 135) == ["OK", 140, 3], "periodic release catches up without drift")
+assert(timing["periodic_release_advance"](100, 10, 130) == ["OK", 140, 3], "release exactly on a missed-period boundary advances once")
+assert(timing["periodic_release_advance"](100, 10, 139) == ["OK", 140, 3], "release before the next boundary does not drift")
 
 # Bounded telemetry, saturating counters and cooperative task quotas.
 assert(telemetry["saturating_add"](10, 5, 20) == ["OK", 15, false], "normal counter addition")
