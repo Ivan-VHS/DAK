@@ -7,7 +7,7 @@
       "contract_id": "reaper.plan-ir.v1",
       "repository": "Ivan-VHS/Reaper",
       "branch": "feat/spec-conformance-v1-reaper",
-      "commit": "238c1bd9a5ea4406fb0c1939dc4cd17ce5b45325",
+      "commit": "2b17784e386ef7c0aa209fefa799a1a34544aaa6",
       "pull_request": 500,
       "contract_path": "spec/reaper-plan-ir.v1.schema.json",
       "schema_id": "reaper.plan-ir/v1",
