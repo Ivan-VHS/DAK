@@ -38,7 +38,7 @@ DAK 是一个以明确、可测试层次构建的实验性操作系统基础项�
 
 ## 构建 host 桌面
 
-需要 CMake、C++ 工具链和 Qt 6 Widgets。
+需要 CMake 和 C++ 工具链。Qt 6 Widgets 是可选组件；如果不可用，CMake 会输出 `STATUS` 消息，并且不会注册 `dak_desktop_native` 目标。
 
 ```sh
 cmake -S . -B build/dak-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_DESKTOP=ON
