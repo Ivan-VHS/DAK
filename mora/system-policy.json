@@ -84,27 +84,11 @@
     },
     "hardware_inventory": {
       "maturity": "partial",
-      "scope": "native Windows CIM/PnP and Linux sysfs/procfs snapshot agent; macOS device inventory is not implemented"
+      "scope": "Mora Boost links to OPlague's Windows workbench; no direct browser PCI, GPU, driver or power-plan access"
     },
-    "driver_store_backup": {
+    "desktop_optimizer": {
       "maturity": "partial",
-      "scope": "Windows pnputil Driver Store export with a SHA-256 manifest; no binary patching"
-    },
-    "driver_update_discovery": {
-      "maturity": "partial",
-      "scope": "Windows Update driver offer scanning and explicit Microsoft Update Catalog lookups; OEM sources require exact vendor evidence"
-    },
-    "driver_update_install": {
-      "maturity": "partial",
-      "scope": "one exact Windows Update driver ID with confirmation, Driver Store export, System Restore checkpoint and previously accepted EULA"
-    },
-    "firmware_access": {
-      "maturity": "partial",
-      "scope": "read-only BIOS/UEFI/DMI/Secure Boot/TPM information; firmware flashing is not implemented"
-    },
-    "gaming_telemetry": {
-      "maturity": "partial",
-      "scope": "browser frame pacing probe and local game profiles; native ETW/PresentMon/GPU vendor telemetry is not connected"
+      "scope": "native Python user-space utility for read-only desktop/process audit, reversible current-user startup management and confirmed move-to-Inbox; no native compositor, virtual desktop manager, kernel scheduler or machine-wide service control"
     }
   },
   "not_in_scope_as_implemented_features": [

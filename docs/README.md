@@ -1,13 +1,5 @@
 # DuckOS documentation
 
-## Illidia game library and launcher
-
-[Illidia universal game library and launcher](ILLIDIA_GAME_LAUNCHER.md) documents the local SQLite library, Steam/Epic/GOG manifest adapters, custom executable registration, signature/hash review, launch profiles and host-side process controls. The browser Mora panel is a status surface and is not yet connected to an authenticated native launcher service.
-
-## Native architecture and execution plan
-
-[Native transition architecture: Mora to DuckOS](NATIVE_TRANSITION_ARCHITECTURE.md) is the coordinated engineering baseline for the eleven native workstreams. It defines target layer boundaries, shared capability/IPC/audit/transaction contracts, subsystem acceptance gates, dependency order, CI and release evidence. It is an architecture specification, not evidence that the native subsystems are already implemented.
-
 ## Desktop and application interfaces
 
 [Mora unified desktop](../mora/index.html) is the current browser shell and system-control surface. [Mora shell implementation](MORA_SHELL.md) documents Reaper desktop policy, virtual workspaces, command palette, host inspection and native boundaries. [Native runtime](NATIVE_RUNTIME.md) documents the C/X11 compositor, UID capability broker, process/session host, allowlisted terminal, driver-module bridge, Reaper interpreter integration and Debian Live recipe. Its application and native-service boundaries are described in [Mora shell and native integration](MORA_INTEGRATION.md). The [Mora Boost and OPlague gaming integration](GAMING_PERFORMANCE_INTEGRATION.md) describes measured telemetry, reversible Windows sessions and the future native bridge contract. [Illidia](ILLIDIA.md) documents the local game catalogue, external runtime launch and current compatibility boundaries.
@@ -28,6 +20,10 @@ The ownership catalogue is an architecture/adoption contract. It does not assert
 
 [Windows compatibility runtime](WINDOWS_COMPATIBILITY.md) documents the Wine/Proton/DOSBox host CLI, Wine prefix management, Winetricks component allowlist, Mora command builder and unsupported platform boundaries.
 
+## Desktop optimization
+
+[Duck Desktop optimization](DESKTOP_OPTIMIZATION.md) documents the native user-space maintenance window, read-only audit, safe file organization, reversible per-user startup controls and the current compositor boundary.
+
 ## Product specification
 
 ## DuckOS system contracts
@@ -43,8 +39,6 @@ The ownership catalogue is an architecture/adoption contract. It does not assert
 ## Normative standard
 
 ## Normative standards and validation
-
-[Engineering Evolution Framework](ENGINEERING_EVOLUTION_FRAMEWORK.md) defines the 20-domain evidence-led improvement model. [Repository-wide implementation directives](REPOSITORY_EVOLUTION_DIRECTIVES.md) preserves the 20 requested directions and maps them to testable engineering outcomes across all five repositories. The canonical manifest and schema are [`engineering-evolution.v1.json`](../engineering-evolution.v1.json) and [`engineering-evolution.v1.schema.json`](../schemas/engineering-evolution.v1.schema.json).
 
 ## Documentation rules
 

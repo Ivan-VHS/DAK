@@ -1,10 +1,11 @@
-const CACHE = "mora-shell-v5-amber";
+const CACHE = "mora-shell-v6-duck-desktop-commons";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./runtime-manager.css",
   "./app.js",
+  "./commons-catalog.js",
   "./core.js",
   "./compatibility.js",
   "./compatibility.css",

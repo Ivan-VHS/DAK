@@ -26,6 +26,7 @@ from .compat.illidia import (
     remove_game as illidia_remove_game,
 )
 from .hardware_inventory import collect_host_inventory
+from .desktop import DesktopService, audit_desktop
 from .image_layout import plan_image
 from .manifest import validate_manifest
 from .module_abi import resolve_load_order
@@ -208,6 +209,19 @@ def main(argv: list[str] | None = None) -> int:
     runtime_create.add_argument("--arch", choices=("win32", "win64"), default="win64")
     runtime_create.add_argument("--environment", choices=("application", "gaming"), default="application")
     runtime_create.add_argument("--store", type=Path)
+
+    desktop = commands.add_parser("desktop", help="audit and maintain the current user's desktop workspace")
+    desktop_commands = desktop.add_subparsers(dest="desktop_command", required=True)
+    desktop_audit = desktop_commands.add_parser("audit", help="read-only desktop, startup and resource report")
+    desktop_audit.add_argument("--item-limit", type=int, default=10)
+    desktop_commands.add_parser("gui", help="open the native Duck Desktop maintenance window")
+    startup = desktop_commands.add_parser("startup", help="manage reversible per-user startup entries")
+    startup_commands = startup.add_subparsers(dest="startup_command", required=True)
+    startup_commands.add_parser("list", help="list current-user startup entries")
+    startup_disable = startup_commands.add_parser("disable", help="disable one startup entry without deleting its data")
+    startup_disable.add_argument("entry_id")
+    startup_restore = startup_commands.add_parser("restore", help="restore a previously disabled startup entry")
+    startup_restore.add_argument("entry_id")
 
     release_build = commands.add_parser(
         "build-release", help="create a deterministic, optionally signed component bundle"
@@ -453,111 +467,26 @@ def main(argv: list[str] | None = None) -> int:
                 wine_prefix=args.wine_prefix,
                 arguments=args.arguments,
             )
-        elif args.command == "illidia" and args.illidia_command == "list":
-            result = illidia_list_games(library_path=args.library)
-        elif args.command == "illidia" and args.illidia_command == "add":
-            result = illidia_add_game(
-                args.file, name=args.name, game_id=args.game_id,
-                backend=args.backend, bottle=args.bottle,
-                arguments=args.arguments, library_path=args.library,
-            )
-        elif args.command == "illidia" and args.illidia_command == "remove":
-            result = illidia_remove_game(args.game_id, library_path=args.library)
-        elif args.command == "illidia" and args.illidia_command == "launch":
-            result = illidia_launch_game(
-                args.game_id, backend=args.backend, bottle=args.bottle,
-                arguments=args.arguments, library_path=args.library,
-                compatibility_root=args.compatibility_root,
-                use_gamemode=args.gamemode, use_mangohud=args.mangohud,
-                use_wined3d=args.wined3d, disable_esync=args.no_esync,
-                disable_fsync=args.no_fsync, wait=args.wait,
-            )
-        elif args.command == "shell" and args.shell_command == "status":
-            result = shell_host_status()
-        elif args.command == "shell" and args.shell_command == "apps":
-            result = read_app_catalog()
-        elif args.command == "host" and args.host_command == "status":
-            if args.socket:
-                result = NativeHostClient(args.socket).call("host.status")
-            else:
-                broker = NativeHostBroker()
-                result = {
-                    "schema": "duckos.host-status.v1",
-                    "host": broker.dispatch(current_uid(), {"id": "status", "method": "host.status"})["result"],
-                    "drivers": broker.dispatch(current_uid(), {"id": "drivers", "method": "driver.list"})["result"],
-                    "reaper": broker.reaper.status(),
-                }
-        elif args.command == "host" and args.host_command == "sessions":
-            result = NativeHostClient(args.socket).call("session.list")
-        elif args.command == "host" and args.host_command == "session-start":
-            result = NativeHostClient(args.socket).call("session.start", {"application_id": args.application_id})
-        elif args.command == "host" and args.host_command == "session-stop":
-            result = NativeHostClient(args.socket).call("session.stop", {"session_id": args.session_id})
-        elif args.command == "host" and args.host_command == "policy-init":
-            from .host.config import write_policy
-            grants = args.grant if args.grant is not None else [
-                "host.read", "session.read", "session.spawn", "session.stop",
-                "terminal.safe", "driver.inspect", "reaper.evaluate",
-                "desktop.start", "display.manage",
-            ]
-            result = write_policy(args.path, args.uid, grants)
-        elif args.command == "host" and args.host_command == "token-create":
-            from .host.config import create_bridge_token
-            result = create_bridge_token(args.path, args.uid)
-        elif args.command == "host" and args.host_command == "terminal":
-            if args.socket:
-                result = NativeHostClient(args.socket).call("terminal.run", {"command_id": args.command_id})
-            else:
-                broker = NativeHostBroker()
-                result = broker.dispatch(current_uid(), {
-                    "id": "terminal", "method": "terminal.run",
-                    "params": {"command_id": args.command_id},
-                })["result"]
-        elif args.command == "host" and args.host_command == "drivers":
-            method = "driver.load" if args.load else "driver.inventory"
-            params = {"category": args.load[0], "module": args.load[1]} if args.load else {}
-            if args.socket:
-                result = NativeHostClient(args.socket).call(method, params)
-            else:
-                broker = NativeHostBroker()
-                result = broker.dispatch(current_uid(), {
-                    "id": "drivers", "method": method, "params": params,
-                })["result"]
-        elif args.command == "host" and args.host_command == "reaper":
-            if not args.contract:
-                if args.socket:
-                    result = NativeHostClient(args.socket).call("reaper.status")
-                else:
-                    result = NativeHostBroker().reaper.status()
-            else:
-                arguments = _load(args.arguments) if args.arguments else {}
-                params = {"contract": args.contract, "arguments": arguments}
-                if args.socket:
-                    result = NativeHostClient(args.socket).call("reaper.evaluate", params)
-                else:
-                    broker = NativeHostBroker()
-                    result = broker.dispatch(current_uid(), {
-                        "id": "reaper", "method": "reaper.evaluate", "params": params,
-                    })["result"]
-        elif args.command == "host" and args.host_command == "serve":
-            policy = CapabilityPolicy.load(args.policy) if args.policy.exists() else CapabilityPolicy.for_current_user()
-            broker = NativeHostBroker(policy)
-            serve_native_host(
-                broker,
-                socket_path=args.socket,
-                http_host=args.http_host,
-                http_port=args.http_port,
-                token_file=args.token_file,
-                origins=set(args.origin) if args.origin else None,
-                socket_mode=args.socket_mode,
-                socket_gid=args.socket_gid,
-            )
-            return 0
+        elif args.command == "desktop" and args.desktop_command == "audit":
+            result = audit_desktop(item_limit=args.item_limit)
+        elif args.command == "desktop" and args.desktop_command == "startup" and args.startup_command == "list":
+            result = {
+                "schema": "duckos.startup-list.v1",
+                "scope": "current_user",
+                "entries": DesktopService().startup.list_entries(),
+                "machine_wide_entries_included": False,
+            }
+        elif args.command == "desktop" and args.desktop_command == "startup" and args.startup_command in {"disable", "restore"}:
+            enabled = args.startup_command == "restore"
+            result = DesktopService().startup.set_enabled(args.entry_id, enabled)
+        elif args.command == "desktop" and args.desktop_command == "gui":
+            from .desktop.native_ui import run_native_desktop
+            return run_native_desktop()
         else:
             result = compatibility_status()
         _print_result(result)
         return 0
-    except (OSError, TypeError, ValueError) as error:
+    except (OSError, TypeError, ValueError, RuntimeError, ImportError) as error:
         parser.exit(2, f"DuckOS check failed: {error}\n")
 
 
