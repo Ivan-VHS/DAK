@@ -100,3 +100,58 @@ The machine-readable `invariants` array is normative. In particular:
 This v1 contract defines structural types and resolution rules. It does not rename files, rewrite imports, claim symbol-level coverage, or change runtime behavior. Future inventory expansion must add exact paths and identities from inspected source, preserve ownership, and update the schema/manifest together.
 
 A schema or identifier-format change requires a new contract version or a compatibility-preserving migration. Consumers must reject unknown major versions rather than guessing their meaning.
+
+
+## 9. DAK system topology
+
+DAK is a layered operating-system project. The tree is organized by the system boundary, not by the language or the team that happened to create a file.
+
+~~~text
+DAK
+├── boot/                 boot protocol, image inputs and boot-test entry points
+├── kernel/               privileged kernel core and architecture-specific mechanisms
+├── foundation/           low-level shared contracts and foundational primitives
+├── duckos/               legacy/compatibility system surface; migrate by verified ownership
+├── applications/         Reaper-owned user-facing application contracts and behavior
+├── desktop/              host desktop and presentation integration; not the kernel
+├── mora/                 native-first desktop/design-system surface
+├── manifests/            system, application and release declarations
+├── schemas/              versioned external and internal data contracts
+├── security/             defensive policy and evidence rules
+├── federation/           cross-repository adoption and integration contracts
+├── evidence/             reproducible build, boot and capability evidence
+├── artifacts/            generated images and distributable outputs
+├── tests/                boot, kernel, Reaper and integration regressions
+└── .github/workflows/    build, boot, security, release and verified-merge gates
+~~~
+
+The tree has two non-negotiable ownership axes: Reaper owns DAK policy, services, application behavior and orchestration; Pytyliki owns native boot, kernel, memory, CPU, driver and device mechanisms. The desktop is a host application, not a kernel subsystem. The existing duckos/ root is a migration boundary, not permission for a bulk rename.
+
+### DAK dependency direction
+
+~~~text
+boot evidence → native kernel mechanisms → versioned system ABI
+                                      ↑
+Reaper policy → service contracts → user space / applications / desktop
+                                      ↓
+                 manifests → image assembly → release evidence
+~~~
+
+A policy declaration cannot grant hardware privilege. A successful image build cannot substitute for a QEMU boot result. Every new kernel/boot slice must identify its boot protocol, target architecture, memory/ABI effects, failure mode and reproducible test profile.
+
+## 10. DAK pull-request anatomy
+
+Use one of these change classes; do not combine them merely because they touch the same product:
+
+| PR class | Required review packet |
+|---|---|
+| Boot-chain | boot protocol input, Boot Info validation, image layout, serial/QEMU evidence, failure-path trace |
+| Kernel mechanism | architecture/privilege boundary, memory and arithmetic bounds, ABI impact, native tests and target-profile evidence |
+| Reaper policy or service | typed contract, effects/capabilities, rejection cases, policy-to-mechanism hand-off |
+| Desktop/application | user task, host-vs-kernel boundary, accessibility/localization, host compatibility and UX evidence |
+| Image/release | source revision, deterministic build inputs, artifact digest, boot matrix, provenance and recovery path |
+| Cross-repository adoption | upstream contract/version, pinned revision, compatibility matrix, owner on each side and merge order |
+
+A DAK PR must state the affected boot stage or system layer, privileged versus unprivileged effects, target profile, ABI/schema version, and whether its evidence is build-only, emulated or hardware-observed. Changes to boot, kernel, ABI and release evidence are separate review units unless a single atomic boot-path change makes separation unsafe.
+
+The required pull-request form is [.github/pull_request_template.md](../.github/pull_request_template.md). It is the DAK system-change dossier, not a generic feature checklist.
