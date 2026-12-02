@@ -181,18 +181,16 @@ The shared [Engineering Evolution and Capability Completeness Standard](ENGINEER
 The existing implemented/partial boundary list above remains authoritative. This standard does not promote any partial or planned subsystem automatically.
 
 
+## Seven-subsystem Desktop integration — 2026-11-25
 
-## Duck Desktop policy core — 2026-11-25
+- [x] Added seven Reaper policy modules for appearance, native shell scene/events, window/workspace behavior, system UI state, DABI64 application admission/lifecycle/IPC, adaptive input/gaming profiles and production evidence gates.
+- [x] Added desktop_shell_tests.rpr for all seven areas and CI execution through both Reaper tree-walk and VM engines.
+- [x] Extended mora/theme.json with glass/acrylic/matte materials, interaction states, iconography rules and wallpaper-selection policy.
+- [x] Imported six local Figma wallpaper representatives, one for each of the six frame series. The remaining 60 frames remain unbundled.
+- [x] Added a Qt 6 native Mora Appearance page, persistent local wallpaper selection, a host-session status page and host-window grid/column/focus arrangements.
+- [ ] Verify the new Reaper contract suite in GitHub Actions before merge.
+- [ ] Verify the updated Qt 6 build and native Mora smoke test in GitHub Actions before merge.
+- [ ] Implement the kernel-owned compositor, renderer, input service, Window Manager, virtual desktops, Greeter, notification/power services, DABI64 loader, process manager and capability broker. Reaper contracts in this change do not implement these privileged mechanisms.
+- [ ] Import and validate the remaining 60 Figma frames as separate local selections.
 
-- [x] Deterministic Reaper window records, geometry bounds, modal-focus rules, reserved z-order layers, resize policy and bounded tile metrics.
-- [x] Taskbar entry validation, system-process hiding, pinned/running visibility, per-app window grouping and workspace-aware activation decisions.
-- [x] Desktop session lifecycle, workspace-switch authorization and snapshot restore admission policy.
-- [x] Notification admission, anti-spoofing, system-priority separation, expiry and bounded queue/backpressure rules.
-- [x] App sandbox admission policy with catalog/signature evidence gates, capability-subset checks, network broker requirement and explicit permission approval boundary.
-- [x] Replaced the earlier flat palette tokens with the Imperial Noir & Glass semantic palette and status roles; reduced-motion behavior remains policy-controlled.
-- [x] Reaper contract tests added to the existing tree-walk and VM CI suite.
-- [ ] Native DABI64/IPC host adapter, trusted capability broker and process-backed window lifecycle.
-- [ ] Boot-time desktop session, compositor, input dispatch, notification service, persistent profiles and real Jora launch adapter.
-- [ ] Software framebuffer presentation and GPU compositor, hotplug recovery, accessibility bridge and target-hardware qualification.
-
-The new policy core is executable through the Reaper reference runtime, but it is not yet a native desktop session. Signature/catalog verification booleans must be produced by independent native verifiers; policy functions do not perform cryptography or enforce address-space isolation. Stage 1 still halts before process and service startup. See the Reaper-first desktop policy architecture document.
+The native wallpaper selector and host-window arrangements are real Mora host-application features. They do not imply a DuckOS kernel desktop session. The current Stage 1 kernel still halts before user-session startup.
