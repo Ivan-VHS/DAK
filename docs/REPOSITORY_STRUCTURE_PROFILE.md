@@ -19,6 +19,7 @@ This profile maps the shared logical architecture to the paths that exist in thi
 | Host desktop and user-facing prototypes | `mora/native/`, `mora/apps.json`, `mora/theme.json`, `desktop/demo/` | Qt host-native shell, local application catalogue and browser reference |
 | Peer repositories | `projects/`, `.gitmodules`, `federation/` | Exact independent Git submodules, license/provenance records and interface graph |
 | Build and release | `CMakeLists.txt`, `boot/`, `tools/`, `package.json` | Host contracts, pinned Limine image build, QEMU checks, federation and packaging |
+| Software taxonomy | `.architecture/software-taxonomy.v1.json`, `schemas/software-taxonomy.v1.schema.json`, `duckos/system/software_taxonomy.rpr` | Versioned 32-type ownership/maturity registry, schema and Reaper reference classifier | Classification and policy conformance only; no new kernel capability is implied |
 | Verification and contracts | `tests/`, `schemas/`, `.architecture/`, `engineering-evolution.v1.json` | C/Node/Reaper fixtures, JSON schemas and maturity/capability registries |
 | Third-party boot input | `third_party/limine-protocol/` | Pinned Limine protocol declaration with its upstream notice |
 
