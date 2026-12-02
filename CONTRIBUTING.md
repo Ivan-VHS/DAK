@@ -39,3 +39,7 @@ These checks do not qualify physical hardware, a native process model, a kernel 
 6. Use Conventional Commit messages and avoid unrelated formatting churn.
 
 Required CI entry points: `.github/workflows/ci.yml` and `.github/workflows/completeness-check.yml`.
+
+## Independent approval
+
+All non-trivial changes follow the [PNO independent approval protocol](docs/INDEPENDENT_APPROVAL_PROTOCOL.md). Automated CI success is not independent approval. Reviews count only when they attest the exact current head SHA, declare conflicts and identify concrete evidence. Duck OS changes affecting boot, kernel, memory/process, interrupts, MMIO/DMA, ABI/IPC or security use the high-assurance path. Hosted, emulated and physical-device evidence are distinguished.
