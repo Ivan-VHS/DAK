@@ -176,8 +176,9 @@ if(DAK_BUILD_NATIVE_DESKTOP)
         set(CMAKE_CXX_STANDARD_REQUIRED ON)
         set(CMAKE_CXX_EXTENSIONS OFF)
 
-        find_package(Qt6 6.4 COMPONENTS Widgets QUIET)
-        if(Qt6_FOUND)
+        find_package(Qt6 COMPONENTS Widgets QUIET)
+        if(Qt6_FOUND AND TARGET Qt6::Widgets)
+            message(STATUS "DAK: Qt6 Widgets found (version ${Qt6_VERSION}), enabling dak_desktop_native.")
             add_executable(dak_desktop_native
                 mora/native/main.cpp
             )
@@ -192,7 +193,7 @@ if(DAK_BUILD_NATIVE_DESKTOP)
                 target_compile_options(dak_desktop_native PRIVATE -Wall -Wextra -Wpedantic)
             endif()
 
-            if(BUILD_TESTING)
+            if(BUILD_TESTING AND TARGET dak_desktop_native)
                 add_test(
                     NAME dak-native-desktop-smoke
                     COMMAND dak_desktop_native --self-test
@@ -202,7 +203,7 @@ if(DAK_BUILD_NATIVE_DESKTOP)
                 )
             endif()
         else()
-            message(STATUS "Qt 6 Widgets was not found; the optional native Mora target is skipped.")
+            message(STATUS "DAK: Qt6 Widgets not found; skipping dak_desktop_native target.")
         endif()
     else()
         message(STATUS "No C++ compiler was found; the optional native Mora target is skipped.")
