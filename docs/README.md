@@ -57,7 +57,5 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 Describe behavior from source, build configuration, schemas, tests and CI. Mark future work as planned; never present a host prototype or a policy contract as native kernel enforcement.
 
-## Repository structure
-
-- [Repository structure standard](REPOSITORY_STRUCTURE_STANDARD.md) — shared logical architecture and adoption requirements for the Ivan-VHS repositories.
-- [DAK repository profile](REPOSITORY_STRUCTURE_PROFILE.md) — maps the standard to the Reaper-native OS, kernel, desktop and test layout.
+- [Documentation control](DOCUMENTATION_CONTROL.md) — ownership, lifecycle, review and archival rules.
+- [Documentation rebaseline plan](superpowers/plans/2026-11-26-documentation-rebaseline.md) — staged inventory and migration plan.
