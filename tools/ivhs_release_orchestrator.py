@@ -690,3 +690,104 @@ def compatibility_markdown(matrix: Mapping[str, Any]) -> str:
     lines.extend(["", "## Interpretation", "", "- `independent` means no declared direct interface.", "- `declared-contract` means the interface is declared; it does not claim runtime compatibility without cross-repository test evidence.", "- `partial` and `planned` are not silently upgraded to implemented.", "- `stale-source-pin` identifies a mismatch between DAK's pinned integration snapshot and the current repository head.", ""])
     return "\n".join(lines)
 
+def catalog_migration_fingerprint(catalog: Mapping[str, Any]) -> str:
+    """Fingerprint repository identity and source/contract revisions for migration review."""
+    rows = []
+    for repo in catalog.get("repositories", []):
+        if not isinstance(repo, dict):
+            continue
+        contract = repo.get("contract") if isinstance(repo.get("contract"), dict) else {}
+        rows.append({
+            "id": repo.get("id"),
+            "full_name": repo.get("full_name"),
+            "commit_sha": repo.get("commit_sha"),
+            "contract_sha": contract.get("sha"),
+            "contract_status": contract.get("status"),
+            "dependency_scope": repo.get("dependency_scope"),
+            "release_participant": repo.get("release_participant", True),
+        })
+    rows.sort(key=lambda item: str(item.get("id", "")))
+    return _canonical_sha256(rows)
+
+
+def migration_items_fingerprint(registry: Mapping[str, Any]) -> str:
+    return _canonical_sha256(registry.get("migrations", []))
+
+
+def validate_migration_registry(registry: Any, known_ids: set[str] | None = None) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(registry, dict) or registry.get("schema") != "ivhs.migration-registry.v1" or registry.get("version") != 1:
+        return ["migration registry must use ivhs.migration-registry.v1"]
+    migrations = registry.get("migrations")
+    if not isinstance(migrations, list):
+        return ["migrations must be an array"]
+    review = registry.get("review")
+    if not isinstance(review, dict) or review.get("status") not in ("pending", "complete"):
+        errors.append("review.status must be pending or complete")
+    elif review.get("status") == "complete":
+        if not isinstance(review.get("catalog_fingerprint"), str) or not re.fullmatch(r"[0-9a-f]{64}", review.get("catalog_fingerprint", "")):
+            errors.append("complete migration review requires a SHA-256 catalog_fingerprint")
+        if not isinstance(review.get("migrations_fingerprint"), str) or not re.fullmatch(r"[0-9a-f]{64}", review.get("migrations_fingerprint", "")):
+            errors.append("complete migration review requires a SHA-256 migrations_fingerprint")
+        if not isinstance(review.get("reviewed_at"), str) or not review.get("reviewed_at"):
+            errors.append("complete migration review requires reviewed_at")
+        else:
+            try:
+                datetime.fromisoformat(review["reviewed_at"].replace("Z", "+00:00"))
+            except ValueError:
+                errors.append("complete migration review reviewed_at must be ISO-8601")
+        if not isinstance(review.get("reviewed_by"), str) or not review.get("reviewed_by"):
+            errors.append("complete migration review requires reviewed_by")
+    allowed = {"proposed", "in_progress", "evidence_pending", "verified", "blocked", "retired", "excluded"}
+    seen: set[str] = set()
+    for index, item in enumerate(migrations):
+        if not isinstance(item, dict):
+            errors.append(f"migrations[{index}] must be an object")
+            continue
+        feature_id = item.get("feature_id")
+        prefix = f"migrations[{index}]"
+        if not isinstance(feature_id, str) or not re.fullmatch(r"[A-Z][A-Z0-9-]{2,63}", feature_id):
+            errors.append(prefix + ": feature_id must be a stable uppercase identifier")
+        elif feature_id in seen:
+            errors.append(prefix + f": duplicate feature_id {feature_id}")
+        else:
+            seen.add(feature_id)
+        for field in ("source_repository", "target_repository", "canonical_owner"):
+            value = item.get(field)
+            if not isinstance(value, str) or not value.startswith(OWNER + "/"):
+                errors.append(prefix + f": {field} must be a full repository name")
+        if item.get("source_repository") == item.get("target_repository"):
+            errors.append(prefix + ": migration source and target must differ")
+        if item.get("canonical_owner") not in (item.get("source_repository"), item.get("target_repository")):
+            errors.append(prefix + ": canonical_owner must be the source or target repository")
+        if item.get("status") not in allowed:
+            errors.append(prefix + ": invalid migration status")
+        consumers = item.get("consumers", [])
+        if not isinstance(consumers, list) or not all(isinstance(value, str) and value.startswith(OWNER + "/") for value in consumers):
+            errors.append(prefix + ": consumers must be full repository names")
+        if item.get("status") == "verified":
+            evidence = item.get("evidence")
+            if not isinstance(evidence, dict):
+                errors.append(prefix + ": verified migration requires evidence")
+                continue
+            commit = evidence.get("owner_commit_sha")
+            if not isinstance(commit, str) or not HEX40.fullmatch(commit):
+                errors.append(prefix + ": verified migration requires owner_commit_sha")
+            paths = evidence.get("files")
+            if not isinstance(paths, list) or not paths or not all(_safe_repo_path(path) for path in paths):
+                errors.append(prefix + ": verified migration requires safe evidence file paths")
+            tests = evidence.get("tests")
+            if not isinstance(tests, list) or not tests:
+                errors.append(prefix + ": verified migration requires tests")
+            if not isinstance(evidence.get("ci_url"), str) or "github.com/" not in evidence.get("ci_url", ""):
+                errors.append(prefix + ": verified migration requires a GitHub CI URL")
+            run_ids = evidence.get("check_run_ids")
+            if not isinstance(run_ids, list) or not run_ids or not all(isinstance(value, int) and value > 0 for value in run_ids):
+                errors.append(prefix + ": verified migration requires successful check_run_ids")
+            if item.get("all_consumers_migrated") is not True:
+                errors.append(prefix + ": verified migration requires all_consumers_migrated=true")
+    if known_ids is not None:
+        unknown = sorted({item.get("feature_id") for item in migrations if isinstance(item, dict)} - known_ids)
+        if unknown:
+            errors.append("unknown migration IDs are not allowed: " + ", ".join(str(value) for value in unknown))
+    return errors
