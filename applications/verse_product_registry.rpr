@@ -1,0 +1,129 @@
+# DAK verse-derived product registry v1.
+# This registry records 44 independently scoped product proposals.
+# "specified-not-implemented" is an architecture status, not a shipped feature claim.
+
+export make VERSE_PRODUCT_SCHEMA := "ivan-vhs.verse-product-registry.v1"
+export make VERSE_PRODUCT_VERSION := 1
+export make VERSE_PRODUCT_COUNT := 44
+
+# Row contract:
+# [product_id, source_line_id, slug, name, product_kind, source_concept, native_stack, status]
+export craft verse_product_catalog() {
+    yield [
+        ["DAK-L01", "L01", "resource-fabric", "Resource Fabric", "framework", "resource composition and routing", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L02", "L02", "causal-incident-observatory", "Causal Incident Observatory", "tool", "causal analysis and hidden failure evidence", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L03", "L03", "kernel-academy", "Kernel Academy", "framework", "progressive technical learning", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L04", "L04", "recovery-debrief", "Recovery Debrief", "application", "failure disclosure and recovery", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L05", "L05", "incremental-discovery-engine", "Incremental Discovery Engine", "framework", "incremental information discovery", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L06", "L06", "deadlock-sentinel", "Deadlock Sentinel", "tool", "cycle and runaway-loop control", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L07", "L07", "fair-resource-cohorts", "Fair Resource Cohorts", "application", "fair treatment of heterogeneous inputs", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L08", "L08", "transactional-update-framework", "Transactional Update Framework", "framework", "collision and safe-update handling", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L09", "L09", "cyber-defense-framework", "Cyber Defense Framework", "framework", "cybernetic communication and defense", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L10", "L10", "authority-incident-casebook", "Authority Incident Casebook", "tool", "incident triage and accountability", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L11", "L11", "trusted-component-registry", "Trusted Component Registry", "tool", "trust and reputation verification", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L12", "L12", "system-future-atlas", "System Future Atlas", "application", "future knowledge and reference atlas", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L13", "L13", "graceful-degradation-supervisor", "Graceful Degradation Supervisor", "framework", "graceful degradation and resilience", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L14", "L14", "kernel-event-stream", "Kernel Event Stream", "framework", "event streams and echoes", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L15", "L15", "bootlab", "BootLab", "application", "hands-on training and practice", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L16", "L16", "thermal-and-power-governance", "Thermal & Power Governance", "application", "thermal and resource headroom", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L17", "L17", "snapshot-and-rollback-framework", "Snapshot & Rollback Framework", "framework", "snapshots, repayments and migration", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L18", "L18", "resource-debt-ledger", "Resource Debt Ledger", "tool", "dependency debt and resource obligations", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L19", "L19", "supply-chain-provenance-gate", "Supply Chain Provenance Gate", "tool", "supply-chain provenance and false engagement", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L20", "L20", "capability-evidence-dashboard", "Capability Evidence Dashboard", "tool", "truthful capability and claim reporting", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L21", "L21", "policy-election-console", "Policy Election Console", "application", "policy and decision selection", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L22", "L22", "service-federation-framework", "Service Federation Framework", "framework", "federation and collective interoperability", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L23", "L23", "load-tension-scheduler", "Load Tension Scheduler", "framework", "load tension, latency and backpressure", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L24", "L24", "privilege-governance-framework", "Privilege Governance Framework", "framework", "authority and governance", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L25", "L25", "capability-reality-monitor", "Capability Reality Monitor", "tool", "reality checks against popularity", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L26", "L26", "threat-surface-mapper", "Threat Surface Mapper", "tool", "threat surfaces and hidden seams", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L27", "L27", "adversarial-workload-containment", "Adversarial Workload Containment", "application", "adversarial and overload containment", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L28", "L28", "system-visual-diagnostics", "System Visual Diagnostics", "application", "visual representation of complex states", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L29", "L29", "capability-constraint-profiles", "Capability Constraint Profiles", "application", "capability limits and weighted constraints", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L30", "L30", "resource-abuse-observatory", "Resource Abuse Observatory", "tool", "resource abuse and hot-spot analysis", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L31", "L31", "fastpath-acceleration-framework", "Fastpath Acceleration Framework", "framework", "safe acceleration and optimization", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L32", "L32", "i-o-flow-controller", "I/O Flow Controller", "framework", "controlled input-output pipelines", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L33", "L33", "kernel-self-check", "Kernel Self-Check", "framework", "self-check and regression integrity", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L34", "L34", "runtime-trace-and-memory-mirror", "Runtime Trace & Memory Mirror", "framework", "trace mirrors and state history", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L35", "L35", "secret-and-process-isolation-guard", "Secret & Process Isolation Guard", "framework", "isolation and persistence-threat analysis", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L36", "L36", "minimal-attack-surface-core", "Minimal Attack Surface Core", "application", "silence, minimalism and low-overhead execution", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L37", "L37", "crash-revelation-analyzer", "Crash Revelation Analyzer", "tool", "failure revelation and explanation", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L38", "L38", "fault-injection-and-hardware-signal-framework", "Fault Injection & Hardware Signal Framework", "framework", "fault lines and vibration", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L39", "L39", "simulation-reality-ledger", "Simulation Reality Ledger", "tool", "uncertainty and fictional-versus-evidenced claims", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L40", "L40", "identity-and-system-profile-studio", "Identity & System Profile Studio", "application", "identity and archetype templates", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L41", "L41", "layered-identity-and-event-signature-atlas", "Layered Identity & Event Signature Atlas", "application", "layered signatures and cultural soundscapes", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L42", "L42", "chronology-and-cycle-scheduler", "Chronology & Cycle Scheduler", "framework", "temporal cycles and seasonal sequences", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L43", "L43", "hardware-resource-topology-atlas", "Hardware Resource Topology Atlas", "application", "resource topology and rhythmic structures", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+        ["DAK-L44", "L44", "dynamic-system-orchestrator", "Dynamic System Orchestrator", "application", "adaptive orchestration and evolving systems", "Reaper domain policy; Pytyliki native system mechanisms", "specified-not-implemented"],
+    ]
+}
+
+export craft verse_product_find(product_id) {
+    vary found := nothing
+    each row in verse_product_catalog() {
+        when row[0] == product_id {
+            change found := row
+        }
+    }
+    yield found
+}
+
+export craft verse_products_for_line(source_line_id) {
+    vary matched := []
+    each row in verse_product_catalog() {
+        when row[1] == source_line_id {
+            change matched := push(matched, row)
+        }
+    }
+    yield matched
+}
+
+export craft verse_product_ids() {
+    vary ids := []
+    each row in verse_product_catalog() {
+        change ids := push(ids, row[0])
+    }
+    yield ids
+}
+
+export craft verse_product_catalog_valid() {
+    make rows := verse_product_catalog()
+    vary ids := []
+    vary valid := size(rows) == VERSE_PRODUCT_COUNT
+
+    each row in rows {
+        when size(row) != 8 {
+            change valid := false
+        }
+        when size(row) == 8 {
+            when row[0] == "" or row[1] == "" or row[2] == "" or row[3] == "" {
+                change valid := false
+            }
+            when row[7] != "specified-not-implemented" {
+                change valid := false
+            }
+            change ids := push(ids, row[0])
+        }
+    }
+
+    when size(unique(ids)) != size(ids) {
+        change valid := false
+    }
+
+    yield valid
+}
+
+export craft verse_product_catalog_checks() {
+    when not verse_product_catalog_valid() {
+        yield false
+    }
+    when verse_product_find("DAK-L01") == nothing {
+        yield false
+    }
+    when verse_product_find("DAK-L44") == nothing {
+        yield false
+    }
+    when size(verse_products_for_line("L21")) != 1 {
+        yield false
+    }
+    yield true
+}
