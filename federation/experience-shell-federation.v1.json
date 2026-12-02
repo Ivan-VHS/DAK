@@ -1,0 +1,66 @@
+{
+  "$schema": "../../schemas/experience-shell-federation.v1.schema.json",
+  "schema": "ivan-vhs.experience-shell-federation.v1",
+  "version": 1,
+  "coordinator": "Ivan-VHS/DAK",
+  "policy": {
+    "repository": "Ivan-VHS/Reaper",
+    "path": "federation/ivan-vhs-six-repo.v1.rpr",
+    "expected_result": "IVAN_VHS_FEDERATION_V1:PASS"
+  },
+  "execution": {
+    "language": "Reaper",
+    "model": "reference-runtime",
+    "native_backend_parity_claimed": false
+  },
+  "shells": [
+    {
+      "id": "dak",
+      "repository": "Ivan-VHS/DAK",
+      "role": "operating-system-experience",
+      "source": "duckos/ui/experience_shell.rpr",
+      "test": "tests/reaper/desktop_2026_experience_shell.rpr",
+      "success_marker": "DAK_DESKTOP_2026_EXPERIENCE_SHELL:PASS"
+    },
+    {
+      "id": "reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "role": "language-and-studio-workbench",
+      "source": "studio/experience_shell.rpr",
+      "test": "tests/studio_experience_shell.rpr",
+      "success_marker": "REAPER_STUDIO_EXPERIENCE_SHELL:PASS"
+    },
+    {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "role": "native-systems-workstation",
+      "source": "automation/reaper/workstation_shell.rpr",
+      "test": "automation/reaper/workstation_shell_tests.rpr",
+      "success_marker": "PYTYLIKI_REAPER_WORKSTATION_SHELL:PASS"
+    },
+    {
+      "id": "oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "role": "read-only-device-inspection",
+      "source": "integrations/reaper/workbench_shell.rpr",
+      "test": "integrations/reaper/workbench_shell_tests.rpr",
+      "success_marker": "OPLAGUE_REAPER_WORKBENCH_SHELL:PASS"
+    },
+    {
+      "id": "ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "role": "offline-audio-workstation",
+      "source": "integrations/reaper/audio_shell.rpr",
+      "test": "integrations/reaper/audio_shell_tests.rpr",
+      "success_marker": "VENTUSAMPLE_REAPER_AUDIO_SHELL:PASS"
+    },
+    {
+      "id": "kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "role": "mathematics-first-research-environment",
+      "source": "research/experience_shell.rpr",
+      "test": "tests/research_experience_shell.rpr",
+      "success_marker": "KASKAD_RESEARCH_EXPERIENCE_SHELL:PASS"
+    }
+  ]
+}

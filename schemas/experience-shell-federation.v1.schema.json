@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/experience-shell-federation.v1.schema.json",
+  "title": "Ivan-VHS six-repository experience-shell federation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schema", "version", "coordinator", "policy", "execution", "shells"],
+  "properties": {
+    "$schema": {"const": "../../schemas/experience-shell-federation.v1.schema.json"},
+    "schema": {"const": "ivan-vhs.experience-shell-federation.v1"},
+    "version": {"const": 1},
+    "coordinator": {"const": "Ivan-VHS/DAK"},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "path", "expected_result"],
+      "properties": {
+        "repository": {"const": "Ivan-VHS/Reaper"},
+        "path": {"const": "federation/ivan-vhs-six-repo.v1.rpr"},
+        "expected_result": {"const": "IVAN_VHS_FEDERATION_V1:PASS"}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language", "model", "native_backend_parity_claimed"],
+      "properties": {
+        "language": {"const": "Reaper"},
+        "model": {"const": "reference-runtime"},
+        "native_backend_parity_claimed": {"const": false}
+      }
+    },
+    "shells": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "repository", "role", "source", "test", "success_marker"],
+        "properties": {
+          "id": {"enum": ["dak", "reaper", "pytyliki", "oplague", "ventusample", "kaskad"]},
+          "repository": {"enum": ["Ivan-VHS/DAK", "Ivan-VHS/Reaper", "Ivan-VHS/Pytyliki", "Ivan-VHS/OPlague", "Ivan-VHS/VentuSample", "Ivan-VHS/Kaskad"]},
+          "role": {"type": "string", "minLength": 3, "maxLength": 96},
+          "source": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*[.]rpr$", "maxLength": 240, "not": {"pattern": "(^|/)[.][.]?(/|$)"}},
+          "test": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*[.]rpr$", "maxLength": 240, "not": {"pattern": "(^|/)[.][.]?(/|$)"}},
+          "success_marker": {"type": "string", "pattern": "^[A-Z0-9_]+:PASS$", "maxLength": 96}
+        }
+      }
+    }
+  }
+}
