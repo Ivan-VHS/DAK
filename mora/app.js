@@ -1,4 +1,4 @@
-import { renderCompatibilityReference } from "./compatibility.js";
+import { mountRuntimeManager } from "./runtime-manager.js";
 
 import {
   RECOVERY_KEY,
@@ -14,20 +14,19 @@ import {
 import { buildCompatibilityCommand, compatibilityPanelMarkup } from "./compatibility.js";
 
 const appDefinitions = {
-  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#BDA27D", glyph: "∿" },
-  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#AF806B", glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#D58B3D", glyph: "₴" },
-  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#A78A8A", glyph: "ϟ" },
-  po: { name: "Po", subtitle: "Компас", color: "#AAA18A", glyph: "⌖" },
-  illidia: { name: "Illidia", subtitle: "Игры", color: "#82916F", glyph: "⌘" },
-  unify: { name: "Unify", subtitle: "Устройства", color: "#7C9387", glyph: "∞" },
-  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#C19A6A", glyph: "✦" },
-  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#829078", glyph: "◇" },
-  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#A97866", glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "PE и ELF инспектор", color: "#948F7D", glyph: "⇄" },
-  compatibility: { name: "Compatibility", subtitle: "Windows и DOS", color: "#C49B66", glyph: "↔" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: "#A08B98", glyph: "⌘" },
-  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#8A8A76", glyph: "⌁" }
+  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#78c9d1", glyph: "∿" },
+  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#f17b79", glyph: "◒" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#e9bb72", glyph: "₴" },
+  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#e9a0cf", glyph: "ϟ" },
+  po: { name: "Po", subtitle: "Компас", color: "#a8b6ee", glyph: "⌖" },
+  illidia: { name: "Illidia", subtitle: "Игры", color: "#9dce9b", glyph: "⌘" },
+  unify: { name: "Unify", subtitle: "Устройства", color: "#9bd8c5", glyph: "∞" },
+  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#f2c58d", glyph: "✦" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#92d7c5", glyph: "◇" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#efad9a", glyph: "↶" },
+  runtime: { name: "Bridge", subtitle: "Windows и игровые runtime", color: "#aebcf0", glyph: "⇄" },
+  workspace: { name: "Control", subtitle: "Среда и питание", color: "#e9a4cd", glyph: "⌘" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#d7c2f0", glyph: "⌁" }
 };
 
 const webAppIds = new Set(["cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify"]);
@@ -441,14 +440,11 @@ function panelMarkup(appId) {
         '<div class="intent-status" data-update-preview>Проверка только сформирует локальный план. Скачивания и установки не будет.</div>' +
         '<p class="window-copy">Сейчас сохраняются только настройки Mora в локальном хранилище браузера — не раздел ОС, приложения или пользовательские файлы.</p>';
     case "runtime":
-      return '<p class="window-kicker">BRIDGE · WINDOWS COMPATIBILITY</p><h2 class="window-heading">Совместимость Windows-приложений</h2>' +
-        '<p class="window-copy">Bridge проверяет выбранные EXE/DLL локально. В Mora доступна быстрая проверка заголовка; расширенный PE-анализ, список импортируемых DLL, профили приложений и диагностика доступны через инструменты DuckOS CLI.</p>' +
-        '<label class="file-picker">Проверить EXE или DLL<input type="file" data-executable-file accept=".exe,.dll"></label>' +
+      return '<p class="window-kicker">BRIDGE · HOST RUNTIME</p><h2 class="window-heading">Windows и игровые приложения</h2>' +
+        '<p class="window-copy">Проверка заголовка работает локально. Реальный запуск выполняет подключённый native host-agent через API операционной системы, Wine, DOSBox или QEMU — не браузер и не shell-команда.</p>' +
+        '<label class="file-picker">Проверить заголовок<input type="file" data-executable-file accept=".exe,.dll,.so"></label>' +
         '<div class="inspection-report" data-runtime-report>Файл ещё не выбран.</div>' +
-        '<div class="system-notice warning"><span class="notice-dot"></span><span>Для реального запуска используйте центр совместимости и системный CLI DuckOS. Этот инспектор сам файлы не запускает.</span></div>' +
-        '<button class="wide-action" data-app="compatibility">Открыть центр совместимости</button>';
-    case "compatibility":
-      return compatibilityPanelMarkup();
+        '<section data-runtime-manager aria-label="Нативный менеджер процессов"></section>';
     case "workspace":
       return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">Рабочая среда Mora</h2>' +
         '<div class="setting-block"><strong>Профиль ресурсов</strong><span>Локальная настройка оболочки, не планировщик ядра</span>' +
@@ -551,15 +547,7 @@ function openApp(appId) {
     '<header class="window-titlebar"><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
-  const embeddedFrame = appWindow.querySelector(".embedded-web-app");
-  if (embeddedFrame) {
-    embeddedFrame.addEventListener("load", () => {
-      embeddedFrame.contentWindow?.postMessage({
-        type: "mora:theme",
-        theme: preferences.appearance.theme
-      }, location.origin);
-    });
-  }
+  if (appId === "runtime") mountRuntimeManager(appWindow);
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
