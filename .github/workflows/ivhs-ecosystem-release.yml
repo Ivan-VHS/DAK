@@ -1,0 +1,90 @@
+name: Ivan-VHS ecosystem release governance
+# Governance audits are read-only; stable manifests require main plus every evidence gate.
+# The audit artifact is the reviewable record for each candidate source snapshot.
+
+on:
+  pull_request:
+    paths:
+      - 'tools/ivhs_release_orchestrator.py'
+      - 'federation/ivhs-release-policy.v1.json'
+      - 'federation/ivhs-migration-registry.v1.json'
+      - '.github/workflows/ivhs-ecosystem-release.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/ivhs_release_orchestrator.py'
+      - 'federation/ivhs-release-policy.v1.json'
+      - 'federation/ivhs-migration-registry.v1.json'
+      - '.github/workflows/ivhs-ecosystem-release.yml'
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Ecosystem release ID: IVHS-YYYY.MM.PATCH'
+        required: true
+        default: 'IVHS-2026.12.0'
+        type: string
+      mode:
+        description: 'Audit or gated manifest generation'
+        required: true
+        default: audit
+        type: choice
+        options: [audit, release]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ivhs-ecosystem-release-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-and-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile and validate governance inputs
+        run: |
+          python -m py_compile tools/ivhs_release_orchestrator.py
+          python -m unittest discover -s tests -p 'test_ivhs_release_smoke.py' -v
+          python tools/ivhs_release_orchestrator.py validate-migrations
+      - name: Select audit or release mode
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            version="${{ inputs.release_version }}"
+            mode="${{ inputs.mode }}"
+          else
+            version="IVHS-$(date -u +%Y.%m).0"
+            mode="audit"
+          fi
+          if [[ "$mode" == "release" && "${GITHUB_REF}" != "refs/heads/main" ]]; then
+            echo "Stable manifests may only be created from main." >&2
+            exit 1
+          fi
+          echo "RELEASE_VERSION=$version" >> "$GITHUB_ENV"
+          echo "RELEASE_MODE=$mode" >> "$GITHUB_ENV"
+      - name: Generate catalog, graph, matrix and release audit
+        run: |
+          set -euo pipefail
+          if [[ "$RELEASE_MODE" == "release" ]]; then
+            python tools/ivhs_release_orchestrator.py release --release-version "$RELEASE_VERSION" --output-dir build/ivhs-release
+          else
+            python tools/ivhs_release_orchestrator.py audit --release-version "$RELEASE_VERSION" --output-dir build/ivhs-release
+          fi
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ivhs-ecosystem-release-audit-${{ github.run_id }}
+          path: build/ivhs-release/
+          if-no-files-found: warn
+          retention-days: 90
