@@ -150,15 +150,14 @@ The shared [Engineering Evolution and Capability Completeness Standard](ENGINEER
 The existing implemented/partial boundary list above remains authoritative. This standard does not promote any partial or planned subsystem automatically.
 
 
-## Native desktop host shell — 2026-11-25
+## Reaper-VHS GPU R0–R10 contracts — 2026-11-25
 
-- [x] Added standalone C++20 / Qt 6 Widgets desktop target under desktop-native; real host OS windows and controls, no browser engine or WebView.
-- [x] Imported all 30 Mora application identities and four federated workbenches into the native searchable app catalogue.
-- [x] Added native Files, Notes, Calculator, Clock, Settings, file metadata, SHA-256, system status and rhythm-profile windows.
-- [x] Added bounded per-user local collections for tasks, journals, quick capture, knowledge cards, manual route notes, album/media labels, expense text records, game-library metadata, sharing checklists and automation drafts.
-- [x] Added versioned QProcess allowlist for Reaper, Pytyliki, OPlague and VentuSample. Launch requires direct user action, fixed argv, canonical package-contained program and working-directory paths; no shell, elevation or driver installation.
-- [ ] Native ports for all remaining historical application capabilities. A name, specification or browser prototype is not a completed native app.
-- [ ] DuckOS kernel userspace process ABI, ELF loader, filesystem, service supervisor and native compositor integration. The current Stage 1 kernel still halts after DUCKOS_BOOT_OK; the desktop is currently a host-native executable, not a kernel-started session.
-- [ ] Physical DuckOS hardware, input, GPU and audio qualification.
+- [x] Added `duckos/graphics/reaper_vhs.rpr`: versioned GPU ABI, PCI/BAR descriptor checks, GPU page and VRAM-budget validation, DMA/IOMMU admission, GPU context/GPUVM mapping policy, residency and migration decisions, VHS-Codec block metadata, HyperSwap admission, telemetry/governor decisions, security/recovery policy and dashboard snapshot validation.
+- [x] Added negative and positive Reaper assertions to `core_mvp_tests.rpr`; the existing CI contract job checks `.rpr` modules and executes this suite under both Reaper tree-walk and VM engines.
+- [ ] Native PCI/PCIe config-space enumeration, vendor GPU adapters and BAR reservation.
+- [ ] GPU page-table manager, VRAM allocator/reclaimer, hardware contexts, command queues and fence implementation.
+- [ ] IOMMU domains, DMA map/unmap, cache synchronization and device isolation.
+- [ ] Actual VRAM/RAM migration, codec byte transforms, fault replay and transparent oversubscription qualification.
+- [ ] Live sensor collection, vendor power-control adapters, kernel-enforced security, device reset and native dashboard.
 
-See [Native Desktop](NATIVE_DESKTOP.md), [Mora integration](MORA_INTEGRATION.md) and the D8 section of [the native roadmap](IMPLEMENTATION_ROADMAP.md).
+These Reaper contracts do not perform privileged hardware operations. They are Reaper-language source executed through the current reference-runtime CI path; the partial native C17 compiler is not yet capable of compiling this entire subsystem to freestanding code. See [Reaper-VHS GPU subsystem v1](REAPER_VHS_GPU_V1.md).
