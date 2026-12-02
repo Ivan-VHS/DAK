@@ -16,6 +16,10 @@ const extensionAppIds = [
 const systemAppIds = [
   "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "mora-boost", "desktop", "mora-commons"
 ];
+const nativeShellAppIds = [
+  "ai-copilot", "spatial-tiler", "terminal", "clipboard-vault", "audio-matrix",
+  "games-hub", "game-hud", "gamepad-profiles", "quick-macros", "notifications"
+];
 const appIds = [...coreAppIds, ...extensionAppIds, ...systemAppIds];
 
 test("desktop exposes 21 first-party apps and nine system tools", () => {
@@ -40,6 +44,14 @@ test("desktop exposes 21 first-party apps and nine system tools", () => {
   for (const name of ["Sestem", "SetupUP", "ORGze", "Abriganza", "Olaab",
     "Concrete Thump", "Seu-Beu", "Love-IL", "Poi", "Poi-2", "Po-2", "GameCharager", "EXEdotEXE"]) {
     assert.ok(html.includes(name) || js.includes(name), name + " label is missing");
+  }
+});
+
+test("host-native shell panels are registered separately from the browser prototype", () => {
+  assert.deepEqual(registry.native_shell_apps.map((app) => app.id), nativeShellAppIds);
+  for (const app of registry.native_shell_apps) {
+    assert.equal(app.maturity, "implemented_native_backend_v1", app.id + " must declare its native backend maturity");
+    assert.ok(app.panel.includes(app.id), app.id + " must retain a stable panel identifier");
   }
 });
 

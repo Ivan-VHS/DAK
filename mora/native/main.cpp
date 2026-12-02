@@ -922,6 +922,21 @@ private:
             if (!app.id.isEmpty() && !app.name.isEmpty()) apps_.push_back(app);
         }
 
+        const QJsonArray nativeShellApps = root.value("native_shell_apps").toArray();
+        for (const QJsonValue& value : nativeShellApps) {
+            if (!value.isObject()) continue;
+            const QJsonObject object = value.toObject();
+            AppInfo app{
+                object.value("id").toString(),
+                object.value("name").toString(),
+                object.value("category").toString(),
+                object.value("maturity").toString()
+            };
+            const bool exists = std::any_of(apps_.cbegin(), apps_.cend(),
+                [&app](const AppInfo& current) { return current.id == app.id; });
+            if (!exists && !app.id.isEmpty() && !app.name.isEmpty()) apps_.push_back(app);
+        }
+
         const QJsonArray workbenches = root.value("ecosystem_workbenches").toArray();
         for (const QJsonValue& value : workbenches) {
             if (!value.isObject()) continue;
