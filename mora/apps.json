@@ -229,8 +229,8 @@
   ],
   "integration": {
     "manifest_schema": "mora/app-manifest.schema.json",
-    "external_launch": "specified_not_enabled",
-    "execution_rule": "A future native launcher must resolve trusted installed paths and require explicit operator approval. Never execute manifest commands through a shell."
+    "external_launch": "native_allowlisted_user_confirmed",
+    "execution_rule": "Browser panels remain panel-only. The native Qt desktop uses a hard-coded allowlist, resolves executables under the trusted DAK root, launches with QProcess without a shell, and requires an explicit user confirmation for opening a workbench. No manifest command is executed and auto_execute remains false."
   },
   "system_services": [
     {
@@ -309,7 +309,7 @@
       "documentation": "projects/reaper/README.md",
       "license": "Apache-2.0",
       "runtime_boundary": "user-space toolchain",
-      "external_launch": "user_managed_not_enabled",
+      "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false
     },
     {
@@ -321,7 +321,7 @@
       "documentation": "projects/pytyliki/README.md",
       "license": "MIT",
       "runtime_boundary": "user-space compute and read-only host inspection",
-      "external_launch": "user_managed_not_enabled",
+      "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false
     },
     {
@@ -333,7 +333,7 @@
       "documentation": "projects/oplague/README.md",
       "license": "Apache-2.0",
       "runtime_boundary": "read-only user-space device and driver evidence",
-      "external_launch": "user_managed_not_enabled",
+      "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false
     },
     {
@@ -345,7 +345,21 @@
       "documentation": "projects/ventusample/README.md",
       "license": "Apache-2.0",
       "runtime_boundary": "offline-by-default user-space audio and DSP",
-      "external_launch": "user_managed_not_enabled",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "auto_execute": false
+    },
+    {
+      "id": "kaskad-k3-workbench",
+      "name": "Kaskad K3",
+      "project": "pytyliki",
+      "path": "projects/pytyliki",
+      "panel": "mora/app.js#kaskad-k3-workbench",
+      "documentation": "projects/pytyliki/docs/KASKAD_K3_BOUNDED_NATIVE_V1.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "bounded-exact radix-1000 host CLI; signed-int64 domain; native calculator in Mora",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "executable": "release/bin/pytyliki-k3",
+      "interface": "pytyliki.k3.result.v1",
       "auto_execute": false
     }
   ]
