@@ -2,7 +2,7 @@
 
 **A new operating system, built from first principles—and one verifiable layer at a time.**
 
-[Open Mora](mora/index.html) · [Release edition](docs/RELEASE_EDITION.md) · [Architecture](docs/ARCHITECTURE.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Native roadmap](docs/IMPLEMENTATION_ROADMAP.md)
+[Open Mora](mora/index.html) · [Release edition](docs/RELEASE_EDITION.md) · [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Native roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 
 <p align="center">
   <img src="assets/readme/dak-overview.svg" alt="DAK architecture overview: Stage 1 boot, Reaper policy contracts and the separate Mora host shell" width="100%">
@@ -31,6 +31,7 @@ DAK is an experimental Reaper-first operating-system project. Its current work i
 
 - The x86_64 Stage 1 path validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB frame, emits DAK_BOOT_OK stage=1 and halts. QEMU BIOS and UEFI checks pass.
 - Reaper provides a reference policy-contract track, including 40 Core Subsystem MVP contracts. Native kernel enforcement remains pending.
+- DAK now has a native C11 Capability Ledger v1: generation-bound resource grants, attenuating delegation, escrowed quotas, replay-safe reservations, subtree revocation and epoch invalidation. It has its own strict CMake/CTest and sanitizer workflow; process/syscall/driver integration remains pending.
 - DAK has a Qt 6 Widgets host-native desktop application with host-managed windows and a local app catalogue. It is not launched by the Stage 1 kernel.
 - desktop/demo/index.html remains available as a browser reference preview. It is not a native compositor or the kernel desktop.
 
