@@ -1,11 +1,11 @@
-const CACHE = "mora-shell-v8-newspaper";
+const CACHE = "mora-shell-v8-gazette";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./news-feed.css",
   "./app.js",
-  "./news.js",
-  "./news-core.js",
+  "./news-feed.js",
   "./commons-catalog.js",
   "./core.js",
   "./concrete-thump.js",

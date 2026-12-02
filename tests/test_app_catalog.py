@@ -30,7 +30,7 @@ class ApplicationCatalogTests(unittest.TestCase):
         expected = {
             "cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify",
             "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
-            "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "news",
+            "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "gazette",
         }
         actual = {item["id"] for item in self.catalog["applications"]}
         self.assertEqual(actual, expected)
@@ -100,7 +100,7 @@ class ApplicationCatalogTests(unittest.TestCase):
             "Cockos", "Kavun", "Ka-bon", "Gloverty", "Po", "Illidia", "Unify",
             "Sestem", "SetupUP", "Orriganize", "Abriganza", "Olaab",
             "Concrete Thump", "Seu-Beu", "Love-IL", "Poi", "Poi-2",
-            "Po-2", "GameCharager", "EXEdotEXE",
+            "Po-2", "GameCharager", "EXEdotEXE", "Gazette",
         ):
             with self.subTest(app=name):
                 self.assertIn(name, desktop + app_source)

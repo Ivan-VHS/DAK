@@ -1,5 +1,5 @@
-# Draft package catalog for the DuckOS foundational application suite.
-# Based on the supplied app draft, 13 Mora additions and the Foundry system tool.
+# Draft package catalog for the DAK OS foundational application suite.
+# Based on the supplied apps.yaml draft and extended with 14 Mora applications.
 # API and capability identifiers are proposals; register them in platform policy/API
 # registries and implement service providers before production packaging.
 schema_version: 1
@@ -19,6 +19,7 @@ services:
   - dak.notifications.v1
   - dak.clock.v1
   - dak.network.v1
+  - dak.news-feed.v1
   - dak.power.v1
   - dak.display.v1
   - dak.audio.v1
@@ -247,9 +248,9 @@ applications:
     permissions: [files.read.selected, executable.inspect]
     services: [dak.executable-inspection.v1]
 
-  - id: dak.foundry
-    name: Foundry
-    entry: app://dak.foundry/main
-    category: system
-    permissions: [system.status.read, processes.read, desktop.audit.read, hardware.inventory.read, compat.runtime.inspect, reports.export.user]
-    services: [dak.system-status.v1, dak.desktop-audit.v1, dak.hardware-inventory.v1, dak.compatibility-discovery.v1, dak.maintenance-runbooks.v1]
+  - id: dak.gazette
+    name: Gazette
+    entry: app://dak.gazette/main
+    category: news
+    permissions: [network.access, news.feed.read, news.bookmarks.read, news.bookmarks.write]
+    services: [dak.news-feed.v1, dak.network.v1]

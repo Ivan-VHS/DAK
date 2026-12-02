@@ -29,7 +29,7 @@ def main() -> int:
     expected = {
         "cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify",
         "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
-        "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "news",
+        "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "gazette",
     }
     actual = {app["id"] for app in catalog["applications"]}
     if actual != expected or len(actual) != 21:

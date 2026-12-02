@@ -13,19 +13,11 @@ The target composition is approximately 65% black, 25% white/graphite and 10% ye
 
 The standard workspace remains visually stable at the centre. Secondary content and controls are arranged symmetrically around it; decorative treatment never obscures task content.
 
-## Semantic palettes
+### Scoped editorial material
 
-DuckOS keeps **one fixed palette** with a base triad and 22 role-specific colors. The new colors extend the original black/white/yellow identity; they do not create separate themes, app-specific rainbow accents or user-selectable color modes. Mora, the native Duck Desktop workbench and future native adapters consume the same semantic roles.
+Gazette is an application-scoped exception for long-form reading: its content surface uses tactile parchment, printed-ink typography, ruled columns, paper-edge shading and restrained physical depth. Those material tokens belong only to the editorial application; they do not create a second Mora desktop palette or recolor other applications. Text remains selectable, links remain explicit, and motion obeys the shared reduced-motion preference.
 
-### Base triad
-
-| Role | Value | Use |
-|---|---|---|
-| Structural black | `#080808` | Main desktop canvas and the system's black identity |
-| Content white | `#FFFFFF` | Main text and crisp foreground detail |
-| Duck yellow | `#FFD400` | Primary action, selection and product identity |
-
-### Neutral depth and typography (10)
+## Semantic palette
 
 | Token | Value | Role |
 |---|---|---|

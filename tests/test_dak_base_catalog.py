@@ -19,8 +19,6 @@ class DakBaseApplicationCatalogTests(unittest.TestCase):
         self.assertEqual(self.catalog["suite"]["id"], "dak.base-suite")
         self.assertEqual(self.catalog["suite"]["status"], "design")
         self.assertEqual(len(self.catalog["applications"]), 29)
-        self.assertIn("dak.news", {item["id"] for item in self.catalog["applications"]})
-        self.assertIn("dak.news-feed.v1", self.catalog["services"])
 
     def test_application_ids_are_unique_and_service_references_resolve(self) -> None:
         applications = self.catalog["applications"]
@@ -61,7 +59,7 @@ class DakBaseApplicationCatalogTests(unittest.TestCase):
         expected = {
             "dak.sestem", "dak.setupup", "dak.orriganize", "dak.abriganza",
             "dak.olaab", "dak.concrete-thump", "dak.seu-beu", "dak.love-il",
-            "dak.poi", "dak.poi-2", "dak.po-2", "dak.gamecharager", "dak.exedotexe",
+            "dak.poi", "dak.poi-2", "dak.po-2", "dak.gamecharager", "dak.exedotexe", "dak.gazette",
         }
         self.assertTrue(expected.issubset(app_ids))
 

@@ -4,7 +4,7 @@
   "operating_system": "DuckOS",
   "maturity_status": "specified",
   "distribution_intent": "preinstalled",
-  "note": "Product specification and implementation evidence for the DuckOS application suite. The 21 application entries include native user-space Foundry; browser panels remain bounded prototypes and do not prove kernel services or boot-image inclusion.",
+  "note": "Product specification only. The 21 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DuckOS services or boot-image inclusion.",
   "applications": [
     {
       "id": "cockos",
@@ -371,30 +371,29 @@
       ]
     },
     {
-      "id": "news",
-      "name": "Газета",
-      "domain": "news_aggregation",
+      "id": "gazette",
+      "name": "Gazette",
+      "domain": "news_rss_reader",
       "maturity_status": "specified",
       "capabilities": [
-        "live_news_search",
-        "topic_sections",
-        "saved_articles",
-        "newspaper_paper_interface",
-        "cached_recent_results"
+        "public_rss_source_aggregation",
+        "category_and_text_filtering",
+        "local_article_bookmarks",
+        "bounded_offline_feed_cache"
       ],
       "boundaries": [
-        "The Mora browser app retrieves article metadata from the public GDELT DOC 2.0 API; the native DAK news provider remains a design contract.",
-        "The app links to original HTTPS publisher pages and does not scrape full article text, bypass subscriptions or certify editorial accuracy.",
-        "Search results and up to 100 bookmarks are stored only in the current browser profile; no cross-device sync or account is connected.",
-        "Network access is user-visible and can fail when the external provider is unavailable or rate limited."
+        "Loads public publisher RSS feeds through a third-party RSS-to-JSON service; network and provider availability apply",
+        "Displays source-owned headlines and short excerpts and opens the publisher page instead of republishing full articles",
+        "Bookmarks and feed cache remain in the current browser profile; native synchronization is not connected",
+        "Does not verify editorial accuracy or publisher identity beyond the configured feed URL"
       ],
       "naming_review": "not_assessed",
       "prototype_status": "partial",
       "prototype_evidence": [
         "mora/index.html",
         "mora/app.js",
-        "mora/news.js",
-        "mora/news-core.js"
+        "mora/news-feed.js",
+        "mora/news-feed.css"
       ]
     }
   ],
@@ -576,11 +575,10 @@
       "exedotexe": [
         "Reuses local PE/ELF inspection and SHA-256; no executable launch or signature validation."
       ],
-      "news": [
-        "Loads current article metadata from GDELT DOC 2.0 using topic sections and explicit search; refresh is user-triggered and requests are rate limited.",
-        "Caches up to eight recent query result sets and stores up to 100 bookmarks in namespaced localStorage for the current browser profile.",
-        "Validates external article and image URLs as HTTPS and opens publishers in a separate tab without sending a referrer.",
-        "Does not scrape full articles, synchronize bookmarks, rank sources by trust or verify claims; native DAK news services remain a design proposal."
+      "gazette": [
+        "Reads six configured public RSS feeds through rss2json.com, normalizes untrusted item text and validates publisher URLs before rendering.",
+        "Stores at most 60 normalized headlines and local bookmarks in the current browser profile; it does not cache full publisher articles.",
+        "Uses the source publisher's page for the full article; native account sync and editorial verification are not connected."
       ]
     }
   },

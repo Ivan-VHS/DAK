@@ -1,53 +1,35 @@
-# Газета — Mora news feed
+# Gazette news feed
 
-## Scope and implementation status
+Gazette is a separate editorial reader in Mora. It does not reuse the OS notification stream and does not change the shared DuckOS desktop palette. Its application surface uses tactile parchment, printed-ink typography, rules and paper-edge depth as a scoped skeuomorphic reading material.
 
-Газета is a first-party Mora application with a separate skeuomorphic newspaper surface. The browser implementation is partial and uses a public external data provider. The DAK `dak.news` application and `dak.news-feed.v1` service are design-catalog entries only; no native daemon, package, IPC endpoint or boot-image integration is implemented.
+## Included public feeds
 
-Implementation paths:
+| Section | Publisher | RSS feed |
+|---|---|---|
+| Ukraine | Українська правда | https://www.pravda.com.ua/rss/ |
+| Ukraine | Суспільне Новини | https://suspilne.media/rss/ukrnet.rss |
+| Ukraine | BBC News Україна | https://feeds.bbci.co.uk/ukrainian/rss.xml |
+| Ukraine | The Kyiv Independent | https://kyivindependent.com/news-archive/rss/ |
+| World | BBC World | https://feeds.bbci.co.uk/news/world/rss.xml |
+| Technology | BBC Technology | https://feeds.bbci.co.uk/news/technology/rss.xml |
 
-- `mora/news.js` — app markup, DOM rendering, interactions and local storage.
-- `mora/news-core.js` — topic queries, safe URL normalization, timestamps and result bounds.
-- `mora/app.js` — launcher identity, panel routing and app initialization.
-- `mora/index.html` — desktop tile and dock entry.
-- `mora/styles.css` — scoped paper-print design.
+The source list is explicit and version-controlled in mora/news-feed.js. Gazette keeps publisher attribution beside each item and sends readers to the publisher's page for the full story. It displays only the publisher-provided description/summary, capped at 280 characters. It does not fall back to the RSS `content` field, which may contain a full article.
 
-## Provider contract
+## Data flow
 
-The app requests `https://api.gdeltproject.org/api/v2/doc/doc` using `mode=artlist`, `format=json`, `maxrecords=30`, `timespan=24h` and `sort=datedesc`. The six built-in sections are Ukraine, Dnipro, World, Technology, Economy and Science. A user search is trimmed, stripped of control characters and query delimiters, limited to 100 characters and appended as a quoted phrase.
+1. Mora requests each configured public RSS URL through https://api.rss2json.com/v1/api.json.
+2. The converter response is treated as untrusted input. Titles and summaries are reduced to bounded plain text (180-character titles and 280-character descriptions), only HTTP(S) article links are accepted, and rendering uses DOM textContent; feed HTML is never inserted into the page.
+3. Results are deduplicated by article URL, sorted by publication time and capped at 60 headline records.
+4. Search and topic filters run locally. Bookmarks store their own normalized headline card records (up to 200), so saved items remain visible even after they fall out of the 60-item latest-news cache. Both bookmarks and the normalized headline cache are stored in the current browser profile.
+5. A 15-minute cache window avoids repeat requests on every app open. A manual refresh bypasses that window. When some feeds fail, Gazette retains cached items for those publishers; when all feeds fail, it shows the last saved data and the source links.
 
-GDELT DOC 2.0 documents JSON/JSONP output, wildcard CORS support and search across machine-translated coverage in 65 languages. See the [official DOC 2.0 API introduction](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/). Results are an aggregation of publisher metadata; this app does not ingest full article bodies.
+## Privacy and boundaries
 
-## Browser behavior
+- The RSS-to-JSON converter is a third-party service. It receives the feed URLs requested by the browser and may observe request metadata. This service is not operated by DuckOS.
+- Bookmark URLs and cached headline metadata are stored locally in localStorage. They are not sent to the converter.
+- Network requests are made only when Gazette is opened without a fresh cache or when the user activates Refresh. No background polling is used.
+- Mora Sentinel currently stores preferences and does not enforce process-level or per-app network isolation. Gazette therefore does not claim native capability-broker enforcement.
+- Offline mode can show cached headlines, publisher/source labels and bookmarks; full article pages still require the publisher site to be reachable.
+- RSS content and source availability are not guaranteed. Gazette does not certify the accuracy, impartiality or identity of a publisher and does not create original reporting.
 
-- Requests are made when the app opens, a section changes, a search is submitted or the user explicitly refreshes. There is no background polling.
-- A client-wide 5.5-second request interval and a 15-second fetch timeout limit repeated calls.
-- Only HTTPS article and image URLs are retained. Publisher links open in a new tab with `noopener`, `noreferrer` and `nofollow`; no referrer is sent.
-- DOM text is inserted through `textContent`; titles and publisher metadata are not interpolated into HTML.
-- The current profile caches up to eight result sets and stores up to 100 bookmarks. Storage keys are namespaced under `duckos.mora.news.*`.
-- When the network is unavailable, the last saved result set and bookmarks remain available. The service worker caches the app modules, not external news data.
-
-## Privacy and editorial boundaries
-
-The browser sends the selected topic/search query to GDELT. Requests omit credentials and referrers, but the provider necessarily receives the network request and ordinary connection metadata. Optional publisher/CDN images are lazy-loaded in anonymous CORS mode with no referrer; an image host can still observe its request. Queries and article bookmarks are stored locally in the current browser profile; they are not synchronized. Clearing that profile's site data removes the cache and saved bookmarks.
-
-The feed does not claim that a source is trustworthy, does not fact-check headlines, does not generate summaries, does not scrape paywalled article text and does not bypass publisher access controls. Users should open the original publisher page and assess the reporting themselves. GDELT coverage may be incomplete and results can include duplicate, stale or irrelevant matches.
-
-## Native DAK boundary
-
-The DAK catalog declares `dak.news` with `dak.news-feed.v1`, `dak.network.v1` and `dak.vfs.v1` dependencies, plus separate network/source/bookmark permissions. These are proposed identifiers in a catalog whose suite status remains `design`. Before calling this a native DuckOS service, the project still needs a registered API/schema, a permission-enforcing network client, provider lifecycle, timeouts/retry/cancellation semantics, durable storage policy, notifications and target-image packaging tests.
-
-## Validation
-
-Run the browser-shell and news helper tests with Node.js 18 or newer:
-
-```sh
-npm test
-```
-
-Run the catalogue tests with the repository's Python test dependencies:
-
-```sh
-python -m unittest discover -s tests -v
-```
-
+The browser application has no credentials or API key embedded in the repository. The converter's availability and rate limits are external dependencies; failures are surfaced in the interface instead of being silently presented as complete coverage.
