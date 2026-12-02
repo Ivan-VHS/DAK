@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REGISTRY_PATH = ".architecture/software-taxonomy.v1.json";
 const SCHEMA_PATH = "schemas/software-taxonomy.v1.schema.json";
+const REAPER_POLICY_PATH = "duckos/system/software_taxonomy.rpr";
 const LAYER_IDS = [
     "boot-hardware-virtualization",
     "kernel-and-system-services",
@@ -34,6 +35,29 @@ function isRepositoryRelativePath(value) {
     return typeof value === "string" && value.length > 0 &&
         !value.startsWith("/") && !value.includes(String.fromCharCode(92)) &&
         !value.split("/").some(part => part === "" || part === "." || part === "..");
+}
+
+export function extractReaperTaxonomy(source) {
+    const opening = 'export craft taxonomy_catalogue() {\\n    yield [\\n';
+    const closing = '\\n    ]\\n}';
+    if (typeof source !== "string") return null;
+
+    const openingIndex = source.indexOf(opening);
+    if (openingIndex < 0) return null;
+    const catalogueStart = openingIndex + opening.length;
+    const catalogueEnd = source.indexOf(closing, catalogueStart);
+    if (catalogueEnd < 0) return null;
+
+    const catalogueBody = source.slice(catalogueStart, catalogueEnd);
+    const candidateLines = catalogueBody.split("\\n").map(line => line.trim()).filter(Boolean);
+    const matches = [...catalogueBody.matchAll(/^\\s*\\["([^"]+)", "([^"]+)", "([^"]+)"\\],?$/gm)];
+    if (candidateLines.length !== matches.length) return null;
+
+    return matches.map((match) => ({
+        id: match[1],
+        layer_id: match[2],
+        maturity: match[3]
+    }));
 }
 
 function validateSchemaEnvelope(schema, registry) {
@@ -84,6 +108,21 @@ export function validateSoftwareTaxonomy(registry, options = {}) {
         return [...errors, "layers and software_types must be arrays"];
     }
     if (schema !== undefined) errors.push(...validateSchemaEnvelope(schema, registry));
+    if (typeof options.reaperSource !== "string") {
+        errors.push("Reaper taxonomy source is required for cross-language parity validation");
+    } else {
+        const reaperTypes = extractReaperTaxonomy(options.reaperSource);
+        if (!Array.isArray(reaperTypes)) {
+            errors.push("Reaper taxonomy catalogue is missing or malformed");
+        } else {
+            const registryTypes = registry.software_types.map(({ id, layer_id, maturity }) => ({
+                id, layer_id, maturity
+            }));
+            if (JSON.stringify(reaperTypes) !== JSON.stringify(registryTypes)) {
+                errors.push("Reaper catalogue must match the JSON registry in category identity, order, layer and maturity");
+            }
+        }
+    }
 
     if (registry.layers.length !== 5) errors.push("taxonomy must define exactly five architectural layers");
     const layerIds = new Set();
@@ -160,7 +199,8 @@ export function validateSoftwareTaxonomy(registry, options = {}) {
 export function loadSoftwareTaxonomy(root = ROOT) {
     const registry = JSON.parse(readFileSync(path.join(root, REGISTRY_PATH), "utf8"));
     const schema = JSON.parse(readFileSync(path.join(root, SCHEMA_PATH), "utf8"));
-    return { registry, schema };
+    const reaperSource = readFileSync(path.join(root, REAPER_POLICY_PATH), "utf8");
+    return { registry, schema, reaperSource };
 }
 
 function main() {
@@ -172,7 +212,7 @@ function main() {
         process.exitCode = 1;
         return;
     }
-    const errors = validateSoftwareTaxonomy(loaded.registry, { schema: loaded.schema });
+    const errors = validateSoftwareTaxonomy(loaded.registry, { schema: loaded.schema, reaperSource: loaded.reaperSource });
     if (errors.length > 0) {
         for (const error of errors) process.stderr.write(`ERROR: ${error}\n`);
         process.exitCode = 1;
