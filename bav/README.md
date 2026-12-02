@@ -15,7 +15,7 @@ This Java 17 module is the first limited BAV implementation increment for DAK. I
 
 ## Build and self-test
 
-From the DuckOS repository root, with JDK 17 or newer:
+From the DAK repository root, with JDK 17 or newer:
 
 ```sh
 mkdir -p build/bav-context
