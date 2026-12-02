@@ -69,3 +69,12 @@ A change is ready to be adopted only when the applicable items are satisfied:
 Use the shared adoption sequence **Inventory → Model → Pilot → Verify → Adopt → Measure**. The sequence permits parallel inventory and independent design, but shared interfaces, state migrations, builds, merges and releases remain dependency-ordered. A status may be called `implemented` only when repository-specific code and reproducible evidence support it.
 
 No project should add kernel/BIOS writes, firmware flashing, driver installation, unbounded extraction, arbitrary shell execution or implicit native-library loading merely to satisfy a broad modernization phrase.
+
+
+## Structural consolidation, joining and absorption
+
+The additional SCJA-1 standard defines how to interpret compaction, joining, cohesion, absorption, consolidation, homogenization, accumulation, processing and controlled retirement across the five engineering repositories. It supplements—not replaces—the 20 canonical directions and the project contracts. It does not authorize bulk merging or assert that code has already been consolidated.
+
+- Normative standard: [Structural consolidation, joining and absorption](STRUCTURAL_CONSOLIDATION_STANDARD_V1.md)
+- Adoption requires the six stages Inventory → Model → Pilot → Verify → Adopt → Measure.
+- Project-specific ownership and safety boundaries are mandatory; see section 7 of the standard.
