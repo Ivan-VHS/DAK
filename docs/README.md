@@ -36,9 +36,29 @@ This index is the entry point for the browser desktop shell, Reaper system contr
 
 ## Transfer and system contracts
 
-- [Unify transfer format v1](UNIFY_TRANSFER_FORMAT_V1.md) — bounded local transfer format.
-- [System capability profile](SYSTEM_CAPABILITY_PROFILE.md) — capability inventory and maturity rules.
-- [Engineering evolution framework](ENGINEERING_EVOLUTION_FRAMEWORK.md) — completeness, extension and verification criteria.
+[The earlier seven-app Mora prototype](../prototype/mora-home.html) — retained as a reference while the unified shell evolves. Neither browser prototype is a native compositor or proof that kernel and hardware services are available.
+
+## Command-line tools
+
+[DuckOS Extended Terminal](EXTENDED_TERMINAL.md) documents the separate allowlisted user-space command environment, command registry, local configuration, bounded history, extension contract and security boundaries.
+
+## Native workbench
+
+[Native Reaper integration](REAPER_INTEGRATION.md) documents the process-isolated Reaper Studio launcher, static-check bridge and Duck Desktop panel.
+
+## Desktop optimization
+
+[Duck Desktop optimization](DESKTOP_OPTIMIZATION.md) documents the native user-space maintenance window, read-only audit, safe file organization, reversible per-user startup controls and the current compositor boundary.
+
+## Product specification
+
+[Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) defines the seven default DuckOS application roles, their initial capability scope, boundaries and proposed cross-app workflows. The versioned inventory is available as [JSON](../catalogs/preinstalled-applications.v1.json) and validated against its [JSON Schema](../schemas/preinstalled-applications.v1.schema.json).
+
+[Concrete Thump](CONCRETE_THUMP.md) — East Slavic ritual sample selection, local audio preview, prompt/profile export, and the Reaper timing-helper boundary.
+
+## Normative standard
+
+[Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md) defines the shared Ivan-VHS terminology, capability maturity, runtime states, verification outcomes, evidence rules and documentation acceptance criteria. It applies to new and materially revised documentation in this repository.
 
 ## Documentation rules
 
