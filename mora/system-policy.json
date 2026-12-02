@@ -52,8 +52,8 @@
       "scope": "responsive browser layout, RU/UK locale switch, local app command palette, keyboard navigation and reduced motion; native compositor, XR session transfer and OS-wide speech remain absent"
     },
     "multimodal_input": {
-      "maturity": "planned",
-      "scope": "keyboard, pointer, touch and optional standard Gamepad API D-pad/A navigation in the Blade Hub; no voice or spatial input service"
+      "maturity": "partial",
+      "scope": "keyboard, pointer, touch and browser Gamepad API in optional TV mode; no native controller service or voice/spatial input"
     },
     "material_interface": {
       "maturity": "implemented",
@@ -91,40 +91,25 @@
       "maturity": "partial",
       "scope": "native Python user-space utility for read-only desktop/process audit, reversible current-user startup management and confirmed move-to-Inbox; no native compositor, virtual desktop manager, kernel scheduler or machine-wide service control"
     },
-    "language_runtime": {
-      "maturity": "implemented",
-      "scope": "browser shell Russian default and persistent Ukrainian locale; local command palette, translated shell labels and Ukrainian aliases for allowlisted intent actions; complete native text-to-speech and OS-wide locale services are not connected"
-    },
-    "deep_time_model": {
-      "maturity": "implemented",
-      "scope": "separate BigInt epoch-year model with bounded decimal parsing and comparison; civil date/time remains sourced from the host clock"
-    },
-    "recovery_integrity": {
+    "console_mode": {
       "maturity": "partial",
-      "scope": "versioned Mora preference snapshots wrapped in canonical UTF-8 envelopes with CRC32 corruption detection and previous-generation linkage; no signed OS image or cryptographic provenance claim"
+      "scope": "Mora TV mode with spatial focus navigation, D-pad/left-stick and A/B/X/Y mapping; browser Gamepad API only"
     },
-    "state_branching": {
+    "content_rights": {
       "maturity": "partial",
-      "scope": "local Mora settings branches with parent lineage and CRC32 validation; branch storage is bounded to the latest 12 entries and is not a filesystem snapshot"
+      "scope": "Ed25519 entitlement verification, SHA-256 content manifests, profile/home-device scopes, offline-validity window, attribution records and transfer metadata through native CLI; no store account or trusted launch gate"
     },
-    "atomic_update_plan": {
-      "maturity": "implemented",
-      "scope": "testable A/B inactive-slot plan with signature, compatibility and capacity gates; plan-only contract with no updater, boot manager or system image writer"
-    },
-    "diagnostics_contract": {
-      "maturity": "implemented",
-      "scope": "bounded structured local diagnostic record schema with component, severity, locale and recovery action; native kernel journal and process-wide error aggregation remain absent"
+    "capture_enforcement": {
+      "maturity": "specified",
+      "scope": "Signed capture-policy metadata and fail-closed decision contract; native compositor/capture broker enforcement is not connected"
     }
   },
   "not_in_scope_as_implemented_features": [
     "neural or thought-controlled input",
     "self-modifying kernel and runtime-generated drivers",
-    "temporal or quantum rollback"
-  ],
-  "integration_boundaries": {
-    "native_windows": "Native projects start as separate OS-managed processes; they are not rendered inside browser iframes.",
-    "web_modules": "Seven first-party web workspaces open inside Mora windows using the maintained browser module runtime.",
-    "launcher": "Browser requests only a registered application ID; the local host chooses the fixed executable path and never evaluates browser-provided commands.",
-    "readiness": "A native launch action is enabled only when the local checkout and required built target are found."
-  }
+    "temporal or quantum rollback",
+    "publisher store account authentication and license revocation synchronization",
+    "hardware-attested home-device identity",
+    "kernel- or compositor-enforced global capture blocking"
+  ]
 }

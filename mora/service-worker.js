@@ -1,13 +1,13 @@
-const CACHE = "mora-shell-v8-bilingual-platform";
-const REQUIRED_ASSETS = [
+const CACHE = "mora-shell-v10-console-rights-center";
+const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./runtime-manager.css",
   "./app.js",
+  "./console-navigation.js",
+  "./workspace.js",
   "./i18n.js",
-  "./chrono.js",
-  "./platform-contracts.js",
   "./commons-catalog.js",
   "./core.js",
   "./compatibility.js",

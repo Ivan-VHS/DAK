@@ -1,13 +1,7 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
-import { getLocale, setLocale, applyLocale, translate, setLocalizedText } from "./i18n.js";
-import { DEEP_TIME_EPOCH_YEARS, formatEpochYears } from "./chrono.js";
-import {
-  createAtomicUpdatePlan,
-  createStateBranch,
-  createStorageEnvelope,
-  validateStateBranch,
-  validateStorageEnvelope
-} from "./platform-contracts.js";
+import { VirtualWorkspace, MAX_WORKSPACE_FILE_BYTES } from "./workspace.js";
+import { applyTranslations, detectLocale, formatItemCount, LOCALE_STORAGE_KEY, translateText } from "./i18n.js";
+import { createGamepadInput, findDirectionalTarget, isEditableTarget } from "./console-navigation.js";
 
 import {
   RECOVERY_KEY,
@@ -75,7 +69,11 @@ const appDefinitions = {
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DUCK_ACCENT, glyph: "⌁" },
   "mora-boost": { name: "Mora Boost", subtitle: "Игровая производительность", color: DUCK_ACCENT, glyph: "⚡" },
   desktop: { name: "Duck Desktop", subtitle: "Оптимизация рабочего пространства", color: DUCK_ACCENT, glyph: "▦" },
-  "mora-commons": { name: "Mora Commons", subtitle: "Единый центр приложений", color: DUCK_ACCENT, glyph: "✣" }
+  "mora-commons": { name: "Mora Commons", subtitle: "Единый центр приложений", color: DUCK_ACCENT, glyph: "✣" },
+  files: { name: "Duck Files", subtitle: "Файлы и папки", color: DUCK_ACCENT, glyph: "▤" },
+  terminal: { name: "Terminal", subtitle: "Локальная командная строка", color: DUCK_ACCENT, glyph: "›_" },
+  settings: { name: "Settings", subtitle: "Настройки оболочки", color: DUCK_ACCENT, glyph: "⚙" },
+  rights: { name: "Rights Center", subtitle: "Лицензии и происхождение", color: DUCK_ACCENT, glyph: "©" }
 };
 const paletteDefinitions = [
   {
@@ -240,7 +238,37 @@ const commandTrigger = document.getElementById("command-search-trigger");
 const RECOVERY_BRANCHES_KEY = "duckos.mora.recovery-branches.v1";
 let nextZIndex = 10;
 let toastTimeout = null;
+const virtualWorkspace = new VirtualWorkspace();
+let currentDirectoryId = "home";
+let activeWorkspace = 1;
+let currentLocale = "ru";
+let consoleMode = false;
+let consoleAudioEnabled = true;
+let consoleAudioContext = null;
+let contextTargetFile = null;
+let contextOwnerPanel = null;
+const quickState = { wifi: true, bluetooth: true, focus: false, airplane: false };
+const notifications = [
+  { id: "welcome", title: "Mora запущена", body: "Рабочая оболочка готова. Файловые и системные действия ограничены браузерным профилем.", app: "files", read: false },
+  { id: "security", title: "Sentinel активен", body: "Профиль разрешений действует как настройка интерфейса и не заменяет нативный брокер доступа.", app: "security", read: false }
+];
 
+try {
+  const savedLocale = localStorage.getItem(LOCALE_STORAGE_KEY);
+  currentLocale = detectLocale(savedLocale);
+  consoleMode = localStorage.getItem("duckos.mora.console-mode.v1") === "true";
+  consoleAudioEnabled = localStorage.getItem("duckos.mora.console-audio.v1") !== "false";
+  const savedWorkspace = Number(localStorage.getItem("duckos.mora.active-workspace.v1"));
+  if ([1, 2, 3].includes(savedWorkspace)) activeWorkspace = savedWorkspace;
+} catch {
+  currentLocale = detectLocale(null);
+}
+try {
+  const savedReads = JSON.parse(localStorage.getItem("duckos.mora.notifications.v1") || "[]");
+  if (Array.isArray(savedReads)) notifications.forEach((item) => { item.read = savedReads.includes(item.id); });
+} catch {
+  // Fresh session starts with the two local onboarding notices.
+}
 
 let preferences = loadPreferences();
 let pendingIntentPlan = null;
@@ -250,7 +278,12 @@ function applyPreferences() {
   document.documentElement.dataset.theme = "duck";
   document.body.classList.toggle("focus-mode", preferences.focusMode);
   document.documentElement.dataset.powerProfile = preferences.powerProfile;
-
+  document.querySelector(".desktop")?.setAttribute("data-workspace", String(activeWorkspace));
+  document.querySelectorAll("[data-workspace-select]").forEach((button) => {
+    const selected = Number(button.dataset.workspaceSelect) === activeWorkspace;
+    button.classList.toggle("is-active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
 }
 
 function persistPreferences() {
@@ -881,22 +914,825 @@ function initializeCommonsPanel(appWindow) {
   renderGrid();
 }
 
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function formatBytes(value) {
+  if (!value) return "0 B";
+  if (value < 1024) return value + " B";
+  if (value < 1024 * 1024) return (value / 1024).toFixed(1) + " KB";
+  return (value / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+function filesPanelMarkup() {
+  return '<p class="window-kicker">DUCK FILES · LOCAL WORKSPACE</p>' +
+    '<h2 class="window-heading">Файлы и папки</h2>' +
+    '<div class="files-toolbar">' +
+      '<button type="button" data-files-action="back" aria-label="Назад" disabled>←</button>' +
+      '<button type="button" data-files-action="forward" aria-label="Вперёд" disabled>→</button>' +
+      '<button type="button" data-files-action="up" aria-label="Вверх">↑</button>' +
+      '<input type="search" data-files-search placeholder="Поиск файлов и папок" aria-label="Поиск файлов и папок">' +
+      '<button type="button" data-files-action="new-folder">+ Новая папка</button>' +
+      '<button type="button" data-files-action="new-file">Новый файл</button>' +
+      '<button type="button" data-files-action="upload">Загрузить</button>' +
+      '<input type="file" data-files-upload accept=".txt,.md,.json,.rpr,.duck,.csv,.log,.xml,.html,.css,.js" multiple hidden>' +
+      '<select data-files-sort aria-label="Сортировка"><option value="name">Имя</option><option value="date">Дата</option><option value="size">Размер</option><option value="type">Тип</option></select>' +
+      '<span class="files-count" data-files-count></span>' +
+      '<button type="button" data-files-action="view" data-files-view="list" aria-label="Сменить вид">▦</button>' +
+    '</div>' +
+    '<div class="files-layout" data-files-root>' +
+      '<nav class="files-sidebar" aria-label="Папки">' +
+        '<button type="button" data-files-folder="home" class="active">⌂ Home</button>' +
+        '<button type="button" data-files-folder="desktop">▣ Desktop</button>' +
+        '<button type="button" data-files-folder="documents">▤ Documents</button>' +
+        '<button type="button" data-files-folder="downloads">↓ Downloads</button>' +
+        '<button type="button" data-files-folder="pictures">▧ Pictures</button>' +
+        '<button type="button" data-files-folder="applications">◇ Applications</button>' +
+        '<button type="button" data-files-folder="system">⚙ System</button>' +
+      '</nav>' +
+      '<div class="files-main">' +
+        '<nav class="files-breadcrumb" data-files-breadcrumb aria-label="Путь"></nav>' +
+        '<ul class="files-list" data-files-list aria-label="Содержимое папки"></ul>' +
+      '</div>' +
+    '</div>' +
+    '<section class="files-preview" data-files-preview aria-live="polite">' +
+      '<h3 data-files-preview-title>Предпросмотр</h3><p data-files-preview-meta>Выберите файл для просмотра.</p>' +
+      '<pre data-files-preview-content data-user-content></pre>' +
+      '<button type="button" data-files-action="download" hidden>Скачать файл</button>' +
+    '</section>' +
+    '<p class="files-status" data-files-status role="status">Готово · локальное виртуальное пространство</p>' +
+    '<p class="files-footnote" data-files-footnote>Виртуальное пространство Duck Files хранится в профиле браузера. Оно не является доступом к диску или настоящей файловой системе DuckOS. Текстовые файлы ограничены 2 MiB.</p>';
+}
+
+function filesAncestorChain(folderId) {
+  const chain = [];
+  let item = virtualWorkspace.get(folderId);
+  while (item) {
+    chain.unshift(item);
+    item = item.parentId ? virtualWorkspace.get(item.parentId) : null;
+  }
+  return chain;
+}
+
+function navigateFiles(panel, folderId, remember = true) {
+  const target = virtualWorkspace.get(folderId);
+  if (!target || target.type !== "folder") return;
+  const state = panel._filesState;
+  if (remember && state.currentFolder !== folderId) {
+    state.back.push(state.currentFolder);
+    state.forward = [];
+  }
+  state.currentFolder = folderId;
+  currentDirectoryId = folderId;
+  state.selectedId = null;
+  const search = panel.querySelector("[data-files-search]");
+  if (search) search.value = "";
+  renderFileManager(panel);
+}
+
+function renderFileManager(panel) {
+  const state = panel._filesState;
+  if (!state) return;
+  const folder = virtualWorkspace.get(state.currentFolder);
+  if (!folder || folder.type !== "folder") {
+    state.currentFolder = "home";
+    currentDirectoryId = "home";
+  }
+  const search = panel.querySelector("[data-files-search]");
+  const query = search ? search.value.trim() : "";
+  let items = query ? virtualWorkspace.search(query) : virtualWorkspace.list(state.currentFolder);
+  const sort = panel.querySelector("[data-files-sort]")?.value || state.sort || "name";
+  state.sort = sort;
+  const compare = {
+    name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+    date: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
+    size: (a, b) => b.size - a.size,
+    type: (a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name)
+  }[sort] || ((a, b) => a.name.localeCompare(b.name));
+  items = items.slice().sort((a, b) => a.type !== b.type ? (a.type === "folder" ? -1 : 1) : compare(a, b));
+  const count = panel.querySelector("[data-files-count]");
+  if (count) count.textContent = formatItemCount(items.length, currentLocale);
+  const footnote = panel.querySelector("[data-files-footnote]");
+  if (footnote && !virtualWorkspace.persistenceAvailable) {
+    footnote.textContent = "Временная сессия: браузерное хранилище недоступно или переполнено. Изменения исчезнут после закрытия страницы.";
+    footnote.classList.add("is-ephemeral");
+  } else if (footnote) {
+    footnote.textContent = "Виртуальное пространство Duck Files хранится в профиле браузера. Это не доступ к диску или настоящей файловой системе DuckOS. Текстовые файлы ограничены 2 MiB.";
+    footnote.classList.remove("is-ephemeral");
+  }
+
+  const list = panel.querySelector("[data-files-list]");
+  list.classList.toggle("grid-view", state.view === "grid");
+  list.innerHTML = "";
+  if (!items.length) {
+    const empty = document.createElement("li");
+    empty.className = "notification-empty";
+    empty.textContent = query ? "Ничего не найдено." : "Нет элементов в этой папке.";
+    list.append(empty);
+  } else {
+    items.forEach((item, index) => {
+      const row = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "files-item" + (state.selectedId === item.id ? " selected" : "");
+      button.dataset.fileOpen = item.id;
+      button.dataset.fileId = item.id;
+      button.style.animationDelay = Math.min(index * 18, 160) + "ms";
+      const icon = document.createElement("span");
+      icon.className = "files-item-icon";
+      icon.textContent = item.type === "folder" ? "▣" : (item.name.endsWith(".json") ? "{}" : "▤");
+      const name = document.createElement("span");
+      name.className = "files-item-name";
+      name.textContent = item.name;
+      const meta = document.createElement("span");
+      meta.className = "files-item-meta";
+      meta.textContent = item.type === "folder" ? "Папка" : formatBytes(item.size);
+      button.append(icon, name, meta);
+      row.append(button);
+      list.append(row);
+    });
+  }
+
+  const breadcrumbs = panel.querySelector("[data-files-breadcrumb]");
+  breadcrumbs.innerHTML = "";
+  const chain = filesAncestorChain(state.currentFolder);
+  chain.forEach((item, index) => {
+    if (index) {
+      const separator = document.createElement("span");
+      separator.textContent = "›";
+      separator.setAttribute("aria-hidden", "true");
+      breadcrumbs.append(separator);
+    }
+    const crumb = document.createElement("button");
+    crumb.type = "button";
+    crumb.textContent = item.name;
+    crumb.dataset.filesFolder = item.id;
+    crumb.classList.toggle("active", index === chain.length - 1);
+    breadcrumbs.append(crumb);
+  });
+
+  panel.querySelectorAll("[data-files-folder]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.filesFolder === state.currentFolder);
+  });
+  panel.querySelector('[data-files-action="back"]').disabled = state.back.length === 0;
+  panel.querySelector('[data-files-action="forward"]').disabled = state.forward.length === 0;
+  const selected = state.selectedId ? virtualWorkspace.get(state.selectedId) : null;
+  const title = panel.querySelector("[data-files-preview-title]");
+  const meta = panel.querySelector("[data-files-preview-meta]");
+  const content = panel.querySelector("[data-files-preview-content]");
+  const download = panel.querySelector('[data-files-action="download"]');
+  if (!selected) {
+    title.textContent = "Предпросмотр";
+    meta.textContent = "Выберите файл для просмотра.";
+    content.textContent = "";
+    download.hidden = true;
+  } else {
+    title.textContent = selected.name;
+    meta.textContent = selected.type === "folder" ? "Папка · " + virtualWorkspace.path(selected.id).join(" / ") :
+      formatBytes(selected.size) + " · " + selected.mime + (selected.readonly ? " · образец только для чтения" : "");
+    content.textContent = selected.type === "file" ? (selected.content.slice(0, 1800) || "Этот файл пуст.") : "Папка содержит " +
+      virtualWorkspace.list(selected.id).length + " элементов.";
+    download.hidden = selected.type !== "file";
+  }
+}
+
+function initializeFileManager(appWindow) {
+  const panel = appWindow.querySelector("[data-files-root]");
+  if (!panel) return;
+  panel._filesState = { currentFolder: "home", back: [], forward: [], selectedId: null, sort: "name", view: "list" };
+  panel.querySelector("[data-files-search]").addEventListener("input", () => renderFileManager(panel));
+  panel.querySelector("[data-files-sort]").addEventListener("change", () => renderFileManager(panel));
+  renderFileManager(panel);
+}
+
+function setFilesStatus(panel, message) {
+  const status = panel.querySelector("[data-files-status]");
+  if (!status) return;
+  status.textContent = virtualWorkspace.persistenceAvailable
+    ? message
+    : message + " (только в памяти этой страницы; сохранение недоступно)";
+}
+
+function downloadWorkspaceFile(item) {
+  if (!item || item.type !== "file") return;
+  const blob = new Blob([item.content], { type: item.mime || "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = item.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function handleFilesAction(button) {
+  const panel = button.closest(".app-window");
+  const root = panel?.querySelector("[data-files-root]");
+  if (!panel || !root?._filesState) return;
+  const state = root._filesState;
+  const action = button.dataset.filesAction;
+  if (action === "back" && state.back.length) {
+    state.forward.push(state.currentFolder);
+    state.currentFolder = state.back.pop();
+    state.selectedId = null;
+    renderFileManager(root);
+    return;
+  }
+  if (action === "forward" && state.forward.length) {
+    state.back.push(state.currentFolder);
+    state.currentFolder = state.forward.pop();
+    state.selectedId = null;
+    renderFileManager(root);
+    return;
+  }
+  if (action === "up") {
+    const current = virtualWorkspace.get(state.currentFolder);
+    if (current?.parentId) navigateFiles(root, current.parentId);
+    return;
+  }
+  if (action === "new-folder") {
+    const name = window.prompt("Имя новой папки");
+    if (name === null) return;
+    try {
+      virtualWorkspace.createFolder(name, state.currentFolder);
+      renderFileManager(root);
+      setFilesStatus(panel, "Папка создана.");
+    } catch (error) { setFilesStatus(panel, error.message); }
+    return;
+  }
+  if (action === "new-file") {
+    const name = window.prompt("Имя текстового файла", "Новая заметка.txt");
+    if (name === null) return;
+    try {
+      const item = virtualWorkspace.createFile(name, "", state.currentFolder);
+      state.selectedId = item.id;
+      renderFileManager(root);
+      setFilesStatus(panel, "Файл добавлен в виртуальное пространство.");
+    } catch (error) { setFilesStatus(panel, error.message); }
+    return;
+  }
+  if (action === "upload") {
+    panel.querySelector("[data-files-upload]").click();
+    return;
+  }
+  if (action === "view") {
+    state.view = state.view === "list" ? "grid" : "list";
+    button.setAttribute("aria-label", state.view === "grid" ? "Показать список" : "Показать сетку");
+    renderFileManager(root);
+    return;
+  }
+  if (action === "download") {
+    const item = state.selectedId ? virtualWorkspace.get(state.selectedId) : null;
+    if (item?.type === "file") downloadWorkspaceFile(item);
+  }
+}
+
+function runTerminalCommand(root, rawCommand) {
+  const output = root.querySelector("[data-terminal-output]");
+  const command = String(rawCommand || "").trim();
+  if (!command) return;
+  const [verb, ...parts] = command.split(/\s+/);
+  const argument = parts.join(" ").trim();
+  const lines = ["mora:" + virtualWorkspace.path(currentDirectoryId).join("/") + "$ " + command];
+  const folderItems = () => virtualWorkspace.list(currentDirectoryId);
+  const current = () => virtualWorkspace.get(currentDirectoryId);
+  const findChild = (name) => folderItems().find((item) => item.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+
+  try {
+    switch (verb.toLowerCase()) {
+      case "help":
+        lines.push("help  ls  pwd  cd DIR  cat FILE  mkdir DIR  touch FILE  rm ITEM  date  whoami  neofetch  clear");
+        lines.push("Only the local Duck Files workspace is available. No host shell commands are executed.");
+        break;
+      case "clear":
+        output.textContent = "";
+        return;
+      case "pwd":
+        lines.push("/" + virtualWorkspace.path(currentDirectoryId).join("/"));
+        break;
+      case "ls":
+        lines.push(...folderItems().map((item) => (item.type === "folder" ? "[DIR] " : "      ") + item.name));
+        if (!folderItems().length) lines.push("(empty)");
+        break;
+      case "cd": {
+        if (!argument || argument === "/") { currentDirectoryId = "home"; break; }
+        if (argument === "..") {
+          currentDirectoryId = current()?.parentId || "home";
+          break;
+        }
+        const target = findChild(argument);
+        if (!target || target.type !== "folder") throw new Error("Directory not found: " + argument);
+        currentDirectoryId = target.id;
+        break;
+      }
+      case "cat": {
+        if (!argument) throw new Error("Usage: cat FILE");
+        const target = findChild(argument);
+        if (!target || target.type !== "file") throw new Error("File not found: " + argument);
+        lines.push(target.content || "(empty file)");
+        break;
+      }
+      case "mkdir":
+        if (!argument) throw new Error("Usage: mkdir DIR");
+        virtualWorkspace.createFolder(argument, currentDirectoryId);
+        lines.push("Directory created.");
+        break;
+      case "touch":
+        if (!argument) throw new Error("Usage: touch FILE");
+        virtualWorkspace.createFile(argument, "", currentDirectoryId);
+        lines.push("File created.");
+        break;
+      case "rm": {
+        if (!argument) throw new Error("Usage: rm ITEM");
+        const target = findChild(argument);
+        if (!target) throw new Error("Item not found: " + argument);
+        virtualWorkspace.remove(target.id);
+        lines.push("Removed from virtual workspace.");
+        break;
+      }
+      case "date":
+        lines.push(new Date().toLocaleString(currentLocale === "uk" ? "uk-UA" : currentLocale === "en" ? "en-US" : "ru-RU"));
+        break;
+      case "whoami":
+        lines.push("mora-local-user (browser profile)");
+        break;
+      case "neofetch":
+        lines.push("   DUCKOS / MORA");
+        lines.push("   Workspace: browser-local");
+        lines.push("   Locale: " + currentLocale.toUpperCase());
+        lines.push("   Native shell: not connected");
+        break;
+      default:
+        lines.push("Command not found. Type help. Native shell execution is disabled.");
+    }
+  } catch (error) {
+    lines.push("error: " + error.message);
+  }
+  output.textContent += (output.textContent ? "\n" : "") + lines.join("\n");
+  output.scrollTop = output.scrollHeight;
+  const prompt = root.querySelector("[data-terminal-prompt]");
+  if (prompt) prompt.textContent = "mora:" + virtualWorkspace.path(currentDirectoryId).join("/") + "$";
+}
+
+function settingsPanelMarkup() {
+  return '<p class="window-kicker">MORA · SHELL SETTINGS</p><h2 class="window-heading">Настройки оболочки</h2>' +
+    '<div class="settings-grid">' +
+      '<label class="settings-control"><div><strong>Язык интерфейса</strong><small>RU · UK · EN · выбор сохраняется локально</small></div>' +
+        '<select data-locale-select><option value="ru"' + (currentLocale === "ru" ? " selected" : "") + '>Русский</option>' +
+        '<option value="uk"' + (currentLocale === "uk" ? " selected" : "") + '>Українська</option>' +
+        '<option value="en"' + (currentLocale === "en" ? " selected" : "") + '>English</option></select></label>' +
+      '<div class="settings-control"><div><strong>Движение интерфейса</strong><small>Учитывает системное предпочтение уменьшения движения</small></div>' +
+        '<button class="permission-toggle" data-setting="reducedMotion" aria-pressed="' + String(preferences.appearance.reducedMotion) + '">' +
+        (preferences.appearance.reducedMotion ? "Включено" : "Выключено") + '</button></div>' +
+      '<div class="settings-control"><div><strong>Режим фокуса</strong><small>Приглушить второстепенные виджеты</small></div>' +
+        '<button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' +
+        (preferences.focusMode ? "Включено" : "Выключено") + '</button></div>' +
+      '<div class="settings-control"><div><strong>Аудиосигналы TV</strong><small>Короткие сигналы фокуса и выбора</small></div><button class="permission-toggle" data-console-audio-toggle aria-pressed="' + String(consoleAudioEnabled) + '">' + (consoleAudioEnabled ? "Включено" : "Выключено") + '</button></div>' +
+      '<div class="settings-control"><div><strong>Режим ТВ</strong><small>Крупные карточки и управление D-pad / A / B / X / Y</small></div><button class="permission-toggle" data-console-mode-toggle aria-pressed="' + String(consoleMode) + '">' + (consoleMode ? "TV · ВКЛ" : "TV · ВЫКЛ") + '</button></div>' +
+      '<div class="settings-control"><div><strong>Акцент DuckOS</strong><small>Единая палитра не переключается</small></div><strong>#FFD400</strong></div>' +
+    '</div>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span>Только локальные настройки оболочки. Системные службы и оборудование браузеру не управляются.</span></div>';
+}
+
+function initializeTerminal(appWindow) {
+  const root = appWindow.querySelector("[data-terminal-root]");
+  const form = root?.querySelector("[data-terminal-form]");
+  if (!root || !form) return;
+  const prompt = root.querySelector("[data-terminal-prompt]");
+  if (prompt) prompt.textContent = "mora:" + virtualWorkspace.path(currentDirectoryId).join("/") + "$";
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = form.querySelector("[data-terminal-command]");
+    runTerminalCommand(root, input.value);
+    input.value = "";
+  });
+}
+
+function persistNotifications() {
+  try {
+    localStorage.setItem("duckos.mora.notifications.v1", JSON.stringify(notifications.filter((item) => item.read).map((item) => item.id)));
+  } catch {
+    showToast("Не удалось сохранить состояние уведомлений.");
+  }
+}
+
+function renderNotifications() {
+  const list = document.querySelector("[data-notification-list]");
+  if (!list) return;
+  list.innerHTML = "";
+  if (!notifications.length) {
+    const empty = document.createElement("p");
+    empty.className = "notification-empty";
+    empty.textContent = "Новых уведомлений нет.";
+    list.append(empty);
+  } else {
+    notifications.forEach((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "notification-card" + (item.read ? "" : " unread");
+      button.dataset.notificationOpen = item.id;
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      const body = document.createElement("span");
+      body.textContent = item.body;
+      const time = document.createElement("time");
+      time.textContent = item.read ? "Прочитано" : "Новое";
+      button.append(title, body, time);
+      list.append(button);
+    });
+  }
+  applyTranslations(document.getElementById("notification-panel"), currentLocale);
+}
+
+function toggleFlyout(name, force) {
+  const panelIds = {
+    start: "start-menu",
+    quick: "quick-panel",
+    notifications: "notification-panel",
+    clock: "clock-panel"
+  };
+  const target = document.getElementById(panelIds[name]);
+  if (!target) return;
+  const shouldOpen = force ?? target.hidden;
+  document.querySelectorAll(".desktop-flyout").forEach((panel) => { panel.hidden = panel !== target || !shouldOpen; });
+  document.querySelectorAll("[data-panel-toggle]").forEach((button) => {
+    const active = button.dataset.panelToggle === name && shouldOpen;
+    button.setAttribute("aria-expanded", String(active));
+  });
+  if (shouldOpen && name === "notifications") renderNotifications();
+  if (shouldOpen && name === "clock") updateClock();
+  if (shouldOpen && name === "start") {
+    const search = target.querySelector("[data-start-search]");
+    if (search) window.setTimeout(() => search.focus(), 40);
+  }
+}
+
+function saveActiveWorkspace() {
+  try { localStorage.setItem("duckos.mora.active-workspace.v1", String(activeWorkspace)); } catch {}
+}
+
+function switchWorkspace(number) {
+  if (![1, 2, 3].includes(number) || number === activeWorkspace) return;
+  activeWorkspace = number;
+  saveActiveWorkspace();
+  const desktop = document.querySelector(".desktop");
+  desktop.dataset.workspace = String(number);
+  desktop.classList.remove("workspace-changing");
+  void desktop.offsetWidth;
+  desktop.classList.add("workspace-changing");
+  document.querySelectorAll("[data-workspace-select]").forEach((button) => {
+    const active = Number(button.dataset.workspaceSelect) === number;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  windowLayer.querySelectorAll(".app-window").forEach((appWindow) => {
+    appWindow.hidden = Number(appWindow.dataset.workspace || 1) !== activeWorkspace;
+  });
+  updateActiveApp();
+}
+
+function updateDemoMetrics() {
+  const values = {
+    cpu: 18 + Math.round(Math.random() * 34),
+    memory: 42 + Math.round(Math.random() * 19),
+    disk: 56 + Math.round(Math.random() * 12)
+  };
+  Object.entries(values).forEach(([key, value]) => {
+    const row = document.querySelector('[data-metric="' + key + '"]');
+    if (!row) return;
+    row.querySelector("strong").textContent = value + "%";
+    row.querySelector("b").style.width = value + "%";
+  });
+}
+
+function renderDesktopContextMenu(x, y, items) {
+  const menu = document.getElementById("desktop-context-menu");
+  menu.innerHTML = items.map((item) => '<button type="button" role="menuitem" data-context-action="' +
+    escapeHtml(item.action) + '"' + (item.disabled ? " disabled" : "") + '>' + escapeHtml(item.label) + '</button>').join("");
+  menu.hidden = false;
+  const left = Math.max(8, Math.min(x, window.innerWidth - menu.offsetWidth - 8));
+  const top = Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8));
+  menu.style.left = left + "px";
+  menu.style.top = top + "px";
+}
+
+function handleContextAction(action) {
+  const menu = document.getElementById("desktop-context-menu");
+  menu.hidden = true;
+  if (action === "files") { openApp("files"); return; }
+  if (action === "terminal") { openApp("terminal"); return; }
+  if (action === "settings") { openApp("settings"); return; }
+  if (!contextTargetFile) {
+    if (action === "new-folder") {
+      const name = window.prompt("Имя новой папки");
+      if (name === null) return;
+      try {
+        virtualWorkspace.createFolder(name, "home");
+        showToast("Папка создана.");
+      } catch (error) { showToast(error.message); }
+    }
+    return;
+  }
+  const item = virtualWorkspace.get(contextTargetFile);
+  const owner = contextOwnerPanel;
+  if (!item) return;
+  if (action === "open") {
+    if (item.type === "folder" && owner) navigateFiles(owner, item.id);
+    else if (item.type === "file" && owner) {
+      owner._filesState.selectedId = item.id;
+      renderFileManager(owner);
+    }
+  } else if (action === "properties") {
+    if (item.type === "file" && owner) {
+      owner._filesState.selectedId = item.id;
+      renderFileManager(owner);
+    } else if (owner) {
+      setFilesStatus(owner.closest(".app-window"), item.name + " · папка · " + virtualWorkspace.list(item.id).length + " элементов");
+    }
+  } else if (action === "rename") {
+    const name = window.prompt("Новое имя", item.name);
+    if (name === null) return;
+    try {
+      virtualWorkspace.rename(item.id, name);
+      if (owner) renderFileManager(owner);
+      showToast("Изменения сохранены локально.");
+    } catch (error) { showToast(error.message); }
+  } else if (action === "delete") {
+    if (!window.confirm("Удалить «" + item.name + "» из виртуального пространства?")) return;
+    try {
+      virtualWorkspace.remove(item.id);
+      if (owner) {
+        if (owner._filesState.selectedId === item.id) owner._filesState.selectedId = null;
+        renderFileManager(owner);
+      }
+      showToast("Удалено из локального пространства.");
+    } catch (error) { showToast(error.message); }
+  } else if (action === "download") {
+    downloadWorkspaceFile(item);
+  }
+  contextTargetFile = null;
+  contextOwnerPanel = null;
+}
+
+function rightsPanelMarkup() {
+  return '<p class="window-kicker">DUCKOS · CONTENT RIGHTS</p>' +
+    '<h2 class="window-heading">Rights Center</h2>' +
+    '<p class="window-copy">Единое место для лицензий, сохранений, авторства и проверки целостности. Подлинность подтверждается только нативным модулем DuckOS с доверенным ключом издателя.</p>' +
+    '<div class="rights-status-grid">' +
+      '<article class="rights-status-card"><strong>Доверенные издатели</strong><span class="rights-status status-unconfigured">НЕ НАСТРОЕНО</span><small>Ключи издателей не встроены и не выдумываются.</small></article>' +
+      '<article class="rights-status-card"><strong>Нативная проверка</strong><span class="rights-status status-unverified">CLI / OPENSSL</span><small>Ed25519 + SHA-256 · CLI проверка; блокировка запуска ещё не подключена.</small></article>' +
+      '<article class="rights-status-card"><strong>Офлайн-доступ</strong><span class="rights-status status-policy">SIGNED TOKEN</span><small>Кэшированный токен действует только до offline_valid_until.</small></article>' +
+      '<article class="rights-status-card"><strong>Журнал прав</strong><span class="rights-status status-policy">HASH CHAIN</span><small>Локальная цепочка событий; не неизменяемое хранилище.</small></article>' +
+    '</div>' +
+    '<section class="rights-section"><h3>Проверить метаданные</h3><p>Выберите токен лицензии или манифест контента. Браузер покажет только поля документа — статус всегда останется «НЕ ПРОВЕРЕНО».</p>' +
+      '<div class="rights-import-row"><label class="file-picker">Entitlement JSON<input type="file" data-rights-document="entitlement" accept=".json,application/json"></label>' +
+      '<label class="file-picker">Content manifest JSON<input type="file" data-rights-document="content" accept=".json,application/json"></label></div>' +
+      '<div class="rights-document-preview" data-rights-preview aria-live="polite"><strong>Документ не выбран</strong><span>Источник, издатель, владелец профиля/устройства, срок действия и права появятся здесь после чтения метаданных.</span></div>' +
+      '<p class="rights-warning">Просмотр JSON не проверяет подпись. Не используйте этот экран как доказательство покупки или разрешение на запуск.</p>' +
+    '</section>' +
+    '<section class="rights-section"><h3>Разделение прав</h3>' +
+      '<div class="rights-rule"><strong>Профиль</strong><span>Лицензия следует за владельцем аккаунта после повторной авторизации у издателя.</span></div>' +
+      '<div class="rights-rule"><strong>Домашнее устройство</strong><span>Подписанный home_device token может давать локальный офлайн-доступ всем профилям зарегистрированного устройства.</span></div>' +
+      '<div class="rights-rule"><strong>Сохранения и пользовательские ассеты</strong><span>Сейвы отделены от игрового пакета; авторство тем, аватаров и модов хранится отдельно и помечается как self-declared, пока не подтверждено издателем.</span></div>' +
+      '<div class="rights-rule"><strong>Перенос</strong><span>Экспорт сохраняет исходные подписанные манифесты и токены, но не переносит и не расширяет права. На новом устройстве лицензия перепроверяется.</span></div>' +
+      '<div class="rights-rule"><strong>Захват экрана и клипы</strong><span>Политика capture может быть прочитана, но блокировка записи требует нативного compositor/capture broker.</span></div>' +
+    '</section>' +
+    '<section class="rights-section"><h3>Нативные команды проверки</h3>' +
+      '<pre class="rights-cli">duckos rights verify-package entitlement.json manifest.json ./package --trusted-key store=/path/store.pub --trusted-key studio=/path/studio.pub --profile-id PROFILE --device-id DEVICE --offline --action launch\n' +
+      'duckos rights verify-entitlement license.json --trusted-key studio=/path/studio.pub --profile-id PROFILE --device-id DEVICE --offline --action launch\n' +
+      'duckos rights verify-content manifest.json ./package --trusted-key studio=/path/studio.pub\n' +
+      'duckos rights build-transfer records.json rights-transfer.json\n' +
+      'duckos rights validate-transfer rights-transfer.json\n' +
+      'duckos rights audit-log</pre>' +
+      '<p class="rights-warning">До подключения доверенного launcher и compositor результат проверки не является системным запретом обходного запуска или записи сторонним приложением.</p>' +
+    '</section>';
+}
+
+function initializeRightsPanel(appWindow) {
+  const preview = appWindow.querySelector("[data-rights-preview]");
+  if (!preview) return;
+  appWindow.querySelector(".window-body").addEventListener("change", async (event) => {
+    const input = event.target.closest("[data-rights-document]");
+    if (!input) return;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      preview.textContent = "Документ превышает лимит 2 MiB.";
+      return;
+    }
+    preview.replaceChildren();
+    try {
+      const documentData = JSON.parse(await file.text());
+      if (!documentData || typeof documentData !== "object" || Array.isArray(documentData)) {
+        throw new Error("Корневой элемент должен быть JSON-объектом.");
+      }
+      const content = documentData.content && typeof documentData.content === "object" ? documentData.content : {};
+      const license = documentData.license && typeof documentData.license === "object" ? documentData.license : {};
+      const publisher = documentData.publisher ?? documentData.issuer ?? {};
+      const attribution = documentData.attribution ?? {};
+      const values = [
+        ["Файл", file.name],
+        ["Тип документа", documentData.schema ?? "неизвестный"],
+        ["Контент", content.title ?? content.id ?? "не указан"],
+        ["Тип контента", content.kind ?? "не указан"],
+        ["Издатель / подписант", publisher.id ?? "не указан"],
+        ["Ключ издателя", publisher.key_id ?? "не указан"],
+        ["Контент SHA-256", content.manifest_sha256 ?? "не указан"],
+        ["Профиль", license.profile_id ?? "не привязан"],
+        ["Домашнее устройство", license.home_device_id ?? "не привязано"],
+        ["Область лицензии", license.scope ?? "не указана"],
+        ["Регион", license.region ?? "не указан"],
+        ["Права", Array.isArray(license.rights) ? license.rights.join(", ") : "не указаны"],
+        ["Действует до", typeof license.expires_at === "number" ? new Date(license.expires_at * 1000).toLocaleString(localeTag()) : "не указан"],
+        ["Офлайн до", typeof license.offline_valid_until === "number" ? new Date(license.offline_valid_until * 1000).toLocaleString(localeTag()) : "не указан"],
+        ["Capture запрещён", Array.isArray(documentData.capture_policy?.denied_actions) ? documentData.capture_policy.denied_actions.join(", ") : "не объявлено"],
+        ["Capture разрешён", Array.isArray(documentData.capture_policy?.allowed_actions) ? documentData.capture_policy.allowed_actions.join(", ") : "не объявлено"],
+        ["Создатель", typeof attribution.creator === "string" ? attribution.creator : (attribution.creator?.display_name ?? "не указан")],
+        ["Источник", attribution.source?.reference ?? attribution.source?.description ?? "не указан"]
+      ];
+      const heading = document.createElement("strong");
+      heading.textContent = input.dataset.rightsDocument === "entitlement" ? "Entitlement metadata" : "Content manifest metadata";
+      const state = document.createElement("span");
+      state.className = "rights-status status-unverified";
+      state.textContent = "НЕ ПРОВЕРЕНО · просмотр метаданных";
+      const list = document.createElement("dl");
+      list.className = "rights-meta-list";
+      values.forEach(([label, value]) => {
+        const row = document.createElement("div");
+        const term = document.createElement("dt");
+        const detail = document.createElement("dd");
+        term.textContent = label;
+        detail.textContent = String(value);
+        row.append(term, detail);
+        list.append(row);
+      });
+      preview.append(heading, state, list);
+    } catch (error) {
+      preview.textContent = "Не удалось прочитать JSON: " + (error.message || "неизвестная ошибка");
+    }
+  });
+}
+
+function consoleFocusableElements() {
+  return Array.from(document.querySelectorAll(
+    'button:not([disabled]),a[href],input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]'
+  )).filter((element) => {
+    if (element.closest("[hidden],.app-window[hidden]")) return false;
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  });
+}
+
+function moveConsoleFocus(direction) {
+  const elements = consoleFocusableElements();
+  const current = elements.includes(document.activeElement) ? document.activeElement : null;
+  const next = findDirectionalTarget(elements, current, direction);
+  if (!next) return;
+  next.focus({ preventScroll: true });
+  next.scrollIntoView?.({
+    block: "nearest",
+    inline: "nearest",
+    behavior: document.documentElement.classList.contains("reduce-motion") ? "auto" : "smooth"
+  });
+  playConsoleCue("move");
+}
+
+function playConsoleCue(kind = "move") {
+  if (!consoleMode || !consoleAudioEnabled) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  try {
+    consoleAudioContext ??= new AudioContextClass();
+    if (consoleAudioContext.state === "suspended") consoleAudioContext.resume().catch(() => {});
+    const oscillator = consoleAudioContext.createOscillator();
+    const gain = consoleAudioContext.createGain();
+    const frequency = kind === "select" ? 760 : kind === "back" ? 360 : kind === "details" ? 620 : 520;
+    const now = consoleAudioContext.currentTime;
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(frequency, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.028, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    oscillator.connect(gain);
+    gain.connect(consoleAudioContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.06);
+  } catch {
+    // Audio feedback is optional; unsupported browsers keep silent navigation.
+  }
+}
+
+function handleConsoleAction(action) {
+  const active = document.activeElement;
+  if (action === "select") {
+    const target = active?.closest?.("button,a,[role='button']");
+    if (target) {
+      target.click();
+      playConsoleCue("select");
+    }
+    return;
+  }
+  if (action === "back") {
+    const menu = document.getElementById("desktop-context-menu");
+    if (menu && !menu.hidden) { menu.hidden = true; playConsoleCue("back"); return; }
+    const flyout = document.querySelector(".desktop-flyout:not([hidden])");
+    if (flyout) {
+      toggleFlyout("start", false); toggleFlyout("quick", false);
+      toggleFlyout("clock", false); toggleFlyout("notifications", false);
+      playConsoleCue("back");
+      return;
+    }
+    const filesWindow = windowLayer.querySelector('[data-window="files"]:not([hidden])');
+    const files = filesWindow?.querySelector("[data-files-root]");
+    if (files?._filesState) {
+      const state = files._filesState;
+      if (state.back.length) {
+        handleFilesAction(filesWindow.querySelector('[data-files-action="back"]'));
+        playConsoleCue("back");
+        return;
+      }
+      if (state.currentFolder !== "home") {
+        handleFilesAction(filesWindow.querySelector('[data-files-action="up"]'));
+        playConsoleCue("back");
+        return;
+      }
+    }
+    closeTopWindow();
+    playConsoleCue("back");
+    return;
+  }
+  if (action === "details") {
+    const file = active?.closest?.("[data-file-id]");
+    if (file) {
+      file.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, clientX: 30, clientY: 80 }));
+      playConsoleCue("details");
+      return;
+    }
+    const game = active?.closest?.("[data-demo-game]");
+    if (game) {
+      openApp("rights");
+      playConsoleCue("details");
+      return;
+    }
+    const app = active?.closest?.("[data-app]");
+    if (app) {
+      openApp(app.dataset.app === "illidia" ? "rights" : app.dataset.app);
+      playConsoleCue("details");
+    }
+    return;
+  }
+  if (action === "search") {
+    const filesSearch = windowLayer.querySelector('[data-window="files"]:not([hidden]) [data-files-search]');
+    if (filesSearch) {
+      filesSearch.focus();
+    } else {
+      toggleFlyout("start", true);
+      document.querySelector("[data-start-search]")?.focus();
+    }
+    playConsoleCue("select");
+  }
+}
+
+function setConsoleMode(enabled, notify = true) {
+  consoleMode = Boolean(enabled);
+  document.documentElement.classList.toggle("console-mode", consoleMode);
+  try { localStorage.setItem("duckos.mora.console-mode.v1", String(consoleMode)); } catch {}
+  document.querySelectorAll("[data-console-mode-toggle]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(consoleMode));
+    button.textContent = consoleMode ? "TV · ВКЛ" : "TV · ВЫКЛ";
+  });
+  if (consoleMode) gamepadInput.start();
+  else gamepadInput.stop();
+  if (notify) showToast(consoleMode ? "Режим ТВ включён · D-pad / A / B / X / Y" : "Обычный режим Mora");
+}
+
+const gamepadInput = createGamepadInput({
+  onAction: handleConsoleAction,
+  onDirection: moveConsoleFocus,
+  onConnection: (connected) => {
+    if (connected) showToast("Геймпад обнаружен · можно управлять DuckOS");
+  }
+});
+
 function panelMarkup(appId) {
   if (webAppIds.has(appId)) return embeddedWebPanel(appId);
   switch (appId) {
-    case "mora-commons":
-      return commonsPanelMarkup();
-    case "system-apps":
-      return '<p class="window-kicker">DUCKOS SYSTEM UTILITIES · CATALOGUE V1</p>' +
-        '<h2 class="window-heading">Системные приложения</h2>' +
-        '<p class="window-copy">Пятнадцать отдельных инструментов вокруг общей инфраструктуры DuckOS. Выберите приложение, чтобы открыть его назначение и системные интерфейсы.</p>' +
-        '<div class="system-utility-grid">' + systemApps.map((app, index) =>
-          '<button class="system-utility-card" data-app="' + app.id + '">' +
-          '<span class="system-utility-number">' + String(index + 1).padStart(2, "0") + '</span>' +
-          '<span class="system-utility-glyph" style="--utility-accent:' + app.color + '">' + app.glyph + '</span>' +
-          '<strong>' + app.name + '</strong><small>' + app.subtitle + '</small></button>'
-        ).join("") + '</div>' +
-        '<div class="system-notice warning"><span class="notice-dot"></span><span>Каталог и host-side контракты подключены. Нативные GUI-пакеты и привилегированные системные службы ещё требуют реализации.</span></div>';
+    case "rights":
+      return rightsPanelMarkup();
+    case "files":
+      return filesPanelMarkup();
+    case "terminal":
+      return '<p class="window-kicker">MORA TERMINAL · VIRTUAL MODE</p><h2 class="window-heading">Терминал</h2>' +
+        '<div class="terminal-panel" data-terminal-root><p class="window-copy">Доступ к настоящему терминалу не подключён. Команды выполняются только в виртуальном пространстве Mora.</p>' +
+        '<div class="terminal-window"><pre data-terminal-output data-user-content>DuckOS Mora local workspace\\nType help to see available commands.</pre></div>' +
+        '<form class="terminal-form" data-terminal-form><label data-terminal-prompt>mora:/Home$</label><input data-terminal-command autocomplete="off" spellcheck="false" aria-label="Команда" placeholder="help"></form></div>';
+    case "settings":
+      return settingsPanelMarkup();
     case "cockos":
       return '<p class="window-kicker">АУДИОЦЕНТР · ДЕМО</p>' +
         '<h2 class="window-heading">Звук под контролем</h2>' +
@@ -932,15 +1768,10 @@ function panelMarkup(appId) {
     case "illidia":
       return '<p class="window-kicker">ILLIDIA · NATIVE GAME LIBRARY</p><h2 class="window-heading">Ваша игровая библиотека</h2>' +
         '<div class="game-list">' +
-        '<div class="game-card"><div class="game-top"><strong>Добавить локальную игру</strong><span>01</span></div><div class="game-bottom"><span>PE и ELF исполняемые файлы</span><span>duckos illidia add</span></div></div>' +
-        '<div class="game-card"><div class="game-top"><strong>Управление совместимостью</strong><span>02</span></div><div class="game-bottom"><span>Wine · Proton · CrossOver · Bottles</span><span>раздельные профили</span></div></div>' +
-        '<div class="game-card"><div class="game-top"><strong>Игровые инструменты</strong><span>03</span></div><div class="game-bottom"><span>GameMode · MangoHud</span><span>по запросу</span></div></div>' +
-        '</div>' +
-        '<div class="control-row"><div class="control-copy"><strong>Открыть список игр</strong><span>Каталог хранится в профиле пользователя</span></div><span class="device-state">NATIVE CLI</span></div>' +
-        '<p class="window-copy">Добавить игру: <code>duckos illidia add ./game.exe --name "My Game"</code></p>' +
-        '<p class="window-copy">Посмотреть каталог: <code>duckos illidia list</code></p>' +
-        '<p class="window-copy">Запустить игру: <code>duckos illidia launch my-game</code></p>' +
-        '<p class="window-copy">Эта панель Mora пока не подключена к привилегированному локальному сервису. Запуск выполняется через DuckOS CLI; браузер не запускает программы напрямую.</p>';
+        '<button type="button" class="game-card" data-demo-game="echoes-of-aster" aria-pressed="false"><div class="game-top"><strong>Echoes of Aster</strong><span>68%</span></div><div class="progress-track"><i style="width:68%"></i></div><div class="game-bottom"><span>Последняя игра: вчера</span><span>Глава 08</span></div><span class="rights-status status-unverified">DEMO · НЕТ ЛИЦЕНЗИИ</span></button>' +
+        '<button type="button" class="game-card" data-demo-game="moonfall-keep" aria-pressed="false"><div class="game-top"><strong>Moonfall Keep</strong><span>34%</span></div><div class="progress-track"><i style="width:34%"></i></div><div class="game-bottom"><span>Сохранение найдено</span><span>Глава 03</span></div><span class="rights-status status-unverified">DEMO · НЕТ ЛИЦЕНЗИИ</span></button>' +
+        '<button type="button" class="game-card" data-demo-game="wild-meridian" aria-pressed="false"><div class="game-top"><strong>Wild Meridian</strong><span>12%</span></div><div class="progress-track"><i style="width:12%"></i></div><div class="game-bottom"><span>Новое приключение</span><span>Глава 01</span></div><span class="rights-status status-unverified">DEMO · НЕТ ЛИЦЕНЗИИ</span></button>' +
+        '</div><div class="control-row"><div class="control-copy"><strong>Состояние лицензий</strong><span>Демо-карточки не представляют реальные покупки или исполняемые игры.</span></div><button class="subtle-button" data-app="rights">Rights Center</button></div><div class="control-row"><div class="control-copy"><strong>Игровой режим</strong><span>Профиль производительности (демо)</span></div><button class="action-button" data-action="game-mode">Включить</button></div>';
     case "unify":
       return '<p class="window-kicker">ПОДКЛЮЧЕНИЯ · ДЕМО</p><h2 class="window-heading">Ваши устройства</h2>' +
         '<div class="device-list">' +
@@ -1051,66 +1882,51 @@ function panelMarkup(appId) {
   }
 }
 
-function copyCompatibilityText(command, status) {
-  if (!command) return;
-  if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
-    status.textContent = "Команда готова. Выделите и скопируйте её из поля выше вручную.";
-    return;
-  }
-  navigator.clipboard.writeText(command).then(() => {
-    status.textContent = "Команда скопирована. Она ещё не выполнялась — запустите её в терминале.";
-    showToast("Команда скопирована");
-  }).catch(() => {
-    status.textContent = "Не удалось получить доступ к буферу обмена. Скопируйте команду вручную.";
-  });
+function localeTag() {
+  return currentLocale === "uk" ? "uk-UA" : currentLocale === "en" ? "en-US" : "ru-RU";
 }
 
 function updateClock() {
   const now = new Date();
-  const timeOptions = { hour: "2-digit", minute: "2-digit" };
-  const dateOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
-  const timeRu = new Intl.DateTimeFormat("ru-RU", timeOptions).format(now);
-  const timeUk = new Intl.DateTimeFormat("uk-UA", timeOptions).format(now);
-  const dateRu = new Intl.DateTimeFormat("ru-RU", dateOptions).format(now);
-  const dateUk = new Intl.DateTimeFormat("uk-UA", dateOptions).format(now);
-  for (const timeElement of [
-    document.getElementById("status-time"),
-    document.getElementById("hero-clock")
-  ]) {
-    setLocalizedText(timeElement, timeRu, { ru: timeRu, uk: timeUk });
-  }
-  const dateElement = document.getElementById("hero-date");
-  setLocalizedText(dateElement, dateRu.charAt(0).toLocaleUpperCase("ru-RU") + dateRu.slice(1), {
-    ru: dateRu.charAt(0).toLocaleUpperCase("ru-RU") + dateRu.slice(1),
-    uk: dateUk.charAt(0).toLocaleUpperCase("uk-UA") + dateUk.slice(1)
-  });
-
+  const locale = localeTag();
+  const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(now);
+  const date = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
+  document.getElementById("hero-clock").textContent = time;
+  document.getElementById("status-time").textContent = time;
+  document.getElementById("hero-date").textContent = date.charAt(0).toLocaleUpperCase(locale) + date.slice(1);
+  const panelTime = document.querySelector("[data-panel-clock-time]");
+  const panelDate = document.querySelector("[data-panel-clock-date]");
+  if (panelTime) panelTime.textContent = time;
+  if (panelDate) panelDate.textContent = date.charAt(0).toLocaleUpperCase(locale) + date.slice(1);
 }
 
 function showToast(message) {
-  setLocalizedText(toastElement, message);
+  toastElement.textContent = translateText(message, currentLocale);
   toastElement.classList.add("visible");
   window.clearTimeout(toastTimeout);
   toastTimeout = window.setTimeout(() => toastElement.classList.remove("visible"), 2200);
 }
 
 function updateActiveApp() {
-  const windows = Array.from(windowLayer.querySelectorAll(".app-window")).filter((appWindow) =>
-    !appWindow.hidden && appWindow.dataset.minimized !== "true"
-  );
+  const windows = Array.from(windowLayer.querySelectorAll(".app-window"))
+    .filter((item) => !item.hidden && Number(item.dataset.workspace || 1) === activeWorkspace);
   if (windows.length === 0) {
-    setLocalizedText(activeAppLabel, "Рабочий стол");
+    activeAppLabel.textContent = translateText("Рабочий стол", currentLocale);
   } else {
     windows.sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex));
     const topWindow = windows[0];
-    activeAppLabel.textContent = appDefinitions[topWindow.dataset.window].name;
+    activeAppLabel.textContent = translateText(appDefinitions[topWindow.dataset.window].name, currentLocale);
   }
   document.querySelectorAll(".dock-item").forEach((item) => {
-    item.classList.toggle("is-running", Boolean(windowLayer.querySelector('[data-window="' + item.getAttribute("data-app") + '"]')));
+    const appWindow = windowLayer.querySelector('[data-window="' + item.getAttribute("data-app") + '"]');
+    item.classList.toggle("is-running", Boolean(appWindow));
+    item.classList.toggle("is-active", Boolean(appWindow && !appWindow.hidden && Number(appWindow.dataset.workspace || 1) === activeWorkspace));
   });
 }
 
 function focusWindow(appWindow) {
+  appWindow.hidden = false;
+  appWindow.classList.remove("is-minimizing", "is-closing");
   appWindow.style.zIndex = String(++nextZIndex);
   updateActiveApp();
 }
@@ -1125,39 +1941,67 @@ function openApp(appId) {
   }
   let appWindow = windowLayer.querySelector('[data-window="' + appId + '"]');
   if (appWindow) {
-    window.dispatchEvent(new CustomEvent("mora:window-focus", { detail: { appId } }));
+    appWindow.dataset.workspace = String(activeWorkspace);
     focusWindow(appWindow);
     return;
   }
 
-  if (windowLayer.querySelectorAll(".app-window").length >= MAX_OPEN_WINDOWS) {
-    showToast("Открыто максимальное число окон. Закройте одно из шести приложений.");
-    return;
-  }
-
+  const displayName = translateText(definition.name, currentLocale);
   appWindow = document.createElement("section");
   appWindow.className = "app-window";
   appWindow.dataset.window = appId;
+  appWindow.dataset.workspace = String(activeWorkspace);
   appWindow.setAttribute("role", "dialog");
   appWindow.setAttribute("aria-modal", "false");
-  appWindow.setAttribute("aria-label", definition.name);
+  appWindow.setAttribute("aria-label", displayName);
   appWindow.style.setProperty("--accent", definition.color);
   appWindow.style.zIndex = String(++nextZIndex);
   appWindow.innerHTML =
-    '<header class="window-titlebar"><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
+    '<header class="window-titlebar"><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + escapeHtml(displayName) + '</span>' +
+      '<div class="window-titlebar-actions">' +
+        '<button type="button" data-window-action="minimize" aria-label="Свернуть" title="Свернуть">−</button>' +
+        '<button type="button" data-window-action="maximize" aria-label="Развернуть" title="Развернуть">□</button>' +
+        '<button type="button" class="window-close" data-action="close" aria-label="Закрыть">×</button>' +
+      '</div></header>' +
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
-  if (appId === "mora-commons") renderCommonsResults(appWindow);
+  if (appId === "mora-commons") initializeCommonsPanel(appWindow);
+  if (appId === "rights") initializeRightsPanel(appWindow);
+  if (appId === "files") initializeFileManager(appWindow);
+  if (appId === "terminal") initializeTerminal(appWindow);
+  applyTranslations(appWindow, currentLocale);
 
-  const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
-  const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
+  const layerTop = windowLayer.getBoundingClientRect().top;
+  const left = Math.max(8, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
+  const top = Math.max(8, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14 - layerTop);
   appWindow.style.left = left + "px";
   appWindow.style.top = top + "px";
   appWindow.style.transform = "none";
   focusWindow(appWindow);
   appWindow.querySelector(".window-close").focus();
-  showToast(definition.name + " открыто");
+  showToast(displayName + " открыто");
+}
+
+function minimizeWindow(appWindow) {
+  if (!appWindow || appWindow.hidden) return;
+  appWindow.classList.add("is-minimizing");
+  window.setTimeout(() => {
+    appWindow.hidden = true;
+    appWindow.classList.remove("is-minimizing");
+    updateActiveApp();
+  }, 190);
+}
+
+function maximizeWindow(appWindow) {
+  if (!appWindow) return;
+  const maximized = appWindow.classList.toggle("is-maximized");
+  const button = appWindow.querySelector('[data-window-action="maximize"]');
+  if (button) {
+    button.textContent = maximized ? "❐" : "□";
+    button.setAttribute("aria-label", maximized ? "Восстановить" : "Развернуть");
+    button.title = button.getAttribute("aria-label");
+  }
 }
 
 window.addEventListener("message", (event) => {
@@ -1169,20 +2013,25 @@ window.addEventListener("message", (event) => {
 
 function closeWindow(appWindow) {
   if (!appWindow) return;
-  appWindow.remove();
-  updateActiveApp();
+  appWindow.classList.add("is-closing");
+  window.setTimeout(() => {
+    appWindow.remove();
+    updateActiveApp();
+  }, 170);
 }
 
 function closeTopWindow() {
-  const windows = Array.from(windowLayer.querySelectorAll(".app-window"));
+  const windows = Array.from(windowLayer.querySelectorAll(".app-window"))
+    .filter((item) => !item.hidden && Number(item.dataset.workspace || 1) === activeWorkspace);
   if (!windows.length) return;
   windows.sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex));
   closeWindow(windows[0]);
 }
 
 function startWindowDrag(appWindow, header, pointerEvent) {
-  if (pointerEvent.target.closest("button")) return;
+  if (pointerEvent.target.closest("button") || appWindow.classList.contains("is-maximized")) return;
   const rect = appWindow.getBoundingClientRect();
+  const layerRect = windowLayer.getBoundingClientRect();
   const offsetX = pointerEvent.clientX - rect.left;
   const offsetY = pointerEvent.clientY - rect.top;
   header.setPointerCapture(pointerEvent.pointerId);
@@ -1193,9 +2042,9 @@ function startWindowDrag(appWindow, header, pointerEvent) {
     const width = appWindow.offsetWidth;
     const height = appWindow.offsetHeight;
     const maxLeft = Math.max(8, window.innerWidth - width - 8);
-    const maxTop = Math.max(56, window.innerHeight - height - 72);
-    const left = Math.min(maxLeft, Math.max(8, moveEvent.clientX - offsetX));
-    const top = Math.min(maxTop, Math.max(56, moveEvent.clientY - offsetY));
+    const maxTop = Math.max(8, window.innerHeight - height - 72 - layerRect.top);
+    const left = Math.min(maxLeft, Math.max(8, moveEvent.clientX - offsetX - layerRect.left));
+    const top = Math.min(maxTop, Math.max(8, moveEvent.clientY - offsetY - layerRect.top));
     appWindow.style.left = left + "px";
     appWindow.style.top = top + "px";
   }
@@ -1213,6 +2062,154 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
+  const consoleAudioToggle = event.target.closest("[data-console-audio-toggle]");
+  if (consoleAudioToggle) {
+    consoleAudioEnabled = !consoleAudioEnabled;
+    try { localStorage.setItem("duckos.mora.console-audio.v1", String(consoleAudioEnabled)); } catch {}
+    consoleAudioToggle.setAttribute("aria-pressed", String(consoleAudioEnabled));
+    consoleAudioToggle.textContent = consoleAudioEnabled ? "Включено" : "Выключено";
+    showToast(consoleAudioEnabled ? "Аудиосигналы включены." : "Аудиосигналы выключены.");
+    return;
+  }
+  const panelToggle = event.target.closest("[data-panel-toggle]");
+  if (panelToggle) {
+    toggleFlyout(panelToggle.dataset.panelToggle);
+    return;
+  }
+  const panelClose = event.target.closest("[data-panel-close]");
+  if (panelClose) {
+    toggleFlyout("start", false);
+    toggleFlyout("quick", false);
+    toggleFlyout("clock", false);
+    toggleFlyout("notifications", false);
+    return;
+  }
+  if (!event.target.closest(".desktop-flyout")) {
+    toggleFlyout("start", false);
+    toggleFlyout("quick", false);
+    toggleFlyout("clock", false);
+    toggleFlyout("notifications", false);
+  }
+
+  const consoleModeToggle = event.target.closest("[data-console-mode-toggle]");
+  if (consoleModeToggle) {
+    setConsoleMode(!consoleMode);
+    return;
+  }
+  const consoleTab = event.target.closest("[data-console-target]");
+  if (consoleTab) {
+    const target = document.getElementById(consoleTab.dataset.consoleTarget);
+    if (target) {
+      document.querySelectorAll("[data-console-target]").forEach((item) => {
+        const active = item === consoleTab;
+        item.classList.toggle("is-active", active);
+        if (active) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+      });
+      target.scrollIntoView({ behavior: consoleMode && !document.documentElement.classList.contains("reduce-motion") ? "smooth" : "auto", block: "start" });
+      playConsoleCue("select");
+    }
+    return;
+  }
+  const demoGame = event.target.closest("[data-demo-game]");
+  if (demoGame) {
+    const selected = demoGame.getAttribute("aria-pressed") !== "true";
+    demoGame.setAttribute("aria-pressed", String(selected));
+    demoGame.classList.toggle("is-selected", selected);
+    return;
+  }
+  const contextAction = event.target.closest("[data-context-action]");
+  if (contextAction) {
+    handleContextAction(contextAction.dataset.contextAction);
+    return;
+  }
+
+  const workspaceButton = event.target.closest("[data-workspace-select]");
+  if (workspaceButton) {
+    switchWorkspace(Number(workspaceButton.dataset.workspaceSelect));
+    return;
+  }
+
+  const windowAction = event.target.closest("[data-window-action]");
+  if (windowAction) {
+    const owner = windowAction.closest(".app-window");
+    if (windowAction.dataset.windowAction === "minimize") minimizeWindow(owner);
+    else if (windowAction.dataset.windowAction === "maximize") maximizeWindow(owner);
+    return;
+  }
+
+  const filesFolder = event.target.closest("[data-files-folder]");
+  if (filesFolder) {
+    const owner = filesFolder.closest(".app-window");
+    const root = owner?.querySelector("[data-files-root]");
+    if (root?._filesState) navigateFiles(root, filesFolder.dataset.filesFolder);
+    return;
+  }
+
+  const filesAction = event.target.closest("[data-files-action]");
+  if (filesAction) {
+    handleFilesAction(filesAction);
+    return;
+  }
+
+  const fileOpen = event.target.closest("[data-file-open]");
+  if (fileOpen) {
+    const owner = fileOpen.closest(".app-window");
+    const root = owner?.querySelector("[data-files-root]");
+    const item = virtualWorkspace.get(fileOpen.dataset.fileOpen);
+    if (root?._filesState && item) {
+      if (item.type === "folder") navigateFiles(root, item.id);
+      else {
+        root._filesState.selectedId = item.id;
+        renderFileManager(root);
+        setFilesStatus(owner, "Выбран файл: " + item.name);
+      }
+    }
+    return;
+  }
+
+  const quickToggle = event.target.closest("[data-quick-id]");
+  if (quickToggle) {
+    const id = quickToggle.dataset.quickId;
+    const enabled = quickToggle.getAttribute("aria-pressed") !== "true";
+    quickState[id] = enabled;
+    quickToggle.setAttribute("aria-pressed", String(enabled));
+    quickToggle.classList.toggle("is-on", enabled);
+    if (id === "focus") {
+      preferences.focusMode = enabled;
+      persistPreferences();
+      updateWorkspacePanel();
+    }
+    showToast(id === "focus" ? "Режим фокуса оболочки обновлён." :
+      "Изменён локальный индикатор " + id + ". Нативное устройство не переключалось.");
+    return;
+  }
+
+  const notificationAction = event.target.closest("[data-notification-action]");
+  if (notificationAction) {
+    if (notificationAction.dataset.notificationAction === "read") {
+      notifications.forEach((item) => { item.read = true; });
+    } else if (notificationAction.dataset.notificationAction === "clear") {
+      notifications.splice(0, notifications.length);
+    }
+    persistNotifications();
+    renderNotifications();
+    return;
+  }
+
+  const notificationOpen = event.target.closest("[data-notification-open]");
+  if (notificationOpen) {
+    const item = notifications.find((entry) => entry.id === notificationOpen.dataset.notificationOpen);
+    if (item) {
+      item.read = true;
+      persistNotifications();
+      renderNotifications();
+      toggleFlyout("notifications", false);
+      openApp(item.app);
+    }
+    return;
+  }
+
   const setupComplete = event.target.closest('[data-action="setup-complete"]');
   if (setupComplete) {
     const status = setupComplete.closest(".app-window").querySelector("[data-setup-status]");
@@ -1272,8 +2269,18 @@ document.addEventListener("click", (event) => {
     return;
   }
 
+  const dockItem = event.target.closest(".dock-item");
+  if (dockItem) {
+    const dockWindow = windowLayer.querySelector('[data-window="' + dockItem.dataset.app + '"]');
+    if (dockWindow && !dockWindow.hidden && Number(dockWindow.dataset.workspace || 1) === activeWorkspace) {
+      minimizeWindow(dockWindow);
+      return;
+    }
+  }
+
   const opener = event.target.closest("[data-app]");
   if (opener) {
+    toggleFlyout("start", false);
     openApp(opener.dataset.app);
     return;
   }
@@ -1391,9 +2398,19 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("input", (event) => {
-  const commonsSearch = event.target.closest("[data-commons-search]");
-  if (commonsSearch) {
-    renderCommonsResults(commonsSearch.closest(".app-window"));
+  const startSearch = event.target.closest("[data-start-search]");
+  if (startSearch) {
+    const query = startSearch.value.trim().toLocaleLowerCase();
+    document.querySelectorAll(".start-app").forEach((item) => {
+      const haystack = item.textContent.toLocaleLowerCase();
+      item.hidden = Boolean(query) && !haystack.includes(query);
+    });
+    return;
+  }
+  const quickRange = event.target.closest("[data-quick-range]");
+  if (quickRange) {
+    const output = document.querySelector('[data-quick-value="' + quickRange.dataset.quickRange + '"]');
+    if (output) output.textContent = quickRange.value + "%";
     return;
   }
   const beatRange = event.target.closest("[data-beat-range]");
@@ -1416,95 +2433,85 @@ windowLayer.addEventListener("pointerdown", (event) => {
   if (header && event.button === 0) startWindowDrag(appWindow, header, event);
 });
 
-function renderCommandResults(query = "") {
-  if (!commandResults) return;
-  const normalized = String(query).trim().toLocaleLowerCase(getLocale() === "uk" ? "uk-UA" : "ru-RU");
-  const matches = Object.entries(appDefinitions).filter(([id, app]) => {
-    const haystack = [id, app.name, app.subtitle, translate(app.subtitle)]
-      .join(" ")
-      .toLocaleLowerCase(getLocale() === "uk" ? "uk-UA" : "ru-RU");
-    return !normalized || haystack.includes(normalized);
-  }).slice(0, 12);
-
-  commandResults.replaceChildren();
-  if (!matches.length) {
-    const empty = document.createElement("p");
-    empty.className = "command-empty";
-    empty.textContent = getLocale() === "uk"
-      ? "Нічого не знайдено. Спробуйте іншу назву."
-      : "Ничего не найдено. Попробуйте другое название.";
-    commandResults.append(empty);
-    return;
-  }
-
-  for (const [id, app] of matches) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "command-result";
-    button.dataset.commandApp = id;
-    button.setAttribute("role", "option");
-    const glyph = document.createElement("span");
-    glyph.className = "command-result-glyph";
-    glyph.textContent = app.glyph;
-    const copy = document.createElement("span");
-    copy.className = "command-result-copy";
-    const name = document.createElement("strong");
-    name.textContent = app.name;
-    const subtitle = document.createElement("span");
-    subtitle.textContent = translate(app.subtitle);
-    copy.append(name, subtitle);
-    button.append(glyph, copy);
-    commandResults.append(button);
-  }
-}
-
-function openCommandSearch() {
-  if (!commandOverlay || !commandInput) return;
-  commandOverlay.hidden = false;
-  renderCommandResults();
-  commandInput.value = "";
-  commandInput.focus();
-}
-
-function closeCommandSearch() {
-  if (!commandOverlay) return;
-  commandOverlay.hidden = true;
-  if (commandTrigger) commandTrigger.focus();
-}
-
-commandTrigger?.addEventListener("click", openCommandSearch);
-commandInput?.addEventListener("input", () => renderCommandResults(commandInput.value));
-commandResults?.addEventListener("click", (event) => {
-  const choice = event.target.closest("[data-command-app]");
-  if (!choice || !appDefinitions[choice.dataset.commandApp]) return;
-  const appId = choice.dataset.commandApp;
-  closeCommandSearch();
-  openApp(appId);
+windowLayer.addEventListener("dblclick", (event) => {
+  const header = event.target.closest(".window-titlebar");
+  const appWindow = event.target.closest(".app-window");
+  if (!header || !appWindow || event.target.closest("button")) return;
+  maximizeWindow(appWindow);
 });
-commandOverlay?.querySelector("[data-command-close]")?.addEventListener("click", closeCommandSearch);
 
 document.addEventListener("keydown", (event) => {
-  const modifier = event.ctrlKey || event.metaKey;
+  if (consoleMode && !isEditableTarget(event.target)) {
+    const key = event.key.toLowerCase();
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
+      event.preventDefault();
+      moveConsoleFocus(key.slice(5));
+      return;
+    }
+    if (["a", "b", "x", "y"].includes(key)) {
+      event.preventDefault();
+      handleConsoleAction(({ a: "select", b: "back", x: "details", y: "search" })[key]);
+      return;
+    }
+  }
+  if (event.altKey && !event.ctrlKey && !event.metaKey && ["1", "2", "3"].includes(event.key)) {
+    event.preventDefault();
+    switchWorkspace(Number(event.key));
+    return;
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f") {
+    event.preventDefault();
+    openApp("files");
+    window.setTimeout(() => windowLayer.querySelector('[data-window="files"] [data-files-search]')?.focus(), 80);
+    return;
+  }
   if (event.key === "Escape") {
-    if (commandOverlay && !commandOverlay.hidden) closeCommandSearch();
-    else closeTopWindow();
-    return;
-  }
-  if (modifier && event.key.toLowerCase() === "k") {
-    event.preventDefault();
-    openCommandSearch();
-    return;
-  }
-  if (modifier && event.key === ",") {
-    event.preventDefault();
-    openApp("workspace");
-    return;
-  }
-  if (modifier && event.key.toLowerCase() === "w" && windowLayer.querySelector(".app-window")) {
-    event.preventDefault();
+    const menu = document.getElementById("desktop-context-menu");
+    if (menu && !menu.hidden) { menu.hidden = true; return; }
+    const openFlyout = document.querySelector(".desktop-flyout:not([hidden])");
+    if (openFlyout) {
+      toggleFlyout("start", false);
+      toggleFlyout("quick", false);
+      toggleFlyout("notifications", false);
+      toggleFlyout("clock", false);
+      return;
+    }
     closeTopWindow();
   }
 });
+document.addEventListener("contextmenu", (event) => {
+  const fileItem = event.target.closest("[data-file-id]");
+  if (fileItem) {
+    event.preventDefault();
+    contextTargetFile = fileItem.dataset.fileId;
+    contextOwnerPanel = fileItem.closest("[data-files-root]");
+    const item = virtualWorkspace.get(contextTargetFile);
+    const actions = [{ action: "open", label: item?.type === "folder" ? "Открыть папку" : "Предпросмотр" },
+      { action: "properties", label: "Свойства" },
+      { action: "rename", label: "Переименовать", disabled: item?.readonly },
+      { action: "delete", label: "Удалить", disabled: item?.readonly },
+      { action: "download", label: "Скачать", disabled: item?.type !== "file" }];
+    renderDesktopContextMenu(event.clientX, event.clientY, actions);
+    return;
+  }
+  if (event.target.closest(".desktop") && !event.target.closest(".app-window,.desktop-flyout,.desktop-context-menu,button,input,textarea,select")) {
+    event.preventDefault();
+    contextTargetFile = null;
+    contextOwnerPanel = null;
+    renderDesktopContextMenu(event.clientX, event.clientY, [
+      { action: "files", label: "Открыть Duck Files" },
+      { action: "terminal", label: "Открыть Terminal" },
+      { action: "settings", label: "Настройки" },
+      { action: "new-folder", label: "Создать папку в Home" }
+    ]);
+  }
+});
+
+document.addEventListener("click", (event) => {
+  const menu = document.getElementById("desktop-context-menu");
+  if (menu && !menu.hidden && !event.target.closest(".desktop-context-menu")) menu.hidden = true;
+});
+
 
 
 document.addEventListener("submit", (event) => {
@@ -1594,6 +2601,11 @@ document.addEventListener("click", (event) => {
     }
     persistPreferences();
     updateWorkspacePanel();
+    const settingsWindow = windowLayer.querySelector('[data-window="settings"]');
+    if (settingsWindow) {
+      settingsWindow.querySelector(".window-body").innerHTML = settingsPanelMarkup();
+      applyTranslations(settingsWindow, currentLocale);
+    }
     showToast("Настройки рабочего пространства сохранены");
     return;
   }
@@ -1697,6 +2709,50 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("change", async (event) => {
+  const localeSelect = event.target.closest("[data-locale-select]");
+  if (localeSelect) {
+    const nextLocale = localeSelect.value;
+    if (!["ru", "uk", "en"].includes(nextLocale)) return;
+    currentLocale = nextLocale;
+    try { localStorage.setItem(LOCALE_STORAGE_KEY, currentLocale); } catch {}
+    applyTranslations(document, currentLocale);
+    updateClock();
+    renderNotifications();
+    document.querySelectorAll('[data-window="settings"]').forEach((appWindow) => {
+      const select = appWindow.querySelector("[data-locale-select]");
+      if (select) select.value = currentLocale;
+    });
+    showToast("Язык интерфейса изменён.");
+    return;
+  }
+
+  const workspaceUpload = event.target.closest("[data-files-upload]");
+  if (workspaceUpload) {
+    const owner = workspaceUpload.closest(".app-window");
+    const root = owner?.querySelector("[data-files-root]");
+    const files = Array.from(workspaceUpload.files || []);
+    if (!root?._filesState || !files.length) return;
+    for (const file of files) {
+      const extension = file.name.split(".").pop().toLowerCase();
+      const allowed = ["txt", "md", "json", "rpr", "duck", "csv", "log", "xml", "html", "css", "js"];
+      if (!allowed.includes(extension) || file.size > MAX_WORKSPACE_FILE_BYTES) {
+        setFilesStatus(owner, "Не добавлен " + file.name + ": поддерживаются текстовые файлы до 2 MiB.");
+        continue;
+      }
+      try {
+        const content = await file.text();
+        const item = virtualWorkspace.createFile(file.name, content, root._filesState.currentFolder, file.type || "text/plain");
+        root._filesState.selectedId = item.id;
+        setFilesStatus(owner, "Файл добавлен в виртуальное пространство.");
+      } catch (error) {
+        setFilesStatus(owner, error.message);
+      }
+    }
+    workspaceUpload.value = "";
+    renderFileManager(root);
+    return;
+  }
+
   const archiveInput = event.target.closest("[data-archive-file]");
   if (archiveInput) {
     const report = archiveInput.closest(".app-window").querySelector("[data-archive-report]");
@@ -1761,9 +2817,13 @@ if (languageSelect) {
 }
 
 applyPreferences();
-applyLocale(document);
+switchWorkspace(activeWorkspace);
+setConsoleMode(consoleMode, false);
 updateClock();
 window.setInterval(updateClock, 1000);
+updateDemoMetrics();
+window.setInterval(updateDemoMetrics, 2200);
+renderNotifications();
 updateActiveApp();
 syncNativeThemePreference();
 refreshNativeApps();
@@ -1783,6 +2843,22 @@ initDesktopShell({
 });
 
 initNativeHostBridge();
+
+applyTranslations(document, currentLocale);
+if (typeof MutationObserver !== "undefined") {
+  const translationObserver = new MutationObserver((records) => {
+    for (const record of records) {
+      record.addedNodes.forEach((node) => {
+        if (node.nodeType === 1) applyTranslations(node, currentLocale);
+        else if (node.nodeType === 3 && node.parentElement) {
+          const next = translateText(node.nodeValue, currentLocale);
+          if (next !== node.nodeValue) node.nodeValue = next;
+        }
+      });
+    }
+  });
+  translationObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+}
 
 if ("serviceWorker" in navigator &&
     (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {

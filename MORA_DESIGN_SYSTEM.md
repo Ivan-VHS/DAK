@@ -54,6 +54,10 @@ OS reduced-motion preferences and the Mora Reduce Motion setting override decora
 
 ## Geometry, scale and interaction
 
+Mora's browser workspace uses a searchable start menu, three local workspaces, a bottom dock, system quick controls, notifications and draggable application windows. Windows support focus/z-order, minimize, maximize/restore and close. File operations and terminal commands remain scoped to the virtual workspace until DuckOS supplies a permissioned native filesystem and process service.
+
+Quick-panel indicators for Wi-Fi and Bluetooth are presentation-only; they do not toggle physical radios. The System Overview bars are simulated demo values, not kernel telemetry. Browser-side settings remain preferences, not hardware or kernel controls. See [Interactive Mora workspace](docs/MORA_INTERACTIVE_WORKSPACE.md) for the complete behavior and validation boundaries.
+
 - Spacing follows 4, 8, 12, 16, 24 and 32 px.
 - Window corners: 18–24 px; cards: 14–18 px; controls: 9–12 px.
 - Interactive targets are at least 44 × 44 px where the platform allows.
@@ -63,16 +67,25 @@ OS reduced-motion preferences and the Mora Reduce Motion setting override decora
 - The command palette, locale selector and dynamic window labels must remain keyboard and screen-reader discoverable.
 - Keep the centre stable as layouts reflow; at narrow widths, collapse columns instead of shrinking text or hit areas.
 
+## Typography
+
+Mora keeps **Inter / Segoe UI / system sans-serif** for the main interface. The calligraphic set is an accent layer, not a replacement for controls, dense text or system status.
+
+- Display / brand: **Lobster**, then **Pacifico** as an optional local fallback.
+- Cyrillic handwritten accents: **Caveat**, **Marck Script** and **Bad Script**.
+- Large expressive lettering: **Comforter** and **Comforter Brush**; use sparingly.
+- Latin-only ornament: **Great Vibes**, **Alex Brush**, **Allura**, **Pinyon Script**, **Italianno**, **Parisienne** and **Herr Von Muellerhoff**. Apply only to Latin text.
+- Code and numeric content keep their existing monospace/tabular treatment.
+
+The CSS stacks reference locally installed font families and do not fetch Google Fonts at runtime. This preserves Mora's offline behavior. Until licensed font files are bundled with their original notices, missing families fall back to the browser's local generic fonts. The complete approved set and redistribution rules are in [Calligraphic Typography](docs/CALLIGRAPHIC_TYPOGRAPHY.md).
+
 ## Integration contract
 
 `mora/theme.json` is the portable token source. Native adapters may expose toolkit-specific aliases, but must preserve the same semantic values and contrast. Applications must not fetch CSS or theme data from a network at runtime.
 
 ## Unified web and native catalogue
 
+The optional TV mode adds geometry-based focus movement, browser Gamepad API input (D-pad/left stick and A/B/X/Y), large-card scaling, a high-contrast focus ring and short synthesized audio cues. It is not a native controller daemon, compositor or console firmware.
 
+Rights Center previews metadata only. Signed entitlements, publisher content manifests, SHA-256 package checks, save attribution, transfer metadata and hash-chained audit events are verified through the native CLI when an explicit trusted public key is supplied. A trusted launch gate, device attestation, store account/revocation service and system-wide capture enforcement remain native work. See [Console navigation and content rights](docs/CONSOLE_AND_CONTENT_RIGHTS.md) for the exact maturity boundary.
 
-## Language coverage
-
-The shell starts in Russian and offers Ukrainian as a persistent first-class UI locale. Locale changes affect interface strings, accessible labels, app panel copy where a translation is defined, and search descriptions. App IDs, package IDs and file paths stay locale-neutral. Native adapters must use the same versioned message catalog and provide validated glyph coverage for `ё/ы/э` and `ґ/є/і/ї`.
-
-Language selection must not trigger an automatic content translation of user-authored files or alter command targets. Unknown text stays unchanged until a reviewed translation is available.

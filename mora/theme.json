@@ -47,16 +47,7 @@
   },
   "typography": {
     "ui": "Segoe UI",
-    "uiFallbacks": [
-      "Noto Sans",
-      "Arial",
-      "sans-serif"
-    ],
-    "cyrillicCoverage": [
-      "ru",
-      "uk"
-    ],
-    "display": "Unbounded",
+    "display": "Lobster",
     "code": "Cascadia Mono"
   },
   "defaultPalette": "duck"

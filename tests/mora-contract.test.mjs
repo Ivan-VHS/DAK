@@ -13,6 +13,7 @@ const shellJs = await readFile(new URL("../mora/shell.js", import.meta.url), "ut
 const hostBridgeJs = await readFile(new URL("../mora/host-bridge.js", import.meta.url), "utf8");
 const registry = JSON.parse(await readFile(new URL("../mora/apps.json", import.meta.url), "utf8"));
 const policy = JSON.parse(await readFile(new URL("../mora/system-policy.json", import.meta.url), "utf8"));
+const rightsSource = await readFile(new URL("../duckos/rights.py", import.meta.url), "utf8");
 
 const coreAppIds = ["cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify"];
 const extensionAppIds = [
@@ -20,12 +21,12 @@ const extensionAppIds = [
   "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe"
 ];
 const systemAppIds = [
-  "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "mora-boost", "system-apps"
+  "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "mora-boost", "desktop", "mora-commons", "rights"
 ];
 const catalogAppIds = ["mora-commons"];
 const appIds = [...coreAppIds, ...extensionAppIds, ...systemAppIds, ...catalogAppIds];
 
-test("desktop exposes 20 first-party apps, Mora Commons and seven system tools", () => {
+test("desktop exposes 20 first-party apps and ten system tools", () => {
   for (const id of appIds) {
     const matches = html.match(new RegExp('data-app="' + id + '"', "g")) || [];
     assert.ok(matches.length >= 1, id + " is missing from the desktop");
@@ -37,7 +38,7 @@ test("desktop exposes 20 first-party apps, Mora Commons and seven system tools",
     assert.ok(matches.length >= 2, id + " must remain available from desktop and dock/widget");
   }
   assert.deepEqual(registry.built_in_apps.map((app) => app.id), appIds);
-  assert.equal(registry.system_services.length, 14);
+  assert.equal(registry.system_services.length, 20);
   assert.ok(html.includes('id="extension-app-grid"'));
   for (const id of extensionAppIds) {
     assert.ok(html.includes('data-app="' + id + '"'), id + " is missing from the extension grid");
@@ -48,6 +49,29 @@ test("desktop exposes 20 first-party apps, Mora Commons and seven system tools",
     "Concrete Thump", "Seu-Beu", "Love-IL", "Poi", "Poi-2", "Po-2", "GameCharager", "EXEdotEXE"]) {
     assert.ok(html.includes(name) || js.includes(name), name + " label is missing");
   }
+});
+
+test("TV mode exposes controller actions, large-card navigation and Rights Center", () => {
+  for (const marker of [
+    "data-console-mode-toggle", "data-console-strip", "data-console-target",
+    "D-pad / левый стик", "Rights Center", "data-rights-document",
+    "duckos rights verify-entitlement", "duckos rights verify-content",
+    "DEMO · НЕТ ЛИЦЕНЗИИ", "data-demo-game"
+  ]) {
+    assert.ok(html.includes(marker) || js.includes(marker), "missing console/rights marker: " + marker);
+  }
+  assert.ok(js.includes("createGamepadInput"));
+  assert.ok(js.includes("findDirectionalTarget"));
+  assert.ok(rightsSource.includes("capture_policy"));
+  assert.ok(rightsSource.includes("signature_status"));
+  assert.ok(css.includes(".console-mode"));
+  assert.ok(css.includes(".rights-status-grid"));
+  assert.ok(serviceWorker.includes("./console-navigation.js"));
+  assert.equal(registry.built_in_apps.find((app) => app.id === "rights")?.maturity,
+    "partial_native_entitlement_verifier_browser_metadata_only");
+  assert.equal(policy.capabilities.console_mode.maturity, "partial");
+  assert.equal(policy.capabilities.content_rights.maturity, "partial");
+  assert.equal(policy.capabilities.capture_enforcement.maturity, "specified");
 });
 
 test("required dashboard surfaces and launch affordances are present", () => {
@@ -170,7 +194,8 @@ test("Mora uses one accessible black, white and yellow DuckOS palette", () => {
   assert.ok(!js.includes("nextTheme"));
   assert.ok(!js.includes("data-setup-theme"));
   assert.ok(!html.includes('data-action="toggle-theme"'));
-  assert.ok(serviceWorker.includes("mora-shell-v8-bilingual-platform"));
+  assert.ok(serviceWorker.includes("mora-shell-v10-console-rights-center"));
+  assert.ok(serviceWorker.includes("./console-navigation.js"));
   assert.ok(serviceWorker.includes("./commons-catalog.js"));
   assert.ok(serviceWorker.includes("./core.js"));
   assert.ok(serviceWorker.includes("self.location.origin"));

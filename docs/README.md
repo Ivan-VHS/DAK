@@ -12,7 +12,11 @@
 
 The ownership catalogue is an architecture/adoption contract. It does not assert that 1,000 upstream packages are copied, installed or implemented.
 
-[The current Mora shell](../mora/index.html) — unified home screen, first-party application identities and system-tool panels, including Mora Commons, with local intent, preference, recovery, file-inspection and Mora Boost/OPlague entry points.
+[The current Mora shell](../mora/index.html) — unified DuckOS desktop with a searchable start menu, workspaces, Dock, Duck Files, a constrained local terminal, settings, quick controls, notifications and the existing app catalogue.
+
+[Interactive Mora workspace](MORA_INTERACTIVE_WORKSPACE.md) documents Duck Files, the virtual filesystem, terminal command limits, RU/UK/EN localization, workspace shortcuts, notifications and the explicit boundary between browser UI and native DuckOS services.
+
+[Console navigation and content rights](CONSOLE_AND_CONTENT_RIGHTS.md) documents TV-mode controller input, directional focus, A/B/X/Y actions, audio cues, Ed25519 entitlements, home-device/profile scope, package integrity, user-content attribution, transfer rules, capture-policy maturity and the local audit chain.
 
 [Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) defines the seven first-party web app identities, their prototype scope, boundaries and proposed cross-app workflows. The versioned inventory is [preinstalled-applications.v1.json](../catalogs/preinstalled-applications.v1.json), validated against [its JSON Schema](../schemas/preinstalled-applications.v1.schema.json).
 

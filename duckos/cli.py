@@ -35,7 +35,10 @@ from .desktop import (
     load_bench_profile, load_system_catalog, system_app_ids,
 )
 from .deployment import build_release_bundle, create_deployment_plan, verify_release_bundle
-from .terminal import TerminalService, run_interactive
+from .rights import (
+    RightsAuditLog, build_transfer_manifest, validate_transfer_manifest,
+    verify_content_manifest, verify_entitlement, verify_licensed_content,
+)
 
 
 def _load(path: Path) -> Any:
@@ -53,61 +56,16 @@ def _print(value: Any) -> None:
     print(json.dumps(value, ensure_ascii=False, indent=2))
 
 
-def _confirm(message: str) -> bool:
-    try:
-        return input(message + " Type RUN to continue: ").strip() == "RUN"
-    except (EOFError, KeyboardInterrupt):
-        return False
-
-
-def _add_runtime_commands(commands: argparse._SubParsersAction) -> None:
-    runtime = commands.add_parser("runtime", help="discover runtimes and launch imported PE/DOS applications")
-    actions = runtime.add_subparsers(dest="runtime_command", required=True)
-
-    actions.add_parser("list", help="show native PE, Wine, DOSBox, QEMU and sandbox availability")
-
-    import_app = actions.add_parser("import", help="import a PE/DOS executable, ZIP game package or directory")
-    import_app.add_argument("source", type=Path)
-    import_app.add_argument("--entrypoint", help="relative executable path when a package contains multiple programs")
-    import_app.add_argument("--name", help="display name shown in Mora")
-
-    actions.add_parser("apps", help="list imported application packages and trust state")
-
-    launch = actions.add_parser("launch", help="create a native host process for an imported application")
-    launch.add_argument("app_id")
-    launch.add_argument("--adapter", default="auto", choices=["auto", "native-pe", "wine", "dosbox"])
-    launch.add_argument("--allow-unisolated", action="store_true", help="explicitly permit a host process without an OS sandbox")
-    launch.add_argument("--allow-network", action="store_true", help="permit network access where the sandbox can enforce it")
-    launch.add_argument("--yes", action="store_true", help="confirm this launch without an interactive prompt")
-    launch.add_argument("arguments", nargs=argparse.REMAINDER, help="application arguments after --")
-
-    actions.add_parser("processes", help="list processes created by this manager instance")
-
-    stop = actions.add_parser("stop", help="terminate a process created by this manager instance")
-    stop.add_argument("process_id")
-
-    bridge = actions.add_parser("bridge", help="start an authenticated loopback API for Mora")
-    bridge.add_argument("--port", type=int, default=47682)
-
-    dxvk = actions.add_parser("dxvk-install", help="install a verified DXVK archive into one app's managed Wine prefix")
-    dxvk.add_argument("app_id")
-    dxvk.add_argument("archive", type=Path)
-    dxvk.add_argument("--sha256", required=True, help="expected SHA-256 digest of the downloaded archive")
-
-    vm_register = actions.add_parser("vm-register", help="register an existing QEMU guest disk image")
-    vm_register.add_argument("name")
-    vm_register.add_argument("disk", type=Path)
-    vm_register.add_argument("--memory", type=int, default=4096, help="guest RAM in MiB (1024..65536)")
-    vm_register.add_argument("--cpus", type=int, default=4, help="guest vCPU count")
-
-    actions.add_parser("vms", help="list registered guest machines")
-
-    vm_launch = actions.add_parser("vm-launch", help="boot an existing QEMU guest image")
-    vm_launch.add_argument("name")
-    vm_launch.add_argument("--allow-unisolated", action="store_true", help="explicitly permit the QEMU host process without a host sandbox")
-    vm_launch.add_argument("--allow-network", action="store_true", help="attach QEMU user-mode NAT")
-    vm_launch.add_argument("--persistent", action="store_true", help="write changes to the original VM disk instead of a disposable snapshot")
-    vm_launch.add_argument("--yes", action="store_true", help="confirm this launch without an interactive prompt")
+def _trusted_key_map(values: list[str]) -> dict[str, Path]:
+    result: dict[str, Path] = {}
+    for value in values:
+        key_id, separator, key_path = value.partition("=")
+        if not separator or not key_id or not key_path:
+            raise ValueError("--trusted-key must use KEY_ID=/path/to/public-key.pem")
+        if key_id in result:
+            raise ValueError(f"duplicate trusted key id: {key_id}")
+        result[key_id] = Path(key_path).expanduser()
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -290,40 +248,77 @@ def main(argv: list[str] | None = None) -> int:
         help="append one target argument; repeat to add more than one",
     )
 
-    desktop = commands.add_parser("desktop", help="DuckOS desktop application and bench contracts")
-    desktop_commands = desktop.add_subparsers(dest="desktop_command", required=True)
-    desktop_commands.add_parser("catalog", help="show the fifteen system utility applications")
+    rights = commands.add_parser(
+        "rights", help="verify signed content entitlements, package integrity and rights audit evidence"
+    )
+    rights_commands = rights.add_subparsers(dest="rights_command", required=True)
 
-    slots = desktop_commands.add_parser("slots", help="manage persistent numbered launcher slots")
-    slots.add_argument("--state", type=Path, required=True, help="launcher state JSON path")
-    slot_commands = slots.add_subparsers(dest="slot_action", required=True)
-    slot_commands.add_parser("list", help="list all numbered slots")
-    assign_slot = slot_commands.add_parser("assign", help="assign an application to a slot")
-    assign_slot.add_argument("slot", type=int)
-    assign_slot.add_argument("app_id")
-    assign_slot.add_argument("--replace", action="store_true", help="explicitly replace an occupied slot")
-    assign_slot.add_argument("--unpin", action="store_true", help="assign without pinning")
-    unassign_slot = slot_commands.add_parser("unassign", help="clear a slot without shifting other slots")
-    unassign_slot.add_argument("slot", type=int)
-    resolve_slot = slot_commands.add_parser("resolve", help="resolve a slot to its application identity")
-    resolve_slot.add_argument("slot", type=int)
+    entitlement_check = rights_commands.add_parser(
+        "verify-entitlement", help="verify a local Ed25519 entitlement without contacting a store"
+    )
+    entitlement_check.add_argument("token", type=Path)
+    entitlement_check.add_argument("--trusted-key", action="append", required=True,
+                                   help="trusted publisher key as KEY_ID=/path/to/public-key.pem")
+    entitlement_check.add_argument("--profile-id", help="current local profile identifier")
+    entitlement_check.add_argument("--device-id", help="registered DuckOS home-device identifier")
+    entitlement_check.add_argument("--region", help="current region code")
+    entitlement_check.add_argument("--offline", action="store_true",
+                                   help="apply the signed offline-valid-until deadline")
+    entitlement_check.add_argument("--action", choices=(
+        "install", "launch", "download", "backup", "transfer", "stream",
+        "capture_screenshot", "capture_recording", "redistribute", "modify",
+    ), help="require a particular content right")
+    entitlement_check.add_argument("--audit-log", type=Path,
+                                   help="append the decision to the local rights audit log")
 
-    package_verify = desktop_commands.add_parser("package-verify", help="calculate SHA-256 and evaluate local package trust")
-    package_verify.add_argument("file", type=Path)
-    package_verify.add_argument("--trust-store", type=Path, required=True)
-    package_approve = desktop_commands.add_parser("package-approve", help="approve one unsigned file by exact SHA-256")
-    package_approve.add_argument("file", type=Path)
-    package_approve.add_argument("--trust-store", type=Path, required=True)
-    package_approve.add_argument("--confirm-unsigned", action="store_true", help="confirm this exact unsigned file")
+    package_check = rights_commands.add_parser(
+        "verify-package", help="verify one entitlement against its exact signed manifest and package files"
+    )
+    package_check.add_argument("entitlement", type=Path)
+    package_check.add_argument("manifest", type=Path)
+    package_check.add_argument("root", type=Path)
+    package_check.add_argument("--trusted-key", action="append", required=True,
+                               help="trusted publisher or store key as KEY_ID=/path/to/public-key.pem")
+    package_check.add_argument("--profile-id", help="current local profile identifier")
+    package_check.add_argument("--device-id", help="registered DuckOS home-device identifier")
+    package_check.add_argument("--region", help="current region code")
+    package_check.add_argument("--offline", action="store_true",
+                               help="apply the signed offline-valid-until deadline")
+    package_check.add_argument("--action", choices=(
+        "install", "launch", "download", "backup", "transfer", "stream",
+        "capture_screenshot", "capture_recording", "redistribute", "modify",
+    ), default="launch", help="required content right (defaults to launch)")
+    package_check.add_argument("--audit-log", type=Path,
+                               help="append the combined decision to the local rights audit log")
 
-    image_state = desktop_commands.add_parser("image-state", help="show the local A/B image-slot state")
-    image_state.add_argument("--state", type=Path, required=True)
+    content_check = rights_commands.add_parser(
+        "verify-content", help="verify publisher signature and the exact package file set"
+    )
+    content_check.add_argument("manifest", type=Path)
+    content_check.add_argument("root", type=Path)
+    content_check.add_argument("--trusted-key", action="append", required=True,
+                               help="trusted publisher key as KEY_ID=/path/to/public-key.pem")
+    content_check.add_argument("--audit-log", type=Path,
+                               help="append the result to the local rights audit log")
 
-    bench_profile = desktop_commands.add_parser("bench-profile", help="validate a board-specific hardware bench profile")
-    bench_profile.add_argument("file", type=Path)
+    transfer_build = rights_commands.add_parser(
+        "build-transfer", help="export content, save and signed-license metadata without changing ownership"
+    )
+    transfer_build.add_argument("records", type=Path,
+                                help="JSON object with an items array of content manifests and entitlements")
+    transfer_build.add_argument("output", type=Path,
+                                help="new transfer-manifest path; existing files are never overwritten")
 
-    audit_verify = desktop_commands.add_parser("audit-verify", help="verify an audit/serial journal hash chain")
-    audit_verify.add_argument("file", type=Path)
+    transfer_check = rights_commands.add_parser(
+        "validate-transfer", help="check a rights-preserving metadata export without reassigning licenses"
+    )
+    transfer_check.add_argument("manifest", type=Path)
+
+    audit_check = rights_commands.add_parser(
+        "audit-log", help="verify the local hash-chained rights audit journal"
+    )
+    audit_check.add_argument("--path", type=Path, help="journal path (defaults to ~/.duckos/rights-audit.jsonl)")
+
     try:
         args = parser.parse_args(argv)
         if args.command == "build-release":
@@ -408,48 +403,97 @@ def main(argv: list[str] | None = None) -> int:
                 wine_prefix=args.wine_prefix,
                 arguments=args.arguments,
             )
-        elif args.command == "desktop":
-            if args.desktop_command == "catalog":
-                result = load_system_catalog()
-            elif args.desktop_command == "slots":
-                registry = LauncherRegistry(args.state, app_ids=system_app_ids())
-                if args.slot_action == "list":
-                    result = {"schema": "duckos.launcher-slots.v1", "slots": registry.list_slots()}
-                elif args.slot_action == "assign":
-                    result = registry.assign(
-                        args.slot, args.app_id, pinned=not args.unpin, replace=args.replace
-                    )
-                elif args.slot_action == "unassign":
-                    result = {
-                        "slot": args.slot,
-                        "removed": registry.unassign(args.slot),
-                        "other_slots_shifted": False,
-                    }
-                else:
-                    app_id = registry.resolve(args.slot)
-                    result = {
-                        "slot": args.slot,
-                        "app_id": app_id,
-                        "launch_request": registry.prepare_launch_request(args.slot) if app_id else None,
-                    }
-            elif args.desktop_command == "package-verify":
-                result = PackageTrustStore(args.trust_store).verify(args.file)
-            elif args.desktop_command == "package-approve":
-                result = PackageTrustStore(args.trust_store).approve_unsigned(
-                    args.file, confirmed=args.confirm_unsigned
-                )
-            elif args.desktop_command == "image-state":
-                result = ABUpdateManager(args.state).status()
-            elif args.desktop_command == "bench-profile":
-                result = {
-                    "profile": load_bench_profile(args.file),
-                    "hardware_access_enabled": False,
-                    "native_adapter_required": True,
-                }
-            elif args.desktop_command == "audit-verify":
-                result = AuditLog(args.file).verify()
-            else:
-                raise ValueError("unsupported DuckOS desktop command")
+        elif args.command == "desktop" and args.desktop_command == "audit":
+            result = audit_desktop(item_limit=args.item_limit)
+        elif args.command == "desktop" and args.desktop_command == "startup" and args.startup_command == "list":
+            result = {
+                "schema": "duckos.startup-list.v1",
+                "scope": "current_user",
+                "entries": DesktopService().startup.list_entries(),
+                "machine_wide_entries_included": False,
+            }
+        elif args.command == "desktop" and args.desktop_command == "startup" and args.startup_command in {"disable", "restore"}:
+            enabled = args.startup_command == "restore"
+            result = DesktopService().startup.set_enabled(args.entry_id, enabled)
+        elif args.command == "desktop" and args.desktop_command == "gui":
+            from .desktop.native_ui import run_native_desktop
+            return run_native_desktop()
+        elif args.command == "rights" and args.rights_command == "verify-package":
+            result = verify_licensed_content(
+                _load(args.entitlement),
+                _load(args.manifest),
+                args.root,
+                _trusted_key_map(args.trusted_key),
+                profile_id=args.profile_id,
+                home_device_id=args.device_id,
+                region=args.region,
+                offline=args.offline,
+                required_action=args.action,
+            )
+            RightsAuditLog(args.audit_log).append(
+                action="licensed-content.verify",
+                content_id=result.get("entitlement_decision", {}).get("content_id"),
+                entitlement_id=result.get("entitlement_decision", {}).get("entitlement_id"),
+                status=result.get("status", "blocked"),
+                reason_code=result.get("reason_code", "verification_error"),
+            )
+            _print_result(result)
+            return 0 if result.get("allowed") else 1
+        elif args.command == "rights" and args.rights_command == "verify-entitlement":
+            result = verify_entitlement(
+                _load(args.token),
+                _trusted_key_map(args.trusted_key),
+                profile_id=args.profile_id,
+                home_device_id=args.device_id,
+                region=args.region,
+                offline=args.offline,
+                required_action=args.action,
+            )
+            RightsAuditLog(args.audit_log).append(
+                action="entitlement.verify",
+                content_id=result.get("content_id"),
+                entitlement_id=result.get("entitlement_id"),
+                status=result.get("status", "blocked"),
+                reason_code=result.get("reason_code", "verification_error"),
+            )
+            _print_result(result)
+            return 0 if result.get("allowed") else 1
+        elif args.command == "rights" and args.rights_command == "verify-content":
+            result = verify_content_manifest(
+                _load(args.manifest), args.root, _trusted_key_map(args.trusted_key)
+            )
+            RightsAuditLog(args.audit_log).append(
+                action="content.verify",
+                content_id=result.get("content_id"),
+                entitlement_id=None,
+                status="verified" if result.get("valid") else "blocked",
+                reason_code=result.get("reason_code", "verification_error"),
+            )
+            _print_result(result)
+            return 0 if result.get("valid") else 1
+        elif args.command == "rights" and args.rights_command == "build-transfer":
+            records = _load(args.records)
+            items = records.get("items") if isinstance(records, dict) else records
+            result = build_transfer_manifest(items)
+            if args.output.is_symlink() or args.output.exists():
+                raise ValueError("transfer output must be a new path and must not be a symlink")
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            with args.output.open("x", encoding="utf-8", newline="\n") as stream:
+                json.dump(result, stream, ensure_ascii=False, indent=2, allow_nan=False)
+                stream.write("\n")
+            _print_result({
+                "schema": result["schema"],
+                "written": str(args.output.resolve()),
+                "items": len(result["items"]),
+                "authorization_granted": False,
+            })
+            return 0
+        elif args.command == "rights" and args.rights_command == "validate-transfer":
+            result = validate_transfer_manifest(_load(args.manifest))
+        elif args.command == "rights" and args.rights_command == "audit-log":
+            result = RightsAuditLog(args.path).verify()
+            _print_result(result)
+            return 0 if result.get("valid") else 1
         else:
             result = compatibility_status()
         _print_result(result)
