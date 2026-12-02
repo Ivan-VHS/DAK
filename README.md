@@ -1,130 +1,71 @@
-# DuckOS
+# DuckOS Windows Compatibility
 
-DuckOS is the planned native operating system target for Reaper. The repository currently contains the DABI64 v1 host boundary and its mock-kernel contract test; it is **not yet a bootable operating system**.
+**Author / developer:** Ivan-VHS
 
-## Current foundation
+DuckOS Windows Compatibility is the first userspace compatibility subsystem for running Windows PE applications from DuckOS. It deliberately starts with an inspectable PE front end and an external Wine execution backend instead of pretending that a new kernel can already implement the entire Win32 ABI.
 
-- \`include/duckos/reaper_host_v1.h\` adapts a versioned 64-bit syscall interface to Reaper's \`ReaperDabiHostV1\` callbacks.
-- Syscall IDs 1–4 define the initial \`write\`, \`read\`, \`open\` and \`close\` surface required by Reaper I/O.
-- \`tests/test_reaper_host.c\` verifies the adapter against a mock syscall provider.
-- \`docs/DABI64_HOST.md\` records the kernel-side validation and security requirements.
+## What is implemented
 
-The adapter deliberately does not pretend that a syscall entry point, VFS, page-table manager or scheduler already exists. Those are kernel implementation stages, not properties of this interface.
+- Bounded PE32 / PE32+ inspection: DOS and PE signatures, machine type, bitness, subsystem, section table, entry point, relocation presence, and imported DLL names.
+- Architecture checks for x86, x86_64, and ARM64 PE headers. The current Wine runner launches x86 and x86_64 applications only.
+- Per-application prefix layout under the user's data directory, with a versioned `prefix.toml`, Wine prefix, log directory, and shader-cache/snapshot directories reserved for follow-up services.
+- `os-run` CLI for inspection, runtime diagnostics, prefix creation, and launching a PE executable through Wine.
+- Argument-safe process startup: arguments are passed directly to `execvp`; no shell is involved.
+- Live stdout/stderr forwarding and a persistent session log.
+- Utility, retro, and modern profiles. At this stage profiles set a small number of Wine runtime defaults; they are not compatibility fixes for individual games.
+- Automated parser tests for valid PE32/PE32+, invalid signatures, and architecture/bitness mismatches.
 
-- **DuckOS Shell** — адаптивный рабочий стол с окнами-приложениями, доком, палитрой команд, быстрыми настройками, уведомлениями, переключением темы и Reduce Motion.
-- **DuckOS Tools** — Python 3.10+ CLI без сторонних runtime-зависимостей. В наборе: монитор CPU/RAM/swap/interrupts, просмотр FD по PID, mmap benchmark с page faults, сравнение деревьев каталогов, безопасный дамп process environment, поиск дисковых hotspots, аудит mount flags, карта OOM scores, анализ IRQ, clock jitter, entropy gauge, snapshot системы, атомарная запись, поиск проблемных symlink, гистограмма возраста файлов и probe размера страницы.
-- **Core Services** — Cockos (PipeWire audio routing), Kavun (window geometry), Ka-bon (contextual shortcuts), Gloverty (themes and contrast), Po (safe command registry), Illidia (session snapshots), Unify (profiles and event bus) и Newsroom (актуальная новостная лента RSS/Atom). Это пользовательский сервисный слой, а не модули freestanding-ядра.
-- **Federation** — Pytyliki, Reaper, OPlague и VentuSample подключаются как Git submodules. История, лицензия и собственная сборка каждого проекта остаются на месте.
-- **Release hygiene** — CI, тесты базовых операций, схема федерации, архитектурные и security-заметки.
+## Build
 
-From a DuckOS checkout with a sibling Reaper checkout:
+Requirements: CMake 3.20+, a C++20 compiler, and a POSIX host for the Wine launch backend.
 
-\`\`\`sh
-cmake -S . -B build \\
-  -DDUCKOS_BUILD_DABI64_TESTS=ON \\
-  -DREAPER_SOURCE_DIR=../Reaper
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-\`\`\`
+```
 
-The test links the Reaper DABI64 runtime source directly and uses a mock syscall provider. It does not boot DuckOS or execute a Reaper program inside a kernel.
+The `os-run` executable is produced in `build/`.
 
-## Bring-up order
+## Usage
 
-Открыть графическую оболочку:
+Inspect an executable before trying to run it:
 
-## Ownership
+```sh
+./build/os-run inspect ./setup.exe
+```
 
-Для актуальной новостной ленты в другом терминале запустите локальный backend:
+Check the available host-side components:
 
-~~~bash
-PYTHONPATH=native/services python -m duckos_services news serve
-~~~
+```sh
+./build/os-run doctor
+```
 
-В Windows PowerShell сначала выполните `$env:PYTHONPATH = "native/services"`, затем `python -m duckos_services news serve`.
+Create a dedicated 64-bit Wine prefix:
 
-Затем откройте http://127.0.0.1:4173 и выберите «Новости» в sidebar, dock или через Ctrl+K. Без backend оболочка работает, а газета показывает понятный статус подключения вместо вымышленных публикаций.
+```sh
+./build/os-run prefix create my-game --arch win64 --profile modern
+```
 
-Статус CPU/GPU/RAM/SSD в браузерной демонстрации помечен как **demo**: оболочка не выдаёт синтетические графики за показания компьютера.
+Launch an application (the prefix is created on first use when needed):
 
-Запуск тестов:
+```sh
+./build/os-run run ./game.exe --prefix my-game --profile modern -- -windowed
+```
 
-~~~bash
-python -m unittest discover -s tools/tests -v
-make -C native services-test
-~~~
+The default compatibility data directory is `$XDG_DATA_HOME/duckos/compat`, falling back to `~/.local/share/duckos/compat`. Use `--root PATH` to select another location.
 
-## Репозитории внутри DuckOS
+A `win64` Wine prefix is the recommended default for mixed 32/64-bit libraries and applications. Whether 32-bit applications work depends on the installed Wine build and its WoW64/multilib configuration. A `win32` prefix cannot host a 64-bit executable.
 
-| Подмодуль | Роль в системе |
-|---|---|
-| federation/Pytyliki | CPU, память, ограниченные измерения и процессорная диагностика |
-| federation/Reaper | язык Reaper, runtime, компиляторные и developer-инструменты |
-| federation/OPlague | read-only инвентаризация устройств и анализ метаданных драйверов |
-| federation/VentuSample | локальная генерация аудио и офлайн-DSP |
+## Important limitations
 
-При обычном git clone подмодули не загружаются автоматически. Используйте --recurse-submodules или выполните git submodule update --init --recursive.
+This is a working userspace foundation, **not yet a native PE loader in a DuckOS kernel**. The repository currently has no kernel, process ABI, graphics compositor, audio server, or device-input API to connect to. The current runner therefore requires Wine on a POSIX host.
 
-Подмодули не копируются в исходники DuckOS и не переписывают границы проектов. DuckOS отвечает за оболочку, запуск интеграций и собственные системные инструменты.
+- DirectX 9/10/11 translation requires a correctly installed DXVK setup. DirectX 12 generally requires VKD3D-Proton. Neither is bundled or installed automatically.
+- OpenGL and Vulkan availability is host- and driver-dependent. `os-run doctor` only checks for diagnostic utilities; it does not certify a graphics path.
+- Proton is not currently selected as a backend by `os-run`; Steam-managed Proton prefixes and launch options need a dedicated backend adapter.
+- Prefixes separate Wine registry and Windows user-space state, but are **not a security sandbox**. Wine can expose host files and applications retain the current user's permissions. Do not run untrusted executables expecting prefix isolation to protect the host.
+- Kernel-mode anti-cheat drivers are unsupported by this userspace runner. User-mode anti-cheat compatibility is title-, service-, and configuration-dependent and is not guaranteed.
+- Automatic runtime installers (VC++/.NET/DirectX redistributables), launcher-specific profiles, controller remapping, fullscreen recovery, process-tree supervision, save snapshots/rollback, and shader-cache management are not implemented yet.
 
-## Команды
-
-~~~text
-duckos sysmon-pulse [--interval 1] [--once]
-duckos fd-watch PID [--kind all|file|socket|pipe] [--interval 1]
-duckos inotify-exec DIRECTORY [--pattern GLOB] -- COMMAND [ARGS...]
-duckos proc-env-dump PID
-duckos mount-audit
-duckos oom-score-map
-duckos irq-balance-check
-duckos clock-jitter [--samples 1000] [--period-ms 1]
-duckos entropy-gauge
-duckos sysinfo-snapshot [--output FILE]
-duckos page-size-probe
-duckos mmap-bench FILE [--size-mib N]
-duckos dir-tree-diff LEFT RIGHT [--json]
-duckos disk-hotspots DIRECTORY [--limit 20]
-duckos atomic-write FILE TEXT
-duckos symlink-loop-find DIRECTORY
-duckos file-age-hist DIRECTORY
-~~~
-
-Некоторые команды читают Linux /proc, /sys и /proc/self/mountinfo; вне Linux они сообщат о неподдерживаемом источнике вместо выдуманных данных. Обычные команды работают без root. Для чтения чужого процесса ядро может потребовать дополнительных прав.
-
-## Принципы DuckOS
-
-1. **Сначала наблюдение.** Инвентаризация и диагностика по умолчанию read-only.
-2. **Никакой магии с правами.** DuckOS не включает root-режим автоматически и не запускает shell-команды через shell=True.
-3. **Понятные границы.** Демонстрационная оболочка, native backend, ядро и драйверы — разные уровни готовности.
-4. **Свой код — человеческий.** Небольшие функции, понятные имена, явная обработка ошибок, минимум абстракций ради абстракций.
-5. **Свои лицензии остаются своими.** Каждый federation submodule сохраняет исходный LICENSE; корневые файлы DuckOS лицензированы отдельно.
-
-## Native platform bring-up
-
-Ветка work/native-os-foundation добавляет отдельный нативный контур DuckOS поверх пользовательской оболочки и Linux-инструментов. Исходники и инструкции находятся в каталоге [native](https://github.com/Ivan-VHS/DuckOS/tree/work/native-os-foundation/native).
-
-| Подсистема | Реализовано в этой ветке | Что ещё не готово |
-|---|---|---|
-| Kernel / Limine | Freestanding x86-64 ELF, ранняя serial-консоль, карта памяти, framebuffer, обнаружение и проверка initramfs | Аллокаторы, IDT/APIC, прерывания, процессы, планировщик, VFS и драйверы |
-| Boot / initramfs | Конфигурация Limine, newc CPIO-сборщик, ранний init и валидация архива | Распаковка в RAM и запуск PID 1 ядром |
-| Wayland | wlroots compositor bring-up и отдельный EGL/GLES shell-клиент с опросом GL_RENDERER | Input seat, фокус, полная логика оболочки и GPU-драйверы собственного kernel |
-| Packages / driver ABI | Локальный SHA-256-проверяющий пакетный store и версия ABI 1.0 | Подписанные репозитории, зависимости, модульный загрузчик и kernel device model |
-| AI sandbox | Linux-обёртка Bubblewrap с отдельными namespace и лимитами | Собственный syscall policy и изоляция на уровне DuckOS kernel |
-| ISO | Скрипт подготовки BIOS/UEFI boot-test image | Установщик разделов, recovery/rollback и проверенный desktop boot |
-| Core Services | Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify user-space prototypes | Binding to compositor/seat, shared theme provider and authenticated IPC |
-
-Это ранняя нативная bring-up ветка, а не готовая ОС для повседневной установки. GPU-ускорение через Mesa/wlroots доступно только при запуске compositor на подходящем Linux-хосте; собственный kernel DuckOS пока не содержит DRM/GPU-драйверов. Подробные границы реализации и следующие инженерные этапы описаны в [native/README.md](https://github.com/Ivan-VHS/DuckOS/blob/work/native-os-foundation/native/README.md).
-
-Core Services CLI: `PYTHONPATH=native/services python -m duckos_services status`. Подробности и ограничения: [docs/CORE_SERVICES.md](docs/CORE_SERVICES.md).
-
-Базовая сборка (Linux x86-64, Clang/LLD):
-
-~~~bash
-make -C native kernel initramfs test
-~~~
-
-Сборка Wayland compositor требует wlroots 0.18 и Wayland development headers. ISO требует Limine BIOS/UEFI assets, xorriso и Limine host utility; см. [инструкцию](https://github.com/Ivan-VHS/DuckOS/blob/work/native-os-foundation/native/README.md).
-
-## Newsroom — «Вечерний курьер»
-
-Newsroom собирает бесплатные публичные RSS/Atom-ленты BBC News Україна, The Kyiv Independent и BBC News World. Служба обновляет источники при запуске и затем каждые пять минут, сохраняет последний успешный кэш и показывает ссылки на оригинальные публикации. Запуск, API, ограничения и тесты описаны в [docs/NEWSROOM.md](docs/NEWSROOM.md).
+See [docs/WINDOWS_COMPATIBILITY.md](docs/WINDOWS_COMPATIBILITY.md) for the architecture and implementation status.

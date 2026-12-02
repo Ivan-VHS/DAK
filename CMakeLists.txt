@@ -1,35 +1,34 @@
-cmake_minimum_required(VERSION 3.16)
-project(DuckOSFoundation LANGUAGES C)
+cmake_minimum_required(VERSION 3.20)
+project(DuckOSWindowsCompat VERSION 0.1.0 LANGUAGES CXX)
 
-set(CMAKE_C_STANDARD 17)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_C_EXTENSIONS OFF)
+option(DUCKOS_COMPAT_BUILD_TESTS "Build compatibility subsystem tests" ON)
 
-option(DUCKOS_BUILD_DABI64_TESTS "Build the Reaper host adapter contract tests" OFF)
-set(REAPER_SOURCE_DIR "" CACHE PATH "Path to a Reaper checkout containing src/dabi64.c and include/reaper/dabi64.h")
+add_library(duckos_compat
+    src/pe_image.cpp
+    src/prefix_manager.cpp
+    src/runner.cpp
+)
+target_include_directories(duckos_compat PUBLIC include)
+target_compile_features(duckos_compat PUBLIC cxx_std_20)
 
-if(DUCKOS_BUILD_DABI64_TESTS)
-    if(NOT EXISTS "${REAPER_SOURCE_DIR}/src/dabi64.c" OR
-       NOT EXISTS "${REAPER_SOURCE_DIR}/include/reaper/dabi64.h")
-        message(FATAL_ERROR "Set REAPER_SOURCE_DIR to a Reaper checkout with the DABI64 v1 runtime")
-    endif()
-
-    add_executable(duckos-reaper-host-tests
-        tests/test_reaper_host.c
-        ${REAPER_SOURCE_DIR}/src/dabi64.c
-    )
-    target_include_directories(duckos-reaper-host-tests PRIVATE
-        include
-        ${REAPER_SOURCE_DIR}/include
-    )
-    if(MSVC)
-        target_compile_options(duckos-reaper-host-tests PRIVATE /W4)
-    else()
-        target_compile_options(duckos-reaper-host-tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-        )
-    endif()
-
-    enable_testing()
-    add_test(NAME duckos-reaper-host-adapter COMMAND duckos-reaper-host-tests)
+if(MSVC)
+    target_compile_options(duckos_compat PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(duckos_compat PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
+
+add_executable(os-run src/main.cpp)
+target_link_libraries(os-run PRIVATE duckos_compat)
+
+if(DUCKOS_COMPAT_BUILD_TESTS)
+    enable_testing()
+    add_executable(duckos_pe_tests tests/pe_image_tests.cpp)
+    target_link_libraries(duckos_pe_tests PRIVATE duckos_compat)
+    add_test(NAME pe-image-inspection COMMAND duckos_pe_tests)
+
+    add_executable(duckos_prefix_tests tests/prefix_tests.cpp)
+    target_link_libraries(duckos_prefix_tests PRIVATE duckos_compat)
+    add_test(NAME prefix-manager COMMAND duckos_prefix_tests)
+endif()
+
+install(TARGETS os-run RUNTIME DESTINATION bin)
