@@ -24,10 +24,9 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Ecosystem and security
 
-- [Ecosystem integration](ECOSYSTEM_INTEGRATION.md) — peer repositories, source pins and adapters.
-- [Repository federation](REPOSITORY_FEDERATION.md) — repository-level integration record.
-- [BAV security bundle](BAV_SECURITY_BUNDLE_V1.md) — declarative format and planned security services; schema validation is not scanning or signature verification.
-- [Windows compatibility](WINDOWS_COMPATIBILITY.md) and [DuckBridge](DUCKBRIDGE.md) — offline inspection and dry-run plans, not target-process execution.
+[Nobara-inspired feature adoption](NOBARA_FEATURE_ADOPTION.md) records the clean-room feature mapping, implemented Mora host-shell profiles, deferred native services and copyright boundaries.
+
+## Runnable prototypes
 
 ## Planning and evidence
 

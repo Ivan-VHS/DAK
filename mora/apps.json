@@ -69,38 +69,23 @@
     {
       "id": "unify",
       "name": "Unify",
-      "category": "network-communication",
+      "category": "devices",
       "panel": "mora/app.js#unify",
-      "domain": "devices",
-      "required_capabilities": [],
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
+      "maturity": "policy_only_no_live_device_service"
     },
     {
       "id": "sestem",
       "name": "Sestem",
       "category": "system-core",
       "panel": "mora/app.js#sestem",
-      "maturity": "partial_local_workspace",
-      "domain": "system",
-      "required_capabilities": [
-        "duckos.system.core.inspect"
-      ],
-      "execution_surface": "mora-panel",
-      "native_process_launch": "denied-until-native-capability-broker"
+      "maturity": "partial_host_shell_status_center"
     },
     {
       "id": "setupup",
       "name": "SetupUP",
       "category": "system-core",
       "panel": "mora/app.js#setupup",
-      "maturity": "partial_local_workspace",
-      "domain": "system",
-      "required_capabilities": [
-        "duckos.system.core.inspect"
-      ],
-      "execution_surface": "mora-panel",
-      "native_process_launch": "denied-until-native-capability-broker"
+      "maturity": "partial_host_shell_preferences"
     },
     {
       "id": "orriganize",
@@ -206,11 +191,7 @@
       "name": "GameCharager",
       "category": "utilities",
       "panel": "mora/app.js#gamecharager",
-      "maturity": "partial_local_workspace",
-      "domain": "gaming",
-      "required_capabilities": [],
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
+      "maturity": "partial_local_game_preferences"
     },
     {
       "id": "exedotexe",
@@ -316,11 +297,7 @@
       "name": "Mora Boost",
       "category": "utilities",
       "panel": "mora/app.js#mora-boost",
-      "maturity": "external_native_workbench",
-      "domain": "gaming",
-      "required_capabilities": [],
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
+      "maturity": "partial_local_game_preferences"
     },
     {
       "id": "desktop",
