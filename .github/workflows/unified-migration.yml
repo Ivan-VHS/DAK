@@ -1,0 +1,104 @@
+name: Unified migration coordinator
+
+on:
+  repository_dispatch:
+    types: [ivan-vhs-migration-package]
+  workflow_dispatch:
+    inputs:
+      package_repository:
+        description: Full source repository name (owner/name)
+        required: true
+        type: string
+      package_commit:
+        description: Exact 40-character source commit SHA
+        required: true
+        type: string
+      package_path:
+        description: Repository-relative package path
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: unified-migration-${{ github.event.client_payload.package_repository || inputs.package_repository }}-${{ github.event.client_payload.package_path || inputs.package_path }}
+  cancel-in-progress: false
+
+jobs:
+  prepare-migration:
+    name: Validate package and prepare target receipts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout DAK coordinator
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Resolve event payload
+        id: source
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CLIENT_REPOSITORY: ${{ github.event.client_payload.package_repository }}
+          CLIENT_COMMIT: ${{ github.event.client_payload.package_commit }}
+          CLIENT_PATH: ${{ github.event.client_payload.package_path }}
+          INPUT_REPOSITORY: ${{ inputs.package_repository }}
+          INPUT_COMMIT: ${{ inputs.package_commit }}
+          INPUT_PATH: ${{ inputs.package_path }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "repository_dispatch" ]]; then
+            repo="$CLIENT_REPOSITORY"
+            commit="$CLIENT_COMMIT"
+            package="$CLIENT_PATH"
+          else
+            repo="$INPUT_REPOSITORY"
+            commit="$INPUT_COMMIT"
+            package="$INPUT_PATH"
+          fi
+          [[ "$repo" =~ ^Ivan-VHS/(Kaskad|Reaper|DAK|Pytyliki|OPlague|VentuSample)$ ]]
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$package" == .migration/packages/*.json ]]
+          [[ "$package" != *".."* && "$package" != *"\\"* ]]
+          {
+            echo "repository=$repo"
+            echo "commit=$commit"
+            echo "path=$package"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Checkout exact source commit
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.source.outputs.repository }}
+          ref: ${{ steps.source.outputs.commit }}
+          path: source
+          token: ${{ secrets.IVAN_VHS_SYNC_TOKEN || github.token }}
+          persist-credentials: false
+
+      - name: Validate the declared migration package
+        env:
+          PACKAGE_REPOSITORY: ${{ steps.source.outputs.repository }}
+          PACKAGE_COMMIT: ${{ steps.source.outputs.commit }}
+          PACKAGE_PATH: ${{ steps.source.outputs.path }}
+        run: |
+          set -euo pipefail
+          package="source/$PACKAGE_PATH"
+          test -f "$package"
+          python tools/validate_migration_flow.py --package "$package"
+          python tools/open_migration_receipts.py \
+            --package "$package" \
+            --expected-source-repository "$PACKAGE_REPOSITORY"
+
+      - name: Report result
+        if: always()
+        run: |
+          {
+            echo "## Unified Flow"
+            echo
+            echo "The migration package is validated against the six-repository graph."
+            echo "Cross-repository draft receipt PRs are created only when IVAN_VHS_SYNC_TOKEN is configured."
+            echo "No source code is copied or executed by this coordinator."
+          } >> "$GITHUB_STEP_SUMMARY"

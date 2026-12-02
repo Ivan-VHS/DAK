@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "ivan-vhs.unified-flow.v1",
+  "version": 1,
+  "owner": "Ivan-VHS",
+  "coordinator": {
+    "repository": "Ivan-VHS/DAK",
+    "workflow": ".github/workflows/unified-migration.yml",
+    "package_schema": "schemas/migration-package.v1.schema.json"
+  },
+  "repositories": [
+    {"id":"kaskad","repository":"Ivan-VHS/Kaskad","role":"mathematical-source-of-truth","responsibility":"Own mathematical definitions, claims, proofs, counterexamples and reference vectors. Export evidence references; do not acquire a product runtime dependency.","runtime_dependency":false},
+    {"id":"reaper","repository":"Ivan-VHS/Reaper","role":"semantic-and-application-language","responsibility":"Own language semantics, compiler/IR/VM contracts, application workflows and cross-language conformance.","runtime_dependency":false},
+    {"id":"pytyliki","repository":"Ivan-VHS/Pytyliki","role":"native-systems-and-diagnostics","responsibility":"Own native C11 systems primitives, bounded diagnostics, measurement evidence and explicit native ABI boundaries.","runtime_dependency":false},
+    {"id":"dak","repository":"Ivan-VHS/DAK","role":"operating-system-and-release-coordinator","responsibility":"Own kernel and user-space boundaries, system policy, release orchestration, Mora and the ecosystem Portal.","runtime_dependency":false},
+    {"id":"oplague","repository":"Ivan-VHS/OPlague","role":"read-only-device-evidence","responsibility":"Own bounded device and driver-package inspection, attributed telemetry snapshots and evidence reports.","runtime_dependency":false},
+    {"id":"ventusample","repository":"Ivan-VHS/VentuSample","role":"offline-audio-and-dsp","responsibility":"Own deterministic offline audio generation, bounded DSP, sample packs and render manifests.","runtime_dependency":false}
+  ],
+  "components": [
+    {"id":"mora","owner":"Ivan-VHS/DAK","path":"mora/","kind":"host-user-interface","role":"Declarative projection of approved backend state and versioned UI contracts; never a source of backend truth."},
+    {"id":"portal","owner":"Ivan-VHS/DAK","path":"portal/","kind":"ecosystem-documentation-surface","role":"Aggregate repository documentation and published evidence; never replace source repositories or infer implementation maturity from prose."}
+  ],
+  "edges": [
+    {"from":"kaskad","to":"reaper","contract":"kaskad.reaper.math-evidence.v1","artifact_kind":"mathematical-evidence","maturity":"documentation-reference-only","runtime_dependency":false,"transfer":"proof-reference-and-reference-vectors"},
+    {"from":"kaskad","to":"pytyliki","contract":"ivan-vhs.mathematical-reference.v1","artifact_kind":"documentation-evidence","maturity":"documentation-reference-only","runtime_dependency":false,"transfer":"canonical-documentation-reference"},
+    {"from":"kaskad","to":"dak","contract":"ivan-vhs.mathematical-reference.v1","artifact_kind":"documentation-evidence","maturity":"documentation-reference-only","runtime_dependency":false,"transfer":"canonical-documentation-reference"},
+    {"from":"kaskad","to":"oplague","contract":"ivan-vhs.mathematical-reference.v1","artifact_kind":"documentation-evidence","maturity":"documentation-reference-only","runtime_dependency":false,"transfer":"canonical-documentation-reference"},
+    {"from":"kaskad","to":"ventusample","contract":"ivan-vhs.mathematical-reference.v1","artifact_kind":"documentation-evidence","maturity":"documentation-reference-only","runtime_dependency":false,"transfer":"canonical-documentation-reference"},
+    {"from":"reaper","to":"dak","contract":"reaper.dak-system-contract.v1","artifact_kind":"semantic-contract","maturity":"specified-only","runtime_dependency":false,"transfer":"versioned-language-and-policy-contract"},
+    {"from":"pytyliki","to":"reaper","contract":"pytyliki.c-abi.v1","artifact_kind":"native-abi","maturity":"implemented-interoperability","runtime_dependency":false,"transfer":"versioned-c-abi-and-conformance-vectors"},
+    {"from":"pytyliki","to":"oplague","contract":"pytyliki.c-abi.v1","artifact_kind":"diagnostic-profile","maturity":"implemented-interoperability","runtime_dependency":false,"transfer":"bounded-native-diagnostics"},
+    {"from":"pytyliki","to":"dak","contract":"pytyliki.dak-diagnostic-profile.v1","artifact_kind":"diagnostic-profile","maturity":"planned","runtime_dependency":false,"transfer":"read-only-diagnostic-profile"},
+    {"from":"oplague","to":"reaper","contract":"oplage.device-snapshot.v1","artifact_kind":"device-evidence","maturity":"implemented-interoperability","runtime_dependency":false,"transfer":"bounded-read-only-json"},
+    {"from":"oplague","to":"dak","contract":"oplage.dak-device-evidence.v1","artifact_kind":"device-evidence","maturity":"planned","runtime_dependency":false,"transfer":"read-only-evidence-envelope"},
+    {"from":"ventusample","to":"reaper","contract":"ventusample.pack.v1","artifact_kind":"offline-render-manifest","maturity":"specified-only","runtime_dependency":false,"transfer":"offline-json-manifest"},
+    {"from":"dak","to":"mora","contract":"mora.backend-projection.v1","artifact_kind":"ui-projection","maturity":"partial","runtime_dependency":false,"transfer":"typed-view-model-and-capability-contract"},
+    {"from":"reaper","to":"mora","contract":"mora.reaper-workbench.v1","artifact_kind":"ui-projection","maturity":"specified-only","runtime_dependency":false,"transfer":"language-workbench-contract"},
+    {"from":"pytyliki","to":"mora","contract":"mora.pytyliki-diagnostics.v1","artifact_kind":"diagnostic-profile","maturity":"planned","runtime_dependency":false,"transfer":"read-only-diagnostics-view"},
+    {"from":"oplague","to":"mora","contract":"mora.oplage-evidence.v1","artifact_kind":"device-evidence","maturity":"planned","runtime_dependency":false,"transfer":"source-attributed-evidence-view"},
+    {"from":"ventusample","to":"mora","contract":"mora.ventusample-workbench.v1","artifact_kind":"ui-projection","maturity":"planned","runtime_dependency":false,"transfer":"offline-render-workbench-contract"},
+    {"from":"kaskad","to":"portal","contract":"portal.repository-evidence.v1","artifact_kind":"documentation-evidence","maturity":"catalog-reference","runtime_dependency":false,"transfer":"canonical-documents-and-claim-status"},
+    {"from":"reaper","to":"portal","contract":"portal.repository-evidence.v1","artifact_kind":"documentation-evidence","maturity":"catalog-reference","runtime_dependency":false,"transfer":"docs-ci-and-release-evidence"},
+    {"from":"pytyliki","to":"portal","contract":"portal.repository-evidence.v1","artifact_kind":"documentation-evidence","maturity":"catalog-reference","runtime_dependency":false,"transfer":"docs-ci-and-benchmark-method-evidence"},
+    {"from":"dak","to":"portal","contract":"portal.repository-evidence.v1","artifact_kind":"documentation-evidence","maturity":"catalog-reference","runtime_dependency":false,"transfer":"system-contract-and-release-evidence"},
+    {"from":"oplague","to":"portal","contract":"portal.repository-evidence.v1","artifact_kind":"documentation-evidence","maturity":"catalog-reference","runtime_dependency":false,"transfer":"device-evidence-and-security-boundaries"},
+    {"from":"ventusample","to":"portal","contract":"portal.repository-evidence.v1","artifact_kind":"documentation-evidence","maturity":"catalog-reference","runtime_dependency":false,"transfer":"offline-audio-and-render-evidence"}
+  ],
+  "release_stages": [
+    {"id":"foundations","order":1,"members":["kaskad","pytyliki","ventusample"]},
+    {"id":"semantic-and-evidence-consumers","order":2,"members":["reaper","oplague"]},
+    {"id":"system-integration","order":3,"members":["dak"]},
+    {"id":"user-surfaces","order":4,"members":["mora"]},
+    {"id":"documentation-release","order":5,"members":["portal"]}
+  ],
+  "release_gates": [
+    "freeze-source-commit-and-package-identity",
+    "validate-package-schema-provenance-and-evidence",
+    "resolve-downstream-consumer-closure",
+    "open-one-draft-receipt-pr-per-target-repository",
+    "run-target-native-build-and-conformance-tests",
+    "run-cross-repository-contract-and-reference-vector-tests",
+    "mark-affected-documentation-current-or-stale",
+    "obtain-required-code-owner-and-architect-reviews",
+    "merge-target-prs-sequentially-under-branch-protection",
+    "publish-release-train-manifest-with-exact-commit-map"
+  ],
+  "consistency_model": {
+    "kind":"coordinated-release-train",
+    "distributed_atomic_merge":false,
+    "prepare_before_merge":true,
+    "publish_only_after_all_required_targets_pass":true,
+    "failure_policy":"abort-release-train-and-revert-or-forward-fix-already-merged-targets",
+    "note":"GitHub repositories do not share a transactional merge operation. Consistency is enforced by a prepared release train, exact commit manifest, sequential merges and compensating recovery."
+  },
+  "automation_policy": {
+    "trigger_marker":"[MIGRATE]",
+    "package_directory":".migration/packages/",
+    "receipt_directory":".migration/inbox/",
+    "credential_secret":"IVAN_VHS_SYNC_TOKEN",
+    "credential_permissions":["contents:write","pull_requests:write"],
+    "receipt_pr_draft":true,
+    "source_code_copy":false,
+    "source_execution":false,
+    "direct_default_branch_write":false,
+    "automatic_merge_after_all_required_checks":true,
+    "critical_contracts_require_architect_review":true,
+    "missing_credential_behavior":"validate-and-report-without-cross-repository-writes"
+  }
+}

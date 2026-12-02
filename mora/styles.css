@@ -880,7 +880,7 @@ input[type="range"] { accent-color: #FFD700; }
   }
 
   ::selection {
-    color: var(--mora-page);
+    color: #050505;
     background: #FFE6A3;
   }
 

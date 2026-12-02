@@ -4,25 +4,39 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
-      - ".gitmodules"
-      - "projects/**"
-      - "federation/**"
-      - "schemas/repository-federation.v1.schema.json"
-      - "schemas/vendor-sources.v1.schema.json"
-      - "scripts/vendor-ecosystem.sh"
-      - "tests/mora-vendored-sources.test.mjs"
-      - ".github/workflows/repository-federation.yml"
+      - '.gitmodules'
+      - 'projects/**'
+      - 'federation/**'
+      - 'schemas/repository-federation.v1.schema.json'
+      - 'schemas/ecosystem-integration-graph.v1.schema.json'
+      - 'tools/validate_ecosystem.mjs'
+      - 'tests/ecosystem-federation.test.mjs'
+      - 'tools/federate_repositories.py'
+      - 'tests/test_repository_federation.py'
+      - 'tools/validate_migration_flow.py'
+      - 'tools/open_migration_receipts.py'
+      - 'tests/test_migration_flow.py'
+      - 'schemas/migration-package.v1.schema.json'
+      - '.github/workflows/unified-migration.yml'
+      - '.github/workflows/repository-federation.yml'
   push:
     branches: ["**"]
     paths:
-      - ".gitmodules"
-      - "projects/**"
-      - "federation/**"
-      - "schemas/repository-federation.v1.schema.json"
-      - "schemas/vendor-sources.v1.schema.json"
-      - "scripts/vendor-ecosystem.sh"
-      - "tests/mora-vendored-sources.test.mjs"
-      - ".github/workflows/repository-federation.yml"
+      - '.gitmodules'
+      - 'projects/**'
+      - 'federation/**'
+      - 'schemas/repository-federation.v1.schema.json'
+      - 'schemas/ecosystem-integration-graph.v1.schema.json'
+      - 'tools/validate_ecosystem.mjs'
+      - 'tests/ecosystem-federation.test.mjs'
+      - 'tools/federate_repositories.py'
+      - 'tests/test_repository_federation.py'
+      - 'tools/validate_migration_flow.py'
+      - 'tools/open_migration_receipts.py'
+      - 'tests/test_migration_flow.py'
+      - 'schemas/migration-package.v1.schema.json'
+      - '.github/workflows/unified-migration.yml'
+      - '.github/workflows/repository-federation.yml'
   workflow_dispatch:
 
 permissions:
@@ -55,64 +69,10 @@ jobs:
 
       - name: Configure import identity
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git --version
-
-      - name: Import the exact source snapshots
-        id: import
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
-        run: |
-          set -euo pipefail
-          before="$(git rev-parse HEAD)"
-          bash scripts/vendor-ecosystem.sh --import
-          after="$(git rev-parse HEAD)"
-          if [[ "$before" != "$after" ]]; then
-            if [[ "$HEAD_REF" == "main" ]]; then
-              echo "::error::Refusing to push automatic source imports to protected main."
-              exit 1
-            fi
-            git check-ref-format --branch "$HEAD_REF"
-            git push origin "HEAD:refs/heads/$HEAD_REF"
-            gh workflow run repository-federation.yml --ref "$HEAD_REF"
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
-
-  validate-vendored-sources:
-    name: Validate source identity and provenance
-    needs: [vendor-sources]
-    if: needs.vendor-sources.outputs.changed != 'true'
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Check out the complete monorepo
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          fetch-depth: 0
-          submodules: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Install verification tooling
-        run: jq --version && git --version
-
-      - name: Verify source tree SHAs, file counts, byte counts and licenses
-        run: bash scripts/vendor-ecosystem.sh --verify
-
-      - name: Test vendored monorepo contract
-        run: node --test tests/mora-vendored-sources.test.mjs
-      - name: Dispatch the full ecosystem build after source validation
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
-        run: |
-          set -euo pipefail
-          gh workflow run release-iso.yml --ref "$HEAD_REF"
+          python -m unittest tests.test_repository_federation -v
+          npm test
+          npm run test:ecosystem
+      - name: Validate Unified Flow graph and bundled migration packages
+        run: python tools/validate_migration_flow.py --check
+      - name: Test Unified Flow graph and package invariants
+        run: python -m unittest tests.test_migration_flow -v
