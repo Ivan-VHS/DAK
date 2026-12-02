@@ -1,51 +1,5 @@
 # DAK implementation status
 
-## Bounded system event journal v1 — 2026-12-02
-
-- [x] Added caller-owned C11 event storage, stable sequence assignment, timestamp-order validation, bounded severity/message validation and dropped-record accounting.
-- [x] Added an independent native CMake target, compatibility aggregate link and CTest contract suite.
-- [ ] Stage 1 boot, exception, allocator, scheduler and host desktop event producers are not connected. No persistence, interrupt-safety or per-CPU merge guarantee is claimed.
-
-Updated: 2026-12-02
-
-## Build verification workflow — 2026-12-02
-
-- [x] Updated the optional host desktop configuration to use `find_package(Qt6 COMPONENTS Widgets QUIET)`, explicit DAK `STATUS` messages, and target-gated desktop smoke-test registration.
-- [x] Added `.github/workflows/dak-verify.yml` with tracked JSON syntax validation, Reaper source checks and tree-walk/VM suites, README localization parity, deterministic Qt-absent configuration, Qt 6 desktop build/CTest, and the repository's real BIOS/UEFI QEMU boot scripts.
-- [x] Clarified in all four README languages that Qt 6 Widgets is optional and that the native desktop target is omitted when the component is unavailable.
-- [ ] First execution of the new workflow is pending; no CI result is claimed until GitHub Actions reports it.
-
-## Build verification workflow — 2026-12-02
-
-- [x] Updated the optional host desktop configuration to use `find_package(Qt6 COMPONENTS Widgets QUIET)`, explicit DAK `STATUS` messages, and target-gated desktop smoke-test registration.
-- [x] Added `.github/workflows/dak-verify.yml` with tracked JSON syntax validation, Reaper source checks and tree-walk/VM suites, README localization parity, deterministic Qt-absent configuration, Qt 6 desktop build/CTest, and the repository's BIOS/UEFI QEMU boot scripts.
-- [x] Clarified in all four README languages that Qt 6 Widgets is optional and that the native desktop target is omitted when the component is unavailable.
-- [ ] First execution of the new workflow is pending; no CI result is claimed until GitHub Actions reports it.
-
-## Unified Stage 1 build and boot-state evidence — 2026-12-02
-
-- [x] Moved the freestanding x86-64 Stage 1 ELF into the root CMake build graph with the existing linker script and assembly entry/exception sources.
-- [x] Made Ninja the canonical generator for native contract and boot-image CI; added `CMakePresets.json` and the `scripts/run_dak_ci.sh` local verification entry point.
-- [x] Removed the parallel hand-written GCC compile/link sequence from `boot/build-iso.sh`; it now packages the CMake-produced ELF or invokes the same CMake target when used standalone.
-- [x] Added `DAK_KERNEL_READY stage=1` and a bounded `DAK_STATE_V1` serial accounting event after Boot Info validation and early-frame initialization. The prior `DUCKOS_BOOT_OK` marker remains for existing consumers.
-- [x] BIOS and UEFI QEMU verification for the versioned readiness/state events passed in GitHub Actions run [46846048821](https://github.com/Ivan-VHS/DAK/actions/runs/46846048821): both modes emitted `DAK_KERNEL_READY` and a complete `DAK_STATE_V1` record.
-- [ ] Desktop IPC/shared-memory transport, process model, page-table service, scheduler and monotonic clock remain unimplemented. The current serial event is one-way Stage 1 observability, not a desktop bridge.
-- [ ] Pytyliki native diagnostic adapter, Kaskad resource-ID display codec and release signature verification remain gated by explicit ABI, conformance and key-management contracts.
-
-## Gaming system policy v1 — 2026-12-02
-
-- [x] Added Reaper primary-kernel admission policy requiring x86_64, DABI64-v1, freestanding ring-0 execution, qualified native Reaper code generation and disabled hosted fallback.
-- [x] Added immutable verification-model lifecycle with revision/digest/epoch snapshots; frozen/installing states reject mutation and installed snapshots are revised by creating a new draft.
-- [x] Added condition predictors bound to ruleset revision, install epoch and expiry; predictions cannot bypass fresh authoritative commit checks.
-- [x] Added an exact-set install barrier that rejects missing/duplicate operations and routes failed operations to recovery.
-- [x] Added unified application code-byte, page-aligned memory and bounded disk-sector contracts, including shared ruleset identity and non-overlap checks.
-- [x] Added regression assertions to `system_platform_tests.rpr`; the existing workflow checks DuckOS Reaper sources and runs tree-walk and VM contract suites.
-- [ ] Native Reaper freestanding code generation, atomic protected verification locks, actual predictor source revalidation, durable install transactions, physical page mapping and block-device writes remain pending.
-- [ ] The new policy layer is not yet wired into the Limine Stage 1 boot entry or a production installer; Stage 1's existing boot behavior remains unchanged.
-
-The primary-kernel admission contract intentionally rejects the current repository profile while `native_freestanding_codegen` remains `not-yet-qualified`. Contract completion is not native kernel completion. See [Native kernel integrity contracts v1](NATIVE_KERNEL_CORE_V1.md).
-
-
 Updated: 2026-11-25
 
 ## Nobara-informed Mora experience — 2026-11-25

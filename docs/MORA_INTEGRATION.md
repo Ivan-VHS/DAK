@@ -101,13 +101,6 @@ QT_QPA_PLATFORM=offscreen python -m unittest discover -s tests -p 'test_mora_qt.
 python -m unittest discover -s tests -v
 ```
 
-## Maturity
-
-- **Implemented:** native Mora Qt shell, launcher, settings and documented local panels.
-- **Partial:** bounded diagnostic and platform-adapter entry points.
-- **Specified:** product concepts and optional toolkit adapters that have not been installed or implemented as app services.
-- **Planned:** compositor, boot shell, native window manager, process manager, notifications, capability broker and per-application native services.
-
 The future DAK-native design must use deny-by-default capabilities, short-lived grants, per-app identity, path and device scoping, revocation, resource limits and audit events. The current Qt host application does not start external applications or enforce a DAK sandbox; apps must run inside a real process/capability boundary before any UI can be represented as an enforcement surface.
 
 ## Recovery and atomic updates

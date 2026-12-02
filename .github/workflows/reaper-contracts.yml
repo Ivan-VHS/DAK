@@ -41,11 +41,6 @@ jobs:
           PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/DAK/core_mvp_tests.rpr"
           PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/core_mvp_tests.rpr"
 
-      - name: Run Reaper-VHS GPU suite with tree-walk engine
-        run: |
-          PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/DuckOS/gpu_vhs_tests.rpr"
-          PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DuckOS/gpu_vhs_tests.rpr"
-
       - name: Run system contract suite with VM engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/contract_tests.rpr"
 

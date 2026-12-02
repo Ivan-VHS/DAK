@@ -14,18 +14,6 @@ from unittest.mock import patch
 from dak.cli import main
 
 
-class FakePipeProcess:
-    def __init__(self, *, returncode=0, stdout="", stderr=""):
-        self.returncode = returncode
-        self.stdout = io.BytesIO(stdout.encode("utf-8"))
-        self.stderr = io.BytesIO(stderr.encode("utf-8"))
-        self.wait_timeout = None
-
-    def wait(self, timeout=None):
-        self.wait_timeout = timeout
-        return self.returncode
-
-
 class ReaperCliTests(unittest.TestCase):
     def setUp(self) -> None:
         temporary = tempfile.TemporaryDirectory()

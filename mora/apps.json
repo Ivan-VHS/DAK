@@ -301,8 +301,8 @@
     },
     {
       "id": "desktop",
-      "name": "Duck Desktop",
-      "category": "mora-shell",
+      "name": "DAK Desktop",
+      "category": "workspace",
       "panel": "mora/app.js#desktop",
       "maturity": "partial_native_userland_tool",
       "domain": "workspace",

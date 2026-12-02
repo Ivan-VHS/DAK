@@ -6,7 +6,7 @@ Mora is the shared desktop identity for DuckOS and the Ivan-VHS application fami
 
 ## Identity and semantic palette
 
-Mora uses one fixed DAK palette: black structural surfaces, white content and duck yellow for selection, focus and primary action. The desktop keeps a deep, near-black radial workspace with a restrained vertical fold rhythm; folds use tonal black, graphite, white highlights and yellow edge light. The palette is not user-switchable and the shell does not retain alternate Amber, Dark or Light modes.
+Mora uses one fixed DAK palette: black structural surfaces, white content and DAK yellow for selection, focus and primary action. The desktop keeps a deep, near-black radial workspace with a restrained vertical fold rhythm; folds use tonal black, graphite, white highlights and yellow edge light. The palette is not user-switchable and the shell does not retain alternate Amber, Dark or Light modes.
 
 The shell uses a black canvas (`#050505`) and structural shell (`#070707`). Surfaces are layered charcoal acrylic; depth comes from restrained translucency, thin edge light, overlapping curves and local highlights. Gold `#FFD700` replaces the former `#FFD400` and acts only as the selection, focus and primary-action colour. Copper and amber tones from the source become low-opacity gold reflections, never additional product accent colours.
 
@@ -37,7 +37,7 @@ Application identity comes from names, glyphs and labels rather than per-app rai
 
 Normal text and controls target WCAG AA contrast (4.5:1); primary body copy targets 7:1 where practical. Meaning is never communicated through hue alone: status and alert states retain explicit labels, icons and text.
 
-`mora/theme.json` is the canonical, versioned token source. It contains exactly one palette, `duck`; browser preview, Qt host adapter and installed web manifest use the same values. Saved legacy theme preferences normalise to this profile. The shell has no theme-cycling control.
+`mora/theme.json` is the canonical, versioned token source. It contains exactly one palette, `dak`. Saved legacy theme preferences are normalized to this profile; the shell has no theme-cycling control.
 
 mora/theme.json is the canonical token source. Each material defines fill, opacity, blur, grain, specular response and border independently.
 

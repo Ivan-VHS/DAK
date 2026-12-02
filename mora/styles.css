@@ -802,8 +802,8 @@ input[type="range"] { width:160px; accent-color:#FFD700; cursor:pointer; }
   --line: rgba(255,215,0,.22);
   --panel: rgba(8,8,8,.96);
 }
-:root[data-theme="duck"] { color-scheme: dark; }
-.wallpaper { background: radial-gradient(ellipse at 50% 46%, #171717 0%, #101010 38%, #050505 78%); }
+:root[data-theme="dak"] { color-scheme: dark; }
+.wallpaper { background: radial-gradient(ellipse at 50% 46%, #242424 0%, #151515 38%, #080808 78%); }
 .wallpaper svg { opacity: .34; }
 .wallpaper::after {
   background: radial-gradient(ellipse at 50% 48%, rgba(8,8,8,.18), rgba(8,8,8,.76)),

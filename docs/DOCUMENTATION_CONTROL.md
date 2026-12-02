@@ -82,25 +82,4 @@ This document defines the local publication gate. The canonical shared vocabular
 49. Update README with CLI, configuration, API, contract or build changes in the same change.
 50. Test all onboarding commands from a clean environment.
 
-## Status vocabulary
-
-- **Specified:** normative contract exists; runtime behavior is not claimed.
-- **Planned:** accepted future work is not implemented.
-- **Partial:** a bounded slice works; missing behavior is explicit.
-- **Implemented:** described behavior exists in source and is connected to a workflow.
-- **Verified:** the stated acceptance criteria passed in a named environment and revision.
-
-For DAK, a Reaper reference-policy test does not verify native kernel enforcement. A host desktop or browser preview does not prove a kernel compositor, user session or process boundary.
-
-## Review checklist
-
-- [ ] Root README and all locale variants agree.
-- [ ] Commands match current build files and scripts.
-- [ ] Every local link resolves in the target branch.
-- [ ] All documentation pages appear in the information architecture catalog.
-- [ ] Status claims match the implementation ledger, tests and schemas.
-- [ ] No version, release, metric, license or security claim is invented.
-- [ ] Cross-repository contracts identify their owner and version.
-- [ ] Third-party names and notices are preserved.
-
 See the [DAK documentation index](README.md) and [project overview](clusters/project-overview.md) for current navigation.
