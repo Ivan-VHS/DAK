@@ -183,44 +183,6 @@ Mora exposes Duck Desktop as a system tool, but the browser panel is information
 Its boundaries and CLI are documented in [Duck Desktop optimization](DESKTOP_OPTIMIZATION.md). It does not replace the native compositor, window manager or system service manager.
 
 
-## Red Sparrow creative workspace
+## Blade launcher
 
-The first-party **Red Sparrow / 赤雀** workspace is a creative production panel inside Mora, not a second desktop shell. It keeps the DuckOS black/white/yellow system identity; restrained crimson and emerald motifs are scoped to this application's own window. The panel covers screen Wuxia, stage-safe choreography, Emerald Nightmare visual language and UK Grime rhythm references. It is a fictional creative workspace, not a historical martial-arts school or a real combat manual.
-
-The workspace is registered in `mora/apps.json`, launched through the existing Mora window manager and included in the scoped service-worker cache. The internal app identifier is `red-sparrow`. Creative notes use the local document store: IndexedDB is preferred, with a bounded localStorage fallback. No network upload or cross-device synchronization is implemented.
-
-## Separate locale profile
-
-Control supports a persistent `ru-RU` / `zh-CN` locale selection under `duckos.mora.locale.v1`. The Simplified Chinese profile uses Mandarin-oriented UI wording and the `zh-CN` locale for date/time formatting. It is a presentation preference: it does not rename repositories, translate source code or change Reaper/compiler contracts. The desktop chrome, Control panel and Red Sparrow workspace are localized; legacy application panels are not yet fully translated and this capability remains partial.
-
-## Local-first document storage
-
-`mora/local-store.js` provides an IndexedDB-first document API with bounded identifiers and 256 KiB JSON payloads, plus a localStorage fallback for restricted browser contexts. It is a local document store, not a sync engine. CRDT replication, multi-device conflict resolution, native SQLite integration and background synchronization remain unimplemented until a concrete multi-writer requirement and versioned conflict contract exist.
-
-
-## Federated native workbenches
-
-The release edition adds four first-party workbench panels to the Mora system-app grid:
-
-- **Reaper** — native C17 CLI/FFI tools and the language toolchain.
-- **Pytyliki** — C11 compute and host-inspection utilities.
-- **OPlague** — read-only device/driver evidence workbench.
-- **VentuSample** — C++20 audio/DSP workbench, with Qt 6 desktop when built.
-
-Each panel links to its local source README and lists reproducible build/test commands. These are host user-space applications. Mora does not invoke their commands, load binaries or grant them device access. See [the release edition](RELEASE_EDITION.md) and [the workbench manifest](../federation/mora-workbenches.v1.json).
-
-
-## Native shell panels — design transfer
-
-The Qt host-native adapter now maps the four Duck Shell Figma surfaces into native panels: window overview, local notification center, quick settings and the application launcher. Their entry points, local data contracts, keyboard shortcuts, build verification and maturity boundaries are recorded in [Native Shell Design Transfer](NATIVE_SHELL_DESIGN_TRANSFER.md).
-
-These panels operate only on existing host-native Mora windows and the local application catalogue. The quick-settings panel persists Mora quiet mode; hardware and host-service controls remain unavailable rather than simulated. This work does not implement the kernel compositor, native DuckOS process sessions, DABI64/IPC, virtual workspaces or capability enforcement.
-
-
-## Imperial Noir & Glass material language
-
-The supplied [Figma material library](https://www.figma.com/design/RWjphsEdITgECaS8G31o9H/Untitled?node-id=0-1) is used as a geometry and lighting reference, not as a set of finished app screens. Mora adapts its light folds, glass rings, dune curves, radial fields and overlapping geometric forms to the desktop backdrop, app tiles, overview cards, launcher, notification feed and quick settings.
-
-All shell variants use the same semantic tokens from `mora/theme.json`: canvas `#050505`, shell `#070707`, charcoal surfaces and gold `#FFD700`. Copper and amber lighting in the Figma source is recoloured as a subtle gold reflection; it does not become a second accent. Status roles are green, red and blue for success, danger and information. Browser backdrop filtering is progressive enhancement; native Qt surfaces use translucent widget fills and painted edge highlights.
-
-The native panel interactions remain unchanged: window overview activates or closes existing Mora windows; notifications show the local bounded event history; quick settings persists Mora-only quiet mode and reports unavailable host services honestly; the launcher searches the local catalogue. See [Mora Design System](../MORA_DESIGN_SYSTEM.md), [Native Shell Design Transfer](NATIVE_SHELL_DESIGN_TRANSFER.md) and [Material Language Transfer](MATERIAL_LANGUAGE_TRANSFER.md) for the mapping and implementation boundaries.
+Mora exposes the registered app panels through a horizontally scrollable blade launcher. Its channel filters and local favorites are presentation and navigation features; selecting a card opens the existing Mora panel. The profile summary counts currently open Mora windows only. It is not an account service, online-presence indicator, native process manager or hardware telemetry source. The launcher does not execute arbitrary binaries.

@@ -172,7 +172,14 @@ The peer projects remain separate repositories with independent ownership, licen
 - [Native Reaper integration](docs/REAPER_INTEGRATION.md)
 - [Documentation index](docs/README.md)
 
-The implementation-status ledger, bootable-image guide and project evolution ladder are the authoritative records for delivered and pending system layers.
+- [Mora Commons unified application catalogue](docs/MORA_COMMONS.md)
+- [Preinstalled application suite](docs/PREINSTALLED_APPLICATIONS.md)
+- [Mora shell and native integration](docs/MORA_INTEGRATION.md)
+- [DuckBridge runtime discovery and launch planning](docs/DUCKBRIDGE.md)
+- [Mora Boost and OPlague gaming integration](docs/GAMING_PERFORMANCE_INTEGRATION.md)
+- Mora desktop includes a keyboard-accessible blade launcher with app channels, local favorites and live open-window count.
+- Mora's responsive workspace targets 8K/5K, 4K/UHD, QHD, Full HD, laptops, tablets and phones, including 16:10 and narrow-height layouts.
+- [Mora machine-readable system policy](mora/system-policy.json)
 
 ## License and legal status
 
