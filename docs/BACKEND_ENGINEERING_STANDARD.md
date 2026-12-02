@@ -148,3 +148,8 @@ Use the narrowest truthful status. A design note, catalog entry, proposed API or
 - [ ] The PR is reviewed and merged only after its checks are verified.
 
 Project author/developer: **Ivan-VHS**. Preserve the authorship, contributions and license notices of existing contributors and dependencies.
+
+
+## Project validation
+
+Validation is implemented per repository rather than by this shared specification. Current validator entry points are maintained by [Pytyliki](https://github.com/Ivan-VHS/Pytyliki/tree/main/tools) and [OPlague](https://github.com/Ivan-VHS/OPlague/tree/main/tools). Each project's CI remains responsible for its own runtime, platform and integration tests.

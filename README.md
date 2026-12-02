@@ -6,97 +6,29 @@
   </picture>
 </p>
 
-DuckOS is an operating-system engineering project that combines a Reaper-first system contract, native developer tools and Mora — a browser-based desktop shell for the current user-space experience.
+DuckOS is the operating-system project. **Mora** is its unified desktop shell and application workspace.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="mora/icon.svg">
-  <img src="mora/icon-light.svg" alt="Mora and DuckOS mark: a circular yellow and dark geometric emblem" width="112">
-</picture>
+[Open Mora](mora/index.html) · [Architecture](docs/ARCHITECTURE.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Native roadmap](docs/IMPLEMENTATION_ROADMAP.md) · [Shared standards](docs/SHARED_STANDARDS.md)
 
-The product catalog now defines **21 first-party application concepts**: the original seven (Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify), 13 extensions (Sestem, SetupUP, ORGze, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE), plus the Red Sparrow / 赤雀 creative workspace. The new names were supplied without role descriptions, so their first-scope meanings are documented as working product interpretations. Their Mora panels are partial browser-local tools, not native system services. Product boundaries and proposed integrations remain in the [preinstalled application specification](docs/PREINSTALLED_APPLICATIONS.md) and [versioned application catalog](catalogs/preinstalled-applications.v1.json). A product specification is not evidence that an app ships in a bootable image.
+## What is available
 
-The separate DAK foundational package proposal contains the existing 15 system and everyday apps plus these 13 additions. Separately, the Mora Commons store now has 13 foundational categories and 28 product listings; the first 13 are working browser-local modules, while the 15 specialist listings remain specifications. It remains a design catalog: proposed API and capability identifiers must be registered before production packaging ([DAK base application catalog](catalogs/dak-base-applications.v1.yaml)).
+- **Mora shell:** browser-local desktop UI, application catalogue, system panels, local preferences and scoped offline assets.
+- **Duck Desktop:** native user-space maintenance tools, read-only audit and reversible current-user startup controls.
+- **Reaper workbench:** process-isolated Studio launch and delegated static checks through the DuckOS CLI.
+- **Hardware and compatibility:** bounded read-only PCI/USB or Windows PnP inventory, PE inspection and dry-run runtime discovery.
+- **Deployment tooling:** verified component bundles and non-destructive disk-layout plans.
 
-> **Status:** Active development. The browser-based Mora shell, Node.js shell tests, Python build/integration tools and a native C11 boot-contract library with CTest coverage are present. DuckOS is **not yet a bootable general-purpose operating-system image**; hardware enforcement and several native backend services remain future work.
->
-> **Toolchain:** Node.js 18+ for Mora tests (CI uses Node 22); Python 3.10+ for the CLI and engineering tools; CMake 3.21+ and a C11 compiler for the native contract library. A modern browser is needed for Mora.
+These capabilities do not constitute a bootable OS image, production kernel, privileged device broker, signed driver installation, native compositor or complete Win32 runtime. The [implementation status](docs/IMPLEMENTATION_STATUS.md) and [roadmap](docs/IMPLEMENTATION_ROADMAP.md) separate delivered, partial and planned work.
 
-## Quick Start
+## Workspace
 
-Clone DuckOS with the four pinned specialist repositories:
-
-~~~sh
-git clone --recurse-submodules https://github.com/Ivan-VHS/DuckOS.git
-cd DuckOS
-npm test
-~~~
-
-Mora uses the single DuckOS black/white/yellow visual profile: near-black surfaces, white content and a shared duck-yellow accent, with restrained vertical folds around a deep radial centre. Amber, Dark and Light are not separate modes. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies the canonical semantic tokens; the shell adds an installable web manifest, persistent single-palette preferences and a scoped offline cache. It includes 33 first-party product panels (20 existing concepts plus 13 new local-first Mora Commons modules), nine system tools and the native Duck Desktop optimizer integration. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation. Mora Commons now presents 28 products across 13 foundational categories; its first 13 independent-brand applications launch local-first modules in the Mora browser shell. The remaining 15 specialist listings remain product specifications until their modules are implemented.
-
-The dedicated **Gazette** browser app provides a skeuomorphic paper-style news reader with Ukrainian, world and technology RSS sources, local bookmarks and a bounded offline headline cache. It is separate from system notifications; full stories remain on publisher sites. See [News feed](docs/NEWS_FEED.md) for source, privacy and cache boundaries.
-
-- **Mora AI:** allowlisted local intent planning, readable action preview and explicit approval. No free-form shell execution or connected LLM is claimed.
-- **Sentinel:** deny-by-default capability preferences for microphone, camera, location, files, network and clipboard. A native capability broker is still needed for process enforcement.
-- **Beelzebub AV:** separate Java 17+ user-space file scanner with streaming SHA-256, EICAR test-string detection, local indicators, bounded script heuristics, selected-folder WatchService and explicit quarantine. It is not a kernel minifilter or system-wide prevention layer.
-- **Restore:** versioned backup and restore of Mora preferences, with an A/B update workflow preview. This is not an OS-image updater or boot rollback.
-- **Bridge:** local PE/ELF inspection in Mora; the native DuckBridge CLI discovers compatibility runtimes and prepares reviewable launch plans. It still does not launch targets.
-- **Control:** persistent shell preferences for focus, reduced motion and a selectable resource profile. These do not change kernel scheduling or hardware power.
-- **Proof:** local SHA-256 calculation. It does not verify C2PA manifests or signer identity.
-- **Mora Boost:** a single entry point to OPlague's Windows gaming lab for hardware snapshots, NVIDIA telemetry, Windows reliability events, reversible power sessions, frametime benchmarking and validated per-device profiles. It does not claim browser-side driver or kernel control.
-
-Open [http://localhost:8000/mora/](http://localhost:8000/mora/) in a browser. The shell is a local browser application; it does not acquire native process, kernel or driver privileges.
-
-Install the DuckOS CLI and run its validation tools:
-
-See the [Газета news feed implementation note](docs/NEWS_FEED.md) for source, caching, privacy and native-service boundaries.
-
-## Beelzebub AV
-
-The native Beelzebub AV security application is implemented as a Java 17+ process with its own Mora-themed Swing interface. Duck Desktop builds and opens it in a separate process; Mora's browser panel does not access host files. The scanner provides selected-directory scans and JSON reports, local SHA-256 indicator import, EICAR test-string detection, conservative script heuristics, optional selected-folder monitoring and user-approved quarantine with safe restoration.
-
-~~~sh
-duckos beelzebub status
-duckos beelzebub gui
-duckos beelzebub scan "$HOME/Downloads"
-duckos beelzebub ingest
-~~~
-
-The current implementation is a user-space scanner, not a complete kernel antivirus: no memory, network or boot scanning, process blocking, kernel filesystem filter, automatic disinfection, automatic deletion or bundled live malware feed is claimed. Build and verification details are in [Beelzebub AV](docs/BEELZEBUB_AV.md).
-
-## Beelzebub AV · Go honeypot integration
-
-The Java file scanner remains the endpoint-scanning component. An optional standard-library Go event bridge connects the upstream Beelzebub v3 deception runtime to a local behavioural-intelligence view inside the Java application. DuckOS starts it with:
-
-~~~sh
-duckos beelzebub ingest
-~~~
-
-The bridge binds only to loopback, uses a generated bearer token, stores redacted event metadata and hashes, and never receives authority to scan or quarantine host files. Upstream Beelzebub needs the separate patch-set under apps/beelzebub-av/upstream/beelzebub-v3; the DuckOS PR does not modify the third-party upstream repository directly. The patch is pinned to the upstream v3 commit in its README, and CI checks that it applies and runs the focused upstream Go tests.
-
-## Jora application synthesis
-
-Jora is available as a separate Mora application and through the native DuckOS CLI. Formula Studio previews component composition and graph integration; the native CLI generates a source-first package and verifies its manifest, checksums, helper syntax and Reaper source through the existing bounded Reaper workbench.
+Clone the repositories at the exact commits pinned by DuckOS:
 
 ```sh
-duckos jora status
-duckos jora formula "текстовый редактор + аудиоредактор + переводчик"
-duckos jora create --formula "текстовый редактор + аудиоредактор + переводчик" --output ./slovovolna.jora
-duckos jora verify ./slovovolna.jora
-duckos jora publish ./slovovolna.jora --channel experimental
-duckos jora catalog
+git clone --recurse-submodules https://github.com/Ivan-VHS/DuckOS.git
 ```
 
-The catalogue is local to the current user. Jora does not provide a public marketplace, stable release channel, native installer or kernel service. Reaper source checking does not imply native compilation or execution. See [Jora integration](docs/JORA_INTEGRATION.md).
-
-## Native Reaper workbench
-
-Build and test the native C11 boot-contract library:
-
-~~~sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-~~~
+Initialize the Reaper workbench when needed:
 
 ## What is implemented
 
@@ -173,157 +105,29 @@ git submodule update --init projects/reaper
 duckos reaper status
 duckos reaper studio
 duckos reaper check ./examples/program.rpr
-duckos reaper typecheck ./examples/program.rpr
 ```
 
-The same controls are available in the **Reaper** tab of the native Duck Desktop window (`duckos desktop gui`). The browser-based Mora shell does not launch host processes; native launch is handled by Duck Desktop and the DuckOS CLI. See [Native Reaper integration](docs/REAPER_INTEGRATION.md).
+## Run and verify
 
-## Visual system and offline support
-
-The portable palette and geometry tokens are maintained in [mora/theme.json](mora/theme.json). The service worker is scoped to the Mora directory, caches only Mora shell assets and removes only older caches named with the `mora-shell-` prefix.
-
-## Hardware inventory and driver audit
-
-Collect a bounded, read-only snapshot of PCI/USB devices on Linux or present Plug-and-Play devices on Windows:
-
-```sh
-duckos hardware-inventory --output hardware-inventory.json
-```
-
-The versioned [hardware inventory contract](schemas/hardware-inventory.v1.schema.json) records detected bus IDs, driver binding state and privacy-preserving per-snapshot identity hashes. It does not install, update, enable or unload drivers. Use Reaper's read-only audit command to validate the snapshot and produce a diagnostic report; actual device support, signed driver packages and kernel enforcement remain native DuckOS work.
-
-## Run and validate
-
-Open **mora/index.html** in a modern browser. The shell has no external runtime dependencies. A secure browser context may be needed for Web Crypto file hashing.
-
-Run the JavaScript contract tests with Node.js 18 or newer:
+Open `mora/index.html` in a modern browser. The shell has no external runtime dependencies. Run browser contract tests with Node.js 18+:
 
 ```sh
 npm test
 ```
 
-The existing Python validation remains available:
+Collect a read-only hardware snapshot:
 
 ```sh
-python -m pip install jsonschema
-python -m unittest discover -s tests -v
-python tools/validate_app_catalog.py
+duckos hardware-inventory --output hardware-inventory.json
 ```
 
-The tests cover the browser-shell contracts and local helper logic; they do not prove kernel, driver, compositor or boot-image behavior.
+## Product and system specifications
 
-## Release packaging and deployment planning
+- [Mora design system](MORA_DESIGN_SYSTEM.md) · [Mora integration](docs/MORA_INTEGRATION.md) · [Mora Commons](docs/MORA_COMMONS.md)
+- [Preinstalled applications](docs/PREINSTALLED_APPLICATIONS.md) · [Versioned app catalogue](catalogs/preinstalled-applications.v1.json)
+- [Repository federation](docs/REPOSITORY_FEDERATION.md) · [Native Reaper integration](docs/REAPER_INTEGRATION.md)
+- [DuckBridge](docs/DUCKBRIDGE.md) · [Windows compatibility](docs/WINDOWS_COMPATIBILITY.md) · [Deployment](docs/DEPLOYMENT.md)
 
-The native Python toolchain now provides deterministic, optionally Ed25519-signed component bundles, SHA-256 inventory and verification, plus non-destructive GPT A/B/recovery/data layout planning for USB, PXE, UEFI HTTP Boot/iPXE and cloud deployment targets.
+## Engineering rule
 
-See [Release and deployment tooling](docs/DEPLOYMENT.md). These commands produce a verified component archive or deployment plan; they do not yet build a bootable ISO/USB image, install to a physical disk, convert cloud images, or implement firmware Secure Boot and boot rollback.
-
-## BAV security doctrine
-
-[Red Sparrow Defender Doctrine](docs/BAV_DEFENDER_DOCTRINE.md) defines a versioned, defensive content-safety policy for sensitive nuclear, military-equipment and air-defence references. Topic mentions and nationality alone are not threats; actionable operational combinations require human review. The policy is specified, not a claim that BAV malware detection or native OS enforcement is already implemented.
-
-## System architecture and maturity
-
-The 2026 OS design directions are tracked as service contracts in [Mora system policy](mora/system-policy.json) and in the [Mora integration guide](docs/MORA_INTEGRATION.md).
-
-| Area | Current Mora shell | Native DuckOS work still required |
-|---|---|---|
-| Intent UI and approvals | Limited allowlisted local actions with review | privileged action broker, audit and rollback |
-| Local models and AI-native scheduling | Not connected | local inference runtime, NPU discovery and kernel scheduler |
-| Immutable atomic updates | Local settings snapshot only | signed images, A/B slots, boot verification and recovery |
-| Sandboxing and zero trust | Preferences only | per-process isolation, capability checks and device broker |
-| Provenance | SHA-256 only | C2PA parsing, signer trust and signature validation |
-| Adaptive workspace | Responsive browser layout, reduced motion | native compositor, display migration and XR runtime |
-| Multimodal input | Keyboard, pointer and touch | speech, gesture and accessibility services |
-| Windows/Linux compatibility | PE32/PE32+ header, section and import inspection; prefix scaffolding and CLI diagnostics | native executable loader, Win32/NT APIs, graphics/audio translation and launcher integration |
-| Declarative configuration | Versioned shell preference object | system-wide desired-state and package manager |
-| Energy awareness | UI profile preference | CPU/GPU/NPU scheduler, thermal policy and VRR |
-| Hardware inventory | Read-only PCI/USB (Linux) and PnP (Windows) snapshot | PCI/USB/ACPI enumeration in kernel, signed driver installation and device recovery |
-
-No browser control is described as a native kernel, driver, sandbox, updater or hardware implementation. In particular, PE inspection is not Windows program execution, settings snapshots are not atomic OS rollback, and SHA-256 does not authenticate a file's author.
-
-## DuckOS Extended Terminal
-
-The separate user-space extended terminal is available through `duckos terminal`. It provides an allowlisted command registry for existing hardware, desktop, DuckBridge, compatibility and module diagnostics, plus local aliases, bounded history, prompt settings and an explicit extension API. It does not launch a host shell, execute arbitrary commands or load third-party extensions automatically. See [Extended Terminal](docs/EXTENDED_TERMINAL.md) for commands, state handling, security boundaries and tests.
-
-~~~sh
-duckos terminal
-duckos terminal run "hardware inventory"
-duckos terminal run "bridge runtimes"
-~~~
-
-These commands belong to the installed DuckOS CLI/native Duck Desktop workflow. The browser-only Mora shell does not launch host processes. See [Native Reaper integration](docs/REAPER_INTEGRATION.md).
-
-## Architecture
-
-~~~mermaid
-flowchart TB
-    A[Browser] --> B[Mora shell]
-    B --> C[Local UI state and shell cache]
-    D[DuckOS CLI and native Duck Desktop] --> E[User-space tools]
-    E --> F[Reaper / OPlague / Pytyliki integrations]
-    G[C11 foundation library] --> H[Boot contract tests]
-~~~
-
-| Path | Responsibility |
-|---|---|
-| mora/ | Browser shell, CSS, modules, manifest, service worker and local theme tokens |
-| duckos/ | Python CLI and user-space engineering tools |
-| foundation/ | Native C11 boot information and contract library |
-| projects/ | Commit-pinned Git submodules for the four specialist repositories |
-| catalogs/ and schemas/ | Versioned product, integration and data contracts |
-| tools/ and tests/ | Federation, validation, inventory and regression tests |
-| docs/ | Architecture, application boundaries and integration contracts |
-
-## Compatibility and safety
-
-| Layer | Requirement / current scope |
-|---|---|
-| Mora shell | Modern browser; serve repository root over HTTP for service-worker behavior |
-| Mora shell tests | Node.js 18+; CI uses Node.js 22 |
-| DuckOS CLI and tools | Python 3.10+ |
-| Native boot-contract library | CMake 3.21+ and C11 compiler |
-| Live hardware inventory | Linux PCI/USB or Windows Plug and Play paths as implemented |
-| Bootable OS image / native kernel | Not yet supplied by the current repository build |
-
-## Jora application synthesis
-
-Jora is a separate Mora application and native DuckOS source-synthesis tool. Formula Studio previews component composition and integration graphs; the native CLI creates source-first Reaper packages, checks their hashes and validates Reaper source through the bounded Reaper workbench.
-
-    duckos jora status
-    duckos jora formula "текстовый редактор + аудиоредактор + переводчик"
-    duckos jora create --formula "текстовый редактор + аудиоредактор + переводчик" --output ./slovovolna.jora
-    duckos jora verify ./slovovolna.jora
-    duckos jora publish ./slovovolna.jora --channel experimental
-    duckos jora catalog
-
-The catalogue is local to the current user. There is no public marketplace, stable release channel, native installer or kernel service. Reaper source checking does not imply native compilation or program execution. See [Jora integration](docs/JORA_INTEGRATION.md).
-
-## Documentation
-
-Start with the [DuckOS documentation index](docs/README.md). The [unified documentation and semantics standard](docs/UNIFIED_DOCUMENTATION_STANDARD.md) defines terminology, maturity states, runtime claims and evidence requirements. The [2026 ecosystem evolution plan](docs/ECOSYSTEM_EVOLUTION_2026.md) records cross-project modernization principles, integration boundaries and evidence-led acceptance criteria.
-
-- [Mora Commons unified application catalogue](docs/MORA_COMMONS.md)
-- [Preinstalled application suite](docs/PREINSTALLED_APPLICATIONS.md)
-- [Jora formula-driven application synthesis](docs/JORA_INTEGRATION.md)
-- [Mora shell and native integration](docs/MORA_INTEGRATION.md)
-- [DuckBridge runtime discovery and launch planning](docs/DUCKBRIDGE.md)
-- [Mora Boost and OPlague gaming integration](docs/GAMING_PERFORMANCE_INTEGRATION.md)
-- [Mora machine-readable system policy](mora/system-policy.json)
-- [Beelzebub AV implementation and report contract](docs/BEELZEBUB_AV.md)
-
-| Previous README flow | Updated README flow |
-|---|---|
-| OS, desktop and product catalogue mixed together | Browser shell, native tools and OS foundation separated |
-| Roadmap concepts could read like shipped apps | Catalogue maturity is explicit |
-| Long descriptions before a runnable entry | Clone, preview and tests at the top |
-| Screenshot/license status unclear | Missing artifacts called out honestly |
-
-## Roadmap
-
-Project author/developer: **Ivan-VHS**. Preserve the authorship, contributions and license notices of existing contributors and dependencies.
-
-
-## Native implementation roadmap
-
-The [DuckOS native implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md) records staged acceptance gates from the current host-tested boot handoff to a future bootable image. It distinguishes Reaper reference policies, Mora browser-shell behavior and native implementation. A bootable OS claim remains gated by target-specific firmware, kernel, hardware, recovery and release evidence.
+Describe behavior from current source, tests, schemas and CI. A catalogue or roadmap is not proof of implementation. Browser preferences are not kernel enforcement; PE inspection is not Windows process execution; SHA-256 is not proof of authorship.
