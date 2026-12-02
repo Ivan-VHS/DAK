@@ -3,6 +3,7 @@
 **Brand status:** product identity clarification  
 **Product name:** Duck / Duck OS  
 **Repository name:** DAK  
+**Portfolio standard:** [Ivan-VHS Brand, Naming and Market Communication Standard v1](BRAND_MARKET_STANDARD_V1.md)  
 **Category:** experimental x86_64 operating-system foundation with a Reaper-first architecture
 
 ## Brand statement
