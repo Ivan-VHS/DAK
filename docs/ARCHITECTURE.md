@@ -1,12 +1,5 @@
 # DAK architecture
 
-## Engineering entry points
-
-- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md)
-- [Architecture decisions](adr/README.md)
-- [Mathematical invariant index](../math/README.md)
-- [Restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md)
-
 ## Product boundary
 
 DAK is a Reaper-first operating-system implementation. Reaper owns the source-language semantics and system policy. Native platform code is a narrow, auditable boundary for operations that require privilege or architecture-specific instructions.
@@ -36,8 +29,8 @@ See [x86-64 GDT/TSS/IST bootstrap v1](X86_64_GDT_TSS_IST_V1.md) for the owned bo
 | Service supervisor | finite restart budget | policy implemented; process manager pending |
 | Semantic store | graph-reference checks, journal sequence and deterministic LWW register | contract implemented; BLAKE3 and persistent CRDT graph pending |
 | Three media | choose CPU, accelerator or node-mesh policy | deterministic selector implemented; execution backends pending |
-| Telemetry | bounded system samples, Reaper OPlague GPU snapshot consumer and normalized DuckOS policy adapter | Reaper validates explicit v1 snapshots in user space; trusted DuckOS native ingest/provenance, native sensors and non-NVIDIA providers remain pending |
-| Desktop | Black/white/yellow Mora design contract, Reaper UI policies and a Qt 6 Widgets host-native shell | host-native app windows are separate from the still-pending DuckOS compositor/renderer |
+| Telemetry | bounded system samples plus an OPlague GPU telemetry policy adapter | normalized GPU records become device-labelled monotonic samples; trusted JSON ingest, native sensors and non-NVIDIA providers remain pending |
+| Desktop | Black/white/yellow Mora design contract, Reaper UI policies and a Qt 6 Widgets host-native shell | host-native app windows are separate from the still-pending DAK compositor/renderer |
 
 ## Startup contract
 
@@ -94,7 +87,7 @@ DuckDriver device descriptors record a device identity, bus, resource range, IRQ
 Keep three security capabilities distinct:
 
 1. **Beelzebul repository assurance in Reaper:** the 66-rule read-only repository scanner and CI workflow inspect tracked source/configuration, paths and repository metadata. This is developer/supply-chain assurance, not endpoint malware protection or process-memory scanning.
-2. **BAV defense-context taxonomy:** Reaper's duckos.bav.defense-context.v1 policy and security/defense-context.v1.tsv catalog return descriptive topic tags only. A context match MUST NOT increase malware confidence, create a malicious verdict, block a build or execution, quarantine/delete content or revoke a capability. The Java classifier described by Reaper documentation still requires source-path and CI evidence confirmation before it can be marked delivered.
+2. **BAV defense-context taxonomy:** Reaper's dak.bav.defense-context.v1 policy and security/defense-context.v1.tsv catalog return descriptive topic tags only. A context match MUST NOT increase malware confidence, create a malicious verdict, block a build or execution, quarantine/delete content or revoke a capability. The Java classifier described by Reaper documentation still requires source-path and CI evidence confirmation before it can be marked delivered.
 3. **DAK endpoint BAV:** the signed .bav security-bundle format is specified below; the scanner, cryptographic verifier, quarantine store and enforcement broker remain planned.
 
 The .bav suffix is reserved for Beelzebul AV declarative detection bundles. Version 1 is specified in [BAV_SECURITY_BUNDLE_V1.md](BAV_SECURITY_BUNDLE_V1.md) and structurally described by [bav-security-bundle.v1.schema.json](../schemas/bav-security-bundle.v1.schema.json). The signature is intended to cover the RFC 8785 canonical JSON document with the signature property removed; actual verification requires a pinned local trust store and native Ed25519 verifier.
@@ -128,22 +121,6 @@ The [interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md
 Mora now has a separate host-native application built with Qt 6 Widgets. It uses the host operating system's normal top-level window, focus, input and decoration path; no browser engine or HTML surface is embedded. The launcher reads the versioned local application catalogue, stores Poi drafts in local application settings, and opens read-only folder metadata in Abriganza only after the user selects a folder. VentuSample's waveform is explicitly a visual sample; no audio engine or device routing is implied.
 
 This is a native host application, not yet the native DAK desktop session. It is not launched by the Stage 1 kernel and does not create DAK processes, map framebuffer pages, manage host devices or enforce kernel capabilities. The browser shell remains a reference preview. Kernel-owned window management, compositor, input routing, font shaping, accessibility services and a freestanding Reaper UI runtime remain pending.
-
-
-## Mora desktop shell
-
-Mora is the current desktop presentation for DuckOS. The browser shell provides local virtual workspaces, application windows, keyboard command palette and a searchable engineering matrix. Reaper defines the deterministic window/session/command/notification policy in `duckos/ui/window_manager.rpr`, `duckos/ui/desktop.rpr` and `duckos/ui/notifications.rpr`. The Python host adapter reports actual read-only platform facts and validates the local application catalogue. These layers do not implement a native compositor, kernel session manager, process isolation, hardware bus scan or privileged command terminal. See [Mora shell](MORA_SHELL.md) for the implementation boundary and verification commands.
-
-
-## Native X11 desktop and host services
-
-The native desktop target, `native/mora-x11.c`, is built as `duckos-compositor`. It owns the X11 window-manager selection, redirects top-level windows with X Composite, draws the redirected surfaces through XRender, tracks XDamage, provides basic frame decoration/focus/title dragging and publishes basic EWMH client properties. The X11 self-test runs against Xvfb in CI. It is a first X11 implementation, not a Wayland compositor, KMS/DRM backend or accelerated Vulkan renderer.
-
-The `duckos.host` userspace broker exposes a versioned JSON-RPC surface over a Unix domain socket. It identifies socket peers with `SO_PEERCRED`, checks UID-scoped grants, launches only a fixed application registry and drops root-hosted child processes to the caller's UID/GID and supplementary groups. Process groups provide bounded session stop behavior but are not kernel namespaces or cgroups. The optional Mora HTTP bridge is restricted to loopback, a configured Origin allowlist and SHA-256-indexed bearer tokens. The system terminal only maps named diagnostic operations to fixed argv arrays; there is no arbitrary shell method.
-
-The driver interface inventories selected Linux kernel modules and can request `modprobe` only for allowlisted graphics/audio/network/device module names after a `driver.load` grant and root check. It reuses the distribution's drivers; it does not implement GPU/audio/network/USB/NVMe drivers in DuckOS. The broker can invoke fixed `.rpr` contracts through the installed Reaper Python reference interpreter. If Reaper is unavailable, the bridge reports that state instead of simulating evaluation.
-
-The Live build recipe packages this userspace, Mora and the native X11 backend into a Debian Live image. That image boots the Debian Linux kernel. UEFI entry, a freestanding Reaper compiler, page allocator, kernel scheduler, syscall ABI and kernel-enforced capability isolation remain separate bring-up gates.
 
 ## Native bring-up gates
 

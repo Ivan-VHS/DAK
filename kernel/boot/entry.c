@@ -10,7 +10,7 @@
 #include "framebuffer_compositor.h"
 
 #define SERIAL_PORT 0x3f8u
-#define MAX_BOOT_REGIONS DUCKOS_BOOT_MAX_MEMORY_REGIONS
+#define MAX_BOOT_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
 
 extern unsigned char __kernel_start[];
 extern unsigned char __kernel_end[];
@@ -75,11 +75,9 @@ static volatile struct limine_stack_size_request stack_size_request = {
 __attribute__((used, section(".limine_requests_end"), aligned(8)))
 static volatile uint64_t requests_end[2] = LIMINE_REQUESTS_END_MARKER;
 
-static duckos_memory_region boot_regions[MAX_BOOT_REGIONS];
+static dak_memory_region boot_regions[MAX_BOOT_REGIONS];
 static struct limine_framebuffer *active_framebuffer;
-static duckos_frame_allocator early_frame_allocator;
-static dak_rule_registry active_rule_models;
-static dak_predictor install_predictor;
+static dak_frame_allocator early_frame_allocator;
 static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
 
@@ -338,47 +336,47 @@ static int memory_type_from_limine(uint64_t source, uint32_t *destination) {
     if (destination == NULL) return 0;
     switch (source) {
         case LIMINE_MEMMAP_USABLE:
-            *destination = DUCKOS_MEMORY_USABLE;
+            *destination = DAK_MEMORY_USABLE;
             return 1;
         case LIMINE_MEMMAP_RESERVED:
         case LIMINE_MEMMAP_BOOTLOADER_RECLAIMABLE:
         case LIMINE_MEMMAP_EXECUTABLE_AND_MODULES:
         case LIMINE_MEMMAP_RESERVED_MAPPED:
-            *destination = DUCKOS_MEMORY_RESERVED;
+            *destination = DAK_MEMORY_RESERVED;
             return 1;
         case LIMINE_MEMMAP_ACPI_RECLAIMABLE:
-            *destination = DUCKOS_MEMORY_ACPI_RECLAIMABLE;
+            *destination = DAK_MEMORY_ACPI_RECLAIMABLE;
             return 1;
         case LIMINE_MEMMAP_ACPI_NVS:
-            *destination = DUCKOS_MEMORY_ACPI_NVS;
+            *destination = DAK_MEMORY_ACPI_NVS;
             return 1;
         case LIMINE_MEMMAP_BAD_MEMORY:
-            *destination = DUCKOS_MEMORY_BAD;
+            *destination = DAK_MEMORY_BAD;
             return 1;
         case LIMINE_MEMMAP_FRAMEBUFFER:
-            *destination = DUCKOS_MEMORY_MMIO;
+            *destination = DAK_MEMORY_MMIO;
             return 1;
         default:
             return 0;
     }
 }
 
-static int prepare_boot_info(duckos_boot_info_v1 *info) {
+static int prepare_boot_info(dak_boot_info_v1 *info) {
     struct limine_memmap_response *map = memory_map_request.response;
     struct limine_executable_address_response *image = executable_address_request.response;
     struct limine_hhdm_response *hhdm = hhdm_request.response;
 
     if (info == NULL || map == NULL || image == NULL || hhdm == NULL) {
-        serial_write("DUCKOS_BOOT_ERROR missing required Limine response\n");
+        serial_write("DAK_BOOT_ERROR missing required Limine response\n");
         return 0;
     }
     if (map->entry_count == 0u || map->entry_count > MAX_BOOT_REGIONS ||
         map->entries == NULL) {
-        serial_write("DUCKOS_BOOT_ERROR memory map exceeds v1 capacity\n");
+        serial_write("DAK_BOOT_ERROR memory map exceeds v1 capacity\n");
         return 0;
     }
     if (image->virtual_base != (uint64_t)(uintptr_t)__kernel_start) {
-        serial_write("DUCKOS_BOOT_ERROR kernel virtual base mismatch\n");
+        serial_write("DAK_BOOT_ERROR kernel virtual base mismatch\n");
         return 0;
     }
 
@@ -386,7 +384,7 @@ static int prepare_boot_info(duckos_boot_info_v1 *info) {
         const struct limine_memmap_entry *source = map->entries[index];
         if (source == NULL ||
             !memory_type_from_limine(source->type, &boot_regions[index].type)) {
-            serial_write("DUCKOS_BOOT_ERROR unsupported memory-map entry\n");
+            serial_write("DAK_BOOT_ERROR unsupported memory-map entry\n");
             return 0;
         }
         boot_regions[index].base = source->base;
@@ -395,7 +393,7 @@ static int prepare_boot_info(duckos_boot_info_v1 *info) {
     }
 
     info->struct_size = (uint32_t)sizeof(*info);
-    info->version = DUCKOS_BOOT_INFO_VERSION;
+    info->version = DAK_BOOT_INFO_VERSION;
     info->flags = 0u;
     info->kernel_phys_base = image->physical_base;
     info->kernel_size =
@@ -426,7 +424,7 @@ static int prepare_boot_info(duckos_boot_info_v1 *info) {
             (fb->bpp != 16u && fb->bpp != 24u && fb->bpp != 32u) ||
             fb->memory_model != LIMINE_FRAMEBUFFER_RGB ||
             fb->height > UINT64_MAX / fb->pitch) {
-            serial_write("DUCKOS_BOOT_ERROR invalid framebuffer response\n");
+            serial_write("DAK_BOOT_ERROR invalid framebuffer response\n");
             return 0;
         }
 
@@ -445,21 +443,19 @@ static int initialize_early_memory(uint32_t memory_region_count) {
     struct limine_hhdm_response *hhdm = hhdm_request.response;
     if (hhdm == NULL) return 0;
 
-    if (duckos_frame_allocator_init(
+    if (dak_frame_allocator_init(
             &early_frame_allocator,
             boot_regions,
             memory_region_count,
-            0x00100000u,
-            hhdm->offset
-        ) != DUCKOS_FRAME_ALLOCATOR_OK) {
+            0x00100000u
+        ) != DAK_FRAME_ALLOCATOR_OK) {
         return 0;
     }
 
-    if (duckos_frame_allocator_allocate(
+    if (dak_frame_allocator_allocate(
             &early_frame_allocator,
             &first_frame_phys
-        ) != DUCKOS_FRAME_ALLOCATOR_OK ||
-        !duckos_frame_allocator_accounting_valid(&early_frame_allocator)) {
+        ) != DAK_FRAME_ALLOCATOR_OK) {
         return 0;
     }
 
@@ -473,7 +469,7 @@ static int initialize_early_memory(uint32_t memory_region_count) {
         (uintptr_t)(hhdm->offset + original_frame_phys);
     volatile uint64_t *page = (volatile uint64_t *)mapped_address;
     for (size_t index = 0u;
-         index < (size_t)(DUCKOS_FRAME_PAGE_SIZE / sizeof(uint64_t));
+         index < (size_t)(DAK_FRAME_PAGE_SIZE / sizeof(uint64_t));
          ++index) {
         page[index] = 0u;
     }
@@ -583,7 +579,7 @@ static int initialize_kernel_integrity_core(void) {
 
 static void boot_failure(const char *reason) __attribute__((noreturn));
 static void boot_failure(const char *reason) {
-    serial_write("DUCKOS_BOOT_ERROR ");
+    serial_write("DAK_BOOT_ERROR ");
     serial_write(reason);
     serial_write("\n");
     if (boot_surface_initialized != 0) {
@@ -595,7 +591,7 @@ static void boot_failure(const char *reason) {
 
 
 static const char *exception_name(uint64_t vector) {
-    static const char *const names[DUCKOS_X86_EXCEPTION_COUNT] = {
+    static const char *const names[DAK_X86_EXCEPTION_COUNT] = {
         "DIVIDE ERROR", "DEBUG", "NON-MASKABLE INTERRUPT", "BREAKPOINT",
         "OVERFLOW", "BOUND RANGE", "INVALID OPCODE", "DEVICE NOT AVAILABLE",
         "DOUBLE FAULT", "COPROCESSOR OVERRUN", "INVALID TSS",
@@ -606,12 +602,12 @@ static const char *exception_name(uint64_t vector) {
         "RESERVED", "RESERVED", "RESERVED", "HYPERVISOR INJECTION",
         "VMM COMMUNICATION", "SECURITY EXCEPTION", "RESERVED"
     };
-    return vector < DUCKOS_X86_EXCEPTION_COUNT ? names[vector] : "UNKNOWN";
+    return vector < DAK_X86_EXCEPTION_COUNT ? names[vector] : "UNKNOWN";
 }
 
-void duckos_x86_exception_dispatch(const duckos_x86_exception_frame *frame) {
+void dak_x86_exception_dispatch(const dak_x86_exception_frame *frame) {
     __asm__ volatile ("cli");
-    serial_write("\nDUCKOS_EXCEPTION ");
+    serial_write("\nDAK_EXCEPTION ");
     if (frame == NULL) {
         serial_write("frame=null\n");
     } else {
@@ -649,42 +645,11 @@ void _start(void) __attribute__((noreturn));
 void _start(void) {
     __asm__ volatile ("cli");
     serial_init();
-    if (!duckos_x86_gdt_init()) {
-        boot_failure("could not install owned x86_64 GDT/TSS");
-    }
-    serial_write("gdt=owned tss=loaded rsp0=bootstrap ist=df,nmi,pf\n");
-    if (!duckos_x86_interrupts_init()) {
+    if (!dak_x86_interrupts_init()) {
         boot_failure("could not install CPU exception IDT");
     }
     serial_write("exceptions=0..31 idt=loaded maskable_interrupts=disabled\n");
-    serial_write("exception_ist=double-fault:1 nmi:2 page-fault:3\n");
-
-    duckos_sched_platform scheduler_platform;
-    duckos_x86_64_scheduler_platform(&scheduler_platform);
-    if (duckos_scheduler_init(&bootstrap_scheduler, 1u, 1u,
-                              &scheduler_platform) != DUCKOS_SCHED_OK ||
-        duckos_scheduler_bootstrap_cpu(&bootstrap_scheduler, 0u) != DUCKOS_SCHED_OK) {
-        boot_failure("could not initialize the bootstrap processor scheduler state");
-    }
-    if (!duckos_x86_64_cpu_probe(&bootstrap_cpu_info)) {
-        boot_failure("could not read the bootstrap processor CPUID profile");
-    }
-    serial_write("processor vendor=");
-    serial_write(bootstrap_cpu_info.vendor);
-    serial_write(" family=");
-    serial_decimal(bootstrap_cpu_info.family);
-    serial_write(" model=");
-    serial_decimal(bootstrap_cpu_info.model);
-    serial_write(" stepping=");
-    serial_decimal(bootstrap_cpu_info.stepping);
-    serial_write(" discovered_logical=");
-    serial_decimal(bootstrap_cpu_info.logical_processors_per_package);
-    serial_write(" mce=");
-    serial_write((bootstrap_cpu_info.features & DUCKOS_CPU_FEATURE_MCE) != 0U ? "yes" : "no");
-    serial_write(" mca=");
-    serial_write((bootstrap_cpu_info.features & DUCKOS_CPU_FEATURE_MCA) != 0U ? "yes" : "no");
-    serial_write(" scheduler=bsp-online scheduler_cpus=1 smp=not-started\n");
-    serial_write("\nDUCKOS_BOOT begin protocol=limine base_revision=6\n");
+    serial_write("\nDAK_BOOT begin protocol=limine base_revision=6\n");
 
     if (!LIMINE_BASE_REVISION_SUPPORTED(base_revision)) {
         boot_failure("bootloader does not support required Limine base revision 6");
@@ -699,20 +664,20 @@ void _start(void) {
         serial_write("\n");
     }
 
-    duckos_boot_info_v1 info;
+    dak_boot_info_v1 info;
     if (!prepare_boot_info(&info)) {
         boot_failure("could not construct the v1 boot handoff");
     }
 
-    const duckos_boot_info_status validation =
-        duckos_boot_info_validate(
+    const dak_boot_info_status validation =
+        dak_boot_info_validate(
             &info,
             boot_regions,
             (size_t)info.memory_region_count
         );
-    if (validation != DUCKOS_BOOT_INFO_OK) {
+    if (validation != DAK_BOOT_INFO_OK) {
         serial_write("boot-info status=");
-        serial_write(duckos_boot_info_status_name(validation));
+        serial_write(dak_boot_info_status_name(validation));
         serial_write("\n");
         boot_failure("boot handoff validation rejected firmware state");
     }
@@ -786,23 +751,6 @@ void _start(void) {
         serial_write("framebuffer=unavailable; serial console remains active\n");
     }
 
-    serial_write("DAK_KERNEL_READY stage=1\n");
-    serial_write("DAK_STATE_V1 version=1 sequence=1 stage=1 clock=unavailable memory_regions=");
-    serial_decimal(info.memory_region_count);
-    serial_write(" total_pages=");
-    serial_decimal(early_frame_allocator.total_pages);
-    serial_write(" free_pages=");
-    serial_decimal(early_frame_allocator.total_pages - early_frame_allocator.allocated_pages);
-    serial_write(" allocated_pages=");
-    serial_decimal(early_frame_allocator.allocated_pages);
-    serial_write(" reserved_pages=");
-    serial_decimal(early_frame_allocator.reserved_pages);
-    serial_write(" managed_pages=");
-    serial_decimal(early_frame_allocator.managed_pages);
-    serial_write(" first_frame_phys=");
-    serial_hex(first_frame_phys);
-    serial_write("\n");
-    serial_write("DUCKOS_BOOT_OK stage=1 handoff=v1 frames=1 memory_accounting=verified reaper_policy=reference-only\n");
-    serial_write("DAK_STAGE1_SMOKE_OK protocol=limine handoff=v1 idt=0..31 allocator=4k\n");
+    serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only\n");
     halt_forever();
 }

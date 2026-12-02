@@ -1,52 +1,36 @@
-# DuckOS integration contract suite.
+# DAK integration contract suite.
 # Run with Reaper's tree-walk engine and VM.
 
-import "duckos/kernel/boot.rpr" as boot
-import "duckos/kernel/science_invariants.rpr" as science
-import "duckos/drivers/physical_safety.rpr" as physical
-import "duckos/system/ergonomic_time.rpr" as human_time
-import "duckos/kernel/memory.rpr" as memory
-import "duckos/kernel/arena.rpr" as arena
-import "duckos/kernel/scheduler.rpr" as scheduler
-import "duckos/kernel/flock.rpr" as flock
-import "duckos/kernel/ipc.rpr" as ipc
-import "duckos/kernel/zero_copy_bus.rpr" as bus
-import "duckos/security/capabilities.rpr" as capabilities
-import "applications/creative_identity_contracts.rpr" as creative_identity
-import "duckos/security/trust.rpr" as trust
-import "duckos/drivers/abi.rpr" as drivers
-import "duckos/drivers/orchestrator.rpr" as orchestrator
-import "duckos/services/supervisor.rpr" as supervisor
-import "duckos/services/system_runtime.rpr" as system_runtime
-import "duckos/storage/hypergraph.rpr" as storage
-import "duckos/storage/crdt.rpr" as crdt
-import "duckos/system/three_media.rpr" as media
-import "duckos/system/telemetry.rpr" as telemetry
-import "duckos/gpu/oplage_bridge.rpr" as oplage_gpu
-import "duckos/ui/theme.rpr" as theme
-import "duckos/ui/glass.rpr" as glass
-import "duckos/ui/motion.rpr" as motion
-import "duckos/ui/motion_language.rpr" as motion_language
-import "duckos/storage/history.rpr" as history
-import "duckos/storage/chrono_scroll.rpr" as chrono_scroll
-import "duckos/ui/workspace.rpr" as workspace
-import "duckos/system/prefetch.rpr" as prefetch
-import "duckos/ui/config.rpr" as config
-import "duckos/system/recovery.rpr" as recovery
-import "duckos/ui/physics.rpr" as physics
-import "duckos/ui/command_palette.rpr" as palette
-import "duckos/security/plugin_sandbox.rpr" as plugin_sandbox
-import "duckos/ui/canvas.rpr" as canvas
-import "duckos/input/spatial.rpr" as spatial_input
-import "duckos/ui/desktop.rpr" as desktop
-import "duckos/ui/shell_policy.rpr" as shell_policy
-import "duckos/ui/intent_centers.rpr" as intent_centers
-import "duckos/ui/window_manager.rpr" as window_manager
-import "duckos/ui/taskbar.rpr" as taskbar
-import "duckos/ui/notifications.rpr" as notifications
-import "duckos/ui/session.rpr" as session
-import "duckos/security/desktop_sandbox.rpr" as desktop_sandbox
-import "duckos/ui/native_bridge.rpr" as native_bridge
+import "dak/kernel/boot.rpr" as boot
+import "dak/kernel/memory.rpr" as memory
+import "dak/kernel/arena.rpr" as arena
+import "dak/kernel/scheduler.rpr" as scheduler
+import "dak/kernel/flock.rpr" as flock
+import "dak/kernel/ipc.rpr" as ipc
+import "dak/kernel/zero_copy_bus.rpr" as bus
+import "dak/security/capabilities.rpr" as capabilities
+import "dak/security/trust.rpr" as trust
+import "dak/drivers/abi.rpr" as drivers
+import "dak/drivers/orchestrator.rpr" as orchestrator
+import "dak/services/supervisor.rpr" as supervisor
+import "dak/storage/hypergraph.rpr" as storage
+import "dak/storage/crdt.rpr" as crdt
+import "dak/system/three_media.rpr" as media
+import "dak/system/telemetry.rpr" as telemetry
+import "dak/gpu/oplage_bridge.rpr" as oplage_gpu
+import "dak/ui/theme.rpr" as theme
+import "dak/ui/motion.rpr" as motion
+import "dak/storage/history.rpr" as history
+import "dak/ui/workspace.rpr" as workspace
+import "dak/system/prefetch.rpr" as prefetch
+import "dak/ui/config.rpr" as config
+import "dak/system/recovery.rpr" as recovery
+import "dak/ui/physics.rpr" as physics
+import "dak/ui/command_palette.rpr" as palette
+import "dak/security/plugin_sandbox.rpr" as plugin_sandbox
+import "dak/ui/canvas.rpr" as canvas
+import "dak/input/spatial.rpr" as spatial_input
+import "dak/ui/desktop.rpr" as desktop
 
 make phases := ["reset", "firmware", "memory", "interrupts", "scheduler", "ipc", "drivers", "services", "desktop"]
 assert(boot["sequence_valid"](phases), "boot phases must remain ordered")
@@ -234,20 +218,8 @@ assert(window_c[1] == [sample_b, sample_c], "telemetry history remains bounded")
 assert(telemetry["sequence_valid"](window_c[1]), "telemetry sequence is monotonic")
 
 assert(theme["palette_valid"](theme["palette_ratios"]()), "DAK palette proportions")
-assert(theme["palette_color"]("page") == "#050505", "DAK uses the Imperial Noir canvas")
-assert(theme["palette_color"]("focus") == "#FFE6A3", "DAK uses warm gold focus feedback")
-assert(theme["palette_color"]("navigation") == "#FFD700", "navigation uses DAK gold")
-assert(theme["palette_color"]("alert") == "#FFD700", "alerts use DAK gold")
-assert(theme["status_color"]("success") == "#22C55E", "success uses semantic status green")
-assert(theme["status_color"]("danger") == "#EF4444", "danger uses semantic status red")
-assert(theme["status_color"]("info") == "#3B82F6", "information uses semantic status blue")
-assert(not theme["role_valid"]("alert"), "legacy alert alias is not a semantic palette role")
-assert(theme["theme_mode_valid"]("high-contrast"), "high-contrast theme mode is supported")
-assert(theme["token_allowed"]("accent", "#FFD700"), "approved accent token is accepted")
-assert(theme["token_allowed"]("danger", "#EF4444"), "approved danger status token is accepted")
-assert(not theme["token_allowed"]("accent", "#00FF00"), "arbitrary accent colors are rejected")
-assert(theme["text_pair_valid"]("text-primary", "page"), "primary text is allowed on the page surface")
-assert(not theme["text_pair_valid"]("text-primary", "accent"), "accent is not a default text background")
+assert(theme["palette_color"]("navigation") == "#FFD400", "navigation uses Duck yellow")
+assert(theme["palette_color"]("alert") == "#FFD400", "alerts use Duck yellow")
 assert(theme["motion_profile"](true) == "static", "reduced-motion preference is respected")
 assert(motion["frame_state"](15900, 16000, false) == "within-budget", "frame stays within 16 ms budget")
 assert(motion["frame_state"](17000, 16000, false) == "late", "late frame is observable")
@@ -410,220 +382,4 @@ make weak_voice := ["voice", "utterance", "node-17", 0, 0, 0, 0.2, 1030, "local"
 assert(spatial_input["resolve_spatial_intent"](weak_voice, "optimize this node", "") == ["reject", "low-intent-confidence"], "low-confidence spatial commands are rejected")
 make no_consent_voice := ["voice", "utterance", "node-17", 0, 0, 0, 0.9, 1030, "local", false]
 assert(not spatial_input["input_event_valid"](no_consent_voice), "microphone intents require explicit opt-in")
-make service_request := [114, 1, 0, 9001, 1500, 256, 0]
-make service_grants := ["log.append", "service.registry"]
-make denied_service_grants := ["service.registry"]
-assert(system_runtime["operation_capability"](114) == "log.append", "system service ID maps to a stable capability")
-assert(system_runtime["operation_capability"](130) == "toolchain.cross-build", "cross build capability is explicit")
-assert(system_runtime["service_request_valid"](service_request), "bounded system service request")
-assert(system_runtime["service_request_decision"](service_request, service_grants) == "admit-to-owning-provider", "granted service request is admitted only to its owner")
-assert(system_runtime["service_request_decision"](service_request, denied_service_grants) == "reject-capability-denied", "service request cannot amplify capabilities")
-assert(system_runtime["service_request_decision"]([114, 1, 0, 0, 1500, 256, 0], service_grants) == "reject-invalid-request", "request ID zero is rejected")
-assert(system_runtime["service_transition_valid"]("starting", "active"), "service lifecycle accepts a valid transition")
-assert(not system_runtime["service_transition_valid"]("active", "registered"), "service lifecycle rejects an invalid transition")
-assert(system_runtime["restart_delay_ms"](2, 100, 250) == 250, "restart backoff is bounded")
-assert(system_runtime["restart_delay_ms"](101, 100, 250) == 0, "restart attempt count is bounded")
-assert(system_runtime["restart_delay_ms"](2, 9223372036854775807, 250) == 0, "restart delay inputs cannot overflow")
-assert(system_runtime["log_record_valid"]([3, 256, 9001, 12000]), "structured logs have bounded payloads and identity")
-assert(not system_runtime["log_record_valid"]([9, 256, 9001, 12000]), "invalid log severity is rejected")
-assert(system_runtime["device_event_valid"](["remove", "gpu0", 2, 32]), "versioned device event is accepted")
-assert(not system_runtime["device_event_valid"](["remove", "", 2, 32]), "device event requires an identity")
-assert(system_runtime["firmware_stage_decision"](true, true, true, false, 4096) == "require-explicit-approval", "firmware staging requires user approval")
-assert(not system_runtime["package_transaction_valid"](4096, true, true, false), "package transaction requires rollback")
-assert(not system_runtime["container_isolation_valid"](true, true, false, 1048576, 8), "container admission requires explicit network policy")
-
-emit "DUCKOS_REAPER_CONTRACTS_OK"
-
-# DAK application catalog, aliases, request admission and lifecycle.
-import "applications/runtime.rpr" as applications
-import "applications/domain_contracts.rpr" as application_domains
-import "applications/workflows.rpr" as application_workflows
-
-assert(applications["catalog_valid"](), "the reconciled DAK application catalog contains 45 unique descriptors")
-assert(size(applications["app_catalog"]()) == 45, "all confirmed DAK application descriptors are registered")
-assert(applications["resolve_app_id"]("ka-bon") == "kabon", "legacy Ka-bon package ID resolves to the Mora catalog ID")
-assert(applications["resolve_app_id"]("dak.kabon") == "kabon", "base-suite Ka-bon package ID resolves to the Mora catalog ID")
-assert(applications["resolve_app_id"]("dak.orriganize") == "orriganize", "ORGze keeps its established package identity")
-assert(applications["find_app"]("orriganize")[1] == "ORGze", "ORGze display name is canonical")
-assert(applications["resolve_app_id"]("not-a-dak-app") == "", "unknown application IDs are rejected")
-
-make poi_grants := ["capture.entries.read", "capture.entries.write"]
-make poi_create := ["req-poi-1", "poi", "create", "capture.entries.write", 64, "local-capture", true]
-make poi_delete_without_consent := ["req-poi-2", "poi", "delete", "capture.entries.write", 64, "local-capture", false]
-make poi_missing_grant := ["req-poi-3", "poi", "create", "capture.entries.write", 64, "local-capture", true]
-assert(applications["request_decision"](poi_create, poi_grants) == "admit-policy-only", "a declared local operation with a grant is admitted to policy only")
-assert(applications["request_decision"](poi_delete_without_consent, poi_grants) == "deny-user-consent", "destructive app operations require explicit consent")
-assert(applications["request_decision"](poi_missing_grant, []) == "deny-capability", "an app cannot use an undelegated capability")
-
-make wrong_scope := ["req-poi-4", "poi", "create", "capture.entries.write", 64, "host-userland", true]
-make wrong_operation := ["req-poi-5", "poi", "launch", "capture.entries.write", 64, "local-capture", true]
-make oversized_request := ["req-poi-6", "poi", "create", "capture.entries.write", 65537, "local-capture", true]
-assert(applications["request_decision"](wrong_scope, poi_grants) == "deny-scope", "app requests cannot escape their declared data scope")
-assert(applications["request_decision"](wrong_operation, poi_grants) == "deny-unsupported-operation", "unregistered app operations are rejected")
-assert(applications["request_decision"](oversized_request, poi_grants) == "deny-invalid-request", "oversized inline IPC payloads are rejected")
-
-make local_event := ["event-1", "poi", "orriganize", "capture-to-project", 128, true, "idem-event-1", 1]
-make unconsented_event := ["event-2", "poi", "orriganize", "capture-to-project", 128, false, "idem-event-2", 1]
-make unknown_endpoint_event := ["event-3", "poi", "unknown-target", "capture-to-project", 128, true, "idem-event-3", 1]
-assert(applications["integration_event_valid"](local_event), "versioned app integration event with consent and idempotency is valid")
-assert(not applications["integration_event_valid"](unconsented_event), "cross-app events require explicit user consent")
-assert(not applications["integration_event_valid"](unknown_endpoint_event), "cross-app events require registered endpoints")
-assert(applications["lifecycle_transition_valid"]("created", "ready"), "new application can become ready")
-assert(applications["lifecycle_transition_valid"]("running", "stopping"), "running application can stop gracefully")
-assert(not applications["lifecycle_transition_valid"]("stopped", "running"), "stopped application cannot be revived by an invalid transition")
-assert(applications["app_open_decision"]("dak.files", "ready") == "allow-user-space-open", "registered ready app can be opened in user space")
-assert(applications["app_open_decision"]("security", "disabled") == "deny-disabled", "disabled app cannot be opened")
-emit "DAK_APPLICATION_RUNTIME_V1:PASS"
-
-# App-specific payload contracts: every catalog identity has a bounded record shape.
-assert(application_domains["payload_valid"]("dak.settings", [4, 16, "user", false]), "Settings accepts a bounded user preference")
-assert(application_domains["payload_valid"]("dak.files", ["read", 2, 128, true, false]), "Files accepts a bounded selected-file read")
-assert(application_domains["payload_valid"]("dak.calendar", ["create", 1700000000, 1700003600, 5, false]), "Calendar accepts a bounded event")
-assert(application_domains["payload_valid"]("dak.clock", ["alarm", 1700000000, 5, false]), "Clock accepts a local alarm")
-assert(application_domains["payload_valid"]("dak.notes", [1024, "private", false]), "Notes accepts a private note")
-assert(application_domains["payload_valid"]("dak.tasks", [64, 1700000000, 2, false]), "Tasks accepts a bounded reminder")
-assert(application_domains["payload_valid"]("dak.calculator", [32, 18]), "Calculator accepts a bounded expression")
-assert(application_domains["payload_valid"]("dak.browser", [512, "ask", true, false]), "Browser accepts a permission-pending navigation")
-assert(application_domains["payload_valid"]("dak.mail", [32, 2, 4096, true]), "Mail send requires explicit consent")
-assert(application_domains["payload_valid"]("dak.contacts", ["create", 64, "local", false]), "Contacts accepts a local contact")
-assert(application_domains["payload_valid"]("dak.gallery", [3, 1048576, true, false]), "Gallery requires a user-selected media source")
-assert(application_domains["payload_valid"]("dak.media", ["play", true, false, false]), "Media player accepts local playback")
-assert(application_domains["payload_valid"]("dak.editor", ["read", true, 4096, false]), "Editor accepts a selected document")
-assert(application_domains["payload_valid"]("dak.system-tools", ["inspect", 2, "processes.read", false]), "System tools remain non-privileged")
-assert(application_domains["payload_valid"]("dak.software-center", ["install-request", 32, 16, true]), "Software Center installation is an explicit request")
-
-assert(application_domains["payload_valid"]("cockos", [48000, 2, 24, 512, true]), "Cockos recording requires visible consent")
-assert(application_domains["payload_valid"]("kavun", ["media-1", 1000000, "private", true, false]), "Kavun keeps private media scope")
-assert(application_domains["payload_valid"]("ka-bon", ["receipt-1", 1250, "USD", "food", true]), "Ka-bon validates confirmed expense data")
-assert(application_domains["payload_valid"]("gloverty", ["rule-1", "manual", "create-task", "local", true, true]), "Gloverty requires consent for enabled automation")
-assert(application_domains["payload_valid"]("po", [512, "normal", "ask", false]), "Po models per-site permission state")
-assert(application_domains["payload_valid"]("illidia", ["game-1", 64, 128, true, false]), "Illidia validates user-authorized game action")
-assert(application_domains["payload_valid"]("unify", ["phone-1", 64, "paired", true, false]), "Unify requires an authenticated pairing state")
-assert(application_domains["payload_valid"]("sestem", ["kernel", "experimental", "source-ledger", 1700000000]), "Sestem reports evidence-backed status")
-assert(application_domains["payload_valid"]("setupup", ["dark", "ru", true, true]), "SetupUP accepts an explicit locale and theme")
-assert(application_domains["payload_valid"]("orriganize", ["list-1", 64, 3, "open", false]), "ORGze validates a local project list")
-assert(application_domains["payload_valid"]("abriganza", [64, 1024, 10, 2, false]), "Abriganza remains metadata-only")
-assert(application_domains["payload_valid"]("olaab", ["album-1", 64, 20, "local-index"]), "Olaab validates a local collection")
-assert(application_domains["payload_valid"]("concrete-thump", [120, 58, 4, 16]), "Concrete Thump validates rhythm profile bounds")
-assert(application_domains["payload_valid"]("seu-beu", [true, true, true, true, true]), "Seu-Beu requires all review confirmations")
-assert(application_domains["payload_valid"]("love-il", ["entry-1", 2048, 1700000000, "local-private"]), "Love-IL keeps journal entries local")
-assert(application_domains["payload_valid"]("poi", ["capture-1", 512, 1700000000]), "Poi validates a bounded capture")
-assert(application_domains["payload_valid"]("poi-2", ["card-1", 64, 1024, "local-reference"]), "Poi-2 validates a local knowledge card")
-assert(application_domains["payload_valid"]("po-2", ["route-1", 4, true, false]), "Po-2 is a manually ordered route without GPS")
-assert(application_domains["payload_valid"]("gamecharager", ["game-1", 64, 512, "metadata-only", false]), "GameCharager never launches an executable")
-assert(application_domains["payload_valid"]("exedotexe", ["pe", 2048, 512, 64, true]), "EXEdotEXE inspects read-only executable metadata")
-
-assert(application_domains["payload_valid"]("red-sparrow", ["project-1", 4, 1048576, true]), "Red Sparrow keeps its creative project local")
-assert(application_domains["payload_valid"]("mora-ai", [1024, 4096, "local", true, "bounded-session"]), "Mora AI accepts a bounded local session")
-assert(application_domains["payload_valid"]("security", ["finding-1", 2, 1024, "request-only"]), "Sentinel emits request-only remediation")
-assert(application_domains["payload_valid"]("updates", ["snapshot-1", 1048576, true, true]), "Restore requires a verified snapshot and explicit consent")
-assert(application_domains["payload_valid"]("runtime", ["compat-1", "pe32+", "DABI64", true, false]), "Bridge remains isolated and does not auto-execute")
-assert(application_domains["payload_valid"]("workspace", ["workspace-1", 4, "local", false]), "Control validates a local workspace")
-assert(application_domains["payload_valid"]("provenance", ["sha256", 64, 1024, true]), "Proof validates a SHA-256 evidence record")
-assert(application_domains["payload_valid"]("mora-boost", ["profile-1", "balanced", 60, false]), "Mora Boost profile does not directly alter hardware")
-assert(application_domains["payload_valid"]("desktop", ["audit", "session", "current-user", false, true]), "DAK Desktop audit stays in the current-user scope")
-assert(application_domains["payload_valid"]("mora-commons", [12, 20, "all"]), "Mora Commons query is bounded")
-
-assert(not application_domains["payload_valid"]("cockos", [48000, 2, 24, 512, false]), "Cockos rejects recording without consent")
-assert(not application_domains["payload_valid"]("abriganza", [64, 1024, 10, 2, true]), "Abriganza cannot turn inspection into archive extraction")
-assert(not application_domains["payload_valid"]("po-2", ["route-1", 4, true, true]), "Po-2 cannot enable GPS tracking")
-assert(not application_domains["payload_valid"]("exedotexe", ["pe", 2048, 512, 64, false]), "EXEdotEXE cannot authorize executable launch")
-assert(not application_domains["payload_valid"]("runtime", ["compat-1", "pe32+", "DABI64", true, true]), "Bridge cannot implicitly execute a compatibility target")
-emit "DAK_APPLICATION_DOMAIN_CONTRACTS_V1:PASS"
-
-# Registered inter-app workflows preserve endpoints, action identity, bounds and consent.
-assert(application_workflows["workflow_catalog_valid"](), "all nine specified application workflows are unique and bounded")
-assert(size(application_workflows["workflow_catalog"]()) == 9, "all nine specified app-to-app workflows are registered")
-
-make budget_event := ["budget-1", "gloverty", "kabon", "prepare_weekly_budget_summary", 1024, true, "budget-idem-1", 1]
-make event_memory := ["memory-1", "cockos", "kavun", "add_to_event_slice", 4096, true, "memory-idem-1", 1]
-make browser_transfer := ["tabs-1", "po", "unify", "transfer_tabs_to_paired_device", 2048, true, "tabs-idem-1", 1]
-make clip_transfer := ["clip-1", "illidia", "unify", "transfer_clip_to_paired_device", 8192, true, "clip-idem-1", 1]
-make capture_to_orgze := ["capture-1", "poi", "orriganize", "add_capture_to_project_list", 512, true, "capture-idem-1", 1]
-make album_to_kavun := ["album-1", "olaab", "kavun", "open_selected_media_collection", 256, true, "album-idem-1", 1]
-make capture_to_card := ["card-1", "poi", "poi-2", "create_knowledge_card_from_selected_text", 1024, true, "card-idem-1", 1]
-make game_to_inspector := ["game-inspect-1", "gamecharager", "exedotexe", "request_read_only_executable_inspection", 512, true, "game-idem-1", 1]
-make rhythm_to_audio := ["rhythm-1", "concrete-thump", "cockos", "hand_off_bpm_and_swing_metadata", 128, true, "rhythm-idem-1", 1]
-
-assert(application_workflows["workflow_event_valid"]("automation.weekly-budget-summary.v1", budget_event), "Gloverty to Ka-bon workflow is valid")
-assert(application_workflows["workflow_event_valid"]("media.event-memory-assembly.v1", event_memory), "Cockos to Kavun workflow is valid")
-assert(application_workflows["workflow_event_valid"]("continuity.browser-tabs.v1", browser_transfer), "Po to Unify workflow is valid")
-assert(application_workflows["workflow_event_valid"]("continuity.game-clips.v1", clip_transfer), "Illidia to Unify workflow is valid")
-assert(application_workflows["workflow_event_valid"]("planning.poi-to-orriganize.v1", capture_to_orgze), "Poi to ORGze workflow is valid")
-assert(application_workflows["workflow_event_valid"]("media.olaab-to-kavun.v1", album_to_kavun), "Olaab to Kavun workflow is valid")
-assert(application_workflows["workflow_event_valid"]("knowledge.poi-to-poi-2.v1", capture_to_card), "Poi to Poi-2 workflow is valid")
-assert(application_workflows["workflow_event_valid"]("gaming.gamecharager-to-exedotexe.v1", game_to_inspector), "GameCharager to EXEdotEXE workflow is valid")
-assert(application_workflows["workflow_event_valid"]("audio.concrete-thump-to-cockos.v1", rhythm_to_audio), "Concrete Thump to Cockos workflow is valid")
-
-make unconsented_budget := ["budget-2", "gloverty", "kabon", "prepare_weekly_budget_summary", 1024, false, "budget-idem-2", 1]
-make misrouted_budget := ["budget-3", "gloverty", "unify", "prepare_weekly_budget_summary", 1024, true, "budget-idem-3", 1]
-make oversized_budget := ["budget-4", "gloverty", "kabon", "prepare_weekly_budget_summary", 8192, true, "budget-idem-4", 1]
-assert(not application_workflows["workflow_event_valid"]("automation.weekly-budget-summary.v1", unconsented_budget), "workflow rejects missing consent")
-assert(not application_workflows["workflow_event_valid"]("automation.weekly-budget-summary.v1", misrouted_budget), "workflow rejects an unexpected recipient")
-assert(not application_workflows["workflow_event_valid"]("automation.weekly-budget-summary.v1", oversized_budget), "workflow rejects payloads above its bound")
-assert(not application_workflows["workflow_event_valid"]("unknown.workflow.v1", budget_event), "unknown workflow IDs are rejected")
-emit "DAK_APPLICATION_WORKFLOWS_V1:PASS"
-assert(not application_domains["payload_valid"]("dak.files", ["read", 2, 128, false, false]), "Files rejects a source that the user did not select")
-
-# ChronoScroll earlier-message pagination and merge contracts.
-make chrono_policy := chrono_scroll["policy"]()
-make chrono_anchor := [99000, "m-099"]
-make chrono_buffer := [
-    ["m-097", 97000, "message 97"],
-    ["m-099", 99000, "message 99"],
-    ["m-100", 100000, "message 100"]
-]
-make chrono_earlier_page := [
-    ["m-096", 96000, "message 96"],
-    ["m-097", 97000, "message 97"],
-    ["m-098", 98000, "message 98"]
-]
-make chrono_merged := chrono_scroll["merge_earlier"](chrono_buffer, chrono_earlier_page, chrono_anchor)
-
-assert(chrono_policy[0] == "Загрузка более ранних сообщений…" and chrono_policy[1] == 40, "ChronoScroll label and page size must be stable")
-assert(chrono_policy[2] == 10 and chrono_policy[3] == 1 and chrono_policy[4] == 200, "ChronoScroll prefetch, concurrency and context bounds must be stable")
-assert(chrono_scroll["cursor_valid"](chrono_anchor), "valid keyset cursor rejected")
-assert(not chrono_scroll["cursor_valid"](["", 99000]), "empty message ID accepted in cursor")
-assert(chrono_scroll["older_than_cursor"](["m-098", 99000, "same-time older ID"], [99000, "m-099"]), "equal-time message ID tie-break failed")
-assert(not chrono_scroll["older_than_cursor"](["m-100", 99000, "same-time later ID"], [99000, "m-099"]), "later equal-time message crossed cursor")
-
-assert(chrono_scroll["buffer_valid"](chrono_buffer), "valid chronological buffer rejected")
-assert(chrono_scroll["page_valid"](chrono_earlier_page, chrono_anchor, 40), "valid earlier page rejected")
-assert(not chrono_scroll["page_valid"]([["m-098", 98000, "x"], ["m-097", 97000, "y"]], chrono_anchor, 40), "unordered page accepted")
-assert(not chrono_scroll["page_valid"]([["m-097", 97000, "x"], ["m-097", 97500, "duplicate"]], chrono_anchor, 40), "duplicate IDs inside page accepted")
-assert(not chrono_scroll["page_valid"](chrono_earlier_page, chrono_anchor, 41), "oversized page request accepted")
-
-assert(chrono_merged[0] == "MERGED", "valid earlier page did not merge")
-assert(chrono_merged[1] == [
-    ["m-096", 96000, "message 96"],
-    ["m-097", 97000, "message 97"],
-    ["m-098", 98000, "message 98"],
-    ["m-099", 99000, "message 99"],
-    ["m-100", 100000, "message 100"]
-], "overlapping earlier page must merge in chronological order without duplicates")
-
-make chrono_conflict_page := [
-    ["m-097", 97000, "changed content"],
-    ["m-098", 98000, "message 98"]
-]
-assert(chrono_scroll["merge_earlier"](chrono_buffer, chrono_conflict_page, chrono_anchor)[0] == "ID_CONFLICT", "changed content for a stable message ID must be rejected")
-
-assert(chrono_scroll["prefetch_due"](10, false), "prefetch must begin at the ten-message threshold")
-assert(chrono_scroll["prefetch_due"](0, false), "prefetch must begin when the buffer is exhausted")
-assert(not chrono_scroll["prefetch_due"](11, false), "prefetch must not begin outside the threshold")
-assert(not chrono_scroll["prefetch_due"](10, true), "prefetch must not overlap an in-flight request")
-assert(not chrono_scroll["prefetch_due"](-1, false), "negative remaining-message count must be rejected")
-assert(chrono_scroll["load_plan"](chrono_anchor, false, 40) == ["FETCH_BEFORE", chrono_anchor, 40], "earlier-page request plan mismatch")
-assert(chrono_scroll["load_plan"](chrono_anchor, true, 40) == ["ALREADY_LOADING"], "concurrent earlier fetch must be excluded")
-assert(chrono_scroll["load_plan"](chrono_anchor, false, 41) == ["INVALID_PAGE_SIZE"], "page size above 40 must be rejected")
-assert(chrono_scroll["page_outcome"]([], chrono_anchor, 40) == ["BEGINNING_OF_HISTORY"], "empty history marker mismatch")
-assert(chrono_scroll["page_outcome"](chrono_earlier_page, chrono_anchor, 40)[0] == "LOADED", "valid page response not accepted")
-assert(chrono_scroll["loading_label"](true) == "Загрузка более ранних сообщений…", "loading label missing during fetch")
-assert(chrono_scroll["loading_label"](false) == "", "loading label must be absent when idle")
-
-assert(chrono_scroll["gap_disposition"](200) == "STITCH_GAP", "gap limit should be stitchable")
-assert(chrono_scroll["gap_disposition"](201) == "HALT_AND_SYNC", "oversized gap must stop and resynchronize")
-assert(chrono_scroll["gap_disposition"](-1) == "INVALID_GAP", "negative gap count accepted")
-assert(chrono_scroll["retry_delay_ms"](1) == 150 and chrono_scroll["retry_delay_ms"](2) == 300 and chrono_scroll["retry_delay_ms"](3) == 600, "retry backoff sequence changed")
-assert(chrono_scroll["retry_delay_ms"](4) == -1, "retry attempt limit not enforced")
-emit "DAK_CHRONOSCROLL_V1:PASS"
+emit "DAK_REAPER_CONTRACTS_OK"

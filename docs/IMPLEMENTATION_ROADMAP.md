@@ -1,14 +1,14 @@
-# DuckOS native implementation roadmap
+# DAK native implementation roadmap
 
 **Reviewed:** 2026-11-25  
-**Product:** DuckOS operating-system foundation; Mora has a browser reference preview and a host-native Qt 6 Widgets desktop application.  
+**Product:** DAK operating-system foundation; Mora has a browser reference preview and a host-native Qt 6 Widgets desktop application.  
 **Source of truth:** native source, Reaper contracts, tests, CMake targets, CI and the versioned system-capability profile.
 
 ## Product maturity contract
 
-DuckOS currently combines three distinct surfaces. They must never be conflated:
+DAK currently combines three distinct surfaces. They must never be conflated:
 
-1. **Mora host surfaces:** a Qt 6 Widgets host-native application plus a retained browser reference preview. The native app uses host OS top-level windows but cannot enforce DuckOS kernel privileges or start DuckOS processes.
+1. **Mora host surfaces:** a Qt 6 Widgets host-native application plus a retained browser reference preview. The native app uses host OS top-level windows but cannot enforce DAK kernel privileges or start DAK processes.
 2. **Reaper reference contracts:** executable policy models for boot sequencing, memory arithmetic, scheduling decisions, IPC admission, capabilities, service restart and telemetry classification. Passing these tests proves policy behavior on the Reaper reference runtime only.
 3. **Native foundation:** a host-buildable C11 boot-handoff validation library plus an experimental x86_64 freestanding Stage 1 kernel and reproducible Limine BIOS/UEFI ISO pipeline. The Stage 1 target is not yet a process runtime, scheduler, driver stack or bootable desktop OS.
 
@@ -33,7 +33,7 @@ DuckOS consumes the canonical seven-category taxonomy owned by Reaper: `kernel-r
 | Boot handoff | Versioned Boot Info v1, Limine BIOS/UEFI handoff and native kernel entry | Limine is a pinned third-party bootloader; no in-house UEFI loader or Secure Boot policy |
 | Validation and early memory | Boot Info and memory-map validation; bounded single-core 4 KiB physical-frame extent allocator with contiguous alignment, release, coalescing and HHDM allocate/free/reuse smoke test | Page tables, heap, SMP locking, reclaim and virtual-memory manager remain pending |
 | Reaper contracts | Boot phases, resource budgets, scheduling/IPC policies, capabilities and service restart decisions | Reference-runtime policy, not kernel enforcement |
-| Mora | Qt 6 Widgets host-native shell, local app catalogue, native host windows and a retained browser reference preview | Not yet a kernel-launched DuckOS desktop or privileged shell |
+| Mora | Qt 6 Widgets host-native shell, local app catalogue, native host windows and a retained browser reference preview | Not yet a kernel-launched DAK desktop or privileged shell |
 | Release tooling | Deterministic component archive, SHA-256 inventory, optional Ed25519 manifest signature, non-destructive deployment planning and an experimental x86_64 Stage 1 ISO pipeline | No disk installer, production image, verified boot chain or supported hardware matrix |
 
 ## Nobara-informed experience extension (clean-room)
@@ -72,7 +72,7 @@ The Reaper reference contracts define a future update transaction order (kernel,
 - The Limine loader remains an attributed, pinned third-party component; this milestone does not implement an in-house UEFI application or bootloader.
 - Secure Boot signing/enrolment, verified boot policy, AP startup and other firmware services remain separate future work.
 
-**Stage-1 boot evidence: passed.** The freestanding kernel and ISO build, host Boot Info and frame-allocator CTests, ISO checksum, and pinned QEMU BIOS plus OVMF UEFI runs all succeeded. Both serial logs contain `DUCKOS_BOOT_OK stage=1`; see [verified workflow run](https://github.com/Ivan-VHS/DuckOS/actions/runs/45527148367). The wider D1 milestone remains partial until reusable memory management, page tables, interrupt/timer setup and a supported freestanding Reaper target are implemented and verified.
+**Stage-1 boot evidence: passed.** The freestanding kernel and ISO build, host Boot Info and frame-allocator CTests, ISO checksum, and pinned QEMU BIOS plus OVMF UEFI runs all succeeded. Both serial logs contain `DAK_BOOT_OK stage=1`; see [verified workflow run](https://github.com/Ivan-VHS/DAK/actions/runs/45527148367). The wider D1 milestone remains partial until reusable memory management, page tables, interrupt/timer setup and a supported freestanding Reaper target are implemented and verified.
 
 ### D2 — Physical memory and virtual address spaces
 
@@ -148,16 +148,16 @@ The Reaper reference contracts define a future update transaction order (kernel,
 
 ### D8 — Native desktop, input, graphics and audio
 
-**Status: Planned for the DuckOS kernel session. A separate host-native Qt 6 Widgets Mora application now exists; its build gate is pending CI evidence.**
+**Status: Planned for the DAK kernel session. A separate host-native Qt 6 Widgets Mora application now exists; its build gate is pending CI evidence.**
 
 - Keep the host-native Mora application as a separate delivery surface while the kernel session is unavailable. It uses host OS top-level windows and must not be packaged or described as a kernel service.
 - Preserve the Figma composition: compact system top bar, left navigation rail, black radial/folded workspace, restrained yellow selection, application catalogue and bottom dock. Application windows remain independently movable and focusable host windows.
-- Do not route shell launch actions through manifest command strings. A later DuckOS launcher must resolve installed trusted binaries and obtain capabilities through the native broker.
+- Do not route shell launch actions through manifest command strings. A later DAK launcher must resolve installed trusted binaries and obtain capabilities through the native broker.
 - Choose a native display and windowing architecture for the initial hardware target.
 - Implement graphics buffer ownership, input event routing, focus, accessibility and display-mode failure recovery.
 - Add font shaping and text input only with a defined Unicode and fallback policy.
 - Treat audio engine/device scheduling as a separate bounded subsystem.
-- Apply [DuckOS interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) to Mora and native apps: keyboard-complete primary workflows, visible focus, semantic accessibility tree, text scaling, reduced motion, recoverable dialogs, saved workspace geometry and safe display migration.
+- Apply [DAK interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) to Mora and native apps: keyboard-complete primary workflows, visible focus, semantic accessibility tree, text scaling, reduced motion, recoverable dialogs, saved workspace geometry and safe display migration.
 - Keep the Mora visual system as a design reference, not as proof of compositor or GPU implementation.
 
 **Host-shell exit evidence:** Qt 6 C++20 Linux and Windows builds, native catalog validation, offscreen UI smoke test, no WebEngine/WebView dependency, QProcess argv/path policy and portable Windows bundle. This does not satisfy the kernel-desktop exit gate until D2-D7 provide a real userspace runtime.
@@ -166,20 +166,20 @@ The Reaper reference contracts define a future update transaction order (kernel,
 
 **Status: Partial — experimental x86_64 hybrid ISO build and emulator boot gate; installer and production qualification remain planned.**
 
-- Build a reproducible x86_64 BIOS/UEFI Stage 1 ISO from the pinned Limine bootloader, DuckOS ELF entry and explicit boot configuration; attach a SHA-256 sidecar.
+- Build a reproducible x86_64 BIOS/UEFI Stage 1 ISO from the pinned Limine bootloader, DAK ELF entry and explicit boot configuration; attach a SHA-256 sidecar.
 - Boot-test the image in QEMU BIOS and OVMF UEFI in CI, retaining serial logs and the ISO artifact.
 - Add a native installer, disk writes and USB provisioning only behind explicit operator approval and destructive-operation preview.
 - Add verified boot only after signing identity, key custody, revocation and recovery policy are implemented.
 - Implement A/B slot update, boot-success confirmation and recovery only after filesystem and boot stages are qualified.
 - Keep cloud targets out of the release matrix until a real format conversion and target boot test exist.
 
-**Stage-1 image exit evidence: passed.** A reproducible ISO, SHA-256 verification, BIOS and UEFI emulator boot, and QEMU serial logs are published in the [verified Stage 1 workflow run](https://github.com/Ivan-VHS/DuckOS/actions/runs/45527148367). Production release additionally requires USB/installer qualification, a supported hardware matrix, verified signing policy, installation rollback and recovery drill.
+**Stage-1 image exit evidence: passed.** A reproducible ISO, SHA-256 verification, BIOS and UEFI emulator boot, and QEMU serial logs are published in the [verified Stage 1 workflow run](https://github.com/Ivan-VHS/DAK/actions/runs/45527148367). Production release additionally requires USB/installer qualification, a supported hardware matrix, verified signing policy, installation rollback and recovery drill.
 
 ### D10 — BAV malware inspection and policy service
 
 **Status: Planned; the .bav v1 bundle contract and JSON Schema are specified only.**
 
-- Reserve the .bav extension exclusively for Beelzebub AV signed declarative security bundles. The earlier OS(2).txt buffer-allocation proposal must use the distinct .bufspec extension; update Reaper's registry only in a separate reviewed change. Reaper's existing duckos.bav.defense-context.v1 identifier and defense-context.v1.tsv file are a metadata vocabulary, not .bav bundle files.
+- Reserve the .bav extension exclusively for Beelzebub AV signed declarative security bundles. The earlier OS(2).txt buffer-allocation proposal must use the distinct .bufspec extension; update Reaper's registry only in a separate reviewed change. Reaper's existing dak.bav.defense-context.v1 identifier and defense-context.v1.tsv file are a metadata vocabulary, not .bav bundle files.
 - Preserve Reaper's existing Beelzebul 66-rule read-only repository scanner as a separate developer/supply-chain assurance tool. Its report must not be represented as a host endpoint scan. Sensitive-context tags from the TSV taxonomy must never affect malware verdicts or privileged response actions.
 - Implement a trust verifier using a device-owner-controlled trust root, Ed25519 signatures over RFC 8785 canonical JSON, signer revocation, expiry checks and monotonic per-publisher/channel sequence tracking.
 - Implement a read-only user-space scan worker with bounded file sizes, parse depth, archive expansion, time, memory and concurrency. Treat unsupported or incomplete inspection as unknown, never as clean.
@@ -206,27 +206,8 @@ Every native stage must have:
 
 ## Current non-goals
 
-A hosted web service, remote orchestration control plane, automatic driver installation, arbitrary shell execution, unattended destructive disk writes and unsupported cloud deployment are not implied by the current DuckOS product. Add them only through an explicit product decision, threat model, owner and acceptance plan.
+A hosted web service, remote orchestration control plane, automatic driver installation, arbitrary shell execution, unattended destructive disk writes and unsupported cloud deployment are not implied by the current DAK product. Add them only through an explicit product decision, threat model, owner and acceptance plan.
 
 ## Release rule
 
-Do not claim DuckOS is a complete or usable desktop operating system until D1 through D9 prerequisites for the declared target have passed their target-specific acceptance gates. The x86_64 Stage 1 image now boots in QEMU BIOS and UEFI, but it halts after validated Boot Info v1 handoff and does not yet run a scheduler, processes, services or Mora.
-
-
-## D11 — Reaper-VHS GPU subsystem
-
-**Status: Partial — R0–R10 Reaper-language contracts and regression suite added; native device operations remain planned.**
-
-1. **R0 — GPU ABI:** versioned v1.0 descriptor and status contract. Keep field widths, units, ownership and maturity semantics stable.
-2. **R1 — PCI/PCIe discovery:** validate device identity and BAR descriptions in Reaper; add native PCI config-space enumeration, BAR sizing and device adapter binding.
-3. **R2 — GPU memory:** validate GPUVA/backing ranges, page alignment, permissions and VRAM budgets; then integrate physical allocation, GPU page tables and invalidation.
-4. **R3 — DMA/IOMMU:** validate DMA mappings and isolated-domain admission; then implement mapping, cache maintenance, IOTLB invalidation and teardown in trusted kernel/driver code.
-5. **R4 — GPU context/GPUVM:** bind contexts to process, domain and grants; then implement real contexts, page tables, queues and fences.
-6. **R5 — residency:** determine safe eviction/migration candidates; then implement VRAM/RAM transfers, pinning and scheduling.
-7. **R6 — VHS-Codec:** validate codec metadata, savings thresholds and decompression bounds; then add measured byte codecs and texture-format-specific paths.
-8. **R7 — HyperSwap:** admit oversubscription only with fault/replay support, backing and transfer budget; then qualify page-fault replay and fault recovery per GPU family.
-9. **R8 — telemetry/governor:** validate samples and choose bounded actions below a tested clock ceiling; then add sensors and vendor power adapters. Voltage increases are excluded from v1.
-10. **R9 — Security Guard:** validate owner/domain/capability, immutable dedup and recovery preconditions; then enforce them at kernel and IOMMU boundaries.
-11. **R10 — Dashboard:** validate truthful snapshots and alerts; then add live telemetry collection, persistent history and native UI.
-
-**Reaper verification:** `core_mvp_tests.rpr` contains R0–R10 assertions and is run by the existing CI through tree-walk and VM engines. This proves Reaper contract behavior only. Hardware milestones require native source, negative tests, emulator or hardware-in-the-loop evidence and an explicit supported-device matrix. See [Reaper-VHS GPU subsystem v1](REAPER_VHS_GPU_V1.md).
+Do not claim DAK is a complete or usable desktop operating system until D1 through D9 prerequisites for the declared target have passed their target-specific acceptance gates. The x86_64 Stage 1 image now boots in QEMU BIOS and UEFI, but it halts after validated Boot Info v1 handoff and does not yet run a scheduler, processes, services or Mora.

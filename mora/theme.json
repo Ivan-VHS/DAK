@@ -1,7 +1,7 @@
 {
   "schema": "mora.theme.v1",
-  "name": "DAK Imperial Noir & Glass",
-  "version": 4,
+  "name": "DAK Black White Yellow",
+  "version": 2,
   "palettes": {
     "duck": {
       "page": "#050505",

@@ -2,7 +2,7 @@
 
 [Project README](../README.md) · [Documentation index](README.md) · [Project overview](clusters/project-overview.md)
 
-This page is the canonical map of the documentation library present on the reviewed branch. The catalog is generated from the repository tree so that a new or existing Markdown page has a direct navigation path. Technical truth remains with source, tests, schemas, build manifests and the implementation ledger.
+This map is the canonical navigation graph for DAK. It describes the documentation currently present in the repository and keeps browser prototypes, product specifications and native OS work at separate maturity levels.
 
 ## Entry points and authority
 
@@ -43,7 +43,7 @@ Every Markdown page currently under `docs/` is listed below. Nested directories 
 
 - [CORE MVP V1](CORE_MVP_V1.md)
 
-### D
+DAK may link to specialist repositories, but a link is not evidence of shared source, ABI compatibility, native launchability or feature parity. Cross-repository integration must name the interface, version and verification evidence.
 
 - [DAK DESKTOP](DAK_DESKTOP.md)
 - [DEFENSIVE SECURITY DOCTRINE](DEFENSIVE_SECURITY_DOCTRINE.md)

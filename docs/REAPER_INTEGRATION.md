@@ -1,33 +1,37 @@
 # Native Reaper integration
 
-**Project:** DuckOS  
+**Project:** DAK  
 **Specialist runtime:** Reaper  
 **Maintainer:** Ivan-VHS  
 **Status:** implemented user-space launcher, static-check bridge, native AOT build command and boot-contract parity gate
 
 ## Ownership and architecture
 
-DuckOS keeps Reaper as an independently versioned language and toolchain source at `projects/reaper`. The native Duck Desktop and CLI integrations invoke Reaper through an explicit process boundary:
+DAK treats Reaper as its canonical systems-language and policy implementation while keeping the two repositories independently versioned. The Reaper source remains the pinned Git submodule at `projects/reaper`; the federation registry records the reviewed integration commit and the native-workbench status.
+
+The integration is intentionally a process boundary:
 
 ```text
-Duck Desktop / duckos CLI
-          |
-          v
-  ReaperWorkbench
-          |
-  fixed argument vector
-  shell=False, bounded timeout
-          |
-          v
-  projects/reaper
-  ├── reference runtime and static checker
-  ├── experimental scalar C17 AOT backend
-  └── DuckOS boot-info v1 source target
+Duck Desktop native window / dak CLI
+                 |
+                 v
+       dak.desktop.reaper
+       ReaperWorkbench
+                 |
+       explicit argument vector
+       shell=False, bounded timeout
+                 |
+                 v
+      projects/reaper Python package
+       ├── Reaper CLI / static checker
+       └── Reaper Studio (separate process)
 ```
 
-DuckOS does not import Reaper's interpreter, AST or Python modules into the OS process. Reaper owns its grammar, reference semantics and compiler diagnostics. DuckOS owns the native launch surface, the bounded process bridge and the boot ABI implementation.
+DAK does not import the Reaper interpreter, AST or Python modules into its own process. Reaper owns its language grammar, runtime, compiler and diagnostics. DAK provides discovery, native UI entry points and a bounded host process bridge.
 
-## Initialize the pinned source
+## Initialize the source checkout
+
+From an existing DAK clone:
 
 ```sh
 git submodule update --init projects/reaper
@@ -35,17 +39,35 @@ python -m pip install -e .
 duckos reaper status
 ```
 
-The Reaper submodule is pinned to an exact reviewed commit in `federation/repositories.v1.json`. A source checkout is not automatically built, trusted as a kernel module, or launched.
+The DAK package installs the `dak` command. The Reaper submodule is an independent Python project and keeps its own editable install and dependency contract.
 
-The native Duck Desktop **Reaper** tab and the `duckos reaper` command share the same `ReaperWorkbench` adapter.
+When the source checkout is outside the standard `projects/reaper` location, set `DAK_REAPER_ROOT` to its absolute path or pass `--root` to the CLI.
+
+## Native shell entry points
+
+Open the native Duck Desktop window:
 
 ```sh
-duckos reaper status
-duckos reaper studio
-duckos reaper check ./examples/program.rpr
-duckos reaper typecheck ./examples/program.rpr
-duckos reaper build ./examples/native_program.rpr --output ./build/native_program
-duckos reaper target-check
+dak desktop gui
+```
+
+The **Reaper** tab offers:
+
+- checkout discovery and an evidence-based capability summary;
+- opening the Reaper Studio desktop application as a separate process;
+- selecting a local `.rpr` or `.most` file;
+- running the normal parser and static-check command;
+- running focused type diagnostics when the selected Reaper checkout contains that capability.
+
+The panel's source-check operations run on a worker thread, so a large local source file does not block the native window. The result is returned to the UI as bounded text/JSON diagnostics.
+
+## Command shell
+
+```sh
+dak reaper status
+dak reaper studio
+dak reaper check ./examples/program.rpr
+dak reaper typecheck ./examples/program.rpr
 ```
 
 - `check` invokes the static parser/type-check path; it does not execute the selected program.
@@ -68,9 +90,8 @@ The DuckOS native CMake test adds a small C fixture runner linked to `duckos_boo
 Run the complete native contract check after initializing the Reaper submodule:
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
+dak reaper --root /path/to/Reaper status
+dak reaper --root /path/to/Reaper check ./program.rpr
 ```
 
 Or run the bridge directly after building the conformance harness:
@@ -83,14 +104,16 @@ python tools/check_reaper_boot_contract.py \
 
 ## Process and trust boundaries
 
-- Every Reaper process is started with a fixed argument vector and `shell=False`.
-- Commands have bounded execution time and captured output; source paths must be existing regular `.rpr` or `.most` files.
-- Native AOT builds write only to the explicit output path and do not execute the result.
-- The fixed boot-contract conformance program uses only scalar arithmetic and standard output; it has no file, network, FFI, process or hardware effects.
-- DuckOS does not grant Reaper kernel access, device access, administrator rights, driver installation or ambient FFI.
-- The C boot-info contract remains the kernel-facing implementation.
+- Every process is started with a fixed argument list and `shell=False`.
+- The Reaper checkout is discovered from the DAK submodule path, `DAK_REAPER_ROOT`, an explicit `--root`, or the current working directory.
+- A selected source must be an existing regular `.rpr` or `.most` file. Symbolic-link sources are rejected by the bridge.
+- Check and typecheck are static operations; they do not execute the selected source program.
+- Check commands have a 30-second timeout and captured output is limited to one million characters per stream.
+- Opening Reaper Studio starts a separate user-space process. Studio's own Run/Debug actions remain explicit user actions.
+- DAK does not silently grant Reaper FFI, device access, administrator rights, driver installation, kernel access or filesystem-wide permissions.
+- The browser-based Mora shell is not used as a host-process launcher. The actual launch path is the native Duck Desktop panel or the `dak reaper` command.
 
-## Current migration boundary
+This is a native user-space integration surface, not a claim that the DAK kernel has already implemented process isolation, a privileged application broker or a hardware compositor.
 
 The current Reaper AOT backend emits hosted C17 for a limited scalar language subset. It does not yet emit freestanding object files, define a bootloader calling convention, link a kernel image, provide records or general collections, implement complete unsigned integer types, or cover arbitrary memory-map arrays in the source-level fixture validator. The Reaper model currently covers two memory regions; DuckOS C remains authoritative for maps of up to 256 entries.
 

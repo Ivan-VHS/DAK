@@ -108,7 +108,7 @@ let toastTimeout = null;
 let preferences = loadPreferences();
 let pendingIntentPlan = null;
 
-const LOCALE_KEY = "duckos.mora.locale.v1";
+const LOCALE_KEY = "dak.mora.locale.v1";
 const LOCALE_TEXT = {
   "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"34 ПРИЛОЖЕНИЯ И ИНСТРУМЕНТА", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
   "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"34 个应用与工具", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
@@ -360,7 +360,7 @@ function updateWorkspacePanel() {
 }
 
 
-const EXTENSION_STORAGE_PREFIX = "duckos.mora.extension.";
+const EXTENSION_STORAGE_PREFIX = "dak.mora.extension.";
 const EXTENSION_APP_IDS = new Set([
   "orriganize", "olaab", "love-il", "poi", "poi-2", "po-2", "gamecharager"
 ]);
@@ -435,7 +435,7 @@ function extensionPanelMarkup(appId) {
   switch (appId) {
     case "sestem":
       return '<p class="window-kicker">SESTEM · ОБЗОР СИСТЕМЫ</p><h2 class="window-heading">Состояние DAK</h2>' +
-        '<div class="extension-status-grid"><div class="extension-status-card"><strong>DAK Desktop</strong><span>Браузерная оболочка · активна</span></div>' +
+        '<div class="extension-status-grid"><div class="extension-status-card"><strong>Mora Desktop</strong><span>Браузерная оболочка · активна</span></div>' +
         '<div class="extension-status-card"><strong>Контракты ядра</strong><span>Reaper reference runtime · проверяемая политика</span></div>' +
         '<div class="extension-status-card"><strong>DuckBridge</strong><span>Инспекция и планы запуска · без выполнения</span></div>' +
         '<div class="extension-status-card"><strong>Native boot</strong><span>Нативный загрузочный образ ещё не готов</span></div></div>' +
@@ -443,11 +443,11 @@ function extensionPanelMarkup(appId) {
         '<p class="window-copy">Панель показывает подтверждённую зрелость компонентов. Она не читает аппаратные датчики и не выдаёт статус оболочки за состояние ядра.</p>';
     case "setupup": {
       let complete = false;
-      try { complete = Boolean(localStorage.getItem("duckos.mora.setupup.v1")); } catch {}
+      try { complete = Boolean(localStorage.getItem("dak.mora.setupup.v1")); } catch {}
       return '<p class="window-kicker">SETUPUP · МАСТЕР MORA</p><h2 class="window-heading">Настройте рабочее пространство</h2>' +
         '<p class="window-copy">Отметьте завершение локальной настройки. Установка ОС, разметка диска и настройка загрузчика здесь не выполняются.</p>' +
         '<div class="setting-block"><strong>Цветовая схема</strong><span>Единая палитра DAK: чёрный, белый и жёлтый.</span></div><div class="approval-actions"><button class="action-button" data-action="setup-complete">Завершить настройку</button></div>' +
-        '<p class="extension-status" data-setup-status>' + (complete ? 'Первичная настройка DAK уже завершена.' : 'Настройка ещё не завершена.') + '</p>';
+        '<p class="extension-status" data-setup-status>' + (complete ? 'Первичная настройка Mora уже завершена.' : 'Настройка ещё не завершена.') + '</p>';
     }
     case "orriganize":
       return localCollectionPanel("orriganize","ORRIGANIZE · ПОРЯДОК ДЕЛ","Проекты и задачи","Собирайте рабочие пункты и идеи в локальном списке. Gloverty остаётся отдельным центром автоматизаций; системное расписание и синхронизация не подключены.","Новая задача или проект","Добавить пункт");
@@ -460,58 +460,17 @@ function extensionPanelMarkup(appId) {
     case "olaab":
       return localCollectionPanel("olaab","OLAAB · МЕДИАТЕКА","Подборки и медиатеги","Создавайте названия альбомов и подборок. Здесь сохраняются текстовые ссылки и метки, а не сами медиафайлы.","Название альбома или подборки","Новая подборка");
     case "concrete-thump": {
-      const profile = loadConcreteThumpProfile();
-      const sourceOption = (id) =>
-        '<label class="ritual-source"><input type="checkbox" data-chant-source value="' + id + '"' +
-        (profile.chantSources.includes(id) ? ' checked' : '') + '>' + CHANT_SOURCE_LABELS[id] + '</label>';
-      return '<div class="concrete-thump-panel">' +
-        '<p class="window-kicker">CONCRETE THUMP · RITUAL TRAP LAB</p>' +
-        '<h2 class="window-heading">Восточнославянский ритуальный Trap</h2>' +
-        '<p class="window-copy">Тяжёлый современный Trap · 160 BPM · православные хоровые распевы и восточнославянские обрядовые песни. Источники остаются отдельными культурными слоями.</p>' +
-        '<section class="concrete-thump-section"><h3>Вокальная традиция</h3>' +
-        '<label class="concrete-control-label" for="ritual-tradition">Основа аранжировки</label>' +
-        '<select id="ritual-tradition" data-ritual-control="tradition">' +
-        '<option value="layered"' + (profile.vocalTradition === "layered" ? ' selected' : '') + '>Смешанная аранжировка · традиции раздельны</option>' +
-        '<option value="orthodox-liturgical"' + (profile.vocalTradition === "orthodox-liturgical" ? ' selected' : '') + '>Православный литургический хор</option>' +
-        '<option value="east-slavic-folk"' + (profile.vocalTradition === "east-slavic-folk" ? ' selected' : '') + '>Восточнославянские народные и сезонные песни</option>' +
-        '</select>' +
-        '<div class="ritual-source-groups"><div><strong>Церковные распевы</strong>' +
-        sourceOption("znamenny") + sourceOption("byzantine-slavic") + '</div>' +
-        '<div><strong>Календарные и сезонные песни</strong>' +
-        sourceOption("kolyadky") + sourceOption("vesnyanky") + sourceOption("kupala") + sourceOption("harvest") + '</div>' +
-        '<div><strong>Обрядовый фольклор</strong>' +
-        sourceOption("wedding") + sourceOption("funeral") + '</div></div>' +
-        '<label class="concrete-control-label" for="sample-treatment">Обработка хора</label>' +
-        '<select id="sample-treatment" data-ritual-control="treatment">' +
-        '<option value="chopped-call-response"' + (profile.sampleTreatment === "chopped-call-response" ? ' selected' : '') + '>Ритмическая нарезка и call-and-response</option>' +
-        '<option value="long-choir-beds"' + (profile.sampleTreatment === "long-choir-beds" ? ' selected' : '') + '>Длинные хоровые подложки и отдельные chops</option>' +
-        '<option value="granular-fragments"' + (profile.sampleTreatment === "granular-fragments" ? ' selected' : '') + '>Короткие гранулярные вокальные фрагменты</option>' +
-        '</select></section>' +
-        '<section class="concrete-thump-section"><h3>Ритмика</h3>' +
-        '<div class="extension-range-row"><div class="extension-range-heading"><label for="beat-bpm">Темп</label><output data-beat-value="bpm">' + profile.bpm + ' BPM</output></div>' +
-        '<input id="beat-bpm" type="range" min="40" max="240" value="' + profile.bpm + '" data-beat-range="bpm"></div>' +
-        '<div class="extension-range-row"><div class="extension-range-heading"><label for="beat-swing">MPC swing</label><output data-beat-value="swing">' + profile.swing + '%</output></div>' +
-        '<input id="beat-swing" type="range" min="50" max="75" value="' + profile.swing + '" data-beat-range="swing"></div>' +
-        '<p class="window-copy">Тяжёлый низ, жёсткий kick/snare, дробные hi-hat rolls, triplet bursts, синкопы и динамические паузы.</p>' +
-        '<div class="concrete-sequencer"><h3>Секвенсор · 16 шагов</h3>' + concreteSequenceMarkup(profile) + '</div>' +
-        '<div class="concrete-playback-actions">' +
-        '<button class="action-button" data-action="play-beat">Прослушать 4 такта</button>' +
-        '<button class="subtle-button" data-action="stop-beat" disabled>Остановить</button>' +
-        '<button class="subtle-button" data-action="export-beat-wav">Рендер WAV</button>' +
-        '</div>' +
-        '<p class="window-copy">Секвенсор синтезирует kick, snare, hi-hat и 808 в браузере. Хоровая дорожка режет выбранную запись на фрагменты; для работы нужен хотя бы один импортированный файл.</p>' +
-        '</section>' +
-        '<section class="concrete-thump-section"><h3>Локальные хоровые сэмплы</h3>' +
-        '<p class="window-copy">Импортируйте собственные, лицензированные или общественно-доступные записи. Предпрослушивание выполняется в браузере; файлы не отправляются в сеть.</p>' +
-        '<label class="file-picker">Добавить аудиофайлы<input type="file" data-choir-samples multiple accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a,.aac,.aiff,.opus,.webm"></label>' +
-        '<label class="concrete-control-label" for="choir-playback-source">Хоровой источник для секвенсора</label>' +
-        '<select id="choir-playback-source" data-choir-playback-source><option value="">Нет сэмпла</option></select>' +
-        '<ul class="concrete-sample-list" data-choir-sample-list aria-live="polite"></ul>' +
-        '<div class="approval-actions"><button class="subtle-button" data-action="clear-choir-samples">Очистить список</button></div>' +
-        '</section>' +
-        '<section class="concrete-thump-section"><h3>Промпт производства</h3>' +
-        '<textarea class="concrete-prompt" data-concrete-prompt rows="5" readonly aria-label="Сформированный промпт до 500 символов"></textarea>' +
-        '<div class="concrete-export-actions">' +
+      let bpm = 150, swing = 57;
+      try {
+        const saved = JSON.parse(localStorage.getItem("dak.mora.concrete-thump.v1") || "null");
+        if (saved && Number.isInteger(saved.bpm) && saved.bpm >= 40 && saved.bpm <= 240 &&
+            Number.isInteger(saved.swing) && saved.swing >= 50 && saved.swing <= 75) ({bpm,swing} = saved);
+      } catch {}
+      return '<p class="window-kicker">CONCRETE THUMP · RHYTHM LAB</p><h2 class="window-heading">Ритмический профиль</h2>' +
+        '<div class="extension-range-row"><div class="extension-range-heading"><label for="beat-bpm">Темп</label><output data-beat-value="bpm">' + bpm + ' BPM</output></div>' +
+        '<input id="beat-bpm" type="range" min="40" max="240" value="' + bpm + '" data-beat-range="bpm"></div>' +
+        '<div class="extension-range-row"><div class="extension-range-heading"><label for="beat-swing">Swing</label><output data-beat-value="swing">' + swing + '%</output></div>' +
+        '<input id="beat-swing" type="range" min="50" max="75" value="' + swing + '" data-beat-range="swing"></div>' +
         '<button class="action-button" data-action="save-beat-profile">Сохранить профиль</button>' +
         '<button class="subtle-button" data-action="export-beat-profile">Экспорт JSON</button>' +
         '<button class="subtle-button" data-action="export-prompt">Экспорт промпта</button>' +
@@ -811,7 +770,7 @@ function federatedProjectPanel(projectId) {
     reaper: {
       name: "Reaper", kind: "НАТИВНЫЙ C17 TOOLCHAIN",
       summary: "Язык Reaper, компиляторная инфраструктура, CLI и FFI для пользовательских инструментов.",
-      boundary: "User-space only. Это не freestanding kernel compiler и не исполняемая часть ядра DuckOS.",
+      boundary: "User-space only. Это не freestanding kernel compiler и не исполняемая часть ядра DAK.",
       source: "../projects/reaper/README.md", license: "../projects/reaper/LICENSE",
       build: "cmake -S projects/reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON",
       test: "ctest --test-dir build/reaper --output-on-failure", command: "release/bin/reaper-c"
@@ -914,7 +873,7 @@ function panelMarkup(appId) {
         '<div class="setting-block"><strong>Обратимый игровой сеанс</strong><span>Нативный OPlague после подтверждения временно включает штатный план питания Windows и восстанавливает прежний, если он не менялся извне.</span></div>' +
         '<div class="setting-block"><strong>Телеметрия и стабильность</strong><span>NVIDIA nvidia-smi: температура, загрузка, VRAM, мощность и частоты; Windows WHEA/Display 4101; CSV frametime, средний FPS, 1%/0.1% low и p99.</span></div>' +
         '<div class="setting-block"><strong>Проверенные профили</strong><span>Локальный кэш только подтверждённых профилей по точной связке «игра + железо + версия драйвера». Деградация бенчмарка вызывает guarded restore плана питания.</span></div>' +
-        '<div class="system-notice warning"><span class="notice-dot"></span><span>Прямой доступ DAK к PCI/GPU, установке драйверов, реестру, BIOS, IRQ/MSI, службам и сетевому стеку не включён. Нативный IPC DAK пока описан контрактом, но не реализован.</span></div>' +
+        '<div class="system-notice warning"><span class="notice-dot"></span><span>Прямой доступ Mora к PCI/GPU, установке драйверов, реестру, BIOS, IRQ/MSI, службам и сетевому стеку не включён. Нативный IPC DAK пока описан контрактом, но не реализован.</span></div>' +
         '<div class="approval-actions">' +
         '<a class="action-button" href="https://github.com/Ivan-VHS/OPlague" target="_blank" rel="noopener noreferrer">Открыть OPlague ↗</a>' +
         '<a class="subtle-button" href="https://github.com/Ivan-VHS/OPlague/blob/main/docs/GAMING_PERFORMANCE_WORKBENCH.md" target="_blank" rel="noopener noreferrer">Документация ↗</a>' +
@@ -923,9 +882,9 @@ function panelMarkup(appId) {
     case "desktop":
       return '<p class="window-kicker">DUCK DESKTOP · НАТИВНЫЙ ИНСТРУМЕНТ</p>' +
         '<h2 class="window-heading">Рабочее пространство под контролем</h2>' +
-        '<p class="window-copy">DAK остаётся графической оболочкой. Настоящая диагностика и управление пользовательской автозагрузкой выполняются отдельным приложением Duck Desktop на стороне DAK, а не браузерным JavaScript.</p>' +
+        '<p class="window-copy">Mora остаётся графической оболочкой. Настоящая диагностика и управление пользовательской автозагрузкой выполняются отдельным приложением Duck Desktop на стороне DAK, а не браузерным JavaScript.</p>' +
         '<div class="setting-block"><strong>Нативное приложение</strong><span>Аудит файлов, пользовательской автозагрузки и процессов.</span></div>' +
-        '<div class="setting-block"><strong>Команда запуска</strong><span>Откройте терминал установленной среды DAK и выполните: <code>duckos desktop gui</code>.</span></div>' +
+        '<div class="setting-block"><strong>Команда запуска</strong><span>Откройте терминал установленной среды DAK и выполните: <code>dak desktop gui</code>.</span></div>' +
         '<div class="setting-block"><strong>Безопасная организация</strong><span>Перенос выбранных файлов в Inbox без удаления и перезаписи; операции выполняются после подтверждения.</span></div>' +
         '<div class="setting-block"><strong>Автозагрузка</strong><span>Только текущий пользователь; отключение можно восстановить.</span></div>' +
         '<p class="window-copy">Браузерная DAK показывает только точку входа. Она не изображает системный монитор, оконный менеджер или привилегированный доступ.</p>';
@@ -959,7 +918,7 @@ function panelMarkup(appId) {
     case "updates":
       return '<p class="window-kicker">RESTORE · ВОССТАНОВЛЕНИЕ</p><h2 class="window-heading">Обновления без сюрпризов</h2>' +
         '<div class="update-state"><span class="state-mark">↶</span><div><strong>Системный updater не подключён</strong><span>Атомарные A/B-образы и откат — целевая архитектура DAK.</span></div></div>' +
-        '<div class="recovery-card"><strong>Точка восстановления DAK</strong><span data-recovery-status>' + recoveryStatus() + '</span>' +
+        '<div class="recovery-card"><strong>Точка восстановления Mora</strong><span data-recovery-status>' + recoveryStatus() + '</span>' +
         '<div class="approval-actions"><button class="action-button" data-action="save-recovery">Сохранить профиль</button>' +
         '<button class="subtle-button" data-action="restore-recovery">Восстановить</button></div></div>' +
         '<button class="wide-action" data-action="preview-update">Проверить план обновления</button>' +
@@ -967,16 +926,16 @@ function panelMarkup(appId) {
         '<p class="window-copy">Сейчас сохраняются только настройки DAK в локальном хранилище браузера — не раздел ОС, приложения или пользовательские файлы.</p>';
     case "runtime":
       return '<p class="window-kicker">BRIDGE · WINDOWS COMPATIBILITY</p><h2 class="window-heading">Совместимость Windows-приложений</h2>' +
-        '<p class="window-copy">Bridge проверяет выбранные EXE/DLL локально. В DAK доступна быстрая проверка заголовка; расширенный PE-анализ, список импортируемых DLL, профили приложений и диагностика доступны через инструменты DAK CLI.</p>' +
+        '<p class="window-copy">Bridge проверяет выбранные EXE/DLL локально. В Mora доступна быстрая проверка заголовка; расширенный PE-анализ, список импортируемых DLL, профили приложений и диагностика доступны через инструменты DAK CLI.</p>' +
         '<label class="file-picker">Проверить EXE или DLL<input type="file" data-executable-file accept=".exe,.dll"></label>' +
         '<div class="inspection-report" data-runtime-report>Файл ещё не выбран.</div>' +
-        '<div class="setting-block"><strong>Инструменты DAK</strong><span>После установки пакета duckos-build-tools в среде разработки:</span>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>duckos inspect-pe ./game.exe — заголовки PE32/PE32+, секции и импортируемые DLL</span></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>duckos prefix-create ./prefixes game --architecture x86_64 — отдельный профиль игры</span></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>duckos compat-diagnose ./game.exe --prefix ./prefixes/game — поиск отсутствующих DLL</span></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>duckos compat-plan ./game.exe --prefix ./prefixes/game — отчёт о блокерах запуска</span></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>duckos bridge runtimes — поиск Wine, Proton, CrossOver, Bottles, Box64 и QEMU без запуска этих программ</span></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>duckos bridge plan ./game.exe --purpose game --compat-data PATH — подготовка структуры команды Proton без её выполнения</span></div></div>' +
+        '<div class="setting-block"><strong>Инструменты DAK</strong><span>После установки пакета dak-build-tools в среде разработки:</span>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>dak inspect-pe ./game.exe — заголовки PE32/PE32+, секции и импортируемые DLL</span></div>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>dak prefix-create ./prefixes game --architecture x86_64 — отдельный профиль игры</span></div>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>dak compat-diagnose ./game.exe --prefix ./prefixes/game — поиск отсутствующих DLL</span></div>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>dak compat-plan ./game.exe --prefix ./prefixes/game — отчёт о блокерах запуска</span></div>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>dak bridge runtimes — поиск Wine, Proton, CrossOver, Bottles, Box64 и QEMU без запуска этих программ</span></div>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>dak bridge plan ./game.exe --purpose game --compat-data PATH — подготовка структуры команды Proton без её выполнения</span></div></div>' +
         '<div class="system-notice warning"><span class="notice-dot"></span><span>Реальный запуск EXE пока заблокирован: в DAK ещё нет NT process manager, Win32 API runtime и DirectX/Vulkan backend. Автозагрузка DLL, драйверов и обход античитов не выполняются.</span></div>' +
         '<p class="window-copy">Создание профиля пока формирует только изолированную структуру и manifest. Это фундамент совместимости, а не готовая замена Wine.</p>';
     case "workspace":
@@ -1686,9 +1645,9 @@ document.addEventListener("click", (event) => {
   if (setupComplete) {
     const status = setupComplete.closest(".app-window").querySelector("[data-setup-status]");
     try {
-      localStorage.setItem("duckos.mora.setupup.v1", new Date().toISOString());
-      if (status) status.textContent = "Настройка DAK завершена и сохранена в профиле браузера.";
-      showToast("Первичная настройка DAK завершена");
+      localStorage.setItem("dak.mora.setupup.v1", new Date().toISOString());
+      if (status) status.textContent = "Настройка Mora завершена и сохранена в профиле браузера.";
+      showToast("Первичная настройка Mora завершена");
     } catch {
       if (status) status.textContent = "Не удалось сохранить состояние настройки.";
     }
@@ -1727,13 +1686,14 @@ document.addEventListener("click", (event) => {
   const beatSave = event.target.closest('[data-action="save-beat-profile"]');
   if (beatSave) {
     const owner = beatSave.closest(".app-window");
-    const profile = collectConcreteThumpProfile(owner);
-    const status = owner.querySelector("[data-beat-status]");
-    if (saveConcreteThumpProfile(profile)) {
-      status.textContent = "Профиль " + profile.bpm + " BPM / " + profile.swing + "% и метаданные сэмплов сохранены локально.";
-      showToast("Профиль Concrete Thump сохранён");
-    } else {
-      status.textContent = "Не удалось сохранить профиль браузера.";
+    const bpm = Number(owner.querySelector('[data-beat-range="bpm"]').value);
+    const swing = Number(owner.querySelector('[data-beat-range="swing"]').value);
+    try {
+      localStorage.setItem("dak.mora.concrete-thump.v1", JSON.stringify({ bpm, swing, savedAt: new Date().toISOString() }));
+      owner.querySelector("[data-beat-status]").textContent = "Профиль " + bpm + " BPM / " + swing + "% сохранён локально.";
+      showToast("Ритмический профиль сохранён");
+    } catch {
+      owner.querySelector("[data-beat-status]").textContent = "Не удалось сохранить профиль браузера.";
     }
     return;
   }

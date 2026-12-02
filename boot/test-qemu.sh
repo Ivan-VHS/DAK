@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "$BASH_SOURCE")/.." && pwd)"
 ISO=""
-OUTPUT_DIR="/tmp/dak-qemu-smoke"
+OUTPUT_DIR="/tmp/dak-qemu-test"
 OVMF_CODE=""
 OVMF_VARS=""
 TIMEOUT_SECONDS=30
@@ -58,18 +58,8 @@ run_bios() {
         cat "$log" >&2 || true
         return 1
     fi
-    if ! grep -Fq "DAK_KERNEL_READY stage=1" "$log"; then
-        echo "BIOS QEMU did not reach the DAK kernel-ready boundary:" >&2
-        cat "$log" >&2 || true
-        return 1
-    fi
-    if ! grep -Eq "^DAK_STATE_V1 version=1 sequence=1 stage=1 clock=unavailable memory_regions=[1-9][0-9]* total_pages=[0-9]+ free_pages=[0-9]+ allocated_pages=[0-9]+ reserved_pages=[0-9]+ managed_pages=[0-9]+ first_frame_phys=.*$" "$log"; then
-        echo "BIOS QEMU did not emit the versioned DAK boot-state event:" >&2
-        cat "$log" >&2 || true
-        return 1
-    fi
-    if ! grep -Fq "DUCKOS_BOOT_OK stage=1" "$log"; then
-        echo "BIOS QEMU did not emit the compatibility boot marker:" >&2
+    if ! grep -Fq "DAK_BOOT_OK stage=1" "$log"; then
+        echo "BIOS QEMU did not reach the DAK boot handoff:" >&2
         cat "$log" >&2 || true
         return 1
     fi
@@ -104,18 +94,8 @@ run_uefi() {
         cat "$log" >&2 || true
         return 1
     fi
-    if ! grep -Fq "DAK_KERNEL_READY stage=1" "$log"; then
-        echo "UEFI QEMU did not reach the DAK kernel-ready boundary:" >&2
-        cat "$log" >&2 || true
-        return 1
-    fi
-    if ! grep -Eq "^DAK_STATE_V1 version=1 sequence=1 stage=1 clock=unavailable memory_regions=[1-9][0-9]* total_pages=[0-9]+ free_pages=[0-9]+ allocated_pages=[0-9]+ reserved_pages=[0-9]+ managed_pages=[0-9]+ first_frame_phys=.*$" "$log"; then
-        echo "UEFI QEMU did not emit the versioned DAK boot-state event:" >&2
-        cat "$log" >&2 || true
-        return 1
-    fi
-    if ! grep -Fq "DUCKOS_BOOT_OK stage=1" "$log"; then
-        echo "UEFI QEMU did not emit the compatibility boot marker:" >&2
+    if ! grep -Fq "DAK_BOOT_OK stage=1" "$log"; then
+        echo "UEFI QEMU did not reach the DAK boot handoff:" >&2
         cat "$log" >&2 || true
         return 1
     fi

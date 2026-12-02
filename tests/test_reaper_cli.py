@@ -11,7 +11,7 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-from duckos.cli import main
+from dak.cli import main
 
 
 class FakePipeProcess:
@@ -72,12 +72,7 @@ class ReaperCliTests(unittest.TestCase):
             args=[], returncode=1,
             stdout=json.dumps(payload), stderr="",
         )
-        process = FakePipeProcess(
-            returncode=completed.returncode,
-            stdout=completed.stdout or "",
-            stderr=completed.stderr or "",
-        )
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process):
+        with patch("dak.desktop.reaper.subprocess.run", return_value=completed):
             code, output = self.invoke("reaper", "--root", str(self.root), "check", str(self.source))
         self.assertEqual(code, 1)
         self.assertEqual(json.loads(output)["result"], payload)
@@ -126,7 +121,7 @@ class ReaperCliTests(unittest.TestCase):
 
     def test_reaper_studio_command_starts_the_native_app(self):
         process = type("Process", (), {"pid": 4812})()
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process):
+        with patch("dak.desktop.reaper.subprocess.Popen", return_value=process):
             code, output = self.invoke("reaper", "--root", str(self.root), "studio")
         payload = json.loads(output)
         self.assertEqual(code, 0)

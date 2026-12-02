@@ -6,10 +6,10 @@ source "$ROOT/boot/limine-toolchain.lock"
 
 WORK_DIR="/tmp/dak-boot-build"
 TMP_ROOT="$(printenv TMPDIR || true)"
-if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/duckos-boot-build"; fi
-OUTPUT="$ROOT/dist/DuckOS-Stage1-x86_64.iso"
+if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/dak-boot-build"; fi
+OUTPUT="$ROOT/dist/DAK-Stage1-x86_64.iso"
 PAYLOAD_DIR=""
-VOLUME_ID="DUCKOS_STAGE1"
+VOLUME_ID="DAK_STAGE1"
 
 while (($#)); do
     case "$1" in
@@ -40,9 +40,10 @@ require_tool() {
 }
 for tool in cmake ninja readelf curl tar sha256sum xorriso find make; do require_tool "$tool"; done
 
-case "$(uname -m)" in
-    x86_64|amd64) ;;
-    *) echo "DAK stage-1 targets x86_64; host architecture is: $(uname -m)" >&2; exit 1 ;;
+target="$(gcc -dumpmachine)"
+case "$target" in
+    x86_64-*|amd64-*) ;;
+    *) echo "DAK stage-1 targets x86_64; compiler target is: $target" >&2; exit 1 ;;
 esac
 
 [[ "$VOLUME_ID" =~ ^[A-Z0-9_]{1,32}$ ]] || { echo "volume id must use 1-32 uppercase letters, digits or underscores" >&2; exit 2; }
@@ -100,7 +101,8 @@ gcc -std=c11 -O2 -Wall -Wextra -Werror \
     -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
     -mgeneral-regs-only \
     -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" -I "$ROOT/third_party/limine-protocol" \
-    -c "$ROOT/kernel/boot/entry.c" -o "$WORK_DIR/objects/duckos-entry.o"
+    -c "$ROOT/kernel/boot/entry.c" -o "$WORK_DIR/objects/dak-entry.o"
+
 gcc -std=c11 -O2 -Wall -Wextra -Werror \
     -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
     -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
@@ -146,24 +148,23 @@ gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
 
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
-    "$WORK_DIR/objects/duckos-entry.o" \
-    "$WORK_DIR/objects/framebuffer-compositor.o" \
+    "$WORK_DIR/objects/dak-entry.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
     "$WORK_DIR/objects/idt.o" \
     "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/exceptions.o" \
-    -o "$WORK_DIR/duckos.elf"
+    -o "$WORK_DIR/dak.elf"
 
-readelf -h "$WORK_DIR/duckos.elf" | grep -q 'Class:.*ELF64'
-readelf -h "$WORK_DIR/duckos.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
-readelf -S "$WORK_DIR/duckos.elf" | grep -q '\.limine_requests'
-readelf -l "$WORK_DIR/duckos.elf" | grep -q 'LOAD'
+readelf -h "$WORK_DIR/dak.elf" | grep -q 'Class:.*ELF64'
+readelf -h "$WORK_DIR/dak.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+readelf -S "$WORK_DIR/dak.elf" | grep -q '\.limine_requests'
+readelf -l "$WORK_DIR/dak.elf" | grep -q 'LOAD'
 
 iso_root="$WORK_DIR/iso-root"
 rm -rf "$iso_root"
 mkdir -p "$iso_root/boot" "$iso_root/EFI/BOOT" "$iso_root/third_party"
-cp "$KERNEL_ELF" "$iso_root/boot/duckos.elf"
+cp "$WORK_DIR/dak.elf" "$iso_root/boot/dak.elf"
 cp "$ROOT/boot/limine.conf" "$iso_root/limine.conf"
 if ((${#LOADER_MENU_ARGS[@]} > 0)); then
     bash "$ROOT/boot/render-loader-menu.sh" --output "$iso_root/limine.conf" "${LOADER_MENU_ARGS[@]}"
@@ -174,8 +175,8 @@ curl --fail --location --retry 3 --output \
     "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
 
 if [[ -n "$PAYLOAD_DIR" ]]; then
-    mkdir -p "$iso_root/duckos"
-    cp -a "$PAYLOAD_DIR"/. "$iso_root/duckos/"
+    mkdir -p "$iso_root/dak"
+    cp -a "$PAYLOAD_DIR"/. "$iso_root/dak/"
 fi
 
 rm -f "$OUTPUT"
@@ -189,6 +190,6 @@ xorriso -as mkisofs \
     "$iso_root" -o "$OUTPUT"
 "$LIMINE_BIN" bios-install "$OUTPUT"
 (cd "$OUTPUT_DIR" && sha256sum "$(basename -- "$OUTPUT")" > "$(basename -- "$OUTPUT").sha256")
-echo "DuckOS ISO ready ($VOLUME_ID): $OUTPUT"
-echo "Kernel ELF: $WORK_DIR/duckos.elf"
+echo "DAK ISO ready ($VOLUME_ID): $OUTPUT"
+echo "Kernel ELF: $WORK_DIR/dak.elf"
 cat "$OUTPUT.sha256"

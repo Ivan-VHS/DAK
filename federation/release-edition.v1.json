@@ -1,6 +1,6 @@
 {
-  "schema": "duckos.release-edition.v1",
-  "version": "1.0.0-preview.2",
+  "schema": "dak.release-edition.v1",
+  "version": "1.0.0-preview.1",
   "edition": "ecosystem",
   "architecture": "x86_64",
   "firmware": [

@@ -1,5 +1,5 @@
-#ifndef DUCKOS_FRAME_ALLOCATOR_H
-#define DUCKOS_FRAME_ALLOCATOR_H
+#ifndef DAK_FRAME_ALLOCATOR_H
+#define DAK_FRAME_ALLOCATOR_H
 
 #include <stdint.h>
 #include "boot_info.h"
@@ -8,40 +8,30 @@
 extern "C" {
 #endif
 
-#define DUCKOS_FRAME_PAGE_SIZE UINT64_C(4096)
-#define DUCKOS_FRAME_ALLOCATOR_MAX_RANGES DUCKOS_BOOT_MAX_MEMORY_REGIONS
-#define DUCKOS_FRAME_ALLOCATOR_FREE_CAPACITY 4096u
+#define DAK_FRAME_PAGE_SIZE 4096u
+#define DAK_FRAME_ALLOCATOR_MAX_RANGES DAK_BOOT_MAX_MEMORY_REGIONS
 
-typedef struct duckos_frame_range {
-    uint64_t start;
+typedef struct dak_frame_range {
     uint64_t next;
     uint64_t end;
-} duckos_frame_managed_range;
+} dak_frame_range;
 
-typedef struct duckos_frame_allocation {
-    uint64_t base;
-    uint64_t end;
-} duckos_frame_allocation;
-
-typedef struct duckos_frame_allocator {
-    uint64_t hhdm_offset;
-    uint64_t free_head_phys;
+typedef struct dak_frame_allocator {
+    uint32_t range_count;
+    uint32_t active_range;
     uint64_t total_pages;
     uint64_t free_pages;
     uint64_t allocated_pages;
-    uint64_t reserved_pages;
-    uint64_t managed_pages;
-    duckos_frame_range ranges[DUCKOS_FRAME_ALLOCATOR_MAX_RANGES];
-} duckos_frame_allocator;
+    dak_frame_range ranges[DAK_FRAME_ALLOCATOR_MAX_RANGES];
+} dak_frame_allocator;
 
-typedef enum duckos_frame_allocator_status {
-    DUCKOS_FRAME_ALLOCATOR_OK = 0,
-    DUCKOS_FRAME_ALLOCATOR_INVALID_ARGUMENT,
-    DUCKOS_FRAME_ALLOCATOR_INVALID_MEMORY_MAP,
-    DUCKOS_FRAME_ALLOCATOR_NO_USABLE_MEMORY,
-    DUCKOS_FRAME_ALLOCATOR_EXHAUSTED,
-    DUCKOS_FRAME_ALLOCATOR_CORRUPT_STATE
-} duckos_frame_allocator_status;
+typedef enum dak_frame_allocator_status {
+    DAK_FRAME_ALLOCATOR_OK = 0,
+    DAK_FRAME_ALLOCATOR_INVALID_ARGUMENT,
+    DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP,
+    DAK_FRAME_ALLOCATOR_NO_USABLE_MEMORY,
+    DAK_FRAME_ALLOCATOR_EXHAUSTED
+} dak_frame_allocator_status;
 
 /*
  * Builds a single-core bootstrap frame allocator transactionally.
@@ -51,9 +41,9 @@ typedef enum duckos_frame_allocator_status {
  * managed_pages is exactly total_pages + reserved_pages.
  * MMIO and BAD memory are not counted as managed RAM.
  */
-duckos_frame_allocator_status duckos_frame_allocator_init(
-    duckos_frame_allocator *allocator,
-    const duckos_memory_region *regions,
+dak_frame_allocator_status dak_frame_allocator_init(
+    dak_frame_allocator *allocator,
+    const dak_memory_region *regions,
     uint32_t region_count,
     uint64_t min_address,
     uint64_t hhdm_offset
@@ -65,8 +55,8 @@ int duckos_frame_allocator_accounting_valid(
 );
 
 /* Returns one aligned 4 KiB physical page. Pages are never returned twice. */
-duckos_frame_allocator_status duckos_frame_allocator_allocate(
-    duckos_frame_allocator *allocator,
+dak_frame_allocator_status dak_frame_allocator_allocate(
+    dak_frame_allocator *allocator,
     uint64_t *physical_address
 ) {
     return duckos_frame_allocator_allocate_pages(allocator, 1u, 1u, physical_address);

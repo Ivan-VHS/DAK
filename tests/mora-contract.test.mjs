@@ -169,7 +169,7 @@ test("newspaper print colors stay inside the news window", () => {
 });
 
 test("shell policy keeps prototype and native-service maturity separate", () => {
-  assert.equal(policy.desktop, "DAK");
+  assert.equal(policy.desktop, "Mora");
   assert.equal(policy.product, "DAK");
   assert.equal(policy.capabilities.local_ai_and_npu.maturity, "planned");
   assert.equal(policy.capabilities.immutable_updates.maturity, "planned");
@@ -213,7 +213,7 @@ function contrastRatio(foreground, background) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
-test("DAK uses one accessible black, white and yellow DAK palette", () => {
+test("Mora uses one accessible black, white and yellow DAK palette", () => {
   assert.equal(theme.schema, "mora.theme.v1");
   assert.equal(theme.defaultPalette, "duck");
   assert.deepEqual(Object.keys(theme.palettes), ["duck"]);
@@ -232,14 +232,14 @@ test("DAK uses one accessible black, white and yellow DAK palette", () => {
     assert.ok(contrastRatio(palette[key], palette.page) >= 4.5, key + " must remain legible");
   }
   assert.ok(contrastRatio(palette.onSecondaryAccent, palette.secondaryAccent) >= 4.5);
-  assert.equal(manifest.name, "DAK Desktop — Ivan-VHS");
-  assert.equal(manifest.theme_color, "#FFD700");
-  assert.equal(manifest.background_color, "#050505");
-  assert.ok(html.includes('name="theme-color" content="#FFD700"'));
+  assert.equal(manifest.name, "Mora — DAK Desktop");
+  assert.equal(manifest.theme_color, "#FFD400");
+  assert.equal(manifest.background_color, "#080808");
+  assert.ok(html.includes('name="theme-color" content="#FFD400"'));
   assert.ok(html.includes('id="mora-folds"'));
   assert.ok(html.includes('id="mora-fold-pattern"'));
-  assert.ok(html.includes('Единая палитра DuckOS'));
-  assert.ok(js.includes('"mora-commons": { name:'));
+  assert.ok(html.includes('Единая палитра DAK'));
+  assert.ok(html.includes('data-app="mora-commons"'));
   assert.ok(css.includes(':root[data-theme="duck"]'));
   assert.ok(!/data-theme="(amber|dark|light)"/.test(css));
   assert.ok(css.includes("#FFD700"));

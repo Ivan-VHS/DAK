@@ -1,9 +1,8 @@
-# Mora Commons — единый магазин приложений DuckOS
+# Mora Commons — единый центр приложений DAK
 
-**Product ID:** ivan-vhs.duckos.mora-commons  
-**Catalog module:** `mora/commons-catalog.js`  
-**Base application modules:** `mora/base-apps.js`  
-**Maturity:** the store interface, 13 categories and 13 local-first application panels are implemented in the Mora browser shell. The earlier 15 product concepts remain catalogue specifications until their own modules are implemented.
+**Product ID:** ivan-vhs.dak.mora-commons  
+**Catalog module:** mora/commons-catalog.js  
+**Maturity:** the Mora Commons catalogue interface is implemented in the browser shell; the fifteen listed application products are specified, not shipped native applications.
 
 ## Purpose
 

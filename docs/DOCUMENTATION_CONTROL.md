@@ -1,29 +1,24 @@
 # Documentation control
 
-**Baseline date:** 2026-11-26  
-**Applies to:** root README locales, technical documentation, schemas, release notes and repository cross-links.
+**Scope:** DAK repository documentation, Markdown entry points, machine-readable contracts and cross-links.
 
 This document defines the local publication gate. The canonical shared vocabulary and the broader README rules live in [Unified Documentation and Semantics Standard](UNIFIED_DOCUMENTATION_STANDARD.md).
 
 ## Publication gates
 
-| Gate | Acceptance criteria |
-|---|---|
-| Identity | Exact repository/product name, one-line technical purpose, metadata table and current status. |
-| Visual evidence | Diagram or screenshot is linked near the top and captioned with truthful version/environment context. |
-| Onboarding | Contents, build prerequisites, reproducible commands and first checks are present and tested. |
-| Architecture | Data flow, ownership, component boundaries and design trade-offs are explained. |
-| Maturity | Specified, planned, partial, implemented and verified behavior are separated. |
-| Compatibility | Platform, architecture, ABI/schema versions and breaking changes are explicit. |
-| Limitations | Known integration, privilege, safety, performance and environment restrictions are visible. |
-| Release history | Dates, tags, revisions and migration notes are sourced from actual Git/release artifacts. |
-| Evidence | Capability claims cite source paths, tests, schemas or workflow evidence. |
-| Performance | Metrics include hardware, workload, build, sample size, statistic and reproducible method. |
-| Security | Untrusted inputs, privilege, secrets, device identifiers and vulnerability reporting boundaries are documented. |
-| Licensing | Root license state, third-party notices and attribution are accurate. |
-| Localization | EN/RU/UK/ZH-CN README variants share the same technical facts and section structure. |
-| Navigation | Every docs page has a catalog entry, topic path and valid relative links. |
-| Maintenance | Related docs, contracts, tests and CI are updated in the same pull request. |
+| Rule | Requirement | Evidence of compliance |
+|---|---|---|
+| Evidence before claims | Distinguish source code, contract, prototype and proposal. | Link to source files, schemas, tests or CI runs. |
+| Explicit maturity | Use `implemented`, `partial`, `specified`, `planned` and `verified` consistently. | State the layer at which a capability works. |
+| Topic ownership | Every document belongs to one primary subject cluster. | Listed in the documentation map and relevant topic hub. |
+| Navigation depth | Important pages stay within three to four clicks of the root README. | Root entry → documentation index → topic hub → detail page. |
+| No orphan pages | Important pages have at least two contextual incoming links. | Root/index or cluster hub plus a relevant neighbouring specification. |
+| Descriptive links | Link text identifies its destination and purpose. | No vague “here” anchors or keyword stuffing. |
+| Canonical paths | Use relative links inside DAK and canonical HTTPS links across repositories. | No machine-specific paths or duplicate local copies. |
+| Consistent terminology | README, topic hubs, schemas, code and tests agree on names and status. | Update dependent pages in the same change. |
+| Lifecycle maintenance | Update indexes when adding, renaming or removing documents. | Broken-link and stale-reference review. |
+| Accessibility | Keep heading order, link labels and navigation understandable on narrow screens and with assistive technology. | Keyboard and text-only review. |
+| Honest measurement | Do not claim GitHub Markdown telemetry or invented usage analytics. | Only report measurements from an available, privacy-respecting published surface. |
 
 ## The 50-point README checklist
 
@@ -108,3 +103,4 @@ For DAK, a Reaper reference-policy test does not verify native kernel enforcemen
 - [ ] Cross-repository contracts identify their owner and version.
 - [ ] Third-party names and notices are preserved.
 
+See the [DAK documentation index](README.md) and [project overview](clusters/project-overview.md) for current navigation.

@@ -8,9 +8,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from duckos.cli import main
-from duckos.terminal import CommandSpec, TerminalInputError, TerminalService
-from duckos.terminal.service import _tokenize
+from dak.cli import main
+from dak.terminal import CommandSpec, TerminalInputError, TerminalService
+from dak.terminal.service import _tokenize
 
 
 class ExtendedTerminalTests(unittest.TestCase):
@@ -22,13 +22,13 @@ class ExtendedTerminalTests(unittest.TestCase):
 
     def test_status_reports_a_restricted_command_runtime(self):
         result = self.terminal.execute("status", record_history=False)["result"]
-        self.assertEqual(result["schema"], "duckos.terminal-status.v1")
+        self.assertEqual(result["schema"], "dak.terminal-status.v1")
         self.assertEqual(result["runtime_state"], "ready")
         self.assertFalse(result["execution_policy"]["host_shell"])
         self.assertFalse(result["execution_policy"]["arbitrary_process_launch"])
 
     def test_command_tokenizer_preserves_quoted_windows_paths(self):
-        path = r"C:\Program Files\DuckOS Tools\inspect.exe"
+        path = r"C:\Program Files\DAK Tools\inspect.exe"
         self.assertEqual(_tokenize('bridge inspect "' + path + '"'), [
             "bridge", "inspect", path
         ])
@@ -44,7 +44,7 @@ class ExtendedTerminalTests(unittest.TestCase):
         self.terminal.execute("alias v version", record_history=False)
         result = self.terminal.execute("v", record_history=False)
         self.assertEqual(result["command"], ["version"])
-        self.assertEqual(result["result"]["project"], "DuckOS")
+        self.assertEqual(result["result"]["project"], "DAK")
         reloaded = TerminalService(state_dir=self.state)
         self.assertEqual(reloaded.execute("v", record_history=False)["command"], ["version"])
 
@@ -111,14 +111,41 @@ class ExtendedTerminalTests(unittest.TestCase):
         with self.assertRaisesRegex(TerminalInputError, "directory must not be a symlink"):
             service._read_json(linked_state / "config.json", 1024, {})
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "named pipes are POSIX-only")
+    def test_module_order_rejects_fifo_without_blocking(self):
+        source = self.state.parent / "module-order.json"
+        os.mkfifo(source)
+        with self.assertRaisesRegex(TerminalInputError, "regular file"):
+            self.terminal.execute("module order " + str(source), record_history=False)
+
+    def test_module_order_rejects_symlinked_input(self):
+        target = self.state.parent / "modules.json"
+        target.write_text('[]', encoding="utf-8")
+        linked = self.state.parent / "modules-link.json"
+        linked.symlink_to(target)
+        with self.assertRaisesRegex(TerminalInputError, "symlinks"):
+            self.terminal.execute("module order " + str(linked), record_history=False)
+
+    def test_module_order_rejects_oversized_file(self):
+        from dak.terminal import service as terminal_module
+        source = self.state.parent / "large-modules.json"
+        source.write_text('[]', encoding="utf-8")
+        previous = terminal_module.MAX_INPUT_JSON_BYTES
+        terminal_module.MAX_INPUT_JSON_BYTES = 1
+        try:
+            with self.assertRaisesRegex(TerminalInputError, "size limit"):
+                self.terminal.execute("module order " + str(source), record_history=False)
+        finally:
+            terminal_module.MAX_INPUT_JSON_BYTES = previous
+
     def test_terminal_command_is_wired_to_the_existing_cli(self):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             status = main(["terminal", "run", "version"])
         self.assertEqual(status, 0)
         payload = json.loads(output.getvalue())
-        self.assertEqual(payload["schema"], "duckos.terminal-result.v1")
-        self.assertEqual(payload["result"]["project"], "DuckOS")
+        self.assertEqual(payload["schema"], "dak.terminal-result.v1")
+        self.assertEqual(payload["result"]["project"], "DAK")
 
 
 if __name__ == "__main__":

@@ -8,26 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from duckos.desktop.reaper import MAX_OUTPUT_BYTES, ReaperIntegrationError, ReaperWorkbench
-
-
-class FakeProcess:
-    def __init__(self, *, returncode=0, stdout="", stderr="", timeout_once=False):
-        self.returncode = returncode
-        self.stdout = io.BytesIO(stdout.encode("utf-8"))
-        self.stderr = io.BytesIO(stderr.encode("utf-8"))
-        self.timeout_once = timeout_once
-        self.killed = False
-        self.wait_timeout = None
-
-    def wait(self, timeout=None):
-        self.wait_timeout = timeout
-        if self.timeout_once and not self.killed:
-            raise subprocess.TimeoutExpired(cmd=["reaper"], timeout=timeout)
-        return self.returncode
-
-    def kill(self):
-        self.killed = True
+from dak.desktop.reaper import ReaperIntegrationError, ReaperWorkbench
 
 
 class ReaperWorkbenchTests(unittest.TestCase):
@@ -84,12 +65,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps(response, ensure_ascii=False), stderr="",
         )
-        process = FakeProcess(
-            returncode=completed.returncode,
-            stdout=completed.stdout or "",
-            stderr=completed.stderr or "",
-        )
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process) as run:
+        with patch("dak.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.check(self.source)
         self.assertTrue(result["ok"])
         self.assertEqual(result["result"], response)
@@ -105,12 +81,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps(response, ensure_ascii=False), stderr="",
         )
-        process = FakeProcess(
-            returncode=completed.returncode,
-            stdout=completed.stdout or "",
-            stderr=completed.stderr or "",
-        )
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process) as run:
+        with patch("dak.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.typecheck(self.source)
         self.assertTrue(result["ok"])
         self.assertEqual(run.call_args.args[0][2:4], ["reaper", "typecheck"])
@@ -170,7 +141,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
 
     def test_studio_launch_uses_a_separate_process(self):
         fake_process = object()
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=fake_process) as launch:
+        with patch("dak.desktop.reaper.subprocess.Popen", return_value=fake_process) as launch:
             result = self.workbench.open_studio()
         self.assertIs(result, fake_process)
         self.assertEqual(launch.call_args.args[0], ["python-test", "-m", "reaper.desktop"])
@@ -183,6 +154,12 @@ class ReaperWorkbenchTests(unittest.TestCase):
         self.assertEqual(result["status"], "not_found")
         with self.assertRaises(ReaperIntegrationError):
             workbench.open_studio()
+
+    def test_invalid_environment_override_does_not_fall_back_to_checkout(self):
+        with patch.dict("os.environ", {"DAK_REAPER_ROOT": str(self.root / "not-a-repository")}):
+            workbench = ReaperWorkbench()
+        self.assertFalse(workbench.inspect()["available"])
+        self.assertEqual(workbench.inspect()["status"], "not_found")
 
     def test_typecheck_requires_a_checkout_with_the_checker(self):
         (self.root / "reaper" / "typecheck.py").unlink()
@@ -200,8 +177,10 @@ class ReaperWorkbenchTests(unittest.TestCase):
             self.workbench.check(self.root)
 
     def test_timeout_is_reported_as_an_integration_error(self):
-        process = FakeProcess(timeout_once=True)
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process):
+        with patch(
+            "dak.desktop.reaper.subprocess.run",
+            side_effect=subprocess.TimeoutExpired(cmd=["python"], timeout=1),
+        ):
             with self.assertRaisesRegex(ReaperIntegrationError, "time limit"):
                 self.workbench.check(self.source)
         self.assertTrue(process.killed)

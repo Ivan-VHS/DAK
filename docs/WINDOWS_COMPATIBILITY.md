@@ -1,10 +1,10 @@
-# Windows compatibility on DuckOS
+# Windows application compatibility in DAK
 
 **Status:** PE inspection foundation plus a partial Linux host-runtime integration; not a Wine replacement  
 **Updated:** 2026-11-23  
 **Project author/developer:** Ivan-VHS
 
-The compatibility centre combines the native host-side CLI with Mora's command builder. The browser shell does not execute host processes, inspect arbitrary host paths or grant itself filesystem access. Mora builds a bounded command and copies it to the user's terminal; the DuckOS CLI performs the operation after the user runs it.
+DAK now has a read-only PE inspection engine, isolated prefix scaffolding and command-line diagnostics. These parts establish file-format and profile contracts for a future native runtime. They do not load a Windows process or claim that a game can start.
 
 The current backend targets Linux hosts. It detects installed tools, maintains user-owned Wine prefixes, installs a small allowlist of Winetricks components and launches an explicitly selected executable through Wine, Proton or DOSBox. The backend uses argument arrays and never invokes a command shell.
 
@@ -13,8 +13,7 @@ The current backend targets Linux hosts. It detects installed tools, maintains u
 - Local SHA-256 reporting during PE inspection.
 - Isolated prefix directory creation, versioned prefix.json metadata and symlink-aware layout validation.
 - Static DLL search-path checks and a dry-run launch report with explicit blockers.
-- JSON output through the DuckOS CLI and static inspection in the Bridge panel in Mora.
-- A separate Linux host adapter for installed Wine, Steam Proton and DOSBox; managed Wine prefixes; an allowlisted Winetricks component installer; safe external-manager launch; and a QEMU path for a user-supplied ReactOS guest.
+- JSON output through the DAK CLI and the Bridge panel in Mora.
 
 No PE image is mapped by the native DuckOS compatibility foundation, no Windows API is implemented by this milestone, and the native DuckOS loader does not launch an EXE or DLL. Separately, Illidia can invoke an already-installed external Wine/Proton runtime to run a registered Windows game; this is delegated execution, not native Win32 support. Prefix scaffolding does not download DLLs, install redistributables, populate the registry or grant host administrator rights.
 
@@ -34,16 +33,14 @@ duckos compatibility prefixes
 The status output includes host architecture, detected runtime/launcher commands, Vulkan loader presence and the managed prefix root. It does not certify that a particular graphics driver, game or anti-cheat is compatible. The six external manager frontends can be opened by DuckOS without taking over their own library or prefix formats:
 
 ~~~sh
-duckos compatibility open-manager --name bottles
-duckos compatibility open-manager --name lutris
+dak inspect-pe ./game.exe
 ~~~
 
 ## Create and use a Wine prefix
 
 ~~~sh
-duckos compatibility create-prefix --name games --arch win64
-duckos compatibility prefixes
-duckos compatibility launch --engine wine --prefix games -- /home/user/Games/setup.exe
+dak prefix-create ~/.local/share/dak/prefixes game --architecture x86_64
+dak prefix-info ~/.local/share/dak/prefixes/game
 ~~~
 
 Use **--arch win32** for a 32-bit prefix. Prefixes are stored under:
@@ -59,7 +56,9 @@ When **XDG_DATA_HOME** is not set, the default is **~/.local/share/duckos/compat
 Proton needs an existing Steam compatdata directory for the selected title:
 
 ~~~sh
-duckos compatibility launch --engine proton --compat-data /home/user/.local/share/Steam/steamapps/compatdata/APPID -- /home/user/Games/game.exe
+dak compat-diagnose ./game.exe --prefix ~/.local/share/dak/prefixes/game
+dak compat-plan ./game.exe --prefix ~/.local/share/dak/prefixes/game
+dak compat-status
 ~~~
 
 DOSBox direct launch supports **.exe**, **.com** and **.bat** files with an 8.3-compatible ASCII filename:

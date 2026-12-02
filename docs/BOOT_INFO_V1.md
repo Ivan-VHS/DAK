@@ -142,7 +142,7 @@ ctest --test-dir build --output-on-failure
 For a GCC/Clang host build with address and undefined-behavior sanitizers:
 
 ```sh
-cmake -S . -B build-sanitize -DDUCKOS_ENABLE_SANITIZERS=ON
+cmake -S . -B build-sanitize -DDAK_ENABLE_SANITIZERS=ON
 cmake --build build-sanitize --parallel
 ctest --test-dir build-sanitize --output-on-failure
 ```

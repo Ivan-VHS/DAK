@@ -41,10 +41,10 @@ jobs:
           cmake -S . -B build/native-mora -G Ninja
           -DCMAKE_BUILD_TYPE=Release
           -DBUILD_TESTING=ON
-          -DDAK_BUILD_NATIVE_DESKTOP=ON
+          -DDAK_BUILD_NATIVE_MORA=ON
       - name: Build
-        run: cmake --build build/native-mora --target dak_desktop_native --parallel 2
+        run: cmake --build build/native-mora --target dak_mora_native --parallel 2
       - name: Native window and navigation smoke test
         env:
           QT_QPA_PLATFORM: offscreen
-        run: ctest --test-dir build/native-mora --output-on-failure -R dak-native-desktop-smoke
+        run: ctest --test-dir build/native-mora --output-on-failure -R dak-mora-native-smoke

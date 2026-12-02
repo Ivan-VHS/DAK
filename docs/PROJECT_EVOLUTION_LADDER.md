@@ -29,17 +29,30 @@ A project’s current stage is the highest consecutive stage whose exit criteria
 
 ## Machine-readable stage states
 
-Every repository owns `.github/project-ladder.v1.json`. The record contains ten ordered stage entries:
+1. **Cumulative gates:** no rung can be skipped; later rungs include all earlier gates.
+2. **Evidence wins:** roadmap text, mock-ups, schemas, catalogues, badges and planned APIs do not prove implementation. Link source, tests, workflows, artifacts or review records.
+3. **Assessment modes:** `provisional` means the record was assessed from repository evidence but relevant checks were not re-run during that assessment; `verified` means the gate was checked at a named revision and environment.
+4. **Highest complete rung:** `current_rung` is the highest gate fully supported. Aspirational work belongs in `next_rung` and `next_gate`.
+5. **Reassess regressions:** if a required gate stops passing, downgrade the rung or mark the assessment provisional until evidence is restored.
+6. **Not applicable is explicit:** explain why a genuinely irrelevant gate does not fit. Do not silently waive applicable requirements.
+7. **Capability statuses stay separate:** individual capabilities continue to use the maturity identifiers in the Unified Documentation Standard.
+8. **No version-number collision:** this ladder is not SemVer, a release channel, a Git branch or a boot/runtime sequence. Preserve domain-specific terms such as DAK **Stage 1** boot. Use `Rung 04 — Ascension` or `Ladder 04/10` for project maturity.
 
 - `met`: all required evidence categories for that stage are present and point to existing repository artifacts.
 - `pending`: the stage is not complete. Later stages cannot be marked complete across a pending stage.
 - `not_applicable`: the stage has a documented, reviewable rationale; it is not a silent waiver.
 
-`current_stage` must equal the highest consecutive `met` or justified `not_applicable` stage. The record also stores the next stage and actionable acceptance work.
+Each repository owns `.github/project-ladder.v1.json` and a short `docs/PROJECT_LADDER.md` page (DAK owns this canonical page). The record identifies project, rung, assessment mode, date, evidence paths and next gate.
 
 Evidence paths must be repository-relative, resolve inside the repository, and point to an existing file or directory. The validator rejects missing paths, path traversal, escaping symlinks, stage reordering, missing evidence classes and skipped gates.
 
-## Evidence classes by stage
+| Repository | Current rung | Assessment | Next rung |
+|---|---|---|---|
+| [DAK](https://github.com/Ivan-VHS/DAK) | **03 — Evolution** | Provisional; native Stage 1 boot slice and tested Reaper policy contracts are documented, but this is not a usable process/service OS session. | 04 — Ascension |
+| [Reaper](https://github.com/Ivan-VHS/Reaper) | **04 — Ascension** | Provisional; reference runtime, CLI/REPL, Studio, LSP/DAP and partial native C17 track are documented. Native parity is not claimed. | 05 — Vanguard |
+| [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | **04 — Ascension** | Provisional; bounded C11 core, portable CLI, Windows GUI, versioned ABI and test/build workflows are documented. | 05 — Vanguard |
+| [OPlague](https://github.com/Ivan-VHS/OPlague) | **04 — Ascension** | Provisional; device inventory, bounded package inspection, compatibility evidence and local reporting form a documented read-only workflow. | 05 — Vanguard |
+| [VentuSample](https://github.com/Ivan-VHS/VentuSample) | **04 — Ascension** | Provisional; native offline renderer, DSP routing, plugin lifecycle, manifest exchange and desktop integration are documented. | 05 — Vanguard |
 
 | Stage | Required evidence kinds |
 |---:|---|
@@ -85,17 +98,4 @@ These are provisional documentation/source-path assessments. The complete produc
 
 ## CI and promotion procedure
 
-Each repository runs:
-
-```sh
-node tools/validate_project_ladder.mjs
-node --test tests/project-ladder.test.mjs
-```
-
-The dedicated `.github/workflows/project-ladder.yml` executes these checks on pull requests, pushes and manual dispatch. It validates the canonical schema identifier, exact stage order, cumulative status, required evidence categories and repository-local evidence paths.
-
-Update the local record in the same pull request as a material implementation or scope change. Keep stage evidence tied to source, tests, workflows, target artifacts and operational records. Do not mark a stage complete because its name, API, mock-up, catalogue entry or roadmap item exists.
-
-## Release and version boundaries
-
-This ladder is independent of SemVer, release channels, branch names, boot stages and runtime lifecycle states. Use `Stage 04 — Ascension` or `Maturity 04/10` for project maturity; preserve domain-specific terms such as the DAK **Stage 1** boot sequence.
+DAK maintains the canonical ladder text and schema. Product repositories own their implementation and evidence. Shared changes that affect several repositories should be proposed in coordinated, separately reviewable PRs. Update each local record in the same PR as a material change to scope, runtime, integration boundary or acceptance evidence. A project-level rung never upgrades the maturity of an individual capability.

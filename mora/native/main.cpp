@@ -54,14 +54,11 @@
 #include <cmath>
 #include <functional>
 
-#ifndef DAK_DESKTOP_CATALOG_PATH
-#define DAK_DESKTOP_CATALOG_PATH "mora/apps.json"
+#ifndef DAK_MORA_CATALOG_PATH
+#define DAK_MORA_CATALOG_PATH "mora/apps.json"
 #endif
-#ifndef DAK_DESKTOP_THEME_PATH
-#define DAK_DESKTOP_THEME_PATH "mora/theme.json"
-#endif
-#ifndef DUCKOS_MORA_EXPERIENCE_PATH
-#define DUCKOS_MORA_EXPERIENCE_PATH "mora/experience.v1.json"
+#ifndef DAK_MORA_THEME_PATH
+#define DAK_MORA_THEME_PATH "mora/theme.json"
 #endif
 
 namespace {
@@ -80,7 +77,7 @@ QColor kSelection("#2B2200");
 
 void loadThemeTokens()
 {
-    QFile file(QString::fromUtf8(DAK_DESKTOP_THEME_PATH));
+    QFile file(QString::fromUtf8(DAK_MORA_THEME_PATH));
     if (!file.open(QIODevice::ReadOnly)) return;
 
     QJsonParseError error{};
@@ -893,7 +890,7 @@ private:
         auto* editor = new QPlainTextEdit;
         editor->setObjectName("poi-note-editor");
         editor->setPlaceholderText("Запишите мысль, идею или короткую заметку…");
-        QSettings settings("Ivan-VHS", "DAK Desktop");
+        QSettings settings("DAK", "Mora");
         editor->setPlainText(settings.value("notes/poi").toString());
         layout->addWidget(editor, 1);
 
@@ -911,14 +908,14 @@ private:
             timer->start(450);
         });
         QObject::connect(timer, &QTimer::timeout, editor, [editor, state]() {
-            QSettings local("Ivan-VHS", "DAK Desktop");
+            QSettings local("DAK", "Mora");
             local.setValue("notes/poi", editor->toPlainText());
             local.sync();
             state->setText("Сохранено локально");
         });
         QObject::connect(save, &QPushButton::clicked, editor, [timer, editor, state]() {
             timer->stop();
-            QSettings local("Ivan-VHS", "DAK Desktop");
+            QSettings local("DAK", "Mora");
             local.setValue("notes/poi", editor->toPlainText());
             local.sync();
             state->setText("Сохранено локально");
@@ -1100,7 +1097,7 @@ public:
     explicit DAKDesktopWindow(QWidget* parent = nullptr)
         : QMainWindow(parent)
     {
-        setWindowTitle("DAK Desktop");
+        setWindowTitle("Mora — DAK");
         setMinimumSize(1120, 720);
         resize(1440, 900);
         loadCatalogue();
@@ -1108,7 +1105,7 @@ public:
         buildInterface();
         setNativeShellOpenHandler([this](const QString& id) { openAppWindow(id); });
 
-        QSettings settings("Ivan-VHS", "DAK Desktop");
+        QSettings settings("DAK", "Mora");
         const QByteArray geometry = settings.value("shell/geometry").toByteArray();
         if (!geometry.isEmpty()) restoreGeometry(geometry);
         const QString wallpaperId = settings.value("appearance/wallpaperId", "folds-of-light").toString();
@@ -1122,8 +1119,7 @@ public:
 
     ~DAKDesktopWindow() override
     {
-        setNativeShellOpenHandler({});
-        QSettings settings("Ivan-VHS", "DAK Desktop");
+        QSettings settings("DAK", "Mora");
         settings.setValue("shell/geometry", saveGeometry());
         settings.sync();
     }
@@ -1329,7 +1325,7 @@ private:
 
     void loadCatalogue()
     {
-        QFile file(QString::fromUtf8(DAK_DESKTOP_CATALOG_PATH));
+        QFile file(QString::fromUtf8(DAK_MORA_CATALOG_PATH));
         if (!file.open(QIODevice::ReadOnly)) return;
         QJsonParseError error{};
         const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
@@ -2425,8 +2421,8 @@ int main(int argc, char* argv[])
 {
     QApplication application(argc, argv);
     loadThemeTokens();
-    QApplication::setApplicationName("DAK Desktop");
-    QApplication::setOrganizationName("Ivan-VHS");
+    QApplication::setApplicationName("Mora");
+    QApplication::setOrganizationName("DAK");
 
     const bool selfTest = application.arguments().contains("--self-test");
     DAKDesktopWindow window;

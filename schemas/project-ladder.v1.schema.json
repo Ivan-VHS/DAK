@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/schemas/project-ladder.v1.schema.json",
-  "title": "DAK Engineering Maturity Record",
+  "title": "Ivan-VHS Project Evolution Ladder record",
   "type": "object",
   "additionalProperties": false,
   "required": [
