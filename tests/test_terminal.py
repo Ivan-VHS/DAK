@@ -92,6 +92,51 @@ class ExtendedTerminalTests(unittest.TestCase):
         result = extended.execute("sample check hello", record_history=False)
         self.assertEqual(result["result"], {"arguments": ["hello"], "available": True})
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "named pipes are POSIX-only")
+    def test_state_reader_rejects_fifo_without_blocking(self):
+        self.state.mkdir(parents=True)
+        fifo = self.state / "history.json"
+        os.mkfifo(fifo)
+        with self.assertRaisesRegex(TerminalInputError, "regular file"):
+            self.terminal._read_json(fifo, 1024, [])
+
+    def test_state_reader_rejects_symlinked_parent_directory(self):
+        target = self.state.parent / "external-state"
+        target.mkdir()
+        linked_state = self.state.parent / "linked-state"
+        linked_state.symlink_to(target, target_is_directory=True)
+        service = TerminalService.__new__(TerminalService)
+        service.state_dir = linked_state
+        with self.assertRaisesRegex(TerminalInputError, "directory must not be a symlink"):
+            service._read_json(linked_state / "config.json", 1024, {})
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "named pipes are POSIX-only")
+    def test_module_order_rejects_fifo_without_blocking(self):
+        source = self.state.parent / "module-order.json"
+        os.mkfifo(source)
+        with self.assertRaisesRegex(TerminalInputError, "regular file"):
+            self.terminal.execute("module order " + str(source), record_history=False)
+
+    def test_module_order_rejects_symlinked_input(self):
+        target = self.state.parent / "modules.json"
+        target.write_text('[]', encoding="utf-8")
+        linked = self.state.parent / "modules-link.json"
+        linked.symlink_to(target)
+        with self.assertRaisesRegex(TerminalInputError, "symlinks"):
+            self.terminal.execute("module order " + str(linked), record_history=False)
+
+    def test_module_order_rejects_oversized_file(self):
+        from duckos.terminal import service as terminal_module
+        source = self.state.parent / "large-modules.json"
+        source.write_text('[]', encoding="utf-8")
+        previous = terminal_module.MAX_INPUT_JSON_BYTES
+        terminal_module.MAX_INPUT_JSON_BYTES = 1
+        try:
+            with self.assertRaisesRegex(TerminalInputError, "size limit"):
+                self.terminal.execute("module order " + str(source), record_history=False)
+        finally:
+            terminal_module.MAX_INPUT_JSON_BYTES = previous
+
     def test_terminal_command_is_wired_to_the_existing_cli(self):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
