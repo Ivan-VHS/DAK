@@ -5,13 +5,11 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version as package_version
 import json
-import math
 import os
 from pathlib import Path
 import platform
 import re
 import shlex
-import stat
 import tempfile
 from typing import Any, Callable, Iterable
 
@@ -34,8 +32,6 @@ MAX_CONFIG_BYTES = 64 * 1024
 MAX_HISTORY_BYTES = 2 * 1024 * 1024
 MAX_HISTORY_ENTRIES = 10_000
 MAX_INPUT_JSON_BYTES = 4 * 1024 * 1024
-MAX_JSON_INTEGER_DIGITS = 1024
-MAX_JSON_NESTING_DEPTH = 128
 _ALIAS_NAME = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
 _SECRET_OPTIONS = {"--token", "--password", "--secret", "--api-key", "--authorization"}
 
@@ -43,61 +39,6 @@ _SECRET_OPTIONS = {"--token", "--password", "--secret", "--api-key", "--authoriz
 class TerminalInputError(ValueError):
     """Raised when terminal input or its local configuration is invalid."""
 
-
-
-def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in result:
-            raise TerminalInputError("JSON contains a duplicate object key: " + key)
-        result[key] = value
-    return result
-
-
-def _reject_json_constant(value: str) -> None:
-    raise TerminalInputError("JSON contains a non-standard numeric constant: " + value)
-
-
-def _parse_json_float(value: str) -> float:
-    parsed = float(value)
-    if not math.isfinite(parsed):
-        raise TerminalInputError("JSON contains a non-finite floating-point value")
-    return parsed
-
-
-def _parse_json_integer(value: str) -> int:
-    digits = value[1:] if value.startswith("-") else value
-    if len(digits) > MAX_JSON_INTEGER_DIGITS:
-        raise TerminalInputError(
-            "JSON integer exceeds the " + str(MAX_JSON_INTEGER_DIGITS) + "-digit limit"
-        )
-    return int(value)
-
-
-def _validate_json_depth(raw: str, source_name: str) -> None:
-    depth = 0
-    in_string = False
-    escaped = False
-    for character in raw:
-        if in_string:
-            if escaped:
-                escaped = False
-            elif character == "\\":
-                escaped = True
-            elif character == '"':
-                in_string = False
-            continue
-        if character == '"':
-            in_string = True
-        elif character in "[{":
-            depth += 1
-            if depth > MAX_JSON_NESTING_DEPTH:
-                raise TerminalInputError(
-                    source_name + " JSON nesting exceeds the "
-                    + str(MAX_JSON_NESTING_DEPTH) + "-level limit"
-                )
-        elif character in "]}":
-            depth -= 1
 
 @dataclass(frozen=True)
 class CommandSpec:
@@ -227,53 +168,19 @@ class TerminalService:
                 pass
 
     def _read_json(self, path: Path, max_bytes: int, default: Any) -> Any:
-        if self.state_dir.is_symlink():
-            raise TerminalInputError("terminal state directory must not be a symlink")
         if path.is_symlink():
             raise TerminalInputError("terminal state files must not be symlinks: " + path.name)
-
-        descriptor: int | None = None
         try:
-            flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
-            # Avoid blocking on FIFOs/devices and refuse symlink swaps where supported.
-            flags |= getattr(os, "O_NONBLOCK", 0)
-            flags |= getattr(os, "O_NOFOLLOW", 0)
-            descriptor = os.open(path, flags)
-            metadata = os.fstat(descriptor)
-            if not stat.S_ISREG(metadata.st_mode):
-                raise TerminalInputError(path.name + " must be a regular file")
-            if metadata.st_size > max_bytes:
+            size = path.stat().st_size
+            if size > max_bytes:
                 raise TerminalInputError(path.name + " exceeds its size limit")
-
-            with os.fdopen(descriptor, "rb") as stream:
-                descriptor = None
-                raw = stream.read(max_bytes + 1)
-            if len(raw) > max_bytes:
-                raise TerminalInputError(path.name + " exceeds its size limit")
-            try:
-                text = raw.decode("utf-8")
-            except UnicodeDecodeError as error:
-                raise TerminalInputError("invalid UTF-8 in " + path.name) from error
-            _validate_json_depth(text, path.name)
-            try:
-                return json.loads(
-                    text,
-                    object_pairs_hook=_unique_json_object,
-                    parse_constant=_reject_json_constant,
-                    parse_float=_parse_json_float,
-                    parse_int=_parse_json_integer,
-                )
-            except json.JSONDecodeError as error:
-                raise TerminalInputError("invalid JSON in " + path.name + ": " + str(error)) from error
-            except RecursionError as error:
-                raise TerminalInputError("excessive JSON nesting in " + path.name) from error
+            return json.loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return default
+        except json.JSONDecodeError as error:
+            raise TerminalInputError("invalid JSON in " + path.name + ": " + str(error)) from error
         except OSError as error:
             raise TerminalInputError("cannot read " + path.name + ": " + str(error)) from error
-        finally:
-            if descriptor is not None:
-                os.close(descriptor)
 
     def _atomic_write(self, path: Path, payload: str) -> None:
         self._ensure_state_dir()
@@ -585,10 +492,18 @@ class TerminalService:
 
     def _module_order(self, arguments: list[str]) -> Any:
         file_path = self._require_path("module order FILE", arguments)
-        missing = object()
-        payload = self._read_json(file_path, MAX_INPUT_JSON_BYTES, missing)
-        if payload is missing:
-            raise TerminalInputError("module input does not exist: " + str(file_path))
+        if file_path.is_symlink():
+            raise TerminalInputError("module input must not be a symlink")
+        try:
+            if file_path.stat().st_size > MAX_INPUT_JSON_BYTES:
+                raise TerminalInputError("module input exceeds the 4 MiB limit")
+            payload = json.loads(file_path.read_text(encoding="utf-8"))
+        except FileNotFoundError as error:
+            raise TerminalInputError("module input does not exist: " + str(file_path)) from error
+        except json.JSONDecodeError as error:
+            raise TerminalInputError("invalid module JSON: " + str(error)) from error
+        except OSError as error:
+            raise TerminalInputError("cannot read module input: " + str(error)) from error
         items = payload.get("modules") if isinstance(payload, dict) else payload
         if not isinstance(items, list):
             raise TerminalInputError("module input must be a list or an object with a modules list")
