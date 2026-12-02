@@ -120,3 +120,18 @@ This is a native host application, not yet the native DuckOS desktop session. It
 10. Installer, production image qualification and recovery.
 
 Each gate needs a conformance suite and target hardware or emulator evidence. Do not skip a gate by relabelling a reference-runtime test as a hardware test.
+
+
+## Independently built native contract modules
+
+The host-verifiable C11 bootstrap contracts are compiled as three explicit
+libraries: `duckos_boot_contract` owns boot handoff validation and the early
+frame allocator; `duckos_kernel_invariants` owns freestanding arithmetic,
+resource, transition and wait-graph invariants; and
+`duckos_x86_64_descriptor_contract` owns the pure GDT/TSS and IDT descriptor
+builders. The aggregate `duckos_boot_contract` target publicly links the
+invariant and descriptor modules, preserving the previous consumer target
+while allowing focused tests and future platform integration to depend on
+smaller boundaries. These are host-tested bootstrap contracts, not a claim
+that the complete kernel is implemented or that privileged descriptor loads
+are part of these pure helper libraries.
