@@ -103,12 +103,16 @@ QWidget* makeComputeMonitor(QWidget* parent)
     auto* root = new QWidget(parent);
     auto* layout = new QVBoxLayout(root);
     layout->addWidget(headingWidget("GPU / NPU · live telemetry",
-        "DXGI reports DAK-process memory usage per adapter; PDH reports the peak sampled GPU/NPU engine counter. Unknown means the Windows driver does not expose that sensor."));
+        "DXGI/PDH report adapter budgets and live engine counters. Optional NVIDIA NVML adds GPU/memory utilization, temperature, power, clocks and total VRAM when the installed driver exposes them. Unsupported sensors remain Unknown."));
     auto* summary = new QLabel("Collecting hardware counters…");
     summary->setWordWrap(true);
     summary->setStyleSheet("background:#171717;border:1px solid #343434;border-radius:10px;padding:14px;");
     layout->addWidget(summary);
-    auto* adapters = makeTable({"GPU adapter", "DAK local allocation", "Local budget", "DAK shared allocation", "Shared budget"});
+    auto* adapters = makeTable({
+        "GPU adapter", "DAK local allocation", "Local budget", "DAK shared allocation",
+        "Shared budget", "NVML GPU", "Temperature", "Power", "Core clock",
+        "Memory clock", "NVML VRAM"
+    });
     layout->addWidget(adapters, 1);
     auto* refresh = action("Обновить сейчас");
     layout->addWidget(refresh, 0, Qt::AlignLeft);
@@ -136,6 +140,26 @@ QWidget* makeComputeMonitor(QWidget* parent)
                 : QStringLiteral("Unknown"));
             setCell(adapters, row, 4, adapter.shared_memory_available
                 ? QString::number(adapter.shared_budget_bytes / (1024ULL * 1024ULL)) + " MiB"
+                : QStringLiteral("Unknown"));
+            setCell(adapters, row, 5, adapter.nvml_gpu_utilization_available
+                ? QString::number(adapter.nvml_gpu_utilization_percent, 'f', 1) + "%"
+                : QStringLiteral("Unknown"));
+            setCell(adapters, row, 6, adapter.nvml_temperature_available
+                ? QString::number(adapter.nvml_temperature_celsius) + " °C"
+                : QStringLiteral("Unknown"));
+            setCell(adapters, row, 7, adapter.nvml_power_available
+                ? QString::number(adapter.nvml_power_milliwatts / 1000.0, 'f', 1) + " W"
+                : QStringLiteral("Unknown"));
+            setCell(adapters, row, 8, adapter.nvml_graphics_clock_available
+                ? QString::number(adapter.nvml_graphics_clock_mhz) + " MHz"
+                : QStringLiteral("Unknown"));
+            setCell(adapters, row, 9, adapter.nvml_memory_clock_available
+                ? QString::number(adapter.nvml_memory_clock_mhz) + " MHz"
+                : QStringLiteral("Unknown"));
+            setCell(adapters, row, 10, adapter.nvml_memory_available
+                ? QString("%1 / %2 MiB")
+                    .arg(adapter.nvml_memory_used_bytes / (1024ULL * 1024ULL))
+                    .arg(adapter.nvml_memory_total_bytes / (1024ULL * 1024ULL))
                 : QStringLiteral("Unknown"));
         }
         if (sample.adapters.empty()) {
@@ -165,7 +189,7 @@ QWidget* makeDriverManager(QWidget* parent)
     auto* root = new QWidget(parent);
     auto* layout = new QVBoxLayout(root);
     layout->addWidget(headingWidget("Device & driver manager",
-        "Enumerates present audio, Bluetooth, camera and game-controller devices. State changes use Windows SetupAPI, require elevation and a separate confirmation. No driver package install or removal."));
+        "Only external USB audio/camera devices and external game controllers are eligible. Internal audio, Bluetooth adapters, keyboards, mice, display, storage and system devices remain excluded. State changes require elevation and a separate confirmation; driver packages are never installed or removed."));
     auto* rows = makeTable({"Device", "Class", "Manufacturer", "Driver service", "Version", "State"});
     layout->addWidget(rows, 1);
     auto* controls = new QHBoxLayout;

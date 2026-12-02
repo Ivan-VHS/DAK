@@ -62,7 +62,8 @@ static void test_backpressure_and_sequence(void) {
  assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_SEQUENCE_MISMATCH);
 }
 static void test_rejection_and_close(void) {
- duckos_desktop_ipc_endpoint e; uint8_t frame[CAP]; size_t n;
+ duckos_desktop_ipc_endpoint e; uint8_t frame[CAP], out[CAP]; size_t n, m=0U;
+ duckos_desktop_ipc_metadata meta;
  ReaperDabi64DesktopRequestV1 header;
  init(&e); n=request(frame,sizeof(frame),REAPER_SYSTEM_PROCESS_SPAWN,1U,1U,"not-desktop");
  assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_NOT_DESKTOP_OPERATION);
