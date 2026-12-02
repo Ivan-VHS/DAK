@@ -1,7 +1,7 @@
 # Ivan-VHS Brand, Naming and Market Communication Standard v1
 
 **Status:** operational standard for the six-repository portfolio  
-**Scope:** DAK (Duck OS), Reaper, Pytyliki, OPlague, VentuSample and Kaskad  
+**Scope:** DAK (Duck operating system), Reaper, Pytyliki, OPlague, VentuSample and Kaskad  
 **Canonical owner label:** Ivan-VHS  
 **Version:** 1.0.0  
 **Date:** 2026-12-02
@@ -18,7 +18,7 @@ The portfolio is a **federation of distinct product and research brands**, not o
 
 | Public-facing brand | Repository | Category and primary role | Naming boundary |
 |---|---|---|---|
-| **Duck OS** | DAK | Experimental x86_64 operating-system foundation and desktop architecture | DAK is the repository name; the OS brand is **Duck** / **Duck OS** |
+| **Duck** | DAK | Experimental x86_64 operating-system foundation and desktop architecture | DAK is the repository name; the OS brand is **Duck** / **Duck** |
 | **Reaper** | Reaper | Systems programming language and local developer toolchain | Use “Reaper programming language” when category clarity matters |
 | **Pytyliki** | Pytyliki | Native processor-systems workstation and bounded local diagnostics | Preserve the exact spelling **Pytyliki** |
 | **OPlague** | OPlague | Read-only device and driver-evidence workbench | Preserve **OPlague**; never imply driver installation or remediation |
@@ -160,7 +160,7 @@ Use **not_assessed** when evidence is absent. Use a dated baseline before interp
 
 | Brand | Working descriptor | Core promise | Primary proof boundary |
 |---|---|---|---|
-| Duck OS | Experimental x86_64 OS foundation | Build and inspect the system layer by layer | Stage 1 boot evidence is not a complete daily-driver OS |
+| Duck | Experimental x86_64 OS foundation | Build and inspect the system layer by layer | Stage 1 boot evidence is not a complete daily-driver OS |
 | Reaper | Systems programming language and developer toolchain | Make language semantics and systems intent inspectable | Supported language slice and experimental native path must remain distinct |
 | Pytyliki | Native processor-systems workstation | Make local machine inspection bounded and reproducible | Measurements are workload- and machine-specific |
 | OPlague | Read-only device and driver-evidence workbench | Put evidence before device-changing action | Inspection is not driver installation or compatibility certification |
