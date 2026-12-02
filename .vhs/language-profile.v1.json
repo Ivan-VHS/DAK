@@ -1,0 +1,39 @@
+{
+  "schema": "vhs.repository-language-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "role": "operating_system",
+  "authority": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_FABRIC_V1.md",
+  "language_ownership": {
+    "control_language": "reaper",
+    "native_mechanism_language": "pytyliki",
+    "existing_domain_languages": [],
+    "bootstrap_compatibility_languages": [
+      "c",
+      "cpp20",
+      "python",
+      "javascript",
+      "powershell",
+      "bash"
+    ],
+    "new_general_product_logic": "reaper"
+  },
+  "routing": {
+    "application_policy": "reaper",
+    "service_contracts": "reaper",
+    "boot_kernel_memory_processor_device_driver": "pytyliki",
+    "host_capabilities": "pytyliki"
+  },
+  "execution_policy": {
+    "default_mode": "inspect",
+    "unknown_adapter": "deny_execution",
+    "foreign_code": "adapter_required"
+  },
+  "preservation": [
+    "Reaper owns new application behavior, system policy, service contracts and orchestration; Pytyliki owns boot, kernel, memory, processor, device, driver and hardware-facing mechanisms.",
+    "Retain bootstrap and compatibility implementations until verified Reaper/Pytyliki parity and an explicit retirement gate.",
+    "Do not turn language import into permission to execute a program or mutate the host.",
+    "Preserve boot, storage, driver, syscall, ABI and on-disk contracts.",
+    "Unknown language adapters remain inspect-only."
+  ]
+}
