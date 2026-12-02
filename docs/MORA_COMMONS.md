@@ -1,4 +1,4 @@
-# Mora Commons — единый центр приложений DAKOS
+# Mora Commons — единый центр приложений Dak
 
 **Product ID:** ivan-vhs.dakos.mora-commons  
 **Catalog module:** mora/commons-catalog.js  

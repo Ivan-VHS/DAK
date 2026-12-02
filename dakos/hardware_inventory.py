@@ -1,4 +1,4 @@
-"""Read-only PCI/USB and Windows PnP inventory for DAKOS diagnostics.
+"""Read-only PCI/USB and Windows PnP inventory for Dak diagnostics.
 
 The collector never installs, removes, enables, disables or updates a driver.
 Device instance identifiers are represented only by per-snapshot keyed hashes.

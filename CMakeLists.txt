@@ -5,7 +5,7 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-option(DAKOS_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(DAK_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
 add_library(dakos_boot_contract STATIC
     foundation/boot_info.c
@@ -82,12 +82,12 @@ else()
     target_compile_options(dakos_boot_contract PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-if(DAKOS_ENABLE_SANITIZERS)
+if(DAK_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(dakos_boot_contract PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
         target_link_options(dakos_boot_contract PUBLIC -fsanitize=address,undefined)
     else()
-        message(FATAL_ERROR "DAKOS_ENABLE_SANITIZERS requires GCC or Clang")
+        message(FATAL_ERROR "DAK_ENABLE_SANITIZERS requires GCC or Clang")
     endif()
 endif()
 
@@ -138,13 +138,13 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
     add_custom_target(dakos-boot-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/dakos-boot"
-            --output "${CMAKE_BINARY_DIR}/DAKOS-Stage1-x86_64.iso"
+            --output "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
         BYPRODUCTS
-            "${CMAKE_BINARY_DIR}/DAKOS-Stage1-x86_64.iso"
-            "${CMAKE_BINARY_DIR}/DAKOS-Stage1-x86_64.iso.sha256"
+            "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the DAKOS x86_64 BIOS/UEFI stage-1 ISO"
+        COMMENT "Building the Dak x86_64 BIOS/UEFI stage-1 ISO"
     )
 endif()
 
@@ -153,13 +153,13 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
     add_custom_target(dakos-release-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-release-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/release"
-            --output "${CMAKE_BINARY_DIR}/DAKOS-Release-x86_64.iso"
+            --output "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso"
         BYPRODUCTS
-            "${CMAKE_BINARY_DIR}/DAKOS-Release-x86_64.iso"
-            "${CMAKE_BINARY_DIR}/DAKOS-Release-x86_64.iso.sha256"
+            "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the DAKOS ecosystem release ISO and testing federated projects"
+        COMMENT "Building the Dak ecosystem release ISO and testing federated projects"
     )
 endif()
 

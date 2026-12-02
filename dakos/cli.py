@@ -1,4 +1,4 @@
-"""DAKOS offline build-contract, hardware-inventory and compatibility tools."""
+"""Dak offline build-contract, hardware-inventory and compatibility tools."""
 from __future__ import annotations
 
 import argparse
@@ -40,7 +40,7 @@ def _print_result(value: Any) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="dakos", description="DAKOS build, ABI, hardware-inventory and compatibility tools.")
+    parser = argparse.ArgumentParser(prog="dakos", description="Dak build, ABI, hardware-inventory and compatibility tools.")
     commands = parser.add_subparsers(dest="command", required=True)
 
     validate = commands.add_parser("validate-manifest", help="verify a system manifest and component hashes")
@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     desktop_commands = desktop.add_subparsers(dest="desktop_command", required=True)
     desktop_audit = desktop_commands.add_parser("audit", help="read-only desktop, startup and resource report")
     desktop_audit.add_argument("--item-limit", type=int, default=10)
-    desktop_commands.add_parser("gui", help="open the native DAK Desktop maintenance window")
+    desktop_commands.add_parser("gui", help="open the native Dak Desktop maintenance window")
     startup = desktop_commands.add_parser("startup", help="manage reversible per-user startup entries")
     startup_commands = startup.add_subparsers(dest="startup_command", required=True)
     startup_commands.add_parser("list", help="list current-user startup entries")
@@ -118,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     gaming_transition.add_argument("--snapshot-id")
 
     terminal = commands.add_parser(
-        "terminal", help="open the separate DAKOS extended terminal"
+        "terminal", help="open the separate Dak extended terminal"
     )
     terminal_actions = terminal.add_subparsers(dest="terminal_action")
     terminal_run = terminal_actions.add_parser(
@@ -150,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
     deployment.add_argument("--secure-boot", action="store_true")
     deployment.add_argument(
         "--data-size-bytes", type=int, default=2 * 1024 * 1024 * 1024,
-        help="planned DAK Data partition size (default: 2 GiB)",
+        help="planned Dak Data partition size (default: 2 GiB)",
     )
     deployment.add_argument("--output", type=Path, help="write the JSON plan to this path")
 
@@ -325,7 +325,7 @@ def main(argv: list[str] | None = None) -> int:
         _print_result(result)
         return 0
     except (OSError, TypeError, ValueError, RuntimeError, ImportError) as error:
-        parser.exit(2, f"DAKOS check failed: {error}\n")
+        parser.exit(2, f"Dak check failed: {error}\n")
 
 
 if __name__ == "__main__":

@@ -1,14 +1,14 @@
-# DAKOS native implementation roadmap
+# Dak native implementation roadmap
 
 **Reviewed:** 2026-11-25  
-**Product:** DAKOS operating-system foundation; Mora has a browser reference preview and a host-native Qt 6 Widgets desktop application.  
+**Product:** Dak operating-system foundation; Mora has a browser reference preview and a host-native Qt 6 Widgets desktop application.  
 **Source of truth:** native source, Reaper contracts, tests, CMake targets, CI and the versioned system-capability profile.
 
 ## Product maturity contract
 
-DAKOS currently combines three distinct surfaces. They must never be conflated:
+Dak currently combines three distinct surfaces. They must never be conflated:
 
-1. **Mora host surfaces:** a Qt 6 Widgets host-native application plus a retained browser reference preview. The native app uses host OS top-level windows but cannot enforce DAKOS kernel privileges or start DAKOS processes.
+1. **Mora host surfaces:** a Qt 6 Widgets host-native application plus a retained browser reference preview. The native app uses host OS top-level windows but cannot enforce Dak kernel privileges or start Dak processes.
 2. **Reaper reference contracts:** executable policy models for boot sequencing, memory arithmetic, scheduling decisions, IPC admission, capabilities, service restart and telemetry classification. Passing these tests proves policy behavior on the Reaper reference runtime only.
 3. **Native foundation:** a host-buildable C11 boot-handoff validation library plus an experimental x86_64 freestanding Stage 1 kernel and reproducible Limine BIOS/UEFI ISO pipeline. The Stage 1 target is not yet a process runtime, scheduler, driver stack or bootable desktop OS.
 
@@ -33,7 +33,7 @@ DuckOS consumes the canonical seven-category taxonomy owned by Reaper: `kernel-r
 | Boot handoff | Versioned Boot Info v1, Limine BIOS/UEFI handoff and native kernel entry | Limine is a pinned third-party bootloader; no in-house UEFI loader or Secure Boot policy |
 | Validation and early memory | Boot Info and memory-map validation; bounded single-core 4 KiB physical-frame extent allocator with contiguous alignment, release, coalescing and HHDM allocate/free/reuse smoke test | Page tables, heap, SMP locking, reclaim and virtual-memory manager remain pending |
 | Reaper contracts | Boot phases, resource budgets, scheduling/IPC policies, capabilities and service restart decisions | Reference-runtime policy, not kernel enforcement |
-| Mora | Qt 6 Widgets host-native shell, local app catalogue, native host windows and a retained browser reference preview | Not yet a kernel-launched DAKOS desktop or privileged shell |
+| Mora | Qt 6 Widgets host-native shell, local app catalogue, native host windows and a retained browser reference preview | Not yet a kernel-launched Dak desktop or privileged shell |
 | Release tooling | Deterministic component archive, SHA-256 inventory, optional Ed25519 manifest signature, non-destructive deployment planning and an experimental x86_64 Stage 1 ISO pipeline | No disk installer, production image, verified boot chain or supported hardware matrix |
 
 ## Nobara-informed experience extension (clean-room)
@@ -72,7 +72,7 @@ The Reaper reference contracts define a future update transaction order (kernel,
 - The Limine loader remains an attributed, pinned third-party component; this milestone does not implement an in-house UEFI application or bootloader.
 - Secure Boot signing/enrolment, verified boot policy, AP startup and other firmware services remain separate future work.
 
-**Stage-1 boot evidence: passed.** The freestanding kernel and ISO build, host Boot Info and frame-allocator CTests, ISO checksum, and pinned QEMU BIOS plus OVMF UEFI runs all succeeded. Both serial logs contain `DAKOS_BOOT_OK stage=1`; see [verified workflow run](https://github.com/Ivan-VHS/DAKOS/actions/runs/45527148367). The wider D1 milestone remains partial until reusable memory management, page tables, interrupt/timer setup and a supported freestanding Reaper target are implemented and verified.
+**Stage-1 boot evidence: passed.** The freestanding kernel and ISO build, host Boot Info and frame-allocator CTests, ISO checksum, and pinned QEMU BIOS plus OVMF UEFI runs all succeeded. Both serial logs contain `DAK_BOOT_OK stage=1`; see [verified workflow run](https://github.com/Ivan-VHS/Dak/actions/runs/45527148367). The wider D1 milestone remains partial until reusable memory management, page tables, interrupt/timer setup and a supported freestanding Reaper target are implemented and verified.
 
 ### D2 — Physical memory and virtual address spaces
 
@@ -148,16 +148,16 @@ The Reaper reference contracts define a future update transaction order (kernel,
 
 ### D8 — Native desktop, input, graphics and audio
 
-**Status: Planned for the DAKOS kernel session. A separate host-native Qt 6 Widgets Mora application now exists; its build gate is pending CI evidence.**
+**Status: Planned for the Dak kernel session. A separate host-native Qt 6 Widgets Mora application now exists; its build gate is pending CI evidence.**
 
 - Keep the host-native Mora application as a separate delivery surface while the kernel session is unavailable. It uses host OS top-level windows and must not be packaged or described as a kernel service.
 - Preserve the Figma composition: compact system top bar, left navigation rail, black radial/folded workspace, restrained yellow selection, application catalogue and bottom dock. Application windows remain independently movable and focusable host windows.
-- Do not route shell launch actions through manifest command strings. A later DAKOS launcher must resolve installed trusted binaries and obtain capabilities through the native broker.
+- Do not route shell launch actions through manifest command strings. A later Dak launcher must resolve installed trusted binaries and obtain capabilities through the native broker.
 - Choose a native display and windowing architecture for the initial hardware target.
 - Implement graphics buffer ownership, input event routing, focus, accessibility and display-mode failure recovery.
 - Add font shaping and text input only with a defined Unicode and fallback policy.
 - Treat audio engine/device scheduling as a separate bounded subsystem.
-- Apply [DAKOS interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) to Mora and native apps: keyboard-complete primary workflows, visible focus, semantic accessibility tree, text scaling, reduced motion, recoverable dialogs, saved workspace geometry and safe display migration.
+- Apply [Dak interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) to Mora and native apps: keyboard-complete primary workflows, visible focus, semantic accessibility tree, text scaling, reduced motion, recoverable dialogs, saved workspace geometry and safe display migration.
 - Keep the Mora visual system as a design reference, not as proof of compositor or GPU implementation.
 
 **Host-shell exit evidence:** Qt 6 C++20 Linux and Windows builds, native catalog validation, offscreen UI smoke test, no WebEngine/WebView dependency, QProcess argv/path policy and portable Windows bundle. This does not satisfy the kernel-desktop exit gate until D2-D7 provide a real userspace runtime.
@@ -166,14 +166,14 @@ The Reaper reference contracts define a future update transaction order (kernel,
 
 **Status: Partial — experimental x86_64 hybrid ISO build and emulator boot gate; installer and production qualification remain planned.**
 
-- Build a reproducible x86_64 BIOS/UEFI Stage 1 ISO from the pinned Limine bootloader, DAKOS ELF entry and explicit boot configuration; attach a SHA-256 sidecar.
+- Build a reproducible x86_64 BIOS/UEFI Stage 1 ISO from the pinned Limine bootloader, Dak ELF entry and explicit boot configuration; attach a SHA-256 sidecar.
 - Boot-test the image in QEMU BIOS and OVMF UEFI in CI, retaining serial logs and the ISO artifact.
 - Add a native installer, disk writes and USB provisioning only behind explicit operator approval and destructive-operation preview.
 - Add verified boot only after signing identity, key custody, revocation and recovery policy are implemented.
 - Implement A/B slot update, boot-success confirmation and recovery only after filesystem and boot stages are qualified.
 - Keep cloud targets out of the release matrix until a real format conversion and target boot test exist.
 
-**Stage-1 image exit evidence: passed.** A reproducible ISO, SHA-256 verification, BIOS and UEFI emulator boot, and QEMU serial logs are published in the [verified Stage 1 workflow run](https://github.com/Ivan-VHS/DAKOS/actions/runs/45527148367). Production release additionally requires USB/installer qualification, a supported hardware matrix, verified signing policy, installation rollback and recovery drill.
+**Stage-1 image exit evidence: passed.** A reproducible ISO, SHA-256 verification, BIOS and UEFI emulator boot, and QEMU serial logs are published in the [verified Stage 1 workflow run](https://github.com/Ivan-VHS/Dak/actions/runs/45527148367). Production release additionally requires USB/installer qualification, a supported hardware matrix, verified signing policy, installation rollback and recovery drill.
 
 ### D10 — BAV malware inspection and policy service
 
@@ -206,8 +206,8 @@ Every native stage must have:
 
 ## Current non-goals
 
-A hosted web service, remote orchestration control plane, automatic driver installation, arbitrary shell execution, unattended destructive disk writes and unsupported cloud deployment are not implied by the current DAKOS product. Add them only through an explicit product decision, threat model, owner and acceptance plan.
+A hosted web service, remote orchestration control plane, automatic driver installation, arbitrary shell execution, unattended destructive disk writes and unsupported cloud deployment are not implied by the current Dak product. Add them only through an explicit product decision, threat model, owner and acceptance plan.
 
 ## Release rule
 
-Do not claim DAKOS is a complete or usable desktop operating system until D1 through D9 prerequisites for the declared target have passed their target-specific acceptance gates. The x86_64 Stage 1 image now boots in QEMU BIOS and UEFI, but it halts after validated Boot Info v1 handoff and does not yet run a scheduler, processes, services or Mora.
+Do not claim Dak is a complete or usable desktop operating system until D1 through D9 prerequisites for the declared target have passed their target-specific acceptance gates. The x86_64 Stage 1 image now boots in QEMU BIOS and UEFI, but it halts after validated Boot Info v1 handoff and does not yet run a scheduler, processes, services or Mora.

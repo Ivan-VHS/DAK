@@ -80,7 +80,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
-      REQUIRED_WORKFLOWS: '["DAKOS CI","DAKOS bootstrap validation","CodeQL","Repository completeness gate","Reaper contract tests","Reaper system platform contracts","System capability profile","Prose quality"]'
+      REQUIRED_WORKFLOWS: '["Dak CI","Dak bootstrap validation","CodeQL","Repository completeness gate","Reaper contract tests","Reaper system platform contracts","System capability profile","Prose quality"]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

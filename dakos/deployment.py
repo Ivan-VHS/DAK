@@ -1,4 +1,4 @@
-"""DAKOS release packaging and deployment planning.
+"""Dak release packaging and deployment planning.
 
 Creates deterministic, optionally signed component bundles and safe deployment
 plans. It never writes raw disks or claims to execute a firmware boot path.
@@ -313,14 +313,14 @@ def build_release_bundle(
             _sign(stage / "release.json", signing_key, stage / "release.json.sig")
 
         readme = (
-            "DAKOS release component bundle\n"
+            "Dak release component bundle\n"
             "================================\n\n"
             f"Version: {clean_manifest['version']}\n"
             f"Architecture: {clean_manifest['architecture']}\n\n"
             "This archive contains validated system components and release metadata.\n"
             "It is not an ISO, bootable USB image, or cloud disk image.\n"
             "No firmware boot, raw-disk write, installation, or hardware test was run.\n"
-            "A native DAKOS bootloader, kernel entry point, filesystem image builder,\n"
+            "A native Dak bootloader, kernel entry point, filesystem image builder,\n"
             "and target-specific verification are still required for those outputs.\n"
         )
         _write_new(stage / "README.txt", readme.encode("utf-8"))
@@ -564,7 +564,7 @@ def create_deployment_plan(
             f"set dak_manifest {manifest_url}",
             "chain --autofree " + loader + " manifest=$" + "{dak_manifest} || goto failed",
             ":failed",
-            "echo DAKOS network handoff failed",
+            "echo Dak network handoff failed",
             "shell",
             "",
         ])

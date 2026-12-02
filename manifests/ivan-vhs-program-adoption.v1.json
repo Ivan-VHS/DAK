@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "owner": "Ivan-VHS",
   "catalogue_size": 1000,
-  "integration_host": "DAKOS",
+  "integration_host": "Dak",
   "projects": [
     {
       "id": "pytyliki",
@@ -84,7 +84,7 @@
     },
     {
       "id": "dakos",
-      "repository": "Ivan-VHS/DAKOS",
+      "repository": "Ivan-VHS/Dak",
       "catalogue_ranges": [],
       "entry_count": 0,
       "responsibility": "Future operating-system integration host and system-service boundary",

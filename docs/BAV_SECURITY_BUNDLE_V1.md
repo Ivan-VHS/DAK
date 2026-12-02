@@ -1,18 +1,18 @@
 # BAV Security Bundle and Service Architecture
 
-**Document ID:** DAKOS-BAV-SEC-001  
+**Document ID:** DAK-BAV-SEC-001  
 **Version:** 1.0  
 **Status:** Specified; scanner and enforcement are planned  
-**Scope:** Beelzebub AV (BAV) for DAKOS  
+**Scope:** Beelzebub AV (BAV) for Dak  
 **Canonical bundle extension:** .bav  
 **Machine-readable contract:** ../schemas/bav-security-bundle.v1.schema.json  
 **Related standards:** ERGONOMICS_AND_INTERACTION_STANDARD.md, IMPLEMENTATION_ROADMAP.md, UNIFIED_DOCUMENTATION_STANDARD.md
 
 ## 1. Purpose and maturity boundary
 
-BAV is the planned local-first security suite for malware inspection, policy decisions, quarantine, recovery and signed detection-content updates in DAKOS.
+BAV is the planned local-first security suite for malware inspection, policy decisions, quarantine, recovery and signed detection-content updates in Dak.
 
-This document specifies the package contract and service boundaries. It does not claim that DAKOS currently contains a malware scanner, on-access filesystem filter, kernel execution blocker, quarantine engine, signature updater or cryptographic trust-store implementation.
+This document specifies the package contract and service boundaries. It does not claim that Dak currently contains a malware scanner, on-access filesystem filter, kernel execution blocker, quarantine engine, signature updater or cryptographic trust-store implementation.
 
 | Capability | Maturity | Boundary |
 |---|---|---|
@@ -60,7 +60,7 @@ Primary threats include:
 7. A compromised update source or publisher key attempting to distribute malicious or obsolete rules.
 8. An unavailable scanner being misrepresented as a successful clean scan.
 
-The trust chain MUST begin with a locally provisioned DAKOS trust root or a key explicitly approved by the device owner. A bundle MUST NOT be allowed to introduce or replace its own trusted signing key. Trust-store updates and key revocation require their own authenticated, versioned contract and approval policy.
+The trust chain MUST begin with a locally provisioned Dak trust root or a key explicitly approved by the device owner. A bundle MUST NOT be allowed to introduce or replace its own trusted signing key. Trust-store updates and key revocation require their own authenticated, versioned contract and approval policy.
 
 ### 3.1 Explicit non-goals
 
@@ -89,9 +89,9 @@ The Reaper repository already contains a Beelzebul 66-rule **repository scanner*
 
 Reaper also defines `dakos.bav.defense-context.v1` and `security/defense-context.v1.tsv`, a 60-term descriptive vocabulary grouped into WMD/CBRN, Chinese military-platform and air-defence context. A match means only that content discusses a listed subject. It MUST NOT raise malware confidence, create a malicious verdict, block execution/builds, trigger quarantine or revoke capabilities. Keep these context tags separate from malware evidence and the detection-rule engine.
 
-The Reaper defensive-security doctrine describes a Java context-classification library and self-test. The named Java source paths were not independently retrievable from the current default-branch file view during this integration audit; therefore the DAKOS integration MUST treat the TSV taxonomy as the confirmed data contract and the Java classifier implementation as requiring source/CI re-verification before it is called delivered.
+The Reaper defensive-security doctrine describes a Java context-classification library and self-test. The named Java source paths were not independently retrievable from the current default-branch file view during this integration audit; therefore the Dak integration MUST treat the TSV taxonomy as the confirmed data contract and the Java classifier implementation as requiring source/CI re-verification before it is called delivered.
 
-DAKOS may later ingest Beelzebul reports and context tags only through explicit versioned, bounded schemas. Do not import Reaper Python modules into a native DAKOS service or use a context-tag result as a privileged decision.
+Dak may later ingest Beelzebul reports and context tags only through explicit versioned, bounded schemas. Do not import Reaper Python modules into a native Dak service or use a context-tag result as a privileged decision.
 
 ### 4.2 Scan worker trust boundary
 
@@ -99,11 +99,11 @@ The scanner MUST not execute a file to inspect it. Parsers for executable format
 
 ### 4.3 Reaper integration
 
-Reaper is the primary language and contract layer for new DAKOS-owned system services. BAV policy, bundle parsing and deterministic rule evaluation SHOULD be expressed in Reaper as the native compiler and runtime gain the necessary capabilities.
+Reaper is the primary language and contract layer for new Dak-owned system services. BAV policy, bundle parsing and deterministic rule evaluation SHOULD be expressed in Reaper as the native compiler and runtime gain the necessary capabilities.
 
-The current Reaper reference runtime and partial native compiler are not a kernel service or a security boundary. A production BAV worker MUST NOT claim native isolation, hard real-time behavior or privileged enforcement until the target Reaper runtime, ABI and DAKOS process/capability services are implemented and verified.
+The current Reaper reference runtime and partial native compiler are not a kernel service or a security boundary. A production BAV worker MUST NOT claim native isolation, hard real-time behavior or privileged enforcement until the target Reaper runtime, ABI and Dak process/capability services are implemented and verified.
 
-No Python implementation is prescribed for DAKOS-owned BAV system services. Existing specialist repositories keep their own established languages and roles.
+No Python implementation is prescribed for Dak-owned BAV system services. Existing specialist repositories keep their own established languages and roles.
 
 ## 5. Canonical .bav bundle v1
 
@@ -212,7 +212,7 @@ Notifications are grouped by severity and user-configurable. Routine scan comple
 
 ## 9. Mora interaction contract
 
-The future BAV panel in Mora or Native DAK Desktop is a control surface, not the security boundary. It should present:
+The future BAV panel in Mora or Native Dak Desktop is a control surface, not the security boundary. It should present:
 
 - protection state with separate labels for scanner readiness, bundle trust and broker enforcement;
 - scan scope, progress, cancellation and explicit incomplete/unsupported results;
@@ -252,7 +252,7 @@ The buffer layout/allocation specification is renamed to .bufspec. Its schema an
 
 Do not confuse the file suffix with Reaper's existing policy identifier dakos.bav.defense-context.v1 or its security/defense-context.v1.tsv catalog. Those are a policy namespace and a plain-text context vocabulary, not .bav files and not malware signatures.
 
-The Reaper extension registry, examples, validators, IDE syntax, content-type detection and DAKOS package registry must be updated in separate, reviewable changes before either extension is advertised as supported. Until then, .bav and .bufspec are specified formats only; no parser or runtime support is implied.
+The Reaper extension registry, examples, validators, IDE syntax, content-type detection and Dak package registry must be updated in separate, reviewable changes before either extension is advertised as supported. Until then, .bav and .bufspec are specified formats only; no parser or runtime support is implied.
 
 ## 12. Delivery stages
 

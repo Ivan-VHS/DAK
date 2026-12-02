@@ -9,12 +9,12 @@ _Static_assert(offsetof(dakos_tss64, ist7) == 84u, "TSS IST7 offset mismatch");
 _Static_assert(offsetof(dakos_tss64, iomap_base) == 102u, "TSS I/O map offset mismatch");
 
 dakos_gdt_status dakos_gdt_table_build(
-    uint64_t entries[DAKOS_GDT_ENTRY_COUNT],
+    uint64_t entries[DAK_GDT_ENTRY_COUNT],
     uint64_t tss_base,
     uint32_t tss_limit
 ) {
-    if (entries == NULL) return DAKOS_GDT_INVALID_ARGUMENT;
-    if (tss_limit > DAKOS_GDT_TSS_LIMIT_MAX) return DAKOS_GDT_INVALID_TSS_LIMIT;
+    if (entries == NULL) return DAK_GDT_INVALID_ARGUMENT;
+    if (tss_limit > DAK_GDT_TSS_LIMIT_MAX) return DAK_GDT_INVALID_TSS_LIMIT;
 
     entries[0] = UINT64_C(0x0000000000000000);
     entries[1] = UINT64_C(0x00af9a000000ffff); /* ring 0 long-mode code */
@@ -30,5 +30,5 @@ dakos_gdt_status dakos_gdt_table_build(
         (((uint64_t)tss_limit & UINT64_C(0x000f0000)) << 32u) |
         (((tss_base >> 24u) & UINT64_C(0xff)) << 56u);
     entries[6] = tss_base >> 32u;
-    return DAKOS_GDT_OK;
+    return DAK_GDT_OK;
 }

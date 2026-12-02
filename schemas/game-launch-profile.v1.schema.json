@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ivan-vhs.github.io/DAKOS/schemas/game-launch-profile.v1.schema.json",
-  "title": "DAKOS Windows XP SP3 game launch profile",
+  "$id": "https://ivan-vhs.github.io/Dak/schemas/game-launch-profile.v1.schema.json",
+  "title": "Dak Windows XP SP3 game launch profile",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "id", "name", "executable", "runtime", "compatibility"],

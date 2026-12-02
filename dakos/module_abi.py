@@ -1,4 +1,4 @@
-"""Static validation and dependency ordering for DAKOS driver-module manifests."""
+"""Static validation and dependency ordering for Dak driver-module manifests."""
 from __future__ import annotations
 
 import re

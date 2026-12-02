@@ -1,4 +1,4 @@
-name: DAKOS bootstrap validation
+name: Dak bootstrap validation
 
 on:
   pull_request:
@@ -153,7 +153,7 @@ jobs:
             exit "$status"
           fi
           cat build/qemu-serial.log
-          grep -F "DAKOS kernel: early boot" build/qemu-serial.log
+          grep -F "Dak kernel: early boot" build/qemu-serial.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: dakos-x86_64-iso

@@ -1,7 +1,7 @@
 """Read-only game-process discovery using explicit executable profiles.
 
 A process-name match is only a candidate. Window, graphics-context and user
-session evidence must be checked before DAKOS activates any gaming policy.
+session evidence must be checked before Dak activates any gaming policy.
 """
 from __future__ import annotations
 

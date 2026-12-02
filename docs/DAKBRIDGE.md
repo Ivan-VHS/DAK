@@ -1,6 +1,6 @@
-# DAKBridge
+# DakBridge
 
-DAKBridge is the runtime discovery and launch-planning front end for DAKOS Windows compatibility. It builds on the existing PE32/PE32+ inspection, prefix metadata and compatibility diagnostics instead of maintaining a second PE parser.
+DakBridge is the runtime discovery and launch-planning front end for Dak Windows compatibility. It builds on the existing PE32/PE32+ inspection, prefix metadata and compatibility diagnostics instead of maintaining a second PE parser.
 
 ## Commands
 
@@ -60,7 +60,7 @@ The local inventory checks for:
 - Bottles CLI in PATH, or an installed Flatpak Bottles application with Flatpak available.
 - Box64 and QEMU user-mode CPU translators for supported ELF architectures.
 
-Detection only checks whether a known path exists and is executable. DAKBridge does not invoke --version, call a package manager, connect to the network, install components, populate a prefix or modify the host.
+Detection only checks whether a known path exists and is executable. DakBridge does not invoke --version, call a package manager, connect to the network, install components, populate a prefix or modify the host.
 
 ## Architecture and backend policy
 
@@ -74,15 +74,15 @@ Arguments are represented as a structured argv array; the planner never builds o
 
 ## Security and maturity
 
-- In inspection and planning operations, execution_started and prefix_created are always false in the plan schema.
-- Inspection and planning never start the target or selected runtime; `duckos illidia launch` is the explicit process-start operation.
-- Illidia creates only a per-game data directory. The external Wine/Proton runtime initializes and manages the compatibility-prefix contents.
+- Both execution_started and prefix_created are always false in the plan schema.
+- The target file is never started, mapped into memory or uploaded.
+- The selected runtime is never started.
 - The tool does not install packages, drivers, DLLs or graphics components.
 - No anti-cheat bypass, DRM circumvention, malware verdict or signer trust is claimed.
 - Runtime discovery does not prove ABI, graphics, audio, DRM or per-game compatibility.
-- Mora is a browser shell and cannot inspect installed host programs directly; use the native DAKOS CLI.
+- Mora is a browser shell and cannot inspect installed host programs directly; use the native Dak CLI.
 
-DAKBridge is an orchestration and planning tool, not a PE loader, NT process manager, Win32 subsystem, Wine replacement, DirectX/Vulkan translation layer, sandbox or production launcher. Those native execution layers remain explicitly unimplemented in the Windows compatibility status report.
+DakBridge is an orchestration and planning tool, not a PE loader, NT process manager, Win32 subsystem, Wine replacement, DirectX/Vulkan translation layer, sandbox or production launcher. Those native execution layers remain explicitly unimplemented in the Windows compatibility status report.
 
 ## Verification
 
@@ -92,13 +92,8 @@ Run the complete Python suite:
 python -m unittest discover -s tests -v
 ~~~
 
-The DAKBridge tests use synthetic PE/ELF headers and temporary executable stubs. They do not invoke Wine, Proton, CrossOver, Bottles, Box64, QEMU or an inspected application. Existing Windows compatibility tests remain the source of truth for the shared PE parser and prefix tooling.
+The DakBridge tests use synthetic PE/ELF headers and temporary executable stubs. They do not invoke Wine, Proton, CrossOver, Bottles, Box64, QEMU or an inspected application. Existing Windows compatibility tests remain the source of truth for the shared PE parser and prefix tooling.
 
 ## Attribution
 
 Project author/developer: **Ivan-VHS**. Existing contributor credits and third-party copyright notices remain unchanged.
-
-
-## Illidia launcher integration
-
-Illidia consumes DuckBridge runtime discovery and compatibility plans, but owns the game-library model, source adapters, trust review and play-session records. When a game uses `auto`, `wine`, `proton`, `crossover`, `bottles` or `qemu` without an explicit command override, Illidia calls `build_launch_plan`, requires a `ready` result and starts the returned argv with the returned environment after its own trust review. The planner still never executes a runtime or target. The subsequent host-side process launch is performed by Illidia and is not yet protected by kernel-enforced DuckOS sandboxing. See [Illidia universal game library and launcher](ILLIDIA_GAME_LAUNCHER.md).

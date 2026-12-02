@@ -1,8 +1,8 @@
-# DAKOS Reaper-first desktop policy architecture
+# Dak Reaper-first desktop policy architecture
 
 **Status:** policy core implementation; native desktop execution remains a separate, incomplete milestone.
 
-This document defines the deterministic policy boundary for a future DAKOS desktop session. It does not claim that the kernel currently starts a desktop, that Reaper contracts are enforced by a privileged runtime, or that a compositor, process broker or native app launcher is already present.
+This document defines the deterministic policy boundary for a future Dak desktop session. It does not claim that the kernel currently starts a desktop, that Reaper contracts are enforced by a privileged runtime, or that a compositor, process broker or native app launcher is already present.
 
 ## Authority and execution model
 
@@ -13,7 +13,7 @@ The desktop is split into four independently testable layers:
 3. **Compositor and display backends (not yet delivered)** own buffer lifetime, damage tracking, presentation fences, GPU submission, fallback rendering and recovery from device loss.
 4. **Jora (current maturity: scaffold composer)** describes and validates component/dependency graphs. It must not install, execute or grant capabilities to a composed application until a signed package and native broker exist.
 
-Mora now has a Qt 6 Widgets host-native adapter plus a retained browser reference preview. The host adapter uses the host OS window manager and is not the trusted DAKOS window manager; neither host UI nor browser JavaScript can grant kernel privileges. Reaper Studio is the language IDE, not the DAKOS desktop environment.
+Mora now has a Qt 6 Widgets host-native adapter plus a retained browser reference preview. The host adapter uses the host OS window manager and is not the trusted Dak window manager; neither host UI nor browser JavaScript can grant kernel privileges. Reaper Studio is the language IDE, not the Dak desktop environment.
 
 ## Reaper policy modules
 
@@ -77,7 +77,7 @@ Window movement, focus, resize, workspace switching, launcher activation and the
 
 ## Explicitly not claimed
 
-The policy modules do not create windows, switch CPU contexts, map pages, start processes, render pixels, access PCI/GPU devices, persist user profiles, verify cryptographic signatures, isolate an address space or enforce capabilities in the kernel. Current Jora composition is a project scaffold and returns installable: false. Current DAKOS Stage 1 boots, validates Boot Info and halts; it does not start the desktop.
+The policy modules do not create windows, switch CPU contexts, map pages, start processes, render pixels, access PCI/GPU devices, persist user profiles, verify cryptographic signatures, isolate an address space or enforce capabilities in the kernel. Current Jora composition is a project scaffold and returns installable: false. Current Dak Stage 1 boots, validates Boot Info and halts; it does not start the desktop.
 
 These limits are release gates, not reasons to replace the Reaper policy model with browser JavaScript or to describe a visual mockup as a working operating-system desktop.
 

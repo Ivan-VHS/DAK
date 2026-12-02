@@ -28,7 +28,7 @@ class ExtendedTerminalTests(unittest.TestCase):
         self.assertFalse(result["execution_policy"]["arbitrary_process_launch"])
 
     def test_command_tokenizer_preserves_quoted_windows_paths(self):
-        path = r"C:\Program Files\DAKOS Tools\inspect.exe"
+        path = r"C:\Program Files\Dak Tools\inspect.exe"
         self.assertEqual(_tokenize('bridge inspect "' + path + '"'), [
             "bridge", "inspect", path
         ])
@@ -44,7 +44,7 @@ class ExtendedTerminalTests(unittest.TestCase):
         self.terminal.execute("alias v version", record_history=False)
         result = self.terminal.execute("v", record_history=False)
         self.assertEqual(result["command"], ["version"])
-        self.assertEqual(result["result"]["project"], "DAKOS")
+        self.assertEqual(result["result"]["project"], "Dak")
         reloaded = TerminalService(state_dir=self.state)
         self.assertEqual(reloaded.execute("v", record_history=False)["command"], ["version"])
 
@@ -145,7 +145,7 @@ class ExtendedTerminalTests(unittest.TestCase):
         self.assertEqual(status, 0)
         payload = json.loads(output.getvalue())
         self.assertEqual(payload["schema"], "dakos.terminal-result.v1")
-        self.assertEqual(payload["result"]["project"], "DAKOS")
+        self.assertEqual(payload["result"]["project"], "Dak")
 
 
 if __name__ == "__main__":

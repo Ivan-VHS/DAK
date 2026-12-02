@@ -1,4 +1,4 @@
-"""Validated, explicit game launch profiles for DAKOS.
+"""Validated, explicit game launch profiles for Dak.
 
 This adapter can start a Windows executable only through an already-installed
 Wine-compatible host runtime. It does not emulate Windows, change a prefix,
@@ -277,7 +277,7 @@ def launch_game(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="dakos-game", description="Inspect and launch games through an installed Wine runtime.")
-    parser.add_argument("profile", type=Path, help="versioned DAKOS game profile JSON")
+    parser.add_argument("profile", type=Path, help="versioned Dak game profile JSON")
     actions = parser.add_mutually_exclusive_group(required=True)
     actions.add_argument("--validate", action="store_true", help="validate the profile only")
     actions.add_argument("--plan", action="store_true", help="show the argv-only launch plan")

@@ -1,8 +1,8 @@
-# Shared DAKOS gaming session contract
+# Shared Dak gaming session contract
 
 **Project author/developer:** Ivan-VHS
 
-DAKOS is the coordinator for the 66-rule gaming policy. The repository adapters exchange narrow, versioned JSON records rather than importing each other's runtime code.
+Dak is the coordinator for the 66-rule gaming policy. The repository adapters exchange narrow, versioned JSON records rather than importing each other's runtime code.
 
 ## Provider evidence
 
@@ -29,4 +29,4 @@ assessment = assess_capability_document(oplage_evidence)
 
 ## Safety guarantees
 
-All cross-repository payloads are explicit about schema and scope. Each adapter rejects malformed input and reports whether it executed or changed host settings. DAKOS does not activate policy from a process-name match alone; window and graphics-context confirmation remain required.
+All cross-repository payloads are explicit about schema and scope. Each adapter rejects malformed input and reports whether it executed or changed host settings. Dak does not activate policy from a process-name match alone; window and graphics-context confirmation remain required.

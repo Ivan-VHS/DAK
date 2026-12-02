@@ -1,5 +1,5 @@
-#ifndef DAKOS_X86_64_INTERRUPTS_H
-#define DAKOS_X86_64_INTERRUPTS_H
+#ifndef DAK_X86_64_INTERRUPTS_H
+#define DAK_X86_64_INTERRUPTS_H
 
 #include <stdint.h>
 

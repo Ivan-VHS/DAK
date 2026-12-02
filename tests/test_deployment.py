@@ -37,7 +37,7 @@ class DeploymentTests(unittest.TestCase):
             })
         self.manifest = {
             "schema": SCHEMA,
-            "name": "DAKOS",
+            "name": "Dak",
             "version": "0.2.0-test",
             "architecture": "x86_64",
             "kernel_abi": "dakos-reaper-abi-test",

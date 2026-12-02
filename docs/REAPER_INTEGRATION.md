@@ -1,18 +1,18 @@
 # Native Reaper integration
 
-**Project:** DAKOS  
+**Project:** Dak  
 **Specialist runtime:** Reaper  
 **Maintainer:** Ivan-VHS  
-**Status:** implemented user-space launcher, source-check bridge and native DAK Desktop panel
+**Status:** implemented user-space launcher, source-check bridge and native Dak Desktop panel
 
 ## Ownership and architecture
 
-DAKOS treats Reaper as its canonical systems-language and policy implementation while keeping the two repositories independently versioned. The Reaper source remains the pinned Git submodule at `projects/reaper`; the federation registry records the reviewed integration commit and the native-workbench status.
+Dak treats Reaper as its canonical systems-language and policy implementation while keeping the two repositories independently versioned. The Reaper source remains the pinned Git submodule at `projects/reaper`; the federation registry records the reviewed integration commit and the native-workbench status.
 
 The integration is intentionally a process boundary:
 
 ```text
-DAK Desktop native window / dakos CLI
+Dak Desktop native window / dakos CLI
                  |
                  v
        dakos.desktop.reaper
@@ -27,11 +27,11 @@ DAK Desktop native window / dakos CLI
        └── Reaper Studio (separate process)
 ```
 
-DAKOS does not import the Reaper interpreter, AST or Python modules into its own process. Reaper owns its language grammar, runtime, compiler and diagnostics. DAKOS provides discovery, native UI entry points and a bounded host process bridge.
+Dak does not import the Reaper interpreter, AST or Python modules into its own process. Reaper owns its language grammar, runtime, compiler and diagnostics. Dak provides discovery, native UI entry points and a bounded host process bridge.
 
 ## Initialize the source checkout
 
-From an existing DAKOS clone:
+From an existing Dak clone:
 
 ```sh
 git submodule update --init projects/reaper
@@ -39,13 +39,13 @@ python -m pip install -e .
 duckos reaper status
 ```
 
-The DAKOS package installs the `dakos` command. The Reaper submodule is an independent Python project and keeps its own editable install and dependency contract.
+The Dak package installs the `dakos` command. The Reaper submodule is an independent Python project and keeps its own editable install and dependency contract.
 
-When the source checkout is outside the standard `projects/reaper` location, set `DAKOS_REAPER_ROOT` to its absolute path or pass `--root` to the CLI.
+When the source checkout is outside the standard `projects/reaper` location, set `DAK_REAPER_ROOT` to its absolute path or pass `--root` to the CLI.
 
 ## Native shell entry points
 
-Open the native DAK Desktop window:
+Open the native Dak Desktop window:
 
 ```sh
 dakos desktop gui
@@ -105,15 +105,15 @@ python tools/check_reaper_boot_contract.py \
 ## Process and trust boundaries
 
 - Every process is started with a fixed argument list and `shell=False`.
-- The Reaper checkout is discovered from the DAKOS submodule path, `DAKOS_REAPER_ROOT`, an explicit `--root`, or the current working directory.
+- The Reaper checkout is discovered from the Dak submodule path, `DAK_REAPER_ROOT`, an explicit `--root`, or the current working directory.
 - A selected source must be an existing regular `.rpr` or `.most` file. Symbolic-link sources are rejected by the bridge.
 - Check and typecheck are static operations; they do not execute the selected source program.
 - Check commands have a 30-second timeout and captured output is limited to one million characters per stream.
 - Opening Reaper Studio starts a separate user-space process. Studio's own Run/Debug actions remain explicit user actions.
-- DAKOS does not silently grant Reaper FFI, device access, administrator rights, driver installation, kernel access or filesystem-wide permissions.
-- The browser-based Mora shell is not used as a host-process launcher. The actual launch path is the native DAK Desktop panel or the `dakos reaper` command.
+- Dak does not silently grant Reaper FFI, device access, administrator rights, driver installation, kernel access or filesystem-wide permissions.
+- The browser-based Mora shell is not used as a host-process launcher. The actual launch path is the native Dak Desktop panel or the `dakos reaper` command.
 
-This is a native user-space integration surface, not a claim that the DAKOS kernel has already implemented process isolation, a privileged application broker or a hardware compositor.
+This is a native user-space integration surface, not a claim that the Dak kernel has already implemented process isolation, a privileged application broker or a hardware compositor.
 
 The current Reaper AOT backend emits hosted C17 for a limited scalar language subset. It does not yet emit freestanding object files, define a bootloader calling convention, link a kernel image, provide records or general collections, implement complete unsigned integer types, or cover arbitrary memory-map arrays in the source-level fixture validator. The Reaper model currently covers two memory regions; DuckOS C remains authoritative for maps of up to 256 entries.
 

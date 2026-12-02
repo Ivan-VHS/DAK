@@ -1,4 +1,4 @@
-"""Safe, isolated Windows-prefix directory layout for DAKOS tooling."""
+"""Safe, isolated Windows-prefix directory layout for Dak tooling."""
 from __future__ import annotations
 
 import json

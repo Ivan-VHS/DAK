@@ -1,4 +1,4 @@
-"""Evidence-driven policy assessment and safe session transitions for DAKOS gaming mode.
+"""Evidence-driven policy assessment and safe session transitions for Dak gaming mode.
 
 This module produces plans and capability reports. It does not set process
 priorities, CPU affinity, clocks, voltages, fan curves, driver state or registry

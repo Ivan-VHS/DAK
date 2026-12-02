@@ -22,13 +22,13 @@ static void test_gate_layout_and_round_trip(void) {
     assert(offsetof(dakos_idt_gate, offset_high) == 8u);
     assert(offsetof(dakos_idt_gate, reserved) == 12u);
 
-    assert(dakos_idt_gate_set(&gate, handler, 0x08u, 0u) == DAKOS_IDT_OK);
+    assert(dakos_idt_gate_set(&gate, handler, 0x08u, 0u) == DAK_IDT_OK);
     assert(gate.offset_low == 0xdef0u);
     assert(gate.offset_middle == 0x9abcu);
     assert(gate.offset_high == 0x12345678u);
     assert(gate.selector == 0x08u);
     assert(gate.ist == 0u);
-    assert(gate.attributes == DAKOS_IDT_INTERRUPT_GATE);
+    assert(gate.attributes == DAK_IDT_INTERRUPT_GATE);
     assert(gate.reserved == 0u);
     assert(dakos_idt_gate_target(&gate) == handler);
 }
@@ -55,22 +55,22 @@ static void test_exception_ist_routing(void) {
 static void test_ist_is_bounded(void) {
     dakos_idt_gate gate = {0};
 
-    assert(dakos_idt_gate_set(&gate, 0x1000u, 0x08u, 7u) == DAKOS_IDT_OK);
+    assert(dakos_idt_gate_set(&gate, 0x1000u, 0x08u, 7u) == DAK_IDT_OK);
     assert(gate.ist == 7u);
-    assert(dakos_idt_gate_set(&gate, 0x1000u, 0x08u, 8u) == DAKOS_IDT_INVALID_IST);
+    assert(dakos_idt_gate_set(&gate, 0x1000u, 0x08u, 8u) == DAK_IDT_INVALID_IST);
 }
 
 static void test_invalid_inputs_fail_closed(void) {
     dakos_idt_gate gate = {0};
 
     assert(dakos_idt_gate_set(NULL, 0x1000u, 0x08u, 0u) ==
-           DAKOS_IDT_INVALID_ARGUMENT);
+           DAK_IDT_INVALID_ARGUMENT);
     assert(dakos_idt_gate_set(&gate, 0u, 0x08u, 0u) ==
-           DAKOS_IDT_INVALID_HANDLER);
+           DAK_IDT_INVALID_HANDLER);
     assert(dakos_idt_gate_set(&gate, 0x1000u, 0u, 0u) ==
-           DAKOS_IDT_INVALID_SELECTOR);
+           DAK_IDT_INVALID_SELECTOR);
     assert(dakos_idt_gate_set(&gate, 0x1000u, 0x09u, 0u) ==
-           DAKOS_IDT_INVALID_SELECTOR);
+           DAK_IDT_INVALID_SELECTOR);
     assert(dakos_idt_gate_target(NULL) == 0u);
 }
 
@@ -80,6 +80,6 @@ int main(void) {
     test_exception_ist_routing();
     test_ist_is_bounded();
     test_invalid_inputs_fail_closed();
-    puts("DAKOS IDT contract tests passed");
+    puts("Dak IDT contract tests passed");
     return 0;
 }

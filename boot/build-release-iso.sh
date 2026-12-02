@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK_DIR="$ROOT/build/release"
-OUTPUT="$ROOT/dist/DAKOS-Release-x86_64.iso"
+OUTPUT="$ROOT/dist/Dak-Release-x86_64.iso"
 
 while (($#)); do
     case "$1" in
@@ -133,9 +133,9 @@ copy_library "$BUILD_DIR/ventusample/libventusample_core.a" "libventusample_core
 copy_library "$BUILD_DIR/ventusample/libventusample_pytyliki_dsp.a" "libventusample_pytyliki_dsp.a"
 
 cat > "$PAYLOAD/dakos/release/BUILD-INFO.txt" <<EOF
-DAKOS Ecosystem Release Edition
+Dak Ecosystem Release Edition
 Build date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)
-DAKOS source revision: $(git -C "$ROOT" rev-parse HEAD)
+Dak source revision: $(git -C "$ROOT" rev-parse HEAD)
 Reaper: $(git -C "$ROOT/projects/reaper" rev-parse HEAD)
 Pytyliki: $(git -C "$ROOT/projects/pytyliki" rev-parse HEAD)
 OPlague: $(git -C "$ROOT/projects/oplague" rev-parse HEAD)
@@ -146,8 +146,8 @@ VentuSample artifacts: libventusample_core.a, libventusample_pytyliki_dsp.a
 All libraries above are Linux x86_64 host/user-space artifacts, not kernel modules.
 
 Mora: offline browser desktop shell with local application state.
-Host tools: Linux x86_64 builds, not DAKOS kernel executables.
-Kernel: experimental Stage 1; validates Boot Info v1, allocates and clears one early physical frame, prints DAKOS_BOOT_OK and halts.
+Host tools: Linux x86_64 builds, not Dak kernel executables.
+Kernel: experimental Stage 1; validates Boot Info v1, allocates and clears one early physical frame, prints DAK_BOOT_OK and halts.
 External application execution: disabled by default.
 EOF
 
@@ -161,11 +161,11 @@ echo "[8/8] Build hybrid BIOS/UEFI release ISO"
 bash "$ROOT/boot/build-iso.sh" \
     --work-dir "$BUILD_DIR/boot" \
     --payload-dir "$PAYLOAD/dakos" \
-    --volume-id DAKOS_RELEASE \
+    --volume-id DAK_RELEASE \
     --output "$OUTPUT"
 
 ISO_BYTES="$(wc -c < "$OUTPUT" | tr -d ' ')"
-echo "DAKOS Release ISO ready: $OUTPUT"
+echo "Dak Release ISO ready: $OUTPUT"
 echo "ISO size: $ISO_BYTES bytes (content-sized; no artificial 4 GiB padding)"
 echo "SHA-256: $(sha256sum "$OUTPUT" | awk '{print $1}')"
 echo "Payload checksums: $PAYLOAD/dakos/SHA256SUMS"

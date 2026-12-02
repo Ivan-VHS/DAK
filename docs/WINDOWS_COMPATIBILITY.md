@@ -1,10 +1,10 @@
-# Windows application compatibility in DAKOS
+# Windows application compatibility in Dak
 
 **Status:** PE inspection foundation plus a partial Linux host-runtime integration; not a Wine replacement  
 **Updated:** 2026-11-23  
 **Project author/developer:** Ivan-VHS
 
-DAKOS now has a read-only PE inspection engine, isolated prefix scaffolding and command-line diagnostics. These parts establish file-format and profile contracts for a future native runtime. They do not load a Windows process or claim that a game can start.
+Dak now has a read-only PE inspection engine, isolated prefix scaffolding and command-line diagnostics. These parts establish file-format and profile contracts for a future native runtime. They do not load a Windows process or claim that a game can start.
 
 The current backend targets Linux hosts. It detects installed tools, maintains user-owned Wine prefixes, installs a small allowlist of Winetricks components and launches an explicitly selected executable through Wine, Proton or DOSBox. The backend uses argument arrays and never invokes a command shell.
 
@@ -13,7 +13,7 @@ The current backend targets Linux hosts. It detects installed tools, maintains u
 - Local SHA-256 reporting during PE inspection.
 - Isolated prefix directory creation, versioned prefix.json metadata and symlink-aware layout validation.
 - Static DLL search-path checks and a dry-run launch report with explicit blockers.
-- JSON output through the DAKOS CLI and the Bridge panel in Mora.
+- JSON output through the Dak CLI and the Bridge panel in Mora.
 
 No PE image is mapped by the native DuckOS compatibility foundation, no Windows API is implemented by this milestone, and the native DuckOS loader does not launch an EXE or DLL. Separately, Illidia can invoke an already-installed external Wine/Proton runtime to run a registered Windows game; this is delegated execution, not native Win32 support. Prefix scaffolding does not download DLLs, install redistributables, populate the registry or grant host administrator rights.
 

@@ -1,4 +1,4 @@
-# 🦆 DAK — операційна система з пріоритетом Reaper
+#  Dak — операційна система з пріоритетом Reaper
 
 **Нова операційна система з перших принципів — шар за шаром, із перевірюваною інженерією.**
 
@@ -8,7 +8,7 @@ DAK — проєкт операційної системи, у центрі ар
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-<p align="center"><img src="assets/readme/dakos-overview.svg" alt="DAK system architecture overview" width="100%"></p>
+<p align="center"><img src="assets/readme/dakos-overview.svg" alt="Dak system architecture overview" width="100%"></p>
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Статус політик](policy/POLICY_STATUS.md) · [Зонування репозиторію](docs/REPOSITORY_ZONING.md) · [32 software types](docs/DAK_SOFTWARE_TAXONOMY_V1.md)
 
@@ -16,11 +16,11 @@ DAK — проєкт операційної системи, у центрі ар
 
 DAK — експериментальна системна основа, а не готова операційна система для щоденного використання. Поточний етап ядра ще не надає ізоляцію процесів, планувальник, syscall ABI, файлову систему, завантаження драйверів, мережу чи постійну користувацьку сесію. Desktop-застосунок і браузерне демо існують окремо від завантажуваного ядра. Це свідомий підхід: архітектура зростає через перевірювані шари, а не через обіцянки, що випереджають реалізацію.
 
-DAK — експериментальний проєкт ОС із пріоритетом Reaper. Поточну роботу навмисно розділено на завантажувальну основу ядра, policy-контракти Reaper і нативний desktop-застосунок Mora для хостової ОС.
+Dak — експериментальний проєкт ОС із пріоритетом Reaper. Поточну роботу навмисно розділено на завантажувальну основу ядра, policy-контракти Reaper і нативний desktop-застосунок Mora для хостової ОС.
 
 **Вимоги:** CMake, інструментарій C++, Qt 6 Widgets і залежності, наведені в документації збирання.
 
-- Шлях x86_64 Stage 1 перевіряє передавання керування від Limine та Boot Info v1, виділяє ранній кадр 4 KiB, виводить DAKOS_BOOT_OK stage=1 і зупиняється. QEMU-перевірки BIOS та UEFI проходять.
+- Шлях x86_64 Stage 1 перевіряє передавання керування від Limine та Boot Info v1, виділяє ранній кадр 4 KiB, виводить DAK_BOOT_OK stage=1 і зупиняється. QEMU-перевірки BIOS та UEFI проходять.
 - Reaper надає еталонний напрям policy-контрактів, зокрема 40 контрактів Core Subsystem MVP. Нативне enforcement ядром ще не реалізовано.
 - Mora має нативний host-застосунок Qt 6 Widgets із вікнами під керуванням хостової ОС та локальним каталогом застосунків. Stage 1 kernel його не запускає.
 - mora/index.html збережено як браузерне reference preview. Це не нативний compositor і не desktop ядра.
@@ -50,7 +50,7 @@ flowchart TB
 Збирання release-образу орієнтоване на Linux x86_64 і потребує Git із submodules, GCC/G++, CMake, Python 3 як інструмент збирання, Node.js 22, Qt 6 Widgets, xorriso, curl, tar, QEMU та OVMF.
 
 ~~~sh
-cmake -S . -B build/mora-native -DCMAKE_BUILD_TYPE=Release -DDAKOS_BUILD_NATIVE_MORA=ON
+cmake -S . -B build/mora-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=ON
 cmake --build build/mora-native --target dakos_mora_native --parallel
 ctest --test-dir build/mora-native --output-on-failure
 ~~~
@@ -75,7 +75,7 @@ npm test
 ## Збирання release-образу
 
 ~~~sh
-bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Release-x86_64.iso
+bash boot/build-release-iso.sh --work-dir build/release --output dist/Dak-Release-x86_64.iso
 ~~~
 
 Release-конвеєр перевіряє pins репозиторіїв, запускає збирання й тести проєктів, створює SHA-256 inventory та збирає гібридний BIOS/UEFI ISO. ISO — preview вихідного коду й інструментів, а не повноцінна встановлювана ОС.

@@ -26,7 +26,7 @@ class SystemManifestTests(unittest.TestCase):
 
     def make_manifest(self):
         return {
-            "schema": SCHEMA, "name": "DAKOS", "version": "0.1.0",
+            "schema": SCHEMA, "name": "Dak", "version": "0.1.0",
             "architecture": "x86_64", "kernel_abi": "dakos-kernel-abi-1",
             "components": list(self.files.values()),
         }

@@ -8,7 +8,7 @@
 #define KERNEL_STACK_BYTES 32768u
 #define EXCEPTION_STACK_BYTES 16384u
 
-static uint64_t gdt_entries[DAKOS_GDT_ENTRY_COUNT] __attribute__((aligned(16)));
+static uint64_t gdt_entries[DAK_GDT_ENTRY_COUNT] __attribute__((aligned(16)));
 static dakos_tss64 tss __attribute__((aligned(16)));
 static uint8_t kernel_privilege_stack[KERNEL_STACK_BYTES] __attribute__((aligned(16)));
 static uint8_t double_fault_stack[EXCEPTION_STACK_BYTES] __attribute__((aligned(16)));
@@ -40,7 +40,7 @@ int dakos_x86_gdt_init(void) {
             gdt_entries,
             (uint64_t)(uintptr_t)&tss,
             (uint32_t)(sizeof(tss) - 1u)
-        ) != DAKOS_GDT_OK) {
+        ) != DAK_GDT_OK) {
         return 0;
     }
 
@@ -48,7 +48,7 @@ int dakos_x86_gdt_init(void) {
         (uint16_t)(sizeof(gdt_entries) - 1u),
         (uint64_t)(uintptr_t)gdt_entries
     };
-    dakos_x86_gdt_load(&descriptor, DAKOS_GDT_TSS_SELECTOR);
+    dakos_x86_gdt_load(&descriptor, DAK_GDT_TSS_SELECTOR);
     gdt_initialized = 1;
     return 1;
 }

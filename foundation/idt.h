@@ -1,5 +1,5 @@
-#ifndef DAKOS_IDT_H
-#define DAKOS_IDT_H
+#ifndef DAK_IDT_H
+#define DAK_IDT_H
 
 #include <stdint.h>
 
@@ -7,9 +7,9 @@
 extern "C" {
 #endif
 
-#define DAKOS_IDT_ENTRY_COUNT 256u
-#define DAKOS_X86_EXCEPTION_COUNT 32u
-#define DAKOS_IDT_INTERRUPT_GATE 0x8eu
+#define DAK_IDT_ENTRY_COUNT 256u
+#define DAK_X86_EXCEPTION_COUNT 32u
+#define DAK_IDT_INTERRUPT_GATE 0x8eu
 
 typedef struct dakos_idt_gate {
     uint16_t offset_low;
@@ -22,11 +22,11 @@ typedef struct dakos_idt_gate {
 } dakos_idt_gate;
 
 typedef enum dakos_idt_status {
-    DAKOS_IDT_OK = 0,
-    DAKOS_IDT_INVALID_ARGUMENT = -1,
-    DAKOS_IDT_INVALID_HANDLER = -2,
-    DAKOS_IDT_INVALID_SELECTOR = -3,
-    DAKOS_IDT_INVALID_IST = -4
+    DAK_IDT_OK = 0,
+    DAK_IDT_INVALID_ARGUMENT = -1,
+    DAK_IDT_INVALID_HANDLER = -2,
+    DAK_IDT_INVALID_SELECTOR = -3,
+    DAK_IDT_INVALID_IST = -4
 } dakos_idt_status;
 
 /* Construct one 64-bit interrupt gate without executing privileged instructions. */

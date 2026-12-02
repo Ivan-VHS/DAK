@@ -1,4 +1,4 @@
-# DAKOS build contracts
+# Dak build contracts
 
 ## System manifest
 

@@ -10,7 +10,7 @@ from pathlib import Path
 
 from dakos.cli import main
 from dakos.compat.bridge import (
-    DAKBridgeError, build_launch_plan, detect_runtimes, inspect_binary,
+    DakBridgeError, build_launch_plan, detect_runtimes, inspect_binary,
 )
 from duckos.compat.illidia import add_game, launch_game, list_games, remove_game
 
@@ -69,7 +69,7 @@ def make_program(directory: Path, name: str) -> Path:
     return program.resolve()
 
 
-class DAKBridgeTests(unittest.TestCase):
+class DakBridgeTests(unittest.TestCase):
     def test_pe_inspection_reuses_shared_windows_parser(self):
         with tempfile.TemporaryDirectory() as temporary:
             target = make_pe64(Path(temporary) / "sample.exe")
@@ -102,12 +102,12 @@ class DAKBridgeTests(unittest.TestCase):
     def test_missing_and_symbolic_link_inputs_are_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            with self.assertRaises(DAKBridgeError):
+            with self.assertRaises(DakBridgeError):
                 inspect_binary(root / "missing.exe")
             target = make_pe64(root / "target.exe")
             link = root / "linked.exe"
             link.symlink_to(target)
-            with self.assertRaises(DAKBridgeError):
+            with self.assertRaises(DakBridgeError):
                 inspect_binary(link)
 
     def test_runtime_discovery_finds_wine_and_installed_proton(self):

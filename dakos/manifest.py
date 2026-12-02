@@ -1,4 +1,4 @@
-"""Validation for DAKOS system-build manifests and local component artifacts."""
+"""Validation for Dak system-build manifests and local component artifacts."""
 from __future__ import annotations
 
 import hashlib

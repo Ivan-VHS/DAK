@@ -1,4 +1,4 @@
-"""Bounded, read-only PE32/PE32+ inspection for DAKOS compatibility tooling.
+"""Bounded, read-only PE32/PE32+ inspection for Dak compatibility tooling.
 
 This module parses file metadata only. It does not map executable images into
 memory, resolve imports, or execute untrusted code.

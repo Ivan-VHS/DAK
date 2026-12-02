@@ -1,13 +1,13 @@
-# DAK Desktop optimization
+# Dak Desktop optimization
 
 **Status:** partial native user-space implementation.  
 **Author/developer:** Ivan-VHS.
 
-DAK Desktop adds a native maintenance utility to the existing Mora workspace. Mora remains the visual shell; the new Python/Tk window is a host-side utility and is not a compositor, window manager or kernel subsystem.
+Dak Desktop adds a native maintenance utility to the existing Mora workspace. Mora remains the visual shell; the new Python/Tk window is a host-side utility and is not a compositor, window manager or kernel subsystem.
 
 ## Commands
 
-Install DAKOS build tools in a Python 3.10+ environment:
+Install Dak build tools in a Python 3.10+ environment:
 
 ~~~sh
 python -m pip install -e .
@@ -51,7 +51,7 @@ The native maintenance window uses the same DuckOS 25-color semantic scale as Mo
 - Safe, explicitly confirmed movement of selected regular files into \`~/Inbox\`. Existing names are never overwritten; collisions receive a numbered suffix.
 - Symbolic links and folders are excluded from the move action.
 - Current-user startup folder inventory on Windows and Linux.
-- Reversible enable/disable of user startup-folder entries by moving the entry into a DAKOS backup folder.
+- Reversible enable/disable of user startup-folder entries by moving the entry into a Dak backup folder.
 - On Windows, reversible control of \`HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\` values. Original value and registry type are written to an atomic per-user backup before the value is removed.
 - A bounded process/memory snapshot. Linux reads \`/proc\`; Windows uses \`tasklist\` and \`GlobalMemoryStatusEx\`. When \`psutil\` is installed, it supplies richer CPU and process readings.
 - Native Tk maintenance window with overview, file organization, startup controls, process view and explicit safety boundaries.
@@ -66,7 +66,7 @@ The diagnostic is read-only. Moving files and changing startup state are separat
 
 ## Native desktop boundary
 
-This is a native user-space application, not yet a native DAKOS desktop session. The current repository does not have a production compositor, window manager, process manager, syscall ABI, capability broker or bootable distribution. Consequently:
+This is a native user-space application, not yet a native Dak desktop session. The current repository does not have a production compositor, window manager, process manager, syscall ABI, capability broker or bootable distribution. Consequently:
 
 - The utility can inspect the host user's files and selected startup mechanisms.
 - It cannot create or switch OS virtual desktops.

@@ -1,4 +1,4 @@
-"""Interactive, non-shell terminal for trusted DAKOS commands."""
+"""Interactive, non-shell terminal for trusted Dak commands."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -101,7 +101,7 @@ def _validate_json_depth(raw: str, source_name: str) -> None:
 
 @dataclass(frozen=True)
 class CommandSpec:
-    """One trusted command exposed through the DAKOS terminal registry."""
+    """One trusted command exposed through the Dak terminal registry."""
 
     path: tuple[str, ...]
     summary: str
@@ -210,7 +210,7 @@ class TerminalService:
         return str(self.config["prompt"])
 
     def register_command(self, command: CommandSpec) -> None:
-        """Register a command from a trusted in-process DAKOS extension."""
+        """Register a command from a trusted in-process Dak extension."""
         self.registry.register(command)
         self._reserved_aliases.add(command.path[0])
 
@@ -442,7 +442,7 @@ class TerminalService:
     def _register_builtin_commands(self) -> None:
         register = self.registry.register
         register(CommandSpec(("help",), "List commands or explain one command.", "help [command]", self._help))
-        register(CommandSpec(("version",), "Show the installed DAKOS tools version.", "version", self._version))
+        register(CommandSpec(("version",), "Show the installed Dak tools version.", "version", self._version))
         register(CommandSpec(("status",), "Show the terminal runtime and execution policy.", "status", self._status))
         register(CommandSpec(("hardware", "inventory"), "Collect a read-only host device inventory.", "hardware inventory [SYSFS_ROOT]", self._hardware_inventory))
         register(CommandSpec(("desktop", "audit"), "Audit the current user's desktop without changing files.", "desktop audit [ITEM_LIMIT]", self._desktop_audit))
@@ -488,7 +488,7 @@ class TerminalService:
             installed = package_version("dakos-build-tools")
         except PackageNotFoundError:
             installed = "source-checkout"
-        return {"project": "DAKOS", "tools_package": "dakos-build-tools", "version": installed}
+        return {"project": "Dak", "tools_package": "dakos-build-tools", "version": installed}
 
     def _status(self, arguments: list[str]) -> Any:
         self._require_no_arguments("status", arguments)
@@ -606,7 +606,7 @@ class TerminalService:
         arguments = tokens[1:]
         if command in {"exit", "quit"}:
             self._require_no_arguments(command, arguments)
-            return {"exit": True, "message": "DAKOS Extended Terminal closed."}
+            return {"exit": True, "message": "Dak Extended Terminal closed."}
         if command == "doctor":
             return self._doctor(arguments)
         if command == "history":
@@ -637,7 +637,7 @@ class TerminalService:
             try:
                 expanded = self._expand_alias([name])
                 if self.registry.resolve(expanded) is None:
-                    raise TerminalInputError("alias target must resolve to a registered DAKOS command")
+                    raise TerminalInputError("alias target must resolve to a registered Dak command")
             except Exception:
                 if previous is None:
                     self.config["aliases"].pop(name, None)
@@ -732,7 +732,7 @@ def run_interactive(service: TerminalService | None = None) -> int:
         readline.parse_and_bind("tab: complete")
     except (ImportError, AttributeError):
         pass
-    print("DAKOS Extended Terminal — trusted commands only. Run help for commands.")
+    print("Dak Extended Terminal — trusted commands only. Run help for commands.")
     while True:
         try:
             line = input(terminal.prompt + "> ")

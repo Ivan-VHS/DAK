@@ -32,7 +32,7 @@ class DeploymentCliTests(unittest.TestCase):
             })
         self.manifest = {
             "schema": SCHEMA,
-            "name": "DAKOS",
+            "name": "Dak",
             "version": "0.2.0-cli-test",
             "architecture": "x86_64",
             "kernel_abi": "dakos-reaper-abi-test",
@@ -49,7 +49,7 @@ class DeploymentCliTests(unittest.TestCase):
         return output.getvalue()
 
     def test_build_and_verify_commands_are_wired(self):
-        archive = self.base / "DAKOS-test.tar.gz"
+        archive = self.base / "Dak-test.tar.gz"
         build_output = json.loads(self.run_cli(
             "build-release", str(self.manifest_path), str(self.root), str(archive)
         ))

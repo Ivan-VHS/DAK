@@ -1,4 +1,4 @@
-# DAKOS Ecosystem Release Edition
+# Dak Ecosystem Release Edition
 
 **Edition:** ecosystem  
 **Version:** 1.0.0-preview.2  
@@ -9,8 +9,8 @@
 
 The image contains two deliberately separate layers:
 
-1. The bootable DAKOS Stage 1 firmware image: Limine handoff, Boot Info v1 validation, early physical-frame allocator and serial/framebuffer boot marker.
-2. The offline ecosystem payload under /dakos/: the complete DAKOS source tree, Mora shell assets and local catalogue, documentation, manifests, schemas, licenses/notices, all four currently federated source repositories, tested Linux x86_64 host tools and a SHA-256 inventory.
+1. The bootable Dak Stage 1 firmware image: Limine handoff, Boot Info v1 validation, early physical-frame allocator and serial/framebuffer boot marker.
+2. The offline ecosystem payload under /dakos/: the complete Dak source tree, Mora shell assets and local catalogue, documentation, manifests, schemas, licenses/notices, all four currently federated source repositories, tested Linux x86_64 host tools and a SHA-256 inventory.
 
 Mora includes launcher panels for Reaper, Pytyliki, OPlague and VentuSample. These panels open descriptions and local documentation; they do not run a command or launch an external process from browser code.
 
@@ -40,7 +40,7 @@ Mora is a static, local-first browser shell. It supports the local UI, window in
 | OPlague | projects/oplague/ | Python compile and unit tests | Read-only user-space inspection |
 | VentuSample | projects/ventusample/ | C++20/C11 DSP, Qt 6 desktop where available | Offline-by-default audio tools |
 
-The exact checked-out commits are recorded in federation/repositories.v1.json and the image-side release/BUILD-INFO.txt. Each source repository retains its own license and notice files. Host executables are kept under release/bin/ and are built for Linux x86_64; they are not DAKOS kernel modules or executables that the current kernel can run.
+The exact checked-out commits are recorded in federation/repositories.v1.json and the image-side release/BUILD-INFO.txt. Each source repository retains its own license and notice files. Host executables are kept under release/bin/ and are built for Linux x86_64; they are not Dak kernel modules or executables that the current kernel can run.
 
 The payload checksum list is SHA256SUMS at the root of the payload. Verify it after mounting or extracting:
 
@@ -53,10 +53,10 @@ The ISO itself also has a .sha256 sidecar next to the downloaded image.
 
 On Ubuntu 24.04 x86_64 install GCC/G++, CMake, Python 3.12, Node.js 22, Qt 6 Widgets, QEMU x86, OVMF, xorriso, curl, tar and standard build tools. Then:
 
-    git clone --recurse-submodules https://github.com/Ivan-VHS/DAKOS.git
-    cd DAKOS
+    git clone --recurse-submodules https://github.com/Ivan-VHS/Dak.git
+    cd Dak
     npm test
-    bash boot/build-release-iso.sh --work-dir build/release --output dist/DAKOS-Release-x86_64.iso
+    bash boot/build-release-iso.sh --work-dir build/release --output dist/Dak-Release-x86_64.iso
 
 The release workflow performs the same exact source-pin validation, project builds/tests, explicit ABI artifact packaging, Mora tests, ISO build and QEMU BIOS/UEFI boot checks.
 
@@ -68,10 +68,10 @@ A genuine multi-gigabyte install/live image needs the missing runtime layers to 
 
 ## Current kernel limits
 
-The ISO boots the Stage 1 kernel through BIOS or UEFI in QEMU. After validating the handoff and allocating/clearing an early 4 KiB frame, the kernel prints DAKOS_BOOT_OK stage=1 and halts. The kernel does not start a browser, Mora, Reaper, the native workbenches or a service session. The Mora desktop is opened from the payload by the host operating system using a browser.
+The ISO boots the Stage 1 kernel through BIOS or UEFI in QEMU. After validating the handoff and allocating/clearing an early 4 KiB frame, the kernel prints DAK_BOOT_OK stage=1 and halts. The kernel does not start a browser, Mora, Reaper, the native workbenches or a service session. The Mora desktop is opened from the payload by the host operating system using a browser.
 
 No physical hardware qualification, Secure Boot support, installer, disk partitioner, kernel-enforced sandbox, native GPU/audio stack or process execution model is claimed by this preview.
 
 ## Release source archive
 
-The branch archive/pre-release-snapshot-2026-11-25 preserves the DAKOS repository state before this release integration work. It is a Git snapshot of the DAKOS repository only; it does not pretend to recreate histories of inaccessible external repositories.
+The branch archive/pre-release-snapshot-2026-11-25 preserves the Dak repository state before this release integration work. It is a Git snapshot of the Dak repository only; it does not pretend to recreate histories of inaccessible external repositories.

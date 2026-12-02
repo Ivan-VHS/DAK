@@ -1,4 +1,4 @@
-# DAKOS integration contract suite.
+# Dak integration contract suite.
 # Run with Reaper's tree-walk engine and VM.
 
 import "dakos/kernel/boot.rpr" as boot
@@ -560,4 +560,4 @@ assert(not native_bridge["event_valid"](bridge_oversized), "native bridge reject
 make bridge_unknown := [1, 4, 9004, 77, 0, "shell.execute", 8, 1700000003]
 assert(not native_bridge["event_valid"](bridge_unknown), "native bridge rejects unknown operations")
 
-emit "DAKOS_REAPER_CONTRACTS_OK"
+emit "DAK_REAPER_CONTRACTS_OK"

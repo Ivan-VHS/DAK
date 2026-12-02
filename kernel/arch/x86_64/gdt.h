@@ -1,5 +1,5 @@
-#ifndef DAKOS_X86_64_GDT_H
-#define DAKOS_X86_64_GDT_H
+#ifndef DAK_X86_64_GDT_H
+#define DAK_X86_64_GDT_H
 
 #ifdef __cplusplus
 extern "C" {

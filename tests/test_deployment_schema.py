@@ -35,7 +35,7 @@ class DeploymentSchemaTests(unittest.TestCase):
                 })
             manifest = {
                 "schema": SCHEMA,
-                "name": "DAKOS",
+                "name": "Dak",
                 "version": "schema-test",
                 "architecture": "x86_64",
                 "kernel_abi": "dakos-reaper-abi-test",
@@ -69,7 +69,7 @@ class DeploymentSchemaTests(unittest.TestCase):
                 })
             manifest = {
                 "schema": SCHEMA,
-                "name": "DAKOS",
+                "name": "Dak",
                 "version": "schema-test",
                 "architecture": "x86_64",
                 "kernel_abi": "dakos-reaper-abi-test",
@@ -85,7 +85,7 @@ class DeploymentSchemaTests(unittest.TestCase):
             Draft202012Validator.check_schema(layout_schema)
             Draft202012Validator.check_schema(schema)
             registry = Registry().with_resource(
-                "https://github.com/Ivan-VHS/DAKOS/blob/main/schemas/image-layout.v1.schema.json",
+                "https://github.com/Ivan-VHS/Dak/blob/main/schemas/image-layout.v1.schema.json",
                 Resource.from_contents(layout_schema),
             )
             Draft202012Validator(schema, registry=registry).validate(plan)

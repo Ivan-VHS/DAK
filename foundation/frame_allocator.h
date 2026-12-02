@@ -1,5 +1,5 @@
-#ifndef DAKOS_FRAME_ALLOCATOR_H
-#define DAKOS_FRAME_ALLOCATOR_H
+#ifndef DAK_FRAME_ALLOCATOR_H
+#define DAK_FRAME_ALLOCATOR_H
 
 #include <stdint.h>
 #include "boot_info.h"
@@ -8,8 +8,8 @@
 extern "C" {
 #endif
 
-#define DAKOS_FRAME_PAGE_SIZE 4096u
-#define DAKOS_FRAME_ALLOCATOR_MAX_RANGES DAKOS_BOOT_MAX_MEMORY_REGIONS
+#define DAK_FRAME_PAGE_SIZE 4096u
+#define DAK_FRAME_ALLOCATOR_MAX_RANGES DAK_BOOT_MAX_MEMORY_REGIONS
 
 typedef struct dakos_frame_range {
     uint64_t next;
@@ -22,15 +22,15 @@ typedef struct dakos_frame_allocator {
     uint64_t total_pages;
     uint64_t free_pages;
     uint64_t allocated_pages;
-    dakos_frame_range ranges[DAKOS_FRAME_ALLOCATOR_MAX_RANGES];
+    dakos_frame_range ranges[DAK_FRAME_ALLOCATOR_MAX_RANGES];
 } dakos_frame_allocator;
 
 typedef enum dakos_frame_allocator_status {
-    DAKOS_FRAME_ALLOCATOR_OK = 0,
-    DAKOS_FRAME_ALLOCATOR_INVALID_ARGUMENT,
-    DAKOS_FRAME_ALLOCATOR_INVALID_MEMORY_MAP,
-    DAKOS_FRAME_ALLOCATOR_NO_USABLE_MEMORY,
-    DAKOS_FRAME_ALLOCATOR_EXHAUSTED
+    DAK_FRAME_ALLOCATOR_OK = 0,
+    DAK_FRAME_ALLOCATOR_INVALID_ARGUMENT,
+    DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP,
+    DAK_FRAME_ALLOCATOR_NO_USABLE_MEMORY,
+    DAK_FRAME_ALLOCATOR_EXHAUSTED
 } dakos_frame_allocator_status;
 
 /*

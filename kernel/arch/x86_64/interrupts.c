@@ -25,10 +25,10 @@ DECLARE_STUB(24); DECLARE_STUB(25); DECLARE_STUB(26); DECLARE_STUB(27);
 DECLARE_STUB(28); DECLARE_STUB(29); DECLARE_STUB(30); DECLARE_STUB(31);
 #undef DECLARE_STUB
 
-static dakos_idt_gate exception_idt[DAKOS_IDT_ENTRY_COUNT]
+static dakos_idt_gate exception_idt[DAK_IDT_ENTRY_COUNT]
     __attribute__((aligned(16)));
 
-static dakos_exception_stub const exception_stubs[DAKOS_X86_EXCEPTION_COUNT] = {
+static dakos_exception_stub const exception_stubs[DAK_X86_EXCEPTION_COUNT] = {
     dakos_x86_isr_0,  dakos_x86_isr_1,  dakos_x86_isr_2,  dakos_x86_isr_3,
     dakos_x86_isr_4,  dakos_x86_isr_5,  dakos_x86_isr_6,  dakos_x86_isr_7,
     dakos_x86_isr_8,  dakos_x86_isr_9,  dakos_x86_isr_10, dakos_x86_isr_11,
@@ -54,11 +54,11 @@ int dakos_x86_interrupts_init(void) {
     const uint16_t code_selector = current_code_selector();
     if (code_selector == 0u) return 0;
 
-    for (uint32_t vector = 0u; vector < DAKOS_X86_EXCEPTION_COUNT; ++vector) {
+    for (uint32_t vector = 0u; vector < DAK_X86_EXCEPTION_COUNT; ++vector) {
         const uint64_t handler = (uint64_t)(uintptr_t)exception_stubs[vector];
         if (dakos_idt_gate_set(
                 &exception_idt[vector], handler, code_selector, dakos_x86_exception_ist(vector)
-            ) != DAKOS_IDT_OK) {
+            ) != DAK_IDT_OK) {
             return 0;
         }
     }

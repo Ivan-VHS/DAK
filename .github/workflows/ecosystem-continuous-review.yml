@@ -32,7 +32,7 @@ jobs:
     name: Inventory integrity and upstream drift
     runs-on: ubuntu-latest
     steps:
-      - name: Check out pinned DAKOS workspace
+      - name: Check out pinned Dak workspace
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -45,7 +45,7 @@ jobs:
           jq -e '
             .schema == "dakos.ecosystem-integration-plan.v1"
             and .version == 1
-            and .host == "DAKOS"
+            and .host == "Dak"
             and (.workstreams | length > 0)
             and (.edges | length > 0)
             and (.principles.auto_advance_source_pins == false)
@@ -76,7 +76,7 @@ jobs:
           fi
           {
             echo "## Pinned source workspace"
-            echo "All initialized submodules match the commits recorded by DAKOS."
+            echo "All initialized submodules match the commits recorded by Dak."
             printf '%s\n' "$status"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -87,7 +87,7 @@ jobs:
           {
             echo "## Upstream source drift"
             echo
-            echo "| Project | DAKOS pin | Upstream head | Status |"
+            echo "| Project | Dak pin | Upstream head | Status |"
             echo "|---|---|---|---|"
           } >> "$GITHUB_STEP_SUMMARY"
 

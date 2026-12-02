@@ -1,4 +1,4 @@
-# 🦆 DAK — Reaper 优先的操作系统项目
+#  Dak — Reaper 优先的操作系统项目
 
 **从第一性原理构建新操作系统——逐层推进，每一层都可验证。**
 
@@ -8,7 +8,7 @@ DAK 是一个以 Reaper 为核心的操作系统工程项目，探索如何将�
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-<p align="center"><img src="assets/readme/dakos-overview.svg" alt="DAK system architecture overview" width="100%"></p>
+<p align="center"><img src="assets/readme/dakos-overview.svg" alt="Dak system architecture overview" width="100%"></p>
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [策略状态](policy/POLICY_STATUS.md) · [仓库分区](docs/REPOSITORY_ZONING.md) · [32 software types](docs/DAK_SOFTWARE_TAXONOMY_V1.md)
 
@@ -16,11 +16,11 @@ DAK 是一个以 Reaper 为核心的操作系统工程项目，探索如何将�
 
 DAK 是实验性的系统基础，目前还不是可供日常使用的完整操作系统。当前内核阶段尚未提供进程隔离、调度器、系统调用 ABI、文件系统、驱动加载、网络或持久用户会话。桌面应用和浏览器预览与可启动内核相互独立。这种区分是刻意的：架构通过可验证的层次推进，而不是依靠超前于实现的宣传。
 
-DAK 是一个以 Reaper 为优先的实验性操作系统项目。当前工作刻意分为内核启动基础、Reaper 策略契约和面向主机操作系统的 Mora 原生桌面应用三个独立方向。
+Dak 是一个以 Reaper 为优先的实验性操作系统项目。当前工作刻意分为内核启动基础、Reaper 策略契约和面向主机操作系统的 Mora 原生桌面应用三个独立方向。
 
 **环境要求：** CMake、C++ 工具链、Qt 6 Widgets，以及构建文档中列出的依赖项。
 
-- x86_64 Stage 1 路径验证 Limine 固件交接和 Boot Info v1，分配早期 4 KiB 物理帧，输出 DAKOS_BOOT_OK stage=1 后停机。QEMU BIOS 与 UEFI 检查均已通过。
+- x86_64 Stage 1 路径验证 Limine 固件交接和 Boot Info v1，分配早期 4 KiB 物理帧，输出 DAK_BOOT_OK stage=1 后停机。QEMU BIOS 与 UEFI 检查均已通过。
 - Reaper 提供参考策略契约路线，包括 40 项 Core Subsystem MVP 契约。内核原生强制执行仍待实现。
 - Mora 具有基于 Qt 6 Widgets 的本机桌面应用，窗口由主机操作系统管理，并带有本地应用目录。Stage 1 内核不会启动它。
 - mora/index.html 保留为浏览器参考预览。它不是原生合成器，也不是内核桌面。
@@ -50,7 +50,7 @@ flowchart TB
 发布镜像构建面向 Linux x86_64，需要 Git/子模块、GCC/G++、CMake、作为构建工具的 Python 3、Node.js 22、Qt 6 Widgets、xorriso、curl、tar、QEMU 和 OVMF。
 
 ~~~sh
-cmake -S . -B build/mora-native -DCMAKE_BUILD_TYPE=Release -DDAKOS_BUILD_NATIVE_MORA=ON
+cmake -S . -B build/mora-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=ON
 cmake --build build/mora-native --target dakos_mora_native --parallel
 ctest --test-dir build/mora-native --output-on-failure
 ~~~
@@ -75,7 +75,7 @@ npm test
 ## 构建发布镜像
 
 ~~~sh
-bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Release-x86_64.iso
+bash boot/build-release-iso.sh --work-dir build/release --output dist/Dak-Release-x86_64.iso
 ~~~
 
 发布管线验证仓库固定版本，运行项目构建和测试，生成 SHA-256 清单并组装 BIOS/UEFI 混合 ISO。该 ISO 是源码与工具预览，不是完整可安装操作系统。

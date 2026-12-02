@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Ivan-VHS/DAKOS/blob/main/schemas/deployment-plan.v1.schema.json",
-  "title": "DAKOS non-destructive deployment plan v1",
+  "$id": "https://github.com/Ivan-VHS/Dak/blob/main/schemas/deployment-plan.v1.schema.json",
+  "title": "Dak non-destructive deployment plan v1",
   "type": "object",
   "additionalProperties": false,
   "required": [

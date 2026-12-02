@@ -1,4 +1,4 @@
-# DAK
+#  DAK — Reaper-First Operating-System Project
 
 **A new operating system, built from first principles—and one verifiable layer at a time.**
 
@@ -29,7 +29,7 @@ DAK is an experimental Reaper-first operating-system project. Its current work i
 
 ## Capabilities
 
-- The x86_64 Stage 1 path validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB frame, emits DAKOS_BOOT_OK stage=1 and halts. QEMU BIOS and UEFI checks pass.
+- The x86_64 Stage 1 path validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB frame, emits DAK_BOOT_OK stage=1 and halts. QEMU BIOS and UEFI checks pass.
 - Reaper provides a reference policy-contract track, including 40 Core Subsystem MVP contracts. Native kernel enforcement remains pending.
 - DAK has a Qt 6 Widgets host-native desktop application with host-managed windows and a local app catalogue. It is not launched by the Stage 1 kernel.
 - desktop/demo/index.html remains available as a browser reference preview. It is not a native compositor or the kernel desktop.
@@ -228,7 +228,7 @@ Do not redistribute bundled or third-party materials outside the applicable lice
 
 The federated workbenches remain independently licensed. Their declared license identifiers and pinned source revisions are recorded in [the repository federation manifest](federation/repositories.v1.json). Preserve each upstream repository's `LICENSE` file and applicable notices with its source; federation does not relicense or transfer ownership of those components.
 
-The DAKOS root repository currently has no root-level `LICENSE` file, so this README does not claim a single project-wide license for DAKOS-owned files or for the federated source. A root-project license remains an explicit governance decision and should be published before a common license grant is claimed.
+The Dak root repository currently has no root-level `LICENSE` file, so this README does not claim a single project-wide license for Dak-owned files or for the federated source. A root-project license remains an explicit governance decision and should be published before a common license grant is claimed.
 
 ## Engineering rule
 
