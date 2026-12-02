@@ -10,7 +10,7 @@ The canonical shell is [mora/index.html](mora/index.html), styled by [mora/style
 
 **Six Mora system tools** — Mora AI, Sentinel, Restore, Bridge, Control and Proof. They provide the current browser-shell functions: allowlisted intent planning with explicit approval, local permission preferences, shell-settings recovery, PE/ELF header inspection, workspace preferences and SHA-256 hashing. They do not claim to be kernel services, a native capability broker, atomic OS updater or executable loader.
 
-Mora now uses one DuckOS visual profile: near-black workspace surfaces, crisp white typography and duck-yellow accents. The former Amber, Dark and Light palettes have been removed; saved preferences are normalized to the single Duck palette. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies shared semantic tokens; the shell adds an installable web manifest, a scoped offline cache and a consistent black/white/yellow identity across the seven application identities and seven system tools. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
+Obsidian Solar is the default visual profile: near-black graphite, clean white and a focused solar-yellow accent. Mora Amber, Arctic Glass, Amethyst Night and Forest Jade are selectable alternatives in Control → Цветовая палитра. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies five shared semantic token sets; the shell persists the selected palette locally and updates its offline cache. It brings the seven application identities and seven system tools into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
 
 ## The 1,000-program ecosystem contract
 
@@ -135,6 +135,7 @@ The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DE
 - [DuckBridge runtime discovery and launch planning](docs/DUCKBRIDGE.md)
 - [Mora Boost and OPlague gaming integration](docs/GAMING_PERFORMANCE_INTEGRATION.md)
 - [Mora machine-readable system policy](mora/system-policy.json)
+- [Illidia universal game library and launcher](docs/ILLIDIA_GAME_LAUNCHER.md)
 
 Implementation maturity, supported platforms and subsystem behavior must be stated from the current source, build configuration and tests.
 

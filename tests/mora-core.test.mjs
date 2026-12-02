@@ -112,89 +112,15 @@ test("PE inspection recognises a 64-bit image without attempting to launch it", 
 });
 
 
-test("all saved appearance settings migrate to the single DuckOS palette", () => {
+test("theme settings support five palettes and migrate old preferences", () => {
   const defaults = createDefaultPreferences();
-  assert.equal(defaults.appearance.theme, "duck");
-  assert.equal(normalizePreferences({ appearance: { theme: "amber" } }).appearance.theme, "duck");
-  assert.equal(normalizePreferences({ appearance: { theme: "dark" } }).appearance.theme, "duck");
-  assert.equal(normalizePreferences({ appearance: { theme: "light" } }).appearance.theme, "duck");
-  assert.equal(normalizePreferences({ appearance: { theme: "system" } }).appearance.theme, "duck");
-});
+  assert.equal(defaults.appearance.theme, "solar");
 
+  for (const theme of ["solar", "amber", "arctic", "amethyst", "jade"]) {
+    assert.equal(normalizePreferences({ appearance: { theme } }).appearance.theme, theme);
+  }
 
-test("DOS MZ images without a PE signature are reported as DOS candidates", async () => {
-  const bytes = new Uint8Array(96);
-  bytes[0] = 0x4d;
-  bytes[1] = 0x5a;
-  new DataView(bytes.buffer).setUint32(0x3c, 64, true);
-  const file = new Blob([bytes]);
-  Object.defineProperty(file, "name", { value: "legacy.exe" });
-  const result = await inspectExecutable(file);
-  assert.equal(result.valid, true);
-  assert.equal(result.format, "DOS MZ candidate");
-  assert.match(result.detail, /запуск не выполнялся/);
-});
-
-test("DOS COM is identified as a candidate without claiming a verified signature", async () => {
-  const file = new Blob([new Uint8Array([0x90, 0x90, 0xcd, 0x20])]);
-  Object.defineProperty(file, "name", { value: "GAME.COM" });
-  const result = await inspectExecutable(file);
-  assert.equal(result.valid, true);
-  assert.equal(result.format, "DOS COM candidate");
-  assert.match(result.detail, /по расширению/);
-});
-
-  const storage = new MemoryStorage();
-  const settings = createDefaultPreferences();
-  settings.powerProfile = "performance";
-  settings.permissions.camera = true;
-  settings.permissions.shell = true;
-  assert.equal(savePreferences(settings, storage), true);
-
-  const loaded = loadPreferences(storage);
-  assert.equal(loaded.powerProfile, "performance");
-  assert.equal(loaded.permissions.camera, true);
-  assert.equal("shell" in loaded.permissions, false);
-
-  const normalized = normalizePreferences({ powerProfile: "root", focusMode: "yes" });
-  assert.equal(normalized.powerProfile, "balanced");
-  assert.equal(normalized.focusMode, false);
-});
-
-test("recovery snapshots preserve only normalized shell preferences", () => {
-  const snapshot = createRecoverySnapshot({
-    focusMode: true,
-    powerProfile: "saver",
-    permissions: { microphone: true, unknown: true }
-  }, "2026-11-23T12:00:00.000Z");
-
-  const restored = validateRecoverySnapshot(snapshot);
-  assert.equal(restored.preferences.focusMode, true);
-  assert.equal(restored.preferences.powerProfile, "saver");
-  assert.equal("unknown" in restored.preferences.permissions, false);
-  assert.equal(validateRecoverySnapshot({ schemaVersion: 7 }), null);
-});
-
-test("PE inspection recognises a 64-bit image without attempting to launch it", async () => {
-  const bytes = new Uint8Array(128);
-  bytes[0] = 0x4d;
-  bytes[1] = 0x5a;
-  new DataView(bytes.buffer).setUint32(0x3c, 64, true);
-  bytes[64] = 0x50;
-  bytes[65] = 0x45;
-  new DataView(bytes.buffer).setUint16(68, 0x8664, true);
-
-  const result = await inspectExecutable(new Blob([bytes]));
-  assert.equal(result.valid, true);
-  assert.equal(result.format, "Windows PE");
-  assert.equal(result.architecture, "x86-64 · 64-bit");
-  assert.match(result.detail, /запуск не выполнялся/);
-});
-
-
-test("theme settings accept only the two supported palettes", () => {
-  const defaults = createDefaultPreferences();
-  assert.equal(defaults.appearance.theme, "dark");
-  assert.equal(normalizePreferences({ appearance: { theme: "light" } }).appearance.theme, "light");
-  assert.equal(normalizePreferences({ appearance: { theme: "system" } }).appearance.theme, "dark");
+  assert.equal(normalizePreferences({ appearance: { theme: "dark" } }).appearance.theme, "amethyst");
+  assert.equal(normalizePreferences({ appearance: { theme: "light" } }).appearance.theme, "arctic");
+  assert.equal(normalizePreferences({ appearance: { theme: "system" } }).appearance.theme, "solar");
 });

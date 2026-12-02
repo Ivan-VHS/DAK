@@ -3,25 +3,28 @@
   font-family: Inter, "Segoe UI", system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --mora-page: #080808;
-  --mora-surface: #151515;
-  --mora-elevated: #242424;
-  --mora-text: #FFFFFF;
-  --mora-secondary: #E5E5E5;
-  --mora-muted: #A6A6A6;
-  --mora-brand: #FFD400;
-  --mora-brand-hover: #FFE45C;
-  --mora-secondary-accent: #FFD400;
-  --mora-border: #3A3A3A;
-  --mora-selection: rgba(255, 212, 0, .24);
-  --mora-danger: #FFD400;
-  --ink: var(--mora-text);
-  --muted: rgba(255, 255, 255, .72);
-  --glass: rgba(21, 21, 21, .5);
-  --line: rgba(255, 212, 0, .22);
-  --panel: rgba(8, 8, 8, .94);
-  --accent: var(--mora-brand);
-  --dock-color: var(--mora-brand);
+  --mora-page:#080A0D;
+  --mora-surface:#14181D;
+  --mora-elevated:#20262D;
+  --mora-text:#F6F7F8;
+  --mora-secondary:#D8DDE2;
+  --mora-muted:#AAB3BC;
+  --mora-brand:#F2C94C;
+  --mora-brand-hover:#FFDC73;
+  --mora-on-brand:#17130A;
+  --mora-secondary-accent:#AEB8C2;
+  --mora-on-secondary-accent:#101418;
+  --mora-border:#46505A;
+  --mora-selection:#463A16;
+  --mora-danger:#F2C94C;
+  --mora-on-danger:#17130A;
+  --mora-focus:#FFDC73;
+  --ink:var(--mora-text);
+  --muted:var(--mora-muted);
+  --glass:rgba(20,24,29,.76);
+  --line:rgba(170,179,188,.24);
+  --panel:rgba(8,10,13,.96);
+  --mora-wallpaper:radial-gradient(ellipse at 50% 42%,#252B32 0%,#101419 48%,#050608 100%);
 }
 * { box-sizing: border-box; }
 html, body { width: 100%; min-width: 320px; min-height: 100%; margin: 0; }
@@ -297,19 +300,6 @@ input[type="range"] { width:160px; accent-color:#F8E68F; cursor:pointer; }
   color:var(--mora-brand-hover);
   font-size:14px;
 }
-
-
-
-/* DuckOS black, white and yellow palette — final desktop styling. */
-:root {
-  --mora-secondary-accent:#A0870A;
-  --mora-focus:#F5DE69;
-  --line:rgba(247, 227, 129, .22);
-}
-:root[data-theme="belle"] .dock-item { color:#75475f; }
-:root[data-theme="belle"] .dock-item.is-running::after { background:#a85878; }
-@media (prefers-reduced-motion:reduce) {
-}
 :root.reduce-motion *, :root.reduce-motion *::before, :root.reduce-motion *::after {
   animation:none !important;
   transition:none !important;
@@ -321,9 +311,259 @@ input[type="range"] { width:160px; accent-color:#F8E68F; cursor:pointer; }
 }
 
 
-/* DuckBridge engine cards, aligned with Mora's existing panel materials */
-.runtime-adapter-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
-.runtime-adapter { display:flex; flex-direction:column; gap:4px; padding:11px 12px; border:1px solid rgba(255,255,255,.13); border-radius:11px; background:rgba(255,255,255,.045); }
-.runtime-adapter strong { font-size:11px; font-weight:650; }
-.runtime-adapter span { color:rgba(255,255,255,.58); font-size:9px; line-height:1.4; }
-@media (max-width:520px) { .runtime-adapter-grid { grid-template-columns:1fr; } }
+/* Five selectable Mora palettes. Each stays within black, white, grey and yellow. */
+:root[data-theme="solar"] {
+  color-scheme:dark;
+  --mora-page:#080A0D; --mora-surface:#14181D; --mora-elevated:#20262D;
+  --mora-text:#F6F7F8; --mora-secondary:#D8DDE2; --mora-muted:#AAB3BC;
+  --mora-brand:#F2C94C; --mora-brand-hover:#FFDC73; --mora-on-brand:#17130A;
+  --mora-secondary-accent:#AEB8C2; --mora-on-secondary-accent:#101418;
+  --mora-border:#46505A; --mora-selection:#463A16; --mora-danger:#F2C94C;
+  --mora-on-danger:#17130A; --mora-focus:#FFDC73;
+  --ink:var(--mora-text); --muted:var(--mora-muted);
+  --glass:rgba(20,24,29,.76); --line:rgba(170,179,188,.24); --panel:rgba(8,10,13,.96);
+  --mora-wallpaper:radial-gradient(ellipse at 50% 42%,#252B32 0%,#101419 48%,#050608 100%);
+}
+:root[data-theme="amber"] {
+  color-scheme:dark;
+  --mora-page:#101113; --mora-surface:#1B1D20; --mora-elevated:#26292D;
+  --mora-text:#F5F5F2; --mora-secondary:#D8D8D2; --mora-muted:#B0B0AA;
+  --mora-brand:#E7B93E; --mora-brand-hover:#F5CA56; --mora-on-brand:#17140A;
+  --mora-secondary-accent:#B0B0AA; --mora-on-secondary-accent:#171719;
+  --mora-border:#484A4D; --mora-selection:#423617; --mora-danger:#E7B93E;
+  --mora-on-danger:#17140A; --mora-focus:#F5CA56;
+  --ink:var(--mora-text); --muted:var(--mora-muted);
+  --glass:rgba(27,29,32,.78); --line:rgba(216,216,210,.22); --panel:rgba(16,17,19,.96);
+  --mora-wallpaper:radial-gradient(ellipse at 50% 42%,#36383B 0%,#1B1D20 48%,#101113 100%);
+}
+:root[data-theme="arctic"] {
+  color-scheme:light;
+  --mora-page:#F7F7F4; --mora-surface:#FFFFFF; --mora-elevated:#ECECE7;
+  --mora-text:#161719; --mora-secondary:#3D4145; --mora-muted:#575B60;
+  --mora-brand:#8A6500; --mora-brand-hover:#745500; --mora-on-brand:#FFFFFF;
+  --mora-secondary-accent:#8A6500; --mora-on-secondary-accent:#FFFFFF;
+  --mora-border:#C7C7C0; --mora-selection:#F1E6C2; --mora-danger:#8A6500;
+  --mora-on-danger:#FFFFFF; --mora-focus:#745500;
+  --ink:var(--mora-text); --muted:var(--mora-muted);
+  --glass:rgba(255,255,255,.78); --line:rgba(61,65,69,.22); --panel:rgba(255,255,255,.97);
+  --mora-wallpaper:radial-gradient(ellipse at 48% 35%,#FFFFFF 0%,#ECECE7 55%,#C7C7C0 100%);
+}
+:root[data-theme="amethyst"] {
+  color-scheme:dark;
+  --mora-page:#191919; --mora-surface:#242424; --mora-elevated:#313131;
+  --mora-text:#F8F8F8; --mora-secondary:#DEDEDE; --mora-muted:#B8B8B8;
+  --mora-brand:#FFD400; --mora-brand-hover:#FFE36A; --mora-on-brand:#191919;
+  --mora-secondary-accent:#A7A7A7; --mora-on-secondary-accent:#181818;
+  --mora-border:#565656; --mora-selection:#4A4000; --mora-danger:#FFD400;
+  --mora-on-danger:#191919; --mora-focus:#FFE36A;
+  --ink:var(--mora-text); --muted:var(--mora-muted);
+  --glass:rgba(36,36,36,.78); --line:rgba(222,222,222,.22); --panel:rgba(25,25,25,.96);
+  --mora-wallpaper:radial-gradient(ellipse at 52% 42%,#3D3D3D 0%,#242424 48%,#111111 100%);
+}
+:root[data-theme="jade"] {
+  color-scheme:dark;
+  --mora-page:#202326; --mora-surface:#292D31; --mora-elevated:#363B40;
+  --mora-text:#F1F3F4; --mora-secondary:#D5D8DA; --mora-muted:#B2B7BB;
+  --mora-brand:#D8AD33; --mora-brand-hover:#E9C45F; --mora-on-brand:#17140A;
+  --mora-secondary-accent:#9FA4A9; --mora-on-secondary-accent:#151719;
+  --mora-border:#52575C; --mora-selection:#45402C; --mora-danger:#D8AD33;
+  --mora-on-danger:#17140A; --mora-focus:#E9C45F;
+  --ink:var(--mora-text); --muted:var(--mora-muted);
+  --glass:rgba(41,45,49,.78); --line:rgba(213,216,218,.2); --panel:rgba(32,35,38,.96);
+  --mora-wallpaper:radial-gradient(ellipse at 50% 42%,#45494D 0%,#292D31 48%,#202326 100%);
+}
+
+/* Shared components consume semantic tokens rather than fixed palette colors. */
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) body {
+  background:var(--mora-page); color:var(--mora-text);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .wallpaper {
+  background:var(--mora-wallpaper);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .wallpaper svg {
+  opacity:0;
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .wallpaper::after {
+  background:
+    radial-gradient(ellipse 44% 42% at 50% 46%,transparent 0%,color-mix(in srgb,var(--mora-page) 22%,transparent) 72%,color-mix(in srgb,var(--mora-page) 50%,transparent) 100%),
+    linear-gradient(180deg,transparent 48%,color-mix(in srgb,var(--mora-page) 58%,transparent) 100%);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .statusbar {
+  color:var(--mora-text); background:color-mix(in srgb,var(--mora-page) 88%,transparent);
+  border-bottom-color:var(--line);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .active-app,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .system-status,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .hero-date,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .welcome-note {
+  color:var(--mora-secondary);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .eyebrow {
+  color:var(--mora-muted);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .hero-clock,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .section-heading h1,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .system-section-heading h2 {
+  color:var(--mora-text); text-shadow:none;
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .sun-glyph,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .app-icon {
+  color:var(--mora-brand);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .app-icon {
+  background:color-mix(in srgb,var(--mora-brand) 18%,var(--mora-elevated));
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .tiny-counter {
+  color:var(--mora-muted); border-color:var(--mora-border);
+  background:color-mix(in srgb,var(--mora-surface) 82%,transparent);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .app-tile {
+  color:var(--mora-text); border-color:var(--mora-border);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--mora-elevated) 88%,transparent),color-mix(in srgb,var(--mora-surface) 78%,transparent));
+  box-shadow:0 12px 34px color-mix(in srgb,var(--mora-page) 22%,transparent);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .app-tile:hover {
+  border-color:var(--mora-brand);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--mora-elevated) 96%,transparent),var(--mora-surface));
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .app-name { color:var(--mora-text); }
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .app-subtitle { color:var(--mora-secondary); }
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .widget-card,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .app-window,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .dock {
+  color:var(--mora-text); border-color:var(--mora-border);
+  background:color-mix(in srgb,var(--mora-surface) 94%,transparent);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .widget-title,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .window-heading,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .window-title,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .setting-block strong,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .permission-copy strong,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .control-copy strong {
+  color:var(--mora-text);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .widget-caption,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .widget-link,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .widget-foot,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .device-mini-list span,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .window-copy,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .permission-copy span,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .control-copy span {
+  color:var(--mora-secondary);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .window-titlebar,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .permission-row,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .widget-foot {
+  border-color:var(--line);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .dock-item {
+  color:var(--mora-text); background:color-mix(in srgb,var(--mora-elevated) 80%,transparent);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .status-control,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .subtle-button,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .wide-action,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .profile-choice,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .permission-toggle {
+  color:var(--mora-text); border-color:var(--mora-border);
+  background:color-mix(in srgb,var(--mora-surface) 82%,transparent);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .action-button {
+  color:var(--mora-on-brand); background:var(--mora-brand);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .action-button:hover {
+  background:var(--mora-brand-hover);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .intent-input-row input,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .inspection-report {
+  color:var(--mora-text); border-color:var(--mora-border); background:var(--mora-surface);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .system-notice.warning {
+  color:var(--mora-text); border-color:var(--mora-danger);
+  background:color-mix(in srgb,var(--mora-danger) 9%,var(--mora-surface));
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .notice-dot,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .warning .notice-dot {
+  background:var(--mora-danger);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) button:focus-visible {
+  outline-color:var(--mora-focus);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .status-dot {
+  background:var(--mora-secondary-accent);
+  box-shadow:0 0 9px color-mix(in srgb,var(--mora-secondary-accent) 54%,transparent);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .battery-shape {
+  border-color:var(--mora-secondary);
+}
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .battery-shape::after,
+:root:is([data-theme="solar"],[data-theme="amber"],[data-theme="arctic"],[data-theme="amethyst"],[data-theme="jade"]) .battery-shape i {
+  background:var(--mora-secondary-accent);
+}
+
+/* Palette chooser: previews show the actual page, text and accent colors. */
+.palette-options {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-top:13px;
+}
+.palette-choice {
+  min-width:0;
+  min-height:84px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px;
+  border:1px solid var(--mora-border);
+  border-radius:13px;
+  color:var(--mora-text);
+  background:var(--mora-surface);
+  text-align:left;
+  cursor:pointer;
+  transition:border-color .16s ease,background .16s ease,transform .16s ease;
+}
+.palette-choice:hover {
+  border-color:var(--mora-brand);
+  transform:translateY(-2px);
+}
+.palette-choice[aria-pressed="true"] {
+  border-color:var(--mora-brand);
+  box-shadow:inset 0 0 0 1px var(--mora-brand);
+  background:var(--mora-elevated);
+}
+.palette-choice-copy {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.palette-choice-copy strong {
+  color:var(--mora-text);
+  font-size:12px;
+  font-weight:700;
+}
+.palette-choice-copy small {
+  color:var(--mora-secondary);
+  font-size:10px;
+  line-height:1.35;
+}
+.palette-swatches {
+  flex:0 0 auto;
+  display:flex;
+  gap:4px;
+}
+.palette-swatch {
+  width:11px;
+  height:28px;
+  border:1px solid color-mix(in srgb,var(--mora-text) 22%,transparent);
+  border-radius:8px;
+  background:var(--swatch-color);
+}
+@media (max-width:560px) {
+  .palette-options { grid-template-columns:1fr; }
+  .palette-choice { min-height:70px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .palette-choice { transition:none; }
+}

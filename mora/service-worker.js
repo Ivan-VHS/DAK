@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v5-duck";
+const CACHE = "mora-shell-v5-palettes";
 const ASSETS = [
   "./",
   "./index.html",
