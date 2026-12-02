@@ -351,76 +351,28 @@ def main(argv: list[str] | None = None) -> int:
         help="append one target argument; repeat to add more than one",
     )
 
-    rights = commands.add_parser(
-        "rights", help="verify signed content entitlements, package integrity and rights audit evidence"
+    beelzebub = commands.add_parser(
+        "beelzebub", help="scan user-selected files with the Beelzebub AV user-space scanner"
     )
-    rights_commands = rights.add_subparsers(dest="rights_command", required=True)
-
-    entitlement_check = rights_commands.add_parser(
-        "verify-entitlement", help="verify a local Ed25519 entitlement without contacting a store"
-    )
-    entitlement_check.add_argument("token", type=Path)
-    entitlement_check.add_argument("--trusted-key", action="append", required=True,
-                                   help="trusted publisher key as KEY_ID=/path/to/public-key.pem")
-    entitlement_check.add_argument("--profile-id", help="current local profile identifier")
-    entitlement_check.add_argument("--device-id", help="registered DuckOS home-device identifier")
-    entitlement_check.add_argument("--region", help="current region code")
-    entitlement_check.add_argument("--offline", action="store_true",
-                                   help="apply the signed offline-valid-until deadline")
-    entitlement_check.add_argument("--action", choices=(
-        "install", "launch", "download", "backup", "transfer", "stream",
-        "capture_screenshot", "capture_recording", "redistribute", "modify",
-    ), help="require a particular content right")
-    entitlement_check.add_argument("--audit-log", type=Path,
-                                   help="append the decision to the local rights audit log")
-
-    package_check = rights_commands.add_parser(
-        "verify-package", help="verify one entitlement against its exact signed manifest and package files"
-    )
-    package_check.add_argument("entitlement", type=Path)
-    package_check.add_argument("manifest", type=Path)
-    package_check.add_argument("root", type=Path)
-    package_check.add_argument("--trusted-key", action="append", required=True,
-                               help="trusted publisher or store key as KEY_ID=/path/to/public-key.pem")
-    package_check.add_argument("--profile-id", help="current local profile identifier")
-    package_check.add_argument("--device-id", help="registered DuckOS home-device identifier")
-    package_check.add_argument("--region", help="current region code")
-    package_check.add_argument("--offline", action="store_true",
-                               help="apply the signed offline-valid-until deadline")
-    package_check.add_argument("--action", choices=(
-        "install", "launch", "download", "backup", "transfer", "stream",
-        "capture_screenshot", "capture_recording", "redistribute", "modify",
-    ), default="launch", help="required content right (defaults to launch)")
-    package_check.add_argument("--audit-log", type=Path,
-                               help="append the combined decision to the local rights audit log")
-
-    content_check = rights_commands.add_parser(
-        "verify-content", help="verify publisher signature and the exact package file set"
-    )
-    content_check.add_argument("manifest", type=Path)
-    content_check.add_argument("root", type=Path)
-    content_check.add_argument("--trusted-key", action="append", required=True,
-                               help="trusted publisher key as KEY_ID=/path/to/public-key.pem")
-    content_check.add_argument("--audit-log", type=Path,
-                               help="append the result to the local rights audit log")
-
-    transfer_build = rights_commands.add_parser(
-        "build-transfer", help="export content, save and signed-license metadata without changing ownership"
-    )
-    transfer_build.add_argument("records", type=Path,
-                                help="JSON object with an items array of content manifests and entitlements")
-    transfer_build.add_argument("output", type=Path,
-                                help="new transfer-manifest path; existing files are never overwritten")
-
-    transfer_check = rights_commands.add_parser(
-        "validate-transfer", help="check a rights-preserving metadata export without reassigning licenses"
-    )
-    transfer_check.add_argument("manifest", type=Path)
-
-    audit_check = rights_commands.add_parser(
-        "audit-log", help="verify the local hash-chained rights audit journal"
-    )
-    audit_check.add_argument("--path", type=Path, help="journal path (defaults to ~/.duckos/rights-audit.jsonl)")
+    beelzebub.add_argument("--root", type=Path, help="DuckOS repository root containing the built AV JAR")
+    beelzebub_commands = beelzebub.add_subparsers(dest="beelzebub_command", required=True)
+    beelzebub_commands.add_parser("status", help="show actual scanner availability and protection boundaries")
+    av_scan = beelzebub_commands.add_parser("scan", help="scan a file or directory without executing or deleting it")
+    av_scan.add_argument("target", type=Path)
+    av_scan.add_argument("--hashdb", type=Path)
+    av_scan.add_argument("--signature", type=Path)
+    av_scan.add_argument("--public-key", type=Path)
+    av_scan.add_argument("--min-db-version", type=int)
+    av_scan.add_argument("--clam-port", type=int)
+    av_scan.add_argument("--yara-bin", type=Path)
+    av_scan.add_argument("--yara-rules", type=Path)
+    av_scan.add_argument("--yara-timeout", type=int)
+    av_scan.add_argument("--quarantine", action="store_true")
+    av_scan.add_argument("--quarantine-dir", type=Path)
+    av_scan.add_argument("--quarantine-key", type=Path)
+    av_scan.add_argument("--state-dir", type=Path)
+    av_scan.add_argument("--work-dir", type=Path)
+    av_scan.add_argument("--audit", type=Path)
 
     try:
         args = parser.parse_args(argv)
@@ -641,6 +593,35 @@ def main(argv: list[str] | None = None) -> int:
                 return 0 if result["ok"] else 1
             else:
                 raise ValueError("unknown Reaper workbench command")
+        elif args.command == "beelzebub":
+            from .security import BeelzebubWorkbench
+
+            workbench = BeelzebubWorkbench(args.root)
+            if args.beelzebub_command == "status":
+                result = workbench.inspect()
+                _print_result(result)
+                return 0 if result["available"] else 3
+            if args.beelzebub_command == "scan":
+                exit_code, result = workbench.scan(
+                    args.target,
+                    hashdb=args.hashdb,
+                    signature=args.signature,
+                    public_key=args.public_key,
+                    min_db_version=args.min_db_version,
+                    clam_port=args.clam_port,
+                    yara_bin=args.yara_bin,
+                    yara_rules=args.yara_rules,
+                    yara_timeout=args.yara_timeout,
+                    quarantine=args.quarantine,
+                    quarantine_dir=args.quarantine_dir,
+                    quarantine_key=args.quarantine_key,
+                    state_dir=args.state_dir,
+                    work_dir=args.work_dir,
+                    audit=args.audit,
+                )
+                _print_result(result)
+                return exit_code
+            raise ValueError("unknown Beelzebub command")
         else:
             result = compatibility_status()
         _print_result(result)

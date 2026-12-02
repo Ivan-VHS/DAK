@@ -139,15 +139,17 @@ The shared [Engineering Evolution and Capability Completeness Standard](ENGINEER
 The existing implemented/partial boundary list above remains authoritative. This standard does not promote any partial or planned subsystem automatically.
 
 
-## Jora application synthesis — 2026-11-24
+## Beelzebub AV integration — 2026-11-24
 
-- [x] Formula parser with canonical IDs, Russian/English aliases, duplicate/conflict checks and bounded input.
-- [x] Layered component graph with a dense three-component base case and cluster gateways for larger formulas.
-- [x] Deterministic Reaper-first language selection with detected toolchain availability recorded instead of assumed.
-- [x] Source-package generation: versioned manifest, SHA-256 inventory, graph, Reaper entry point, demo project and README.
-- [x] Safe package validation for directories and ZIP archives, including canonical paths, duplicate entries, symlinks, size limits and digest checks.
-- [x] DuckOS CLI commands for catalogue inspection, package creation and validation; validation delegates to Reaper static checking when available.
-- [ ] Native DAK package service, native installation, privileged execution sandbox, remote store backend, signing and publication.
-- [ ] Import and verification of the full 666-variant taxonomy; the initial executable registry is smaller and explicitly versioned.
+- [x] Register the Beelzebub AV command group in the DuckOS CLI with structured verdict/exit-code agreement.
+- [x] Keep the Java 21 scanner behind a bounded, shell-free Python process bridge with strict JSON validation.
+- [x] Provide a native Duck Desktop BAV tab for status, user-selected scans and explicit engine/feed configuration.
+- [x] Validate UI configuration so signed-feed material and YARA-X executable/rules are supplied as complete pairs.
+- [x] Extend CI coverage to compile the native desktop adapter and run bridge, CLI and panel-configuration tests.
+- [ ] Install and supervise a native service through the future DuckOS service manager.
+- [ ] Bind current scan verdicts to immutable VFS file identities and enforce them through the native process/capability broker.
+- [ ] Add kernel-backed file-event interception, execution blocking and audited policy transitions.
 
-The delivered slice generates and validates source packages. It does not compile arbitrary auxiliary-language modules, install packages into a running kernel, execute generated applications or claim a native DAK service. Reaper checks are static-only and are skipped with an explicit status when the Reaper checkout is unavailable.
+BAV currently provides user-selected on-demand scans only. It is not an always-on service,
+does not intercept file opens, and cannot block process execution. Missing or invalid threat
+intelligence and unavailable required engines remain INDETERMINATE rather than CLEAN.
