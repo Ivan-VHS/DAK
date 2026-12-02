@@ -50,7 +50,7 @@ The desktop target is optional and is skipped when Qt 6 Widgets is unavailable. 
 
 ## Architecture
 
-DAK keeps four concerns distinct: boot and kernel execution, host-side applications, versioned policy contracts and reproducible source/build inputs. The repository's [system documentation](docs/README.md) and [federation map](federation/repositories.v1.json) describe the interfaces and dependencies.
+DAK keeps four concerns distinct: boot and kernel execution, host-side applications, versioned policy contracts and reproducible source/build inputs. The [system documentation](docs/README.md), [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md), [architecture decisions](docs/adr/README.md), [mathematical invariant map](math/README.md) and [federation map](federation/repositories.v1.json) describe ownership, interfaces and evidence.
 
 ## FAQ
 
@@ -62,6 +62,6 @@ DAK keeps four concerns distinct: boot and kernel execution, host-side applicati
 
 ## Contribute
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md). Architecture changes require an ADR when they alter ownership, public contracts or system invariants. Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
 
 **License status:** a root project license has not yet been selected. Do not assume the repository is cleared for external redistribution.
