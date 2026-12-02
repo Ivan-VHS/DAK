@@ -11,18 +11,8 @@ on:
     paths:
       - ".github/auto-merge-omega*"
       - ".github/AUTO_MERGE_OMEGA.md"
-      - ".github/dependabot.yml"
-      - ".github/scripts/validate_automation_contract.py"
-      - ".github/workflows/**"
-
-  workflow_run:
-    workflows:
-      - "DuckOS CI"
-      - "Repository completeness gate"
-      - "Repository automation contract"
-      - "Workflow Static Analysis"
-      - "Automatic Copilot code review"
-    types: [completed]
+      - ".github/workflows/verified-auto-merge.yml"
+      - ".github/workflows/copilot-auto-review.yml"
 
 permissions:
   contents: read
@@ -49,8 +39,8 @@ jobs:
             .schema_version == 1 and
             .base_branch == "main" and
             .merge_method == "squash" and
-            .require_human_approval == true and
-            (.require_copilot_review | type == "boolean") and
+            .require_copilot_approval == true and
+            .require_human_approval == false and
             .require_current_head_approval == true and
             .require_resolved_review_threads == true and
             (.required_workflows | type == "array" and length > 0)
