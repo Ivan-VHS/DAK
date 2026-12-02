@@ -3,42 +3,41 @@ name: DuckOS ecosystem release ISO
 on:
   pull_request:
     paths:
-      - "kernel/**"
-      - "foundation/**"
-      - "mora/**"
-      - "boot/limine.conf"
-      - "boot/build-iso.sh"
-      - "boot/test-qemu.sh"
-      - "CMakeLists.txt"
-  push:
-    branches: [main]
-    paths:
       - "boot/**"
-      - "duckboot/**"
       - "kernel/**"
       - "foundation/**"
       - "mora/**"
-      - "desktop-native/**"
-      - "catalogs/native-launchers.v1.json"
-      - "scripts/run-duck-desktop.*"
-      - "docs/NATIVE_DESKTOP.md"
       - "federation/**"
       - "projects/**"
-      - "scripts/vendor-ecosystem.sh"
       - "scripts/run-mora.*"
-      - "tests/mora-vendored-sources.test.mjs"
       - "tools/test_mora_browser.mjs"
       - "docs/RELEASE_EDITION.md"
       - "README.md"
       - "CMakeLists.txt"
+      - ".github/workflows/release-iso.yml"
+  push:
+    branches: [main]
+    paths:
+      - "boot/**"
+      - "kernel/**"
+      - "foundation/**"
+      - "mora/**"
+      - "federation/**"
+      - "projects/**"
+      - "scripts/run-mora.*"
+      - "tools/test_mora_browser.mjs"
+      - "docs/RELEASE_EDITION.md"
+      - "README.md"
+      - "CMakeLists.txt"
+      - ".github/workflows/release-iso.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: duckos-ecosystem-release-${{ github.event.pull_request.head.ref || github.ref_name }}
-  cancel-in-progress: false
+  group: duckos-ecosystem-release-${__{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   release:
@@ -46,10 +45,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
-      - name: Check out the complete vendored monorepo
+      - name: Checkout exact pinned repositories
         uses: actions/checkout@v4
         with:
-          submodules: false
+          submodules: recursive
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -60,25 +59,23 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential cmake ninja-build binutils curl tar xorriso jq \
+            build-essential cmake ninja-build binutils curl tar xorriso \
             qemu-system-x86 ovmf qt6-base-dev python3 python3-tk
 
       - name: Show toolchain versions
         run: |
-          git --version
           gcc --version
           cmake --version
           python3 --version
           node --version
-          jq --version
           xorriso -version
 
-      - name: Validate monorepo source provenance and tree identity
+      - name: Validate pinned repository graph
         run: |
-          bash scripts/vendor-ecosystem.sh --verify
-          node --test tests/mora-vendored-sources.test.mjs
+          python3 tools/federate_repositories.py validate --json
+          python3 tools/federate_repositories.py status --json
 
-      - name: Test Mora shell and ecosystem contracts
+      - name: Test Mora shell contracts
         run: npm test
 
       - name: Build native projects, run tests and package the ISO

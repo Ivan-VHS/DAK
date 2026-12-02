@@ -3,16 +3,14 @@ set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK_DIR="$ROOT/build/release"
-OUTPUT="$ROOT/dist/DAK-Release-x86_64.iso"
+OUTPUT="$ROOT/dist/DuckOS-Release-x86_64.iso"
 
 while (($#)); do
     case "$1" in
         --work-dir) [[ $# -ge 2 ]] || { echo "missing --work-dir value" >&2; exit 2; }; WORK_DIR="$2"; shift 2 ;;
         --output) [[ $# -ge 2 ]] || { echo "missing --output value" >&2; exit 2; }; OUTPUT="$2"; shift 2 ;;
-        --efi-entry) [[ $# -ge 2 ]] || { echo "missing --efi-entry value" >&2; exit 2; }; LOADER_MENU_ARGS+=(--efi-entry "$2"); shift 2 ;;
-        --bios-target) [[ $# -ge 2 ]] || { echo "missing --bios-target value" >&2; exit 2; }; LOADER_MENU_ARGS+=(--bios-target "$2"); shift 2 ;;
         -h|--help)
-            echo "Usage: boot/build-release-iso.sh [--work-dir DIR] [--output FILE] [--efi-entry NAME]... [--bios-target DRIVE:PARTITION]..."
+            echo "Usage: boot/build-release-iso.sh [--work-dir DIR] [--output FILE]"
             exit 0 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
@@ -24,7 +22,7 @@ require_tool() {
         exit 1
     }
 }
-for tool in git python3 jq cmake ctest gcc g++ node npm tar sha256sum install find readelf; do
+for tool in git python3 cmake ctest gcc g++ node npm tar sha256sum install find readelf; do
     require_tool "$tool"
 done
 
@@ -35,8 +33,11 @@ OUTPUT="$OUTPUT_DIR/$(basename -- "$OUTPUT")"
 BUILD_DIR="$WORK_DIR/build"
 PAYLOAD="$WORK_DIR/payload"
 
-echo "[1/8] Validate self-contained vendored source trees"
-bash "$ROOT/scripts/vendor-ecosystem.sh" --verify
+echo "[1/8] Synchronize and validate exact source pins"
+git -C "$ROOT" submodule sync --recursive
+git -C "$ROOT" submodule update --init --recursive
+python3 "$ROOT/tools/federate_repositories.py" validate --json
+python3 "$ROOT/tools/federate_repositories.py" status --json
 
 for project in pytyliki reaper oplague ventusample; do
     [[ -f "$ROOT/projects/$project/LICENSE" ]] || {
@@ -74,13 +75,7 @@ echo "[6/8] Verify OPlague read-only user-space workbench"
     python3 -m unittest discover -s tests -v
 )
 
-echo "[7/9] Build and test the native Qt desktop shell"
-cmake -S "$ROOT/desktop-native" -B "$BUILD_DIR/desktop-native" \
-    -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build "$BUILD_DIR/desktop-native" --parallel 2
-QT_QPA_PLATFORM=offscreen ctest --test-dir "$BUILD_DIR/desktop-native" --output-on-failure
-
-echo "[8/9] Assemble offline source, licenses, host tools and native desktop"
+echo "[7/8] Assemble offline source, licenses, host tools and Mora"
 rm -rf "$PAYLOAD"
 mkdir -p "$PAYLOAD/duckos/release/bin" "$PAYLOAD/duckos/release/lib" "$PAYLOAD/duckos/release/evidence"
 
@@ -108,8 +103,7 @@ for required in \
     "$BUILD_DIR/pytyliki/pytyliki-metrics" \
     "$BUILD_DIR/pytyliki/pytyliki-benchstats" \
     "$BUILD_DIR/pytyliki/pytyliki-qcs" \
-    "$BUILD_DIR/ventusample/VentuSample" \
-    "$BUILD_DIR/desktop-native/duckos-desktop"; do
+    "$BUILD_DIR/ventusample/VentuSample"; do
     [[ -x "$required" ]] || {
         echo "expected host build output is missing: $required" >&2
         exit 1
@@ -122,12 +116,6 @@ copy_binary "$BUILD_DIR/pytyliki/pytyliki-metrics" "pytyliki-metrics"
 copy_binary "$BUILD_DIR/pytyliki/pytyliki-benchstats" "pytyliki-benchstats"
 copy_binary "$BUILD_DIR/pytyliki/pytyliki-qcs" "pytyliki-qcs"
 copy_binary "$BUILD_DIR/ventusample/VentuSample" "VentuSample"
-copy_binary "$BUILD_DIR/desktop-native/duckos-desktop" "duckos-desktop"
-
-echo "Validate the installed native catalog and all four external workbench launchers"
-catalog_report="$(QT_QPA_PLATFORM=offscreen "$PAYLOAD/duckos/release/bin/duckos-desktop" --validate-catalog --root "$PAYLOAD/duckos")"
-printf '%s\n' "$catalog_report"
-grep -q "4 external launchers" <<< "$catalog_report"
 
 copy_library() {
     local source="$1" destination="$2"
@@ -143,17 +131,18 @@ copy_library "$BUILD_DIR/ventusample/libventusample_core.a" "libventusample_core
 copy_library "$BUILD_DIR/ventusample/libventusample_pytyliki_dsp.a" "libventusample_pytyliki_dsp.a"
 
 cat > "$PAYLOAD/duckos/release/BUILD-INFO.txt" <<EOF
-DAK Ecosystem Release Edition
+DuckOS Ecosystem Release Edition
 Build date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)
-DAK source revision: $(git -C "$ROOT" rev-parse HEAD)
+DuckOS source revision: $(git -C "$ROOT" rev-parse HEAD)
 Reaper: $(git -C "$ROOT/projects/reaper" rev-parse HEAD)
 Pytyliki: $(git -C "$ROOT/projects/pytyliki" rev-parse HEAD)
 OPlague: $(git -C "$ROOT/projects/oplague" rev-parse HEAD)
 VentuSample: $(git -C "$ROOT/projects/ventusample" rev-parse HEAD)
 
 Mora: offline browser desktop shell with local application state.
-Host tools: Linux x86_64 builds, not DAK kernel executables.
+Host tools: Linux x86_64 builds, not DuckOS kernel executables.
 Kernel: experimental Stage 1; validates Boot Info v1, allocates and clears one early physical frame, prints DUCKOS_BOOT_OK and halts.
+External application execution: disabled by default.
 EOF
 
 (
@@ -166,11 +155,11 @@ echo "[8/8] Build hybrid BIOS/UEFI release ISO"
 bash "$ROOT/boot/build-iso.sh" \
     --work-dir "$BUILD_DIR/boot" \
     --payload-dir "$PAYLOAD/duckos" \
-    --volume-id DAK_RELEASE \
+    --volume-id DUCKOS_RELEASE \
     --output "$OUTPUT"
 
 ISO_BYTES="$(wc -c < "$OUTPUT" | tr -d ' ')"
-echo "DAK Release ISO ready: $OUTPUT"
+echo "DuckOS Release ISO ready: $OUTPUT"
 echo "ISO size: $ISO_BYTES bytes (content-sized; no artificial 4 GiB padding)"
 echo "SHA-256: $(sha256sum "$OUTPUT" | awk '{print $1}')"
 echo "Payload checksums: $PAYLOAD/duckos/SHA256SUMS"

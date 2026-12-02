@@ -47,7 +47,12 @@ const appDefinitions = {
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DUCK_ACCENT, glyph: "⌁" },
   "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DUCK_ACCENT, glyph: "⚡" },
   desktop: { name: "Duck Desktop", subtitle: "Оптимизация рабочего пространства", color: DUCK_ACCENT, glyph: "▦" },
-  "mora-commons": { name: "Jora", subtitle: "Магазин и фабрика приложений", color: DUCK_ACCENT, glyph: "✣" }
+  "red-sparrow": { name: "赤雀 · Red Sparrow", subtitle: "Wuxia · постановочная лаборатория", color: DUCK_ACCENT, glyph: "雀" },
+  "mora-commons": { name: "Mora Commons", subtitle: "Единый центр приложений", color: DUCK_ACCENT, glyph: "✣" },
+  "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DUCK_ACCENT, glyph: "R" },
+  "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DUCK_ACCENT, glyph: "P" },
+  "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DUCK_ACCENT, glyph: "O" },
+  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DUCK_ACCENT, glyph: "V" }
 };
 
 const concreteThumpSessions = new WeakMap();
@@ -105,28 +110,8 @@ let pendingIntentPlan = null;
 
 const LOCALE_KEY = "duckos.mora.locale.v1";
 const LOCALE_TEXT = {
-  "ru-RU": {
-    desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы",
-    dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.",
-    yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"Приложения и инструменты",
-    dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы",
-    routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства",
-    expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН",
-    catalogSearchPlaceholder:"Найти приложение или задачу", catalogSearchLabel:"Поиск приложений", catalogCategories:"Категории приложений",
-    allAppsFilter:"Все", creativeFilter:"Творчество", workFilter:"Работа",
-    systemFilter:"Система", workbenchesFilter:"Инструменты"
-  },
-  "zh-CN": {
-    desktop:"桌面", system:"系统", systemStatus:"系统状态",
-    dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。",
-    yourSpace:"您的空间", applications:"应用程序", appsCount:"应用与工具",
-    dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务",
-    routines:"场景", compass:"指南针", games:"游戏", devices:"设备",
-    expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线",
-    catalogSearchPlaceholder:"搜索应用或任务", catalogSearchLabel:"搜索应用", catalogCategories:"应用分类",
-    allAppsFilter:"全部", creativeFilter:"创作", workFilter:"工作",
-    systemFilter:"系统", workbenchesFilter:"开发工具"
-  }
+  "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"34 ПРИЛОЖЕНИЯ И ИНСТРУМЕНТА", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
+  "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"34 个应用与工具", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
 };
 function readLocale() {
   try { const value = localStorage.getItem(LOCALE_KEY); return value === "zh-CN" || value === "ru-RU" ? value : "ru-RU"; }
@@ -826,7 +811,7 @@ function federatedProjectPanel(projectId) {
     reaper: {
       name: "Reaper", kind: "НАТИВНЫЙ C17 TOOLCHAIN",
       summary: "Язык Reaper, компиляторная инфраструктура, CLI и FFI для пользовательских инструментов.",
-      boundary: "User-space only. Это не freestanding kernel compiler и не исполняемая часть ядра DAK.",
+      boundary: "User-space only. Это не freestanding kernel compiler и не исполняемая часть ядра DuckOS.",
       source: "../projects/reaper/README.md", license: "../projects/reaper/LICENSE",
       build: "cmake -S projects/reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON",
       test: "ctest --test-dir build/reaper --output-on-failure", command: "release/bin/reaper-c"
@@ -866,7 +851,7 @@ function federatedProjectPanel(projectId) {
     '<div class="setting-block"><strong>В релизном образе</strong><span>Полные исходники, документация и лицензия включены в каталог projects/. Сборки находятся в release/bin/ и предназначены для Linux x86_64 host.</span></div>' +
     '<div class="system-notice"><span class="notice-dot"></span><span><code>' + project.build + '</code></span></div>' +
     '<div class="system-notice"><span class="notice-dot"></span><span><code>' + project.test + '</code></span></div>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span>Исполняемая точка: <code>' + project.command + '</code>. DAK показывает команду как справку и не запускает её.</span></div>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span>Исполняемая точка: <code>' + project.command + '</code>. Mora показывает команду как справку и не запускает её.</span></div>' +
     '<div class="approval-actions"><a class="action-button" href="' + project.source + '" target="_blank" rel="noopener">Открыть локальный README</a>' +
     '<a class="subtle-button" href="' + project.license + '" target="_blank" rel="noopener">Лицензия</a></div>' +
     '<p class="window-copy">Внешнее выполнение отключено. Запускать host-программы следует вручную после проверки целевой платформы и разрешений.</p>';
@@ -1013,15 +998,14 @@ function panelMarkup(appId) {
         '<label class="file-picker">Выбрать файл для проверки<input type="file" data-provenance-file></label>' +
         '<div class="inspection-report" data-provenance-report>Файл ещё не выбран.</div>' +
         '<div class="system-notice warning"><span class="notice-dot"></span><span>Проверка подписей и C2PA provenance manifest пока не реализована. Не считайте хеш криптографическим подтверждением происхождения.</span></div>';
-    case "beelzebub-av":
-      return '<p class="window-kicker">BEELZEBUB AV · JAVA 17+</p>' +
-        '<h2 class="window-heading">Локальная защита файлов DuckOS</h2>' +
-        '<div class="setting-block"><strong>Потоковое сканирование</strong><span>SHA-256, EICAR, локальные индикаторы и ограниченные эвристики скриптов. Проверка выполняется отдельным Java-процессом.</span></div>' +
-        '<div class="setting-block"><strong>Live Guard и карантин</strong><span>Наблюдение включается только для выбранных папок. Карантин обратим, восстановление проверяет SHA-256 и не перезаписывает существующие файлы.</span></div>' +
-        '<div class="setting-block"><strong>Go Beelzebub Event Bridge</strong><span>Локальная телеметрия honeypot. События не считаются заражением файлов и не запускают карантин.</span></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>Для доступа к файловой системе откройте нативную программу Duck Desktop или используйте команды ниже. Браузерная Mora не запускает процессы и не читает файлы хоста.</span></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>duckos beelzebub status · duckos beelzebub gui · duckos beelzebub scan ~/Downloads · duckos beelzebub ingest</span></div>' +
-        '<p class="window-copy">Требуется JDK 17+. Это пользовательский сканер, а не kernel minifilter: нет перехвата всех системных операций, проверки памяти/сети/загрузки или автоматического удаления угроз.</p>';
+    case "reaper-workbench":
+      return federatedProjectPanel("reaper");
+    case "pytyliki-workbench":
+      return federatedProjectPanel("pytyliki");
+    case "oplague-workbench":
+      return federatedProjectPanel("oplague");
+    case "ventusample-workbench":
+      return federatedProjectPanel("ventusample");
     default:
       return '<h2 class="window-heading">Приложение не найдено</h2>';
   }

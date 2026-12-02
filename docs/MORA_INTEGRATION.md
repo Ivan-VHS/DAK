@@ -185,4 +185,26 @@ Its boundaries and CLI are documented in [Duck Desktop optimization](DESKTOP_OPT
 
 ## Blade launcher
 
-Mora exposes the registered app panels through a horizontally scrollable blade launcher. Its channel filters and local favorites are presentation and navigation features; selecting a card opens the existing Mora panel. The profile summary counts currently open Mora windows only. It is not an account service, online-presence indicator, native process manager or hardware telemetry source. The launcher does not execute arbitrary binaries.
+The first-party **Red Sparrow / 赤雀** workspace is a creative production panel inside Mora, not a second desktop shell. It keeps the DuckOS black/white/yellow system identity; restrained crimson and emerald motifs are scoped to this application's own window. The panel covers screen Wuxia, stage-safe choreography, Emerald Nightmare visual language and UK Grime rhythm references. It is a fictional creative workspace, not a historical martial-arts school or a real combat manual.
+
+The workspace is registered in `mora/apps.json`, launched through the existing Mora window manager and included in the scoped service-worker cache. The internal app identifier is `red-sparrow`. Creative notes use the local document store: IndexedDB is preferred, with a bounded localStorage fallback. No network upload or cross-device synchronization is implemented.
+
+## Separate locale profile
+
+Control supports a persistent `ru-RU` / `zh-CN` locale selection under `duckos.mora.locale.v1`. The Simplified Chinese profile uses Mandarin-oriented UI wording and the `zh-CN` locale for date/time formatting. It is a presentation preference: it does not rename repositories, translate source code or change Reaper/compiler contracts. The desktop chrome, Control panel and Red Sparrow workspace are localized; legacy application panels are not yet fully translated and this capability remains partial.
+
+## Local-first document storage
+
+`mora/local-store.js` provides an IndexedDB-first document API with bounded identifiers and 256 KiB JSON payloads, plus a localStorage fallback for restricted browser contexts. It is a local document store, not a sync engine. CRDT replication, multi-device conflict resolution, native SQLite integration and background synchronization remain unimplemented until a concrete multi-writer requirement and versioned conflict contract exist.
+
+
+## Federated native workbenches
+
+The release edition adds four first-party workbench panels to the Mora system-app grid:
+
+- **Reaper** — native C17 CLI/FFI tools and the language toolchain.
+- **Pytyliki** — C11 compute and host-inspection utilities.
+- **OPlague** — read-only device/driver evidence workbench.
+- **VentuSample** — C++20 audio/DSP workbench, with Qt 6 desktop when built.
+
+Each panel links to its local source README and lists reproducible build/test commands. These are host user-space applications. Mora does not invoke their commands, load binaries or grant them device access. See [the release edition](RELEASE_EDITION.md) and [the workbench manifest](../federation/mora-workbenches.v1.json).

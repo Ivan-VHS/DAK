@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v10-independent-app-names";
+const CACHE = "mora-shell-v9-ecosystem";
 const ASSETS = [
   "./",
   "./index.html",
