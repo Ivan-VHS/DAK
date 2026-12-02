@@ -51,4 +51,17 @@ CI currently runs Python 3.10/3.11/3.12, Mora Node tests on Node 22, and the nat
 
 Describe implemented behavior separately from designs and roadmaps. A browser panel is not a native service; a catalogue item is not a packaged application; a process launch is not kernel integration; a device snapshot is not driver installation; and a boot contract is not a bootable image.
 
-This repository currently has no root LICENSE file or captured Mora desktop screenshot. Do not add license or screenshot badges until those artifacts exist.
+This index is a documentation entry point. It does not itself assert that any particular subsystem is implemented or absent.
+
+## Windows application compatibility
+
+[Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics and implementation status against the 66-point specification. [DuckBridge](DUCKBRIDGE.md) adds local runtime inventory and structured dry-run plans for compatible backends; neither layer starts a target process.
+
+
+## Capability completeness standard
+
+[Engineering Evolution and Capability Completeness Standard](ENGINEERING_EVOLUTION_FRAMEWORK.md) — canonical vocabulary, maturity states, measurable acceptance gates, architecture and extension rules, compatibility and release criteria.
+
+## Reaper language migration
+
+[Full DuckOS-to-Reaper migration blueprint](REAPER_DUCKOS_FULL_MIGRATION.md) defines the target architecture, compiler/runtime gates, kernel ABI, migration phases and completion criteria. [Module-by-module migration matrix](REAPER_DUCKOS_MIGRATION_MATRIX.md) maps current DuckOS and Reaper components to their target owners, contracts and tests. These are plans, not evidence that native kernel execution or bootable images already exist.
