@@ -40,6 +40,11 @@ Peer applications and host tools remain user-space programs. None is a kernel mo
 - [ ] Ring 3 entry/return, syscall stack switching, external interrupts, PIC/APIC/IOAPIC routing and timer scheduling remain pending.
 - [ ] Exception handlers remain fatal diagnostics; dedicated stacks do not yet provide recovery.
 
+## Project identity and quality policy — 2026-12-02
+
+- [x] Added the Reaper reference policy `duckos/system/project_quality.rpr` and conformance assertions to `contract_tests.rpr`: six independent axes, twenty synonyms per axis, explicit product scope/exclusions, consent and uncertainty, bounded formula checks, evidence-required claims and recognition provenance.
+- [ ] Native kernel enforcement is not implemented; the policy remains a Reaper reference contract and must not be described as a privileged kernel capability.
+
 ## Newly specified contracts — 2026-11-25
 
 - [x] DuckOS interaction and application ergonomics standard: normative requirements for motor/visual/cognitive interaction, keyboard, focus, accessibility, windowing, errors, recovery, privacy and usability evidence. This is a specification, not proof that native desktop services meet it.
