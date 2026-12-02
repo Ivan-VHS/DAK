@@ -791,15 +791,6 @@ def validate_migration_registry(registry: Any, known_ids: set[str] | None = None
         if unknown:
             errors.append("unknown migration IDs are not allowed: " + ", ".join(str(value) for value in unknown))
     return errors
-un_ids, list) or not check_run_ids or not all(isinstance(value, int) and value > 0 for value in check_run_ids):
-                    errors.append(prefix + ": verified migration requires successful check_run_ids")
-                ci_url = evidence.get("ci_run_url")
-                if not isinstance(ci_url, str) or not ci_url.startswith("https://github.com/"):
-                    errors.append(prefix + ": verified migration requires a GitHub CI run URL")
-                if item.get("all_consumers_migrated") is not True:
-                    errors.append(prefix + ": verified migration requires all_consumers_migrated=true")
-    return errors
-
 
 def migration_blockers(registry: Mapping[str, Any]) -> list[dict[str, str]]:
     blockers = []
