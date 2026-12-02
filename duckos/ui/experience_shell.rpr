@@ -411,3 +411,127 @@ export craft frame_budget_state(frame_time_us, budget_us, reduced_motion) {
     }
     yield "late"
 }
+
+
+# Stitch / DAK Desktop 2026 — executable visual-system constraints.
+# Palette, typography, grid and motion are policy values consumed by native views.
+
+export craft visual_role_valid(role) {
+    yield role == "background" or role == "on-background" or role == "surface" or role == "surface-low" or role == "surface-mid" or role == "surface-high" or role == "surface-highest" or role == "primary" or role == "on-primary" or role == "secondary" or role == "on-secondary" or role == "tertiary" or role == "on-tertiary" or role == "error" or role == "on-error" or role == "success" or role == "warning" or role == "info" or role == "outline" or role == "outline-variant"
+}
+
+export craft visual_color(role, mode) {
+    when not visual_role_valid(role) or (mode != "dark" and mode != "light") {
+        yield ""
+    }
+    when mode == "dark" {
+        when role == "background" or role == "surface" { yield "#121317" }
+        when role == "on-background" { yield "#E3E2E7" }
+        when role == "surface-low" { yield "#1A1B1F" }
+        when role == "surface-mid" { yield "#1E1F24" }
+        when role == "surface-high" { yield "#292A2E" }
+        when role == "surface-highest" { yield "#343439" }
+        when role == "primary" { yield "#FFC58E" }
+        when role == "on-primary" { yield "#4A2800" }
+        when role == "secondary" { yield "#E2C0A3" }
+        when role == "on-secondary" { yield "#412C17" }
+        when role == "tertiary" { yield "#9FD9F7" }
+        when role == "on-tertiary" { yield "#003547" }
+        when role == "error" { yield "#FFB4AB" }
+        when role == "on-error" { yield "#690005" }
+        when role == "success" { yield "#34D399" }
+        when role == "warning" { yield "#FBBF24" }
+        when role == "info" { yield "#60A5FA" }
+        when role == "outline" { yield "#9E8E81" }
+        when role == "outline-variant" { yield "#51453A" }
+    }
+    when role == "background" or role == "surface" { yield "#FAF8FE" }
+    when role == "on-background" { yield "#1A1B1F" }
+    when role == "surface-low" { yield "#F4F3F8" }
+    when role == "surface-mid" { yield "#EFEDF3" }
+    when role == "surface-high" { yield "#E9E7ED" }
+    when role == "surface-highest" { yield "#E3E2E7" }
+    when role == "primary" { yield "#835420" }
+    when role == "on-primary" { yield "#FFFFFF" }
+    when role == "secondary" { yield "#735A41" }
+    when role == "on-secondary" { yield "#FFFFFF" }
+    when role == "tertiary" { yield "#26657F" }
+    when role == "on-tertiary" { yield "#FFFFFF" }
+    when role == "error" { yield "#BA1A1A" }
+    when role == "on-error" { yield "#FFFFFF" }
+    when role == "success" { yield "#34D399" }
+    when role == "warning" { yield "#FBBF24" }
+    when role == "info" { yield "#60A5FA" }
+    when role == "outline" { yield "#837468" }
+    yield "#D5C3B5"
+}
+
+export craft spatial_shell_metrics(width, height) {
+    when kind(width) != "number" or kind(height) != "number" {
+        yield ["invalid", 0, 0, 0, 0, 0, 0]
+    }
+    when width < 320 or width > 16384 or height < 240 or height > 16384 {
+        yield ["invalid-bounds", 0, 0, 0, 0, 0, 0]
+    }
+    yield ["spatial-shell", 44, 56, 12, 16, 24, width - 56]
+}
+
+export craft radius_valid(component, radius) {
+    when kind(component) != "text" or kind(radius) != "number" {
+        yield false
+    }
+    when component == "card" or component == "window" { yield radius == 16 }
+    when component == "dock" { yield radius == 20 }
+    when component == "control" { yield radius == 10 or radius == 12 }
+    when component == "chip" { yield radius == 8 or radius == 12 }
+    when component == "badge" { yield radius == 6 or radius == 10 }
+    yield false
+}
+
+export craft typography_valid(role, family, size_px) {
+    when kind(role) != "text" or kind(family) != "text" or kind(size_px) != "number" {
+        yield false
+    }
+    when role == "display" { yield family == "Mona Sans" and (size_px == 30 or size_px == 44) }
+    when role == "interface" { yield family == "Commissioner" and size_px >= 12 and size_px <= 20 }
+    when role == "mono" { yield family == "Red Hat Mono" and size_px >= 11 and size_px <= 13 }
+    yield false
+}
+
+export craft interactive_target_valid(width, height, touch_mode) {
+    when kind(width) != "number" or kind(height) != "number" or kind(touch_mode) != "boolean" {
+        yield false
+    }
+    when width <= 0 or height <= 0 { yield false }
+    when touch_mode == true { yield width >= 44 and height >= 44 }
+    yield width >= 24 and height >= 24
+}
+
+export craft motion_duration(surface_action, requested_ms, reduced_motion, eco_mode) {
+    when kind(surface_action) != "text" or kind(requested_ms) != "number" or kind(reduced_motion) != "boolean" or kind(eco_mode) != "boolean" {
+        yield 0
+    }
+    when reduced_motion == true or requested_ms < 0 { yield 0 }
+    when surface_action == "state-change" and requested_ms > 120 { yield 120 }
+    when surface_action == "surface-enter" and requested_ms > 220 { yield 220 }
+    when surface_action == "surface-exit" and requested_ms > 150 { yield 150 }
+    when surface_action != "state-change" and surface_action != "surface-enter" and surface_action != "surface-exit" { yield 0 }
+    when eco_mode == true and requested_ms > 80 { yield 80 }
+    yield requested_ms
+}
+
+export craft decorative_loop_allowed(is_decorative, repeats_forever) {
+    when kind(is_decorative) != "boolean" or kind(repeats_forever) != "boolean" { yield false }
+    yield not (is_decorative == true and repeats_forever == true)
+}
+
+export craft dock_placement_valid(bottom_offset, centered, safe_area_applied) {
+    when kind(bottom_offset) != "number" or kind(centered) != "boolean" or kind(safe_area_applied) != "boolean" { yield false }
+    yield bottom_offset == 16 and centered == true and safe_area_applied == true
+}
+
+export craft semantic_layer_valid(layer, opaque_fallback, content_readable) {
+    when kind(layer) != "number" or kind(opaque_fallback) != "boolean" or kind(content_readable) != "boolean" { yield false }
+    when layer < 0 or layer > 4 { yield false }
+    yield opaque_fallback == true and content_readable == true
+}
