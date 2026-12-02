@@ -409,4 +409,131 @@ def discover_catalog(client: GitHubAPI, policy: Mapping[str, Any]) -> dict[str, 
                 "sha": contract_sha,
                 "schema": (contract or {}).get("schema") if isinstance(contract, dict) else None,
                 "project_id": (contract_project.get("id") if isinstance(contract_project, dict) else None) or override.get("project_id"),
-                "summary": (contract_project.get("summary") 
+                "summary": (contract_project.get("summary") if isinstance(contract_project, dict) else None) or (contract_project.get("mission") if isinstance(contract_project, dict) else None),
+                "interfaces": (contract.get("interfaces", []) if isinstance(contract, dict) and isinstance(contract.get("interfaces", []), list) else []),
+                "integrations": (contract.get("integrations", []) if isinstance(contract, dict) and isinstance(contract.get("integrations", []), list) else []),
+                "evidence_paths": evidence_paths,
+                "missing_evidence_paths": missing_evidence,
+                "scope_boundary": scope_boundary if isinstance(scope_boundary, list) else [],
+            },
+            "version": {**version, "kind": override.get("version_kind", "repository")},
+            "checks": checks,
+            "release_role": override.get("role", "independent-component"),
+            "dependency_scope": dependency_scope,
+            "release_participant": override.get("release_participant", True),
+        })
+    ids = [row["id"] for row in normalized]
+    duplicates = sorted({value for value in ids if ids.count(value) > 1})
+    return {
+        "schema": "ivhs.repository-catalog.v1",
+        "owner": owner,
+        "generated_at": _utc_now(),
+        "discovery_source": "GitHub REST API /users/{owner}/repos",
+        "inventory_scope": "repositories visible to the authenticated GitHub API identity; private-repository completeness is not asserted",
+        "repository_count": len(normalized),
+        "duplicate_ids": duplicates,
+        "repositories": normalized,
+    }
+
+
+def _repo_lookup(catalog: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
+    return {row["id"]: row for row in catalog.get("repositories", []) if isinstance(row, dict) and isinstance(row.get("id"), str)}
+
+
+def _target_id(value: Any, lookup: Mapping[str, Mapping[str, Any]]) -> str | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    text = value.strip()
+    if text in lookup:
+        return text
+    low = text.casefold()
+    for project_id, row in lookup.items():
+        if str(row.get("full_name", "")).casefold() == low or str(row.get("name", "")).casefold() == low:
+            return project_id
+        if project_id.casefold() == low:
+            return project_id
+    return re.sub(r"[^a-z0-9-]+", "-", text.lower()).strip("-")
+
+
+def _interface_direction(repo: Mapping[str, Any], interface_id: str) -> str | None:
+    contract = repo.get("contract", {})
+    for interface in contract.get("interfaces", []) if isinstance(contract, dict) else []:
+        if isinstance(interface, dict) and interface.get("id") == interface_id:
+            return interface.get("direction")
+    return None
+
+
+def _interface_evidence(repo: Mapping[str, Any], interface_id: str) -> list[str]:
+    contract = repo.get("contract", {})
+    found: set[str] = set()
+    for key in ("interfaces", "capabilities"):
+        for item in contract.get(key, []) if isinstance(contract, dict) else []:
+            if isinstance(item, dict) and item.get("id") == interface_id:
+                evidence = item.get("evidence", [])
+                if isinstance(evidence, list):
+                    found.update(path for path in evidence if isinstance(path, str) and _safe_repo_path(path))
+    return sorted(found)
+
+
+def build_dependency_graph(catalog: Mapping[str, Any], host_graph: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    lookup = _repo_lookup(catalog)
+    edges: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for repo_id, repo in lookup.items():
+        if repo.get("dependency_scope") == "mathematical-only":
+            continue
+        contract = repo.get("contract", {})
+        integrations = contract.get("integrations", []) if isinstance(contract, dict) else []
+        if not isinstance(integrations, list):
+            continue
+        for index, item in enumerate(integrations):
+            if not isinstance(item, dict):
+                continue
+            interface_id = item.get("interface")
+            if not isinstance(interface_id, str) or not interface_id:
+                continue
+            target_value = item.get("project") or item.get("peer") or item.get("repository")
+            target_id = _target_id(target_value, lookup)
+            if not target_id or target_id not in lookup or target_id == repo_id:
+                continue
+            mode = str(item.get("mode") or item.get("transport") or "unspecified")
+            status = str(item.get("status") or "unspecified")
+            local_direction = _interface_direction(repo, interface_id)
+            target_direction = _interface_direction(lookup[target_id], interface_id)
+            shared = "shared-contract" in mode or local_direction == "both" and target_direction == "both"
+            if shared:
+                source, target, direction, kind = sorted((repo_id, target_id))[0], sorted((repo_id, target_id))[1], "undirected", "shared-contract"
+            elif local_direction == "provides" or local_direction == "both":
+                source, target, direction, kind = repo_id, target_id, "directed", "integration"
+            elif local_direction == "consumes":
+                source, target, direction, kind = target_id, repo_id, "directed", "integration"
+            elif target_direction == "provides":
+                source, target, direction, kind = target_id, repo_id, "directed", "integration"
+            elif target_direction == "consumes":
+                source, target, direction, kind = repo_id, target_id, "directed", "integration"
+            else:
+                source, target, direction, kind = repo_id, target_id, "undetermined", "unresolved"
+            key = (str(source), str(target or ""), interface_id)
+            edge = edges.setdefault(key, {
+                "id": f"{source}->{target or repo_id}:{interface_id}",
+                "provider": source if direction == "directed" else None,
+                "consumer": target if direction == "directed" else None,
+                "members": [source, target] if direction == "undirected" else None,
+                "direction": direction,
+                "kind": kind,
+                "interface": interface_id,
+                "status": status,
+                "declarations": [],
+                "opt_in": bool(item.get("opt_in", False)),
+                "required": bool(item.get("required", False) or item.get("dependency") == "required"),
+                "evidence": [],
+                "contract_version": _contract_version(interface_id),
+                "source_pin_status": "not-applicable",
+            })
+            edge["declarations"].append({"repository": repo_id, "path": "project-contract.json#/integrations/" + str(index), "mode": mode, "status": status})
+            edge["evidence"] = sorted(set(edge["evidence"]) | set(_interface_evidence(repo, interface_id)))
+            edge["required"] = edge.get("required", False) or bool(item.get("required", False) or item.get("dependency") == "required")
+            edge["opt_in"] = edge.get("opt_in", False) or bool(item.get("opt_in", False))
+            if status in ("not_applicable", "planned", "partial"):
+                edge["status"] = status
+            elif edge["status"] in ("implemented", "optional") and status in ("implemented", "optional"):
+                edge["status"] = "declared"
