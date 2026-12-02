@@ -1,7 +1,7 @@
-# Duck OS — Brand Positioning and Communication v1
+# Duck — Brand Positioning and Communication v1
 
 **Brand status:** product identity clarification  
-**Product name:** Duck / Duck OS  
+**Product name:** Duck  
 **Repository name:** DAK  
 **Portfolio standard:** [Ivan-VHS Brand, Naming and Market Communication Standard v1](BRAND_MARKET_STANDARD_V1.md)  
 **Category:** experimental x86_64 operating-system foundation with a Reaper-first architecture
@@ -10,11 +10,11 @@
 
 **Tagline:** Build the foundation before the spectacle.
 
-**Positioning:** Duck OS is an experimental operating-system foundation for systems developers who want kernel, policy, desktop and local-first architecture to advance through explicit contracts and verifiable layers.
+**Positioning:** Duck is an experimental operating-system foundation for systems developers who want kernel, policy, desktop and local-first architecture to advance through explicit contracts and verifiable layers.
 
 **Promise:** Make each operating-system layer understandable, bounded and independently checkable.
 
-The public operating-system name is **Duck** or **Duck OS**. **DAK** remains the GitHub repository name and must not be expanded into a competing operating-system brand. Use “Duck OS” in product-facing descriptions and “DAK repository” when referring to source layout, CI or project administration.
+The public operating-system name is **Duck** or **Duck**. **DAK** remains the GitHub repository name and must not be expanded into a competing operating-system brand. Use “Duck” in product-facing descriptions and “DAK repository” when referring to source layout, CI or project administration.
 
 ## Priority audiences
 
@@ -41,11 +41,11 @@ The public operating-system name is **Duck** or **Duck OS**. **DAK** remains the
 
 ## Claims to avoid
 
-Do not describe Duck OS as a complete daily-driver OS. The current kernel stage does not provide a scheduler, process isolation, syscall ABI, filesystem, driver loading, networking or persistent user session. The Qt desktop runs as a host application; the browser preview is illustrative and is not a kernel compositor. A QEMU boot check is not physical-hardware certification.
+Do not describe Duck as a complete daily-driver OS. The current kernel stage does not provide a scheduler, process isolation, syscall ABI, filesystem, driver loading, networking or persistent user session. The Qt desktop runs as a host application; the browser preview is illustrative and is not a kernel compositor. A QEMU boot check is not physical-hardware certification.
 
 ## Naming and search presentation
 
-Use **Duck OS** in public product copy; use **Duck** where the surrounding context already makes the operating-system identity unambiguous. Keep **DAK** for the repository identifier. Search-facing titles should pair “Duck OS” with “experimental x86_64 operating-system foundation” or “Reaper-first OS architecture”. Do not use ambiguous shortened forms in release names.
+Use **Duck** in public product copy; use **Duck** where the surrounding context already makes the operating-system identity unambiguous. Keep **DAK** for the repository identifier. Search-facing titles should pair “Duck” with “experimental x86_64 operating-system foundation” or “Reaper-first OS architecture”. Do not use ambiguous shortened forms in release names.
 
 ## Visual and verbal identity
 
