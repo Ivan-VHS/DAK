@@ -14,6 +14,8 @@ The verified kernel milestone is the x86_64 Stage 1 boot path and its host/QEMU 
 
 ## Architecture and restructuring
 
+- [DAK software taxonomy v1](DAK_SOFTWARE_TAXONOMY_V1.md) — all 32 software categories mapped to five layers, with ownership, execution domain, evidence, maturity and implementation gates.
+
 - [Architectural restructuring v1](ARCHITECTURAL_RESTRUCTURING_V1.md) — module ownership, allowed dependency direction, staged extraction and parity gates.
 
 ## NEXUS system architecture
