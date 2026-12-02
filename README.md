@@ -34,7 +34,7 @@ The desktop target is optional and is skipped when Qt 6 Widgets is unavailable.
 
 ## Explore DAK
 
-[System documentation](docs/README.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [Architecture and engineering direction](docs/) · [Boot foundation](boot/README.md) · [Federated source map](federation/repositories.v1.json)
+DAK keeps four concerns distinct: boot and kernel execution, host-side applications, versioned policy contracts and reproducible source/build inputs. The [system documentation](docs/README.md), [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md), [architecture decisions](docs/adr/README.md), [mathematical invariant map](math/README.md) and [federation map](federation/repositories.v1.json) describe ownership, interfaces and evidence.
 
 The [browser reference preview](desktop/demo/index.html) can be launched locally. It illustrates interface concepts; it is not a kernel compositor.
 
@@ -42,4 +42,10 @@ The [browser reference preview](desktop/demo/index.html) can be launched locally
 
 Build the foundation before the spectacle. Keep policy separate from enforcement. Keep the host desktop distinct from the kernel. Make each capability earn its place through an explicit contract and a reproducible check.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. See [LICENSE](LICENSE) for the current licensing status and third-party notices.
+**Can it run user applications or drivers?** Not in the current kernel stage. Process, syscall, filesystem and driver services remain open work.
+
+## Contribute
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md). Architecture changes require an ADR when they alter ownership, public contracts or system invariants. Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
+
+**License status:** a root project license has not yet been selected. Do not assume the repository is cleared for external redistribution.

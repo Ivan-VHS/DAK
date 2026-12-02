@@ -1,4 +1,15 @@
-# Review routing only; enable required Code Owner reviews in branch protection.
+# DAK ownership map. All paths currently have one verified maintainer.
+# Add additional owners only after repository access and responsibility are confirmed.
+/kernel/ @Ivan-VHS
+/foundation/ @Ivan-VHS
+/boot/ @Ivan-VHS
+/applications/ @Ivan-VHS
+/desktop/ @Ivan-VHS
+/spec/ @Ivan-VHS
+/schemas/ @Ivan-VHS
+/federation/ @Ivan-VHS
+/docs/ @Ivan-VHS
+/.github/ @Ivan-VHS
 * @Ivan-VHS
 /.github/ @Ivan-VHS
 /security/ @Ivan-VHS

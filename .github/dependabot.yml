@@ -1,24 +1,26 @@
 version: 2
 updates:
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "wednesday"
-      time: "06:30"
-      timezone: "Europe/Kyiv"
-    open-pull-requests-limit: 3
-    rebase-strategy: "auto"
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
     commit-message:
-      prefix: "ci(deps-actions)"
-
-  - package-ecosystem: "pip"
-    directory: "/"
+      prefix: chore(actions)
+  - package-ecosystem: npm
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "wednesday"
-      time: "06:30"
-      timezone: "Europe/Kyiv"
-    open-pull-requests-limit: 3
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
     commit-message:
-      prefix: "build(deps-python)"
+      prefix: chore(npm)
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(python)

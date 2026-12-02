@@ -4,12 +4,18 @@ root = true
 charset = utf-8
 end_of_line = lf
 insert_final_newline = true
-indent_style = space
-indent_size = 4
 trim_trailing_whitespace = true
 
-[*.{md,json,yml,yaml,css,html,js}]
+[*.{c,h,cc,cpp,cxx,hpp,hxx,rpr,sh,py,js,mjs,ts,tsx}]
+indent_style = space
+indent_size = 4
+
+[*.{json,jsonc,yml,yaml,toml,xml,md,mmd}]
+indent_style = space
 indent_size = 2
 
-[*.py]
-indent_size = 4
+[Makefile]
+indent_style = tab
+
+[*.{bat,cmd}]
+end_of_line = crlf
