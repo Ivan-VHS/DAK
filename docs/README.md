@@ -46,10 +46,7 @@
 
 ## Normative standards
 
-[Product stage naming standard](STAGE_NAMING_STANDARD.md) defines the shared Stage 0.1–1.0 lifecycle labels and distinguishes public milestones from technical identifiers.
-
-[Duck UI/UX Foundation — Stage 0.1](UI_UX_STAGE_0_1.md) is the shared interaction, accessibility, theme and behavior contract.
-
+[Reaper 666 category integration](REAPER_666_CATEGORIES.md) maps the canonical Reaper function taxonomy to DuckOS subsystem owners and maturity boundaries.
 
 [Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md) defines the shared Ivan-VHS terminology, capability maturity, runtime states, verification outcomes, evidence rules and documentation acceptance criteria. It applies to new and materially revised documentation in this repository.
 
@@ -85,5 +82,5 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 ## Native implementation planning
 
-- [Native implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged gates from the host-tested boot handoff through firmware bring-up, memory, scheduling, process isolation, IPC, drivers, storage, native desktop and image qualification.
+- [Reaper 666 category integration](REAPER_666_CATEGORIES.md) · [Native implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged gates from the host-tested boot handoff through firmware bring-up, memory, scheduling, process isolation, IPC, drivers, storage, native desktop and image qualification.
 - [Implementation status](IMPLEMENTATION_STATUS.md) — current delivered/partial boundaries with source and test evidence.

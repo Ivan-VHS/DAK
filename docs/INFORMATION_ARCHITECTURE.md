@@ -49,6 +49,7 @@ This map is the canonical navigation graph for DuckOS. It describes the document
 - [Product stage naming standard](STAGE_NAMING_STANDARD.md) — shared milestone labels and migration policy.
 - [Duck UI/UX Foundation — Stage 0.1](UI_UX_STAGE_0_1.md) — cross-product interaction and accessibility contract.
 - [Language quality standard](LANGUAGE_QUALITY.md) — editorial conventions and diagnostic scope.
+- [Reaper 666 category integration](REAPER_666_CATEGORIES.md) — seven canonical function categories mapped to DuckOS subsystem ownership and maturity gates.
 
 ### 5. Runnable prototypes and evidence
 
