@@ -44,16 +44,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential cmake ninja-build binutils curl xorriso qemu-system-x86 ovmf
 
-      - name: Build host boot contract tests
-        run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_DESKTOP=OFF
-          cmake --build build --parallel 2
-          ctest --test-dir build --output-on-failure
-
-      - name: Build pinned BIOS/UEFI ISO
-        run: |
-          cmake --build build --target dak-boot-iso --parallel 2
-
       - name: Locate OVMF firmware
         run: |
           if [[ -f /usr/share/OVMF/OVMF_CODE.fd && -f /usr/share/OVMF/OVMF_VARS.fd ]]; then
@@ -70,21 +60,16 @@ jobs:
           echo "OVMF_CODE_PATH=$code" >> "$GITHUB_ENV"
           echo "OVMF_VARS_PATH=$vars" >> "$GITHUB_ENV"
 
-      - name: Verify BIOS and UEFI boot in QEMU
-        run: |
-          bash boot/test-qemu.sh \
-            --iso build/DuckOS-Stage1-x86_64.iso \
-            --output-dir build/qemu \
-            --ovmf-code "$OVMF_CODE_PATH" \
-            --ovmf-vars "$OVMF_VARS_PATH"
+      - name: Run canonical DAK Ninja, CTest, ISO and BIOS/UEFI verification
+        run: bash scripts/run_dak_ci.sh
 
       - name: Publish bootable ISO and checksum
         uses: actions/upload-artifact@v4
         with:
           name: DuckOS-Stage1-x86_64-ISO
           path: |
-            build/DuckOS-Stage1-x86_64.iso
-            build/DuckOS-Stage1-x86_64.iso.sha256
-            build/qemu/*.log
+            build/dak-ci/DuckOS-Stage1-x86_64.iso
+            build/dak-ci/DuckOS-Stage1-x86_64.iso.sha256
+            build/dak-ci/qemu/*.log
           if-no-files-found: error
           retention-days: 30

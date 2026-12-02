@@ -51,7 +51,7 @@ run_bios() {
         cat "$log" >&2 || true
         return 1
     fi
-    if ! grep -Fq "DAK_STATE_V1 version=1 sequence=1 stage=1" "$log"; then
+    if ! grep -Eq "^DAK_STATE_V1 version=1 sequence=1 stage=1 clock=unavailable memory_regions=[1-9][0-9]* total_pages=[0-9]+ free_pages=[0-9]+ allocated_pages=[0-9]+ reserved_pages=[0-9]+ managed_pages=[0-9]+ first_frame_phys=.*$" "$log"; then
         echo "BIOS QEMU did not emit the versioned DAK boot-state event:" >&2
         cat "$log" >&2 || true
         return 1
@@ -97,7 +97,7 @@ run_uefi() {
         cat "$log" >&2 || true
         return 1
     fi
-    if ! grep -Fq "DAK_STATE_V1 version=1 sequence=1 stage=1" "$log"; then
+    if ! grep -Eq "^DAK_STATE_V1 version=1 sequence=1 stage=1 clock=unavailable memory_regions=[1-9][0-9]* total_pages=[0-9]+ free_pages=[0-9]+ allocated_pages=[0-9]+ reserved_pages=[0-9]+ managed_pages=[0-9]+ first_frame_phys=.*$" "$log"; then
         echo "UEFI QEMU did not emit the versioned DAK boot-state event:" >&2
         cat "$log" >&2 || true
         return 1
