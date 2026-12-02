@@ -68,7 +68,7 @@ export function validateSoftwareTaxonomy(registry, options = {}) {
         errors.push("unsupported software taxonomy identity or version");
     }
     if (typeof registry.reviewed_at !== "string" ||
-        !/^\\d{4}-\\d{2}-\\d{2}$/.test(registry.reviewed_at)) {
+        !new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}$").test(registry.reviewed_at)) {
         errors.push("reviewed_at must be an ISO date");
     }
     for (const key of ["classification_rule", "evidence_rule"]) {
@@ -164,18 +164,18 @@ function main() {
     try {
         loaded = loadSoftwareTaxonomy(ROOT);
     } catch (error) {
-        process.stderr.write(`software taxonomy: could not load registry/schema: ${error.message}\\n`);
+        process.stderr.write(`software taxonomy: could not load registry/schema: ${error.message}\n`);
         process.exitCode = 1;
         return;
     }
     const errors = validateSoftwareTaxonomy(loaded.registry, { schema: loaded.schema });
     if (errors.length > 0) {
-        for (const error of errors) process.stderr.write(`ERROR: ${error}\\n`);
+        for (const error of errors) process.stderr.write(`ERROR: ${error}\n`);
         process.exitCode = 1;
         return;
     }
     process.stdout.write(
-        `Validated ${loaded.registry.software_types.length} software types across ${loaded.registry.layers.length} layers (4/6/8/7/7).\\n`
+        `Validated ${loaded.registry.software_types.length} software types across ${loaded.registry.layers.length} layers (4/6/8/7/7).\n`
     );
 }
 
