@@ -78,12 +78,7 @@ Open `http://localhost:8000/mora/`. Select an EXE or ZIP game package in Bridge,
 
 Examples for command-line import:
 
-```powershell
-duckos runtime import "C:\Games\Example\game.exe" --name "Example Game"
-duckos runtime import "C:\Games\Example\game.zip" --entrypoint "Example\game.exe"
-duckos runtime apps
-duckos runtime launch APP_ID --adapter native-pe --allow-unisolated
-```
+The 2026 OS design directions are tracked as service contracts in [Mora system policy](mora/system-policy.json) and in the [Mora integration guide](docs/MORA_INTEGRATION.md). The coordinated architecture, shared interfaces, dependency gates and acceptance criteria for all eleven native-transition workstreams are defined in the [Mora-to-DuckOS native transition architecture](docs/NATIVE_TRANSITION_ARCHITECTURE.md).
 
 On Windows, PE applications are created as real host processes through the Windows process API via Python's argument-vector process creation. They run with the current user's Windows permissions; this is not an AppContainer or DuckOS kernel sandbox. The first launch requires explicit approval for an unisolated host process.
 
