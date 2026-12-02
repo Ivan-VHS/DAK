@@ -31,3 +31,15 @@ test("duplicate requirement IDs are rejected", () => {
   changed.requirements[1].id = changed.requirements[0].id;
   assert.throws(() => validateMatrix(changed, ROOT), /duplicate requirement ID/);
 });
+
+test("multi-segment architecture requirement IDs are accepted", () => {
+  const changed = structuredClone(matrix);
+  changed.requirements[0].id = "DAK-X86-GDT-001";
+  assert.doesNotThrow(() => validateMatrix(changed, ROOT));
+});
+
+test("malformed multi-segment requirement IDs are rejected", () => {
+  const changed = structuredClone(matrix);
+  changed.requirements[0].id = "DAK-X86--001";
+  assert.throws(() => validateMatrix(changed, ROOT), /invalid requirement ID/);
+});
