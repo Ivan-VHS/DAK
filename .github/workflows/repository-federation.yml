@@ -12,6 +12,11 @@ on:
       - 'tests/ecosystem-federation.test.mjs'
       - 'tools/federate_repositories.py'
       - 'tests/test_repository_federation.py'
+      - 'tools/validate_migration_flow.py'
+      - 'tools/open_migration_receipts.py'
+      - 'tests/test_migration_flow.py'
+      - 'schemas/migration-package.v1.schema.json'
+      - '.github/workflows/unified-migration.yml'
       - '.github/workflows/repository-federation.yml'
   push:
     branches: [main]
@@ -56,3 +61,7 @@ jobs:
           python -m unittest tests.test_repository_federation -v
           npm test
           npm run test:ecosystem
+      - name: Validate Unified Flow graph and bundled migration packages
+        run: python tools/validate_migration_flow.py --check
+      - name: Test Unified Flow graph and package invariants
+        run: python -m unittest tests.test_migration_flow -v
