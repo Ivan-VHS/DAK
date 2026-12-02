@@ -91,18 +91,11 @@
       "maturity": "sha256_only"
     },
     {
-      "id": "newsroom",
-      "name": "Вечерний курьер",
-      "category": "news",
-      "panel": "mora/app.js#newsroom",
-      "maturity": "local_rss_service"
-    },
-    {
-      "id": "horizon",
-      "name": "Horizon",
-      "category": "system",
-      "panel": "mora/app.js#horizon",
-      "maturity": "feature_status_dashboard"
+      "id": "mora-boost",
+      "name": "Mora Boost",
+      "category": "gaming",
+      "panel": "mora/app.js#mora-boost",
+      "maturity": "external_native_workbench"
     }
   ],
   "widgets": [
