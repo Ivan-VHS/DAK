@@ -125,6 +125,8 @@ function setLocale(locale) {
 
 function applyPreferences() {
   document.documentElement.classList.toggle("reduce-motion", preferences.appearance.reducedMotion);
+  document.documentElement.classList.toggle("reduce-transparency", preferences.appearance.reduceTransparency);
+  document.documentElement.dataset.density = preferences.appearance.density;
   document.documentElement.dataset.theme = "duck";
   document.body.classList.toggle("focus-mode", preferences.focusMode);
   document.documentElement.dataset.powerProfile = preferences.powerProfile;
@@ -199,6 +201,8 @@ function executeApprovedPlan() {
       preferences.powerProfile = action.value;
     } else if (action.type === "set" && action.setting === "reducedMotion") {
       preferences.appearance.reducedMotion = action.value === true;
+    } else if (action.type === "set" && action.setting === "reduceTransparency") {
+      preferences.appearance.reduceTransparency = action.value === true;
     }
   }
 
@@ -238,10 +242,19 @@ function updateWorkspacePanel() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
+  panel.querySelectorAll("[data-density]").forEach((button) => {
+    const active = button.dataset.density === preferences.appearance.density;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   panel.querySelectorAll("[data-setting]").forEach((button) => {
     const enabled = button.dataset.setting === "focusMode"
       ? preferences.focusMode
-      : preferences.appearance.reducedMotion;
+      : button.dataset.setting === "reducedMotion"
+        ? preferences.appearance.reducedMotion
+        : button.dataset.setting === "reduceTransparency"
+      ? preferences.appearance.reduceTransparency
+      : false;
     button.setAttribute("aria-pressed", String(enabled));
     button.textContent = enabled
       ? (currentLocale === "zh-CN" ? "已开启" : "Включено")
@@ -777,17 +790,15 @@ function panelMarkup(appId) {
         '<div class="system-notice warning"><span class="notice-dot"></span><span>Реальный запуск EXE пока заблокирован: в DuckOS ещё нет NT process manager, Win32 API runtime и DirectX/Vulkan backend. Автозагрузка DLL, драйверов и обход античитов не выполняются.</span></div>' +
         '<p class="window-copy">Создание профиля пока формирует только изолированную структуру и manifest. Это фундамент совместимости, а не готовая замена Wine.</p>';
     case "workspace":
-      return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">' + (currentLocale === "zh-CN" ? "Mora 工作空间" : "Рабочая среда Mora") + '</h2>' +
-        '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "界面语言" : "Язык интерфейса") + '</strong><span>' + (currentLocale === "zh-CN" ? "独立的简体中文（普通话）或俄语界面配置。" : "Отдельная настройка русского или упрощённого китайского интерфейса.") + '</span>' +
-        '<select class="locale-select" data-locale-select aria-label="Interface language"><option value="ru-RU"' + (currentLocale === "ru-RU" ? " selected" : "") + '>Русский</option><option value="zh-CN"' + (currentLocale === "zh-CN" ? " selected" : "") + '>简体中文（普通话）</option></select></div>' +
-        '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "资源配置" : "Профиль ресурсов") + '</strong><span>' + (currentLocale === "zh-CN" ? "仅调整桌面偏好，不控制内核调度。" : "Локальная настройка оболочки, не планировщик ядра") + '</span>' +
-        '<div class="profile-options">' + profileButton("saver", currentLocale === "zh-CN" ? "节能" : "Экономия") + profileButton("balanced", currentLocale === "zh-CN" ? "均衡" : "Баланс") + profileButton("performance", currentLocale === "zh-CN" ? "性能" : "Производительность") + '</div></div>' +
-        '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "专注模式" : "Режим фокуса") + '</strong><span>' + (currentLocale === "zh-CN" ? "弱化次要界面元素" : "Приглушить второстепенные элементы оболочки") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
-        '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "减少动态效果" : "Снижение движения") + '</strong><span>' + (currentLocale === "zh-CN" ? "减少装饰性过渡和移动" : "Убрать декоративные переходы и перемещения") + '</span></div><button class="permission-toggle" data-setting="reducedMotion" aria-pressed="' + String(preferences.appearance.reducedMotion) + '">' + (preferences.appearance.reducedMotion ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>' + (currentLocale === "zh-CN" ? "自适应布局和无障碍偏好在桌面外壳中生效。硬件配置、VRR 与 NPU 调度仍需原生系统服务。" : "Адаптивная сетка и настройки доступности работают в оболочке. Аппаратные профили, VRR и NPU-планирование требуют native services.") + '</span></div>' +
-        '<p class="window-copy">' + (currentLocale === "zh-CN" ? "设置保存在当前浏览器配置中。" : "Настройки хранятся локально в профиле браузера и могут быть сброшены очисткой данных сайта.") + '</p>';
-    case "red-sparrow":
-      return redSparrowPanelMarkup();
+      return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">Рабочая среда Mora</h2>' +
+        '<div class="setting-block"><strong>Профиль ресурсов</strong><span>Локальная настройка оболочки, не планировщик ядра</span>' +
+        '<div class="profile-options">' + profileButton("saver", "Экономия") + profileButton("balanced", "Баланс") + profileButton("performance", "Производительность") + '</div></div>' +
+        '<div class="permission-row"><div class="permission-copy"><strong>Режим фокуса</strong><span>Приглушить второстепенные элементы оболочки</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? "Включено" : "Выключено") + '</button></div>' +
+        '<div class="permission-row"><div class="permission-copy"><strong>Снижение движения</strong><span>Убрать декоративные переходы и перемещения</span></div><button class="permission-toggle" data-setting="reducedMotion" aria-pressed="' + String(preferences.appearance.reducedMotion) + '">' + (preferences.appearance.reducedMotion ? "Включено" : "Выключено") + '</button></div>' +
+        '<div class="permission-row"><div class="permission-copy"><strong>Снижение прозрачности</strong><span>Заменить стекло непрозрачными поверхностями и отключить размытие</span></div><button class="permission-toggle" data-setting="reduceTransparency" aria-pressed="' + String(preferences.appearance.reduceTransparency) + '">' + (preferences.appearance.reduceTransparency ? "Включено" : "Выключено") + '</button></div>' +
+        '<div class="setting-block"><strong>Плотность интерфейса</strong><span>Компактный режим сокращает вертикальные интервалы, сохраняя удобные зоны нажатия</span><div class="profile-options"><button class="profile-choice" data-density="comfortable" aria-pressed="' + String(preferences.appearance.density === "comfortable") + '">Комфортная</button><button class="profile-choice" data-density="compact" aria-pressed="' + String(preferences.appearance.density === "compact") + '">Компактная</button></div></div>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>Адаптивная сетка и настройки доступности работают в оболочке. Аппаратные профили, VRR и NPU-планирование требуют native services.</span></div>' +
+        '<p class="window-copy">Настройки хранятся локально в профиле браузера и могут быть сброшены очисткой данных сайта.</p>';
     case "provenance":
       return '<p class="window-kicker">PROOF · FILE ORIGIN</p><h2 class="window-heading">Проверка файла</h2>' +
         '<p class="window-copy">SHA-256 вычисляется локально в браузере. Это помогает сравнить контрольные суммы, но не подтверждает автора или подлинность содержимого.</p>' +
@@ -895,7 +906,9 @@ function openApp(appId) {
     return;
   }
 
+  const launchTarget = document.activeElement;
   appWindow = document.createElement("section");
+  appWindow._launchTarget = launchTarget;
   appWindow.className = "app-window";
   appWindow.dataset.window = appId;
   appWindow.setAttribute("role", "dialog");
@@ -904,7 +917,7 @@ function openApp(appId) {
   appWindow.style.setProperty("--accent", definition.color);
   appWindow.style.zIndex = String(++nextZIndex);
   appWindow.innerHTML =
-    '<header class="window-titlebar"><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
+    '<header class="window-titlebar" tabindex="0" aria-label="Панель окна. Стрелки перемещают окно; Shift ускоряет шаг."><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
@@ -1098,12 +1111,16 @@ function downloadConcreteThumpFile(fileName, source, mimeType) {
 
 function closeWindow(appWindow) {
   if (!appWindow) return;
-  if (appWindow.dataset.window === "concrete-thump") {
-    stopConcreteThump(appWindow);
-    releaseConcreteThumpSamples(appWindow);
-  }
+  const returnFocus = appWindow._launchTarget;
   appWindow.remove();
   updateActiveApp();
+  if (returnFocus && returnFocus.isConnected && typeof returnFocus.focus === "function") {
+    returnFocus.focus();
+    return;
+  }
+  const remaining = Array.from(windowLayer.querySelectorAll(".app-window"))
+    .sort((left, right) => Number(right.style.zIndex) - Number(left.style.zIndex))[0];
+  if (remaining) remaining.querySelector(".window-titlebar")?.focus();
 }
 
 function closeTopWindow() {
@@ -1434,10 +1451,36 @@ windowLayer.addEventListener("pointerdown", (event) => {
   if (header && event.button === 0) startWindowDrag(appWindow, header, event);
 });
 
+windowLayer.addEventListener("keydown", (event) => {
+  const header = event.target.closest(".window-titlebar");
+  if (!header || event.target !== header) return;
+  const directions = {
+    ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+    ArrowUp: [0, -1], ArrowDown: [0, 1]
+  };
+  const direction = directions[event.key];
+  if (!direction) return;
+  const appWindow = header.closest(".app-window");
+  const step = event.shiftKey ? 48 : 16;
+  const width = appWindow.offsetWidth;
+  const height = appWindow.offsetHeight;
+  const currentLeft = Number.parseFloat(appWindow.style.left) || appWindow.offsetLeft;
+  const currentTop = Number.parseFloat(appWindow.style.top) || appWindow.offsetTop;
+  const maxLeft = Math.max(8, window.innerWidth - width - 8);
+  const maxTop = Math.max(56, window.innerHeight - height - 72);
+  appWindow.style.left = Math.min(maxLeft, Math.max(8, currentLeft + direction[0] * step)) + "px";
+  appWindow.style.top = Math.min(maxTop, Math.max(56, currentTop + direction[1] * step)) + "px";
+  focusWindow(appWindow);
+  event.preventDefault();
+});
+
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    closeTopWindow();
+  if ((event.ctrlKey || event.metaKey) && event.key === ",") {
+    event.preventDefault();
+    openApp("workspace");
+    return;
   }
+  if (event.key === "Escape") closeTopWindow();
 });
 
 
@@ -1517,12 +1560,25 @@ document.addEventListener("click", (event) => {
     return;
   }
 
+  const density = event.target.closest("[data-density]");
+  if (density) {
+    const nextDensity = density.dataset.density;
+    if (nextDensity !== "comfortable" && nextDensity !== "compact") return;
+    preferences.appearance.density = nextDensity;
+    persistPreferences();
+    updateWorkspacePanel();
+    showToast(nextDensity === "compact" ? "Компактная плотность включена" : "Комфортная плотность включена");
+    return;
+  }
+
   const setting = event.target.closest("[data-setting]");
   if (setting) {
     if (setting.dataset.setting === "focusMode") {
       preferences.focusMode = !preferences.focusMode;
     } else if (setting.dataset.setting === "reducedMotion") {
       preferences.appearance.reducedMotion = !preferences.appearance.reducedMotion;
+    } else if (setting.dataset.setting === "reduceTransparency") {
+      preferences.appearance.reduceTransparency = !preferences.appearance.reduceTransparency;
     } else {
       return;
     }

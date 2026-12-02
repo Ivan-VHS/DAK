@@ -125,3 +125,34 @@ test("legacy appearance settings migrate to the fixed DuckOS palette", () => {
     assert.equal(normalizePreferences({ appearance: { theme } }).appearance.theme, "duck");
   }
 });
+
+
+test("reduced transparency is persisted and normalized as an explicit accessibility preference", () => {
+  const storage = new MemoryStorage();
+  const settings = createDefaultPreferences();
+  assert.equal(settings.appearance.reduceTransparency, false);
+  settings.appearance.reduceTransparency = true;
+  assert.equal(savePreferences(settings, storage), true);
+  assert.equal(loadPreferences(storage).appearance.reduceTransparency, true);
+  assert.equal(normalizePreferences({ appearance: { reduceTransparency: "yes" } }).appearance.reduceTransparency, false);
+});
+
+test("local intent plans can switch between frosted and opaque surfaces", () => {
+  const off = buildIntentPlan("отключи прозрачность");
+  assert.equal(off.ok, true);
+  assert.deepEqual(off.actions.map((action) => [action.setting, action.value]), [["reduceTransparency", true]]);
+  const on = buildIntentPlan("включи прозрачность");
+  assert.equal(on.ok, true);
+  assert.deepEqual(on.actions.map((action) => [action.setting, action.value]), [["reduceTransparency", false]]);
+});
+
+
+test("compact density is a validated, persistent appearance preference", () => {
+  const storage = new MemoryStorage();
+  const settings = createDefaultPreferences();
+  assert.equal(settings.appearance.density, "comfortable");
+  settings.appearance.density = "compact";
+  assert.equal(savePreferences(settings, storage), true);
+  assert.equal(loadPreferences(storage).appearance.density, "compact");
+  assert.equal(normalizePreferences({ appearance: { density: "dense" } }).appearance.density, "comfortable");
+});

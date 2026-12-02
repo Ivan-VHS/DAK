@@ -137,7 +137,7 @@ input[type="range"] { width:160px; accent-color:#ffd400; cursor:pointer; }
 .switch { width:38px; height:22px; padding:3px; border:0; border-radius:20px; background:rgba(255,255,255,.18); cursor:pointer; transition:background .18s; }
 .switch::after { content:""; display:block; width:16px; height:16px; border-radius:50%; background:#ffffff; transition:transform .18s; }
 .switch[aria-checked="true"] { background:#ffd400; }
-.switch[aria-checked="true"]::after { transform:translateX(16px); }
+.switch[aria-checked="true"]::after { transform:translateX(20px); }
 .compass-layout { display:grid; grid-template-columns:170px 1fr; align-items:center; gap:22px; }
 .compass-rose { width:160px; height:160px; display:grid; place-items:center; position:relative; border:1px solid rgba(255,255,255,.18); border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.09),rgba(255,255,255,.015) 67%); }
 .compass-rose::before,.compass-rose::after { content:""; position:absolute; background:rgba(255,255,255,.16); }
@@ -823,23 +823,163 @@ input[type="range"] { accent-color: #FFD400; }
 .extension-theme-options { display: none; }
 
 
-/* Red Sparrow is scoped to its own Mora app window and uses DuckOS semantic tokens. */
-.locale-select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--mora-border);border-radius:10px;background:var(--mora-surface);color:var(--mora-text);font:inherit}
-.red-sparrow-tile{border-color:var(--mora-brand)!important}
-.red-sparrow-tile .app-icon{color:var(--mora-brand);background:linear-gradient(145deg,var(--mora-surface),var(--mora-elevated));border:1px solid var(--mora-border)}
-.red-sparrow-panel{display:grid;gap:16px}
-.red-sparrow-hero{display:grid;gap:9px;padding:22px;border:1px solid var(--mora-border);border-radius:16px;background:linear-gradient(135deg,var(--mora-surface),var(--mora-page) 72%);color:var(--mora-text)}
-.red-sparrow-hero>span{font:52px/1 Georgia,serif;color:var(--mora-brand);letter-spacing:.12em}
-.red-sparrow-hero strong{font-size:13px;color:var(--mora-brand)}
-.red-sparrow-hero small{font-size:10px;color:var(--mora-muted);line-height:1.6}
-.red-sparrow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.red-sparrow-grid article{padding:13px;border:1px solid var(--mora-border);border-radius:12px;background:var(--mora-surface)}
-.red-sparrow-grid article small{color:var(--mora-brand);font:9px ui-monospace,monospace;letter-spacing:.1em}
-.red-sparrow-grid article h3{margin:8px 0 5px;font-size:14px;color:var(--mora-text)}
-.red-sparrow-grid article p{margin:0;color:var(--mora-muted);font-size:11px;line-height:1.65}
-.red-sparrow-note-wrap{display:grid;gap:9px;padding:14px;border:1px solid var(--mora-border);border-radius:12px}
-.red-sparrow-note-wrap label{font-size:11px;font-weight:700}
-.red-sparrow-note-wrap textarea{width:100%;min-height:120px;resize:vertical;padding:12px;border:1px solid var(--mora-border);border-radius:10px;background:var(--mora-page);color:var(--mora-text);font:inherit;font-size:12px;line-height:1.6}
-.red-sparrow-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.red-sparrow-actions [data-red-sparrow-status]{font-size:10px;color:var(--mora-muted)}
-@media(max-width:720px){.red-sparrow-grid{grid-template-columns:1fr}}
+/* Progressive glass materials: five high-value blur layers, solid fallbacks elsewhere. */
+:root {
+  --mora-glass-fallback: #151515;
+  --mora-glass-strong-fallback: #080808;
+  --mora-glass-fill: rgba(21,21,21,.78);
+  --mora-glass-strong-fill: rgba(8,8,8,.84);
+  --mora-glass-edge: rgba(255,212,0,.26);
+  --mora-glass-blur: 18px;
+  --mora-glass-blur-strong: 22px;
+}
+
+.statusbar {
+  background: var(--mora-glass-strong-fallback);
+  border-bottom-color: var(--mora-glass-edge);
+}
+.app-tile {
+  background: var(--mora-glass-fallback);
+  border-color: var(--mora-glass-edge);
+}
+.widget-card, .dock, .app-window, .toast {
+  background: var(--mora-glass-fallback);
+  border-color: var(--mora-glass-edge);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .statusbar {
+    background: var(--mora-glass-strong-fill);
+    -webkit-backdrop-filter: blur(var(--mora-glass-blur));
+    backdrop-filter: blur(var(--mora-glass-blur));
+  }
+  .app-tile {
+    background: linear-gradient(145deg, rgba(255,212,0,.12), rgba(21,21,21,.76));
+  }
+  .widget-card, .dock, .app-window, .toast {
+    background: var(--mora-glass-fill);
+    -webkit-backdrop-filter: blur(var(--mora-glass-blur-strong));
+    backdrop-filter: blur(var(--mora-glass-blur-strong));
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --mora-glass-blur: 10px;
+    --mora-glass-blur-strong: 14px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .statusbar { background: var(--mora-glass-strong-fallback); }
+  .app-tile, .widget-card, .dock, .app-window, .toast {
+    background: var(--mora-glass-fallback);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+:root.reduce-transparency .statusbar {
+  background: var(--mora-glass-strong-fallback);
+}
+:root.reduce-transparency .app-tile,
+:root.reduce-transparency .widget-card,
+:root.reduce-transparency .dock,
+:root.reduce-transparency .app-window,
+:root.reduce-transparency .toast {
+  background: var(--mora-glass-fallback);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+@media (forced-colors: active) {
+  .statusbar, .app-tile, .widget-card, .dock, .app-window, .toast {
+    color: CanvasText;
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+
+
+/* Ergonomic interaction baseline: clear focus, forgiving targets and adjustable density. */
+:focus-visible {
+  outline: 3px solid var(--mora-focus, #FFE45C);
+  outline-offset: 3px;
+  scroll-margin-block: 72px;
+}
+button, input, select, textarea, a, [tabindex]:not([tabindex="-1"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+button, input[type="checkbox"], input[type="radio"], select {
+  min-height: 44px;
+}
+.window-close {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+.status-control, .action-button, .permission-toggle, .subtle-button,
+.wide-action, .commons-filter, .compass-tab {
+  min-height: 44px;
+}
+.switch {
+  width: 52px;
+  height: 32px;
+  min-height: 44px;
+}
+.app-tile, .widget-card, .dock-item, .window-close {
+  touch-action: manipulation;
+}
+.window-titlebar[tabindex="0"] { cursor: grab; }
+.window-titlebar[tabindex="0"]:focus-visible {
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-160%);
+  padding: 12px 16px;
+  border: 2px solid #FFE45C;
+  border-radius: 10px;
+  color: #080808;
+  background: #FFD400;
+  font-weight: 700;
+}
+.skip-link:focus { transform: translateY(0); }
+:root[data-density="compact"] .app-tile {
+  min-height: 108px;
+  padding: 12px;
+}
+:root[data-density="compact"] .system-app-grid .app-tile {
+  min-height: 96px;
+  padding: 10px 12px;
+}
+:root[data-density="compact"] .desktop-content { gap: clamp(20px, 3vw, 48px); }
+:root[data-density="compact"] .widget-card { padding: 14px; }
+:root[data-density="compact"] .window-body { padding: 16px; }
+:root[data-density="compact"] .control-row { padding: 9px 0; }
+:root[data-density="compact"] .system-section-heading { margin-top: 20px; }
+
+@media (max-width: 760px) {
+  .statusbar .status-control { min-height: 44px; }
+  .dock-item { width: 44px; height: 44px; min-width: 44px; }
+  .app-window { width: min(640px, calc(100vw - 16px)); }
+  .window-close { width: 44px; height: 44px; }
+  .approval-actions > * { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight; }
+  .skip-link { color: LinkText; background: Canvas; border-color: Highlight; }
+}
