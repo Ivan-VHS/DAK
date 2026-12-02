@@ -38,7 +38,7 @@ jobs:
       - name: Verify ISO checksum
         run: |
           cd build-native
-          sha256sum --check DuckOS-Stage1-x86_64.iso.sha256
+          sha256sum --check DAK-Stage1-x86_64.iso.sha256
       - name: Publish ISO and test evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -47,5 +47,5 @@ jobs:
           if-no-files-found: warn
           path: |
             build-native/ctest-results.xml
-            build-native/DuckOS-Stage1-x86_64.iso
-            build-native/DuckOS-Stage1-x86_64.iso.sha256
+            build-native/DAK-Stage1-x86_64.iso
+            build-native/DAK-Stage1-x86_64.iso.sha256

@@ -4,14 +4,12 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "$BASH_SOURCE")/.." && pwd)"
 source "$ROOT/boot/limine-toolchain.lock"
 
-WORK_DIR="/tmp/duckos-boot-build"
+WORK_DIR="/tmp/dak-boot-build"
 TMP_ROOT="$(printenv TMPDIR || true)"
-if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/duckos-boot-build"; fi
-OUTPUT="$ROOT/dist/DuckOS-Stage1-x86_64.iso"
+if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/dak-boot-build"; fi
+OUTPUT="$ROOT/dist/DAK-Stage1-x86_64.iso"
 PAYLOAD_DIR=""
-KERNEL_ELF=""
-VOLUME_ID="DUCKOS_STAGE1"
-declare -a LOADER_MENU_ARGS=()
+VOLUME_ID="DAK_STAGE1"
 
 while (($#)); do
     case "$1" in
@@ -165,6 +163,6 @@ xorriso -as mkisofs \
     "$iso_root" -o "$OUTPUT"
 "$LIMINE_BIN" bios-install "$OUTPUT"
 (cd "$OUTPUT_DIR" && sha256sum "$(basename -- "$OUTPUT")" > "$(basename -- "$OUTPUT").sha256")
-echo "DuckOS ISO ready ($VOLUME_ID): $OUTPUT"
-echo "Kernel ELF: $KERNEL_ELF"
+echo "DAK ISO ready ($VOLUME_ID): $OUTPUT"
+echo "Kernel ELF: $WORK_DIR/duckos.elf"
 cat "$OUTPUT.sha256"

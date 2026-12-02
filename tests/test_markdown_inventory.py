@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from validate_markdown_inventory import markdown_anchors, slugify_heading, validate_repository, validate_target
+from validate_markdown_inventory import markdown_anchors, slugify_heading, validate_readme_locale_parity, validate_repository, validate_target
 
 
 class MarkdownInventoryTests(unittest.TestCase):
@@ -59,6 +59,29 @@ class MarkdownInventoryTests(unittest.TestCase):
 
     def test_heading_slug_removes_markup(self):
         self.assertEqual(slugify_heading("**API**: [overview](api.md)"), "api-overview")
+
+
+    def test_localized_readmes_preserve_headings_and_code_examples(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fence = chr(96) * 3
+            content = f"# Home\n\n## Build\n\n{fence}sh\ncmake --preset dak-stage1\n{fence}\n"
+            for name in ("README.md", "README.ru.md", "README.uk.md", "README.zh-CN.md"):
+                (root / name).write_text(content, encoding="utf-8")
+            self.assertEqual(validate_readme_locale_parity(root), [])
+            self.assertEqual(validate_repository(root)[2], [])
+
+    def test_localized_readmes_detect_code_example_drift(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            fence = chr(96) * 3
+            baseline = f"# Home\n\n## Build\n\n{fence}sh\ncmake --preset dak-stage1\n{fence}\n"
+            for name in ("README.md", "README.ru.md", "README.uk.md", "README.zh-CN.md"):
+                (root / name).write_text(baseline, encoding="utf-8")
+            (root / "README.zh-CN.md").write_text(
+                baseline.replace("dak-stage1", "wrong-preset"), encoding="utf-8"
+            )
+            self.assertTrue(any("code examples differ" in error for error in validate_readme_locale_parity(root)))
 
 
 if __name__ == "__main__":

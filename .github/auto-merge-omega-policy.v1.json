@@ -12,7 +12,11 @@
   "required_workflows": [
     "Repository completeness gate",
     "Repository automation contract",
-    "Repository quality",
-    "Secret history scan"
-  ]
+    "Workflow Static Analysis",
+    "Automatic Copilot code review",
+    "Reaper contract tests",
+    "Native kernel contract and boot ISO evidence",
+    "DAK Native Static Analysis"
+  ],
+  "require_copilot_review": false
 }

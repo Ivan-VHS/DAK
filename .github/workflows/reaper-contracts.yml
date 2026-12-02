@@ -1,0 +1,95 @@
+name: Reaper contract tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out DAK and pinned specialist projects
+        uses: actions/checkout@v4
+        with:
+          path: DAK
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check every first-party Reaper source file
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_count=0
+          while IFS= read -r -d '' source; do
+            PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --check "$source"
+            source_count=$((source_count + 1))
+          done < <(
+            find "$GITHUB_WORKSPACE/DAK" \
+              -path "$GITHUB_WORKSPACE/DAK/projects" -prune -o \
+              -path "$GITHUB_WORKSPACE/DAK/third_party" -prune -o \
+              -type f -name '*.rpr' -print0
+          )
+          if (( source_count == 0 )); then
+            echo "::error::No first-party Reaper source files were discovered."
+            exit 1
+          fi
+          echo "Syntax-checked $source_count first-party Reaper files."
+
+      - name: Execute DABI64, capability, neural admission and bounded IPC contracts
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper"
+          python -m reaper "$GITHUB_WORKSPACE/DAK/duckos/kernel/dabi64.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/DAK/duckos/security/capability_broker.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/DAK/duckos/ai/neural_service.rpr" | tee neural-service.txt
+          grep -qx "DAK_REAPER_NEURAL_SERVICE:PASS" neural-service.txt
+          python -m reaper "$GITHUB_WORKSPACE/DAK/duckos/services/ipc_contract.rpr"
+      - name: Run GENREFLOW MIDI admission with tree-walk engine
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper"
+          python -m reaper "$GITHUB_WORKSPACE/DAK/duckos/audio/genreflow_tests.rpr" | tee genreflow-treewalk.txt
+          grep -qx "DAK_GENREFLOW_MIDI_ADMISSION:PASS" genreflow-treewalk.txt
+      - name: Run GENREFLOW MIDI admission with VM engine
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper"
+          python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/duckos/audio/genreflow_tests.rpr" | tee genreflow-vm.txt
+          grep -qx "DAK_GENREFLOW_MIDI_ADMISSION:PASS" genreflow-vm.txt
+      - name: Run Reaper boot-info v1 contract with tree-walk engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/duckos/kernel/boot_info_contract.rpr"
+
+      - name: Run system contract suite with tree-walk engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/contract_tests.rpr"
+
+      - name: Run core MVP contract suite with tree-walk engine
+        run: |
+          PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/DAK/core_mvp_tests.rpr"
+          PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/core_mvp_tests.rpr"
+
+      - name: Run early-math pack invariants with Reaper
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/duckos/education/early_math_contract.rpr"
+
+      - name: Run Reaper boot-info v1 contract with VM engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/duckos/kernel/boot_info_contract.rpr"
+
+      - name: Run system contract suite with VM engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/contract_tests.rpr"
+
+      - name: Run core MVP contract suite with VM engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/core_mvp_tests.rpr"
+
+      - name: Run system platform contract suite with tree-walk engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/system_platform_tests.rpr"
+
+      - name: Run system platform contract suite with VM engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/system_platform_tests.rpr"

@@ -1,0 +1,67 @@
+name: DAK Native Static Analysis
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - ".clang-tidy"
+      - "foundation/**"
+      - "kernel/**"
+      - "tests/*.c"
+      - ".github/workflows/native-static-analysis.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-native-static-analysis-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clang-tidy:
+    name: Clang-Tidy (C11 native contracts)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Clang analysis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang clang-tidy cmake make
+
+      - name: Configure compile database with Clang
+        run: |
+          cmake -S . -B build/clang-tidy \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DDAK_BUILD_NATIVE_DESKTOP=OFF \
+            -DBUILD_TESTING=ON \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compile native C targets
+        run: cmake --build build/clang-tidy --parallel 2
+
+      - name: Analyze every C translation unit in the compile database
+        shell: bash
+        run: |
+          set -euo pipefail
+          compile_db="build/clang-tidy/compile_commands.json"
+          test -s "$compile_db"
+          mapfile -t sources < <(jq -r '.[].file' "$compile_db" | sort -u)
+          if (("${#sources[@]}" == 0)); then
+            echo "::error::CMake did not register any native C translation units."
+            exit 1
+          fi
+          for source in "${sources[@]}"; do
+            clang-tidy -p build/clang-tidy "$source"
+          done
+          echo "Analyzed ${#sources[@]} native C translation units."

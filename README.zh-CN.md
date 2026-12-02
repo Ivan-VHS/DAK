@@ -10,11 +10,7 @@ DAK 是一个以 Reaper 为核心的操作系统工程项目，探索如何将�
 
 ## 分层构建系统
 
-- **真实的启动基础。** x86_64 Stage 1 路径验证 Limine 固件交接与 Boot Info v1，分配早期 4 KiB 内存帧，并完成当前启动阶段。该路径通过 QEMU BIOS 与 UEFI 配置进行验证。
-- **Reaper 策略架构。** 参考契约层定义了 40 项 Core Subsystem MVP 策略契约。由内核原生执行这些策略属于独立的后续工程阶段。
-- **原生桌面界面。** 基于 Qt 6 Widgets 的 DAK Desktop 提供由宿主操作系统管理的窗口和本地应用目录。它作为宿主应用运行，目前并非由 Stage 1 内核启动。
-- **浏览器参考预览。** 本地交互式演示用于探索桌面概念，其中的资源与设备数值为示意数据，并非实时系统遥测。
-- **联邦式工具链。** 固定来源的依赖与明确的构建步骤连接项目生态，同时保留组件来源与边界。
+[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [策略状态](policy/POLICY_STATUS.md) · [仓库分区](docs/REPOSITORY_ZONING.md) · [32 software types](docs/DAK_SOFTWARE_TAXONOMY_V1.md)
 
 ## 同一套架构，明确区分不同阶段
 
@@ -33,6 +29,28 @@ DAK 是实验性的系统基础，目前还不是可供日常使用的完整操�
 | Host 原生 Qt 桌面与策略参考契约 | 内核管理的桌面会话和可日用 OS |
 
 **DAK 目前还不是日常使用的操作系统。** Host 桌面、浏览器预览和策略规范不能被描述为内核能力。当前证据和未完成工作见[实现状态记录](docs/IMPLEMENTATION_STATUS.md)。
+
+## 构建并验证 Stage 1
+
+在 Linux x86-64 上安装 CMake 3.21+、C11 工具链、Make、binutils、curl、tar、xorriso 和 sha256sum。该 preset 不会把 Qt 桌面依赖带入内核构建。
+
+```sh
+cmake --preset dak-stage1
+cmake --build --preset dak-stage1-host --parallel 2
+ctest --preset dak-stage1-tests
+cmake --build --preset dak-stage1-iso --parallel 2
+```
+
+要验证 BIOS 和 UEFI 启动，请先安装 QEMU 与 OVMF：
+
+```sh
+boot/test-qemu.sh \
+  --iso build/dak-stage1/DAK-Stage1-x86_64.iso \
+  --ovmf-code /path/to/OVMF_CODE.fd \
+  --ovmf-vars /path/to/OVMF_VARS.fd
+```
+
+QEMU runner 会检查 BIOS 和 OVMF UEFI 串口标记。不提供 OVMF 参数时只运行 BIOS 检查。固件路径和测试边界见[启动指南](docs/BOOTABLE_IMAGE.md)。契约成熟度见[策略状态登记表](policy/POLICY_STATUS.md)。
 
 ## 构建 host 桌面
 

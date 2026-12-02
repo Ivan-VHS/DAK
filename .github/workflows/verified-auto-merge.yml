@@ -8,16 +8,30 @@ on:
     types: [submitted, edited, dismissed]
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    paths:
+      - ".github/auto-merge-omega*"
+      - ".github/AUTO_MERGE_OMEGA.md"
+      - ".github/dependabot.yml"
+      - ".github/scripts/validate_automation_contract.py"
+      - ".github/workflows/**"
+
+  workflow_run:
+    workflows:
+      - "DuckOS CI"
+      - "Repository completeness gate"
+      - "Repository automation contract"
+      - "Workflow Static Analysis"
+      - "Automatic Copilot code review"
+      - "Reaper contract tests"
+      - "Native kernel contract and boot ISO evidence"
+      - "DAK Native Static Analysis"
+    types: [completed]
 
 permissions:
   contents: read
 
 concurrency:
-  group: verified-mainline-auto-merge-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha || github.ref }}
+  group: verified-mainline-auto-merge-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha || github.ref }}
   cancel-in-progress: true
 
 jobs:

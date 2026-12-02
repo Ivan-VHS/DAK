@@ -3,8 +3,7 @@ set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK_DIR="$ROOT/build/release"
-OUTPUT="$ROOT/dist/DuckOS-Release-x86_64.iso"
-declare -a LOADER_MENU_ARGS=()
+OUTPUT="$ROOT/dist/DAK-Release-x86_64.iso"
 
 while (($#)); do
     case "$1" in
@@ -144,18 +143,16 @@ copy_library "$BUILD_DIR/ventusample/libventusample_core.a" "libventusample_core
 copy_library "$BUILD_DIR/ventusample/libventusample_pytyliki_dsp.a" "libventusample_pytyliki_dsp.a"
 
 cat > "$PAYLOAD/duckos/release/BUILD-INFO.txt" <<EOF
-DuckOS Ecosystem Release Edition
+DAK Ecosystem Release Edition
 Build date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)
-DuckOS source revision: $(git -C "$ROOT" rev-parse HEAD)
-Reaper: $(jq -r '.sources[] | select(.id == "reaper") | .upstream_commit' "$ROOT/federation/vendor-sources.v1.json")
-Pytyliki: $(jq -r '.sources[] | select(.id == "pytyliki") | .upstream_commit' "$ROOT/federation/vendor-sources.v1.json")
-OPlague: $(jq -r '.sources[] | select(.id == "oplague") | .upstream_commit' "$ROOT/federation/vendor-sources.v1.json")
-VentuSample: $(jq -r '.sources[] | select(.id == "ventusample") | .upstream_commit' "$ROOT/federation/vendor-sources.v1.json")
+DAK source revision: $(git -C "$ROOT" rev-parse HEAD)
+Reaper: $(git -C "$ROOT/projects/reaper" rev-parse HEAD)
+Pytyliki: $(git -C "$ROOT/projects/pytyliki" rev-parse HEAD)
+OPlague: $(git -C "$ROOT/projects/oplague" rev-parse HEAD)
+VentuSample: $(git -C "$ROOT/projects/ventusample" rev-parse HEAD)
 
-Desktop: native C++20/Qt 6 Widgets shell at release/bin/duckos-desktop; no browser engine or WebView.
-Mora browser app: retained as a prototype/reference surface, not the default desktop launcher.
-Host tools: Linux x86_64 user-space builds, not DuckOS kernel executables.
-Launch policy: explicit user click, fixed native-launchers.v1.json argv, QProcess without a shell; executable and working paths must remain inside the package.
+Mora: offline browser desktop shell with local application state.
+Host tools: Linux x86_64 builds, not DAK kernel executables.
 Kernel: experimental Stage 1; validates Boot Info v1, allocates and clears one early physical frame, prints DUCKOS_BOOT_OK and halts.
 EOF
 
@@ -166,23 +163,14 @@ EOF
 )
 
 echo "[8/8] Build hybrid BIOS/UEFI release ISO"
-if ((${#LOADER_MENU_ARGS[@]} > 0)); then
-    bash "$ROOT/boot/build-iso.sh" \
-        --work-dir "$BUILD_DIR/boot" \
-        --payload-dir "$PAYLOAD/duckos" \
-        --volume-id DUCKOS_RELEASE \
-        --output "$OUTPUT" \
-        "${LOADER_MENU_ARGS[@]}"
-else
-    bash "$ROOT/boot/build-iso.sh" \
-        --work-dir "$BUILD_DIR/boot" \
-        --payload-dir "$PAYLOAD/duckos" \
-        --volume-id DUCKOS_RELEASE \
-        --output "$OUTPUT"
-fi
+bash "$ROOT/boot/build-iso.sh" \
+    --work-dir "$BUILD_DIR/boot" \
+    --payload-dir "$PAYLOAD/duckos" \
+    --volume-id DAK_RELEASE \
+    --output "$OUTPUT"
 
 ISO_BYTES="$(wc -c < "$OUTPUT" | tr -d ' ')"
-echo "DuckOS Release ISO ready: $OUTPUT"
+echo "DAK Release ISO ready: $OUTPUT"
 echo "ISO size: $ISO_BYTES bytes (content-sized; no artificial 4 GiB padding)"
 echo "SHA-256: $(sha256sum "$OUTPUT" | awk '{print $1}')"
 echo "Payload checksums: $PAYLOAD/duckos/SHA256SUMS"
