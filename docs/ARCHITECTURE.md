@@ -129,9 +129,8 @@ The Live build recipe packages this userspace, Mora and the native X11 backend i
 
 Each gate needs a conformance suite and target hardware or emulator evidence. Do not skip a gate by relabelling a reference-runtime test as a hardware test.
 
+## Desktop session and boot target selection
 
-## Reaper-VHS GPU resource policy
+The desktop session catalog separates full desktop environments from window managers and records their X11/Wayland host requirements. Reaper owns the versioned profile/readiness policy and the prepare/start/health-check/commit-or-rollback transition model. The current 20 external profiles are catalog-only: the Stage 1 kernel does not yet provide the process/session manager, Linux ABI, VFS, input services or X11/Wayland compositor required to launch them. Mora remains the existing shell surface; it is not replaced by a third-party profile.
 
-The GPU policy boundary lives in `duckos/graphics/reaper_vhs.rpr`. It defines versioned R0–R10 contracts for PCI descriptor validation, GPU memory ranges, DMA/IOMMU admission, owner-bound GPU contexts, GPUVM mappings, resource residency, VHS-Codec metadata, HyperSwap eligibility, bounded power-governor decisions, security/recovery and dashboard telemetry. These contracts are included in the core Reaper test suite.
-
-The policy layer is not a hardware driver. The current native kernel still lacks PCI enumeration, reusable memory/page-table management, DMA/IOMMU enforcement, GPU command submission and a GPU driver runtime. The Reaper compiler's native C17 path also remains partial; these `.rpr` sources are currently verified by the Reaper reference runtime through tree-walk and VM CI. See [Reaper-VHS GPU subsystem v1](REAPER_VHS_GPU_V1.md).
+The boot target catalog distinguishes external UEFI firmware entries and legacy BIOS chainload targets from firmware stacks, PXE loaders, helper modules and kernel handoff mechanisms. The ISO build may append operator-supplied targets to the existing Limine menu. Limine remains pinned and active, the default DuckOS entry remains first, and the renderer never installs loaders or modifies firmware images. This build-time selection does not imply a running native desktop or automatic hardware inventory.

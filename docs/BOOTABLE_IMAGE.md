@@ -69,4 +69,39 @@ Verified evidence: [GitHub Actions run 45640060710](https://github.com/Ivan-VHS/
 
 DuckBoot UEFI uses the firmware's Simple File System interface rather than shipping its own filesystem drivers. There is no own BIOS reader, interactive menu, scripting engine, Multiboot2 loader, Ext/Btrfs/XFS/NTFS/ZFS driver, PXE/TFTP/HTTP path, Secure Boot trust chain, disk installer or automatic rollback yet.
 
-The current kernel still has no reusable memory manager, page-table manager, interrupt subsystem, process model, syscall layer, driver runtime, filesystem, service supervisor or compositor. The image is not qualified on physical hardware.
+The kernel uses the same allocator source compiled with freestanding x86_64 flags and no hosted runtime dependency.
+
+## Pinned third-party input and attribution
+
+The build pins Limine v12.11.1 binary archive by SHA-256 in boot/limine-toolchain.lock. The protocol header is a byte-for-byte copy of limine-protocol/include/limine.h, pinned to the protocol repository commit recorded in the lock file. Its upstream SPDX 0BSD notice is retained. The Limine COPYING terms are placed inside the ISO.
+
+Upstream references: https://github.com/Limine-Bootloader/limine-protocol/blob/trunk/PROTOCOL.md ; https://github.com/Limine-Bootloader/Limine/blob/v12.11.1/INSTALL.md ; https://github.com/Limine-Bootloader/Limine/blob/v12.11.1/USAGE.md
+
+## Verified Stage 1 build
+
+GitHub Actions run [45527148367](https://github.com/Ivan-VHS/DuckOS/actions/runs/45527148367) passed the host contracts, freestanding ELF/ISO build and QEMU BIOS plus OVMF UEFI tests. Both serial logs contain exactly one `DUCKOS_BOOT_OK stage=1` marker. The ISO is 4,376,576 bytes; SHA-256: `7b5bb3c29c0eeeb13b6e0a4514c15fe7df941969353287dac8d225f741f054f7`.
+
+Observed emulator memory:
+- BIOS: 18 map regions, 65,061 allocatable 4 KiB pages, one page allocated and cleared at physical address `0x00100000`.
+- UEFI: 32 map regions, 53,041 allocatable 4 KiB pages, one page allocated and cleared at physical address `0x00100000`.
+
+These figures describe the QEMU configurations in that workflow, not a minimum hardware requirement or a promise for every machine.
+
+## Deliberate Stage 1 limits
+
+This image does not yet provide a reusable allocator/free path, page-table manager, virtual-memory heap or address-space isolation; IDT, exception/interrupt handlers, APIC/PIC, timer or preemptive context switching; processes, threads, syscalls, user mode, scheduler execution or IPC runtime; ACPI/PCI/USB drivers, DMA or production driver manager; filesystem, init/service supervisor, package manager or persistence; native Mora compositor, window manager, GPU acceleration, audio stack or user applications; Secure Boot signing/enrolment, authenticated updates, rollback, installer or production recovery.
+
+It is not tested on physical hardware. The current QEMU BIOS/UEFI tests prove only the declared x86_64 firmware path in the emulator. No blanket device or laptop compatibility claim is made.
+
+## Optional external boot-menu entries
+
+The pinned Limine menu can expose other already-installed boot entries without replacing the DuckOS entry. Add exact UEFI firmware entry descriptions or explicit BIOS disk/partition targets when building the ISO:
+
+```sh
+boot/build-iso.sh --efi-entry "Windows Boot Manager" --efi-entry "rEFInd"
+boot/build-iso.sh --bios-target 1:0 --bios-target 2:1
+```
+
+UEFI entry names are matched against existing firmware Boot#### descriptions. BIOS drive numbers are 1-based; partition 0 selects the whole disk/MBR. Targets are supplied by the operator; the build does not scan NVRAM or physical disks. The renderer rejects malformed/duplicate targets and keeps the existing DuckOS menu entry as the default. The same options are forwarded by `boot/build-release-iso.sh`.
+
+See [desktop and boot target profiles](PLATFORM_PROFILES.md) for all 20 classified entries, switching policy, non-equivalent tools and implementation boundaries. The external menu is a build-time Limine feature; no firmware flashing, loader installation, disk rewrite or Secure Boot guarantee is performed.
