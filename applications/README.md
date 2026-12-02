@@ -2,7 +2,7 @@
 
 **Version:** 1  
 **Language:** Reaper  
-**Status:** the application contract layer is present in the tracked repository source; application backends are not claimed complete.
+**Status:** contract layer implemented on `feat/dak-application-runtime-v1`; application backends are not claimed complete.
 
 ## Scope
 
