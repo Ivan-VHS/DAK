@@ -34,7 +34,7 @@ test("duplicate requirement IDs are rejected", () => {
 
 test("multi-segment architecture requirement IDs are accepted", () => {
   const changed = structuredClone(matrix);
-  changed.requirements[0].id = "DAK-X86-GDT-001";
+  changed.requirements[0].id = "DAK-X86-PAGING-001";
   assert.doesNotThrow(() => validateMatrix(changed, ROOT));
 });
 

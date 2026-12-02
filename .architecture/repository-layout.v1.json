@@ -423,7 +423,7 @@
       "owner": "build",
       "state": "present",
       "required": true,
-      "purpose": "C11 host contracts, ISO targets and optional C++17/Qt host shell."
+      "purpose": "Root CMake build graph for C11 host contracts, freestanding x86-64 Stage 1 kernel, BIOS/UEFI ISO targets and optional C++17/Qt host shell."
     },
     {
       "id": "build.package",
@@ -514,6 +514,60 @@
       "state": "present",
       "required": true,
       "purpose": "Gaming system architecture, ownership boundaries, measurable goals and native implementation gates."
+    },
+    {
+      "id": "governance.boot-image",
+      "path": ".github/workflows/boot-image.yml",
+      "layer": "github-governance",
+      "owner": "governance",
+      "state": "present",
+      "required": true,
+      "purpose": "Ninja-based freestanding Stage 1 ISO build and BIOS/UEFI QEMU serial readiness verification."
+    },
+    {
+      "id": "governance.native-contract-evidence",
+      "path": ".github/workflows/native-contract-evidence.yml",
+      "layer": "github-governance",
+      "owner": "governance",
+      "state": "present",
+      "required": true,
+      "purpose": "Native C11 contract tests, freestanding kernel link and reproducible boot-image evidence."
+    },
+    {
+      "id": "docs.architecture-transition",
+      "path": "docs/ARCHITECTURE_TRANSITION_2026.md",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "Verified module ownership, dependency direction, telemetry limits and deferred IPC/ABI gates."
+    },
+    {
+      "id": "desktop.theme-styles",
+      "path": "mora/styles.css",
+      "layer": "host-desktop",
+      "owner": "mora",
+      "state": "present",
+      "required": true,
+      "purpose": "Host-native Mora browser-reference theme styles using the declared DAK design palette."
+    },
+    {
+      "id": "build.cmake-presets",
+      "path": "CMakePresets.json",
+      "layer": "build-and-tooling",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Canonical CMake/Ninja configure, build and CTest presets for host contracts and Stage 1 kernel."
+    },
+    {
+      "id": "build.dak-ci-runner",
+      "path": "scripts/run_dak_ci.sh",
+      "layer": "build-and-tooling",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Single local verification entry point for Ninja build, tests, boot ISO checksum and QEMU smoke testing."
     }
   ],
   "planned_subsystems": [

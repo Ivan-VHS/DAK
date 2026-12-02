@@ -2,6 +2,16 @@
 
 Updated: 2026-12-02
 
+## Unified Stage 1 build and boot-state evidence — 2026-12-02
+
+- [x] Moved the freestanding x86-64 Stage 1 ELF into the root CMake build graph with the existing linker script and assembly entry/exception sources.
+- [x] Made Ninja the canonical generator for native contract and boot-image CI; added `CMakePresets.json` and the `scripts/run_dak_ci.sh` local verification entry point.
+- [x] Removed the parallel hand-written GCC compile/link sequence from `boot/build-iso.sh`; it now packages the CMake-produced ELF or invokes the same CMake target when used standalone.
+- [x] Added `DAK_KERNEL_READY stage=1` and a bounded `DAK_STATE_V1` serial accounting event after Boot Info validation and early-frame initialization. The prior `DUCKOS_BOOT_OK` marker remains for existing consumers.
+- [ ] Re-run the updated BIOS and UEFI QEMU gate against both serial events before treating the new telemetry protocol as emulator-verified.
+- [ ] Desktop IPC/shared-memory transport, process model, page-table service, scheduler and monotonic clock remain unimplemented. The current serial event is one-way Stage 1 observability, not a desktop bridge.
+- [ ] Pytyliki native diagnostic adapter, Kaskad resource-ID display codec and release signature verification remain gated by explicit ABI, conformance and key-management contracts.
+
 ## Gaming system policy v1 — 2026-12-02
 
 - [x] Added `duckos/gaming/session.rpr`: bounded game-session identity, task-class admission and deterministic selection, foreground/background priority behavior, frame-budget arithmetic, quiet-notification decisions, explicit-consent and pre-change-snapshot gates, and lifecycle transitions.
