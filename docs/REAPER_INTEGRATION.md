@@ -128,13 +128,12 @@ duckos desktop gui
 
 The **Reaper** tab provides:
 
-- source checkout and capability status;
-- Reaper Studio launch in a separate process;
-- selection of a local `.rpr` or `.most` source file;
-- syntax/static checks, type diagnostics and module graph inspection;
-- an explicit-confirmation Run action;
-- an explicit-confirmation experimental native AOT build action;
-- local toolchain inventory.
+- checkout discovery and an evidence-based capability summary;
+- opening the Reaper Studio desktop application as a separate process;
+- selecting a local `.rpr` or `.most` file;
+- running the normal parser and static-check command;
+- running focused type diagnostics when the selected Reaper checkout contains that capability;
+- selecting one of the 15 first-party Reaper applications, choosing a JSON input, optionally choosing a JSON result file, and running it through the Reaper CLI when the application-suite capability is available.
 
 Long-running checks, execution and builds run on a worker thread. Output is capped before it is displayed. The Run confirmation explains the difference between interpreter quotas and OS sandboxing. The native build confirmation states that the produced executable is not launched automatically.
 
@@ -156,7 +155,35 @@ LSP and DAP are intended for an external editor or terminal client. The Mora bro
 
 The machine-readable status payload follows [reaper-workbench.v1.schema.json](../schemas/reaper-workbench.v1.schema.json); it reports capability maturity and explicitly records that the integration is user-space, not an OS sandbox. The workbench exposes only the capabilities actually present in the selected Reaper checkout. Experimental scalar AOT is not a general native compiler. The C17 parser/IR/lowering, QCS hardware-description frontend, embedded linker tooling and hardware Studio are limited or staged features. The Python runtime remains the broad compatibility reference.
 
-Reaper's MMIO descriptor API validates descriptors and dispatches through a supplied host adapter; it does not map physical memory or provide a real device driver. Full native type/ownership/effect checking, general object generation, OS-backed MMIO/IRQ/DMA services, hardware execution and a complete hardware-focused Studio workspace remain upstream development work. DuckOS does not promote those plans to implemented OS capabilities.
+The Reaper application suite is exposed only when the located checkout contains its package, manifest, CLI entry point and top-level CLI dispatch. The DuckOS bridge provides:
+- `apps list` and `apps describe <id>` for discovery;
+- `apps run <id> --input <file.json>` for bounded execution;
+- optional `--output <file.json>` for atomic JSON result persistence.
+
+Application input must be a regular non-symlink JSON file no larger than 4 MiB. An output file must use the .json extension, its parent directory must already exist, and it cannot overwrite the input. The bridge starts a fixed argv with `shell=False`, caps the child process at 30 seconds and bounds captured output. The service response is JSON; an application error is returned with a non-zero exit status.
+
+Examples:
+```sh
+duckos reaper apps list
+duckos reaper apps describe telemetry_guard
+duckos reaper apps run telemetry_guard --input ./telemetry.json
+duckos reaper apps run latency_probe --input ./samples.json --output ./reports/latency.json
+```
+
+## Process and trust boundaries
+
+- Every process is started with a fixed argument list and `shell=False`.
+- The Reaper checkout is discovered from the DuckOS submodule path, `DUCKOS_REAPER_ROOT`, an explicit `--root`, or the current working directory.
+- A selected source must be an existing regular `.rpr` or `.most` file. Symbolic-link sources are rejected by the bridge.
+- Check and typecheck are static operations; they do not execute the selected source program.
+- Application commands invoke only the exact first-party handler registered by Reaper. The DuckOS bridge does not import arbitrary modules or execute caller-selected task callbacks.
+- Check commands have a 30-second timeout and captured output is limited to one million characters per stream.
+- Opening Reaper Studio starts a separate user-space process. Studio's own Run/Debug actions remain explicit user actions.
+- DuckOS does not silently grant Reaper FFI, device access, administrator rights, driver installation, kernel access or filesystem-wide permissions.
+- The application suite is not a privileged OS API: Game Tuner recommends but does not apply scheduler/frame-rate settings; Driver Manifest is read-only; API Gateway plans routing but does not open a listener; DAG Runner plans dependencies but does not run commands; Secret Patrol scans only text supplied in its JSON request.
+- The browser-based Mora shell is not used as a host-process launcher. The actual launch path is the native Duck Desktop panel or the `duckos reaper` command.
+
+This is a native user-space integration surface, not a claim that the DuckOS kernel has already implemented process isolation, a privileged application broker or a hardware compositor.
 
 ## Verification
 

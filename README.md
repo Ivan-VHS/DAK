@@ -2,7 +2,19 @@
 
 **A new operating system, built from first principles—and one verifiable layer at a time.**
 
-DAK is a Reaper-first operating-system project exploring what a coherent system foundation can become when the kernel, policy language, desktop and local-first tools are designed as connected parts of one architecture.
+## Reaper application suite
+
+DuckOS integrates the Reaper language workbench as a user-space tool and exposes its 15 first-party JSON applications through the native workbench and CLI. The OS does not embed a second interpreter or grant device/kernel privileges to these services.
+
+```sh
+duckos reaper status
+duckos reaper apps list
+duckos reaper apps describe telemetry_guard
+duckos reaper apps run telemetry_guard --input ./telemetry.json
+```
+
+See [Reaper integration](docs/REAPER_INTEGRATION.md) for capability detection, input/output limits and trust boundaries.
+## Product direction
 
 The work brings together an x86_64 boot foundation, Reaper-based reference policy contracts and a native desktop application. Its defining idea is engineering transparency: each layer has a clear responsibility, every boundary is explicit, and a prototype is never presented as a finished subsystem.
 

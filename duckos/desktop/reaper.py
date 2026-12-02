@@ -8,18 +8,20 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
 from pathlib import Path
 from typing import Any
 
-MAX_OUTPUT_BYTES = 1_000_000
-MAX_SOURCE_BYTES = 4 * 1024 * 1024
+MAX_OUTPUT_CHARS = 1_000_000
+MAX_APP_INPUT_BYTES = 4 * 1024 * 1024
 COMMAND_TIMEOUT_SECONDS = 30
 EXECUTION_TIMEOUT_SECONDS = 60
 BUILD_TIMEOUT_SECONDS = 120
 SOURCE_SUFFIXES = {".rpr", ".most"}
+APP_ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
 
 DEFAULT_EXECUTION_LIMITS = {
     "steps": 1_000_000,
@@ -119,27 +121,19 @@ class ReaperWorkbench:
             cli_source = ""
 
         capabilities = ["reference_runtime", "cli"]
-        states = {
-            "reference_runtime": "available",
-            "cli": "available",
-        }
-
-        discovered = (
-            ("native_studio", root / "reaper" / "desktop.py", "available"),
-            ("static_typecheck", root / "reaper" / "typecheck.py", "available"),
-            ("native_aot_subset", root / "reaper" / "native_compiler.py", "experimental"),
-            ("language_server", root / "reaper" / "lsp.py", "available"),
-            ("debug_adapter", root / "reaper" / "dap.py", "available"),
-            ("toolchain_inventory", root / "reaper" / "toolchain_inventory.py", "available"),
-            ("embedded_tooling", root / "reaper" / "embedded.py", "partial"),
-            ("polyglot_tooling", root / "reaper" / "polyglot.py", "partial"),
-            ("qcs_frontend", root / "reaper" / "qcs.py", "partial"),
-        )
-        for capability, module, maturity in discovered:
-            if module.is_file():
-                if capability != "static_typecheck" or '"typecheck"' in cli_source:
-                    capabilities.append(capability)
-                    states[capability] = maturity
+        if (root / "reaper" / "desktop.py").is_file():
+            capabilities.append("native_studio")
+        if typecheck_file.is_file() and '"typecheck"' in cli_source:
+            capabilities.append("static_typecheck")
+        if (root / "reaper" / "native_compiler.py").is_file():
+            capabilities.append("native_aot_subset")
+        if (
+            (root / "reaper" / "apps" / "__init__.py").is_file()
+            and (root / "reaper" / "apps" / "manifest.json").is_file()
+            and (root / "reaper" / "apps_cli.py").is_file()
+            and 'arguments[0] == "apps"' in cli_source
+        ):
+            capabilities.append("application_suite")
 
         return {
             "schema": "duckos.reaper-workbench.v1",
@@ -300,111 +294,68 @@ class ReaperWorkbench:
             )
         return self._run(["typecheck", str(path), "--json"])
 
-    def module_graph(self, source: str | Path) -> dict[str, Any]:
-        path = self._source_path(source)
-        return self._run(["--module-graph", "--json", str(path)])
+    def _require_application_suite(self) -> None:
+        if "application_suite" not in self.inspect()["capabilities"]:
+            raise ReaperIntegrationError(
+                "this Reaper checkout does not contain the first-party application suite; update projects/reaper"
+            )
 
-    def run(
-        self,
-        source: str | Path,
-        *,
-        limits: dict[str, int] | None = None,
-        engine: str = "treewalk",
-        profile: bool = False,
-    ) -> dict[str, Any]:
-        path = self._source_path(source)
-        if engine not in {"treewalk", "vm"}:
-            raise ReaperIntegrationError("engine must be 'treewalk' or 'vm'")
-
-        selected = dict(DEFAULT_EXECUTION_LIMITS)
-        if limits is not None:
-            unknown = set(limits) - set(DEFAULT_EXECUTION_LIMITS)
-            if unknown:
-                raise ReaperIntegrationError(f"unknown Reaper execution limits: {', '.join(sorted(unknown))}")
-            selected.update(limits)
-        for name, value in selected.items():
-            maximum = MAX_EXECUTION_LIMITS[name]
-            if type(value) is not int or not 1 <= value <= maximum:
-                raise ReaperIntegrationError(f"{name} must be an integer between 1 and {maximum}")
-
-        arguments = [
-            "--steps", str(selected["steps"]),
-            "--items", str(selected["items"]),
-            "--text-length", str(selected["text_length"]),
-            "--heap-bytes", str(selected["heap_bytes"]),
-            "--open-resources", str(selected["open_resources"]),
-            "--engine", engine,
-            "--json",
-        ]
-        if profile:
-            arguments.append("--profile")
-        arguments.append(str(path))
-        return self._run(arguments, timeout=EXECUTION_TIMEOUT_SECONDS)
-
-    def native_build(
-        self,
-        source: str | Path,
-        output: str | Path,
-        *,
-        compiler: str | None = None,
-        optimization: str = "2",
-    ) -> dict[str, Any]:
-        path = self._source_path(source)
-        destination = self._output_path(output, path)
-        if "native_aot_subset" not in self.inspect()["capabilities"]:
-            raise ReaperIntegrationError("this Reaper checkout does not provide its experimental native AOT compiler")
-        if optimization not in {"0", "1", "2", "3", "s"}:
-            raise ReaperIntegrationError("optimization must be one of: 0, 1, 2, 3, s")
-        arguments = ["--native", str(destination), "--optimization", optimization, "--json"]
-        if compiler:
-            if not compiler.strip():
-                raise ReaperIntegrationError("compiler path must not be empty")
-            arguments.extend(["--cc", compiler])
-        arguments.append(str(path))
-        return self._run(arguments, timeout=BUILD_TIMEOUT_SECONDS)
-
-    def emit_c(
-        self,
-        source: str | Path,
-        output: str | Path,
-    ) -> dict[str, Any]:
-        path = self._source_path(source)
-        destination = self._output_path(output, path)
-        if "native_aot_subset" not in self.inspect()["capabilities"]:
-            raise ReaperIntegrationError("this Reaper checkout does not provide its experimental native AOT compiler")
-        return self._run(["--emit-c", str(destination), "--json", str(path)], timeout=BUILD_TIMEOUT_SECONDS)
-
-    def toolchain_inventory(self, *, search_path: str | None = None) -> dict[str, Any]:
-        if "toolchain_inventory" not in self.inspect()["capabilities"]:
-            raise ReaperIntegrationError("this Reaper checkout does not provide toolchain inventory")
-        arguments = ["--path", search_path] if search_path is not None else []
-        return self._run_module("reaper.toolchain_inventory", arguments)
-
-    def serve_protocol(self, protocol: str) -> int:
-        if protocol not in {"lsp", "dap"}:
-            raise ReaperIntegrationError("protocol must be 'lsp' or 'dap'")
-        state = self.inspect()
-        capability = "language_server" if protocol == "lsp" else "debug_adapter"
-        if capability not in state["capabilities"]:
-            raise ReaperIntegrationError(f"this Reaper checkout does not provide the {protocol.upper()} service")
-        root = self._require_repository()
-        command = [self.python_executable, "-m", "reaper", protocol]
+    @staticmethod
+    def _json_input_path(source: str | Path) -> Path:
+        path = Path(source).expanduser()
+        if path.is_symlink():
+            raise ReaperIntegrationError("application JSON input must not be a symbolic link")
         try:
-            # LSP/DAP are stdio protocols. Preserve the caller's three standard
-            # streams exactly; do not capture or decorate protocol traffic.
-            completed = subprocess.run(command, cwd=root, shell=False, check=False)
+            resolved = path.resolve(strict=True)
         except OSError as error:
-            raise ReaperIntegrationError(f"cannot start Reaper {protocol.upper()} service: {error}") from error
-        return completed.returncode
+            raise ReaperIntegrationError(f"cannot open application JSON input: {error}") from error
+        if not resolved.is_file() or resolved.suffix.lower() != ".json":
+            raise ReaperIntegrationError("application input must be an existing regular .json file")
+        if resolved.stat().st_size > MAX_APP_INPUT_BYTES:
+            raise ReaperIntegrationError(f"application JSON input exceeds {MAX_APP_INPUT_BYTES} bytes")
+        return resolved
 
-    def repl(self) -> int:
-        root = self._require_repository()
-        command = [self.python_executable, "-m", "reaper", "--repl"]
-        try:
-            completed = subprocess.run(command, cwd=root, shell=False, check=False)
-        except OSError as error:
-            raise ReaperIntegrationError(f"cannot start Reaper REPL: {error}") from error
-        return completed.returncode
+    @staticmethod
+    def _json_output_path(destination: str | Path, source: Path) -> Path:
+        path = Path(destination).expanduser()
+        if path.is_symlink():
+            raise ReaperIntegrationError("application JSON output must not be a symbolic link")
+        if path.suffix.lower() != ".json":
+            raise ReaperIntegrationError("application output must use the .json extension")
+        if not path.parent.is_dir():
+            raise ReaperIntegrationError("application output directory must already exist")
+        if path.exists() and path.is_dir():
+            raise ReaperIntegrationError("application output path must not be a directory")
+        resolved = path.resolve()
+        if resolved == source:
+            raise ReaperIntegrationError("application output must not overwrite its input")
+        return resolved
+
+    def list_apps(self) -> dict[str, Any]:
+        self._require_application_suite()
+        return self._run(["apps", "list"])
+
+    def describe_app(self, app_id: str) -> dict[str, Any]:
+        self._require_application_suite()
+        if not isinstance(app_id, str) or not APP_ID_PATTERN.fullmatch(app_id):
+            raise ReaperIntegrationError("application ID must contain lowercase ASCII letters, digits and underscores")
+        return self._run(["apps", "describe", app_id])
+
+    def run_app(
+        self,
+        app_id: str,
+        input_file: str | Path,
+        output_file: str | Path | None = None,
+    ) -> dict[str, Any]:
+        self._require_application_suite()
+        if not isinstance(app_id, str) or not APP_ID_PATTERN.fullmatch(app_id):
+            raise ReaperIntegrationError("application ID must contain lowercase ASCII letters, digits and underscores")
+        source = self._json_input_path(input_file)
+        arguments = ["apps", "run", app_id, "--input", str(source)]
+        if output_file is not None:
+            destination = self._json_output_path(output_file, source)
+            arguments.extend(["--output", str(destination)])
+        return self._run(arguments)
 
     def open_studio(self) -> subprocess.Popen[str]:
         root = self._require_repository()
