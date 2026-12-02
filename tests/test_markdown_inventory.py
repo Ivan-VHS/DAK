@@ -64,7 +64,8 @@ class MarkdownInventoryTests(unittest.TestCase):
     def test_localized_readmes_preserve_headings_and_code_examples(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            content = "# Home\n\n## Build\n\n\`\`\`sh\ncmake --preset dak-stage1\n\`\`\`\n"
+            fence = chr(96) * 3
+            content = f"# Home\n\n## Build\n\n{fence}sh\ncmake --preset dak-stage1\n{fence}\n"
             for name in ("README.md", "README.ru.md", "README.uk.md", "README.zh-CN.md"):
                 (root / name).write_text(content, encoding="utf-8")
             self.assertEqual(validate_readme_locale_parity(root), [])
@@ -73,7 +74,8 @@ class MarkdownInventoryTests(unittest.TestCase):
     def test_localized_readmes_detect_code_example_drift(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            baseline = "# Home\n\n## Build\n\n\`\`\`sh\ncmake --preset dak-stage1\n\`\`\`\n"
+            fence = chr(96) * 3
+            baseline = f"# Home\n\n## Build\n\n{fence}sh\ncmake --preset dak-stage1\n{fence}\n"
             for name in ("README.md", "README.ru.md", "README.uk.md", "README.zh-CN.md"):
                 (root / name).write_text(baseline, encoding="utf-8")
             (root / "README.zh-CN.md").write_text(
