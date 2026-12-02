@@ -1,6 +1,14 @@
 # DAK implementation status
 
-Updated: 2026-12-01
+Updated: 2026-12-02
+
+## Gaming system policy v1 — 2026-12-02
+
+- [x] Added `duckos/gaming/session.rpr`: bounded game-session identity, task-class admission and deterministic selection, foreground/background priority behavior, frame-budget arithmetic, quiet-notification decisions, explicit-consent and pre-change-snapshot gates, and lifecycle transitions.
+- [x] Added positive and negative Reaper conformance cases to `system_platform_tests.rpr`; the existing workflow executes the suite on the tree-walk engine and Reaper VM.
+- [x] Registered the Reaper policy source in `.architecture/reaper-system-platform.v1.json` and documented its ownership and integration boundaries.
+- [ ] Native scheduler, process ancestry, input/render execution, frame presentation, device QoS, notification delivery and reversible profile providers remain unimplemented. The new module is a reference policy, not kernel enforcement.
+- [ ] Collect reproducible hardware frame-time distributions and input-to-display measurements before publishing performance claims.
 
 ## Repository architecture and governance — 2026-12-01
 

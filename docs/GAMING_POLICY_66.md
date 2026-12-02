@@ -1,4 +1,4 @@
-# DuckOS Gaming Performance Policy — 66 rules
+# DAK Gaming Performance Policy — 66 rules
 
 **Project author/developer:** Ivan-VHS
 
@@ -17,6 +17,10 @@ DuckOS owns the canonical versioned catalog `duckos.gaming-rule-catalog.v1` and 
 The policy engine does not yet perform kernel context switches, CPU affinity changes, interrupt routing, clock/voltage tuning, fan-curve writes, graphics-driver recovery, network queue changes or process suspension. Those operations require platform-specific providers, permission checks, measurements and tested rollback. The current transition actions are plans only: every result reports `execution_performed=false` and `system_settings_changed=false`.
 
 OPlague supplies the reversible Windows power-plan and NVIDIA telemetry adapter. Pytyliki supplies read-only host measurements. Reaper can validate declarative scheduling plans. VentuSample supplies a bounded audio-workload profile. DuckOS remains the orchestrator and source of the 66-rule catalog.
+
+## Reaper system policy
+
+The Reaper-native system contract is [\`duckos/gaming/session.rpr\`](../duckos/gaming/session.rpr). It connects trusted session identity to task-class admission, foreground/background ranking, frame-budget calculations, notification quieting and consent/snapshot gates for reversible profiles. Its conformance tests run in the existing tree-walk and VM workflow. This is policy execution only: it does not switch contexts, program devices or mutate system settings.
 
 ## API
 

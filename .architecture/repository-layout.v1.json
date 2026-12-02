@@ -494,6 +494,26 @@
       "state": "present",
       "required": true,
       "purpose": "Pinned protocol declaration with upstream 0BSD attribution."
+    },
+    {
+      "id": "reaper.gaming-session-policy",
+      "path": "duckos/gaming/session.rpr",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Reaper reference policy for trusted game-session identity, task admission, frame budgets, quiet notifications and reversible profile gates."
+    },
+    {
+      "id": "docs.gaming-system-architecture",
+      "path": "docs/DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md",
+      "kind": "file",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "Gaming system architecture, ownership boundaries, measurable goals and native implementation gates."
     }
   ],
   "planned_subsystems": [
