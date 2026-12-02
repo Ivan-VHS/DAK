@@ -791,7 +791,7 @@
         const tags = project.tags.map(function (tag) { return '<span class="tag">' + safeText(tag) + '</span>'; }).join("");
         return '<article class="project-card" data-id="' + safeText(project.id) + '" data-category="' + safeText(project.category) + '">' +
           '<div class="project-visual"><img src="' + safeText(project.image) + '" alt="" loading="lazy" decoding="async">' +
-          '<span class="project-index">' + safeText(project.number) + ' / 05</span><div class="project-visual-name"><strong>' + safeText(project.name) + '</strong><span>' + safeText(item.role) + '</span></div></div>' +
+          '<span class="project-index">' + safeText(project.number) + ' / 06</span><div class="project-visual-name"><strong>' + safeText(project.name) + '</strong><span>' + safeText(item.role) + '</span></div></div>' +
           '<div class="project-body"><div class="project-meta"><span class="project-role">' + safeText(item.role) + '</span><span class="status">' + safeText(item.status) + '</span></div>' +
           '<h3>' + safeText(project.name) + '</h3><p class="project-desc">' + safeText(item.desc) + '</p><div class="project-tags">' + tags + '</div>' +
           '<div class="project-actions"><a href="' + safeText(project.repo) + '" target="_blank" rel="noopener noreferrer">' + safeText(language === "uk" ? "Відкрити GitHub" : language === "ru" ? "Открыть GitHub" : language === "zh" ? "打开 GitHub" : "Explore repository") + ' <span aria-hidden="true">↗</span></a>' +
