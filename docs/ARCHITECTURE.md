@@ -1,84 +1,91 @@
 # DuckOS architecture
 
-## Current baseline
+## Product boundary
 
-~~~text
-┌─────────────────────────────────────────────────────────────┐
-│ DuckOS Desktop Shell                                        │
-│ windows · dock · search · quick settings · notifications    │
-├─────────────────────────────────────────────────────────────┤
-│ DuckOS Session / App Launcher                               │
-│ app manifests · command dispatch · user preferences         │
-├─────────────────────────────────────────────────────────────┤
-│ DuckOS Core Services (user space)                            │
-│ Cockos · Kavun · Ka-bon · Gloverty · Po · Illidia · Unify    │
-├───────────────────────────┬─────────────────────────────────┤
-│ DuckOS Tools               │ Ivan-VHS Federation             │
-│ procfs · mmap · filesystem │ Pytyliki · Reaper · OPlague     │
-│ diagnostics · safe writes │ VentuSample                     │
-├───────────────────────────┴─────────────────────────────────┤
-│ Host operating system: Linux first; Windows UI preview       │
-├─────────────────────────────────────────────────────────────┤
-│ Hardware: CPU · memory · storage · network · audio · GPU     │
-└─────────────────────────────────────────────────────────────┘
-~~~
+DuckOS is a Reaper-first operating-system implementation. Reaper owns the source-language semantics and system policy. Native platform code is a narrow, auditable boundary for operations that require privilege or architecture-specific instructions.
 
-## Target layers
+The first milestone is a contract kernel: real Reaper code defines and tests startup ordering, resource limits, scheduling decisions, trust policy and data-flow behavior that a later native backend must preserve.
 
-| Layer | Responsibility | Status |
+## Layer model
+
+| Layer | Responsibility | Current state |
 |---|---|---|
-| UEFI bootloader | Validate image metadata, load kernel/initramfs, pass memory map and firmware tables | planned |
-| Kernel substrate | x86_64 entry, GDT/IDT, exceptions, physical/virtual memory, allocator, timers, interrupt controller | planned |
-| Driver ABI | Versioned C ABI, capability-gated handles, bounded buffers and explicit ownership | planned |
-| Initramfs | Minimal immutable root and verified bootstrap services | planned |
-| Userspace | Processes, IPC, VFS, file descriptors and service supervision | planned |
-| Display | Framebuffer fallback and input path | planned |
-| Wayland compositor | Unprivileged surfaces, input routing and damage tracking | planned |
-| GPU acceleration | Explicit backend discovery, capability negotiation, shader pipeline and software fallback | planned |
-| Package manager | Signed metadata, content hashes, dependency graph and transactional rollback | planned |
-| AI-agent sandbox | Separate process, syscall/capability allowlist, resource quotas and audit log | planned |
-| Installer/live ISO | Reproducible image, boot menu and safe disk-target confirmation | planned |
+| Reaper language core | system policy, service logic, deterministic decisions | executable on reference runtime |
+| Boot contract | ordered startup phases and recovery transitions | implemented as Reaper contract |
+| Memory contract | range validation, 64-byte arenas, frame reset and SoA sizing | implemented as Reaper contract; not a physical allocator |
+| Scheduler policy | stable priority/deadline choice and least-loaded worker selection | implemented as Reaper contract; no context switch or work stealing |
+| IPC and UDB bus | bounded queues, byte accounting and explicit backpressure | implemented as Reaper contract; no shared-page mapping |
+| Capability and trust layer | explicit grants, attenuation, validation and quarantine | implemented as Reaper contract; kernel enforcement pending |
+| DuckDriver boundary | driver ABI, package metadata and resource-conflict policy | descriptor policy implemented; signature verifier and device discovery pending |
+| Service supervisor | finite restart budget | policy implemented; process manager pending |
+| Semantic store | graph-reference checks, journal sequence and deterministic LWW register | contract implemented; BLAKE3 and persistent CRDT graph pending |
+| Three media | choose CPU, accelerator or node-mesh policy | deterministic selector implemented; execution backends pending |
+| Telemetry | bounded samples and threshold-based alerts | sample policy implemented; sensor collection pending |
+| Desktop | Tri-Color Duck palette, reduced-motion and frame-budget policy | design policy implemented; compositor/renderer pending |
 
-## Kernel and ABI principles
+## Startup contract
 
-Early boot and privileged paths must be freestanding: explicit target triple, linker script, startup objects and minimal runtime. They must not depend on Python, a hosted standard library or a managed application runtime.
+The required sequence is:
 
-Driver ABI requirements:
-- version negotiation and stable integer-width types;
-- caller-owned buffers and explicit lengths;
-- documented object lifetime and ownership;
-- explicit error codes;
-- capability checks before privileged operations;
-- no implicit loading of untrusted modules.
+`reset → firmware → memory → interrupts → scheduler → ipc → drivers → services → desktop`
 
-A device snapshot, INF record or package hash is evidence, not permission to load a driver.
+An out-of-order transition is rejected. A failed phase enters recovery policy instead of being silently treated as successful. This is a validation contract; it does not yet execute UEFI or initialise physical hardware.
 
-## Graphics
+## Memory habitats and SoA
 
-Start with a QEMU-tested framebuffer console. Add input and IPC before a compositor. Hardware acceleration is an optional backend with a truthful capability report and software fallback; never assume a GPU/API is present.
+The memory contract uses an exclusive upper bound and validates ranges before a future native allocator may touch memory. The arena model stores:
 
-Каталог native/services — отдельный Python user-space слой: управление связями PipeWire, планировщик геометрии окон, маршрутизатор аккордов ввода, семантические темы, реестр команд, контрольные точки сессии и общий event/config hub. Он не загружается в freestanding kernel; адаптеры для Wayland seat/compositor и аутентифицированного IPC остаются следующим шагом.
+`[base, cursor, limit, generation]`
 
-## Следующий архитектурный шаг
+A new frame or event transaction reserves aligned spans and resets the cursor as one state transition. The current policy uses a 64-byte alignment boundary, matching the source specification's cache-line target. SoA layout computes padding to a supplied lane width and checks the resulting byte budget.
 
-The package manager should verify immutable metadata and signatures, solve dependencies and activate updates transactionally. Beelzebul scans source at development time; it does not provide secure boot, memory protection, runtime isolation or driver signature enforcement.
+These are arithmetic and lifecycle contracts, not physical page allocation. Page tables, MMIO mapping, DMA pinning, NUMA allocation, static ownership analysis, FBIP reuse and actual reclamation remain native-backend work.
 
-## Integration contracts
+## Scheduling, flock and flow control
 
-- Pytyliki may provide opt-in processor evidence through `pytyliki.c-abi.v1`; it does not schedule kernel tasks or write processor registers.
-- OPlague may provide read-only snapshots through `oplage.device-snapshot.v1`; candidate matching is not driver approval.
-- Reaper can later provide build/configuration tooling, but its current Python runtime and partial C17 track are not a freestanding compiler.
-- VentuSample remains an offline audio specialist, not the system audio driver.
+Tasks use `[id, priority, deadline, state]`. The policy chooses the highest-priority runnable task and uses the earliest deadline as a deterministic tie-breaker. A separate flock selector chooses the least-loaded eligible worker by comparing load/capacity ratios without floating-point division. Neither function starts a thread, preempts a task or steals a live stack.
 
-## Boot milestones
+IPC queues have a caller-supplied capacity. A full queue returns `backpressure` and leaves state unchanged. The UDB byte-stream contract accounts capacity, occupied bytes, producer/consumer sequence and a high watermark. It models admission and release only; there is no shared-memory mapping or zero-copy transfer yet.
 
-1. Cross-toolchain and QEMU smoke image.
-2. UEFI entry and serial output.
-3. Exceptions, interrupt handling and physical memory map.
-4. Allocator, paging and timer tests.
-5. Initramfs parser and first userspace process.
-6. IPC, VFS and deterministic service lifecycle.
-7. Display/input, then compositor.
-8. Package transactions, isolation and installer media.
+## Security and DuckDriver
 
-Promote a milestone only after code, tests and emulator evidence exist.
+A capability is an explicit string token in the current reference contract. Child grants must be a subset of the parent's grants. External input moves from `untrusted` to `validated` only after an explicit successful validation result; a failed check moves it to `quarantined`. Even validated data still needs the requested capability.
+
+DuckDriver device descriptors record a device identity, bus, resource range, IRQ and IRQ sharing policy. The orchestrator rejects overlapping resource ranges and conflicting exclusive IRQ assignments. Driver packages are approved only when metadata matches the device bus, target architecture, ABI and granted capabilities.
+
+**Signature boundary:** the current package record contains a boolean supplied by the caller to represent a signature-verification result. DuckOS does not yet perform cryptographic verification, scan PCI/USB/ACPI, parse platform driver packages, load modules or modify the host driver store.
+
+## Semantic storage and deterministic merge
+
+A graph node is represented as `[content_hash, payload_kind, dependencies]`. The module validates that the new hash is not already present and that dependencies reference known nodes. Event records use monotonically increasing sequence numbers.
+
+The CRDT module currently implements one narrowly defined operation: a last-writer-wins register ordered by Lamport clock, actor ID and deterministic textual tie-break. It is not a complete CRDT hypergraph, and it does not provide durable storage, structural sharing, BLAKE3 hashing or general multi-user synchronization.
+
+## Three execution media and telemetry
+
+- **Land / CPU:** predictable scalar and branch-heavy work.
+- **Water / accelerator:** large, dense batches when an accelerator is available.
+- **Sky / node mesh:** only when a remote worker is explicitly available.
+
+The selector is policy only. It does not submit GPU work, serialize a graph, open a socket or migrate an executing task. Telemetry validates externally supplied samples, keeps a bounded history and classifies values against caller-supplied warning/critical thresholds. It does not read thermal, power, DPC/ISR or device sensors.
+
+## Tri-Color Duck desktop contract
+
+The UI policy uses the source's 65/25/10 balance: porcelain surface, cobalt navigation and vermilion alerts. Reduced-motion preference overrides animation. A frame-time classifier reports whether a supplied frame duration meets its budget (16 ms by default in the integration tests).
+
+This is not a window manager, Wayland compositor, Vulkan renderer or 240-FPS guarantee. Rendering, input handling, font shaping and accessibility integration require native desktop modules.
+
+## Native bring-up gates
+
+1. Reaper freestanding target specification and stable calling convention.
+2. Native code generation for the required Reaper subset.
+3. UEFI application and serial-console boot target.
+4. Page allocator, interrupt descriptors and timer source.
+5. Context-switching scheduler and process address spaces.
+6. Capability-enforced IPC, shared-page transport and driver isolation.
+7. Device enumeration, signature verification and verified package store.
+8. Persistent semantic graph and crash-safe event journal.
+9. Graphics backend and compositor.
+10. Reproducible installer and bootable image.
+
+Each gate needs a conformance suite and target hardware or emulator evidence. Do not skip a gate by relabelling a reference-runtime test as a hardware test.
