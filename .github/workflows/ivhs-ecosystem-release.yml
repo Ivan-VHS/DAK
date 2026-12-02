@@ -51,6 +51,7 @@ jobs:
       - name: Compile and validate governance inputs
         run: |
           python -m py_compile tools/ivhs_release_orchestrator.py
+          python -m unittest discover -s tests -p 'test_ivhs_release_smoke.py' -v
           python tools/ivhs_release_orchestrator.py validate-migrations
       - name: Select audit or release mode
         shell: bash
