@@ -7,37 +7,57 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 option(DUCKOS_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
-add_library(duckos_boot_contract STATIC
-    foundation/boot_info.c
-    foundation/boot_info.h
-    foundation/frame_allocator.c
-    foundation/frame_allocator.h
+add_library(duckos_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
+)
+target_include_directories(duckos_kernel_invariants
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+
+add_library(duckos_x86_64_descriptor_contract STATIC
     foundation/idt.c
     foundation/idt.h
     foundation/gdt_descriptor.c
     foundation/gdt_descriptor.h
 )
+target_include_directories(duckos_x86_64_descriptor_contract
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+
+add_library(duckos_boot_contract STATIC
+    foundation/boot_info.c
+    foundation/boot_info.h
+    foundation/frame_allocator.c
+    foundation/frame_allocator.h
+)
 target_include_directories(duckos_boot_contract
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
+target_link_libraries(duckos_boot_contract
+    PUBLIC duckos_kernel_invariants duckos_x86_64_descriptor_contract
+)
 
-if(MSVC)
-    target_compile_options(duckos_boot_contract PRIVATE /W4 /sdl)
-else()
-    target_compile_options(duckos_boot_contract PRIVATE -Wall -Wextra -Wpedantic)
-endif()
+foreach(target duckos_boot_contract duckos_kernel_invariants duckos_x86_64_descriptor_contract)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+endforeach()
 
 if(DUCKOS_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(duckos_boot_contract PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(duckos_boot_contract PUBLIC -fsanitize=address,undefined)
+        foreach(target duckos_boot_contract duckos_kernel_invariants duckos_x86_64_descriptor_contract)
+            target_compile_options(${target} PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
+            target_link_options(${target} PUBLIC -fsanitize=address,undefined)
+        endforeach()
     else()
         message(FATAL_ERROR "DUCKOS_ENABLE_SANITIZERS requires GCC or Clang")
     endif()
 endif()
+
 
 include(CTest)
 if(BUILD_TESTING)
