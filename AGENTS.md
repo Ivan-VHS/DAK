@@ -54,3 +54,12 @@ The goal is not maximum code volume. The goal is a boot path and system whose be
 ## Architectural naming
 
 Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code and repository structure. For every candidate rename, record the A/B/C alternatives, selected name, rationale, compatibility impact and verification. Preserve established language conventions, public contracts and repository-specific boundaries; do not rename for decoration.
+
+
+## ASCII-first custom language input
+
+- All first-party DSL syntax, custom identifiers and keywords intended for manual typing must use ASCII words and ordinary keyboard punctuation.
+- Use lower-case English keywords and identifiers matching [A-Za-z_][A-Za-z0-9_]*.
+- Do not require Unicode math glyphs, Greek/Cyrillic identifiers, typographic arrows, emoji, decorative punctuation or case-only keyword distinctions.
+- Keep UTF-8 in documentation, comments, strings and localized UI labels; do not rewrite standard C/C++/Rust language syntax.
+- Update parsers, schemas, formatters, editors, conformance fixtures and consumers together when a syntax version changes.

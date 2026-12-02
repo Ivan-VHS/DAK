@@ -230,3 +230,19 @@ The bootstrap chain is explicit:
 6. image assembly, provenance recording and QEMU BIOS/UEFI verification.
 
 Self-hosting is not complete merely because a compiler is written in Reaper. It requires reproducible stage-0/stage-1 builds, matching semantic behavior, conformance parity, dependency closure and a documented recovery path if the bootstrap compiler fails.
+
+
+## ASCII-first source input profile
+
+All first-party language and DSL source intended for manual entry in DAK uses one keyboard-first ASCII surface. This applies to Reaper source, Pytyliki DSL/record syntax, proposed Ventu source and security policy fixtures.
+
+- Keywords are lower-case English ASCII words.
+- Identifiers match [A-Za-z_][A-Za-z0-9_]*.
+- Operators use ordinary ASCII characters and conventional spellings: ->, ==, !=, <=, >=, +, -, *, /, %, && and || where the grammar defines them.
+- Prefer named operations such as compose(a, b), tensor_product(a, b) and direct_sum(a, b) instead of requiring mathematical glyphs.
+- Do not require Greek letters, Cyrillic identifiers, Unicode arrows, combining marks, emoji, decorative sigils, punctuation suffixes or case-only distinctions.
+- UTF-8 remains allowed in strings, comments, documentation, localized UI text and rendered mathematical notation.
+
+This input rule does not rewrite C11, C++20, Rust or other standard implementation languages. Their established grammars remain intact. It governs custom language surfaces, examples and DSL input. A syntax profile change must update its parser, schema, IDE highlighting, formatter, fixtures, bridges and downstream admission policy together.
+
+The DAK Iron metadata admission policy now accepts only `pytyliki.iron-syntax-ast.v2` version `2.0.0`. It remains metadata-only and never grants execution or hardware capabilities.
