@@ -362,5 +362,69 @@
       "interface": "pytyliki.k3.result.v1",
       "auto_execute": false
     }
+  ],
+  "native_host_apps": [
+    {
+      "id": "hardware-monitor",
+      "name": "Hardware Monitor",
+      "category": "System",
+      "description": "Live Windows DXGI/PDH GPU and NPU telemetry; missing sensors remain unknown.",
+      "maturity": "native_host_backend_v1"
+    },
+    {
+      "id": "driver-manager",
+      "name": "Driver & Device Manager",
+      "category": "System",
+      "description": "Read-only device inventory plus explicitly confirmed enable/disable for a narrow safe device-class allowlist; no driver-package installation.",
+      "maturity": "native_host_backend_v1"
+    },
+    {
+      "id": "gamepad-hardware",
+      "name": "Gamepad Hardware",
+      "category": "Input",
+      "description": "Live XInput and DirectInput state with opt-in XInput vibration.",
+      "maturity": "native_host_backend_v1"
+    },
+    {
+      "id": "audio-routing",
+      "name": "Audio Routing",
+      "category": "Audio",
+      "description": "Enumerate active Windows render endpoints and route DAK-owned PCM streams through WASAPI without changing the system default.",
+      "maturity": "native_host_backend_v1"
+    },
+    {
+      "id": "ai-inference",
+      "name": "Local AI Inference",
+      "category": "AI",
+      "description": "Run local ONNX models on CPU, optional DirectML, or a user-approved ONNX Runtime plugin execution provider.",
+      "maturity": "optional_runtime_native_backend_v1"
+    }
+  ],
+  "native_host_services": [
+    {
+      "id": "gpu-npu-observability",
+      "maturity": "implemented_native_windows",
+      "scope": "DXGI process video-memory budget plus PDH GPU/NPU engine counters; unavailable sensors remain unknown; host telemetry only"
+    },
+    {
+      "id": "driver-device-control",
+      "maturity": "implemented_native_windows",
+      "scope": "SetupAPI/Configuration Manager inventory for a small allowlist and confirmed elevated enable/disable; no package install, update or removal"
+    },
+    {
+      "id": "gamepad-provider",
+      "maturity": "implemented_native_windows",
+      "scope": "XInput and DirectInput 8 controller state with hotplug refresh; vibration limited to confirmed XInput commands"
+    },
+    {
+      "id": "audio-endpoint-routing",
+      "maturity": "implemented_native_windows",
+      "scope": "MMDevice endpoint discovery and per-DAK-stream WASAPI PCM routing; system default and other applications are not changed"
+    },
+    {
+      "id": "local-ai-inference",
+      "maturity": "optional_native_runtime",
+      "scope": "ONNX Runtime CPU session by optional SDK; optional DirectML and ORT 1.22+ plugin EP selection for GPU/NPU with explicit trust prompt and CPU fallback"
+    }
   ]
 }

@@ -33,6 +33,7 @@ DAK is an experimental Reaper-first operating-system project. Its current work i
 - Reaper provides a reference policy-contract track, including 40 Core Subsystem MVP contracts. Native kernel enforcement remains pending.
 - DAK now has a native C11 Capability Ledger v1: generation-bound resource grants, attenuating delegation, escrowed quotas, replay-safe reservations, subtree revocation and epoch invalidation. It has its own strict CMake/CTest and sanitizer workflow; process/syscall/driver integration remains pending.
 - DAK has a Qt 6 Widgets host-native desktop application with host-managed windows and a local app catalogue. It is not launched by the Stage 1 kernel.
+- The native `desktop-native/` target adds Windows DXGI/PDH GPU telemetry, bounded SetupAPI device controls, XInput/DirectInput controllers, WASAPI audio routing and optional ONNX CPU/DirectML/vendor-provider inference. These adapters execute in the host application, not in the Stage 1 kernel.
 - desktop/demo/index.html remains available as a browser reference preview. It is not a native compositor or the kernel desktop.
 
 ## DAK Desktop
@@ -40,7 +41,7 @@ DAK is an experimental Reaper-first operating-system project. Its current work i
 - The Qt 6 host-native shell opens separate top-level windows managed by the host OS; it is not the DAK kernel compositor.
 - Reaper desktop policies validate window actions, geometry, density profiles and versioned session snapshots.
 - The [interactive HTML demo](desktop/demo/index.html) runs locally; resource and device values are illustrative demo data.
-- Architecture and engineering direction: **Ivan-VHS**. See [DAK Desktop](docs/DAK_DESKTOP.md).
+- Architecture and engineering direction: **Ivan-VHS**. See [DAK Desktop](docs/DAK_DESKTOP.md) · [Host hardware services](docs/DAK_HOST_HARDWARE_V1.md) · [DABI64 desktop contract](docs/DABI64_DESKTOP_HOST_V1.md).
 
 ## Contents
 

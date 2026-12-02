@@ -16,7 +16,13 @@ extern "C" {
 #define DUCKOS_DESKTOP_CAP_SESSION_CONTROL    (UINT64_C(1)<<5)
 #define DUCKOS_DESKTOP_CAP_NOTIFICATION_POST  (UINT64_C(1)<<6)
 #define DUCKOS_DESKTOP_CAP_THEME_CONTROL      (UINT64_C(1)<<7)
-#define DUCKOS_DESKTOP_CAP_KNOWN_MASK         ((UINT64_C(1)<<8)-UINT64_C(1))
+#define DUCKOS_DESKTOP_CAP_GPU_TELEMETRY_READ (UINT64_C(1)<<8)
+#define DUCKOS_DESKTOP_CAP_DRIVER_INSPECT     (UINT64_C(1)<<9)
+#define DUCKOS_DESKTOP_CAP_DRIVER_CONTROL     (UINT64_C(1)<<10)
+#define DUCKOS_DESKTOP_CAP_GAMEPAD_RUMBLE     (UINT64_C(1)<<11)
+#define DUCKOS_DESKTOP_CAP_AUDIO_ROUTE        (UINT64_C(1)<<12)
+#define DUCKOS_DESKTOP_CAP_AI_INFERENCE       (UINT64_C(1)<<13)
+#define DUCKOS_DESKTOP_CAP_KNOWN_MASK         ((UINT64_C(1)<<14)-UINT64_C(1))
 typedef struct {
  uint64_t process_id; uint32_t process_generation; uint64_t session_id;
  uint32_t role_flags; uint32_t reserved; uint64_t authority_rights;

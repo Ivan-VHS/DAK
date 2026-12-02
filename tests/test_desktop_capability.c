@@ -58,4 +58,20 @@ static void test_expired_grants_are_reclaimed(void){
  assert(duckos_desktop_broker_authorize(&b,2u,token,
   DUCKOS_DESKTOP_CAP_WINDOW_CONTROL,0u,0u,202u)==DUCKOS_DESKTOP_BROKER_OK);
 }
-int main(void){test_lifecycle();test_scope_and_issuer();test_expired_grants_are_reclaimed();puts("DuckOS desktop broker tests passed");return 0;}
+static void test_hardware_capability_scope(void){
+ Fake f={0};duckos_desktop_capability_broker b;uint64_t token=0u;setup(&f);
+ assert(duckos_desktop_broker_init(&b,lookup,&f)==DUCKOS_DESKTOP_BROKER_OK);
+ const uint64_t read_rights=DUCKOS_DESKTOP_CAP_GPU_TELEMETRY_READ|DUCKOS_DESKTOP_CAP_DRIVER_INSPECT;
+ const uint64_t output_rights=DUCKOS_DESKTOP_CAP_GAMEPAD_RUMBLE|DUCKOS_DESKTOP_CAP_AUDIO_ROUTE|DUCKOS_DESKTOP_CAP_AI_INFERENCE;
+ const uint64_t admin_rights=DUCKOS_DESKTOP_CAP_DRIVER_CONTROL;
+ assert(duckos_desktop_broker_issue(&b,1u,2u,read_rights,0u,0u,100u,500u,&token)==DUCKOS_DESKTOP_BROKER_OK);
+ assert(duckos_desktop_broker_authorize(&b,2u,token,DUCKOS_DESKTOP_CAP_GPU_TELEMETRY_READ,0u,0u,101u)==DUCKOS_DESKTOP_BROKER_OK);
+ assert(duckos_desktop_broker_authorize(&b,2u,token,DUCKOS_DESKTOP_CAP_DRIVER_CONTROL,0u,0u,101u)==DUCKOS_DESKTOP_BROKER_ACCESS_DENIED);
+ assert(duckos_desktop_broker_issue(&b,1u,2u,output_rights,0u,0u,100u,500u,&token)==DUCKOS_DESKTOP_BROKER_OK);
+ assert(duckos_desktop_broker_authorize(&b,2u,token,DUCKOS_DESKTOP_CAP_GAMEPAD_RUMBLE,0u,0u,101u)==DUCKOS_DESKTOP_BROKER_OK);
+ assert(duckos_desktop_broker_authorize(&b,2u,token,DUCKOS_DESKTOP_CAP_DRIVER_CONTROL,0u,0u,101u)==DUCKOS_DESKTOP_BROKER_ACCESS_DENIED);
+ assert(duckos_desktop_broker_issue(&b,1u,2u,admin_rights,0u,0u,100u,500u,&token)==DUCKOS_DESKTOP_BROKER_OK);
+ assert(duckos_desktop_broker_authorize(&b,2u,token,DUCKOS_DESKTOP_CAP_DRIVER_CONTROL,0u,0u,101u)==DUCKOS_DESKTOP_BROKER_OK);
+ assert(duckos_desktop_broker_issue(&b,1u,2u,UINT64_C(1)<<40u,0u,0u,100u,500u,&token)==DUCKOS_DESKTOP_BROKER_INVALID_ARGUMENT);
+}
+int main(void){test_lifecycle();test_scope_and_issuer();test_expired_grants_are_reclaimed();test_hardware_capability_scope();puts("DuckOS desktop broker tests passed");return 0;}

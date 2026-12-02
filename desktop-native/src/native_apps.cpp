@@ -1,5 +1,6 @@
 #include <QAbstractItemView>
 #include "native_apps.hpp"
+#include "native_hardware_panels.hpp"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -89,6 +90,23 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         dialog->show();
     } else if (action == QStringLiteral("rhythm-profile")) {
         showRhythmProfile(parent);
+    } else if (action == QStringLiteral("hardware-monitor")
+        || action == QStringLiteral("driver-manager")
+        || action == QStringLiteral("gamepad-hardware")
+        || action == QStringLiteral("audio-routing")
+        || action == QStringLiteral("ai-inference")) {
+        auto *dialog = makeDialog(appName, parent);
+        dialog->resize(980, 680);
+        auto *layout = new QVBoxLayout(dialog);
+        QWidget *panel = createNativeHardwarePanel(action, dialog);
+        if (panel == nullptr) {
+            dialog->deleteLater();
+            QMessageBox::warning(parent, appName,
+                QStringLiteral("The native hardware panel could not be created."));
+            return;
+        }
+        layout->addWidget(panel);
+        dialog->show();
     } else {
         QMessageBox::information(parent, appName,
             QStringLiteral("%1 is present in the historical application catalogue, but its native application service has not been ported yet.\n\nThe native shell does not open a browser or pretend a prototype is a finished application.").arg(appName));

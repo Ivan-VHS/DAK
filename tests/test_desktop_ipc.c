@@ -71,6 +71,10 @@ static void test_rejection_and_close(void) {
  n=request(frame,sizeof(frame),REAPER_SYSTEM_WINDOW_CREATE,1U,3U,"bad");
  memcpy(&header,frame,sizeof(header)); header.flags=1U; memcpy(frame,&header,sizeof(header));
  assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_MALFORMED_FRAME);
+ n=request(frame,sizeof(frame),REAPER_SYSTEM_GPU_TELEMETRY_QUERY,1U,4U,"");
+ assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_OK);
+ assert(duckos_desktop_ipc_receive(&e,&peer,out,sizeof(out),&m,&meta)==DUCKOS_DESKTOP_IPC_OK);
+ assert(meta.operation==(uint16_t)REAPER_SYSTEM_GPU_TELEMETRY_QUERY);
  assert(duckos_desktop_ipc_endpoint_close(&e,&peer)==DUCKOS_DESKTOP_IPC_IDENTITY_MISMATCH);
  assert(duckos_desktop_ipc_endpoint_close(&e,&owner)==DUCKOS_DESKTOP_IPC_OK);
  assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_CLOSED);

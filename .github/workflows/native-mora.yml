@@ -1,23 +1,32 @@
-name: DAK native desktop
+name: DAK native hardware and desktop
 
 on:
   pull_request:
     branches: [main]
     paths:
-      - "CMakeLists.txt"
-      - "mora/**"
-      - "desktop/**"
-      - "dakos/ui/**"
-      - "contract_tests.rpr"
+      - "desktop-native/**"
+      - "mora/apps.json"
+      - "projects/reaper/include/reaper/system.h"
+      - "projects/reaper/src/system.c"
+      - "projects/reaper/src/dabi64_desktop.c"
+      - "foundation/desktop_ipc.*"
+      - "foundation/desktop_capability.*"
+      - "tests/test_desktop_capability.c"
+      - "tests/test_desktop_ipc.c"
+      - "projects/reaper/tests/test_dabi64_desktop.c"
+      - "projects/reaper/docs/DABI64_DESKTOP_HOST_V1.md"
+      - "docs/DAK_HOST_HARDWARE_V1.md"
+      - "docs/DABI64_DESKTOP_HOST_V1.md"
       - ".github/workflows/native-mora.yml"
   push:
     branches: [main, "feat/**"]
     paths:
-      - "CMakeLists.txt"
-      - "mora/**"
-      - "desktop/**"
-      - "dakos/ui/**"
-      - "contract_tests.rpr"
+      - "desktop-native/**"
+      - "mora/apps.json"
+      - "projects/reaper/include/reaper/system.h"
+      - "projects/reaper/src/system.c"
+      - "projects/reaper/src/dabi64_desktop.c"
+      - "foundation/desktop_ipc.*"
       - ".github/workflows/native-mora.yml"
   workflow_dispatch:
 
@@ -25,26 +34,72 @@ permissions:
   contents: read
 
 jobs:
-  native-mora:
-    name: Qt 6 host-native shell
+  native-linux:
+    name: Qt 6 native host desktop (Linux)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Install Qt 6 Widgets
+      - name: Install Qt and build tools
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y cmake ninja-build qt6-base-dev qt6-base-dev-tools qt6-qpa-plugins
+      - name: Install ONNX Runtime CPU C++ SDK
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y cmake ninja-build qt6-base-dev qt6-qpa-plugins
+          version=1.24.4
+          package="$RUNNER_TEMP/onnxruntime-cpu.zip"
+          root="$RUNNER_TEMP/onnxruntime-cpu"
+          curl --fail --location "https://www.nuget.org/api/v2/package/Microsoft.ML.OnnxRuntime/$version" --output "$package"
+          mkdir -p "$root"
+          unzip -q "$package" -d "$root"
+          test -f "$root/build/native/include/onnxruntime_cxx_api.h"
+          test -f "$root/runtimes/linux-x64/native/libonnxruntime.so"
+          echo "ORT_ROOT=$root" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$root/runtimes/linux-x64/native:$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
       - name: Configure
-        run: >-
-          cmake -S . -B build/native-mora -G Ninja
-          -DCMAKE_BUILD_TYPE=Release
-          -DBUILD_TESTING=ON
-          -DDAK_BUILD_NATIVE_MORA=ON
+        run: cmake -S desktop-native -B build/native-desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_ENABLE_ONNXRUNTIME=ON -DONNXRUNTIME_ROOT=${{ env.ORT_ROOT }}
       - name: Build
-        run: cmake --build build/native-mora --target dak_mora_native --parallel 2
-      - name: Native window and navigation smoke test
+        run: cmake --build build/native-desktop --parallel 2
+      - name: Run native contracts and offscreen desktop smoke test
         env:
           QT_QPA_PLATFORM: offscreen
-        run: ctest --test-dir build/native-mora --output-on-failure -R dak-mora-native-smoke
+        run: ctest --test-dir build/native-desktop --output-on-failure
+
+  native-windows:
+    name: Qt 6 native host desktop (Windows x64)
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          cache: true
+      - name: Install ONNX Runtime DirectML C++ SDK
+        shell: pwsh
+        run: |
+          $version = '1.24.4'
+          $package = Join-Path $env:RUNNER_TEMP 'onnxruntime-directml.zip'
+          $root = Join-Path $env:RUNNER_TEMP 'onnxruntime-directml'
+          Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.ML.OnnxRuntime.DirectML/$version" -OutFile $package
+          Expand-Archive -LiteralPath $package -DestinationPath $root -Force
+          $include = Join-Path $root 'build/native/include/onnxruntime_cxx_api.h'
+          $library = Join-Path $root 'runtimes/win-x64/native/onnxruntime.lib'
+          $runtime = Join-Path $root 'runtimes/win-x64/native/onnxruntime.dll'
+          $dmlHeader = Join-Path $root 'build/native/include/onnxruntime/core/providers/dml/dml_provider_factory.h'
+          if (!(Test-Path $include) -or !(Test-Path $library) -or !(Test-Path $runtime) -or !(Test-Path $dmlHeader)) { throw 'DirectML NuGet package is missing a required native SDK file.' }
+          "ORT_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ORT_DLL=$runtime" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ORT_PROVIDER_DIR=$(Join-Path $root 'runtimes/win-x64/native')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Configure
+        run: cmake -S desktop-native -B build/native-desktop -A x64 -DBUILD_TESTING=ON -DDAK_ENABLE_ONNXRUNTIME=ON -DDAK_ENABLE_ONNXRUNTIME_DML=ON -DDAK_ENABLE_ORT_PLUGIN_EP=ON -DONNXRUNTIME_ROOT=${{ env.ORT_ROOT }} -DONNXRUNTIME_DLL=${{ env.ORT_DLL }} -DONNXRUNTIME_PROVIDER_DIR=${{ env.ORT_PROVIDER_DIR }}
+      - name: Build
+        run: cmake --build build/native-desktop --config Release --parallel 2
+      - name: Run hardware adapters, DABI64 contracts and desktop smoke test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build/native-desktop -C Release --output-on-failure

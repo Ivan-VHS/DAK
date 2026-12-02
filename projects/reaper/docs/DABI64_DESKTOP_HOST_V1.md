@@ -78,3 +78,24 @@ They do not authenticate callers, validate handle ownership, deliver IPC, dispat
 6. Shell service consumes launcher/catalogue and settings APIs without executing arbitrary manifest command strings.
 
 The current DuckOS stage-1 kernel still halts after firmware/memory handoff. None of these kernel gates should be marked complete until source, tests and QEMU or hardware evidence exist.
+
+## Host hardware service vocabulary
+
+System Runtime v1 now registers capability-gated identifiers for GPU telemetry, controller enumeration and vibration, safe driver-device inventory/state, audio endpoint/stream routing, and local AI model inspection/inference. These are versioned operation IDs with least-authority capability prechecks.
+
+These operation IDs are understood by the DABI64 frame validator and the host-side IPC queue. A native host adapter currently executes Windows-specific services. The current kernel still has no user-mode process/address-space ABI or kernel desktop endpoint, so the operation catalogue is not a kernel-owned desktop implementation.
+## Capability mapping
+
+The native shell's Windows operator-confirmation dialogs are separate from the authorization contract. The future DABI64 transport must authenticate the peer, resolve its capability handles in the desktop broker, then translate the granted operation rights into Reaper System Runtime capability bits. Read-only discovery never implies device mutation.
+
+| Operation | Desktop broker grant | Reaper System Runtime capability |
+|---|---|---|
+| GPU/NPU telemetry | `DUCKOS_DESKTOP_CAP_GPU_TELEMETRY_READ` | `REAPER_SYSTEM_CAP_DESKTOP_GPU` |
+| Driver/device inventory | `DUCKOS_DESKTOP_CAP_DRIVER_INSPECT` | `REAPER_SYSTEM_CAP_DESKTOP_DRIVER_INSPECT` |
+| Driver/device enable or disable | `DUCKOS_DESKTOP_CAP_DRIVER_CONTROL` | `REAPER_SYSTEM_CAP_DESKTOP_DRIVER_ADMIN` |
+| Gamepad enumeration | `DUCKOS_DESKTOP_CAP_INPUT_READ` | `REAPER_SYSTEM_CAP_DESKTOP_INPUT` |
+| Controller vibration | `DUCKOS_DESKTOP_CAP_GAMEPAD_RUMBLE` | `REAPER_SYSTEM_CAP_DESKTOP_GAMEPAD_RUMBLE` |
+| Audio endpoints and DAK-owned PCM routing | `DUCKOS_DESKTOP_CAP_AUDIO_ROUTE` | `REAPER_SYSTEM_CAP_DESKTOP_AUDIO_OUTPUT` |
+| Local AI model inspection and inference | `DUCKOS_DESKTOP_CAP_AI_INFERENCE` | `REAPER_SYSTEM_CAP_DESKTOP_AI_INFERENCE` |
+
+Broker grants are scoped to process ID, process generation, session, expiry, and optional resource generation. A broker grant is not supplied by an untrusted DABI64 payload; peer identity and grant resolution must come from the kernel-owned IPC endpoint.

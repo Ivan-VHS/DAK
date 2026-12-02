@@ -1,24 +1,105 @@
 cmake_minimum_required(VERSION 3.21)
-project(DuckOSNativeDesktop VERSION 0.1.0 LANGUAGES CXX)
+project(DuckOSNativeDesktop VERSION 0.1.0 LANGUAGES C CXX)
 
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Widgets Concurrent)
+
+add_library(reaper-dabi64-host-abi STATIC
+    ../projects/reaper/src/system.c
+    ../projects/reaper/src/dabi64_desktop.c
+    ../foundation/desktop_ipc.c
+    ../foundation/desktop_capability.c
+)
+target_include_directories(reaper-dabi64-host-abi PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../projects/reaper/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
+)
+if(MSVC)
+    target_compile_options(reaper-dabi64-host-abi PRIVATE /W4)
+else()
+    target_compile_options(reaper-dabi64-host-abi PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
 
 add_library(duckos-desktop-core STATIC
     src/application_catalog.cpp
     src/application_catalog.hpp
     src/application_launcher.cpp
     src/application_launcher.hpp
+    src/native_hardware.cpp
+    src/native_hardware.hpp
 )
-target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core)
+target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core reaper-dabi64-host-abi)
+if(WIN32)
+    target_link_libraries(duckos-desktop-core PUBLIC
+        setupapi cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
+    )
+endif()
+
+option(DAK_ENABLE_ONNXRUNTIME "Enable local ONNX Runtime inference" OFF)
+option(DAK_ENABLE_ONNXRUNTIME_DML "Enable the ONNX Runtime DirectML provider" OFF)
+option(DAK_ENABLE_ORT_PLUGIN_EP "Enable ONNX Runtime 1.24+ plugin execution-provider libraries" OFF)
+set(ONNXRUNTIME_ROOT "" CACHE PATH "ONNX Runtime SDK root")
+set(ONNXRUNTIME_DLL "" CACHE FILEPATH "Optional onnxruntime.dll to copy beside the desktop executable")
+set(ONNXRUNTIME_PROVIDER_DIR "" CACHE PATH "Directory containing ONNX Runtime execution-provider and dependency DLLs")
+
+if(DAK_ENABLE_ONNXRUNTIME)
+    find_path(ONNXRUNTIME_INCLUDE_DIR onnxruntime_cxx_api.h
+        HINTS
+            "${ONNXRUNTIME_ROOT}/include"
+            "${ONNXRUNTIME_ROOT}/build/native/include"
+            "${ONNXRUNTIME_ROOT}/include/onnxruntime/core/session"
+        REQUIRED
+    )
+    find_library(ONNXRUNTIME_LIBRARY NAMES onnxruntime
+        HINTS
+            "${ONNXRUNTIME_ROOT}/lib"
+            "${ONNXRUNTIME_ROOT}/lib/x64"
+            "${ONNXRUNTIME_ROOT}/runtimes/win-x64/native"
+            "${ONNXRUNTIME_ROOT}/runtimes/linux-x64/native"
+            "${ONNXRUNTIME_ROOT}/build/native"
+        REQUIRED
+    )
+    target_include_directories(duckos-desktop-core PUBLIC "${ONNXRUNTIME_INCLUDE_DIR}")
+    target_link_libraries(duckos-desktop-core PUBLIC "${ONNXRUNTIME_LIBRARY}")
+    target_compile_definitions(duckos-desktop-core PUBLIC DAK_HAS_ONNXRUNTIME=1)
+
+    if(DAK_ENABLE_ONNXRUNTIME_DML)
+        if(NOT WIN32)
+            message(FATAL_ERROR "DAK_ENABLE_ONNXRUNTIME_DML is Windows-only.")
+        endif()
+        if(NOT EXISTS "${ONNXRUNTIME_INCLUDE_DIR}/onnxruntime/core/providers/dml/dml_provider_factory.h")
+            message(FATAL_ERROR "The ONNX Runtime SDK does not contain the DirectML provider factory header.")
+        endif()
+        target_compile_definitions(duckos-desktop-core PUBLIC DAK_HAS_ONNXRUNTIME_DML=1)
+    endif()
+
+    if(DAK_ENABLE_ORT_PLUGIN_EP)
+        file(READ "${ONNXRUNTIME_INCLUDE_DIR}/onnxruntime_cxx_api.h" _ort_cxx_api)
+        file(READ "${ONNXRUNTIME_INCLUDE_DIR}/onnxruntime_cxx_inline.h" _ort_cxx_inline)
+        if(NOT _ort_cxx_api MATCHES "RegisterExecutionProviderLibrary" AND
+           NOT _ort_cxx_inline MATCHES "RegisterExecutionProviderLibrary")
+            message(FATAL_ERROR "DAK_ENABLE_ORT_PLUGIN_EP requires ONNX Runtime 1.24 or newer.")
+        endif()
+        target_compile_definitions(duckos-desktop-core PUBLIC DAK_HAS_ORT_PLUGIN_EP=1)
+    endif()
+elseif(DAK_ENABLE_ONNXRUNTIME_DML OR DAK_ENABLE_ORT_PLUGIN_EP)
+    message(FATAL_ERROR "DirectML and plugin EP options require DAK_ENABLE_ONNXRUNTIME=ON.")
+endif()
 target_include_directories(duckos-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
 if(MSVC)
-    target_compile_options(duckos-desktop-core PRIVATE /W4 /permissive- /EHsc)
+    target_compile_options(duckos-desktop-core PRIVATE
+        $<$<COMPILE_LANGUAGE:CXX>:/W4>
+        $<$<COMPILE_LANGUAGE:CXX>:/permissive->
+        $<$<COMPILE_LANGUAGE:CXX>:/EHsc>
+    )
 else()
     target_compile_options(duckos-desktop-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
@@ -29,8 +110,10 @@ add_executable(duckos-desktop WIN32
     src/desktop_window.hpp
     src/native_apps.cpp
     src/native_apps.hpp
+    src/native_hardware_panels.cpp
+    src/native_hardware_panels.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core Qt6::Widgets)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -52,12 +135,63 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND duckos-desktop-catalog-tests)
 
+    add_executable(duckos-native-hardware-tests tests/test_native_hardware.cpp)
+    target_link_libraries(duckos-native-hardware-tests PRIVATE duckos-desktop-core)
+    add_test(NAME native-hardware-adapters COMMAND duckos-native-hardware-tests "${CMAKE_CURRENT_SOURCE_DIR}/tests/models/add_float32.onnx")
+
+    add_executable(duckos-dabi64-hardware-tests tests/test_dabi64_hardware_ops.c)
+    target_link_libraries(duckos-dabi64-hardware-tests PRIVATE reaper-dabi64-host-abi)
+    add_test(NAME native-dabi64-hardware-contract COMMAND duckos-dabi64-hardware-tests)
+
+    if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
+        if(ONNXRUNTIME_DLL)
+            add_custom_command(TARGET duckos-native-hardware-tests POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${ONNXRUNTIME_DLL}" "$<TARGET_FILE_DIR:duckos-native-hardware-tests>"
+            )
+        endif()
+        if(ONNXRUNTIME_PROVIDER_DIR AND IS_DIRECTORY "${ONNXRUNTIME_PROVIDER_DIR}")
+            file(GLOB _dak_ort_test_provider_dlls CONFIGURE_DEPENDS "${ONNXRUNTIME_PROVIDER_DIR}/*.dll")
+            foreach(_provider_dll IN LISTS _dak_ort_test_provider_dlls)
+                add_custom_command(TARGET duckos-native-hardware-tests POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${_provider_dll}" "$<TARGET_FILE_DIR:duckos-native-hardware-tests>"
+                )
+            endforeach()
+        endif()
+    endif()
+
+    add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
+    target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
+    add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
+    add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
+    target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
+    add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
+
     add_test(NAME native-desktop-smoke
         COMMAND duckos-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
     set_tests_properties(native-desktop-smoke PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
         TIMEOUT 15
     )
+endif()
+
+if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
+    if(ONNXRUNTIME_DLL)
+        add_custom_command(TARGET duckos-desktop POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${ONNXRUNTIME_DLL}" "$<TARGET_FILE_DIR:duckos-desktop>"
+        )
+    endif()
+    if(ONNXRUNTIME_PROVIDER_DIR AND IS_DIRECTORY "${ONNXRUNTIME_PROVIDER_DIR}")
+        file(GLOB _dak_ort_provider_dlls CONFIGURE_DEPENDS "${ONNXRUNTIME_PROVIDER_DIR}/*.dll")
+        foreach(_provider_dll IN LISTS _dak_ort_provider_dlls)
+            add_custom_command(TARGET duckos-desktop POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${_provider_dll}" "$<TARGET_FILE_DIR:duckos-desktop>"
+            )
+        endforeach()
+    endif()
 endif()
 
 install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
