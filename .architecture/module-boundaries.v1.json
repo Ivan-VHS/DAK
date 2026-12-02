@@ -61,7 +61,8 @@
         "duckos/services/",
         "duckos/storage/",
         "duckos/network/",
-        "duckos/system/"
+        "duckos/system/",
+        "duckos/gaming/"
       ],
       "owner": "reaper",
       "responsibility": "Policy, admission, service orchestration and declarative OS behavior.",
