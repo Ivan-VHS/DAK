@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstring>
 #include <cwctype>
+#include <cctype>
 #include <limits>
 #include <cstdint>
 #include <filesystem>
@@ -93,11 +94,51 @@ bool controller_description(const std::wstring& description)
            value.find(L"dualsense") != std::wstring::npos;
 }
 
-bool safe_driver_class(const std::wstring& device_class, const std::wstring& description)
+bool starts_with(const std::wstring& value, const wchar_t* prefix)
 {
-    if (device_class == L"MEDIA" || device_class == L"Bluetooth" ||
-        device_class == L"Image") return true;
-    return device_class == L"HIDClass" && controller_description(description);
+    const std::wstring expected(prefix);
+    return value.size() >= expected.size() &&
+        std::equal(expected.begin(), expected.end(), value.begin());
+}
+
+bool safe_driver_class(const std::wstring& device_class,
+                       const std::wstring& description,
+                       const std::wstring& instance_id)
+{
+    std::wstring normalized_class = device_class;
+    std::wstring normalized_description = description;
+    std::wstring normalized_instance = instance_id;
+    const auto lowercase = [](std::wstring& value) {
+        std::transform(value.begin(), value.end(), value.begin(), ::towlower);
+    };
+    lowercase(normalized_class);
+    lowercase(normalized_description);
+    lowercase(normalized_instance);
+
+    if (normalized_class == L"hidclass") {
+        const bool critical_input =
+            normalized_description.find(L"keyboard") != std::wstring::npos ||
+            normalized_description.find(L"mouse") != std::wstring::npos ||
+            normalized_description.find(L"consumer control") != std::wstring::npos ||
+            normalized_description.find(L"system control") != std::wstring::npos;
+        return !critical_input && controller_description(description);
+    }
+    if (normalized_class == L"media")
+        return starts_with(normalized_instance, L"usb\\vid_") &&
+            normalized_description.find(L"usb audio") != std::wstring::npos;
+    if (normalized_class == L"image") {
+        const bool camera = normalized_description.find(L"camera") != std::wstring::npos ||
+            normalized_description.find(L"webcam") != std::wstring::npos;
+        return camera && starts_with(normalized_instance, L"usb\\vid_");
+    }
+    if (normalized_class == L"bluetooth") {
+        const bool controller = controller_description(description);
+        const bool external_controller =
+            starts_with(normalized_instance, L"bthenum\\") ||
+            starts_with(normalized_instance, L"bthledevice\\");
+        return controller && external_controller;
+    }
+    return false;
 }
 
 bool is_elevated_admin()
@@ -110,6 +151,211 @@ bool is_elevated_admin()
         sizeof(elevation), &returned) != FALSE && elevation.TokenIsElevated != 0;
     CloseHandle(token);
     return elevated;
+}
+
+
+struct NvmlUtilization {
+    unsigned int gpu = 0;
+    unsigned int memory = 0;
+};
+
+struct NvmlMemory {
+    unsigned long long total = 0;
+    unsigned long long free = 0;
+    unsigned long long used = 0;
+};
+
+class NvmlApi final {
+public:
+    using Init = int (*)();
+    using Shutdown = int (*)();
+    using GetCount = int (*)(unsigned int*);
+    using GetHandle = int (*)(unsigned int, void**);
+    using GetName = int (*)(void*, char*, unsigned int);
+    using GetUtilization = int (*)(void*, NvmlUtilization*);
+    using GetMemoryInfo = int (*)(void*, NvmlMemory*);
+    using GetTemperature = int (*)(void*, unsigned int, unsigned int*);
+    using GetClockInfo = int (*)(void*, unsigned int, unsigned int*);
+    using GetPowerUsage = int (*)(void*, unsigned int*);
+
+    HMODULE library = nullptr;
+    Shutdown shutdown = nullptr;
+    GetCount get_count = nullptr;
+    GetHandle get_handle = nullptr;
+    GetName get_name = nullptr;
+    GetUtilization get_utilization = nullptr;
+    GetMemoryInfo get_memory_info = nullptr;
+    GetTemperature get_temperature = nullptr;
+    GetClockInfo get_clock_info = nullptr;
+    GetPowerUsage get_power_usage = nullptr;
+    bool initialized = false;
+
+    NvmlApi()
+    {
+        library = LoadLibraryW(L"nvml.dll");
+        if (!library) {
+            wchar_t system_directory[MAX_PATH]{};
+            const UINT length = GetSystemDirectoryW(system_directory, MAX_PATH);
+            if (length > 0 && length < static_cast<UINT>(MAX_PATH)) {
+                std::wstring candidate(system_directory, length);
+                candidate += L"\\nvml.dll";
+                library = LoadLibraryW(candidate.c_str());
+            }
+        }
+        if (!library) {
+            wchar_t program_files[1024]{};
+            const DWORD length = GetEnvironmentVariableW(
+                L"ProgramW6432", program_files,
+                static_cast<DWORD>(sizeof(program_files) / sizeof(program_files[0])));
+            if (length > 0 && length < static_cast<DWORD>(sizeof(program_files) / sizeof(program_files[0]))) {
+                std::wstring candidate(program_files, length);
+                candidate += L"\\NVIDIA Corporation\\NVSMI\\nvml.dll";
+                library = LoadLibraryW(candidate.c_str());
+            }
+        }
+        if (!library) return;
+
+        const auto symbol = [this](const char* name) {
+            return GetProcAddress(library, name);
+        };
+        Init init = reinterpret_cast<Init>(symbol("nvmlInit_v2"));
+        if (!init) init = reinterpret_cast<Init>(symbol("nvmlInit"));
+        shutdown = reinterpret_cast<Shutdown>(symbol("nvmlShutdown"));
+        get_count = reinterpret_cast<GetCount>(symbol("nvmlDeviceGetCount_v2"));
+        if (!get_count) get_count = reinterpret_cast<GetCount>(symbol("nvmlDeviceGetCount"));
+        get_handle = reinterpret_cast<GetHandle>(symbol("nvmlDeviceGetHandleByIndex_v2"));
+        if (!get_handle) get_handle = reinterpret_cast<GetHandle>(symbol("nvmlDeviceGetHandleByIndex"));
+        get_name = reinterpret_cast<GetName>(symbol("nvmlDeviceGetName"));
+        get_utilization = reinterpret_cast<GetUtilization>(symbol("nvmlDeviceGetUtilizationRates"));
+        get_memory_info = reinterpret_cast<GetMemoryInfo>(symbol("nvmlDeviceGetMemoryInfo"));
+        get_temperature = reinterpret_cast<GetTemperature>(symbol("nvmlDeviceGetTemperature"));
+        get_clock_info = reinterpret_cast<GetClockInfo>(symbol("nvmlDeviceGetClockInfo"));
+        get_power_usage = reinterpret_cast<GetPowerUsage>(symbol("nvmlDeviceGetPowerUsage"));
+        if (!init || !get_count || !get_handle || init() != 0) return;
+        initialized = true;
+    }
+
+    ~NvmlApi()
+    {
+        if (initialized && shutdown) shutdown();
+        if (library) FreeLibrary(library);
+    }
+
+    bool sample(std::vector<ComputeAdapterSample>& adapters)
+    {
+        if (!initialized) return false;
+        unsigned int count = 0;
+        if (get_count(&count) != 0 || count == 0) return false;
+        count = std::min(count, 32u);
+        bool any_sensor = false;
+        for (unsigned int index = 0; index < count; ++index) {
+            void* device = nullptr;
+            if (get_handle(index, &device) != 0 || !device) continue;
+
+            char name_buffer[256]{};
+            if (!get_name || get_name(device, name_buffer, static_cast<unsigned int>(sizeof(name_buffer))) != 0)
+                continue;
+            ComputeAdapterSample* row = find_adapter(adapters, name_buffer);
+            if (!row) {
+                if (adapters.size() >= 32u) continue;
+                ComputeAdapterSample extra;
+                extra.name = name_buffer;
+                adapters.push_back(std::move(extra));
+                row = &adapters.back();
+            }
+            bool sampled = false;
+
+            if (get_utilization) {
+                NvmlUtilization utilization{};
+                if (get_utilization(device, &utilization) == 0) {
+                    row->nvml_gpu_utilization_percent =
+                        std::clamp(static_cast<double>(utilization.gpu), 0.0, 100.0);
+                    row->nvml_memory_utilization_percent =
+                        std::clamp(static_cast<double>(utilization.memory), 0.0, 100.0);
+                    row->nvml_gpu_utilization_available = true;
+                    row->nvml_memory_utilization_available = true;
+                    sampled = true;
+                }
+            }
+            if (get_memory_info) {
+                NvmlMemory memory{};
+                if (get_memory_info(device, &memory) == 0 && memory.total > 0ULL) {
+                    row->nvml_memory_total_bytes = memory.total;
+                    row->nvml_memory_used_bytes = memory.used;
+                    row->nvml_memory_available = true;
+                    sampled = true;
+                }
+            }
+            if (get_temperature) {
+                unsigned int temperature = 0;
+                if (get_temperature(device, 0u, &temperature) == 0 && temperature <= 150u) {
+                    row->nvml_temperature_celsius = temperature;
+                    row->nvml_temperature_available = true;
+                    sampled = true;
+                }
+            }
+            if (get_power_usage) {
+                unsigned int power = 0;
+                if (get_power_usage(device, &power) == 0) {
+                    row->nvml_power_milliwatts = power;
+                    row->nvml_power_available = true;
+                    sampled = true;
+                }
+            }
+            if (get_clock_info) {
+                unsigned int clock = 0;
+                if (get_clock_info(device, 0u, &clock) == 0 && clock <= 10000u) {
+                    row->nvml_graphics_clock_mhz = clock;
+                    row->nvml_graphics_clock_available = true;
+                    sampled = true;
+                }
+                clock = 0;
+                if (get_clock_info(device, 2u, &clock) == 0 && clock <= 10000u) {
+                    row->nvml_memory_clock_mhz = clock;
+                    row->nvml_memory_clock_available = true;
+                    sampled = true;
+                }
+            }
+            row->nvml_available = sampled;
+            any_sensor = any_sensor || sampled;
+        }
+        return any_sensor;
+    }
+
+private:
+    static std::string normalized_name(const std::string& value)
+    {
+        std::string result;
+        result.reserve(value.size());
+        for (unsigned char character : value) {
+            if (std::isalnum(character))
+                result.push_back(static_cast<char>(std::tolower(character)));
+        }
+        return result;
+    }
+
+    static ComputeAdapterSample* find_adapter(
+        std::vector<ComputeAdapterSample>& adapters,
+        const std::string& name)
+    {
+        const std::string wanted = normalized_name(name);
+        if (wanted.empty()) return nullptr;
+        for (auto& adapter : adapters) {
+            const std::string candidate = normalized_name(adapter.name);
+            if (candidate == wanted ||
+                (std::min(candidate.size(), wanted.size()) >= 12u &&
+                 (candidate.find(wanted) != std::string::npos ||
+                  wanted.find(candidate) != std::string::npos)))
+                return &adapter;
+        }
+        return nullptr;
+    }
+};
+
+NvmlApi& nvml_api()
+{
+    static NvmlApi api;
+    return api;
 }
 
 struct PdhCounter {
@@ -132,7 +378,7 @@ struct PdhCounter {
         if (query) PdhCloseQuery(query);
     }
 
-    double sample()
+    double sample(const std::wstring& required_instance_text = {})
     {
         if (!available || !initialized) return -1.0;
         if (PdhCollectQueryData(query) != ERROR_SUCCESS) return -1.0;
@@ -147,9 +393,16 @@ struct PdhCounter {
         status = PdhGetFormattedCounterArrayW(counter, PDH_FMT_DOUBLE,
             &bytes, &items, values);
         if (status != ERROR_SUCCESS || items == 0) return -1.0;
+        std::wstring filter = required_instance_text;
+        std::transform(filter.begin(), filter.end(), filter.begin(), ::towlower);
         double maximum = -1.0;
         for (DWORD i = 0; i < items; ++i) {
             if (values[i].FmtValue.CStatus != ERROR_SUCCESS) continue;
+            if (!filter.empty()) {
+                std::wstring instance = values[i].szName != nullptr ? values[i].szName : L"";
+                std::transform(instance.begin(), instance.end(), instance.begin(), ::towlower);
+                if (instance.find(filter) == std::wstring::npos) continue;
+            }
             if (std::isfinite(values[i].FmtValue.doubleValue))
                 maximum = std::max(maximum, values[i].FmtValue.doubleValue);
         }
@@ -457,7 +710,9 @@ ComputeSample sample_compute_devices()
     sample.supported = true;
     auto& counters = pdh_state();
     sample.gpu_engine_percent = counters.gpu.sample();
-    sample.npu_engine_percent = counters.npu.sample();
+    sample.npu_engine_percent = counters.gpu.sample(L"engtype_npu");
+    if (sample.npu_engine_percent < 0.0)
+        sample.npu_engine_percent = counters.npu.sample();
     sample.gpu_counter_available = sample.gpu_engine_percent >= 0.0;
     sample.npu_counter_available = sample.npu_engine_percent >= 0.0;
 
@@ -492,12 +747,20 @@ ComputeSample sample_compute_devices()
                 sample.shared_video_bytes = adapter_sample.shared_process_bytes;
             }
             sample.adapters.push_back(std::move(adapter_sample));
+            if (sample.adapters.size() >= 32u) break;
         }
     }
+    sample.nvml_available = nvml_api().sample(sample.adapters);
     if (!sample.gpu_counter_available && sample.dedicated_video_budget_bytes == 0)
         sample.detail = "Windows GPU engine counters and DXGI adapter telemetry are unavailable.";
-    else if (!sample.npu_counter_available)
-        sample.detail = "No NPU Engine performance counter is exposed by the current Windows build/driver. NPU utilization is unknown, not zero.";
+    if (!sample.npu_counter_available) {
+        if (!sample.detail.empty()) sample.detail += " ";
+        sample.detail += "No NPU engine counter is exposed by the current Windows build/driver; NPU utilization is unknown, not zero.";
+    }
+    if (!sample.nvml_available) {
+        if (!sample.detail.empty()) sample.detail += " ";
+        sample.detail += "Optional NVIDIA NVML telemetry is unavailable; DXGI/PDH readings remain active where supported.";
+    }
 #else
     sample.detail = "Live GPU/NPU monitoring is currently implemented through Windows DXGI/PDH adapters.";
 #endif
@@ -516,9 +779,10 @@ std::vector<DriverDevice> list_manageable_drivers()
         if (!SetupDiEnumDeviceInfo(set, index, &device)) break;
         const auto description = device_property(set, device, SPDRP_DEVICEDESC);
         const auto device_class = device_property(set, device, SPDRP_CLASS);
-        if (!safe_driver_class(device_class, description)) continue;
+        /* Class policy is evaluated after the instance ID is resolved by SetupAPI. */
         std::vector<wchar_t> id(2048, L'\0');
         if (!SetupDiGetDeviceInstanceIdW(set, &device, id.data(), static_cast<DWORD>(id.size()), nullptr)) continue;
+        if (!safe_driver_class(device_class, description, id.data())) continue;
         DriverDevice row;
         row.instance_id = utf8(id.data());
         row.description = utf8(description);
@@ -569,7 +833,7 @@ OperationResult set_driver_device_enabled(const std::string& instance_id,
         if (wanted != id.data()) continue;
         const auto description = device_property(set, device, SPDRP_DEVICEDESC);
         const auto device_class = device_property(set, device, SPDRP_CLASS);
-        if (!safe_driver_class(device_class, description)) break;
+        if (!safe_driver_class(device_class, description, id.data())) break;
         SP_PROPCHANGE_PARAMS parameters{};
         parameters.ClassInstallHeader.cbSize = sizeof(SP_CLASSINSTALL_HEADER);
         parameters.ClassInstallHeader.InstallFunction = DIF_PROPERTYCHANGE;

@@ -91,7 +91,11 @@ jobs:
           $library = Join-Path $root 'runtimes/win-x64/native/onnxruntime.lib'
           $runtime = Join-Path $root 'runtimes/win-x64/native/onnxruntime.dll'
           $dmlHeader = Join-Path $root 'build/native/include/onnxruntime/core/providers/dml/dml_provider_factory.h'
-          if (!(Test-Path $include) -or !(Test-Path $library) -or !(Test-Path $runtime) -or !(Test-Path $dmlHeader)) { throw 'DirectML NuGet package is missing a required native SDK file.' }
+          if (!(Test-Path $dmlHeader)) {
+            New-Item -ItemType Directory -Force -Path (Split-Path $dmlHeader -Parent) | Out-Null
+            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/microsoft/onnxruntime/v$version/include/onnxruntime/core/providers/dml/dml_provider_factory.h" -OutFile $dmlHeader
+          }
+          if (!(Test-Path $include) -or !(Test-Path $library) -or !(Test-Path $runtime) -or !(Test-Path $dmlHeader)) { throw 'DirectML SDK or matching ONNX Runtime header is missing a required native file.' }
           "ORT_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "ORT_DLL=$runtime" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "ORT_PROVIDER_DIR=$(Join-Path $root 'runtimes/win-x64/native')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
