@@ -74,7 +74,7 @@
       "name": "Bridge",
       "category": "compatibility",
       "panel": "mora/app.js#runtime",
-      "maturity": "partial_pe_cli_and_prefix_foundation"
+      "maturity": "partial_native_inspection_plus_upstream_host_adapters"
     },
     {
       "id": "compatibility",
@@ -147,8 +147,8 @@
     },
     {
       "id": "compat-runtime",
-      "maturity": "partial_host_runtime",
-      "scope": "PE32/PE32+ inspection remains available in Bridge; Linux host CLI detects and starts installed Wine/Proton/DOSBox, manages real Wine prefixes, installs allowlisted Winetricks components, opens external managers and starts user-supplied ReactOS QEMU guests. Mora copies CLI commands and does not execute host processes."
+      "maturity": "partial",
+      "scope": "PE32/PE32+ inspection, isolated metadata prefixes and CLI diagnostics; Proton/Lutris/Bottles/CrossOver host adapters for read-only discovery, selection and explicit launch; no native DuckOS NT/Win32 process runtime"
     },
     {
       "id": "provenance-verifier",
@@ -171,9 +171,9 @@
       "scope": "shared dark/light semantic tokens in Mora shell"
     },
     {
-      "id": "compatibility-command-centre",
-      "maturity": "partial",
-      "scope": "Mora UI and bounded command builder; commands require explicit copy and terminal invocation; no browser-to-host IPC"
+      "id": "upstream-runtime-adapters",
+      "maturity": "implemented_host_cli",
+      "scope": "Linux runtime discovery, scenario recommendation, shell-free command planning, explicit host CLI launch and Wine/Bottles environment creation; no Mora browser process bridge"
     }
   ]
 }

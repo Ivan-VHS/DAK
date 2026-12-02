@@ -136,6 +136,8 @@ DuckOS includes a read-only PE32/PE32+ inspection engine and an optional Linux h
 
 **Katyuhen** unifies the project directory and cross-repository contracts for DuckOS/Mora, Reaper, OPlague, Pytyliki and VentuSample. Open the [Katyuhen hub in Mora](mora/index.html) or read the [ecosystem architecture](docs/KATYUHEN_ECOSYSTEM.md) and [versioned registry](ecosystem/katyuhen.v1.json).
 
+The separate upstream adapters for Proton, Lutris, Bottles, CrossOver and Wine are documented in [Upstream Windows compatibility engines](docs/UPSTREAM_COMPATIBILITY_ENGINES.md). They launch through an explicit Linux host CLI action and do not activate a native DuckOS NT/Win32 process runtime.
+
 ## Documentation
 
 The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DESIGN_SYSTEM.md) and [mora/theme.json](mora/theme.json). The PWA, embedded web modules and native adapters use the same dark/light palette, typography hierarchy, spacing, focus, motion and surface roles. The local host passes MORA_THEME_MODE=dark or light to newly started native processes. Existing native windows retain their current appearance until restarted.
