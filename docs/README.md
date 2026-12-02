@@ -16,7 +16,7 @@
 
 The ownership catalogue is an architecture/adoption contract. It does not assert that 1,000 upstream packages are copied, installed or implemented.
 
-[The current Mora shell](../mora/index.html) — unified home screen, seven first-party app identities and seven system tools, with local intent, preference, recovery, file-inspection and Mora Boost/OPlague entry points.
+[The current Mora shell](../mora/index.html) — unified home screen, seven first-party app identities and seven system tools, with local intent, preference, recovery and file-inspection contracts.
 
 [Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) defines the seven first-party web app identities, their prototype scope, boundaries and proposed cross-app workflows. The versioned inventory is [preinstalled-applications.v1.json](../catalogs/preinstalled-applications.v1.json), validated against [its JSON Schema](../schemas/preinstalled-applications.v1.schema.json).
 
@@ -24,7 +24,11 @@ The ownership catalogue is an architecture/adoption contract. It does not assert
 
 ## DuckOS system contracts
 
-The [system-manifest schema](../schemas/system-manifest.v1.schema.json), [driver-module schema](../schemas/driver-module.v1.schema.json) and [image-layout schema](../schemas/image-layout-plan.v1.schema.json) define build, module and image metadata. The browser shell does not claim to implement the kernel, driver manager, boot chain or OS image updater.
+## Katyuhen ecosystem
+
+[Katyuhen](KATYUHEN_ECOSYSTEM.md) is the shared directory and federation contract for DuckOS/Mora, Reaper, OPlague, Pytyliki and VentuSample. The canonical project graph is [ecosystem/katyuhen.v1.json](../ecosystem/katyuhen.v1.json); Mora exposes it through the Katyuhen system panel.
+
+## Normative standard
 
 ## Normative standards and validation
 

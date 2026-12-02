@@ -10,7 +10,7 @@ The canonical shell is [mora/index.html](mora/index.html), styled by [mora/style
 
 **Six Mora system tools** — Mora AI, Sentinel, Restore, Bridge, Control and Proof. They provide the current browser-shell functions: allowlisted intent planning with explicit approval, local permission preferences, shell-settings recovery, PE/ELF header inspection, workspace preferences and SHA-256 hashing. They do not claim to be kernel services, a native capability broker, atomic OS updater or executable loader.
 
-Mora Amber is the default visual profile: walnut surfaces, amber-sand highlights, muted olive glass and a controlled vertical fold rhythm around a deep radial centre. Dark and Light remain available alternatives. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies shared semantic tokens; the shell adds an installable web manifest, persistent Amber/Dark/Light theme and a scoped offline cache. It brings the seven application identities and seven system tools into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
+Mora retains the established indigo-to-rose sunset, layered hills, warm translucent panels and compact dock. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies shared semantic tokens; the shell adds an installable web manifest, persistent dark/light theme and a scoped offline cache. It brings the seven application identities and seven system tools into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
 
 ## The 1,000-program ecosystem contract
 
@@ -79,6 +79,10 @@ A card is not marked ready merely because a repository is listed. Mora checks th
 ## Windows application compatibility
 
 DuckOS now includes a read-only PE32/PE32+ inspection engine, isolated prefix scaffolding and dry-run launch diagnostics. This is the first compatibility layer, not yet a Wine replacement; native Windows process execution remains blocked until the NT/Win32 runtime and graphics/audio backends exist. See [Windows compatibility](docs/WINDOWS_COMPATIBILITY.md) for commands, scope and the 66-point implementation map.
+
+## Katyuhen ecosystem
+
+**Katyuhen** unifies the project directory and cross-repository contracts for DuckOS/Mora, Reaper, OPlague, Pytyliki and VentuSample. Open the [Katyuhen hub in Mora](mora/index.html) or read the [ecosystem architecture](docs/KATYUHEN_ECOSYSTEM.md) and [versioned registry](ecosystem/katyuhen.v1.json).
 
 ## Documentation
 

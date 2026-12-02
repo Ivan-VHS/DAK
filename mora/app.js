@@ -13,20 +13,20 @@ import {
 } from "./core.js";
 
 const appDefinitions = {
-  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#BDA27D", glyph: "∿" },
-  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#AF806B", glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#D58B3D", glyph: "₴" },
-  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#A78A8A", glyph: "ϟ" },
-  po: { name: "Po", subtitle: "Компас", color: "#AAA18A", glyph: "⌖" },
-  illidia: { name: "Illidia", subtitle: "Игры", color: "#82916F", glyph: "⌘" },
-  unify: { name: "Unify", subtitle: "Устройства", color: "#7C9387", glyph: "∞" },
-  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#C19A6A", glyph: "✦" },
-  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#829078", glyph: "◇" },
-  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#A97866", glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: "#948F7D", glyph: "⇄" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: "#A08B98", glyph: "⌘" },
-  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#8A8A76", glyph: "⌁" },
-  "mora-boost": { name: "Mora Boost", subtitle: "Игровая производительность", color: "#A6A17D", glyph: "⚡" }
+  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#78c9d1", glyph: "∿" },
+  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#f17b79", glyph: "◒" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#e9bb72", glyph: "₴" },
+  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#e9a0cf", glyph: "ϟ" },
+  po: { name: "Po", subtitle: "Компас", color: "#a8b6ee", glyph: "⌖" },
+  illidia: { name: "Illidia", subtitle: "Игры", color: "#9dce9b", glyph: "⌘" },
+  unify: { name: "Unify", subtitle: "Устройства", color: "#9bd8c5", glyph: "∞" },
+  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#f2c58d", glyph: "✦" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#92d7c5", glyph: "◇" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#efad9a", glyph: "↶" },
+  runtime: { name: "Bridge", subtitle: "PE и ELF инспектор", color: "#aebcf0", glyph: "⇄" },
+  workspace: { name: "Control", subtitle: "Среда и питание", color: "#e9a4cd", glyph: "⌘" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#d7c2f0", glyph: "⌁" },
+  katyuhen: { name: "Katyuhen", subtitle: "Экосистема проектов", color: "#c2a8ff", glyph: "✧" }
 };
 
 const webAppIds = new Set(["cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify"]);
@@ -464,13 +464,20 @@ function panelMarkup(appId) {
         '<p class="window-copy">SHA-256 вычисляется локально в браузере. Это помогает сравнить контрольные суммы, но не подтверждает автора или подлинность содержимого.</p>' +
         '<label class="file-picker">Выбрать файл для проверки<input type="file" data-provenance-file></label>' +
         '<div class="inspection-report" data-provenance-report>Файл ещё не выбран.</div>' +
-        '<div class="system-notice warning"><span class="notice-dot"></span><span>Проверка подписей и C2PA provenance manifest пока не реализована. Не считайте хеш криптографическим подтверждением происхождения.</span></div>'; 
-    case "newsroom":
-      return '<div class="news-header"><div><p class="window-kicker">ВЕЧЕРНИЙ КУРЬЕР · RSS / ATOM</p><h2 class="window-heading">Главное в ленте</h2></div><button class="subtle-button" data-action="refresh-news">Обновить</button></div>' +
-        '<p class="news-status" data-news-status>Подключаю локальную службу…</p><div class="news-list" data-news-list></div>' +
-        '<p class="window-copy">Заголовки и краткие описания показываются с атрибуцией. Полные публикации открываются на сайтах издателей.</p>';
-    case "horizon":
-      return horizonMarkup();
+        '<div class="system-notice warning"><span class="notice-dot"></span><span>Проверка подписей и C2PA provenance manifest пока не реализована. Не считайте хеш криптографическим подтверждением происхождения.</span></div>';
+    case "katyuhen":
+      return '<p class="window-kicker">KATYUHEN · PROJECT FEDERATION</p>' +
+        '<h2 class="window-heading">Все проекты в одном пространстве</h2>' +
+        '<p class="window-copy">Katyuhen связывает самостоятельные инструменты общим каталогом, визуальными правилами Mora и проверяемыми контрактами. Каждый продукт сохраняет собственный runtime и ответственность за свои данные.</p>' +
+        '<div class="katyuhen-project-grid">' +
+        '<article class="katyuhen-project"><span class="katyuhen-project-tag">WORKSPACE · OS</span><strong>DuckOS / Mora</strong><span>Рабочий стол, системная среда и точка входа.</span><a href="https://github.com/Ivan-VHS/DuckOS" target="_blank" rel="noopener noreferrer">Открыть репозиторий ↗</a></article>' +
+        '<article class="katyuhen-project"><span class="katyuhen-project-tag">LANGUAGE · IDE</span><strong>Reaper</strong><span>Язык, runtime, Studio, LSP/DAP и native ABI.</span><a href="https://github.com/Ivan-VHS/Reaper" target="_blank" rel="noopener noreferrer">Открыть репозиторий ↗</a></article>' +
+        '<article class="katyuhen-project"><span class="katyuhen-project-tag">DEVICES · EVIDENCE</span><strong>OPlague</strong><span>Read-only инвентаризация устройств и анализ пакетов драйверов.</span><a href="https://github.com/Ivan-VHS/OPlague" target="_blank" rel="noopener noreferrer">Открыть репозиторий ↗</a></article>' +
+        '<article class="katyuhen-project"><span class="katyuhen-project-tag">CPU · SYSTEMS</span><strong>Pytyliki</strong><span>Процессорные данные, bounded measurements и анализ.</span><a href="https://github.com/Ivan-VHS/Pytyliki" target="_blank" rel="noopener noreferrer">Открыть репозиторий ↗</a></article>' +
+        '<article class="katyuhen-project"><span class="katyuhen-project-tag">AUDIO · DSP</span><strong>VentuSample</strong><span>Генерация сэмплов, офлайн DSP и экспорт паков.</span><a href="https://github.com/Ivan-VHS/VentuSample" target="_blank" rel="noopener noreferrer">Открыть репозиторий ↗</a></article>' +
+        '</div>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>Каталог и контракты локальны. Внешние программы не запускаются, библиотеки не загружаются автоматически, системные права не выдаются.</span></div>' +
+        '<p class="window-copy"><a href="../ecosystem/katyuhen.v1.json" target="_blank" rel="noopener noreferrer">Открыть машинный реестр Katyuhen ↗</a> · <a href="../docs/KATYUHEN_ECOSYSTEM.md" target="_blank" rel="noopener noreferrer">Архитектура и правила ↗</a></p>';
     default:
       return '<h2 class="window-heading">Приложение не найдено</h2>';
   }

@@ -24,14 +24,12 @@ class MemoryStorage {
   }
 }
 
-test("the shell registry exposes the seven user apps and seven system tools", () => {
+test("the shell registry exposes the seven user apps and six system tools", () => {
   assert.equal(APP_IDS.length, 14);
   assert.ok(APP_IDS.includes("mora-ai"));
   assert.ok(APP_IDS.includes("security"));
   assert.ok(APP_IDS.includes("runtime"));
-  for (const id of ["native-reaper", "native-oplague", "native-ventusample", "native-pytyliki"]) {
-    assert.ok(APP_IDS.includes(id), id + " must be registered");
-  }
+  assert.ok(APP_IDS.includes("katyuhen"));
 });
 
 test("intent plans only describe whitelisted local actions", () => {
@@ -48,35 +46,9 @@ test("opening an app is restricted to the built-in application list", () => {
   assert.equal(plan.actions[0].type, "open-app");
   assert.equal(plan.actions[0].appId, "security");
   assert.equal(buildIntentPlan("запусти powershell").ok, false);
-  assert.equal(buildIntentPlan("открой новости").actions[0].appId, "newsroom");
-  assert.equal(buildIntentPlan("открой horizon").actions[0].appId, "horizon");
-});
-
-test("intent planning can open one of the registered native project panels", () => {
-  const cases = [
-    ["открой Reaper Studio", "native-reaper"],
-    ["открой OPlague", "native-oplague"],
-    ["открой VentuSample", "native-ventusample"],
-    ["открой Pytyliki", "native-pytyliki"]
-  ];
-  for (const [input, appId] of cases) {
-    const plan = buildIntentPlan(input);
-    assert.equal(plan.ok, true, input);
-    assert.equal(plan.actions[0].type, "open-app");
-    assert.equal(plan.actions[0].appId, appId);
-  }
-});
-
-test("Mora Boost can be opened through the bounded intent allowlist", () => {
-  const plan = buildIntentPlan("открой Mora Boost");
-  assert.equal(plan.ok, true);
-  assert.deepEqual(plan.actions.map((action) => action.appId), ["mora-boost"]);
-});
-
-test("Mora Boost can be opened through the bounded intent allowlist", () => {
-  const plan = buildIntentPlan("открой Mora Boost");
-  assert.equal(plan.ok, true);
-  assert.deepEqual(plan.actions.map((action) => action.appId), ["mora-boost"]);
+  const ecosystemPlan = buildIntentPlan("открой экосистему проектов");
+  assert.equal(ecosystemPlan.ok, true);
+  assert.equal(ecosystemPlan.actions[0].appId, "katyuhen");
 });
 
 test("preferences are validated and saved without trusting arbitrary values", () => {
