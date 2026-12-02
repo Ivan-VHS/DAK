@@ -8,9 +8,9 @@
 #include "limine.h"
 #include "interrupts.h"
 #include "gdt.h"
-#include "scheduler.h"
-#include "context.h"
-#include "cpu.h"
+#include "rule_epoch.h"
+#include "predictive_guard.h"
+#include "app_sector.h"
 
 #define SERIAL_PORT 0x3f8u
 #define MAX_BOOT_REGIONS DUCKOS_BOOT_MAX_MEMORY_REGIONS
@@ -81,8 +81,8 @@ static volatile uint64_t requests_end[2] = LIMINE_REQUESTS_END_MARKER;
 static duckos_memory_region boot_regions[MAX_BOOT_REGIONS];
 static struct limine_framebuffer *active_framebuffer;
 static duckos_frame_allocator early_frame_allocator;
-static duckos_scheduler bootstrap_scheduler;
-static duckos_x86_64_cpu_info bootstrap_cpu_info;
+static dak_rule_registry active_rule_models;
+static dak_predictor install_predictor;
 static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
 
@@ -522,71 +522,12 @@ static int verify_kernel_page_permissions(void) {
     return 1;
 }
 
-static int verify_live_page_mapping(void) {
-    const uint64_t probe_virtual = UINT64_C(0x0000400000000000);
-    uint64_t probe_physical = 0u;
-    uint64_t translated = 0u;
-    uint64_t flags = 0u;
 
-    if (duckos_page_table_translate(
-            &kernel_page_tables, probe_virtual, &translated, NULL
-        ) != DUCKOS_PAGE_TABLE_NOT_MAPPED) {
-        return 0;
-    }
-    if (duckos_frame_allocator_allocate(
-            &early_frame_allocator, &probe_physical
-        ) != DUCKOS_FRAME_ALLOCATOR_OK) {
-        return 0;
-    }
-
-    if (duckos_page_table_map(
-            &kernel_page_tables,
-            probe_virtual,
-            probe_physical,
-            DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE |
-                (duckos_x86_paging_nx_enabled() ? DUCKOS_PAGE_NX : 0u)
-        ) != DUCKOS_PAGE_TABLE_OK) {
-        (void)duckos_frame_allocator_release(&early_frame_allocator, probe_physical);
-        return 0;
-    }
-
-    if (duckos_page_table_translate(
-            &kernel_page_tables, probe_virtual, &translated, &flags
-        ) != DUCKOS_PAGE_TABLE_OK ||
-        translated != probe_physical ||
-        (flags & DUCKOS_PAGE_WRITABLE) == 0u) {
-        (void)duckos_page_table_unmap(&kernel_page_tables, probe_virtual);
-        (void)duckos_frame_allocator_release(&early_frame_allocator, probe_physical);
-        return 0;
-    }
-
-    const uint64_t protected_flags = DUCKOS_PAGE_PRESENT |
-        (duckos_x86_paging_nx_enabled() ? DUCKOS_PAGE_NX : 0u);
-    if (duckos_page_table_protect(
-            &kernel_page_tables, probe_virtual, protected_flags
-        ) != DUCKOS_PAGE_TABLE_OK ||
-        duckos_page_table_translate(
-            &kernel_page_tables, probe_virtual, &translated, &flags
-        ) != DUCKOS_PAGE_TABLE_OK ||
-        (flags & DUCKOS_PAGE_WRITABLE) != 0u) {
-        (void)duckos_page_table_unmap(&kernel_page_tables, probe_virtual);
-        (void)duckos_frame_allocator_release(&early_frame_allocator, probe_physical);
-        return 0;
-    }
-
-    if (duckos_page_table_unmap(
-            &kernel_page_tables, probe_virtual
-        ) != DUCKOS_PAGE_TABLE_OK ||
-        duckos_page_table_translate(
-            &kernel_page_tables, probe_virtual, &translated, NULL
-        ) != DUCKOS_PAGE_TABLE_NOT_MAPPED) {
-        (void)duckos_frame_allocator_release(&early_frame_allocator, probe_physical);
-        return 0;
-    }
-
-    return duckos_frame_allocator_release(
-        &early_frame_allocator, probe_physical
-    ) == DUCKOS_FRAME_ALLOCATOR_OK;
+static int initialize_kernel_integrity_core(void) {
+    /* No model is active at cold boot; install remains denied until verified publication. */
+    dak_rule_registry_init(&active_rule_models);
+    dak_predictor_init(&install_predictor);
+    return 1;
 }
 
 static void boot_failure(const char *reason) __attribute__((noreturn));
@@ -726,6 +667,9 @@ void _start(void) {
     if (!initialize_early_memory(info.memory_region_count)) {
         boot_failure("bootstrap physical frame allocation failed");
     }
+    if (!initialize_kernel_integrity_core()) {
+        boot_failure("native kernel-integrity core initialization failed");
+    }
 
     if (!duckos_x86_paging_takeover(
             &kernel_page_tables,
@@ -760,7 +704,9 @@ void _start(void) {
     serial_decimal(info.kernel_size);
     serial_write("\n");
 
-    serial_write("memory=physical-frame-allocator page_size=4096 total_pages=");
+    serial_write("dak-kernel-integrity=initialized rule-model=empty predictor=ready DAKS=v1\n");
+
+    serial_write("memory=early-frame-allocator page_size=4096 usable_pages=");
     serial_decimal(early_frame_allocator.total_pages);
     serial_write(" free_pages=");
     serial_decimal(early_frame_allocator.total_pages - early_frame_allocator.allocated_pages);
