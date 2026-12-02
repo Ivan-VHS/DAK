@@ -169,15 +169,10 @@ python -m unittest discover -s tests -v
 python tools/federate_repositories.py validate
 ```
 
-Validate the upstream Reaper source separately:
+The tests use temporary fake Reaper checkouts and mocked subprocess boundaries. They verify discovery, capability detection, argument-vector construction, JSON result handling, timeouts, source validation and the native Studio launch handoff. They do not run Reaper source or claim kernel-level process isolation.
 
-```sh
-python -m pip install -e projects/reaper
-python -m reaper --check projects/reaper/examples/flow.rpr
-python -m unittest discover -s projects/reaper/tests -v
-cmake -S projects/reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON
-cmake --build build/reaper --parallel
-ctest --test-dir build/reaper --output-on-failure
-```
+## Source provenance and toolchain pin
 
-The CMake/CTest commands validate Reaper's experimental native C17 track; they do not make it the DuckOS kernel compiler. Validation must run against the exact pinned Reaper commit in the PR. Studio packaging and target hardware behavior require their own platform-specific evidence.
+The DuckOS submodule is pinned to the Reaper revision that introduces the shared source-span contract. Reaper's lexer tokens carry half-open UTF-8 byte offsets and 1-based line/column coordinates; the reference frontend preserves token provenance through AST and canonical IR, and the native C17 expression slice preserves byte ranges through AST and IR. DuckOS delegates parsing and diagnostics to the pinned Reaper CLI and does not implement a second parser or reinterpret source coordinates.
+
+The native C17 frontend remains a deliberately limited expression parser/lowering slice. DuckOS policy programs and static checks use the Python reference CLI; the native test step verifies the C17 lexer, parser, IR, optimizer and lowering contracts but does not imply complete native language parity or kernel execution support.

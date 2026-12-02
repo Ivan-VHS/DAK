@@ -39,9 +39,7 @@ duckos reaper modules projects/reaper/examples/flow.rpr
 duckos reaper toolchain
 ```
 
-Additional explicit operations are available for quota-bounded user-space execution (`duckos reaper run`), experimental C17/native AOT output (`duckos reaper emit-c` and `duckos reaper native`), and stdio IDE services (`duckos reaper lsp` and `duckos reaper dap`). Run and native build require deliberate user action; a native executable is not launched automatically. Interpreter quotas are not an OS sandbox, and the DuckOS bridge does not expose native FFI or kernel/device privileges.
-
-The same checks, module graph, Run, native-build and toolchain controls are available in the **Reaper** tab of the native Duck Desktop window (`duckos desktop gui`). The browser-based Mora shell does not launch host processes; native launch is handled by Duck Desktop and the DuckOS CLI. See [Native Reaper integration](docs/REAPER_INTEGRATION.md).
+The same controls are available in the **Reaper** tab of the native Duck Desktop window (`duckos desktop gui`). The browser-based Mora shell does not launch host processes; native launch is handled by Duck Desktop and the DuckOS CLI. The pinned Reaper toolchain preserves UTF-8 source ranges through its reference IR and native C17 expression IR; DuckOS delegates diagnostics to Reaper rather than implementing its own parser. See [Native Reaper integration](docs/REAPER_INTEGRATION.md) and the [source-span contract](projects/reaper/docs/SOURCE_SPANS.md).
 
 ## Visual system and offline support
 
