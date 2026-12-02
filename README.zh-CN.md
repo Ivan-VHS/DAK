@@ -1,145 +1,131 @@
-#  Dak — Reaper 优先的操作系统项目
+# DAK — Reaper 优先的操作系统架构
 
-**从第一性原理构建新操作系统——逐层推进，每一层都可验证。**
+**机器权限逐层建立。每个边界都明确。每项能力都必须由证据证明。**
 
-DAK 是一个以 Reaper 为核心的操作系统工程项目，探索如何将内核、策略语言、桌面环境与本地优先工具设计为同一架构中彼此协作的部分。
+DAK 是一个面向 x86-64 的实验性操作系统项目。它明确区分四个不能混为一谈的部分：原生启动与内核基础、Reaper 策略契约、宿主操作系统上的原生应用，以及可重复构建的生态系统载荷。当前镜像证明的是经过验证的 Stage 1 启动路径，而不是完整的桌面操作系统。
 
-项目将 x86_64 启动基础、基于 Reaper 的参考策略契约和原生桌面应用结合起来。核心理念是工程透明：每一层都有明确职责，每一个边界都清晰可见，原型不会被包装成已经完成的子系统。
+[系统架构](docs/ARCHITECTURE.md) · [内核架构](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [实现状态](docs/IMPLEMENTATION_STATUS.md) · [可启动镜像](docs/BOOTABLE_IMAGE.md) · [原生路线图](docs/IMPLEMENTATION_ROADMAP.md) · [文档索引](docs/README.md)
 
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+![DAK 架构概览](assets/readme/dak-overview.svg)
 
-<p align="center"><img src="assets/readme/dakos-overview.svg" alt="Dak system architecture overview" width="100%"></p>
+## 系统一览
 
-[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [策略状态](policy/POLICY_STATUS.md) · [仓库分区](docs/REPOSITORY_ZONING.md) · [32 software types](docs/DAK_SOFTWARE_TAXONOMY_V1.md)
+- **内核基础：** 基于 Limine 的 x86-64 Stage 1 验证 firmware handoff 和 Boot Info v1，初始化早期物理帧路径，分配并清零一个 4 KiB 帧，输出 `DAK_BOOT_OK stage=1` 后停止。
+- **原生能力账本：** C11 实现提供绑定 generation 的资源授权、权限递减式委派、配额 escrow、可防重放的 reservation、子树撤销和 epoch 失效。这是已经实现的子系统，但不证明进程、syscall 或设备执行链已经完成。
+- **Reaper 策略：** 确定性参考契约描述启动、内存、调度、有界 IPC、capability、服务生命周期及其他核心子系统策略。参考策略通过不等于内核原生执行。
+- **Mora 桌面：** Qt 6 Widgets 原生宿主应用创建由宿主操作系统管理的窗口。它不是 kernel compositor，不是内核拥有的桌面，也不是当前 Stage 1 内核启动的用户会话。
+- **宿主硬件适配器：** 可选的宿主原生组件涵盖 Windows GPU 遥测、有界设备控制、手柄输入、WASAPI 路由及部分 ONNX inference provider。它们运行在宿主应用中，而不是内核模式。
+- **参考预览：** 本地浏览器演示用于查看 UI。它不是原生 compositor，浏览器代码也不会执行外部命令。
 
-## 同一套架构，明确区分不同阶段
+## 架构与权限边界
 
-DAK 是实验性的系统基础，目前还不是可供日常使用的完整操作系统。当前内核阶段尚未提供进程隔离、调度器、系统调用 ABI、文件系统、驱动加载、网络或持久用户会话。桌面应用和浏览器预览与可启动内核相互独立。这种区分是刻意的：架构通过可验证的层次推进，而不是依靠超前于实现的宣传。
+| 层 | 职责 | 当前边界 |
+|---|---|---|
+| Boot 与 kernel | Firmware handoff、Boot Info 验证、早期物理帧分配和底层机器状态 | 仅 Stage 1；内核在 user mode 前停止 |
+| Reaper 策略 | 类型化契约、确定性决策和 conformance 用例 | Reference runtime；不产生隐式特权 effect |
+| 原生宿主服务 | 宿主 OS 集成、应用窗口和可选设备适配器 | 在内核之外作为宿主应用运行 |
+| Ecosystem payload | 固定版本的项目源码、文档、schema、声明和宿主工具 | 源码与工具分发物，不是内核可执行文件 |
 
-Dak 是一个以 Reaper 为优先的实验性操作系统项目。当前工作刻意分为内核启动基础、Reaper 策略契约和面向主机操作系统的 Mora 原生桌面应用三个独立方向。
+内核是目标架构中唯一有权提交硬件可见系统状态的组件。策略决策本身不构成授权；准入、资源预留、原生 effect 执行与完成证据必须保持为独立阶段。
 
-**环境要求：** CMake、C++ 工具链、Qt 6 Widgets，以及构建文档中列出的依赖项。
+## 构建与验证
 
-- x86_64 Stage 1 路径验证 Limine 固件交接和 Boot Info v1，分配早期 4 KiB 物理帧，输出 DAK_BOOT_OK stage=1 后停机。QEMU BIOS 与 UEFI 检查均已通过。
-- Reaper 提供参考策略契约路线，包括 40 项 Core Subsystem MVP 契约。内核原生强制执行仍待实现。
-- Mora 具有基于 Qt 6 Widgets 的本机桌面应用，窗口由主机操作系统管理，并带有本地应用目录。Stage 1 内核不会启动它。
-- mora/index.html 保留为浏览器参考预览。它不是原生合成器，也不是内核桌面。
+**基础要求：** ISO 工作流需要 Linux x86-64、CMake 3.21+、GCC/binutils，以及启动脚本列出的工具。虚拟启动验证需要 QEMU；UEFI 测试还需要 OVMF 镜像。Qt 6 Widgets 对原生宿主 Mora 桌面是可选项。
 
-## 系统结构图
+构建原生 C11 契约与测试目标：
 
-~~~mermaid
-flowchart TB
-  subgraph BOOT["x86_64 Stage 1 — QEMU verified"]
-    L["Limine handoff"] --> B["Boot Info v1"]
-    B --> F["Early 4 KiB frame"]
-    F --> M["Serial marker / halt"]
-  end
-  subgraph POLICY["Reaper policy contracts"]
-    R["Reference contracts"] --> T["Contract tests"]
-    T -.-> N["Native enforcement pending"]
-  end
-  subgraph HOST["Mora host desktop — separate from kernel"]
-    Q["Qt 6 Widgets"] --> W["Host-managed windows"]
-    H["Browser reference preview"]
-  end
-  BOOT -.->|"desktop integration pending"| HOST
-~~~
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
 
-## 构建原生 Mora
+构建 Stage 1 ISO：
 
-发布镜像构建面向 Linux x86_64，需要 Git/子模块、GCC/G++、CMake、作为构建工具的 Python 3、Node.js 22、Qt 6 Widgets、xorriso、curl、tar、QEMU 和 OVMF。
+```sh
+bash boot/build-iso.sh --work-dir build/dak-boot --output build/DAK-Stage1-x86_64.iso
+```
 
-~~~sh
-cmake -S . -B build/mora-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=ON
-cmake --build build/mora-native --target dakos_mora_native --parallel
-ctest --test-dir build/mora-native --output-on-failure
-~~~
+运行 BIOS/UEFI QEMU smoke test（UEFI 时提供 OVMF 路径）：
 
-Qt 桌面目标为可选项；未检测到 Qt 6 Widgets 时将跳过。Mora 作为宿主操作系统的原生应用运行，不由 Stage 1 内核启动。
+```sh
+bash boot/test-qemu.sh --iso build/DAK-Stage1-x86_64.iso
+```
 
-## 浏览器参考预览
+构建生态系统 preview 镜像：
 
-Linux:
-~~~sh
-./scripts/run-mora.sh
-npm test
-~~~
-Windows PowerShell:
-~~~powershell
-.\scripts\run-mora.ps1
-npm test
-~~~
+```sh
+bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Release-x86_64.iso
+```
 
-浏览器外壳仅用于参考展示，并非原生合成器，也不代表已与内核集成。
+每个脚本的准确参数都可通过 `--help` 查看；参见 [启动工具](boot/README.md) 和[可启动镜像证据](docs/BOOTABLE_IMAGE.md)。构建 ISO 本身不证明启动成功；必须通过对应的 QEMU gate。
 
-## 构建发布镜像
+## 尚未完成的部分
 
-~~~sh
-bash boot/build-release-iso.sh --work-dir build/release --output dist/Dak-Release-x86_64.iso
-~~~
+当前 Stage 1 内核不会启动进程、服务管理器、文件系统、用户模式、驱动 runtime 或 Mora 会话。以下内容仍待实现或资格验证：通用虚拟内存与地址空间管理、进程模型、syscall ABI、内核强制 capability 检查、scheduler 与 timer/IRQ 路径、设备/驱动隔离、存储、网络、图形/音频栈、安装器以及内核拥有的桌面会话。
 
-发布管线验证仓库固定版本，运行项目构建和测试，生成 SHA-256 清单并组装 BIOS/UEFI 混合 ISO。该 ISO 是源码与工具预览，不是完整可安装操作系统。
+Reaper 中 installer、package manager、updates 和 driver runtime 契约目前只产生 plan-only 决策。它们不会写入磁盘、安装软件包、加载驱动、修改 firmware、执行 DMA 或切换 boot slot。宿主环境执行不等于内核强制执行。
 
-## 内核状态与后续层
+首要目标架构为 **x86-64 Intel/AMD**。Elbrus 保留为兼容路线；这不表示已有完整的 Elbrus backend、启动镜像或物理测试矩阵。本项目不声称已支持 Secure Boot、通过物理硬件资格验证或具备完整可安装桌面 OS。
 
-| Layer | Status |
+## Mora 与生态系统 UI 图集
+
+仓库包含此前浏览器桌面预览和四个联邦工作台的视觉素材。下方 `duckos-*.webp` 图片明确属于**旧版浏览器预览截图**，并非新版 Qt 6 原生 Mora shell 的截图。当前原生 Mora shell 的已验证截图尚未提交到仓库，因此这里不会伪造或错误标注旧截图。
+
+### 浏览器参考预览 — 旧版
+
+![旧版 DAK 浏览器桌面预览](assets/readme/duckos-desktop.webp)
+
+![旧版 DAK launcher 预览](assets/readme/duckos-launcher.webp)
+
+![旧版 DAK 快速设置预览](assets/readme/duckos-quick-settings.webp)
+
+![旧版 DAK 应用窗口预览](assets/readme/duckos-app-window.webp)
+
+### 联邦工作台界面
+
+以下是同伴项目应用的界面截图，它们作为宿主操作系统上的工具运行；它们不是内核窗口，也不证明 kernel-owned desktop session 已经存在。
+
+![Reaper Studio 界面](projects/reaper/assets/screenshots/reaper-studio.png)
+
+![Pytyliki 工作站界面](projects/pytyliki/assets/screenshots/pytyliki-workstation.png)
+
+![OPlague 工作台界面](projects/oplague/assets/screenshots/oplague-workbench.png)
+
+![VentuSample Studio 界面](projects/ventusample/assets/screenshots/ventusample-studio.png)
+
+## 生态系统联邦
+
+四个同伴项目通过 [联邦清单](federation/repositories.v1.json) 中的精确 Git commit 固定版本。它们保留独立的源码所有权、许可证与发布周期。
+
+| 项目 | 角色 | 边界 |
+|---|---|---|
+| [Reaper](https://github.com/Ivan-VHS/Reaper) | 系统语言与策略契约 | 原生编译器/backend 与特权执行仍不完整 |
+| [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | 处理器发现、有界测量和原生检查 | 宿主工作站；硬件发现只读 |
+| [OPlague](https://github.com/Ivan-VHS/OPlague) | 设备/驱动证据 | User-space 检查；不安装或执行驱动 |
+| [VentuSample](https://github.com/Ivan-VHS/VentuSample) | 程序化采样与离线音频处理 | 宿主侧离线音频工具 |
+
+固定源码版本不转移所有权。分发时必须保留每个项目的许可证和声明。release payload 中的宿主二进制不是内核二进制。
+
+## 项目导航
+
+| 主题 | 规范文档 |
 |---|---|
-| x86-64 Stage 1 启动与 Boot Info 验证 | 进程隔离和用户进程 |
-| 向量 0–31 的异常 IDT 项 | 调度器和 syscall ABI |
-| 4 KiB 物理帧的引导分配 | 完整页表与内存管理服务 |
-| QEMU BIOS/UEFI 启动检查 | 文件系统、驱动加载和网络 |
-| Host 原生 Qt 桌面与策略参考契约 | 内核管理的桌面会话和可日用 OS |
+| 系统架构与职责 | [架构](docs/ARCHITECTURE.md) |
+| 内核不变量和边界 | [内核架构 v2](docs/DAK_KERNEL_ARCHITECTURE_V2.md) |
+| 当前实现证据 | [实现状态](docs/IMPLEMENTATION_STATUS.md) |
+| Stage 1 构建与 QEMU 验证 | [可启动镜像](docs/BOOTABLE_IMAGE.md) · [启动工具](boot/README.md) |
+| Reaper 策略与原生服务 | [系统服务 v1](docs/DAK_SYSTEM_SERVICES_V1.md) |
+| 宿主原生桌面 | [DAK Desktop](docs/DAK_DESKTOP.md) |
+| 桌面对象与 ABI | [DABI64 桌面契约](docs/DABI64_DESKTOP_HOST_V1.md) |
+| 固定版本集成 | [Federation manifest](federation/repositories.v1.json) |
+| 数学不变量 | [数学索引](math/README.md) |
+| 架构决策 | [ADR](docs/adr/README.md) |
 
-**DAK 目前还不是日常使用的操作系统。** Host 桌面、浏览器预览和策略规范不能被描述为内核能力。当前证据和未完成工作见[实现状态记录](docs/IMPLEMENTATION_STATUS.md)。
+## 贡献与法律状态
 
-## 构建并验证 Stage 1
+修改架构、构建输入或接口前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)、[工程治理标准](docs/ENGINEERING_GOVERNANCE_V1.md) 和 [DEPENDENCIES.md](DEPENDENCIES.md)。安全漏洞请通过 [SECURITY.md](SECURITY.md) 报告。
 
-在 Linux x86-64 上安装 CMake 3.21+、C11 工具链、Make、binutils、curl、tar、xorriso 和 sha256sum。该 preset 不会把 Qt 桌面依赖带入内核构建。
+**许可证状态：** DAK 仓库根目录没有 `LICENSE` 文件，也没有项目级统一许可证。公开可见不等于允许再分发。联邦项目保留各自许可证；不得改变其条款，也不得超出授权范围分发其材料。详见[许可证状态](docs/LICENSING_STATUS.md)。
 
-```sh
-cmake --preset dak-stage1
-cmake --build --preset dak-stage1-host --parallel 2
-ctest --preset dak-stage1-tests
-cmake --build --preset dak-stage1-iso --parallel 2
-```
-
-要验证 BIOS 和 UEFI 启动，请先安装 QEMU 与 OVMF：
-
-```sh
-boot/test-qemu.sh \
-  --iso build/dak-stage1/DAK-Stage1-x86_64.iso \
-  --ovmf-code /path/to/OVMF_CODE.fd \
-  --ovmf-vars /path/to/OVMF_VARS.fd
-```
-
-QEMU runner 会检查 BIOS 和 OVMF UEFI 串口标记。不提供 OVMF 参数时只运行 BIOS 检查。固件路径和测试边界见[启动指南](docs/BOOTABLE_IMAGE.md)。契约成熟度见[策略状态登记表](policy/POLICY_STATUS.md)。
-
-## 构建 host 桌面
-
-需要 CMake 和 C++ 工具链。Qt 6 Widgets 是可选组件；如果不可用，CMake 会输出 `STATUS` 消息，并且不会注册 `dak_desktop_native` 目标。
-
-```sh
-cmake -S . -B build/dak-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_DESKTOP=ON
-cmake --build build/dak-native --target dak_desktop_native --parallel
-ctest --test-dir build/dak-native --output-on-failure
-~~~
-
-Qt 6 Widgets 为可选依赖；未检测到时将跳过桌面目标。
-
-## 探索 DAK
-
-[系统文档](docs/README.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [架构资料](docs/) · [启动基础](boot/README.md) · [源码联邦清单](federation/repositories.v1.json)
-
-[浏览器参考预览](desktop/demo/index.html)可在本地启动。它用于展示界面概念，并不是内核合成器。
-
-## DAK 的工程原则
-
-先构建基础，再打造外观。策略与执行分离。宿主桌面与内核分离。每一项能力都必须通过明确契约和可重复验证来证明。
-
-**能运行用户应用或驱动吗？** 当前内核阶段还不能。进程、syscall、文件系统和驱动服务仍待实现。
-
-## 参与贡献
-
-修改前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 的流程报告。构建输入和 host 要求见 [DEPENDENCIES.md](DEPENDENCIES.md)。
-
-**许可证状态：** 尚未选定项目根许可证。请勿假设本仓库已获准对外再分发。详情见[许可状态说明](docs/LICENSING_STATUS.md)。
+**先建立基础，再追求表现。策略与执行分离。宿主桌面与内核分离。**
