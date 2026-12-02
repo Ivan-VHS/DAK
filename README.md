@@ -10,7 +10,7 @@ The canonical shell is [mora/index.html](mora/index.html), styled by [mora/style
 
 **Six Mora system tools** — Mora AI, Sentinel, Restore, Bridge, Control and Proof. They provide the current browser-shell functions: allowlisted intent planning with explicit approval, local permission preferences, shell-settings recovery, PE/ELF header inspection, workspace preferences and SHA-256 hashing. They do not claim to be kernel services, a native capability broker, atomic OS updater or executable loader.
 
-Mora retains the established indigo-to-rose sunset, layered hills, warm translucent panels and compact dock. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies shared semantic tokens; the shell adds an installable web manifest, persistent dark/light theme and a scoped offline cache. It brings the seven application identities and seven system tools into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
+Mora Amber is the default visual profile: walnut surfaces, amber-sand highlights, muted olive glass and a controlled vertical fold rhythm around a deep radial centre. Dark and Light remain available alternatives. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies shared semantic tokens; the shell adds an installable web manifest, persistent Amber/Dark/Light theme and a scoped offline cache. It brings the seven application identities and seven system tools into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
 
 ## The 1,000-program ecosystem contract
 
@@ -20,7 +20,7 @@ Mora retains the established indigo-to-rose sunset, layered hills, warm transluc
 - **Bridge:** local PE/ELF header inspection. It does not load or launch executables.
 - **Control:** persistent shell preferences for focus, reduced motion and a selectable resource profile. These do not change kernel scheduling or hardware power.
 - **Proof:** local SHA-256 calculation. It does not verify C2PA manifests or signer identity.
-- **Mora Boost:** a single entry point to OPlague's Windows gaming lab for hardware snapshots, NVIDIA telemetry, Windows reliability events, reversible power sessions, frametime benchmarking and validated per-device profiles. It does not claim browser-side driver or kernel control.
+- **Compatibility:** Windows/DOS compatibility centre. Mora builds explicit CLI commands; the Linux host backend detects Wine/Proton/DOSBox and external launchers, manages Wine prefixes, installs selected Winetricks components, launches chosen executables and opens ReactOS QEMU guests after a terminal command is run.
 
 | Repository | Assigned entries | Responsibility |
 |---|---:|---|
@@ -69,7 +69,7 @@ Python 3.10 or newer is required for the local launcher. Place the four applicat
 | Provenance | SHA-256 only | C2PA parsing, signer trust and signature validation |
 | Adaptive workspace | Responsive browser layout, reduced motion | native compositor, display migration and XR runtime |
 | Multimodal input | Keyboard, pointer and touch | speech, gesture and accessibility services |
-| Windows/Linux compatibility | PE32/PE32+ header, section and import inspection; prefix scaffolding and CLI diagnostics | native executable loader, Win32/NT APIs, graphics/audio translation and launcher integration |
+| Windows/Linux compatibility | PE/ELF inspection in Mora plus Linux host CLI for Wine/Proton/DOSBox, Wine prefixes and allowlisted Winetricks components | browser-to-host IPC, sandboxing, Windows NT kernel services, kernel drivers, complete audio/input integration and per-game verification |
 | Declarative configuration | Versioned shell preference object | system-wide desired-state and package manager |
 | Energy awareness | UI profile preference | CPU/GPU/NPU scheduler, thermal policy and VRR |
 | Hardware inventory | Read-only PCI/USB (Linux) and PnP (Windows) snapshot | PCI/USB/ACPI enumeration in kernel, signed driver installation and device recovery |
@@ -90,7 +90,7 @@ The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DE
 
 - [Preinstalled application suite](docs/PREINSTALLED_APPLICATIONS.md)
 - [Mora shell and native integration](docs/MORA_INTEGRATION.md)
-- [Mora Boost and OPlague gaming integration](docs/GAMING_PERFORMANCE_INTEGRATION.md)
+- [Windows compatibility runtime](docs/WINDOWS_COMPATIBILITY.md)
 - [Mora machine-readable system policy](mora/system-policy.json)
 
 Implementation maturity, supported platforms and subsystem behavior must be stated from the current source, build configuration and tests.

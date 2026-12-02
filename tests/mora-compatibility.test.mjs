@@ -1,58 +1,87 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import {
+  COMPATIBILITY_ENTRIES,
+  buildCompatibilityCommand
+} from "../mora/compatibility.js";
 
-const catalog = JSON.parse(await readFile(new URL("../mora/compatibility-targets.v1.json", import.meta.url), "utf8"));
-const canonical = JSON.parse(await readFile(new URL("../catalogs/compatibility-targets.v1.json", import.meta.url), "utf8"));
-const schema = JSON.parse(await readFile(new URL("../schemas/compatibility-targets.v1.schema.json", import.meta.url), "utf8"));
-const app = await readFile(new URL("../mora/app.js", import.meta.url), "utf8");
-const bridge = await readFile(new URL("../mora/compatibility.js", import.meta.url), "utf8");
-const worker = await readFile(new URL("../mora/service-worker.js", import.meta.url), "utf8");
-
-test("the Mora-local compatibility data matches its versioned source catalog", () => {
-  assert.deepEqual(catalog, canonical);
-  assert.equal(catalog.schema, "duckos.compatibility-targets.v1");
-  assert.equal(schema.properties.targets.minItems, 15);
-  assert.equal(schema.properties.targets.maxItems, 15);
+test("the compatibility catalogue includes runtimes, launchers, graphics layers and macOS tools", () => {
+  const names = new Set(COMPATIBILITY_ENTRIES.map((entry) => entry.name));
+  for (const name of [
+    "Wine", "Proton", "DOSBox / Staging", "Winetricks", "DXVK",
+    "vkd3d-proton", "CrossOver", "Bottles", "Lutris", "Heroic",
+    "PortProton", "PlayOnLinux", "Whisky", "Kegworks",
+    "Game Porting Toolkit", "ReactOS"
+  ]) {
+    assert.ok(names.has(name), name + " must be documented");
+  }
 });
 
-test("all fifteen reference operating systems are present exactly once", () => {
-  const ids = catalog.targets.map(target => target.id);
-  assert.equal(ids.length, 15);
-  assert.equal(new Set(ids).size, 15);
-  assert.deepEqual(new Set(ids), new Set([
-    "macos", "freebsd", "reactos", "haiku", "openbsd", "netbsd",
-    "dragonfly-bsd", "openindiana-illumos", "freedos", "kolibrios",
-    "aros", "morphos", "qnx", "plan9-9front", "redox"
-  ]));
+test("command builder only emits bounded DuckOS compatibility commands", () => {
+  assert.equal(buildCompatibilityCommand("status"), "duckos compatibility status");
+  assert.equal(buildCompatibilityCommand("prefixes"), "duckos compatibility prefixes");
+  assert.equal(
+    buildCompatibilityCommand("create-prefix", { prefix: "games", architecture: "win64" }),
+    "duckos compatibility create-prefix --name 'games' --arch win64"
+  );
+  assert.equal(
+    buildCompatibilityCommand("install-component", { prefix: "games", component: "dxvk" }),
+    "duckos compatibility install-component --prefix 'games' --component 'dxvk'"
+  );
 });
 
-test("all four execution models have a dedicated description", () => {
-  assert.deepEqual(new Set(catalog.mechanisms.map(item => item.id)), new Set([
-    "native-execution", "api-translation",
-    "binary-translation", "emulation-virtualization"
-  ]));
-  for (const item of catalog.mechanisms) assert.ok(item.description.length > 20);
+test("third-party managers and ReactOS QEMU commands are allowlisted", () => {
+  assert.equal(
+    buildCompatibilityCommand("open-manager", { manager: "bottles" }),
+    "duckos compatibility open-manager --name 'bottles'"
+  );
+  assert.throws(() => buildCompatibilityCommand("open-manager", { manager: "../shell" }), /разрешённом списке/);
+  assert.equal(
+    buildCompatibilityCommand("create-reactos-disk", {
+      diskPath: "/home/user/VM/reactos.qcow2", sizeGiB: 32
+    }),
+    "duckos compatibility create-reactos-disk --path '/home/user/VM/reactos.qcow2' --size-gib 32"
+  );
+  assert.match(
+    buildCompatibilityCommand("launch-reactos", {
+      reactosDisk: "/home/user/VM/reactos.qcow2",
+      reactosIso: "/home/user/Downloads/ReactOS.iso",
+      reactosMemory: 4096,
+      reactosCpus: 4
+    }),
+    /--iso '\/home\/user\/Downloads\/ReactOS\.iso' --memory-mib 4096 --cpus 4$/
+  );
+  assert.throws(() => buildCompatibilityCommand("create-reactos-disk", {
+    diskPath: "/tmp/reactos.img", sizeGiB: 32
+  }), /qcow2/);
+  assert.throws(() => buildCompatibilityCommand("launch-reactos", {
+    reactosDisk: "/tmp/reactos.qcow2", reactosMemory: 512, reactosCpus: 2
+  }), /Память ReactOS/);
 });
 
-test("the current Bridge panel opens the integrated compatibility matrix", () => {
-  assert.ok(app.includes('data-compatibility-reference'));
-  assert.ok(app.includes('renderCompatibilityReference'));
-  assert.ok(bridge.includes('renderCompatibilityReference'));
+test("launch paths are shell-quoted and engine-specific prefix arguments are required", () => {
+  assert.equal(
+    buildCompatibilityCommand("launch", {
+      engine: "wine", prefix: "games", executable: "/home/user/My Game's setup.exe"
+    }),
+    "duckos compatibility launch --engine wine --prefix 'games' -- '/home/user/My Game'\\''s setup.exe'"
+  );
+  assert.throws(() => buildCompatibilityCommand("launch", {
+    engine: "wine", prefix: "../outside", executable: "/tmp/game.exe"
+  }), /Имя префикса/);
+  assert.throws(() => buildCompatibilityCommand("launch", {
+    engine: "proton", executable: "/tmp/game.exe"
+  }), /Steam compatdata path/);
+  assert.throws(() => buildCompatibilityCommand("install-component", {
+    prefix: "games", component: "arbitrary"
+  }), /разрешённом списке/);
 });
 
-test("the browser does not claim that executable launch runtimes are already installed", () => {
-  assert.equal(catalog.duckos_runtime.native_bridge, "not_implemented");
-  assert.equal(catalog.duckos_runtime.pe_execution, "not_available");
-  assert.equal(catalog.duckos_runtime.dos_execution, "not_available");
-  assert.ok(bridge.includes("Нативный исполнитель не подключён"));
-  assert.ok(!bridge.includes("child_process"));
-  assert.ok(!bridge.includes("cmd.exe"));
-});
-
-test("the Mora service worker caches compatibility data inside its own scope", () => {
-  assert.ok(worker.includes('"./compatibility.js"'));
-  assert.ok(worker.includes('"./compatibility.css"'));
-  assert.ok(worker.includes('"./compatibility-targets.v1.json"'));
-  assert.ok(worker.includes("url.pathname.startsWith(SCOPE_PATH)"));
+test("Proton and DOSBox command lines are distinct from Wine prefix commands", () => {
+  assert.match(buildCompatibilityCommand("launch", {
+    engine: "proton", compatData: "/home/user/Steam/steamapps/compatdata/123", executable: "/games/title.exe"
+  }), /--compat-data/);
+  assert.match(buildCompatibilityCommand("launch", {
+    engine: "dosbox", executable: "/games/OLDGAME.EXE"
+  }), /--engine dosbox/);
 });

@@ -77,6 +77,13 @@
       "maturity": "partial_pe_cli_and_prefix_foundation"
     },
     {
+      "id": "compatibility",
+      "name": "Compatibility",
+      "category": "compatibility",
+      "panel": "mora/app.js#compatibility",
+      "maturity": "host_cli_partial"
+    },
+    {
       "id": "workspace",
       "name": "Control",
       "category": "workspace",
@@ -134,7 +141,7 @@
     {
       "id": "compat-runtime",
       "maturity": "partial",
-      "scope": "PE32/PE32+ headers, sections and import DLL inspection; isolated prefix scaffold and CLI diagnostics; no native process execution"
+      "scope": "PE/ELF inspection; Linux host CLI for Wine, Proton, DOSBox, external manager launch, ReactOS QEMU guests, managed Wine prefixes and allowlisted Winetricks components; no browser host execution"
     },
     {
       "id": "provenance-verifier",
@@ -157,61 +164,9 @@
       "scope": "shared dark/light semantic tokens in Mora shell"
     },
     {
-      "id": "newsroom-feed",
-      "maturity": "implemented",
-      "scope": "fixed HTTPS RSS/Atom publishers through loopback API; attribution preserved"
-    }
-  ],
-  "native_apps": [
-    {
-      "id": "reaper",
-      "name": "Reaper Studio",
-      "category": "developer",
-      "repository": "https://github.com/Ivan-VHS/Reaper",
-      "entrypoint": "reaper_desktop.py",
-      "platforms": [
-        "windows",
-        "linux",
-        "macos"
-      ],
-      "launch": "allowlisted_local_process"
-    },
-    {
-      "id": "oplague",
-      "name": "OPlague",
-      "category": "system",
-      "repository": "https://github.com/Ivan-VHS/OPlague",
-      "entrypoint": "oplague_app.py",
-      "platforms": [
-        "windows",
-        "linux",
-        "macos"
-      ],
-      "launch": "allowlisted_local_process"
-    },
-    {
-      "id": "ventusample",
-      "name": "VentuSample",
-      "category": "audio",
-      "repository": "https://github.com/Ivan-VHS/VentuSample",
-      "entrypoint": "CMake target VentuSample",
-      "platforms": [
-        "windows",
-        "linux",
-        "macos"
-      ],
-      "launch": "built_native_target"
-    },
-    {
-      "id": "pytyliki",
-      "name": "Pytyliki",
-      "category": "compute",
-      "repository": "https://github.com/Ivan-VHS/Pytyliki",
-      "entrypoint": "pytyliki-gui.exe",
-      "platforms": [
-        "windows"
-      ],
-      "launch": "built_native_target"
+      "id": "compatibility-command-centre",
+      "maturity": "partial",
+      "scope": "Mora command builder and copy-to-terminal workflow; no browser-to-host IPC or direct process execution"
     }
   ]
 }

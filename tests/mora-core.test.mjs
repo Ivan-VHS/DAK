@@ -29,7 +29,7 @@ test("the shell registry exposes the seven user apps and six system tools", () =
   assert.ok(APP_IDS.includes("mora-ai"));
   assert.ok(APP_IDS.includes("security"));
   assert.ok(APP_IDS.includes("runtime"));
-  assert.ok(APP_IDS.includes("katyuhen"));
+  assert.ok(APP_IDS.includes("compatibility"));
 });
 
 test("intent plans only describe whitelisted local actions", () => {
@@ -46,9 +46,9 @@ test("opening an app is restricted to the built-in application list", () => {
   assert.equal(plan.actions[0].type, "open-app");
   assert.equal(plan.actions[0].appId, "security");
   assert.equal(buildIntentPlan("запусти powershell").ok, false);
-  const ecosystemPlan = buildIntentPlan("открой экосистему проектов");
-  assert.equal(ecosystemPlan.ok, true);
-  assert.equal(ecosystemPlan.actions[0].appId, "katyuhen");
+  const compatibilityPlan = buildIntentPlan("открой центр совместимости");
+  assert.equal(compatibilityPlan.ok, true);
+  assert.equal(compatibilityPlan.actions[0].appId, "compatibility");
 });
 
 test("preferences are validated and saved without trusting arbitrary values", () => {

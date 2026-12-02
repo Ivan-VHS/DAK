@@ -1,4 +1,4 @@
-"""DuckOS offline build-contract, hardware-inventory and compatibility tools."""
+"""DuckOS local build, ABI and compatibility command line."""
 from __future__ import annotations
 
 import argparse
@@ -6,11 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .compat import (
-    compatibility_status, create_prefix, diagnose_binary,
-    inspect_pe_file, plan_launch, read_prefix,
-)
-from .hardware_inventory import collect_host_inventory
+from . import compatibility
 from .image_layout import plan_image
 from .manifest import validate_manifest
 from .module_abi import resolve_load_order
@@ -27,57 +23,117 @@ def _load(path: Path) -> Any:
         raise ValueError(f"invalid JSON in {path}: {error}") from error
 
 
-def _print_result(value: Any) -> None:
-    print(json.dumps(value, ensure_ascii=False, indent=2))
+def _compatibility_command(args: argparse.Namespace) -> dict[str, Any]:
+    if args.compat_action == "status":
+        return compatibility.compatibility_status()
+    if args.compat_action == "prefixes":
+        return compatibility.list_prefixes()
+    if args.compat_action == "open-manager":
+        return compatibility.open_manager(args.name)
+    if args.compat_action == "create-reactos-disk":
+        return compatibility.create_reactos_disk(args.path, args.size_gib)
+    if args.compat_action == "launch-reactos":
+        return compatibility.launch_reactos(
+            args.disk, iso=args.iso, memory_mib=args.memory_mib, cpus=args.cpus
+        )
+    if args.compat_action == "create-prefix":
+        return compatibility.create_prefix(args.name, args.arch)
+    if args.compat_action == "install-component":
+        return compatibility.install_component(args.prefix, args.component)
+    if args.compat_action == "launch":
+        arguments = list(args.arguments)
+        if arguments and arguments[0] == "--":
+            arguments.pop(0)
+        return compatibility.launch_program(
+            args.executable,
+            engine=args.engine,
+            prefix=args.prefix,
+            compat_data=args.compat_data,
+            arguments=arguments,
+        )
+    raise ValueError("unknown compatibility operation")
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="duckos", description="DuckOS build, ABI, hardware-inventory and compatibility tools.")
+    parser = argparse.ArgumentParser(
+        prog="duckos",
+        description="DuckOS local image, module and compatibility tools.",
+    )
     commands = parser.add_subparsers(dest="command", required=True)
 
-    validate = commands.add_parser("validate-manifest", help="verify a system manifest and component hashes")
+    validate = commands.add_parser(
+        "validate-manifest", help="verify a system manifest and component hashes"
+    )
     validate.add_argument("manifest", type=Path)
     validate.add_argument("root", type=Path)
     validate.add_argument("--metadata-only", action="store_true")
 
-    layout = commands.add_parser("plan-image", help="calculate a dry-run image partition layout")
+    layout = commands.add_parser(
+        "plan-image", help="calculate a dry-run image partition layout"
+    )
     layout.add_argument("components", type=Path)
     layout.add_argument("--alignment", type=int, default=1024 * 1024)
 
-    modules = commands.add_parser("module-order", help="resolve static driver module dependencies")
+    modules = commands.add_parser(
+        "module-order", help="resolve static driver module dependencies"
+    )
     modules.add_argument("modules", type=Path)
 
-    inventory = commands.add_parser(
-        "hardware-inventory", help="collect a read-only PCI/USB (Linux) or PnP (Windows) inventory"
+    compat = commands.add_parser(
+        "compatibility", help="inspect and operate installed Windows/DOS compatibility runtimes"
     )
-    inventory.add_argument("--output", type=Path, help="write the versioned JSON snapshot to this path")
-    inventory.add_argument("--sysfs-root", type=Path, help="Linux sysfs root (defaults to /sys; useful for tests)")
+    compat_commands = compat.add_subparsers(dest="compat_action", required=True)
+    compat_commands.add_parser("status", help="detect host runtimes, launchers and graphics tools")
+    compat_commands.add_parser("prefixes", help="list managed Wine prefixes")
 
-    inspect = commands.add_parser("inspect-pe", help="inspect a PE32/PE32+ file without executing it")
-    inspect.add_argument("file", type=Path)
+    manager = compat_commands.add_parser(
+        "open-manager", help="open an installed third-party compatibility manager"
+    )
+    manager.add_argument("--name", required=True, choices=sorted(compatibility.MANAGER_COMMANDS))
 
-    create = commands.add_parser("prefix-create", help="create an isolated Windows-prefix directory skeleton")
-    create.add_argument("store", type=Path, help="directory that will contain application prefixes")
-    create.add_argument("name", help="new prefix name")
-    create.add_argument("--architecture", choices=("x86", "x86_64", "aarch64"), default="x86_64")
+    vm_disk = compat_commands.add_parser(
+        "create-reactos-disk", help="create an isolated QEMU qcow2 disk for ReactOS"
+    )
+    vm_disk.add_argument("--path", type=Path, required=True)
+    vm_disk.add_argument("--size-gib", type=int, default=16)
 
-    info = commands.add_parser("prefix-info", help="validate and describe an existing compatibility prefix")
-    info.add_argument("prefix", type=Path)
+    vm = compat_commands.add_parser(
+        "launch-reactos", help="boot a user-supplied ReactOS installation in QEMU"
+    )
+    vm.add_argument("--disk", type=Path, required=True)
+    vm.add_argument("--iso", type=Path, help="optional ReactOS installation ISO")
+    vm.add_argument("--memory-mib", type=int, default=2048)
+    vm.add_argument("--cpus", type=int, default=2)
 
-    diagnose = commands.add_parser("compat-diagnose", help="inspect PE imports and prefix DLL search paths")
-    diagnose.add_argument("file", type=Path)
-    diagnose.add_argument("--prefix", type=Path)
+    create = compat_commands.add_parser("create-prefix", help="initialize a managed Wine prefix")
+    create.add_argument("--name", required=True)
+    create.add_argument("--arch", choices=("win32", "win64"), default="win64")
 
-    launch = commands.add_parser("compat-plan", help="show launch blockers; never starts the executable")
-    launch.add_argument("file", type=Path)
-    launch.add_argument("--prefix", type=Path)
+    component = compat_commands.add_parser(
+        "install-component", help="install an allowlisted Winetricks component"
+    )
+    component.add_argument("--prefix", required=True)
+    component.add_argument(
+        "--component",
+        required=True,
+        choices=sorted(compatibility.COMPONENTS),
+    )
 
-    commands.add_parser("compat-status", help="show implemented and pending Windows-runtime components")
+    launch = compat_commands.add_parser(
+        "launch", help="start an executable through Wine, Proton or DOSBox"
+    )
+    launch.add_argument("--engine", choices=("wine", "proton", "dosbox"), default="wine")
+    launch.add_argument("--prefix", help="managed Wine prefix name")
+    launch.add_argument("--compat-data", type=Path, help="existing Steam compatdata directory for Proton")
+    launch.add_argument("executable", type=Path)
+    launch.add_argument("arguments", nargs=argparse.REMAINDER)
 
     try:
         args = parser.parse_args(argv)
         if args.command == "validate-manifest":
-            result = validate_manifest(_load(args.manifest), args.root, verify_files=not args.metadata_only)
+            result = validate_manifest(
+                _load(args.manifest), args.root, verify_files=not args.metadata_only
+            )
         elif args.command == "plan-image":
             payload = _load(args.components)
             items = payload.get("components") if isinstance(payload, dict) else payload
@@ -90,27 +146,10 @@ def main(argv: list[str] | None = None) -> int:
                 "load_order": resolve_load_order(items),
                 "modules_loaded": False,
             }
-        elif args.command == "hardware-inventory":
-            result = collect_host_inventory(sysfs_root=args.sysfs_root)
-            encoded = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
-            if args.output:
-                args.output.write_text(encoded, encoding="utf-8", newline="\n")
-            else:
-                print(encoded, end="")
-            return 0
-        elif args.command == "inspect-pe":
-            result = inspect_pe_file(args.file)
-        elif args.command == "prefix-create":
-            result = create_prefix(args.store, args.name, architecture=args.architecture)
-        elif args.command == "prefix-info":
-            result = read_prefix(args.prefix)
-        elif args.command == "compat-diagnose":
-            result = diagnose_binary(args.file, args.prefix)
-        elif args.command == "compat-plan":
-            result = plan_launch(args.file, args.prefix)
         else:
-            result = compatibility_status()
-        _print_result(result)
+            result = _compatibility_command(args)
+
+        print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except (OSError, TypeError, ValueError) as error:
         parser.exit(2, f"DuckOS check failed: {error}\n")

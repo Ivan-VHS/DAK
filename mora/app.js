@@ -11,22 +11,23 @@ import {
   savePreferences,
   validateRecoverySnapshot
 } from "./core.js";
+import { buildCompatibilityCommand, compatibilityPanelMarkup } from "./compatibility.js";
 
 const appDefinitions = {
-  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#78c9d1", glyph: "∿" },
-  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#f17b79", glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#e9bb72", glyph: "₴" },
-  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#e9a0cf", glyph: "ϟ" },
-  po: { name: "Po", subtitle: "Компас", color: "#a8b6ee", glyph: "⌖" },
-  illidia: { name: "Illidia", subtitle: "Игры", color: "#9dce9b", glyph: "⌘" },
-  unify: { name: "Unify", subtitle: "Устройства", color: "#9bd8c5", glyph: "∞" },
-  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#f2c58d", glyph: "✦" },
-  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#92d7c5", glyph: "◇" },
-  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#efad9a", glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "PE и ELF инспектор", color: "#aebcf0", glyph: "⇄" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: "#e9a4cd", glyph: "⌘" },
-  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#d7c2f0", glyph: "⌁" },
-  katyuhen: { name: "Katyuhen", subtitle: "Экосистема проектов", color: "#c2a8ff", glyph: "✧" }
+  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#BDA27D", glyph: "∿" },
+  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#AF806B", glyph: "◒" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#D58B3D", glyph: "₴" },
+  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#A78A8A", glyph: "ϟ" },
+  po: { name: "Po", subtitle: "Компас", color: "#AAA18A", glyph: "⌖" },
+  illidia: { name: "Illidia", subtitle: "Игры", color: "#82916F", glyph: "⌘" },
+  unify: { name: "Unify", subtitle: "Устройства", color: "#7C9387", glyph: "∞" },
+  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#C19A6A", glyph: "✦" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#829078", glyph: "◇" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#A97866", glyph: "↶" },
+  runtime: { name: "Bridge", subtitle: "PE и ELF инспектор", color: "#948F7D", glyph: "⇄" },
+  compatibility: { name: "Compatibility", subtitle: "Windows и DOS", color: "#C49B66", glyph: "↔" },
+  workspace: { name: "Control", subtitle: "Среда и питание", color: "#A08B98", glyph: "⌘" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#8A8A76", glyph: "⌁" }
 };
 
 const webAppIds = new Set(["cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify"]);
@@ -444,13 +445,10 @@ function panelMarkup(appId) {
         '<p class="window-copy">Bridge проверяет выбранные EXE/DLL локально. В Mora доступна быстрая проверка заголовка; расширенный PE-анализ, список импортируемых DLL, профили приложений и диагностика доступны через инструменты DuckOS CLI.</p>' +
         '<label class="file-picker">Проверить EXE или DLL<input type="file" data-executable-file accept=".exe,.dll"></label>' +
         '<div class="inspection-report" data-runtime-report>Файл ещё не выбран.</div>' +
-        '<div class="setting-block"><strong>Инструменты DuckOS</strong><span>После установки пакета duckos-build-tools в среде разработки:</span>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>duckos inspect-pe ./game.exe — заголовки PE32/PE32+, секции и импортируемые DLL</span></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>duckos prefix-create ./prefixes game --architecture x86_64 — отдельный профиль игры</span></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>duckos compat-diagnose ./game.exe --prefix ./prefixes/game — поиск отсутствующих DLL</span></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>duckos compat-plan ./game.exe --prefix ./prefixes/game — отчёт о блокерах запуска</span></div></div>' +
-        '<div class="system-notice warning"><span class="notice-dot"></span><span>Реальный запуск EXE пока заблокирован: в DuckOS ещё нет NT process manager, Win32 API runtime и DirectX/Vulkan backend. Автозагрузка DLL, драйверов и обход античитов не выполняются.</span></div>' +
-        '<p class="window-copy">Создание профиля пока формирует только изолированную структуру и manifest. Это фундамент совместимости, а не готовая замена Wine.</p>';
+        '<div class="system-notice warning"><span class="notice-dot"></span><span>Для реального запуска используйте центр совместимости и системный CLI DuckOS. Этот инспектор сам файлы не запускает.</span></div>' +
+        '<button class="wide-action" data-app="compatibility">Открыть центр совместимости</button>';
+    case "compatibility":
+      return compatibilityPanelMarkup();
     case "workspace":
       return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">Рабочая среда Mora</h2>' +
         '<div class="setting-block"><strong>Профиль ресурсов</strong><span>Локальная настройка оболочки, не планировщик ядра</span>' +
@@ -481,6 +479,20 @@ function panelMarkup(appId) {
     default:
       return '<h2 class="window-heading">Приложение не найдено</h2>';
   }
+}
+
+function copyCompatibilityText(command, status) {
+  if (!command) return;
+  if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+    status.textContent = "Команда готова. Выделите и скопируйте её из поля выше вручную.";
+    return;
+  }
+  navigator.clipboard.writeText(command).then(() => {
+    status.textContent = "Команда скопирована. Она ещё не выполнялась — запустите её в терминале.";
+    showToast("Команда скопирована");
+  }).catch(() => {
+    status.textContent = "Не удалось получить доступ к буферу обмена. Скопируйте команду вручную.";
+  });
 }
 
 function updateClock() {
@@ -691,6 +703,51 @@ document.addEventListener("click", (event) => {
     return;
   }
 
+  const compatibilityAction = event.target.closest("[data-compat-action]");
+  if (compatibilityAction) {
+    const owner = compatibilityAction.closest(".app-window");
+    const value = (selector) => owner.querySelector(selector)?.value || "";
+    try {
+      const command = buildCompatibilityCommand(compatibilityAction.dataset.compatAction, {
+        architecture: value("[data-compat-arch]"),
+        engine: value("[data-compat-engine]"),
+        prefix: compatibilityAction.dataset.compatAction === "install-component"
+          ? value("[data-compat-prefix-component]")
+          : compatibilityAction.dataset.compatAction === "launch"
+            ? value("[data-compat-prefix-launch]")
+            : value("[data-compat-prefix]"),
+        compatData: value("[data-compat-compatdata]"),
+        executable: value("[data-compat-executable]"),
+        component: value("[data-compat-component]"),
+        manager: value("[data-compat-manager]"),
+        diskPath: value("[data-compat-reactos-disk]"),
+        sizeGiB: value("[data-compat-reactos-size]"),
+        reactosDisk: value("[data-compat-reactos-disk]"),
+        reactosIso: value("[data-compat-reactos-iso]"),
+        reactosMemory: value("[data-compat-reactos-memory]"),
+        reactosCpus: value("[data-compat-reactos-cpus]")
+      });
+      const output = owner.querySelector("[data-compat-command-output]");
+      const status = owner.querySelector("[data-compat-status]");
+      const copyButton = owner.querySelector("[data-compat-copy]");
+      output.value = command;
+      copyButton.disabled = false;
+      status.textContent = "Команда сформирована. Выполните её в терминале DuckOS после проверки параметров.";
+      copyCompatibilityText(command, status);
+    } catch (error) {
+      owner.querySelector("[data-compat-status]").textContent = error.message || "Не удалось сформировать команду.";
+    }
+    return;
+  }
+
+  const compatibilityCopy = event.target.closest("[data-compat-copy]");
+  if (compatibilityCopy) {
+    const owner = compatibilityCopy.closest(".app-window");
+    const output = owner.querySelector("[data-compat-command-output]");
+    copyCompatibilityText(output.value, owner.querySelector("[data-compat-status]"));
+    return;
+  }
+
   const gameMode = event.target.closest('[data-action="game-mode"]');
   if (gameMode) {
     const enabled = gameMode.dataset.enabled !== "true";
@@ -832,6 +889,14 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("change", async (event) => {
+  const compatibilityEngine = event.target.closest("[data-compat-engine]");
+  if (compatibilityEngine) {
+    const panel = compatibilityEngine.closest(".app-window");
+    panel.querySelector("[data-compat-prefix-wrap]").hidden = compatibilityEngine.value !== "wine";
+    panel.querySelector("[data-compat-compatdata-wrap]").hidden = compatibilityEngine.value !== "proton";
+    return;
+  }
+
   const executableInput = event.target.closest("[data-executable-file]");
   if (executableInput) {
     const report = executableInput.closest(".app-window").querySelector("[data-runtime-report]");
