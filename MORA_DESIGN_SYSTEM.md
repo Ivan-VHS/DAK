@@ -1,70 +1,49 @@
-# Mora Design System
+# Mora Revival · DAK Design System
 
-**Canonical source:** DuckOS / Mora · **Schema:** `mora.theme.v1` · **Maintainer:** Ivan-VHS.
+**Canonical source:** `mora/theme.json` · **Schema:** `mora.theme.v1` · **Maintainer:** Ivan-VHS.
 
-Mora is the shared desktop identity for the Ivan-VHS application family. The shell owns wallpaper, workspace navigation, application catalogue, status area and app presentation. Each native tool keeps its specialist layout and product indicators while sharing semantic surfaces, spacing, typography, focus, motion and a restrained material language.
+Mora is the shared desktop identity of the Ivan-VHS application family. DAK owns the workspace frame, wallpaper, app catalogue, status area, dock and app presentation. Native tools keep their specialist layouts and data meaning while sharing semantic surfaces, spacing, typography, focus, motion and a restrained material language.
 
 ## Visual direction
 
-Mora uses one fixed DuckOS palette: black structural surfaces, white content and duck yellow for selection, focus and primary action. The desktop keeps a deep, near-black radial workspace with a restrained vertical fold rhythm; folds use tonal black, graphite, white highlights and yellow edge light. The palette is not user-switchable and the shell does not retain alternate Amber, Dark or Light modes.
+Mora Revival combines a near-black graphite foundation, neutral white/silver content, a single warm-gold action accent and quiet walnut/glass depth. The background folds are a low-contrast material cue rather than a full-screen colour field. Strong contrast belongs to the active task; decorative structure recedes behind windows, labels and data.
 
-The target composition is approximately 65% black, 25% white/graphite and 10% yellow. These are visual balance targets, not a requirement to recolor imported media or user content. Application identities share the same yellow accent; application meaning comes from names, glyphs and labels rather than a rainbow of per-app colors.
-
-The standard workspace remains visually stable at the centre. Secondary content and controls are arranged symmetrically around it; decorative treatment never obscures task content.
+Target composition is roughly 65% dark structure, 30% neutral content/surfaces and no more than 5% bright gold emphasis. Imported media, waveform data, photos, application artwork and user content keep their own colours. Applications share the shell accent, while semantic status remains distinct and explicitly labelled.
 
 ## Semantic palette
 
 | Token | Value | Role |
 |---|---|---|
-| Page | `#080808` | Desktop background |
-| Surface | `#151515` | Primary panel |
-| Elevated | `#242424` | Secondary panel |
+| Page | `#050505` | Desktop background |
+| Surface | `#101010` | Primary panel |
+| Elevated | `#171717` | Secondary panel |
 | Text | `#FFFFFF` | Main copy |
 | Secondary | `#E5E5E5` | Supporting copy |
-| Muted | `#A6A6A6` | Quiet metadata |
-| Brand | `#FFD400` | Primary action and selection |
-| Brand hover / focus | `#FFE45C` | Hover and keyboard focus |
-| Brand text | `#080808` | Text on yellow |
-| Secondary accent | `#FFD400` | Shared application accent |
-| Border | `#3A3A3A` | Structural edge |
-| Selection | `#3A3100` | Selected surface |
-| Alert | `#FFD400` | Alert marker, accompanied by text and an icon |
+| Muted | `#A6A6A6` | Metadata |
+| Brand | `#FFD700` | Primary action / selection accent |
+| Brand hover / focus | `#FFE6A3` | Hover and keyboard focus |
+| Brand text | `#080808` | Text on gold |
+| Border | `#343434` | Structural edge |
+| Selection | `#2B2200` | Selected surface |
+| Danger | `#E35D5B` | Critical/destructive status |
 
-Normal text and controls target WCAG AA contrast (4.5:1); primary body copy targets 7:1 where practical. Meaning is never communicated through hue alone: alert, warning and critical states retain explicit labels, icons and text.
+Normal text targets WCAG AA contrast (4.5:1); primary body copy targets 7:1 where practical. Colour never carries status alone: warning, success and critical states keep explicit labels and icons.
 
-`mora/theme.json` is the canonical, versioned token source. It contains exactly one palette, `duck`. Saved legacy theme preferences are normalized to this profile; the shell has no theme-cycling control.
+`mora/theme.json` is the canonical versioned token source. It contains one palette, `duck`. Legacy theme preferences normalize to this profile; no theme-cycling control is exposed in the shell.
 
 ## Composition and geometry
 
-- Build a central radial anchor using a stable circular field and concentric edge detail.
-- Repeat vertical folds with a consistent interval; align columns, dividers and background texture to that rhythm.
-- Balance secondary controls around the core, leaving the working surface open and legible.
-- Keep dark surfaces distinguishable through a warm rim, tonal gradient or controlled highlight.
-- Use material cues selectively: draped fabric, natural wood, brushed metal, muted glass and paper.
-- Foreground controls stay crisp; background structure may soften with distance.
-- Keep top controls compact and grouped. Put progress, discrete ticks and critical markers at the lower boundary instead of floating over work content.
+- Preserve the centered workspace with a time/context panel, a clear application field and a compact right-side widget column; reflow to two columns and then one column as available width narrows.
+- Keep cards dark and opaque enough for text; translucent glass is progressive enhancement, not a prerequisite for contrast.
+- Keep the wallpaper folds subtle and low-contrast. Gold edge light is a highlight, not a solid wallpaper fill.
+- Use 4/8/12/16/24/32/48 px spacing; 22 px windows, 16 px cards and 10–12 px controls.
+- Interactive targets are at least 44 × 44 px where platform geometry allows. Preserve visible focus, labels, tab order, Escape handling, native DPI and text scaling.
+- Keep dock and status controls reachable on narrow displays; desktop content scrolls rather than clipping off-screen.
 
 ## Motion
 
-Use predictable low-amplitude transitions with `ease-in-out`: 80–140 ms for focus and direct feedback, 160–240 ms for panel changes and 260–380 ms for context changes. Avoid random movement, strobing, flashing gradients and perpetual ambient motion.
-
-A stable centre may frame peripheral markers. Progress uses a linear track and discrete ticks with an explicit position; state must also be represented semantically.
-
-OS reduced-motion preferences override decorative movement. Disable nonessential transitions and replace smooth scrolling with immediate navigation when reduced motion is requested. The Eco profile suppresses expensive visual effects.
-
-## Geometry, scale and interaction
-
-- Spacing follows 4, 8, 12, 16, 24 and 32 px.
-- Window corners: 18–24 px; cards: 14–18 px; controls: 9–12 px.
-- Interactive targets are at least 44 × 44 px where the platform allows.
-- Preserve visible keyboard focus, labels, tab order, Escape handling, native DPI and text scaling.
-- Keep the centre stable as layouts reflow; at narrow widths, collapse columns instead of shrinking text or hit areas.
+Use low-amplitude feedback: 80–140 ms for direct interaction, 160–240 ms for panel changes and 260–380 ms for context changes. Avoid strobing, perpetual ambient motion or large layout shifts. Reduced Motion disables nonessential animation and scroll-driven effects; Eco uses an opaque low-cost surface.
 
 ## Integration contract
 
-`mora/theme.json` is the canonical token source. Native adapters may expose toolkit-specific names but must preserve semantic roles and contrast. The shell may read local theme assets; it must not fetch CSS or theme data from a remote server at runtime.
-
-The primary Mora desktop surface is a host-native Qt 6 Widgets application. Its application windows are real top-level host windows managed by the host operating system; the shell does not embed Qt WebEngine, WebView, HTML or browser-rendered application windows. The native shell reads the shared local catalogue and never executes manifest-provided command strings.
-
-The browser implementation remains available as a reference/compatibility preview, not as the native desktop. The Qt host adapter is still distinct from the DuckOS kernel desktop: Stage 1 does not launch user processes, and a kernel-owned compositor, input service, font stack, accessibility bridge and capability broker remain separate D8 work.
-
+`mora/theme.json` is canonical. Native adapters preserve semantic roles and contrast and read only local theme assets. The primary desktop surface remains a host-native Qt 6 Widgets application; the browser implementation is a reference/compatibility preview and does not become an embedded runtime for native app windows. DAK remains distinct from the DuckOS kernel desktop; launching user processes and kernel-owned compositor/input/accessibility services remain separate capability work.
