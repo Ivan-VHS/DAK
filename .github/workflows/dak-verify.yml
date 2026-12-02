@@ -65,7 +65,11 @@ jobs:
               check=True,
               stdout=subprocess.PIPE,
           )
-          paths = [Path(item.decode("utf-8")) for item in result.stdout.split(b"\\0") if item]
+          paths = [
+              Path(item.decode("utf-8"))
+              for item in result.stdout.split(bytes([0]))
+              if item
+          ]
           errors = 0
 
           for path in paths:
@@ -102,14 +106,11 @@ jobs:
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
-          tests=(
-            "$GITHUB_WORKSPACE/contract_tests.rpr"
-            "$GITHUB_WORKSPACE/core_mvp_tests.rpr"
-            "$GITHUB_WORKSPACE/system_platform_tests.rpr"
-            "$GITHUB_WORKSPACE/duckos/audio/genreflow_tests.rpr"
-          )
-
-          for test_file in "${tests[@]}"; do
+          for test_file in \
+            "$GITHUB_WORKSPACE/contract_tests.rpr" \
+            "$GITHUB_WORKSPACE/core_mvp_tests.rpr" \
+            "$GITHUB_WORKSPACE/system_platform_tests.rpr" \
+            "$GITHUB_WORKSPACE/duckos/audio/genreflow_tests.rpr"; do
             if [[ ! -f "$test_file" ]]; then
               echo "Required Reaper test file is missing: $test_file" >&2
               exit 1
@@ -153,9 +154,13 @@ jobs:
               "DAK_BUILD_NATIVE_DESKTOP",
               "dak_desktop_native",
           )
-          heading_pattern = re.compile(r"^\\s{0,3}(#{1,6})(?:\\s+|$)")
-          fence_pattern = re.compile(r"^\\s{0,3}(`{3,}|~{3,})(.*)$")
-          link_pattern = re.compile(r"! ?\\[([^\\]]*)\\]\\(\\s*(?:<([^>]+)>|([^\\s)]+))")
+          heading_pattern = re.compile(r"^\s{0,3}(#{1,6})(?:\s+|$)")
+          fence_pattern = re.compile(
+              r"^\s{0,3}(" + re.escape(chr(96)) + r"{3,}|~{3,})(.*)$"
+          )
+          link_pattern = re.compile(
+              r"!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))"
+          )
 
           def extract_signature(path: pathlib.Path):
               text = path.read_text(encoding="utf-8")
@@ -185,7 +190,7 @@ jobs:
                       headings.append(len(heading.group(1)))
 
                   for match in link_pattern.finditer(line):
-                      destination = match.group(2) or match.group(3) or ""
+                      destination = match.group(1) or match.group(2) or ""
                       parsed = urlsplit(destination)
                       if parsed.scheme or parsed.netloc or destination.startswith("#"):
                           continue
@@ -196,16 +201,22 @@ jobs:
                       try:
                           candidate.relative_to(root)
                       except ValueError:
-                          raise ValueError(f"line {line_number}: link escapes repository root: {destination}")
+                          raise ValueError(
+                              f"line {line_number}: link escapes repository root: {destination}"
+                          )
                       if not candidate.exists():
-                          raise ValueError(f"line {line_number}: local link does not exist: {destination}")
+                          raise ValueError(
+                              f"line {line_number}: local link does not exist: {destination}"
+                          )
                       local_links.add(relative_path)
 
               if active_fence is not None:
                   raise ValueError("unclosed fenced code block")
               missing = [marker for marker in required_markers if marker not in text]
               if missing:
-                  raise ValueError(f"missing implementation-boundary markers: {', '.join(missing)}")
+                  raise ValueError(
+                      "missing implementation-boundary markers: " + ", ".join(missing)
+                  )
               return headings, code_blocks, sorted(local_links)
 
           if not base_file.is_file():
@@ -234,14 +245,20 @@ jobs:
               labels = ("heading levels", "fenced code blocks", "relative link targets")
               for label, actual, expected in zip(labels, signature, base_signature):
                   if actual != expected:
-                      print(f"[{localized.name}] {label} differ from README.md.", file=sys.stderr)
+                      print(
+                          f"[{localized.name}] {label} differ from README.md.",
+                          file=sys.stderr,
+                      )
                       print(f"  actual:   {actual}", file=sys.stderr)
                       print(f"  expected: {expected}", file=sys.stderr)
                       errors += 1
 
           if errors:
               sys.exit(1)
-          print("README localizations match structure, code blocks, local links and implementation-boundary markers.")
+          print(
+              "README localizations match structure, code blocks, local links "
+              "and implementation-boundary markers."
+          )
           PY
 
   host-desktop-build:
@@ -255,19 +272,19 @@ jobs:
       - name: Install base CMake, Ninja and C/C++ toolchains (without Qt packages)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \\
-            build-essential \\
-            cmake \\
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
             ninja-build
 
       - name: Verify graceful skip when Qt 6 Widgets is unavailable
         shell: bash
         run: |
           set -euo pipefail
-          cmake -S . -B build/dak-native-noqt -G Ninja \\
-            -DCMAKE_BUILD_TYPE=Release \\
-            -DBUILD_TESTING=ON \\
-            -DDAK_BUILD_NATIVE_DESKTOP=ON \\
+          cmake -S . -B build/dak-native-noqt -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON \
+            -DDAK_BUILD_NATIVE_DESKTOP=ON \
             -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=TRUE 2>&1 | tee cmake-noqt.log
 
           grep -F "DAK: Qt6 Widgets not found; skipping dak_desktop_native target." cmake-noqt.log
@@ -282,17 +299,17 @@ jobs:
 
       - name: Install Qt 6 Widgets development packages
         run: |
-          sudo apt-get install -y --no-install-recommends \\
-            qt6-base-dev \\
+          sudo apt-get install -y --no-install-recommends \
+            qt6-base-dev \
             qt6-qpa-plugins
 
       - name: Configure, build and test dak_desktop_native with Qt 6
         shell: bash
         run: |
           set -euo pipefail
-          cmake -S . -B build/dak-native -G Ninja \\
-            -DCMAKE_BUILD_TYPE=Release \\
-            -DBUILD_TESTING=ON \\
+          cmake -S . -B build/dak-native -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON \
             -DDAK_BUILD_NATIVE_DESKTOP=ON
 
           if ! ninja -C build/dak-native -t targets all | grep -Eq '^dak_desktop_native:'; then
@@ -314,15 +331,15 @@ jobs:
       - name: Install QEMU, OVMF and native build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \\
-            build-essential \\
-            cmake \\
-            ninja-build \\
-            binutils \\
-            curl \\
-            tar \\
-            xorriso \\
-            qemu-system-x86 \\
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build \
+            binutils \
+            curl \
+            tar \
+            xorriso \
+            qemu-system-x86 \
             ovmf
 
       - name: Build and run host kernel contract tests
@@ -333,8 +350,8 @@ jobs:
 
       - name: Build pinned BIOS/UEFI Stage 1 ISO
         run: |
-          bash boot/build-iso.sh \\
-            --work-dir build/duckos-boot \\
+          bash boot/build-iso.sh \
+            --work-dir build/duckos-boot \
             --output build/DAK-Stage1-x86_64.iso
 
       - name: Locate OVMF firmware
@@ -357,10 +374,10 @@ jobs:
 
       - name: Run BIOS and UEFI QEMU boot checks
         run: |
-          bash boot/test-qemu.sh \\
-            --iso build/DAK-Stage1-x86_64.iso \\
-            --output-dir build/qemu-smoke \\
-            --ovmf-code "$OVMF_CODE_PATH" \\
+          bash boot/test-qemu.sh \
+            --iso build/DAK-Stage1-x86_64.iso \
+            --output-dir build/qemu-smoke \
+            --ovmf-code "$OVMF_CODE_PATH" \
             --ovmf-vars "$OVMF_VARS_PATH"
 
       - name: Upload QEMU logs on failure
