@@ -2,6 +2,22 @@
 
 Updated: 2026-11-25
 
+## Newly specified contracts — 2026-11-25
+
+- [x] DuckOS interaction and application ergonomics standard: normative requirements for motor/visual/cognitive interaction, keyboard, focus, accessibility, windowing, errors, recovery, privacy and usability evidence. This is a specification, not proof that native desktop services meet it.
+- [x] BAV Security Bundle v1 JSON contract and schema: the .bav namespace is reserved for signed declarative antivirus policy bundles; signature verification, scanner execution, quarantine and enforcement are not implemented by the schema.
+- [x] .bav / .bufspec namespace collision recorded for separate Reaper registry migration; no extension parser support is claimed.
+- [x] Reaper Beelzebul 66-rule repository scanner and defense-context TSV inspected as separate specialist inputs; neither is represented as DuckOS endpoint protection.
+- [ ] Re-verify the Java context-classifier source/test paths named in Reaper documentation before claiming that classifier is implemented or using it as a shipped DuckOS dependency.
+
+## Mora application architecture — 2026-11-25
+
+- [x] Seven versioned architectural categories are registered for all 34 existing Mora applications and federated workbench panels.
+- [x] Mora category groups and filters are generated from local JSON manifests; unknown/mismatched registrations fail closed and the original static launcher remains a fallback.
+- [x] The v1 application/category schemas preserve each app's original product domain while defining one canonical architectural category.
+- [x] Reaper native-launch admission policy requires explicit category and app capability grants and rejects invalid manifests or unknown categories.
+- [ ] Native capability-token issuer/broker, process launcher and kernel enforcement remain unimplemented; privileged categories therefore have no native launch path in Stage 1. Browser panels are not native applications.
+
 ## Implemented in Reaper source
 
 - [x] Boot phase sequence validation and transition validation.

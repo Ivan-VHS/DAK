@@ -70,6 +70,16 @@ The app fetches on open, section change, search or explicit refresh; it applies 
 
 The native DAK `dak.news-feed.v1` service is only proposed in the design catalog. The implemented feature is the Mora browser app and its local state; no native provider or operating-system feed daemon is claimed. Full provider, privacy and validation details are in [the Газета implementation note](NEWS_FEED.md).
 
+## Versioned application categories
+
+Mora reads seven architectural categories from `mora/categories.v1.json` and application entries from `mora/apps.json`. The application registry is versioned as **1.5.0**; every built-in app and federated workbench has one canonical `category`, its original product/domain label is retained in `domain`, and `required_capabilities` is explicit. The JSON contracts are described by `schemas/mora-categories.v1.schema.json` and `schemas/mora-application-manifest.v1.schema.json`.
+
+The category groups are **System Core**, **Security & Contracts**, **Development & Federation**, **Mora Desktop Shell**, **Media & Processing**, **Network & Communication** and **Utilities**. Mora builds the launcher groups and category filters from those local manifests at startup. Unknown categories, duplicate IDs, missing launcher tiles and capability mismatches stop the registry from being applied; the previous static launcher remains as a fallback.
+
+System Core and Security & Contracts are privileged categories. Their manifests require `duckos.system.core.inspect` and `duckos.security.contracts.audit` respectively. The new Reaper policy in `duckos/security/app_registry.rpr` rejects native admission when the manifest is invalid, the category is unknown, or any category/application grant is missing. An allow result is **policy-only** and never starts a process or substitutes for kernel validation.
+
+**Stage 1 boundary:** the native capability broker, syscall enforcement, process manager and native Mora launcher are not yet implemented. Consequently privileged native launches remain unavailable even when a category is visible. Existing Mora tiles open only local browser panels; those panels do not receive kernel privileges, native process access or real device telemetry. Network, audio, drivers, storage and other native services remain separate implementation milestones.
+
 ## Run and validate
 
 Build and run the native desktop with CMake 3.21+, a C++20 compiler and Qt 6.4+ Widgets:

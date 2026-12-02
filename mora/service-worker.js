@@ -1,16 +1,17 @@
-const CACHE = "mora-shell-v9-ergonomics";
+const CACHE = "mora-shell-v10-categories";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./news-feed.css",
   "./app.js",
-  "./base-apps.js",
+  "./category-shell.js",
   "./commons-catalog.js",
   "./jora.js",
   "./core.js",
   "./local-store.js",
   "./apps.json",
+  "./categories.v1.json",
   "./system-policy.json",
   "./theme.json",
   "./manifest.webmanifest",
