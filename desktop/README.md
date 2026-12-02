@@ -1,38 +1,40 @@
-# DuckOS Desktop Shell
+# DAK browser reference desktop
 
-The browser shell contains a built-in application window for **«Вечерний курьер»**.
-The newspaper interface is bundled at newsroom/ and reads only from the local
-DuckOS Newsroom API; it never calls publisher domains directly from the browser.
+**Status:** legacy browser preview. This directory is not the newer Qt 6 host-native Mora application, not a kernel compositor and not a desktop session launched by the current Stage 1 kernel.
 
-## Start the desktop
+The browser preview contains a demonstration application window for **«Вечерний курьер»**. The bundled newspaper UI under `newsroom/` reads from the local DAK Newsroom API; the browser does not call publisher domains directly.
+
+## Run the reference preview
 
 From the repository root:
 
-    python -m http.server 4173 --directory desktop
+~~~sh
+python -m http.server 4173 --directory desktop
+~~~
 
-Open http://127.0.0.1:4173. Select «Новости» in the sidebar or dock, or press
-Ctrl+K and search for «Вечерний курьер».
+Open `http://127.0.0.1:4173`.
 
-## Start live news
+## Optional local newsroom service
 
-In a second terminal, from the repository root:
+The historical service module retains the `duckos_services` Python package name for compatibility. It is a host-side service, not a kernel subsystem.
 
-    PYTHONPATH=native/services python -m duckos_services news serve
+From the repository root:
 
-The service listens on 127.0.0.1:8765, fetches free public RSS/Atom sources on
-startup and refreshes every five minutes. It keeps the last successful cache
-under ~/.local/state/duckos/news-cache.json. It is safe to start the UI without
-the service; the newsroom explains how to connect instead of showing invented
-headlines.
+~~~sh
+PYTHONPATH=native/services python -m duckos_services news serve
+~~~
 
-## Shell actions
+The service listens on `127.0.0.1:8765`, reads public RSS/Atom sources and refreshes its local cache. It is safe to start the browser UI without the service; the newsroom reports an unavailable source instead of inventing headlines.
 
-- Ctrl+K — app and command search.
-- Sidebar, dock, and search all launch «Вечерний курьер».
-- Theme and Reduce Motion remain shell settings.
-- News search, category tabs, unread filter, saved articles, manual refresh,
-  and original-publisher links are available inside the app.
+## Reference-preview interactions
 
-The CPU/GPU/RAM/SSD cards on the home screen remain demonstration values. The
-Newsroom is separate: its source status and publication times come from real
-RSS/Atom responses and are not represented as host telemetry.
+- Ctrl+K — application and command search.
+- Sidebar, dock and search open the newsroom demo.
+- Theme and Reduce Motion are local preview settings.
+- News search, category tabs, unread filter, saved articles, manual refresh and original-publisher links are available inside the demo.
+
+CPU/GPU/RAM/SSD cards in this browser preview are illustrative values, not host telemetry. News source status and publication timestamps come from RSS/Atom responses and are separate from device measurements.
+
+## Visual provenance
+
+The repository's `assets/readme/duckos-*.webp` captures document this previous browser preview. They must not be presented as screenshots of the newer Qt 6 native Mora shell. A current native-shell capture belongs in the native Mora documentation only after it is produced from the actual application.
