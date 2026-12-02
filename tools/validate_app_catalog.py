@@ -29,8 +29,7 @@ def main() -> int:
     expected = {
         "cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify",
         "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
-        "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe",
-        "beelzebub-av",
+        "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "jora",
     }
     actual = {app["id"] for app in catalog["applications"]}
     if actual != expected or len(actual) != 21:
@@ -54,10 +53,10 @@ def main() -> int:
         raise SystemExit("Mora toolkit policy must keep PySide6 primary and browser runtimes disabled")
 
     for app in catalog["applications"]:
-        expected_maturity = "partial" if app["id"] == "beelzebub-av" else "specified"
+        expected_maturity = "partial" if app["id"] == "jora" else "specified"
         if app["maturity_status"] != expected_maturity:
             raise SystemExit(
-                f"{app['id']}: native app maturity must be {expected_maturity}"
+                f"{app['id']}: expected maturity status {expected_maturity}"
             )
         if "prototype_status" in app or "prototype_evidence" in app:
             raise SystemExit(

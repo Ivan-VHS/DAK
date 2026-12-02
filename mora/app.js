@@ -1,5 +1,5 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
-import { BASE_APP_DEFINITIONS, renderBaseAppPanel, initializeBaseAppPanel } from "./base-apps.js";
+import { mountJoraPanel } from "./jora.js";
 
 import {
   RECOVERY_KEY,
@@ -63,7 +63,7 @@ const appDefinitions = {
   "mora-boost": { name: "Mora Boost", subtitle: "Игровая производительность", color: DUCK_ACCENT, glyph: "⚡" },
   desktop: { name: "Duck Desktop", subtitle: "Оптимизация рабочего пространства", color: DUCK_ACCENT, glyph: "▦" },
   "mora-commons": { name: "Mora Commons", subtitle: "Единый центр приложений", color: DUCK_ACCENT, glyph: "✣" },
-  ...Object.fromEntries(Object.entries(BASE_APP_DEFINITIONS).map(([id, definition]) => [id, { ...definition, color: DUCK_ACCENT }]))
+  jora: { name: "Jora", subtitle: "Магазин и фабрика приложений", color: DUCK_ACCENT, glyph: "✣" }
 };
 
 const concreteThumpSessions = new WeakMap();
@@ -680,7 +680,7 @@ function panelMarkup(appId) {
     case "mora-commons":
       return commonsPanelMarkup();
     case "jora":
-      return joraPanelMarkup();
+      return '<div data-jora-root></div>';
     case "mora-ai":
       return '<p class="window-kicker">MORA INTENT ENGINE · ЛОКАЛЬНЫЙ РЕЖИМ</p>' +
         '<h2 class="window-heading">Сформулируйте задачу</h2>' +
@@ -814,7 +814,7 @@ function openApp(appId) {
   renderExtensionEntries(appWindow);
   if (BASE_APP_DEFINITIONS[appId]) initializeBaseAppPanel(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
-  if (appId === "jora") initializeJoraPanel(appWindow);
+  if (appId === "jora") mountJoraPanel(appWindow.querySelector("[data-jora-root]"), { notify: showToast });
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);

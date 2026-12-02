@@ -139,45 +139,20 @@ The shared [Engineering Evolution and Capability Completeness Standard](ENGINEER
 The existing implemented/partial boundary list above remains authoritative. This standard does not promote any partial or planned subsystem automatically.
 
 
-## Predictive security foundation — 2026-11-24
+## Jora application synthesis — 2026-11-24
 
-- [x] Versioned, bounded event model for process, file, network, memory, identity, registry, service, integrity, driver, mesh and sandbox observations.
-- [x] Deterministic risk correlation for supplied events: file mutation bursts, entropy deltas, LOLBin launch context, credential-material access, process injection, integrity tampering, unverified driver observations, periodic beacon hints and multi-host indicator clusters.
-- [x] Bounded parent-event causal chains, explainable indicator evidence and advisory risk recommendations.
-- [x] Bounded in-memory flight recorder with sensitive-key redaction and causal-edge export.
-- [x] Explicit managed-root regular-file snapshots with size/quota limits, path and symlink checks, SHA-256 verification and atomic replacement on restore.
-- [x] Read-only SHA-256 component-manifest verification.
-- [x] HMAC-authenticated mesh alert envelope creation, TTL validation and replay rejection; network transport and peer key provisioning remain absent.
-- [x] Workload-aware scan scheduling hints that never suppress event collection or lower security thresholds.
-- [x] Central Reaper security decision contracts and tests for risk levels, snapshot requirements, recovery authorization, mesh acceptance and quiet-mode overrides.
-- [x] Native CLI surfaces for status, offline event analysis, explicit snapshots and integrity reports.
-- [x] Reaper service-lifecycle contract registers the security service, dependencies, health/backpressure states and bounded supervisor restart.
-- [x] Kernel security policy contract provides deny-by-default action authorization with per-action capabilities, fresh evidence, snapshot integrity checks and explicit approval for destructive operations.
-- [x] System telemetry and IPC contracts enforce trusted sensor publishing and separate analysis-service read grants.
-- [x] Driver ABI policy adds security-sensor admission gates for signature, publisher trust, revocation, image digest, architecture, capabilities and measured boot.
-- [ ] Live native process, filesystem, network, identity, memory and kernel telemetry sensors.
-- [ ] Native kernel-enforced policy broker, process termination/isolation, firewall actions and system-wide capability checks.
-- [ ] Native implementation of the security telemetry ABI, trusted event source adapters and kernel IPC enforcement.
-- [ ] Filesystem pre-operation filter/journal and crash-safe system-wide ransomware recovery.
-- [ ] Hardware-backed memory protection, secure boot measurement and protected driver loading.
-- [ ] Real sandbox execution, browser token integration, autonomous repair and mesh transport.
-- [ ] End-to-end emulator/hardware validation and performance qualification.
+- [x] Versioned 25-entry base component registry with Russian/English aliases, capability contracts and suggestions.
+- [x] Formula normalization with primary/background/optional roles, bounded weights, duplicate detection and offline/cloud conflict diagnostics.
+- [x] Deterministic application identity and a bounded hub/cluster integration graph with O(N*M) edge growth.
+- [x] Reaper-first language selection based on discoverable optional toolchains; native Reaper compilation is not assumed.
+- [x] Source-first Jora package generation with Reaper .rpr entry point, integration graph, language plan, coherent synthetic demo data, store-listing draft, README and SHA-256 inventory.
+- [x] Package path and checksum verification; helper syntax checks; static Reaper CLI check through the existing bounded process bridge when available.
+- [x] Per-user local catalogue with experimental and verified_preview channels.
+- [x] Mora Formula Studio with formula preview, graph and language plan, local draft storage and native CLI command handoff.
+- [ ] Full 666 independently registered component variations and additional domain packs.
+- [ ] Native compilation and runtime packaging for generated apps.
+- [ ] Public hosted catalogue, remote ingestion workers, account/reputation system and public distribution.
+- [ ] Production screenshot capture from running generated applications and visual-regression gates.
+- [ ] Native package installer, app process sandbox, capability enforcement and OS service integration.
 
-The checked boxes describe implemented user-space policy and evidence services only. They do not represent active kernel protection. Refer to SECURITY_ARCHITECTURE.md for exact boundaries and native bring-up gates.
-
-
-
-## Native C11 security foundation — 2026-11-24
-
-- [x] Versioned fixed-width C11 event/evaluation ABI with bounded identifiers and explicit trust labels.
-- [x] Fixed-capacity 128-entry event ring with no heap allocation in the ingestion path.
-- [x] Fail-closed event validation, trusted-source enforcement, event ID deduplication and per-host sequence/monotonic-time ordering.
-- [x] Native deterministic risk indicators for process injection, sensitive memory reads, credential material, protected-component tampering, unverified driver observations, file mutation bursts, entropy changes, malicious destinations, beacon hints, LOLBin context and cross-host IOC clusters.
-- [x] Bounded causal ancestry and explainable advisory recommendation.
-- [x] Separate deny-by-default C authorization API with least-privilege capability bits, fresh evidence/policy requirements, explicit destructive-action approval and verified snapshot/target conditions for restore.
-- [x] CMake library and CTest regression target.
-- [ ] Connect kernel/process/filesystem/network sensor callbacks to the native event ABI.
-- [ ] Link the security foundation into a booted kernel/service image and enforce authorization at privileged syscall/device boundaries.
-- [ ] Add a platform-native filesystem filter/journal, process sandbox and hardware-backed isolation.
-
-The native C foundation is compiled and tested as a static library. It is not yet a kernel driver or boot-time enforcement mechanism.
+Jora is a partial user-space source synthesis workbench. Browser drafts are local to Mora; the native CLI produces source-first packages. Experimental publication registers a local package path only. verified_preview requires a successful Reaper reference-runtime static check and does not mean the application was executed, natively compiled or installed.

@@ -30,11 +30,17 @@ class ApplicationCatalogTests(unittest.TestCase):
         expected = {
             "cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify",
             "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
-            "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "beelzebub-av",
+            "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "jora",
         }
         actual = {item["id"] for item in self.catalog["applications"]}
         self.assertEqual(actual, expected)
         self.assertEqual(len(self.catalog["applications"]), 21)
+
+    def test_jora_is_a_user_space_factory_with_explicit_boundaries(self) -> None:
+        app = next(item for item in self.catalog["applications"] if item["id"] == "jora")
+        self.assertIn("component_formula_parser", app["capabilities"])
+        self.assertTrue(any("No public store backend" in item for item in app["boundaries"]))
+        self.assertEqual(app["prototype_status"], "partial")
 
     def test_native_shell_and_application_maturity_are_not_conflated(self) -> None:
         self.assertEqual(self.catalog["maturity_status"], "specified")
@@ -43,8 +49,8 @@ class ApplicationCatalogTests(unittest.TestCase):
         self.assertEqual(native_shell["runtime"], "pyside6")
         self.assertIn("not the DuckOS compositor", native_shell["scope"])
         for app in self.catalog["applications"]:
-            expected_status = "partial" if app["id"] == "beelzebub-av" else "specified"
-            self.assertEqual(app["maturity_status"], expected_status)
+            expected_maturity = "partial" if app["id"] == "jora" else "specified"
+            self.assertEqual(app["maturity_status"], expected_maturity)
             self.assertEqual(app["prototype_status"], "partial")
 
     def test_every_workflow_has_valid_endpoints_and_user_consent(self) -> None:

@@ -20,6 +20,7 @@ The machine-readable inventory is maintained in [`preinstalled-applications.v1.j
 | **Po** | Web browser | Browse with vertical tabs, reading mode, tracker protection and command-capable address bar |
 | **Illidia** | Games | Manage games, saves, clips, achievements and focused play sessions |
 | **Unify** | Device connectivity | Connect devices for clipboard, notifications, file transfer and state continuity |
+| **Jora** | Application synthesis and catalogue | Compose app formulas, generate Reaper-first source packages and manage a local verified-preview catalogue |
 | **Sestem** | System overview | Show documented shell status and subsystem maturity |
 | **SetupUP** | First-run setup | Choose Mora theme and record completion of local setup |
 | **Orriganize** | Projects and tasks | Keep lightweight local project and task lists |
@@ -326,15 +327,25 @@ The browser prototype uses the versioned [`unify.transfer.v1`](UNIFY_TRANSFER_FO
 The prototype enforces a 20 MiB package limit, a 12 MiB per-clip limit, and bounds on tab and clip counts. This is a user-mediated file hand-off, not authenticated pairing or live synchronization.
 
 
-## Beelzebub AV
+## Jora — formula-driven application synthesis
 
-**Beelzebub AV** is a partial native Java 17+ endpoint file-scanning application. It provides on-demand selected-directory scans, streaming SHA-256 indicators, EICAR test-string matching, conservative script heuristics, optional monitoring of explicitly selected directories and user-approved reversible quarantine. The browser shell is only a discovery surface; actual filesystem access belongs to the Java process launched through Duck Desktop or the CLI.
+**Maturity:** partial user-space implementation.
 
-It is not a kernel antivirus or a system-wide protection guarantee. No memory/network/boot scanning, process blocking, automatic disinfection, automatic deletion or maintained vendor malware corpus is included. See [Beelzebub AV implementation and security boundaries](BEELZEBUB_AV.md).
+Jora is available from the Mora application grid and the native DuckOS CLI. Formula Studio resolves Russian and English aliases against the versioned component registry, detects duplicate/conflicting components, proposes an independent application identity, previews a bounded integration graph and explains the language plan. The browser panel stores local formula drafts; it does not launch processes.
 
+Native workflow:
 
+```sh
+duckos jora status
+duckos jora formula "текстовый редактор + аудиоредактор + переводчик"
+duckos jora create --formula "текстовый редактор + аудиоредактор + переводчик" --output ./slovovolna.jora
+duckos jora verify ./slovovolna.jora
+duckos jora publish ./slovovolna.jora --channel experimental
+duckos jora catalog
+```
 
-## Beelzebub AV · Honeypot intelligence
+The generator writes a versioned source-first package with a Reaper .rpr entry point, formula and integration graph, selected language plan, synthetic demo content, a store-listing draft, README and SHA-256 inventory. Verification checks package paths and hashes, syntax-checks supported helper languages when their compiler exists, and requests a static Reaper CLI check when the pinned Reaper checkout is available.
 
-The native Java Beelzebub AV scanner can optionally receive events from the separate Go Beelzebub v3 deception runtime through a local loopback-only Go bridge. This adds a Honeypot Intel view for normalized behavioural telemetry; it does not treat an attack against a decoy as proof of malware on the user's host and does not trigger quarantine. The upstream Go runtime requires an explicit event-forwarder patch. The integration uses a separate bounded sink and does not consume or replace the existing RabbitMQ event queue.
+The current Jora catalogue is a local per-user registry. Supported channels are experimental and verified_preview; verified_preview requires a successful Reaper static check. There is no public server, stable-release pipeline, native installer, system package manager, kernel execution or boot-image integration. A Reaper reference-runtime static check is not native compilation or a full application runtime.
 
+The canonical registry currently contains 25 base components. The larger 666-variation catalogue is not yet imported as 666 independently implemented variation records; it remains future catalogue expansion. See [Jora integration](JORA_INTEGRATION.md).
