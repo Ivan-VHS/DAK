@@ -1,19 +1,19 @@
-# Boot foundation
+# DAK boot foundation
 
-This directory contains the boot and image-building entry points for DAK.
+This directory contains the boot-image configuration and the scripts used to assemble and smoke-test the current x86_64 stage-1 boot path.
 
 ## Files
 
-- `limine.conf` — bootloader configuration used by the image pipeline.
-- `limine-toolchain.lock` — pinned boot-toolchain inputs for repeatable builds.
-- `build-iso.sh` — ISO assembly entry point.
-- `build-release-iso.sh` — release-image assembly entry point.
-- `test-qemu.sh` — QEMU-oriented image validation entry point.
+- `limine.conf` — bootloader entries and the serial-console configuration.
+- `limine-toolchain.lock` — pinned bootloader toolchain source and checksum metadata.
+- `build-iso.sh` — builds a stage-1 ISO, verifies the pinned archive, compiles the freestanding boot objects and assembles the image.
+- `build-release-iso.sh` — validates the repository's pinned project sources, builds the native tools, assembles the offline release payload and produces a release image.
+- `test-qemu.sh` — runs bounded BIOS and optional UEFI QEMU smoke tests and checks for the expected boot handoff markers.
 
-## Evidence boundaries
+## Safety and reproducibility
 
-A successful source check or ISO assembly does not by itself prove that the image boots on physical hardware. QEMU results, image integrity checks, and physical-device validation must be reported separately. These scripts must not flash firmware or write to a physical disk without an explicit, separately reviewed operation.
-
-## Change discipline
-
-Changes to boot configuration or toolchain pins must be reviewed together with the image workflow, kernel/boot contracts, release manifests, and documented target requirements. Keep tool versions pinned and record reproducible evidence for produced images.
+- Build scripts write only to their selected work/output directories and the requested image path.
+- The bootloader archive is checksum-verified against the committed toolchain lock before use.
+- QEMU smoke tests are time-bounded and operate on an explicitly supplied image.
+- A successful stage-1 smoke test proves only the tested boot path and machine profile; it does not establish complete hardware support or a production-ready OS.
+- Firmware changes, physical-device writes and host driver installation are outside this boot workflow.

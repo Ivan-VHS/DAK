@@ -42,4 +42,4 @@ The [browser reference preview](desktop/demo/index.html) can be launched locally
 
 Build the foundation before the spectacle. Keep policy separate from enforcement. Keep the host desktop distinct from the kernel. Make each capability earn its place through an explicit contract and a reproducible check.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. DAK is distributed under the license terms in [LICENSE](LICENSE).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. See [LICENSE](LICENSE) for the current licensing status and third-party notices.
