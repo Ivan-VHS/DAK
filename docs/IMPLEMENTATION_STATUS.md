@@ -8,7 +8,7 @@ Updated: 2026-12-02
 - [x] Made Ninja the canonical generator for native contract and boot-image CI; added `CMakePresets.json` and the `scripts/run_dak_ci.sh` local verification entry point.
 - [x] Removed the parallel hand-written GCC compile/link sequence from `boot/build-iso.sh`; it now packages the CMake-produced ELF or invokes the same CMake target when used standalone.
 - [x] Added `DAK_KERNEL_READY stage=1` and a bounded `DAK_STATE_V1` serial accounting event after Boot Info validation and early-frame initialization. The prior `DUCKOS_BOOT_OK` marker remains for existing consumers.
-- [ ] Re-run the updated BIOS and UEFI QEMU gate against both serial events before treating the new telemetry protocol as emulator-verified.
+- [x] BIOS and UEFI QEMU verification for the versioned readiness/state events passed in GitHub Actions run [46846048821](https://github.com/Ivan-VHS/DAK/actions/runs/46846048821): both modes emitted `DAK_KERNEL_READY` and a complete `DAK_STATE_V1` record.
 - [ ] Desktop IPC/shared-memory transport, process model, page-table service, scheduler and monotonic clock remain unimplemented. The current serial event is one-way Stage 1 observability, not a desktop bridge.
 - [ ] Pytyliki native diagnostic adapter, Kaskad resource-ID display codec and release signature verification remain gated by explicit ABI, conformance and key-management contracts.
 
