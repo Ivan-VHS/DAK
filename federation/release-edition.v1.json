@@ -21,7 +21,10 @@
     "launchers": [
       "scripts/run-mora.sh",
       "scripts/run-mora.ps1"
-    ]
+    ],
+    "native_host_launcher": "qt-hard-coded-allowlist",
+    "native_host_launch_requires_user_confirmation": true,
+    "native_host_launch_auto_execute": false
   },
   "projects": [
     {
