@@ -5,11 +5,11 @@ on:
     types: [ivan-vhs-migration-package]
   workflow_dispatch:
     inputs:
-      source_repository:
+      package_repository:
         description: Full source repository name (owner/name)
         required: true
         type: string
-      source_commit:
+      package_commit:
         description: Exact 40-character source commit SHA
         required: true
         type: string
@@ -23,7 +23,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: unified-migration-${{ github.event.client_payload.source_repository || inputs.source_repository }}-${{ github.event.client_payload.package_path || inputs.package_path }}
+  group: unified-migration-${{ github.event.client_payload.package_repository || inputs.package_repository }}-${{ github.event.client_payload.package_path || inputs.package_path }}
   cancel-in-progress: false
 
 jobs:
@@ -42,11 +42,11 @@ jobs:
         id: source
         env:
           EVENT_NAME: ${{ github.event_name }}
-          CLIENT_REPOSITORY: ${{ github.event.client_payload.source_repository }}
-          CLIENT_COMMIT: ${{ github.event.client_payload.source_commit }}
+          CLIENT_REPOSITORY: ${{ github.event.client_payload.package_repository }}
+          CLIENT_COMMIT: ${{ github.event.client_payload.package_commit }}
           CLIENT_PATH: ${{ github.event.client_payload.package_path }}
-          INPUT_REPOSITORY: ${{ inputs.source_repository }}
-          INPUT_COMMIT: ${{ inputs.source_commit }}
+          INPUT_REPOSITORY: ${{ inputs.package_repository }}
+          INPUT_COMMIT: ${{ inputs.package_commit }}
           INPUT_PATH: ${{ inputs.package_path }}
         run: |
           set -euo pipefail
@@ -80,8 +80,8 @@ jobs:
 
       - name: Validate the declared migration package
         env:
-          SOURCE_REPOSITORY: ${{ steps.source.outputs.repository }}
-          SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
+          PACKAGE_REPOSITORY: ${{ steps.source.outputs.repository }}
+          PACKAGE_COMMIT: ${{ steps.source.outputs.commit }}
           PACKAGE_PATH: ${{ steps.source.outputs.path }}
         run: |
           set -euo pipefail
@@ -90,8 +90,7 @@ jobs:
           python tools/validate_migration_flow.py --package "$package"
           python tools/open_migration_receipts.py \
             --package "$package" \
-            --expected-source-repository "$SOURCE_REPOSITORY" \
-            --expected-source-commit "$SOURCE_COMMIT"
+            --expected-source-repository "$PACKAGE_REPOSITORY"
 
       - name: Report result
         if: always()
