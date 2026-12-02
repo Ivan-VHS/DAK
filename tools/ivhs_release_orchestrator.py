@@ -863,7 +863,7 @@ def evaluate_release(
         else:
             current_catalog_fingerprint = catalog_migration_fingerprint(catalog)
             current_migrations_fingerprint = migration_items_fingerprint(migrations)
-if review.get("catalog_fingerprint") != current_catalog_fingerprint:
+            if review.get("catalog_fingerprint") != current_catalog_fingerprint:
                 blockers.append({"code": "migration-inventory-out-of-date", "expected_fingerprint": current_catalog_fingerprint, "reviewed_fingerprint": review.get("catalog_fingerprint")})
             if review.get("migrations_fingerprint") != current_migrations_fingerprint:
                 blockers.append({"code": "migration-review-content-mismatch", "expected_fingerprint": current_migrations_fingerprint, "reviewed_fingerprint": review.get("migrations_fingerprint")})
