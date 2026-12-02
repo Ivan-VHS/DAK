@@ -1,35 +1,36 @@
 {
   "schema": "mora.theme.v1",
-  "name": "DuckOS Imperial Noir & Glass",
+  "name": "DuckOS Imperial Noir & Industrial Glass",
   "version": 3,
   "palettes": {
     "duck": {
       "canvas": "#050505",
       "page": "#070707",
-      "shell": "#070707",
-      "surface": "#111315",
-      "elevated": "#1A1C20",
+      "surface": "#111111",
+      "elevated": "#191919",
       "text": "#F5F5F5",
-      "secondary": "#D8DADF",
-      "muted": "#979BA4",
+      "secondary": "#D6D6D6",
+      "muted": "#929292",
       "brand": "#FFD700",
-      "brandHover": "#FFE36A",
-      "onBrand": "#070707",
+      "brandHover": "#FFE36E",
+      "onBrand": "#080808",
       "secondaryAccent": "#FFD700",
-      "onSecondaryAccent": "#070707",
-      "border": "#34373D",
-      "selection": "#332A00",
-      "success": "#22C55E",
-      "danger": "#EF4444",
-      "info": "#3B82F6",
+      "onSecondaryAccent": "#080808",
+      "border": "#343434",
+      "hairline": "#242424",
+      "selection": "#3B3100",
+      "success": "#55C78A",
+      "danger": "#ED6874",
+      "info": "#74A9FF",
       "warning": "#FFD700",
-      "onDanger": "#070707"
+      "onDanger": "#080808"
     }
   },
   "shape": {
-    "windowRadius": 18,
-    "cardRadius": 14,
-    "controlRadius": 8
+    "windowRadius": 14,
+    "cardRadius": 12,
+    "controlRadius": 8,
+    "tightRadius": 6
   },
   "shape": {
     "windowRadius": 6,
@@ -54,51 +55,9 @@
   "interaction": {
     "minimumTargetPx": 44,
     "focusRingPx": 2,
-    "focusColor": "#FFD700"
-  },
-  "materials": {
-    "maxNestedLayers": 2,
-    "backgroundGlass": {
-      "fill": "#070707",
-      "opacity": 0.88,
-      "blurPx": 28,
-      "grainOpacity": 0.03,
-      "specularOpacity": 0.08,
-      "borderOpacity": 0.14
-    },
-    "contentGlass": {
-      "fill": "#111111",
-      "opacity": 0.88,
-      "blurPx": 18,
-      "grainOpacity": 0.025,
-      "specularOpacity": 0.12,
-      "borderOpacity": 0.18
-    },
-    "interactiveSurface": {
-      "fill": "#1B1B1B",
-      "opacity": 0.96,
-      "blurPx": 0,
-      "grainOpacity": 0,
-      "specularOpacity": 0.06,
-      "borderOpacity": 0.22
-    },
-    "modalGlass": {
-      "fill": "#111111",
-      "opacity": 0.94,
-      "blurPx": 32,
-      "grainOpacity": 0.035,
-      "specularOpacity": 0.16,
-      "borderOpacity": 0.24
-    },
-    "fallback": {
-      "fill": "#070707",
-      "opacity": 0.98,
-      "blurPx": 0,
-      "grainOpacity": 0
-    }
+    "focusRingOffsetPx": 3
   },
   "motion": {
-    "instantMs": 0,
     "fastMs": 120,
     "standardMs": 180,
     "spatialMs": 220,
@@ -142,11 +101,16 @@
       "animationScale": 1
     }
   },
+  "effects": {
+    "glassBlurPx": 24,
+    "glassSaturation": 1.08,
+    "glassBorderOpacity": 0.12,
+    "elevationShadowOpacity": 0.52
+  },
   "typography": {
-    "ui": "Inter",
+    "ui": "Segoe UI",
     "display": "Inter",
-    "code": "JetBrains Mono",
-    "fallback": "Segoe UI, SF Pro Display, system-ui"
+    "code": "Cascadia Mono"
   },
   "defaultPalette": "duck",
   "materials": {
