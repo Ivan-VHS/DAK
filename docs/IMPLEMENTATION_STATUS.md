@@ -2,6 +2,13 @@
 
 Updated: 2026-12-02
 
+## Build verification workflow — 2026-12-02
+
+- [x] Updated the optional host desktop configuration to use `find_package(Qt6 COMPONENTS Widgets QUIET)`, explicit DAK `STATUS` messages, and target-gated desktop smoke-test registration.
+- [x] Added `.github/workflows/dak-verify.yml` with tracked JSON syntax validation, Reaper source checks and tree-walk/VM suites, README localization parity, deterministic Qt-absent configuration, Qt 6 desktop build/CTest, and the repository's real BIOS/UEFI QEMU boot scripts.
+- [x] Clarified in all four README languages that Qt 6 Widgets is optional and that the native desktop target is omitted when the component is unavailable.
+- [ ] First execution of the new workflow is pending; no CI result is claimed until GitHub Actions reports it.
+
 ## Gaming system policy v1 — 2026-12-02
 
 - [x] Added `duckos/gaming/session.rpr`: bounded game-session identity, task-class admission and deterministic selection, foreground/background priority behavior, frame-budget arithmetic, quiet-notification decisions, explicit-consent and pre-change-snapshot gates, and lifecycle transitions.
