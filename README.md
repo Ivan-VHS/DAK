@@ -38,7 +38,7 @@ DAK is an experimental operating-system foundation built in explicit, testable l
 
 ## Build the host desktop
 
-Requirements: CMake, a C++ toolchain and Qt 6 Widgets.
+Requirements: CMake and a C++ toolchain. Qt 6 Widgets is optional; when unavailable, CMake reports the missing component and does not register `dak_desktop_native`.
 
 ```sh
 cmake -S . -B build/dak-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_DESKTOP=ON
