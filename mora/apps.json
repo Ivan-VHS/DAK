@@ -213,6 +213,76 @@
       "category": "application_catalogue",
       "panel": "mora/app.js#mora-commons",
       "maturity": "implemented_local_catalog"
+    },
+    {
+      "id": "ai-copilot",
+      "name": "AI Copilot",
+      "category": "system",
+      "panel": "mora/app.js#ai-copilot",
+      "maturity": "implemented_native_backend_v1"
+    },
+    {
+      "id": "spatial-tiler",
+      "name": "Spatial Tiler",
+      "category": "workspace",
+      "panel": "mora/app.js#spatial-tiler",
+      "maturity": "implemented_native_backend_v1"
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "category": "system",
+      "panel": "mora/app.js#terminal",
+      "maturity": "implemented_native_backend_v1"
+    },
+    {
+      "id": "clipboard-vault",
+      "name": "Clipboard Vault",
+      "category": "productivity",
+      "panel": "mora/app.js#clipboard-vault",
+      "maturity": "implemented_native_backend_v1"
+    },
+    {
+      "id": "audio-matrix",
+      "name": "Audio Matrix",
+      "category": "audio",
+      "panel": "mora/app.js#audio-matrix",
+      "maturity": "implemented_native_backend_v1"
+    },
+    {
+      "id": "games-hub",
+      "name": "Games Hub",
+      "category": "gaming",
+      "panel": "mora/app.js#games-hub",
+      "maturity": "implemented_native_backend_v1"
+    },
+    {
+      "id": "game-hud",
+      "name": "Game HUD",
+      "category": "gaming",
+      "panel": "mora/app.js#game-hud",
+      "maturity": "implemented_native_backend_v1"
+    },
+    {
+      "id": "gamepad-profiles",
+      "name": "Gamepad Profiles",
+      "category": "gaming",
+      "panel": "mora/app.js#gamepad-profiles",
+      "maturity": "implemented_native_backend_v1"
+    },
+    {
+      "id": "quick-macros",
+      "name": "Quick Macros",
+      "category": "automation",
+      "panel": "mora/app.js#quick-macros",
+      "maturity": "implemented_native_backend_v1"
+    },
+    {
+      "id": "notifications",
+      "name": "Notifications",
+      "category": "system",
+      "panel": "mora/app.js#notifications",
+      "maturity": "implemented_native_backend_v1"
     }
   ],
   "widgets": [

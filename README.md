@@ -10,7 +10,7 @@ DAK is an experimental operating-system foundation built in explicit, testable l
 
 **Core loop:** `Boot → Verify → Extend`
 
-[Boot guide](docs/BOOTABLE_IMAGE.md) · [Kernel status](docs/IMPLEMENTATION_STATUS.md) · [Architecture](docs/README.md) · [32 software types](docs/DAK_SOFTWARE_TAXONOMY_V1.md) · [Dependencies](DEPENDENCIES.md) · [Security](SECURITY.md)
+[Boot guide](docs/BOOTABLE_IMAGE.md) · [Desktop backend](docs/DAK_SHELL_BACKEND.md) · [Kernel status](docs/IMPLEMENTATION_STATUS.md) · [Architecture](docs/README.md) · [32 software types](docs/DAK_SOFTWARE_TAXONOMY_V1.md) · [Dependencies](DEPENDENCIES.md) · [Security](SECURITY.md)
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
 
@@ -22,6 +22,7 @@ DAK is an experimental operating-system foundation built in explicit, testable l
 - **Tests the boot path.** The declared BIOS and UEFI configurations are exercised in QEMU.
 - **Defines system policy.** Reaper-based contracts describe planned subsystem behavior; native kernel enforcement remains separate work.
 - **Provides a host-side desktop surface.** The Qt 6 Widgets desktop is a native application running on the current operating system—not a session launched by the Stage 1 kernel.
+- **Provides reusable native shell services.** The C++17 host backend adds bounded local file search, host/process inspection, confirmed snapshots and rollback, PE inspection, explicitly confirmed executable launch, local notifications and privacy preferences. These run in the host desktop process, not in the kernel.
 - **Keeps a visual reference separate.** The browser demo illustrates interface concepts; it is not a kernel compositor or live hardware telemetry.
 
 ## Implementation boundary

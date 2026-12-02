@@ -46,6 +46,7 @@
 #include <QStyle>
 #include <QTextBrowser>
 #include <QWidget>
+#include "shell_panels.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -570,10 +571,10 @@ private:
 
         if (app_.id == "poi") {
             buildNotes(layout);
-        } else if (app_.id == "abriganza") {
-            buildFiles(layout);
         } else if (app_.id == "ventusample-workbench" || app_.id == "ventusample") {
             buildAudio(layout);
+        } else if (supportsNativeShellPanel(app_.id)) {
+            layout->addWidget(createNativeShellPanel(app_.id, this), 1);
         } else {
             buildCataloguePanel(layout);
         }
@@ -798,6 +799,7 @@ public:
         resize(1440, 900);
         loadCatalogue();
         buildInterface();
+        setNativeShellOpenHandler([this](const QString& id) { openAppWindow(id); });
 
         QSettings settings("Ivan-VHS", "DAK Desktop");
         const QByteArray geometry = settings.value("shell/geometry").toByteArray();
@@ -811,6 +813,7 @@ public:
 
     ~DAKDesktopWindow() override
     {
+        setNativeShellOpenHandler({});
         QSettings settings("Ivan-VHS", "DAK Desktop");
         settings.setValue("shell/geometry", saveGeometry());
         settings.sync();
@@ -837,6 +840,22 @@ public:
         if (EcosystemWorkbenchLauncher::supports("untrusted-command")) {
             return fail("The ecosystem launch allowlist accepts an unknown identifier.");
         }
+        const QStringList shellPanelIds{
+            "abriganza", "desktop", "mora-boost", "updates", "security", "seu-beu",
+            "mora-ai", "ai-copilot", "terminal", "clipboard-vault", "notifications",
+            "workspace", "exedotexe", "runtime", "games-hub", "gamecharager", "illidia",
+            "game-hud", "gamepad-profiles", "audio-matrix", "concrete-thump",
+            "spatial-tiler", "quick-macros"
+        };
+        QWidget panelHost;
+        for (const QString& id : shellPanelIds) {
+            if (!supportsNativeShellPanel(id)) return fail("A native shell panel is missing from the allowlist: " + id);
+            QWidget* panel = createNativeShellPanel(id, &panelHost);
+            if (!panel) return fail("A native shell panel failed to instantiate: " + id);
+            delete panel;
+        }
+        if (supportsNativeShellPanel("untrusted-shell-panel")) return fail("The native shell panel allowlist accepts an unknown identifier.");
+
         auto* appsButton = findChild<QPushButton*>("nav-apps");
         if (!appsButton) return fail("The native app navigation control is missing.");
         appsButton->click();
