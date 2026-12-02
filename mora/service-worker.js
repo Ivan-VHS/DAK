@@ -1,11 +1,12 @@
-const CACHE = "mora-shell-v10-categories";
+const CACHE = "mora-shell-v10-i18n";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./news-feed.css",
   "./app.js",
-  "./category-shell.js",
+  "./i18n.js",
+  "./i18n.v1.json",
   "./commons-catalog.js",
   "./jora.js",
   "./core.js",
