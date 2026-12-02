@@ -1,237 +1,105 @@
-#  DAK — Reaper-First Operating-System Project
+# DAK — Reaper-First Operating-System Architecture
 
-**A new operating system, built from first principles—and one verifiable layer at a time.**
+**A machine authority built layer by layer. Every boundary explicit. Every capability earned by evidence.**
 
-[Open Mora](mora/index.html) · [Release edition](docs/RELEASE_EDITION.md) · [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Native roadmap](docs/IMPLEMENTATION_ROADMAP.md)
+DAK is an experimental x86-64 operating-system project. It separates four responsibilities that must not be confused: a native boot/kernel foundation, Reaper policy contracts, host-native applications and a reproducible ecosystem payload. The current image demonstrates a verified Stage 1 boot path—not a complete desktop operating system.
 
-<p align="center">
-  <img src="assets/readme/dak-overview.svg" alt="DAK architecture overview: Stage 1 boot, Reaper policy contracts and the separate Mora host shell" width="100%">
-</p>
+[Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Bootable image](docs/BOOTABLE_IMAGE.md) · [Native roadmap](docs/IMPLEMENTATION_ROADMAP.md) · [Documentation index](docs/README.md)
 
-<p align="center">
-  <a href="docs/IMPLEMENTATION_STATUS.md">Mora native shell status</a> · <a href="mora/index.html">Browser preview</a> ·
-  <a href="docs/RELEASE_EDITION.md">Release edition</a> ·
-  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
-  <a href="docs/IMPLEMENTATION_STATUS.md">Implementation status</a> ·
-  <a href="docs/IMPLEMENTATION_ROADMAP.md">Roadmap</a> ·
-  <a href="docs/CORE_MVP_V1.md">Core subsystem MVP</a> · <a href="docs/DAK_SYSTEM_SERVICES_V1.md">System services v1</a>
-</p>
+![DAK architecture overview](assets/readme/dak-overview.svg)
 
-<p align="center"><img src="assets/readme/dakos-overview.svg" alt="DAK system architecture overview" width="100%"></p>
+## System at a glance
 
-The four project sources are pinned by exact Git commits, retain their individual licenses and are included under projects/. The release pipeline builds/tests their host tools and packages those results with the full source and Mora assets. Host binaries are not kernel binaries. The Mora workbench panels provide documentation and build/test guidance; browser code does not execute external commands.
+- **Kernel foundation:** Limine-based x86-64 Stage 1 validates the firmware handoff and Boot Info v1, initializes the early physical-frame path, allocates and clears a 4 KiB frame, emits `DAK_BOOT_OK stage=1`, then halts.
+- **Native capability ledger:** a C11 implementation provides generation-bound resource grants, attenuating delegation, escrowed quotas, replay-safe reservations, subtree revocation and epoch invalidation. This is a delivered subsystem, not evidence that process/syscall or device enforcement is complete.
+- **Reaper policy:** deterministic reference contracts describe startup, memory, scheduling, bounded IPC, capabilities, service lifecycle and additional core subsystem policy. Reference-policy success is not native kernel enforcement.
+- **Mora desktop:** a Qt 6 Widgets host-native application creates windows managed by the host operating system. It is not a kernel compositor, kernel-owned desktop or session launched by the current Stage 1 kernel.
+- **Host hardware adapters:** optional native host-side components cover Windows GPU telemetry, bounded device controls, gamepad input, WASAPI routing and selected ONNX inference providers. They execute in the host application, not in kernel mode.
+- **Reference preview:** a local browser demonstration remains available for UI exploration. It is not a native compositor and does not execute external commands.
 
-## Run the desktop shell
+## Architecture and authority
 
-## Mission & scope
-
-DAK is an experimental Reaper-first operating-system project. Its current work is intentionally split into a bootable kernel foundation, Reaper policy contracts and a host-native DAK desktop application.
-
-## Capabilities
-
-- The x86_64 Stage 1 path validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB frame, emits DAK_BOOT_OK stage=1 and halts. QEMU BIOS and UEFI checks pass.
-- Reaper provides a reference policy-contract track, including 40 Core Subsystem MVP contracts. Native kernel enforcement remains pending.
-- DAK now has a native C11 Capability Ledger v1: generation-bound resource grants, attenuating delegation, escrowed quotas, replay-safe reservations, subtree revocation and epoch invalidation. It has its own strict CMake/CTest and sanitizer workflow; process/syscall/driver integration remains pending.
-- DAK has a Qt 6 Widgets host-native desktop application with host-managed windows and a local app catalogue. It is not launched by the Stage 1 kernel.
-- The native `desktop-native/` target adds Windows DXGI/PDH GPU telemetry, bounded SetupAPI device controls, XInput/DirectInput controllers, WASAPI audio routing and optional ONNX CPU/DirectML/vendor-provider inference. These adapters execute in the host application, not in the Stage 1 kernel.
-- desktop/demo/index.html remains available as a browser reference preview. It is not a native compositor or the kernel desktop.
-
-## DAK Desktop
-
-- The Qt 6 host-native shell opens separate top-level windows managed by the host OS; it is not the DAK kernel compositor.
-- Reaper desktop policies validate window actions, geometry, density profiles and versioned session snapshots.
-- The [interactive HTML demo](desktop/demo/index.html) runs locally; resource and device values are illustrative demo data.
-- Architecture and engineering direction: **Ivan-VHS**. See [DAK Desktop](docs/DAK_DESKTOP.md) · [Host hardware services](docs/DAK_HOST_HARDWARE_V1.md) · [DABI64 desktop contract](docs/DABI64_DESKTOP_HOST_V1.md).
-
-## Contents
-
-- [System map](#system-map)
-- [Capabilities](#capabilities)
-- [Source federation and integrity](#source-federation-and-integrity)
-- [Build native DAK](#build-native-dak)
-- [Browser reference preview](#browser-reference-preview)
-- [Build the release image](#build-the-release-image)
-- [Kernel status and next layers](#kernel-status-and-next-layers)
-- [Architecture targets](#architecture-targets)
-- [Source federation and integrity](#source-federation-and-integrity)
-- [Licensing and attribution](#licensing-and-attribution)
-- [Engineering rule](#engineering-rule)
-
-## System map
-
-~~~mermaid
-flowchart TB
-  subgraph BOOT["DAK native boot path — QEMU verified"]
-    L["Limine firmware handoff"] --> B["x86_64 Stage 1 entry"]
-    B --> V["Boot Info v1 validation"]
-    V --> F["Early 4 KiB frame allocation"]
-    F --> M["DAK_BOOT_OK stage=1"]
-    M --> H["Kernel halts"]
-  end
-
-Linux:
-
-    ./scripts/run-mora.sh
-
-Windows PowerShell:
-
-    .\scripts\run-mora.ps1
-
-| Area | Present today | Boundary |
+| Layer | Owns | Current boundary |
 |---|---|---|
-| **Mora desktop** | Qt 6 Widgets host-native shell, host-managed top-level windows, local app catalogue, Poi drafts, user-selected read-only file listing, plus browser reference preview | Native to the host OS; not yet launched inside a DAK user session or kernel compositor |
-| **Reaper policy layer** | Startup, memory-range, scheduling, bounded IPC, capabilities, service-restart and other deterministic reference contracts | Reference-runtime policy; not yet a privileged native kernel runtime |
-| **Core subsystem MVP** | 40 additional Reaper contracts for process, VM, VFS, network, graphics, audio, MAC, architecture/device, init and accessibility policy; tree-walk and VM contract suite | Policy validation only; no implicit process creation, page mapping, filesystem driver, network stack or hardware enforcement |
-| **Reaper-native system services** | [Installer, driver runtime, package manager, A/B update and audit journal](docs/DAK_SYSTEM_SERVICES_V1.md) | Plan-only decisions; no privileged disk, package, driver, firmware or boot-slot effects |
-| **x86_64 boot foundation** | Limine handoff, Boot Info v1 validation, early monotonic physical-frame allocation and serial boot marker | Stage 1 only; no process or service session |
-| **Ecosystem payload** | Pinned source, documentation, schemas, licenses, Mora assets and tested host tools | Host tools are not DAK kernel executables |
-| **Release pipeline** | Source-pin validation, project builds/tests, SHA-256 inventory, hybrid BIOS/UEFI ISO and QEMU boot checks | Preview source-and-tools distribution, not a complete installable OS |
+| Boot and kernel | Firmware handoff, Boot Info validation, early physical-frame allocation and low-level machine state | Stage 1 only; kernel halts before user mode |
+| Reaper policy | Typed contracts, deterministic decisions and conformance cases | Reference runtime; no implicit privileged effects |
+| Native host services | Host-OS integration, app windows and optional device adapters | Runs as a host application, outside the kernel |
+| Ecosystem payload | Pinned peer sources, documentation, schemas, notices and host tools | Source-and-tools distribution, not kernel executables |
 
-Run the shell contract suite with Node.js 18+:
+The kernel is the intended authority for hardware-visible system state. A policy decision is not an authorization by itself; admission, resource reservation, native effect execution and completion evidence must remain separate.
 
-The four repositories below are pinned by exact Git commits in `federation/repositories.v1.json`. Their source trees and license notices remain attributable to their own projects.
+## Build and verify
 
-| Project | Role in the ecosystem | Native foundation |
-|---|---|---|
-| [Reaper](https://github.com/Ivan-VHS/Reaper) | Language, compiler tooling and system-policy contracts | C17 native track plus reference runtime |
-| [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | Processor inspection, bounded analysis and profiling | C11 core, CLI and Windows desktop |
-| [OPlague](https://github.com/Ivan-VHS/OPlague) | Read-only device/driver evidence and compatibility workbench | Local user-space inspection tools |
-| [VentuSample](https://github.com/Ivan-VHS/VentuSample) | Procedural samples and offline audio processing | C++20 core and optional Qt 6 desktop |
+**Baseline requirements:** Linux x86-64 for the ISO workflow, CMake 3.21+, GCC/binutils and the tools listed by the boot scripts. QEMU is required for virtual boot verification; OVMF is additionally required for UEFI testing. Qt 6 Widgets is optional for the host-native Mora desktop.
 
-Mora workbench panels provide local documentation, descriptions and build/test guidance. The native shell does not execute manifest command strings or grant hardware privileges. The browser version is retained only as a reference preview.
-
-## Build and run native Mora
-
-Mora's native host application uses Qt 6 Widgets. App windows are separate top-level host windows managed by Windows, Linux or another supported host desktop. It does not embed a browser engine, WebView or HTML application surface.
-
-**Linux**
-```sh
-cmake -S . -B build/mora-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=ON
-cmake --build build/mora-native --target dak_mora_native --parallel
-./build/mora-native/dak_mora_native
-```
-
-**Windows PowerShell** (with Qt 6 Widgets and its CMake package configured)
-```powershell
-cmake -S . -B build/mora-native -A x64 -DDAK_BUILD_NATIVE_MORA=ON
-cmake --build build/mora-native --config Release --target dak_mora_native
-.\build\mora-native\Release\dak_mora_native.exe
-```
-
-The optional target is skipped when Qt 6 Widgets is not found. Its native shell smoke test runs through CTest in the dedicated Mora native desktop workflow. mora/apps.json is the local catalogue source; app entries do not execute commands. Poi stores drafts in host-local application settings, Abriganza lists metadata only after a folder is selected, and the VentuSample waveform remains a visual preview until an audio engine is connected.
-
-## Browser reference preview
-
-The previous browser shell is retained for reference only. To open it, run ./scripts/run-mora.sh on Linux or .\scripts\run-mora.ps1 on Windows. The local server binds to 127.0.0.1.
-
-Run the browser-shell contract suite with Node.js 22+:
+Build the native C11 contract/test targets:
 
 ```sh
-npm test
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
 ```
 
-## Build the release ISO
-
-The reproducible release build expects Linux x86_64, Git/submodules, GCC/G++, CMake, Python 3, Node.js/npm, Qt 6 Widgets, xorriso, curl, tar, QEMU and OVMF. Then:
-
-    git clone --recurse-submodules https://github.com/Ivan-VHS/DuckOS.git
-    cd DuckOS
-    bash boot/build-release-iso.sh --work-dir build/release --output dist/DuckOS-Release-x86_64.iso
-
-The build validates repository pins, tests Mora, builds/tests the Reaper and Pytyliki native tools, builds/tests VentuSample, verifies OPlague source and unit tests, packages source/licences/host tools, checks the payload SHA-256 inventory, and builds a hybrid BIOS/UEFI ISO. GitHub Actions runs the same pipeline and QEMU boot checks. See Release edition in docs/RELEASE_EDITION.md.
-
-The ISO is content-sized. It is not artificially padded to 4 GiB: empty padding would only enlarge the download and would not add a filesystem, applications or missing OS functionality. A true multi-gigabyte desktop OS image depends on the native runtime layers still on the roadmap.
-
-## Boot status — important boundary
-
-Stage 1 has passed QEMU BIOS and UEFI boot verification. The kernel validates the firmware handoff, initializes one 4 KiB physical frame, prints DUCKOS_BOOT_OK stage=1 and halts. It does not yet start processes, a service manager, filesystem, user mode or the Mora compositor. The bundled Mora shell runs separately in the host browser from the ISO payload; it is not launched by the current kernel.
-
-This release is therefore a bootable kernel foundation plus an offline ecosystem payload, not yet a complete installable desktop operating system. No physical hardware qualification or Secure Boot claim is made.
-
-## Source federation
-
-The active ecosystem is defined in federation/repositories.v1.json. Build checkouts use:
-
-    git submodule update --init --recursive
-
-Mora's four ecosystem panels are registered in federation/mora-workbenches.v1.json. Each project is user-space scoped: hardware tools remain read-only, audio processing is offline by default, and external process execution remains disabled in the browser shell.
-
-A pre-release Git snapshot is preserved on branch archive/pre-release-snapshot-2026-11-25.
-
-Requirements: CMake and a C++ toolchain. Qt 6 Widgets is optional; when unavailable, CMake reports the missing component and does not register `dak_desktop_native`.
+Build the Stage 1 image:
 
 ```sh
-git clone --recurse-submodules https://github.com/Ivan-VHS/DAK.git
-cd DAK
+bash boot/build-iso.sh --work-dir build/dak-boot --output build/DAK-Stage1-x86_64.iso
+```
+
+Run the BIOS/UEFI QEMU smoke test (provide OVMF firmware paths for UEFI):
+
+```sh
+bash boot/test-qemu.sh --iso build/DAK-Stage1-x86_64.iso
+```
+
+Build the ecosystem preview image:
+
+```sh
 bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Release-x86_64.iso
 ```
 
-The desktop target is optional and is skipped when Qt 6 Widgets is unavailable.
+Each script exposes its exact arguments through `--help`; see [boot tooling](boot/README.md) and [bootable-image evidence](docs/BOOTABLE_IMAGE.md). Building an ISO is not proof of successful boot: the corresponding QEMU gate must pass.
 
-## Explore DAK
+## What is not complete
 
-DAK keeps four concerns distinct: boot and kernel execution, host-side applications, versioned policy contracts and reproducible source/build inputs. The [system documentation](docs/README.md), [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md), [architecture decisions](docs/adr/README.md), [mathematical invariant map](math/README.md) and [federation map](federation/repositories.v1.json) describe ownership, interfaces and evidence.
+The current Stage 1 kernel does not start processes, a service supervisor, filesystem, user mode, driver runtime or Mora session. The following remain pending or unqualified: reusable virtual-memory/address-space management, process model, syscall ABI, kernel-enforced capability checks, scheduler and timer/IRQ paths, device/driver isolation, storage, network, graphics/audio stack, installer and a kernel-owned desktop session.
 
-| Layer | Status |
+Reaper service contracts for installers, packages, updates and drivers currently make plan-only decisions. They do not write disks, install packages, load drivers, touch firmware, issue DMA or switch boot slots. Host-side execution is not kernel enforcement.
+
+DAK targets **x86-64 Intel/AMD first**. Elbrus remains a preserved compatibility track; this does not imply a completed Elbrus backend, boot image or physical test matrix. No Secure Boot, physical-hardware qualification or complete installable desktop OS claim is made.
+
+## Ecosystem federation
+
+Four peer projects are pinned by exact Git commits in [the federation manifest](federation/repositories.v1.json). They retain independent source ownership, licenses and release cycles.
+
+| Project | Role | Boundary |
+|---|---|---|
+| [Reaper](https://github.com/Ivan-VHS/Reaper) | Systems language and policy contracts | Native compiler/backend and privileged execution remain partial |
+| [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | Processor discovery, bounded measurements and native inspection | User-space workstation; read-only hardware discovery |
+| [OPlague](https://github.com/Ivan-VHS/OPlague) | Read-only device/driver evidence | User-space inspection; no driver installation or execution |
+| [VentuSample](https://github.com/Ivan-VHS/VentuSample) | Procedural samples and offline audio processing | Host-side offline audio tools |
+
+Pinned source is not transferred ownership. Preserve each peer repository's license and notices. Host binaries packaged in a release payload are not kernel binaries.
+
+## Project map
+
+| Topic | Canonical reference |
 |---|---|
-| Limine firmware handoff and Boot Info v1 validation | Implemented and QEMU-verified |
-| Early physical-frame allocation | Implemented for the Stage 1 boot path |
-| Reaper core subsystem MVP (40 contracts) | Implemented on the reference runtime; native enforcement pending |
-| Reaper-VHS GPU policy (v1) | Implemented as Reaper reference contracts; physical memory migration and vendor driver backend pending |
-| Reusable memory manager, page tables and address spaces | Pending |
-| Interrupts, timers, preemptive scheduler and process model | Pending |
-| Syscall ABI, kernel-enforced capabilities and zero-copy IPC | Pending |
-| PCI/USB/ACPI discovery and isolated driver runtime | Pending |
-| Filesystem, service supervisor, installer and persistent user session | Pending |
-| Native compositor, GPU and audio stack | Pending |
-| Freestanding native Reaper compiler/backend | Pending |
+| System architecture and ownership | [Architecture](docs/ARCHITECTURE.md) |
+| Kernel invariants and boundaries | [Kernel architecture v2](docs/DAK_KERNEL_ARCHITECTURE_V2.md) |
+| Current implementation evidence | [Implementation status](docs/IMPLEMENTATION_STATUS.md) |
+| Stage 1 build and QEMU verification | [Bootable image](docs/BOOTABLE_IMAGE.md) · [Boot tooling](boot/README.md) |
+| Reaper policy and native services | [System services v1](docs/DAK_SYSTEM_SERVICES_V1.md) |
+| Host-native desktop | [DAK Desktop](docs/DAK_DESKTOP.md) |
+| Interfaces and desktop object model | [DABI64 desktop contract](docs/DABI64_DESKTOP_HOST_V1.md) |
+| Integration pins and boundaries | [Federation manifest](federation/repositories.v1.json) |
+| Mathematical invariants | [Math index](math/README.md) |
+| Durable engineering decisions | [ADRs](docs/adr/README.md) |
 
-There is no claim of physical-hardware qualification, Secure Boot support, a disk installer, a native Mora compositor, a general process model or kernel-enforced sandboxing. See [Implementation status](docs/IMPLEMENTATION_STATUS.md), [Core subsystem MVP](docs/CORE_MVP_V1.md), [Reaper-VHS GPU protocol](docs/REAPER_VHS_GPU_PROTOCOL_V1.md) and [Architecture](docs/ARCHITECTURE.md) for the detailed evidence ledger.
+## Contribution and legal status
 
-Build the foundation before the spectacle. Keep policy separate from enforcement. Keep the host desktop distinct from the kernel. Make each capability earn its place through an explicit contract and a reproducible check.
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) and [DEPENDENCIES.md](DEPENDENCIES.md) before changing architecture, build inputs or interfaces. Security reports belong in [SECURITY.md](SECURITY.md).
 
-DAK now records **x86_64 as the primary target for Intel and AMD**. The architecture policy retains **Elbrus as a compatibility-preserved track**; this recognition does not claim that an Elbrus compiler backend, boot image or physical-hardware test matrix is already available. The x86_64 target is vendor-neutral and does not split Intel and AMD into incompatible code paths.
+**License status:** the DAK repository has no root-level `LICENSE` file or project-wide license grant. Public visibility does not grant redistribution rights. Federated projects retain their own licenses; do not relicense or redistribute their contents beyond those grants. See [licensing status](docs/LICENSING_STATUS.md).
 
-## Contribute
-
-Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md). Architecture changes require an ADR when they alter ownership, public contracts or system invariants. Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
-
-```sh
-git submodule update --init --recursive
-```
-
-The peer projects remain separate repositories with independent ownership, licenses, contracts and release cycles:
-
-- [Reaper](https://github.com/Ivan-VHS/Reaper)
-- [Pytyliki](https://github.com/Ivan-VHS/Pytyliki)
-- [OPlague](https://github.com/Ivan-VHS/OPlague)
-- [VentuSample](https://github.com/Ivan-VHS/VentuSample)
-
-## Documentation
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
-- [Bootable image](docs/BOOTABLE_IMAGE.md)
-- [Core subsystem MVP](docs/CORE_MVP_V1.md)
-- [Ecosystem integration](docs/ECOSYSTEM_INTEGRATION.md)
-- [Project evolution ladder](docs/PROJECT_EVOLUTION_LADDER.md)
-- [Native Reaper integration](docs/REAPER_INTEGRATION.md)
-- [Documentation index](docs/README.md)
-
-The implementation-status ledger, bootable-image guide and project evolution ladder are the authoritative records for delivered and pending system layers.
-
-## License and legal status
-
-No LICENSE file or license declaration is present at the repository root. Do not assume MIT, Apache-2.0 or redistribution rights. A license must be selected and approved by the rights holder before distribution.
-
-Do not redistribute bundled or third-party materials outside the applicable license grants. A Git submodule pin records a source revision; it does not change ownership or license terms.
-
-## Licensing and attribution
-
-The federated workbenches remain independently licensed. Their declared license identifiers and pinned source revisions are recorded in [the repository federation manifest](federation/repositories.v1.json). Preserve each upstream repository's `LICENSE` file and applicable notices with its source; federation does not relicense or transfer ownership of those components.
-
-The Dak root repository currently has no root-level `LICENSE` file, so this README does not claim a single project-wide license for Dak-owned files or for the federated source. A root-project license remains an explicit governance decision and should be published before a common license grant is claimed.
-
-## Engineering rule
-
-Describe behavior from source, tests, schemas, build output and CI evidence. A catalogue or roadmap is not proof of implementation. Browser preferences are not kernel enforcement; PE inspection is not process execution; a checksum is not proof of authorship.
+**Build the foundation before the spectacle. Keep policy separate from enforcement. Keep the host desktop distinct from the kernel.**
