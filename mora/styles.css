@@ -868,9 +868,27 @@ input[type="range"] { accent-color: #FFD700; }
   color: var(--mora-muted);
   transition: border-color .18s ease, background .18s ease;
 }
-.catalog-search:focus-within {
-  border-color: var(--mora-brand);
-  background: rgba(21,21,21,.98);
+
+@layer base {
+  :where(button, input, select, textarea, a, [tabindex]):focus-visible {
+    outline: 2px solid var(--mora-focus, #FFE6A3);
+    outline-offset: 3px;
+  }
+
+  :where(input, select, textarea, button) {
+    font: inherit;
+  }
+
+  ::selection {
+    color: #101010;
+    background: #FFE6A3;
+  }
+
+  @media (forced-colors: active) {
+    :where(button, input, select, textarea, a, [tabindex]):focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
 }
 
 @layer components {

@@ -15,6 +15,16 @@
 - [x] Clarified in all four README languages that Qt 6 Widgets is optional and that the native desktop target is omitted when the component is unavailable.
 - [ ] First execution of the new workflow is pending; no CI result is claimed until GitHub Actions reports it.
 
+## Unified Stage 1 build and boot-state evidence — 2026-12-02
+
+- [x] Moved the freestanding x86-64 Stage 1 ELF into the root CMake build graph with the existing linker script and assembly entry/exception sources.
+- [x] Made Ninja the canonical generator for native contract and boot-image CI; added `CMakePresets.json` and the `scripts/run_dak_ci.sh` local verification entry point.
+- [x] Removed the parallel hand-written GCC compile/link sequence from `boot/build-iso.sh`; it now packages the CMake-produced ELF or invokes the same CMake target when used standalone.
+- [x] Added `DAK_KERNEL_READY stage=1` and a bounded `DAK_STATE_V1` serial accounting event after Boot Info validation and early-frame initialization. The prior `DUCKOS_BOOT_OK` marker remains for existing consumers.
+- [x] BIOS and UEFI QEMU verification for the versioned readiness/state events passed in GitHub Actions run [46846048821](https://github.com/Ivan-VHS/DAK/actions/runs/46846048821): both modes emitted `DAK_KERNEL_READY` and a complete `DAK_STATE_V1` record.
+- [ ] Desktop IPC/shared-memory transport, process model, page-table service, scheduler and monotonic clock remain unimplemented. The current serial event is one-way Stage 1 observability, not a desktop bridge.
+- [ ] Pytyliki native diagnostic adapter, Kaskad resource-ID display codec and release signature verification remain gated by explicit ABI, conformance and key-management contracts.
+
 ## Gaming system policy v1 — 2026-12-02
 
 - [x] Added Reaper primary-kernel admission policy requiring x86_64, DABI64-v1, freestanding ring-0 execution, qualified native Reaper code generation and disabled hosted fallback.

@@ -9,6 +9,7 @@ TMP_ROOT="$(printenv TMPDIR || true)"
 if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/duckos-boot-build"; fi
 OUTPUT="$ROOT/dist/DuckOS-Stage1-x86_64.iso"
 PAYLOAD_DIR=""
+KERNEL_ELF=""
 VOLUME_ID="DUCKOS_STAGE1"
 declare -a LOADER_MENU_ARGS=()
 
@@ -23,6 +24,9 @@ while (($#)); do
         --payload-dir)
             [[ $# -ge 2 ]] || { echo "missing value for --payload-dir" >&2; exit 2; }
             PAYLOAD_DIR="$2"; shift 2 ;;
+        --kernel)
+            [[ $# -ge 2 ]] || { echo "missing value for --kernel" >&2; exit 2; }
+            KERNEL_ELF="$2"; shift 2 ;;
         --volume-id)
             [[ $# -ge 2 ]] || { echo "missing value for --volume-id" >&2; exit 2; }
             VOLUME_ID="$2"; shift 2 ;;
@@ -33,7 +37,7 @@ while (($#)); do
             [[ $# -ge 2 ]] || { echo "missing value for --bios-target" >&2; exit 2; }
             LOADER_MENU_ARGS+=(--bios-target "$2"); shift 2 ;;
         -h|--help)
-            echo "Usage: boot/build-iso.sh [--work-dir DIR] [--output FILE] [--payload-dir DIR] [--volume-id LABEL] [--efi-entry NAME]... [--bios-target DRIVE:PARTITION]..."
+            echo "Usage: boot/build-iso.sh [--kernel ELF] [--work-dir DIR] [--output FILE] [--payload-dir DIR] [--volume-id LABEL]"
             exit 0 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
@@ -45,15 +49,11 @@ require_tool() {
         exit 1
     }
 }
-for tool in gcc ld readelf clang lld-link curl tar sha256sum xorriso find make \
-            dd mkfs.vfat mmd mcopy objdump; do
-    require_tool "$tool"
-done
+for tool in cmake ninja readelf curl tar sha256sum xorriso find make; do require_tool "$tool"; done
 
-target="$(gcc -dumpmachine)"
-case "$target" in
-    x86_64-*|amd64-*) ;;
-    *) echo "DuckOS stage-1 targets x86_64; compiler target is: $target" >&2; exit 1 ;;
+case "$(uname -m)" in
+    x86_64|amd64) ;;
+    *) echo "DAK stage-1 targets x86_64; host architecture is: $(uname -m)" >&2; exit 1 ;;
 esac
 
 [[ "$VOLUME_ID" =~ ^[A-Z0-9_]{1,32}$ ]] || {
@@ -65,8 +65,8 @@ if [[ -n "$PAYLOAD_DIR" && ! -d "$PAYLOAD_DIR" ]]; then
     exit 2
 fi
 
-mkdir -p "$WORK_DIR/download" "$WORK_DIR/toolchain" "$WORK_DIR/objects" \
-    "$WORK_DIR/uefi-objects" "$WORK_DIR/iso-root" "$(dirname -- "$OUTPUT")"
+mkdir -p "$WORK_DIR/download" "$WORK_DIR/toolchain" "$WORK_DIR/iso-root"
+mkdir -p "$(dirname -- "$OUTPUT")"
 WORK_DIR="$(cd -- "$WORK_DIR" && pwd)"
 OUTPUT_DIR="$(cd -- "$(dirname -- "$OUTPUT")" && pwd)"
 OUTPUT="$OUTPUT_DIR/$(basename -- "$OUTPUT")"
@@ -108,205 +108,27 @@ LIMINE_BIN="$(find_one limine)"
 LIMINE_BIOS_SYS="$(find_one limine-bios.sys)"
 LIMINE_BIOS_CD="$(find_one limine-bios-cd.bin)"
 
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/core" -I "$ROOT/kernel/arch/x86_64" -I "$ROOT/third_party/limine-protocol" \
-    -c "$ROOT/kernel/boot/entry.c" -o "$WORK_DIR/objects/duckos-entry.o"
 
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/boot_info.c" -o "$WORK_DIR/objects/boot-info.o"
-gcc "${COMMON_KERNEL_FLAGS[@]}" -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/frame_allocator.c" -o "$WORK_DIR/objects/frame-allocator.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/core" \
-    -c "$ROOT/kernel/core/invariants.c" -o "$WORK_DIR/objects/kernel-invariants.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/core" \
-    -c "$ROOT/foundation/frame_allocator.c" -o "$WORK_DIR/objects/frame-allocator.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/idt.c" -o "$WORK_DIR/objects/idt.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/gdt_descriptor.c" -o "$WORK_DIR/objects/gdt-descriptor.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" \
-    -c "$ROOT/kernel/arch/x86_64/gdt.c" -o "$WORK_DIR/objects/gdt.o"
-
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/rule_epoch.c" -o "$WORK_DIR/objects/rule-epoch.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/predictive_guard.c" -o "$WORK_DIR/objects/predictive-guard.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/app_sector.c" -o "$WORK_DIR/objects/app-sector.o"
-
-gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
-    -c "$ROOT/kernel/arch/x86_64/segments.S" -o "$WORK_DIR/objects/segments.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" \
-    -c "$ROOT/kernel/arch/x86_64/interrupts.c" -o "$WORK_DIR/objects/interrupts.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/page_table.c" -o "$WORK_DIR/objects/page-table.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" \
-    -c "$ROOT/kernel/arch/x86_64/paging.c" -o "$WORK_DIR/objects/paging.o"
-gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
-    -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/kernel/processor" \
-    -c "$ROOT/kernel/processor/scheduler.c" -o "$WORK_DIR/objects/processor-scheduler.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/kernel/arch/x86_64" -I "$ROOT/kernel/processor" \
-    -c "$ROOT/kernel/arch/x86_64/context.c" -o "$WORK_DIR/objects/processor-context.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/kernel/arch/x86_64" \
-    -c "$ROOT/kernel/arch/x86_64/cpu.c" -o "$WORK_DIR/objects/processor-cpu.o"
-
-gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
-    -c "$ROOT/kernel/arch/x86_64/context.S" -o "$WORK_DIR/objects/context-switch.o"
-
-
-ld -nostdlib -static -z max-page-size=0x1000 \
-    -T "$ROOT/kernel/linker.ld" \
-    "$WORK_DIR/objects/duckos-entry.o" \
-    "$WORK_DIR/objects/boot-info.o" \
-    "$WORK_DIR/objects/frame-allocator.o" \
-    "$WORK_DIR/objects/kernel-invariants.o" \
-    "$WORK_DIR/objects/idt.o" \
-    "$WORK_DIR/objects/gdt-descriptor.o" \
-    "$WORK_DIR/objects/rule-epoch.o" \
-    "$WORK_DIR/objects/predictive-guard.o" \
-    "$WORK_DIR/objects/app-sector.o" \
-    "$WORK_DIR/objects/gdt.o" \
-    "$WORK_DIR/objects/segments.o" \
-    "$WORK_DIR/objects/interrupts.o" \
-    "$WORK_DIR/objects/exceptions.o" \
-    -o "$WORK_DIR/duckos.elf"
-readelf -h "$WORK_DIR/duckos.elf" | grep -q 'Class:.*ELF64'
-readelf -h "$WORK_DIR/duckos.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
-readelf -l "$WORK_DIR/duckos.elf" | grep -q 'LOAD'
-if readelf -S "$WORK_DIR/duckos.elf" | grep -q '\.limine_requests'; then
-    echo "DuckBoot kernel must not depend on Limine request sections" >&2
-    exit 1
+if [[ -z "$KERNEL_ELF" ]]; then
+    KERNEL_BUILD_DIR="$WORK_DIR/cmake"
+    cmake -S "$ROOT" -B "$KERNEL_BUILD_DIR" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DDAK_BUILD_NATIVE_DESKTOP=OFF
+    cmake --build "$KERNEL_BUILD_DIR" --target dak_kernel_stage1 \
+        --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
+    KERNEL_ELF="$KERNEL_BUILD_DIR/kernel/dak-kernel-stage1.elf"
 fi
 
-UEFI_FLAGS=(
-    --target=x86_64-pc-windows-msvc -std=c11 -O2 -Wall -Wextra -Werror
-    -ffreestanding -fno-builtin -fno-stack-protector -fno-stack-check
-    -fshort-wchar -mno-red-zone
-    -I "$ROOT/duckboot/include" -I "$ROOT/foundation"
-)
-
-echo "[3/6] Build the native x86-64 UEFI application"
-clang "${UEFI_FLAGS[@]}" -c "$ROOT/duckboot/uefi/entry.c" \
-    -o "$WORK_DIR/uefi-objects/entry.obj"
-clang --target=x86_64-pc-windows-msvc -c "$ROOT/duckboot/uefi/enter.S" \
-    -o "$WORK_DIR/uefi-objects/enter.obj"
-clang "${UEFI_FLAGS[@]}" -c "$ROOT/duckboot/core/config.c" \
-    -o "$WORK_DIR/uefi-objects/config.obj"
-clang "${UEFI_FLAGS[@]}" -c "$ROOT/duckboot/core/elf64.c" \
-    -o "$WORK_DIR/uefi-objects/elf64.obj"
-clang "${UEFI_FLAGS[@]}" -c "$ROOT/foundation/boot_info.c" \
-    -o "$WORK_DIR/uefi-objects/boot-info.obj"
-clang "${UEFI_FLAGS[@]}" -c "$ROOT/duckboot/uefi/runtime.c" \
-    -o "$WORK_DIR/uefi-objects/runtime.obj"
-lld-link /subsystem:efi_application /entry:efi_main /machine:x64 /nodefaultlib \
-    /out:"$WORK_DIR/BOOTX64.EFI" \
-    "$WORK_DIR/uefi-objects/entry.obj" \
-    "$WORK_DIR/uefi-objects/enter.obj" \
-    "$WORK_DIR/uefi-objects/config.obj" \
-    "$WORK_DIR/uefi-objects/elf64.obj" \
-    "$WORK_DIR/uefi-objects/boot-info.obj" \
-    "$WORK_DIR/uefi-objects/runtime.obj"
-objdump -f "$WORK_DIR/BOOTX64.EFI" | grep -q 'pei-x86-64'
+[[ -f "$KERNEL_ELF" ]] || { echo "kernel ELF does not exist: $KERNEL_ELF" >&2; exit 1; }
+KERNEL_ELF="$(cd -- "$(dirname -- "$KERNEL_ELF")" && pwd)/$(basename -- "$KERNEL_ELF")"
+readelf -h "$KERNEL_ELF" | grep -q 'Class:.*ELF64'
+readelf -h "$KERNEL_ELF" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+readelf -S "$KERNEL_ELF" | grep -q '\.limine_requests'
+readelf -l "$KERNEL_ELF" | grep -q 'LOAD'
 
 iso_root="$WORK_DIR/iso-root"
 rm -rf "$iso_root"
-mkdir -p "$iso_root/boot" "$iso_root/third_party"
-cp "$WORK_DIR/duckos-limine.elf" "$iso_root/boot/duckos-limine.elf"
-cp "$WORK_DIR/duckos.elf" "$iso_root/boot/duckos.elf"
+mkdir -p "$iso_root/boot" "$iso_root/EFI/BOOT" "$iso_root/third_party"
+cp "$KERNEL_ELF" "$iso_root/boot/duckos.elf"
 cp "$ROOT/boot/limine.conf" "$iso_root/limine.conf"
 if ((${#LOADER_MENU_ARGS[@]} > 0)); then
     bash "$ROOT/boot/render-loader-menu.sh" --output "$iso_root/limine.conf" "${LOADER_MENU_ARGS[@]}"
@@ -343,9 +165,6 @@ xorriso -as mkisofs \
     "$iso_root" -o "$OUTPUT"
 "$LIMINE_BIN" bios-install "$OUTPUT"
 (cd "$OUTPUT_DIR" && sha256sum "$(basename -- "$OUTPUT")" > "$(basename -- "$OUTPUT").sha256")
-echo "DuckOS hybrid ISO ready: $OUTPUT"
-echo "UEFI loader: $WORK_DIR/BOOTX64.EFI"
-echo "DuckBoot kernel: $WORK_DIR/duckos.elf"
-echo "BIOS fallback kernel: $WORK_DIR/duckos-limine.elf"
-echo "ESP image: $ESP_SIZE_MIB MiB"
+echo "DuckOS ISO ready ($VOLUME_ID): $OUTPUT"
+echo "Kernel ELF: $KERNEL_ELF"
 cat "$OUTPUT.sha256"

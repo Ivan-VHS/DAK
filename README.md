@@ -8,7 +8,7 @@ The work brings together an x86_64 boot foundation, Reaper-based reference polic
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-## The system, in layers
+[Boot guide](docs/BOOTABLE_IMAGE.md) · [Kernel status](docs/IMPLEMENTATION_STATUS.md) · [Architecture](docs/README.md) · [Transition manifest](docs/ARCHITECTURE_TRANSITION_2026.md) · [Dependencies](DEPENDENCIES.md) · [Security](SECURITY.md)
 
 - **A real boot foundation.** The x86_64 Stage 1 path validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB memory frame and completes its current boot sequence. The path is exercised in QEMU with BIOS and UEFI configurations.
 - **Reaper policy architecture.** A reference contract track defines 40 Core Subsystem MVP policy contracts. Native kernel enforcement is a separate engineering step.

@@ -733,6 +733,22 @@ void _start(void) {
         serial_write("framebuffer=unavailable; serial console remains active\n");
     }
 
+    serial_write("DAK_KERNEL_READY stage=1\n");
+    serial_write("DAK_STATE_V1 version=1 sequence=1 stage=1 clock=unavailable memory_regions=");
+    serial_decimal(info.memory_region_count);
+    serial_write(" total_pages=");
+    serial_decimal(early_frame_allocator.total_pages);
+    serial_write(" free_pages=");
+    serial_decimal(early_frame_allocator.total_pages - early_frame_allocator.allocated_pages);
+    serial_write(" allocated_pages=");
+    serial_decimal(early_frame_allocator.allocated_pages);
+    serial_write(" reserved_pages=");
+    serial_decimal(early_frame_allocator.reserved_pages);
+    serial_write(" managed_pages=");
+    serial_decimal(early_frame_allocator.managed_pages);
+    serial_write(" first_frame_phys=");
+    serial_hex(first_frame_phys);
+    serial_write("\n");
     serial_write("DUCKOS_BOOT_OK stage=1 handoff=v1 frames=1 memory_accounting=verified reaper_policy=reference-only\n");
     serial_write("DAK_STAGE1_SMOKE_OK protocol=limine handoff=v1 idt=0..31 allocator=4k\n");
     halt_forever();
