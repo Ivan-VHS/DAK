@@ -8,11 +8,10 @@ on:
     types: [submitted, edited, dismissed]
   pull_request:
     branches: [main]
-    paths:
-      - ".github/auto-merge-omega*"
-      - ".github/AUTO_MERGE_OMEGA.md"
-      - ".github/dependabot.yml"
-      - ".github/workflows/**"
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
 permissions:
   contents: read
@@ -46,9 +45,15 @@ jobs:
             (.required_workflows | type == "array" and length > 0)
           ' .github/auto-merge-omega-policy.v1.json >/dev/null
 
+      - name: Validate complete automation contract
+        run: bash .github/scripts/validate_automation_contract.sh
 
   evaluate-and-enable:
-    if: github.event_name == 'pull_request_review' || github.event_name == 'workflow_run' || ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main')
+    if: >-
+      (github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name != 'pull_request_review' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name == 'pull_request_target' || github.event_name == 'pull_request_review' ||
+       ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -295,89 +300,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_EVENT_PATH: ${{ github.event_path }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PNO_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          set -euo pipefail
-          test -s .github/scripts/pno-independent-review.mjs
-          node --test .github/scripts/pno-independent-review.test.mjs
-          node .github/scripts/pno-independent-review.mjs
-
-      - name: Revalidate PR head, mergeability and review before enabling auto-merge
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          pr_url="https://github.com/${GITHUB_REPOSITORY}/pull/${PR_NUMBER}"
-          mergeable="unknown"
-
-          for attempt in $(seq 1 10); do
-            pr="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"
-            state="$(jq -r '.state' <<< "${pr}")"
-            merged="$(jq -r '.merged' <<< "${pr}")"
-            head="$(jq -r '.head.sha' <<< "${pr}")"
-            base="$(jq -r '.base.ref' <<< "${pr}")"
-            head_repo="$(jq -r '.head.repo.full_name // ""' <<< "${pr}")"
-            draft="$(jq -r '.draft' <<< "${pr}")"
-            mergeable="$(jq -r '.mergeable // "unknown"' <<< "${pr}")"
-
-            if [[ "${merged}" == "true" ]]; then
-              echo "::notice::PR #${PR_NUMBER} is already merged."
-              exit 0
-            fi
-            if [[ "${state}" != "open" || "${head}" != "${VERIFIED_PR_HEAD_SHA}" || "${base}" != "main" || "${head_repo}" != "${GITHUB_REPOSITORY}" || "${draft}" != "false" ]]; then
-              echo "::error::PR changed or is no longer eligible; refusing auto-merge."
-              exit 1
-            fi
-
-            if [[ "${mergeable}" == "true" ]]; then
-              break
-            fi
-            if [[ "${mergeable}" == "false" ]]; then
-              echo "::error::GitHub reports the PR is not mergeable; resolve conflicts first."
-              exit 1
-            fi
-
-            echo "Waiting for GitHub mergeability calculation (${attempt}/10)."
-            sleep 5
-          done
-
-          if [[ "${mergeable}" != "true" ]]; then
-            echo "::error::GitHub did not confirm mergeability."
-            exit 1
-          fi
-
-          # Recheck the approval after all asynchronous validation has completed.
-          pr_author="$(jq -r '.user.login' <<< "${pr}")"
-          reviews="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/reviews?per_page=100" | jq 'add')"
-          approved="$(jq -r --arg author "${pr_author}" '
-            [
-              .[]
-              | select(.submitted_at != null)
-              | {login: (.user.login // ""), state: (.state // ""), submitted_at: .submitted_at}
-            ]
-            | sort_by(.submitted_at)
-            | group_by(.login)
-            | map(.[-1]) as $latest
-            | any($latest[]; .login != $author and .state == "APPROVED" and ((.login | endswith("[bot]")) | not))
-          ' <<< "${reviews}")"
-          changes_requested="$(jq -r --arg author "${pr_author}" '
-            [
-              .[]
-              | select(.submitted_at != null)
-              | {login: (.user.login // ""), state: (.state // ""), submitted_at: .submitted_at}
-            ]
-            | sort_by(.submitted_at)
-            | group_by(.login)
-            | map(.[-1]) as $latest
-            | any($latest[]; .login != $author and .state == "CHANGES_REQUESTED" and ((.login | endswith("[bot]")) | not))
-          ' <<< "${reviews}")"
-
-          if [[ "${approved}" != "true" || "${changes_requested}" == "true" ]]; then
-            echo "::error::Review state changed during final validation."
-            exit 1
-          fi
-
-          gh pr merge "${pr_url}" --auto --squash --delete-branch
-          echo "GitHub accepted the verified squash auto-merge request for PR #${PR_NUMBER}."
+          PR_NUMBER_FILTER: ${{ github.event.pull_request.number || '' }}
+        run: bash .github/auto-merge-omega.sh
