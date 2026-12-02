@@ -1,96 +1,97 @@
-# Dak repository federation
+# DAK repository federation v2
 
-Dak keeps the four specialist repositories as pinned Git submodules. This gives the OS workspace a real checkout of every source project while preserving each project's own Git history, release cadence, build system, contributors and licence notices.
+**Contract:** `dak.repository-federation.v2`  
+**Registry:** `federation/repositories.v2.json`  
+**Schema:** `schemas/repository-federation.v2.schema.json`
 
-## Included repositories
+DAK coordinates a connected engineering ecosystem without flattening independently owned repositories into a source-code monolith. The federation has three distinct storage roles and one separately governed mathematical peer.
 
-| Workspace path | Upstream project | Domain | License |
+## Canonical topology
+
+| Location | Meaning | Authority |
+|---|---|---|
+| `ecosystem/` | Four exact upstream Git submodules | Upstream source, history, tags, license and current project state |
+| `projects/` | DAK-owned integration and compatibility snapshots | DAK-specific adapters, compatibility patches and current local release inputs |
+| `federation/` | Contracts, schemas, registries, integration graph and release policy | Cross-repository identity, interfaces, pins and release evidence |
+| Kaskad | Independent mathematical research repository | Mathematical theory, definitions, proofs, counterexamples and reproducible computational evidence |
+
+Only the following four entries are upstream Git submodules:
+
+| Canonical checkout | Repository | Domain | License |
 |---|---|---|---|
-| `projects/pytyliki` | [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | C11 processor and host systems workstation | MIT |
-| `projects/reaper` | [Reaper](https://github.com/Ivan-VHS/Reaper) | language, reference runtime, IDE and toolchain | Apache-2.0 |
-| `projects/oplague` | [OPlague](https://github.com/Ivan-VHS/OPlague) | read-only device and driver evidence workstation | Apache-2.0 |
-| `projects/ventusample` | [VentuSample](https://github.com/Ivan-VHS/VentuSample) | C++20 procedural audio and offline DSP | Apache-2.0 |
+| `ecosystem/Reaper` | [Ivan-VHS/Reaper](https://github.com/Ivan-VHS/Reaper) | Language, compiler tooling, Studio and policy runtime | Apache-2.0 |
+| `ecosystem/Pytyliki` | [Ivan-VHS/Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | Native C11 systems workstation and bounded processor inspection | MIT |
+| `ecosystem/OPlague` | [Ivan-VHS/OPlague](https://github.com/Ivan-VHS/OPlague) | Read-only device, driver and compatibility evidence | Apache-2.0 |
+| `ecosystem/VentuSample` | [Ivan-VHS/VentuSample](https://github.com/Ivan-VHS/VentuSample) | C++20 audio generation and offline DSP | Apache-2.0 |
 
-Dak itself is the fifth repository and remains the superproject. It must not add itself as a submodule.
+The same upstream project must appear exactly once in `.gitmodules`. Duplicate submodule links under `federation/` are forbidden. Federation metadata may refer to a repository, commit or interface, but it must not create a second checkout of that source.
 
-## First checkout
+## Why `projects/` is separate
+
+The `projects/<id>` trees are committed as ordinary DAK-owned directory trees, not Git submodules. They contain local integration and compatibility material and are not byte-identical copies of the current upstream default branches. Some DAK host-workbench and release tooling still consumes these local snapshots.
+
+Do not replace, reset or auto-synchronize these trees when updating an upstream pin. A future overlay migration must be explicit and reviewed: compare source histories, classify DAK-only changes, preserve provenance and license notices, run compatibility tests, then update consumers in the same change. Until that migration is proven, the overlay and upstream source remain separate, named layers.
+
+## Kaskad remains a mathematical peer
+
+[Kaskad](https://github.com/Ivan-VHS/Kaskad) is part of the six-repository experience-shell federation and ecosystem release governance, but is not a DAK code submodule. Its boundary is mathematics-first: formal definitions, claims, proof records, counterexamples, computational evidence and research publications. DAK/Reaper may consume explicitly versioned mathematical artifacts; they must not turn Kaskad into an OS component, hardware monitor, driver, general-purpose language or privileged runtime.
+
+Pytyliki's bounded Kaskad K3 utility is a separate implementation artifact with its own exact numeric domain and provenance. It does not make the Kaskad research corpus a Pytyliki dependency.
+
+## Reproducible checkout
+
+Fresh clone:
 
 ```sh
-git clone --recurse-submodules https://github.com/Ivan-VHS/Dak.git
-cd Dak
+git clone --recurse-submodules https://github.com/Ivan-VHS/DAK.git
+cd DAK
+python tools/federate_repositories.py validate
+python tools/federate_repositories.py status --json
+```
+
+Existing checkout:
+
+```sh
+git submodule sync --recursive
+git submodule update --init --recursive
+python tools/federate_repositories.py validate
 python tools/federate_repositories.py status
 ```
 
-For an existing Dak clone:
+The validator requires exact agreement among the v2 registry, `.gitmodules` and Git mode-160000 entries. It also verifies that every local overlay remains a normal DAK tree rather than a submodule. `sync` initializes only the exact commits recorded by the superproject; it never uses `--remote` and refuses to update a dirty initialized submodule.
 
-```sh
-python tools/federate_repositories.py sync
-```
+## Integration contracts and release gates
 
-The sync command validates the registry, `.gitmodules` and all four pinned Git links, then runs Git's recursive submodule initialization at the exact commits recorded in the superproject. It does not use `--remote`, so it will not silently advance to whatever happens to be newest on upstream `main`.
+Use the following order when creating a cross-repository connection:
 
-## Status and validation
+1. Stable repository and artifact identity, exact commit and license/provenance.
+2. Versioned data schemas and bounded reports (JSON/ HARW where an agreed contract exists).
+3. Narrow C ABI for explicitly selected synchronous native operations.
+4. IPC only after the process model, capabilities, quotas, cancellation, authorization and audit boundaries are implemented.
 
-```sh
-python tools/federate_repositories.py validate
-python tools/federate_repositories.py status --json
-python -m unittest tests.test_repository_federation -v
-```
+A policy adapter, schema, catalogue entry or initialized submodule is not evidence of a production service. Preserve the existing maturity states and require consumer implementation, tests and runtime evidence before promoting an integration edge.
 
-The registry is machine-readable at `federation/repositories.v1.json`; its contract is in `schemas/repository-federation.v1.schema.json`. The existing `manifests/ivan-vhs-program-adoption.v1.json` remains the authority for the disjoint 1,000-entry catalogue allocation. The repository federation registry is the authority for source URLs, checkout paths, commit pins, licences and runtime boundaries.
+The six-shell federation tests all six Reaper experience-shell contracts against an exact Reaper reference-runtime revision. For the DAK shell, CI checks out the workflow's own DAK source revision; the other peer shells are pinned by immutable commit SHA. This avoids a self-referential DAK commit pin while keeping every external input reproducible. The workflow does not claim native-backend parity or kernel enforcement.
 
-## Native host workbench launch boundary
+A stable ecosystem release additionally requires all six repositories, required CI checks, accepted migration evidence, compatible version contracts, and the release orchestrator's independent gates. Until those checks pass on the candidate revision, the result is an audit/candidate—not a stable release.
 
-The Qt host-native Mora shell provides explicit, per-launch entry points for the four federated workbenches. It uses a fixed ID allowlist and fixed relative executable/script locations beneath the validated Dak checkout. It does not execute manifest strings, build missing projects, use a shell command line or elevate privileges.
+## Ownership and safety invariants
 
-- Reaper Studio and OPlague use an already installed host Python runtime to open their upstream user-space applications.
-- Pytyliki is launched only when its Windows GUI target exists; the portable C11 command-line utility is not represented as a GUI.
-- VentuSample is launched only when an existing Qt desktop executable is found; the workbench stays offline-first.
+- Upstream repositories keep independent histories, maintainers, licenses and release cadence.
+- `ecosystem/` is the only upstream source-checkout root in DAK.
+- `projects/` contains local overlays; no silent mirror or overwrite behavior is allowed.
+- `federation/` is metadata and contracts only; no duplicate source submodules.
+- No imported project content is automatically built, loaded, launched or executed by the federation synchronizer.
+- Reaper user-space policy does not grant kernel, driver, administrator or ambient FFI authority.
+- Pytyliki and OPlague hardware inspection is read-only; VentuSample remains offline-first.
+- Kaskad mathematical claims distinguish formal proof, reviewed proof, computational support and open counterexample.
+- Every external source reference is immutable and license-attributed; a checksum is integrity evidence, not publisher authenticity.
+- A source pin, CI policy pass or successful local adapter test is not a claim that DAK is a complete installable operating system.
 
-Each launch is an explicit user action with a confirmation prompt. The bridge is a development/host integration only. It does not replace the missing Dak process model, syscall ABI, capability enforcement, service supervisor, native filesystem or compositor. Never use a successful host launch as evidence that a project runs inside the Dak kernel session.
+## Operational entry points
 
-## How projects fit together
-
-- **Pytyliki** provides processor inventory and bounded benchmark/profile evidence. Dak should call narrow versioned interfaces or consume JSON reports; it must not silently change clocks, voltage, affinity, fan curves or firmware.
-- **Reaper** is the user-space language and toolchain. Its federation status is `native-workbench`: Dak Desktop and the `dakos reaper` CLI can launch Studio or request static checks through a bounded subprocess bridge. It can implement system policy and developer tools, but imported interpreters, plugins and programs never become kernel code.
-- **OPlague** provides read-only device, package and driver evidence. Device matches are candidates, not permission to install a driver.
-- **VentuSample** owns audio generation and offline DSP. Its CMake project supports an optional local Reaper source path; this is recorded as an optional dependency, not a mandatory boot dependency. Real-time audio and device access need a separate service design.
-
-Preferred integration order is versioned JSON first, narrow C ABI second, and IPC only after Dak has a process model, capabilities, resource quotas, cancellation and audit. Keep the upstream projects separate; use adapters under Dak rather than copying source files into kernel or Mora directories.
-
-## Reproducibility and safety
-
-Every superproject commit pins exact submodule commits. Update pins intentionally in a reviewed change after upstream tests and license/provenance checks. Do not use branch heads as build inputs.
-
-Before syncing, the tool refuses to proceed if an initialized top-level submodule has local modifications or untracked files. Commit or move local work first. Recursive submodules are included if an upstream project adds any later.
-
-Submodule initialization only downloads source. The federation tool never compiles or runs imported content. All entries have `auto_build=false` and `auto_execute=false`. A cloned repository is not thereby a Dak app, kernel driver, trusted package or bootable OS feature.
-
-Each upstream LICENSE and its notices remain in the original checkout. Pytyliki is MIT; Reaper, OPlague and VentuSample are Apache-2.0. Preserve both the top-level notices and any third-party attribution shipped by each project.
-
-## Optional local VentuSample + Reaper CMake integration
-
-VentuSample can be configured against the pinned Reaper checkout when that optional native integration is needed:
-
-```sh
-cmake -S projects/ventusample -B build/ventusample \
-  -DREAPER_SOURCE_DIR="$PWD/projects/reaper"
-cmake --build build/ventusample --parallel
-```
-
-This is a developer build of those user-space projects; it is not part of Dak's boot chain and is not automatically invoked by the OS build.
-
-## Upstream pin refresh — 23 November 2026
-
-The four specialist source links are advanced together to the exact upstream `main` commits observed during this reviewed refresh. The update preserves each repository's independent history, license and runtime boundary; it does not turn a source checkout into a built or enabled DuckOS service.
-
-| Project | Previous pin | Refreshed pin | Upstream review |
-|---|---|---|---|
-| Pytyliki | `6a20e4d4bc02a62b6fe91a8d2717f6275b75661e` | `f5b552c8634d5ae7fee852f260ba9bc15df9bcfa` | [PR #209](https://github.com/Ivan-VHS/Pytyliki/pull/209) |
-| Reaper | `02a1008bb071de50f2890d3f045aef0d50b9dc04` | `f8f3448ba476abd68dce534e961d53e16970372b` | [PR #244](https://github.com/Ivan-VHS/Reaper/pull/244) |
-| OPlague | `c0ebba86d8a851c8b1d6abbcd660909be4bd50ca` | `521f45f8d4324b3e99c8cfd2c5cd457e5ec8199e` | [PR #162](https://github.com/Ivan-VHS/OPlague/pull/162) |
-| VentuSample | `f98aa06fd407823cb289acaf4590c864ff29cb0e` | `658cf5c9d4a571621d23e358c4bfa57f7de98b56` | [PR #123](https://github.com/Ivan-VHS/VentuSample/pull/123) |
-
-The graph distinguishes working Pytyliki ABI v1 and OPlague device-snapshot v1 interop, Dak hardware-inventory v1 read-only audit, a GPU policy adapter that still needs trusted ingest, and the specified-only VentuSample pack-v1 metadata edge.
-
-Do not flatten submodules into the kernel tree. Preserve provenance, pins and licenses. Do not upgrade maturity labels until consumer code, tests and runtime boundaries are verified.
+- Registry: `federation/repositories.v2.json`
+- Validator: `tools/federate_repositories.py`
+- Registry tests: `tests/test_repository_federation.py`
+- Upstream shell snapshot: `federation/experience-shell-federation.v2.json`
+- Release policy: `federation/ivhs-release-policy.v1.json`

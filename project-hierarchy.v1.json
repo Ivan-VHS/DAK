@@ -83,6 +83,12 @@
       "purpose": "DuckOS policy and service definitions."
     },
     {
+      "path": "ecosystem",
+      "type": "federated-source-checkouts",
+      "owner": "federation",
+      "purpose": "Exact pinned upstream Git checkouts for the four specialist engineering repositories; preserves independent source histories and license provenance."
+    },
+    {
       "path": "evidence",
       "type": "verification-evidence",
       "owner": "verification",
@@ -134,7 +140,7 @@
       "path": "projects",
       "type": "project-modules",
       "owner": "domain",
-      "purpose": "Owned project modules and domain groupings."
+      "purpose": "DAK-owned project-specific integration and compatibility snapshots; not canonical upstream checkouts and never silently synchronized."
     },
     {
       "path": "prototype",
@@ -257,6 +263,12 @@
       "glob": "examples/**",
       "nodeType": "directory-content",
       "owner": "developer-experience"
+    },
+    {
+      "id": "tree-ecosystem",
+      "glob": "ecosystem/**",
+      "nodeType": "directory-content",
+      "owner": "federation"
     },
     {
       "id": "tree-federation",

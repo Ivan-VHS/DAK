@@ -4,18 +4,18 @@ on:
   pull_request:
     paths:
       - ".github/workflows/experience-shell-federation.yml"
-      - "federation/experience-shell-federation.v1.json"
-      - "schemas/experience-shell-federation.v1.schema.json"
-      - "duckos/ui/experience_shell.rpr"
-      - "tests/reaper/desktop_2026_experience_shell.rpr"
+      - "federation/experience-shell-federation.v2.json"
+      - "schemas/experience-shell-federation.v2.schema.json"
+      - "dak/ui/experience_shell.rpr"
+      - "tests/reaper/experience_shell_federation.rpr"
   push:
     branches: [main]
     paths:
       - ".github/workflows/experience-shell-federation.yml"
-      - "federation/experience-shell-federation.v1.json"
-      - "schemas/experience-shell-federation.v1.schema.json"
-      - "duckos/ui/experience_shell.rpr"
-      - "tests/reaper/desktop_2026_experience_shell.rpr"
+      - "federation/experience-shell-federation.v2.json"
+      - "schemas/experience-shell-federation.v2.schema.json"
+      - "dak/ui/experience_shell.rpr"
+      - "tests/reaper/experience_shell_federation.rpr"
   schedule:
     - cron: "23 */6 * * *"
   workflow_dispatch:
@@ -44,10 +44,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          jq empty schemas/experience-shell-federation.v1.schema.json
+          jq empty schemas/experience-shell-federation.v2.schema.json
           jq -e '
-            .schema == "ivan-vhs.experience-shell-federation.v1" and
-            .version == 1 and
+            .schema == "ivan-vhs.experience-shell-federation.v2" and
+            .version == 2 and
             .coordinator == "Ivan-VHS/DAK" and
             .policy.repository == "Ivan-VHS/Reaper" and
             .policy.path == "federation/ivan-vhs-six-repo.v1.rpr" and
@@ -63,11 +63,13 @@ jobs:
               (.role | type == "string" and length >= 3 and length <= 96) and
               (.source | type == "string" and test("^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*[.]rpr$") and (test("(^|/)[.][.]?(/|$)") | not)) and
               (.test | type == "string" and test("^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*[.]rpr$") and (test("(^|/)[.][.]?(/|$)") | not)) and
-              (.success_marker | type == "string" and test("^[A-Z0-9_]+:PASS$"))
+              (.success_marker | type == "string" and test("^[A-Z0-9_]+:PASS$")) and
+              ((.id == "dak" and .revision_policy == "workflow-commit") or
+               (.id != "dak" and .revision_policy == "pinned-commit"))
             )
-          ' federation/experience-shell-federation.v1.json >/dev/null
-          echo "shell_matrix=$(jq -c '.shells' federation/experience-shell-federation.v1.json)" >> "$GITHUB_OUTPUT"
-          echo "policy_commit=$(jq -r '.policy.commit' federation/experience-shell-federation.v1.json)" >> "$GITHUB_OUTPUT"
+          ' federation/experience-shell-federation.v2.json >/dev/null
+          echo "shell_matrix=$(jq -c '.shells' federation/experience-shell-federation.v2.json)" >> "$GITHUB_OUTPUT"
+          echo "policy_commit=$(jq -r '.policy.commit' federation/experience-shell-federation.v2.json)" >> "$GITHUB_OUTPUT"
 
   federation-policy:
     name: Verify Reaper six-repository policy
@@ -112,7 +114,16 @@ jobs:
           ref: ${{ needs.manifest.outputs.policy_commit }}
           path: reaper-toolchain
           persist-credentials: false
-      - name: Check out the exact shell source revision
+      - name: Check out DAK shell from the workflow revision
+        if: matrix.shell.revision_policy == 'workflow-commit'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.shell.repository }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: shell-project
+          persist-credentials: false
+      - name: Check out pinned peer shell source
+        if: matrix.shell.revision_policy == 'pinned-commit'
         uses: actions/checkout@v4
         with:
           repository: ${{ matrix.shell.repository }}

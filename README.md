@@ -19,7 +19,7 @@
 
 <p align="center"><img src="assets/readme/dakos-overview.svg" alt="DAK system architecture overview" width="100%"></p>
 
-The four project sources are pinned by exact Git commits, retain their individual licenses and are included under projects/. The release pipeline builds/tests their host tools and packages those results with the full source and Mora assets. Host binaries are not kernel binaries. The Mora workbench panels provide documentation and build/test guidance; browser code does not execute external commands.
+The four authoritative upstream source checkouts are pinned by exact Git commits under `ecosystem/`. The separate `projects/` trees are DAK-owned integration and compatibility snapshots: they preserve host-specific adapters and release inputs, are not upstream mirrors, and are not overwritten by submodule synchronization. Each upstream checkout retains its own Git history and license. Host binaries remain user-space artifacts, never kernel binaries.
 
 ## Run the desktop shell
 
@@ -89,7 +89,7 @@ Windows PowerShell:
 
 Run the shell contract suite with Node.js 18+:
 
-The four repositories below are pinned by exact Git commits in `federation/repositories.v1.json`. Their source trees and license notices remain attributable to their own projects.
+The four upstream repositories are pinned under `ecosystem/` by `federation/repositories.v2.json`; DAK-local snapshots under `projects/` remain a distinct compatibility layer.
 
 | Project | Role in the ecosystem | Native foundation |
 |---|---|---|
@@ -150,7 +150,7 @@ This release is therefore a bootable kernel foundation plus an offline ecosystem
 
 ## Source federation
 
-The active ecosystem is defined in federation/repositories.v1.json. Build checkouts use:
+The canonical upstream checkout topology is defined in `federation/repositories.v2.json`. Initialize pinned sources with:
 
     git submodule update --init --recursive
 
@@ -170,7 +170,7 @@ The desktop target is optional and is skipped when Qt 6 Widgets is unavailable.
 
 ## Explore DAK
 
-DAK keeps four concerns distinct: boot and kernel execution, host-side applications, versioned policy contracts and reproducible source/build inputs. The [system documentation](docs/README.md), [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md), [architecture decisions](docs/adr/README.md), [mathematical invariant map](math/README.md) and [federation map](federation/repositories.v1.json) describe ownership, interfaces and evidence.
+DAK keeps four concerns distinct: boot and kernel execution, host-side applications, versioned policy contracts and reproducible source/build inputs. The [system documentation](docs/README.md), [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md), [architecture decisions](docs/adr/README.md), [mathematical invariant map](math/README.md) and [federation map](federation/repositories.v2.json) describe ownership, interfaces and evidence.
 
 | Layer | Status |
 |---|---|
@@ -228,7 +228,7 @@ Do not redistribute bundled or third-party materials outside the applicable lice
 
 ## Licensing and attribution
 
-The federated workbenches remain independently licensed. Their declared license identifiers and pinned source revisions are recorded in [the repository federation manifest](federation/repositories.v1.json). Preserve each upstream repository's `LICENSE` file and applicable notices with its source; federation does not relicense or transfer ownership of those components.
+The federated workbenches remain independently licensed. Their declared license identifiers and pinned source revisions are recorded in [the repository federation manifest](federation/repositories.v2.json). Preserve each upstream repository's `LICENSE` file and applicable notices with its source; federation does not relicense or transfer ownership of those components.
 
 The Dak root repository currently has no root-level `LICENSE` file, so this README does not claim a single project-wide license for Dak-owned files or for the federated source. A root-project license remains an explicit governance decision and should be published before a common license grant is claimed.
 
