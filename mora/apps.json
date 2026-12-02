@@ -196,13 +196,6 @@
       "maturity": "external_native_workbench"
     },
     {
-      "id": "desktop",
-      "name": "Duck Desktop",
-      "category": "workspace",
-      "panel": "mora/app.js#desktop",
-      "maturity": "partial_native_userland_tool"
-    },
-    {
       "id": "mora-commons",
       "name": "Mora Commons",
       "category": "application_catalogue",
