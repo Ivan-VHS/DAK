@@ -85,6 +85,12 @@ jobs:
       - name: Test repository layout validator
         run: node --test tests/repository-layout.test.mjs
 
+      - name: Validate five-layer software taxonomy
+        run: node tools/validate_software_taxonomy.mjs
+
+      - name: Test five-layer software taxonomy
+        run: node --test tests/software-taxonomy.test.mjs
+
       - name: Validate normative requirement traceability
         run: node tools/validate_traceability.mjs
 
@@ -113,6 +119,12 @@ jobs:
             "docs/REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md"
             "docs/GITHUB_GOVERNANCE.md"
             ".architecture/repository-layout.v1.json"
+            ".architecture/software-taxonomy.v1.json"
+            "schemas/software-taxonomy.v1.schema.json"
+            "docs/DAK_SOFTWARE_TAXONOMY_V1.md"
+            "duckos/system/software_taxonomy.rpr"
+            "tools/validate_software_taxonomy.mjs"
+            "tests/software-taxonomy.test.mjs"
             "schemas/repository-layout.v1.schema.json"
             "tools/validate_repository_layout.mjs"
             "tests/repository-layout.test.mjs"
