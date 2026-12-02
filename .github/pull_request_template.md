@@ -1,33 +1,50 @@
-## Change
+## DAK change dossier
 
-### Summary
+**Branch family:** `boot/<area>-<change>` / `kernel/<arch>-<mechanism>` / `policy/<service>-<contract>` / `desktop/<surface>-<change>` / `release/<target>-<artifact>`
 
-<!-- State the subsystem change and the observable behavior. -->
+**Change class:** boot-chain / kernel mechanism / system ABI / Reaper policy / service / desktop-app / image-release / cross-repository adoption  
+**Risk:** documentation-only / unprivileged / boot-critical / privileged / ABI-or-disk-format  
+**Primary tree layer:** 
 
-### Ownership and boundary
+### 1. User or system outcome
+What observable system capability, safety property or user task changes?
 
-- [ ] Reaper policy/source, native boot/kernel, host tooling, desktop, schema/data or peer integration is identified.
-- [ ] Kernel enforcement is not claimed from a Reaper reference contract or a host-side test.
-- [ ] Host desktop and browser reference remain distinct from a DuckOS kernel-owned user session.
-- [ ] Imported peer code remains in its declared user-space/host boundary.
+### 2. Ownership and dependency path
+- Affected paths and owning subsystem:
+- Reaper policy surface:
+- Pytyliki mechanism surface:
+- Cross-repository contracts and exact merge order:
+- Why this change is one independently reviewable slice:
 
-### Compatibility and safety
+### 3. System boundary
+- [ ] Kernel, host desktop, user-space service and application responsibilities remain distinct.
+- [ ] Privileged operations and capability grants are explicit.
+- [ ] Boot protocol, Boot Info, memory map, DABI64, syscall, storage or manifest effects are versioned where affected.
+- [ ] No policy declaration is presented as native enforcement.
+- [ ] Existing duckos/ compatibility paths are migrated only with parity evidence.
 
-- [ ] ABI, schema, manifest, boot protocol or image compatibility impact is stated.
-- [ ] Bounds, failure behavior, rollback and resource limits are documented where relevant.
-- [ ] No hidden network access, driver installation, firmware flashing or device mutation was added.
-- [ ] Third-party pins, license notices and provenance are preserved.
+### 4. Failure, safety and recovery
+Failure states, bounds, cancellation, rollback, boot recovery and data-preservation behavior:
 
-### Evidence
+### 5. Evidence matrix
+| Claim | Target/profile | Command or artifact | Result | Link |
+|---|---|---|---|---|
+| Build | | | | |
+| Boot/emulation | | | | |
+| ABI/contract | | | | |
+| Negative/failure path | | | | |
 
-- [ ] CTest / native build results are listed with exact commands.
-- [ ] Reaper contract and Node tests are listed where relevant.
-- [ ] QEMU BIOS/UEFI evidence is included for boot-path changes.
-- [ ] Schemas and representative valid/invalid fixtures are updated.
-- [ ] `docs/IMPLEMENTATION_STATUS.md` and the repository layout/capability contracts are updated when status changes.
+- [ ] QEMU/target evidence is named precisely; build success is not boot success.
+- [ ] Hardware-only behavior is marked untested unless actually observed.
+- [ ] Tests cover malformed external input and resource bounds.
+- [ ] Docs, manifests and release claims match the implementation.
 
-### Review readiness
+### 6. Rollout and merge
+- Required parent PRs:
+- Migration/recovery sequence:
+- Exact head-SHA checks and independent approvals required:
+- [ ] No direct push, force-push or branch-protection bypass.
+- [ ] Workflow permissions are least-privilege.
 
-- [ ] Conventional Commit messages are used.
-- [ ] The PR is focused and does not introduce placeholder directories or duplicate canonical contracts.
-- [ ] All required CI checks pass, or every failure and its ownership are explained.
+### 7. Honest status
+Implemented / partial / prototype / planned / not tested, with limitations and exact commands.

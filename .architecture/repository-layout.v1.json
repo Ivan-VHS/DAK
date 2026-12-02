@@ -496,153 +496,34 @@
       "purpose": "Pinned protocol declaration with upstream 0BSD attribution."
     },
     {
-      "id": "reaper.gaming-session-policy",
-      "path": "duckos/gaming/session.rpr",
-      "kind": "file",
-      "layer": "reaper-policy",
-      "owner": "reaper",
-      "state": "present",
-      "required": true,
-      "purpose": "Reaper reference policy for trusted game-session identity, task admission, frame budgets, quiet notifications and reversible profile gates."
-    },
-    {
-      "id": "docs.gaming-system-architecture",
-      "path": "docs/DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md",
+      "id": "docs.project-hierarchy",
+      "path": "docs/PROJECT_HIERARCHY_AND_REFERENCE_MODEL.md",
       "kind": "file",
       "layer": "documentation",
       "owner": "docs",
       "state": "present",
       "required": true,
-      "purpose": "Gaming system architecture, ownership boundaries, measurable goals and native implementation gates."
+      "purpose": "Typed project-tree, identity namespace and reference-resolution standard."
     },
     {
-      "id": "governance.boot-image",
-      "path": ".github/workflows/boot-image.yml",
-      "layer": "github-governance",
-      "owner": "governance",
-      "state": "present",
-      "required": true,
-      "purpose": "Ninja-based freestanding Stage 1 ISO build and BIOS/UEFI QEMU serial readiness verification.",
-      "kind": "file"
-    },
-    {
-      "id": "governance.native-contract-evidence",
-      "path": ".github/workflows/native-contract-evidence.yml",
-      "layer": "github-governance",
-      "owner": "governance",
-      "state": "present",
-      "required": true,
-      "purpose": "Native C11 contract tests, freestanding kernel link and reproducible boot-image evidence.",
-      "kind": "file"
-    },
-    {
-      "id": "docs.architecture-transition",
-      "path": "docs/ARCHITECTURE_TRANSITION_2026.md",
-      "layer": "documentation",
-      "owner": "docs",
-      "state": "present",
-      "required": true,
-      "purpose": "Verified module ownership, dependency direction, telemetry limits and deferred IPC/ABI gates.",
-      "kind": "file"
-    },
-    {
-      "id": "desktop.theme-styles",
-      "path": "mora/styles.css",
-      "layer": "host-desktop",
-      "owner": "mora",
-      "state": "present",
-      "required": true,
-      "purpose": "Host-native Mora browser-reference theme styles using the declared DAK design palette.",
-      "kind": "file"
-    },
-    {
-      "id": "build.cmake-presets",
-      "path": "CMakePresets.json",
-      "layer": "build-and-tooling",
-      "owner": "build",
-      "state": "present",
-      "required": true,
-      "purpose": "Canonical CMake/Ninja configure, build and CTest presets for host contracts and Stage 1 kernel.",
-      "kind": "file"
-    },
-    {
-      "id": "build.dak-ci-runner",
-      "path": "scripts/run_dak_ci.sh",
-      "layer": "build-and-tooling",
-      "owner": "build",
-      "state": "present",
-      "required": true,
-      "purpose": "Negative and positive tests for category count, layer ownership and maturity metadata."
-    },
-    {
-      "id": "policy.index",
-      "path": "policy/README.md",
-      "kind": "file",
-      "layer": "reaper-policy",
-      "owner": "reaper",
-      "state": "present",
-      "required": true,
-      "purpose": "Stable entry point to authoritative Reaper policy sources and maturity status."
-    },
-    {
-      "id": "policy.status",
-      "path": "policy/POLICY_STATUS.md",
+      "id": "verification.project-hierarchy-manifest",
+      "path": "project-hierarchy.v1.json",
       "kind": "file",
       "layer": "verification",
-      "owner": "verification",
-      "state": "present",
-      "required": true,
-      "purpose": "Evidence-backed distinction between planned, contract-tested and kernel-enforced invariants."
-    },
-    {
-      "id": "docs.repository-zoning",
-      "path": "docs/REPOSITORY_ZONING.md",
-      "kind": "file",
-      "layer": "architecture",
       "owner": "architecture",
       "state": "present",
       "required": true,
-      "purpose": "Ownership and migration boundaries for kernel, host, policy and federation zones."
+      "purpose": "Machine-readable directory-root, identifier-namespace and reference-type manifest."
     },
     {
-      "id": "docs.license-decision",
-      "path": "docs/LICENSE_DECISION_REQUIRED.md",
-      "kind": "file",
-      "layer": "governance",
-      "owner": "governance",
-      "state": "present",
-      "required": true,
-      "purpose": "Records the unresolved project-license choice without inventing legal terms."
-    },
-    {
-      "id": "build.cmake-presets",
-      "path": "CMakePresets.json",
-      "kind": "file",
-      "layer": "build-and-tooling",
-      "owner": "build",
-      "state": "present",
-      "required": true,
-      "purpose": "Reproducible Linux x86-64 Stage 1 configure/build/test entry point."
-    },
-    {
-      "id": "verification.schema-targets",
-      "path": "schemas/validation-targets.v1.json",
+      "id": "verification.project-hierarchy-schema",
+      "path": "schemas/project-hierarchy.v1.schema.json",
       "kind": "file",
       "layer": "verification",
-      "owner": "verification",
+      "owner": "architecture",
       "state": "present",
       "required": true,
-      "purpose": "Explicit JSON instance-to-schema validation map consumed by CI."
-    },
-    {
-      "id": "governance.native-static-analysis",
-      "path": ".github/workflows/native-static-analysis.yml",
-      "kind": "file",
-      "layer": "github-governance",
-      "owner": "build",
-      "state": "present",
-      "required": true,
-      "purpose": "Clang-Tidy analysis over every C translation unit in the native compile database."
+      "purpose": "Versioned JSON Schema for the project hierarchy and reference manifest."
     }
   ],
   "planned_subsystems": [
