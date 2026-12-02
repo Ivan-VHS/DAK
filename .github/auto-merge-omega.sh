@@ -10,7 +10,8 @@ jq -e '
   .base_branch == "main" and
   .merge_method == "squash" and
   .require_human_approval == true and
-  .require_current_head_approval == true and
+  (.require_copilot_review | type == "boolean") and
+.require_current_head_approval == true and
   .require_resolved_review_threads == true and
   (.required_workflows | type == "array" and length > 0)
 ' "$POLICY_FILE" >/dev/null
@@ -37,21 +38,24 @@ block_pr() {
 
 review_state() {
   local reviews_json="$1" author="$2" expected_sha="$3"
-  jq -r --arg author "$author" --arg sha "$expected_sha" '
+  local copilot_required
+  copilot_required="$(jq -r '.require_copilot_review // false' "$POLICY_FILE")"
+  jq -r --arg author "$author" --arg sha "$expected_sha" --arg required "$copilot_required" '
     [ .[]
       | select(.submitted_at != null)
-      | select((.user.type // "") != "Bot")
-      | select(((.user.login // "") | endswith("[bot]")) | not)
       | {login:(.user.login // ""), state:(.state // ""), commit_id:(.commit_id // ""), submitted_at:.submitted_at}
     ]
     | sort_by(.submitted_at)
     | group_by(.login)
     | map(.[-1]) as $latest
-    | if any($latest[]; .login != $author and .state == "CHANGES_REQUESTED") then "changes-requested"
-      elif any($latest[]; .login != $author and .state == "APPROVED" and .commit_id == $sha) then "approved"
-      else "missing-current-head-human-approval" end
+    | any($latest[]; .login != $author and .state == "CHANGES_REQUESTED") as $changes_requested
+    | any($latest[]; .login != $author and .login != "copilot-pull-request-reviewer[bot]" and (.login | endswith("[bot]") | not) and .state == "APPROVED" and .commit_id == $sha) as $human_approved
+    | any($latest[]; .login == "copilot-pull-request-reviewer[bot]" and (.state == "COMMENTED" or .state == "APPROVED") and .commit_id == $sha) as $copilot_reviewed
+    | if $changes_requested then "changes-requested"
+      elif $human_approved and ($required != "true" or $copilot_reviewed) then "approved"
+      elif ($human_approved | not) then "missing-current-head-human-approval"
+      else "missing-current-head-copilot-review" end
   ' <<< "$reviews_json"
-
 }
 
 get_unresolved_review_threads() {
@@ -73,7 +77,14 @@ get_unresolved_review_threads() {
   printf '%s' "$unresolved"
 }
 
-prs="$(gh api --paginate --jq '.[] | @base64' "repos/$REPOSITORY/pulls?state=open&base=$BASE_BRANCH&per_page=100")"
+if [[ -n "${TARGET_PR_NUMBER:-}" ]]; then
+  target_pr="$(gh api "repos/$REPOSITORY/pulls/$TARGET_PR_NUMBER")"
+  prs="$(jq -r 'select(.state == "open") | @base64' <<< "$target_pr")"
+elif [[ -n "${TARGET_HEAD_SHA:-}" ]]; then
+  prs="$(gh api --paginate --jq '.[] | @base64' "repos/$REPOSITORY/commits/$TARGET_HEAD_SHA/pulls?per_page=100")"
+else
+  prs="$(gh api --paginate --jq '.[] | @base64' "repos/$REPOSITORY/pulls?state=open&base=$BASE_BRANCH&per_page=100")"
+fi
 eligible_count=0
 blocked_count=0
 
@@ -194,7 +205,7 @@ while IFS= read -r encoded_pr; do
   reviews="$(gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/reviews?per_page=100" --jq '.[]' | jq -s '.')"
   current_review_state="$(review_state "$reviews" "$PR_AUTHOR" "$HEAD_SHA")"
   if [[ "$current_review_state" != "approved" ]]; then
-    block_pr "an independent non-bot human approval on the exact current head is required; state=$current_review_state"
+    block_pr "an independent human approval on the exact current head is required; state=$current_review_state"
     blocked_count=$((blocked_count + 1))
     echo "::endgroup::"
     continue

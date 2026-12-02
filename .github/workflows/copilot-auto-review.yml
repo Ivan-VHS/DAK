@@ -6,16 +6,15 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
-  contents: read
   pull-requests: write
 
 concurrency:
   group: copilot-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   request-copilot-review:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -36,10 +35,12 @@ jobs:
           fi
 
           if response="$(gh api --method POST -H "X-GitHub-Api-Version: 2026-03-10" "repos/$REPOSITORY/pulls/$PR_NUMBER/copilot-code-review" 2>&1)"; then
-            printf '%s\n' "$response"
+            printf '%s\\n' "$response"
           elif grep -Eiq 'HTTP(/[^[:space:]]+)?[[:space:]]+409|409[[:space:]]+Conflict|status[^0-9]*409' <<< "$response"; then
             echo "::notice::A Copilot review is already pending for this pull request."
+          elif grep -Eiq 'ACTOR_INELIGIBLE|does not have a Copilot license that includes code review|code review is disabled by their organization' <<< "$response"; then
+            echo "::notice::Copilot code review is unavailable for this actor; no Copilot approval was produced. Independent human approval remains mandatory."
           else
-            printf '%s\n' "$response" >&2
+            printf '%s\\n' "$response" >&2
             exit 1
           fi
