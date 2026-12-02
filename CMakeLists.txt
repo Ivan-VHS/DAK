@@ -29,13 +29,22 @@ target_include_directories(dak_frame_allocator
 )
 target_link_libraries(dak_frame_allocator PUBLIC dak_boot_info dak_kernel_invariants)
 
-add_library(dak_interrupt_tables STATIC
+add_library(dak_idt STATIC
     foundation/idt.c
     foundation/idt.h
+)
+target_include_directories(dak_idt PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+
+add_library(dak_gdt_descriptor STATIC
     foundation/gdt_descriptor.c
     foundation/gdt_descriptor.h
 )
-target_include_directories(dak_interrupt_tables PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+target_include_directories(dak_gdt_descriptor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+
+# Preserve the established aggregate target for downstream bootstrap consumers.
+add_library(dak_interrupt_tables INTERFACE)
+target_include_directories(dak_interrupt_tables INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+target_link_libraries(dak_interrupt_tables INTERFACE dak_idt dak_gdt_descriptor)
 
 # Compatibility umbrella: existing consumers can keep linking this target,
 # while tests and new components link only the owning native module.
@@ -55,7 +64,8 @@ set(_dak_native_targets
     dak_boot_info
     dak_kernel_invariants
     dak_frame_allocator
-    dak_interrupt_tables
+    dak_idt
+    dak_gdt_descriptor
 )
 if(MSVC)
     foreach(target IN LISTS _dak_native_targets)
@@ -104,7 +114,7 @@ if(BUILD_TESTING)
     add_test(NAME duckos-frame-allocator COMMAND duckos_frame_allocator_tests)
 
     add_executable(duckos_idt_tests tests/test_idt.c)
-    target_link_libraries(duckos_idt_tests PRIVATE dak_interrupt_tables)
+    target_link_libraries(duckos_idt_tests PRIVATE dak_idt)
     target_include_directories(duckos_idt_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
     )
@@ -116,7 +126,7 @@ if(BUILD_TESTING)
     add_test(NAME duckos-idt-contract COMMAND duckos_idt_tests)
 
     add_executable(duckos_gdt_tests tests/test_gdt.c)
-    target_link_libraries(duckos_gdt_tests PRIVATE dak_interrupt_tables)
+    target_link_libraries(duckos_gdt_tests PRIVATE dak_gdt_descriptor)
     if(MSVC)
         target_compile_options(duckos_gdt_tests PRIVATE /W4 /sdl)
     else()
