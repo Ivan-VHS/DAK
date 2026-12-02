@@ -1,0 +1,21 @@
+{
+  "schema": "dak.shader-compat.v1",
+  "version": 1,
+  "artifact_key": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+  "game_build_id": "sample-game-build-42",
+  "gpu_architecture": "sample-gpu",
+  "driver_abi_version": "dak-gpu.v1",
+  "precompile_state": "ready",
+  "compiler_identity": "dak-shader-compiler.v1",
+  "sandbox_policy": {
+    "filesystem_read_roots": [
+      "/games/sample/assets"
+    ],
+    "registry_emulation": false,
+    "network_ports": [
+      27015,
+      27016
+    ],
+    "attestation_required": true
+  }
+}

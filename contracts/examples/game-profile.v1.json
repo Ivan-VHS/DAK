@@ -1,0 +1,41 @@
+{
+  "schema": "dak.game-profile.v1",
+  "version": 1,
+  "profile_id": "sample-fps-144",
+  "target_binary": "/games/sample/bin/game",
+  "launch_uri": null,
+  "compat_mode": "native",
+  "p_core_pinning": {
+    "policy": "prefer",
+    "roles": {
+      "render": [
+        0,
+        2
+      ],
+      "simulation": [
+        0,
+        2
+      ],
+      "input": [
+        0
+      ],
+      "audio": [
+        4
+      ]
+    }
+  },
+  "background_throttle_policy": "defer-io",
+  "background_cpu_cap_percent": 15,
+  "frame_budget_us": 6944,
+  "vram_prefetch_mb": 512,
+  "direct_io_queues": 4,
+  "interrupt_coalescing_us": 0,
+  "net_qos_class": "interactive-game",
+  "input_polling_override_hz": 1000,
+  "overlay_profile": {
+    "enabled": true,
+    "gpu_budget_us": 40,
+    "memory_mb": 32,
+    "independent_plane_required": false
+  }
+}

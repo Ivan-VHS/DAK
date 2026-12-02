@@ -1,0 +1,85 @@
+{
+  "schema": "dak.hardware-topology.v1",
+  "version": 1,
+  "captured_utc": "2026-12-02T08:00:00Z",
+  "provider": "pytyliki",
+  "provider_abi": "pytyliki.hardware-topology.v1",
+  "cpus": [
+    {
+      "logical_id": 0,
+      "core_id": 0,
+      "core_kind": "p-core",
+      "online": true,
+      "capacity_units": 1000,
+      "queued_cost_units": 100,
+      "isa_features": [
+        "sse2",
+        "avx2"
+      ]
+    },
+    {
+      "logical_id": 1,
+      "core_id": 1,
+      "core_kind": "e-core",
+      "online": true,
+      "capacity_units": 600,
+      "queued_cost_units": 50,
+      "isa_features": [
+        "sse2",
+        "avx2"
+      ]
+    }
+  ],
+  "gpus": [
+    {
+      "pci_bdf": "0000:01:00.0",
+      "architecture": "sample-gpu",
+      "vram_total_mb": 8192,
+      "driver_abi_version": "dak-gpu.v1",
+      "vrr_supported": true
+    }
+  ],
+  "displays": [
+    {
+      "display_id": "display-0",
+      "refresh_rate_hz": 144,
+      "vrr_enabled": true
+    }
+  ],
+  "bus_topology": [
+    {
+      "bus": "pcie",
+      "address": "0000:01:00.0",
+      "vendor_id": "0x10de",
+      "device_id": "0x2d18",
+      "class": "display"
+    }
+  ],
+  "nvme_namespaces": [
+    {
+      "namespace_id": 1,
+      "capacity_bytes": 1000204886016
+    }
+  ],
+  "input_devices": [
+    {
+      "device_id": "mouse-0",
+      "kind": "mouse"
+    },
+    {
+      "device_id": "pad-0",
+      "kind": "gamepad"
+    }
+  ],
+  "audio_endpoints": [
+    {
+      "endpoint_id": "audio-out-0",
+      "direction": "playback",
+      "sample_rates_hz": [
+        48000,
+        96000
+      ]
+    }
+  ],
+  "snapshot_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+}

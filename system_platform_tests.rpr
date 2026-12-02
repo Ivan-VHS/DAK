@@ -3,6 +3,13 @@
 
 import "duckos/kernel/atomic.rpr" as atomic
 import "duckos/kernel/processor.rpr" as processor
+import "duckos/gaming/session.rpr" as gaming
+import "duckos/gaming/hyper_game_mode.rpr" as hyper_game
+import "duckos/graphics/frame_pipeline.rpr" as frame_pipeline
+import "duckos/audio/signal_vault.rpr" as signal_vault
+import "duckos/security/vwe_policy.rpr" as vwe
+import "duckos/input/latency_path.rpr" as input_path
+import "duckos/network/game_qos.rpr" as game_qos
 import "duckos/kernel/timing.rpr" as timing
 import "duckos/kernel/telemetry.rpr" as telemetry
 import "duckos/kernel/patch.rpr" as patch
@@ -259,6 +266,132 @@ assert(utilities["command_valid"](list_command), "system utility uses a structur
 assert(utilities["dispatch_decision"](list_command, ["fs.read"], "running") == "spawn-with-argv-and-bounded-environment", "utility dispatch is capability-gated")
 assert(utilities["dispatch_decision"](list_command, [], "running") == "deny-capability", "utility cannot use ambient authority")
 assert(not utilities["environment_key_valid"]("LD_PRELOAD"), "dynamic loader injection variables are denied")
+
+
+# Game-session resource policy: trusted ownership, priority classes and reversible controls.
+make gaming_idle := ["", "", 0, 0, [], 0, "idle", false]
+make gaming_active := ["session-1", "sample-game", 100, 101, [100, 101, 102], 1, "active", true]
+make gaming_background := ["session-1", "sample-game", 100, 101, [100, 101, 102], 1, "background", true]
+assert(gaming["session_descriptor_valid"](gaming_idle), "explicit idle gaming session is valid")
+assert(gaming["session_descriptor_valid"](gaming_active), "active session with trusted process set and snapshot is valid")
+assert(not gaming["session_descriptor_valid"](["session-1", "sample-game", 100, 101, [100, 101], 1, "active", false]), "active session without pre-change snapshot is invalid")
+assert(not gaming["session_descriptor_valid"](["session-1", "sample-game", 100, 101, [100, 101, 101], 1, "active", true]), "duplicate process identities are rejected")
+assert(gaming["process_belongs_to_session"](gaming_active, 102), "trusted descendant is part of the game session")
+assert(not gaming["process_belongs_to_session"](gaming_active, 999), "untracked process is not part of the game session")
+
+make game_task := ["game-main", 101, 100, 16666, "ready", "game"]
+make game_orphan := ["game-orphan", 999, 255, 1000, "ready", "game"]
+make interactive_task := ["settings", 500, 255, 0, "ready", "interactive"]
+make background_task := ["sync", 501, 255, 0, "ready", "background"]
+make maintenance_task := ["indexer", 502, 255, 0, "ready", "maintenance"]
+make input_task := ["input-render", 600, 10, 1000, "ready", "input-render"]
+make kernel_task := ["page-fault", 1, 0, 10, "ready", "kernel-critical"]
+assert(gaming["task_descriptor_valid"](game_task), "game task descriptor is valid")
+assert(gaming["admission_decision"](gaming_active, game_task) == "admit-foreground-game-task", "trusted foreground game task is admitted")
+assert(gaming["admission_decision"](gaming_active, game_orphan) == "deny-unowned-game-task", "unowned game task is denied")
+assert(gaming["admission_decision"](gaming_active, background_task) == "defer-background-task", "optional background work is deferred during a game")
+assert(gaming["admission_decision"](gaming_idle, background_task) == "admit-background-task", "background work is admitted without an active game")
+assert(gaming["admission_decision"](gaming_idle, game_task) == "defer-game-session-inactive", "game work cannot inherit priority without an active session")
+assert(gaming["pick_ready_task"](gaming_active, [game_task, interactive_task, background_task]) == ["OK", "game-main", 2, 100], "active session selects game work before ordinary interactive work")
+assert(gaming["pick_ready_task"](gaming_background, [game_task, interactive_task]) == ["OK", "settings", 2, 255], "background game yields to interactive work")
+assert(gaming["pick_ready_task"](gaming_active, [game_task, input_task]) == ["OK", "input-render", 1, 10], "input and rendering path precedes game worker tasks")
+assert(gaming["pick_ready_task"](gaming_active, [game_task, kernel_task]) == ["OK", "page-fault", 0, 0], "kernel-critical work is never starved by game priority")
+assert(gaming["pick_ready_task"](gaming_active, [game_orphan]) == ["IDLE", "", -1, -1], "unowned game task is not selected")
+assert(gaming["pick_ready_task"](gaming_active, []) == ["IDLE", "", -1, -1], "empty ready set returns idle")
+assert(gaming["pick_ready_task"](gaming_active, [game_task, game_task]) == ["ERR", "invalid-task-list"], "duplicate task identities reject the complete selection request")
+
+# Frame budgets are derived from the selected refresh rate, not marketing claims.
+assert(gaming["frame_budget_us"](60) == ["OK", 16666], "60 Hz target budget is derived in integer microseconds")
+assert(gaming["frame_budget_us"](144) == ["OK", 6944], "144 Hz target budget is derived in integer microseconds")
+assert(gaming["frame_budget_us"](240) == ["OK", 4166], "240 Hz target budget is derived in integer microseconds")
+assert(gaming["frame_budget_us"](0)[0] == "ERR", "zero refresh rate is rejected")
+assert(gaming["frame_budget_us"](1001)[0] == "ERR", "unsupported refresh rate is rejected")
+assert(gaming["frame_time_decision"](6900, 144) == "within-budget", "measured frame within target budget is classified")
+assert(gaming["frame_time_decision"](7000, 144) == "over-budget", "measured frame over target budget is visible")
+
+# Quiet mode preserves authenticated system-critical notifications.
+assert(gaming["notification_decision"](gaming_active, 1, false) == "defer-until-game-session-ends", "ordinary notifications are deferred during gameplay")
+assert(gaming["notification_decision"](gaming_active, 3, true) == "deliver-system-critical", "system-critical notification survives quiet mode")
+assert(gaming["notification_decision"](gaming_active, 3, false) == "deny-system-priority-spoof", "user-space cannot self-assign system-critical priority")
+assert(gaming["notification_decision"](gaming_idle, 1, false) == "deliver", "ordinary notification is delivered outside gameplay")
+
+# System-changing profiles require a valid request, snapshot and explicit consent.
+assert(gaming["profile_change_decision"](gaming_active, true, true) == "authorize-reversible-change-policy-only", "reversible profile policy requires and accepts consent plus snapshot")
+assert(gaming["profile_change_decision"](gaming_active, true, false) == "deny-user-consent", "profile change without explicit consent is denied")
+assert(gaming["profile_change_decision"](gaming_active, false, true) == "deny-invalid-profile-change", "invalid profile request is denied")
+assert(gaming["profile_change_decision"](gaming_idle, true, true) == "deny-no-active-game-session", "profile change requires an active session")
+assert(gaming["transition_valid"]("idle", "starting"), "game session may start from idle")
+assert(gaming["transition_valid"]("active", "background"), "foreground loss enters background state")
+assert(gaming["transition_valid"]("background", "restoring"), "game exit begins restoration")
+assert(not gaming["transition_valid"]("idle", "active"), "game session cannot bypass snapshot and starting phases")
+
+
+# Hyper-Game Mode: P/E preference is deterministic; kernel-critical work remains runnable.
+make p_core := [0, "x86_64", "intel", 0, "p-core", "online", ["avx2"], 1000, 200]
+make e_core := [1, "x86_64", "intel", 1, "e-core", "online", ["avx2"], 600, 100]
+assert(hyper_game["hybrid_cpu_descriptor_valid"](p_core), "P-core descriptor is valid")
+assert(hyper_game["hybrid_topology_valid"]([p_core, e_core]), "hybrid topology is valid")
+assert(hyper_game["choose_hybrid_cpu"]([p_core, e_core], "game", [0, 1], ["avx2"], 100) == ["selected-policy-only", 0, "p-core", 300], "game work prefers a P-core")
+assert(hyper_game["choose_hybrid_cpu"]([p_core, e_core], "background", [0, 1], ["avx2"], 100) == ["selected-policy-only", 1, "e-core", 200], "background work prefers an E-core")
+assert(hyper_game["choose_hybrid_cpu"]([p_core, e_core], "game", [1], ["avx2"], 100) == ["selected-policy-only", 1, "e-core", 200], "explicit affinity remains authoritative")
+assert(hyper_game["choose_hybrid_cpu"]([p_core, e_core], "game", [0, 1], ["avx512"], 100)[0] == "backpressure", "missing ISA features produce backpressure")
+assert(hyper_game["adjudicate_background_action"]("active", "suspend", false) == ["defer", "suspend-optional-work"], "optional work can be suspended by profile")
+assert(hyper_game["adjudicate_background_action"]("active", "suspend", true) == ["preserve", "kernel-critical"], "kernel-critical work is never suspended")
+make input_forecast := [8, 16666, 3000, 900, 1000, 1048576]
+assert(hyper_game["input_forecast_valid"](input_forecast), "bounded input forecast is valid")
+assert(hyper_game["adjudicate_input_forecast"](input_forecast, 6944, 16777216, 4194304) == ["reserve-intent", 1000, 1048576], "high-confidence input forecast returns bounded reservation intent")
+assert(hyper_game["adjudicate_input_forecast"]([3, 16666, 3000, 500, 1000, 1048576], 6944, 16777216, 4194304)[0] == "defer-low-confidence", "low-confidence forecast is deferred")
+
+# ExecutionFrame and predictive asset decisions expose budgets, not GPU side effects.
+make execution_frame := ["frame-1", 1, 55, 100000, 144, 3000, 8388608, 1]
+assert(frame_pipeline["execution_frame_valid"](execution_frame), "ExecutionFrame descriptor is valid")
+assert(frame_pipeline["adjudicate_frame_timing"](execution_frame, 2400, 500) == ["within-budget", 2900, 100], "frame submission fits declared CPU and refresh budgets")
+assert(frame_pipeline["adjudicate_frame_timing"](execution_frame, 2800, 500)[0] == "over-budget", "late frame is reported")
+make approaching_asset := ["texture-a", 500, 10, 1048576, 200]
+assert(frame_pipeline["adjudicate_vram_prefetch"]([1000, 0], 750, approaching_asset, 8388608, 2097152) == ["prefetch-intent", "texture-a", 1048576, 200], "approaching asset receives bounded prefetch intent")
+assert(frame_pipeline["adjudicate_vram_prefetch"]([-1000, 0], 250, approaching_asset, 8388608, 2097152)[0] == "defer-not-on-camera-path", "asset behind camera direction is not prefetched")
+assert(frame_pipeline["adjudicate_overlay_budget"](100, 6944, 80) == "suppress-overlay", "overlay is suppressed when it exceeds budget")
+
+# SignalVault queue accounting is bounded and reports saturation and underruns.
+make signal_vault_state := [8192, 2048, 48000, 2, 256, 4]
+assert(signal_vault["signal_vault_valid"](signal_vault_state), "SignalVault descriptor is valid")
+assert(signal_vault["adjudicate_signal_publish"](signal_vault_state, 256) == ["publish-intent", 2304, 5], "producer receives bounded publish intent")
+assert(signal_vault["adjudicate_signal_consume"](signal_vault_state, 2048) == ["consume-intent", 0, 5], "consumer receives bounded consume intent")
+assert(signal_vault["adjudicate_signal_consume"](signal_vault_state, 4096)[0] == "underrun", "audio underrun is visible")
+assert(signal_vault["hrtf_backend_admission"]("gpu-compute", ["cpu-vector", "gpu-compute"]) == "admit-capability-present", "HRTF selects only a declared backend")
+
+# VWE access requires fresh provider-originated evidence and a valid GPU lease.
+make verified_attestation := ["pytyliki.attestation.v1", 7, true, true, true, true, true, true, true]
+assert(vwe["attestation_evidence_valid"](verified_attestation), "attestation envelope shape is valid")
+assert(vwe["adjudicate_vwe_gpu_access"](verified_attestation, "vwe-1", "gpu.command.submit", true) == ["PactResult", "allow-gpu-command-submit-policy-only", "vwe-1", 7], "verified GPU lease is admitted by policy")
+assert(vwe["adjudicate_vwe_gpu_access"](verified_attestation, "vwe-1", "gpu.command.submit", false)[1] == "deny-runtime-abi-mismatch", "runtime ABI mismatch is denied")
+assert(vwe["adjudicate_vwe_gpu_access"](["caller", 7, true, true, true, true, true, true, true], "vwe-1", "gpu.command.submit", true)[1] == "deny-invalid-evidence", "untrusted attestation provider is rejected")
+assert(vwe["adjudicate_kernel_anticheat"](true, false, true)[1] == "incompatible-kernel-anticheat-driver", "unsupported kernel anti-cheat is not bypassed")
+
+
+# Input fast path: bounded event capture, independent critical lane and device-scoped polling.
+make pointer_event := ["mouse-0", 1, 10, 20000, "pointer", 16]
+assert(input_path["input_event_valid"](pointer_event), "bounded input event is valid")
+assert(input_path["adjudicate_input_event"](pointer_event, 3, 64, true) == ["enqueue-deferred-input", 1, 10], "normal input is queued to deferred processing")
+assert(input_path["adjudicate_input_event"](pointer_event, 64, 64, true)[0] == "input-queue-backpressure", "full input queue applies backpressure")
+make device_fault := ["mouse-0", 1, 11, 21000, "fault", 0]
+assert(input_path["adjudicate_input_event"](device_fault, 64, 64, true)[0] == "deliver-critical-device-event", "device fault uses reserved critical lane")
+assert(input_path["adjudicate_input_event"](device_fault, 64, 64, false)[0] == "critical-lane-backpressure", "critical event loss is never silently accepted")
+assert(input_path["adjudicate_input_polling"](1000, 8000, 4000, 2000) == ["admit-polling-override-policy-only", 1000], "polling override respects device, controller and power ceilings")
+assert(input_path["adjudicate_input_polling"](5000, 8000, 4000, 2000)[0] == "deny-capability-or-power-limit", "unsupported polling override is rejected")
+assert(input_path["adjudicate_interrupt_coalescing"](0, "real-time-input", 250) == "admit-device-scoped-coalescing-policy-only", "real-time input does not coalesce interrupts")
+assert(input_path["adjudicate_interrupt_coalescing"](100, "real-time-input", 250) == "deny-latency-class-coalescing", "real-time input rejects interrupt coalescing")
+
+# Network egress preserves deterministic class/deadline precedence and bounded queues.
+make input_flow := ["input-udp", "real-time-input", 46, 0, 32, 9000, 64]
+make game_flow := ["game-udp", "interactive-game", 34, 2, 128, 12000, 32]
+make default_flow := ["bulk-default", "default", 0, 0, 256, 0, 16]
+assert(game_qos["game_flow_valid"](input_flow), "real-time input flow is valid")
+assert(game_qos["adjudicate_packet_egress"](input_flow, 1200, 1500, 2048) == ["admit-packet-intent", "input-udp", 1200, 0], "input packet passes queue and token budget")
+assert(game_qos["adjudicate_packet_egress"](input_flow, 1600, 1500, 2048)[0] == "deny-mtu-exceeded", "oversized network packet is rejected")
+assert(game_qos["adjudicate_packet_egress"](["input-udp", "real-time-input", 46, 32, 32, 9000, 64], 1200, 1500, 2048)[0] == "queue-backpressure", "full network queue applies backpressure")
+assert(game_qos["pick_egress_flow"]([default_flow, game_flow, input_flow]) == ["OK", "input-udp", 0, 9000], "real-time input flow wins deterministic egress selection")
+assert(game_qos["pick_egress_flow"]([]) == ["IDLE", ""], "empty network flow set returns idle")
 
 emit "DAK Reaper Native System Platform: contract suite passed"
 

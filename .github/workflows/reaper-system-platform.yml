@@ -1,0 +1,101 @@
+name: Reaper system platform contracts
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-system-platform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out DAK and its pinned Reaper runtime
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up the Reaper reference runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check all DAK Reaper source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' source; do
+            PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check "$source"
+          done < <(find "$GITHUB_WORKSPACE/duckos" -type f -name '*.rpr' -print0)
+
+      - name: Run system platform contracts with the reference engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/system_platform_tests.rpr"
+
+      - name: Run system platform contracts with the Reaper VM
+        run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/system_platform_tests.rpr"
+
+  game-first-schemas:
+    name: Validate DAK game-first schema fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate schemas and reject invalid contract instances
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check jsonschema==4.23.0
+          python - <<'PY'
+          import copy
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, FormatChecker
+
+          cases = [
+              ("schemas/dak.game-profile.v1.schema.json", "contracts/examples/game-profile.v1.json"),
+              ("schemas/dak.frame-telemetry.v1.schema.json", "contracts/examples/frame-telemetry.v1.json"),
+              ("schemas/dak.hardware-topology.v1.schema.json", "contracts/examples/hardware-topology.v1.json"),
+              ("schemas/dak.shader-compat.v1.schema.json", "contracts/examples/shader-compat.v1.json"),
+              ("schemas/dak.slot-release.v1.schema.json", "contracts/examples/slot-release.v1.json"),
+          ]
+
+          validators = {}
+          instances = {}
+          for schema_path, instance_path in cases:
+              schema = json.loads(Path(schema_path).read_text(encoding="utf-8"))
+              instance = json.loads(Path(instance_path).read_text(encoding="utf-8"))
+              Draft202012Validator.check_schema(schema)
+              validator = Draft202012Validator(schema, format_checker=FormatChecker())
+              validator.validate(instance)
+              validators[schema_path] = validator
+              instances[schema_path] = instance
+              print(f"VALID {schema_path} <- {instance_path}")
+
+          negative_cases = [
+              ("schemas/dak.game-profile.v1.schema.json", lambda x: x.update({"unexpected": True})),
+              ("schemas/dak.frame-telemetry.v1.schema.json", lambda x: x.update({"frame_time_us": -1})),
+              ("schemas/dak.hardware-topology.v1.schema.json", lambda x: x["gpus"][0].update({"pci_bdf": "not-a-bdf"})),
+              ("schemas/dak.shader-compat.v1.schema.json", lambda x: x.update({"artifact_key": "bad"})),
+              ("schemas/dak.slot-release.v1.schema.json", lambda x: x.update({"fallback_slot_id": x["slot_id"]})),
+          ]
+
+          for schema_path, mutate in negative_cases:
+              invalid = copy.deepcopy(instances[schema_path])
+              mutate(invalid)
+              if validators[schema_path].is_valid(invalid):
+                  raise SystemExit(f"NEGATIVE CASE ACCEPTED: {schema_path}")
+              print(f"REJECTED invalid fixture for {schema_path}")
+
+          registry = json.loads(Path("contracts/game-first.v1.json").read_text(encoding="utf-8"))
+          assert registry["schema"] == "dak.game-first-contract-index.v1"
+          assert all(item["status"] in registry["lifecycle"] for item in registry["contracts"])
+          print("VALID contracts/game-first.v1.json")
+          PY

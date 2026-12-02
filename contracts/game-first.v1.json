@@ -1,0 +1,85 @@
+{
+  "schema": "dak.game-first-contract-index.v1",
+  "version": 1,
+  "owner": "Ivan-VHS/DAK",
+  "lifecycle": [
+    "draft",
+    "contract-tested",
+    "kernel-enforced",
+    "host-enforced"
+  ],
+  "authority": {
+    "policy": "Reaper",
+    "native_mechanisms": "Pytyliki",
+    "hardware_inventory": "Pytyliki",
+    "driver_package_evidence": "OPlague",
+    "stream_processing_principles": "Kaskad",
+    "host_surfaces": "DAK user-space"
+  },
+  "contracts": [
+    {
+      "id": "dak.game-profile.v1",
+      "schema": "schemas/dak.game-profile.v1.schema.json",
+      "status": "draft",
+      "owner": "DAK"
+    },
+    {
+      "id": "dak.frame-telemetry.v1",
+      "schema": "schemas/dak.frame-telemetry.v1.schema.json",
+      "status": "draft",
+      "owner": "DAK"
+    },
+    {
+      "id": "dak.hardware-topology.v1",
+      "schema": "schemas/dak.hardware-topology.v1.schema.json",
+      "status": "draft",
+      "owner": "DAK",
+      "provider": "Pytyliki"
+    },
+    {
+      "id": "dak.shader-compat.v1",
+      "schema": "schemas/dak.shader-compat.v1.schema.json",
+      "status": "draft",
+      "owner": "DAK"
+    },
+    {
+      "id": "dak.slot-release.v1",
+      "schema": "schemas/dak.slot-release.v1.schema.json",
+      "status": "draft",
+      "owner": "DAK"
+    }
+  ],
+  "api_boundaries": {
+    "dak-kapi": {
+      "owner": "Pytyliki",
+      "direction": "kernel-to-service",
+      "transport": "versioned-bounded-binary-records",
+      "privileged": true
+    },
+    "dak-svc-api": {
+      "owner": "DAK",
+      "direction": "service-to-shell",
+      "transport": "local-authenticated-ipc",
+      "privileged": false
+    },
+    "dak-compat-abi": {
+      "owner": "DAK",
+      "direction": "compatibility-to-device-services",
+      "transport": "versioned-capability-checked-abi",
+      "privileged": false
+    },
+    "dak-update-api": {
+      "owner": "Pytyliki",
+      "direction": "update-to-boot-slot",
+      "transport": "signed-atomic-slot-transition",
+      "privileged": true
+    }
+  },
+  "dependency_rules": [
+    "contracts -> Reaper policy -> explicit Pytyliki request -> native capability gate",
+    "Pytyliki hardware facts -> DAK snapshot; policy never writes hardware facts",
+    "OPlague driver evidence -> DAK compatibility admission; no direct driver installation",
+    "Kaskad mathematical contracts -> DAK stream adapters; no duplicate numeric authority",
+    "DAK user-space -> dak-svc-api -> services; no direct kernel memory access"
+  ]
+}
