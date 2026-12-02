@@ -1,8 +1,9 @@
 # Ivan-VHS ecosystem portal
 
-A dependency-free, responsive static website introducing the public Ivan-VHS repositories:
+A dependency-free, responsive static website introducing the six public Ivan-VHS repositories and their explicit integration boundaries:
 
-- [DAK](https://github.com/Ivan-VHS/DAK) — experimental x86_64 operating-system foundation
+- [DAK](https://github.com/Ivan-VHS/DAK) — experimental x86_64 operating-system foundation and release coordinator
+- [Kaskad](https://github.com/Ivan-VHS/Kaskad) — mathematical source of truth, proof records and reference vectors
 - [Reaper](https://github.com/Ivan-VHS/Reaper) — systems language, semantic specification and developer workbench
 - [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) — native C11 processor-systems workstation
 - [OPlague](https://github.com/Ivan-VHS/OPlague) — read-only device, driver-package and telemetry workbench
@@ -25,6 +26,10 @@ Before deployment, open **DAK → Settings → Pages** and set **Build and deplo
 ## Vercel
 
 The repository-root `vercel.json` sets `portal` as the static output directory. Import the DAK repository in Vercel and deploy from the repository root; no build command or framework is required.
+
+## Unified Flow
+
+The canonical dependency and migration topology lives in [`federation/unified-flow.v1.json`](../federation/unified-flow.v1.json); the accepted package envelope is defined by [`schemas/migration-package.v1.schema.json`](../schemas/migration-package.v1.schema.json). The portal presents the declared topology and maturity boundaries. Live workflow state remains authoritative in each repository's GitHub Actions and is not fabricated as a static dashboard metric.
 
 ## Content policy
 
