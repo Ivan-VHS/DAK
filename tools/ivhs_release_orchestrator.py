@@ -999,14 +999,6 @@ def validate_release_policy(policy: Any) -> list[str]:
     if not isinstance(policy.get("require_migration_review"), bool):
         errors.append("require_migration_review must be boolean")
     return errors
-onent_versions must be boolean")
-    if not isinstance(policy.get("allow_policy_only_contracts"), bool):
-        errors.append("allow_policy_only_contracts must be boolean")
-    if not isinstance(policy.get("require_migration_review"), bool):
-        errors.append("require_migration_review must be boolean")
-    return errors
-
-
 def load_json(path: Path) -> Any:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
