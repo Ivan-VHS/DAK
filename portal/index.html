@@ -286,7 +286,7 @@
         <a href="#overview" data-i18n="navOverview">Overview</a>
         <a href="#projects" data-i18n="navProjects">Projects</a>
         <a href="#architecture" data-i18n="navArchitecture">Architecture</a>
-        <a href="#flow">Unified Flow</a>
+        <a href="#flow" data-i18n="navFlow">Unified Flow</a>
         <a href="#principles" data-i18n="navPrinciples">Principles</a>
         <a href="#resources" data-i18n="navResources">Resources</a>
       </nav>
@@ -337,7 +337,7 @@
               <a class="core-link" href="https://github.com/Ivan-VHS/Pytyliki" target="_blank" rel="noopener noreferrer"><strong>Pytyliki</strong><span data-i18n="coreCpu">CPU tools</span></a>
               <a class="core-link" href="https://github.com/Ivan-VHS/OPlague" target="_blank" rel="noopener noreferrer"><strong>OPlague</strong><span data-i18n="coreDevices">Devices</span></a>
               <a class="core-link" href="https://github.com/Ivan-VHS/VentuSample" target="_blank" rel="noopener noreferrer"><strong>VentuSample</strong><span data-i18n="coreAudio">Audio</span></a>
-              <a class="core-link" href="https://github.com/Ivan-VHS/Kaskad" target="_blank" rel="noopener noreferrer"><strong>Kaskad</strong><span>Mathematics</span></a>
+              <a class="core-link" href="https://github.com/Ivan-VHS/Kaskad" target="_blank" rel="noopener noreferrer"><strong>Kaskad</strong><span data-i18n="coreResearch">Mathematics</span></a>
             </div>
           </div>
         </div>
@@ -360,7 +360,7 @@
             <button class="filter" type="button" data-filter="language" aria-pressed="false" data-i18n="filterLanguage">Language</button>
             <button class="filter" type="button" data-filter="systems" aria-pressed="false" data-i18n="filterSystems">Systems tools</button>
             <button class="filter" type="button" data-filter="creative" aria-pressed="false" data-i18n="filterCreative">Creative</button>
-            <button class="filter" type="button" data-filter="research">Research</button>
+            <button class="filter" type="button" data-filter="research" data-i18n="filterResearch">Research</button>
           </div>
           <label class="search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
@@ -407,7 +407,7 @@
                 <span class="map-icon">V</span><span><strong>VentuSample</strong><small data-i18n="mapVentu">Procedural sound · offline audio processing</small></span><span class="map-kind" data-i18n="mapCreative">Creative</span>
               </a>
               <a class="map-node" href="https://github.com/Ivan-VHS/Kaskad" target="_blank" rel="noopener noreferrer">
-                <span class="map-icon">K</span><span><strong>Kaskad</strong><small>Mathematics · proofs and reference vectors</small></span><span class="map-kind">Research</span>
+                <span class="map-icon">K</span><span><strong>Kaskad</strong><small data-i18n="mapKaskad">Mathematics · proofs and reference vectors</small></span><span class="map-kind" data-i18n="mapResearch">Research</span>
               </a>
             </div>
             <div class="boundary-note" data-i18n="boundaryNote">Integration boundary: the repositories are linked by explicit source pins and documented interfaces. This map does not claim every workbench is already a native DAK application.</div>
@@ -421,29 +421,29 @@
       <div class="shell">
         <div class="section-head fade-in">
           <div>
-            <div class="section-kicker">Unified Flow / 03</div>
-            <h2 class="section-title">Versioned evidence. Reviewable migrations.</h2>
+            <div class="section-kicker" data-i18n="flowKicker">Unified Flow / 03</div>
+            <h2 class="section-title" data-i18n="flowTitle">Versioned evidence. Reviewable migrations.</h2>
           </div>
-          <p class="section-note">Each repository remains independently owned. Functionality moves through explicit, versioned contracts and evidence packages.</p>
+          <p class="section-note" data-i18n="flowNote">Each repository remains independently owned. Functionality moves through explicit, versioned contracts and evidence packages.</p>
         </div>
         <div class="architecture-grid fade-in">
           <div class="architecture-copy">
-            <h3>Release trains, not false atomicity.</h3>
-            <p>Kaskad exports proof references and reference vectors. Reaper owns language semantics. Pytyliki supplies bounded native interfaces. OPlague provides read-only device evidence. VentuSample provides offline audio contracts. DAK coordinates system integration and release.</p>
-            <p>Every migration package records provenance, acceptance criteria, invariants and boundaries. Target repositories receive draft pull requests and run their native checks. GitHub cannot atomically merge several repositories: publication follows sequential protected merges and compensating recovery.</p>
-            <a class="small-link" href="https://github.com/Ivan-VHS/DAK/blob/main/federation/unified-flow.v1.json" target="_blank" rel="noopener noreferrer">Open Unified Flow graph ↗</a>
-            <a class="small-link" href="https://github.com/Ivan-VHS/DAK/blob/main/schemas/migration-package.v1.schema.json" target="_blank" rel="noopener noreferrer">Open Migration Package schema ↗</a>
+            <h3 data-i18n="flowCardTitle">Release trains, not false atomicity.</h3>
+            <p data-i18n="flowCardText">Kaskad exports proof references and reference vectors. Reaper owns language semantics. Pytyliki supplies bounded native interfaces. OPlague provides read-only device evidence. VentuSample provides offline audio contracts. DAK coordinates system integration and release.</p>
+            <p data-i18n="flowCardText2">Every migration package records provenance, acceptance criteria, invariants and boundaries. Target repositories receive draft pull requests and run their native checks. GitHub cannot atomically merge several repositories: publication follows sequential protected merges and compensating recovery.</p>
+            <a class="small-link" href="https://github.com/Ivan-VHS/DAK/blob/main/federation/unified-flow.v1.json" target="_blank" rel="noopener noreferrer"><span data-i18n="flowManifest">Open Unified Flow graph</span> ↗</a>
+            <a class="small-link" href="https://github.com/Ivan-VHS/DAK/blob/main/schemas/migration-package.v1.schema.json" target="_blank" rel="noopener noreferrer"><span data-i18n="flowSchema">Open Migration Package schema</span> ↗</a>
           </div>
           <div class="map-panel">
-            <div class="map-label"><span>Migration topology</span><span>06 REPOSITORIES / 02 DAK COMPONENTS</span></div>
+            <div class="map-label"><span data-i18n="flowMapLabel">Migration topology</span><span>06 REPOSITORIES / 02 DAK COMPONENTS</span></div>
             <div class="map-stack">
-              <div class="map-node"><span class="map-icon">K</span><span><strong>Kaskad → Reaper</strong><small>Proof references and vectors · no runtime dependency</small></span><span class="map-kind">01</span></div>
-              <div class="map-node"><span class="map-icon">P</span><span><strong>Pytyliki → Reaper / OPlague</strong><small>Versioned native C ABI · bounded diagnostics</small></span><span class="map-kind">02</span></div>
-              <div class="map-node"><span class="map-icon">O</span><span><strong>OPlague → Reaper / DAK</strong><small>Read-only evidence · maturity-gated</small></span><span class="map-kind">03</span></div>
-              <div class="map-node"><span class="map-icon">R</span><span><strong>Reaper → DAK / Mora</strong><small>Semantic and user-space workbench contracts</small></span><span class="map-kind">04</span></div>
-              <div class="map-node"><span class="map-icon">D</span><span><strong>DAK → Mora / Portal</strong><small>Backend projection · documentation · release evidence</small></span><span class="map-kind">05</span></div>
+              <div class="map-node"><span class="map-icon">K</span><span><strong>Kaskad → Reaper</strong><small data-i18n="flowProof">Proof references and vectors · no runtime dependency</small></span><span class="map-kind">01</span></div>
+              <div class="map-node"><span class="map-icon">P</span><span><strong>Pytyliki → Reaper / OPlague</strong><small data-i18n="flowAbi">Versioned native C ABI · bounded diagnostics</small></span><span class="map-kind">02</span></div>
+              <div class="map-node"><span class="map-icon">O</span><span><strong>OPlague → Reaper / DAK</strong><small data-i18n="flowEvidence">Read-only evidence · maturity-gated</small></span><span class="map-kind">03</span></div>
+              <div class="map-node"><span class="map-icon">R</span><span><strong>Reaper → DAK / Mora</strong><small data-i18n="flowSemantic">Semantic and user-space workbench contracts</small></span><span class="map-kind">04</span></div>
+              <div class="map-node"><span class="map-icon">D</span><span><strong>DAK → Mora / Portal</strong><small data-i18n="flowProjection">Backend projection · documentation · release evidence</small></span><span class="map-kind">05</span></div>
             </div>
-            <div class="boundary-note">Implemented interoperability, specified-only and planned links remain distinct. A declared edge is not evidence that a feature has shipped.</div>
+            <div class="boundary-note" data-i18n="flowBoundary">Implemented interoperability, specified-only and planned links remain distinct. A declared edge is not evidence that a feature has shipped.</div>
           </div>
         </div>
       </div>
@@ -483,8 +483,8 @@
           <a class="resource" href="https://github.com/Ivan-VHS/Reaper/tree/main/docs" target="_blank" rel="noopener noreferrer"><span class="resource-icon">04</span><strong data-i18n="resourceReaper">Reaper documentation</strong><span data-i18n="resourceReaperText">Language design, compiler tooling, hardware contracts and roadmap.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
           <a class="resource" href="https://github.com/Ivan-VHS/Pytyliki/tree/main/docs" target="_blank" rel="noopener noreferrer"><span class="resource-icon">05</span><strong data-i18n="resourcePytyliki">Processor workstation</strong><span data-i18n="resourcePytylikiText">C11 core, analysis features, report format and build guides.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
           <a class="resource" href="https://github.com/Ivan-VHS/OPlague/tree/main/docs" target="_blank" rel="noopener noreferrer"><span class="resource-icon">06</span><strong data-i18n="resourceOplague">Device workbench</strong><span data-i18n="resourceOplagueText">Read-only inspection, compatibility evidence and telemetry boundaries.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
-          <a class="resource" href="https://github.com/Ivan-VHS/Kaskad/tree/main/docs" target="_blank" rel="noopener noreferrer"><span class="resource-icon">07</span><strong>Kaskad mathematics</strong><span>Canonical theory, proof records and reference vectors.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
-          <a class="resource" href="https://github.com/Ivan-VHS/DAK/blob/main/federation/unified-flow.v1.json" target="_blank" rel="noopener noreferrer"><span class="resource-icon">08</span><strong>Unified Flow graph</strong><span>Repository ownership, directed interfaces, release stages and maturity.</span><span class="resource-arrow" data-i18n="readDocument">Read document ↗</span></a>
+          <a class="resource" href="https://github.com/Ivan-VHS/Kaskad/tree/main/docs" target="_blank" rel="noopener noreferrer"><span class="resource-icon">07</span><strong data-i18n="resourceKaskad">Kaskad mathematics</strong><span data-i18n="resourceKaskadText">Canonical theory, proof records and reference vectors.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
+          <a class="resource" href="https://github.com/Ivan-VHS/DAK/blob/main/federation/unified-flow.v1.json" target="_blank" rel="noopener noreferrer"><span class="resource-icon">08</span><strong data-i18n="resourceFlow">Unified Flow graph</strong><span data-i18n="resourceFlowText">Repository ownership, directed interfaces, release stages and maturity.</span><span class="resource-arrow" data-i18n="readDocument">Read document ↗</span></a>
         </div>
       </div>
     </section>
@@ -523,6 +523,30 @@
 
       const copy = {
         en: {
+          navFlow: "Unified Flow",
+          coreResearch: "Mathematics",
+          filterResearch: "Research",
+          mapKaskad: "Mathematics · proofs and reference vectors",
+          mapResearch: "Research",
+          resourceKaskad: "Kaskad mathematics",
+          resourceKaskadText: "Canonical theory, proof records and reference vectors.",
+          resourceFlow: "Unified Flow graph",
+          resourceFlowText: "Repository ownership, directed interfaces, release stages and maturity.",
+          flowKicker: "Unified Flow / 03",
+          flowTitle: "Versioned evidence. Reviewable migrations.",
+          flowNote: "Each repository remains independently owned. Functionality moves through explicit, versioned contracts and evidence packages.",
+          flowCardTitle: "Release trains, not false atomicity.",
+          flowCardText: "Kaskad exports proof references and reference vectors. Reaper owns language semantics. Pytyliki supplies bounded native interfaces. OPlague provides read-only device evidence. VentuSample provides offline audio contracts. DAK coordinates system integration and release.",
+          flowCardText2: "Every migration package records provenance, acceptance criteria, invariants and boundaries. Target repositories receive draft pull requests and run their native checks. GitHub cannot atomically merge several repositories: publication follows sequential protected merges and compensating recovery.",
+          flowManifest: "Open Unified Flow graph",
+          flowSchema: "Open Migration Package schema",
+          flowMapLabel: "Migration topology",
+          flowProof: "Proof references and vectors · no runtime dependency",
+          flowAbi: "Versioned native C ABI · bounded diagnostics",
+          flowEvidence: "Read-only device evidence · maturity-gated",
+          flowSemantic: "Semantic and user-space workbench contracts",
+          flowProjection: "Backend projection · documentation · release evidence",
+          flowBoundary: "Implemented interoperability, specified-only and planned links remain distinct. A declared edge is not evidence that a feature has shipped.",
           siteTitle: "Ivan-VHS — Systems Ecosystem", navOverview: "Overview", navProjects: "Projects", navArchitecture: "Architecture", navPrinciples: "Principles", navResources: "Resources", github: "GitHub",
           heroEyebrow: "Independent engineering ecosystem", heroTitle: "Build close to the", heroAccent: "metal.", heroText: "An independent collection of systems software, language tooling and creative workbenches. Each project has a clear job. Shared contracts and careful boundaries connect the work.",
           exploreProjects: "Explore projects", viewSource: "View source", metaRepos: "06 public repositories", metaTarget: "x86_64 primary target", metaMode: "Local-first by design", coreCaption: "A systems foundation with a federated toolchain", coreLang: "Language", coreCpu: "CPU tools", coreDevices: "Devices", coreAudio: "Audio",
@@ -547,6 +571,30 @@
           visitGithub: "Visit GitHub", backTop: "Back to top ↑", footerNote: "This portal is an ecosystem overview, not a feature certification. Exact capabilities, dependencies, licenses and release status are defined by each repository's source and documentation. Planned or partial work is not presented as completed functionality."
         },
         uk: {
+          navFlow: "Єдиний потік",
+          coreResearch: "Математика",
+          filterResearch: "Дослідження",
+          mapKaskad: "Математика · доведення та еталонні вектори",
+          mapResearch: "Дослідження",
+          resourceKaskad: "Математика Kaskad",
+          resourceKaskadText: "Канонічна теорія, математичні доведення, припущення й еталонні вектори.",
+          resourceFlow: "Граф Єдиного потоку",
+          resourceFlowText: "Власність репозиторіїв, напрямки інтерфейсів, етапи релізу та зрілість.",
+          flowKicker: "Єдиний потік / 03",
+          flowTitle: "Версійовані докази. Перевірювані міграції.",
+          flowNote: "Кожен репозиторій зберігає незалежне володіння. Функціональність рухається через явні версійовані контракти й пакети доказів.",
+          flowCardTitle: "Релізні потоки, а не уявна атомарність.",
+          flowCardText: "Kaskad експортує посилання на доведення та еталонні вектори. Reaper володіє семантикою мови. Pytyliki надає обмежені нативні інтерфейси. OPlague формує докази пристроїв лише для читання. VentuSample надає контракти офлайн-аудіо. DAK координує системну інтеграцію та реліз.",
+          flowCardText2: "Кожен пакет міграції фіксує походження, критерії приймання, інваріанти й межі. Цільові репозиторії отримують draft PR і запускають власні перевірки. GitHub не підтримує атомарне злиття кількох репозиторіїв: публікація відбувається через послідовні захищені злиття та компенсувальне відновлення.",
+          flowManifest: "Відкрити граф Єдиного потоку",
+          flowSchema: "Відкрити схему Migration Package",
+          flowMapLabel: "Топологія міграцій",
+          flowProof: "Посилання на доведення та вектори · без runtime-залежності",
+          flowAbi: "Версійований нативний C ABI · обмежена діагностика",
+          flowEvidence: "Докази пристроїв лише для читання · за рівнем зрілості",
+          flowSemantic: "Семантичні контракти та контракти робочого середовища",
+          flowProjection: "Проєкція backend-стану · документація · докази релізу",
+          flowBoundary: "Реалізована взаємодія, лише специфікація та заплановані зв'язки чітко розрізняються. Наявність ребра не доводить, що функцію вже випущено.",
           siteTitle: "Ivan-VHS — Екосистема системного ПЗ", navOverview: "Огляд", navProjects: "Проєкти", navArchitecture: "Архітектура", navPrinciples: "Принципи", navResources: "Документація", github: "GitHub",
           heroEyebrow: "Незалежна інженерна екосистема", heroTitle: "Ближче до", heroAccent: "заліза.", heroText: "Незалежна добірка системного ПЗ, інструментів для мов програмування та творчих робочих станцій. Кожен проєкт має чітку роль, а спільні контракти й межі пов'язують їх між собою.",
           exploreProjects: "Переглянути проєкти", viewSource: "Відкрити код", metaRepos: "06 публічних репозиторіїв", metaTarget: "x86_64 — основна ціль", metaMode: "Локальна робота насамперед", coreCaption: "Системна основа зі федеративним набором інструментів", coreLang: "Мова", coreCpu: "Інструменти CPU", coreDevices: "Пристрої", coreAudio: "Аудіо",
@@ -571,6 +619,30 @@
           visitGithub: "Відкрити GitHub", backTop: "Нагору ↑", footerNote: "Цей портал — огляд екосистеми, а не сертифікація можливостей. Точні функції, залежності, ліцензії та стан випуску визначаються кодом і документацією кожного репозиторію. Запланована або часткова робота не подається як завершена."
         },
         ru: {
+          navFlow: "Единый поток",
+          coreResearch: "Математика",
+          filterResearch: "Исследования",
+          mapKaskad: "Математика · доказательства и эталонные векторы",
+          mapResearch: "Исследования",
+          resourceKaskad: "Математика Kaskad",
+          resourceKaskadText: "Каноническая теория, математические доказательства, предположения и эталонные векторы.",
+          resourceFlow: "Граф Единого потока",
+          resourceFlowText: "Владение репозиториями, направления интерфейсов, этапы релиза и зрелость.",
+          flowKicker: "Единый поток / 03",
+          flowTitle: "Версионированные доказательства. Проверяемые миграции.",
+          flowNote: "Каждый репозиторий сохраняет независимое владение. Функциональность проходит через явные версионированные контракты и пакеты свидетельств.",
+          flowCardTitle: "Релизные потоки, а не мнимая атомарность.",
+          flowCardText: "Kaskad экспортирует ссылки на доказательства и эталонные векторы. Reaper владеет семантикой языка. Pytyliki предоставляет ограниченные нативные интерфейсы. OPlague формирует доказательства устройств только для чтения. VentuSample предоставляет контракты офлайн-аудио. DAK координирует системную интеграцию и релиз.",
+          flowCardText2: "Каждый пакет миграции фиксирует происхождение, критерии приёмки, инварианты и границы. Целевые репозитории получают draft PR и запускают собственные проверки. GitHub не поддерживает атомарное слияние нескольких репозиториев: публикация выполняется последовательными защищёнными слияниями с компенсирующим восстановлением.",
+          flowManifest: "Открыть граф Единого потока",
+          flowSchema: "Открыть схему Migration Package",
+          flowMapLabel: "Топология миграций",
+          flowProof: "Ссылки на доказательства и векторы · без runtime-зависимости",
+          flowAbi: "Версионированный нативный C ABI · ограниченная диагностика",
+          flowEvidence: "Доказательства устройств только для чтения · по уровню зрелости",
+          flowSemantic: "Семантические контракты и контракты рабочей среды",
+          flowProjection: "Проекция backend-состояния · документация · доказательства релиза",
+          flowBoundary: "Реализованная взаимосвязь, только спецификация и запланированные связи явно различаются. Наличие ребра не доказывает, что функция выпущена.",
           siteTitle: "Ivan-VHS — Экосистема системного ПО", navOverview: "Обзор", navProjects: "Проекты", navArchitecture: "Архитектура", navPrinciples: "Принципы", navResources: "Документация", github: "GitHub",
           heroEyebrow: "Независимая инженерная экосистема", heroTitle: "Ближе к", heroAccent: "железу.", heroText: "Независимая коллекция системного ПО, инструментов для языков программирования и творческих рабочих станций. У каждого проекта своя чёткая роль; общие контракты и границы связывают их в единую экосистему.",
           exploreProjects: "Посмотреть проекты", viewSource: "Открыть исходники", metaRepos: "06 публичных репозиториев", metaTarget: "x86_64 — основная цель", metaMode: "Локальная работа прежде всего", coreCaption: "Системная основа с федеративным набором инструментов", coreLang: "Язык", coreCpu: "Инструменты CPU", coreDevices: "Устройства", coreAudio: "Аудио",
@@ -595,6 +667,30 @@
           visitGithub: "Открыть GitHub", backTop: "Наверх ↑", footerNote: "Этот портал — обзор экосистемы, а не сертификация возможностей. Точные функции, зависимости, лицензии и статус выпуска определяются кодом и документацией каждого репозитория. Запланированная или частичная работа не выдаётся за завершённую."
         },
         zh: {
+          navFlow: "统一迁移流",
+          coreResearch: "数学",
+          filterResearch: "研究",
+          mapKaskad: "数学 · 证明与参考向量",
+          mapResearch: "研究",
+          resourceKaskad: "Kaskad 数学",
+          resourceKaskadText: "规范理论、数学证明、假设和参考向量。",
+          resourceFlow: "统一迁移流图",
+          resourceFlowText: "仓库所有权、定向接口、发布阶段和成熟度边界。",
+          flowKicker: "统一迁移流 / 03",
+          flowTitle: "版本化证据。可审查的迁移。",
+          flowNote: "每个仓库保持独立所有权。功能通过明确的版本化契约和证据包流转。",
+          flowCardTitle: "协调发布列车，而非虚假的原子性。",
+          flowCardText: "Kaskad 导出证明引用和参考向量。Reaper 负责语言语义。Pytyliki 提供受限原生接口。OPlague 提供只读设备证据。VentuSample 提供离线音频契约。DAK 协调系统集成与发布。",
+          flowCardText2: "每个迁移包记录来源、验收标准、不变量和边界。目标仓库接收草稿 PR 并运行自身检查。GitHub 无法原子合并多个仓库：发布采用受保护的顺序合并，并保留补偿恢复路径。",
+          flowManifest: "查看统一迁移流图",
+          flowSchema: "查看 Migration Package 模式",
+          flowMapLabel: "迁移拓扑",
+          flowProof: "证明引用和参考向量 · 无运行时依赖",
+          flowAbi: "版本化原生 C ABI · 有界诊断",
+          flowEvidence: "只读设备证据 · 按成熟度门控",
+          flowSemantic: "语义与用户空间工作台契约",
+          flowProjection: "后端状态投影 · 文档 · 发布证据",
+          flowBoundary: "已实现互操作、仅规范定义和计划中的连接明确区分。声明了接口并不代表功能已发布。",
           siteTitle: "Ivan-VHS — 系统软件生态", navOverview: "概览", navProjects: "项目", navArchitecture: "架构", navPrinciples: "原则", navResources: "文档", github: "GitHub",
           heroEyebrow: "独立工程生态", heroTitle: "深入", heroAccent: "系统底层。", heroText: "由系统软件、编程语言工具和创意工作台组成的独立项目集合。每个项目都有明确职责，并通过共享契约与清晰边界相互连接。",
           exploreProjects: "浏览项目", viewSource: "查看源码", metaRepos: "06 个公开仓库", metaTarget: "主要目标平台：x86_64", metaMode: "本地优先设计", coreCaption: "具有联邦工具链的系统基础", coreLang: "语言", coreCpu: "CPU 工具", coreDevices: "设备", coreAudio: "音频",
