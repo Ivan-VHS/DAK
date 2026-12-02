@@ -38,8 +38,8 @@ function isRepositoryRelativePath(value) {
 }
 
 export function extractReaperTaxonomy(source) {
-    const opening = 'export craft taxonomy_catalogue() {\\n    yield [\\n';
-    const closing = '\\n    ]\\n}';
+    const opening = 'export craft taxonomy_catalogue() {\n    yield [\n';
+    const closing = '\n    ]\n}';
     if (typeof source !== "string") return null;
 
     const openingIndex = source.indexOf(opening);
@@ -49,8 +49,8 @@ export function extractReaperTaxonomy(source) {
     if (catalogueEnd < 0) return null;
 
     const catalogueBody = source.slice(catalogueStart, catalogueEnd);
-    const candidateLines = catalogueBody.split("\\n").map(line => line.trim()).filter(Boolean);
-    const matches = [...catalogueBody.matchAll(/^\\s*\\["([^"]+)", "([^"]+)", "([^"]+)"\\],?$/gm)];
+    const candidateLines = catalogueBody.split("\n").map(line => line.trim()).filter(Boolean);
+    const matches = [...catalogueBody.matchAll(/^\s*\["([^"]+)", "([^"]+)", "([^"]+)"\],?$/gm)];
     if (candidateLines.length !== matches.length) return null;
 
     return matches.map((match) => ({
