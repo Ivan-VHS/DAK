@@ -1,6 +1,10 @@
 # DuckOS documentation
 
-Start with the [project README](../README.md). The [full documentation map](INFORMATION_ARCHITECTURE.md) indexes every specification and retained reference.
+## NEXUS system architecture
+
+[NEXUS System Components and Internal Services v1](NEXUS_SYSTEM_SERVICES_V1.md) defines component ownership, the six internal service descriptors, cross-repository boundaries and implementation gates. Its machine-readable registry is `../catalogs/nexus-system-services.v1.json` and its schema is `../schemas/nexus-system-services.v1.schema.json`.
+
+## Desktop and application interfaces
 
 ## Architecture and delivery
 - [System architecture](ARCHITECTURE.md) · [Implementation status](IMPLEMENTATION_STATUS.md) · [Native implementation roadmap](IMPLEMENTATION_ROADMAP.md)
