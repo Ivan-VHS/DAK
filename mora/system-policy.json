@@ -81,7 +81,7 @@
     },
     "gaming_performance": {
       "maturity": "partial",
-      "scope": "Mora Boost launches the external OPlague Windows workbench; the browser shell has no direct PCI, GPU, driver or power-plan control"
+      "scope": "Mora Boost links to OPlague's Windows workbench; no direct browser PCI, GPU, driver or power-plan access"
     }
   },
   "not_in_scope_as_implemented_features": [

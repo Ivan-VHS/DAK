@@ -10,7 +10,7 @@ The canonical shell is [mora/index.html](mora/index.html), styled by [mora/style
 
 **Six Mora system tools** — Mora AI, Sentinel, Restore, Bridge, Control and Proof. They provide the current browser-shell functions: allowlisted intent planning with explicit approval, local permission preferences, shell-settings recovery, PE/ELF header inspection, workspace preferences and SHA-256 hashing. They do not claim to be kernel services, a native capability broker, atomic OS updater or executable loader.
 
-Mora retains the established indigo-to-rose sunset, layered hills, warm translucent panels and compact dock. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies shared semantic tokens; the shell adds an installable web manifest, persistent dark/light theme and a scoped offline cache. It brings the seven application identities and seven system tools into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
+Mora Amber is the default visual profile: walnut surfaces, amber-sand highlights, muted olive glass and a controlled vertical fold rhythm around a deep radial centre. Dark and Light remain available alternatives. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies shared semantic tokens; the shell adds an installable web manifest, persistent Amber/Dark/Light theme and a scoped offline cache. It brings the seven application identities and seven system tools into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
 
 ## The 1,000-program ecosystem contract
 
@@ -63,7 +63,10 @@ A card is not marked ready merely because a repository is listed. Mora checks th
 
 The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DESIGN_SYSTEM.md) and [mora/theme.json](mora/theme.json). The PWA, embedded web modules and native adapters use the same dark/light palette, typography hierarchy, spacing, focus, motion and surface roles. The local host passes MORA_THEME_MODE=dark or light to newly started native processes. Existing native windows retain their current appearance until restarted.
 
-The service worker is scoped to /mora/ and caches the current modular shell assets. The local /api/ endpoints are not used as cached availability or launch state.
+- [Preinstalled application suite](docs/PREINSTALLED_APPLICATIONS.md)
+- [Mora shell and native integration](docs/MORA_INTEGRATION.md)
+- [Mora Boost and OPlague gaming integration](docs/GAMING_PERFORMANCE_INTEGRATION.md)
+- [Mora machine-readable system policy](mora/system-policy.json)
 
 Browser and native capability boundaries remain explicit. The presence of a card, specification or policy toggle does not establish that a kernel, driver, compositor, updater, sandbox or hardware service is implemented. Current maturity is described in [Mora integration](docs/MORA_INTEGRATION.md), [the detailed desktop integration guide](docs/MORA_DESKTOP.md) and the [system policy](mora/system-policy.json).
 

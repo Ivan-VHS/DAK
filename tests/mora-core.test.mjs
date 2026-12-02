@@ -73,6 +73,12 @@ test("Mora Boost can be opened through the bounded intent allowlist", () => {
   assert.deepEqual(plan.actions.map((action) => action.appId), ["mora-boost"]);
 });
 
+test("Mora Boost can be opened through the bounded intent allowlist", () => {
+  const plan = buildIntentPlan("открой Mora Boost");
+  assert.equal(plan.ok, true);
+  assert.deepEqual(plan.actions.map((action) => action.appId), ["mora-boost"]);
+});
+
 test("preferences are validated and saved without trusting arbitrary values", () => {
   const storage = new MemoryStorage();
   const settings = createDefaultPreferences();
