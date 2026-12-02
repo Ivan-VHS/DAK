@@ -197,10 +197,8 @@ The release edition adds four first-party workbench panels to the Mora system-ap
 Each panel links to its local source README and lists reproducible build/test commands. These are host user-space applications. Mora does not invoke their commands, load binaries or grant them device access. See [the release edition](RELEASE_EDITION.md) and [the workbench manifest](../federation/mora-workbenches.v1.json).
 
 
-## Native application coverage — first host port
+## Native shell panels — design transfer
 
-The native catalog loads all 30 Mora application identities and the four current federated workbenches. Native Qt modules now provide common local functions for Files, Settings, Calculator, Clock, Notes, SHA-256 file verification, basic file metadata, rhythm profiles, task lists, journals, quick capture, knowledge cards, manual route lists, album/media labels, expense text records, game-library metadata, sharing checklists and automation-rule drafts.
+The Qt host-native adapter now maps the four Duck Shell Figma surfaces into native panels: window overview, local notification center, quick settings and the application launcher. Their entry points, local data contracts, keyboard shortcuts, build verification and maturity boundaries are recorded in [Native Shell Design Transfer](NATIVE_SHELL_DESIGN_TRANSFER.md).
 
-The collection-style modules use a per-user app-data directory, bounded JSON lists (500 entries, 2,000 characters per entry, 1 MiB per stored collection) and atomic save. They do not secretly execute rules, send money, pair devices, locate users, launch games or access microphones.
-
-Larger products remain separate ports: Cockos recording/audio sessions, Kavun media indexing/retouch, Po browser engine, Illidia game runtime, Unify authenticated device sync, real Gloverty automation execution, GameCharager game process orchestration, EXEdotEXE compatibility runtime, Mora AI and BAV enforcement. A catalogue entry is not evidence those services exist.
+These panels operate only on existing host-native Mora windows and the local application catalogue. The quick-settings panel persists Mora quiet mode; hardware and host-service controls remain unavailable rather than simulated. This work does not implement the kernel compositor, native DuckOS process sessions, DABI64/IPC, virtual workspaces or capability enforcement.
