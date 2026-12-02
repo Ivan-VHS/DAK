@@ -12,5 +12,6 @@
   "required_workflows": [
     "Repository completeness gate",
     "Repository automation contract"
-  ]
+  ],
+  "require_copilot_approval": true
 }
