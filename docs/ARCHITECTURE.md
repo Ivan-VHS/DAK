@@ -138,16 +138,25 @@ This is a native host application, not yet the native DAK desktop session. It is
 Each gate needs a conformance suite and target hardware or emulator evidence. Do not skip a gate by relabelling a reference-runtime test as a hardware test.
 
 
-## Independently built native contract modules
+## First-party system services
 
-The host-verifiable C11 bootstrap contracts are compiled as three explicit
-libraries: `duckos_boot_contract` owns boot handoff validation and the early
-frame allocator; `duckos_kernel_invariants` owns freestanding arithmetic,
-resource, transition and wait-graph invariants; and
-`duckos_x86_64_descriptor_contract` owns the pure GDT/TSS and IDT descriptor
-builders. The aggregate `duckos_boot_contract` target publicly links the
-invariant and descriptor modules, preserving the previous consumer target
-while allowing focused tests and future platform integration to depend on
-smaller boundaries. These are host-tested bootstrap contracts, not a claim
-that the complete kernel is implemented or that privileged descriptor loads
-are part of these pure helper libraries.
+DAK owns four Reaper-first system-service policy modules: Installer, Driver Runtime, Package Manager and Update System, plus a shared Reaper audit-journal contract. They reuse the current capability, VFS, device-resource, architecture and memory contracts rather than duplicating those primitives.
+
+The service graph is:
+
+```text
+Reaper policy contracts
+  ├─ Installer ──> verified image + recovery + A/B layout plan
+  ├─ Driver Runtime ──> signed descriptor + device match + isolated lifecycle plan
+  ├─ Package Manager ──> verified manifest + dependencies + bounded payload-path plan
+  ├─ Update System ──> signed manifest + anti-rollback + inactive-slot plan
+  └─ Audit Journal ──> bounded request/action/outcome records + monotonic sequence
+                         |
+             Future privileged DAK providers
+                         |
+       DABI64 + capabilities + VFS + transaction journal
+                         |
+        Kernel / storage / device runtime / boot control
+```
+
+The Reaper policy modules are policy-only. The `verified` trust state must come from an authenticated cryptographic provider; policy code cannot turn an untrusted string or digest into publisher trust. Native providers must re-check identity, capabilities and state at the privilege boundary. No disk or device mutation is implied by these contracts. See [DAK System Services v1](DAK_SYSTEM_SERVICES_V1.md).

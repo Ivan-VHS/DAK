@@ -211,16 +211,20 @@ The shared [Engineering Evolution and Capability Completeness Standard](ENGINEER
 The existing implemented/partial boundary list above remains authoritative. This standard does not promote any partial or planned subsystem automatically.
 
 
-## Seven-subsystem Desktop integration — 2026-11-25
+## Reaper-native system services — 2026-11-25
 
-- [x] Added seven Reaper policy modules for appearance, native shell scene/events, window/workspace behavior, system UI state, DABI64 application admission/lifecycle/IPC, adaptive input/gaming profiles and production evidence gates.
-- [x] Added desktop_shell_tests.rpr for all seven areas and CI execution through both Reaper tree-walk and VM engines.
-- [x] Extended mora/theme.json with glass/acrylic/matte materials, interaction states, iconography rules and wallpaper-selection policy.
-- [x] Imported six local Figma wallpaper representatives, one for each of the six frame series. The remaining 60 frames remain unbundled.
-- [x] Added a Qt 6 native Mora Appearance page, persistent local wallpaper selection, a host-session status page and host-window grid/column/focus arrangements.
-- [ ] Verify the new Reaper contract suite in GitHub Actions before merge.
-- [ ] Verify the updated Qt 6 build and native Mora smoke test in GitHub Actions before merge.
-- [ ] Implement the kernel-owned compositor, renderer, input service, Window Manager, virtual desktops, Greeter, notification/power services, DABI64 loader, process manager and capability broker. Reaper contracts in this change do not implement these privileged mechanisms.
-- [ ] Import and validate the remaining 60 Figma frames as separate local selections.
+- [x] Added Reaper policy modules for DAK Installer, Driver Runtime, Package Manager, Update System and the shared Audit Journal.
+- [x] Added explicit installer consent, verified-source and recovery gates; sorted, aligned, bounded BIOS/UEFI + A/B + recovery partition-layout validation.
+- [x] Added driver publisher/digest/signature state, bus/architecture/ABI, capability and safe-unload (IRQ/DMA/device quiescence) policies.
+- [x] Added package manifest bounds, publisher/digest fields, dependency resolution, VFS component-path validation, capability subset and protected/dependent removal policies.
+- [x] Added update manifest, version and monotonic-sequence rollback checks, inactive A/B slot selection, bounded boot confirmation and rollback policy.
+- [x] Added bounded append-only audit-record and digest-link validation in `dak/system/audit.rpr`.
+- [x] Extended the shared VFS path-component contract to reject embedded POSIX and Windows separators before package-path admission.
+- [x] Made device-resource conflict checks mandatory inside driver admission and required canonical A/B partition identities plus verified inactive-slot boot-entry arming.
+- [x] Added contract assertions for allowed, rejected, malformed and skipped-state cases in the shared Reaper suite.
+- [ ] Confirm final tree-walk and VM test runs on the exact PR head; latest GitHub Actions runs are queued.
+- [ ] Implement trusted cryptographic signature verification and authenticated publisher/key lifecycle.
+- [ ] Connect these contracts to kernel-enforced DABI64 providers, storage transactions and the native service supervisor.
+- [ ] Implement and qualify actual disk writes, package extraction/database, driver mapping and A/B boot-slot switching.
 
-The native wallpaper selector and host-window arrangements are real Mora host-application features. They do not imply a DuckOS kernel desktop session. The current Stage 1 kernel still halts before user-session startup.
+**Evidence boundary:** these modules return `*-plan-only` decisions. The string trust state `verified` is expected from a future authenticated verifier; the Reaper policy modules do not perform cryptography. No installer, package executor, driver loader, updater or physical-hardware enforcement is claimed complete. See [DAK System Services v1](DAK_SYSTEM_SERVICES_V1.md).
