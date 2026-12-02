@@ -12,21 +12,22 @@
       "url": "https://github.com/Ivan-VHS/Pytyliki.git",
       "path": "projects/pytyliki",
       "default_branch": "main",
-      "pinned_commit": "fcf9843bea20c8b6a2708f49c399bd8dfef31fba",
+      "pinned_commit": "fb7c0922da7aa29283940e8295ece40e95ce5033",
       "license": "MIT",
       "license_file": "LICENSE",
       "domain": "processor-systems",
-      "responsibility": "Processor and host inventory, bounded benchmarks, profiling evidence, static analysis and C11 systems utilities.",
+      "responsibility": "Processor and host inventory, bounded benchmarks, profiling evidence, static analysis and C11 systems utilities. Includes a standalone bounded-exact Kaskad K3 radix-1000 integer CLI (signed int64 domain).",
       "integration_mode": [
         "versioned C ABI",
         "JSON evidence reports",
-        "user-space inspection adapter"
+        "user-space inspection adapter",
+        "Kaskad K3 standalone CLI"
       ],
       "runtime_boundary": "user-space",
       "build_system": "CMake / C11",
       "depends_on": [],
       "optional_dependencies": [],
-      "integration_status": "source-pinned-only",
+      "integration_status": "host-tool-package",
       "auto_build": false,
       "auto_execute": false
     },

@@ -103,6 +103,7 @@ for required in \
     "$BUILD_DIR/pytyliki/pytyliki-metrics" \
     "$BUILD_DIR/pytyliki/pytyliki-benchstats" \
     "$BUILD_DIR/pytyliki/pytyliki-qcs" \
+    "$BUILD_DIR/pytyliki/pytyliki-k3" \
     "$BUILD_DIR/ventusample/VentuSample"; do
     [[ -x "$required" ]] || {
         echo "expected host build output is missing: $required" >&2
@@ -115,7 +116,19 @@ copy_binary "$BUILD_DIR/pytyliki/pytyliki-apsia" "pytyliki-apsia"
 copy_binary "$BUILD_DIR/pytyliki/pytyliki-metrics" "pytyliki-metrics"
 copy_binary "$BUILD_DIR/pytyliki/pytyliki-benchstats" "pytyliki-benchstats"
 copy_binary "$BUILD_DIR/pytyliki/pytyliki-qcs" "pytyliki-qcs"
+copy_binary "$BUILD_DIR/pytyliki/pytyliki-k3" "pytyliki-k3"
 copy_binary "$BUILD_DIR/ventusample/VentuSample" "VentuSample"
+
+echo "[K3] Verify the copied host executable"
+K3_BIN="$PAYLOAD/duckos/release/bin/pytyliki-k3"
+K3_PARSE_RESULT="$("$K3_BIN" parse 50k0k)"
+K3_ADD_RESULT="$("$K3_BIN" add 999k999 1)"
+K3_MUL_RESULT="$("$K3_BIN" mul 50k0k 25)"
+printf '%s\n' "$K3_PARSE_RESULT" | grep -Fq '"word":"50k0k"'
+printf '%s\n' "$K3_ADD_RESULT" | grep -Fq '"word":"1k0k"'
+printf '%s\n' "$K3_MUL_RESULT" | grep -Fq '"word":"1k250k0k"'
+"$K3_BIN" --version
+echo "Kaskad K3 host CLI smoke tests: PASS"
 
 copy_library() {
     local source="$1" destination="$2"
@@ -136,6 +149,7 @@ Build date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)
 DuckOS source revision: $(git -C "$ROOT" rev-parse HEAD)
 Reaper: $(git -C "$ROOT/projects/reaper" rev-parse HEAD)
 Pytyliki: $(git -C "$ROOT/projects/pytyliki" rev-parse HEAD)
+Kaskad K3: pytyliki-k3 (bounded signed-int64; radix 1000; strict canonical profile)
 OPlague: $(git -C "$ROOT/projects/oplague" rev-parse HEAD)
 VentuSample: $(git -C "$ROOT/projects/ventusample" rev-parse HEAD)
 

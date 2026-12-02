@@ -37,10 +37,21 @@
       "id": "pytyliki",
       "repository": "Ivan-VHS/Pytyliki",
       "path": "projects/pytyliki",
-      "commit": "fcf9843bea20c8b6a2708f49c399bd8dfef31fba",
+      "commit": "fb7c0922da7aa29283940e8295ece40e95ce5033",
       "license": "MIT",
-      "build": "CMake / C11 native CLI and FFI",
-      "scope": "user-space compute tools and host inspection"
+      "build": "CMake / C11 native CLI and FFI; bounded Kaskad K3 CLI",
+      "scope": "user-space compute tools and host inspection; standalone radix-1000 integer arithmetic (signed int64, host user space)",
+      "artifacts": [
+        {
+          "id": "kaskad-k3",
+          "executable": "release/bin/pytyliki-k3",
+          "interface": "pytyliki.k3.result.v1",
+          "runtime": "host-user-space-cli",
+          "exact_domain": "signed-int64",
+          "license": "Apache-2.0",
+          "license_notice": "projects/pytyliki/licenses/Kaskad-APACHE-2.0.txt"
+        }
+      ]
     },
     {
       "id": "oplague",

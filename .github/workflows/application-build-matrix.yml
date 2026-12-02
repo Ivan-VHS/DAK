@@ -67,6 +67,13 @@ jobs:
           cmake --build build/pytyliki --parallel 2
           ctest --test-dir build/pytyliki --output-on-failure
 
+      - name: Verify the Kaskad K3 host CLI
+        run: |
+          set -euo pipefail
+          result="$(build/pytyliki/pytyliki-k3 add 999k999 1)"
+          printf '%s\\n' "$result" | grep -Fq '"word":"1k0k"'
+          build/pytyliki/pytyliki-k3 --version
+
       - name: Build and test VentuSample desktop and DSP
         run: |
           cmake -S projects/ventusample -B build/ventusample -G Ninja -DCMAKE_BUILD_TYPE=Release -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR="$GITHUB_WORKSPACE/projects/reaper"
@@ -176,6 +183,14 @@ jobs:
           cmake -S projects/pytyliki -B build/pytyliki -A x64 -DBUILD_TESTING=ON
           cmake --build build/pytyliki --config Release --parallel 2
           ctest --test-dir build/pytyliki -C Release --output-on-failure
+
+      - name: Verify the Kaskad K3 host CLI
+        shell: pwsh
+        run: |
+          $tool = "build/pytyliki/Release/pytyliki-k3.exe"
+          $sum = & $tool add 999k999 1 | ConvertFrom-Json
+          if ($sum.word -ne "1k0k" -or $sum.domain -ne "signed-int64") { throw "K3 addition smoke test failed" }
+          & $tool --version
 
       - name: Build VentuSample DSP core
         shell: pwsh

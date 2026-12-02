@@ -18,6 +18,21 @@ Cloned, built, interoperable, validated by a host adapter and integrated into th
 | VentuSample | `projects/ventusample` submodule | Offline-first sample generation, audio workflow and product-level pack export | Not a real-time DAW or background audio service |
 | Kaskad | External research reference | Mathematical/research evidence and proof-frontier records | No runtime dependency; a research merge is not kernel qualification |
 
+## Kaskad → Pytyliki → DAK: bounded native K3 tool
+
+Kaskad remains the mathematical source of truth. Its strict canonical K3 integer profile has a separate C11 host implementation in the Pytyliki peer repository. DAK pins that Pytyliki revision and packages the resulting `pytyliki-k3` executable into `release/bin`.
+
+- Kaskad source revision: `4bdd61024e8f719222d1cda4651294b9e16c23ec`.
+- Pytyliki implementation: `src/k3.c`, `src/k3.h`, `src/k3_cli.c`; build target `pytyliki-k3`.
+- DAK delivery: `boot/build-release-iso.sh`, host payload `duckos/release/bin/pytyliki-k3`.
+- CLI operations: `parse`, `format`, `add`, `sub`, `mul`, `check`.
+- Exactness boundary: signed `int64`; no arbitrary precision, K3-PAD, K3-RAW, rational arithmetic or theorem evaluation.
+- License boundary: the K3 C11 adaptation retains Apache-2.0 notices and license text inside the Pytyliki submodule; the rest of Pytyliki retains its MIT repository license.
+
+The Linux and Windows host-application workflow runs explicit K3 CLI smoke operations after the full Pytyliki CTest suite. The release builder requires the executable, copies it to the payload and runs smoke operations against the copied file before calculating payload checksums.
+
+This is a separately runnable host command-line program delivered in the DAK release. It is **not** a kernel binary or a user process running inside DAK: Stage 1 has no user-process loader, scheduler, syscall dispatcher or filesystem. Mora does not launch this CLI automatically. Kaskad proof identifiers and proof status remain owned by Kaskad; a passing K3 CTest suite is computational conformance evidence, not mathematical proof.
+
 Exact peer commits and license notices remain recorded in `federation/repositories.v1.json` and `federation/integration-graph.v1.json`. Preserve each source history, license and notice; do not flatten peer repositories into the kernel tree.
 
 ## Cross-repository contracts
