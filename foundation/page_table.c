@@ -1,339 +1,236 @@
 #include "page_table.h"
 
-#include <stdint.h>
+#include <stddef.h>
 
-#define PTE_LEAF_FLAGS (DUCKOS_X86_PTE_WRITABLE | DUCKOS_X86_PTE_USER | \
-    DUCKOS_X86_PTE_WRITE_THROUGH | DUCKOS_X86_PTE_CACHE_DISABLE | \
-    DUCKOS_X86_PTE_GLOBAL | DUCKOS_X86_PTE_NO_EXECUTE)
-#define PTE_SPLIT_FLAGS (DUCKOS_X86_PTE_PRESENT | DUCKOS_X86_PTE_WRITABLE | \
-    DUCKOS_X86_PTE_USER | DUCKOS_X86_PTE_WRITE_THROUGH | \
-    DUCKOS_X86_PTE_CACHE_DISABLE | DUCKOS_X86_PTE_ACCESSED | \
-    DUCKOS_X86_PTE_DIRTY | DUCKOS_X86_PTE_GLOBAL | DUCKOS_X86_PTE_NO_EXECUTE)
+#define INDEX_MASK UINT64_C(0x1ff)
+#define PARENT_FLAGS (DUCKOS_X86_64_PTE_PRESENT | DUCKOS_X86_64_PTE_WRITABLE)
 
-static int canonical_48(uint64_t address) {
+static int physical_page_valid(uint64_t address) {
+    return (address & (DUCKOS_X86_64_PAGE_SIZE - 1u)) == 0u &&
+        (address & ~DUCKOS_X86_64_PHYSICAL_ADDRESS_MASK) == 0u;
+}
+
+static uint16_t page_index(uint64_t address, unsigned int shift) {
+    return (uint16_t)((address >> shift) & INDEX_MASK);
+}
+
+int duckos_x86_64_address_is_canonical(uint64_t address) {
     const uint64_t upper = address >> 48u;
-    const uint64_t sign = (address >> 47u) & 1u;
-    return sign != 0u ? upper == 0xffffu : upper == 0u;
+    const uint64_t sign = (address >> 47u) & UINT64_C(1);
+    return sign != 0u ? upper == UINT64_C(0xffff) : upper == 0u;
 }
 
-static int add_u64(uint64_t left, uint64_t right, uint64_t *result) {
-    if (result == NULL || left > UINT64_MAX - right) return 0;
-    *result = left + right;
-    return 1;
-}
-
-static int valid_leaf_flags(uint64_t flags) {
-    return (flags & DUCKOS_X86_PTE_WRITABLE) == 0u ||
-        (flags & DUCKOS_X86_PTE_NO_EXECUTE) != 0u;
-}
-
-static uint64_t *table_at(
-    const duckos_x86_page_table *page_table,
-    uint64_t physical_address
-) {
-    uint64_t virtual_address;
-    if (page_table == NULL ||
-        (physical_address & (DUCKOS_X86_PAGE_SIZE - 1u)) != 0u ||
-        (physical_address & ~DUCKOS_X86_PTE_ADDRESS_MASK) != 0u ||
-        !add_u64(page_table->hhdm_offset, physical_address, &virtual_address) ||
-        virtual_address > (uint64_t)UINTPTR_MAX) {
-        return NULL;
-    }
-    return (uint64_t *)(uintptr_t)virtual_address;
-}
-
-static void zero_table(uint64_t *table) {
-    for (uint32_t index = 0u; index < 512u; ++index) table[index] = 0u;
-}
-
-static duckos_x86_page_table_status allocate_table(
-    duckos_x86_page_table *page_table,
-    uint64_t *physical_address,
-    uint64_t **virtual_address
-) {
-    uint64_t physical;
-    if (page_table == NULL || page_table->allocator == NULL ||
-        physical_address == NULL || virtual_address == NULL) {
-        return DUCKOS_X86_PAGE_TABLE_INVALID_ARGUMENT;
-    }
-    if (duckos_frame_allocator_allocate(page_table->allocator, &physical) !=
-        DUCKOS_FRAME_ALLOCATOR_OK) {
-        return DUCKOS_X86_PAGE_TABLE_OUT_OF_MEMORY;
-    }
-    uint64_t *table = table_at(page_table, physical);
-    if (table == NULL) {
-        (void)duckos_frame_allocator_free(page_table->allocator, physical, 1u);
-        return DUCKOS_X86_PAGE_TABLE_ADDRESS_ERROR;
-    }
-    zero_table(table);
-    ++page_table->table_pages;
-    *physical_address = physical;
-    *virtual_address = table;
-    return DUCKOS_X86_PAGE_TABLE_OK;
-}
-
-static duckos_x86_page_table_status child_table(
-    duckos_x86_page_table *page_table,
-    uint64_t *parent,
-    uint32_t index,
-    int user_access,
-    uint64_t **child
-) {
-    uint64_t entry = parent[index];
-    if ((entry & DUCKOS_X86_PTE_PRESENT) == 0u) {
-        uint64_t child_phys;
-        uint64_t *child_virtual;
-        duckos_x86_page_table_status status =
-            allocate_table(page_table, &child_phys, &child_virtual);
-        if (status != DUCKOS_X86_PAGE_TABLE_OK) return status;
-        parent[index] = child_phys | DUCKOS_X86_PTE_PRESENT |
-            DUCKOS_X86_PTE_WRITABLE |
-            (user_access ? DUCKOS_X86_PTE_USER : 0u);
-        *child = child_virtual;
-        return DUCKOS_X86_PAGE_TABLE_OK;
-    }
-    if ((entry & DUCKOS_X86_PTE_LARGE) != 0u) {
-        return DUCKOS_X86_PAGE_TABLE_UNSUPPORTED_ENTRY;
-    }
-    if (user_access) parent[index] |= DUCKOS_X86_PTE_USER;
-    *child = table_at(page_table, entry & DUCKOS_X86_PTE_ADDRESS_MASK);
-    return *child != NULL ? DUCKOS_X86_PAGE_TABLE_OK :
-        DUCKOS_X86_PAGE_TABLE_ADDRESS_ERROR;
-}
-
-static duckos_x86_page_table_status split_2m(
-    duckos_x86_page_table *page_table,
-    uint64_t *directory,
-    uint32_t index
-) {
-    const uint64_t old_entry = directory[index];
-    uint64_t table_phys;
-    uint64_t *table;
-    if ((old_entry & (DUCKOS_X86_PTE_PRESENT | DUCKOS_X86_PTE_LARGE)) !=
-        (DUCKOS_X86_PTE_PRESENT | DUCKOS_X86_PTE_LARGE)) {
-        return DUCKOS_X86_PAGE_TABLE_NOT_MAPPED;
-    }
-    duckos_x86_page_table_status status =
-        allocate_table(page_table, &table_phys, &table);
-    if (status != DUCKOS_X86_PAGE_TABLE_OK) return status;
-
-    const uint64_t physical_base = old_entry & DUCKOS_X86_LARGE_ADDRESS_MASK;
-    const uint64_t leaf_flags = old_entry & PTE_SPLIT_FLAGS;
-    for (uint32_t page = 0u; page < 512u; ++page) {
-        table[page] = (physical_base + (uint64_t)page * DUCKOS_X86_PAGE_SIZE) |
-            leaf_flags;
-    }
-    directory[index] = table_phys | DUCKOS_X86_PTE_PRESENT |
-        (old_entry & (DUCKOS_X86_PTE_WRITABLE | DUCKOS_X86_PTE_USER));
-    return DUCKOS_X86_PAGE_TABLE_OK;
-}
-
-duckos_x86_page_table_status duckos_x86_page_table_init(
-    duckos_x86_page_table *page_table,
-    duckos_frame_allocator *allocator,
-    uint64_t hhdm_offset
-) {
-    uint64_t root_phys;
-    uint64_t *root;
-    if (page_table == NULL || allocator == NULL ||
-        allocator->hhdm_offset != hhdm_offset ||
-        (hhdm_offset & (DUCKOS_X86_PAGE_SIZE - 1u)) != 0u) {
-        return DUCKOS_X86_PAGE_TABLE_INVALID_ARGUMENT;
-    }
-    page_table->allocator = allocator;
-    page_table->hhdm_offset = hhdm_offset;
-    page_table->root_phys = 0u;
-    page_table->table_pages = 0u;
-    duckos_x86_page_table_status status =
-        allocate_table(page_table, &root_phys, &root);
-    if (status != DUCKOS_X86_PAGE_TABLE_OK) return status;
-    page_table->root_phys = root_phys;
-    return DUCKOS_X86_PAGE_TABLE_OK;
-}
-
-duckos_x86_page_table_status duckos_x86_page_table_map_4k(
-    duckos_x86_page_table *page_table,
+static duckos_x86_64_page_table_status validate_mapping(
     uint64_t virtual_address,
     uint64_t physical_address,
     uint64_t flags
 ) {
-    uint64_t *pml4;
-    uint64_t *pdpt;
-    uint64_t *pd;
-    uint64_t *pt;
-    if (page_table == NULL || page_table->root_phys == 0u) {
-        return DUCKOS_X86_PAGE_TABLE_INVALID_ARGUMENT;
+    if (!duckos_x86_64_address_is_canonical(virtual_address)) {
+        return DUCKOS_X86_64_PAGE_TABLE_NON_CANONICAL_ADDRESS;
     }
-    if (!valid_leaf_flags(flags)) return DUCKOS_X86_PAGE_TABLE_INVALID_ARGUMENT;
-    if (!canonical_48(virtual_address) ||
-        (virtual_address & (DUCKOS_X86_PAGE_SIZE - 1u)) != 0u ||
-        (physical_address & (DUCKOS_X86_PAGE_SIZE - 1u)) != 0u ||
-        (physical_address & ~DUCKOS_X86_PTE_ADDRESS_MASK) != 0u) {
-        return DUCKOS_X86_PAGE_TABLE_INVALID_ADDRESS;
+    if ((virtual_address & (DUCKOS_X86_64_PAGE_SIZE - 1u)) != 0u ||
+        (physical_address & (DUCKOS_X86_64_PAGE_SIZE - 1u)) != 0u) {
+        return DUCKOS_X86_64_PAGE_TABLE_MISALIGNED_ADDRESS;
     }
-    pml4 = table_at(page_table, page_table->root_phys);
-    if (pml4 == NULL) return DUCKOS_X86_PAGE_TABLE_ADDRESS_ERROR;
-
-    duckos_x86_page_table_status status = child_table(
-        page_table, pml4, (uint32_t)((virtual_address >> 39u) & 0x1ffu),
-        (flags & DUCKOS_X86_PTE_USER) != 0u, &pdpt);
-    if (status != DUCKOS_X86_PAGE_TABLE_OK) return status;
-    status = child_table(page_table, pdpt,
-        (uint32_t)((virtual_address >> 30u) & 0x1ffu),
-        (flags & DUCKOS_X86_PTE_USER) != 0u, &pd);
-    if (status != DUCKOS_X86_PAGE_TABLE_OK) return status;
-
-    const uint32_t pd_index = (uint32_t)((virtual_address >> 21u) & 0x1ffu);
-    if ((pd[pd_index] & (DUCKOS_X86_PTE_PRESENT | DUCKOS_X86_PTE_LARGE)) ==
-        (DUCKOS_X86_PTE_PRESENT | DUCKOS_X86_PTE_LARGE)) {
-        status = split_2m(page_table, pd, pd_index);
-        if (status != DUCKOS_X86_PAGE_TABLE_OK) return status;
+    if (!physical_page_valid(physical_address)) {
+        return DUCKOS_X86_64_PAGE_TABLE_INVALID_PHYSICAL_ADDRESS;
     }
-    status = child_table(page_table, pd, pd_index,
-        (flags & DUCKOS_X86_PTE_USER) != 0u, &pt);
-    if (status != DUCKOS_X86_PAGE_TABLE_OK) return status;
-
-    uint64_t *slot = &pt[(virtual_address >> 12u) & 0x1ffu];
-    if ((*slot & DUCKOS_X86_PTE_PRESENT) != 0u) {
-        return DUCKOS_X86_PAGE_TABLE_ALREADY_MAPPED;
+    if ((flags & ~DUCKOS_X86_64_PTE_LEAF_FLAGS) != 0u ||
+        (flags & DUCKOS_X86_64_PTE_PRESENT) == 0u) {
+        return DUCKOS_X86_64_PAGE_TABLE_INVALID_FLAGS;
     }
-    *slot = physical_address | DUCKOS_X86_PTE_PRESENT | (flags & PTE_LEAF_FLAGS);
-    return DUCKOS_X86_PAGE_TABLE_OK;
+    if ((flags & DUCKOS_X86_64_PTE_WRITABLE) != 0u &&
+        (flags & DUCKOS_X86_64_PTE_NO_EXECUTE) == 0u) {
+        return DUCKOS_X86_64_PAGE_TABLE_WRITE_EXECUTE;
+    }
+    if ((flags & DUCKOS_X86_64_PTE_USER) != 0u &&
+        virtual_address > DUCKOS_X86_64_USER_ADDRESS_MAX) {
+        return DUCKOS_X86_64_PAGE_TABLE_USER_RANGE_VIOLATION;
+    }
+    return DUCKOS_X86_64_PAGE_TABLE_OK;
 }
 
-duckos_x86_page_table_status duckos_x86_page_table_map_2m(
-    duckos_x86_page_table *page_table,
+duckos_x86_64_page_table_status duckos_x86_64_page_table_init(
+    duckos_x86_64_page_table *table,
+    uint64_t root_physical_address,
+    const duckos_x86_64_page_table_ops *ops
+) {
+    if (table == NULL || ops == NULL || ops->allocate_page == NULL ||
+        ops->resolve_page == NULL) {
+        return DUCKOS_X86_64_PAGE_TABLE_INVALID_ARGUMENT;
+    }
+    if (!physical_page_valid(root_physical_address)) {
+        return (root_physical_address & (DUCKOS_X86_64_PAGE_SIZE - 1u)) != 0u
+            ? DUCKOS_X86_64_PAGE_TABLE_MISALIGNED_ADDRESS
+            : DUCKOS_X86_64_PAGE_TABLE_INVALID_PHYSICAL_ADDRESS;
+    }
+    if (ops->resolve_page(ops->context, root_physical_address) == NULL) {
+        return DUCKOS_X86_64_PAGE_TABLE_MEMORY_ACCESS_FAILED;
+    }
+    table->root_physical_address = root_physical_address;
+    table->ops = *ops;
+    return DUCKOS_X86_64_PAGE_TABLE_OK;
+}
+
+static duckos_x86_64_page_table_status walk_leaf(
+    const duckos_x86_64_page_table *table,
+    uint64_t virtual_address,
+    uint64_t **leaf_entry
+) {
+    static const unsigned int shifts[3] = {39u, 30u, 21u};
+    uint64_t current_physical = table->root_physical_address;
+
+    for (unsigned int level = 0u; level < 3u; ++level) {
+        uint64_t *entries = table->ops.resolve_page(table->ops.context, current_physical);
+        if (entries == NULL) return DUCKOS_X86_64_PAGE_TABLE_MEMORY_ACCESS_FAILED;
+        const uint64_t entry = entries[page_index(virtual_address, shifts[level])];
+        if ((entry & DUCKOS_X86_64_PTE_PRESENT) == 0u) {
+            return DUCKOS_X86_64_PAGE_TABLE_NOT_MAPPED;
+        }
+        if ((entry & DUCKOS_X86_64_PTE_HUGE) != 0u) {
+            return DUCKOS_X86_64_PAGE_TABLE_HUGE_PAGE_UNSUPPORTED;
+        }
+        current_physical = entry & DUCKOS_X86_64_PHYSICAL_ADDRESS_MASK;
+    }
+
+    uint64_t *entries = table->ops.resolve_page(table->ops.context, current_physical);
+    if (entries == NULL) return DUCKOS_X86_64_PAGE_TABLE_MEMORY_ACCESS_FAILED;
+    *leaf_entry = &entries[page_index(virtual_address, 12u)];
+    return DUCKOS_X86_64_PAGE_TABLE_OK;
+}
+
+duckos_x86_64_page_table_status duckos_x86_64_page_map_4k(
+    duckos_x86_64_page_table *table,
     uint64_t virtual_address,
     uint64_t physical_address,
-    uint64_t flags
+    uint64_t leaf_flags
 ) {
-    uint64_t *pml4;
-    uint64_t *pdpt;
-    uint64_t *pd;
-    if (page_table == NULL || page_table->root_phys == 0u) {
-        return DUCKOS_X86_PAGE_TABLE_INVALID_ARGUMENT;
-    }
-    if (!valid_leaf_flags(flags)) return DUCKOS_X86_PAGE_TABLE_INVALID_ARGUMENT;
-    if (!canonical_48(virtual_address) ||
-        (virtual_address & (DUCKOS_X86_LARGE_PAGE_SIZE - 1u)) != 0u ||
-        (physical_address & (DUCKOS_X86_LARGE_PAGE_SIZE - 1u)) != 0u ||
-        (physical_address & ~DUCKOS_X86_LARGE_ADDRESS_MASK) != 0u) {
-        return DUCKOS_X86_PAGE_TABLE_INVALID_ADDRESS;
-    }
-    pml4 = table_at(page_table, page_table->root_phys);
-    if (pml4 == NULL) return DUCKOS_X86_PAGE_TABLE_ADDRESS_ERROR;
-    duckos_x86_page_table_status status = child_table(
-        page_table, pml4, (uint32_t)((virtual_address >> 39u) & 0x1ffu),
-        (flags & DUCKOS_X86_PTE_USER) != 0u, &pdpt);
-    if (status != DUCKOS_X86_PAGE_TABLE_OK) return status;
-    status = child_table(page_table, pdpt,
-        (uint32_t)((virtual_address >> 30u) & 0x1ffu),
-        (flags & DUCKOS_X86_PTE_USER) != 0u, &pd);
-    if (status != DUCKOS_X86_PAGE_TABLE_OK) return status;
+    static const unsigned int shifts[3] = {39u, 30u, 21u};
+    uint64_t current_physical;
 
-    const uint32_t index = (uint32_t)((virtual_address >> 21u) & 0x1ffu);
-    if ((pd[index] & DUCKOS_X86_PTE_PRESENT) != 0u) {
-        return DUCKOS_X86_PAGE_TABLE_ALREADY_MAPPED;
+    if (table == NULL || table->ops.allocate_page == NULL ||
+        table->ops.resolve_page == NULL) {
+        return DUCKOS_X86_64_PAGE_TABLE_INVALID_ARGUMENT;
     }
-    pd[index] = physical_address | DUCKOS_X86_PTE_PRESENT |
-        DUCKOS_X86_PTE_LARGE | (flags & PTE_LEAF_FLAGS);
-    return DUCKOS_X86_PAGE_TABLE_OK;
+
+    const duckos_x86_64_page_table_status validation = validate_mapping(
+        virtual_address, physical_address, leaf_flags
+    );
+    if (validation != DUCKOS_X86_64_PAGE_TABLE_OK) return validation;
+
+    current_physical = table->root_physical_address;
+    for (unsigned int level = 0u; level < 3u; ++level) {
+        uint64_t *entries = table->ops.resolve_page(table->ops.context, current_physical);
+        if (entries == NULL) return DUCKOS_X86_64_PAGE_TABLE_MEMORY_ACCESS_FAILED;
+        uint64_t *slot = &entries[page_index(virtual_address, shifts[level])];
+
+        if ((*slot & DUCKOS_X86_64_PTE_PRESENT) == 0u) {
+            const uint64_t child_physical = table->ops.allocate_page(table->ops.context);
+            if (child_physical == 0u) return DUCKOS_X86_64_PAGE_TABLE_NO_MEMORY;
+            if (!physical_page_valid(child_physical)) {
+                return DUCKOS_X86_64_PAGE_TABLE_INVALID_PHYSICAL_ADDRESS;
+            }
+            uint64_t *child = table->ops.resolve_page(table->ops.context, child_physical);
+            if (child == NULL) return DUCKOS_X86_64_PAGE_TABLE_MEMORY_ACCESS_FAILED;
+            for (uint32_t entry_index = 0u; entry_index < DUCKOS_X86_64_PAGE_ENTRIES; ++entry_index) {
+                child[entry_index] = 0u;
+            }
+            *slot = child_physical | PARENT_FLAGS;
+        } else if ((*slot & DUCKOS_X86_64_PTE_HUGE) != 0u) {
+            return DUCKOS_X86_64_PAGE_TABLE_HUGE_PAGE_UNSUPPORTED;
+        }
+
+        if ((leaf_flags & DUCKOS_X86_64_PTE_USER) != 0u) {
+            *slot |= DUCKOS_X86_64_PTE_USER;
+        }
+        if ((leaf_flags & DUCKOS_X86_64_PTE_WRITABLE) != 0u) {
+            *slot |= DUCKOS_X86_64_PTE_WRITABLE;
+        }
+        current_physical = *slot & DUCKOS_X86_64_PHYSICAL_ADDRESS_MASK;
+    }
+
+    uint64_t *entries = table->ops.resolve_page(table->ops.context, current_physical);
+    if (entries == NULL) return DUCKOS_X86_64_PAGE_TABLE_MEMORY_ACCESS_FAILED;
+    uint64_t *leaf = &entries[page_index(virtual_address, 12u)];
+    if ((*leaf & DUCKOS_X86_64_PTE_PRESENT) != 0u) {
+        return DUCKOS_X86_64_PAGE_TABLE_ALREADY_MAPPED;
+    }
+
+    *leaf = physical_address | leaf_flags;
+    if (table->ops.invalidate_page != NULL) {
+        table->ops.invalidate_page(table->ops.context, virtual_address);
+    }
+    return DUCKOS_X86_64_PAGE_TABLE_OK;
 }
 
-duckos_x86_page_table_status duckos_x86_page_table_protect_4k(
-    duckos_x86_page_table *page_table,
-    uint64_t virtual_address,
-    uint64_t flags
+duckos_x86_64_page_table_status duckos_x86_64_page_unmap_4k(
+    duckos_x86_64_page_table *table,
+    uint64_t virtual_address
 ) {
-    uint64_t *pml4;
-    uint64_t *pdpt;
-    uint64_t *pd;
-    uint64_t *pt;
-    if (page_table == NULL || page_table->root_phys == 0u) {
-        return DUCKOS_X86_PAGE_TABLE_INVALID_ARGUMENT;
+    uint64_t *leaf = NULL;
+    if (table == NULL || table->ops.resolve_page == NULL) {
+        return DUCKOS_X86_64_PAGE_TABLE_INVALID_ARGUMENT;
     }
-    if (!valid_leaf_flags(flags)) return DUCKOS_X86_PAGE_TABLE_INVALID_ARGUMENT;
-    if (!canonical_48(virtual_address) ||
-        (virtual_address & (DUCKOS_X86_PAGE_SIZE - 1u)) != 0u) {
-        return DUCKOS_X86_PAGE_TABLE_INVALID_ADDRESS;
+    if (!duckos_x86_64_address_is_canonical(virtual_address)) {
+        return DUCKOS_X86_64_PAGE_TABLE_NON_CANONICAL_ADDRESS;
     }
-    pml4 = table_at(page_table, page_table->root_phys);
-    if (pml4 == NULL) return DUCKOS_X86_PAGE_TABLE_ADDRESS_ERROR;
-    const uint32_t pml4_index = (uint32_t)((virtual_address >> 39u) & 0x1ffu);
-    uint64_t entry = pml4[pml4_index];
-    if ((entry & DUCKOS_X86_PTE_PRESENT) == 0u) return DUCKOS_X86_PAGE_TABLE_NOT_MAPPED;
-    if ((flags & DUCKOS_X86_PTE_USER) != 0u) pml4[pml4_index] |= DUCKOS_X86_PTE_USER;
-    pdpt = table_at(page_table, entry & DUCKOS_X86_PTE_ADDRESS_MASK);
-    if (pdpt == NULL) return DUCKOS_X86_PAGE_TABLE_ADDRESS_ERROR;
-    const uint32_t pdpt_index = (uint32_t)((virtual_address >> 30u) & 0x1ffu);
-    entry = pdpt[pdpt_index];
-    if ((entry & DUCKOS_X86_PTE_PRESENT) == 0u) return DUCKOS_X86_PAGE_TABLE_NOT_MAPPED;
-    if ((flags & DUCKOS_X86_PTE_USER) != 0u) pdpt[pdpt_index] |= DUCKOS_X86_PTE_USER;
-    if ((entry & DUCKOS_X86_PTE_LARGE) != 0u) return DUCKOS_X86_PAGE_TABLE_UNSUPPORTED_ENTRY;
-    pd = table_at(page_table, entry & DUCKOS_X86_PTE_ADDRESS_MASK);
-    if (pd == NULL) return DUCKOS_X86_PAGE_TABLE_ADDRESS_ERROR;
+    if ((virtual_address & (DUCKOS_X86_64_PAGE_SIZE - 1u)) != 0u) {
+        return DUCKOS_X86_64_PAGE_TABLE_MISALIGNED_ADDRESS;
+    }
 
-    const uint32_t pd_index = (uint32_t)((virtual_address >> 21u) & 0x1ffu);
-    if ((pd[pd_index] & DUCKOS_X86_PTE_PRESENT) == 0u) return DUCKOS_X86_PAGE_TABLE_NOT_MAPPED;
-    if ((pd[pd_index] & DUCKOS_X86_PTE_LARGE) != 0u) {
-        duckos_x86_page_table_status status = split_2m(page_table, pd, pd_index);
-        if (status != DUCKOS_X86_PAGE_TABLE_OK) return status;
+    const duckos_x86_64_page_table_status status =
+        walk_leaf(table, virtual_address, &leaf);
+    if (status != DUCKOS_X86_64_PAGE_TABLE_OK) return status;
+    if ((*leaf & DUCKOS_X86_64_PTE_PRESENT) == 0u) {
+        return DUCKOS_X86_64_PAGE_TABLE_NOT_MAPPED;
     }
-    if ((flags & DUCKOS_X86_PTE_USER) != 0u) pd[pd_index] |= DUCKOS_X86_PTE_USER;
-    pt = table_at(page_table, pd[pd_index] & DUCKOS_X86_PTE_ADDRESS_MASK);
-    if (pt == NULL) return DUCKOS_X86_PAGE_TABLE_ADDRESS_ERROR;
-    uint64_t *slot = &pt[(virtual_address >> 12u) & 0x1ffu];
-    if ((*slot & DUCKOS_X86_PTE_PRESENT) == 0u) return DUCKOS_X86_PAGE_TABLE_NOT_MAPPED;
-    *slot = (*slot & DUCKOS_X86_PTE_ADDRESS_MASK) |
-        DUCKOS_X86_PTE_PRESENT | (flags & PTE_LEAF_FLAGS);
-    return DUCKOS_X86_PAGE_TABLE_OK;
+    *leaf = 0u;
+    if (table->ops.invalidate_page != NULL) {
+        table->ops.invalidate_page(table->ops.context, virtual_address);
+    }
+    return DUCKOS_X86_64_PAGE_TABLE_OK;
 }
 
-duckos_x86_page_table_status duckos_x86_page_table_translate(
-    const duckos_x86_page_table *page_table,
+duckos_x86_64_page_table_status duckos_x86_64_page_translate(
+    const duckos_x86_64_page_table *table,
     uint64_t virtual_address,
     uint64_t *physical_address,
     uint64_t *leaf_flags
 ) {
-    uint64_t *pml4;
-    if (page_table == NULL || page_table->root_phys == 0u || physical_address == NULL) {
-        return DUCKOS_X86_PAGE_TABLE_INVALID_ARGUMENT;
+    uint64_t *leaf = NULL;
+    if (table == NULL || physical_address == NULL || table->ops.resolve_page == NULL) {
+        return DUCKOS_X86_64_PAGE_TABLE_INVALID_ARGUMENT;
     }
-    if (!canonical_48(virtual_address)) return DUCKOS_X86_PAGE_TABLE_INVALID_ADDRESS;
-    pml4 = table_at(page_table, page_table->root_phys);
-    if (pml4 == NULL) return DUCKOS_X86_PAGE_TABLE_ADDRESS_ERROR;
-
-    uint64_t entry = pml4[(virtual_address >> 39u) & 0x1ffu];
-    if ((entry & DUCKOS_X86_PTE_PRESENT) == 0u) return DUCKOS_X86_PAGE_TABLE_NOT_MAPPED;
-    uint64_t *pdpt = table_at(page_table, entry & DUCKOS_X86_PTE_ADDRESS_MASK);
-    if (pdpt == NULL) return DUCKOS_X86_PAGE_TABLE_ADDRESS_ERROR;
-
-    entry = pdpt[(virtual_address >> 30u) & 0x1ffu];
-    if ((entry & DUCKOS_X86_PTE_PRESENT) == 0u) return DUCKOS_X86_PAGE_TABLE_NOT_MAPPED;
-    if ((entry & DUCKOS_X86_PTE_LARGE) != 0u) {
-        *physical_address = (entry & 0x000fffffc0000000ull) |
-            (virtual_address & 0x3fffffffull);
-        if (leaf_flags != NULL) *leaf_flags = entry & ~0x000fffffc0000000ull;
-        return DUCKOS_X86_PAGE_TABLE_OK;
+    if (!duckos_x86_64_address_is_canonical(virtual_address)) {
+        return DUCKOS_X86_64_PAGE_TABLE_NON_CANONICAL_ADDRESS;
     }
-    uint64_t *pd = table_at(page_table, entry & DUCKOS_X86_PTE_ADDRESS_MASK);
-    if (pd == NULL) return DUCKOS_X86_PAGE_TABLE_ADDRESS_ERROR;
-
-    entry = pd[(virtual_address >> 21u) & 0x1ffu];
-    if ((entry & DUCKOS_X86_PTE_PRESENT) == 0u) return DUCKOS_X86_PAGE_TABLE_NOT_MAPPED;
-    if ((entry & DUCKOS_X86_PTE_LARGE) != 0u) {
-        *physical_address = (entry & DUCKOS_X86_LARGE_ADDRESS_MASK) |
-            (virtual_address & 0x1fffffull);
-        if (leaf_flags != NULL) *leaf_flags = entry & ~DUCKOS_X86_LARGE_ADDRESS_MASK;
-        return DUCKOS_X86_PAGE_TABLE_OK;
+    const duckos_x86_64_page_table_status status =
+        walk_leaf(table, virtual_address, &leaf);
+    if (status != DUCKOS_X86_64_PAGE_TABLE_OK) return status;
+    if ((*leaf & DUCKOS_X86_64_PTE_PRESENT) == 0u) {
+        return DUCKOS_X86_64_PAGE_TABLE_NOT_MAPPED;
     }
-    uint64_t *pt = table_at(page_table, entry & DUCKOS_X86_PTE_ADDRESS_MASK);
-    if (pt == NULL) return DUCKOS_X86_PAGE_TABLE_ADDRESS_ERROR;
+    *physical_address = (*leaf & DUCKOS_X86_64_PHYSICAL_ADDRESS_MASK) |
+        (virtual_address & (DUCKOS_X86_64_PAGE_SIZE - 1u));
+    if (leaf_flags != NULL) *leaf_flags = *leaf & DUCKOS_X86_64_PTE_LEAF_FLAGS;
+    return DUCKOS_X86_64_PAGE_TABLE_OK;
+}
 
-    entry = pt[(virtual_address >> 12u) & 0x1ffu];
-    if ((entry & DUCKOS_X86_PTE_PRESENT) == 0u) return DUCKOS_X86_PAGE_TABLE_NOT_MAPPED;
-    *physical_address = (entry & DUCKOS_X86_PTE_ADDRESS_MASK) |
-        (virtual_address & 0xfffu);
-    if (leaf_flags != NULL) *leaf_flags = entry & ~DUCKOS_X86_PTE_ADDRESS_MASK;
-    return DUCKOS_X86_PAGE_TABLE_OK;
+const char *duckos_x86_64_page_table_status_name(duckos_x86_64_page_table_status status) {
+    switch (status) {
+    case DUCKOS_X86_64_PAGE_TABLE_OK: return "ok";
+    case DUCKOS_X86_64_PAGE_TABLE_INVALID_ARGUMENT: return "invalid-argument";
+    case DUCKOS_X86_64_PAGE_TABLE_NON_CANONICAL_ADDRESS: return "non-canonical-address";
+    case DUCKOS_X86_64_PAGE_TABLE_MISALIGNED_ADDRESS: return "misaligned-address";
+    case DUCKOS_X86_64_PAGE_TABLE_INVALID_PHYSICAL_ADDRESS: return "invalid-physical-address";
+    case DUCKOS_X86_64_PAGE_TABLE_INVALID_FLAGS: return "invalid-flags";
+    case DUCKOS_X86_64_PAGE_TABLE_WRITE_EXECUTE: return "write-execute";
+    case DUCKOS_X86_64_PAGE_TABLE_USER_RANGE_VIOLATION: return "user-range-violation";
+    case DUCKOS_X86_64_PAGE_TABLE_ALREADY_MAPPED: return "already-mapped";
+    case DUCKOS_X86_64_PAGE_TABLE_NOT_MAPPED: return "not-mapped";
+    case DUCKOS_X86_64_PAGE_TABLE_NO_MEMORY: return "no-memory";
+    case DUCKOS_X86_64_PAGE_TABLE_MEMORY_ACCESS_FAILED: return "memory-access-failed";
+    case DUCKOS_X86_64_PAGE_TABLE_HUGE_PAGE_UNSUPPORTED: return "huge-page-unsupported";
+    }
+    return "unknown-status";
 }

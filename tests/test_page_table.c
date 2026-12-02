@@ -1,114 +1,150 @@
 #include "page_table.h"
 
+#include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
-#define CHECK(expression) do { \
-    if (!(expression)) { \
-        fprintf(stderr, "check failed at %s:%d: %s\n", __FILE__, __LINE__, #expression); \
-        return 0; \
-    } \
-} while (0)
+#define MOCK_BASE UINT64_C(0x01000000)
+#define MOCK_PAGE_COUNT 64u
 
-static _Alignas(4096) uint8_t memory[16u * 1024u * 1024u];
+typedef struct mock_memory {
+    uint64_t pages[MOCK_PAGE_COUNT][DUCKOS_X86_64_PAGE_ENTRIES] __attribute__((aligned(4096)));
+    uint32_t next_page;
+    uint32_t allocations;
+    uint32_t invalidations;
+    uint64_t last_invalidated;
+    uint32_t fail_allocation_after;
+} mock_memory;
 
-static int test_four_level_mapping_and_permissions(void) {
-    const duckos_memory_region regions[] = {
-        {0u, sizeof(memory), DUCKOS_MEMORY_USABLE, 0u}
-    };
-    duckos_frame_allocator allocator;
-    duckos_x86_page_table tables;
-    uint64_t translated = 0u;
-    uint64_t flags = 0u;
-    const uint64_t hhdm = (uint64_t)(uintptr_t)memory;
-
-    CHECK(duckos_frame_allocator_init(&allocator, regions, 1u, 0x1000u, hhdm) ==
-        DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(duckos_x86_page_table_init(&tables, &allocator, hhdm) == DUCKOS_X86_PAGE_TABLE_OK);
-    CHECK(duckos_x86_page_table_map_4k(&tables, 0xffff800040001000ull, 0x800000ull,
-        DUCKOS_X86_PTE_WRITABLE | DUCKOS_X86_PTE_NO_EXECUTE) == DUCKOS_X86_PAGE_TABLE_OK);
-    CHECK(duckos_x86_page_table_translate(&tables, 0xffff800040001123ull,
-        &translated, &flags) == DUCKOS_X86_PAGE_TABLE_OK);
-    CHECK(translated == 0x800123ull);
-    CHECK((flags & DUCKOS_X86_PTE_WRITABLE) != 0u);
-    CHECK((flags & DUCKOS_X86_PTE_NO_EXECUTE) != 0u);
-    CHECK(duckos_x86_page_table_map_4k(&tables, 0xffff800040002000ull, 0x801000ull,
-        DUCKOS_X86_PTE_WRITABLE) == DUCKOS_X86_PAGE_TABLE_INVALID_ARGUMENT);
-    CHECK(duckos_x86_page_table_map_4k(&tables, 0xffff800040001000ull, 0x800000ull,
-        DUCKOS_X86_PTE_WRITABLE | DUCKOS_X86_PTE_NO_EXECUTE) == DUCKOS_X86_PAGE_TABLE_ALREADY_MAPPED);
-    CHECK(duckos_x86_page_table_protect_4k(&tables, 0xffff800040001000ull,
-        DUCKOS_X86_PTE_NO_EXECUTE) == DUCKOS_X86_PAGE_TABLE_OK);
-    CHECK(duckos_x86_page_table_translate(&tables, 0xffff800040001000ull,
-        &translated, &flags) == DUCKOS_X86_PAGE_TABLE_OK);
-    CHECK((flags & DUCKOS_X86_PTE_WRITABLE) == 0u);
-    CHECK(duckos_x86_page_table_protect_4k(&tables, 0xffff800040001000ull,
-        DUCKOS_X86_PTE_USER | DUCKOS_X86_PTE_NO_EXECUTE) == DUCKOS_X86_PAGE_TABLE_OK);
-    uint64_t *pml4 = (uint64_t *)(uintptr_t)(hhdm + tables.root_phys);
-    const uint64_t pml4e = pml4[(0xffff800040001000ull >> 39u) & 0x1ffu];
-    CHECK((pml4e & DUCKOS_X86_PTE_USER) != 0u);
-    uint64_t *pdpt = (uint64_t *)(uintptr_t)(hhdm + (pml4e & DUCKOS_X86_PTE_ADDRESS_MASK));
-    const uint64_t pdpte = pdpt[(0xffff800040001000ull >> 30u) & 0x1ffu];
-    CHECK((pdpte & DUCKOS_X86_PTE_USER) != 0u);
-    uint64_t *pd = (uint64_t *)(uintptr_t)(hhdm + (pdpte & DUCKOS_X86_PTE_ADDRESS_MASK));
-    const uint64_t pde = pd[(0xffff800040001000ull >> 21u) & 0x1ffu];
-    CHECK((pde & DUCKOS_X86_PTE_USER) != 0u);
-    return 1;
+static uint64_t mock_allocate(void *context) {
+    mock_memory *memory = (mock_memory *)context;
+    if (memory->fail_allocation_after != 0u &&
+        memory->allocations >= memory->fail_allocation_after) return 0u;
+    if (memory->next_page >= MOCK_PAGE_COUNT) return 0u;
+    const uint64_t address = MOCK_BASE + (uint64_t)memory->next_page * DUCKOS_X86_64_PAGE_SIZE;
+    ++memory->next_page;
+    ++memory->allocations;
+    return address;
 }
 
-static int test_huge_page_split_and_neighbor_preservation(void) {
-    const duckos_memory_region regions[] = {
-        {0u, sizeof(memory), DUCKOS_MEMORY_USABLE, 0u}
-    };
-    duckos_frame_allocator allocator;
-    duckos_x86_page_table tables;
-    uint64_t translated = 0u;
-    uint64_t flags = 0u;
-    const uint64_t hhdm = (uint64_t)(uintptr_t)memory;
-
-    CHECK(duckos_frame_allocator_init(&allocator, regions, 1u, 0x1000u, hhdm) ==
-        DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(duckos_x86_page_table_init(&tables, &allocator, hhdm) == DUCKOS_X86_PAGE_TABLE_OK);
-    CHECK(duckos_x86_page_table_map_2m(&tables, 0xffff900000200000ull, 0x200000ull,
-        DUCKOS_X86_PTE_WRITABLE | DUCKOS_X86_PTE_NO_EXECUTE) == DUCKOS_X86_PAGE_TABLE_OK);
-    CHECK(duckos_x86_page_table_translate(&tables, 0xffff900000201234ull,
-        &translated, &flags) == DUCKOS_X86_PAGE_TABLE_OK);
-    CHECK(translated == 0x201234ull);
-    CHECK((flags & DUCKOS_X86_PTE_LARGE) != 0u);
-    CHECK(duckos_x86_page_table_protect_4k(&tables, 0xffff900000201000ull,
-        DUCKOS_X86_PTE_NO_EXECUTE) == DUCKOS_X86_PAGE_TABLE_OK);
-    CHECK(duckos_x86_page_table_translate(&tables, 0xffff900000201123ull,
-        &translated, &flags) == DUCKOS_X86_PAGE_TABLE_OK);
-    CHECK(translated == 0x201123ull);
-    CHECK((flags & DUCKOS_X86_PTE_LARGE) == 0u);
-    CHECK((flags & DUCKOS_X86_PTE_WRITABLE) == 0u);
-    CHECK(duckos_x86_page_table_translate(&tables, 0xffff900000202123ull,
-        &translated, &flags) == DUCKOS_X86_PAGE_TABLE_OK);
-    CHECK(translated == 0x202123ull);
-    CHECK((flags & DUCKOS_X86_PTE_WRITABLE) != 0u);
-    return 1;
+static uint64_t *mock_resolve(void *context, uint64_t physical_address) {
+    mock_memory *memory = (mock_memory *)context;
+    if (physical_address < MOCK_BASE ||
+        ((physical_address - MOCK_BASE) % DUCKOS_X86_64_PAGE_SIZE) != 0u) return NULL;
+    const uint64_t index = (physical_address - MOCK_BASE) / DUCKOS_X86_64_PAGE_SIZE;
+    if (index >= memory->next_page) return NULL;
+    return memory->pages[index];
 }
 
-static int test_rejects_noncanonical_and_misaligned_addresses(void) {
-    const duckos_memory_region regions[] = {
-        {0u, sizeof(memory), DUCKOS_MEMORY_USABLE, 0u}
+static void mock_invalidate(void *context, uint64_t virtual_address) {
+    mock_memory *memory = (mock_memory *)context;
+    ++memory->invalidations;
+    memory->last_invalidated = virtual_address;
+}
+
+static void setup(mock_memory *memory, duckos_x86_64_page_table *table) {
+    memset(memory, 0, sizeof(*memory));
+    memory->next_page = 1u;
+    duckos_x86_64_page_table_ops ops = {
+        memory, mock_allocate, mock_resolve, mock_invalidate
     };
-    duckos_frame_allocator allocator;
-    duckos_x86_page_table tables;
-    const uint64_t hhdm = (uint64_t)(uintptr_t)memory;
-    CHECK(duckos_frame_allocator_init(&allocator, regions, 1u, 0x1000u, hhdm) ==
-        DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(duckos_x86_page_table_init(&tables, &allocator, hhdm) == DUCKOS_X86_PAGE_TABLE_OK);
-    CHECK(duckos_x86_page_table_map_4k(&tables, 0x0000800000000000ull, 0x3000u,
-        DUCKOS_X86_PTE_WRITABLE | DUCKOS_X86_PTE_NO_EXECUTE) == DUCKOS_X86_PAGE_TABLE_INVALID_ADDRESS);
-    CHECK(duckos_x86_page_table_map_4k(&tables, 0x4000u, 0x3001u,
-        DUCKOS_X86_PTE_WRITABLE | DUCKOS_X86_PTE_NO_EXECUTE) == DUCKOS_X86_PAGE_TABLE_INVALID_ADDRESS);
-    return 1;
+    assert(duckos_x86_64_page_table_init(table, MOCK_BASE, &ops) ==
+        DUCKOS_X86_64_PAGE_TABLE_OK);
+}
+
+static void test_user_mapping_round_trip_and_unmap(void) {
+    mock_memory memory;
+    duckos_x86_64_page_table table;
+    uint64_t physical = 0u;
+    uint64_t flags = 0u;
+    const uint64_t virtual_address = UINT64_C(0x0000000040203000);
+    const uint64_t physical_address = UINT64_C(0x0000000002400000);
+    const uint64_t permissions = DUCKOS_X86_64_PTE_PRESENT |
+        DUCKOS_X86_64_PTE_WRITABLE | DUCKOS_X86_64_PTE_USER |
+        DUCKOS_X86_64_PTE_NO_EXECUTE;
+
+    setup(&memory, &table);
+    assert(duckos_x86_64_page_map_4k(&table, virtual_address, physical_address, permissions) ==
+        DUCKOS_X86_64_PAGE_TABLE_OK);
+    assert(memory.invalidations == 1u);
+    assert(memory.last_invalidated == virtual_address);
+    assert(duckos_x86_64_page_translate(&table, virtual_address + 0x237u, &physical, &flags) ==
+        DUCKOS_X86_64_PAGE_TABLE_OK);
+    assert(physical == physical_address + 0x237u);
+    assert(flags == permissions);
+    assert(duckos_x86_64_page_map_4k(&table, virtual_address, physical_address, permissions) ==
+        DUCKOS_X86_64_PAGE_TABLE_ALREADY_MAPPED);
+    assert(duckos_x86_64_page_unmap_4k(&table, virtual_address) ==
+        DUCKOS_X86_64_PAGE_TABLE_OK);
+    assert(memory.invalidations == 2u);
+    assert(duckos_x86_64_page_translate(&table, virtual_address, &physical, NULL) ==
+        DUCKOS_X86_64_PAGE_TABLE_NOT_MAPPED);
+    assert(duckos_x86_64_page_unmap_4k(&table, virtual_address) ==
+        DUCKOS_X86_64_PAGE_TABLE_NOT_MAPPED);
+}
+
+static void test_kernel_mapping_and_user_boundary(void) {
+    mock_memory memory;
+    duckos_x86_64_page_table table;
+    uint64_t physical = 0u;
+    const uint64_t kernel_address = UINT64_C(0xffff800000001000);
+    const uint64_t permissions = DUCKOS_X86_64_PTE_PRESENT |
+        DUCKOS_X86_64_PTE_NO_EXECUTE | DUCKOS_X86_64_PTE_WRITABLE;
+
+    setup(&memory, &table);
+    assert(duckos_x86_64_page_map_4k(&table, kernel_address, 0x300000u, permissions) ==
+        DUCKOS_X86_64_PAGE_TABLE_OK);
+    assert(duckos_x86_64_page_translate(&table, kernel_address, &physical, NULL) ==
+        DUCKOS_X86_64_PAGE_TABLE_OK);
+    assert(physical == 0x300000u);
+    assert(duckos_x86_64_page_map_4k(&table, kernel_address + 0x1000u, 0x301000u,
+        permissions | DUCKOS_X86_64_PTE_USER) ==
+        DUCKOS_X86_64_PAGE_TABLE_USER_RANGE_VIOLATION);
+}
+
+static void test_fail_closed_validation(void) {
+    mock_memory memory;
+    duckos_x86_64_page_table table;
+    setup(&memory, &table);
+
+    assert(duckos_x86_64_page_map_4k(&table, UINT64_C(0x0000800000000000), 0x200000u,
+        DUCKOS_X86_64_PTE_PRESENT | DUCKOS_X86_64_PTE_NO_EXECUTE) ==
+        DUCKOS_X86_64_PAGE_TABLE_NON_CANONICAL_ADDRESS);
+    assert(duckos_x86_64_page_map_4k(&table, 0x400001u, 0x200000u,
+        DUCKOS_X86_64_PTE_PRESENT | DUCKOS_X86_64_PTE_NO_EXECUTE) ==
+        DUCKOS_X86_64_PAGE_TABLE_MISALIGNED_ADDRESS);
+    assert(duckos_x86_64_page_map_4k(&table, 0x400000u, 0x200000u,
+        DUCKOS_X86_64_PTE_PRESENT | DUCKOS_X86_64_PTE_WRITABLE) ==
+        DUCKOS_X86_64_PAGE_TABLE_WRITE_EXECUTE);
+    assert(duckos_x86_64_page_map_4k(&table, 0x400000u, 0x200000u,
+        DUCKOS_X86_64_PTE_PRESENT | DUCKOS_X86_64_PTE_HUGE | DUCKOS_X86_64_PTE_NO_EXECUTE) ==
+        DUCKOS_X86_64_PAGE_TABLE_INVALID_FLAGS);
+    assert(duckos_x86_64_page_map_4k(&table, 0x400000u, 0x200000u,
+        DUCKOS_X86_64_PTE_PRESENT | DUCKOS_X86_64_PTE_NO_EXECUTE | (UINT64_C(1) << 60)) ==
+        DUCKOS_X86_64_PAGE_TABLE_INVALID_FLAGS);
+    assert(duckos_x86_64_page_map_4k(&table, 0x400000u, 0x10000000000000u,
+        DUCKOS_X86_64_PTE_PRESENT | DUCKOS_X86_64_PTE_NO_EXECUTE) ==
+        DUCKOS_X86_64_PAGE_TABLE_INVALID_PHYSICAL_ADDRESS);
+    assert(duckos_x86_64_address_is_canonical(UINT64_C(0xffff800000000000)));
+    assert(!duckos_x86_64_address_is_canonical(UINT64_C(0x0000800000000000)));
+}
+
+static void test_allocation_failure_is_reported(void) {
+    mock_memory memory;
+    duckos_x86_64_page_table table;
+    setup(&memory, &table);
+    memory.fail_allocation_after = 1u;
+    assert(duckos_x86_64_page_map_4k(&table, 0x400000u, 0x200000u,
+        DUCKOS_X86_64_PTE_PRESENT | DUCKOS_X86_64_PTE_NO_EXECUTE) ==
+        DUCKOS_X86_64_PAGE_TABLE_NO_MEMORY);
 }
 
 int main(void) {
-    if (!test_four_level_mapping_and_permissions() ||
-        !test_huge_page_split_and_neighbor_preservation() ||
-        !test_rejects_noncanonical_and_misaligned_addresses()) return 1;
+    test_user_mapping_round_trip_and_unmap();
+    test_kernel_mapping_and_user_boundary();
+    test_fail_closed_validation();
+    test_allocation_failure_is_reported();
     puts("DuckOS x86_64 page-table tests passed");
     return 0;
 }
