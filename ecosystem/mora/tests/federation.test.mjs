@@ -10,6 +10,7 @@ const registry = JSON.parse(await readFile(new URL("federation/mora-workbenches.
 const federation = JSON.parse(await readFile(new URL("federation/repositories.v1.json", root), "utf8"));
 const release = JSON.parse(await readFile(new URL("federation/release-edition.v1.json", root), "utf8"));
 const appRegistry = JSON.parse(await readFile(new URL("mora/apps.json", root), "utf8"));
+const nativeLauncher = await readFile(new URL("mora/native/main.cpp", root), "utf8");
 
 const ids = ["reaper-workbench", "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"];
 const repoIds = ["pytyliki", "reaper", "oplague", "ventusample"];
@@ -21,7 +22,7 @@ test("Mora launcher exposes every pinned ecosystem workbench", () => {
   assert.equal(registry.policy.auto_execute, false);
   assert.deepEqual(registry.workbenches.map((entry) => entry.id), ids);
   assert.equal(appRegistry.schema_version, "1.4.0");
-  assert.deepEqual(appRegistry.ecosystem_workbenches.map((entry) => entry.id), ids);
+  assert.deepEqual(appRegistry.ecosystem_workbenches.map((entry) => entry.id), [...ids, "kaskad-k3-workbench"]);
   assert.ok(appRegistry.ecosystem_workbenches.every((entry) => entry.auto_execute === false));
   for (const entry of registry.workbenches) {
     assert.ok(html.includes('data-app="' + entry.id + '"'), entry.id + " has no desktop launcher");
@@ -32,6 +33,31 @@ test("Mora launcher exposes every pinned ecosystem workbench", () => {
     assert.ok(entry.license);
     assert.ok(entry.build && entry.test);
   }
+});
+
+test("Kaskad K3 is a native confirmed Mora calculator backed by the pinned CLI", () => {
+  const k3 = appRegistry.ecosystem_workbenches.find((entry) => entry.id === "kaskad-k3-workbench");
+  assert.ok(k3, "Kaskad K3 must be present in the native application catalogue");
+  assert.equal(k3.project, "pytyliki");
+  assert.equal(k3.executable, "release/bin/pytyliki-k3");
+  assert.equal(k3.interface, "pytyliki.k3.result.v1");
+  assert.equal(k3.license, "Apache-2.0");
+  assert.ok(k3.runtime_boundary.includes("signed-int64"));
+  assert.equal(k3.external_launch, "native_allowlisted_user_confirmed");
+  assert.equal(k3.auto_execute, false);
+  assert.equal(k3.panel, "mora/app.js#kaskad-k3-workbench");
+  assert.ok(app.includes('"kaskad-k3-workbench": { name:'));
+  assert.ok(app.includes('case "kaskad-k3-workbench":'));
+  assert.equal(appRegistry.integration.external_launch, "native_allowlisted_user_confirmed");
+  assert.ok(html.includes('data-app="kaskad-k3-workbench"'));
+  assert.ok(appRegistry.integration.execution_rule.includes("without a shell"));
+  assert.ok(nativeLauncher.includes('"kaskad-k3-workbench"'));
+  assert.ok(nativeLauncher.includes("pytyliki.k3.result.v1"));
+  assert.ok(nativeLauncher.includes("process.setArguments(arguments)"));
+  assert.ok(nativeLauncher.includes("waitForFinished(3000)"));
+  assert.ok(release.desktop.native_host_launcher === "qt-hard-coded-allowlist");
+  assert.equal(release.desktop.native_host_launch_requires_user_confirmation, true);
+  assert.equal(release.desktop.native_host_launch_auto_execute, false);
 });
 
 test("federation pins exactly the four active user-space repositories", () => {
@@ -54,5 +80,5 @@ test("release metadata declares firmware and application boundaries honestly", (
   assert.equal(release.desktop.external_process_launch, false);
   assert.equal(release.projects.length, 4);
   assert.equal(release.release_policy.artificial_size_padding, false);
-  assert.ok(serviceWorker.includes("mora-shell-v9-ecosystem"));
+  assert.ok(serviceWorker.includes("mora-shell-v10-k3-workbench"));
 });

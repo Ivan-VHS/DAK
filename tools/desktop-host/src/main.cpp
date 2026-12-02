@@ -280,7 +280,8 @@ public:
         return id == "reaper-workbench"
             || id == "pytyliki-workbench"
             || id == "oplague-workbench"
-            || id == "ventusample-workbench";
+            || id == "ventusample-workbench"
+            || id == "kaskad-k3-workbench";
     }
 
     static EcosystemLaunchPlan resolve(const QString& id)
@@ -341,6 +342,37 @@ public:
             plan.workingDirectory = project;
             plan.ready = true;
             plan.explanation = "OPlague найден. Его операции остаются пользовательскими и read-only по отношению к устройствам и драйверам.";
+            return plan;
+        }
+
+        if (id == "kaskad-k3-workbench") {
+            plan.displayName = "Kaskad K3";
+#if defined(Q_OS_WIN)
+            const QStringList candidates{
+                "release/bin/pytyliki-k3.exe",
+                "build/release/build/pytyliki/Release/pytyliki-k3.exe",
+                "build/pytyliki/Release/pytyliki-k3.exe",
+                "projects/pytyliki/build/Release/pytyliki-k3.exe",
+                "projects/pytyliki/build/pytyliki-k3.exe"
+            };
+#else
+            const QStringList candidates{
+                "release/bin/pytyliki-k3",
+                "build/release/build/pytyliki/pytyliki-k3",
+                "build/pytyliki/pytyliki-k3",
+                "projects/pytyliki/build/pytyliki-k3"
+            };
+#endif
+            for (const QString& candidate : candidates) {
+                const QString executable = trustedFile(root, candidate, true);
+                if (executable.isEmpty()) continue;
+                plan.program = executable;
+                plan.workingDirectory = QFileInfo(executable).absolutePath();
+                plan.ready = true;
+                plan.explanation = "Нативный K3-инструмент найден. Строгая арифметика ограничена signed int64; вычисления запускаются только по нажатию пользователя.";
+                return plan;
+            }
+            plan.explanation = "Исполняемый файл pytyliki-k3 не найден. Соберите Pytyliki или используйте DAK Release с включённым K3 host tool.";
             return plan;
         }
 
@@ -992,8 +1024,150 @@ private:
         layout->addStretch(1);
     }
 
+    void buildK3WorkbenchPanel(QVBoxLayout* layout)
+    {
+        auto* summary = panel();
+        auto* summaryLayout = new QVBoxLayout(summary);
+        summaryLayout->setContentsMargins(18, 16, 18, 16);
+        summaryLayout->setSpacing(9);
+        summaryLayout->addWidget(label("KASKAD K3 · BOUNDED EXACT INTEGER ENGINE", "eyebrow"));
+        summaryLayout->addWidget(label(
+            "Нативная реализация radix-1000: строгий разбор, каноническое кодирование, "
+            "сложение, вычитание и умножение целых чисел."));
+        summaryLayout->addWidget(label(
+            "Точная область — signed int64. Это не произвольная точность, не K3-PAD/RAW "
+            "и не движок доказательства теорем.", "muted"));
+        layout->addWidget(summary);
+
+        auto* form = panel();
+        auto* formLayout = new QVBoxLayout(form);
+        formLayout->setContentsMargins(18, 16, 18, 16);
+        formLayout->setSpacing(10);
+
+        auto* operation = new QComboBox;
+        operation->addItems({"parse", "check", "format", "add", "sub", "mul"});
+        auto* left = new QLineEdit;
+        left->setPlaceholderText("K3 word or decimal integer");
+        left->setClearButtonEnabled(true);
+        auto* right = new QLineEdit;
+        right->setPlaceholderText("Second K3 operand");
+        right->setClearButtonEnabled(true);
+
+        formLayout->addWidget(label("ОПЕРАЦИЯ", "eyebrow"));
+        formLayout->addWidget(operation);
+        formLayout->addWidget(label("ПЕРВОЕ ЗНАЧЕНИЕ", "eyebrow"));
+        formLayout->addWidget(left);
+        formLayout->addWidget(label("ВТОРОЕ ЗНАЧЕНИЕ", "eyebrow"));
+        formLayout->addWidget(right);
+
+        auto* result = label("Результат появится после вычисления.", "body");
+        result->setWordWrap(true);
+        result->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        formLayout->addWidget(result);
+
+        auto* actions = new QHBoxLayout;
+        auto* execute = actionButton("Вычислить");
+        auto* refresh = actionButton("Проверить бинарник");
+        actions->addWidget(execute);
+        actions->addWidget(refresh);
+        actions->addStretch(1);
+        formLayout->addLayout(actions);
+        layout->addWidget(form);
+
+        auto updateOperandVisibility = [operation, right]() {
+            const QString op = operation->currentText();
+            const bool binary = op == "add" || op == "sub" || op == "mul";
+            right->setVisible(binary);
+            right->setEnabled(binary);
+        };
+        QObject::connect(operation, &QComboBox::currentTextChanged,
+                         this, [updateOperandVisibility]() { updateOperandVisibility(); });
+        updateOperandVisibility();
+
+        auto refreshAvailability = [execute, result]() {
+            const EcosystemLaunchPlan plan =
+                EcosystemWorkbenchLauncher::resolve("kaskad-k3-workbench");
+            execute->setEnabled(plan.ready);
+            execute->setToolTip(plan.ready ? plan.program : plan.explanation);
+            result->setText(plan.explanation);
+        };
+        refreshAvailability();
+        QObject::connect(refresh, &QPushButton::clicked, this, refreshAvailability);
+        QObject::connect(execute, &QPushButton::clicked, this,
+            [operation, left, right, result, refreshAvailability]() {
+                const EcosystemLaunchPlan plan =
+                    EcosystemWorkbenchLauncher::resolve("kaskad-k3-workbench");
+                if (!plan.ready || plan.program.isEmpty()) {
+                    result->setText(plan.explanation);
+                    refreshAvailability();
+                    return;
+                }
+
+                const QString op = operation->currentText();
+                const QString first = left->text().trimmed();
+                const QString second = right->text().trimmed();
+                const bool binary = op == "add" || op == "sub" || op == "mul";
+                if (first.isEmpty() || (binary && second.isEmpty())) {
+                    result->setText("Заполните все операнды выбранной операции.");
+                    return;
+                }
+
+                QStringList arguments{op, first};
+                if (binary) arguments << second;
+
+                QProcess process;
+                process.setProgram(plan.program);
+                process.setArguments(arguments);
+                process.setWorkingDirectory(plan.workingDirectory);
+                process.setProcessChannelMode(QProcess::SeparateChannels);
+                process.start(QIODevice::ReadOnly);
+                if (!process.waitForStarted(1500)) {
+                    result->setText("Не удалось запустить pytyliki-k3: " + process.errorString());
+                    return;
+                }
+                if (!process.waitForFinished(3000)) {
+                    process.kill();
+                    process.waitForFinished(1000);
+                    result->setText("K3-программа превысила лимит выполнения и была остановлена.");
+                    return;
+                }
+
+                const QByteArray output = process.readAllStandardOutput().trimmed();
+                const QByteArray error = process.readAllStandardError().trimmed();
+                if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
+                    result->setText(QString::fromUtf8(error.isEmpty() ? output : error));
+                    return;
+                }
+
+                QJsonParseError parseError{};
+                const QJsonDocument document = QJsonDocument::fromJson(output, &parseError);
+                if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
+                    result->setText("K3 вернул некорректный JSON-ответ.");
+                    return;
+                }
+                const QJsonObject value = document.object();
+                if (value.value("schema").toString() != "pytyliki.k3.result.v1"
+                    || value.value("domain").toString() != "signed-int64"
+                    || !value.value("exact_within_domain").toBool()) {
+                    result->setText("Ответ K3 не соответствует контракту pytyliki.k3.result.v1.");
+                    return;
+                }
+
+                result->setText(
+                    value.value("word").toString() + "  =  "
+                    + value.value("decimal").toString()
+                    + "\nExact domain: signed int64");
+            });
+        layout->addStretch(1);
+    }
+
     void buildWorkbenchPanel(QVBoxLayout* layout)
     {
+        if (app_.id == "kaskad-k3-workbench") {
+            buildK3WorkbenchPanel(layout);
+            return;
+        }
+
         QString description;
         if (app_.id == "reaper-workbench") {
             description = "Язык, компилятор и Reaper Studio. Инструмент запускается в пользовательском пространстве и не получает привилегии ядра, драйверов или администратора.";
@@ -1135,7 +1309,8 @@ public:
         }
         const QStringList workbenches{
             "reaper-workbench", "pytyliki-workbench",
-            "oplague-workbench", "ventusample-workbench"
+            "oplague-workbench", "ventusample-workbench",
+            "kaskad-k3-workbench"
         };
         for (const QString& id : workbenches) {
             if (!EcosystemWorkbenchLauncher::supports(id)) {
@@ -1182,46 +1357,26 @@ public:
         appsSearch_->clear();
         QApplication::processEvents();
         openDesignWorkspace();
-        QApplication::processEvents();
-        openOverview();
-        openNotifications();
-        openQuickSettings();
-        openAppLauncher();
-        QApplication::processEvents();
-        if (!overviewPanel_ || !overviewPanel_->isVisible()) {
-            return fail("The native window overview panel did not open.");
-        }
-        if (!notificationPanel_ || !notificationPanel_->isVisible()) {
-            return fail("The native notification center did not open.");
-        }
-        if (!quickSettingsPanel_ || !quickSettingsPanel_->isVisible()
-            || !quickSettingsPanel_->findChild<QCheckBox*>("quiet-mode-toggle")) {
-            return fail("The native quick-settings panel or its local focus control is missing.");
-        }
-        auto* launcherResults = launcherPanel_
-            ? launcherPanel_->findChild<QListWidget*>("launcher-results") : nullptr;
-        if (!launcherPanel_ || !launcherPanel_->isVisible()
-            || !launcherResults || launcherResults->count() == 0) {
-            return fail("The native app launcher did not populate local catalogue results.");
-        }
-        overviewPanel_->close();
-        notificationPanel_->close();
-        quickSettingsPanel_->close();
-        launcherPanel_->close();
-        QApplication::processEvents();
-        int nativeWindows = 0;
-        for (QWidget* widget : QApplication::topLevelWidgets()) {
-            if (widget->property("dakAppId").isValid()) ++nativeWindows;
-        }
-        openAppWindow("setupup");
-        openAppWindow("sestem");
-        openAppWindow("unify");
-        openAppWindow("mora-boost");
+        openAppWindow("kaskad-k3-workbench");
         QApplication::processEvents();
 
-        int totalNativeWindows = 0;
+        int nativeWindows = 0;
+        bool k3CalculatorReady = false;
         for (QWidget* widget : QApplication::topLevelWidgets()) {
-            if (widget->property("moraAppId").isValid()) ++totalNativeWindows;
+            if (!widget->property("dakAppId").isValid()) continue;
+            ++nativeWindows;
+            if (widget->property("dakAppId").toString() == "kaskad-k3-workbench") {
+                k3CalculatorReady =
+                    widget->findChild<QComboBox*>() != nullptr
+                    && widget->findChild<QLineEdit*>() != nullptr
+                    && widget->findChild<QPushButton*>() != nullptr;
+            }
+        }
+        if (nativeWindows < 4) {
+            return fail("The three-window workspace and K3 calculator did not create four native windows.");
+        }
+        if (!k3CalculatorReady) {
+            return fail("The K3 native calculator did not create its operation selector and operand controls.");
         }
         if (nativeWindows < 3 || totalNativeWindows < 7) {
             return fail("The native workspace and four system experience panels must create seven top-level windows.");

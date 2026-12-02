@@ -73,6 +73,13 @@ class RepositoryFederationTests(unittest.TestCase):
         with self.assertRaises(FederationError):
             parse_gitmodules('[remote "origin"]\n\turl = https://example.invalid\n')
 
+    def test_pytyliki_k3_is_registered_as_a_bounded_host_tool(self):
+        pytyliki = next(x for x in self.manifest["repositories"] if x["id"] == "pytyliki")
+        self.assertEqual(pytyliki["integration_status"], "host-tool-package")
+        self.assertIn("Kaskad K3 standalone CLI", pytyliki["integration_mode"])
+        self.assertFalse(pytyliki["auto_execute"])
+        self.assertIn("signed int64", pytyliki["responsibility"])
+
     def test_reaper_is_registered_as_a_native_user_space_workbench(self):
         reaper = next(x for x in self.manifest["repositories"] if x["id"] == "reaper")
         self.assertEqual(reaper["integration_status"], "native-workbench")

@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v10-dak";
+const CACHE = "mora-shell-v10-k3-workbench";
 const ASSETS = [
   "./",
   "./index.html",

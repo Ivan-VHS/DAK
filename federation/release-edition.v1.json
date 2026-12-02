@@ -21,26 +21,40 @@
     "launchers": [
       "scripts/run-mora.sh",
       "scripts/run-mora.ps1"
-    ]
+    ],
+    "native_host_launcher": "qt-hard-coded-allowlist",
+    "native_host_launch_requires_user_confirmation": true,
+    "native_host_launch_auto_execute": false
   },
   "projects": [
     {
       "id": "reaper",
       "repository": "Ivan-VHS/Reaper",
       "path": "projects/reaper",
-      "commit": "95605b454ecef6c01da6ef24dd8671b45798306a",
+      "commit": "e83f55760be63c216300b03c4eacdb8aba195cf8",
       "license": "Apache-2.0",
-      "build": "CMake / C17 native CLI and FFI",
+      "build": "CMake / C17 native CLI and FFI; Windows Release assertions and byte-exact host tests",
       "scope": "user-space language and toolchain"
     },
     {
       "id": "pytyliki",
       "repository": "Ivan-VHS/Pytyliki",
       "path": "projects/pytyliki",
-      "commit": "455e1c9d397b6dd308a9ce68aa194e686fa4fa1a",
+      "commit": "fb7c0922da7aa29283940e8295ece40e95ce5033",
       "license": "MIT",
-      "build": "CMake / C11 native CLI and FFI",
-      "scope": "user-space compute tools and host inspection"
+      "build": "CMake / C11 native CLI and FFI; bounded Kaskad K3 CLI",
+      "scope": "user-space compute tools and host inspection; standalone radix-1000 integer arithmetic (signed int64, host user space)",
+      "artifacts": [
+        {
+          "id": "kaskad-k3",
+          "executable": "release/bin/pytyliki-k3",
+          "interface": "pytyliki.k3.result.v1",
+          "runtime": "host-user-space-cli",
+          "exact_domain": "signed-int64",
+          "license": "Apache-2.0",
+          "license_notice": "projects/pytyliki/licenses/Kaskad-APACHE-2.0.txt"
+        }
+      ]
     },
     {
       "id": "oplague",
