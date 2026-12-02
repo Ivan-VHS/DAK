@@ -1,5 +1,6 @@
 {
   "schema":"ivan-vhs.migration-package.v1",
+  "trigger":"[MIGRATE]",
   "package_id":"kaskad-k3pd-proof-reference-2026-12",
   "version":"1.0.0",
   "source":{
