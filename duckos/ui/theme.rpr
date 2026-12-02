@@ -1,5 +1,5 @@
-# DuckOS Black / White / Yellow design tokens.
-# 65% black, 25% white, 10% duck yellow.
+# DuckOS single-palette design contract.
+# 65% black, 25% white and 10% yellow.
 
 export craft palette_ratios() {
     yield [65, 25, 10]

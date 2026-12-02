@@ -112,15 +112,10 @@ test("PE inspection recognises a 64-bit image without attempting to launch it", 
 });
 
 
-test("theme settings support five palettes and migrate old preferences", () => {
+test("all legacy appearance settings normalize to the single DuckOS palette", () => {
   const defaults = createDefaultPreferences();
-  assert.equal(defaults.appearance.theme, "solar");
-
-  for (const theme of ["solar", "amber", "arctic", "amethyst", "jade"]) {
-    assert.equal(normalizePreferences({ appearance: { theme } }).appearance.theme, theme);
+  assert.equal(defaults.appearance.theme, "duck");
+  for (const theme of ["amber", "dark", "light", "system", "custom", null]) {
+    assert.equal(normalizePreferences({ appearance: { theme } }).appearance.theme, "duck");
   }
-
-  assert.equal(normalizePreferences({ appearance: { theme: "dark" } }).appearance.theme, "amethyst");
-  assert.equal(normalizePreferences({ appearance: { theme: "light" } }).appearance.theme, "arctic");
-  assert.equal(normalizePreferences({ appearance: { theme: "system" } }).appearance.theme, "solar");
 });

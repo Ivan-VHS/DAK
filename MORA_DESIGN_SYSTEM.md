@@ -7,27 +7,33 @@ Mora is the shared desktop identity for the Ivan-VHS application family. The she
 
 ## Visual direction
 
-The default desktop palette is **Obsidian Solar**: near-black graphite, clean white and a focused solar-yellow action accent. All five presets stay inside the same black, white, neutral-grey and yellow family. They vary luminance, surface depth and yellow intensity rather than introducing unrelated cyan, green, purple, red or brown hues. Depth comes from light, shadow and edge contrast; task content stays more prominent than decoration.
+Mora uses one fixed DuckOS palette: black structural surfaces, white content and duck yellow for selection, focus and primary action. The desktop keeps a deep, near-black radial workspace with a restrained vertical fold rhythm; folds use tonal black, graphite, white highlights and yellow edge light. The palette is not user-switchable and the shell does not retain alternate Amber, Dark or Light modes.
+
+The target composition is approximately 65% black, 25% white/graphite and 10% yellow. These are visual balance targets, not a requirement to recolor imported media or user content. Application identities share the same yellow accent; application meaning comes from names, glyphs and labels rather than a rainbow of per-app colors.
 
 The standard workspace remains visually stable at the centre. Secondary content and controls are arranged symmetrically around it; decorative treatment never obscures task content.
 
 ## Semantic palettes
 
-`mora/theme.json` is the canonical source for five complete semantic palettes. Users can change the active palette in **Control → Цветовая палитра**; the choice is applied immediately and persisted in the local preference profile. The compact palette control in the status bar cycles through the same five presets.
-
-| Palette | Core colors | Visual role |
+| Token | Value | Role |
 |---|---|---|
-| **Obsidian Solar** | Graphite black · clean white · solar yellow | High-contrast default workspace |
-| **Graphite Gold** | Charcoal · cool white · golden yellow | Dense dark workspace with a restrained gold accent |
-| **Ivory Signal** | Soft ivory · charcoal · ochre yellow | Bright workspace with dark, readable controls |
-| **Carbon Signal** | Deep black · silver white · lemon yellow | Maximum-dark creative workspace |
-| **Slate Signal** | Slate graphite · cool white · muted yellow | Neutral low-glare workspace |
+| Page | `#080808` | Desktop background |
+| Surface | `#151515` | Primary panel |
+| Elevated | `#242424` | Secondary panel |
+| Text | `#FFFFFF` | Main copy |
+| Secondary | `#E5E5E5` | Supporting copy |
+| Muted | `#A6A6A6` | Quiet metadata |
+| Brand | `#FFD400` | Primary action and selection |
+| Brand hover / focus | `#FFE45C` | Hover and keyboard focus |
+| Brand text | `#080808` | Text on yellow |
+| Secondary accent | `#FFD400` | Shared application accent |
+| Border | `#3A3A3A` | Structural edge |
+| Selection | `#3A3100` | Selected surface |
+| Alert | `#FFD400` | Alert marker, accompanied by text and an icon |
 
-Each palette defines the same roles: page, surface, elevated surface, primary/secondary/muted text, brand and hover colors, on-brand text, secondary accent and its foreground, border, selection, danger and on-danger foreground. Components must consume semantic roles rather than hard-coded palette colors.
+Normal text and controls target WCAG AA contrast (4.5:1); primary body copy targets 7:1 where practical. Meaning is never communicated through hue alone: alert, warning and critical states retain explicit labels, icons and text.
 
-Normal text and controls target WCAG AA contrast (4.5:1); primary body copy targets 7:1 or higher. The automated design-system contract checks every palette's text, secondary text, muted text, main action, secondary action and danger contrast. Meaning is never communicated through hue alone. Status and destructive states also use labels, icons and explicit confirmation; yellow remains the only chromatic accent.
-
-Saved identifiers remain stable: `dark` maps to **Carbon Signal** (`amethyst`), `light` maps to **Ivory Signal** (`arctic`), and the former `amber` identifier now selects **Graphite Gold**. The previous non-neutral palette colors are intentionally retired.
+`mora/theme.json` is the canonical, versioned token source. It contains exactly one palette, `duck`. Saved legacy theme preferences are normalized to this profile; the shell has no theme-cycling control.
 
 ## Composition and geometry
 

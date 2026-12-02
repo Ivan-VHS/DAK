@@ -108,65 +108,42 @@ function contrastRatio(foreground, background) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
-test("Mora design system exposes five accessible selectable palettes", () => {
-  const paletteIds = ["solar", "amber", "arctic", "amethyst", "jade"];
+test("Mora exposes one accessible black, white and yellow DuckOS palette", () => {
   assert.equal(theme.schema, "mora.theme.v1");
-  assert.equal(theme.version, 3);
-  assert.equal(theme.defaultPalette, "solar");
-  assert.deepEqual(Object.keys(theme.palettes), paletteIds);
-  assert.equal(theme.palettes.solar.page, "#080A0D");
-  assert.equal(theme.palettes.solar.text, "#F6F7F8");
-  assert.equal(theme.palettes.solar.brand, "#F2C94C");
-  assert.equal(theme.palettes.amber.page, "#101113");
-  assert.equal(theme.palettes.amber.brand, "#E7B93E");
-  assert.equal(theme.palettes.arctic.page, "#F7F7F4");
-  assert.equal(theme.palettes.arctic.brand, "#8A6500");
-  assert.equal(theme.palettes.amethyst.brand, "#FFD400");
-  assert.equal(theme.palettes.jade.brand, "#D8AD33");
-
-  function isNeutralOrYellow(hex) {
-    const [red, green, blue] = hex.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16));
-    const channels = [red, green, blue];
-    const neutral = Math.max(...channels) - Math.min(...channels) <= 24;
-    const yellow = red >= green && green >= blue && red - green <= 120 && green - blue >= 30;
-    return neutral || yellow;
-  }
-
-  for (const palette of Object.values(theme.palettes)) {
-    for (const value of Object.values(palette)) {
-      if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) {
-        assert.ok(isNeutralOrYellow(value), palette.label + " contains a color outside the black-white-yellow family");
-      }
-    }
-  }
-  assert.ok(!JSON.stringify(theme.palettes).includes("#006A93"));
-  assert.ok(!JSON.stringify(theme.palettes).includes("#B49AF7"));
-  assert.ok(!JSON.stringify(theme.palettes).includes("#7FC49A"));
-
-  for (const palette of Object.values(theme.palettes)) {
-    assert.ok(contrastRatio(palette.text, palette.page) >= 7, palette.label + " body text");
-    assert.ok(contrastRatio(palette.secondary, palette.surface) >= 4.5, palette.label + " secondary text");
-    assert.ok(contrastRatio(palette.muted, palette.surface) >= 4.5, palette.label + " muted text");
-    assert.ok(contrastRatio(palette.onBrand, palette.brand) >= 4.5, palette.label + " primary control");
-    assert.ok(contrastRatio(palette.brand, palette.page) >= 4.5, palette.label + " accent");
-    assert.ok(contrastRatio(palette.onSecondaryAccent, palette.secondaryAccent) >= 4.5, palette.label + " secondary control");
-    assert.ok(contrastRatio(palette.onDanger, palette.danger) >= 4.5, palette.label + " destructive control");
-  }
-
+  assert.equal(theme.defaultPalette, "duck");
+  assert.deepEqual(Object.keys(theme.palettes), ["duck"]);
+  const palette = theme.palettes.duck;
+  assert.equal(palette.page, "#080808");
+  assert.equal(palette.surface, "#151515");
+  assert.equal(palette.text, "#FFFFFF");
+  assert.equal(palette.brand, "#FFD400");
+  assert.equal(palette.danger, "#FFD400");
+  assert.ok(contrastRatio(palette.text, palette.page) >= 7);
+  assert.ok(contrastRatio(palette.onBrand, palette.brand) >= 4.5);
+  assert.ok(contrastRatio(palette.onSecondaryAccent, palette.secondaryAccent) >= 4.5);
   assert.equal(manifest.name, "Mora — DuckOS Desktop");
-  assert.equal(manifest.theme_color, "#080A0D");
-  assert.equal(manifest.background_color, "#080A0D");
-  assert.ok(html.includes('data-theme="solar"'));
+  assert.equal(manifest.theme_color, "#FFD400");
+  assert.equal(manifest.background_color, "#080808");
   assert.ok(html.includes('id="mora-folds"'));
   assert.ok(html.includes('id="mora-fold-pattern"'));
-  assert.ok(css.includes(':root[data-theme="amber"]'));
-  assert.ok(css.includes("repeating-linear-gradient(90deg"));
-  assert.ok(css.includes("Mora Amber — final visual pass"));
-  assert.ok(css.includes(".app-grid::before"));
-  assert.ok(css.includes(".dock-wrap::before"));
-  assert.ok(css.includes("#526347"));
-  assert.ok(js.includes('const nextTheme = { amber: "dark", dark: "light", light: "amber" }'));
-  assert.ok(serviceWorker.includes("mora-shell-v5-personal"));
+  assert.ok(html.includes('Единая палитра DuckOS'));
+  assert.ok(css.includes(':root[data-theme="duck"]'));
+  assert.ok(!/data-theme="(amber|dark|light)"/.test(css));
+  assert.ok(css.includes("#FFD400"));
+  assert.ok(css.includes(".app-grid {"));
+  assert.ok(css.includes(".app-tile {"));
+  assert.ok(css.includes(".dock-wrap {"));
+  const allowedColors = new Set([
+    "#080808", "#151515", "#242424", "#3A3A3A", "#3A3100",
+    "#A6A6A6", "#E5E5E5", "#FFFFFF", "#FFD400", "#FFE45C"
+  ].map((color) => color.toLowerCase()));
+  const cssColors = [...css.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
+  assert.ok(cssColors.every((color) => allowedColors.has(color)), "CSS uses only Duck palette colors");
+  assert.ok(js.includes('document.documentElement.dataset.theme = "duck"'));
+  assert.ok(!js.includes("nextTheme"));
+  assert.ok(!html.includes('data-action="toggle-theme"'));
+  assert.ok(serviceWorker.includes("mora-shell-v6-duck-palette"));
+  assert.ok(serviceWorker.includes("./commons-catalog.js"));
   assert.ok(serviceWorker.includes("./core.js"));
   assert.ok(serviceWorker.includes("self.location.origin"));
 });
