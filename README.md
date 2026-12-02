@@ -52,14 +52,24 @@ Python 3.10 or newer is required for the local launcher. Place the four applicat
 
 | Application | Existing entry point | Availability requirement |
 |---|---|---|
-| Reaper Studio | reaper_desktop.py | Reaper checkout and Python/Tk desktop dependencies |
-| OPlague | oplague_app.py | OPlague checkout and Python/Tk desktop dependencies |
-| VentuSample | CMake target VentuSample | Built Qt 6 Widgets desktop target |
-| Pytyliki | pytyliki-gui.exe | Built Windows GUI target |
+| Intent UI and approvals | Limited allowlisted local actions with review | privileged action broker, audit and rollback |
+| Local models and AI-native scheduling | Not connected | local inference runtime, NPU discovery and kernel scheduler |
+| Immutable atomic updates | Local settings snapshot only | signed images, A/B slots, boot verification and recovery |
+| Sandboxing and zero trust | Preferences only | per-process isolation, capability checks and device broker |
+| Provenance | SHA-256 only | C2PA parsing, signer trust and signature validation |
+| Adaptive workspace | Responsive browser layout, reduced motion | native compositor, display migration and XR runtime |
+| Multimodal input | Keyboard, pointer and touch | speech, gesture and accessibility services |
+| Windows/Linux compatibility | PE32/PE32+ header, section and import inspection; prefix scaffolding and CLI diagnostics | native executable loader, Win32/NT APIs, graphics/audio translation and launcher integration |
+| Declarative configuration | Versioned shell preference object | system-wide desired-state and package manager |
+| Energy awareness | UI profile preference | CPU/GPU/NPU scheduler, thermal policy and VRR |
 
 A card is not marked ready merely because a repository is listed. Mora checks the local checkout and expected executable target. Unbuilt targets remain disabled with an explanatory status.
 
-## Shared design and maturity
+## Windows application compatibility
+
+DuckOS now includes a read-only PE32/PE32+ inspection engine, isolated prefix scaffolding and dry-run launch diagnostics. This is the first compatibility layer, not yet a Wine replacement; native Windows process execution remains blocked until the NT/Win32 runtime and graphics/audio backends exist. See [Windows compatibility](docs/WINDOWS_COMPATIBILITY.md) for commands, scope and the 66-point implementation map.
+
+## Documentation
 
 The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DESIGN_SYSTEM.md) and [mora/theme.json](mora/theme.json). The PWA, embedded web modules and native adapters use the same dark/light palette, typography hierarchy, spacing, focus, motion and surface roles. The local host passes MORA_THEME_MODE=dark or light to newly started native processes. Existing native windows retain their current appearance until restarted.
 

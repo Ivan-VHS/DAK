@@ -57,7 +57,7 @@
     },
     "compatibility": {
       "maturity": "partial",
-      "scope": "Wine-backed os-run user-space backend plus local PE inspection; no native PE loader or complete DirectX/Vulkan stack"
+      "scope": "Read-only PE32/PE32+ header, section and import-DLL inspection; isolated prefix scaffolding and CLI launch diagnostics; no native NT/Win32 process runtime, DirectX translation or Windows execution"
     },
     "declarative_configuration": {
       "maturity": "partial",

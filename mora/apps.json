@@ -74,7 +74,7 @@
       "name": "Bridge",
       "category": "compatibility",
       "panel": "mora/app.js#runtime",
-      "maturity": "header_inspection_plus_wine_os_run_cli"
+      "maturity": "partial_pe_cli_and_prefix_foundation"
     },
     {
       "id": "workspace",
@@ -134,7 +134,7 @@
     {
       "id": "compat-runtime",
       "maturity": "partial",
-      "scope": "PE/ELF inspection plus Wine-backed argv os-run CLI on supported POSIX hosts; no Win32 kernel or bundled graphics translation"
+      "scope": "PE32/PE32+ headers, sections and import DLL inspection; isolated prefix scaffold and CLI diagnostics; no native process execution"
     },
     {
       "id": "provenance-verifier",
