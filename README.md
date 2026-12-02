@@ -129,6 +129,82 @@ duckos reaper status
 duckos reaper studio
 duckos reaper check ./examples/program.rpr
 duckos reaper typecheck ./examples/program.rpr
+```
+
+The same controls are available in the **Reaper** tab of the native Duck Desktop window (`duckos desktop gui`). The browser-based Mora shell does not launch host processes; native launch is handled by Duck Desktop and the DuckOS CLI. See [Native Reaper integration](docs/REAPER_INTEGRATION.md).
+
+## Visual system and offline support
+
+The portable palette and geometry tokens are maintained in [mora/theme.json](mora/theme.json). The service worker is scoped to the Mora directory, caches only Mora shell assets and removes only older caches named with the `mora-shell-` prefix.
+
+## Hardware inventory and driver audit
+
+Collect a bounded, read-only snapshot of PCI/USB devices on Linux or present Plug-and-Play devices on Windows:
+
+```sh
+duckos hardware-inventory --output hardware-inventory.json
+```
+
+The versioned [hardware inventory contract](schemas/hardware-inventory.v1.schema.json) records detected bus IDs, driver binding state and privacy-preserving per-snapshot identity hashes. It does not install, update, enable or unload drivers. Use Reaper's read-only audit command to validate the snapshot and produce a diagnostic report; actual device support, signed driver packages and kernel enforcement remain native DuckOS work.
+
+## Run and validate
+
+Open **mora/index.html** in a modern browser. The shell has no external runtime dependencies. A secure browser context may be needed for Web Crypto file hashing.
+
+Run the JavaScript contract tests with Node.js 18 or newer:
+
+```sh
+npm test
+```
+
+The existing Python validation remains available:
+
+```sh
+python -m pip install jsonschema
+python -m unittest discover -s tests -v
+python tools/validate_app_catalog.py
+```
+
+The tests cover the browser-shell contracts and local helper logic; they do not prove kernel, driver, compositor or boot-image behavior.
+
+## Release packaging and deployment planning
+
+The native Python toolchain now provides deterministic, optionally Ed25519-signed component bundles, SHA-256 inventory and verification, plus non-destructive GPT A/B/recovery/data layout planning for USB, PXE, UEFI HTTP Boot/iPXE and cloud deployment targets.
+
+See [Release and deployment tooling](docs/DEPLOYMENT.md). These commands produce a verified component archive or deployment plan; they do not yet build a bootable ISO/USB image, install to a physical disk, convert cloud images, or implement firmware Secure Boot and boot rollback.
+
+## Service execution contracts
+
+DuckOS has a bounded, non-executing service profile planner for runtime models, resource quotas, health checks, retry/backoff and dependency order. See [Service execution profiles](docs/SERVICE_PROFILES.md). It validates plans; it does not launch services or enforce kernel capabilities.
+
+## System architecture and maturity
+
+The 2026 OS design directions are tracked as service contracts in [Mora system policy](mora/system-policy.json) and in the [Mora integration guide](docs/MORA_INTEGRATION.md).
+
+| Area | Current Mora shell | Native DuckOS work still required |
+|---|---|---|
+| Intent UI and approvals | Limited allowlisted local actions with review | privileged action broker, audit and rollback |
+| Local models and AI-native scheduling | Not connected | local inference runtime, NPU discovery and kernel scheduler |
+| Immutable atomic updates | Local settings snapshot only | signed images, A/B slots, boot verification and recovery |
+| Sandboxing and zero trust | Preferences only | per-process isolation, capability checks and device broker |
+| Provenance | SHA-256 only | C2PA parsing, signer trust and signature validation |
+| Adaptive workspace | Responsive browser layout, reduced motion | native compositor, display migration and XR runtime |
+| Multimodal input | Keyboard, pointer and touch | speech, gesture and accessibility services |
+| Windows/Linux compatibility | PE32/PE32+ header, section and import inspection; prefix scaffolding and CLI diagnostics | native executable loader, Win32/NT APIs, graphics/audio translation and launcher integration |
+| Declarative configuration | Versioned shell preference object | system-wide desired-state and package manager |
+| Energy awareness | UI profile preference | CPU/GPU/NPU scheduler, thermal policy and VRR |
+| Hardware inventory | Read-only PCI/USB (Linux) and PnP (Windows) snapshot | PCI/USB/ACPI enumeration in kernel, signed driver installation and device recovery |
+
+No browser control is described as a native kernel, driver, sandbox, updater or hardware implementation. In particular, PE inspection is not Windows program execution, settings snapshots are not atomic OS rollback, and SHA-256 does not authenticate a file's author.
+
+## DuckOS Extended Terminal
+
+The separate user-space extended terminal is available through `duckos terminal`. It provides an allowlisted command registry for existing hardware, desktop, DuckBridge, compatibility and module diagnostics, plus local aliases, bounded history, prompt settings and an explicit extension API. It does not launch a host shell, execute arbitrary commands or load third-party extensions automatically. See [Extended Terminal](docs/EXTENDED_TERMINAL.md) for commands, state handling, security boundaries and tests.
+
+~~~sh
+duckos terminal
+duckos terminal run "hardware inventory"
+duckos terminal run "bridge runtimes"
 ~~~
 
 These commands belong to the installed DuckOS CLI/native Duck Desktop workflow. The browser-only Mora shell does not launch host processes. See [Native Reaper integration](docs/REAPER_INTEGRATION.md).

@@ -30,10 +30,7 @@ from .desktop import DesktopService, audit_desktop
 from .image_layout import plan_image
 from .manifest import validate_manifest
 from .module_abi import resolve_load_order
-from .desktop import (
-    ABUpdateManager, AuditLog, LauncherRegistry, PackageTrustStore,
-    load_bench_profile, load_system_catalog, system_app_ids,
-)
+from .service_profiles import plan_service_startup
 from .deployment import build_release_bundle, create_deployment_plan, verify_release_bundle
 from .terminal import TerminalService, run_interactive
 from .gaming import assess_capability_document, detect_game_processes, load_game_profiles, plan_session_transition
@@ -91,10 +88,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     modules.add_argument("modules", type=Path)
 
-    _add_runtime_commands(commands)
+    services = commands.add_parser(
+        "service-plan",
+        help="validate service execution profiles and prepare a non-executing startup plan",
+    )
+    services.add_argument("profiles", type=Path, help="JSON file containing a services array")
+    services.add_argument("--max-concurrency", type=int, default=4096)
+    services.add_argument("--max-queued-jobs", type=int, default=65536)
+    services.add_argument("--max-memory-bytes", type=int, default=16 * 1024 * 1024 * 1024)
+    services.add_argument("--max-profile-bytes", type=int, default=256 * 1024)
 
-    compat = commands.add_parser(
-        "compatibility", help="run installed Wine/Proton/DOS compatibility tools on a Linux host"
+    inventory = commands.add_parser(
+        "hardware-inventory", help="collect a read-only PCI/USB (Linux) or PnP (Windows) inventory"
     )
     compat_commands = compat.add_subparsers(dest="compat_action", required=True)
     compat_commands.add_parser("status", help="detect host runtimes, launchers and graphics tools")
@@ -484,7 +489,27 @@ def main(argv: list[str] | None = None) -> int:
                 "schema": "duckos.module-order.v1",
                 "load_order": resolve_load_order(items),
                 "modules_loaded": False,
-            })
+            }
+        elif args.command == "service-plan":
+            from .service_profiles import ServicePlanLimits
+            payload = _load(args.profiles)
+            items = payload.get("services") if isinstance(payload, dict) else payload
+            result = plan_service_startup(
+                items,
+                limits=ServicePlanLimits(
+                    max_total_concurrency=args.max_concurrency,
+                    max_total_queued_jobs=args.max_queued_jobs,
+                    max_total_memory_bytes=args.max_memory_bytes,
+                    max_profile_bytes=args.max_profile_bytes,
+                ),
+            )
+        elif args.command == "hardware-inventory":
+            result = collect_host_inventory(sysfs_root=args.sysfs_root)
+            encoded = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+            if args.output:
+                args.output.write_text(encoded, encoding="utf-8", newline="\n")
+            else:
+                print(encoded, end="")
             return 0
         elif args.command == "inspect-pe":
             result = inspect_pe_file(args.file)
