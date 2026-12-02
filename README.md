@@ -235,10 +235,3 @@ The Dak root repository currently has no root-level `LICENSE` file, so this READ
 ## Engineering rule
 
 Describe behavior from source, tests, schemas, build output and CI evidence. A catalogue or roadmap is not proof of implementation. Browser preferences are not kernel enforcement; PE inspection is not process execution; a checksum is not proof of authorship.
-
-
-## Brand & design system
-
-![Duck brand lockup](assets/identity/brand-lockup.svg)
-
-[Duck brand identity](docs/BRAND_IDENTITY_V1.md) · [System design map](docs/DESIGN_MAP_V1.md) · [Machine-readable tokens](docs/brand-system.v1.json) · [Surface map](assets/identity/design-map.svg)
