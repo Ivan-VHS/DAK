@@ -1,4 +1,5 @@
 name: Ivan-VHS ecosystem release governance
+# Governance audits are read-only; stable manifests require main plus every evidence gate.
 
 on:
   pull_request:
