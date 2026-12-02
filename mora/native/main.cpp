@@ -1081,7 +1081,7 @@ private:
         };
         for (const auto& item : items) {
             auto* button = new QPushButton(item.first);
-            button->setFixedSize(42, 40);
+            button->setFixedSize(44, 44);
             button->setToolTip(item.second);
             QFont font = button->font();
             font.setPointSize(15);
