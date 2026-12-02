@@ -1,71 +1,62 @@
-# DuckOS Windows Compatibility
+# DuckOS — Mora desktop shell
 
-**Author / developer:** Ivan-VHS
+Mora is the first desktop home screen for DuckOS: a quiet, glass-styled workspace with seven built-in app panels, desktop widgets and a dock.
 
-DuckOS Windows Compatibility is the first userspace compatibility subsystem for running Windows PE applications from DuckOS. It deliberately starts with an inspectable PE front end and an external Wine execution backend instead of pretending that a new kernel can already implement the entire Win32 ABI.
+## Current implementation
 
-## What is implemented
+The initial shell is a self-contained HTML/CSS/JavaScript application under \`mora/\`.
 
-- Bounded PE32 / PE32+ inspection: DOS and PE signatures, machine type, bitness, subsystem, section table, entry point, relocation presence, and imported DLL names.
-- Architecture checks for x86, x86_64, and ARM64 PE headers. The current Wine runner launches x86 and x86_64 applications only.
-- Per-application prefix layout under the user's data directory, with a versioned `prefix.toml`, Wine prefix, log directory, and shader-cache/snapshot directories reserved for follow-up services.
-- `os-run` CLI for inspection, runtime diagnostics, prefix creation, and launching a PE executable through Wine.
-- Argument-safe process startup: arguments are passed directly to `execvp`; no shell is involved.
-- Live stdout/stderr forwarding and a persistent session log.
-- Utility, retro, and modern profiles. At this stage profiles set a small number of Wine runtime defaults; they are not compatibility fixes for individual games.
-- Automated parser tests for valid PE32/PE32+, invalid signatures, and architecture/bitness mismatches.
+- Sunset-over-hills wallpaper with an indigo, rose and gold palette.
+- Live local clock and date, desktop status row and glass dock.
+- Seven app launchers: Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify.
+- Ka-bon spending and Unify device-status widgets that open their corresponding apps.
+- Movable app windows, close controls, Escape-to-close and running indicators in the dock.
+- Working demo controls: audio sliders and recording state, photo selection, expense bars, scenario switches, compass tabs, game progress and device toggles.
+- Responsive desktop/tablet/mobile layout and reduced-motion support.
 
-## Build
+**Data boundary:** all balances, photos, progress values, device records, connection states and audio levels are fictional demo data. The frontend does not connect to payment accounts, external APIs, sensors, audio hardware or real device services.
 
-Requirements: CMake 3.20+, a C++20 compiler, and a POSIX host for the Wine launch backend.
+## Run
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-```
+Open \`mora/index.html\` directly in a modern browser. The shell has no external runtime dependencies, package installation step or network requirement.
 
-The `os-run` executable is produced in `build/`.
+Run the contract tests with Node.js 18 or newer:
 
-## Usage
+\`\`\`sh
+npm test
+\`\`\`
 
-Inspect an executable before trying to run it:
+The tests check the shell markup, seven-app registry, expected interactive controls and self-contained asset policy. They are not a substitute for browser automation or native OS testing.
 
-```sh
-./build/os-run inspect ./setup.exe
-```
+## Project structure
 
-Check the available host-side components:
+| Path | Purpose |
+|---|---|
+| \`mora/index.html\` | Desktop structure and launch surfaces |
+| \`mora/styles.css\` | Wallpaper, glass surfaces, app windows and responsive layout |
+| \`mora/app.js\` | Clock, window manager, panels and demo interactions |
+| \`mora/apps.json\` | Canonical seven-app and widget registry |
+| \`mora/app-manifest.schema.json\` | External application manifest contract |
+| \`docs/MORA_INTEGRATION.md\` | Architecture, security boundary and native integration requirements |
+| \`tests/mora-contract.test.mjs\` | Dependency-free contract checks |
 
-```sh
-./build/os-run doctor
-```
+## Integration with the other Ivan-VHS projects
 
-Create a dedicated 64-bit Wine prefix:
+Reaper, Pytyliki, OPlague and VentuSample can each publish an \`integrations/mora/manifest.json\` file. It records the real project entry point and platform requirements. These manifests are opt-in declarations only: the current browser shell does not launch native processes.
 
-```sh
-./build/os-run prefix create my-game --arch win64 --profile modern
-```
+A future native launcher must validate the manifest, resolve paths under a trusted installation root, start a process without shell interpolation and request explicit user approval before first launch. See [Mora integration contract](docs/MORA_INTEGRATION.md).
 
-Launch an application (the prefix is created on first use when needed):
+## Implementation status
 
-```sh
-./build/os-run run ./game.exe --prefix my-game --profile modern -- -windowed
-```
+| Capability | Maturity | Boundary |
+|---|---|---|
+| Desktop layout and seven built-in panels | \`implemented\` | Browser-hosted first shell |
+| Clock, movable windows and Escape handling | \`implemented\` | Local frontend state |
+| Dashboard widgets and dock indicators | \`implemented\` | Fictional data |
+| External app manifest | \`specified\` | Schema and declarations only |
+| Native process launcher / OS session manager | \`planned\` | Not present in this repository yet |
+| Hardware, audio and payment integrations | \`not_applicable\` to this demo UI | No live access is attempted |
 
-The default compatibility data directory is `$XDG_DATA_HOME/duckos/compat`, falling back to `~/.local/share/duckos/compat`. Use `--root PATH` to select another location.
+## Attribution
 
-A `win64` Wine prefix is the recommended default for mixed 32/64-bit libraries and applications. Whether 32-bit applications work depends on the installed Wine build and its WoW64/multilib configuration. A `win32` prefix cannot host a 64-bit executable.
-
-## Important limitations
-
-This is a working userspace foundation, **not yet a native PE loader in a DuckOS kernel**. The repository currently has no kernel, process ABI, graphics compositor, audio server, or device-input API to connect to. The current runner therefore requires Wine on a POSIX host.
-
-- DirectX 9/10/11 translation requires a correctly installed DXVK setup. DirectX 12 generally requires VKD3D-Proton. Neither is bundled or installed automatically.
-- OpenGL and Vulkan availability is host- and driver-dependent. `os-run doctor` only checks for diagnostic utilities; it does not certify a graphics path.
-- Proton is not currently selected as a backend by `os-run`; Steam-managed Proton prefixes and launch options need a dedicated backend adapter.
-- Prefixes separate Wine registry and Windows user-space state, but are **not a security sandbox**. Wine can expose host files and applications retain the current user's permissions. Do not run untrusted executables expecting prefix isolation to protect the host.
-- Kernel-mode anti-cheat drivers are unsupported by this userspace runner. User-mode anti-cheat compatibility is title-, service-, and configuration-dependent and is not guaranteed.
-- Automatic runtime installers (VC++/.NET/DirectX redistributables), launcher-specific profiles, controller remapping, fullscreen recovery, process-tree supervision, save snapshots/rollback, and shader-cache management are not implemented yet.
-
-See [docs/WINDOWS_COMPATIBILITY.md](docs/WINDOWS_COMPATIBILITY.md) for the architecture and implementation status.
+Project author/developer: **Ivan-VHS**. Existing contributor and third-party attributions must remain intact as the project grows.

@@ -1,162 +1,63 @@
-# Mora desktop shell and native system integration
+# Mora desktop shell and application integration
 
-## Role in DuckOS
+## Scope
 
-DuckOS is the operating-system project; Mora is its unified desktop shell. Mora now ships a Qt 6 Widgets host-native application with real top-level host windows, plus the previous browser shell retained as a reference preview. Neither surface is yet launched by the Stage 1 DuckOS kernel, and the host-native adapter is not the future kernel-owned compositor.
+Mora is the DuckOS desktop home shell. Its first implementation is a self-contained HTML/CSS/JavaScript surface under \`mora/\`. It is intentionally independent of the native windowing backend so the desktop layout, app panels and interaction contract can be exercised before a native compositor or service layer exists.
 
-Mora follows the fixed DuckOS black/white/yellow visual identity: deep black structural surfaces, white content, graphite depth and a single yellow accent for selection, focus and primary actions. The Figma composition uses a radial workspace, restrained vertical folds, glass-like surfaces, a compact top status area, left navigation, application catalogue and bottom dock. The canonical semantic tokens live in mora/theme.json; the palette is not user-switchable.
+The shell includes a live local clock/date, seven built-in app panels, two dashboard widgets, a glass dock, running-app indicators, draggable windows, close buttons and Escape-to-close behavior. The photo thumbnails, spending figures, game progress, compass bearings, device states and audio levels are explicitly illustrative; no personal data, sensors, payments, audio devices or hardware are accessed.
 
-## Shell components
+## Run locally
 
-| Surface | Responsibility | Current boundary |
+Open \`mora/index.html\` in a modern browser, or serve the repository root with any static file server. No network request, package install, build tool or runtime server is required by Mora itself.
+
+Run its contract tests with Node.js 18 or newer:
+
+\`\`\`sh
+npm test
+\`\`\`
+
+These tests validate the static desktop contract and expected application controls. They do not replace browser-driven interaction testing or prove native OS integration.
+
+## Built-in application registry
+
+\`mora/apps.json\` is the canonical registry for the seven shell panels:
+
+| ID | Application | Purpose |
 |---|---|---|
-| Desktop | Clock, status bar, home workspace, application catalogue and dock | Qt 6 Widgets host-native shell; browser preview retained separately |
-| App windows | Focus, move, close, title, host input and native window decoration | Separate top-level Qt windows managed by the host OS; not a DuckOS kernel window manager |
-| Mora AI | Parse safe local intents, preview plan, request approval | Browser preview only; native agent and approval broker not connected |
-| Sentinel | Show and store capability preferences | Browser preview only; no native process enforcement |
-| Restore | Save/restore shell settings and preview an update sequence | Browser preview only; no OS image update/rollback |
-| Bridge | Inspect PE/ELF file headers and architecture | Browser preview only; no executable loading |
-| Control | Persist focus, motion and resource-profile choices | Browser preview only; no kernel/device scheduler |
-| Proof | Calculate local SHA-256 | Browser preview only; no signer or C2PA verification |
-| Mora Boost | Link to OPlague gaming performance workbench | Browser catalog only; host telemetry and reversible power sessions run in OPlague, not in the page |
+| \`cockos\` | Cockos | Audio controls and a demonstration recording state |
+| \`kavun\` | Kavun | Photo tile gallery |
+| \`kabon\` | Ka-bon | Spending categories and today's summary |
+| \`gloverty\` | Gloverty | Scenario toggles |
+| \`po\` | Po | Compass direction tabs |
+| \`illidia\` | Illidia | Game cards and progress |
+| \`unify\` | Unify | Device list and demonstration connection toggles |
 
-The seven original apps remain: Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify. Mora Boost is an additional system tool that opens the native OPlague gaming workbench; it does not make the browser a privileged driver or telemetry service.
+The Ka-bon and Unify dashboard widgets open the same application panels as their launcher tiles. The dock reflects currently open panels.
 
-The browser reference preview also contains 13 extended first-party app concepts: Sestem, SetupUP, ORGze, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE. Their initial roles are working interpretations because the names were supplied without briefs. Those panels provide bounded browser interactions and do not claim native service implementations. The Qt shell currently integrates only the native Poi, Abriganza and illustrative VentuSample panels; other catalogue entries open descriptive placeholder windows.
+## External application manifests
 
-## Run and validate
+Other Ivan-VHS projects may publish an \`integrations/mora/manifest.json\` file using \`mora/app-manifest.schema.json\` as the contract. A manifest describes the product's actual local entry point; it does not install the application, grant permissions or assert that an OS launcher is already connected.
 
-### Host-native Mora
+The manifest keeps capability maturity separate from integration policy and verification status. Current manifests in the peer repositories are declarations only (\`maturity_status: specified\`, \`verification_status: not_run\`, \`integration_policy: opt_in\`).
 
-Build with Qt 6 Widgets using the root CMake target.
+### Launcher security requirements
 
-Linux:
-```sh
-cmake -S . -B build/mora-native -DCMAKE_BUILD_TYPE=Release -DDUCKOS_BUILD_NATIVE_MORA=ON
-cmake --build build/mora-native --target duckos_mora_native --parallel
-./build/mora-native/duckos_mora_native
-```
+A native Mora launcher MUST:
 
-Windows (Qt 6 Widgets and its CMake package configured):
-```powershell
-cmake -S . -B build/mora-native -A x64 -DDUCKOS_BUILD_NATIVE_MORA=ON
-cmake --build build/mora-native --config Release --target duckos_mora_native
-.\build\mora-native\Release\duckos_mora_native.exe
-```
+1. discover manifests only from trusted, installed application locations;
+2. validate the complete manifest against the versioned schema;
+3. resolve the entry point beneath the trusted installation root and reject path traversal;
+4. invoke a process directly with an argument vector (never through a command shell);
+5. show the publisher, executable path and requested capabilities before first launch;
+6. require explicit operator confirmation and remember only an intentional trust decision;
+7. report unavailable runtimes, rejected manifests and process failures without silently falling back to another command.
 
-The native host app reads mora/apps.json and does not execute manifest commands. Poi drafts use host-local QSettings; Abriganza only lists metadata after the user explicitly selects a folder; the VentuSample waveform is a visual sample, not an audio engine. Other catalogue entries open descriptive placeholder windows until their native applications are integrated.
+The current HTML shell does not launch external operating-system processes. Its external launch policy is therefore \`specified_not_enabled\`. Do not interpret the manifest's \`entrypoint\` as permission to execute code.
 
-### Browser reference preview
+## Native integration boundary
 
-Open mora/index.html directly or use the existing local run script. Browser-specific AI, intent, recovery and compatibility panels remain reference-preview capabilities; they do not become host-native system services.
+The browser implementation is a visual and interaction prototype for the OS shell. A native DuckOS session manager will eventually own process creation, application lifecycle, focus, task switching, display scaling, audio routing, device discovery and persistent user settings. These services are not implemented by this frontend and must not be represented as live merely because a panel has a demo control.
 
-Run npm test with Node.js 22 or newer. These contract tests validate the browser preview and shared catalogue/policy contracts; the native Qt build and window lifecycle are validated by the dedicated Mora native desktop CI workflow.
+## Contribution and attribution
 
-## Intent actions and approval
-
-Mora AI accepts only a bounded allowlist of local operations: open a built-in Mora panel, change the shell focus flag, select one of three shell resource profiles, or enable reduced motion. The proposed plan is rendered as text and is not executed until the user presses **Подтвердить план**.
-
-Unsupported text is rejected. The agent cannot run a command line, interpolate a manifest entry point, install packages, edit arbitrary files, change system permissions or make network requests. The current rule engine is not a neural model.
-
-A future agent service must return a typed action plan with versioned schemas, target identities, required capabilities, impact summaries, reversible operations, expiration and an audit record. A native approval broker must reject unrecognized actions and enforce confirmation at the process boundary.
-
-## Permission and isolation model
-
-Sentinel stores only six shell preferences: microphone, camera, location, personal files, network and clipboard. All begin denied. A switch changes the local Mora preference object; it does not grant or revoke permission in the browser, kernel or another process.
-
-The future DuckOS-native design must use deny-by-default capabilities, short-lived grants, per-app identity, path and device scoping, revocation, resource limits and audit events. The current Qt host application does not start external applications or enforce a DuckOS sandbox; apps must run inside a real process/capability boundary before any UI can be represented as an enforcement surface.
-
-## Recovery and atomic updates
-
-Restore can save and restore the normalized Mora preference object using a versioned local snapshot. It does not back up user files, packages, boot metadata or OS partitions.
-
-The future updater should download signed metadata, verify the complete payload, stage an inactive system slot, check capacity and compatibility, run health tests, switch boot selection atomically and preserve the previous slot until first boot is accepted. Recovery must work when an update is interrupted. This flow is currently displayed as an architecture preview only.
-
-## Compatibility boundary
-
-Bridge reads a user-selected local file and inspects PE or ELF headers without executing it or uploading it. Detecting an x86/x64/ARM64 machine value is not evidence that the corresponding ABI or graphics stack can run.
-
-A native compatibility environment still needs PE loading, Win32/NT services, process and memory mapping, API translation, DirectX/Vulkan/OpenGL support, audio, input, prefixes, launchers and a clear anti-cheat compatibility policy. Anti-cheat bypass is not part of this design.
-
-## Provenance
-
-Proof computes SHA-256 through Web Crypto when available. A digest can identify a file for comparison; it does not establish authorship, signer trust, edit history or C2PA provenance. Those require manifest parsing, signature verification, trusted certificate policy and explicit failure reporting.
-
-The Mora shell publishes a web manifest for installation in supported browsers.
-
-The Mora shell publishes a web manifest for installation in supported browsers. Its service worker is limited to the `mora/` directory, precaches only the shell HTML, CSS, JavaScript, catalogue, policy and icon files, and removes only obsolete caches with the `mora-shell-` prefix. It does not clear other applications' caches or cache cross-origin requests.
-
-The shared palette and design constraints are defined by [Mora Design System](../MORA_DESIGN_SYSTEM.md) and [mora/theme.json](../mora/theme.json). The browser preview normalizes legacy theme preferences to the single Duck palette; the host-native Qt adapter uses the same semantic color roles.
-
-## Responsive workspace and accessibility
-
-The browser preview supports a responsive layout and reduced-motion preference. The host-native Qt shell uses host-native keyboard focus, pointer input, window decorations and DPI handling. Its current workspace is a single host window with independently managed app windows; DuckOS-native virtual workspaces, compositor-level display migration, XR, voice/gesture input, high-contrast profiles, VRR and hardware resource scheduling require dedicated kernel/user-session services and platform accessibility testing.
-
-## Data handling
-
-Browser-preview demo content remains explicitly fictional. Browser-preview settings use its bounded local store; native shell geometry and Poi drafts use host-local QSettings. Abriganza reads only metadata for a directory the user explicitly selects. The shell does not upload selected files or execute them.
-
-The local browser profile can be removed by clearing site data. The snapshot is a copy of Mora preferences only and should not be called a system restore point.
-
-## External application integration
-
-The Qt host-native Mora shell now has explicit launch actions for the four pinned ecosystem workbenches. These are host-process handoffs, not DuckOS kernel processes:
-
-| Workbench | Native host launch path | Availability boundary |
-|---|---|---|
-| Reaper | **python -m reaper.desktop** from **projects/reaper** | Requires a locally installed Python interpreter and the pinned Reaper source |
-| Pytyliki | **pytyliki-gui.exe** | Windows-only upstream GUI; Mora does not present the C11 CLI as a desktop window |
-| OPlague | **projects/oplague/oplague_app.py** through the local Python interpreter | Requires Python and Tk; inspection remains read-only |
-| VentuSample | Existing **VentuSample** Qt executable | Requires a prebuilt host executable; audio remains offline-first |
-
-The launcher uses a fixed application-ID allowlist. It discovers the DuckOS root from the federation markers, resolves only hard-coded relative targets beneath that root, rejects symlinks and paths escaping the checkout, and starts programs with QProcess::startDetached plus an explicit argument list. It never interprets mora/apps.json panel strings or arbitrary manifest commands as executable instructions. Every launch requires a confirmation click; no project is built, installed or started automatically.
-
-For Reaper and OPlague, Mora detects an available python3, python, or Windows py -3 command. It does not install the interpreter, install project dependencies or verify the interpreter's minor version; use the upstream supported-version requirements. Pytyliki and VentuSample launch only when their expected native executable is already present. A missing build is reported as unavailable instead of being silently compiled.
-
-This bridge runs applications on the host operating system. It does not provide DuckOS process creation, syscall enforcement, capability isolation, a service manager, a package manager or kernel-level sandboxing. The separate manifest contract below remains the path for future signed, versioned app packages:
-
-External projects may publish **integrations/mora/manifest.json** using **mora/app-manifest.schema.json**. A manifest describes metadata; it does not install an app, confer trust or grant capabilities. A production package manager and launcher must still verify publisher identity, signatures, requested capabilities, installation roots, updates and rollback.
-
-## Maturity vocabulary
-
-- **Implemented:** exercised by this repository's code within the browser shell.
-- **Partial:** a bounded part works, but the complete service is absent.
-- **Specified:** the contract and policy are documented but not enforced.
-- **Planned:** implementation is not present.
-- **Verified:** reserved for a feature with repeatable tests and evidence at the layer being claimed.
-
-Never promote a feature to native/verified status because its UI panel exists.
-
-
-## Duck Desktop integration
-
-Mora exposes Duck Desktop as a system tool, but the browser panel is informational. It gives the user the `duckos desktop gui` launch command and does not request browser access to local directories or claim to manage host processes. The native utility is installed with the DuckOS Python package and owns desktop auditing, safe Inbox moves and reversible current-user startup operations.
-
-Its boundaries and CLI are documented in [Duck Desktop optimization](DESKTOP_OPTIMIZATION.md). It does not replace the native compositor, window manager or system service manager.
-
-
-## Red Sparrow creative workspace
-
-The first-party **Red Sparrow / 赤雀** workspace is a creative production panel inside Mora, not a second desktop shell. It keeps the DuckOS black/white/yellow system identity; restrained crimson and emerald motifs are scoped to this application's own window. The panel covers screen Wuxia, stage-safe choreography, Emerald Nightmare visual language and UK Grime rhythm references. It is a fictional creative workspace, not a historical martial-arts school or a real combat manual.
-
-The workspace is registered in `mora/apps.json`, launched through the existing Mora window manager and included in the scoped service-worker cache. The internal app identifier is `red-sparrow`. Creative notes use the local document store: IndexedDB is preferred, with a bounded localStorage fallback. No network upload or cross-device synchronization is implemented.
-
-## Separate locale profile
-
-Control supports a persistent `ru-RU` / `zh-CN` locale selection under `duckos.mora.locale.v1`. The Simplified Chinese profile uses Mandarin-oriented UI wording and the `zh-CN` locale for date/time formatting. It is a presentation preference: it does not rename repositories, translate source code or change Reaper/compiler contracts. The desktop chrome, Control panel and Red Sparrow workspace are localized; legacy application panels are not yet fully translated and this capability remains partial.
-
-## Local-first document storage
-
-`mora/local-store.js` provides an IndexedDB-first document API with bounded identifiers and 256 KiB JSON payloads, plus a localStorage fallback for restricted browser contexts. It is a local document store, not a sync engine. CRDT replication, multi-device conflict resolution, native SQLite integration and background synchronization remain unimplemented until a concrete multi-writer requirement and versioned conflict contract exist.
-
-
-## Federated native workbenches
-
-The release edition adds four first-party workbench panels to the Mora system-app grid:
-
-- **Reaper** — native C17 CLI/FFI tools and the language toolchain.
-- **Pytyliki** — C11 compute and host-inspection utilities.
-- **OPlague** — read-only device/driver evidence workbench.
-- **VentuSample** — C++20 audio/DSP workbench, with Qt 6 desktop when built.
-
-Each panel links to its local source README and lists reproducible build/test commands. These are host user-space applications. Mora does not invoke their commands, load binaries or grant them device access. See [the release edition](RELEASE_EDITION.md) and [the workbench manifest](../federation/mora-workbenches.v1.json).
+Keep the seven app IDs stable once external consumers rely on them. Add schema changes through a new manifest version or a backward-compatible extension. Preserve existing contributors' authorship and third-party notices. Project author/developer: Ivan-VHS.

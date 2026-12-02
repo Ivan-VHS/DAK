@@ -6,76 +6,32 @@ const html = await readFile(new URL("../mora/index.html", import.meta.url), "utf
 const css = await readFile(new URL("../mora/styles.css", import.meta.url), "utf8");
 const js = await readFile(new URL("../mora/app.js", import.meta.url), "utf8");
 const registry = JSON.parse(await readFile(new URL("../mora/apps.json", import.meta.url), "utf8"));
-const policy = JSON.parse(await readFile(new URL("../mora/system-policy.json", import.meta.url), "utf8"));
 
-const coreAppIds = ["cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify"];
-const extensionAppIds = [
-  "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
-  "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "red-sparrow"
-];
-const systemAppIds = [
-  "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "mora-boost", "desktop", "mora-commons"
-];
-const appIds = [...coreAppIds, ...extensionAppIds, ...systemAppIds];
+const appIds = ["cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify"];
 
-test("desktop exposes 21 first-party apps and nine system tools", () => {
+test("desktop contains every built-in app exactly once", () => {
   for (const id of appIds) {
     const matches = html.match(new RegExp('data-app="' + id + '"', "g")) || [];
-    assert.ok(matches.length >= 1, id + " is missing from the desktop");
-    const appKey = id.includes("-") ? '"' + id + '"' : id;
-    assert.ok(js.includes(appKey + ": { name:"), id + " must have an app definition");
-  }
-  for (const id of coreAppIds) {
-    const matches = html.match(new RegExp('data-app="' + id + '"', "g")) || [];
-    assert.ok(matches.length >= 2, id + " must remain available from desktop and dock/widget");
+    assert.ok(matches.length >= 2, id + " must appear in the desktop and dock/widget launcher");
+    assert.ok(js.includes(id + ":"), id + " must have a panel definition");
   }
   assert.deepEqual(registry.built_in_apps.map((app) => app.id), appIds);
-  assert.equal(registry.system_services.length, 13);
-  assert.ok(html.includes('id="extension-app-grid"'));
-  for (const id of extensionAppIds) {
-    assert.ok(html.includes('data-app="' + id + '"'), id + " is missing from the extension grid");
-    assert.ok(js.includes('case "' + id + '"'), id + " is missing an extension panel");
-    assert.ok(registry.built_in_apps.some((app) => app.id === id), id + " is missing from the registry");
-  }
-  for (const name of ["Sestem", "SetupUP", "ORGze", "Abriganza", "Olaab",
-    "Concrete Thump", "Seu-Beu", "Love-IL", "Poi", "Poi-2", "Po-2", "GameCharager", "EXEdotEXE"]) {
-    assert.ok(html.includes(name) || js.includes(name), name + " label is missing");
-  }
 });
 
-test("required dashboard surfaces and launch affordances are present", () => {
-  for (const id of ["hero-clock", "hero-date", "active-app", "app-grid", "system-app-grid", "window-layer", "toast"]) {
+test("required dashboard surfaces are present", () => {
+  for (const id of ["hero-clock", "hero-date", "active-app", "app-grid", "window-layer", "toast"]) {
     assert.ok(html.includes('id="' + id + '"'), id + " is missing");
   }
+  assert.ok(html.includes('data-app="kabon"') && html.includes('data-app="unify"'));
   assert.ok(html.includes('aria-label="Панель приложений"'));
-  assert.ok(html.includes('data-app="workspace"'));
-  assert.ok(html.includes("status-control"));
-  assert.ok(html.includes('data-app="desktop"'));
-  assert.ok(js.includes('case "desktop":'));
-  assert.equal(policy.capabilities.desktop_optimizer.maturity, "partial");
 });
 
-test("system panels expose approvals, permissions, recovery and local file inspection", () => {
-  for (const marker of [
-    "data-intent-form", "data-intent-preview", "approve-intent", "deny-intent",
-    "data-capability", "save-recovery", "restore-recovery", "preview-update",
-    "data-executable-file", "data-provenance-file", "data-power-profile",
-    "data-setting", "data-extension-form", "data-archive-file", "data-beat-range",
-    "Единая палитра DAK", "data-share-check"
-  ]) {
-    assert.ok(js.includes(marker), "missing system control: " + marker);
+test("application panels expose their requested live controls", () => {
+  for (const marker of ["data-range", "data-action=\\"record\\"", "data-photo", "data-direction-tab", "role=\\"switch\\"", "expense-track", "progress-track"]) {
+    assert.ok(js.includes(marker), "missing panel control: " + marker);
   }
-  assert.ok(js.includes('event.key.toLowerCase() === "k"'));
-  assert.ok(js.includes("Ctrl+K") === false);
-});
-
-test("shell policy keeps prototype and native-service maturity separate", () => {
-  assert.equal(policy.desktop, "DAK");
-  assert.equal(policy.product, "DAK");
-  assert.equal(policy.capabilities.local_ai_and_npu.maturity, "planned");
-  assert.equal(policy.capabilities.immutable_updates.maturity, "planned");
-  assert.equal(policy.capabilities.compatibility.maturity, "partial");
-  assert.ok(policy.capabilities.zero_trust_permissions.scope.includes("no kernel enforcement"));
+  assert.ok(js.includes('event.key === "Escape"'));
+  assert.ok(js.includes("pointermove"));
 });
 
 test("the desktop remains self-contained and responsive", () => {
@@ -84,67 +40,9 @@ test("the desktop remains self-contained and responsive", () => {
   assert.ok(css.includes("@media (max-width:760px)"));
   assert.ok(css.includes("backdrop-filter"));
   assert.ok(css.includes("prefers-reduced-motion"));
-  assert.ok(css.includes(".reduce-motion"));
 });
 
-
-const theme = JSON.parse(await readFile(new URL("../mora/theme.json", import.meta.url), "utf8"));
-const manifest = JSON.parse(await readFile(new URL("../mora/manifest.webmanifest", import.meta.url), "utf8"));
-const serviceWorker = await readFile(new URL("../mora/service-worker.js", import.meta.url), "utf8");
-
-function relativeLuminance(hex) {
-  const channels = hex.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16) / 255);
-  const linear = channels.map((value) =>
-    value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-  );
-  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
-}
-
-function contrastRatio(foreground, background) {
-  const values = [relativeLuminance(foreground), relativeLuminance(background)].sort((a, b) => b - a);
-  return (values[0] + 0.05) / (values[1] + 0.05);
-}
-
-test("DAK uses one accessible black, white and yellow DAK palette", () => {
-  assert.equal(theme.schema, "mora.theme.v1");
-  assert.equal(theme.defaultPalette, "duck");
-  assert.deepEqual(Object.keys(theme.palettes), ["duck"]);
-  const palette = theme.palettes.duck;
-  assert.equal(palette.page, "#050505");
-  assert.equal(palette.surface, "#101010");
-  assert.equal(palette.text, "#FFFFFF");
-  assert.equal(palette.brand, "#FFD700");
-  assert.equal(palette.danger, "#E35D5B");
-  assert.ok(contrastRatio(palette.text, palette.page) >= 7);
-  assert.ok(contrastRatio(palette.onBrand, palette.brand) >= 4.5);
-  assert.ok(contrastRatio(palette.onSecondaryAccent, palette.secondaryAccent) >= 4.5);
-  assert.equal(manifest.name, "DAK Desktop — Ivan-VHS");
-  assert.equal(manifest.theme_color, "#FFD700");
-  assert.equal(manifest.background_color, "#050505");
-  assert.ok(html.includes('name="theme-color" content="#FFD700"'));
-  assert.ok(html.includes('id="mora-folds"'));
-  assert.ok(html.includes('id="mora-fold-pattern"'));
-  assert.ok(html.includes('Единая палитра DAK'));
-  assert.ok(html.includes('data-app="mora-commons"'));
-  assert.ok(css.includes(':root[data-theme="duck"]'));
-  assert.ok(!/data-theme="(amber|dark|light)"/.test(css));
-  assert.ok(css.includes("#FFD700"));
-  assert.ok(css.includes(".commons-grid"));
-  const allowedColors = new Set([
-    "#050505", "#101010", "#171717", "#343434", "#2B2200",
-    "#A6A6A6", "#E5E5E5", "#FFFFFF", "#FFD700", "#FFE6A3"
-  ].map((color) => color.toLowerCase()));
-  const cssColors = [...css.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
-  assert.ok(cssColors.every((color) => allowedColors.has(color)), "CSS uses only DAK palette colors");
-  const inlineColors = [...html.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
-  assert.ok(inlineColors.every((color) => allowedColors.has(color)), "HTML and SVG use only DAK palette colors");
-  assert.ok(js.includes('document.documentElement.dataset.theme = "duck"'));
-  assert.ok(!js.includes("nextTheme"));
-  assert.ok(!js.includes("data-setup-theme"));
-  assert.ok(!html.includes('data-action="toggle-theme"'));
-  assert.ok(serviceWorker.includes("mora-shell-v9-ecosystem"));
-  assert.ok(serviceWorker.includes("./local-store.js"));
-  assert.ok(serviceWorker.includes("./commons-catalog.js"));
-  assert.ok(serviceWorker.includes("./core.js"));
-  assert.ok(serviceWorker.includes("self.location.origin"));
+test("demo data is explicitly declared", () => {
+  assert.equal(registry.shell.data_policy, "fictional_demo_data");
+  assert.equal(registry.integration.external_launch, "specified_not_enabled");
 });
