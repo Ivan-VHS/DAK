@@ -65,6 +65,20 @@ jobs:
           export PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper"
           python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/duckos/audio/genreflow_tests.rpr" | tee genreflow-vm.txt
           grep -qx "DAK_GENREFLOW_MIDI_ADMISSION:PASS" genreflow-vm.txt
+      - name: Run live-shell policy contracts with tree-walk
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper"
+          python -m reaper "$GITHUB_WORKSPACE/DuckOS/tests/reaper/live_shell_policy_tests.rpr" | tee live-shell-treewalk.txt
+          grep -qx "DAK_LIVE_SHELL_POLICY:PASS" live-shell-treewalk.txt
+
+      - name: Run live-shell policy contracts with VM
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper"
+          python -m reaper --engine vm "$GITHUB_WORKSPACE/DuckOS/tests/reaper/live_shell_policy_tests.rpr" | tee live-shell-vm.txt
+          grep -qx "DAK_LIVE_SHELL_POLICY:PASS" live-shell-vm.txt
+
       - name: Run Reaper boot-info v1 contract with tree-walk engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/duckos/kernel/boot_info_contract.rpr"
 

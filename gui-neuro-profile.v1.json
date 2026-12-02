@@ -48,6 +48,7 @@
   "allowed_write_paths": [
     "gui-neuro-profile.v1.json",
     "docs/GUI_NEURO_AUTOIMPROVEMENT.md",
+    "docs/MORA_LIVE_SHELL.md",
     "tools/validate_gui_neuro_profile.mjs",
     ".github/workflows/gui-neuro-profile.yml",
     "duckos/ui/",

@@ -73,6 +73,7 @@ QColor kSecondary("#E5E5E5");
 QColor kMuted("#A6A6A6");
 QColor kBrand("#FFD700");
 QColor kBrandHover("#FFE6A3");
+QColor kWarning("#D69E36");
 QColor kBorder("#343434");
 QColor kSelection("#2B2200");
 
@@ -103,7 +104,7 @@ void loadThemeTokens()
     readColor("brandHover", kBrandHover);
     readColor("border", kBorder);
     readColor("selection", kSelection);
-    readColor("danger", kDanger);
+    readColor("warning", kWarning);
 }
 
 QString applyThemeTokens(QString style)
@@ -118,7 +119,8 @@ QString applyThemeTokens(QString style)
         {"#FFD700", "@@MORA_BRAND@@"},
         {"#FFE6A3", "@@MORA_BRAND_HOVER@@"},
         {"#343434", "@@MORA_BORDER@@"},
-        {"#2B2200", "@@MORA_SELECTION@@"}
+        {"#2B2200", "@@MORA_SELECTION@@"},
+        {"#D69E36", "@@MORA_WARNING@@"}
     };
     for (const auto& replacement : replacements) style.replace(replacement.first, replacement.second);
     style.replace("@@MORA_CANVAS@@", kCanvas.name(QColor::HexRgb));
@@ -132,7 +134,7 @@ QString applyThemeTokens(QString style)
     style.replace("@@MORA_BRAND_HOVER@@", kBrandHover.name(QColor::HexRgb));
     style.replace("@@MORA_BORDER@@", kBorder.name(QColor::HexRgb));
     style.replace("@@MORA_SELECTION@@", kSelection.name(QColor::HexRgb));
-    style.replace("@@MORA_DANGER@@", kDanger.name(QColor::HexRgb));
+    style.replace("@@MORA_WARNING@@", kWarning.name(QColor::HexRgb));
     return style;
 }
 
@@ -639,6 +641,7 @@ public:
             QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; }
             QFrame#panel { background: #101010; border: 1px solid #343434; border-radius: 16px; }
             QLabel[role="muted"] { color: #A6A6A6; }
+            QLabel[role="warning"] { color: #D69E36; font-weight: 700; }
             QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
             QPushButton { color: #FFFFFF; background: #171717; border: 1px solid #343434; border-radius: 10px; padding: 9px 14px; }
             QPushButton:hover { border-color: #FFD700; background: #2B281A; }
@@ -1715,6 +1718,7 @@ private:
         setStyleSheet(applyThemeTokens(QString::fromUtf8(R"(
             QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; background: transparent; }
             QLabel[role="muted"] { color: #A6A6A6; }
+            QLabel[role="warning"] { color: #D69E36; font-weight: 700; }
             QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
             QLabel[role="title"] { color: #FFFFFF; font-size: 25pt; font-weight: 650; }
             QLabel[role="subtitle"] { color: #E5E5E5; }
