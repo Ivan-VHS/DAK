@@ -51,7 +51,7 @@
     "applications": {
       "type": "array",
       "minItems": 7,
-      "maxItems": 64,
+      "maxItems": 7,
       "items": {
         "type": "object",
         "additionalProperties": false,
