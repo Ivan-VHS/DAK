@@ -1,0 +1,389 @@
+name: DAK Verify (Contracts, Desktop, Docs & QEMU Stage 1)
+
+on:
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "boot/**"
+      - "foundation/**"
+      - "kernel/**"
+      - "duckos/**"
+      - "mora/**"
+      - "desktop/**"
+      - "projects/reaper/**"
+      - "catalogs/**"
+      - "schemas/**"
+      - "tests/**"
+      - ".architecture/**"
+      - "contract_tests.rpr"
+      - "core_mvp_tests.rpr"
+      - "system_platform_tests.rpr"
+      - "CMakeLists.txt"
+      - "DEPENDENCIES.md"
+      - "README*.md"
+      - "docs/**"
+      - ".github/workflows/dak-verify.yml"
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts-and-schemas:
+    name: Validate Contracts & Reaper Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository and pinned Reaper runtime
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate tracked JSON contract syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          result = subprocess.run(
+              ["git", "ls-files", "-z", "--", "*.json"],
+              check=True,
+              stdout=subprocess.PIPE,
+          )
+          paths = [
+              Path(item.decode("utf-8"))
+              for item in result.stdout.split(bytes([0]))
+              if item
+          ]
+          errors = 0
+
+          for path in paths:
+              try:
+                  with path.open("r", encoding="utf-8") as source:
+                      json.load(source)
+              except Exception as exc:
+                  print(f"Invalid JSON in {path}: {exc}", file=sys.stderr)
+                  errors += 1
+
+          if errors:
+              sys.exit(1)
+          print(f"Validated JSON syntax in {len(paths)} tracked files.")
+          PY
+
+      - name: Check every Reaper source file
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          count=0
+          while IFS= read -r -d '' source; do
+            python -m reaper --check "$source"
+            count=$((count + 1))
+          done < <(find "$GITHUB_WORKSPACE/duckos" -type f -name '*.rpr' -print0)
+          if [[ "$count" -eq 0 ]]; then
+            echo "No DAK Reaper source files were found." >&2
+            exit 1
+          fi
+          echo "Checked $count Reaper source files."
+
+      - name: Run Reaper contract suites with tree-walk and VM
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          for test_file in \
+            "$GITHUB_WORKSPACE/contract_tests.rpr" \
+            "$GITHUB_WORKSPACE/core_mvp_tests.rpr" \
+            "$GITHUB_WORKSPACE/system_platform_tests.rpr" \
+            "$GITHUB_WORKSPACE/duckos/audio/genreflow_tests.rpr"; do
+            if [[ ! -f "$test_file" ]]; then
+              echo "Required Reaper test file is missing: $test_file" >&2
+              exit 1
+            fi
+            echo "=== Tree-walk: $test_file ==="
+            python -m reaper "$test_file"
+            echo "=== VM: $test_file ==="
+            python -m reaper --engine vm "$test_file"
+          done
+
+  readme-localization-sync:
+    name: Check README Localization Sync
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify translated README structure, code blocks, links and implementation boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import sys
+          from urllib.parse import unquote, urlsplit
+
+          root = pathlib.Path.cwd().resolve()
+          base_file = root / "README.md"
+          localized_files = [
+              root / "README.ru.md",
+              root / "README.uk.md",
+              root / "README.zh-CN.md",
+          ]
+          required_markers = (
+              "Stage 1",
+              "x86-64",
+              "Boot Info v1",
+              "QEMU",
+              "Qt 6 Widgets",
+              "DAK_BUILD_NATIVE_DESKTOP",
+              "dak_desktop_native",
+          )
+          heading_pattern = re.compile(r"^\s{0,3}(#{1,6})(?:\s+|$)")
+          fence_pattern = re.compile(
+              r"^\s{0,3}(" + re.escape(chr(96)) + r"{3,}|~{3,})(.*)$"
+          )
+          link_pattern = re.compile(
+              r"!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))"
+          )
+
+          def extract_signature(path: pathlib.Path):
+              text = path.read_text(encoding="utf-8")
+              headings = []
+              code_blocks = []
+              local_links = set()
+              active_fence = None
+
+              for line_number, line in enumerate(text.splitlines(), start=1):
+                  fence = fence_pattern.match(line)
+                  if fence:
+                      marker = fence.group(1)
+                      info = fence.group(2).strip().split()
+                      if active_fence is None:
+                          active_fence = (marker[0], len(marker))
+                          language = info[0].lower() if info else ""
+                          code_blocks.append((marker[0], len(marker), language))
+                      elif marker[0] == active_fence[0] and len(marker) >= active_fence[1]:
+                          active_fence = None
+                      continue
+
+                  if active_fence is not None:
+                      continue
+
+                  heading = heading_pattern.match(line)
+                  if heading:
+                      headings.append(len(heading.group(1)))
+
+                  for match in link_pattern.finditer(line):
+                      destination = match.group(1) or match.group(2) or ""
+                      parsed = urlsplit(destination)
+                      if parsed.scheme or parsed.netloc or destination.startswith("#"):
+                          continue
+                      relative_path = unquote(parsed.path)
+                      if not relative_path:
+                          continue
+                      candidate = (root / relative_path).resolve()
+                      try:
+                          candidate.relative_to(root)
+                      except ValueError:
+                          raise ValueError(
+                              f"line {line_number}: link escapes repository root: {destination}"
+                          )
+                      if not candidate.exists():
+                          raise ValueError(
+                              f"line {line_number}: local link does not exist: {destination}"
+                          )
+                      local_links.add(relative_path)
+
+              if active_fence is not None:
+                  raise ValueError("unclosed fenced code block")
+              missing = [marker for marker in required_markers if marker not in text]
+              if missing:
+                  raise ValueError(
+                      "missing implementation-boundary markers: " + ", ".join(missing)
+                  )
+              return headings, code_blocks, sorted(local_links)
+
+          if not base_file.is_file():
+              print("README.md is missing.", file=sys.stderr)
+              sys.exit(1)
+
+          try:
+              base_signature = extract_signature(base_file)
+          except Exception as exc:
+              print(f"[{base_file.name}] {exc}", file=sys.stderr)
+              sys.exit(1)
+
+          errors = 0
+          for localized in localized_files:
+              if not localized.is_file():
+                  print(f"Missing localization: {localized.name}", file=sys.stderr)
+                  errors += 1
+                  continue
+              try:
+                  signature = extract_signature(localized)
+              except Exception as exc:
+                  print(f"[{localized.name}] {exc}", file=sys.stderr)
+                  errors += 1
+                  continue
+
+              labels = ("heading levels", "fenced code blocks", "relative link targets")
+              for label, actual, expected in zip(labels, signature, base_signature):
+                  if actual != expected:
+                      print(
+                          f"[{localized.name}] {label} differ from README.md.",
+                          file=sys.stderr,
+                      )
+                      print(f"  actual:   {actual}", file=sys.stderr)
+                      print(f"  expected: {expected}", file=sys.stderr)
+                      errors += 1
+
+          if errors:
+              sys.exit(1)
+          print(
+              "README localizations match structure, code blocks, local links "
+              "and implementation-boundary markers."
+          )
+          PY
+
+  host-desktop-build:
+    name: Host Desktop Build (Graceful Qt Skip & Full Qt Build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install base CMake, Ninja and C/C++ toolchains (without Qt packages)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build
+
+      - name: Verify graceful skip when Qt 6 Widgets is unavailable
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S . -B build/dak-native-noqt -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON \
+            -DDAK_BUILD_NATIVE_DESKTOP=ON \
+            -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=TRUE 2>&1 | tee cmake-noqt.log
+
+          grep -F "DAK: Qt6 Widgets not found; skipping dak_desktop_native target." cmake-noqt.log
+          if ninja -C build/dak-native-noqt -t targets all | grep -Eq '^dak_desktop_native:'; then
+            echo "dak_desktop_native must not be registered when Qt 6 Widgets is unavailable." >&2
+            exit 1
+          fi
+
+          cmake --build build/dak-native-noqt --parallel 2
+          ctest --test-dir build/dak-native-noqt --output-on-failure
+          echo "OK: Qt-less configuration omits dak_desktop_native and passes host contracts."
+
+      - name: Install Qt 6 Widgets development packages
+        run: |
+          sudo apt-get install -y --no-install-recommends \
+            qt6-base-dev \
+            qt6-qpa-plugins
+
+      - name: Configure, build and test dak_desktop_native with Qt 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S . -B build/dak-native -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON \
+            -DDAK_BUILD_NATIVE_DESKTOP=ON
+
+          if ! ninja -C build/dak-native -t targets all | grep -Eq '^dak_desktop_native:'; then
+            echo "Qt 6 Widgets was installed, but dak_desktop_native was not registered." >&2
+            exit 1
+          fi
+
+          cmake --build build/dak-native --target dak_desktop_native --parallel 2
+          ctest --test-dir build/dak-native --output-on-failure
+
+  qemu-stage1-smoke:
+    name: QEMU Stage 1 Smoke (BIOS & UEFI)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install QEMU, OVMF and native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build \
+            binutils \
+            curl \
+            tar \
+            xorriso \
+            qemu-system-x86 \
+            ovmf
+
+      - name: Build and run host kernel contract tests
+        run: |
+          cmake -S . -B build/host -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_DESKTOP=OFF
+          cmake --build build/host --parallel 2
+          ctest --test-dir build/host --output-on-failure
+
+      - name: Build pinned BIOS/UEFI Stage 1 ISO
+        run: |
+          bash boot/build-iso.sh \
+            --work-dir build/duckos-boot \
+            --output build/DAK-Stage1-x86_64.iso
+
+      - name: Locate OVMF firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f /usr/share/OVMF/OVMF_CODE.fd && -f /usr/share/OVMF/OVMF_VARS.fd ]]; then
+            code=/usr/share/OVMF/OVMF_CODE.fd
+            vars=/usr/share/OVMF/OVMF_VARS.fd
+          elif [[ -f /usr/share/OVMF/OVMF_CODE_4M.fd && -f /usr/share/OVMF/OVMF_VARS_4M.fd ]]; then
+            code=/usr/share/OVMF/OVMF_CODE_4M.fd
+            vars=/usr/share/OVMF/OVMF_VARS_4M.fd
+          else
+            echo "No matching OVMF CODE/VARS firmware pair was found." >&2
+            find /usr/share -iname '*OVMF*' -type f -print
+            exit 1
+          fi
+          echo "OVMF_CODE_PATH=$code" >> "$GITHUB_ENV"
+          echo "OVMF_VARS_PATH=$vars" >> "$GITHUB_ENV"
+
+      - name: Run BIOS and UEFI QEMU boot checks
+        run: |
+          bash boot/test-qemu.sh \
+            --iso build/DAK-Stage1-x86_64.iso \
+            --output-dir build/qemu-smoke \
+            --ovmf-code "$OVMF_CODE_PATH" \
+            --ovmf-vars "$OVMF_VARS_PATH"
+
+      - name: Upload QEMU logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dak-stage1-qemu-logs-${{ github.run_id }}
+          path: build/qemu-smoke/*.log
+          if-no-files-found: ignore

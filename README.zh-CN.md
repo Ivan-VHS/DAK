@@ -24,7 +24,21 @@ DAK 是实验性的系统基础，目前还不是可供日常使用的完整操�
 
 **环境要求：** CMake、C++ 工具链、Qt 6 Widgets，以及构建文档中列出的依赖项。
 
-~~~sh
+| 当前已有 | 当前内核阶段尚未提供 |
+|---|---|
+| x86-64 Stage 1 启动与 Boot Info 验证 | 进程隔离和用户进程 |
+| 向量 0–31 的异常 IDT 项 | 调度器和 syscall ABI |
+| 4 KiB 物理帧的引导分配 | 完整页表与内存管理服务 |
+| QEMU BIOS/UEFI 启动检查 | 文件系统、驱动加载和网络 |
+| Host 原生 Qt 桌面与策略参考契约 | 内核管理的桌面会话和可日用 OS |
+
+**DAK 目前还不是日常使用的操作系统。** Host 桌面、浏览器预览和策略规范不能被描述为内核能力。当前证据和未完成工作见[实现状态记录](docs/IMPLEMENTATION_STATUS.md)。
+
+## 构建 host 桌面
+
+需要 CMake 和 C++ 工具链。Qt 6 Widgets 是可选组件；如果不可用，CMake 会输出 `STATUS` 消息，并且不会注册 `dak_desktop_native` 目标。
+
+```sh
 cmake -S . -B build/dak-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_DESKTOP=ON
 cmake --build build/dak-native --target dak_desktop_native --parallel
 ctest --test-dir build/dak-native --output-on-failure

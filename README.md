@@ -24,7 +24,21 @@ DAK is an experimental system foundation, not yet a complete daily-driver operat
 
 **Requirements:** CMake, a C++ toolchain, Qt 6 Widgets and the dependencies described in the build documentation.
 
-~~~sh
+| Available now | Not provided by the current kernel stage |
+|---|---|
+| x86-64 Stage 1 boot and Boot Info validation | Process isolation and user processes |
+| Exception IDT entries for vectors 0–31 | Scheduler and syscall ABI |
+| Bootstrap allocation of 4 KiB physical frames | Complete page-table and memory-management services |
+| QEMU BIOS/UEFI boot checks | Filesystem, driver loading and networking |
+| Host-native Qt desktop and reference policy contracts | Kernel-owned desktop session and production-ready OS |
+
+**DAK is not yet a daily-driver operating system.** The host desktop, browser preview and policy specifications must not be confused with kernel capabilities. See [the implementation ledger](docs/IMPLEMENTATION_STATUS.md) for the current evidence and open work.
+
+## Build the host desktop
+
+Requirements: CMake and a C++ toolchain. Qt 6 Widgets is optional; when unavailable, CMake reports the missing component and does not register `dak_desktop_native`.
+
+```sh
 cmake -S . -B build/dak-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_DESKTOP=ON
 cmake --build build/dak-native --target dak_desktop_native --parallel
 ctest --test-dir build/dak-native --output-on-failure
