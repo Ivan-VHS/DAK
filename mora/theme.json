@@ -1,7 +1,7 @@
 {
   "schema": "mora.theme.v1",
   "name": "DAK Imperial Noir & Glass",
-  "version": 3,
+  "version": 4,
   "palettes": {
     "duck": {
       "page": "#050505",
@@ -21,7 +21,8 @@
       "onDanger": "#FFFFFF",
       "focus": "#FFE6A3",
       "success": "#4DBA83",
-      "info": "#5B9FE6"
+      "info": "#5B9FE6",
+      "warning": "#D69E36"
     }
   },
   "shape": {
