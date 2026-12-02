@@ -50,6 +50,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Planning and evidence
 
+- [Reaper + Pytyliki-only migration program](REAPER_PYTYLIKI_ONLY_MIGRATION_PROGRAM.md) — 50 dependency-ordered PR slices, source-language boundaries and auto-merge gates.
 - [Project evolution ladder](PROJECT_EVOLUTION_LADDER.md) — cumulative evidence gates.
 - [Implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged native implementation.
 - [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md) — terminology, maturity states and evidence rules.
