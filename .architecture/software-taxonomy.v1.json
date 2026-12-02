@@ -1,0 +1,621 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "dak.software-taxonomy.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/DAK",
+  "reviewed_at": "2026-12-02",
+  "classification_rule": "Each software category belongs to exactly one architectural layer. Classification is not proof that a capability is implemented, kernel-resident or included in the Stage 1 image.",
+  "evidence_rule": "Claims are limited to the listed source, build and test evidence. Reference-runtime contracts, host applications, prototypes and external tools retain their own execution-domain labels.",
+  "layers": [
+    {
+      "ordinal": 1,
+      "id": "boot-hardware-virtualization",
+      "name_en": "Boot, hardware and virtualization",
+      "name_ru": "Загрузка, оборудование и виртуализация",
+      "purpose": "Firmware handoff, image loading, hardware discovery inputs and isolation foundations.",
+      "boundary": "Stage 1 validates the boot handoff. Firmware is external; hypervisor and guest runtime capabilities remain future work."
+    },
+    {
+      "ordinal": 2,
+      "id": "kernel-and-system-services",
+      "name_en": "Kernel and system services",
+      "name_ru": "Ядро и системные службы",
+      "purpose": "Privileged mechanisms, device lifecycle, security enforcement, storage/update services and diagnostics.",
+      "boundary": "Native C11/assembly owns the present privileged bootstrap; Reaper owns policy contracts. A contract is not native enforcement."
+    },
+    {
+      "ordinal": 3,
+      "id": "toolchain-and-verification",
+      "name_en": "Toolchain, build and verification",
+      "name_ru": "Инструментарий, сборка и верификация",
+      "purpose": "Compilation, interpretation, assembly/linking, build, debugging, profiling, editing and version control.",
+      "boundary": "These are host engineering tools, not target-side DAK services."
+    },
+    {
+      "ordinal": 4,
+      "id": "shell-graphics-data-and-network",
+      "name_en": "Shell, graphics, data and network",
+      "name_ru": "Оболочка, графика, данные и сеть",
+      "purpose": "User interaction, window composition, file navigation, database and network services.",
+      "boundary": "Qt and browser surfaces run on the host. Reaper policies and previews are not a kernel compositor, VFS or network stack."
+    },
+    {
+      "ordinal": 5,
+      "id": "user-applications-and-games",
+      "name_en": "User applications and games",
+      "name_ru": "Пользовательские приложения и игры",
+      "purpose": "Applications and workloads above a future DAK user-session and service ABI.",
+      "boundary": "Stage 1 cannot launch user processes. External apps and target scenarios remain separate from kernel capabilities."
+    }
+  ],
+  "software_types": [
+    {
+      "ordinal": 1,
+      "id": "bootloader",
+      "name_ru": "Загрузчик",
+      "name_en": "Bootloader",
+      "layer_id": "boot-hardware-virtualization",
+      "maturity": "partial",
+      "execution_domain": "boot",
+      "owner": "boot",
+      "summary": "Pinned Limine BIOS/UEFI image path and DAK handoff validation exist.",
+      "evidence_paths": [
+        "boot/build-iso.sh",
+        "boot/limine-toolchain.lock",
+        "kernel/boot/entry.c",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "External Limine loader plus DAK-owned entry and Boot Info v1 validation; not a production boot chain.",
+      "next_gate": "Qualify hardware boot, malformed handoffs and recovery behavior."
+    },
+    {
+      "ordinal": 2,
+      "id": "firmware",
+      "name_ru": "Микропрограмма",
+      "name_en": "Firmware",
+      "layer_id": "boot-hardware-virtualization",
+      "maturity": "external",
+      "execution_domain": "external",
+      "owner": "external",
+      "summary": "BIOS/UEFI and device firmware provide platform state consumed through boot information.",
+      "evidence_paths": [
+        "docs/BOOTABLE_IMAGE.md",
+        "boot/limine-toolchain.lock",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Firmware executes before DAK and is not built or controlled by the DAK kernel.",
+      "next_gate": "Inventory optional platform data and define behavior for absent or malformed values."
+    },
+    {
+      "ordinal": 3,
+      "id": "hypervisor",
+      "name_ru": "Гипервизор",
+      "name_en": "Hypervisor",
+      "layer_id": "boot-hardware-virtualization",
+      "maturity": "planned",
+      "execution_domain": "future-system",
+      "owner": "kernel",
+      "summary": "No VMX/SVM monitor, guest lifecycle, second-stage page tables or virtual-device model is delivered.",
+      "evidence_paths": [
+        "docs/FOUNDATION_ARCHITECTURE.md",
+        "docs/IMPLEMENTATION_ROADMAP.md"
+      ],
+      "implementation_boundary": "Architecture proposal only; QEMU test execution is not a DAK hypervisor.",
+      "next_gate": "Define VMX/SVM, EPT/NPT, VM exits, virtual interrupts and isolation tests."
+    },
+    {
+      "ordinal": 4,
+      "id": "runtime-vm",
+      "name_ru": "Виртуальная машина и среда выполнения",
+      "name_en": "Virtual machine and runtime",
+      "layer_id": "boot-hardware-virtualization",
+      "maturity": "partial",
+      "execution_domain": "reference-policy",
+      "owner": "reaper-policy",
+      "summary": "Reaper tree-walk and VM engines execute policy conformance suites on the host.",
+      "evidence_paths": [
+        "system_platform_tests.rpr",
+        "projects/reaper",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Host/reference execution only; not a DAK kernel runtime or hardware hypervisor.",
+      "next_gate": "Qualify a freestanding Reaper ABI and isolated user runtime after process and memory foundations."
+    },
+    {
+      "ordinal": 5,
+      "id": "operating-system",
+      "name_ru": "Операционная система",
+      "name_en": "Operating system",
+      "layer_id": "kernel-and-system-services",
+      "maturity": "partial",
+      "execution_domain": "future-system",
+      "owner": "kernel",
+      "summary": "DAK has a verified experimental Stage 1 foundation, not a complete interactive OS.",
+      "evidence_paths": [
+        "README.md",
+        "docs/ARCHITECTURE.md",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "The OS label is the whole product boundary, not a claim that every service exists.",
+      "next_gate": "Complete memory, interrupts, scheduler, processes, syscalls, VFS, drivers, services, session and recovery."
+    },
+    {
+      "ordinal": 6,
+      "id": "kernel",
+      "name_ru": "Ядро операционной системы",
+      "name_en": "Operating-system kernel",
+      "layer_id": "kernel-and-system-services",
+      "maturity": "partial",
+      "execution_domain": "kernel",
+      "owner": "kernel",
+      "summary": "Stage 1 validates Boot Info v1, installs x86-64 exception infrastructure and allocates early 4 KiB frames.",
+      "evidence_paths": [
+        "kernel/boot/entry.c",
+        "kernel/arch/x86_64",
+        "foundation/boot_info.c",
+        "foundation/frame_allocator.c",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Bootstrap kernel only; page tables, reclaim, timer scheduling, user mode and syscalls remain pending.",
+      "next_gate": "Prove page-table and reclaim invariants, Ring 3 isolation, timer scheduling and syscall denial in QEMU."
+    },
+    {
+      "ordinal": 7,
+      "id": "device-driver",
+      "name_ru": "Драйвер устройства",
+      "name_en": "Device driver",
+      "layer_id": "kernel-and-system-services",
+      "maturity": "specified",
+      "execution_domain": "reference-policy",
+      "owner": "reaper-policy",
+      "summary": "Driver descriptors, package metadata and resource-conflict policies exist; device discovery and isolated loading do not.",
+      "evidence_paths": [
+        "duckos/drivers/abi.rpr",
+        "duckos/drivers/orchestrator.rpr",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Reaper policy descriptors are not executable drivers or a kernel loader.",
+      "next_gate": "Add safe enumeration, mock lifecycle, verified provenance, DMA constraints and capability-isolated loading."
+    },
+    {
+      "ordinal": 8,
+      "id": "endpoint-security",
+      "name_ru": "Антивирус и система защиты",
+      "name_en": "Endpoint security / EDR / anti-cheat",
+      "layer_id": "kernel-and-system-services",
+      "maturity": "specified",
+      "execution_domain": "reference-policy",
+      "owner": "reaper-policy",
+      "summary": "BAV bundle schema and policies specify boundaries; scanner, signature verifier, quarantine and enforcement are absent.",
+      "evidence_paths": [
+        "schemas/bav-security-bundle.v1.schema.json",
+        "docs/BAV_SECURITY_BUNDLE_V1.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "implementation_boundary": "A schema or policy result is not malware detection, anti-cheat enforcement or endpoint protection.",
+      "next_gate": "Implement trusted verification, bounded scanning, brokered quarantine and kernel-enforced capabilities."
+    },
+    {
+      "ordinal": 9,
+      "id": "package-updater",
+      "name_ru": "Менеджер пакетов и обновлений",
+      "name_en": "Package and update manager",
+      "layer_id": "kernel-and-system-services",
+      "maturity": "specified",
+      "execution_domain": "reference-policy",
+      "owner": "reaper-policy",
+      "summary": "Package transaction and A/B update policies exist; no bootable package store or atomic update service is delivered.",
+      "evidence_paths": [
+        "duckos/system/package_manager.rpr",
+        "duckos/system/updater.rpr",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Reference transaction semantics only; Stage 1 does not install or activate packages.",
+      "next_gate": "Define package format, trust store, content store, atomic slot switch, rollback and recovery."
+    },
+    {
+      "ordinal": 10,
+      "id": "diagnostics-monitoring",
+      "name_ru": "Диагностика и системный мониторинг",
+      "name_en": "Diagnostics and system monitoring",
+      "layer_id": "kernel-and-system-services",
+      "maturity": "partial",
+      "execution_domain": "host-tooling",
+      "owner": "verification",
+      "summary": "QEMU boot checks, serial markers, host tests and bounded telemetry policy exist; target-side sensors and tracing do not.",
+      "evidence_paths": [
+        "boot/test-qemu.sh",
+        "duckos/system/telemetry.rpr",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Host/emulator diagnostics and policy models only; no live kernel dashboard or sensor service.",
+      "next_gate": "Add structured events, bounded trace buffers, sensor providers and repeatable latency measurements."
+    },
+    {
+      "ordinal": 11,
+      "id": "compiler",
+      "name_ru": "Компилятор",
+      "name_en": "Compiler",
+      "layer_id": "toolchain-and-verification",
+      "maturity": "external",
+      "execution_domain": "host-tooling",
+      "owner": "host-build",
+      "summary": "The host compiler builds native C11 and C++17 targets; Reaper compiler work is an ecosystem dependency.",
+      "evidence_paths": [
+        "CMakeLists.txt",
+        "DEPENDENCIES.md",
+        "projects/reaper"
+      ],
+      "implementation_boundary": "Host compilation only; no self-hosted or freestanding Reaper compiler is qualified for DAK images.",
+      "next_gate": "Freeze a target ABI, compile a supported Reaper subset and pass compiler/VM parity."
+    },
+    {
+      "ordinal": 12,
+      "id": "interpreter",
+      "name_ru": "Интерпретатор",
+      "name_en": "Interpreter",
+      "layer_id": "toolchain-and-verification",
+      "maturity": "partial",
+      "execution_domain": "reference-policy",
+      "owner": "reaper-policy",
+      "summary": "Reaper reference engines run .rpr contract tests and scripts outside the DAK kernel.",
+      "evidence_paths": [
+        "system_platform_tests.rpr",
+        "projects/reaper",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Host/reference interpreter and VM; no interpreter is embedded in Stage 1.",
+      "next_gate": "Keep limits and failure semantics explicit; qualify user-space runtime after isolation."
+    },
+    {
+      "ordinal": 13,
+      "id": "assembler-linker",
+      "name_ru": "Ассемблер и компоновщик",
+      "name_en": "Assembler and linker",
+      "layer_id": "toolchain-and-verification",
+      "maturity": "external",
+      "execution_domain": "host-tooling",
+      "owner": "host-build",
+      "summary": "External GNU assembler/linker tools build the x86-64 freestanding image using the repository linker layout.",
+      "evidence_paths": [
+        "boot/build-iso.sh",
+        "kernel/linker.ld",
+        "DEPENDENCIES.md"
+      ],
+      "implementation_boundary": "Build-time toolchain, not a DAK runtime component.",
+      "next_gate": "Pin/report tool versions and assert ELF sections, entry point and image layout."
+    },
+    {
+      "ordinal": 14,
+      "id": "build-system",
+      "name_ru": "Система сборки",
+      "name_en": "Build system",
+      "layer_id": "toolchain-and-verification",
+      "maturity": "implemented",
+      "execution_domain": "host-tooling",
+      "owner": "host-build",
+      "summary": "CMake defines narrow C11 targets, host CTests and optional Qt target; boot scripts build BIOS/UEFI images.",
+      "evidence_paths": [
+        "CMakeLists.txt",
+        "boot/build-iso.sh",
+        ".github/workflows/ci.yml"
+      ],
+      "implementation_boundary": "Host build orchestration only; CMake is not part of the kernel runtime.",
+      "next_gate": "Preserve reproducibility and optional-dependency checks in clean CI builds."
+    },
+    {
+      "ordinal": 15,
+      "id": "debugger",
+      "name_ru": "Отладчик",
+      "name_en": "Debugger",
+      "layer_id": "toolchain-and-verification",
+      "maturity": "external",
+      "execution_domain": "host-tooling",
+      "owner": "external",
+      "summary": "QEMU/GDB are external development tools; a kernel-owned debug monitor is not delivered.",
+      "evidence_paths": [
+        "docs/BOOTABLE_IMAGE.md",
+        "boot/test-qemu.sh",
+        "DEPENDENCIES.md"
+      ],
+      "implementation_boundary": "External host debugger, not a built-in DAK service.",
+      "next_gate": "Publish reproducible symbols, GDB/QEMU recipe and exception diagnostics format."
+    },
+    {
+      "ordinal": 16,
+      "id": "profiler",
+      "name_ru": "Профилировщик",
+      "name_en": "Profiler",
+      "layer_id": "toolchain-and-verification",
+      "maturity": "planned",
+      "execution_domain": "future-system",
+      "owner": "kernel",
+      "summary": "Frame-time and telemetry policies exist, but no qualified sampling profiler or tracing backend is delivered.",
+      "evidence_paths": [
+        "duckos/kernel/telemetry.rpr",
+        "docs/DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Policy arithmetic and goals only, not measured profiler output.",
+      "next_gate": "Add low-overhead sampling, loss counters, overhead calibration and reproducible reports."
+    },
+    {
+      "ordinal": 17,
+      "id": "ide",
+      "name_ru": "Интегрированная среда разработки",
+      "name_en": "Integrated development environment",
+      "layer_id": "toolchain-and-verification",
+      "maturity": "external",
+      "execution_domain": "external",
+      "owner": "external",
+      "summary": "Development uses external editors and IDEs; DAK does not ship an IDE.",
+      "evidence_paths": [
+        "DEPENDENCIES.md",
+        "CONTRIBUTING.md"
+      ],
+      "implementation_boundary": "External authoring tool, not a DAK subsystem.",
+      "next_gate": "Document build/debug integration without coupling architecture to one IDE."
+    },
+    {
+      "ordinal": 18,
+      "id": "version-control",
+      "name_ru": "Система контроля версий",
+      "name_en": "Version control system",
+      "layer_id": "toolchain-and-verification",
+      "maturity": "implemented",
+      "execution_domain": "host-tooling",
+      "owner": "host-build",
+      "summary": "Git, pull requests, repository checks and CI workflows provide source history and review automation.",
+      "evidence_paths": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/completeness-check.yml",
+        "docs/GITHUB_GOVERNANCE.md"
+      ],
+      "implementation_boundary": "Git and GitHub are engineering infrastructure, not a DAK runtime service.",
+      "next_gate": "Verify remote branch rules, signed commits and required checks separately."
+    },
+    {
+      "ordinal": 19,
+      "id": "shell",
+      "name_ru": "Оболочка CLI/GUI",
+      "name_en": "Shell / CLI / GUI",
+      "layer_id": "shell-graphics-data-and-network",
+      "maturity": "prototype",
+      "execution_domain": "host-application",
+      "owner": "host-ui",
+      "summary": "Mora provides a Qt 6 host-native shell and a separate browser reference prototype.",
+      "evidence_paths": [
+        "mora/native/main.cpp",
+        "desktop/demo/index.html",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Host application and browser preview; neither is launched by Stage 1 or owns a DAK session.",
+      "next_gate": "Create kernel-launched init/session after process, syscall, VFS, input, services and compositor."
+    },
+    {
+      "ordinal": 20,
+      "id": "window-manager-compositor",
+      "name_ru": "Оконный менеджер и графический композитор",
+      "name_en": "Window manager and compositor",
+      "layer_id": "shell-graphics-data-and-network",
+      "maturity": "planned",
+      "execution_domain": "reference-policy",
+      "owner": "reaper-policy",
+      "summary": "Window, workspace and taskbar policies exist; no kernel-owned window manager, compositor or renderer is present.",
+      "evidence_paths": [
+        "duckos/ui/window_manager.rpr",
+        "duckos/ui/desktop.rpr",
+        "docs/ARCHITECTURE.md"
+      ],
+      "implementation_boundary": "Reaper UI policy and host Qt windows do not prove compositor execution.",
+      "next_gate": "Define framebuffer/input interfaces, damage rules, frame scheduling and presentation tests."
+    },
+    {
+      "ordinal": 21,
+      "id": "file-manager",
+      "name_ru": "Файловый менеджер",
+      "name_en": "File manager",
+      "layer_id": "shell-graphics-data-and-network",
+      "maturity": "prototype",
+      "execution_domain": "host-application",
+      "owner": "host-ui",
+      "summary": "Mora Abriganza lists read-only metadata for a user-selected host folder; DAK VFS is absent.",
+      "evidence_paths": [
+        "mora/native/main.cpp",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Host read-only folder listing, not a DAK filesystem browser.",
+      "next_gate": "Implement VFS and safe path/handle semantics before a native DAK file manager."
+    },
+    {
+      "ordinal": 22,
+      "id": "database-management-system",
+      "name_ru": "Система управления базами данных",
+      "name_en": "Database management system",
+      "layer_id": "shell-graphics-data-and-network",
+      "maturity": "external",
+      "execution_domain": "external",
+      "owner": "ecosystem",
+      "summary": "Local/cloud databases are external storage services; no DBMS is embedded in the DAK kernel foundation.",
+      "evidence_paths": [
+        "federation/integration-graph.v1.json",
+        "docs/ARCHITECTURE.md"
+      ],
+      "implementation_boundary": "External service or app dependency; databases remain outside privileged kernel code.",
+      "next_gate": "Specify an optional user-space adapter with versioned IPC, bounded queries and offline behavior."
+    },
+    {
+      "ordinal": 23,
+      "id": "web-application-server",
+      "name_ru": "Веб-сервер и сервер приложений",
+      "name_en": "Web server and application server",
+      "layer_id": "shell-graphics-data-and-network",
+      "maturity": "external",
+      "execution_domain": "external",
+      "owner": "ecosystem",
+      "summary": "Web portals and application endpoints are external ecosystem services.",
+      "evidence_paths": [
+        "docs/REPOSITORY_FEDERATION.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "implementation_boundary": "External deployment/runtime boundary; not a Stage 1 service.",
+      "next_gate": "Define optional deployable services independently from kernel networking."
+    },
+    {
+      "ordinal": 24,
+      "id": "proxy-load-balancer",
+      "name_ru": "Прокси-сервер и балансировщик нагрузки",
+      "name_en": "Proxy and load balancer",
+      "layer_id": "shell-graphics-data-and-network",
+      "maturity": "external",
+      "execution_domain": "external",
+      "owner": "ecosystem",
+      "summary": "Proxying and load balancing belong to external network infrastructure.",
+      "evidence_paths": [
+        "docs/ARCHITECTURE.md",
+        "docs/IMPLEMENTATION_ROADMAP.md"
+      ],
+      "implementation_boundary": "External infrastructure, not a kernel responsibility.",
+      "next_gate": "Keep routing and health policy in separately deployed services."
+    },
+    {
+      "ordinal": 25,
+      "id": "network-monitor-analyzer",
+      "name_ru": "Сетевой монитор и анализатор трафика",
+      "name_en": "Network monitor and traffic analyzer",
+      "layer_id": "shell-graphics-data-and-network",
+      "maturity": "planned",
+      "execution_domain": "future-system",
+      "owner": "kernel",
+      "summary": "IPv4/UDP/TCP/DNS policies exist; native NIC drivers, sockets, packet capture and monitoring service do not.",
+      "evidence_paths": [
+        "duckos/network/ipv4.rpr",
+        "duckos/network/tcp.rpr",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Reference protocol contracts only; no live packet capture or network stack exists.",
+      "next_gate": "Implement NIC driver, bounded buffers, sockets and capability-scoped capture after network backend."
+    },
+    {
+      "ordinal": 26,
+      "id": "web-browser",
+      "name_ru": "Веб-браузер",
+      "name_en": "Web browser",
+      "layer_id": "user-applications-and-games",
+      "maturity": "external",
+      "execution_domain": "external",
+      "owner": "external",
+      "summary": "A browser is used to view the reference demo; DAK does not ship or launch one.",
+      "evidence_paths": [
+        "desktop/demo/index.html",
+        "README.md"
+      ],
+      "implementation_boundary": "External host application; browser preview is not an OS app runtime.",
+      "next_gate": "Define a sandboxed browser package after userland and network isolation exist."
+    },
+    {
+      "ordinal": 27,
+      "id": "email-messenger",
+      "name_ru": "Почтовый клиент и мессенджер",
+      "name_en": "Email client and messenger",
+      "layer_id": "user-applications-and-games",
+      "maturity": "out-of-scope",
+      "execution_domain": "application",
+      "owner": "product-scope",
+      "summary": "No DAK mail or messaging application is included in the Stage 1 foundation.",
+      "evidence_paths": [
+        "docs/ARCHITECTURE.md",
+        "docs/IMPLEMENTATION_ROADMAP.md"
+      ],
+      "implementation_boundary": "Optional user applications, not kernel or boot requirements.",
+      "next_gate": "Consider only after userland identity, storage, networking and permissions exist."
+    },
+    {
+      "ordinal": 28,
+      "id": "office-suite",
+      "name_ru": "Офисный пакет",
+      "name_en": "Office suite",
+      "layer_id": "user-applications-and-games",
+      "maturity": "out-of-scope",
+      "execution_domain": "application",
+      "owner": "product-scope",
+      "summary": "No office suite is part of the DAK kernel and foundation scope.",
+      "evidence_paths": [
+        "docs/REPOSITORY_STRUCTURE_PROFILE.md",
+        "docs/IMPLEMENTATION_ROADMAP.md"
+      ],
+      "implementation_boundary": "Optional application category, independent from the OS kernel.",
+      "next_gate": "Keep out of kernel roadmap; require a separate product brief and app ABI."
+    },
+    {
+      "ordinal": 29,
+      "id": "graphics-3d-editor",
+      "name_ru": "Графический и 3D-редактор",
+      "name_en": "Graphics and 3D editor",
+      "layer_id": "user-applications-and-games",
+      "maturity": "out-of-scope",
+      "execution_domain": "application",
+      "owner": "product-scope",
+      "summary": "No graphics or 3D authoring application is included in the current foundation.",
+      "evidence_paths": [
+        "docs/ARCHITECTURE.md",
+        "docs/IMPLEMENTATION_ROADMAP.md"
+      ],
+      "implementation_boundary": "Application-layer software; renderer and GPU driver are separate prerequisites.",
+      "next_gate": "Define only as future user-space software over stable graphics/storage APIs."
+    },
+    {
+      "ordinal": 30,
+      "id": "audio-video-tools",
+      "name_ru": "Аудио- и видеоредактор, медиаплеер",
+      "name_en": "Audio/video editor and media player",
+      "layer_id": "user-applications-and-games",
+      "maturity": "prototype",
+      "execution_domain": "ecosystem",
+      "owner": "ecosystem",
+      "summary": "VentuSample and GENREFLOW are adjacent DSP/media work; Mora's waveform panel is visual-only.",
+      "evidence_paths": [
+        "projects/ventusample",
+        "docs/GENREFLOW_MIDI_ADMISSION_V1.md",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Ecosystem host tools and visual prototype; no DAK audio engine, playback or media player is shipped.",
+      "next_gate": "Define user-space media APIs, device routing and realtime constraints after audio/device services."
+    },
+    {
+      "ordinal": 31,
+      "id": "game-engine",
+      "name_ru": "Игровой движок",
+      "name_en": "Game engine",
+      "layer_id": "user-applications-and-games",
+      "maturity": "specified",
+      "execution_domain": "reference-policy",
+      "owner": "reaper-policy",
+      "summary": "Gaming session, task admission and frame-budget policies exist; no native game-engine runtime is shipped.",
+      "evidence_paths": [
+        "duckos/gaming/session.rpr",
+        "docs/DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md",
+        "system_platform_tests.rpr"
+      ],
+      "implementation_boundary": "Policy/orchestration contracts are not a renderer, game loop or execution backend.",
+      "next_gate": "Implement input, graphics, audio, resource streaming and process isolation behind user APIs."
+    },
+    {
+      "ordinal": 32,
+      "id": "video-game",
+      "name_ru": "Видеоигра",
+      "name_en": "Video game",
+      "layer_id": "user-applications-and-games",
+      "maturity": "target-scenario",
+      "execution_domain": "scenario",
+      "owner": "product-scope",
+      "summary": "Games are target workloads and acceptance scenarios, not components of the Stage 1 kernel.",
+      "evidence_paths": [
+        "docs/DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md",
+        "docs/IMPLEMENTATION_STATUS.md"
+      ],
+      "implementation_boundary": "Target workload; tests and policies do not imply DAK currently runs games.",
+      "next_gate": "Use deterministic workloads after scheduler, graphics, input, audio and user session are available."
+    }
+  ]
+}
