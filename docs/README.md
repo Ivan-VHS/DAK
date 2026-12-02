@@ -46,7 +46,26 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ~~~
 
-CI currently runs Python 3.10/3.11/3.12, Mora Node tests on Node 22, and the native C build when a CMake target is present. The native build in this repository produces the C11 boot-contract library; it is not a complete OS image or kernel.
+## Command-line tools
+
+[DuckOS Extended Terminal](EXTENDED_TERMINAL.md) documents the separate allowlisted user-space command environment, command registry, local configuration, bounded history, extension contract and security boundaries.
+
+## Native workbench
+
+[Native Reaper integration](REAPER_INTEGRATION.md) documents the process-isolated Reaper Studio launcher, static-check bridge and Duck Desktop panel.
+[Reaper migration roadmap](REAPER_MIGRATION.md) records the exact source inventory, compiler gaps, target decisions and bootable-kernel acceptance gates. The machine-readable status is [reaper-migration.v1.json](../duckos/reaper-migration.v1.json), validated by tools/validate_reaper_target.py.
+
+## Desktop optimization
+
+[Duck Desktop optimization](DESKTOP_OPTIMIZATION.md) documents the native user-space maintenance window, read-only audit, safe file organization, reversible per-user startup controls and the current compositor boundary.
+
+## Product specification
+
+[Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) defines the seven default DuckOS application roles, their initial capability scope, boundaries and proposed cross-app workflows. The versioned inventory is available as [JSON](../catalogs/preinstalled-applications.v1.json) and validated against its [JSON Schema](../schemas/preinstalled-applications.v1.schema.json).
+
+## Normative standard
+
+[Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md) defines the shared Ivan-VHS terminology, capability maturity, runtime states, verification outcomes, evidence rules and documentation acceptance criteria. It applies to new and materially revised documentation in this repository.
 
 ## Documentation rules
 
