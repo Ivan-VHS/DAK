@@ -32,7 +32,7 @@ function isRecord(value) {
 
 function isRepositoryRelativePath(value) {
     return typeof value === "string" && value.length > 0 &&
-        !value.startsWith("/") && !value.includes("\\\\") &&
+        !value.startsWith("/") && !value.includes(String.fromCharCode(92)) &&
         !value.split("/").some(part => part === "" || part === "." || part === "..");
 }
 
