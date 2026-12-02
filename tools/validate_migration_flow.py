@@ -297,6 +297,8 @@ def validate_package(
         return ["migration package must be a JSON object"]
     if package.get("schema") != "ivan-vhs.migration-package.v1":
         errors.append("unsupported migration package schema")
+    if package.get("trigger") != "[MIGRATE]":
+        errors.append("migration package trigger must be [MIGRATE]")
     if not IDENTIFIER.fullmatch(package.get("package_id", "")):
         errors.append("package_id must be a lowercase stable identifier")
     if not SEMVER.fullmatch(package.get("version", "")):
