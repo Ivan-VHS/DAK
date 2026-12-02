@@ -18,6 +18,10 @@ Cloned, built, interoperable, validated by a host adapter and integrated into th
 | VentuSample | `projects/ventusample` submodule | Offline-first sample generation, audio workflow and product-level pack export | Not a real-time DAW or background audio service |
 | Kaskad | External research reference | Mathematical/research evidence and proof-frontier records | No runtime dependency; a research merge is not kernel qualification |
 
+## Reaper Windows compatibility backport
+
+DAK's Reaper submodule remains based on its existing 2026-compatible revision. Rather than advancing thousands of unrelated upstream commits, DAK pins the narrowly scoped source backport `e83f55760be63c216300b03c4eacdb8aba195cf8` on the Reaper repository's `integration/dak-pinned-windows-backport-20261202` branch. It only: (1) undefines `NDEBUG` for the 15 native C test targets so Release tests execute their assertions, (2) sets `core.autocrlf=false` inside the byte-exact patch-pipeline fixture repository, and (3) serializes a Windows library path with `Path.as_posix()` in the FFI test source. No Reaper production source is changed, and no unrelated mainline history is imported. The DAK Windows application matrix is the acceptance test for this backport.
+
 ## Kaskad → Pytyliki → DAK: bounded native K3 tool
 
 Kaskad remains the mathematical source of truth. Its strict canonical K3 integer profile has a separate C11 host implementation in the Pytyliki peer repository. DAK pins that Pytyliki revision and packages the resulting `pytyliki-k3` executable into `release/bin`.
