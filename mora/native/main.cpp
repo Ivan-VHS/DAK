@@ -467,7 +467,7 @@ QPushButton* actionButton(const QString& text, const QString& objectName = {})
 {
     auto* button = new QPushButton(text);
     button->setCursor(Qt::PointingHandCursor);
-    button->setMinimumHeight(42);
+    button->setMinimumHeight(44);
     if (!objectName.isEmpty()) button->setObjectName(objectName);
     return button;
 }
@@ -491,31 +491,53 @@ protected:
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing, true);
 
-        if (!wallpaper_.isNull() && width() > 0 && height() > 0) {
-            const QPixmap scaled = wallpaper_.scaled(
-                size(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-            const QRect source(
-                std::max(0, (scaled.width() - width()) / 2),
-                std::max(0, (scaled.height() - height()) / 2),
-                width(), height());
-            painter.drawPixmap(rect(), scaled, source);
-
-            // Keep foreground controls legible without recoloring the source artwork.
-            painter.fillRect(rect(), QColor(0, 0, 0, 76));
-            QLinearGradient shade(0, 0, 0, height());
-            shade.setColorAt(0.0, QColor(0, 0, 0, 38));
-            shade.setColorAt(1.0, QColor(0, 0, 0, 112));
-            painter.fillRect(rect(), shade);
-            return;
-        }
-
-        painter.fillRect(rect(), kPage);
-        QRadialGradient glow(QPointF(width() * 0.51, height() * 0.38),
-                             std::max(width(), height()) * 0.78);
-        glow.setColorAt(0.0, QColor("#242018"));
-        glow.setColorAt(0.46, QColor("#11100E"));
+        QRadialGradient glow(QPointF(width() * 0.5, height() * 0.42),
+                             std::max(width(), height()) * 0.82);
+        glow.setColorAt(0.0, kRaised);
+        glow.setColorAt(0.44, kSurface);
         glow.setColorAt(1.0, kPage);
         painter.fillRect(rect(), glow);
+
+        const int foldCount = 17;
+        for (int i = 0; i < foldCount; ++i) {
+            const qreal x = (static_cast<qreal>(i) / (foldCount - 1)) * width();
+            QPainterPath path;
+            path.moveTo(x, 0);
+            path.cubicTo(x - width() * 0.025, height() * 0.29,
+                         x + width() * 0.035, height() * 0.63,
+                         x + width() * 0.008, height());
+
+            QPen shade(QColor(0, 0, 0, i % 3 == 0 ? 28 : 13));
+            shade.setWidthF(i % 3 == 0 ? 3.0 : 1.5);
+            painter.setPen(shade);
+            painter.drawPath(path);
+
+            QPen highlight(QColor(255, 255, 255, i % 3 == 0 ? 14 : 6));
+            highlight.setWidthF(i % 3 == 0 ? 1.2 : 0.7);
+            painter.setPen(highlight);
+            painter.drawPath(path);
+
+            if (i % 4 == 1) {
+                QPen warmEdge(QColor(255, 212, 0, 18));
+                warmEdge.setWidthF(0.9);
+                painter.setPen(warmEdge);
+                painter.drawPath(path);
+            }
+        }
+
+        const QPointF centre(width() * 0.5, height() * 0.43);
+        const qreal radius = std::min(width(), height());
+        for (int ring = 0; ring < 3; ++ring) {
+            const qreal scale = 0.24 + ring * 0.105;
+            QPen rim(QColor(255, 212, 0, 10 - ring * 2));
+            rim.setWidthF(0.8);
+            painter.setPen(rim);
+            painter.drawEllipse(centre, radius * scale, radius * scale * 0.64);
+        }
+        QLinearGradient lower(0, height() * 0.72, 0, height());
+        lower.setColorAt(0.0, QColor(0, 0, 0, 0));
+        lower.setColorAt(1.0, QColor(0, 0, 0, 105));
+        painter.fillRect(rect(), lower);
     }
 
 private:
@@ -574,15 +596,17 @@ public:
         setMinimumSize(480, 340);
         resize(720, 470);
         setStyleSheet(applyThemeTokens(QString::fromUtf8(R"(
-            QMainWindow { background: #070707; color: #F5F5F5; }
-            QWidget { color: #F5F5F5; font-family: "Segoe UI"; font-size: 10pt; }
-            QFrame#panel { background: #111315; border: 1px solid #34373D; border-radius: 16px; }
-            QLabel[role="muted"] { color: #979BA4; }
-            QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
-            QPushButton { color: #F5F5F5; background: #1A1C20; border: 1px solid #34373D; border-radius: 10px; padding: 9px 14px; }
-            QPushButton:hover { border-color: #FFD700; background: #2B281A; }
-            QPlainTextEdit, QTreeWidget { background: #101010; color: #F5F5F5; border: 1px solid #34373D; border-radius: 10px; padding: 8px; selection-background-color: #332A00; }
-            QHeaderView::section { background: #1A1C20; color: #FFD700; border: 0; padding: 7px; }
+            QMainWindow { background: #080808; color: #FFFFFF; }
+            QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; }
+            QFrame#panel { background: #151515; border: 1px solid #3A3A3A; border-radius: 16px; }
+            QLabel[role="muted"] { color: #A6A6A6; }
+            QLabel[role="eyebrow"] { color: #FFD400; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
+            QPushButton { color: #FFFFFF; background: #242424; border: 1px solid #3A3A3A; border-radius: 10px; padding: 9px 14px; }
+            QPushButton:hover { border-color: #FFD400; background: #242424; }
+            QPushButton:focus { border: 2px solid #FFE45C; }
+            QPlainTextEdit, QTreeWidget { background: #101010; color: #FFFFFF; border: 1px solid #3A3A3A; border-radius: 10px; padding: 8px; selection-background-color: #3A3100; }
+            QPlainTextEdit:focus, QTreeWidget:focus { border: 2px solid #FFE45C; }
+            QHeaderView::section { background: #242424; color: #FFD400; border: 0; padding: 7px; }
         )")));
         buildContent();
     }
@@ -1403,30 +1427,27 @@ private:
     void buildInterface()
     {
         setStyleSheet(applyThemeTokens(QString::fromUtf8(R"(
-            QWidget { color: #F5F5F5; font-family: "Segoe UI"; font-size: 10pt; }
-            QLabel[role="muted"] { color: #979BA4; }
-            QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
-            QLabel[role="title"] { color: #F5F5F5; font-size: 25pt; font-weight: 650; }
-            QLabel[role="subtitle"] { color: #D8DADF; }
-            QFrame#panel { background: rgba(17,19,21,224); border: 1px solid rgba(245,245,245,0.13); border-top: 1px solid rgba(245,245,245,0.22); border-radius: 14px; }
-            QFrame#softPanel { background: rgba(26,28,32,190); border: 1px solid rgba(245,245,245,0.11); border-radius: 12px; }
-            QPushButton { color: #F5F5F5; background: #111315; border: 1px solid #34373D; border-radius: 10px; padding: 9px 12px; text-align: left; }
-            QPushButton:hover { border-color: #FFD700; background: rgba(255,215,0,0.08); }
-            QPushButton:checked { color: #070707; background: #FFD700; border-color: #FFD700; }
+            QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; }
+            QLabel[role="muted"] { color: #A6A6A6; }
+            QLabel[role="eyebrow"] { color: #FFD400; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
+            QLabel[role="title"] { color: #FFFFFF; font-size: 25pt; font-weight: 650; }
+            QLabel[role="subtitle"] { color: #E5E5E5; }
+            QFrame#panel { background: rgba(21,21,21,238); border: 1px solid rgba(255,212,0,34); border-radius: 16px; }
+            QFrame#softPanel { background: rgba(36,36,36,224); border: 1px solid #3A3A3A; border-radius: 16px; }
+            QPushButton { color: #FFFFFF; background: #151515; border: 1px solid #3A3A3A; border-radius: 10px; padding: 9px 12px; min-height: 44px; text-align: left; }
+            QPushButton:hover { border-color: #FFD400; background: #242424; }
+            QPushButton:focus { border: 2px solid #FFE45C; }
+            QPushButton:checked { color: #080808; background: #FFD400; border-color: #FFD400; }
             QPushButton:disabled { color: #777777; background: #171717; border-color: #303030; }
-            QPushButton#appTile { background: rgba(17,19,21,218); border-radius: 12px; min-height: 78px; }
-            QPushButton#appTile:hover { background: rgba(255,215,0,0.07); border-color: #FFD700; }
-            QPushButton[class="shellAction"] { min-width: 40px; max-width: 40px; min-height: 40px; max-height: 40px; border-radius: 12px; padding: 0; text-align: center; font-size: 16pt; }
-            QCheckBox { spacing: 10px; }
-            QCheckBox::indicator { width: 20px; height: 20px; }
-            QListWidget { background: #101010; color: #F5F5F5; border: 1px solid #34373D; border-radius: 10px; padding: 8px; }
-            QListWidget::item { min-height: 42px; padding: 8px 10px; border-radius: 8px; }
-            QListWidget::item:selected { color: #FFD700; background: #332A00; }
-            QLineEdit, QComboBox { color: #F5F5F5; background: #111315; border: 1px solid #34373D; border-radius: 10px; padding: 9px 12px; min-height: 24px; }
-            QLineEdit:focus, QComboBox:focus { border: 2px solid #FFE36A; }
+            QPushButton#appTile { background: rgba(21,21,21,235); border-radius: 16px; min-height: 88px; }
+            QPushButton#appTile:hover { background: #242424; border-color: #FFD400; }
+            QLineEdit, QComboBox { color: #FFFFFF; background: #151515; border: 1px solid #3A3A3A; border-radius: 10px; padding: 9px 12px; min-height: 32px; }
+            QLineEdit:focus, QComboBox:focus { border: 2px solid #FFE45C; }
+            QToolTip { color: #FFFFFF; background: #151515; border: 1px solid #FFD400; padding: 6px 8px; }
             QScrollArea { border: 0; background: transparent; }
-            QPushButton[wallpaperCard="true"] { padding: 8px; text-align: left; }
-            QPushButton[wallpaperCard="true"]:checked { border: 2px solid #FFD400; background: #3A3100; }
+            QScrollBar:vertical { width: 8px; margin: 4px 0; background: transparent; }
+            QScrollBar::handle:vertical { min-height: 28px; border-radius: 4px; background: #3A3A3A; }
+            QScrollBar::handle:vertical:hover { background: #FFD400; }
         )")));
 
         backdrop_ = new Backdrop;
@@ -1499,8 +1520,10 @@ private:
 
         globalSearch_ = new QLineEdit;
         globalSearch_->setObjectName("global-search");
-        globalSearch_->setPlaceholderText("Поиск приложений и задач   Ctrl+K");
-        globalSearch_->setMaximumWidth(300);
+        globalSearch_->setPlaceholderText("Найти в Mora   Ctrl+K");
+        globalSearch_->setAccessibleName("Поиск по приложениям и задачам");
+        globalSearch_->setMinimumHeight(44);
+        globalSearch_->setMaximumWidth(320);
         globalSearch_->setClearButtonEnabled(true);
         layout->addWidget(globalSearch_);
 
@@ -1539,7 +1562,7 @@ private:
     QWidget* buildNavigationRail()
     {
         auto* rail = new QWidget;
-        rail->setFixedWidth(64);
+        rail->setFixedWidth(72);
         auto* layout = new QVBoxLayout(rail);
         layout->setContentsMargins(0, 4, 0, 4);
         layout->setSpacing(9);
@@ -1557,7 +1580,7 @@ private:
             button->setAccessibleName(items[i].second);
             button->setToolTip(items[i].second);
             button->setCheckable(true);
-            button->setFixedSize(48, 48);
+            button->setFixedSize(52, 52);
             QFont iconFont = button->font();
             iconFont.setPointSize(17);
             button->setFont(iconFont);
@@ -1571,14 +1594,14 @@ private:
         auto* settings = new QPushButton("⚙");
         settings->setAccessibleName("Настройки Mora");
         settings->setToolTip("Настройки Mora");
-        settings->setFixedSize(48, 48);
+        settings->setFixedSize(52, 52);
         layout->addWidget(settings);
         QObject::connect(settings, &QPushButton::clicked, this, [this]() { showPage(4); });
 
         auto* power = new QPushButton("⏻");
         power->setAccessibleName("Закрыть Mora");
         power->setToolTip("Закрыть Mora");
-        power->setFixedSize(48, 48);
+        power->setFixedSize(52, 52);
         layout->addWidget(power);
         QObject::connect(power, &QPushButton::clicked, this, &QWidget::close);
         return rail;
@@ -1602,8 +1625,10 @@ private:
         };
         for (const auto& item : items) {
             auto* button = new QPushButton(item.first);
-            button->setFixedSize(42, 40);
-            button->setToolTip(item.second);
+            button->setFixedSize(44, 44);
+            const AppInfo dockApp = findApp(item.second);
+            button->setAccessibleName(dockApp.name);
+            button->setToolTip(dockApp.name);
             QFont font = button->font();
             font.setPointSize(15);
             button->setFont(font);

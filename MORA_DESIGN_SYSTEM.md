@@ -65,13 +65,17 @@ The source is [a Figma material library](https://www.figma.com/design/RWjphsEdIT
 
 Nested backdrop-glass depth is capped at two. Text contrast is checked on the composited surface. Corner radii are architectural: windows/cards 6 px, controls 4 px.
 
-## Digital Physics
+## Shell material and control contract
 
-Mora uses shared spring/snappy/strict curves. State endpoints are deterministic; transitions are interruptible and driven by committed application state. Direct feedback is about 120 ms, panel motion 180–220 ms and emphasis at most 280 ms. Nonessential motion never exceeds 300 ms.
+The shell uses neutral graphite for ordinary surfaces and the Duck yellow accent for focus, selection, primary actions and occasional edge light. Yellow-tinted panels are reserved for selected or hovered states; default cards, docks and window chrome remain neutral so application content stays visually dominant.
 
-Reduced Motion removes spatial/ambient movement and commits the final pose immediately. Reduced Transparency removes backdrop filtering and grain. Saver/Eco uses solid surfaces. Essential state feedback remains immediate.
+Glass surfaces must retain a readable solid fallback when backdrop blur is unavailable. Separate depth through surface tone, a restrained border and shadow rather than increasing saturation. Keep status text neutral; use a gold marker alongside a readable label for active or selected state.
 
-## Native and reference surfaces
+The top status area, navigation rail, application catalogue and dock form one consistent shell hierarchy. Dock shortcuts and frequent controls target at least 44 × 44 px where the viewport allows. Narrow layouts keep those targets intact and permit horizontal dock scrolling instead of compressing controls. Keyboard focus uses the brand-hover token and remains visibly distinct from hover and selection.
+
+The native Qt host and browser preview share this material contract. The browser preview remains a compatibility surface; it must not be presented as the kernel-owned DuckOS compositor or as a substitute for native application windows.
+
+## Geometry, scale and interaction
 
 - Spacing follows 4, 8, 12, 16, 24 and 32 px.
 - Window corners: 18 px; cards: 14 px; controls: 8 px. Use 4/8/12/16/24/32 px spacing.
