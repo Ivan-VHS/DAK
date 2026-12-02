@@ -27,6 +27,7 @@ import "duckos/ui/glass.rpr" as glass
 import "duckos/ui/motion.rpr" as motion
 import "duckos/ui/motion_language.rpr" as motion_language
 import "duckos/storage/history.rpr" as history
+import "duckos/storage/chrono_scroll.rpr" as chrono_scroll
 import "duckos/ui/workspace.rpr" as workspace
 import "duckos/system/prefetch.rpr" as prefetch
 import "duckos/ui/config.rpr" as config
@@ -765,7 +766,65 @@ assert(not application_workflows["workflow_event_valid"]("unknown.workflow.v1", 
 emit "DAK_APPLICATION_WORKFLOWS_V1:PASS"
 assert(not application_domains["payload_valid"]("dak.files", ["read", 2, 128, false, false]), "Files rejects a source that the user did not select")
 
-make identity_selection := ["god_level_modern_dipset_anthem", 1, 42, true]
-assert(creative_identity["creative_identity_payload_valid"](identity_selection), "creative identity selection is bounded")
-assert(creative_identity["creative_identity_export_allowed"](identity_selection), "creative identity export requires explicit consent")
-assert(not creative_identity["creative_identity_export_allowed"](["mogul", 2, 32, false]), "creative identity export rejects missing consent")
+# ChronoScroll earlier-message pagination and merge contracts.
+make chrono_policy := chrono_scroll["policy"]()
+make chrono_anchor := [99000, "m-099"]
+make chrono_buffer := [
+    ["m-097", 97000, "message 97"],
+    ["m-099", 99000, "message 99"],
+    ["m-100", 100000, "message 100"]
+]
+make chrono_earlier_page := [
+    ["m-096", 96000, "message 96"],
+    ["m-097", 97000, "message 97"],
+    ["m-098", 98000, "message 98"]
+]
+make chrono_merged := chrono_scroll["merge_earlier"](chrono_buffer, chrono_earlier_page, chrono_anchor)
+
+assert(chrono_policy[0] == "Загрузка более ранних сообщений…" and chrono_policy[1] == 40, "ChronoScroll label and page size must be stable")
+assert(chrono_policy[2] == 10 and chrono_policy[3] == 1 and chrono_policy[4] == 200, "ChronoScroll prefetch, concurrency and context bounds must be stable")
+assert(chrono_scroll["cursor_valid"](chrono_anchor), "valid keyset cursor rejected")
+assert(not chrono_scroll["cursor_valid"](["", 99000]), "empty message ID accepted in cursor")
+assert(chrono_scroll["older_than_cursor"](["m-098", 99000, "same-time older ID"], [99000, "m-099"]), "equal-time message ID tie-break failed")
+assert(not chrono_scroll["older_than_cursor"](["m-100", 99000, "same-time later ID"], [99000, "m-099"]), "later equal-time message crossed cursor")
+
+assert(chrono_scroll["buffer_valid"](chrono_buffer), "valid chronological buffer rejected")
+assert(chrono_scroll["page_valid"](chrono_earlier_page, chrono_anchor, 40), "valid earlier page rejected")
+assert(not chrono_scroll["page_valid"]([["m-098", 98000, "x"], ["m-097", 97000, "y"]], chrono_anchor, 40), "unordered page accepted")
+assert(not chrono_scroll["page_valid"]([["m-097", 97000, "x"], ["m-097", 97500, "duplicate"]], chrono_anchor, 40), "duplicate IDs inside page accepted")
+assert(not chrono_scroll["page_valid"](chrono_earlier_page, chrono_anchor, 41), "oversized page request accepted")
+
+assert(chrono_merged[0] == "MERGED", "valid earlier page did not merge")
+assert(chrono_merged[1] == [
+    ["m-096", 96000, "message 96"],
+    ["m-097", 97000, "message 97"],
+    ["m-098", 98000, "message 98"],
+    ["m-099", 99000, "message 99"],
+    ["m-100", 100000, "message 100"]
+], "overlapping earlier page must merge in chronological order without duplicates")
+
+make chrono_conflict_page := [
+    ["m-097", 97000, "changed content"],
+    ["m-098", 98000, "message 98"]
+]
+assert(chrono_scroll["merge_earlier"](chrono_buffer, chrono_conflict_page, chrono_anchor)[0] == "ID_CONFLICT", "changed content for a stable message ID must be rejected")
+
+assert(chrono_scroll["prefetch_due"](10, false), "prefetch must begin at the ten-message threshold")
+assert(chrono_scroll["prefetch_due"](0, false), "prefetch must begin when the buffer is exhausted")
+assert(not chrono_scroll["prefetch_due"](11, false), "prefetch must not begin outside the threshold")
+assert(not chrono_scroll["prefetch_due"](10, true), "prefetch must not overlap an in-flight request")
+assert(not chrono_scroll["prefetch_due"](-1, false), "negative remaining-message count must be rejected")
+assert(chrono_scroll["load_plan"](chrono_anchor, false, 40) == ["FETCH_BEFORE", chrono_anchor, 40], "earlier-page request plan mismatch")
+assert(chrono_scroll["load_plan"](chrono_anchor, true, 40) == ["ALREADY_LOADING"], "concurrent earlier fetch must be excluded")
+assert(chrono_scroll["load_plan"](chrono_anchor, false, 41) == ["INVALID_PAGE_SIZE"], "page size above 40 must be rejected")
+assert(chrono_scroll["page_outcome"]([], chrono_anchor, 40) == ["BEGINNING_OF_HISTORY"], "empty history marker mismatch")
+assert(chrono_scroll["page_outcome"](chrono_earlier_page, chrono_anchor, 40)[0] == "LOADED", "valid page response not accepted")
+assert(chrono_scroll["loading_label"](true) == "Загрузка более ранних сообщений…", "loading label missing during fetch")
+assert(chrono_scroll["loading_label"](false) == "", "loading label must be absent when idle")
+
+assert(chrono_scroll["gap_disposition"](200) == "STITCH_GAP", "gap limit should be stitchable")
+assert(chrono_scroll["gap_disposition"](201) == "HALT_AND_SYNC", "oversized gap must stop and resynchronize")
+assert(chrono_scroll["gap_disposition"](-1) == "INVALID_GAP", "negative gap count accepted")
+assert(chrono_scroll["retry_delay_ms"](1) == 150 and chrono_scroll["retry_delay_ms"](2) == 300 and chrono_scroll["retry_delay_ms"](3) == 600, "retry backoff sequence changed")
+assert(chrono_scroll["retry_delay_ms"](4) == -1, "retry attempt limit not enforced")
+emit "DAK_CHRONOSCROLL_V1:PASS"

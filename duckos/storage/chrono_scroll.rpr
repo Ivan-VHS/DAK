@@ -1,0 +1,255 @@
+# ChronoScroll is the Reaper-owned policy for chronological message windows.
+# Persistence, SQL/keyset execution and native UI remain separate adapters.
+
+export craft message_valid(record) {
+    when kind(record) != "list" or size(record) != 3 {
+        yield false
+    }
+    when kind(record[0]) != "text" or record[0] == "" {
+        yield false
+    }
+    when kind(record[1]) != "number" or record[1] < 0 or record[1] % 1 != 0 {
+        yield false
+    }
+    when kind(record[2]) != "text" {
+        yield false
+    }
+    yield true
+}
+
+# Strict chronological order uses (created_at_ms, message_id) ASC for the UI.
+# The storage query uses the same tuple DESC and the adapter reverses each page.
+export craft record_before(left, right) {
+    when left[1] < right[1] {
+        yield true
+    }
+    when left[1] > right[1] {
+        yield false
+    }
+    yield left[0] < right[0]
+}
+
+export craft cursor_valid(cursor) {
+    when kind(cursor) != "list" or size(cursor) != 2 {
+        yield false
+    }
+    when kind(cursor[0]) != "number" or cursor[0] < 0 or cursor[0] % 1 != 0 {
+        yield false
+    }
+    when kind(cursor[1]) != "text" or cursor[1] == "" {
+        yield false
+    }
+    yield true
+}
+
+export craft cursor_for(record) {
+    when not message_valid(record) {
+        yield ["INVALID_CURSOR"]
+    }
+    yield [record[1], record[0]]
+}
+
+export craft older_than_cursor(record, cursor) {
+    when not message_valid(record) or not cursor_valid(cursor) {
+        yield false
+    }
+    when record[1] < cursor[0] {
+        yield true
+    }
+    when record[1] > cursor[0] {
+        yield false
+    }
+    yield record[0] < cursor[1]
+}
+
+export craft buffer_valid(records) {
+    when kind(records) != "list" or size(records) > 200 {
+        yield false
+    }
+
+    vary seen := []
+    vary have_previous := false
+    vary previous := ["", 0, ""]
+    each record in records {
+        when not message_valid(record) {
+            yield false
+        }
+        when contains(seen, record[0]) {
+            yield false
+        }
+        when have_previous and not record_before(previous, record) {
+            yield false
+        }
+        change seen := push(seen, record[0])
+        change previous := record
+        change have_previous := true
+    }
+    yield true
+}
+
+# A page passed to the UI has already been reversed from the storage DESC order.
+export craft page_valid(page, before_cursor, page_size) {
+    when kind(page) != "list" or not cursor_valid(before_cursor) {
+        yield false
+    }
+    when kind(page_size) != "number" or page_size % 1 != 0 or page_size < 1 or page_size > 40 {
+        yield false
+    }
+    when size(page) > page_size {
+        yield false
+    }
+
+    vary seen := []
+    vary have_previous := false
+    vary previous := ["", 0, ""]
+    each record in page {
+        when not message_valid(record) {
+            yield false
+        }
+        when contains(seen, record[0]) {
+            yield false
+        }
+        when not older_than_cursor(record, before_cursor) {
+            yield false
+        }
+        when have_previous and not record_before(previous, record) {
+            yield false
+        }
+        change seen := push(seen, record[0])
+        change previous := record
+        change have_previous := true
+    }
+    yield true
+}
+
+export craft prefetch_due(remaining_messages, loading) {
+    when kind(remaining_messages) != "number" or remaining_messages % 1 != 0 or remaining_messages < 0 {
+        yield false
+    }
+    when kind(loading) != "boolean" {
+        yield false
+    }
+    yield not loading and remaining_messages <= 10
+}
+
+export craft load_plan(before_cursor, loading, page_size) {
+    when kind(loading) != "boolean" {
+        yield ["INVALID_STATE"]
+    }
+    when not cursor_valid(before_cursor) {
+        yield ["INVALID_CURSOR"]
+    }
+    when kind(page_size) != "number" or page_size % 1 != 0 or page_size < 1 or page_size > 40 {
+        yield ["INVALID_PAGE_SIZE"]
+    }
+    when loading {
+        yield ["ALREADY_LOADING"]
+    }
+    yield ["FETCH_BEFORE", before_cursor, page_size]
+}
+
+export craft page_outcome(page, before_cursor, page_size) {
+    when not page_valid(page, before_cursor, page_size) {
+        yield ["REJECT_PAGE"]
+    }
+    when size(page) == 0 {
+        yield ["BEGINNING_OF_HISTORY"]
+    }
+    yield ["LOADED", cursor_for(page[0]), size(page)]
+}
+
+export craft loading_label(loading) {
+    when loading {
+        yield "Загрузка более ранних сообщений…"
+    }
+    yield ""
+}
+
+export craft gap_disposition(gap_items) {
+    when kind(gap_items) != "number" or gap_items < 0 or gap_items % 1 != 0 {
+        yield "INVALID_GAP"
+    }
+    when gap_items <= 200 {
+        yield "STITCH_GAP"
+    }
+    yield "HALT_AND_SYNC"
+}
+
+export craft retry_delay_ms(attempt) {
+    when kind(attempt) != "number" or attempt % 1 != 0 or attempt < 1 or attempt > 3 {
+        yield -1
+    }
+    yield 150 * (2 ** (attempt - 1))
+}
+
+export craft same_record(left, right) {
+    yield left[0] == right[0] and left[1] == right[1] and left[2] == right[2]
+}
+
+# Merge two individually ordered lists without changing message order.
+# Exact duplicate IDs are collapsed; an ID whose stored content changed is rejected.
+export craft merge_earlier(existing, page, before_cursor) {
+    when not buffer_valid(existing) {
+        yield ["INVALID_BUFFER", []]
+    }
+    when not page_valid(page, before_cursor, 40) {
+        yield ["INVALID_PAGE", []]
+    }
+
+    each incoming in page {
+        each current in existing {
+            when incoming[0] == current[0] and not same_record(incoming, current) {
+                yield ["ID_CONFLICT", []]
+            }
+        }
+    }
+
+    vary merged := []
+    vary existing_index := 0
+    vary page_index := 0
+
+    loop while existing_index < size(existing) and page_index < size(page) {
+        when existing[existing_index][0] == page[page_index][0] {
+            change merged := push(merged, existing[existing_index])
+            change existing_index := existing_index + 1
+            change page_index := page_index + 1
+        } otherwise {
+            when record_before(existing[existing_index], page[page_index]) {
+                change merged := push(merged, existing[existing_index])
+                change existing_index := existing_index + 1
+            } otherwise {
+                change merged := push(merged, page[page_index])
+                change page_index := page_index + 1
+            }
+        }
+    }
+
+    loop while existing_index < size(existing) {
+        change merged := push(merged, existing[existing_index])
+        change existing_index := existing_index + 1
+    }
+
+    loop while page_index < size(page) {
+        change merged := push(merged, page[page_index])
+        change page_index := page_index + 1
+    }
+
+    when size(merged) > 200 {
+        yield ["CONTEXT_LIMIT", []]
+    }
+    yield ["MERGED", merged]
+}
+
+export craft policy() {
+    yield [
+        "Загрузка более ранних сообщений…",
+        40,
+        10,
+        1,
+        200,
+        3,
+        150,
+        2000,
+        200
+    ]
+}
