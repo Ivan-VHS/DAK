@@ -146,31 +146,15 @@ The shared [Engineering Evolution and Capability Completeness Standard](ENGINEER
 The existing implemented/partial boundary list above remains authoritative. This standard does not promote any partial or planned subsystem automatically.
 
 
-## First native-systems implementation slice — 2026-11-25
+## Native desktop host shell — 2026-11-25
 
-The branch `feat/kernel-syscall-process-contracts-v1` adds Reaper-authored, executable policy/state contracts for process identity and scheduling, syscall admission, W^X virtual mappings, interrupt routing, process-bound IPC endpoints over the canonical FIFO, BAV policy, service lifecycle, native-window state, package transactions and validated Limine memory-map translation.
+- [x] Added standalone C++20 / Qt 6 Widgets desktop target under desktop-native; real host OS windows and controls, no browser engine or WebView.
+- [x] Imported all 30 Mora application identities and four federated workbenches into the native searchable app catalogue.
+- [x] Added native Files, Notes, Calculator, Clock, Settings, file metadata, SHA-256, system status and rhythm-profile windows.
+- [x] Added bounded per-user local collections for tasks, journals, quick capture, knowledge cards, manual route notes, album/media labels, expense text records, game-library metadata, sharing checklists and automation drafts.
+- [x] Added versioned QProcess allowlist for Reaper, Pytyliki, OPlague and VentuSample. Launch requires direct user action, fixed argv, canonical package-contained program and working-directory paths; no shell, elevation or driver installation.
+- [ ] Native ports for all remaining historical application capabilities. A name, specification or browser prototype is not a completed native app.
+- [ ] DuckOS kernel userspace process ABI, ELF loader, filesystem, service supervisor and native compositor integration. The current Stage 1 kernel still halts after DUCKOS_BOOT_OK; the desktop is currently a host-native executable, not a kernel-started session.
+- [ ] Physical DuckOS hardware, input, GPU and audio qualification.
 
-- [x] Process descriptor and generation-handle validation, lifecycle transitions and child capability attenuation model.
-- [x] Process-aware adapter binds ready PID/generation handles to the existing priority/deadline scheduler; stale generations are rejected.
-- [x] Versioned syscall descriptor table, caller-handle validation, bounded argument/payload metadata and BAV admission model.
-- [x] Virtual mapping metadata validation with 4 KiB alignment and W^X policy.
-- [x] Interrupt route, mask, priority and nesting policy.
-- [x] Capability-gated bounded IPC endpoint and sequence model reusing `duckos/kernel/ipc.rpr` for canonical FIFO/backpressure behavior.
-- [x] BAV deny-by-default rule matching, trust-state checks and sequence audit model.
-- [x] Service dependency and health lifecycle model reuses the existing finite restart policy in `duckos/services/supervisor.rpr`.
-- [x] Native desktop window/display state, keyboard movement and focus-order policy.
-- [x] Package admission and reversible inactive-slot transaction model.
-- [x] Limine memory-map type conversion with split-u64 end-overflow, sort and overlap checks; loader/module ranges stay reserved until safe release.
-- [x] Reaper contract fixtures for the new models and CI invocation through tree-walk and VM.
-- [ ] Execute the updated Reaper suite on the exact PR head and retain successful CI evidence.
-- [ ] Implement a freestanding Limine entry point and serial boot marker.
-- [ ] Implement a physical page-frame allocator, page tables and TLB management.
-- [ ] Implement GDT/IDT/exception entry, timer and interrupt-controller operations.
-- [ ] Implement actual context switching, process address spaces and syscall entry/return.
-- [ ] Implement real cross-process IPC memory/wakeup/cancellation.
-- [ ] Enforce BAV in a native syscall/service broker and add actual process sandboxing.
-- [ ] Implement init/service process supervision, VFS/block/network/audio/graphics services.
-- [ ] Implement native window/input/display compositor and package installation/runtime.
-- [ ] Extend Reaper's native compiler to records, bounded collections, unsigned target types, freestanding runtime and direct object/ELF output.
-
-**Scope warning:** the checked Reaper modules in this branch are deterministic contract models. They do not install IDT/GDT, change CR3, write page tables, allocate physical pages, enter kernel privilege, switch CPU contexts, access devices, create native processes, launch applications or build a bootable image. Do not promote the existing `[ ]` native milestones until those operations and their target tests exist.
+See [Native Desktop](NATIVE_DESKTOP.md), [Mora integration](MORA_INTEGRATION.md) and the D8 section of [the native roadmap](IMPLEMENTATION_ROADMAP.md).
