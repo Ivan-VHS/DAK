@@ -1,16 +1,16 @@
 # DuckOS native implementation roadmap
 
-**Reviewed:** 2026-11-25  
-**Product:** DuckOS operating-system foundation; Mora has a browser reference preview and a host-native Qt 6 Widgets desktop application.  
+**Reviewed:** 2026-11-24  
+**Product:** DuckOS operating-system foundation; Mora is the desktop/browser shell.  
 **Source of truth:** native source, Reaper contracts, tests, CMake targets, CI and the versioned system-capability profile.
 
 ## Product maturity contract
 
 DuckOS currently combines three distinct surfaces. They must never be conflated:
 
-1. **Mora host surfaces:** a Qt 6 Widgets host-native application plus a retained browser reference preview. The native app uses host OS top-level windows but cannot enforce DuckOS kernel privileges or start DuckOS processes.
+1. **Mora browser shell:** application discovery, local preferences, local tools and UI workflows. Browser code cannot enforce kernel privileges or control host devices.
 2. **Reaper reference contracts:** executable policy models for boot sequencing, memory arithmetic, scheduling decisions, IPC admission, capabilities, service restart and telemetry classification. Passing these tests proves policy behavior on the Reaper reference runtime only.
-3. **Native foundation:** a host-buildable C11 boot-handoff validation library plus an experimental x86_64 freestanding Stage 1 kernel and reproducible Limine BIOS/UEFI ISO pipeline. The Stage 1 target is not yet a process runtime, scheduler, driver stack or bootable desktop OS.
+3. **Native foundation:** a host-buildable C11 boot-handoff validation library with CMake and CTest. It is not yet a freestanding kernel, bootloader, process runtime or bootable image.
 
 | Maturity | Required evidence |
 |---|---|
@@ -25,12 +25,12 @@ A policy model, browser preference, catalogue entry, manifest, generated archive
 
 | Area | Delivered scope | Explicit boundary |
 |---|---|---|
-| C11 build | Host CMake/CTest plus freestanding x86_64 kernel target | The freestanding entry is a narrow C11 platform bridge; Reaper is not yet a freestanding kernel compiler |
-| Boot handoff | Versioned Boot Info v1, Limine BIOS/UEFI handoff and native kernel entry | Limine is a pinned third-party bootloader; no in-house UEFI loader or Secure Boot policy |
-| Validation and early memory | Boot Info and memory-map validation; monotonic 4 KiB allocator over validated USABLE regions, allocating and clearing one HHDM-mapped frame | No free/reclaim, page tables, heap or virtual-memory manager |
+| C11 build | CMake foundation target and CTest test executable | Host build only; no freestanding target |
+| Boot handoff | Versioned fixed-width record, typed memory-map entries and validation | No firmware loader or kernel entry point |
+| Validation | Range overflow, overlap, framebuffer extent, map ordering/type and version/size checks | Validates metadata; does not allocate or map physical memory |
 | Reaper contracts | Boot phases, resource budgets, scheduling/IPC policies, capabilities and service restart decisions | Reference-runtime policy, not kernel enforcement |
-| Mora | Qt 6 Widgets host-native shell, local app catalogue, native host windows and a retained browser reference preview | Not yet a kernel-launched DuckOS desktop or privileged shell |
-| Release tooling | Deterministic component archive, SHA-256 inventory, optional Ed25519 manifest signature, non-destructive deployment planning and an experimental x86_64 Stage 1 ISO pipeline | No disk installer, production image, verified boot chain or supported hardware matrix |
+| Mora | Browser desktop shell, app catalogue, local preferences and local UI tools | Not a native compositor or privileged shell |
+| Release tooling | Deterministic component archive, SHA-256 inventory, optional Ed25519 manifest signature and non-destructive deployment planning | Not an ISO/USB image, disk installer or verified boot chain |
 
 ## Native implementation sequence
 
@@ -46,22 +46,21 @@ A policy model, browser preference, catalogue entry, manifest, generated archive
 
 ### D1 — Freestanding target and firmware handoff
 
-**Status: Partial — experimental x86_64 Limine Stage 1.**
+**Status: Planned.**
 
-- First target selected: x86_64 with BIOS and UEFI firmware through the pinned Limine v12.11.1 boot protocol.
-- A freestanding GNU x86_64 ELF profile, high-half linker layout, entry symbol, Limine stack request and COM1 diagnostic path are present.
-- The kernel receives Limine memory-map, HHDM, executable-address, framebuffer and firmware-type responses, translates the memory map into Boot Info v1 and rejects unsupported or inconsistent handoff data.
-- The Limine loader remains an attributed, pinned third-party component; this milestone does not implement an in-house UEFI application or bootloader.
-- Secure Boot signing/enrolment, verified boot policy, AP startup and other firmware services remain separate future work.
+- Select and document the first architecture/firmware target (initially x86_64 UEFI, unless a reviewed architecture decision changes it).
+- Define the freestanding compiler/linker profile, target ABI, entry symbol, stack alignment, image format and serial-console contract.
+- Implement an independently testable UEFI loader that validates firmware memory-map descriptors and constructs the versioned boot handoff.
+- Reserve memory and pass framebuffer, ACPI/SMBIOS and boot-volume references only through validated versioned structures.
+- Keep secure-boot claims separate: an unsigned image or HTTPS transport is not Secure Boot.
 
-**Stage-1 boot evidence: passed.** The freestanding kernel and ISO build, host Boot Info and frame-allocator CTests, ISO checksum, and pinned QEMU BIOS plus OVMF UEFI runs all succeeded. Both serial logs contain `DUCKOS_BOOT_OK stage=1`; see [verified workflow run](https://github.com/Ivan-VHS/DuckOS/actions/runs/45527148367). The wider D1 milestone remains partial until reusable memory management, page tables, interrupt/timer setup and a supported freestanding Reaper target are implemented and verified.
+**Exit evidence:** reproducible freestanding build; loader runs in a pinned UEFI emulator; serial log records handoff version and memory map; malformed handoff cases fail closed; build artifact hash and emulator configuration are retained.
 
 ### D2 — Physical memory and virtual address spaces
 
-**Status: Partial — early monotonic physical-frame allocator.**
+**Status: Planned.**
 
 - Implement a physical page-frame allocator from the validated firmware memory map.
-- **Delivered in Stage 1:** freestanding 4 KiB monotonic allocation from validated USABLE regions, with a 1 MiB low-memory floor and HHDM zeroing of the first allocated frame. There is no free/reclaim path, page-table construction or heap yet.
 - Reserve firmware, kernel, initramfs, framebuffer, ACPI and boot-service regions before allocating.
 - Add page-table construction, mapping permissions, guard regions, canonical-address checks and safe unmap/free behavior.
 - Specify ownership, alignment, overflow, fragmentation and allocation-failure semantics.
@@ -130,49 +129,28 @@ A policy model, browser preference, catalogue entry, manifest, generated archive
 
 ### D8 — Native desktop, input, graphics and audio
 
-**Status: Planned for the DuckOS kernel session. A separate host-native Qt 6 Widgets Mora application now exists; its build gate is pending CI evidence.**
+**Status: Planned; Mora browser UI is not the native desktop.**
 
-- Keep the host-native Mora application as a separate delivery surface while the kernel session is unavailable. It uses host OS top-level windows and must not be packaged or described as a kernel service.
-- Preserve the Figma composition: compact system top bar, left navigation rail, black radial/folded workspace, restrained yellow selection, application catalogue and bottom dock. Application windows remain independently movable and focusable host windows.
-- Do not route shell launch actions through manifest command strings. A later DuckOS launcher must resolve installed trusted binaries and obtain capabilities through the native broker.
 - Choose a native display and windowing architecture for the initial hardware target.
 - Implement graphics buffer ownership, input event routing, focus, accessibility and display-mode failure recovery.
 - Add font shaping and text input only with a defined Unicode and fallback policy.
 - Treat audio engine/device scheduling as a separate bounded subsystem.
-- Apply [DuckOS interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) to Mora and native apps: keyboard-complete primary workflows, visible focus, semantic accessibility tree, text scaling, reduced motion, recoverable dialogs, saved workspace geometry and safe display migration.
 - Keep the Mora visual system as a design reference, not as proof of compositor or GPU implementation.
 
-**Exit evidence:** emulator screenshot capture; keyboard and assistive-technology conformance tests; display-loss and DPI-change recovery; touch/pointer target tests; reduced-motion and text-scaling tests; P50/P95/P99 input-to-feedback and frame-time measurements on named targets; supported hardware matrix.
+**Exit evidence:** emulator screenshot capture, input/accessibility conformance tests, display-loss recovery, frame-time measurements and supported hardware matrix.
 
 ### D9 — Installer, image assembly and release qualification
 
-**Status: Partial — experimental x86_64 hybrid ISO build and emulator boot gate; installer and production qualification remain planned.**
+**Status: Planned; component bundles and dry-run deployment plans are delivered separately.**
 
-- Build a reproducible x86_64 BIOS/UEFI Stage 1 ISO from the pinned Limine bootloader, DuckOS ELF entry and explicit boot configuration; attach a SHA-256 sidecar.
-- Boot-test the image in QEMU BIOS and OVMF UEFI in CI, retaining serial logs and the ISO artifact.
-- Add a native installer, disk writes and USB provisioning only behind explicit operator approval and destructive-operation preview.
+- Assemble a reproducible bootable image from verified components and a versioned system manifest.
+- Include a firmware-compatible bootloader and documented boot configuration.
 - Add verified boot only after signing identity, key custody, revocation and recovery policy are implemented.
+- Keep disk writes behind explicit operator approval and a destructive-operation preview.
 - Implement A/B slot update, boot-success confirmation and recovery only after filesystem and boot stages are qualified.
 - Keep cloud targets out of the release matrix until a real format conversion and target boot test exist.
 
-**Stage-1 image exit evidence: passed.** A reproducible ISO, SHA-256 verification, BIOS and UEFI emulator boot, and QEMU serial logs are published in the [verified Stage 1 workflow run](https://github.com/Ivan-VHS/DuckOS/actions/runs/45527148367). Production release additionally requires USB/installer qualification, a supported hardware matrix, verified signing policy, installation rollback and recovery drill.
-
-### D10 — BAV malware inspection and policy service
-
-**Status: Planned; the .bav v1 bundle contract and JSON Schema are specified only.**
-
-- Reserve the .bav extension exclusively for Beelzebub AV signed declarative security bundles. The earlier OS(2).txt buffer-allocation proposal must use the distinct .bufspec extension; update Reaper's registry only in a separate reviewed change. Reaper's existing duckos.bav.defense-context.v1 identifier and defense-context.v1.tsv file are a metadata vocabulary, not .bav bundle files.
-- Preserve Reaper's existing Beelzebul 66-rule read-only repository scanner as a separate developer/supply-chain assurance tool. Its report must not be represented as a host endpoint scan. Sensitive-context tags from the TSV taxonomy must never affect malware verdicts or privileged response actions.
-- Implement a trust verifier using a device-owner-controlled trust root, Ed25519 signatures over RFC 8785 canonical JSON, signer revocation, expiry checks and monotonic per-publisher/channel sequence tracking.
-- Implement a read-only user-space scan worker with bounded file sizes, parse depth, archive expansion, time, memory and concurrency. Treat unsupported or incomplete inspection as unknown, never as clean.
-- Implement deterministic hash/static-rule matching and a separate, versioned interface for future heuristic engines. Do not execute inspected content or rules.
-- Add reversible quarantine with object identity, content hash, atomic transaction, ACLs, restore collision handling and explicit user approval.
-- Add a policy broker only after D4 capability enforcement, D5 process/IPC supervision and D7 persistent storage provide verified native primitives. On-access scanning and execution/install blocking remain unavailable until that broker and filesystem/process hooks are real.
-- Integrate Mora as a status and approval surface only. Do not present a shell control as protection when the scanner, trusted bundle or native enforcement broker is absent.
-
-**Exit evidence:** positive and negative Ed25519 fixtures; invalid/unknown/revoked signer tests; expiry and clock-uncertainty tests; anti-rollback and explicit recovery tests; malformed/oversized bundle fuzzing; deterministic rule fixtures; archive-bomb and parser-timeout tests; path/symlink/TOCTOU tests; quarantine interruption/integrity/restore tests; capability-denial and worker-isolation tests; queue/memory-pressure recovery; and proof of no network egress by default.
-
-D10 depends on the native process, capability, IPC, storage and recovery gates. Shipping the schema alone does not make BAV a working antivirus.
+**Exit evidence:** reproducible ISO/USB image, image verification, emulator boot test, supported hardware boot matrix, installation rollback, signed provenance and recovery drill.
 
 ## Cross-cutting engineering gates
 
@@ -192,4 +170,4 @@ A hosted web service, remote orchestration control plane, automatic driver insta
 
 ## Release rule
 
-Do not claim DuckOS is a complete or usable desktop operating system until D1 through D9 prerequisites for the declared target have passed their target-specific acceptance gates. The x86_64 Stage 1 image now boots in QEMU BIOS and UEFI, but it halts after validated Boot Info v1 handoff and does not yet run a scheduler, processes, services or Mora.
+Do not claim DuckOS is bootable until D1 through D9 prerequisites for the declared target have passed their target-specific acceptance gates. Until then, describe the project as a host-tested OS foundation and a Reaper-backed contract model with a browser desktop shell.

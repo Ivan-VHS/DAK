@@ -331,19 +331,9 @@ The catalogue is local to the current user. There is no public marketplace, stab
 
 ## Roadmap
 
-- [x] Mora browser shell and local user-space interaction model.
-- [x] Node.js Mora test suite and Python engineering/validation CLI.
-- [x] Native C11 boot-contract library and CTest target.
-- [x] Four specialist repositories pinned as independent submodules.
-- [x] Native Reaper launcher and static-check delegation through Duck Desktop/CLI.
-- [ ] Add a reproducible current Mora desktop screenshot to assets/screenshots/.
-- [ ] Implement privileged capability enforcement and native system-service backends.
-- [ ] Add a verifiable bootloader/kernel image pipeline before describing DuckOS as bootable.
+Project author/developer: **Ivan-VHS**. Preserve the authorship, contributions and license notices of existing contributors and dependencies.
 
-## Contributing and project policy
 
-Before opening a pull request, run the Mora tests, Python unit tests, catalogue/evolution validators and native CTest commands shown above. Changes to a versioned catalogue must update its schema/validator and must preserve the rule that submodules are pinned source dependencies, not automatically executed components.
+## Native implementation roadmap
 
-Useful entry points: [documentation index](docs/README.md), [architecture](docs/ARCHITECTURE.md), [Mora design system](MORA_DESIGN_SYSTEM.md), [repository federation](docs/REPOSITORY_FEDERATION.md), [issues](https://github.com/Ivan-VHS/DuckOS/issues) and [commit history](https://github.com/Ivan-VHS/DuckOS/commits/main).
-
-**License:** no LICENSE file is currently present in this repository. Redistribution terms are therefore not specified here; add and review a license before publishing reusable packages or binaries.
+The [DuckOS native implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md) records staged acceptance gates from the current host-tested boot handoff to a future bootable image. It distinguishes Reaper reference policies, Mora browser-shell behavior and native implementation. A bootable OS claim remains gated by target-specific firmware, kernel, hardware, recovery and release evidence.
