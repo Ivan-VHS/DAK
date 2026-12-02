@@ -56,6 +56,21 @@ jobs:
       - name: Run Reaper boot-info v1 contract with tree-walk engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/kernel/boot_info_contract.rpr"
 
+      - name: Validate and execute DAK Desktop 2026 experience shell
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper"
+          python -m reaper --check "$GITHUB_WORKSPACE/DuckOS/duckos/ui/experience_shell.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/DuckOS/tests/reaper/desktop_2026_experience_shell.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/DuckOS/tests/reaper/desktop_2026_experience_shell.rpr" | tee desktop-experience-shell-treewalk.txt
+          grep -qx "DAK_DESKTOP_2026_EXPERIENCE_SHELL:PASS" desktop-experience-shell-treewalk.txt
+      - name: Execute DAK Desktop 2026 experience shell with VM
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper"
+          python -m reaper --engine vm "$GITHUB_WORKSPACE/DuckOS/tests/reaper/desktop_2026_experience_shell.rpr" | tee desktop-experience-shell-vm.txt
+          grep -qx "DAK_DESKTOP_2026_EXPERIENCE_SHELL:PASS" desktop-experience-shell-vm.txt
+
       - name: Run system contract suite with tree-walk engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DuckOS/contract_tests.rpr"
 
