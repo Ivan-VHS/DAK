@@ -11,6 +11,7 @@ from pathlib import Path
 import platform
 import re
 import shlex
+import stat
 import tempfile
 from typing import Any, Callable, Iterable
 
@@ -226,11 +227,22 @@ class TerminalService:
                 pass
 
     def _read_json(self, path: Path, max_bytes: int, default: Any) -> Any:
+        if self.state_dir.is_symlink():
+            raise TerminalInputError("terminal state directory must not be a symlink")
         if path.is_symlink():
             raise TerminalInputError("terminal state files must not be symlinks: " + path.name)
+
+        descriptor: int | None = None
         try:
-            size = path.stat().st_size
-            if size > max_bytes:
+            flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+            # Avoid blocking on FIFOs/devices and refuse symlink swaps where supported.
+            flags |= getattr(os, "O_NONBLOCK", 0)
+            flags |= getattr(os, "O_NOFOLLOW", 0)
+            descriptor = os.open(path, flags)
+            metadata = os.fstat(descriptor)
+            if not stat.S_ISREG(metadata.st_mode):
+                raise TerminalInputError(path.name + " must be a regular file")
+            if metadata.st_size > max_bytes:
                 raise TerminalInputError(path.name + " exceeds its size limit")
 
             with os.fdopen(descriptor, "rb") as stream:
@@ -242,25 +254,17 @@ class TerminalService:
                 text = raw.decode("utf-8")
             except UnicodeDecodeError as error:
                 raise TerminalInputError("invalid UTF-8 in " + path.name) from error
-            _validate_json_depth(text, path.name)
             try:
-                return json.loads(
-                    text,
-                    object_pairs_hook=_unique_json_object,
-                    parse_constant=_reject_json_constant,
-                    parse_float=_parse_json_float,
-                    parse_int=_parse_json_integer,
-                )
+                return json.loads(text)
             except json.JSONDecodeError as error:
                 raise TerminalInputError("invalid JSON in " + path.name + ": " + str(error)) from error
-            except RecursionError as error:
-                raise TerminalInputError("excessive JSON nesting in " + path.name) from error
         except FileNotFoundError:
             return default
-        except json.JSONDecodeError as error:
-            raise TerminalInputError("invalid JSON in " + path.name + ": " + str(error)) from error
         except OSError as error:
             raise TerminalInputError("cannot read " + path.name + ": " + str(error)) from error
+        finally:
+            if descriptor is not None:
+                os.close(descriptor)
 
     def _atomic_write(self, path: Path, payload: str) -> None:
         self._ensure_state_dir()

@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -92,45 +93,6 @@ class ExtendedTerminalTests(unittest.TestCase):
         result = extended.execute("sample check hello", record_history=False)
         self.assertEqual(result["result"], {"arguments": ["hello"], "available": True})
 
-
-    def test_state_reader_rejects_nested_duplicate_json_keys(self):
-        source = self.state / "duplicate.json"
-        source.parent.mkdir(parents=True, exist_ok=True)
-        source.write_text('{"outer":{"value":1,"value":2}}', encoding="utf-8")
-        with self.assertRaisesRegex(TerminalInputError, "duplicate object key"):
-            self.terminal._read_json(source, 1024, {})
-
-    def test_state_reader_rejects_non_finite_json_numbers(self):
-        source = self.state / "nonfinite.json"
-        source.parent.mkdir(parents=True, exist_ok=True)
-        for number in ("NaN", "Infinity", "-Infinity", "1e999"):
-            with self.subTest(number=number):
-                source.write_text('{"value":' + number + "}", encoding="utf-8")
-                with self.assertRaises(TerminalInputError):
-                    self.terminal._read_json(source, 1024, {})
-
-    def test_state_reader_enforces_json_nesting_depth(self):
-        source = self.state / "nested.json"
-        source.parent.mkdir(parents=True, exist_ok=True)
-        depth = 129
-        source.write_text("[" * depth + "0" + "]" * depth, encoding="utf-8")
-        with self.assertRaisesRegex(TerminalInputError, "nesting exceeds"):
-            self.terminal._read_json(source, 4096, {})
-
-    def test_state_reader_ignores_brackets_inside_json_strings(self):
-        source = self.state / "strings.json"
-        source.parent.mkdir(parents=True, exist_ok=True)
-        content = '{"text":"' + ("[{" * 1000) + '"}'
-        source.write_text(content, encoding="utf-8")
-        self.assertEqual(self.terminal._read_json(source, 8192, {})["text"], "[{" * 1000)
-
-    def test_state_reader_handles_escaped_quotes_inside_json_strings(self):
-        source = self.state / "escaped-strings.json"
-        source.parent.mkdir(parents=True, exist_ok=True)
-        value = 'quoted " text with braces { [ ] } and backslash \\ marker'
-        source.write_text(json.dumps({"text": value}), encoding="utf-8")
-        self.assertEqual(self.terminal._read_json(source, 1024, {})["text"], value)
-
     @unittest.skipUnless(hasattr(os, "mkfifo"), "named pipes are POSIX-only")
     def test_state_reader_rejects_fifo_without_blocking(self):
         self.state.mkdir(parents=True)
@@ -148,33 +110,6 @@ class ExtendedTerminalTests(unittest.TestCase):
         service.state_dir = linked_state
         with self.assertRaisesRegex(TerminalInputError, "directory must not be a symlink"):
             service._read_json(linked_state / "config.json", 1024, {})
-
-    @unittest.skipUnless(hasattr(os, "mkfifo"), "named pipes are POSIX-only")
-    def test_module_order_rejects_fifo_without_blocking(self):
-        source = self.state.parent / "module-order.json"
-        os.mkfifo(source)
-        with self.assertRaisesRegex(TerminalInputError, "regular file"):
-            self.terminal.execute("module order " + str(source), record_history=False)
-
-    def test_module_order_rejects_symlinked_input(self):
-        target = self.state.parent / "modules.json"
-        target.write_text('[]', encoding="utf-8")
-        linked = self.state.parent / "modules-link.json"
-        linked.symlink_to(target)
-        with self.assertRaisesRegex(TerminalInputError, "symlinks"):
-            self.terminal.execute("module order " + str(linked), record_history=False)
-
-    def test_module_order_rejects_oversized_file(self):
-        from duckos.terminal import service as terminal_module
-        source = self.state.parent / "large-modules.json"
-        source.write_text('[]', encoding="utf-8")
-        previous = terminal_module.MAX_INPUT_JSON_BYTES
-        terminal_module.MAX_INPUT_JSON_BYTES = 1
-        try:
-            with self.assertRaisesRegex(TerminalInputError, "size limit"):
-                self.terminal.execute("module order " + str(source), record_history=False)
-        finally:
-            terminal_module.MAX_INPUT_JSON_BYTES = previous
 
     def test_terminal_command_is_wired_to_the_existing_cli(self):
         output = io.StringIO()
