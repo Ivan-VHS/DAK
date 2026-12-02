@@ -51,6 +51,14 @@ test("opening an app is restricted to the built-in application list", () => {
   assert.equal(compatibilityPlan.actions[0].appId, "compatibility");
 });
 
+test("hardware and driver intents open the registered Hardware Studio", () => {
+  for (const phrase of ["открой драйверы", "открой BIOS"]) {
+    const plan = buildIntentPlan(phrase);
+    assert.equal(plan.ok, true, phrase);
+    assert.equal(plan.actions[0].appId, "hardware-studio");
+  }
+});
+
 test("preferences are validated and saved without trusting arbitrary values", () => {
   const storage = new MemoryStorage();
   const settings = createDefaultPreferences();

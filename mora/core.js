@@ -3,7 +3,8 @@ export const RECOVERY_KEY = "duckos.mora.recovery.v1";
 
 export const APP_IDS = Object.freeze([
   "cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify",
-  "mora-ai", "security", "updates", "runtime", "compatibility", "workspace", "provenance"
+  "mora-ai", "security", "updates", "runtime", "workspace", "provenance",
+  "hardware-studio"
 ]);
 
 const CAPABILITIES = ["microphone", "camera", "location", "files", "network", "clipboard"];
@@ -98,7 +99,7 @@ const APP_ALIASES = [
   { id: "runtime", pattern: /bridge|runtime|\.exe/i },
   { id: "workspace", pattern: /control|настройк|системн/i },
   { id: "provenance", pattern: /proof|подлин|происхожд|провер.*файл/i },
-  { id: "katyuhen", pattern: /katyuhen|экосистем.*проект|каталог.*проект/i }
+  { id: "hardware-studio", pattern: /hardware|аппаратн|драйвер|bios|uefi|железо/i }
 ];
 
 export function buildIntentPlan(rawInput) {
