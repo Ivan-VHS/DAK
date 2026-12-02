@@ -12,6 +12,7 @@
     "reviewed_at",
     "classification_rule",
     "evidence_rule",
+    "schema_ref",
     "layers",
     "software_types"
   ],
@@ -189,6 +190,9 @@
           }
         }
       }
+    },
+    "schema_ref": {
+      "const": "../schemas/software-taxonomy.v1.schema.json"
     }
   }
 }
