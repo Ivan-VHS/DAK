@@ -38,7 +38,7 @@ DAK — експериментальний фундамент операційн
 
 ## Збирання host desktop
 
-Потрібні CMake, C++ toolchain і Qt 6 Widgets.
+Потрібні CMake і C++ toolchain. Qt 6 Widgets — необов’язковий компонент: якщо він недоступний, CMake виводить повідомлення `STATUS` і не реєструє ціль `dak_desktop_native`.
 
 ```sh
 cmake -S . -B build/dak-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_DESKTOP=ON
