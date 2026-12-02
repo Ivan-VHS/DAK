@@ -29,4 +29,4 @@ duckos-mora-scene = "duckos.mora.qml_scene:main"
 include = ["duckos*"]
 
 [tool.setuptools.package-data]
-"duckos.mora" = ["data/*.json"]
+"duckos.gaming" = ["game-performance-rules.v1.json"]

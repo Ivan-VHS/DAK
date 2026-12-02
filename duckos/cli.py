@@ -36,7 +36,7 @@ from .desktop import (
 )
 from .deployment import build_release_bundle, create_deployment_plan, verify_release_bundle
 from .terminal import TerminalService, run_interactive
-from . import foundry as foundry_service
+from .gaming import assess_capability_document, detect_game_processes, load_game_profiles, plan_session_transition
 
 
 def _load(path: Path) -> Any:
@@ -181,20 +181,27 @@ def main(argv: list[str] | None = None) -> int:
     startup_restore = startup_commands.add_parser("restore", help="restore a previously disabled startup entry")
     startup_restore.add_argument("entry_id")
 
-    foundry = commands.add_parser(
-        "foundry", help="open the read-only industrial operations workbench"
+    gaming_detect = commands.add_parser(
+        "gaming-detect", help="find game-process candidates from a local profile catalog"
     )
-    foundry_commands = foundry.add_subparsers(dest="foundry_command", required=True)
-    foundry_commands.add_parser("gui", help="open the native Duck Foundry window")
-    foundry_audit = foundry_commands.add_parser("audit", help="collect a local industrial operations snapshot")
-    foundry_audit.add_argument("--skip-devices", action="store_true")
-    foundry_audit.add_argument("--skip-runtimes", action="store_true")
-    foundry_audit.add_argument("--output", type=Path, help="create a new JSON report; existing files are not overwritten")
-    foundry_plan = foundry_commands.add_parser("plan", help="create a manual operator runbook")
-    foundry_plan.add_argument(
-        "--profile", choices=("routine", "preventive", "incident", "commissioning"),
-        default="preventive",
+    gaming_detect.add_argument("--profiles", type=Path, required=True, help="path to a duckos.game-profile-catalog.v1 JSON file")
+
+    gaming_assess = commands.add_parser(
+        "gaming-assess", help="report evidence-backed readiness for the 66 gaming rules"
     )
+    gaming_assess.add_argument(
+        "--capabilities", type=Path,
+        help="JSON object containing provider availability evidence (missing providers stay unavailable)",
+    )
+
+    gaming_transition = commands.add_parser(
+        "gaming-transition", help="plan one explicit gaming-session lifecycle transition"
+    )
+    gaming_transition.add_argument("state", choices=("idle", "starting", "active", "background", "restoring"))
+    gaming_transition.add_argument("event")
+    gaming_transition.add_argument("--profile-id")
+    gaming_transition.add_argument("--process-identity")
+    gaming_transition.add_argument("--snapshot-id")
 
     terminal = commands.add_parser(
         "terminal", help="open the separate DuckOS extended terminal"
@@ -448,71 +455,19 @@ def main(argv: list[str] | None = None) -> int:
                 result = TerminalService().execute(args.command_line)
             else:
                 raise ValueError("unsupported terminal action")
-        elif args.command == "tools":
-            if args.tool_action == "secret":
-                result = {"secret": generate_secret(args.length), "length": args.length, "algorithm": "OS CSPRNG"}
-            elif args.tool_action == "text-stats":
-                if args.file.is_symlink() or not args.file.is_file() or args.file.stat().st_size > 4 * 1024 * 1024:
-                    raise ValueError("Text input must be a regular file no larger than 4 MiB")
-                result = text_statistics(args.file.read_text(encoding="utf-8"))
-            elif args.tool_action == "csv-inspect":
-                if args.file.is_symlink() or not args.file.is_file() or args.file.stat().st_size > 4 * 1024 * 1024:
-                    raise ValueError("CSV input must be a regular file no larger than 4 MiB")
-                result = inspect_csv(args.file.read_text(encoding="utf-8"), delimiter=args.delimiter)
-            elif args.tool_action == "data-convert":
-                if args.file.is_symlink() or not args.file.is_file() or args.file.stat().st_size > 4 * 1024 * 1024:
-                    raise ValueError("Data input must be a regular file no larger than 4 MiB")
-                converted = convert_json_xml(args.file.read_text(encoding="utf-8"), args.to)
-                if args.output:
-                    if args.output.is_symlink():
-                        raise ValueError("Output path cannot be a symbolic link")
-                    args.output.parent.mkdir(parents=True, exist_ok=True)
-                    args.output.write_text(converted + "\n", encoding="utf-8", newline="\n")
-                    result = {"converted": True, "output": str(args.output), "format": args.to}
-                else:
-                    print(converted)
-                    return 0
-            elif args.tool_action == "encoding-convert":
-                if args.file.is_symlink() or not args.file.is_file() or args.file.stat().st_size > 4 * 1024 * 1024:
-                    raise ValueError("Encoding input must be a regular file no larger than 4 MiB")
-                if args.output.is_symlink():
-                    raise ValueError("Output path cannot be a symbolic link")
-                output_bytes = convert_text_encoding(args.file.read_bytes(), args.source_encoding, args.target_encoding, line_endings=args.line_endings)
-                args.output.parent.mkdir(parents=True, exist_ok=True)
-                args.output.write_bytes(output_bytes)
-                result = {"converted": True, "output": str(args.output), "size_bytes": len(output_bytes)}
-            elif args.tool_action == "units":
-                result = {"value": args.value, "source_unit": args.source_unit, "target_unit": args.target_unit, "result": convert_units(args.value, args.source_unit, args.target_unit)}
-            elif args.tool_action == "tls-check":
-                result = verify_tls(args.host, args.port)
-            elif args.tool_action == "rss":
-                if args.file.is_symlink() or not args.file.is_file() or args.file.stat().st_size > 4 * 1024 * 1024:
-                    raise ValueError("Feed input must be a regular file no larger than 4 MiB")
-                result = read_rss(args.file.read_text(encoding="utf-8"))
-            elif args.tool_action == "sha256":
-                result = sha256_file(args.file)
-            elif args.tool_action == "ports":
-                result = list_listening_ports()
-            else:
-                raise ValueError("unsupported toolbox action")
-        elif args.command == "settings":
-            store = SettingsStore()
-            if args.settings_action == "show":
-                result = store.load()
-            elif args.settings_action == "export":
-                result = store.export_to(args.output)
-            elif args.settings_action == "import":
-                result = store.import_from(args.source)
-            elif args.settings_action == "profile" and args.profile_action == "list":
-                result = {"schema": "duckos.settings-profiles.v1", "active": store.load()["active_profile"], "profiles": store.list_profiles()}
-            elif args.settings_action == "profile" and args.profile_action == "create":
-                result = store.create_profile(args.name, clone_from=args.clone_from)
-            elif args.settings_action == "profile" and args.profile_action == "activate":
-                result = store.activate_profile(args.name)
-            elif args.settings_action == "network-test":
-                result = network_probe(args.host, args.port)
-            else:
-                raise ValueError("unsupported settings action")
+        elif args.command == "gaming-detect":
+            profiles = load_game_profiles(args.profiles)
+            result = detect_game_processes(profiles)
+        elif args.command == "gaming-assess":
+            payload = _load(args.capabilities) if args.capabilities else {}
+            result = assess_capability_document(payload)
+        elif args.command == "gaming-transition":
+            result = plan_session_transition(
+                args.state, args.event,
+                profile_id=args.profile_id,
+                process_identity=args.process_identity,
+                snapshot_id=args.snapshot_id,
+            )
         elif args.command == "validate-manifest":
             result = validate_manifest(_load(args.manifest), args.root, verify_files=not args.metadata_only)
             _print(result)
