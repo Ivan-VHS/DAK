@@ -1,4 +1,4 @@
-# DuckOS Hardware Agent
+# DAK Host Hardware Inventory Agent
 
 Python 3 standard library only. Start with a read-only report:
 
