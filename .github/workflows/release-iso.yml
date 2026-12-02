@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "boot/**"
+      - "duckboot/**"
       - "kernel/**"
       - "foundation/**"
       - "mora/**"
@@ -23,6 +24,7 @@ on:
     branches: [main]
     paths:
       - "boot/**"
+      - "duckboot/**"
       - "kernel/**"
       - "foundation/**"
       - "mora/**"
@@ -44,8 +46,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: duckos-ecosystem-release-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  group: duckos-ecosystem-release-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   release:
@@ -67,8 +69,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential cmake ninja-build binutils curl tar xorriso \
-            qemu-system-x86 ovmf qt6-base-dev qt6-qpa-plugins python3 python3-tk
+            build-essential cmake ninja-build binutils clang lld dosfstools mtools curl tar xorriso \
+            qemu-system-x86 ovmf qt6-base-dev python3 python3-tk
 
       - name: Show toolchain versions
         run: |
