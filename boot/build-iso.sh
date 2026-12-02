@@ -7,9 +7,7 @@ source "$ROOT/boot/limine-toolchain.lock"
 WORK_DIR="/tmp/duckos-boot-build"
 TMP_ROOT="$(printenv TMPDIR || true)"
 if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/duckos-boot-build"; fi
-OUTPUT="$ROOT/dist/DuckOS-Stage1-x86_64.iso"
-PAYLOAD_DIR=""
-VOLUME_ID="DUCKOS_STAGE1"
+OUTPUT="$ROOT/dist/DuckOS-Stage0-x86_64.iso"
 
 while (($#)); do
     case "$1" in
@@ -19,14 +17,8 @@ while (($#)); do
         --output)
             [[ $# -ge 2 ]] || { echo "missing value for --output" >&2; exit 2; }
             OUTPUT="$2"; shift 2 ;;
-        --payload-dir)
-            [[ $# -ge 2 ]] || { echo "missing value for --payload-dir" >&2; exit 2; }
-            PAYLOAD_DIR="$2"; shift 2 ;;
-        --volume-id)
-            [[ $# -ge 2 ]] || { echo "missing value for --volume-id" >&2; exit 2; }
-            VOLUME_ID="$2"; shift 2 ;;
         -h|--help)
-            echo "Usage: boot/build-iso.sh [--work-dir DIR] [--output FILE] [--payload-dir DIR] [--volume-id LABEL]"
+            echo "Usage: boot/build-iso.sh [--work-dir DIR] [--output FILE]"
             exit 0 ;;
         *)
             echo "unknown argument: $1" >&2
@@ -45,14 +37,8 @@ for tool in gcc ld readelf curl tar sha256sum xorriso find make; do require_tool
 target="$(gcc -dumpmachine)"
 case "$target" in
     x86_64-*|amd64-*) ;;
-    *) echo "DuckOS stage-1 targets x86_64; compiler target is: $target" >&2; exit 1 ;;
+    *) echo "DuckOS stage-0 targets x86_64; compiler target is: $target" >&2; exit 1 ;;
 esac
-
-[[ "$VOLUME_ID" =~ ^[A-Z0-9_]{1,32}$ ]] || { echo "volume id must use 1-32 uppercase letters, digits or underscores" >&2; exit 2; }
-if [[ -n "$PAYLOAD_DIR" && ! -d "$PAYLOAD_DIR" ]]; then
-    echo "payload directory does not exist: $PAYLOAD_DIR" >&2
-    exit 2
-fi
 
 mkdir -p "$WORK_DIR/download" "$WORK_DIR/toolchain" "$WORK_DIR/objects" "$WORK_DIR/iso-root"
 mkdir -p "$(dirname -- "$OUTPUT")"
@@ -107,7 +93,7 @@ gcc -std=c11 -O2 -Wall -Wextra -Werror \
     -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
     -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
     -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/core" -I "$ROOT/kernel/arch/x86_64" -I "$ROOT/third_party/limine-protocol" \
+    -I "$ROOT/foundation" -I "$ROOT/third_party/limine-protocol" \
     -c "$ROOT/kernel/boot/entry.c" -o "$WORK_DIR/objects/duckos-entry.o"
 
 gcc -std=c11 -O2 -Wall -Wextra -Werror \
@@ -118,72 +104,10 @@ gcc -std=c11 -O2 -Wall -Wextra -Werror \
     -I "$ROOT/foundation" \
     -c "$ROOT/foundation/boot_info.c" -o "$WORK_DIR/objects/boot-info.o"
 
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/core" \
-    -c "$ROOT/kernel/core/invariants.c" -o "$WORK_DIR/objects/kernel-invariants.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/core" \
-    -c "$ROOT/foundation/frame_allocator.c" -o "$WORK_DIR/objects/frame-allocator.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/idt.c" -o "$WORK_DIR/objects/idt.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/gdt_descriptor.c" -o "$WORK_DIR/objects/gdt-descriptor.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" \
-    -c "$ROOT/kernel/arch/x86_64/gdt.c" -o "$WORK_DIR/objects/gdt.o"
-
-gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
-    -c "$ROOT/kernel/arch/x86_64/segments.S" -o "$WORK_DIR/objects/segments.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" \
-    -c "$ROOT/kernel/arch/x86_64/interrupts.c" -o "$WORK_DIR/objects/interrupts.o"
-
-gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
-    -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
-
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
     "$WORK_DIR/objects/duckos-entry.o" \
     "$WORK_DIR/objects/boot-info.o" \
-    "$WORK_DIR/objects/frame-allocator.o" \
-    "$WORK_DIR/objects/kernel-invariants.o" \
-    "$WORK_DIR/objects/idt.o" \
-    "$WORK_DIR/objects/gdt-descriptor.o" \
-    "$WORK_DIR/objects/gdt.o" \
-    "$WORK_DIR/objects/segments.o" \
-    "$WORK_DIR/objects/interrupts.o" \
-    "$WORK_DIR/objects/exceptions.o" \
     -o "$WORK_DIR/duckos.elf"
 
 readelf -h "$WORK_DIR/duckos.elf" | grep -q 'Class:.*ELF64'
@@ -202,14 +126,9 @@ cp "$LIMINE_UEFI_CD" "$iso_root/boot/limine-uefi-cd.bin"
 cp "$LIMINE_EFI" "$iso_root/EFI/BOOT/BOOTX64.EFI"
 curl --fail --location --retry 3 --output "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
 
-if [[ -n "$PAYLOAD_DIR" ]]; then
-    mkdir -p "$iso_root/duckos"
-    cp -a "$PAYLOAD_DIR"/. "$iso_root/duckos/"
-fi
-
 rm -f "$OUTPUT"
 xorriso -as mkisofs \
-    -R -r -J -V "$VOLUME_ID" \
+    -R -r -J -V DUCKOS_STAGE0 \
     -b boot/limine-bios-cd.bin \
     -no-emul-boot -boot-load-size 4 -boot-info-table \
     --efi-boot boot/limine-uefi-cd.bin \
@@ -218,6 +137,6 @@ xorriso -as mkisofs \
 
 "$LIMINE_BIN" bios-install "$OUTPUT"
 (cd "$OUTPUT_DIR" && sha256sum "$(basename -- "$OUTPUT")" > "$(basename -- "$OUTPUT").sha256")
-echo "DuckOS ISO ready ($VOLUME_ID): $OUTPUT"
+echo "DuckOS stage-0 ISO ready: $OUTPUT"
 echo "Kernel ELF: $WORK_DIR/duckos.elf"
 cat "$OUTPUT.sha256"

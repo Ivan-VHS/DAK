@@ -37,6 +37,8 @@ These are host-side integrations. They do not provide kernel-level process isola
 
 ## Partial or external boundaries
 
+- [ ] Experimental x86_64 stage-0 boot image pipeline is implemented in the current boot-image change: Limine v12.11.1 is pinned; the DuckOS-owned freestanding entry validates firmware memory-map and framebuffer handoff, reports to COM1, and has BIOS/UEFI ISO build plus QEMU test scripts. It remains unverified until the BIOS and UEFI CI boots both pass; it is not yet a running OS session.
+
 - [ ] Real frame/page allocator, page tables, MMIO and DMA.
 - [ ] Actual preemptive scheduler, work stealing, fibers and OS-thread runtime.
 - [ ] Shared-memory zero-copy IPC, wakeups and cancellation.
@@ -46,8 +48,8 @@ These are host-side integrations. They do not provide kernel-level process isola
 - [ ] BLAKE3 hashing, persistent semantic graph, structural sharing and general CRDT synchronization.
 - [ ] GPU command submission, DRM/KMS and accelerated compositor; the initial X11 compositor uses XRender.
 - [ ] Freestanding native Reaper compiler/backend and self-hosted compiler.
-- [ ] UEFI/BIOS bootloader, kernel entry point and a self-hosted DuckOS kernel image; a Debian Live userspace image recipe is now present.
-- [ ] Process model, syscall ABI and kernel-enforced capabilities; userspace process supervision and a privileged UID capability broker are implemented separately.
+- [ ] Production boot chain and usable kernel remain incomplete: no native allocator, interrupts, process model, syscall layer, driver runtime, filesystem, service supervisor or compositor is present.
+- [ ] Process model, syscall ABI and kernel-enforced capabilities.
 - [ ] Package manager, init process tree, filesystem and installer.
 - [ ] Audio engine and Wayland-compatible compositor; the native Tk settings panel remains a user-space utility, not a compositor-integrated system settings service.
 
@@ -83,15 +85,22 @@ The runtime inventory and plan generator do not invoke a discovered runtime or t
 
 ## Illidia game library and launcher — 2026-11-23
 
-- [x] Versioned per-user game library with add, list and remove operations.
-- [x] PE/ELF executable validation before a game is registered.
-- [x] Real process launch for native matching-architecture ELF targets and detected Wine, Proton, CrossOver or Bottles backends.
-- [x] Per-game compatibility-data directories for Wine and Proton, with WINEPREFIX or STEAM_COMPAT_DATA_PATH passed to the runtime.
-- [x] Argument-vector process creation with shell execution disabled.
-- [x] Optional GameMode and MangoHud wrappers and opt-in Proton WineD3D/esync/fsync switches.
-- [x] Launch timestamps, optional exit-code collection and versioned library/launch schemas.
-- [ ] Native NT/Win32 process execution, kernel-enforced process isolation and a native authenticated Mora host service.
-- [ ] Automatic game/runtime installation, cloud saves, clip capture, achievements and native session Do Not Disturb integration.
+- [x] Deterministic release component-bundle packaging from a validated system manifest.
+- [x] Component files are copied and re-hashed during packaging to detect changes in the source tree.
+- [x] SHA-256 inventory for release metadata and component payloads.
+- [x] Optional Ed25519 signing of release metadata with OpenSSL.
+- [x] Archive verifier for canonical paths, unsupported links, duplicate files, expanded-size limits, manifest digest, component hashes and checksum inventory.
+- [x] Optional Ed25519 signature verification against an externally supplied public key.
+- [x] Non-destructive GPT deployment layout planner with EFI, two system slots, recovery and user data.
+- [x] USB, PXE, UEFI HTTP Boot/iPXE and cloud deployment plan targets.
+- [x] CLI entry points: `build-release`, `verify-release` and `deployment-plan`.
+- [x] JSON schemas for release metadata and deployment plans.
+- [ ] Production installer and hybrid USB deployment. The experimental ISO pipeline is documented separately in [BOOTABLE_IMAGE.md](BOOTABLE_IMAGE.md); it does not imply a disk installer or supported hardware matrix.
+- [ ] PXE/HTTP boot server provisioning, DHCP/TFTP configuration, native boot handoff and boot-chain signature enforcement.
+- [ ] Physical disk installer and safe destructive-write workflow.
+- [ ] Native A/B slot selection, boot-success confirmation and automatic rollback.
+- [ ] Cloud disk-image conversion and validation.
+- [ ] Firmware, VM and hardware boot qualification.
 
 The release bundle is a component archive, not a bootable image. Deployment plans are dry-run descriptions and do not write disks. HTTPS transport does not by itself establish UEFI Secure Boot. The Secure Boot plan therefore remains `ready: false`, and the cloud-format list records intended targets rather than completed conversions. See [DEPLOYMENT.md](DEPLOYMENT.md) for commands, boundaries and signing-key handling.
 

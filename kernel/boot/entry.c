@@ -2,12 +2,7 @@
 #include <stdint.h>
 
 #include "boot_info.h"
-#include "idt.h"
-#include "frame_allocator.h"
-#include "invariants.h"
 #include "limine.h"
-#include "interrupts.h"
-#include "gdt.h"
 
 #define SERIAL_PORT 0x3f8u
 #define MAX_BOOT_REGIONS DUCKOS_BOOT_MAX_MEMORY_REGIONS
@@ -69,8 +64,6 @@ static volatile uint64_t requests_end[2] = LIMINE_REQUESTS_END_MARKER;
 
 static duckos_memory_region boot_regions[MAX_BOOT_REGIONS];
 static struct limine_framebuffer *active_framebuffer;
-static duckos_frame_allocator early_frame_allocator;
-static uint64_t first_frame_phys;
 
 static inline void port_out8(uint16_t port, uint8_t value) {
     __asm__ volatile ("outb %0, %1" : : "a"(value), "Nd"(port));
@@ -261,9 +254,8 @@ static void draw_boot_screen(void) {
     draw_text(28u, 29u, "DUCK OS", 4u, 7u, 7u, 7u);
 
     const uint64_t body_y = fb->height > 140u ? fb->height / 2u - 70u : 8u;
-    draw_centered(body_y, "NATIVE MEMORY READY", 3u, 255u, 212u, 0u);
+    draw_centered(body_y, "NATIVE BOOT STAGE 0", 3u, 255u, 212u, 0u);
     draw_centered(body_y + 70u, "MEMORY MAP VALIDATED", 2u, 90u, 220u, 120u);
-    draw_centered(body_y + 112u, "FRAME ALLOCATOR READY", 2u, 255u, 212u, 0u);
     if (fb->width > 64u && fb->height > 45u) {
         draw_rect(32u, fb->height - 42u, fb->width - 64u, 3u, 255u, 212u, 0u);
     }
@@ -376,43 +368,6 @@ static int prepare_boot_info(duckos_boot_info_v1 *info) {
     return 1;
 }
 
-static int initialize_early_memory(uint32_t memory_region_count) {
-    struct limine_hhdm_response *hhdm = hhdm_request.response;
-    if (hhdm == NULL) return 0;
-
-    if (duckos_frame_allocator_init(
-            &early_frame_allocator,
-            boot_regions,
-            memory_region_count,
-            0x00100000u
-        ) != DUCKOS_FRAME_ALLOCATOR_OK) {
-        return 0;
-    }
-
-    if (duckos_frame_allocator_allocate(
-            &early_frame_allocator,
-            &first_frame_phys
-        ) != DUCKOS_FRAME_ALLOCATOR_OK ||
-        !duckos_frame_allocator_accounting_valid(&early_frame_allocator)) {
-        return 0;
-    }
-
-    if (hhdm->offset > (uint64_t)UINTPTR_MAX ||
-        first_frame_phys > (uint64_t)UINTPTR_MAX - hhdm->offset) {
-        return 0;
-    }
-
-    const uintptr_t mapped_address =
-        (uintptr_t)(hhdm->offset + first_frame_phys);
-    volatile uint64_t *page = (volatile uint64_t *)mapped_address;
-    for (size_t index = 0u;
-         index < (size_t)(DUCKOS_FRAME_PAGE_SIZE / sizeof(uint64_t));
-         ++index) {
-        page[index] = 0u;
-    }
-    return 1;
-}
-
 static void boot_failure(const char *reason) __attribute__((noreturn));
 static void boot_failure(const char *reason) {
     serial_write("DUCKOS_BOOT_ERROR ");
@@ -424,70 +379,9 @@ static void boot_failure(const char *reason) {
     halt_forever();
 }
 
-
-static const char *exception_name(uint64_t vector) {
-    static const char *const names[DUCKOS_X86_EXCEPTION_COUNT] = {
-        "DIVIDE ERROR", "DEBUG", "NON-MASKABLE INTERRUPT", "BREAKPOINT",
-        "OVERFLOW", "BOUND RANGE", "INVALID OPCODE", "DEVICE NOT AVAILABLE",
-        "DOUBLE FAULT", "COPROCESSOR OVERRUN", "INVALID TSS",
-        "SEGMENT NOT PRESENT", "STACK FAULT", "GENERAL PROTECTION",
-        "PAGE FAULT", "RESERVED", "X87 FLOATING POINT", "ALIGNMENT CHECK",
-        "MACHINE CHECK", "SIMD FLOATING POINT", "VIRTUALIZATION",
-        "CONTROL PROTECTION", "RESERVED", "RESERVED", "RESERVED",
-        "RESERVED", "RESERVED", "RESERVED", "HYPERVISOR INJECTION",
-        "VMM COMMUNICATION", "SECURITY EXCEPTION", "RESERVED"
-    };
-    return vector < DUCKOS_X86_EXCEPTION_COUNT ? names[vector] : "UNKNOWN";
-}
-
-void duckos_x86_exception_dispatch(const duckos_x86_exception_frame *frame) {
-    __asm__ volatile ("cli");
-    serial_write("\nDUCKOS_EXCEPTION ");
-    if (frame == NULL) {
-        serial_write("frame=null\n");
-    } else {
-        serial_write("vector=");
-        serial_decimal(frame->vector);
-        serial_write(" name=");
-        serial_write(exception_name(frame->vector));
-        serial_write(" error=");
-        serial_hex(frame->error_code);
-        if (frame->vector == 14u) {
-            uint64_t fault_address;
-            __asm__ volatile ("mov %%cr2, %0" : "=r"(fault_address));
-            serial_write(" cr2=");
-            serial_hex(fault_address);
-        }
-        serial_write(" rip=");
-        serial_hex(frame->rip);
-        serial_write(" cs=");
-        serial_hex(frame->cs);
-        serial_write(" rflags=");
-        serial_hex(frame->rflags);
-        serial_write("\n");
-    }
-
-    if (active_framebuffer != NULL && active_framebuffer->bpp == 32u) {
-        draw_rect(0u, 0u, active_framebuffer->width, 84u, 150u, 22u, 22u);
-        draw_text(24u, 20u, "KERNEL EXCEPTION", 3u, 255u, 255u, 255u);
-        draw_text(24u, 52u, "SYSTEM HALTED", 2u, 255u, 212u, 0u);
-    }
-    halt_forever();
-}
-
 void _start(void) __attribute__((noreturn));
 void _start(void) {
-    __asm__ volatile ("cli");
     serial_init();
-    if (!duckos_x86_gdt_init()) {
-        boot_failure("could not install owned x86_64 GDT/TSS");
-    }
-    serial_write("gdt=owned tss=loaded rsp0=bootstrap ist=df,nmi,pf\n");
-    if (!duckos_x86_interrupts_init()) {
-        boot_failure("could not install CPU exception IDT");
-    }
-    serial_write("exceptions=0..31 idt=loaded maskable_interrupts=disabled\n");
-    serial_write("exception_ist=double-fault:1 nmi:2 page-fault:3\n");
     serial_write("\nDUCKOS_BOOT begin protocol=limine base_revision=6\n");
 
     if (!LIMINE_BASE_REVISION_SUPPORTED(base_revision)) {
@@ -521,10 +415,6 @@ void _start(void) {
         boot_failure("boot handoff validation rejected firmware state");
     }
 
-    if (!initialize_early_memory(info.memory_region_count)) {
-        boot_failure("bootstrap physical frame allocation failed");
-    }
-
     serial_write("firmware=");
     serial_decimal(info.flags);
     serial_write(" memory_regions=");
@@ -533,20 +423,6 @@ void _start(void) {
     serial_hex(info.kernel_phys_base);
     serial_write(" kernel_bytes=");
     serial_decimal(info.kernel_size);
-    serial_write("\n");
-
-    serial_write("memory=early-frame-allocator page_size=4096 usable_pages=");
-    serial_decimal(early_frame_allocator.total_pages);
-    serial_write(" free_pages=");
-    serial_decimal(early_frame_allocator.total_pages - early_frame_allocator.allocated_pages);
-    serial_write(" allocated_pages=");
-    serial_decimal(early_frame_allocator.allocated_pages);
-    serial_write(" reserved_pages=");
-    serial_decimal(early_frame_allocator.reserved_pages);
-    serial_write(" managed_pages=");
-    serial_decimal(early_frame_allocator.managed_pages);
-    serial_write(" first_frame_phys=");
-    serial_hex(first_frame_phys);
     serial_write("\n");
 
     if (active_framebuffer != NULL) {
@@ -562,6 +438,6 @@ void _start(void) {
         serial_write("framebuffer=unavailable; serial console remains active\n");
     }
 
-    serial_write("DUCKOS_BOOT_OK stage=1 handoff=v1 frames=1 memory_accounting=verified reaper_policy=reference-only\n");
+    serial_write("DUCKOS_BOOT_OK stage=0 handoff=v1 reaper_policy=reference-only\n");
     halt_forever();
 }

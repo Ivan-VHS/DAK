@@ -1,4 +1,4 @@
-name: DuckOS bootable Stage 1 ISO
+name: DuckOS bootable stage-0 ISO
 
 on:
   pull_request:
@@ -7,9 +7,6 @@ on:
       - "kernel/**"
       - "foundation/**"
       - "tests/test_boot_info.c"
-      - "tests/test_frame_allocator.c"
-      - "tests/test_idt.c"
-      - "tests/test_gdt.c"
       - "CMakeLists.txt"
       - ".github/workflows/boot-image.yml"
   push:
@@ -19,7 +16,6 @@ on:
       - "kernel/**"
       - "foundation/**"
       - "tests/test_boot_info.c"
-      - "tests/test_frame_allocator.c"
       - "CMakeLists.txt"
       - ".github/workflows/boot-image.yml"
   workflow_dispatch:
@@ -54,7 +50,7 @@ jobs:
         run: |
           bash boot/build-iso.sh \
             --work-dir build/duckos-boot \
-            --output build/DuckOS-Stage1-x86_64.iso
+            --output build/DuckOS-Stage0-x86_64.iso
 
       - name: Locate OVMF firmware
         run: |
@@ -75,7 +71,7 @@ jobs:
       - name: Verify BIOS and UEFI boot in QEMU
         run: |
           bash boot/test-qemu.sh \
-            --iso build/DuckOS-Stage1-x86_64.iso \
+            --iso build/DuckOS-Stage0-x86_64.iso \
             --output-dir build/qemu \
             --ovmf-code "$OVMF_CODE_PATH" \
             --ovmf-vars "$OVMF_VARS_PATH"
@@ -83,10 +79,10 @@ jobs:
       - name: Publish bootable ISO and checksum
         uses: actions/upload-artifact@v4
         with:
-          name: DuckOS-Stage1-x86_64-ISO
+          name: DuckOS-Stage0-x86_64-ISO
           path: |
-            build/DuckOS-Stage1-x86_64.iso
-            build/DuckOS-Stage1-x86_64.iso.sha256
+            build/DuckOS-Stage0-x86_64.iso
+            build/DuckOS-Stage0-x86_64.iso.sha256
             build/qemu/*.log
           if-no-files-found: error
           retention-days: 30
