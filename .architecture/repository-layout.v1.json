@@ -484,6 +484,36 @@
       "state": "present",
       "required": true,
       "purpose": "Pinned protocol declaration with upstream 0BSD attribution."
+    },
+    {
+      "id": "docs.project-hierarchy",
+      "path": "docs/PROJECT_HIERARCHY_AND_REFERENCE_MODEL.md",
+      "kind": "file",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "Typed project-tree, identity namespace and reference-resolution standard."
+    },
+    {
+      "id": "verification.project-hierarchy-manifest",
+      "path": "project-hierarchy.v1.json",
+      "kind": "file",
+      "layer": "verification",
+      "owner": "architecture",
+      "state": "present",
+      "required": true,
+      "purpose": "Machine-readable directory-root, identifier-namespace and reference-type manifest."
+    },
+    {
+      "id": "verification.project-hierarchy-schema",
+      "path": "schemas/project-hierarchy.v1.schema.json",
+      "kind": "file",
+      "layer": "verification",
+      "owner": "architecture",
+      "state": "present",
+      "required": true,
+      "purpose": "Versioned JSON Schema for the project hierarchy and reference manifest."
     }
   ],
   "planned_subsystems": [
