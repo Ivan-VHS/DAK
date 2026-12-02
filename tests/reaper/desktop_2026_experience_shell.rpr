@@ -64,6 +64,7 @@ assert(shell["motion_duration"]("surface-enter", 300, false, false) == 220, "sur
 assert(shell["motion_duration"]("surface-exit", 200, false, false) == 150, "surface exit is capped at 150ms")
 assert(shell["motion_duration"]("surface-enter", 220, true, false) == 0, "reduced motion disables transitions")
 assert(shell["motion_duration"]("surface-enter", 220, false, true) == 80, "eco mode caps optional motion")
+assert(shell["motion_duration"]("state-change", 120, false, true) == 80, "eco mode caps every optional motion class")
 assert(not shell["decorative_loop_allowed"](true, true), "decorative infinite loops are forbidden")
 assert(shell["decorative_loop_allowed"](false, true), "functional stateful animation may repeat")
 assert(shell["dock_placement_valid"](16, true, true), "dock uses centered 16px safe-area offset")

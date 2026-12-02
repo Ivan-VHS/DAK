@@ -512,11 +512,11 @@ export craft motion_duration(surface_action, requested_ms, reduced_motion, eco_m
         yield 0
     }
     when reduced_motion == true or requested_ms < 0 { yield 0 }
+    when surface_action != "state-change" and surface_action != "surface-enter" and surface_action != "surface-exit" { yield 0 }
+    when eco_mode == true and requested_ms > 80 { yield 80 }
     when surface_action == "state-change" and requested_ms > 120 { yield 120 }
     when surface_action == "surface-enter" and requested_ms > 220 { yield 220 }
     when surface_action == "surface-exit" and requested_ms > 150 { yield 150 }
-    when surface_action != "state-change" and surface_action != "surface-enter" and surface_action != "surface-exit" { yield 0 }
-    when eco_mode == true and requested_ms > 80 { yield 80 }
     yield requested_ms
 }
 
