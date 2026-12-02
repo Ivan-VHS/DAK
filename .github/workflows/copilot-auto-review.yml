@@ -41,6 +41,6 @@ jobs:
           elif grep -Eiq 'ACTOR_INELIGIBLE|does not have a Copilot license that includes code review|code review is disabled by their organization' <<< "$response"; then
             echo "::notice::Copilot code review is unavailable for this actor; no Copilot approval was produced. Independent human approval remains mandatory."
           else
-            printf '%s\\n' "$response" >&2
+            printf '%s\n' "$response" >&2
             exit 1
           fi
