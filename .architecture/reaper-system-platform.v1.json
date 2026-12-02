@@ -53,7 +53,7 @@
     {"id":"package-transactions","path":"duckos/system/package_manager.rpr","contract":"implemented","backend":"pending"},
     {"id":"ab-updater","path":"duckos/system/updater.rpr","contract":"implemented","backend":"pending"},
     {"id":"build-graph-contract","path":"duckos/system/build.rpr","contract":"implemented","backend":"pending"},
-    {"id":"system-utilities","path":"duckos/system/utilities.rpr","contract":"implemented","backend":"pending"}
+    {"id":"system-utilities","path":"duckos/system/utilities.rpr","contract":"implemented","backend":"pending"},
     {"id":"gaming-session-resource-policy","path":"duckos/gaming/session.rpr","contract":"implemented","backend":"pending"}
   ],
   "verification": {
