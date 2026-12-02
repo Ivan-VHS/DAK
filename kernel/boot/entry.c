@@ -7,7 +7,7 @@
 #include "invariants.h"
 #include "limine.h"
 #include "interrupts.h"
-#include "framebuffer_compositor.h"
+#include "../graphics/framebuffer_compositor.h"
 
 #define SERIAL_PORT 0x3f8u
 #define MAX_BOOT_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
@@ -150,14 +150,6 @@ static void halt_forever(void) {
     for (;;) __asm__ volatile ("cli; hlt");
 }
 
-static void draw_pixel(uint64_t x, uint64_t y,
-                      uint8_t r, uint8_t g, uint8_t b) {
-    if (x >= boot_surface_width || y >= boot_surface_height) return;
-    boot_surface_pixels[y * BOOT_SURFACE_MAX_WIDTH + x] =
-        UINT32_C(0xff000000) | ((uint32_t)r << 16U) |
-        ((uint32_t)g << 8U) | (uint32_t)b;
-}
-
 static void draw_rect(uint64_t x, uint64_t y, uint64_t width,
                       uint64_t height, uint8_t r, uint8_t g, uint8_t b) {
     const uint32_t pixel = UINT32_C(0xff000000) |
@@ -256,9 +248,70 @@ static void draw_boot_screen(void) {
     duckos_framebuffer_target target;
     duckos_framebuffer_surface surface;
 
-    draw_rect(0u, 0u, fb->width, fb->height, 7u, 7u, 7u);
-    draw_rect(0u, 0u, fb->width, 92u, 255u, 212u, 0u);
-    draw_text(28u, 29u, "DAK", 4u, 7u, 7u, 7u);
+    if (fb == NULL || fb->address == NULL || fb->bpp != 32u ||
+        fb->width == 0u || fb->height == 0u ||
+        fb->width > UINT32_MAX || fb->height > UINT32_MAX ||
+        fb->pitch == 0u || fb->pitch > UINT32_MAX ||
+        fb->height > UINT64_MAX / fb->pitch) {
+        return;
+    }
+
+    boot_surface_width = fb->width < BOOT_SURFACE_MAX_WIDTH ?
+                         (uint32_t)fb->width : BOOT_SURFACE_MAX_WIDTH;
+    boot_surface_height = fb->height < BOOT_SURFACE_MAX_HEIGHT ?
+                          (uint32_t)fb->height : BOOT_SURFACE_MAX_HEIGHT;
+
+    target.pixels = (volatile uint32_t *)fb->address;
+    target.mapped_bytes = fb->pitch * fb->height;
+    target.width = (uint32_t)fb->width;
+    target.height = (uint32_t)fb->height;
+    target.pitch_bytes = (uint32_t)fb->pitch;
+    target.red_mask_size = fb->red_mask_size;
+    target.red_mask_shift = fb->red_mask_shift;
+    target.green_mask_size = fb->green_mask_size;
+    target.green_mask_shift = fb->green_mask_shift;
+    target.blue_mask_size = fb->blue_mask_size;
+    target.blue_mask_shift = fb->blue_mask_shift;
+
+    if (duckos_framebuffer_compositor_init(
+            &boot_compositor, &target, boot_surfaces, 1U,
+            UINT32_C(0xff070707)) != DUCKOS_FRAMEBUFFER_OK) {
+        serial_write("framebuffer compositor init failed; serial console remains active\n");
+        boot_surface_width = 0U;
+        boot_surface_height = 0U;
+        return;
+    }
+
+    for (size_t pixel = 0U;
+         pixel < sizeof(boot_surface_pixels) / sizeof(boot_surface_pixels[0]);
+         ++pixel) {
+        boot_surface_pixels[pixel] = 0U;
+    }
+    surface.id = 1U;
+    surface.pixels = boot_surface_pixels;
+    surface.buffer_bytes = sizeof(boot_surface_pixels);
+    surface.width = boot_surface_width;
+    surface.height = boot_surface_height;
+    surface.pitch_bytes = BOOT_SURFACE_MAX_WIDTH * 4U;
+    surface.x = 0;
+    surface.y = 0;
+    surface.z = 0;
+    surface.opacity = 255U;
+    surface.visible = 1U;
+    surface.active = 1U;
+    surface.reserved = 0U;
+    if (duckos_framebuffer_surface_add(&boot_compositor, &surface) !=
+        DUCKOS_FRAMEBUFFER_OK) {
+        serial_write("framebuffer compositor surface registration failed\n");
+        boot_surface_width = 0U;
+        boot_surface_height = 0U;
+        return;
+    }
+    boot_surface_initialized = 1;
+
+    draw_rect(0u, 0u, boot_surface_width, boot_surface_height, 7u, 7u, 7u);
+    draw_rect(0u, 0u, boot_surface_width, 92u, 255u, 215u, 0u);
+    draw_text(28u, 29u, "DUCK OS", 4u, 7u, 7u, 7u);
 
     const uint64_t body_y = boot_surface_height > 140u ?
         boot_surface_height / 2u - 70u : 8u;
