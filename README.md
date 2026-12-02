@@ -1,67 +1,95 @@
-![Ivan-VHS / DAK](assets/ivan-vhs-brand.svg)
+# DuckOS
 
-# DAK
+**DuckOS 0.1.0-rc.1** — первая собираемая поставка пользовательской оболочки, системных утилит и федерации приложений Ivan-VHS.
 
-**An x86-64 OS foundation you can verify.**
+DuckOS задуман как самостоятельная рабочая среда: тёмная стеклянная оболочка с быстрым поиском, окнами, доком, уведомлениями и панелью ресурсов. Визуальное направление собрано по двум предоставленным референсам: компактная продуктивная ОС с холодным сине-голубым свечением и отдельный спокойный HUD-помощник Duck.
 
-DAK is an experimental operating-system foundation built in explicit, testable layers. Its current kernel milestone is a real Stage 1 boot path: firmware handoff validation, early exception handling and physical-frame allocation, exercised in QEMU under BIOS and UEFI.
+> **Честный статус релиза.** Это release candidate пользовательского слоя и набора CLI-инструментов, а не готовое ядро, загрузчик или установочный ISO. Shell открывается в браузере; системные команды работают в пользовательском пространстве Linux. Реальная телеметрия и привилегированные операции не подменяются демонстрационными данными.
 
-**For:** systems programmers, kernel developers and OS researchers who want implementation evidence—not a desktop-OS promise.
+## Что уже входит
 
-**Core loop:** `Boot → Verify → Extend`
+- **DuckOS Shell** — адаптивный рабочий стол с окнами-приложениями, доком, палитрой команд, быстрыми настройками, уведомлениями, переключением темы и Reduce Motion.
+- **DuckOS Tools** — Python 3.10+ CLI без сторонних runtime-зависимостей. В наборе: монитор CPU/RAM/swap/interrupts, просмотр FD по PID, mmap benchmark с page faults, сравнение деревьев каталогов, безопасный дамп process environment, поиск дисковых hotspots, аудит mount flags, карта OOM scores, анализ IRQ, clock jitter, entropy gauge, snapshot системы, атомарная запись, поиск проблемных symlink, гистограмма возраста файлов и probe размера страницы.
+- **Federation** — Pytyliki, Reaper, OPlague и VentuSample подключаются как Git submodules. История, лицензия и собственная сборка каждого проекта остаются на месте.
+- **Release hygiene** — CI, тесты базовых операций, схема федерации, архитектурные и security-заметки.
 
-[Boot guide](docs/BOOTABLE_IMAGE.md) · [Kernel status](docs/IMPLEMENTATION_STATUS.md) · [Architecture](docs/README.md) · [32 software types](docs/DAK_SOFTWARE_TAXONOMY_V1.md) · [Dependencies](DEPENDENCIES.md) · [Security](SECURITY.md)
+## Быстрый запуск
 
-[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
+~~~bash
+git clone --recurse-submodules https://github.com/Ivan-VHS/DuckOS.git
+cd DuckOS
 
----
+python -m venv .venv
+# Linux/macOS:
+. .venv/bin/activate
+# Windows PowerShell:
+# .venv\Scripts\Activate.ps1
 
-## What DAK does today
+python -m pip install -e ./tools
+duckos --help
+~~~
 
-- **Boots a verified kernel stage.** The x86-64 Stage 1 path validates the Limine handoff and Boot Info v1, installs exception IDT entries for vectors 0–31 and allocates early 4 KiB physical frames.
-- **Tests the boot path.** The declared BIOS and UEFI configurations are exercised in QEMU.
-- **Defines system policy.** Reaper-based contracts describe planned subsystem behavior; native kernel enforcement remains separate work.
-- **Provides a host-side desktop surface.** The Qt 6 Widgets desktop is a native application running on the current operating system—not a session launched by the Stage 1 kernel.
-- **Keeps a visual reference separate.** The browser demo illustrates interface concepts; it is not a kernel compositor or live hardware telemetry.
+Открыть графическую оболочку без backend:
 
-## Implementation boundary
+~~~bash
+python -m http.server 4173 --directory desktop
+~~~
 
-| Available now | Not provided by the current kernel stage |
+Затем откройте http://127.0.0.1:4173. Статус CPU/GPU/RAM/SSD в браузерной демонстрации помечен как **demo**: оболочка не выдаёт синтетические графики за показания компьютера.
+
+Запуск тестов:
+
+~~~bash
+python -m unittest discover -s tools/tests -v
+~~~
+
+## Репозитории внутри DuckOS
+
+| Подмодуль | Роль в системе |
 |---|---|
-| x86-64 Stage 1 boot and Boot Info validation | Process isolation and user processes |
-| Exception IDT entries for vectors 0–31 | Scheduler and syscall ABI |
-| Bootstrap allocation of 4 KiB physical frames | Complete page-table and memory-management services |
-| QEMU BIOS/UEFI boot checks | Filesystem, driver loading and networking |
-| Host-native Qt desktop and reference policy contracts | Kernel-owned desktop session and production-ready OS |
+| federation/Pytyliki | CPU, память, ограниченные измерения и процессорная диагностика |
+| federation/Reaper | язык Reaper, runtime, компиляторные и developer-инструменты |
+| federation/OPlague | read-only инвентаризация устройств и анализ метаданных драйверов |
+| federation/VentuSample | локальная генерация аудио и офлайн-DSP |
 
-**DAK is not yet a daily-driver operating system.** The host desktop, browser preview and policy specifications must not be confused with kernel capabilities. See [the implementation ledger](docs/IMPLEMENTATION_STATUS.md) for the current evidence and open work.
+При обычном git clone подмодули не загружаются автоматически. Используйте --recurse-submodules или выполните git submodule update --init --recursive.
 
-## Build the host desktop
+Подмодули не копируются в исходники DuckOS и не переписывают границы проектов. DuckOS отвечает за оболочку, запуск интеграций и собственные системные инструменты.
 
-Requirements: CMake, a C++ toolchain and Qt 6 Widgets.
+## Команды
 
-```sh
-cmake -S . -B build/dak-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_DESKTOP=ON
-cmake --build build/dak-native --target dak_desktop_native --parallel
-ctest --test-dir build/dak-native --output-on-failure
-```
+~~~text
+duckos sysmon-pulse [--interval 1] [--once]
+duckos fd-watch PID [--kind all|file|socket|pipe] [--interval 1]
+duckos inotify-exec DIRECTORY [--pattern GLOB] -- COMMAND [ARGS...]
+duckos proc-env-dump PID
+duckos mount-audit
+duckos oom-score-map
+duckos irq-balance-check
+duckos clock-jitter [--samples 1000] [--period-ms 1]
+duckos entropy-gauge
+duckos sysinfo-snapshot [--output FILE]
+duckos page-size-probe
+duckos mmap-bench FILE [--size-mib N]
+duckos dir-tree-diff LEFT RIGHT [--json]
+duckos disk-hotspots DIRECTORY [--limit 20]
+duckos atomic-write FILE TEXT
+duckos symlink-loop-find DIRECTORY
+duckos file-age-hist DIRECTORY
+~~~
 
-The desktop target is optional and is skipped when Qt 6 Widgets is unavailable. Kernel-image and QEMU instructions are maintained separately in the [boot guide](docs/BOOTABLE_IMAGE.md).
+Некоторые команды читают Linux /proc, /sys и /proc/self/mountinfo; вне Linux они сообщат о неподдерживаемом источнике вместо выдуманных данных. Обычные команды работают без root. Для чтения чужого процесса ядро может потребовать дополнительных прав.
 
-## Architecture
+## Принципы DuckOS
 
-DAK keeps four concerns distinct: boot and kernel execution, host-side applications, versioned policy contracts and reproducible source/build inputs. The repository's [system documentation](docs/README.md) and [federation map](federation/repositories.v1.json) describe the interfaces and dependencies.
+1. **Сначала наблюдение.** Инвентаризация и диагностика по умолчанию read-only.
+2. **Никакой магии с правами.** DuckOS не включает root-режим автоматически и не запускает shell-команды через shell=True.
+3. **Понятные границы.** Демонстрационная оболочка, native backend, ядро и драйверы — разные уровни готовности.
+4. **Свой код — человеческий.** Небольшие функции, понятные имена, явная обработка ошибок, минимум абстракций ради абстракций.
+5. **Свои лицензии остаются своими.** Каждый federation submodule сохраняет исходный LICENSE; корневые файлы DuckOS лицензированы отдельно.
 
-## FAQ
+## Текущее ограничение
 
-**Does DAK boot?** Its current x86-64 Stage 1 image is verified in the declared QEMU BIOS and UEFI configurations. That is not a complete OS session.
+В этой версии ещё нет собственного kernel, bootloader, initramfs, Wayland compositor, package manager, драйверного ABI, аппаратного GPU-ускорения оболочки, sandbox для AI-агента или установочного образа. Они описаны как отдельные будущие подсистемы, а не заявлены как готовая функциональность.
 
-**Does DAK already have a usable desktop?** The Qt desktop is a host application. The kernel does not launch it.
-
-**Can it run user applications or drivers?** Not in the current kernel stage. Process, syscall, filesystem and driver services remain open work.
-
-## Contribute
-
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
-
-**License status:** a root project license has not yet been selected. Do not assume the repository is cleared for external redistribution.
+См. архитектуру, матрицу функций, безопасность и дорожную карту в каталоге docs.
