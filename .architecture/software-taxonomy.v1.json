@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/software-taxonomy.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "schema": "dak.software-taxonomy.v1",
   "version": 1,
   "repository": "Ivan-VHS/DAK",
@@ -617,5 +617,6 @@
       "implementation_boundary": "Target workload; tests and policies do not imply DAK currently runs games.",
       "next_gate": "Use deterministic workloads after scheduler, graphics, input, audio and user session are available."
     }
-  ]
+  ],
+  "schema_ref": "../schemas/software-taxonomy.v1.schema.json"
 }
