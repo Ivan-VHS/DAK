@@ -22,6 +22,9 @@ on:
       - "Repository automation contract"
       - "Workflow Static Analysis"
       - "Automatic Copilot code review"
+      - "Reaper contract tests"
+      - "Native kernel contract and boot ISO evidence"
+      - "DAK Native Static Analysis"
     types: [completed]
 
 permissions:
