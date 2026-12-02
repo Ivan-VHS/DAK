@@ -563,5 +563,6 @@ void _start(void) {
     }
 
     serial_write("DUCKOS_BOOT_OK stage=1 handoff=v1 frames=1 memory_accounting=verified reaper_policy=reference-only\n");
+    serial_write("DAK_STAGE1_SMOKE_OK protocol=limine handoff=v1 idt=0..31 allocator=4k\n");
     halt_forever();
 }
