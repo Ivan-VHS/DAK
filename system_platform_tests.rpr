@@ -300,9 +300,6 @@ assert(gaming["transition_valid"]("active", "background"), "foreground loss ente
 assert(gaming["transition_valid"]("background", "restoring"), "game exit begins restoration")
 assert(not gaming["transition_valid"]("idle", "active"), "game session cannot bypass snapshot and starting phases")
 
-emit "DAK Reaper Native System Platform: contract suite passed"
-
-
 # Five-layer software taxonomy: all 32 categories remain classified and bounded.
 make software_taxonomy := taxonomy["taxonomy_catalogue"]()
 assert(size(software_taxonomy) == 32, "taxonomy must retain all 32 software categories")
@@ -318,3 +315,5 @@ assert(taxonomy["taxonomy_find"](software_taxonomy, "shell") == ["found", "shell
 assert(taxonomy["taxonomy_find"](software_taxonomy, "video-game") == ["found", "user-applications-and-games", "target-scenario"], "games remain target workloads")
 assert(not taxonomy["taxonomy_catalogue_valid"]([]), "empty taxonomy must be rejected")
 assert(not taxonomy["taxonomy_descriptor_valid"](["bad", "not-a-layer", "implemented"]), "unknown architectural layer must be rejected")
+
+emit "DAK Reaper Native System Platform: contract suite passed"
