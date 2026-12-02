@@ -1,5 +1,5 @@
-# DuckOS semantic theme contract.
-# Imperial Noir canvas and shell with one semantic gold accent.
+# DuckOS Industrial Glass material policy.
+# Black/White/Gold is canonical; opaque paint is always a valid fallback.
 
 export craft palette_ratios() {
     yield [65, 25, 10]
@@ -44,33 +44,56 @@ export craft palette_color(role) {
     when role == "navigation" {
         yield "#FFD700"
     }
-    when role == "accent" or role == "navigation" {
+    when role == "accent" {
         yield "#FFD700"
     }
-    when role == "alert" or role == "error" {
-        yield "#FF7777"
-    }
-    when role == "success" {
-        yield "#6EDAA3"
-    }
-    when role == "warning" or role == "brand" {
+    when role == "alert" {
         yield "#FFD700"
-    }
-    when role == "info" {
-        yield "#79B8FF"
     }
     when role == "border" {
         yield "#343434"
     }
     when role == "focus" {
-        yield "#FFE36E"
+        yield "#FFD700"
     }
     yield "#FFFFFF"
 }
 
+export craft glass_opacity(surface) {
+    when surface == "modal" or surface == "chrome" {
+        yield 0.86
+    }
+    when surface == "content" or surface == "notification" {
+        yield 0.78
+    }
+    yield 1.0
+}
+
+export craft glass_blur(surface, reduce_transparency, eco_visuals) {
+    when reduce_transparency or eco_visuals {
+        yield 0
+    }
+    when surface == "modal" or surface == "chrome" {
+        yield 22
+    }
+    when surface == "content" or surface == "notification" {
+        yield 18
+    }
+    yield 0
+}
+
+export craft glass_surface_valid(surface, nesting_depth) {
+    when nesting_depth < 0 or nesting_depth > 1 {
+        yield false
+    }
+    yield surface == "chrome" or surface == "content" or surface == "modal" or surface == "notification"
+}
+
 export craft motion_profile(reduced_motion) {
-    when reduced_motion { yield "static" }
-    yield "fluid"
+    when reduced_motion {
+        yield "static"
+    }
+    yield "digital-physics"
 }
 
 

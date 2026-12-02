@@ -105,7 +105,6 @@ async function setLocale(locale) {
 function applyPreferences() {
   document.documentElement.classList.toggle("reduce-motion", preferences.appearance.reducedMotion);
   document.documentElement.classList.toggle("reduce-transparency", preferences.appearance.reduceTransparency);
-  document.documentElement.dataset.density = preferences.appearance.density;
   document.documentElement.dataset.theme = "duck";
   document.body.classList.toggle("focus-mode", preferences.focusMode);
   document.documentElement.dataset.powerProfile = preferences.powerProfile;
@@ -231,9 +230,7 @@ function updateWorkspacePanel() {
       ? preferences.focusMode
       : button.dataset.setting === "reducedMotion"
         ? preferences.appearance.reducedMotion
-        : button.dataset.setting === "reduceTransparency"
-      ? preferences.appearance.reduceTransparency
-      : false;
+        : preferences.appearance.reduceTransparency;
     button.setAttribute("aria-pressed", String(enabled));
     button.textContent = enabled
       ? (isChinese() ? "已开启" : "Включено")
@@ -769,15 +766,16 @@ function panelMarkup(appId) {
         '<div class="system-notice warning"><span class="notice-dot"></span><span>Реальный запуск EXE пока заблокирован: в DuckOS ещё нет NT process manager, Win32 API runtime и DirectX/Vulkan backend. Автозагрузка DLL, драйверов и обход античитов не выполняются.</span></div>' +
         '<p class="window-copy">Создание профиля пока формирует только изолированную структуру и manifest. Это фундамент совместимости, а не готовая замена Wine.</p>';
     case "workspace":
-      return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">' + (isChinese() ? "Mora 工作空间" : "Рабочая среда Mora") + '</h2>' +
-        '<div class="setting-block"><strong>' + (isChinese() ? "界面语言" : "Язык интерфейса") + '</strong><span>' + (isChinese() ? "独立的简体中文（普通话）或俄语界面配置。" : "Отдельная настройка русского или упрощённого китайского интерфейса.") + '</span>' +
-        '<select class="locale-select" data-locale-select aria-label="Interface language"><option value="en"' + (currentLocale.startsWith("en") ? " selected" : "") + '>English</option><option value="ru-RU"' + (currentLocale.startsWith("ru") ? " selected" : "") + '>Русский</option><option value="uk-UA"' + (currentLocale.startsWith("uk") ? " selected" : "") + '>Українська</option><option value="zh-CN"' + (isChinese() ? " selected" : "") + '>简体中文</option><option value="ar"' + (currentLocale.startsWith("ar") ? " selected" : "") + '>العربية</option></select></div>' +
-        '<div class="setting-block"><strong>' + (isChinese() ? "资源配置" : "Профиль ресурсов") + '</strong><span>' + (isChinese() ? "仅调整桌面偏好，不控制内核调度。" : "Локальная настройка оболочки, не планировщик ядра") + '</span>' +
-        '<div class="profile-options">' + profileButton("saver", isChinese() ? "节能" : "Экономия") + profileButton("balanced", isChinese() ? "均衡" : "Баланс") + profileButton("performance", isChinese() ? "性能" : "Производительность") + '</div></div>' +
-        '<div class="permission-row"><div class="permission-copy"><strong>' + (isChinese() ? "专注模式" : "Режим фокуса") + '</strong><span>' + (isChinese() ? "弱化次要界面元素" : "Приглушить второстепенные элементы оболочки") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? (isChinese() ? "已开启" : "Включено") : (isChinese() ? "已关闭" : "Выключено")) + '</button></div>' +
-        '<div class="permission-row"><div class="permission-copy"><strong>' + (isChinese() ? "减少动态效果" : "Снижение движения") + '</strong><span>' + (isChinese() ? "减少装饰性过渡和移动" : "Убрать декоративные переходы и перемещения") + '</span></div><button class="permission-toggle" data-setting="reducedMotion" aria-pressed="' + String(preferences.appearance.reducedMotion) + '">' + (preferences.appearance.reducedMotion ? (isChinese() ? "已开启" : "Включено") : (isChinese() ? "已关闭" : "Выключено")) + '</button></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>' + (isChinese() ? "自适应布局和无障碍偏好在桌面外壳中生效。硬件配置、VRR 与 NPU 调度仍需原生系统服务。" : "Адаптивная сетка и настройки доступности работают в оболочке. Аппаратные профили, VRR и NPU-планирование требуют native services.") + '</span></div>' +
-        '<p class="window-copy">' + (isChinese() ? "设置保存在当前浏览器配置中。" : "Настройки хранятся локально в профиле браузера и могут быть сброшены очисткой данных сайта.") + '</p>';
+      return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">' + (currentLocale === "zh-CN" ? "Mora 工作空间" : "Рабочая среда Mora") + '</h2>' +
+        '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "界面语言" : "Язык интерфейса") + '</strong><span>' + (currentLocale === "zh-CN" ? "独立的简体中文（普通话）或俄语界面配置。" : "Отдельная настройка русского или упрощённого китайского интерфейса.") + '</span>' +
+        '<select class="locale-select" data-locale-select aria-label="Interface language"><option value="ru-RU"' + (currentLocale === "ru-RU" ? " selected" : "") + '>Русский</option><option value="zh-CN"' + (currentLocale === "zh-CN" ? " selected" : "") + '>简体中文（普通话）</option></select></div>' +
+        '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "资源配置" : "Профиль ресурсов") + '</strong><span>' + (currentLocale === "zh-CN" ? "仅调整桌面偏好，不控制内核调度。" : "Локальная настройка оболочки, не планировщик ядра") + '</span>' +
+        '<div class="profile-options">' + profileButton("saver", currentLocale === "zh-CN" ? "节能" : "Экономия") + profileButton("balanced", currentLocale === "zh-CN" ? "均衡" : "Баланс") + profileButton("performance", currentLocale === "zh-CN" ? "性能" : "Производительность") + '</div></div>' +
+        '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "专注模式" : "Режим фокуса") + '</strong><span>' + (currentLocale === "zh-CN" ? "弱化次要界面元素" : "Приглушить второстепенные элементы оболочки") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
+        '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "减少动态效果" : "Снижение движения") + '</strong><span>' + (currentLocale === "zh-CN" ? "减少装饰性过渡和移动" : "Убрать декоративные переходы и перемещения") + '</span></div><button class="permission-toggle" data-setting="reducedMotion" aria-pressed="' + String(preferences.appearance.reducedMotion) + '">' + (preferences.appearance.reducedMotion ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
+        '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "减少透明度" : "Снижение прозрачности") + '</strong><span>' + (currentLocale === "zh-CN" ? "使用不透明表面并关闭背景模糊" : "Заменить стекло плотными поверхностями и отключить размытие") + '</span></div><button class="permission-toggle" data-setting="reduceTransparency" aria-pressed="' + String(preferences.appearance.reduceTransparency) + '">' + (preferences.appearance.reduceTransparency ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>' + (currentLocale === "zh-CN" ? "自适应布局和无障碍偏好在桌面外壳中生效。硬件配置、VRR 与 NPU 调度仍需原生系统服务。" : "Адаптивная сетка и настройки доступности работают в оболочке. Аппаратные профили, VRR и NPU-планирование требуют native services.") + '</span></div>' +
+        '<p class="window-copy">' + (currentLocale === "zh-CN" ? "设置保存在当前浏览器配置中。" : "Настройки хранятся локально в профиле браузера и могут быть сброшены очисткой данных сайта.") + '</p>';
     case "red-sparrow":
       return redSparrowPanelMarkup();
     case "provenance":
@@ -1091,17 +1089,23 @@ function downloadConcreteThumpFile(fileName, source, mimeType) {
 }
 
 function closeWindow(appWindow) {
-  if (!appWindow) return;
-  const returnFocus = appWindow._launchTarget;
-  appWindow.remove();
-  updateActiveApp();
-  if (returnFocus && returnFocus.isConnected && typeof returnFocus.focus === "function") {
-    returnFocus.focus();
+  if (!appWindow || appWindow.dataset.closing === "true") return;
+  const reducedMotion = document.documentElement.classList.contains("reduce-motion") ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion) {
+    appWindow.remove();
+    updateActiveApp();
     return;
   }
-  const remaining = Array.from(windowLayer.querySelectorAll(".app-window"))
-    .sort((left, right) => Number(right.style.zIndex) - Number(left.style.zIndex))[0];
-  if (remaining) remaining.querySelector(".window-titlebar")?.focus();
+  appWindow.dataset.closing = "true";
+  appWindow.classList.add("is-closing");
+  const finishClose = () => {
+    if (!appWindow.isConnected) return;
+    appWindow.remove();
+    updateActiveApp();
+  };
+  appWindow.addEventListener("animationend", finishClose, { once: true });
+  window.setTimeout(finishClose, 160);
 }
 
 function closeTopWindow() {

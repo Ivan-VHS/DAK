@@ -191,7 +191,7 @@ test("Mora uses one accessible black, white and yellow DuckOS palette", () => {
   assert.ok(!js.includes("nextTheme"));
   assert.ok(!js.includes("data-setup-theme"));
   assert.ok(!html.includes('data-action="toggle-theme"'));
-  assert.ok(serviceWorker.includes("mora-shell-v10-imperial-noir-glass"));
+  assert.ok(serviceWorker.includes("mora-shell-v11-industrial-glass-motion"));
   assert.ok(serviceWorker.includes("./local-store.js"));
   assert.ok(serviceWorker.includes("./commons-catalog.js"));
   assert.ok(serviceWorker.includes("./core.js"));
@@ -199,63 +199,40 @@ test("Mora uses one accessible black, white and yellow DuckOS palette", () => {
 });
 
 
-test("glass materials use bounded progressive enhancement and accessible fallbacks", () => {
-  const glass = theme.materials?.glass;
+test("Industrial Glass has layered materials, local grain and opaque accessibility fallbacks", () => {
   assert.equal(theme.version, 4);
-  assert.ok(glass, "glass material contract must be present");
-  assert.equal(glass.progressiveEnhancement, true);
-  assert.equal(glass.fallback, "#151515");
-  assert.equal(glass.strongFallback, "#080808");
-  assert.equal(glass.blurPx, 18);
-  assert.equal(glass.strongBlurPx, 22);
-  assert.equal(glass.mobileBlurPx, 10);
-  assert.equal(glass.maxConcurrentBlurLayers, 5);
-  assert.deepEqual(glass.blurSurfaces, ["statusbar", "widget-card", "dock", "app-window", "toast"]);
-  assert.deepEqual(glass.performance, {
-    maxConcurrentBlurLayers: 5,
-    mobileBlurReductionPercent: 44,
-    opaqueFallbackRequired: true,
-    animateBackdropFilter: false
-  });
-  assert.equal(glass.blurSurfaces.length, glass.maxConcurrentBlurLayers);
-  for (const surface of glass.blurSurfaces) {
-    assert.ok(css.includes("." + surface), "missing glass surface selector: " + surface);
-  }
-  assert.equal(glass.reducedTransparency, "opaque");
-  assert.equal(glass.forcedColors, "system");
-  assert.deepEqual(glass.nativeBackdrops.windows, {
-    api: "DwmSetWindowAttribute",
-    attribute: 38,
-    mainWindowType: 2,
-    requiresSystemBackdropSupport: true,
-    fallback: "opaque"
-  });
-  assert.equal(glass.nativeBackdrops.otherPlatforms, "opaque");
+  assert.equal(theme.shape.windowRadius, 8);
+  assert.equal(theme.shape.cardRadius, 8);
+  assert.equal(theme.shape.controlRadius, 6);
+  assert.equal(theme.glass.blurPx, 18);
+  assert.equal(theme.glass.strongBlurPx, 22);
+  assert.equal(theme.glass.grainOpacity, 0.035);
+  assert.equal(theme.glass.maxConcurrentBlurLayers, 5);
+  assert.equal(theme.glass.maxNestedLevels, 2);
+  assert.equal(theme.glass.animateBackdrop, false);
+  assert.equal(theme.glass.reducedTransparency, "opaque");
+  assert.deepEqual(theme.textOpacity, { primary: 1, secondary: 0.7, tertiary: 0.4 });
+  assert.ok(css.includes('background-image: url("./glass-noise.svg")'));
   assert.ok(css.includes("@supports ((backdrop-filter: blur(1px))"));
   assert.ok(css.includes("@media (prefers-reduced-transparency: reduce)"));
   assert.ok(css.includes(":root.reduce-transparency"));
+  assert.ok(css.includes("@media (forced-colors: active)"));
+  assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(css.includes(".app-window.is-closing"));
+  assert.ok(css.includes("--ease-spring"));
+  assert.ok(css.includes("--ease-strict"));
   assert.ok(js.includes('classList.toggle("reduce-transparency", preferences.appearance.reduceTransparency)'));
   assert.ok(js.includes('data-setting="reduceTransparency"'));
-  assert.ok(css.includes("@media (forced-colors: active)"));
-  assert.ok(css.includes("backdrop-filter: none"));
-  assert.ok(css.includes("--mora-glass-fallback"));
+  assert.ok(js.includes('setting.dataset.setting === "reduceTransparency"'));
+  assert.ok(serviceWorker.includes("./glass-noise.svg"));
+  assert.ok(serviceWorker.includes("mora-shell-v11-industrial-glass-motion"));
 });
 
-
-test("Mora exposes ergonomic density, focus, target sizing and keyboard alternatives", () => {
-  assert.ok(html.includes('class="skip-link" href="#app-grid"'));
-  assert.ok(html.includes('aria-label="Системная панель"'));
+test("shell controls stay solid and keep a crisp keyboard focus outline", () => {
+  assert.ok(css.includes(".app-tile {"));
+  assert.ok(css.includes("backdrop-filter: none"));
   assert.ok(css.includes(":focus-visible"));
-  assert.ok(css.includes("outline: 3px solid"));
-  assert.ok(css.includes(':root[data-density="compact"]'));
-  assert.ok(css.includes(".window-close"));
-  assert.ok(css.includes("min-height: 44px"));
-  assert.ok(css.includes(".statusbar .status-control { min-height: 44px; }"));
-  assert.ok(js.includes('data-density="comfortable"'));
-  assert.ok(js.includes('data-density="compact"'));
-  assert.ok(js.includes('dataset.density = preferences.appearance.density'));
-  assert.ok(js.includes('tabindex="0" aria-label="Панель окна.'));
-  assert.ok(js.includes("windowLayer.addEventListener(\"keydown\""));
-  assert.ok(js.includes("returnFocus.focus()"));
-  assert.ok(js.includes('event.key === ","'));
+  assert.ok(css.includes("outline: 2px solid #FFD700"));
+  assert.ok(css.includes("--glass-fallback: #101010"));
+  assert.ok(css.includes("--glass-strong-fallback: #070707"));
 });
