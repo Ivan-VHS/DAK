@@ -12,16 +12,16 @@ The contracts run on Reaper's reference runtime. They validate descriptors, enfo
 
 | Area | Reaper contract module | MVP coverage |
 |---|---|---|
-| Process lifecycle | `duckos/kernel/process.rpr` | Descriptor validation, child capability attenuation, lifecycle transitions, CPU/RAM limits, graceful-stop deadline |
-| Virtual memory | `duckos/kernel/vm.rpr` | User address bounds, page mapping permissions, demand-fault action, swap-slot metadata, safe deduplication candidate |
-| VFS and snapshots | `duckos/storage/vfs.rpr` | Path traversal rejection, FAT32/ext4/NTFS mount metadata, capability-gated access, snapshot record validation |
-| Network | `duckos/network/stack.rpr` | TCP/UDP endpoint metadata, deny-by-default firewall rule evaluation, DNS query bounds, VPN profile validation |
-| Graphics | `duckos/graphics/compositor.rpr` | Framebuffer geometry, monitor bounds/scaling, Vulkan/OpenGL/framebuffer preference, frame-budget decision |
-| Audio | `duckos/audio/pipeline.rpr` | Sample-rate/format/period validation, MIDI channel event bounds, spatial-mix budget |
-| Security | `duckos/security/mac.rpr` | MAC rule evaluation, trust-label transitions, fail-closed secure-boot gate, TPM evidence shape, AES-256 profile metadata |
-| Platform and device classes | `duckos/platform/targets.rpr` | Architecture recognition, primary/compatibility track, package architecture matching, PCI/USB-C/Bluetooth/Wi-Fi/NVMe/GPU/audio class taxonomy |
-| System services | `duckos/services/init.rpr` | Service-unit limits, dependency-aware start decision, graceful shutdown deadline, bounded cron fields |
-| Windowing and accessibility | `duckos/ui/accessibility.rpr` | Tiled/floating/maximized/fullscreen geometry, scale/reduced-motion/contrast/screen-reader/keyboard profile |
+| Process lifecycle | `DAK/kernel/process.rpr` | Descriptor validation, child capability attenuation, lifecycle transitions, CPU/RAM limits, graceful-stop deadline |
+| Virtual memory | `DAK/kernel/vm.rpr` | User address bounds, page mapping permissions, demand-fault action, swap-slot metadata, safe deduplication candidate |
+| VFS and snapshots | `DAK/storage/vfs.rpr` | Path traversal rejection, FAT32/ext4/NTFS mount metadata, capability-gated access, snapshot record validation |
+| Network | `DAK/network/stack.rpr` | TCP/UDP endpoint metadata, deny-by-default firewall rule evaluation, DNS query bounds, VPN profile validation |
+| Graphics | `DAK/graphics/compositor.rpr` | Framebuffer geometry, monitor bounds/scaling, Vulkan/OpenGL/framebuffer preference, frame-budget decision |
+| Audio | `DAK/audio/pipeline.rpr` | Sample-rate/format/period validation, MIDI channel event bounds, spatial-mix budget |
+| Security | `DAK/security/mac.rpr` | MAC rule evaluation, trust-label transitions, fail-closed secure-boot gate, TPM evidence shape, AES-256 profile metadata |
+| Platform and device classes | `DAK/platform/targets.rpr` | Architecture recognition, primary/compatibility track, package architecture matching, PCI/USB-C/Bluetooth/Wi-Fi/NVMe/GPU/audio class taxonomy |
+| System services | `DAK/services/init.rpr` | Service-unit limits, dependency-aware start decision, graceful shutdown deadline, bounded cron fields |
+| Windowing and accessibility | `DAK/ui/accessibility.rpr` | Tiled/floating/maximized/fullscreen geometry, scale/reduced-motion/contrast/screen-reader/keyboard profile |
 
 The forty exported functions are exercised by `core_mvp_tests.rpr` in both the Reaper tree-walk and VM CI runs.
 

@@ -40,7 +40,7 @@ The verified kernel milestone is the x86_64 Stage 1 boot path and its host/QEMU 
 
 ## Project identity and quality policy
 
-- [Project quality policy v1](../duckos/system/project_quality.rpr) — Reaper-native synonym catalogue and policy checks for specialization, respectful interaction, formula error budgets, canonical naming, evidence-backed claims and measured recognition. This remains a reference-policy layer; the current Stage 1 kernel does not enforce it.
+- [Project quality policy v1](../DAK/system/project_quality.rpr) — Reaper-native synonym catalogue and policy checks for specialization, respectful interaction, formula error budgets, canonical naming, evidence-backed claims and measured recognition. This remains a reference-policy layer; the current Stage 1 kernel does not enforce it.
 
 ## Native boot and kernel
 
@@ -57,7 +57,7 @@ The verified kernel milestone is the x86_64 Stage 1 boot path and its host/QEMU 
 - [Repository federation](REPOSITORY_FEDERATION.md) — repository-level integration record.
 - [Ecosystem branch consolidation](ECOSYSTEM_BRANCH_CONSOLIDATION_V1.md) — five-repository inventory, PR dependency order, main rulesets and controlled merge procedure.
 - [BAV security bundle](BAV_SECURITY_BUNDLE_V1.md) — declarative format and planned security services; schema validation is not scanning or signature verification.
-- [Windows compatibility](WINDOWS_COMPATIBILITY.md) and [DAKBridge](DUCKBRIDGE.md) — offline inspection and dry-run plans, not target-process execution.
+- [Windows compatibility](WINDOWS_COMPATIBILITY.md) and [DAKBridge](DAKBRIDGE.md) — offline inspection and dry-run plans, not target-process execution.
 
 ## Education and learning
 

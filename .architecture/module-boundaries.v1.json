@@ -55,14 +55,14 @@
     {
       "id": "system-policy",
       "current_paths": [
-        "duckos/kernel/",
-        "duckos/drivers/",
-        "duckos/security/",
-        "duckos/services/",
-        "duckos/storage/",
-        "duckos/network/",
-        "duckos/system/",
-        "duckos/gaming/"
+        "DAK/kernel/",
+        "DAK/drivers/",
+        "DAK/security/",
+        "DAK/services/",
+        "DAK/storage/",
+        "DAK/network/",
+        "DAK/system/",
+        "DAK/gaming/"
       ],
       "owner": "reaper",
       "responsibility": "Policy, admission, service orchestration and declarative OS behavior.",
@@ -83,7 +83,7 @@
         "desktop/",
         "mora/",
         "portal/",
-        "duckos/ui/"
+        "DAK/ui/"
       ],
       "owner": "reaper-and-host-adapters",
       "responsibility": "Application behavior, desktop policy, session contracts and host UI adapters.",
@@ -99,10 +99,10 @@
     {
       "id": "compatibility",
       "current_paths": [
-        "duckos/*.py",
-        "duckos/compat/",
-        "duckos/desktop/",
-        "duckos/terminal/",
+        "DAK/*.py",
+        "DAK/compat/",
+        "DAK/desktop/",
+        "DAK/terminal/",
         "tools/"
       ],
       "owner": "bootstrap-and-host-tooling",

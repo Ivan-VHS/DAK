@@ -110,7 +110,7 @@ ctest --test-dir build --output-on-failure
 For a GCC/Clang host build with address and undefined-behavior sanitizers:
 
 ```sh
-cmake -S . -B build-sanitize -DDUCKOS_ENABLE_SANITIZERS=ON
+cmake -S . -B build-sanitize -DDAK_ENABLE_SANITIZERS=ON
 cmake --build build-sanitize --parallel
 ctest --test-dir build-sanitize --output-on-failure
 ```
@@ -123,4 +123,4 @@ The native adapter is built into the experimental x86_64 ISO using the instructi
 
 ## Canonical DAK naming
 
-The public API now exposes `dak_boot_info_v1`, `dak_memory_region`, `dak_boot_info_validate` and `dak_boot_info_status_name`. The previous `duckos_*` typedefs, constants and function symbols remain as compatibility aliases/wrappers; the v1 binary record layout is unchanged. The new reserved-field error is an appended status value and does not change the structure ABI.
+The public API now exposes `dak_boot_info_v1`, `dak_memory_region`, `dak_boot_info_validate` and `dak_boot_info_status_name`. The previous `DAK_*` typedefs, constants and function symbols remain as compatibility aliases/wrappers; the v1 binary record layout is unchanged. The new reserved-field error is an appended status value and does not change the structure ABI.

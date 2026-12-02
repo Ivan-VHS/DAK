@@ -8,7 +8,7 @@ static int add_overflow_u64(uint64_t left, uint64_t right, uint64_t *result) {
     return 0;
 }
 
-int duckos_kernel_memory_accounting_valid(
+int DAK_kernel_memory_accounting_valid(
     uint64_t total,
     uint64_t free_pages,
     uint64_t allocated_pages,
@@ -21,27 +21,27 @@ int duckos_kernel_memory_accounting_valid(
     return accounted == total;
 }
 
-int duckos_kernel_monotonic_step_valid(uint64_t previous, uint64_t current) {
+int DAK_kernel_monotonic_step_valid(uint64_t previous, uint64_t current) {
     return current >= previous;
 }
 
-int duckos_kernel_signed_resource_valid(int64_t value, uint64_t maximum) {
+int DAK_kernel_signed_resource_valid(int64_t value, uint64_t maximum) {
     return value >= 0 && (uint64_t)value <= maximum;
 }
 
-int duckos_kernel_percent_valid(uint32_t percent) {
+int DAK_kernel_percent_valid(uint32_t percent) {
     return percent <= 100u;
 }
 
-int duckos_kernel_ratio_valid(uint64_t numerator, uint64_t denominator) {
+int DAK_kernel_ratio_valid(uint64_t numerator, uint64_t denominator) {
     return denominator != 0u && numerator <= denominator;
 }
 
-int duckos_kernel_queue_fits(uint64_t length, uint64_t capacity) {
+int DAK_kernel_queue_fits(uint64_t length, uint64_t capacity) {
     return capacity != 0u && length <= capacity;
 }
 
-int duckos_kernel_aligned_range_valid(
+int DAK_kernel_aligned_range_valid(
     uint64_t base,
     uint64_t bytes,
     uint64_t limit,
@@ -55,7 +55,7 @@ int duckos_kernel_aligned_range_valid(
     return 1;
 }
 
-int duckos_kernel_ranges_overlap(
+int DAK_kernel_ranges_overlap(
     uint64_t left_base,
     uint64_t left_bytes,
     uint64_t right_base,
@@ -73,16 +73,16 @@ int duckos_kernel_ranges_overlap(
     return left_base < right_end && right_base < left_end;
 }
 
-int duckos_kernel_slice_valid(uint64_t total_bytes, uint64_t offset, uint64_t length) {
+int DAK_kernel_slice_valid(uint64_t total_bytes, uint64_t offset, uint64_t length) {
     if (offset > total_bytes) return 0;
     return length <= total_bytes - offset;
 }
 
-int duckos_kernel_retry_allowed(uint32_t attempts, uint32_t maximum_attempts) {
+int DAK_kernel_retry_allowed(uint32_t attempts, uint32_t maximum_attempts) {
     return maximum_attempts != 0u && attempts < maximum_attempts;
 }
 
-int duckos_kernel_frequency_slew_valid(
+int DAK_kernel_frequency_slew_valid(
     uint64_t current_value,
     uint64_t requested_value,
     uint64_t maximum_step
@@ -93,19 +93,19 @@ int duckos_kernel_frequency_slew_valid(
     return difference <= maximum_step;
 }
 
-int duckos_kernel_wait_graph_acyclic(
+int DAK_kernel_wait_graph_acyclic(
     uint16_t node_count,
-    const duckos_kernel_wait_edge *edges,
+    const DAK_kernel_wait_edge *edges,
     uint16_t edge_count
 ) {
-    uint16_t indegree[DUCKOS_KERNEL_MAX_WAIT_NODES] = {0u};
-    uint16_t ready[DUCKOS_KERNEL_MAX_WAIT_NODES];
+    uint16_t indegree[DAK_KERNEL_MAX_WAIT_NODES] = {0u};
+    uint16_t ready[DAK_KERNEL_MAX_WAIT_NODES];
     uint16_t ready_head = 0u;
     uint16_t ready_tail = 0u;
     uint16_t processed = 0u;
 
-    if (node_count > DUCKOS_KERNEL_MAX_WAIT_NODES ||
-        edge_count > DUCKOS_KERNEL_MAX_WAIT_EDGES) {
+    if (node_count > DAK_KERNEL_MAX_WAIT_NODES ||
+        edge_count > DAK_KERNEL_MAX_WAIT_EDGES) {
         return 0;
     }
     if (edge_count != 0u && edges == NULL) return 0;
@@ -133,7 +133,7 @@ int duckos_kernel_wait_graph_acyclic(
             if (indegree[target] == 0u) return 0;
             --indegree[target];
             if (indegree[target] == 0u) {
-                if (ready_tail >= DUCKOS_KERNEL_MAX_WAIT_NODES) return 0;
+                if (ready_tail >= DAK_KERNEL_MAX_WAIT_NODES) return 0;
                 ready[ready_tail++] = target;
             }
         }
@@ -142,27 +142,27 @@ int duckos_kernel_wait_graph_acyclic(
     return processed == node_count;
 }
 
-int duckos_kernel_interrupt_may_block(int in_interrupt, int operation_may_block) {
+int DAK_kernel_interrupt_may_block(int in_interrupt, int operation_may_block) {
     if (in_interrupt != 0 && in_interrupt != 1) return 0;
     if (operation_may_block != 0 && operation_may_block != 1) return 0;
     return in_interrupt == 0 || operation_may_block == 0;
 }
 
-int duckos_kernel_rights_subset(uint64_t requested_rights, uint64_t available_rights) {
+int DAK_kernel_rights_subset(uint64_t requested_rights, uint64_t available_rights) {
     return (requested_rights & ~available_rights) == 0u;
 }
 
-int duckos_kernel_user_range_valid(uint64_t base, uint64_t bytes, uint64_t user_limit) {
+int DAK_kernel_user_range_valid(uint64_t base, uint64_t bytes, uint64_t user_limit) {
     if (base == 0u || bytes == 0u || base > user_limit) return 0;
     return bytes <= user_limit - base;
 }
 
-int duckos_kernel_id_unique(
+int DAK_kernel_id_unique(
     uint64_t candidate,
     const uint64_t *active_ids,
     size_t active_count
 ) {
-    if (candidate == 0u || active_count > DUCKOS_KERNEL_MAX_IDS) return 0;
+    if (candidate == 0u || active_count > DAK_KERNEL_MAX_IDS) return 0;
     if (active_count != 0u && active_ids == NULL) return 0;
 
     for (size_t index = 0u; index < active_count; ++index) {
@@ -171,7 +171,7 @@ int duckos_kernel_id_unique(
     return 1;
 }
 
-int duckos_kernel_cacheline_separated(
+int DAK_kernel_cacheline_separated(
     uintptr_t left_address,
     uintptr_t right_address,
     size_t cache_line_bytes
@@ -183,19 +183,19 @@ int duckos_kernel_cacheline_separated(
     return (left_address / cache_line_bytes) != (right_address / cache_line_bytes);
 }
 
-duckos_kernel_transition_result duckos_kernel_apply_transition(
+DAK_kernel_transition_result DAK_kernel_apply_transition(
     uint32_t *current_state,
     uint32_t expected_state,
     uint32_t next_state
 ) {
-    if (current_state == NULL) return DUCKOS_KERNEL_TRANSITION_INVALID;
-    if (*current_state == next_state) return DUCKOS_KERNEL_TRANSITION_ALREADY_APPLIED;
-    if (*current_state != expected_state) return DUCKOS_KERNEL_TRANSITION_INVALID;
+    if (current_state == NULL) return DAK_KERNEL_TRANSITION_INVALID;
+    if (*current_state == next_state) return DAK_KERNEL_TRANSITION_ALREADY_APPLIED;
+    if (*current_state != expected_state) return DAK_KERNEL_TRANSITION_INVALID;
     *current_state = next_state;
-    return DUCKOS_KERNEL_TRANSITION_APPLIED;
+    return DAK_KERNEL_TRANSITION_APPLIED;
 }
 
-duckos_kernel_watchdog_action duckos_kernel_watchdog_decide(
+DAK_kernel_watchdog_action DAK_kernel_watchdog_decide(
     uint64_t last_heartbeat,
     uint64_t now,
     uint64_t timeout,
@@ -203,16 +203,16 @@ duckos_kernel_watchdog_action duckos_kernel_watchdog_decide(
     uint32_t restart_limit
 ) {
     if (now < last_heartbeat || timeout == 0u) {
-        return DUCKOS_KERNEL_WATCHDOG_CLOCK_ERROR;
+        return DAK_KERNEL_WATCHDOG_CLOCK_ERROR;
     }
     if (now - last_heartbeat < timeout) {
-        return DUCKOS_KERNEL_WATCHDOG_HEALTHY;
+        return DAK_KERNEL_WATCHDOG_HEALTHY;
     }
-    if (restart_count < restart_limit) return DUCKOS_KERNEL_WATCHDOG_RESTART;
-    return DUCKOS_KERNEL_WATCHDOG_ISOLATE;
+    if (restart_count < restart_limit) return DAK_KERNEL_WATCHDOG_RESTART;
+    return DAK_KERNEL_WATCHDOG_ISOLATE;
 }
 
-int duckos_kernel_average_step(
+int DAK_kernel_average_step(
     uint64_t previous,
     uint64_t sample,
     uint64_t window,
@@ -227,7 +227,7 @@ int duckos_kernel_average_step(
     return 1;
 }
 
-uint32_t duckos_kernel_crc32(const void *data, size_t length) {
+uint32_t DAK_kernel_crc32(const void *data, size_t length) {
     if (data == NULL && length != 0u) return 0u;
 
     const uint8_t *bytes = (const uint8_t *)data;

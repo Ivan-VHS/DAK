@@ -4,8 +4,8 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "duckos/ui/**"
-      - "duckos/graphics/**"
+      - "DAK/ui/**"
+      - "DAK/graphics/**"
       - "mora/native/**"
       - "mora/theme.json"
       - "tests/**"

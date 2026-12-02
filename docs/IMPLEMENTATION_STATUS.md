@@ -4,7 +4,7 @@ Updated: 2026-12-02
 
 ## Gaming system policy v1 — 2026-12-02
 
-- [x] Added `duckos/gaming/session.rpr`: bounded game-session identity, task-class admission and deterministic selection, foreground/background priority behavior, frame-budget arithmetic, quiet-notification decisions, explicit-consent and pre-change-snapshot gates, and lifecycle transitions.
+- [x] Added `DAK/gaming/session.rpr`: bounded game-session identity, task-class admission and deterministic selection, foreground/background priority behavior, frame-budget arithmetic, quiet-notification decisions, explicit-consent and pre-change-snapshot gates, and lifecycle transitions.
 - [x] Added positive and negative Reaper conformance cases to `system_platform_tests.rpr`; the existing workflow executes the suite on the tree-walk engine and Reaper VM.
 - [x] Registered the Reaper policy source in `.architecture/reaper-system-platform.v1.json` and documented its ownership and integration boundaries.
 - [ ] Native scheduler, process ancestry, input/render execution, frame presentation, device QoS, notification delivery and reversible profile providers remain unimplemented. The new module is a reference policy, not kernel enforcement.
@@ -50,7 +50,7 @@ Peer applications and host tools remain user-space programs. None is a kernel mo
 
 ## Project identity and quality policy — 2026-12-02
 
-- [x] Added the Reaper reference policy `duckos/system/project_quality.rpr` and conformance assertions to `contract_tests.rpr`: six independent axes, twenty synonyms per axis, explicit product scope/exclusions, consent and uncertainty, bounded formula checks, evidence-required claims and recognition provenance.
+- [x] Added the Reaper reference policy `DAK/system/project_quality.rpr` and conformance assertions to `contract_tests.rpr`: six independent axes, twenty synonyms per axis, explicit product scope/exclusions, consent and uncertainty, bounded formula checks, evidence-required claims and recognition provenance.
 - [ ] Native kernel enforcement is not implemented; the policy remains a Reaper reference contract and must not be described as a privileged kernel capability.
 
 ## Newly specified contracts — 2026-11-25
@@ -98,7 +98,7 @@ The Qt application is native to the host OS. It is not a kernel-owned DAK compos
 - [ ] Owned GDT, TSS and dedicated IST stacks for double fault/NMI; the current handlers still use the active boot stack.
 - [ ] PIC/APIC setup, IRQ remapping, timer/keyboard routing and interrupt-safe scheduling.
 
-- [x] Experimental x86_64 Stage 1 boot image (QEMU BIOS/UEFI verification passed): pinned Limine v12.11.1; DAK-owned freestanding entry; Boot Info v1 handoff validation; BIOS and UEFI QEMU boot gates; native monotonic 4 KiB physical-frame allocator over validated USABLE regions. The kernel allocates and clears one frame through HHDM and emits `DUCKOS_BOOT_OK stage=1`. CI run 45527148367 passed host CTests, freestanding ISO build, BIOS and UEFI QEMU boots; both serial logs report `DUCKOS_BOOT_OK stage=1`. This is not yet a running process/service OS session.
+- [x] Experimental x86_64 Stage 1 boot image (QEMU BIOS/UEFI verification passed): pinned Limine v12.11.1; DAK-owned freestanding entry; Boot Info v1 handoff validation; BIOS and UEFI QEMU boot gates; native monotonic 4 KiB physical-frame allocator over validated USABLE regions. The kernel allocates and clears one frame through HHDM and emits `DAK_BOOT_OK stage=1`. CI run 45527148367 passed host CTests, freestanding ISO build, BIOS and UEFI QEMU boots; both serial logs report `DAK_BOOT_OK stage=1`. This is not yet a running process/service OS session.
 - [x] Host-tested frame allocator contract: alignment, reserved-range exclusion, minimum address, malformed/overlapping/overflowing map rejection and exhaustion.
 - [ ] Reusable frame allocator/free path, page tables, MMIO and DMA.
 - [ ] Actual preemptive scheduler, work stealing, fibers and OS-thread runtime.
@@ -134,7 +134,7 @@ A Reaper script passing on the reference runtime proves only that the script and
 The implemented foundation never executes a Windows binary and does not install drivers or runtime DLLs. See [Windows compatibility](WINDOWS_COMPATIBILITY.md) for the full 66-point traceability table and exact CLI use.
 
 
-## DuckBridge runtime orchestration — 2026-11-23
+## DAKBridge runtime orchestration — 2026-11-23
 
 - [x] PE inspection reuses the shared PE32/PE32+ parser, including section and import metadata.
 - [x] ELF header inspection reports architecture, bitness and endianness.
@@ -182,7 +182,7 @@ The release bundle is a component archive, not a bootable image. Deployment plan
 These are partial browser-shell features. The new DAK package catalog remains at design maturity and does not indicate that the corresponding native services ship in an OS image.
 
 
-## Duck Desktop optimizer — 2026-11-23
+## DAK Desktop optimizer — 2026-11-23
 
 - [x] Read-only Desktop/Рабочий стол inventory, item count and temporary-name hints.
 - [x] Ten-item default clutter threshold and machine-readable audit report.
@@ -190,13 +190,13 @@ These are partial browser-shell features. The new DAK package catalog remains at
 - [x] Current-user startup-folder inventory and reversible disable/restore on Windows and Linux.
 - [x] Windows HKCU Run inventory and backup-before-disable / restore behavior.
 - [x] Bounded process and memory snapshot; optional psutil enrichment.
-- [x] Native Tk user-space maintenance window and `duckos desktop` CLI.
+- [x] Native Tk user-space maintenance window and `DAK desktop` CLI.
 - [x] Reaper desktop policy contract for allowed actions and clutter threshold.
-- [ ] Production Duck compositor, native window manager, true virtual workspaces and shell integration.
+- [ ] Production DAK compositor, native window manager, true virtual workspaces and shell integration.
 - [ ] Native process manager, tray/notification services, capability broker and kernel-enforced resource scheduling.
 - [ ] MacOS LaunchAgents integration and machine-wide/service startup management (intentionally outside this module's scope).
 
-The native Tk tool is a user-space utility. It is not a compositor, a boot-time shell, a kernel service or proof of a bootable DAK image. The Mora panel only links to the native command; it does not access host resources from browser JavaScript. See [Duck Desktop optimization](DESKTOP_OPTIMIZATION.md).
+The native Tk tool is a user-space utility. It is not a compositor, a boot-time shell, a kernel service or proof of a bootable DAK image. The Mora panel only links to the native command; it does not access host resources from browser JavaScript. See [DAK Desktop optimization](DESKTOP_OPTIMIZATION.md).
 
 
 ## Unified capability completeness gate — 2026-11-23
@@ -213,7 +213,7 @@ The existing implemented/partial boundary list above remains authoritative. This
 
 
 
-## Duck Desktop policy core — 2026-11-25
+## DAK Desktop policy core — 2026-11-25
 
 - [x] Deterministic Reaper window records, geometry bounds, modal-focus rules, reserved z-order layers, resize policy and bounded tile metrics.
 - [x] Taskbar entry validation, system-process hiding, pinned/running visibility, per-app window grouping and workspace-aware activation decisions.

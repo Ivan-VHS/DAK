@@ -1,6 +1,6 @@
 # Security Policy
 
-DuckOS is an experimental operating-system foundation. Its current bootable Stage 1 image is not a production OS and must not be treated as a secure daily-driver environment.
+DAK is an experimental operating-system foundation. Its current bootable Stage 1 image is not a production OS and must not be treated as a secure daily-driver environment.
 
 ## Supported security surface
 

@@ -1,7 +1,7 @@
-# DuckOS Reaper Neural Service Admission Policy v1
+# DAK Reaper Neural Service Admission Policy v1
 
 **Canonical neural model contract:** Reaper, reaper.neural-network.v1  
-**DuckOS adapter:** duckos/ai/neural_service.rpr  
+**DAK adapter:** DAK/ai/neural_service.rpr  
 **Status:** executable user-space admission policy model
 
 ## Request envelope

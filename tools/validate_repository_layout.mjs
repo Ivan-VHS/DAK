@@ -48,7 +48,7 @@ export function validateRepositoryLayout(layout, options = {}) {
     const errors = [];
 
     if (!isRecord(layout)) return ["repository layout registry must be a JSON object"];
-    if (layout.schema !== "duckos.repository-layout.v1") {
+    if (layout.schema !== "DAK.repository-layout.v1") {
         errors.push("unsupported repository layout schema identifier");
     }
     if (layout.version !== 1) errors.push("repository layout version must be 1");

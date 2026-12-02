@@ -1,50 +1,50 @@
-# DuckOS integration contract suite.
+# DAK integration contract suite.
 # Run with Reaper's tree-walk engine and VM.
 
-import "duckos/kernel/boot.rpr" as boot
-import "duckos/kernel/science_invariants.rpr" as science
-import "duckos/drivers/physical_safety.rpr" as physical
-import "duckos/system/ergonomic_time.rpr" as human_time
-import "duckos/kernel/memory.rpr" as memory
-import "duckos/kernel/arena.rpr" as arena
-import "duckos/kernel/scheduler.rpr" as scheduler
-import "duckos/kernel/deadline_admission.rpr" as admission
-import "duckos/kernel/flock.rpr" as flock
-import "duckos/kernel/ipc.rpr" as ipc
-import "duckos/kernel/zero_copy_bus.rpr" as bus
-import "duckos/security/capabilities.rpr" as capabilities
-import "duckos/security/trust.rpr" as trust
-import "duckos/drivers/abi.rpr" as drivers
-import "duckos/drivers/orchestrator.rpr" as orchestrator
-import "duckos/services/supervisor.rpr" as supervisor
-import "duckos/storage/hypergraph.rpr" as storage
-import "duckos/storage/crdt.rpr" as crdt
-import "duckos/system/three_media.rpr" as media
-import "duckos/system/telemetry.rpr" as telemetry
-import "duckos/gpu/oplage_bridge.rpr" as oplage_gpu
-import "duckos/ui/theme.rpr" as theme
-import "duckos/ui/motion.rpr" as motion
-import "duckos/storage/history.rpr" as history
-import "duckos/ui/workspace.rpr" as workspace
-import "duckos/system/prefetch.rpr" as prefetch
-import "duckos/ui/config.rpr" as config
-import "duckos/system/recovery.rpr" as recovery
-import "duckos/ui/physics.rpr" as physics
-import "duckos/ui/command_palette.rpr" as palette
-import "duckos/security/plugin_sandbox.rpr" as plugin_sandbox
-import "duckos/ui/canvas.rpr" as canvas
-import "duckos/input/spatial.rpr" as spatial_input
-import "duckos/ui/desktop.rpr" as desktop
-import "duckos/ui/shell_policy.rpr" as shell_policy
-import "duckos/compat/game_launch_policy.rpr" as game_launch_policy
-import "duckos/ui/intent_centers.rpr" as intent_centers
-import "duckos/ui/window_manager.rpr" as window_manager
-import "duckos/ui/taskbar.rpr" as taskbar
-import "duckos/ui/notifications.rpr" as notifications
-import "duckos/ui/session.rpr" as session
-import "duckos/system/project_quality.rpr" as quality
-import "duckos/security/desktop_sandbox.rpr" as desktop_sandbox
-import "duckos/ui/native_bridge.rpr" as native_bridge
+import "DAK/kernel/boot.rpr" as boot
+import "DAK/kernel/science_invariants.rpr" as science
+import "DAK/drivers/physical_safety.rpr" as physical
+import "DAK/system/ergonomic_time.rpr" as human_time
+import "DAK/kernel/memory.rpr" as memory
+import "DAK/kernel/arena.rpr" as arena
+import "DAK/kernel/scheduler.rpr" as scheduler
+import "DAK/kernel/deadline_admission.rpr" as admission
+import "DAK/kernel/flock.rpr" as flock
+import "DAK/kernel/ipc.rpr" as ipc
+import "DAK/kernel/zero_copy_bus.rpr" as bus
+import "DAK/security/capabilities.rpr" as capabilities
+import "DAK/security/trust.rpr" as trust
+import "DAK/drivers/abi.rpr" as drivers
+import "DAK/drivers/orchestrator.rpr" as orchestrator
+import "DAK/services/supervisor.rpr" as supervisor
+import "DAK/storage/hypergraph.rpr" as storage
+import "DAK/storage/crdt.rpr" as crdt
+import "DAK/system/three_media.rpr" as media
+import "DAK/system/telemetry.rpr" as telemetry
+import "DAK/gpu/oplage_bridge.rpr" as oplage_gpu
+import "DAK/ui/theme.rpr" as theme
+import "DAK/ui/motion.rpr" as motion
+import "DAK/storage/history.rpr" as history
+import "DAK/ui/workspace.rpr" as workspace
+import "DAK/system/prefetch.rpr" as prefetch
+import "DAK/ui/config.rpr" as config
+import "DAK/system/recovery.rpr" as recovery
+import "DAK/ui/physics.rpr" as physics
+import "DAK/ui/command_palette.rpr" as palette
+import "DAK/security/plugin_sandbox.rpr" as plugin_sandbox
+import "DAK/ui/canvas.rpr" as canvas
+import "DAK/input/spatial.rpr" as spatial_input
+import "DAK/ui/desktop.rpr" as desktop
+import "DAK/ui/shell_policy.rpr" as shell_policy
+import "DAK/compat/game_launch_policy.rpr" as game_launch_policy
+import "DAK/ui/intent_centers.rpr" as intent_centers
+import "DAK/ui/window_manager.rpr" as window_manager
+import "DAK/ui/taskbar.rpr" as taskbar
+import "DAK/ui/notifications.rpr" as notifications
+import "DAK/ui/session.rpr" as session
+import "DAK/system/project_quality.rpr" as quality
+import "DAK/security/desktop_sandbox.rpr" as desktop_sandbox
+import "DAK/ui/native_bridge.rpr" as native_bridge
 
 make phases := ["reset", "firmware", "memory", "interrupts", "scheduler", "ipc", "drivers", "services", "desktop"]
 assert(boot["sequence_valid"](phases), "boot phases must remain ordered")
@@ -264,7 +264,7 @@ assert(not shell_policy["session_snapshot_valid"](invalid_desktop_session), "inv
 assert(shell_policy["layout_for"]("engineering") == "editor-diagnostics-inspector", "engineering workspace selects its task layout")
 
 make valid_game_profile := [
-    "duckos.game-launch-profile.v1", "sample-game", "Sample Game",
+    "DAK.game-launch-profile.v1", "sample-game", "Sample Game",
     ["games", "sample", "game.exe"], ["."],
     ["-window", "-language", "en"], "wine",
     ["usr", "bin", "wine"], ["games", "prefix"], true
@@ -272,25 +272,25 @@ make valid_game_profile := [
 assert(game_launch_policy["profile_valid"](valid_game_profile), "valid game profile must pass")
 assert(game_launch_policy["launch_plan"](valid_game_profile) == ["ready-for-explicit-approval", false, false], "planning must not execute a game")
 make uninitialized_game_profile := [
-    "duckos.game-launch-profile.v1", "sample-game", "Sample Game",
+    "DAK.game-launch-profile.v1", "sample-game", "Sample Game",
     ["games", "sample", "game.exe"], ["."],
     ["-window"], "wine", ["usr", "bin", "wine"], ["games", "prefix"], false
 ]
 assert(game_launch_policy["launch_plan"](uninitialized_game_profile) == ["blocked-uninitialized-prefix", false, false], "uninitialized prefix must block launch")
 make escaping_game_profile := [
-    "duckos.game-launch-profile.v1", "sample-game", "Sample Game",
+    "DAK.game-launch-profile.v1", "sample-game", "Sample Game",
     ["games", "..", "outside.exe"], ["."],
     ["-window"], "wine", ["usr", "bin", "wine"], ["games", "prefix"], true
 ]
 assert(not game_launch_policy["profile_valid"](escaping_game_profile), "path traversal must be rejected")
 make nested_game_profile := [
-    "duckos.game-launch-profile.v1", "sample-game", "Sample Game",
+    "DAK.game-launch-profile.v1", "sample-game", "Sample Game",
     ["games", "sample", "game.exe"], ["."],
     ["-window", "bad\\0arg"], "wine", ["usr", "bin", "wine"], ["games", "prefix"], true
 ]
 assert(not game_launch_policy["profile_valid"](nested_game_profile), "NUL argument must be rejected")
 make shell_game_profile := [
-    "duckos.game-launch-profile.v1", "sample-game", "Sample Game",
+    "DAK.game-launch-profile.v1", "sample-game", "Sample Game",
     ["games", "sample", "game.exe"], ["."],
     ["-window"], "unknown-shell", ["usr", "bin", "wine"], ["games", "prefix"], true
 ]
@@ -624,7 +624,7 @@ assert(human_time["maintenance_action"](true, false, true) == "defer-maintenance
 assert(human_time["environment_profile"](90000, 85000, 80, 10, false) == "thermal-protection", "тепловая защита имеет наивысший приоритет")
 assert(human_time["environment_profile"](40000, 85000, 5, 10, false) == "low-power", "критический заряд включает экономию")
 
-emit "DUCKOS_REAPER_CONTRACTS_OK"
+emit "DAK_REAPER_CONTRACTS_OK"
 
 # DAK application catalog, aliases, request admission and lifecycle.
 import "applications/runtime.rpr" as applications
@@ -777,8 +777,8 @@ assert(not quality["formula_valid"](-1.0, 0.0, 0.0, 1.0, true),
     "formula error must be non-negative")
 assert(not quality["formula_valid"](0.0, -1.0, 0.0, 1.0, true),
     "formula tolerance must be non-negative")
-assert(quality["name_valid"]("Duck OS", "duck-os", true, true), "brand name and canonical slug are explicit")
-assert(not quality["name_valid"]("", "duck-os", true, true), "empty canonical brand name is rejected")
+assert(quality["name_valid"]("DAK", "DAK", true, true), "brand name and canonical slug are explicit")
+assert(not quality["name_valid"]("", "DAK", true, true), "empty canonical brand name is rejected")
 assert(quality["marketing_claim_valid"]("Stage 1 boot path is verified", ["boot/build-iso.sh", "tests/test_boot_info.c"]),
     "marketing claim requires evidence references")
 assert(not quality["marketing_claim_valid"]("Unsupported claim", []),
