@@ -13,16 +13,15 @@ on:
       - "**/*.json"
       - "**/*.rpr"
       - "tests/**"
+      - "projects/reaper"
       - "projects/reaper/**"
+      - ".github/workflows/**"
       - ".gitmodules"
       - "CMakeLists.txt"
       - "DEPENDENCIES.md"
       - ".github/workflows/dak-verify.yml"
   push:
-    branches:
-      - main
-      - master
-      - automation/verified-build-artifacts-2026-11-28
+    branches: ["**"]
   workflow_dispatch:
 
 permissions:
@@ -51,6 +50,27 @@ jobs:
 
       - name: Install JSON Schema validator
         run: python -m pip install --disable-pip-version-check jsonschema
+
+      - name: Validate repository-owned JSON Schema contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/validate_app_catalog.py
+          python tools/validate_engineering_evolution.py
+          python tools/validate_program_adoption.py
+          python tools/validate_system_capability_profile.py --self-test
+          python -m unittest discover -s tests -p 'test_deployment_schema.py' -v
+          python -m unittest discover -s tests -p 'test_manifest.py' -v
+
+      - name: Set up Node.js for repository contract validators
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate repository layout and requirements traceability
+        run: |
+          node tools/validate_repository_layout.mjs
+          node tools/validate_traceability.mjs
 
       - name: Validate repository JSON and schema documents
         shell: bash
@@ -146,7 +166,12 @@ jobs:
           while IFS= read -r -d '' source; do
             echo "=== Reaper check: $source ==="
             python -m reaper --check "$source"
-          done < <(find "$GITHUB_WORKSPACE/duckos" -type f -name '*.rpr' -print0)
+          done < <(
+            find "$GITHUB_WORKSPACE" \
+              -path "$GITHUB_WORKSPACE/.git" -prune -o \
+              -path "$GITHUB_WORKSPACE/projects" -prune -o \
+              -type f -name '*.rpr' -print0
+          )
 
       - name: Run Reaper *_tests.rpr suites
         shell: bash
