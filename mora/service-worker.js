@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v8-gazette";
+const CACHE = "mora-shell-v8-jora-studio";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,8 +8,8 @@ const ASSETS = [
   "./news-feed.js",
   "./commons-catalog.js",
   "./core.js",
-  "./concrete-thump.js",
-  "./concrete-thump-audio.js",
+  "./jora-core.js",
+  "./jora-ui.js",
   "./apps.json",
   "./system-policy.json",
   "./theme.json",

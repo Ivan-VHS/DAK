@@ -42,7 +42,7 @@ services:
   - dak.route-planner.v1
   - dak.game-library.v1
   - dak.executable-inspection.v1
-  - dak.news-feed.v1
+  - dak.app-synthesis.v1
 
 applications:
   - id: dak.settings
@@ -240,6 +240,13 @@ applications:
     category: gaming
     permissions: [games.library.read, games.library.write, files.read.selected, games.licenses.read, games.saves.read, games.saves.write, content.provenance.read, content.integrity.verify, capture.policy.read, controller.input.read]
     services: [dak.game-library.v1, dak.executable-inspection.v1, dak.rights.v1, dak.publisher-trust.v1, dak.content-integrity.v1, dak.content-provenance.v1, dak.rights-audit.v1, dak.capture-policy.v1, dak.user-content.v1, dak.controller-input.v1, dak.console-navigation.v1]
+
+  - id: dak.jora
+    name: Jora
+    entry: app://dak.jora/main
+    category: development
+    permissions: [packages.read, packages.create.request, files.write.selected, network.access.request]
+    services: [dak.app-synthesis.v1, dak.packages.v1, dak.policy.v1, dak.search.v1, dak.vfs.v1]
 
   - id: dak.exedotexe
     name: EXEdotEXE

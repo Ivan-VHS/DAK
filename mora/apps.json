@@ -244,11 +244,11 @@
       "maturity": "implemented_local_catalog"
     },
     {
-      "id": "foundry",
-      "name": "Foundry",
-      "category": "system",
-      "panel": "mora/app.js#foundry",
-      "maturity": "partial_native_user_space"
+      "id": "jora",
+      "name": "Jora",
+      "category": "application_store",
+      "panel": "mora/app.js#jora",
+      "maturity": "partial_local_formula_studio_and_source_generator"
     }
   ],
   "widgets": [
