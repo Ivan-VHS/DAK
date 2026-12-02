@@ -60,17 +60,72 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_event_journal
 )
 
-set(_dak_native_targets
-    dak_boot_info
-    dak_kernel_invariants
-    dak_frame_allocator
-    dak_idt
-    dak_gdt_descriptor
-    dak_event_journal
+add_library(duckos_desktop_ipc STATIC
+    foundation/desktop_ipc.c
+    foundation/desktop_ipc.h
+    projects/reaper/src/system.c
+    projects/reaper/src/dabi64_desktop.c
+)
+target_include_directories(duckos_desktop_ipc PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/include
+)
+set_target_properties(duckos_desktop_ipc PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
 )
 if(MSVC)
-    foreach(target IN LISTS _dak_native_targets)
-        target_compile_options(${target} PRIVATE /W4 /sdl)
+    target_compile_options(duckos_desktop_ipc PRIVATE /W4 /sdl)
+else()
+    target_compile_options(duckos_desktop_ipc PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+if(MSVC)
+    target_compile_options(duckos_boot_contract PRIVATE /W4 /sdl)
+else()
+    target_compile_options(duckos_boot_contract PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+
+
+add_library(duckos_framebuffer_compositor STATIC
+    kernel/graphics/framebuffer_compositor.c
+    kernel/graphics/framebuffer_compositor.h
+)
+target_include_directories(duckos_framebuffer_compositor PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/graphics
+)
+if(MSVC)
+    target_compile_options(duckos_framebuffer_compositor PRIVATE /W4 /sdl)
+else()
+    target_compile_options(duckos_framebuffer_compositor PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+add_library(duckos_capability_broker STATIC
+    foundation/capability_broker.c
+    foundation/capability_broker.h
+)
+target_include_directories(duckos_capability_broker PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+target_link_libraries(duckos_capability_broker PUBLIC duckos_desktop_ipc)
+if(MSVC)
+    target_compile_options(duckos_capability_broker PRIVATE /W4 /sdl)
+else()
+    target_compile_options(duckos_capability_broker PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+if(DUCKOS_ENABLE_SANITIZERS)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(duckos_boot_contract PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(duckos_boot_contract PUBLIC -fsanitize=address,undefined)
+        target_compile_options(duckos_desktop_ipc PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(duckos_desktop_ipc PUBLIC -fsanitize=address,undefined)
+        target_compile_options(duckos_capability_broker PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(duckos_capability_broker PUBLIC -fsanitize=address,undefined)
+        target_compile_options(duckos_framebuffer_compositor PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(duckos_framebuffer_compositor PUBLIC -fsanitize=address,undefined)
     else()
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
     endif()
@@ -128,6 +183,48 @@ if(BUILD_TESTING)
             message(STATUS "Reaper boot-contract parity disabled: requires Python 3, a GCC/Clang-compatible C toolchain and an initialized Reaper checkout")
         endif()
     endif()
+    add_test(NAME duckos-idt-contract COMMAND duckos_idt_tests)
+
+    add_executable(duckos_desktop_ipc_tests tests/test_desktop_ipc.c)
+    target_link_libraries(duckos_desktop_ipc_tests PRIVATE duckos_desktop_ipc)
+    if(MSVC)
+        target_compile_options(duckos_desktop_ipc_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(duckos_desktop_ipc_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME duckos-dabi64-ipc-foundation COMMAND duckos_desktop_ipc_tests)
+
+    add_executable(duckos_capability_broker_tests tests/test_capability_broker.c)
+    target_link_libraries(duckos_capability_broker_tests PRIVATE duckos_capability_broker)
+    if(MSVC)
+        target_compile_options(duckos_capability_broker_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(duckos_capability_broker_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME duckos-capability-broker COMMAND duckos_capability_broker_tests)
+
+    add_executable(duckos_framebuffer_compositor_tests tests/test_framebuffer_compositor.c)
+    target_link_libraries(duckos_framebuffer_compositor_tests PRIVATE duckos_framebuffer_compositor)
+    if(MSVC)
+        target_compile_options(duckos_framebuffer_compositor_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(duckos_framebuffer_compositor_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME duckos-framebuffer-compositor COMMAND duckos_framebuffer_compositor_tests)
+endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+    add_custom_target(duckos-boot-iso
+        COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-iso.sh"
+            --work-dir "${CMAKE_BINARY_DIR}/duckos-boot"
+            --output "${CMAKE_BINARY_DIR}/DuckOS-Stage1-x86_64.iso"
+        BYPRODUCTS
+            "${CMAKE_BINARY_DIR}/DuckOS-Stage1-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/DuckOS-Stage1-x86_64.iso.sha256"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        USES_TERMINAL
+        COMMENT "Building the DuckOS x86_64 BIOS/UEFI stage-1 ISO"
+    )
 endif()
 
 

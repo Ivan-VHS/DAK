@@ -1,57 +1,81 @@
 #include "desktop_ipc.h"
+#include "reaper/dabi64_desktop.h"
+#include "reaper/system.h"
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-static void p16(uint8_t*p,uint16_t v){p[0]=(uint8_t)v;p[1]=(uint8_t)(v>>8u);}
-static void p32(uint8_t*p,uint32_t v){p[0]=(uint8_t)v;p[1]=(uint8_t)(v>>8u);p[2]=(uint8_t)(v>>16u);p[3]=(uint8_t)(v>>24u);}
-static void p64(uint8_t*p,uint64_t v){p32(p,(uint32_t)v);p32(p+4u,(uint32_t)(v>>32u));}
-static size_t frame(uint8_t*f,uint32_t type,uint64_t seq,uint64_t session,uint32_t obj,uint32_t gen,const uint8_t*payload,uint32_t n){
- (void)memset(f,0,DUCKOS_DESKTOP_IPC_HEADER_SIZE+n);(void)memcpy(f,"DIPC",4u);
- p16(f+4u,1u);p16(f+6u,0u);p16(f+8u,DUCKOS_DESKTOP_IPC_HEADER_SIZE);p32(f+12u,type);
- p32(f+16u,n);p64(f+20u,seq);p64(f+28u,session);p32(f+36u,obj);p32(f+40u,gen);
- if(n>0u&&payload!=NULL)(void)memcpy(f+48u,payload,n);
- return DUCKOS_DESKTOP_IPC_HEADER_SIZE+n;
+#define CAP DUCKOS_DESKTOP_IPC_MAX_FRAME_BYTES
+#define N 2U
+static uint8_t a_mem[N][CAP], b_mem[N][CAP];
+static duckos_desktop_ipc_slot a_slots[N]={
+ {a_mem[0],CAP,0U,0U,0U,0U,0U,0U,0U,0U,0U},
+ {a_mem[1],CAP,0U,0U,0U,0U,0U,0U,0U,0U,0U}
+};
+static duckos_desktop_ipc_slot b_slots[N]={
+ {b_mem[0],CAP,0U,0U,0U,0U,0U,0U,0U,0U,0U},
+ {b_mem[1],CAP,0U,0U,0U,0U,0U,0U,0U,0U,0U}
+};
+static const duckos_desktop_ipc_principal owner={11U,3U}, peer={22U,8U}, outsider={33U,1U};
+static void init(duckos_desktop_ipc_endpoint *e) {
+ memset(a_mem,0,sizeof(a_mem)); memset(b_mem,0,sizeof(b_mem));
+ assert(duckos_desktop_ipc_endpoint_init(e,77U,owner,peer,a_slots,N,b_slots,N)==DUCKOS_DESKTOP_IPC_OK);
 }
-static void test_decode(void){
- uint8_t f[72],data[24]={0};duckos_desktop_message m;
- size_t n=frame(f,DUCKOS_DESKTOP_MSG_CONFIGURE_WINDOW,4u,99u,12u,3u,data,24u);
- assert(duckos_desktop_message_decode(f,n,4u,99u,&m)==DUCKOS_DESKTOP_IPC_OK);
- assert(m.object_id==12u&&m.object_generation==3u&&m.payload==f+48u);
- assert(duckos_desktop_message_decode(f,n,5u,99u,&m)==DUCKOS_DESKTOP_IPC_INVALID_SEQUENCE);
- assert(duckos_desktop_message_decode(f,n,4u,100u,&m)==DUCKOS_DESKTOP_IPC_SESSION_MISMATCH);
- f[0]='X';assert(duckos_desktop_message_decode(f,n,4u,99u,&m)==DUCKOS_DESKTOP_IPC_BAD_MAGIC);
- f[0]='D';p16(f+4u,2u);assert(duckos_desktop_message_decode(f,n,4u,99u,&m)==DUCKOS_DESKTOP_IPC_UNSUPPORTED_VERSION);
- p16(f+4u,1u);p32(f+16u,DUCKOS_DESKTOP_IPC_MAX_PAYLOAD+1u);
- assert(duckos_desktop_message_decode(f,n,4u,99u,&m)==DUCKOS_DESKTOP_IPC_INVALID_LENGTH);
- n=frame(f,DUCKOS_DESKTOP_MSG_CONFIGURE_WINDOW,1u,2u,0u,0u,data,24u);
- assert(duckos_desktop_message_decode(f,n,1u,2u,&m)==DUCKOS_DESKTOP_IPC_INVALID_OBJECT);
- n=frame(f,DUCKOS_DESKTOP_MSG_CONFIGURE_WINDOW,1u,2u,7u,1u,data,8u);
- assert(duckos_desktop_message_decode(f,n,1u,2u,&m)==DUCKOS_DESKTOP_IPC_INVALID_PAYLOAD);
+static size_t request(uint8_t *out,size_t cap,uint16_t op,uint64_t seq,uint64_t id,const char *p) {
+ ReaperDabi64DesktopRequestV1 r={0}; size_t n=strlen(p), total=sizeof(r)+n;
+ assert(total<=cap); r.struct_size=(uint32_t)sizeof(r); r.abi_version=1U;
+ r.operation=op; r.payload_size=(uint32_t)n; r.request_id=id; r.sequence=seq;
+ memcpy(out,&r,sizeof(r)); memcpy(out+sizeof(r),p,n); return total;
 }
-static void test_hello(void){
- uint8_t f[64],data[16]={0};duckos_desktop_message m;
- size_t n=frame(f,DUCKOS_DESKTOP_MSG_HELLO,1u,0u,0u,0u,data,16u);
- assert(duckos_desktop_message_decode(f,n,1u,0u,&m)==DUCKOS_DESKTOP_IPC_OK);
- assert(duckos_desktop_message_decode(f,n,1u,9u,&m)==DUCKOS_DESKTOP_IPC_SESSION_MISMATCH);
+static void test_delivery(void) {
+ duckos_desktop_ipc_endpoint e; uint8_t frame[CAP],out[CAP];
+ size_t n,m=0U; duckos_desktop_ipc_metadata meta; ReaperDabi64DesktopRequestV1 h;
+ init(&e); n=request(frame,sizeof(frame),REAPER_SYSTEM_WINDOW_CREATE,1U,500U,"window");
+ assert(duckos_desktop_ipc_send(&e,&outsider,frame,n)==DUCKOS_DESKTOP_IPC_IDENTITY_MISMATCH);
+ assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_OK);
+ assert(duckos_desktop_ipc_receive(&e,&peer,out,4U,&m,&meta)==DUCKOS_DESKTOP_IPC_BUFFER_TOO_SMALL && m==n);
+ assert(duckos_desktop_ipc_receive(&e,&peer,out,sizeof(out),&m,&meta)==DUCKOS_DESKTOP_IPC_OK);
+ assert(meta.sender_task_id==owner.task_id && meta.receiver_task_id==peer.task_id && meta.sequence==1U && meta.request_id==500U);
+ memcpy(&h,out,sizeof(h)); assert(reaper_dabi64_desktop_request_validate(&h,m)==REAPER_DABI64_DESKTOP_STATUS_OK);
+ n=request(frame,sizeof(frame),REAPER_SYSTEM_INPUT_NEXT_EVENT,1U,501U,"event");
+ assert(duckos_desktop_ipc_send(&e,&peer,frame,n)==DUCKOS_DESKTOP_IPC_OK);
+ assert(duckos_desktop_ipc_receive(&e,&owner,out,sizeof(out),&m,&meta)==DUCKOS_DESKTOP_IPC_OK);
+ assert(meta.sender_task_id==peer.task_id && meta.receiver_task_id==owner.task_id);
 }
-static void test_event_queue(void){
- duckos_desktop_event_queue q;const uint8_t in[4]={1u,2u,3u,4u};uint8_t out[4]={0};
- size_t written=0u;uint64_t seq=0u;uint64_t i;
- duckos_desktop_event_queue_init(&q);
- assert(duckos_desktop_event_queue_pop(&q,out,sizeof(out),&written,&seq)==DUCKOS_DESKTOP_IPC_EMPTY);
- assert(duckos_desktop_event_queue_push(&q,1u,in,sizeof(in))==DUCKOS_DESKTOP_IPC_OK);
- assert(duckos_desktop_event_queue_push(&q,3u,in,sizeof(in))==DUCKOS_DESKTOP_IPC_INVALID_SEQUENCE);
- assert(duckos_desktop_event_queue_pop(&q,out,2u,&written,&seq)==DUCKOS_DESKTOP_IPC_BUFFER_TOO_SMALL);
- assert(q.count==1u);
- assert(duckos_desktop_event_queue_pop(&q,out,sizeof(out),&written,&seq)==DUCKOS_DESKTOP_IPC_OK);
- assert(written==sizeof(in)&&seq==1u&&memcmp(in,out,sizeof(in))==0);
- for(i=2u;i<2u+DUCKOS_DESKTOP_EVENT_CAPACITY;i++)
-  assert(duckos_desktop_event_queue_push(&q,i,in,sizeof(in))==DUCKOS_DESKTOP_IPC_OK);
- assert(q.count==DUCKOS_DESKTOP_EVENT_CAPACITY);
- assert(duckos_desktop_event_queue_push(&q,2u+DUCKOS_DESKTOP_EVENT_CAPACITY,in,sizeof(in))==DUCKOS_DESKTOP_IPC_BACKPRESSURE);
- assert(q.count==DUCKOS_DESKTOP_EVENT_CAPACITY);
+static void test_backpressure_and_sequence(void) {
+ duckos_desktop_ipc_endpoint e; uint8_t frame[CAP],out[CAP]; size_t n,m;
+ duckos_desktop_ipc_metadata meta; init(&e);
+ n=request(frame,sizeof(frame),REAPER_SYSTEM_WINDOW_CREATE,1U,1U,"1");
+ assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_OK);
+ n=request(frame,sizeof(frame),REAPER_SYSTEM_WINDOW_SET_STATE,2U,2U,"2");
+ assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_OK);
+ n=request(frame,sizeof(frame),REAPER_SYSTEM_WINDOW_FOCUS,3U,3U,"3");
+ assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_QUEUE_FULL);
+ assert(duckos_desktop_ipc_receive(&e,&peer,out,sizeof(out),&m,&meta)==DUCKOS_DESKTOP_IPC_OK && meta.sequence==1U);
+ assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_OK);
+ assert(duckos_desktop_ipc_receive(&e,&peer,out,sizeof(out),&m,&meta)==DUCKOS_DESKTOP_IPC_OK && meta.sequence==2U);
+ assert(duckos_desktop_ipc_receive(&e,&peer,out,sizeof(out),&m,&meta)==DUCKOS_DESKTOP_IPC_OK && meta.sequence==3U);
+ assert(duckos_desktop_ipc_receive(&e,&peer,out,sizeof(out),&m,&meta)==DUCKOS_DESKTOP_IPC_QUEUE_EMPTY);
+ n=request(frame,sizeof(frame),REAPER_SYSTEM_WINDOW_QUERY,3U,4U,"replay");
+ assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_SEQUENCE_MISMATCH);
 }
-int main(void){test_decode();test_hello();test_event_queue();puts("DuckOS desktop IPC tests passed");return 0;}
+static void test_rejection_and_close(void) {
+ duckos_desktop_ipc_endpoint e; uint8_t frame[CAP]; size_t n;
+ ReaperDabi64DesktopRequestV1 header;
+ init(&e); n=request(frame,sizeof(frame),REAPER_SYSTEM_PROCESS_SPAWN,1U,1U,"not-desktop");
+ assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_NOT_DESKTOP_OPERATION);
+ n=request(frame,sizeof(frame),0x8007U,1U,2U,"unknown");
+ assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_UNKNOWN_OPERATION);
+ n=request(frame,sizeof(frame),REAPER_SYSTEM_WINDOW_CREATE,1U,3U,"bad");
+ memcpy(&header,frame,sizeof(header)); header.flags=1U; memcpy(frame,&header,sizeof(header));
+ assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_MALFORMED_FRAME);
+ assert(duckos_desktop_ipc_endpoint_close(&e,&peer)==DUCKOS_DESKTOP_IPC_IDENTITY_MISMATCH);
+ assert(duckos_desktop_ipc_endpoint_close(&e,&owner)==DUCKOS_DESKTOP_IPC_OK);
+ assert(duckos_desktop_ipc_send(&e,&owner,frame,n)==DUCKOS_DESKTOP_IPC_CLOSED);
+}
+int main(void) {
+ test_delivery(); test_backpressure_and_sequence(); test_rejection_and_close();
+ puts("DuckOS DABI64 IPC foundation tests passed"); return 0;
+}

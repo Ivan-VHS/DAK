@@ -29,15 +29,15 @@ See [x86-64 GDT/TSS/IST bootstrap v1](X86_64_GDT_TSS_IST_V1.md) for the owned bo
 | Memory contract | range validation, 64-byte arenas, frame reset and SoA sizing | Reaper policy plus C Boot Info v1 validation and a native early frame allocator; page tables and reclaim remain pending |
 | Kernel invariant helpers | monotonic-step checks, exact page conservation, bounded wait-graph cycle detection, queue/range limits, capability subset, watchdog decisions, idempotent transitions and CRC-32 | freestanding C11 helpers are linked into the boot image and covered by native CTest; only frame-accounting validation is currently called by the bootstrap allocator |
 | Scheduler policy | stable priority/deadline choice and least-loaded worker selection | implemented as Reaper contract; no context switch or work stealing |
-| IPC and UDB bus | bounded queues, byte accounting and explicit backpressure | implemented as Reaper contract; no shared-page mapping |
-| Capability and trust layer | explicit grants, attenuation, validation and quarantine | implemented as Reaper contract; kernel enforcement pending |
+| IPC and UDB bus | bounded queues, byte accounting and explicit backpressure | Reaper policy plus a tested C11 duplex endpoint queue with DABI64 frame validation; scheduler/syscall delivery and shared-page mapping remain pending |
+| Capability and trust layer | explicit grants, attenuation, validation and quarantine | Reaper policy plus a native C11 token broker with object scope, attenuation, generation checks and revocation; syscall-path enforcement still pending |
 | BAV Security | signed declarative detection bundles, isolated scan worker, policy broker and reversible quarantine | bundle v1 format/schema specified; scanner, verifier, quarantine and enforcement not implemented |
 | DuckDriver boundary | driver ABI, package metadata and resource-conflict policy | descriptor policy implemented; signature verifier and device discovery pending |
 | Service supervisor | finite restart budget | policy implemented; process manager pending |
 | Semantic store | graph-reference checks, journal sequence and deterministic LWW register | contract implemented; BLAKE3 and persistent CRDT graph pending |
 | Three media | choose CPU, accelerator or node-mesh policy | deterministic selector implemented; execution backends pending |
-| Telemetry | bounded system samples plus an OPlague GPU telemetry policy adapter | normalized GPU records become device-labelled monotonic samples; trusted JSON ingest, native sensors and non-NVIDIA providers remain pending |
-| Desktop | Imperial Noir & Glass Mora tokens; Reaper-first window, taskbar, session, notification and sandbox policies; Qt 6 Widgets host-native shell | Qt host windows and Reaper reference policies are implemented; kernel-owned compositor/renderer and capability enforcement remain pending |
+| Telemetry | bounded samples and threshold-based alerts | sample policy implemented; sensor collection pending |
+| Desktop | Reaper-first DABI64 Desktop Host v1, bounded IPC endpoint foundation, Reaper window policies and a Qt 6 Widgets host-native shell | message framing and endpoint queues are tested; syscall delivery, task-authenticated endpoint creation, native window manager and DuckOS compositor remain pending |
 
 ## Startup contract
 
@@ -76,6 +76,10 @@ The Reaper arena and SoA rules remain arithmetic and lifecycle contracts, not ph
 Tasks use `[id, priority, deadline, state]`. The policy chooses the highest-priority runnable task and uses the earliest deadline as a deterministic tie-breaker. A separate flock selector chooses the least-loaded eligible worker by comparing load/capacity ratios without floating-point division. Neither function starts a thread, preempts a task or steals a live stack.
 
 IPC queues have a caller-supplied capacity. A full queue returns `backpressure` and leaves state unchanged. The UDB byte-stream contract accounts capacity, occupied bytes, producer/consumer sequence and a high watermark. It models admission and release only; there is no shared-memory mapping or zero-copy transfer yet.
+
+The DABI64 desktop foundation reuses the request layout and operation catalogue from the pinned Reaper submodule. Its C11 endpoint primitive uses two bounded queues for owner-to-peer and peer-to-owner requests, task-generation identities, exact sequence progression, operation-range checks, frame validation and backpressure. Queue buffers are supplied by trusted kernel/service code and access is serialized by the owning service lock. This is not yet connected to a syscall entry or a scheduler-owned task table; callers must not construct principals from user-supplied fields.
+
+The capability broker consumes the same Reaper operation catalogue. A kernel-owned table issues opaque generation-tagged tokens, binds grants to task identities and optionally to one object-generation pair, checks the required capability for each operation, limits delegation to subsets and invalidates descendant grants when a parent is revoked. This is a native authorization primitive; syscall entry must still obtain the current task identity from the scheduler and call the broker before any privileged service action.
 
 ## Security and DuckDriver
 

@@ -110,6 +110,31 @@ Peer applications and host tools remain user-space programs. None is a kernel mo
 
 The Reaper modules are policy contracts executed by the reference runtime. They do not hook CUDA/OpenCL allocations, load a kernel module, write GPU registers, double physical VRAM, or guarantee unchanged frame rate. OPlague v1 currently exports read-only NVIDIA `nvidia-smi` telemetry only; unavailable sensors remain null.
 
+The Qt application is native to the host OS. It is not a kernel-owned DuckOS compositor, window manager, system service or process launcher. The bootable Stage 1 image still halts before a user session.
+## Kernel capability broker foundation — 2026-11-25
+
+- [x] Native C11 broker consumes Reaper's canonical 84-operation catalogue; no duplicate permission-name table is maintained.
+- [x] Opaque slot/generation tokens are bound to grantee task identity and may be scoped to a resource ID plus resource generation.
+- [x] Each authorization checks operation existence, required capability bits, task identity, resource domain and resource generation.
+- [x] Delegation requires an explicit delegate right and can only preserve or narrow parent rights and object scope.
+- [x] Revoking a parent grant invalidates descendant grants through the token ancestry chain; stale/recycled tokens fail closed.
+- [x] Separate display-admin, session-admin and GPU-admin capabilities are enforced independently from ordinary desktop rights.
+- [x] CTest covers identity spoofing, capability denial, object-scope mismatch, stale generations, attenuation, rights escalation, revocation and table exhaustion.
+- [ ] Connect the broker to the scheduler-owned task structure and syscall/IPC dispatch path; no current user-space call is enforced by this standalone primitive.
+- [ ] Add process lifecycle, resource ownership and per-service locks before exposing broker-backed window, input, session or GPU operations.
+
+
+- [x] Reaper defines the additive DABI64 Desktop Host v1 request/response headers, 84-operation system catalogue, separate desktop capability bits and local frame validators in PR #331.
+- [x] DuckOS pins the Reaper DABI64 implementation as a specialist submodule and builds the same validator/catalogue sources rather than maintaining a second wire-format copy.
+- [x] DuckOS adds a C11 duplex endpoint queue with owner/peer task-generation checks, request-ID metadata, strict per-side sequence progression, bounded kernel-provided slot storage, backpressure and frame validation.
+- [x] CTest covers endpoint initialization, identity mismatch, bidirectional delivery, sequence replay, full/empty queues, small receive buffers, invalid frames and owner-only close.
+- [ ] Reaper PR #331 must merge and remain the pinned upstream ABI source before this dependent DuckOS PR can merge.
+- [ ] Bind endpoint principals to the scheduler's kernel-owned task objects; do not accept PID, generation or capability claims from user payloads.
+- [ ] Add syscall entry, user-memory copy/validation, endpoint registry, locking, wakeups, cancellation and native service dispatch before claiming application-visible IPC.
+- [ ] Add kernel capability broker and per-object handle ownership before allowing privileged desktop operations.
+
+The endpoint is an isolated kernel-foundation library tested with host CTest. It is not yet wired into the booted kernel, a syscall handler, process scheduler or user-mode application.
+
 ## Implemented in Reaper source
 
 - [x] Boot phase sequence validation and transition validation.

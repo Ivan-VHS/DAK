@@ -5,59 +5,75 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#define DUCKOS_DESKTOP_IPC_HEADER_SIZE 48u
-#define DUCKOS_DESKTOP_IPC_MAX_PAYLOAD 65536u
-#define DUCKOS_DESKTOP_EVENT_CAPACITY 64u
-#define DUCKOS_DESKTOP_EVENT_MAX_BYTES 256u
-#define DUCKOS_DESKTOP_FLAG_ACK_REQUIRED 1u
-#define DUCKOS_DESKTOP_FLAG_KNOWN_MASK 1u
+#define DUCKOS_DESKTOP_IPC_MAX_QUEUE_SLOTS 8U
+#define DUCKOS_DESKTOP_IPC_MAX_FRAME_BYTES (40U + 64U * 1024U)
+typedef struct { uint64_t task_id; uint64_t generation; } duckos_desktop_ipc_principal;
+typedef struct {
+    uint8_t *storage;
+    uint32_t storage_capacity;
+    uint32_t frame_size;
+    uint64_t sender_task_id;
+    uint64_t sender_generation;
+    uint64_t receiver_task_id;
+    uint64_t receiver_generation;
+    uint64_t sequence;
+    uint64_t request_id;
+    uint16_t operation;
+    uint16_t reserved;
+} duckos_desktop_ipc_slot;
+typedef struct {
+    duckos_desktop_ipc_slot *slots;
+    uint32_t capacity, head, tail, count;
+} duckos_desktop_ipc_queue;
+typedef struct {
+    uint64_t endpoint_id;
+    duckos_desktop_ipc_principal owner, peer;
+    duckos_desktop_ipc_queue outbound[2];
+    uint64_t last_sequence[2];
+    uint32_t active;
+} duckos_desktop_ipc_endpoint;
 typedef enum {
- DUCKOS_DESKTOP_MSG_INVALID=0, DUCKOS_DESKTOP_MSG_HELLO=1,
- DUCKOS_DESKTOP_MSG_CREATE_WINDOW=2, DUCKOS_DESKTOP_MSG_CONFIGURE_WINDOW=3,
- DUCKOS_DESKTOP_MSG_CLOSE_WINDOW=4, DUCKOS_DESKTOP_MSG_FOCUS_WINDOW=5,
- DUCKOS_DESKTOP_MSG_CREATE_SURFACE=6, DUCKOS_DESKTOP_MSG_COMMIT_SURFACE=7,
- DUCKOS_DESKTOP_MSG_INPUT_EVENT=8, DUCKOS_DESKTOP_MSG_SWITCH_WORKSPACE=9,
- DUCKOS_DESKTOP_MSG_POST_NOTIFICATION=10, DUCKOS_DESKTOP_MSG_SET_THEME=11,
- DUCKOS_DESKTOP_MSG_ACK=0x8000, DUCKOS_DESKTOP_MSG_ERROR=0x8001
-} duckos_desktop_message_type;
-typedef enum {
- DUCKOS_DESKTOP_IPC_OK=0, DUCKOS_DESKTOP_IPC_INVALID_ARGUMENT=-1,
- DUCKOS_DESKTOP_IPC_BAD_MAGIC=-2, DUCKOS_DESKTOP_IPC_UNSUPPORTED_VERSION=-3,
- DUCKOS_DESKTOP_IPC_INVALID_HEADER=-4, DUCKOS_DESKTOP_IPC_INVALID_LENGTH=-5,
- DUCKOS_DESKTOP_IPC_UNKNOWN_MESSAGE=-6, DUCKOS_DESKTOP_IPC_INVALID_SEQUENCE=-7,
- DUCKOS_DESKTOP_IPC_SESSION_MISMATCH=-8, DUCKOS_DESKTOP_IPC_INVALID_OBJECT=-9,
- DUCKOS_DESKTOP_IPC_INVALID_PAYLOAD=-10, DUCKOS_DESKTOP_IPC_BACKPRESSURE=-11,
- DUCKOS_DESKTOP_IPC_EMPTY=-12, DUCKOS_DESKTOP_IPC_BUFFER_TOO_SMALL=-13
+    DUCKOS_DESKTOP_IPC_OK = 0,
+    DUCKOS_DESKTOP_IPC_INVALID_ARGUMENT = 1,
+    DUCKOS_DESKTOP_IPC_INVALID_CAPACITY = 2,
+    DUCKOS_DESKTOP_IPC_CLOSED = 3,
+    DUCKOS_DESKTOP_IPC_IDENTITY_MISMATCH = 4,
+    DUCKOS_DESKTOP_IPC_QUEUE_FULL = 5,
+    DUCKOS_DESKTOP_IPC_QUEUE_EMPTY = 6,
+    DUCKOS_DESKTOP_IPC_BUFFER_TOO_SMALL = 7,
+    DUCKOS_DESKTOP_IPC_MALFORMED_FRAME = 8,
+    DUCKOS_DESKTOP_IPC_UNKNOWN_OPERATION = 9,
+    DUCKOS_DESKTOP_IPC_NOT_DESKTOP_OPERATION = 10,
+    DUCKOS_DESKTOP_IPC_SEQUENCE_MISMATCH = 11,
+    DUCKOS_DESKTOP_IPC_SEQUENCE_EXHAUSTED = 12,
+    DUCKOS_DESKTOP_IPC_INTERNAL_ERROR = 13
 } duckos_desktop_ipc_status;
 typedef struct {
- uint16_t major, minor, header_size, flags;
- uint32_t type, payload_length;
- uint64_t sequence, session_id;
- uint32_t object_id, object_generation;
- const uint8_t *payload;
-} duckos_desktop_message;
-/* Expected sequence/session are sourced from authenticated connection state. */
-duckos_desktop_ipc_status duckos_desktop_message_decode(
- const uint8_t *wire, size_t wire_size, uint64_t expected_sequence,
- uint64_t expected_session_id, duckos_desktop_message *message);
+    uint64_t sender_task_id, sender_generation;
+    uint64_t receiver_task_id, receiver_generation;
+    uint64_t sequence, request_id;
+    uint16_t operation;
+} duckos_desktop_ipc_metadata;
+/* Internal-only API. Slot storage and principals must come from kernel-owned
+   service/task state, never from a user frame. Callers serialize access. */
+duckos_desktop_ipc_status duckos_desktop_ipc_endpoint_init(
+    duckos_desktop_ipc_endpoint *endpoint, uint64_t endpoint_id,
+    duckos_desktop_ipc_principal owner, duckos_desktop_ipc_principal peer,
+    duckos_desktop_ipc_slot *owner_to_peer_slots, uint32_t owner_to_peer_capacity,
+    duckos_desktop_ipc_slot *peer_to_owner_slots, uint32_t peer_to_owner_capacity);
+duckos_desktop_ipc_status duckos_desktop_ipc_send(
+    duckos_desktop_ipc_endpoint *endpoint,
+    const duckos_desktop_ipc_principal *caller,
+    const void *frame, size_t frame_size);
+duckos_desktop_ipc_status duckos_desktop_ipc_receive(
+    duckos_desktop_ipc_endpoint *endpoint,
+    const duckos_desktop_ipc_principal *caller,
+    void *frame, size_t frame_capacity, size_t *frame_size,
+    duckos_desktop_ipc_metadata *metadata);
+duckos_desktop_ipc_status duckos_desktop_ipc_endpoint_close(
+    duckos_desktop_ipc_endpoint *endpoint,
+    const duckos_desktop_ipc_principal *caller);
 const char *duckos_desktop_ipc_status_name(duckos_desktop_ipc_status status);
-typedef struct {
- uint64_t sequence;
- uint32_t length;
- uint8_t bytes[DUCKOS_DESKTOP_EVENT_MAX_BYTES];
-} duckos_desktop_event;
-typedef struct {
- uint32_t head, tail, count;
- uint64_t last_sequence;
- duckos_desktop_event events[DUCKOS_DESKTOP_EVENT_CAPACITY];
-} duckos_desktop_event_queue;
-void duckos_desktop_event_queue_init(duckos_desktop_event_queue *queue);
-duckos_desktop_ipc_status duckos_desktop_event_queue_push(
- duckos_desktop_event_queue *queue, uint64_t sequence,
- const uint8_t *bytes, size_t length);
-duckos_desktop_ipc_status duckos_desktop_event_queue_pop(
- duckos_desktop_event_queue *queue, uint8_t *destination,
- size_t capacity, size_t *written, uint64_t *sequence);
 #ifdef __cplusplus
 }
 #endif

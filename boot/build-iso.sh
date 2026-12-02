@@ -94,6 +94,19 @@ LIMINE_BIN="$(find_one limine)"
 LIMINE_BIOS_SYS="$(find_one limine-bios.sys)"
 LIMINE_BIOS_CD="$(find_one limine-bios-cd.bin)"
 
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only \
+    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" -I "$ROOT/third_party/limine-protocol" \
+    -c "$ROOT/kernel/boot/entry.c" -o "$WORK_DIR/objects/duckos-entry.o"
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only -I "$ROOT/kernel/graphics" \
+    -c "$ROOT/kernel/graphics/framebuffer_compositor.c" -o "$WORK_DIR/objects/framebuffer-compositor.o"
 
 if [[ -z "$KERNEL_ELF" ]]; then
     KERNEL_BUILD_DIR="$WORK_DIR/cmake"
@@ -104,12 +117,48 @@ if [[ -z "$KERNEL_ELF" ]]; then
     KERNEL_ELF="$KERNEL_BUILD_DIR/kernel/dak-kernel-stage1.elf"
 fi
 
-[[ -f "$KERNEL_ELF" ]] || { echo "kernel ELF does not exist: $KERNEL_ELF" >&2; exit 1; }
-KERNEL_ELF="$(cd -- "$(dirname -- "$KERNEL_ELF")" && pwd)/$(basename -- "$KERNEL_ELF")"
-readelf -h "$KERNEL_ELF" | grep -q 'Class:.*ELF64'
-readelf -h "$KERNEL_ELF" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
-readelf -S "$KERNEL_ELF" | grep -q '\.limine_requests'
-readelf -l "$KERNEL_ELF" | grep -q 'LOAD'
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only \
+    -I "$ROOT/foundation" \
+    -c "$ROOT/foundation/frame_allocator.c" -o "$WORK_DIR/objects/frame-allocator.o"
+
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only \
+    -I "$ROOT/foundation" \
+    -c "$ROOT/foundation/idt.c" -o "$WORK_DIR/objects/idt.o"
+
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only \
+    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" \
+    -c "$ROOT/kernel/arch/x86_64/interrupts.c" -o "$WORK_DIR/objects/interrupts.o"
+
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
+
+ld -nostdlib -static -z max-page-size=0x1000 \
+    -T "$ROOT/kernel/linker.ld" \
+    "$WORK_DIR/objects/duckos-entry.o" \
+    "$WORK_DIR/objects/framebuffer-compositor.o" \
+    "$WORK_DIR/objects/boot-info.o" \
+    "$WORK_DIR/objects/frame-allocator.o" \
+    "$WORK_DIR/objects/idt.o" \
+    "$WORK_DIR/objects/interrupts.o" \
+    "$WORK_DIR/objects/exceptions.o" \
+    -o "$WORK_DIR/duckos.elf"
+
+readelf -h "$WORK_DIR/duckos.elf" | grep -q 'Class:.*ELF64'
+readelf -h "$WORK_DIR/duckos.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+readelf -S "$WORK_DIR/duckos.elf" | grep -q '\.limine_requests'
+readelf -l "$WORK_DIR/duckos.elf" | grep -q 'LOAD'
 
 iso_root="$WORK_DIR/iso-root"
 rm -rf "$iso_root"

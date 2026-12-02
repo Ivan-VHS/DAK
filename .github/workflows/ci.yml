@@ -114,7 +114,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Build native targets when present
         shell: bash
         run: |

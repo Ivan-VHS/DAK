@@ -1,112 +1,161 @@
 #include "desktop_ipc.h"
+#include "reaper/dabi64_desktop.h"
+#include "reaper/system.h"
+#include <stdint.h>
 #include <string.h>
-static uint16_t r16(const uint8_t *p){return (uint16_t)((uint16_t)p[0]|((uint16_t)p[1]<<8u));}
-static uint32_t r32(const uint8_t *p){return (uint32_t)p[0]|((uint32_t)p[1]<<8u)|((uint32_t)p[2]<<16u)|((uint32_t)p[3]<<24u);}
-static uint64_t r64(const uint8_t *p){return (uint64_t)r32(p)|((uint64_t)r32(p+4u)<<32u);}
-static int known_type(uint32_t t){
- switch(t){
- case DUCKOS_DESKTOP_MSG_HELLO: case DUCKOS_DESKTOP_MSG_CREATE_WINDOW:
- case DUCKOS_DESKTOP_MSG_CONFIGURE_WINDOW: case DUCKOS_DESKTOP_MSG_CLOSE_WINDOW:
- case DUCKOS_DESKTOP_MSG_FOCUS_WINDOW: case DUCKOS_DESKTOP_MSG_CREATE_SURFACE:
- case DUCKOS_DESKTOP_MSG_COMMIT_SURFACE: case DUCKOS_DESKTOP_MSG_INPUT_EVENT:
- case DUCKOS_DESKTOP_MSG_SWITCH_WORKSPACE: case DUCKOS_DESKTOP_MSG_POST_NOTIFICATION:
- case DUCKOS_DESKTOP_MSG_SET_THEME: case DUCKOS_DESKTOP_MSG_ACK:
- case DUCKOS_DESKTOP_MSG_ERROR: return 1;
- default: return 0;
- }
+_Static_assert(sizeof(ReaperDabi64DesktopRequestV1)==40U,"DABI64 request layout mismatch");
+_Static_assert(DUCKOS_DESKTOP_IPC_MAX_FRAME_BYTES ==
+ sizeof(ReaperDabi64DesktopRequestV1)+REAPER_DABI64_DESKTOP_MAX_PAYLOAD_BYTES,
+ "DABI64 frame ceiling mismatch");
+static int principal_valid(const duckos_desktop_ipc_principal *p) {
+ return p!=NULL && p->task_id!=0U && p->generation!=0U;
 }
-static int needs_object(uint32_t t){
- return t==DUCKOS_DESKTOP_MSG_CONFIGURE_WINDOW ||
- t==DUCKOS_DESKTOP_MSG_CLOSE_WINDOW || t==DUCKOS_DESKTOP_MSG_FOCUS_WINDOW ||
- t==DUCKOS_DESKTOP_MSG_COMMIT_SURFACE || t==DUCKOS_DESKTOP_MSG_INPUT_EVENT;
+static int principal_equal(const duckos_desktop_ipc_principal *a,const duckos_desktop_ipc_principal *b) {
+ return a->task_id==b->task_id && a->generation==b->generation;
 }
-static int payload_ok(uint32_t t,uint32_t n){
- switch(t){
- case DUCKOS_DESKTOP_MSG_HELLO:return n>=16u&&n<=64u;
- case DUCKOS_DESKTOP_MSG_CREATE_WINDOW:return n>=16u&&n<=512u;
- case DUCKOS_DESKTOP_MSG_CONFIGURE_WINDOW:return n==24u;
- case DUCKOS_DESKTOP_MSG_CLOSE_WINDOW:case DUCKOS_DESKTOP_MSG_FOCUS_WINDOW:return n==0u;
- case DUCKOS_DESKTOP_MSG_CREATE_SURFACE:return n==24u;
- case DUCKOS_DESKTOP_MSG_COMMIT_SURFACE:return n>=16u&&n<=4096u;
- case DUCKOS_DESKTOP_MSG_INPUT_EVENT:return n==32u;
- case DUCKOS_DESKTOP_MSG_SWITCH_WORKSPACE:return n==8u;
- case DUCKOS_DESKTOP_MSG_POST_NOTIFICATION:return n>=8u&&n<=4096u;
- case DUCKOS_DESKTOP_MSG_SET_THEME:return n==4u;
- case DUCKOS_DESKTOP_MSG_ACK:return n<=64u;
- case DUCKOS_DESKTOP_MSG_ERROR:return n>=4u&&n<=256u;
- default:return 0;
- }
+static int overlap(const uint8_t *a,uint32_t as,const uint8_t *b,uint32_t bs) {
+ uintptr_t x=(uintptr_t)a,y=(uintptr_t)b;
+ if ((uintptr_t)as>UINTPTR_MAX-x || (uintptr_t)bs>UINTPTR_MAX-y) return 1;
+ return x<y+(uintptr_t)bs && y<x+(uintptr_t)as;
 }
-duckos_desktop_ipc_status duckos_desktop_message_decode(
- const uint8_t *wire,size_t wire_size,uint64_t expected_sequence,
- uint64_t expected_session_id,duckos_desktop_message *m){
- uint32_t n,reserved;
- if(wire==NULL||m==NULL||expected_sequence==0u)return DUCKOS_DESKTOP_IPC_INVALID_ARGUMENT;
- (void)memset(m,0,sizeof(*m));
- if(wire_size<DUCKOS_DESKTOP_IPC_HEADER_SIZE)return DUCKOS_DESKTOP_IPC_INVALID_LENGTH;
- if(memcmp(wire,"DIPC",4u)!=0)return DUCKOS_DESKTOP_IPC_BAD_MAGIC;
- m->major=r16(wire+4u);m->minor=r16(wire+6u);m->header_size=r16(wire+8u);m->flags=r16(wire+10u);
- m->type=r32(wire+12u);n=r32(wire+16u);m->payload_length=n;
- m->sequence=r64(wire+20u);m->session_id=r64(wire+28u);
- m->object_id=r32(wire+36u);m->object_generation=r32(wire+40u);reserved=r32(wire+44u);
- if(m->major!=1u||m->minor!=0u)return DUCKOS_DESKTOP_IPC_UNSUPPORTED_VERSION;
- if(m->header_size!=DUCKOS_DESKTOP_IPC_HEADER_SIZE||
-    (m->flags&(uint16_t)~DUCKOS_DESKTOP_FLAG_KNOWN_MASK)!=0u||reserved!=0u)
-    return DUCKOS_DESKTOP_IPC_INVALID_HEADER;
- if(n>DUCKOS_DESKTOP_IPC_MAX_PAYLOAD||
-    wire_size!=(size_t)DUCKOS_DESKTOP_IPC_HEADER_SIZE+(size_t)n)
-    return DUCKOS_DESKTOP_IPC_INVALID_LENGTH;
- if(!known_type(m->type))return DUCKOS_DESKTOP_IPC_UNKNOWN_MESSAGE;
- if(m->sequence!=expected_sequence)return DUCKOS_DESKTOP_IPC_INVALID_SEQUENCE;
- if(m->type==DUCKOS_DESKTOP_MSG_HELLO){
-   if(expected_session_id!=0u||m->session_id!=0u)return DUCKOS_DESKTOP_IPC_SESSION_MISMATCH;
- }else if(expected_session_id==0u||m->session_id!=expected_session_id){
-   return DUCKOS_DESKTOP_IPC_SESSION_MISMATCH;
+static duckos_desktop_ipc_status validate_slots(duckos_desktop_ipc_slot *s,uint32_t n) {
+ uint32_t i,j;
+ if(s==NULL || n==0U || n>DUCKOS_DESKTOP_IPC_MAX_QUEUE_SLOTS)
+  return DUCKOS_DESKTOP_IPC_INVALID_CAPACITY;
+ for(i=0U;i<n;i++) {
+  if(s[i].storage==NULL || s[i].storage_capacity<sizeof(ReaperDabi64DesktopRequestV1) ||
+     s[i].storage_capacity>DUCKOS_DESKTOP_IPC_MAX_FRAME_BYTES)
+   return DUCKOS_DESKTOP_IPC_INVALID_CAPACITY;
+  for(j=0U;j<i;j++) if(overlap(s[i].storage,s[i].storage_capacity,s[j].storage,s[j].storage_capacity))
+   return DUCKOS_DESKTOP_IPC_INVALID_CAPACITY;
  }
- if(needs_object(m->type)){
-   if(m->object_id==0u||m->object_generation==0u)return DUCKOS_DESKTOP_IPC_INVALID_OBJECT;
- }else if(m->object_id!=0u||m->object_generation!=0u){
-   return DUCKOS_DESKTOP_IPC_INVALID_OBJECT;
- }
- if(!payload_ok(m->type,n))return DUCKOS_DESKTOP_IPC_INVALID_PAYLOAD;
- m->payload=wire+DUCKOS_DESKTOP_IPC_HEADER_SIZE;
  return DUCKOS_DESKTOP_IPC_OK;
 }
-const char *duckos_desktop_ipc_status_name(duckos_desktop_ipc_status s){
- switch(s){
- case DUCKOS_DESKTOP_IPC_OK:return "ok";case DUCKOS_DESKTOP_IPC_INVALID_ARGUMENT:return "invalid-argument";
- case DUCKOS_DESKTOP_IPC_BAD_MAGIC:return "bad-magic";case DUCKOS_DESKTOP_IPC_UNSUPPORTED_VERSION:return "unsupported-version";
- case DUCKOS_DESKTOP_IPC_INVALID_HEADER:return "invalid-header";case DUCKOS_DESKTOP_IPC_INVALID_LENGTH:return "invalid-length";
- case DUCKOS_DESKTOP_IPC_UNKNOWN_MESSAGE:return "unknown-message";case DUCKOS_DESKTOP_IPC_INVALID_SEQUENCE:return "invalid-sequence";
- case DUCKOS_DESKTOP_IPC_SESSION_MISMATCH:return "session-mismatch";case DUCKOS_DESKTOP_IPC_INVALID_OBJECT:return "invalid-object";
- case DUCKOS_DESKTOP_IPC_INVALID_PAYLOAD:return "invalid-payload";case DUCKOS_DESKTOP_IPC_BACKPRESSURE:return "backpressure";
- case DUCKOS_DESKTOP_IPC_EMPTY:return "empty";case DUCKOS_DESKTOP_IPC_BUFFER_TOO_SMALL:return "buffer-too-small";
+static void init_queue(duckos_desktop_ipc_queue *q) {
+ uint32_t i;
+ for(i=0U;i<q->capacity;i++) {
+  uint8_t *p=q->slots[i].storage; uint32_t n=q->slots[i].storage_capacity;
+  memset(&q->slots[i],0,sizeof(q->slots[i]));
+  q->slots[i].storage=p; q->slots[i].storage_capacity=n;
  }
- return "unknown";
+ q->head=0U; q->tail=0U; q->count=0U;
 }
-void duckos_desktop_event_queue_init(duckos_desktop_event_queue *q){if(q!=NULL)(void)memset(q,0,sizeof(*q));}
-duckos_desktop_ipc_status duckos_desktop_event_queue_push(
- duckos_desktop_event_queue *q,uint64_t seq,const uint8_t *bytes,size_t n){
- duckos_desktop_event *e;
- if(q==NULL||bytes==NULL||seq==0u||n==0u||n>DUCKOS_DESKTOP_EVENT_MAX_BYTES)
-   return DUCKOS_DESKTOP_IPC_INVALID_ARGUMENT;
- if(q->count>=DUCKOS_DESKTOP_EVENT_CAPACITY)return DUCKOS_DESKTOP_IPC_BACKPRESSURE;
- if(q->last_sequence==UINT64_MAX||seq!=q->last_sequence+1u)return DUCKOS_DESKTOP_IPC_INVALID_SEQUENCE;
- e=&q->events[q->tail];e->sequence=seq;e->length=(uint32_t)n;(void)memcpy(e->bytes,bytes,n);
- q->tail=(q->tail+1u)%DUCKOS_DESKTOP_EVENT_CAPACITY;q->count++;q->last_sequence=seq;
+static void clear_slot(duckos_desktop_ipc_slot *s) {
+ uint8_t *p=s->storage; uint32_t n=s->storage_capacity;
+ if(p!=NULL && s->frame_size>0U) memset(p,0,s->frame_size);
+ memset(s,0,sizeof(*s)); s->storage=p; s->storage_capacity=n;
+}
+static void clear_queue(duckos_desktop_ipc_queue *q) {
+ uint32_t i; for(i=0U;i<q->capacity;i++) clear_slot(&q->slots[i]);
+ q->head=0U; q->tail=0U; q->count=0U;
+}
+static int side_of(const duckos_desktop_ipc_endpoint *e,const duckos_desktop_ipc_principal *p) {
+ if(principal_equal(&e->owner,p)) return 0;
+ if(principal_equal(&e->peer,p)) return 1;
+ return -1;
+}
+duckos_desktop_ipc_status duckos_desktop_ipc_endpoint_init(
+ duckos_desktop_ipc_endpoint *e,uint64_t id,duckos_desktop_ipc_principal owner,
+ duckos_desktop_ipc_principal peer,duckos_desktop_ipc_slot *op,uint32_t on,
+ duckos_desktop_ipc_slot *po,uint32_t pn) {
+ uint32_t i,j; duckos_desktop_ipc_status st;
+ if(e==NULL || id==0U || !principal_valid(&owner) || !principal_valid(&peer) ||
+    principal_equal(&owner,&peer)) return DUCKOS_DESKTOP_IPC_INVALID_ARGUMENT;
+ st=validate_slots(op,on); if(st!=DUCKOS_DESKTOP_IPC_OK) return st;
+ st=validate_slots(po,pn); if(st!=DUCKOS_DESKTOP_IPC_OK) return st;
+ for(i=0U;i<on;i++) for(j=0U;j<pn;j++)
+  if(overlap(op[i].storage,op[i].storage_capacity,po[j].storage,po[j].storage_capacity))
+   return DUCKOS_DESKTOP_IPC_INVALID_CAPACITY;
+ memset(e,0,sizeof(*e)); e->endpoint_id=id; e->owner=owner; e->peer=peer;
+ e->outbound[0].slots=op; e->outbound[0].capacity=on;
+ e->outbound[1].slots=po; e->outbound[1].capacity=pn;
+ init_queue(&e->outbound[0]); init_queue(&e->outbound[1]);
+ e->active=1U; return DUCKOS_DESKTOP_IPC_OK;
+}
+static duckos_desktop_ipc_status validate_frame(const void *frame,size_t size,
+ ReaperDabi64DesktopRequestV1 *r) {
+ ReaperDabi64DesktopStatus st;
+ if(frame==NULL || r==NULL || size<sizeof(*r) || size>DUCKOS_DESKTOP_IPC_MAX_FRAME_BYTES)
+  return DUCKOS_DESKTOP_IPC_MALFORMED_FRAME;
+ memcpy(r,frame,sizeof(*r));
+ if(r->operation<(uint16_t)REAPER_SYSTEM_WINDOW_CREATE ||
+    r->operation>(uint16_t)REAPER_SYSTEM_SHELL_SETTINGS_QUERY)
+  return DUCKOS_DESKTOP_IPC_NOT_DESKTOP_OPERATION;
+ st=reaper_dabi64_desktop_request_validate(r,size);
+ if(st==REAPER_DABI64_DESKTOP_STATUS_UNKNOWN_OPERATION) return DUCKOS_DESKTOP_IPC_UNKNOWN_OPERATION;
+ if(st!=REAPER_DABI64_DESKTOP_STATUS_OK) return DUCKOS_DESKTOP_IPC_MALFORMED_FRAME;
  return DUCKOS_DESKTOP_IPC_OK;
 }
-duckos_desktop_ipc_status duckos_desktop_event_queue_pop(
- duckos_desktop_event_queue *q,uint8_t *dst,size_t cap,size_t *written,uint64_t *seq){
- const duckos_desktop_event *e;
- if(written==NULL||seq==NULL)return DUCKOS_DESKTOP_IPC_INVALID_ARGUMENT;
- *written=0u;*seq=0u;
- if(q==NULL)return DUCKOS_DESKTOP_IPC_INVALID_ARGUMENT;
- if(q->count==0u)return DUCKOS_DESKTOP_IPC_EMPTY;
- e=&q->events[q->head];
- if(dst==NULL||cap<e->length)return DUCKOS_DESKTOP_IPC_BUFFER_TOO_SMALL;
- (void)memcpy(dst,e->bytes,e->length);*written=e->length;*seq=e->sequence;
- (void)memset(&q->events[q->head],0,sizeof(q->events[q->head]));
- q->head=(q->head+1u)%DUCKOS_DESKTOP_EVENT_CAPACITY;q->count--;
+duckos_desktop_ipc_status duckos_desktop_ipc_send(
+ duckos_desktop_ipc_endpoint *e,const duckos_desktop_ipc_principal *caller,
+ const void *frame,size_t size) {
+ ReaperDabi64DesktopRequestV1 r; duckos_desktop_ipc_status st;
+ duckos_desktop_ipc_queue *q; duckos_desktop_ipc_slot *s; int side;
+ if(e==NULL || !principal_valid(caller)) return DUCKOS_DESKTOP_IPC_INVALID_ARGUMENT;
+ if(e->active==0U) return DUCKOS_DESKTOP_IPC_CLOSED;
+ side=side_of(e,caller); if(side<0) return DUCKOS_DESKTOP_IPC_IDENTITY_MISMATCH;
+ st=validate_frame(frame,size,&r); if(st!=DUCKOS_DESKTOP_IPC_OK) return st;
+ if(e->last_sequence[(uint32_t)side]==UINT64_MAX) return DUCKOS_DESKTOP_IPC_SEQUENCE_EXHAUSTED;
+ if(r.sequence!=e->last_sequence[(uint32_t)side]+UINT64_C(1)) return DUCKOS_DESKTOP_IPC_SEQUENCE_MISMATCH;
+ q=&e->outbound[(uint32_t)side];
+ if(q->count==q->capacity) return DUCKOS_DESKTOP_IPC_QUEUE_FULL;
+ s=&q->slots[q->tail]; if(size>s->storage_capacity) return DUCKOS_DESKTOP_IPC_BUFFER_TOO_SMALL;
+ memcpy(s->storage,frame,size); s->frame_size=(uint32_t)size;
+ s->sender_task_id=caller->task_id; s->sender_generation=caller->generation;
+ s->receiver_task_id=side==0?e->peer.task_id:e->owner.task_id;
+ s->receiver_generation=side==0?e->peer.generation:e->owner.generation;
+ s->sequence=r.sequence; s->request_id=r.request_id; s->operation=r.operation;
+ e->last_sequence[(uint32_t)side]=r.sequence;
+ q->tail=(q->tail+1U)%q->capacity; q->count++;
  return DUCKOS_DESKTOP_IPC_OK;
+}
+duckos_desktop_ipc_status duckos_desktop_ipc_receive(
+ duckos_desktop_ipc_endpoint *e,const duckos_desktop_ipc_principal *caller,
+ void *frame,size_t cap,size_t *size,duckos_desktop_ipc_metadata *meta) {
+ duckos_desktop_ipc_queue *q; duckos_desktop_ipc_slot *s; int side;
+ if(size!=NULL) *size=0U;
+ if(e==NULL || !principal_valid(caller) || size==NULL || meta==NULL)
+  return DUCKOS_DESKTOP_IPC_INVALID_ARGUMENT;
+ if(e->active==0U) return DUCKOS_DESKTOP_IPC_CLOSED;
+ side=side_of(e,caller); if(side<0) return DUCKOS_DESKTOP_IPC_IDENTITY_MISMATCH;
+ q=&e->outbound[(uint32_t)(1-side)]; if(q->count==0U) return DUCKOS_DESKTOP_IPC_QUEUE_EMPTY;
+ s=&q->slots[q->head];
+ if(s->receiver_task_id!=caller->task_id || s->receiver_generation!=caller->generation)
+  return DUCKOS_DESKTOP_IPC_INTERNAL_ERROR;
+ *size=s->frame_size;
+ if(frame==NULL || cap<s->frame_size) return DUCKOS_DESKTOP_IPC_BUFFER_TOO_SMALL;
+ memcpy(frame,s->storage,s->frame_size);
+ meta->sender_task_id=s->sender_task_id; meta->sender_generation=s->sender_generation;
+ meta->receiver_task_id=s->receiver_task_id; meta->receiver_generation=s->receiver_generation;
+ meta->sequence=s->sequence; meta->request_id=s->request_id; meta->operation=s->operation;
+ clear_slot(s); q->head=(q->head+1U)%q->capacity; q->count--;
+ if(q->count==0U) q->tail=q->head;
+ return DUCKOS_DESKTOP_IPC_OK;
+}
+duckos_desktop_ipc_status duckos_desktop_ipc_endpoint_close(
+ duckos_desktop_ipc_endpoint *e,const duckos_desktop_ipc_principal *caller) {
+ if(e==NULL || !principal_valid(caller)) return DUCKOS_DESKTOP_IPC_INVALID_ARGUMENT;
+ if(e->active==0U) return DUCKOS_DESKTOP_IPC_CLOSED;
+ if(!principal_equal(&e->owner,caller)) return DUCKOS_DESKTOP_IPC_IDENTITY_MISMATCH;
+ clear_queue(&e->outbound[0]); clear_queue(&e->outbound[1]); e->active=0U;
+ return DUCKOS_DESKTOP_IPC_OK;
+}
+const char *duckos_desktop_ipc_status_name(duckos_desktop_ipc_status s) {
+ switch(s) {
+ case DUCKOS_DESKTOP_IPC_OK:return "ok";
+ case DUCKOS_DESKTOP_IPC_INVALID_ARGUMENT:return "invalid-argument";
+ case DUCKOS_DESKTOP_IPC_INVALID_CAPACITY:return "invalid-capacity";
+ case DUCKOS_DESKTOP_IPC_CLOSED:return "closed";
+ case DUCKOS_DESKTOP_IPC_IDENTITY_MISMATCH:return "identity-mismatch";
+ case DUCKOS_DESKTOP_IPC_QUEUE_FULL:return "queue-full";
+ case DUCKOS_DESKTOP_IPC_QUEUE_EMPTY:return "queue-empty";
+ case DUCKOS_DESKTOP_IPC_BUFFER_TOO_SMALL:return "buffer-too-small";
+ case DUCKOS_DESKTOP_IPC_MALFORMED_FRAME:return "malformed-frame";
+ case DUCKOS_DESKTOP_IPC_UNKNOWN_OPERATION:return "unknown-operation";
+ case DUCKOS_DESKTOP_IPC_NOT_DESKTOP_OPERATION:return "not-desktop-operation";
+ case DUCKOS_DESKTOP_IPC_SEQUENCE_MISMATCH:return "sequence-mismatch";
+ case DUCKOS_DESKTOP_IPC_SEQUENCE_EXHAUSTED:return "sequence-exhausted";
+ case DUCKOS_DESKTOP_IPC_INTERNAL_ERROR:return "internal-error";
+ }
+ return "unknown-status";
 }
