@@ -6,12 +6,9 @@ Start with the [project README](../README.md). The [full documentation map](INFO
 - [System architecture](ARCHITECTURE.md) · [Implementation status](IMPLEMENTATION_STATUS.md) · [Native implementation roadmap](IMPLEMENTATION_ROADMAP.md)
 - [Repository evolution directives](REPOSITORY_EVOLUTION_DIRECTIVES.md) · [Project overview](clusters/project-overview.md)
 
-## Desktop and applications
-- [Mora shell and native integration](MORA_INTEGRATION.md) · [Mora design system](../MORA_DESIGN_SYSTEM.md) · [Gaming integration](GAMING_PERFORMANCE_INTEGRATION.md)
-- [Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) · [Application catalogue](../catalogs/preinstalled-applications.v1.json) · [Catalogue schema](../schemas/preinstalled-applications.v1.schema.json)
-- [Duck Desktop optimization](DESKTOP_OPTIMIZATION.md) · [Extended Terminal](EXTENDED_TERMINAL.md) · [Native Reaper integration](REAPER_INTEGRATION.md)
-- [Unify transfer format v1](UNIFY_TRANSFER_FORMAT_V1.md) · [Transfer schema](../schemas/unify.transfer.v1.schema.json)
-- [Current Mora shell](../mora/index.html) · [Earlier seven-app prototype](../prototype/mora-home.html)
+[NEXUS Architecture Profile v1](NEXUS_ARCHITECTURE_V1.md) defines the additive cross-project vocabulary and federation boundaries. [NEXUS Application Catalog v1](NEXUS_APPLICATION_CATALOG_V1.md) proposes separate, non-replacing specialist applications with explicit maturity gates.
+
+[Unify manual transfer format v1](UNIFY_TRANSFER_FORMAT_V1.md) specifies the bounded JSON file used for manual tab, clip and selected-setting transfer in the earlier browser prototype. Its schema is [unify.transfer.v1.schema.json](../schemas/unify.transfer.v1.schema.json).
 
 ## Security and compatibility
 - [BAV Security Bundle v1](BAV_SECURITY_BUNDLE_V1.md) · [BAV schema](../schemas/bav-security-bundle.v1.schema.json)
@@ -23,7 +20,7 @@ Start with the [project README](../README.md). The [full documentation map](INFO
 
 ## Runnable prototypes
 
-[The current Mora shell](../mora/index.html) — unified home screen, seven first-party app identities and eight system tools, including Mora Commons, with local intent, preference, recovery, file-inspection and Mora Boost/OPlague entry points.
+[The current Mora shell](../mora/index.html) — unified home screen, first-party app identities and system tools, including Mora Commons, with local intent, preference, recovery, file-inspection and Mora Boost/OPlague entry points.
 
 [The earlier seven-app Mora prototype](../prototype/mora-home.html) — retained as a reference while the unified shell evolves. Neither browser prototype is a native compositor or proof that kernel and hardware services are available.
 
@@ -41,7 +38,7 @@ Start with the [project README](../README.md). The [full documentation map](INFO
 
 ## Product specification
 
-[Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) defines the seven default DuckOS application roles, their initial capability scope, boundaries and proposed cross-app workflows. The versioned inventory is available as [JSON](../catalogs/preinstalled-applications.v1.json) and validated against its [JSON Schema](../schemas/preinstalled-applications.v1.schema.json).
+[Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) defines the default DuckOS application roles, their initial capability scope, boundaries and proposed cross-app workflows. The versioned inventory is available as [JSON](../catalogs/preinstalled-applications.v1.json) and validated against its [JSON Schema](../schemas/preinstalled-applications.v1.schema.json).
 
 ## Normative standards
 
@@ -71,7 +68,6 @@ This index is a documentation entry point. It does not itself assert that any pa
 ## Windows application compatibility
 
 [Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics and implementation status against the 66-point specification. [DuckBridge](DUCKBRIDGE.md) adds local runtime inventory and structured dry-run plans for compatible backends; neither layer starts a target process.
-
 
 ## Capability completeness standard
 
