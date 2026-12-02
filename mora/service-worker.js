@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v10-console-rights-center";
+const CACHE = "mora-shell-v10-responsive-workspace";
 const ASSETS = [
   "./",
   "./index.html",

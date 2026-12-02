@@ -32,13 +32,7 @@ The system tools are:
 - **Illidia:** local game library and CLI launcher with per-game Wine/Proton data, optional GameMode/MangoHud and structured process results. The Mora browser shell cannot launch host executables directly.
 - **Mora Boost:** a single entry point to OPlague's Windows gaming lab for hardware snapshots, NVIDIA telemetry, Windows reliability events, reversible power sessions, frametime benchmarking and validated per-device profiles. It does not claim browser-side driver or kernel control.
 
-### Bilingual and deep-time platform layer
-
-Mora starts in Russian and includes a persistent Ukrainian interface option across the desktop shell, common system panels and core application screens. The reviewed dictionary covers the primary navigation, application catalogue, local workspace tools, accessibility labels and demo panels. The local intent parser accepts Ukrainian forms for its existing allowlisted actions. App IDs, file paths and user-authored notes remain unchanged.
-
-The Sestem panel displays the separate epoch `86 452 654 432 564 423 644` years using bounded JavaScript `BigInt` values. This speculative chronology never replaces the host civil clock. Restore stores local Mora preference snapshots in versioned UTF-8 envelopes with CRC32 corruption detection and bounded parent-linked settings branches. CRC32 is not cryptographic authentication. The update screen builds a gated A/B plan; it does not install a system image, write a boot slot or perform a native rollback.
-
-The Mora command palette opens with `Ctrl+K`, Control with `Ctrl+,`, and the top Mora window closes with `Ctrl+W`. These are browser-shell shortcuts, not global native desktop hotkeys. See [Mora language, chronology and recovery contracts](docs/MORA_LANGUAGE_AND_CHRONOLOGY.md).
+The interface uses one shared 25-color Duck semantic system: the original black/white/yellow identity and 22 additional tokens for surface depth, typography, warm focus/alerts and cool diagnostic statuses. Mora and the native Duck Desktop maintenance workbench use the same roles; links, success, warnings and critical errors are visually distinct without changing the core Duck-yellow app identity. See [Mora Design System](MORA_DESIGN_SYSTEM.md).
 
 The previous one-file [Mora seven-app prototype](prototype/mora-home.html) is retained as a reference implementation while the unified shell evolves.
 
@@ -228,6 +222,8 @@ Start with the [DuckOS documentation index](docs/README.md). The [unified docume
 - [DuckBridge runtime discovery and launch planning](docs/DUCKBRIDGE.md)
 - [Illidia game library and launcher](docs/ILLIDIA.md)
 - [Mora Boost and OPlague gaming integration](docs/GAMING_PERFORMANCE_INTEGRATION.md)
+- Mora desktop includes a keyboard-accessible blade launcher with app channels, local favorites and live open-window count.
+- Mora's responsive workspace targets 8K/5K, 4K/UHD, QHD, Full HD, laptops, tablets and phones, including 16:10 and narrow-height layouts.
 - [Mora machine-readable system policy](mora/system-policy.json)
 - [Fifteen system utilities and bench runtime](docs/DESKTOP_RUNTIME.md)
 - [System utility catalogue](catalogs/system-applications.v1.json)
