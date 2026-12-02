@@ -4,7 +4,7 @@ Mora is DuckOS's native user-space desktop application and application launcher.
 
 ## Runtime boundary
 
-Mora uses one fixed DuckOS profile: near-black structure, white content and duck-yellow action/selection, with a deep radial workspace centre and restrained vertical folds. No Amber, Dark or Light theme switching is exposed. The Газета app contains a deliberately scoped newsprint surface; it does not recolor the desktop or other applications.
+Mora uses the fixed DuckOS black/white/yellow visual identity: near-black structural surfaces, white content and one duck-yellow accent. Its deep radial workspace and restrained vertical fold rhythm use tonal black and graphite with yellow edge light; they do not introduce Amber, Light or Dark palette variants. The compact dock and existing application IDs remain stable.
 
 This does not make Mora the DuckOS compositor. The production compositor, window manager, virtual workspaces, system notification service, process manager and kernel-enforced capability broker remain separate system components. Mora does not claim to boot DuckOS or replace the host desktop.
 
@@ -117,7 +117,7 @@ Proof computes SHA-256 through Web Crypto when available. A digest can identify 
 
 The Mora shell publishes a web manifest for installation in supported browsers. Its service worker is limited to the `mora/` directory, precaches only the shell HTML, CSS, JavaScript (including `news.js` and `news-core.js`), catalogue, policy and icon files, and removes only obsolete caches with the `mora-shell-` prefix. It does not clear other applications' caches or cache cross-origin requests.
 
-The shared palette and design constraints are defined by [Mora Design System](../MORA_DESIGN_SYSTEM.md) and [mora/theme.json](../mora/theme.json). The browser shell provides a persisted light/dark preference; native toolkit adapters must implement the same semantic tokens independently.
+The shared palette and design constraints are defined by [Mora Design System](../MORA_DESIGN_SYSTEM.md) and [mora/theme.json](../mora/theme.json). Mora has one fixed Duck palette; it does not expose palette switching. Native toolkit adapters may map the canonical semantic tokens to their own controls, but must preserve the same brand identity, semantic roles and contrast independently.
 
 ## Responsive workspace and accessibility
 

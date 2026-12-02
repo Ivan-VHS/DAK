@@ -46,7 +46,7 @@
     },
     "adaptive_workspace": {
       "maturity": "partial",
-      "scope": "responsive browser layout, RU/UK locale switch, local app command palette, keyboard navigation and reduced motion; native compositor, XR session transfer and OS-wide speech remain absent"
+      "scope": "Responsive browser layout, reduced-motion preference and one fixed DuckOS black/white/yellow palette; native display migration, XR and hardware adaptation remain absent."
     },
     "multimodal_input": {
       "maturity": "partial",
@@ -54,7 +54,7 @@
     },
     "material_interface": {
       "maturity": "implemented",
-      "scope": "one DuckOS black/white/yellow palette, near-black radial workspace, restrained folds, soft neutral glass, readable Cyrillic fallback stack and reduced-motion-aware transitions"
+      "scope": "Fixed DuckOS black/white/yellow palette, near-black radial workspace, white content, duck-yellow accent and restrained fold texture; no alternate palette modes."
     },
     "compatibility": {
       "maturity": "partial",
@@ -74,7 +74,7 @@
     },
     "shared_design_system": {
       "maturity": "implemented",
-      "scope": "versioned single Duck palette with the black/white/yellow base triad plus 22 neutral, warm and cool semantic colors; shared roles across Mora CSS and native Duck Desktop Tk UI, contrast-checked status pairs, geometry, spacing, typography, focus and motion tokens"
+      "scope": "One fixed versioned DuckOS palette with semantic colors, geometry, spacing, typography and motion tokens; native adapters remain distinct and must preserve semantic roles and contrast."
     },
     "installable_workspace": {
       "maturity": "partial",
