@@ -67,6 +67,10 @@ export function validateSoftwareTaxonomy(registry, options = {}) {
         registry.version !== 1 || registry.repository !== "Ivan-VHS/DAK") {
         errors.push("unsupported software taxonomy identity or version");
     }
+    if (registry.schema_ref !== "../schemas/software-taxonomy.v1.schema.json" ||
+        registry.$schema !== "https://json-schema.org/draft/2020-12/schema") {
+        errors.push("taxonomy registry must reference its canonical schema and JSON Schema dialect");
+    }
     if (typeof registry.reviewed_at !== "string" ||
         !new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}$").test(registry.reviewed_at)) {
         errors.push("reviewed_at must be an ISO date");
