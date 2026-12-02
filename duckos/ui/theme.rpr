@@ -1,6 +1,6 @@
 # DAK single-palette design contract — Ivan-VHS.
 # Imperial Noir & Glass: black canvas, white information, restrained warm gold.
-# Status meaning remains separate: green, red and blue.
+# Status meaning remains separate: green, ochre, red and blue.
 
 export craft palette_ratios() {
     yield [65, 25, 10]
@@ -58,7 +58,7 @@ export craft palette_color(role) {
 }
 
 export craft status_role_valid(status) {
-    yield status == "success" or status == "error" or status == "danger" or status == "info"
+    yield status == "success" or status == "warning" or status == "error" or status == "danger" or status == "info"
 }
 
 export craft status_color(status) {
@@ -67,6 +67,9 @@ export craft status_color(status) {
     }
     when status == "success" {
         yield "#22C55E"
+    }
+    when status == "warning" {
+        yield "#D69E36"
     }
     when status == "error" or status == "danger" {
         yield "#EF4444"
