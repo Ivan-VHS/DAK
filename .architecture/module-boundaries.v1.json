@@ -1,0 +1,166 @@
+{
+  "schema": "dak.module-boundaries.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/DAK",
+  "status": "target-contract",
+  "authority": {
+    "os_policy": "Reaper",
+    "native_mechanisms": "Pytyliki",
+    "compatibility_sources": "bootstrap-only-until-parity",
+    "abi_owner": "versioned-contract"
+  },
+  "dependency_direction": [
+    "contracts-and-schemas",
+    "reaper-policy",
+    "explicit-native-request",
+    "pytyliki-capability-gate",
+    "privileged-mechanism"
+  ],
+  "layers": [
+    {
+      "id": "boot",
+      "current_paths": [
+        "boot/"
+      ],
+      "owner": "pytyliki-native-boundary",
+      "responsibility": "Firmware handoff, image construction and boot-stage transitions.",
+      "status": "existing-boundary",
+      "may_depend_on": [
+        "versioned-contracts"
+      ],
+      "must_not_depend_on": [
+        "desktop",
+        "host-compatibility",
+        "python-runtime"
+      ]
+    },
+    {
+      "id": "native-kernel",
+      "current_paths": [
+        "kernel/",
+        "foundation/"
+      ],
+      "owner": "pytyliki",
+      "responsibility": "Privileged and hardware-facing mechanisms; current native sources remain bootstrap compatibility until replacement parity.",
+      "status": "migration-boundary",
+      "may_depend_on": [
+        "versioned-contracts"
+      ],
+      "must_not_depend_on": [
+        "reaper-policy",
+        "desktop",
+        "host-compatibility"
+      ]
+    },
+    {
+      "id": "system-policy",
+      "current_paths": [
+        "duckos/kernel/",
+        "duckos/drivers/",
+        "duckos/security/",
+        "duckos/services/",
+        "duckos/storage/",
+        "duckos/network/",
+        "duckos/system/"
+      ],
+      "owner": "reaper",
+      "responsibility": "Policy, admission, service orchestration and declarative OS behavior.",
+      "status": "mixed-legacy-root",
+      "may_depend_on": [
+        "versioned-contracts",
+        "explicit-native-interfaces"
+      ],
+      "must_not_depend_on": [
+        "native-implementation-details",
+        "host-compatibility"
+      ]
+    },
+    {
+      "id": "desktop-applications",
+      "current_paths": [
+        "applications/",
+        "desktop/",
+        "mora/",
+        "portal/",
+        "duckos/ui/"
+      ],
+      "owner": "reaper-and-host-adapters",
+      "responsibility": "Application behavior, desktop policy, session contracts and host UI adapters.",
+      "status": "existing-mixed-boundary",
+      "may_depend_on": [
+        "system-policy-contracts",
+        "versioned-contracts"
+      ],
+      "must_not_depend_on": [
+        "kernel-implementation-details"
+      ]
+    },
+    {
+      "id": "compatibility",
+      "current_paths": [
+        "duckos/*.py",
+        "duckos/compat/",
+        "duckos/desktop/",
+        "duckos/terminal/",
+        "tools/"
+      ],
+      "owner": "bootstrap-and-host-tooling",
+      "responsibility": "Read-only inspection, migration support and compatibility entry points.",
+      "status": "temporary",
+      "may_depend_on": [
+        "versioned-contracts"
+      ],
+      "must_not_depend_on": [
+        "canonical-policy-ownership",
+        "privileged-mutation"
+      ]
+    },
+    {
+      "id": "contract-evidence",
+      "current_paths": [
+        "schemas/",
+        "catalogs/",
+        "manifests/",
+        "tests/",
+        "evidence/",
+        "docs/"
+      ],
+      "owner": "dak",
+      "responsibility": "Canonical schemas, manifests, conformance evidence and architecture documentation.",
+      "status": "existing",
+      "may_depend_on": [
+        "versioned-contracts"
+      ],
+      "must_not_depend_on": [
+        "runtime-implementation-as-authority"
+      ]
+    }
+  ],
+  "migration_gates": [
+    "caller-and-import-graph-reviewed",
+    "abi-and-format-compatibility",
+    "positive-negative-boundary-regression-tests",
+    "clean-build-and-platform-evidence",
+    "direct-legacy-replacement-parity",
+    "downstream-docs-and-ci-reference-update",
+    "reviewed-diff-without-unverified-claims"
+  ],
+  "forbidden_edges": [
+    [
+      "reaper-policy",
+      "privileged-mechanism"
+    ],
+    [
+      "desktop",
+      "kernel-implementation-details"
+    ],
+    [
+      "kernel-implementation",
+      "hosted-ui-or-runtime"
+    ],
+    [
+      "compatibility",
+      "canonical-contract-ownership"
+    ]
+  ]
+}
