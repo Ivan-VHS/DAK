@@ -185,6 +185,21 @@ def main(argv: list[str] | None = None) -> int:
     startup_restore = startup_commands.add_parser("restore", help="restore a previously disabled startup entry")
     startup_restore.add_argument("entry_id")
 
+    mora = commands.add_parser("mora", help="open the native Mora desktop environment")
+    mora_commands = mora.add_subparsers(dest="mora_command", required=True)
+    mora_commands.add_parser("gui", help="launch the native PySide6 desktop shell")
+    mora_commands.add_parser("tui", help="open the optional native Textual terminal workspace")
+    mora_commands.add_parser("gpu", help="open the separate Dear PyGui diagnostic utility")
+    mora_commands.add_parser("plot", help="open the optional PyQtGraph CSV viewer")
+    mora_commands.add_parser("scene", help="open the native Qt Quick declarative scene preview")
+    mora_commands.add_parser("bridges", help="report available native platform bridge capabilities")
+
+    apps = commands.add_parser("apps", help="discover and open native specialist applications")
+    apps_commands = apps.add_subparsers(dest="apps_command", required=True)
+    apps_commands.add_parser("list", help="show installed source checkouts and built native apps")
+    app_open = apps_commands.add_parser("open", help="open one registered native application")
+    app_open.add_argument("app_id", choices=("reaper", "pytyliki", "oplague", "ventusample"))
+
     terminal = commands.add_parser(
         "terminal", help="open the separate DuckOS extended terminal"
     )
@@ -533,85 +548,70 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "desktop" and args.desktop_command == "startup" and args.startup_command in {"disable", "restore"}:
             enabled = args.startup_command == "restore"
             result = DesktopService().startup.set_enabled(args.entry_id, enabled)
+        elif args.command == "mora" and args.mora_command == "gui":
+            from .mora.native_ui import run_native_mora
+            return run_native_mora()
+        elif args.command == "mora" and args.mora_command == "tui":
+            from .mora.tui import main as run_mora_tui
+            return run_mora_tui()
+        elif args.command == "mora" and args.mora_command == "gpu":
+            from .mora.gpu_tools import main as run_gpu_tools
+            return run_gpu_tools()
+        elif args.command == "mora" and args.mora_command == "plot":
+            from .mora.plotting import main as run_plot_viewer
+            return run_plot_viewer()
+        elif args.command == "mora" and args.mora_command == "scene":
+            from .mora.qml_scene import main as run_qml_scene
+            return run_qml_scene()
+        elif args.command == "mora" and args.mora_command == "bridges":
+            from .mora.native_bridge import native_bridge_status
+            result = native_bridge_status()
         elif args.command == "desktop" and args.desktop_command == "gui":
             from .desktop.native_ui import run_native_desktop
             return run_native_desktop()
-        elif args.command == "rights" and args.rights_command == "verify-package":
-            result = verify_licensed_content(
-                _load(args.entitlement),
-                _load(args.manifest),
-                args.root,
-                _trusted_key_map(args.trusted_key),
-                profile_id=args.profile_id,
-                home_device_id=args.device_id,
-                region=args.region,
-                offline=args.offline,
-                required_action=args.action,
-            )
-            RightsAuditLog(args.audit_log).append(
-                action="licensed-content.verify",
-                content_id=result.get("entitlement_decision", {}).get("content_id"),
-                entitlement_id=result.get("entitlement_decision", {}).get("entitlement_id"),
-                status=result.get("status", "blocked"),
-                reason_code=result.get("reason_code", "verification_error"),
-            )
-            _print_result(result)
-            return 0 if result.get("allowed") else 1
-        elif args.command == "rights" and args.rights_command == "verify-entitlement":
-            result = verify_entitlement(
-                _load(args.token),
-                _trusted_key_map(args.trusted_key),
-                profile_id=args.profile_id,
-                home_device_id=args.device_id,
-                region=args.region,
-                offline=args.offline,
-                required_action=args.action,
-            )
-            RightsAuditLog(args.audit_log).append(
-                action="entitlement.verify",
-                content_id=result.get("content_id"),
-                entitlement_id=result.get("entitlement_id"),
-                status=result.get("status", "blocked"),
-                reason_code=result.get("reason_code", "verification_error"),
-            )
-            _print_result(result)
-            return 0 if result.get("allowed") else 1
-        elif args.command == "rights" and args.rights_command == "verify-content":
-            result = verify_content_manifest(
-                _load(args.manifest), args.root, _trusted_key_map(args.trusted_key)
-            )
-            RightsAuditLog(args.audit_log).append(
-                action="content.verify",
-                content_id=result.get("content_id"),
-                entitlement_id=None,
-                status="verified" if result.get("valid") else "blocked",
-                reason_code=result.get("reason_code", "verification_error"),
-            )
-            _print_result(result)
-            return 0 if result.get("valid") else 1
-        elif args.command == "rights" and args.rights_command == "build-transfer":
-            records = _load(args.records)
-            items = records.get("items") if isinstance(records, dict) else records
-            result = build_transfer_manifest(items)
-            if args.output.is_symlink() or args.output.exists():
-                raise ValueError("transfer output must be a new path and must not be a symlink")
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            with args.output.open("x", encoding="utf-8", newline="\n") as stream:
-                json.dump(result, stream, ensure_ascii=False, indent=2, allow_nan=False)
-                stream.write("\n")
-            _print_result({
-                "schema": result["schema"],
-                "written": str(args.output.resolve()),
-                "items": len(result["items"]),
-                "authorization_granted": False,
-            })
-            return 0
-        elif args.command == "rights" and args.rights_command == "validate-transfer":
-            result = validate_transfer_manifest(_load(args.manifest))
-        elif args.command == "rights" and args.rights_command == "audit-log":
-            result = RightsAuditLog(args.path).verify()
-            _print_result(result)
-            return 0 if result.get("valid") else 1
+        elif args.command == "apps":
+            from .desktop.native_apps import NativeApplicationHub
+
+            hub = NativeApplicationHub()
+            if args.apps_command == "list":
+                result = {
+                    "schema": "duckos.native-applications.v1",
+                    "applications": hub.inspect_all(),
+                }
+            else:
+                process = hub.open(args.app_id)
+                result = {
+                    "schema": "duckos.native-app-launch.v1",
+                    "app_id": args.app_id,
+                    "started": True,
+                    "pid": process.pid,
+                    "shell": False,
+                }
+        elif args.command == "reaper":
+            from .desktop.reaper import ReaperWorkbench
+
+            workbench = ReaperWorkbench(args.root)
+            if args.reaper_command == "status":
+                result = workbench.inspect()
+            elif args.reaper_command == "studio":
+                process = workbench.open_studio()
+                result = {
+                    "schema": "duckos.reaper-studio-launch.v1",
+                    "started": True,
+                    "pid": process.pid,
+                    "repository": str(workbench.repository_root),
+                    "shell": False,
+                }
+            elif args.reaper_command == "check":
+                result = workbench.check(args.source)
+                _print_result(result)
+                return 0 if result["ok"] else 1
+            elif args.reaper_command == "typecheck":
+                result = workbench.typecheck(args.source)
+                _print_result(result)
+                return 0 if result["ok"] else 1
+            else:
+                raise ValueError("unknown Reaper workbench command")
         else:
             result = compatibility_status()
         _print_result(result)

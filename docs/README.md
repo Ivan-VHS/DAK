@@ -2,7 +2,7 @@
 
 ## Desktop and application interfaces
 
-[Mora unified desktop](../mora/index.html) is the current browser shell and system-control surface. [Mora shell implementation](MORA_SHELL.md) documents Reaper desktop policy, virtual workspaces, command palette, host inspection and native boundaries. [Native runtime](NATIVE_RUNTIME.md) documents the C/X11 compositor, UID capability broker, process/session host, allowlisted terminal, driver-module bridge, Reaper interpreter integration and Debian Live recipe. Its application and native-service boundaries are described in [Mora shell and native integration](MORA_INTEGRATION.md). The [Mora Boost and OPlague gaming integration](GAMING_PERFORMANCE_INTEGRATION.md) describes measured telemetry, reversible Windows sessions and the future native bridge contract. [Illidia](ILLIDIA.md) documents the local game catalogue, external runtime launch and current compatibility boundaries.
+[Mora native desktop](../duckos/mora/native_ui.py) is the current user-space launcher and system-control surface. Its neutral application discovery hub, **Mora Commons**, is documented in [Mora Commons](MORA_COMMONS.md). Its application and native-service boundaries are described in [Mora shell and native integration](MORA_INTEGRATION.md). The [Mora Boost and OPlague gaming integration](GAMING_PERFORMANCE_INTEGRATION.md) describes measured telemetry, reversible Windows sessions and the future native bridge contract.
 
 [Unify manual transfer format v1](UNIFY_TRANSFER_FORMAT_V1.md) specifies the bounded JSON file used for manual tab, clip and selected-setting transfer in the earlier browser prototype. Its schema is [unify.transfer.v1.schema.json](../schemas/unify.transfer.v1.schema.json).
 
@@ -12,21 +12,9 @@
 
 The ownership catalogue is an architecture/adoption contract. It does not assert that 1,000 upstream packages are copied, installed or implemented.
 
-[The current Mora shell](../mora/index.html) — unified DuckOS desktop with a searchable start menu, workspaces, Dock, Duck Files, a constrained local terminal, settings, quick controls, notifications and the existing app catalogue.
+[The current Mora shell](../duckos/mora/native_ui.py) — native home screen, application launcher, local preferences, guarded intent preview, recovery settings, file inspection and Duck Desktop/Reaper entry points.
 
-[Interactive Mora workspace](MORA_INTERACTIVE_WORKSPACE.md) documents Duck Files, the virtual filesystem, terminal command limits, RU/UK/EN localization, workspace shortcuts, notifications and the explicit boundary between browser UI and native DuckOS services.
-
-[Console navigation and content rights](CONSOLE_AND_CONTENT_RIGHTS.md) documents TV-mode controller input, directional focus, A/B/X/Y actions, audio cues, Ed25519 entitlements, home-device/profile scope, package integrity, user-content attribution, transfer rules, capture-policy maturity and the local audit chain.
-
-[Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) defines the seven first-party web app identities, their prototype scope, boundaries and proposed cross-app workflows. The versioned inventory is [preinstalled-applications.v1.json](../catalogs/preinstalled-applications.v1.json), validated against [its JSON Schema](../schemas/preinstalled-applications.v1.schema.json).
-
-## Windows compatibility
-
-[Windows compatibility runtime](WINDOWS_COMPATIBILITY.md) documents the Wine/Proton/DOSBox host CLI, Wine prefix management, Winetricks component allowlist, Mora command builder and unsupported platform boundaries.
-
-## Command-line tools
-
-[DuckOS Extended Terminal](EXTENDED_TERMINAL.md) documents the separate allowlisted user-space command environment, command registry, local configuration, bounded history, extension contract and security boundaries.
+The previous HTML prototypes have been removed. Mora remains a user-space application and is not the DuckOS compositor or proof that kernel and hardware services are available.
 
 ## Command-line tools
 
@@ -34,7 +22,7 @@ The ownership catalogue is an architecture/adoption contract. It does not assert
 
 ## Native workbench
 
-[Native Reaper integration](REAPER_INTEGRATION.md) documents the process-isolated Reaper Studio launcher, static-check bridge and Duck Desktop panel.
+[Native Reaper integration](REAPER_INTEGRATION.md) documents the process-isolated Reaper Studio launcher, static-check bridge and Duck Desktop panel. [Native specialist applications](NATIVE_PROJECT_APPLICATIONS.md) documents the Mora launcher for Reaper, Pytyliki, OPlague and VentuSample.
 
 ## Desktop optimization
 
@@ -80,6 +68,4 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 [Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics and implementation status against the 66-point specification. [DuckBridge](DUCKBRIDGE.md) adds local runtime inventory and structured dry-run plans for compatible backends; neither layer starts a target process.
 
-## Desktop runtime
-
-- [Fifteen system utilities, numbered launcher, package trust, A/B and hardware bench contracts](DESKTOP_RUNTIME.md)
+- [Mora GUI framework architecture and 66-toolkit review](GUI_FRAMEWORK_ARCHITECTURE.md)

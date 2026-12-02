@@ -109,7 +109,7 @@ The release bundle is a component archive, not a bootable image. Deployment plan
 - [x] Reuse local PE/ELF header inspection and SHA-256 helpers in GameCharager and EXEdotEXE without executing targets.
 - [ ] Native implementations of the proposed DAK services, system-wide persistent storage, archive extraction, native audio, GPS/navigation, game process creation, OS installation and kernel-enforced capabilities.
 
-These are partial browser-shell features. The new DAK package catalog remains at design maturity and does not indicate that the corresponding native services ship in an OS image.
+These were partial browser-shell features. The native Mora launcher now exposes catalogue entries, while the corresponding native services remain partial or planned. The DAK package catalog remains at design maturity and does not indicate that those services ship in an OS image.
 
 
 ## Desktop application and bench contracts — 2026-11-23
@@ -123,23 +123,30 @@ These are partial browser-shell features. The new DAK package catalog remains at
 - [x] Mora System Apps catalogue entry for the fifteen utility identities.
 - [x] Host-side tests and CI catalogue validation.
 
-The native Tk tool is a user-space utility. It is not a compositor, a boot-time shell, a kernel service or proof of a bootable DuckOS image. The Mora panel only links to the native command; it does not access host resources from browser JavaScript. See [Duck Desktop optimization](DESKTOP_OPTIMIZATION.md).
+The native Duck Desktop utility is a user-space utility. It is not a compositor, a boot-time shell, a kernel service or proof of a bootable DuckOS image. The Mora panel invokes the dedicated DuckOS user-space audit function; it does not route host access through a browser runtime. See [Duck Desktop optimization](DESKTOP_OPTIMIZATION.md).
 
-## Deep settings and user-space tool suite — 2026-11-23
+## Mora native desktop — 2026-11-23
 
-- [x] Versioned user-scoped settings store with atomic JSON replacement and validation.
-- [x] Four independently configurable starter profiles and active-profile selection.
-- [x] Bounded settings snapshots, audit journal, JSON import/export and rollback API.
-- [x] Native Duck Desktop Settings tab with network, power, appearance, profile and history pages.
-- [x] Searchable setting index with breadcrumb paths, scrollable category pages and live accent preview.
-- [x] Draft-versus-saved state, field-group validation, apply/cancel/default actions and unsaved-change prompt.
-- [x] IPv4/IPv6, prefix/netmask, gateway, DNS, DoH/DoT, proxy and MTU profile validation.
-- [x] Read-only DNS and TCP connectivity test.
-- [x] User-space toolbox: CSPRNG secret generation, text statistics, CSV inspection, encoding conversion, JSON/XML conversion, unit conversion, TLS verification, RSS/Atom parsing, SHA-256 and listening TCP-port inventory.
-- [x] CLI entry points for settings profiles, export/import, network checks and toolbox utilities.
-- [ ] Live host network adapter changes, temporary network apply/rollback and IP conflict detection.
-- [ ] Hardware-backed battery health, charge limits, thermal policy, sleep and wake-lock control.
-- [ ] Global theme/compositor integration, DPI enforcement and contrast certification.
-- [ ] EFI/boot manager, filesystem repair, kernel updates, privileged driver/device control, packet capture, firewall/tunnel management, kernel-enforced sandboxing and secure free-space erase.
+- [x] Replace the Mora browser shell with a native PySide6 / Qt Widgets user-space application.
+- [x] Remove the browser HTML entry points, web manifest, service worker, CSS shell and DOM-driven application router.
+- [x] Package the app registry, design tokens and Mora Commons catalogue as JSON data.
+- [x] Native application launcher with search, category filtering and individual app panels.
+- [x] Local preference normalization and atomic persistence; bounded intent preview and explicit approval.
+- [x] Settings-only JSON backup/restore, SHA-256 file inspection and read-only PE/ELF inspection entry point.
+- [x] Native entry points to Duck Desktop and Reaper Studio.
+- [ ] DuckOS compositor, boot-time shell, native window manager, process manager, system notifications and kernel-enforced capabilities.
 
-These settings are saved as desired user preferences only. The settings-store operation reports system_changes_performed=false. The project does not claim that saving a DHCP/static profile changes the host adapter, that saving a power profile changes the CPU/GPU, or that saved appearance tokens restyle the host compositor. See [Deep settings and user-space tools](DEEP_SETTINGS_AND_USERLAND_TOOLS.md).
+Mora now runs as a normal host process using Qt Widgets; it is not a compositor or proof of a bootable DuckOS image. Sentinel remains a local preference panel, Restore handles Mora settings only, and Bridge inspects files without executing them. See [Mora native desktop](MORA_INTEGRATION.md).
+
+## Mora PySide6 desktop and toolkit adapters — 2026-11-23
+
+- [x] Replace the interim Tk UI with PySide6 / Qt 6 Widgets as the single primary desktop runtime.
+- [x] Keep the browser/WebView runtime removed; no HTML files or browser execution path is present.
+- [x] Move Mora search, responsive app cards, dialogs, profile panels and local tools to native Qt widgets.
+- [x] Add isolated Textual TUI, Dear PyGui GPU utility, PyQtGraph CSV viewer and scoped native-bridge adapters.
+- [x] Review and classify all 66 proposed UI libraries in the machine-readable toolkit registry.
+- [x] Add optional dependency profiles and CI smoke tests for the offscreen Qt runtime.
+- [ ] DuckOS compositor, boot-time shell, native window manager, process manager, system notifications and kernel-enforced capabilities.
+- [ ] Dedicated domain engines and persistent data stores for the first-party applications.
+
+The optional frameworks are not installed as a single dependency bundle. Main desktop uses PySide6; TUI, GPU tools, plotting and platform bridges are loaded only when their corresponding extra and command are selected. See [GUI framework architecture](GUI_FRAMEWORK_ARCHITECTURE.md).

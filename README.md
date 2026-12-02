@@ -4,7 +4,7 @@ DuckOS is the operating-system project. **Mora** is its unified desktop: one hom
 
 ## One desktop, three content types
 
-The product catalog now defines **20 first-party application concepts**: the original seven (Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify) plus 13 additions (Sestem, SetupUP, Orriganize, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE). The new names were supplied without role descriptions, so their first-scope meanings are documented as working product interpretations. Their Mora panels are partial browser-local tools, not native system services. Product boundaries and proposed integrations remain in the [preinstalled application specification](docs/PREINSTALLED_APPLICATIONS.md) and [versioned application catalog](catalogs/preinstalled-applications.v1.json). A product specification is not evidence that an app ships in a bootable image.
+The product catalog now defines **20 first-party application concepts**: the original seven (Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify) plus 13 additions (Sestem, SetupUP, Orriganize, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE). The new names were supplied without role descriptions, so their first-scope meanings are documented as working product interpretations. Their Mora panels are partial native catalogue views, not native system services. Product boundaries and proposed integrations remain in the [preinstalled application specification](docs/PREINSTALLED_APPLICATIONS.md) and [versioned application catalog](catalogs/preinstalled-applications.v1.json). A product specification is not evidence that an app ships in a bootable image.
 
 The separate DAK foundational package proposal contains the existing 15 system and everyday apps plus these 13 additions. It remains a design catalog: proposed API and capability identifiers must be registered before production packaging ([DAK base application catalog](catalogs/dak-base-applications.v1.yaml)).
 
@@ -13,28 +13,23 @@ The separate DAK foundational package proposal contains the existing 15 system a
 **Six Mora system tools** — Mora AI, Sentinel, Restore, Bridge, Control and Proof. They provide the current browser-shell functions: allowlisted intent planning with explicit approval, local permission preferences, shell-settings recovery, PE/ELF header inspection, workspace preferences and SHA-256 hashing. They do not claim to be kernel services, a native capability broker, atomic OS updater or executable loader.
 
 Clone the complete source workspace with `git clone --recurse-submodules https://github.com/Ivan-VHS/DuckOS.git`. For an existing checkout, run `python tools/federate_repositories.py sync`; it initializes only the commits pinned by DuckOS and refuses to overwrite local submodule changes. Imported projects are source checkouts, not automatically built, launched, loaded as drivers or claimed as boot-ready OS services. Reaper is the explicit exception for user-approved source checking and Studio launch through the [native Reaper workbench](docs/REAPER_INTEGRATION.md); this does not grant kernel or device privileges. See [Repository federation](docs/REPOSITORY_FEDERATION.md).
-## Mora desktop
+## Mora native desktop
 
-**Start here:** [Mora desktop shell](mora/index.html).
+**Start here:** the native Mora desktop is launched with:
 
-Mora uses the fixed DuckOS Soft Glass profile: quiet graphite surfaces, warm-white content and a muted duck-yellow accent, with original low-contrast folds and a centred application launcher. Amber, Dark and Light are not separate modes. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies the canonical semantic tokens; the shell adds an installable web manifest, persistent single-palette preferences and a scoped offline cache. It includes twenty first-party applications, the Mora Commons catalogue, nine system tools and the native Duck Desktop optimizer integration. The browser shell includes a centred icon launcher, draggable Soft Glass windows, compact widgets, responsive layout, local preferences, reduced-motion support and keyboard navigation.
+```sh
+duckos mora gui
+# or
+duckos-mora
+```
 
-The optional [Mora Blade Hub](docs/MORA_BLADE_HUB.md) adds four console-inspired navigation blades, three saved workspaces, RU/UA/RU-UA labels, bilingual semantic paths, a 20-vector index, app registry audit and optional Gamepad API controls. It sits above the existing 29-panel catalogue and does not replace the default desktop.
+Mora is now a native user-space desktop application built with PySide6 / Qt 6 Widgets. It does not load HTML, browser documents, browser JavaScript, a WebView, a service worker or an embedded browser runtime. The application registry and design tokens remain versioned JSON data and are packaged with the Python module.
 
-The system tools are:
+The native shell provides the application launcher, search and category filtering, local preferences, a bounded intent preview, profile-only permission settings, settings backup and restore, local SHA-256 calculation, read-only PE/ELF inspection, Mora Commons browsing and entry points to Duck Desktop and Reaper Studio.
 
-- **Mora AI:** allowlisted local intent planning, readable action preview and explicit approval. No free-form shell execution or connected LLM is claimed.
-- **Sentinel:** deny-by-default capability preferences for microphone, camera, location, files, network and clipboard. A native capability broker is still needed for process enforcement.
-- **Restore:** versioned backup and restore of Mora preferences, with an A/B update workflow preview. This is not an OS-image updater or boot rollback.
-- **Bridge:** local PE/ELF inspection in Mora; the native DuckBridge CLI discovers runtimes and prepares reviewable plans. Its Illidia game launcher can start registered native games or invoke installed Wine-compatible runtimes.
-- **Control:** persistent shell preferences for focus, reduced motion and a selectable resource profile. These do not change kernel scheduling or hardware power.
-- **Proof:** local SHA-256 calculation. It does not verify C2PA manifests or signer identity.
-- **Illidia:** local game library and CLI launcher with per-game Wine/Proton data, optional GameMode/MangoHud and structured process results. The Mora browser shell cannot launch host executables directly.
-- **Mora Boost:** a single entry point to OPlague's Windows gaming lab for hardware snapshots, NVIDIA telemetry, Windows reliability events, reversible power sessions, frametime benchmarking and validated per-device profiles. It does not claim browser-side driver or kernel control.
+The native window is not yet the DuckOS compositor, boot shell, window manager or system service manager. It runs as a normal user-space process on the host operating system. Profile controls do not change kernel scheduling, device permissions, drivers, power limits or system services. Application catalogue entries remain distinct from shipped native services; each module's maturity is shown in its panel.
 
-The interface uses one shared 25-color Duck semantic system: the original black/white/yellow identity and 22 additional tokens for surface depth, typography, warm focus/alerts and cool diagnostic statuses. Mora and the native Duck Desktop maintenance workbench use the same roles; links, success, warnings and critical errors are visually distinct without changing the core Duck-yellow app identity. See [Mora Design System](MORA_DESIGN_SYSTEM.md).
-
-The previous one-file [Mora seven-app prototype](prototype/mora-home.html) is retained as a reference implementation while the unified shell evolves.
+The canonical black/white/yellow tokens remain in [Mora Design System](MORA_DESIGN_SYSTEM.md) and [mora/theme.json](mora/theme.json). The earlier browser shell and single-file prototype have been removed rather than retained as an alternate runtime.
 
 ## Native Reaper workbench
 
@@ -50,11 +45,25 @@ duckos reaper check ./examples/program.rpr
 duckos reaper typecheck ./examples/program.rpr
 ```
 
-The same controls are available in the **Reaper** tab of the native Duck Desktop window (`duckos desktop gui`). The browser-based Mora shell does not launch host processes; native launch is handled by Duck Desktop and the DuckOS CLI. See [Native Reaper integration](docs/REAPER_INTEGRATION.md).
+Reaper Studio is also available directly from the native Mora launcher and through `duckos reaper studio`. Native launch is handled by the DuckOS user-space integration. See [Native Reaper integration](docs/REAPER_INTEGRATION.md).
+
+## Native specialist application launcher
+
+The native Mora catalogue exposes the four federated projects as separate user-space applications. Reaper keeps its existing Studio workbench; Pytyliki opens its Windows GUI when built; OPlague opens its Python/Tk workbench; VentuSample opens its Qt 6 workstation when built. The launcher checks project paths, platform support and binary availability before enabling the Open action. It never runs a shell command or builds imported projects automatically.
+
+```sh
+duckos apps list
+duckos apps open reaper
+duckos apps open pytyliki
+duckos apps open oplague
+duckos apps open ventusample
+```
+
+Build and platform requirements are documented in [Native specialist applications](docs/NATIVE_PROJECT_APPLICATIONS.md).
 
 ## Visual system and offline support
 
-## Start the combined workspace
+The portable palette and geometry tokens are maintained in [mora/theme.json](mora/theme.json). The application registry and visual tokens are packaged as JSON resources; no web cache or browser runtime is part of the native application.
 
 ## Hardware inventory and driver audit
 
@@ -68,36 +77,15 @@ The versioned [hardware inventory contract](schemas/hardware-inventory.v1.schema
 
 ## Run and validate
 
-    python mora_host.py
-
-The local host listens only on 127.0.0.1:43860 and opens the canonical desktop at http://127.0.0.1:43860/mora/. It serves the PWA assets, the seven embedded web modules and the local application-discovery/launch API.
-
-For a browser-only preview without native launching:
-
-    python -m http.server 8000
-
-Open http://localhost:8000/mora/. The web modules and Mora system tools remain available, while native applications correctly report that the local launcher is not connected.
-
-The tests cover the browser-shell contracts, runtime package/integrity policy, argument-vector process creation and a real Windows-host PE process in the Windows CI job. They do not prove native DuckOS kernel, driver, compositor or boot-image behavior.
-
-## Host executable runtime
-
-The current real launcher is a host service, not a pretend browser execution button and not yet a kernel PE loader. Install the project in an editable Python environment:
-
-```powershell
-py -3 -m pip install -e .
-duckos runtime list
-duckos runtime bridge
-```
-
-The Reaper policy source files are syntax-checked and exercised by the separate Reaper contract workflow. The browser shell modules can also be syntax-checked directly:
+Install and launch the native desktop (Python must include Tk support):
 
 ```sh
-node --check mora/app.js
-node --check mora/shell.js
+python -m pip install '.[native-ui]'
+duckos mora gui
+# or: duckos-mora
 ```
 
-The existing Python validation remains available:
+Run the Python validation suite:
 
 ```sh
 python -m pip install jsonschema
@@ -106,7 +94,30 @@ python tools/validate_app_catalog.py
 python tools/validate_system_apps.py
 ```
 
-Open `http://localhost:8000/mora/`. Select an EXE or ZIP game package in Bridge, import it, select its runtime and approve the launch. The pairing token stays only in the current Mora window's memory.
+The tests cover the native Qt user-space shell and local helper logic; they do not prove kernel, driver, compositor or boot-image behavior.
+
+
+### Optional native UI toolkits
+
+The primary desktop is PySide6. Install only the optional profiles that are needed:
+
+```sh
+python -m pip install '.[native-ui,terminal-ui,plots]'
+duckos mora tui
+duckos mora plot
+
+python -m pip install '.[gpu-tools]'
+duckos mora gpu
+
+duckos mora scene
+
+# Platform-only extras when needed:
+python -m pip install '.[windows-native]'  # Windows
+python -m pip install '.[macos-native]'    # macOS
+duckos mora bridges
+```
+
+The complete 66-toolkit evaluation is recorded in [GUI framework architecture](docs/GUI_FRAMEWORK_ARCHITECTURE.md). The list is a compatibility matrix, not a bundle of mandatory dependencies. Textual, Dear PyGui, PyQtGraph and Qt Quick have separate entry points; web and WebView runtimes remain excluded.
 
 ## Release packaging and deployment planning
 
@@ -118,57 +129,21 @@ See [Release and deployment tooling](docs/DEPLOYMENT.md). These commands produce
 
 The 2026 OS design directions are tracked as service contracts in [Mora system policy](mora/system-policy.json) and in the [Mora integration guide](docs/MORA_INTEGRATION.md). The coordinated architecture, shared interfaces, dependency gates and acceptance criteria for all eleven native-transition workstreams are defined in the [Mora-to-DuckOS native transition architecture](docs/NATIVE_TRANSITION_ARCHITECTURE.md).
 
-On Windows, PE applications are created as real host processes through the Windows process API via Python's argument-vector process creation. They run with the current user's Windows permissions; this is not an AppContainer or DuckOS kernel sandbox. The first launch requires explicit approval for an unisolated host process.
-
-On Linux/macOS/POSIX hosts, Windows PE requires an installed Wine runtime. On Linux, optional bubblewrap isolation restricts the filesystem view and can isolate the network namespace. DOS MZ/COM programs require DOSBox or DOSBox-X. QEMU can boot an existing registered guest disk; it does not run an arbitrary host EXE by itself. The guest disk defaults to snapshot mode and its virtual network adapter is disabled.
-
-```sh
-duckos runtime list
-duckos runtime import ~/Games/game.zip --entrypoint "Game/game.exe"
-duckos runtime launch APP_ID --adapter wine --allow-unisolated
-duckos runtime vm-register windows-guest ~/VMs/windows.qcow2 --memory 8192 --cpus 4
-duckos runtime vm-launch windows-guest --allow-unisolated
-```
-
-Install host dependencies using the package manager for the selected distribution. Wine is not bundled. DOSBox and QEMU are separate optional packages; unavailable runtimes are shown as unavailable rather than simulated.
-
-DXVK can be installed into one managed Wine prefix only from an archive supplied by the user with its expected SHA-256 digest:
-
-```sh
-duckos runtime dxvk-install APP_ID dxvk.tar.gz --sha256 YOUR_64_CHARACTER_SHA256
-```
-
-DXVK covers Direct3D 9/10/11 to Vulkan. Direct3D 12 is **not** implemented by DXVK and currently has no vkd3d-proton adapter in this launcher. QEMU uses virtual VGA; GPU passthrough and gaming-grade 3D acceleration are not configured.
-
-The host bridge binds only to `127.0.0.1`, uses a random bearer token, accepts local browser origins, and never accepts shell command strings. Imported packages are stored privately, checked against their per-file SHA-256 manifest before launch, and treated as untrusted. No Windows network sandbox is claimed; host-native Windows applications retain the current user's normal network permissions.
-
-## Native launch readiness
-
-| Application | Existing entry point | Availability requirement |
+| Area | Current native Mora shell | Native DuckOS work still required |
 |---|---|---|
 | Intent UI and approvals | Limited allowlisted local actions with review | privileged action broker, audit and rollback |
 | Local models and AI-native scheduling | Not connected | local inference runtime, NPU discovery and kernel scheduler |
 | Immutable atomic updates | Local settings snapshot only | signed images, A/B slots, boot verification and recovery |
 | Sandboxing and zero trust | Preferences only | per-process isolation, capability checks and device broker |
 | Provenance | SHA-256 only | C2PA parsing, signer trust and signature validation |
-| Adaptive workspace | Responsive browser layout, reduced motion | native compositor, display migration and XR runtime |
+| Adaptive workspace | PySide6 Qt Widgets launcher, search, category filters and reduced-motion preference | native compositor, display migration, virtual workspaces and XR runtime |
 | Multimodal input | Keyboard, pointer and touch | speech, gesture and accessibility services |
 | Windows/Linux compatibility | PE inspection and prefix metadata; Linux host CLI for installed Wine/Proton/DOSBox, managed Wine prefixes, allowlisted Winetricks components, external manager launch and isolated ReactOS QEMU guest | native in-DuckOS NT/Win32 process runtime, host sandbox, kernel drivers, anti-cheat compatibility, complete graphics/audio/input integration and per-game verification |
 | Declarative configuration | Versioned shell preference object | system-wide desired-state and package manager |
 | Energy awareness | UI profile preference | CPU/GPU/NPU scheduler, thermal policy and VRR |
 | Hardware inventory | Read-only PCI/USB (Linux) and PnP (Windows) snapshot | PCI/USB/ACPI enumeration in kernel, signed driver installation and device recovery |
 
-A card is not marked ready merely because a repository is listed. Mora checks the local checkout and expected executable target. Unbuilt targets remain disabled with an explanatory status.
-
-## DuckOS Extended Terminal
-
-The separate user-space extended terminal is available through `duckos terminal`. It provides an allowlisted command registry for existing hardware, desktop, DuckBridge, compatibility and module diagnostics, plus local aliases, bounded history, prompt settings and an explicit extension API. It does not launch a host shell, execute arbitrary commands or load third-party extensions automatically. See [Extended Terminal](docs/EXTENDED_TERMINAL.md) for commands, state handling, security boundaries and tests.
-
-~~~sh
-duckos terminal
-duckos terminal run "hardware inventory"
-duckos terminal run "bridge runtimes"
-~~~
+No Mora user-space control is described as a native kernel, driver, sandbox, updater or hardware implementation. In particular, PE inspection is not Windows program execution, settings snapshots are not atomic OS rollback, and SHA-256 does not authenticate a file's author.
 
 ## DuckOS Extended Terminal
 
@@ -182,7 +157,7 @@ duckos terminal run "bridge runtimes"
 
 ## Native Duck Desktop optimizer
 
-The native user-space maintenance utility complements the Mora browser shell. It provides a read-only desktop and resource audit, confirmed move-to-Inbox file organization, reversible current-user startup management and a Tk maintenance window.
+The native user-space maintenance utility complements the Mora launcher. It provides a read-only desktop and resource audit, confirmed move-to-Inbox file organization, reversible current-user startup management and a Tk maintenance window.
 
 ~~~sh
 duckos desktop audit
@@ -239,8 +214,7 @@ Start with the [DuckOS documentation index](docs/README.md). The [unified docume
 - Mora desktop includes a keyboard-accessible blade launcher with app channels, local favorites and live open-window count.
 - Mora's responsive workspace targets 8K/5K, 4K/UHD, QHD, Full HD, laptops, tablets and phones, including 16:10 and narrow-height layouts.
 - [Mora machine-readable system policy](mora/system-policy.json)
-- [Fifteen system utilities and bench runtime](docs/DESKTOP_RUNTIME.md)
-- [System utility catalogue](catalogs/system-applications.v1.json)
+- [Native GUI framework architecture and 66-toolkit review](docs/GUI_FRAMEWORK_ARCHITECTURE.md)
 
 Implementation maturity, supported platforms and subsystem behavior must be stated from the current source, build configuration and tests.
 
