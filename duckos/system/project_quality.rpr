@@ -62,8 +62,14 @@ export craft quality_catalogue() {
     ]
 }
 
+export craft finite_number(value) {
+    when kind(value) != "number" { yield false }
+    yield value == value and value <= 1.7976931348623157e308 and
+        value >= -1.7976931348623157e308
+}
+
 export craft specialization_valid(scope_count, exclusion_count) {
-    yield kind(scope_count) == "number" and kind(exclusion_count) == "number" and
+    yield finite_number(scope_count) and finite_number(exclusion_count) and
         scope_count > 0 and exclusion_count > 0
 }
 
@@ -73,8 +79,8 @@ export craft interaction_valid(consent_required, uncertainty_explicit) {
 }
 
 export craft formula_valid(absolute_error, absolute_tolerance, relative_tolerance, scale, deterministic) {
-    when kind(absolute_error) != "number" or kind(absolute_tolerance) != "number" or
-         kind(relative_tolerance) != "number" or kind(scale) != "number" or
+    when not finite_number(absolute_error) or not finite_number(absolute_tolerance) or
+         not finite_number(relative_tolerance) or not finite_number(scale) or
          kind(deterministic) != "boolean" {
         yield false
     }
@@ -106,9 +112,9 @@ export craft marketing_claim_valid(statement, evidence_refs) {
 }
 
 export craft recognition_valid(is_measured, sample_count, window_days, source_present, recognition_rate) {
-    when kind(is_measured) != "boolean" or kind(sample_count) != "number" or
-         kind(window_days) != "number" or kind(source_present) != "boolean" or
-         kind(recognition_rate) != "number" {
+    when kind(is_measured) != "boolean" or not finite_number(sample_count) or
+         not finite_number(window_days) or kind(source_present) != "boolean" or
+         not finite_number(recognition_rate) {
         yield false
     }
     when is_measured {
