@@ -4,6 +4,7 @@ set -euo pipefail
 REPOSITORY="$GITHUB_REPOSITORY"
 POLICY_FILE=".github/auto-merge-omega-policy.v1.json"
 BASE_BRANCH="main"
+PR_NUMBER_FILTER="${PR_NUMBER_FILTER:-}"
 
 jq -e '
   .schema_version == 1 and
@@ -89,7 +90,13 @@ while IFS= read -r encoded_pr; do
   IS_DRAFT="$(jq -r '.draft // true' <<< "$pr")"
   AUTO_MERGE_ENABLED="$(jq -r 'if .auto_merge == null then "false" else "true" end' <<< "$pr")"
 
-  if [[ "$BASE_REF" != "$BASE_BRANCH" || "$IS_DRAFT" != "false" ]]; then continue; fi
+  if [[ -n "$PR_NUMBER_FILTER" && "$PR_NUMBER" != "$PR_NUMBER_FILTER" ]]; then continue; fi
+  if [[ "$BASE_REF" != "$BASE_BRANCH" ]]; then continue; fi
+  if [[ "$IS_DRAFT" != "false" ]]; then
+    block_pr "draft PRs are never eligible for auto-merge"
+    blocked_count=$((blocked_count + 1))
+    continue
+  fi
   if [[ "$HEAD_REPO" != "$REPOSITORY" || -z "$HEAD_SHA" ]]; then
     block_pr "fork-origin PRs are excluded from privileged automation"
     blocked_count=$((blocked_count + 1))
