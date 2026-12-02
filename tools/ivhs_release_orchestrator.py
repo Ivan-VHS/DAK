@@ -791,3 +791,84 @@ def validate_migration_registry(registry: Any, known_ids: set[str] | None = None
         if unknown:
             errors.append("unknown migration IDs are not allowed: " + ", ".join(str(value) for value in unknown))
     return errors
+un_ids, list) or not check_run_ids or not all(isinstance(value, int) and value > 0 for value in check_run_ids):
+                    errors.append(prefix + ": verified migration requires successful check_run_ids")
+                ci_url = evidence.get("ci_run_url")
+                if not isinstance(ci_url, str) or not ci_url.startswith("https://github.com/"):
+                    errors.append(prefix + ": verified migration requires a GitHub CI run URL")
+                if item.get("all_consumers_migrated") is not True:
+                    errors.append(prefix + ": verified migration requires all_consumers_migrated=true")
+    return errors
+
+
+def migration_blockers(registry: Mapping[str, Any]) -> list[dict[str, str]]:
+    blockers = []
+    migrations = registry.get("migrations", []) if isinstance(registry, Mapping) else []
+    for item in migrations if isinstance(migrations, list) else []:
+        if isinstance(item, dict) and item.get("status") not in ("verified", "retired", "excluded"):
+            blockers.append({"code": "migration-not-closed", "feature_id": str(item.get("feature_id", "unknown")), "status": str(item.get("status", "unknown"))})
+    return blockers
+
+
+def evaluate_release(
+    catalog: Mapping[str, Any],
+    graph: Mapping[str, Any],
+    migrations: Mapping[str, Any],
+    release_version: str,
+    policy: Mapping[str, Any],
+) -> dict[str, Any]:
+    blockers: list[dict[str, Any]] = []
+    known_ids = set(_repo_lookup(catalog))
+    required_repositories = set(policy.get("required_repositories", []))
+    discovered_repositories = {row.get("full_name") for row in catalog.get("repositories", []) if isinstance(row, dict)}
+    for missing_repository in sorted(required_repositories - discovered_repositories):
+        blockers.append({"code": "required-repository-not-visible", "repository": missing_repository})
+    classified = set((policy.get("repository_overrides") or {}).keys()) | set(policy.get("excluded_repositories", []))
+    for unclassified_repository in sorted(discovered_repositories - classified):
+        blockers.append({"code": "repository-classification-missing", "repository": unclassified_repository})
+    if not RELEASE_ID.fullmatch(release_version):
+        blockers.append({"code": "invalid-release-version", "message": "release version must match IVHS-YYYY.MM.PATCH"})
+    if not catalog.get("repositories"):
+        blockers.append({"code": "empty-catalog", "message": "GitHub returned no repositories for the configured owner"})
+    if catalog.get("duplicate_ids"):
+        blockers.append({"code": "duplicate-repository-ids", "ids": catalog.get("duplicate_ids")})
+    for repo in catalog.get("repositories", []):
+        if not isinstance(repo, dict) or not repo.get("release_participant", True):
+            continue
+        full_name = repo.get("full_name", "unknown")
+        if not HEX40.fullmatch(repo.get("commit_sha") or ""):
+            blockers.append({"code": "commit-unconfirmed", "repository": full_name})
+        if not repo.get("tree_complete"):
+            blockers.append({"code": "repository-tree-unverified", "repository": full_name})
+        if not HEX40.fullmatch(repo.get("tree_sha") or ""):
+            blockers.append({"code": "repository-tree-sha-unconfirmed", "repository": full_name})
+        contract = repo.get("contract", {})
+        contract_status = contract.get("status") if isinstance(contract, dict) else "missing"
+        if contract_status in ("missing", "invalid", "unrecognized"):
+            blockers.append({"code": "contract-unconfirmed", "repository": full_name, "status": contract_status})
+        elif contract_status in ("standard-v1", "custom", "policy-only") and not HEX40.fullmatch(contract.get("sha") or ""):
+            blockers.append({"code": "contract-source-sha-unconfirmed", "repository": full_name, "status": contract_status})
+        if contract_status == "policy-only" and not policy.get("allow_policy_only_contracts", False):
+            blockers.append({"code": "policy-contract-not-allowed", "repository": full_name})
+        if contract.get("missing_evidence_paths"):
+            blockers.append({"code": "missing-contract-evidence", "repository": full_name, "paths": contract["missing_evidence_paths"][:30]})
+        version = repo.get("version", {})
+        if version.get("status") != "confirmed" or not version.get("value"):
+            blockers.append({"code": "component-version-unconfirmed", "repository": full_name, "version_status": version.get("status")})
+        elif version.get("commit_sha") != repo.get("commit_sha"):
+            blockers.append({"code": "component-version-commit-mismatch", "repository": full_name, "version_commit": version.get("commit_sha"), "release_commit": repo.get("commit_sha")})
+        checks = repo.get("checks", {})
+        if checks.get("status") != "passed":
+            blockers.append({"code": "ci-evidence-unconfirmed", "repository": full_name, "status": checks.get("status"), "pending": checks.get("pending", [])[:10], "failures": checks.get("failures", [])[:10], "mismatched_sha": checks.get("mismatched_sha", [])[:10]})
+        if repo.get("archived"):
+            blockers.append({"code": "archived-repository-in-release", "repository": full_name})
+    migration_errors = validate_migration_registry(migrations, known_ids)
+    for error in migration_errors:
+        blockers.append({"code": "invalid-migration-registry", "message": error})
+    review = migrations.get("review", {}) if isinstance(migrations, dict) else {}
+    if policy.get("require_migration_review", True):
+        if not isinstance(review, dict) or review.get("status") != "complete":
+            blockers.append({"code": "migration-inventory-not-reviewed", "message": "An empty or pending registry is not proof that all feature migrations were inventoried."})
+        else:
+            current_catalog_fingerprint = catalog_migration_fingerprint(catalog)
+            current_migrations_fingerprint = migration_items_fingerprint(migrations)
