@@ -1,72 +1,67 @@
-![Ivan-VHS / DAK — Duck OS foundation](assets/ivan-vhs-brand.svg)
+![Ivan-VHS / DAK](assets/ivan-vhs-brand.svg)
 
 # DAK
 
-**Duck OS begins at a verifiable boot boundary.**
+**An x86-64 OS foundation you can verify.**
 
-DAK is the engineering repository for Duck OS: an x86_64 system foundation built in small, inspectable layers. It connects a tested Stage 1 boot path with Reaper-based policy contracts, a native host desktop and a federated source workflow—while keeping the kernel, host application and illustrative browser preview clearly separate.
+DAK is an experimental operating-system foundation built in explicit, testable layers. Its current kernel milestone is a real Stage 1 boot path: firmware handoff validation, early exception handling and physical-frame allocation, exercised in QEMU under BIOS and UEFI.
 
-**Best for:** systems developers and OS researchers who want to follow a real boot foundation as it grows, without mistaking a prototype for a finished daily-use operating system.
+**For:** systems programmers, kernel developers and OS researchers who want implementation evidence—not a desktop-OS promise.
 
-**Signature workflow:** `Boot → Verify → Extend`
+**Core loop:** `Boot → Verify → Extend`
 
-- Validate the Limine handoff and Boot Info v1, install exception IDT entries for vectors 0–31 and allocate early 4 KiB physical frames.
-- Exercise the declared x86_64 boot configurations in QEMU BIOS and UEFI.
-- Keep host desktop features, reference policy contracts and future kernel services distinct from what Stage 1 actually runs.
+[Boot guide](docs/BOOTABLE_IMAGE.md) · [Kernel status](docs/IMPLEMENTATION_STATUS.md) · [Architecture](docs/README.md) · [Dependencies](DEPENDENCIES.md) · [Security](SECURITY.md)
 
-[Boot foundation](boot/) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Pinned dependencies](DEPENDENCIES.md)
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
 
 ---
 
-## Implementation status and evidence
+## What DAK does today
 
-The verified kernel scope is the x86_64 Stage 1 path: Limine handoff and Boot Info v1 validation, exception IDT entries for vectors 0–31, a monotonic bootstrap allocator for 4 KiB physical frames, and QEMU BIOS/UEFI boot checks. This is a boot foundation, not a usable kernel session.
+- **Boots a verified kernel stage.** The x86-64 Stage 1 path validates the Limine handoff and Boot Info v1, installs exception IDT entries for vectors 0–31 and allocates early 4 KiB physical frames.
+- **Tests the boot path.** The declared BIOS and UEFI configurations are exercised in QEMU.
+- **Defines system policy.** Reaper-based contracts describe planned subsystem behavior; native kernel enforcement remains separate work.
+- **Provides a host-side desktop surface.** The Qt 6 Widgets desktop is a native application running on the current operating system—not a session launched by the Stage 1 kernel.
+- **Keeps a visual reference separate.** The browser demo illustrates interface concepts; it is not a kernel compositor or live hardware telemetry.
 
-The Qt 6 Widgets desktop is a native application hosted by the current operating system; it is not launched by the Stage 1 kernel. Reaper policy contracts are a reference layer and are not yet enforced by the kernel. The browser preview is illustrative and is not a kernel compositor.
+## Implementation boundary
 
-| Area | Status | Boundary |
-|---|---|---|
-| x86_64 Stage 1 boot, Boot Info validation, exception IDT and bootstrap frame allocation | `DONE` | Verified in the declared QEMU BIOS/UEFI configurations only; not physical-hardware certification |
-| Qt 6 host desktop, Reaper policy contracts and federated toolchain | `PARTIAL` | Host/reference layers; not a kernel-owned user session or native enforcement |
-| Process isolation, scheduler, syscall ABI, page tables, filesystem, driver loading, networking and persistent user session | `MISSING` | Not provided by the current kernel stage |
+| Available now | Not provided by the current kernel stage |
+|---|---|
+| x86-64 Stage 1 boot and Boot Info validation | Process isolation and user processes |
+| Exception IDT entries for vectors 0–31 | Scheduler and syscall ABI |
+| Bootstrap allocation of 4 KiB physical frames | Complete page-table and memory-management services |
+| QEMU BIOS/UEFI boot checks | Filesystem, driver loading and networking |
+| Host-native Qt desktop and reference policy contracts | Kernel-owned desktop session and production-ready OS |
 
-`DONE` requires shipped code and relevant verification. `PARTIAL` means only the stated slice is delivered. `STUB` means placeholder behavior, `MISSING` means absent, and `DEPRECATED` means superseded. See [implementation status](docs/IMPLEMENTATION_STATUS.md), [boot image instructions](docs/BOOTABLE_IMAGE.md) and [pinned dependencies](DEPENDENCIES.md).
+**DAK is not yet a daily-driver operating system.** The host desktop, browser preview and policy specifications must not be confused with kernel capabilities. See [the implementation ledger](docs/IMPLEMENTATION_STATUS.md) for the current evidence and open work.
 
-## The system, in layers
+## Build the host desktop
 
-- **A real boot foundation.** The x86_64 Stage 1 path validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB memory frame and completes its current boot sequence. The path is exercised in QEMU with BIOS and UEFI configurations.
-- **Reaper policy architecture.** A reference contract track defines 40 Core Subsystem MVP policy contracts. Native kernel enforcement is a separate engineering step.
-- **A native desktop surface.** The Qt 6 Widgets DAK desktop provides host-managed windows and a local application catalogue. It runs as a host application; it is not yet launched by the Stage 1 kernel.
-- **A browser reference.** The interactive local demo offers a convenient way to explore desktop concepts. Its illustrative resource and device values are not live system telemetry.
-- **A federated toolchain.** Pinned source inputs and explicit build steps connect the project ecosystem while keeping provenance and boundaries visible.
+Requirements: CMake, a C++ toolchain and Qt 6 Widgets.
 
-## One architecture. Clearly separated realities.
-
-DAK is an experimental system foundation, not yet a complete daily-driver operating system. The current kernel stage does not provide process isolation, a scheduler, a syscall ABI, a filesystem, driver loading, networking or a persistent user session. The desktop application and browser preview are separate from the booting kernel. These distinctions are intentional: the architecture advances through testable layers instead of claims that outrun implementation.
-
-## Build the native desktop
-
-**Requirements:** CMake, a C++ toolchain, Qt 6 Widgets and the dependencies described in the build documentation.
-
-~~~sh
+```sh
 cmake -S . -B build/dak-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_DESKTOP=ON
 cmake --build build/dak-native --target dak_desktop_native --parallel
 ctest --test-dir build/dak-native --output-on-failure
-~~~
+```
 
-The desktop target is optional and is skipped when Qt 6 Widgets is unavailable.
+The desktop target is optional and is skipped when Qt 6 Widgets is unavailable. Kernel-image and QEMU instructions are maintained separately in the [boot guide](docs/BOOTABLE_IMAGE.md).
 
-## Explore DAK
+## Architecture
 
-[System documentation](docs/README.md) · [Repository layout and governance](docs/REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md) · [Pinned dependencies](DEPENDENCIES.md) · [Security policy](SECURITY.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [Architecture and engineering direction](docs/) · [Boot foundation](boot/) · [Federated source map](federation/repositories.v1.json)
+DAK keeps four concerns distinct: boot and kernel execution, host-side applications, versioned policy contracts and reproducible source/build inputs. The repository's [system documentation](docs/README.md) and [federation map](federation/repositories.v1.json) describe the interfaces and dependencies.
 
-The [browser reference preview](desktop/demo/index.html) can be launched locally. It illustrates interface concepts; it is not a kernel compositor.
+## FAQ
 
-## The DAK principle
+**Does DAK boot?** Its current x86-64 Stage 1 image is verified in the declared QEMU BIOS and UEFI configurations. That is not a complete OS session.
 
-Build the foundation before the spectacle. Keep policy separate from enforcement. Keep the host desktop distinct from the kernel. Make each capability earn its place through an explicit contract and a reproducible check.
+**Does DAK already have a usable desktop?** The Qt desktop is a host application. The kernel does not launch it.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. Security reports use the private route in [SECURITY.md](SECURITY.md); pinned build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md). The repository does not yet contain a root project license; select one before external redistribution.
+**Can it run user applications or drivers?** Not in the current kernel stage. Process, syscall, filesystem and driver services remain open work.
 
+## Contribute
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
+
+**License status:** a root project license has not yet been selected. Do not assume the repository is cleared for external redistribution.
