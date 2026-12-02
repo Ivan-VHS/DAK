@@ -16,7 +16,7 @@ The current backend targets Linux hosts. It detects installed tools, maintains u
 - JSON output through the DuckOS CLI and static inspection in the Bridge panel in Mora.
 - A separate Linux host adapter for installed Wine, Steam Proton and DOSBox; managed Wine prefixes; an allowlisted Winetricks component installer; safe external-manager launch; and a QEMU path for a user-supplied ReactOS guest.
 
-The native DuckOS PE inspection layer still does not map or launch a Windows executable and does not implement Win32/NT APIs. Actual process launch is delegated to separately installed upstream Wine, Proton or DOSBox from the Linux host CLI. Creating a managed Wine prefix uses Wine's own wineboot; the earlier prefix-create command still creates only the native DuckOS metadata scaffold. Neither path installs host packages automatically or grants administrator rights.
+No PE image is mapped by the native DuckOS compatibility foundation, no Windows API is implemented by this milestone, and the native DuckOS loader does not launch an EXE or DLL. Separately, Illidia can invoke an already-installed external Wine/Proton runtime to run a registered Windows game; this is delegated execution, not native Win32 support. Prefix scaffolding does not download DLLs, install redistributables, populate the registry or grant host administrator rights.
 
 The Mora catalogue distinguishes an executable backend from an external manager, an installable graphics component, a macOS-only project and a separate guest operating system. A detection result means only that a command was found on the host.
 

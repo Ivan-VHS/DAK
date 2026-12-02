@@ -1,4 +1,5 @@
-import { personalAppDefinitions, renderPersonalApp, installPersonalSuite } from "./personal-suite.js";
+import { initDesktopShell } from "./shell.js";
+import { initNativeHostBridge } from "./host-bridge.js";
 
 import {
   RECOVERY_KEY,
@@ -630,17 +631,17 @@ function panelMarkup(appId) {
         '<div class="compass-layout"><div class="compass-rose"><span class="compass-north">N</span><span class="compass-needle">✦</span></div><div class="compass-details"><strong data-direction>Северо-восток</strong><span data-bearing>Азимут 045°</span><div class="compass-tabs"><button class="compass-tab active" data-direction-tab="Северо-восток" data-bearing-value="045">Северо-восток</button><button class="compass-tab" data-direction-tab="Юго-восток" data-bearing-value="135">Юго-восток</button><button class="compass-tab" data-direction-tab="Юго-запад" data-bearing-value="225">Юго-запад</button><button class="compass-tab" data-direction-tab="Северо-запад" data-bearing-value="315">Северо-запад</button></div></div></div>' +
         '<p class="window-copy">Направления иллюстративные. Геолокация и датчики компаса не используются.</p>';
     case "illidia":
-      return '<p class="window-kicker">ILLIDIA · УНИВЕРСАЛЬНАЯ ИГРОВАЯ БИБЛИОТЕКА</p>' +
-        '<h2 class="window-heading">Все игры в одном месте</h2>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>Локальный движок Illidia добавлен в DuckOS: единая SQLite-библиотека, импорт магазинов, ручное добавление, профили запуска, проверка SHA-256 и журналы сеансов.</span></div>' +
-        '<div class="setting-block"><strong>Официальные магазины</strong><span>Локальное обнаружение установленных игр Steam, Epic Games Store и GOG. Запуск через URI клиента сохраняет ответственность магазина за оверлеи и облачные сохранения.</span></div>' +
-        '<div class="setting-block"><strong>Сторонние и неподписанные сборки</strong><span>Сканирование выбранных папок и ручное добавление EXE/ELF. Неподписанный или непроверенный файл получает предупреждение и требует явного подтверждения первого запуска для текущего SHA-256.</span></div>' +
-        '<div class="setting-block"><strong>Профили и Bridge</strong><span>Отдельные аргументы, рабочая папка, переменные окружения, runtime-команда Wine/Proton и префикс для каждой игры. Профиль не загружает DLL и не меняет драйверы.</span></div>' +
-        '<div class="system-notice warning"><span class="notice-dot"></span><span>Окно Mora работает в браузере и пока не подключено к нативному IPC-брокеру. Запуск, сканирование дисков и управление процессами выполняются локальным инструментом Illidia, а не этой веб-панелью.</span></div>' +
-        '<div class="setting-block"><strong>Быстрые команды</strong><span>illidia discover --import-stores<br>illidia scan ~/Games<br>illidia list<br>illidia inspect GAME_ID<br>illidia launch GAME_ID</span></div>' +
-        '<div class="approval-actions"><a class="action-button" href="https://github.com/Ivan-VHS/DuckOS/blob/feat/illidia-universal-game-launcher/docs/ILLIDIA_GAME_LAUNCHER.md" target="_blank" rel="noopener noreferrer">Инструкция Illidia ↗</a>' +
-        '<a class="subtle-button" href="https://github.com/Ivan-VHS/DuckOS/tree/feat/illidia-universal-game-launcher/duckos/illidia" target="_blank" rel="noopener noreferrer">Исходный код ↗</a></div>' +
-        '<p class="window-copy">Store-адаптеры Steam/Epic/GOG работают по локальным манифестам. Battle.net, EA и другие клиенты можно зарегистрировать вручную; автоматическое обнаружение этих магазинов пока не заявляется.</p>';
+      return '<p class="window-kicker">ILLIDIA · NATIVE GAME LIBRARY</p><h2 class="window-heading">Ваша игровая библиотека</h2>' +
+        '<div class="game-list">' +
+        '<div class="game-card"><div class="game-top"><strong>Добавить локальную игру</strong><span>01</span></div><div class="game-bottom"><span>PE и ELF исполняемые файлы</span><span>duckos illidia add</span></div></div>' +
+        '<div class="game-card"><div class="game-top"><strong>Управление совместимостью</strong><span>02</span></div><div class="game-bottom"><span>Wine · Proton · CrossOver · Bottles</span><span>раздельные профили</span></div></div>' +
+        '<div class="game-card"><div class="game-top"><strong>Игровые инструменты</strong><span>03</span></div><div class="game-bottom"><span>GameMode · MangoHud</span><span>по запросу</span></div></div>' +
+        '</div>' +
+        '<div class="control-row"><div class="control-copy"><strong>Открыть список игр</strong><span>Каталог хранится в профиле пользователя</span></div><span class="device-state">NATIVE CLI</span></div>' +
+        '<p class="window-copy">Добавить игру: <code>duckos illidia add ./game.exe --name "My Game"</code></p>' +
+        '<p class="window-copy">Посмотреть каталог: <code>duckos illidia list</code></p>' +
+        '<p class="window-copy">Запустить игру: <code>duckos illidia launch my-game</code></p>' +
+        '<p class="window-copy">Эта панель Mora пока не подключена к привилегированному локальному сервису. Запуск выполняется через DuckOS CLI; браузер не запускает программы напрямую.</p>';
     case "unify":
       return '<p class="window-kicker">ПОДКЛЮЧЕНИЯ · ДЕМО</p><h2 class="window-heading">Ваши устройства</h2>' +
         '<div class="device-list">' +
@@ -763,7 +764,9 @@ function showToast(message) {
 }
 
 function updateActiveApp() {
-  const windows = Array.from(windowLayer.querySelectorAll(".app-window"));
+  const windows = Array.from(windowLayer.querySelectorAll(".app-window")).filter((appWindow) =>
+    !appWindow.hidden && appWindow.dataset.minimized !== "true"
+  );
   if (windows.length === 0) {
     activeAppLabel.textContent = "Рабочий стол";
   } else {
@@ -794,6 +797,7 @@ function openApp(appId) {
   }
   let appWindow = windowLayer.querySelector('[data-window="' + appId + '"]');
   if (appWindow) {
+    window.dispatchEvent(new CustomEvent("mora:window-focus", { detail: { appId } }));
     focusWindow(appWindow);
     return;
   }
@@ -1159,19 +1163,6 @@ document.addEventListener("change", async (event) => {
   }
 });
 
-document.addEventListener("keydown", (event) => {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-    event.preventDefault();
-    openApp("mora-ai");
-  }
-});
-
-installPersonalSuite();
-window.addEventListener("mora:open-app", (event) => {
-  const appId = event.detail && event.detail.appId;
-  if (appId && appDefinitions[appId]) openApp(appId);
-});
-
 applyPreferences();
 updateClock();
 window.setInterval(updateClock, 1000);
@@ -1182,6 +1173,18 @@ window.addEventListener("focus", refreshNativeApps);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refreshNativeApps();
 });
+
+initDesktopShell({
+  appDefinitions,
+  openApp,
+  closeTopWindow,
+  showToast,
+  updateActiveApp,
+  preferences,
+  persistPreferences
+});
+
+initNativeHostBridge();
 
 if ("serviceWorker" in navigator &&
     (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {

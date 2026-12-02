@@ -12,15 +12,18 @@ The canonical shell is [mora/index.html](mora/index.html), styled by [mora/style
 
 Mora uses the single DuckOS black/white/yellow visual profile: near-black surfaces, white content and a shared duck-yellow accent, with restrained vertical folds around a deep radial centre. Amber, Dark and Light are not separate modes. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies the canonical semantic tokens; the shell adds an installable web manifest, persistent single-palette preferences and a scoped offline cache. It brings the seven application identities and eight system tools, including the Mora Commons catalogue, into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
 
-## The 1,000-program ecosystem contract
+The shell also includes four virtual workspaces (Home, Studio, Play and System), movable/minimizable/maximizable windows and a Ctrl+K command palette with an explicit allowlist. The system settings panel contains the searchable 20-direction engineering matrix from the OS prototype; each row is marked partial, specified or planned rather than assigned a fictional completion percentage. These are browser-shell features with matching Reaper policy contracts; the browser does not yet call the Reaper runtime. They are not a native compositor. See [Mora shell implementation](docs/MORA_SHELL.md).
+
+The system tools are:
 
 - **Mora AI:** allowlisted local intent planning, readable action preview and explicit approval. No free-form shell execution or connected LLM is claimed.
 - **Sentinel:** deny-by-default capability preferences for microphone, camera, location, files, network and clipboard. A native capability broker is still needed for process enforcement.
 - **Restore:** versioned backup and restore of Mora preferences, with an A/B update workflow preview. This is not an OS-image updater or boot rollback.
-- **Bridge:** local PE/ELF inspection in Mora; the native DuckBridge CLI discovers compatibility runtimes and prepares reviewable launch plans. It still does not launch targets.
+- **Bridge:** local PE/ELF inspection in Mora; the native DuckBridge CLI discovers runtimes and prepares reviewable plans. Its Illidia game launcher can start registered native games or invoke installed Wine-compatible runtimes.
 - **Control:** persistent shell preferences for focus, reduced motion and a selectable resource profile. These do not change kernel scheduling or hardware power.
 - **Proof:** local SHA-256 calculation. It does not verify C2PA manifests or signer identity.
-- **Compatibility:** Windows/DOS compatibility centre. Mora builds explicit CLI commands; the Linux host backend detects Wine/Proton/DOSBox and external launchers, manages Wine prefixes, installs selected Winetricks components, launches chosen executables and opens ReactOS QEMU guests after a terminal command is run.
+- **Illidia:** local game library and CLI launcher with per-game Wine/Proton data, optional GameMode/MangoHud and structured process results. The Mora browser shell cannot launch host executables directly.
+- **Mora Boost:** a single entry point to OPlague's Windows gaming lab for hardware snapshots, NVIDIA telemetry, Windows reliability events, reversible power sessions, frametime benchmarking and validated per-device profiles. It does not claim browser-side driver or kernel control.
 
 | Repository | Assigned entries | Responsibility |
 |---|---:|---|
@@ -68,7 +71,14 @@ duckos runtime list
 duckos runtime bridge
 ```
 
-Keep that terminal open. The command prints a random pairing token; paste it into Mora → Bridge. Serve the desktop from another terminal so the browser origin is an allowed loopback origin:
+The Reaper policy source files are syntax-checked and exercised by the separate Reaper contract workflow. The browser shell modules can also be syntax-checked directly:
+
+```sh
+node --check mora/app.js
+node --check mora/shell.js
+```
+
+The existing Python validation remains available:
 
 ```powershell
 py -m http.server 8000
@@ -130,7 +140,7 @@ A card is not marked ready merely because a repository is listed. Mora checks th
 
 ## Windows application compatibility
 
-DuckOS now includes a read-only PE32/PE32+ inspection engine, isolated prefix scaffolding and dry-run launch diagnostics. This is the first compatibility layer, not yet a Wine replacement; native Windows process execution remains blocked until the NT/Win32 runtime and graphics/audio backends exist. See [Windows compatibility](docs/WINDOWS_COMPATIBILITY.md) for the PE foundation and [DuckBridge](docs/DUCKBRIDGE.md) for Wine/Proton/CrossOver/Bottles discovery and non-executing command plans.
+DuckOS includes a read-only PE32/PE32+ inspection engine, isolated prefix scaffolding and structured runtime planning. **Illidia** adds a real local game library and can launch native matching-architecture ELF games or start installed Wine/Proton/CrossOver/Bottles runtimes for Windows games. It is not a Wine replacement: native NT/Win32 process execution, graphics/audio translation inside DuckOS and kernel-enforced sandboxing remain future work. See [Windows compatibility](docs/WINDOWS_COMPATIBILITY.md), [DuckBridge](docs/DUCKBRIDGE.md) and [Illidia](docs/ILLIDIA.md) for supported workflows and boundaries.
 
 ## Documentation
 
@@ -139,7 +149,9 @@ The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DE
 - [Mora Commons unified application catalogue](docs/MORA_COMMONS.md)
 - [Preinstalled application suite](docs/PREINSTALLED_APPLICATIONS.md)
 - [Mora shell and native integration](docs/MORA_INTEGRATION.md)
+- [Native Mora compositor, host broker and Live image](docs/NATIVE_RUNTIME.md)
 - [DuckBridge runtime discovery and launch planning](docs/DUCKBRIDGE.md)
+- [Illidia game library and launcher](docs/ILLIDIA.md)
 - [Mora Boost and OPlague gaming integration](docs/GAMING_PERFORMANCE_INTEGRATION.md)
 - [Mora machine-readable system policy](mora/system-policy.json)
 - [Illidia universal game library and launcher](docs/ILLIDIA_GAME_LAUNCHER.md)

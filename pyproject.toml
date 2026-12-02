@@ -14,3 +14,11 @@ illidia = "duckos.illidia.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["duckos*"]
+
+[tool.setuptools.package-data]
+duckos = [
+    "host/*.json",
+    "host/*.rpr",
+    "security/*.rpr",
+    "ui/*.rpr",
+]

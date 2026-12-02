@@ -1,11 +1,12 @@
-const CACHE = "mora-shell-v6-duck-palette";
+const CACHE = "mora-shell-v6-native-host";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./runtime-manager.css",
   "./app.js",
-  "./personal-suite.js",
+  "./shell.js",
+  "./host-bridge.js",
   "./core.js",
   "./compatibility.js",
   "./compatibility.css",

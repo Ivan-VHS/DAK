@@ -10,9 +10,7 @@
 
 ## Desktop and application interfaces
 
-[Mora unified desktop](../mora/index.html) is the current browser shell and system-control surface. Its neutral application discovery hub, **Mora Commons**, is documented in [Mora Commons](MORA_COMMONS.md). Its application and native-service boundaries are described in [Mora shell and native integration](MORA_INTEGRATION.md). The [Mora Boost and OPlague gaming integration](GAMING_PERFORMANCE_INTEGRATION.md) describes measured telemetry, reversible Windows sessions and the future native bridge contract.
-
-[Native executable runtime](NATIVE_EXECUTABLE_RUNTIME.md) documents the host process manager, Windows/Wine/DOSBox/QEMU paths, launch approval and the native-kernel boundary.
+[Mora unified desktop](../mora/index.html) is the current browser shell and system-control surface. [Mora shell implementation](MORA_SHELL.md) documents Reaper desktop policy, virtual workspaces, command palette, host inspection and native boundaries. [Native runtime](NATIVE_RUNTIME.md) documents the C/X11 compositor, UID capability broker, process/session host, allowlisted terminal, driver-module bridge, Reaper interpreter integration and Debian Live recipe. Its application and native-service boundaries are described in [Mora shell and native integration](MORA_INTEGRATION.md). The [Mora Boost and OPlague gaming integration](GAMING_PERFORMANCE_INTEGRATION.md) describes measured telemetry, reversible Windows sessions and the future native bridge contract. [Illidia](ILLIDIA.md) documents the local game catalogue, external runtime launch and current compatibility boundaries.
 
 [Unify manual transfer format v1](UNIFY_TRANSFER_FORMAT_V1.md) specifies the bounded JSON file used for manual tab, clip and selected-setting transfer in the earlier browser prototype. Its schema is [unify.transfer.v1.schema.json](../schemas/unify.transfer.v1.schema.json).
 
@@ -56,11 +54,4 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 ## Windows application compatibility
 
-[Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics and implementation status against the 66-point specification. [DuckBridge](DUCKBRIDGE.md) adds local runtime inventory and structured dry-run plans for compatible backends; neither layer starts a target process.
-
-
-## Cross-project engineering
-
-- [Engineering Evolution Framework](ENGINEERING_EVOLUTION_FRAMEWORK.md) — the versioned 20-domain contract, 40 engineering practices and evidence-led adoption cycle.
-- [Repository-wide implementation directives](REPOSITORY_EVOLUTION_DIRECTIVES.md) — the 20 requested directions, their project applicability, dependency rules and testable outcomes.
-- [Machine-readable contract](../engineering-evolution.v1.json) and [JSON Schema](../schemas/engineering-evolution.v1.schema.json), validated by [the repository tool](../tools/validate_engineering_evolution.py).
+[Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics and implementation status against the 66-point specification. [DuckBridge](DUCKBRIDGE.md) adds runtime inventory and structured dry-run plans; [Illidia](ILLIDIA.md) adds the explicit process-launch operation for registered games.

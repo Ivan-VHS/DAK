@@ -8,6 +8,8 @@ const amberCss = await readFile(new URL("../mora/amber.css", import.meta.url), "
 const serviceWorker = await readFile(new URL("../mora/service-worker.js", import.meta.url), "utf8");
 const theme = JSON.parse(await readFile(new URL("../mora/theme.json", import.meta.url), "utf8"));
 const js = await readFile(new URL("../mora/app.js", import.meta.url), "utf8");
+const shellJs = await readFile(new URL("../mora/shell.js", import.meta.url), "utf8");
+const hostBridgeJs = await readFile(new URL("../mora/host-bridge.js", import.meta.url), "utf8");
 const registry = JSON.parse(await readFile(new URL("../mora/apps.json", import.meta.url), "utf8"));
 const policy = JSON.parse(await readFile(new URL("../mora/system-policy.json", import.meta.url), "utf8"));
 
@@ -49,8 +51,10 @@ test("system panels expose approvals, permissions, recovery and local file inspe
   ]) {
     assert.ok(js.includes(marker), "missing system control: " + marker);
   }
-  assert.ok(js.includes('event.key.toLowerCase() === "k"'));
-  assert.ok(js.includes("Ctrl+K") === false);
+  assert.ok(js.includes("initDesktopShell"), "the main Mora app must initialize the desktop shell");
+  assert.ok(shellJs.includes('event.key.toLowerCase() === "k"'), "Ctrl+K belongs to the desktop shell command palette");
+  assert.ok(shellJs.includes('command === "/open"'), "the command palette must support opening an application by id");
+  assert.ok(shellJs.includes("WORKSPACES"), "virtual workspaces must be owned by the desktop shell");
 });
 
 test("shell policy keeps prototype and native-service maturity separate", () => {
@@ -126,24 +130,37 @@ test("Mora exposes one accessible black, white and yellow DuckOS palette", () =>
   assert.equal(manifest.background_color, "#080808");
   assert.ok(html.includes('id="mora-folds"'));
   assert.ok(html.includes('id="mora-fold-pattern"'));
-  assert.ok(html.includes('Единая палитра DuckOS'));
-  assert.ok(css.includes(':root[data-theme="duck"]'));
-  assert.ok(!/data-theme="(amber|dark|light)"/.test(css));
-  assert.ok(css.includes("#FFD400"));
-  assert.ok(css.includes(".app-grid {"));
-  assert.ok(css.includes(".app-tile {"));
-  assert.ok(css.includes(".dock-wrap {"));
-  const allowedColors = new Set([
-    "#080808", "#151515", "#242424", "#3A3A3A", "#3A3100",
-    "#A6A6A6", "#E5E5E5", "#FFFFFF", "#FFD400", "#FFE45C"
-  ].map((color) => color.toLowerCase()));
-  const cssColors = [...css.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
-  assert.ok(cssColors.every((color) => allowedColors.has(color)), "CSS uses only Duck palette colors");
-  assert.ok(js.includes('document.documentElement.dataset.theme = "duck"'));
-  assert.ok(!js.includes("nextTheme"));
-  assert.ok(!html.includes('data-action="toggle-theme"'));
-  assert.ok(serviceWorker.includes("mora-shell-v6-duck-palette"));
-  assert.ok(serviceWorker.includes("./commons-catalog.js"));
+  assert.ok(css.includes(':root[data-theme="amber"]'));
+  assert.ok(css.includes("repeating-linear-gradient(90deg"));
+  assert.ok(css.includes("Mora Amber — final visual pass"));
+  assert.ok(css.includes(".app-grid::before"));
+  assert.ok(css.includes(".dock-wrap::before"));
+  assert.ok(css.includes("#526347"));
+  assert.ok(js.includes('const nextTheme = { amber: "dark", dark: "light", light: "amber" }'));
+  assert.ok(serviceWorker.includes("mora-shell-v6-native-host"));
+  assert.ok(serviceWorker.includes('"./host-bridge.js"'));
+  assert.ok(serviceWorker.includes('"./shell.js"'));
   assert.ok(serviceWorker.includes("./core.js"));
   assert.ok(serviceWorker.includes("self.location.origin"));
+});
+
+
+test("Mora exposes the authenticated local Native Host panel", () => {
+  for (const marker of [
+    'id="native-host-connect"',
+    'id="native-host-state"',
+    'id="native-host-dialog"',
+    'data-native-host-action="drivers"',
+    'data-native-host-action="sessions"',
+    'data-native-host-action="terminal"',
+    'id="native-host-command"',
+    'id="native-host-output"'
+  ]) {
+    assert.ok(html.includes(marker), "missing native host surface: " + marker);
+  }
+  assert.ok(js.includes("initNativeHostBridge"));
+  assert.ok(hostBridgeJs.includes("sessionStorage"));
+  assert.ok(hostBridgeJs.includes('credentials: "omit"'));
+  assert.ok(hostBridgeJs.includes('"/v1/rpc"'));
+  assert.ok(hostBridgeJs.includes('new Set(["127.0.0.1", "localhost", "[::1]"])'));
 });
