@@ -40,6 +40,10 @@ The ownership catalogue is an architecture/adoption contract. It does not assert
 
 [Duck Desktop optimization](DESKTOP_OPTIMIZATION.md) documents the native user-space maintenance window, read-only audit, safe file organization, reversible per-user startup controls and the current compositor boundary.
 
+## Native settings and user-space tools
+
+[Deep settings and user-space tools](DEEP_SETTINGS_AND_USERLAND_TOOLS.md) documents the user-scoped settings store, profile transactions, native Duck Desktop settings panel, bounded history and the implemented safe utility commands. It also lists functions that still require privileged services or hardware providers.
+
 ## Product specification
 
 ## DuckOS system contracts

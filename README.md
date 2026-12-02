@@ -192,20 +192,34 @@ duckos desktop startup list
 
 It does not claim to be the native compositor or manage machine-wide services. See [Duck Desktop optimization](docs/DESKTOP_OPTIMIZATION.md) for commands, safety boundaries and implementation status.
 
-## Fifteen system utilities and hardware bench contracts
+## Duck settings and built-in user-space tools
 
-The additional system utility catalogue is kept separate from the twenty first-party Mora application identities: [catalogue](catalogs/system-applications.v1.json), [JSON Schema](schemas/system-applications.v1.schema.json) and [runtime guide](docs/DESKTOP_RUNTIME.md). Mora exposes a System Apps entry with all fifteen identities. The host-side `duckos.desktop` package provides numbered launcher slots, exact-hash unsigned approvals, A/B image state transitions, board-profile interlocks and hash-chained audit/serial records.
+The native Duck Desktop window now includes a **Настройки** tab backed by a versioned user-scoped settings store. It provides independently editable network, power, appearance and security preferences; named profiles; field validation; draft/apply/cancel behavior; JSON import/export; a bounded event journal and snapshots. The settings panel is available through:
 
-Useful commands:
+~~~sh
+duckos desktop gui
+duckos settings show
+duckos settings profile list
+duckos settings network-test example.com --port 443
+~~~
 
-```sh
-duckos desktop catalog
-duckos desktop slots --state ~/.local/state/duckos/launcher.json list
-duckos desktop package-verify ./candidate.pkg --trust-store ~/.local/state/duckos/trust.json
-duckos desktop bench-profile ./bench/board-rev-a.json
-```
+Settings are stored as desired user preferences. They do not silently reconfigure the host's NIC, routes, power controller, display driver or kernel. See [Deep settings and user-space tools](docs/DEEP_SETTINGS_AND_USERLAND_TOOLS.md) for the full boundary and verification matrix.
 
-The launcher currently creates structured requests rather than processes. Image activation and bench operation require explicit native adapters; the repository does not yet provide physical power switching, PCIe/NPU register access, probe sampling or UART device drivers.
+DuckOS also provides bounded user-space utilities:
+
+~~~sh
+duckos tools secret --length 40
+duckos tools text-stats ./notes.txt
+duckos tools csv-inspect ./table.csv
+duckos tools data-convert ./data.json --to xml
+duckos tools units 1 km m
+duckos tools tls-check example.com
+duckos tools rss ./feed.xml
+duckos tools sha256 ./release.tar.gz
+duckos tools ports
+~~~
+
+These tools are explicit CLI operations, not arbitrary shell execution. They cover token generation, text metrics, CSV inspection, encoding and JSON/XML conversion, SI/data/time conversions, TLS verification, RSS/Atom parsing, SHA-256 and read-only listening-port inspection.
 
 ## Windows application compatibility
 
