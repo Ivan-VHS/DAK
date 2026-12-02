@@ -32,9 +32,17 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Repository OS and distribution lifecycle
 
-- [Repository OS v1](REPOSITORY_OS_V1.md) — canonical engineering/package repository ontology, evidence/provenance model, immutable snapshots, APT trust chain, atomic publication and recovery gates.
-- [Repository OS federation registry](../federation/repository-os.v1.json) — machine-readable ownership and maturity map for five software repositories.
-- [Repository OS record schema](../schemas/repository-os.v1.schema.json) and [federation schema](../schemas/repository-os-federation.v1.schema.json) — versioned entity and registry contracts.
+- [Architectural restructuring v1](ARCHITECTURAL_RESTRUCTURING_V1.md) — module ownership, allowed dependency direction, staged extraction and parity gates.
+
+## System services
+
+[NEXUS System Components and Internal Services v1](NEXUS_SYSTEM_SERVICES_V1.md) is retained as a historical design artifact under its original filename. Its name is not DAK product identity or a new runtime namespace. New product contracts use DAK naming. Its machine-readable registry is **../catalogs/nexus-system-services.v1.json** and its schema is **../schemas/nexus-system-services.v1.schema.json**.
+
+## Gaming and frame-time architecture
+
+- [DAK Game Runtime Architecture v2](DAK_GAME_RUNTIME_ARCHITECTURE_V2.md) — target architecture for game sessions, trusted identity, deadline-aware CPU scheduling, memory/GPU residency, asset streaming, graphics, Windows compatibility, input/audio/network, Mora and performance evidence. It adds no native capabilities by itself.
+- [DAK Gaming System Architecture v1](DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md) — existing Reaper session policy, task-class precedence, frame-time budgets, quiet mode, consent/rollback gates and native implementation boundaries.
+- [Gaming Performance Policy — 66 rules](GAMING_POLICY_66.md) — canonical detection, CPU, memory, graphics, I/O and power/reliability catalogue.
 
 ## Desktop and application interfaces
 

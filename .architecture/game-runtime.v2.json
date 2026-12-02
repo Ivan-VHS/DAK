@@ -1,0 +1,264 @@
+{
+  "schema": "dak.game-runtime-architecture.v2",
+  "version": 2,
+  "status": "target-architecture",
+  "product": "DAK",
+  "subsystem": "DAK Game Runtime",
+  "primary_architecture": "x86_64",
+  "secondary_architecture_targets": [
+    {
+      "architecture": "e2k",
+      "status": "contract-only"
+    },
+    {
+      "architecture": "aarch64",
+      "status": "architecture-seam"
+    }
+  ],
+  "language_ownership": {
+    "policy": "Reaper",
+    "native_mechanisms": "Pytyliki",
+    "public_contracts": "DAK",
+    "user_experience": "Mora"
+  },
+  "implementation_claim": false,
+  "invariants": [
+    "policy-does-not-perform-privileged-operations",
+    "native-backend-revalidates-identity-capabilities-and-bounds",
+    "kernel-mechanisms-remain-game-agnostic",
+    "no-unbounded-resource-reservations",
+    "unknown-telemetry-remains-unknown",
+    "profile-changes-require-consent-snapshot-and-rollback",
+    "anti-cheat-is-not-bypassed-or-spoofed",
+    "performance-claims-require-repeatable-hardware-evidence"
+  ],
+  "contracts": [
+    "dak.game.session.v1",
+    "dak.game.process_identity.v1",
+    "dak.game.workload.v1",
+    "dak.game.resource_lease.v1",
+    "dak.game.device_capability.v1",
+    "dak.game.frame_trace.v1",
+    "dak.game.compatibility_profile.v1"
+  ],
+  "modules": [
+    {
+      "id": "game-session-policy",
+      "owner": "Reaper",
+      "target": "system/game/session_policy.rpr",
+      "maturity": "reference-policy-present",
+      "current_sources": [
+        "duckos/gaming/session.rpr"
+      ],
+      "native_backend": "pending"
+    },
+    {
+      "id": "workload-policy",
+      "owner": "Reaper",
+      "target": "system/game/workload_policy.rpr",
+      "maturity": "specified",
+      "native_backend": "pending"
+    },
+    {
+      "id": "profile-policy",
+      "owner": "Reaper",
+      "target": "system/game/profile_policy.rpr",
+      "maturity": "specified",
+      "native_backend": "pending"
+    },
+    {
+      "id": "process-identity",
+      "owner": "Pytyliki",
+      "target": "kernel/process/process_identity.ptl",
+      "maturity": "planned",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "process-lifecycle",
+      "owner": "Pytyliki",
+      "target": "kernel/process/process_lifecycle.ptl",
+      "maturity": "planned",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "syscall-dispatch",
+      "owner": "Pytyliki",
+      "target": "kernel/process/syscall_dispatch.ptl",
+      "maturity": "specified-policy",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "task-scheduler",
+      "owner": "Pytyliki",
+      "target": "kernel/scheduling/task_scheduler.ptl",
+      "maturity": "reference-policy-present",
+      "current_sources": [
+        "duckos/kernel/scheduler.rpr"
+      ],
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "deadline-admission",
+      "owner": "Pytyliki",
+      "target": "kernel/scheduling/deadline_admission.ptl",
+      "maturity": "reference-policy-present",
+      "current_sources": [
+        "duckos/kernel/deadline_admission.rpr"
+      ],
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "cpu-topology",
+      "owner": "Pytyliki",
+      "target": "kernel/scheduling/cpu_topology.ptl",
+      "maturity": "reference-policy-present",
+      "current_sources": [
+        "duckos/kernel/processor.rpr"
+      ],
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "processor-placement",
+      "owner": "Pytyliki",
+      "target": "kernel/scheduling/processor_placement.ptl",
+      "maturity": "specified",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "memory-management",
+      "owner": "Pytyliki",
+      "target": "kernel/memory/address_space.ptl",
+      "maturity": "bootstrap-partial",
+      "current_sources": [
+        "foundation/frame_allocator.c",
+        "duckos/kernel/memory.rpr"
+      ],
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "dma-and-iommu",
+      "owner": "Pytyliki",
+      "target": "kernel/memory/dma_buffer_lease.ptl",
+      "maturity": "reference-policy-present",
+      "current_sources": [
+        "duckos/drivers/dma.rpr"
+      ],
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "interrupt-and-timer-routing",
+      "owner": "Pytyliki",
+      "target": "kernel/interrupts/interrupt_router.ptl",
+      "maturity": "bootstrap-partial",
+      "current_sources": [
+        "kernel/arch/x86_64/interrupts.c",
+        "kernel/arch/x86_64/exceptions.S"
+      ],
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "device-broker",
+      "owner": "Pytyliki",
+      "target": "kernel/devices/device_broker.ptl",
+      "maturity": "planned",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "graphics-runtime",
+      "owner": "Pytyliki-and-Reaper-services",
+      "target": "services/graphics/vulkan_runtime.rpr",
+      "maturity": "planned",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "presentation-and-compositor",
+      "owner": "Reaper-services",
+      "target": "services/graphics/display_compositor.rpr",
+      "maturity": "planned",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "audio-runtime",
+      "owner": "Reaper-services-and-Pytyliki-device-backend",
+      "target": "services/audio/audio_graph.rpr",
+      "maturity": "planned",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "input-routing",
+      "owner": "Reaper-services-and-Pytyliki-device-backend",
+      "target": "services/input/input_router.rpr",
+      "maturity": "planned",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "asset-streaming",
+      "owner": "Reaper-services-and-Pytyliki-storage-backend",
+      "target": "services/storage/asset_stream.rpr",
+      "maturity": "planned",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "flow-qos",
+      "owner": "Reaper-policy-and-Pytyliki-network-backend",
+      "target": "services/network/flow_qos.rpr",
+      "maturity": "planned",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "windows-compatibility",
+      "owner": "Reaper-services",
+      "target": "services/compatibility/windows/process_abi.rpr",
+      "maturity": "inspection-only-bootstrap",
+      "current_sources": [
+        "docs/WINDOWS_COMPATIBILITY.md"
+      ],
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "pipeline-cache",
+      "owner": "Reaper-services",
+      "target": "services/game/pipeline_cache.rpr",
+      "maturity": "planned",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "performance-trace",
+      "owner": "Reaper-services-and-Pytyliki-tracing",
+      "target": "services/game/performance_trace.rpr",
+      "maturity": "specified",
+      "current_sources": [
+        "docs/DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md"
+      ],
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "replay-capture",
+      "owner": "Reaper-services-and-Pytyliki-gpu-backend",
+      "target": "services/game/replay_capture.rpr",
+      "maturity": "planned",
+      "native_backend": "not-implemented"
+    },
+    {
+      "id": "mora-game-surface",
+      "owner": "Mora",
+      "target": "applications/mora",
+      "maturity": "host-surface-partial",
+      "current_sources": [
+        "mora/native/main.cpp",
+        "mora/apps.json"
+      ],
+      "native_backend": "not-a-kernel-session"
+    }
+  ],
+  "delivery_gates": [
+    "contract-and-naming-baseline",
+    "executable-kernel-foundation",
+    "generic-resource-mechanisms",
+    "interactive-device-path",
+    "graphics-runtime",
+    "game-session-and-library",
+    "windows-compatibility",
+    "capture-certification-and-release"
+  ]
+}
