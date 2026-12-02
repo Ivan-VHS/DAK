@@ -12,6 +12,7 @@ import "duckos/kernel/flock.rpr" as flock
 import "duckos/kernel/ipc.rpr" as ipc
 import "duckos/kernel/zero_copy_bus.rpr" as bus
 import "duckos/security/capabilities.rpr" as capabilities
+import "applications/creative_identity_contracts.rpr" as creative_identity
 import "duckos/security/trust.rpr" as trust
 import "duckos/drivers/abi.rpr" as drivers
 import "duckos/drivers/orchestrator.rpr" as orchestrator
@@ -763,3 +764,8 @@ assert(not application_workflows["workflow_event_valid"]("automation.weekly-budg
 assert(not application_workflows["workflow_event_valid"]("unknown.workflow.v1", budget_event), "unknown workflow IDs are rejected")
 emit "DAK_APPLICATION_WORKFLOWS_V1:PASS"
 assert(not application_domains["payload_valid"]("dak.files", ["read", 2, 128, false, false]), "Files rejects a source that the user did not select")
+
+make identity_selection := ["god_level_modern_dipset_anthem", 1, 42, true]
+assert(creative_identity["creative_identity_payload_valid"](identity_selection), "creative identity selection is bounded")
+assert(creative_identity["creative_identity_export_allowed"](identity_selection), "creative identity export requires explicit consent")
+assert(not creative_identity["creative_identity_export_allowed"](["mogul", 2, 32, false]), "creative identity export rejects missing consent")

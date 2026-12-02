@@ -1,0 +1,35 @@
+# DAK user-space contract for selected creative identity phrases.
+# The lexicon is content data; this module only validates bounded IPC metadata.
+# It does not grant network, filesystem, export or kernel capabilities.
+
+export craft creative_identity_group_valid(group_id) {
+    yield group_id == "mogul" or
+        group_id == "luxury_mogul" or
+        group_id == "luxury_mogul_identity" or
+        group_id == "god_level_modern_dipset_anthem" or
+        group_id == "luxe_raw_nyc_anthem"
+}
+
+# Payload: [group_id, one_based_ordinal, encoded_byte_length, explicit_consent]
+export craft creative_identity_payload_valid(payload) {
+    when size(payload) != 4 {
+        yield false
+    }
+    when not creative_identity_group_valid(payload[0]) {
+        yield false
+    }
+    when payload[1] < 1 or payload[1] > 20 {
+        yield false
+    }
+    when payload[2] < 1 or payload[2] > 8192 {
+        yield false
+    }
+    when payload[3] != true and payload[3] != false {
+        yield false
+    }
+    yield true
+}
+
+export craft creative_identity_export_allowed(payload) {
+    yield creative_identity_payload_valid(payload) and payload[3] == true
+}
