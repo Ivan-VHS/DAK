@@ -3,7 +3,7 @@
   "schema": "duckos.repository-layout.v1",
   "version": 1,
   "repository": "Ivan-VHS/DAK",
-  "profile_version": "1.1.0",
+  "profile_version": "1.2.0",
   "entries": [
     {
       "id": "project.readme",
@@ -514,6 +514,16 @@
       "state": "present",
       "required": true,
       "purpose": "Gaming system architecture, ownership boundaries, measurable goals and native implementation gates."
+    },
+    {
+      "id": "governance.dak-verify",
+      "path": ".github/workflows/dak-verify.yml",
+      "kind": "file",
+      "layer": "github-governance",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Combined JSON/Reaper, README localization, optional Qt host desktop and BIOS/UEFI QEMU verification."
     }
   ],
   "planned_subsystems": [
