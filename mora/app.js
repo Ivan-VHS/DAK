@@ -18,7 +18,12 @@ const appDefinitions = {
   po: { name: "Po", subtitle: "Компас", color: "#a8b6ee", glyph: "⌖" },
   illidia: { name: "Illidia", subtitle: "Игры", color: "#9dce9b", glyph: "⌘" },
   unify: { name: "Unify", subtitle: "Устройства", color: "#9bd8c5", glyph: "∞" },
-  serein: { name: "Serein", subtitle: "Нативная консоль", color: "#a8b6ee", glyph: "⌘" }
+  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#f2c58d", glyph: "✦" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#92d7c5", glyph: "◇" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#efad9a", glyph: "↶" },
+  runtime: { name: "Bridge", subtitle: "PE и ELF инспектор", color: "#aebcf0", glyph: "⇄" },
+  workspace: { name: "Control", subtitle: "Среда и питание", color: "#e9a4cd", glyph: "⌘" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#d7c2f0", glyph: "⌁" }
 };
 
 const windowLayer = document.getElementById("window-layer");
@@ -33,8 +38,17 @@ let pendingIntentPlan = null;
 
 function applyPreferences() {
   document.documentElement.classList.toggle("reduce-motion", preferences.appearance.reducedMotion);
+  document.documentElement.dataset.theme = preferences.appearance.theme;
   document.body.classList.toggle("focus-mode", preferences.focusMode);
   document.documentElement.dataset.powerProfile = preferences.powerProfile;
+
+  const themeButton = document.querySelector('[data-action="toggle-theme"]');
+  if (themeButton) {
+    const isLight = preferences.appearance.theme === "light";
+    themeButton.textContent = isLight ? "☾" : "☼";
+    themeButton.setAttribute("aria-pressed", String(isLight));
+    themeButton.setAttribute("aria-label", isLight ? "Включить тёмную тему" : "Включить светлую тему");
+  }
 }
 
 function persistPreferences() {
@@ -192,8 +206,6 @@ function panelMarkup(appId) {
         '<div class="game-card"><div class="game-top"><strong>Moonfall Keep</strong><span>34%</span></div><div class="progress-track"><i style="width:34%"></i></div><div class="game-bottom"><span>Сохранение найдено</span><span>Глава 03</span></div></div>' +
         '<div class="game-card"><div class="game-top"><strong>Wild Meridian</strong><span>12%</span></div><div class="progress-track"><i style="width:12%"></i></div><div class="game-bottom"><span>Новое приключение</span><span>Глава 01</span></div></div>' +
         '</div><div class="control-row"><div class="control-copy"><strong>Игровой режим</strong><span>Профиль производительности (демо)</span></div><button class="action-button" data-action="game-mode">Включить</button></div>';
-    case "serein":
-      return '<p class="window-kicker">СИСТЕМНАЯ УТИЛИТА · NATIVE C++20</p><h2 class="window-heading">Serein Console</h2><p class="window-copy">Serein — нативный менеджер установленных приложений DuckOS. Он проверяет манифест Mora, ограничивает пути каталогом приложения и запускает процессы напрямую, без shell-интерпретации.</p><div class="serein-terminal"><div class="serein-terminal-head"><span class="terminal-dot"></span><span>ЛОКАЛЬНАЯ КОНСОЛЬ</span><span class="terminal-state">COMMANDS</span></div><div class="serein-command"><span>serein ›</span> apps</div><div class="serein-command"><span>serein ›</span> inspect ivan-vhs.reaper-studio</div><div class="serein-command"><span>serein ›</span> run ivan-vhs.reaper-studio</div><div class="serein-command"><span>serein ›</span> ps</div><div class="serein-command"><span>serein ›</span> stop 12345</div></div><div class="serein-note"><strong>Важно:</strong> эта панель — справка интерфейса. Браузерная версия Mora не может запускать процессы ОС. Откройте системный терминал и выполните <code>serein</code>, чтобы использовать настоящий менеджер.</div><p class="window-copy">Регистрация: <code>serein register integrations/mora/manifest.json --root ПУТЬ_К_ПРОЕКТУ</code>. Первый запуск и регистрация требуют подтверждения пользователя.</p>';
     case "unify":
       return '<p class="window-kicker">ПОДКЛЮЧЕНИЯ · ДЕМО</p><h2 class="window-heading">Ваши устройства</h2>' +
         '<div class="device-list">' +
@@ -372,6 +384,14 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
+  const themeToggle = event.target.closest('[data-action="toggle-theme"]');
+  if (themeToggle) {
+    preferences.appearance.theme = preferences.appearance.theme === "light" ? "dark" : "light";
+    persistPreferences();
+    showToast(preferences.appearance.theme === "light" ? "Светлая тема включена" : "Тёмная тема включена");
+    return;
+  }
+
   const opener = event.target.closest("[data-app]");
   if (opener) {
     openApp(opener.dataset.app);
@@ -612,3 +632,12 @@ applyPreferences();
 updateClock();
 window.setInterval(updateClock, 1000);
 updateActiveApp();
+
+if ("serviceWorker" in navigator &&
+    (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {
+      // The desktop remains usable when offline installation is unavailable.
+    });
+  });
+}

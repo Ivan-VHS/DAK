@@ -14,7 +14,8 @@ export function createDefaultPreferences() {
     version: 1,
     appearance: {
       reducedMotion: false,
-      density: "comfortable"
+      density: "comfortable",
+      theme: "dark"
     },
     focusMode: false,
     powerProfile: "balanced",
@@ -36,7 +37,8 @@ export function normalizePreferences(value) {
     version: 1,
     appearance: {
       reducedMotion: appearance.reducedMotion === true,
-      density: appearance.density === "compact" ? "compact" : defaults.appearance.density
+      density: appearance.density === "compact" ? "compact" : defaults.appearance.density,
+      theme: appearance.theme === "light" ? "light" : "dark"
     },
     focusMode: source.focusMode === true,
     powerProfile: POWER_PROFILES.includes(source.powerProfile)

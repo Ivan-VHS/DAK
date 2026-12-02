@@ -94,3 +94,11 @@ test("PE inspection recognises a 64-bit image without attempting to launch it", 
   assert.equal(result.architecture, "x86-64 · 64-bit");
   assert.match(result.detail, /запуск не выполнялся/);
 });
+
+
+test("theme settings accept only the two supported palettes", () => {
+  const defaults = createDefaultPreferences();
+  assert.equal(defaults.appearance.theme, "dark");
+  assert.equal(normalizePreferences({ appearance: { theme: "light" } }).appearance.theme, "light");
+  assert.equal(normalizePreferences({ appearance: { theme: "system" } }).appearance.theme, "dark");
+});

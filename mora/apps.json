@@ -47,6 +47,48 @@
       "name": "Unify",
       "category": "devices",
       "panel": "mora/app.js#unify"
+    },
+    {
+      "id": "mora-ai",
+      "name": "Mora AI",
+      "category": "system",
+      "panel": "mora/app.js#mora-ai",
+      "maturity": "partial_local_rules"
+    },
+    {
+      "id": "security",
+      "name": "Sentinel",
+      "category": "security",
+      "panel": "mora/app.js#security",
+      "maturity": "shell_policy_only"
+    },
+    {
+      "id": "updates",
+      "name": "Restore",
+      "category": "recovery",
+      "panel": "mora/app.js#updates",
+      "maturity": "shell_snapshot_only"
+    },
+    {
+      "id": "runtime",
+      "name": "Bridge",
+      "category": "compatibility",
+      "panel": "mora/app.js#runtime",
+      "maturity": "header_inspection_only"
+    },
+    {
+      "id": "workspace",
+      "name": "Control",
+      "category": "workspace",
+      "panel": "mora/app.js#workspace",
+      "maturity": "shell_preferences"
+    },
+    {
+      "id": "provenance",
+      "name": "Proof",
+      "category": "provenance",
+      "panel": "mora/app.js#provenance",
+      "maturity": "sha256_only"
     }
   ],
   "widgets": [
@@ -63,18 +105,49 @@
   ],
   "integration": {
     "manifest_schema": "mora/app-manifest.schema.json",
-    "external_launch": "implemented_cli_opt_in",
-    "execution_rule": "Serein validates versioned manifests, confines entry points to explicitly registered installation roots, requires operator confirmation, and starts processes with an argument vector without invoking a shell. The browser shell cannot launch native processes."
+    "external_launch": "specified_not_enabled",
+    "execution_rule": "A future native launcher must resolve trusted installed paths and require explicit operator approval. Never execute manifest commands through a shell."
   },
-  "system_utilities": [
+  "system_services": [
     {
-      "id": "serein",
-      "name": "Serein",
-      "kind": "native_cli",
-      "executable": "serein",
-      "integration": "native_process_manager",
-      "maturity_status": "partial",
-      "verification_status": "not_run"
+      "id": "intent-planner",
+      "maturity": "partial",
+      "scope": "whitelisted local actions; approval required"
+    },
+    {
+      "id": "capability-broker",
+      "maturity": "specified",
+      "scope": "UI preferences only; no process enforcement"
+    },
+    {
+      "id": "atomic-updater",
+      "maturity": "planned",
+      "scope": "no native updater or OS images connected"
+    },
+    {
+      "id": "compat-runtime",
+      "maturity": "partial",
+      "scope": "PE and ELF header inspection; no process execution"
+    },
+    {
+      "id": "provenance-verifier",
+      "maturity": "partial",
+      "scope": "local SHA-256 only; no C2PA validation"
+    },
+    {
+      "id": "resource-scheduler",
+      "maturity": "planned",
+      "scope": "no kernel or device scheduling integration"
+    },
+    {
+      "id": "pwa-shell",
+      "maturity": "partial",
+      "scope": "scoped offline cache for Mora web assets; no OS installation"
+    },
+    {
+      "id": "theme-adapter",
+      "maturity": "implemented",
+      "scope": "shared dark/light semantic tokens in Mora shell"
     }
   ]
 }
