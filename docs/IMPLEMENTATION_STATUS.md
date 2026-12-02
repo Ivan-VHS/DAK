@@ -1,5 +1,11 @@
 # DAK implementation status
 
+## Bounded system event journal v1 — 2026-12-02
+
+- [x] Added caller-owned C11 event storage, stable sequence assignment, timestamp-order validation, bounded severity/message validation and dropped-record accounting.
+- [x] Added an independent native CMake target, compatibility aggregate link and CTest contract suite.
+- [ ] Stage 1 boot, exception, allocator, scheduler and host desktop event producers are not connected. No persistence, interrupt-safety or per-CPU merge guarantee is claimed.
+
 Updated: 2026-12-02
 
 ## Five-layer software taxonomy v1 — 2026-12-02
