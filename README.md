@@ -13,7 +13,7 @@ DuckOS is an operating-system engineering project that combines a Reaper-first s
   <img src="mora/icon-light.svg" alt="Mora and DuckOS mark: a circular yellow and dark geometric emblem" width="112">
 </picture>
 
-The product catalog now defines **21 first-party application concepts**: the original seven (Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify) plus 13 additions (Sestem, SetupUP, Orriganize, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE), plus Jora as a formula-driven application synthesis and local catalogue workbench. The new names were supplied without role descriptions, so their first-scope meanings are documented as working product interpretations. Their Mora panels are partial browser-local tools, not native system services. Product boundaries and proposed integrations remain in the [preinstalled application specification](docs/PREINSTALLED_APPLICATIONS.md) and [versioned application catalog](catalogs/preinstalled-applications.v1.json). A product specification is not evidence that an app ships in a bootable image.
+The product catalog now defines **21 first-party application concepts**: the original seven (Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify), 13 extensions (Sestem, SetupUP, ORGze, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE), plus the Red Sparrow / 赤雀 creative workspace. The new names were supplied without role descriptions, so their first-scope meanings are documented as working product interpretations. Their Mora panels are partial browser-local tools, not native system services. Product boundaries and proposed integrations remain in the [preinstalled application specification](docs/PREINSTALLED_APPLICATIONS.md) and [versioned application catalog](catalogs/preinstalled-applications.v1.json). A product specification is not evidence that an app ships in a bootable image.
 
 The separate DAK foundational package proposal contains the existing 15 system and everyday apps plus these 13 additions. Separately, the Mora Commons store now has 13 foundational categories and 28 product listings; the first 13 are working browser-local modules, while the 15 specialist listings remain specifications. It remains a design catalog: proposed API and capability identifiers must be registered before production packaging ([DAK base application catalog](catalogs/dak-base-applications.v1.yaml)).
 
@@ -301,7 +301,7 @@ The catalogue is local to the current user. There is no public marketplace, stab
 
 ## Documentation
 
-## Revival highlights
+Start with the [DuckOS documentation index](docs/README.md). The [unified documentation and semantics standard](docs/UNIFIED_DOCUMENTATION_STANDARD.md) defines terminology, maturity states, runtime claims and evidence requirements. The [2026 ecosystem evolution plan](docs/ECOSYSTEM_EVOLUTION_2026.md) records cross-project modernization principles, integration boundaries and evidence-led acceptance criteria.
 
 - [Mora Commons unified application catalogue](docs/MORA_COMMONS.md)
 - [Preinstalled application suite](docs/PREINSTALLED_APPLICATIONS.md)

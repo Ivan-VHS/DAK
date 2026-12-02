@@ -80,7 +80,7 @@
     },
     {
       "id": "orriganize",
-      "name": "Orriganize",
+      "name": "ORGze",
       "category": "productivity",
       "maturity": "partial_local_workspace",
       "runtime": "pyside6",
@@ -171,6 +171,18 @@
       "category": "news",
       "panel": "mora/app.js#gazette",
       "maturity": "partial_browser_rss_feed"
+    },
+    {
+      "id": "red-sparrow",
+      "name": "Red Sparrow / 赤雀",
+      "category": "creative",
+      "panel": "mora/app.js#red-sparrow",
+      "maturity": "partial_local_workspace",
+      "data_policy": "local_only_user_notes",
+      "locale_profiles": [
+        "ru-RU",
+        "zh-CN"
+      ]
     },
     {
       "id": "mora-ai",

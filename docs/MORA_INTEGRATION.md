@@ -157,8 +157,16 @@ Mora exposes Duck Desktop as a system tool, but the browser panel is information
 Its boundaries and CLI are documented in [Duck Desktop optimization](DESKTOP_OPTIMIZATION.md). It does not replace the native compositor, window manager or system service manager.
 
 
-## BAV defensive context service
+## Red Sparrow creative workspace
 
-DuckOS now contains a limited Java 17 BAV context-classification library at `bav/java/duckos/bav/context`. It reads the local, versioned `security/defense-context.v1.tsv` catalog and emits descriptive context tags only. The module is bounded, read-only and has no network, process-execution or quarantine path.
+The first-party **Red Sparrow / 赤雀** workspace is a creative production panel inside Mora, not a second desktop shell. It keeps the DuckOS black/white/yellow system identity; restrained crimson and emerald motifs are scoped to this application's own window. The panel covers screen Wuxia, stage-safe choreography, Emerald Nightmare visual language and UK Grime rhythm references. It is a fictional creative workspace, not a historical martial-arts school or a real combat manual.
 
-This component is not a malware scanner and is not represented as full antivirus protection. Malware verdicts must come from separate evidence providers; context matches cannot change a malware verdict, block a build, delete a file or trigger quarantine. See [the defensive security doctrine](DEFENSIVE_SECURITY_DOCTRINE.md) and [BAV module scope](../bav/README.md).
+The workspace is registered in `mora/apps.json`, launched through the existing Mora window manager and included in the scoped service-worker cache. The internal app identifier is `red-sparrow`. Creative notes use the local document store: IndexedDB is preferred, with a bounded localStorage fallback. No network upload or cross-device synchronization is implemented.
+
+## Separate locale profile
+
+Control supports a persistent `ru-RU` / `zh-CN` locale selection under `duckos.mora.locale.v1`. The Simplified Chinese profile uses Mandarin-oriented UI wording and the `zh-CN` locale for date/time formatting. It is a presentation preference: it does not rename repositories, translate source code or change Reaper/compiler contracts. The desktop chrome, Control panel and Red Sparrow workspace are localized; legacy application panels are not yet fully translated and this capability remains partial.
+
+## Local-first document storage
+
+`mora/local-store.js` provides an IndexedDB-first document API with bounded identifiers and 256 KiB JSON payloads, plus a localStorage fallback for restricted browser contexts. It is a local document store, not a sync engine. CRDT replication, multi-device conflict resolution, native SQLite integration and background synchronization remain unimplemented until a concrete multi-writer requirement and versioned conflict contract exist.

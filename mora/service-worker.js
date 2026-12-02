@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v8-jora";
+const CACHE = "mora-shell-v8-local-documents";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,8 +9,7 @@ const ASSETS = [
   "./commons-catalog.js",
   "./jora.js",
   "./core.js",
-  "./jora-core.js",
-  "./jora-ui.js",
+  "./local-store.js",
   "./apps.json",
   "./system-policy.json",
   "./theme.json",
