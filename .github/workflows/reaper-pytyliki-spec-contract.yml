@@ -1,0 +1,109 @@
+name: Reaper / Pytyliki Spec v1 bridge
+
+on:
+  pull_request:
+    paths:
+      - "contracts/reaper-pytyliki-bridge.v1.json"
+      - "docs/REAPER_PYTYLIKI_SPEC_V1_ADOPTION.md"
+      - ".github/workflows/reaper-pytyliki-spec-contract.yml"
+  push:
+    branches: [main]
+    paths:
+      - "contracts/reaper-pytyliki-bridge.v1.json"
+      - "docs/REAPER_PYTYLIKI_SPEC_V1_ADOPTION.md"
+      - ".github/workflows/reaper-pytyliki-spec-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pinned-cross-repository-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out pinned Reaper Plan IR contract
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: be3b1189aeee3ad5aa5102afcc4988eea4b3564e
+          path: _deps/Reaper
+      - name: Check out pinned Pytyliki KREMNIY contract
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Pytyliki
+          ref: 3f6f38c6dc5a28618d6053ffb0cd5a9db527cf5e
+          path: _deps/Pytyliki
+      - name: Validate pinned bridge schemas and target identity
+        run: |
+          jq -e '.schema == "dak.reaper-pytyliki-bridge/v1" and .upstream_contracts.reaper_plan_ir.commit == "be3b1189aeee3ad5aa5102afcc4988eea4b3564e" and .upstream_contracts.pytyliki_layout.commit == "3f6f38c6dc5a28618d6053ffb0cd5a9db527cf5e"' contracts/reaper-pytyliki-bridge.v1.json
+          jq -e '.title == "Reaper Plan IR v1" and .properties.schema.const == "reaper.plan-ir/v1"' _deps/Reaper/schemas/reaper.plan_ir.v1.schema.json
+          jq -e '.schema == "pytyliki.layout-contract/v1" and .frontend.status == "implemented_subset" and .object_emitter.status == "bootstrap_probe" and .target.id == "x86_64-sysv64-lp64"' _deps/Pytyliki/contracts/pytyliki-layout.v1.json
+      - name: Run Reaper Plan IR v1 positive and negative corpus
+        working-directory: _deps/Reaper
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m unittest tests.test_plan_ir_conformance -v
+      - name: Compile and run Pytyliki KREMNIY frontend and layout tests
+        run: |
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I_deps/Pytyliki/src _deps/Pytyliki/src/layout_contract.c _deps/Pytyliki/src/kremniy_frontend.c _deps/Pytyliki/src/kremniy_cli.c -o _deps/Pytyliki/pytyliki-kremniy
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I_deps/Pytyliki/src _deps/Pytyliki/src/layout_contract.c _deps/Pytyliki/src/kremniy_frontend.c _deps/Pytyliki/tests/test_kremniy_frontend.c -o kremniy-frontend-tests
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I_deps/Pytyliki/src _deps/Pytyliki/src/layout_contract.c _deps/Pytyliki/tests/test_layout_contract.c -o kremniy-layout-tests
+          ./kremniy-frontend-tests
+          ./kremniy-layout-tests
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I_deps/Pytyliki/src _deps/Pytyliki/src/kremniy_elf64.c _deps/Pytyliki/src/kremniy_elf64_cli.c -o _deps/Pytyliki/pytyliki-elf64
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I_deps/Pytyliki/src _deps/Pytyliki/src/kremniy_elf64.c _deps/Pytyliki/tests/test_kremniy_elf64.c -o kremniy-elf64-tests
+          ./kremniy-elf64-tests
+      - name: Run the pinned KREMNIY .ptl fixture corpus
+        run: |
+          for fixture in _deps/Pytyliki/conformance/kremniy/v1/valid/*.ptl; do
+            _deps/Pytyliki/pytyliki-kremniy --check "$fixture"
+          done
+          if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/overlapping-offset.ptl > overlap.txt 2>&1; then exit 1; fi
+          grep -q PYT-LAYOUT-0006 overlap.txt
+          if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/misaligned-offset.ptl > alignment.txt 2>&1; then exit 1; fi
+          grep -q PYT-LAYOUT-0005 alignment.txt
+          if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/overlapping-regions.ptl > regions.txt 2>&1; then exit 1; fi
+          grep -q KREMNIY-0011 regions.txt
+          if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/port-range-overflow.ptl > port.txt 2>&1; then exit 1; fi
+          grep -q KREMNIY-0011 port.txt
+          if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/physical-mmio-alias.ptl > alias.txt 2>&1; then exit 1; fi
+          grep -q KREMNIY-0011 alias.txt
+          if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/duplicate-irq-vector.ptl > irq.txt 2>&1; then exit 1; fi
+          grep -q KREMNIY-0012 irq.txt
+          if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/reserved-irq-vector.ptl > reserved-irq.txt 2>&1; then exit 1; fi
+          grep -q KREMNIY-0012 reserved-irq.txt
+          if _deps/Pytyliki/pytyliki-kremniy --check _deps/Pytyliki/conformance/kremniy/v1/invalid/unknown-memory-order.ptl > barrier.txt 2>&1; then exit 1; fi
+          grep -q KREMNIY-0013 barrier.txt
+      - name: Verify deterministic ELF64 ET_REL object generation
+        run: |
+          _deps/Pytyliki/pytyliki-elf64 --output kremniy-probe-a.o
+          _deps/Pytyliki/pytyliki-elf64 --output kremniy-probe-b.o
+          cmp kremniy-probe-a.o kremniy-probe-b.o
+          readelf -h kremniy-probe-a.o | grep -q "Class:.*ELF64"
+          readelf -h kremniy-probe-a.o | grep -q "Type:.*REL (Relocatable file)"
+          readelf -h kremniy-probe-a.o | grep -q "Machine:.*Advanced Micro Devices X86-64"
+          readelf -s kremniy-probe-a.o | grep -q "kremniy_contract_probe"
+          readelf -r kremniy-probe-a.o | grep -q "There are no relocations"
+          objdump -dr kremniy-probe-a.o | grep -q "0x2a"
+      - name: Verify freestanding x86-64 LP64 ABI probe
+        run: |
+          cc -std=c11 -m64 -ffreestanding -fno-stack-protector -Wall -Wextra -Wpedantic -Werror -I_deps/Pytyliki/src -c _deps/Pytyliki/tests/x86_64_abi_probe.c -o kremniy-abi-probe.o
+          readelf -h kremniy-abi-probe.o | grep -q "Class:.*ELF64"
+          readelf -h kremniy-abi-probe.o | grep -q "Machine:.*Advanced Micro Devices X86-64"
+          objdump -f kremniy-abi-probe.o | grep -q "architecture: i386:x86-64"
+      - name: Record conformance provenance and artifact digests
+        run: |
+          {
+            echo "reaper_commit=$(git -C _deps/Reaper rev-parse HEAD)"
+            echo "pytyliki_commit=$(git -C _deps/Pytyliki rev-parse HEAD)"
+            echo "compiler=$(cc --version | head -n 1)"
+            echo "python=$(python --version 2>&1)"
+            sha256sum _deps/Reaper/conformance/plan-ir/manifest.v1.json
+            sha256sum _deps/Pytyliki/conformance/kremniy/v1/manifest.json
+            sha256sum kremniy-probe-a.o kremniy-probe-b.o kremniy-abi-probe.o
+          } | tee spec-v1-evidence.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reaper-pytyliki-spec-v1-evidence
+          path: spec-v1-evidence.txt
