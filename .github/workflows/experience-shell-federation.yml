@@ -19,12 +19,6 @@ on:
   schedule:
     - cron: "23 */6 * * *"
   workflow_dispatch:
-    inputs:
-      shell_ref:
-        description: "Exact peer branch or tag to test; use main after the shell PRs merge"
-        required: false
-        default: "main"
-        type: string
 
 permissions:
   contents: read
@@ -34,44 +28,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  resolve:
-    runs-on: ubuntu-24.04
-    outputs:
-      shell_ref: ${{ steps.resolve.outputs.shell_ref }}
-    steps:
-      - name: Resolve one immutable test ref
-        id: resolve
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          PULL_REQUEST_REF: ${{ github.event.pull_request.head.ref }}
-          INPUT_REF: ${{ inputs.shell_ref }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            shell_ref="$PULL_REQUEST_REF"
-          elif [[ -n "$INPUT_REF" ]]; then
-            shell_ref="$INPUT_REF"
-          else
-            shell_ref="main"
-          fi
-          if [[ "$shell_ref" == *".."* || "$shell_ref" == *"\\"* || ! "$shell_ref" =~ ^[A-Za-z0-9._/-]+$ ]]; then
-            echo "Unsafe or invalid peer ref." >&2
-            exit 1
-          fi
-          echo "shell_ref=$shell_ref" >> "$GITHUB_OUTPUT"
-          echo "Federation peer ref: $shell_ref" >> "$GITHUB_STEP_SUMMARY"
-
   manifest:
+    name: Validate immutable six-shell snapshot
     runs-on: ubuntu-24.04
     outputs:
       shell_matrix: ${{ steps.load.outputs.shell_matrix }}
+      policy_commit: ${{ steps.load.outputs.policy_commit }}
     steps:
-      - name: Check out DAK federation manifest
+      - name: Check out federation manifest
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Validate the six-project inventory and paths
+      - name: Validate schema and exact repository inventory
         id: load
         shell: bash
         run: |
@@ -83,37 +51,42 @@ jobs:
             .coordinator == "Ivan-VHS/DAK" and
             .policy.repository == "Ivan-VHS/Reaper" and
             .policy.path == "federation/ivan-vhs-six-repo.v1.rpr" and
+            (.policy.commit | type == "string" and test("^[0-9a-f]{40}$")) and
+            .policy.expected_result == "IVAN_VHS_FEDERATION_V1:PASS" and
             .execution.language == "Reaper" and
             .execution.model == "reference-runtime" and
             .execution.native_backend_parity_claimed == false and
             ([.shells[].id] | sort) == ["dak", "kaskad", "oplague", "pytyliki", "reaper", "ventusample"] and
             ([.shells[].repository] | sort) == ["Ivan-VHS/DAK", "Ivan-VHS/Kaskad", "Ivan-VHS/OPlague", "Ivan-VHS/Pytyliki", "Ivan-VHS/Reaper", "Ivan-VHS/VentuSample"] and
             all(.shells[];
-              (.role | type == "string" and length >= 3) and
+              (.commit | type == "string" and test("^[0-9a-f]{40}$")) and
+              (.role | type == "string" and length >= 3 and length <= 96) and
               (.source | type == "string" and test("^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*[.]rpr$") and (test("(^|/)[.][.]?(/|$)") | not)) and
               (.test | type == "string" and test("^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*[.]rpr$") and (test("(^|/)[.][.]?(/|$)") | not)) and
               (.success_marker | type == "string" and test("^[A-Z0-9_]+:PASS$"))
             )
           ' federation/experience-shell-federation.v1.json >/dev/null
           echo "shell_matrix=$(jq -c '.shells' federation/experience-shell-federation.v1.json)" >> "$GITHUB_OUTPUT"
+          echo "policy_commit=$(jq -r '.policy.commit' federation/experience-shell-federation.v1.json)" >> "$GITHUB_OUTPUT"
 
   federation-policy:
-    needs: resolve
+    name: Verify Reaper six-repository policy
+    needs: manifest
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Check out the Reaper federation policy at the selected ref
+      - name: Check out the exact Reaper policy revision
         uses: actions/checkout@v4
         with:
           repository: Ivan-VHS/Reaper
-          ref: ${{ needs.resolve.outputs.shell_ref }}
+          ref: ${{ needs.manifest.outputs.policy_commit }}
           path: reaper-toolchain
           persist-credentials: false
       - name: Set up Reaper reference runtime
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate the complete six-repository graph
+      - name: Check and execute federation policy
         shell: bash
         run: |
           set -euo pipefail
@@ -123,39 +96,39 @@ jobs:
           grep -qx "IVAN_VHS_FEDERATION_V1:PASS" "$GITHUB_WORKSPACE/federation-policy.txt"
 
   shell-contracts:
-    needs: [resolve, manifest, federation-policy]
+    name: ${{ matrix.shell.id }} experience shell
+    needs: [manifest, federation-policy]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         shell: ${{ fromJSON(needs.manifest.outputs.shell_matrix) }}
-    name: ${{ matrix.shell.id }} experience shell
     steps:
-      - name: Check out the Reaper reference runtime at the selected ref
+      - name: Check out the exact Reaper runtime revision
         uses: actions/checkout@v4
         with:
           repository: Ivan-VHS/Reaper
-          ref: ${{ needs.resolve.outputs.shell_ref }}
+          ref: ${{ needs.manifest.outputs.policy_commit }}
           path: reaper-toolchain
           persist-credentials: false
-      - name: Check out the peer repository at the same ref
+      - name: Check out the exact shell source revision
         uses: actions/checkout@v4
         with:
           repository: ${{ matrix.shell.repository }}
-          ref: ${{ needs.resolve.outputs.shell_ref }}
+          ref: ${{ matrix.shell.commit }}
           path: shell-project
           persist-credentials: false
       - name: Set up Reaper reference runtime
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check and execute the peer shell contract
+      - name: Check and execute shell conformance fixture
         env:
-          PROJECT_ID: ${{ matrix.shell.id }}
           SHELL_SOURCE: ${{ matrix.shell.source }}
           SHELL_TEST: ${{ matrix.shell.test }}
           SUCCESS_MARKER: ${{ matrix.shell.success_marker }}
+          PROJECT_ID: ${{ matrix.shell.id }}
         shell: bash
         run: |
           set -euo pipefail
@@ -170,5 +143,5 @@ jobs:
           {
             echo "### $PROJECT_ID"
             echo
-            echo "The source and conformance fixture passed under the selected Reaper reference runtime."
+            echo "Source and conformance fixture passed under the exact pinned Reaper reference runtime."
           } >> "$GITHUB_STEP_SUMMARY"
