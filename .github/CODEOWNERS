@@ -1,3 +1,13 @@
 # Repository ownership.
 # All repository changes require review from the maintainer.
+/kernel/ @Ivan-VHS
+/foundation/ @Ivan-VHS
+/boot/ @Ivan-VHS
+/applications/ @Ivan-VHS
+/desktop/ @Ivan-VHS
+/spec/ @Ivan-VHS
+/schemas/ @Ivan-VHS
+/federation/ @Ivan-VHS
+/docs/ @Ivan-VHS
+/.github/ @Ivan-VHS
 * @Ivan-VHS
