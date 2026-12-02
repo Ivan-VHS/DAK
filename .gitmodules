@@ -1,16 +1,19 @@
-[submodule "federation/Pytyliki"]
-	path = federation/Pytyliki
+[submodule "ecosystem/Pytyliki"]
+	path = ecosystem/Pytyliki
 	url = https://github.com/Ivan-VHS/Pytyliki.git
 	branch = main
-[submodule "federation/Reaper"]
-	path = federation/Reaper
+
+[submodule "ecosystem/Reaper"]
+	path = ecosystem/Reaper
 	url = https://github.com/Ivan-VHS/Reaper.git
 	branch = main
-[submodule "federation/OPlague"]
-	path = federation/OPlague
+
+[submodule "ecosystem/OPlague"]
+	path = ecosystem/OPlague
 	url = https://github.com/Ivan-VHS/OPlague.git
 	branch = main
-[submodule "federation/VentuSample"]
-	path = federation/VentuSample
+
+[submodule "ecosystem/VentuSample"]
+	path = ecosystem/VentuSample
 	url = https://github.com/Ivan-VHS/VentuSample.git
 	branch = main

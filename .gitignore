@@ -1,9 +1,10 @@
+/build/
+/dist/
+*.iso
+*.img
+*.qcow2
+*.log
 __pycache__/
 *.py[cod]
 .venv/
 venv/
-.pytest_cache/
-.mypy_cache/
-var/*.json
-build/
-dist/
