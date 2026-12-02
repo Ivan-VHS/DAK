@@ -14,7 +14,7 @@
 
 > **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-25 (UTC)
 
-Start with the [project README](../README.md) for the current Stage 1 boot evidence, native DAK host application and release boundary. The [documentation map](INFORMATION_ARCHITECTURE.md) links the full catalogue.
+Start with the [project README](../README.md) for the current Stage 1 boot evidence, native DAK host application and release boundary. Read [the repository layout](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md), [GitHub governance requirements](GITHUB_GOVERNANCE.md), [pinned dependencies](../DEPENDENCIES.md) and [security policy](../SECURITY.md) before changing repository infrastructure. The [documentation map](INFORMATION_ARCHITECTURE.md) links the full catalogue.
 
 ## Full system implementation
 
@@ -34,6 +34,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Early mathematics experience v1](EARLY_MATHEMATICS_EXPERIENCE_V1.md) — age-flexible product principles, safety rules, activity content contract and cross-repository responsibilities. This is a specification, not a shipped app.
 
 ## Native boot and kernel
+- [GENREFLOW MIDI admission contract v1](GENREFLOW_MIDI_ADMISSION_V1.md) — bounded offline import policy; no realtime playback, upload or kernel enforcement.
 
 - [Native kernel integrity contracts v1](NATIVE_KERNEL_CORE_V1.md) — immutable verification snapshots, predictive revalidation, exact install completion and unified application byte/memory/sector validation; privileged enforcement remains pending.
 
@@ -68,5 +69,9 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 Describe behavior from source, build configuration, schemas, tests and CI. Mark future work as planned; never present a host prototype or a policy contract as native kernel enforcement.
 
-- [Documentation control](DOCUMENTATION_CONTROL.md) — ownership, lifecycle, review and archival rules.
-- [Documentation rebaseline plan](superpowers/plans/2026-11-26-documentation-rebaseline.md) — staged inventory and migration plan.
+## Repository structure
+
+- [Repository structure standard](REPOSITORY_STRUCTURE_STANDARD.md) — shared logical architecture and adoption requirements for the Ivan-VHS repositories.
+- [DAK repository profile](REPOSITORY_STRUCTURE_PROFILE.md) — actual canonical source paths and subsystem boundaries.
+- [Repository layout and governance v1](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md) — physical tree, source ownership, runtime boundaries and planned subsystem gates.
+- [GitHub governance](GITHUB_GOVERNANCE.md) — desired main-branch rules and remote settings that still require verification. — maps the standard to the Reaper-native OS, kernel, desktop and test layout.
