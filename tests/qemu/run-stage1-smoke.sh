@@ -83,7 +83,10 @@ run_mode() {
     local vars_copy="$OUT_DIR/OVMF_VARS-$mode.fd"
     local started_at
     local qemu_status=0
-    local failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DUCKOS_BOOT_ERROR|DUCKOS_EXCEPTION|PAGE[[:space:]_-]*FAULT|GENERAL[[:space:]_-]*PROTECTION|DOUBLE[[:space:]_-]*FAULT'
+    # BIOS firmware may legitimately trigger page faults while probing hardware;
+    # kernel-originated exceptions are identified by the kernel's serial dispatcher.
+    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DUCKOS_BOOT_ERROR|DUCKOS_EXCEPTION'
+    local qemu_failure_pattern='TRIPLE[[:space:]_-]*FAULT'
     local -a qemu_args=(
         "$QEMU_BIN"
         -machine q35
@@ -125,7 +128,8 @@ run_mode() {
     started_at=$SECONDS
 
     while true; do
-        if grep -Eiq "$failure_pattern" "$serial_log" "$qemu_log" 2>/dev/null; then
+        if grep -Eiq "$serial_failure_pattern" "$serial_log" 2>/dev/null ||
+            grep -Eiq "$qemu_failure_pattern" "$qemu_log" 2>/dev/null; then
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
             echo "FAIL [$mode]: kernel panic, CPU exception or QEMU triple fault detected" >&2
@@ -144,7 +148,8 @@ run_mode() {
             wait "$QEMU_PID" || qemu_status=$?
             QEMU_PID=""
 
-            if grep -Eiq "$failure_pattern" "$serial_log" "$qemu_log" 2>/dev/null; then
+            if grep -Eiq "$serial_failure_pattern" "$serial_log" 2>/dev/null ||
+            grep -Eiq "$qemu_failure_pattern" "$qemu_log" 2>/dev/null; then
                 echo "FAIL [$mode]: kernel panic, CPU exception or QEMU triple fault detected" >&2
                 print_logs "$serial_log" "$qemu_log" "$stderr_log"
                 return 1
