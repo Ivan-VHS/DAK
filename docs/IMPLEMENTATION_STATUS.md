@@ -95,40 +95,18 @@ The runtime inventory and plan generator do not invoke a discovered runtime or t
 - [ ] Native NT/Win32 process execution, kernel-enforced process isolation and a native authenticated Mora host service.
 - [ ] Automatic game/runtime installation, cloud saves, clip capture, achievements and native session Do Not Disturb integration.
 
-Illidia starts external runtimes; it does not replace Wine/Proton or guarantee per-game graphics, DRM or anti-cheat compatibility. The launch tests use synthetic PE files and temporary runtime stubs, not commercial games.
+The release bundle is a component archive, not a bootable image. Deployment plans are dry-run descriptions and do not write disks. HTTPS transport does not by itself establish UEFI Secure Boot. The Secure Boot plan therefore remains `ready: false`, and the cloud-format list records intended targets rather than completed conversions. See [DEPLOYMENT.md](DEPLOYMENT.md) for commands, boundaries and signing-key handling.
 
 
-## Mora OS shell integration — 2026-11-23
+## Mora extended application suite — 2026-11-23
 
-- [x] Reaper contract for window geometry, lifecycle transitions, workspace visibility, focus and z-order.
-- [x] Reaper contract for desktop workspaces, session metadata, capability-gated application launch and allowlisted commands.
-- [x] Reaper contract for bounded desktop notifications, monotonic ordering and unread state.
-- [x] Mora virtual workspaces, workspace-local window visibility, minimize/maximize/restore controls and persistent local workspace selection.
-- [x] Ctrl+K command palette for application search and allowlisted shell commands; arbitrary command/shell execution remains denied.
-- [x] Searchable 20-direction engineering matrix with explicit partial/specified/planned maturity labels instead of simulated completion percentages.
-- [x] Read-only Python host status, application catalogue validation and shell readiness CLI.
-- [x] Python shell host/catalogue/CLI tests and Reaper window/desktop/notification contract assertions.
-- [ ] Native Wayland/X11 compositor, display server, native window manager and kernel session manager.
-- [ ] Privileged process/capability broker, native lock screen, power management, system terminal and real hardware telemetry providers.
+- [x] Register 13 additional app identities in the Mora launcher, app registry and shared panel router.
+- [x] Provide local profile lists with safe text rendering and bounded entries for Orriganize, Olaab, Love-IL, Poi, Poi-2, Po-2 and GameCharager.
+- [x] Provide SetupUP theme onboarding and a local completion marker.
+- [x] Provide Abriganza archive filename/size inspection without extraction.
+- [x] Provide Concrete Thump BPM/swing profile controls without audio playback or synthesis.
+- [x] Provide Seu-Beu's user-operated sharing checklist without claiming encryption or identity verification.
+- [x] Reuse local PE/ELF header inspection and SHA-256 helpers in GameCharager and EXEdotEXE without executing targets.
+- [ ] Native implementations of the proposed DAK services, system-wide persistent storage, archive extraction, native audio, GPS/navigation, game process creation, OS installation and kernel-enforced capabilities.
 
-The current Mora user interface is a browser/PWA shell. Reaper scripts define testable OS policy on the reference runtime; the Python adapter only inspects host metadata and the application catalogue. Neither constitutes a native compositor or kernel service. Reaper contract CI tests policy execution on its tree-walk and VM reference engines; separate host/hardware evidence is required for future native bring-up.
-
-
-## Native Mora compositor, host broker and Live image — 2026-11-23
-
-- [x] Native X11 compositor/window manager in C using X Composite, XDamage, XRender and XFixes; basic frame decorations, focus, title dragging, EWMH client list and close/minimize shortcuts.
-- [x] Native compositor build and Xvfb startup/self-test in CI.
-- [x] POSIX process supervisor with fixed application registry, independent process groups, UID/GID drop for root-hosted child processes, session listing and bounded stop escalation.
-- [x] Capability-checked native host broker using Unix socket peer credentials (SO_PEERCRED), per-UID grants, root ownership/0600 policy checks and a loopback-only bearer-token bridge.
-- [x] Controlled diagnostic terminal with fixed argv allowlist, per-command timeout, output cap and caller-UID execution; no generic shell endpoint.
-- [x] Linux driver-module inventory/load path for allowlisted graphics, audio, network and device modules, plus the existing read-only PCI/USB inventory.
-- [x] Optional live Reaper bridge through `reaper.runtime.Interpreter`, with four allowlisted policy entry points and bounded execution quotas.
-- [x] Mora Native Host panel for host status, device/driver inventory, managed sessions, Reaper status and allowlisted diagnostics.
-- [x] Debian Live build recipe packaging the X11 compositor, Mora, host service and X session.
-- [ ] Wayland compositor, DRM/KMS renderer, GPU command scheduler, modern multi-monitor/resizing/colour management and accelerated rendering.
-- [ ] DuckOS-owned graphics/audio/network/USB/NVMe driver source, signing, isolation and hardware qualification; current module operations reuse the Linux host kernel's drivers.
-- [ ] Kernel scheduler, address spaces, syscall ABI, kernel-enforced capabilities, cgroups/namespaces sandbox and native process isolation.
-- [ ] DuckOS UEFI entry point, freestanding native Reaper backend, physical memory manager and self-hosted kernel; the Live ISO recipe uses a Debian Linux kernel.
-- [ ] Actual release ISO/USB image built and boot-tested on target hardware; CI validates the compositor under Xvfb, not a complete hardware boot.
-
-The C compositor is a real X11 userspace window manager/compositor, not a Wayland or DRM/KMS implementation. The host broker is a privileged userspace service with explicit UID policy and process identity dropping; it is not a kernel reference monitor or a general-purpose security sandbox. The image recipe creates a bootable Linux-based DuckOS userspace image, not a new DuckOS kernel image. See [Native runtime](NATIVE_RUNTIME.md) for interfaces, setup and exact limitations.
+These are partial browser-shell features. The new DAK package catalog remains at design maturity and does not indicate that the corresponding native services ship in an OS image.

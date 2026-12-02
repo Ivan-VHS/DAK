@@ -1,12 +1,10 @@
-const CACHE = "mora-shell-v6-native-host";
+const CACHE = "mora-shell-v5-amber";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./runtime-manager.css",
   "./app.js",
-  "./shell.js",
-  "./host-bridge.js",
   "./core.js",
   "./compatibility.js",
   "./compatibility.css",
