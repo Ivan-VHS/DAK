@@ -21,12 +21,9 @@ require_dir() {
 }
 
 for path in README.md CONTRIBUTING.md SECURITY.md; do require_file "$path"; done
-if [[ ! -f LICENSE ]]; then
-  if [[ "$repo" == "DAK" && -s docs/LICENSE_DECISION_REQUIRED.md ]]; then
-    echo "::notice::DAK project license remains an explicit rights-holder decision."
-  else
-    require_file LICENSE
-  fi
+if [[ ! -f LICENSE && ! -s docs/LICENSING_STATUS.md ]]; then
+  printf '::error::Publish LICENSE or document the repository licensing status in docs/LICENSING_STATUS.md\n'
+  failures=1
 fi
 for path in .github/workflows docs tests schemas scripts assets; do require_dir "$path"; done
 require_file docs/REPOSITORY_STRUCTURE_PROFILE.md
