@@ -1,10 +1,13 @@
 #include "native_hardware.hpp"
 
 #include <algorithm>
+#include <array>
+#include <fstream>
 #include <cmath>
 #include <cstring>
 #include <cwctype>
 #include <limits>
+#include <iterator>
 #include <cstdint>
 #include <filesystem>
 #include <sstream>
@@ -16,6 +19,7 @@
 #endif
 #include <windows.h>
 #include <setupapi.h>
+#include <newdev.h>
 #include <cfgmgr32.h>
 #include <shellapi.h>
 #include <dinput.h>
@@ -39,6 +43,197 @@
 
 namespace dak::hardware {
 namespace {
+
+std::uint16_t wav_u16(const std::uint8_t *bytes)
+{
+    return static_cast<std::uint16_t>(bytes[0]) |
+        static_cast<std::uint16_t>(static_cast<std::uint16_t>(bytes[1]) << 8u);
+}
+
+std::uint32_t wav_u32(const std::uint8_t *bytes)
+{
+    return static_cast<std::uint32_t>(bytes[0]) |
+        (static_cast<std::uint32_t>(bytes[1]) << 8u) |
+        (static_cast<std::uint32_t>(bytes[2]) << 16u) |
+        (static_cast<std::uint32_t>(bytes[3]) << 24u);
+}
+
+struct ParsedWave {
+    bool succeeded = false;
+    std::uint32_t sample_rate = 0;
+    std::uint16_t channels = 0;
+    std::vector<float> samples;
+    std::string error;
+};
+
+ParsedWave load_wave_file(const std::filesystem::path& path)
+{
+    ParsedWave result;
+    if (path.empty()) {
+        result.error = "Choose a WAV file first.";
+        return result;
+    }
+    std::error_code file_error;
+    if (std::filesystem::is_symlink(path, file_error) || file_error ||
+        !std::filesystem::is_regular_file(path, file_error) || file_error) {
+        result.error = "The WAV path must be an existing regular non-symlink file.";
+        return result;
+    }
+    constexpr std::uint64_t maximum_file_bytes = 64u * 1024u * 1024u;
+    const auto file_bytes = std::filesystem::file_size(path, file_error);
+    if (file_error || file_bytes < 44u || file_bytes > maximum_file_bytes) {
+        result.error = "WAV files must be between 44 bytes and 64 MiB.";
+        return result;
+    }
+
+    std::ifstream stream(path, std::ios::binary);
+    std::array<std::uint8_t, 12> container{};
+    if (!stream.read(reinterpret_cast<char *>(container.data()),
+                     static_cast<std::streamsize>(container.size())) ||
+        std::memcmp(container.data(), "RIFF", 4u) != 0 ||
+        std::memcmp(container.data() + 8u, "WAVE", 4u) != 0) {
+        result.error = "The selected file is not a RIFF/WAVE container.";
+        return result;
+    }
+
+    std::vector<std::uint8_t> format;
+    std::vector<std::uint8_t> audio;
+    while (stream && static_cast<std::uint64_t>(stream.tellg()) + 8u <= file_bytes) {
+        std::array<std::uint8_t, 8> chunk_header{};
+        if (!stream.read(reinterpret_cast<char *>(chunk_header.data()),
+                         static_cast<std::streamsize>(chunk_header.size()))) break;
+        const std::uint32_t chunk_bytes = wav_u32(chunk_header.data() + 4u);
+        const std::uint64_t position = static_cast<std::uint64_t>(stream.tellg());
+        const std::uint64_t padded_bytes = static_cast<std::uint64_t>(chunk_bytes) +
+            static_cast<std::uint64_t>(chunk_bytes & 1u);
+        if (position > file_bytes || padded_bytes > file_bytes - position) {
+            result.error = "The WAV file contains a truncated chunk.";
+            return result;
+        }
+        if (std::memcmp(chunk_header.data(), "fmt ", 4u) == 0) {
+            if (chunk_bytes < 16u || chunk_bytes > 4096u) {
+                result.error = "The WAV format chunk has an unsupported size.";
+                return result;
+            }
+            format.resize(chunk_bytes);
+            if (!stream.read(reinterpret_cast<char *>(format.data()),
+                             static_cast<std::streamsize>(format.size()))) {
+                result.error = "Could not read the WAV format chunk.";
+                return result;
+            }
+        } else if (std::memcmp(chunk_header.data(), "data", 4u) == 0 && audio.empty()) {
+            if (chunk_bytes == 0u) {
+                result.error = "The WAV data chunk is empty.";
+                return result;
+            }
+            audio.resize(chunk_bytes);
+            if (!stream.read(reinterpret_cast<char *>(audio.data()),
+                             static_cast<std::streamsize>(audio.size()))) {
+                result.error = "Could not read the WAV audio samples.";
+                return result;
+            }
+        } else {
+            stream.seekg(static_cast<std::streamoff>(chunk_bytes), std::ios::cur);
+            if (!stream) {
+                result.error = "Could not skip an unsupported WAV chunk.";
+                return result;
+            }
+        }
+        if ((chunk_bytes & 1u) != 0u) stream.seekg(1, std::ios::cur);
+    }
+
+    if (format.size() < 16u || audio.empty()) {
+        result.error = "The WAV file must contain a format chunk and an audio data chunk.";
+        return result;
+    }
+
+    std::uint16_t encoding = wav_u16(format.data());
+    const std::uint16_t channels = wav_u16(format.data() + 2u);
+    const std::uint32_t sample_rate = wav_u32(format.data() + 4u);
+    const std::uint32_t byte_rate = wav_u32(format.data() + 8u);
+    const std::uint16_t block_align = wav_u16(format.data() + 12u);
+    const std::uint16_t bits_per_sample = wav_u16(format.data() + 14u);
+
+    if (encoding == 0xfffeu) {
+        static constexpr std::array<std::uint8_t, 12> guid_tail{
+            0x00u, 0x00u, 0x10u, 0x00u, 0x80u, 0x00u,
+            0x00u, 0xaau, 0x00u, 0x38u, 0x9bu, 0x71u
+        };
+        if (format.size() < 40u || wav_u16(format.data() + 16u) < 22u ||
+            !std::equal(guid_tail.begin(), guid_tail.end(), format.begin() + 28)) {
+            result.error = "Only standard PCM/IEEE-float WAVE_FORMAT_EXTENSIBLE subformats are supported.";
+            return result;
+        }
+        const std::uint32_t subformat = wav_u32(format.data() + 24u);
+        if (subformat == 1u) encoding = 1u;
+        else if (subformat == 3u) encoding = 3u;
+        else {
+            result.error = "The extensible WAV subformat is not PCM or IEEE float.";
+            return result;
+        }
+    }
+
+    if (channels == 0u || channels > 8u || sample_rate < 8000u ||
+        sample_rate > 192000u) {
+        result.error = "WAV format must use 1–8 channels and 8–192 kHz.";
+        return result;
+    }
+    const bool pcm = encoding == 1u &&
+        (bits_per_sample == 8u || bits_per_sample == 16u ||
+         bits_per_sample == 24u || bits_per_sample == 32u);
+    const bool ieee_float = encoding == 3u && bits_per_sample == 32u;
+    const std::uint16_t bytes_per_sample = static_cast<std::uint16_t>(bits_per_sample / 8u);
+    const std::uint32_t expected_block = static_cast<std::uint32_t>(channels) * bytes_per_sample;
+    if ((!pcm && !ieee_float) || bytes_per_sample == 0u ||
+        block_align != expected_block ||
+        byte_rate != sample_rate * static_cast<std::uint32_t>(block_align) ||
+        audio.size() % block_align != 0u) {
+        result.error = "The WAV format or sample block alignment is unsupported.";
+        return result;
+    }
+
+    const std::uint64_t frames = audio.size() / block_align;
+    if (frames == 0u || frames > static_cast<std::uint64_t>(sample_rate) * 10u ||
+        frames * channels > 15360000u) {
+        result.error = "WAV playback is limited to ten seconds and 15.36 million samples.";
+        return result;
+    }
+
+    result.sample_rate = sample_rate;
+    result.channels = channels;
+    result.samples.reserve(static_cast<std::size_t>(frames * channels));
+    for (std::size_t offset = 0u; offset < audio.size(); offset += bytes_per_sample) {
+        float sample = 0.0f;
+        if (ieee_float) {
+            const std::uint32_t bits = wav_u32(audio.data() + offset);
+            std::memcpy(&sample, &bits, sizeof(sample));
+            if (!std::isfinite(sample)) {
+                result.samples.clear();
+                result.error = "WAV audio contains a non-finite floating-point sample.";
+                return result;
+            }
+        } else if (bits_per_sample == 8u) {
+            sample = (static_cast<float>(audio[offset]) - 128.0f) / 128.0f;
+        } else if (bits_per_sample == 16u) {
+            const auto raw = wav_u16(audio.data() + offset);
+            const auto value = static_cast<std::int16_t>(raw);
+            sample = static_cast<float>(static_cast<double>(value) / 32768.0);
+        } else if (bits_per_sample == 24u) {
+            std::int32_t value = static_cast<std::int32_t>(audio[offset]) |
+                (static_cast<std::int32_t>(audio[offset + 1u]) << 8u) |
+                (static_cast<std::int32_t>(audio[offset + 2u]) << 16u);
+            if ((value & 0x00800000) != 0) value |= static_cast<std::int32_t>(0xff000000u);
+            sample = static_cast<float>(static_cast<double>(value) / 8388608.0);
+        } else {
+            const std::int32_t value = static_cast<std::int32_t>(
+                wav_u32(audio.data() + offset));
+            sample = static_cast<float>(static_cast<double>(value) / 2147483648.0);
+        }
+        result.samples.push_back(std::clamp(sample, -1.0f, 1.0f));
+    }
+    result.succeeded = true;
+    return result;
+}
 
 #ifdef _WIN32
 
@@ -110,6 +305,187 @@ bool is_elevated_admin()
         sizeof(elevation), &returned) != FALSE && elevation.TokenIsElevated != 0;
     CloseHandle(token);
     return elevated;
+}
+
+struct NvmlUtilizationRates {
+    unsigned int gpu;
+    unsigned int memory;
+};
+
+struct NvmlMemoryInfo {
+    unsigned long long total;
+    unsigned long long free;
+    unsigned long long used;
+};
+
+class NvidiaNvmlState final {
+public:
+    using Return = int;
+    using Device = void*;
+    using Init = Return (__cdecl *)();
+    using Shutdown = Return (__cdecl *)();
+    using GetCount = Return (__cdecl *)(unsigned int*);
+    using GetDevice = Return (__cdecl *)(unsigned int, Device*);
+    using GetName = Return (__cdecl *)(Device, char*, unsigned int);
+    using GetUtilization = Return (__cdecl *)(Device, NvmlUtilizationRates*);
+    using GetMemory = Return (__cdecl *)(Device, NvmlMemoryInfo*);
+    using GetTemperature = Return (__cdecl *)(Device, unsigned int, unsigned int*);
+    using GetPower = Return (__cdecl *)(Device, unsigned int*);
+    using GetClock = Return (__cdecl *)(Device, unsigned int, unsigned int*);
+
+    NvidiaNvmlState()
+    {
+        const auto try_load = [this](const std::wstring& path) {
+            if (path.empty()) return false;
+            module_ = LoadLibraryExW(path.c_str(), nullptr,
+                LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
+            return module_ != nullptr;
+        };
+
+        std::wstring system_directory(32768u, L'\0');
+        const UINT system_length = GetSystemDirectoryW(
+            system_directory.data(), static_cast<UINT>(system_directory.size()));
+        if (system_length > 0u && system_length < system_directory.size()) {
+            system_directory.resize(system_length);
+            try_load(system_directory + L"\\nvml.dll");
+        }
+
+        if (module_ == nullptr) {
+            wchar_t program_files[32768]{};
+            const DWORD length = GetEnvironmentVariableW(
+                L"ProgramW6432", program_files,
+                static_cast<DWORD>(sizeof(program_files) / sizeof(program_files[0]));
+            if (length > 0u && length < std::size(program_files)) {
+                const std::wstring path = std::wstring(program_files, length) +
+                    L"\\NVIDIA Corporation\\NVSMI\\nvml.dll";
+                try_load(path);
+            }
+        }
+        if (module_ == nullptr) return;
+
+        init_ = resolve<Init>("nvmlInit_v2");
+        if (init_ == nullptr) init_ = resolve<Init>("nvmlInit");
+        shutdown_ = resolve<Shutdown>("nvmlShutdown");
+        get_count_ = resolve<GetCount>("nvmlDeviceGetCount_v2");
+        if (get_count_ == nullptr) get_count_ = resolve<GetCount>("nvmlDeviceGetCount");
+        get_device_ = resolve<GetDevice>("nvmlDeviceGetHandleByIndex_v2");
+        if (get_device_ == nullptr) get_device_ = resolve<GetDevice>("nvmlDeviceGetHandleByIndex");
+        get_name_ = resolve<GetName>("nvmlDeviceGetName");
+        get_utilization_ = resolve<GetUtilization>("nvmlDeviceGetUtilizationRates");
+        get_memory_ = resolve<GetMemory>("nvmlDeviceGetMemoryInfo");
+        get_temperature_ = resolve<GetTemperature>("nvmlDeviceGetTemperature");
+        get_power_ = resolve<GetPower>("nvmlDeviceGetPowerUsage");
+        get_clock_ = resolve<GetClock>("nvmlDeviceGetClockInfo");
+
+        if (init_ == nullptr || shutdown_ == nullptr || get_count_ == nullptr ||
+            get_device_ == nullptr || get_name_ == nullptr || init_() != 0) {
+            unload();
+            return;
+        }
+        initialized_ = true;
+    }
+
+    ~NvidiaNvmlState()
+    {
+        unload();
+    }
+
+    bool available() const { return initialized_; }
+
+    std::vector<NvidiaGpuSample> sample() const
+    {
+        std::vector<NvidiaGpuSample> rows;
+        if (!initialized_) return rows;
+        unsigned int count = 0u;
+        if (get_count_(&count) != 0) return rows;
+        count = std::min(count, 32u);
+        rows.reserve(count);
+        for (unsigned int index = 0u; index < count; ++index) {
+            Device device = nullptr;
+            if (get_device_(index, &device) != 0 || device == nullptr) continue;
+            char name[96]{};
+            if (get_name_(device, name, static_cast<unsigned int>(sizeof(name))) != 0)
+                continue;
+            NvidiaGpuSample row;
+            row.name = name;
+            if (get_utilization_ != nullptr) {
+                NvmlUtilizationRates rates{};
+                if (get_utilization_(device, &rates) == 0 &&
+                    rates.gpu <= 100u && rates.memory <= 100u) {
+                    row.utilization_available = true;
+                    row.gpu_utilization_percent = rates.gpu;
+                    row.memory_utilization_percent = rates.memory;
+                }
+            }
+            if (get_memory_ != nullptr) {
+                NvmlMemoryInfo memory{};
+                if (get_memory_(device, &memory) == 0 && memory.total >= memory.used) {
+                    row.memory_available = true;
+                    row.memory_total_bytes = memory.total;
+                    row.memory_used_bytes = memory.used;
+                }
+            }
+            if (get_temperature_ != nullptr) {
+                unsigned int temperature = 0u;
+                if (get_temperature_(device, 0u, &temperature) == 0 &&
+                    temperature <= 150u) {
+                    row.temperature_available = true;
+                    row.temperature_celsius = temperature;
+                }
+            }
+            if (get_power_ != nullptr) {
+                unsigned int milliwatts = 0u;
+                if (get_power_(device, &milliwatts) == 0) {
+                    row.power_available = true;
+                    row.power_watts = static_cast<double>(milliwatts) / 1000.0;
+                }
+            }
+            if (get_clock_ != nullptr) {
+                unsigned int megahertz = 0u;
+                if (get_clock_(device, 0u, &megahertz) == 0) {
+                    row.graphics_clock_available = true;
+                    row.graphics_clock_mhz = megahertz;
+                }
+            }
+            rows.push_back(std::move(row));
+        }
+        return rows;
+    }
+
+private:
+    template <typename Function>
+    Function resolve(const char* name) const
+    {
+        return module_ == nullptr ? nullptr :
+            reinterpret_cast<Function>(GetProcAddress(module_, name));
+    }
+
+    void unload()
+    {
+        if (initialized_ && shutdown_ != nullptr) (void)shutdown_();
+        initialized_ = false;
+        if (module_ != nullptr) FreeLibrary(module_);
+        module_ = nullptr;
+    }
+
+    HMODULE module_ = nullptr;
+    bool initialized_ = false;
+    Init init_ = nullptr;
+    Shutdown shutdown_ = nullptr;
+    GetCount get_count_ = nullptr;
+    GetDevice get_device_ = nullptr;
+    GetName get_name_ = nullptr;
+    GetUtilization get_utilization_ = nullptr;
+    GetMemory get_memory_ = nullptr;
+    GetTemperature get_temperature_ = nullptr;
+    GetPower get_power_ = nullptr;
+    GetClock get_clock_ = nullptr;
+};
+
+NvidiaNvmlState& nvidia_nvml_state()
+{
+    static NvidiaNvmlState state;
+    return state;
 }
 
 struct PdhCounter {
@@ -494,6 +870,10 @@ ComputeSample sample_compute_devices()
             sample.adapters.push_back(std::move(adapter_sample));
         }
     }
+    auto& nvml = nvidia_nvml_state();
+    sample.nvidia_nvml_available = nvml.available();
+    sample.nvidia_gpus = nvml.sample();
+
     if (!sample.gpu_counter_available && sample.dedicated_video_budget_bytes == 0)
         sample.detail = "Windows GPU engine counters and DXGI adapter telemetry are unavailable.";
     else if (!sample.npu_counter_available)
@@ -592,6 +972,191 @@ OperationResult set_driver_device_enabled(const std::string& instance_id,
 #else
     (void)enabled;
     return {false, "Device state management is only available through the Windows SetupAPI adapter."};
+#endif
+}
+
+OperationResult install_driver_package_for_device(
+    const std::string& instance_id,
+    const std::filesystem::path& inf_path,
+    bool operator_confirmed)
+{
+    if (instance_id.empty()) return {false, "A device instance ID is required."};
+    if (inf_path.empty()) return {false, "Choose a local driver INF package first."};
+    if (!operator_confirmed) return {false, "Driver package installation was not confirmed."};
+#ifdef _WIN32
+    if (!is_elevated_admin())
+        return {false, "Installing a driver requires an elevated administrator session."};
+
+    std::error_code path_error;
+    if (std::filesystem::is_symlink(inf_path, path_error) || path_error ||
+        !std::filesystem::is_regular_file(inf_path, path_error) || path_error ||
+        inf_path.extension() != ".inf") {
+        return {false, "The driver package must be a regular, non-symlink .inf file."};
+    }
+    const auto inf_bytes = std::filesystem::file_size(inf_path, path_error);
+    if (path_error || inf_bytes == 0u || inf_bytes > 16u * 1024u * 1024u)
+        return {false, "The selected INF file must be between 1 byte and 16 MiB."};
+
+    const auto absolute_inf = std::filesystem::absolute(inf_path, path_error);
+    if (path_error) return {false, "Could not resolve the selected INF path."};
+    const std::wstring inf_name = absolute_inf.wstring();
+    const std::wstring wanted_id = wide(instance_id);
+    if (wanted_id.empty()) return {false, "The device instance ID is not valid UTF-8."};
+
+    HDEVINFO set = SetupDiGetClassDevsW(nullptr, nullptr, nullptr,
+                                        DIGCF_PRESENT | DIGCF_ALLCLASSES);
+    if (set == INVALID_HANDLE_VALUE)
+        return {false, "Windows Device Manager enumeration failed."};
+
+    OperationResult result{false,
+        "The selected device was not found or is outside the safe device classes."};
+    SP_DEVINFO_DATA selected{};
+    selected.cbSize = sizeof(selected);
+    bool found = false;
+    for (DWORD index = 0u; index < 4096u; ++index) {
+        SP_DEVINFO_DATA device{};
+        device.cbSize = sizeof(device);
+        if (!SetupDiEnumDeviceInfo(set, index, &device)) break;
+        std::vector<wchar_t> id(2048u, L'\0');
+        if (!SetupDiGetDeviceInstanceIdW(set, &device, id.data(),
+                static_cast<DWORD>(id.size()), nullptr)) continue;
+        if (wanted_id != id.data()) continue;
+        if (!safe_driver_class(device_property(set, device, SPDRP_CLASS),
+                               device_property(set, device, SPDRP_DEVICEDESC))) {
+            break;
+        }
+        selected = device;
+        found = true;
+        break;
+    }
+    if (!found) {
+        SetupDiDestroyDeviceInfoList(set);
+        return result;
+    }
+
+    wchar_t published_inf[MAX_PATH]{};
+    DWORD published_length = 0u;
+    if (!SetupCopyOEMInfW(inf_name.c_str(), nullptr, SPOST_PATH, 0u,
+                          published_inf, static_cast<DWORD>(std::size(published_inf)),
+                          &published_length, nullptr)) {
+        const DWORD error = GetLastError();
+        SetupDiDestroyDeviceInfoList(set);
+        return {false, "Windows rejected or could not stage the driver package (error " +
+            std::to_string(error) + "). Check package signature and catalog trust."};
+    }
+
+    if (!SetupDiBuildDriverInfoList(set, &selected, SPDIT_COMPATDRIVER)) {
+        const DWORD error = GetLastError();
+        SetupDiDestroyDeviceInfoList(set);
+        return {false, "Windows could not build the compatible-driver list (error " +
+            std::to_string(error) + "). The INF may remain staged in the Driver Store."};
+    }
+
+    std::wstring expected_inf = std::filesystem::path(published_inf).filename().wstring();
+    std::transform(expected_inf.begin(), expected_inf.end(), expected_inf.begin(),
+        [](wchar_t value) { return static_cast<wchar_t>(std::towlower(value)); });
+    bool installed = false;
+    std::string last_error = "The selected INF has no compatible driver for this device.";
+    for (DWORD index = 0u; index < 1024u; ++index) {
+        SP_DRVINFO_DATA_W driver{};
+        driver.cbSize = sizeof(driver);
+        if (!SetupDiEnumDriverInfoW(set, &selected, SPDIT_COMPATDRIVER,
+                                    index, &driver)) break;
+
+        DWORD required = 0u;
+        SetLastError(ERROR_SUCCESS);
+        (void)SetupDiGetDriverInfoDetailW(set, &selected, &driver, nullptr, 0u, &required);
+        if (GetLastError() != ERROR_INSUFFICIENT_BUFFER ||
+            required < sizeof(SP_DRVINFO_DETAIL_DATA_W) ||
+            required > 1024u * 1024u) continue;
+
+        std::vector<std::uint8_t> detail_bytes(required, 0u);
+        auto* detail = reinterpret_cast<SP_DRVINFO_DETAIL_DATA_W*>(detail_bytes.data());
+        detail->cbSize = sizeof(SP_DRVINFO_DETAIL_DATA_W);
+        if (!SetupDiGetDriverInfoDetailW(set, &selected, &driver, detail,
+                required, nullptr)) continue;
+
+        std::wstring candidate_inf =
+            std::filesystem::path(detail->InfFileName).filename().wstring();
+        std::transform(candidate_inf.begin(), candidate_inf.end(), candidate_inf.begin(),
+            [](wchar_t value) { return static_cast<wchar_t>(std::towlower(value)); });
+        if (candidate_inf != expected_inf) continue;
+
+        BOOL need_reboot = FALSE;
+        if (!DiInstallDevice(nullptr, set, &selected, &driver, 0u, &need_reboot)) {
+            last_error = "Windows rejected the selected driver for this device (error " +
+                std::to_string(GetLastError()) + ").";
+            break;
+        }
+        installed = true;
+        result = {true,
+            need_reboot != FALSE
+                ? "The selected signed driver was installed. Windows requires a restart."
+                : "The selected signed driver was installed for this device.",
+            need_reboot != FALSE};
+        break;
+    }
+
+    SetupDiDestroyDriverInfoList(set, &selected, SPDIT_COMPATDRIVER);
+    SetupDiDestroyDeviceInfoList(set);
+    if (!installed) result.message = last_error +
+        " The INF was staged, but no device driver was forcibly selected or downgraded.";
+    return result;
+#else
+    (void)instance_id;
+    return {false, "Driver package installation is only available through the Windows SetupAPI adapter."};
+#endif
+}
+
+OperationResult rollback_driver_for_device(const std::string& instance_id,
+                                           bool operator_confirmed)
+{
+    if (instance_id.empty()) return {false, "A device instance ID is required."};
+    if (!operator_confirmed) return {false, "Driver rollback was not confirmed."};
+#ifdef _WIN32
+    if (!is_elevated_admin())
+        return {false, "Driver rollback requires an elevated administrator session."};
+    const std::wstring wanted_id = wide(instance_id);
+    if (wanted_id.empty()) return {false, "The device instance ID is not valid UTF-8."};
+    HDEVINFO set = SetupDiGetClassDevsW(nullptr, nullptr, nullptr,
+                                        DIGCF_PRESENT | DIGCF_ALLCLASSES);
+    if (set == INVALID_HANDLE_VALUE)
+        return {false, "Windows Device Manager enumeration failed."};
+
+    OperationResult result{false, "The selected safe-class device was not found."};
+    for (DWORD index = 0u; index < 4096u; ++index) {
+        SP_DEVINFO_DATA device{};
+        device.cbSize = sizeof(device);
+        if (!SetupDiEnumDeviceInfo(set, index, &device)) break;
+        std::vector<wchar_t> id(2048u, L'\0');
+        if (!SetupDiGetDeviceInstanceIdW(set, &device, id.data(),
+                static_cast<DWORD>(id.size()), nullptr)) continue;
+        if (wanted_id != id.data()) continue;
+        if (!safe_driver_class(device_property(set, device, SPDRP_CLASS),
+                               device_property(set, device, SPDRP_DEVICEDESC))) {
+            break;
+        }
+        BOOL need_reboot = FALSE;
+        if (DiRollbackDriver(set, &device, nullptr, ROLLBACK_FLAG_NO_UI,
+                             &need_reboot)) {
+            result = {true,
+                need_reboot != FALSE
+                    ? "Windows restored the previous driver. A restart is required."
+                    : "Windows restored the previous driver.",
+                need_reboot != FALSE};
+        } else {
+            const DWORD error = GetLastError();
+            result = {false, error == ERROR_NO_MORE_ITEMS
+                ? "Windows has no previous driver backup for this device."
+                : "Windows could not roll back the device driver (error " +
+                    std::to_string(error) + ")."};
+        }
+        break;
+    }
+    SetupDiDestroyDeviceInfoList(set);
+    return result;
+#else
+    return {false, "Driver rollback is only available through the Windows SetupAPI adapter."};
 #endif
 }
 
@@ -753,6 +1318,18 @@ OperationResult play_audio_test_tone(const std::string& endpoint_id, bool operat
 #endif
 }
 
+OperationResult route_audio_wav_to_endpoint(const std::string& endpoint_id,
+                                            const std::filesystem::path& wav_path,
+                                            bool operator_confirmed)
+{
+    if (endpoint_id.empty()) return {false, "Choose an audio output endpoint first."};
+    if (!operator_confirmed) return {false, "WAV audio routing was not confirmed."};
+    const ParsedWave wave = load_wave_file(wav_path);
+    if (!wave.succeeded) return {false, wave.error};
+    return route_audio_pcm_to_endpoint(endpoint_id, wave.sample_rate,
+                                       wave.channels, wave.samples, true);
+}
+
 bool onnx_runtime_available()
 {
 #ifdef DAK_HAS_ONNXRUNTIME
@@ -787,6 +1364,97 @@ std::string onnx_runtime_version()
 #else
     return {};
 #endif
+}
+
+namespace {
+
+std::string onnx_element_type_name(ONNXTensorElementDataType type)
+{
+    switch (type) {
+    case ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT: return "float32";
+    case ONNX_TENSOR_ELEMENT_DATA_TYPE_DOUBLE: return "float64";
+    case ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64: return "int64";
+    case ONNX_TENSOR_ELEMENT_DATA_TYPE_INT32: return "int32";
+    case ONNX_TENSOR_ELEMENT_DATA_TYPE_UINT8: return "uint8";
+    default: return "unsupported";
+    }
+}
+
+} // namespace
+
+ModelMetadata inspect_onnx_model(const std::filesystem::path& model_path)
+{
+    ModelMetadata result;
+#ifdef DAK_HAS_ONNXRUNTIME
+    result.runtime_available = true;
+    result.runtime_version = OrtGetApiBase()->GetVersionString();
+    if (model_path.empty()) {
+        result.error = "Choose an ONNX model first.";
+        return result;
+    }
+    std::error_code file_error;
+    if (std::filesystem::is_symlink(model_path, file_error) || file_error ||
+        !std::filesystem::is_regular_file(model_path, file_error) || file_error) {
+        result.error = "The model must be an existing regular non-symlink file.";
+        return result;
+    }
+    const auto model_bytes = std::filesystem::file_size(model_path, file_error);
+    if (file_error || model_bytes == 0u || model_bytes > 512ULL * 1024ULL * 1024ULL) {
+        result.error = "ONNX model file must be between 1 byte and 512 MiB.";
+        return result;
+    }
+    try {
+        Ort::Env environment(ORT_LOGGING_LEVEL_WARNING, "DAK.ModelInspection");
+        Ort::SessionOptions options;
+        options.SetExecutionMode(ExecutionMode::ORT_SEQUENTIAL);
+        options.SetIntraOpNumThreads(1);
+#ifdef _WIN32
+        Ort::Session session(environment, model_path.c_str(), options);
+#else
+        Ort::Session session(environment, model_path.string().c_str(), options);
+#endif
+        if (session.GetInputCount() > 32u || session.GetOutputCount() > 32u) {
+            result.error = "The ONNX model has more than 32 inputs or outputs.";
+            return result;
+        }
+        Ort::AllocatorWithDefaultOptions allocator;
+        for (std::size_t index = 0u; index < session.GetInputCount(); ++index) {
+            auto name = session.GetInputNameAllocated(index, allocator);
+            const auto info = session.GetInputTypeInfo(index).GetTensorTypeAndShapeInfo();
+            TensorDescriptor tensor;
+            tensor.name = name.get();
+            tensor.element_type = onnx_element_type_name(info.GetElementType());
+            tensor.shape = info.GetShape();
+            if (tensor.shape.size() > 16u) {
+                result.error = "The model input rank exceeds the 16-dimension safety limit.";
+                return result;
+            }
+            result.inputs.push_back(std::move(tensor));
+        }
+        for (std::size_t index = 0u; index < session.GetOutputCount(); ++index) {
+            auto name = session.GetOutputNameAllocated(index, allocator);
+            const auto info = session.GetOutputTypeInfo(index).GetTensorTypeAndShapeInfo();
+            TensorDescriptor tensor;
+            tensor.name = name.get();
+            tensor.element_type = onnx_element_type_name(info.GetElementType());
+            tensor.shape = info.GetShape();
+            if (tensor.shape.size() > 16u) {
+                result.error = "The model output rank exceeds the 16-dimension safety limit.";
+                return result;
+            }
+            result.outputs.push_back(std::move(tensor));
+        }
+        result.succeeded = true;
+    } catch (const Ort::Exception& error) {
+        result.error = error.what();
+    } catch (const std::exception& error) {
+        result.error = error.what();
+    }
+#else
+    (void)model_path;
+    result.error = "ONNX Runtime is not linked into this build. Configure DAK_ENABLE_ONNXRUNTIME=ON.";
+#endif
+    return result;
 }
 
 InferenceResult run_onnx_model(const std::filesystem::path& model_path,
@@ -914,7 +1582,7 @@ InferenceResult run_onnx_model(const std::filesystem::path& model_path,
                 return item.name == input_names_storage.back();
             });
             if (found == inputs.end()) { result.error = "Missing input tensor: " + input_names_storage.back(); return result; }
-            if (found->shape.empty() || found->values.empty()) { result.error = "Input shape and values must be non-empty: " + found->name; return result; }
+            if (found->values.empty()) { result.error = "Input shape and values must be non-empty: " + found->name; return result; }
             std::uint64_t element_count = 1;
             for (const auto dimension : found->shape) {
                 if (dimension <= 0 || static_cast<std::uint64_t>(dimension) > 1000000u ||

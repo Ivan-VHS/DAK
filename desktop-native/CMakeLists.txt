@@ -38,7 +38,7 @@ add_library(duckos-desktop-core STATIC
 target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core reaper-dabi64-host-abi)
 if(WIN32)
     target_link_libraries(duckos-desktop-core PUBLIC
-        setupapi cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
+        setupapi cfgmgr32 newdev advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
     )
 endif()
 
