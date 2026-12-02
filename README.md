@@ -1,95 +1,105 @@
-# DuckOS
+# DuckOS — Reaper Edition
 
-**DuckOS 0.1.0-rc.1** — первая собираемая поставка пользовательской оболочки, системных утилит и федерации приложений Ivan-VHS.
+A small, executable operating-environment foundation written in **Reaper** source files.
 
-DuckOS задуман как самостоятельная рабочая среда: тёмная стеклянная оболочка с быстрым поиском, окнами, доком, уведомлениями и панелью ресурсов. Визуальное направление собрано по двум предоставленным референсам: компактная продуктивная ОС с холодным сине-голубым свечением и отдельный спокойный HUD-помощник Duck.
+> **Honest scope:** this is a Reaper-hosted user-space OS foundation and simulator, not a bootable
+> bare-metal kernel. Process scheduling, memory accounting, virtual-path policy, storage quotas,
+> device inventory, service state, shell parsing and capability checks are executable Reaper code.
+> They do not replace OS syscalls, physical memory management, real process creation or hardware drivers.
 
-> **Честный статус релиза.** Это release candidate пользовательского слоя и набора CLI-инструментов, а не готовое ядро, загрузчик или установочный ISO. Shell открывается в браузере; системные команды работают в пользовательском пространстве Linux. Реальная телеметрия и привилегированные операции не подменяются демонстрационными данными.
+## Run it
 
-## Что уже входит
+Install the Reaper reference runtime, then launch DuckOS:
 
-- **DuckOS Shell** — адаптивный рабочий стол с окнами-приложениями, доком, палитрой команд, быстрыми настройками, уведомлениями, переключением темы и Reduce Motion.
-- **DuckOS Tools** — Python 3.10+ CLI без сторонних runtime-зависимостей. В наборе: монитор CPU/RAM/swap/interrupts, просмотр FD по PID, mmap benchmark с page faults, сравнение деревьев каталогов, безопасный дамп process environment, поиск дисковых hotspots, аудит mount flags, карта OOM scores, анализ IRQ, clock jitter, entropy gauge, snapshot системы, атомарная запись, поиск проблемных symlink, гистограмма возраста файлов и probe размера страницы.
-- **Federation** — Pytyliki, Reaper, OPlague и VentuSample подключаются как Git submodules. История, лицензия и собственная сборка каждого проекта остаются на месте.
-- **Release hygiene** — CI, тесты базовых операций, схема федерации, архитектурные и security-заметки.
+~~~sh
+git clone https://github.com/Ivan-VHS/Reaper.git
+python -m pip install -e ./Reaper
 
-## Быстрый запуск
-
-~~~bash
-git clone --recurse-submodules https://github.com/Ivan-VHS/DuckOS.git
+git clone -b reaper/duckos-kernel-foundation https://github.com/Ivan-VHS/DuckOS.git
 cd DuckOS
 
-python -m venv .venv
-# Linux/macOS:
-. .venv/bin/activate
-# Windows PowerShell:
-# .venv\Scripts\Activate.ps1
-
-python -m pip install -e ./tools
-duckos --help
+python -m reaper --check duckos.rpr
+python -m reaper duckos.rpr
+python -m reaper tests/smoke.rpr
+python -m unittest discover -s tests -v
 ~~~
 
-Открыть графическую оболочку без backend:
+The boot path writes a JSON report to var/boot-report.json.
 
-~~~bash
-python -m http.server 4173 --directory desktop
-~~~
+## Implemented Reaper modules
 
-Затем откройте http://127.0.0.1:4173. Статус CPU/GPU/RAM/SSD в браузерной демонстрации помечен как **demo**: оболочка не выдаёт синтетические графики за показания компьютера.
-
-Запуск тестов:
-
-~~~bash
-python -m unittest discover -s tools/tests -v
-~~~
-
-## Репозитории внутри DuckOS
-
-| Подмодуль | Роль в системе |
+| Module | Responsibilities |
 |---|---|
-| federation/Pytyliki | CPU, память, ограниченные измерения и процессорная диагностика |
-| federation/Reaper | язык Reaper, runtime, компиляторные и developer-инструменты |
-| federation/OPlague | read-only инвентаризация устройств и анализ метаданных драйверов |
-| federation/VentuSample | локальная генерация аудио и офлайн-DSP |
+| kernel/system.rpr | OS identity, version and boot metadata |
+| kernel/process.rpr | Process records, validation, state filtering, priority ordering and process-memory totals |
+| kernel/scheduler.rpr | Priority-ordered ready queue, round-robin rotation and tick-based time slices |
+| kernel/memory.rpr | Bounded memory-pool accounting, allocation/release checks and pressure levels |
+| kernel/storage.rpr | Volume capacity, block alignment, free-space and quota accounting |
+| kernel/security.rpr | Explicit capability checks, missing-grant reports and deny-by-default policy |
+| kernel/vfs.rpr | POSIX-style path validation, normalization, joining, extension and root-containment checks |
+| kernel/devices.rpr | Device inventory records, validation and online-device discovery |
+| kernel/monitor.rpr | CPU/memory/disk threshold classification and health snapshots |
+| kernel/services.rpr | Service lifecycle metadata and event-queue records |
+| kernel/shell.rpr | Bounded command-line tokenization and built-in command lookup |
+| kernel/clock.rpr | Caller-supplied tick validation and time-unit conversion |
+| kernel/catalog.rpr | Versioned function-catalogue contract |
 
-При обычном git clone подмодули не загружаются автоматически. Используйте --recurse-submodules или выполните git submodule update --init --recursive.
+The modules are Reaper source. Python is used only for the registry generator and automated
+catalogue checks. The Reaper runtime's host file API is used explicitly for the boot report.
 
-Подмодули не копируются в исходники DuckOS и не переписывают границы проектов. DuckOS отвечает за оболочку, запуск интеграций и собственные системные инструменты.
+## The 87,965-entry function registry
 
-## Команды
+The requested total is represented by a deterministic, paginated registry in tools/catalog.py.
+It scans exported Reaper functions and marks those entries **implemented**. All remaining records
+are explicitly labelled **reserved**; they are not empty function bodies and are not described as
+working OS functionality.
+
+~~~sh
+# Show the summary and first page
+python tools/catalog.py
+
+# Inspect the final ten reserved records
+python tools/catalog.py --offset 87955 --limit 10
+
+# Export a selected page as JSON
+python tools/catalog.py --offset 0 --limit 100 --json
+~~~
+
+The registry has exactly **87,965 records**. The implemented count is derived from the Reaper
+source files, so it increases automatically as new exported craft functions are added.
+
+## Validation
+
+GitHub Actions installs the Reaper reference runtime, syntax-checks both entry points, executes
+the boot path and Reaper smoke suite, and verifies catalogue size and pagination.
+
+~~~sh
+python -m reaper --check duckos.rpr
+python -m reaper --check tests/smoke.rpr
+python -m reaper duckos.rpr
+python -m reaper tests/smoke.rpr
+python -m unittest discover -s tests -v
+~~~
+
+## Next engineering stages
+
+1. Replace the current process and memory models with explicit host adapters behind the same Reaper interfaces.
+2. Add persistent filesystem metadata and a permission-aware VFS mount table.
+3. Add measured scheduler telemetry and priority inheritance.
+4. Add device-driver adapters only where the host platform exposes a real supported interface.
+5. Promote reserved catalogue slots to implemented functions only alongside source, tests and documented runtime boundaries.
+
+## Repository layout
 
 ~~~text
-duckos sysmon-pulse [--interval 1] [--once]
-duckos fd-watch PID [--kind all|file|socket|pipe] [--interval 1]
-duckos inotify-exec DIRECTORY [--pattern GLOB] -- COMMAND [ARGS...]
-duckos proc-env-dump PID
-duckos mount-audit
-duckos oom-score-map
-duckos irq-balance-check
-duckos clock-jitter [--samples 1000] [--period-ms 1]
-duckos entropy-gauge
-duckos sysinfo-snapshot [--output FILE]
-duckos page-size-probe
-duckos mmap-bench FILE [--size-mib N]
-duckos dir-tree-diff LEFT RIGHT [--json]
-duckos disk-hotspots DIRECTORY [--limit 20]
-duckos atomic-write FILE TEXT
-duckos symlink-loop-find DIRECTORY
-duckos file-age-hist DIRECTORY
+duckos.rpr             Reaper boot entry point
+kernel/                Reaper kernel and service modules
+tests/smoke.rpr        Executable Reaper contract checks
+tests/test_catalog.py  Registry tests
+tools/catalog.py       Deterministic 87,965-entry registry generator
+.github/workflows/     Reaper-aware CI
+var/                   Generated boot reports
 ~~~
 
-Некоторые команды читают Linux /proc, /sys и /proc/self/mountinfo; вне Linux они сообщат о неподдерживаемом источнике вместо выдуманных данных. Обычные команды работают без root. Для чтения чужого процесса ядро может потребовать дополнительных прав.
-
-## Принципы DuckOS
-
-1. **Сначала наблюдение.** Инвентаризация и диагностика по умолчанию read-only.
-2. **Никакой магии с правами.** DuckOS не включает root-режим автоматически и не запускает shell-команды через shell=True.
-3. **Понятные границы.** Демонстрационная оболочка, native backend, ядро и драйверы — разные уровни готовности.
-4. **Свой код — человеческий.** Небольшие функции, понятные имена, явная обработка ошибок, минимум абстракций ради абстракций.
-5. **Свои лицензии остаются своими.** Каждый federation submodule сохраняет исходный LICENSE; корневые файлы DuckOS лицензированы отдельно.
-
-## Текущее ограничение
-
-В этой версии ещё нет собственного kernel, bootloader, initramfs, Wayland compositor, package manager, драйверного ABI, аппаратного GPU-ускорения оболочки, sandbox для AI-агента или установочного образа. Они описаны как отдельные будущие подсистемы, а не заявлены как готовая функциональность.
-
-См. архитектуру, матрицу функций, безопасность и дорожную карту в каталоге docs.
+The initial implementation is original project code. No third-party operating-system or driver
+source has been copied into this repository.

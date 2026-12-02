@@ -1,37 +1,40 @@
-name: DuckOS CI
+name: DuckOS Reaper CI
 
 on:
   push:
-    branches: [main, "release/**"]
+    branches: [main, "reaper/**"]
   pull_request:
-  workflow_dispatch:
-
-permissions:
-  contents: read
+    branches: [main]
 
 jobs:
-  python:
+  reaper-runtime:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source and federation
+      - name: Check out DuckOS
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Install DuckOS tools
-        run: python -m pip install -e ./tools
-      - name: Compile Python sources
-        run: python -m compileall -q tools/src tools/tests
-      - name: Run tests
-        run: python -m unittest discover -s tools/tests -v
-      - name: Validate JSON manifests
-        run: python -c "import json,pathlib; [json.loads(p.read_text(encoding='utf-8')) for p in pathlib.Path('.').rglob('*.json') if '.git' not in p.parts]"
-  shell:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Check JavaScript syntax
-        run: node --check desktop/app.js
+          python-version: "3.11"
+
+      - name: Install the Reaper reference runtime
+        run: |
+          git clone --depth 1 https://github.com/Ivan-VHS/Reaper.git ../Reaper
+          python -m pip install -e ../Reaper
+
+      - name: Check Reaper modules
+        run: |
+          python -m reaper --check duckos.rpr
+          python -m reaper --check tests/smoke.rpr
+
+      - name: Run DuckOS boot path
+        run: python -m reaper duckos.rpr
+
+      - name: Run Reaper smoke contracts
+        run: python -m reaper tests/smoke.rpr
+
+      - name: Test function registry
+        run: |
+          python -m unittest discover -s tests -v
+          python tools/catalog.py --offset 87955 --limit 10
