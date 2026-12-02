@@ -10,8 +10,8 @@
 
 The image contains two distinct layers:
 
-1. The bootable DuckOS Stage 1 image: Limine handoff, Boot Info v1 validation, early physical-frame allocator and serial/framebuffer boot marker.
-2. The offline DuckOS package under /duckos/: complete DuckOS source, all four pinned project source trees and their licenses, Mora app catalogue and manifests, native launcher allowlist, documentation, compiled Linux x86_64 host tools and the native Qt desktop executable at release/bin/duckos-desktop.
+1. The bootable DuckOS Stage 1 firmware image: Limine handoff, Boot Info v1 validation, a bounded physical-frame allocator with allocate/release/reallocate smoke test, IDT CPU-exception diagnostics and serial/framebuffer boot marker.
+2. The offline ecosystem payload under /duckos/: the complete DuckOS source tree, Mora shell assets and local catalogue, documentation, manifests, schemas, licenses/notices, all four currently federated source repositories, tested Linux x86_64 host tools and a SHA-256 inventory.
 
 The native desktop is not a web page. It is compiled C++20 and Qt 6 Widgets. It creates real host OS windows and controls and does not embed a browser engine, WebView, HTML renderer or remote UI. The former Mora HTML/JavaScript shell remains as a prototype/reference surface and its Node.js checks are not evidence of native UI operation.
 
@@ -97,6 +97,6 @@ The image is content-sized. No empty padding is appended to target 4 GiB. Paddin
 
 The ISO boots the Stage 1 kernel through BIOS or UEFI in QEMU. After validating the firmware handoff, allocating and clearing an early 4 KiB frame, the kernel prints DUCKOS_BOOT_OK stage=1 and halts. It does not start the native desktop.
 
-The desktop executable currently runs as a normal host application on Linux or Windows. To make the desktop start after boot directly from DuckOS, the kernel still needs page tables and reusable memory management, exceptions/interrupts/timer, scheduler and context switching, userspace ELF loader, address spaces, syscalls and process model, filesystem and init/service manager, input/display services and a native compositor. This release does not claim those layers are finished.
+The ISO boots the Stage 1 kernel through BIOS or UEFI in QEMU. After validating the handoff, allocating and clearing a 4 KiB frame, releasing it and verifying that it can be reallocated at the same address, the kernel prints DUCKOS_BOOT_OK stage=1 and halts. The kernel does not start a browser, Mora, Reaper, the native workbenches or a service session. The Mora desktop is opened from the payload by the host operating system using a browser.
 
 No physical DuckOS hardware qualification, Secure Boot support, installer, disk partitioner, on-device driver manager, kernel-enforced sandbox, kernel graphics/audio stack or userspace process ABI is claimed by this preview.
