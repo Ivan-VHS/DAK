@@ -1,0 +1,134 @@
+# DAK software taxonomy v1.
+# Reaper reference policy: classification only, never native capability evidence.
+# Entry: [stable_type_id, architectural_layer_id, maturity_state].
+
+export craft taxonomy_layers() {
+    yield [
+        "boot-hardware-virtualization",
+        "kernel-and-system-services",
+        "toolchain-and-verification",
+        "shell-graphics-data-and-network",
+        "user-applications-and-games"
+    ]
+}
+
+export craft taxonomy_maturity_valid(state) {
+    yield kind(state) == "text" and (
+        state == "implemented" or state == "partial" or
+        state == "specified" or state == "external" or
+        state == "planned" or state == "prototype" or
+        state == "out-of-scope" or state == "target-scenario"
+    )
+}
+
+export craft taxonomy_descriptor_valid(entry) {
+    when kind(entry) != "list" or size(entry) != 3 {
+        yield false
+    }
+    when kind(entry[0]) != "text" or size(entry[0]) == 0 or size(entry[0]) > 64 {
+        yield false
+    }
+    when kind(entry[1]) != "text" or kind(entry[2]) != "text" {
+        yield false
+    }
+    when not taxonomy_maturity_valid(entry[2]) {
+        yield false
+    }
+
+    vary layer_found := false
+    each layer_id in taxonomy_layers() {
+        when entry[1] == layer_id {
+            change layer_found := true
+        }
+    }
+    yield layer_found
+}
+
+export craft taxonomy_catalogue() {
+    yield [
+        ["bootloader", "boot-hardware-virtualization", "partial"],
+        ["firmware", "boot-hardware-virtualization", "external"],
+        ["hypervisor", "boot-hardware-virtualization", "planned"],
+        ["runtime-vm", "boot-hardware-virtualization", "partial"],
+        ["operating-system", "kernel-and-system-services", "partial"],
+        ["kernel", "kernel-and-system-services", "partial"],
+        ["device-driver", "kernel-and-system-services", "specified"],
+        ["endpoint-security", "kernel-and-system-services", "specified"],
+        ["package-updater", "kernel-and-system-services", "specified"],
+        ["diagnostics-monitoring", "kernel-and-system-services", "partial"],
+        ["compiler", "toolchain-and-verification", "external"],
+        ["interpreter", "toolchain-and-verification", "partial"],
+        ["assembler-linker", "toolchain-and-verification", "external"],
+        ["build-system", "toolchain-and-verification", "implemented"],
+        ["debugger", "toolchain-and-verification", "external"],
+        ["profiler", "toolchain-and-verification", "planned"],
+        ["ide", "toolchain-and-verification", "external"],
+        ["version-control", "toolchain-and-verification", "implemented"],
+        ["shell", "shell-graphics-data-and-network", "prototype"],
+        ["window-manager-compositor", "shell-graphics-data-and-network", "planned"],
+        ["file-manager", "shell-graphics-data-and-network", "prototype"],
+        ["database-management-system", "shell-graphics-data-and-network", "external"],
+        ["web-application-server", "shell-graphics-data-and-network", "external"],
+        ["proxy-load-balancer", "shell-graphics-data-and-network", "external"],
+        ["network-monitor-analyzer", "shell-graphics-data-and-network", "planned"],
+        ["web-browser", "user-applications-and-games", "external"],
+        ["email-messenger", "user-applications-and-games", "out-of-scope"],
+        ["office-suite", "user-applications-and-games", "out-of-scope"],
+        ["graphics-3d-editor", "user-applications-and-games", "out-of-scope"],
+        ["audio-video-tools", "user-applications-and-games", "prototype"],
+        ["game-engine", "user-applications-and-games", "specified"],
+        ["video-game", "user-applications-and-games", "target-scenario"]
+    ]
+}
+
+export craft taxonomy_layer_count(entries, layer_id) {
+    when kind(entries) != "list" or kind(layer_id) != "text" {
+        yield -1
+    }
+    vary count := 0
+    each entry in entries {
+        when kind(entry) == "list" and size(entry) == 3 and entry[1] == layer_id {
+            change count := count + 1
+        }
+    }
+    yield count
+}
+
+export craft taxonomy_catalogue_valid(entries) {
+    when kind(entries) != "list" or size(entries) != 32 {
+        yield false
+    }
+
+    vary index := 0
+    loop while index < size(entries) {
+        when not taxonomy_descriptor_valid(entries[index]) {
+            yield false
+        }
+        vary previous := 0
+        loop while previous < index {
+            when entries[previous][0] == entries[index][0] {
+                yield false
+            }
+            change previous := previous + 1
+        }
+        change index := index + 1
+    }
+
+    yield taxonomy_layer_count(entries, "boot-hardware-virtualization") == 4 and
+        taxonomy_layer_count(entries, "kernel-and-system-services") == 6 and
+        taxonomy_layer_count(entries, "toolchain-and-verification") == 8 and
+        taxonomy_layer_count(entries, "shell-graphics-data-and-network") == 7 and
+        taxonomy_layer_count(entries, "user-applications-and-games") == 7
+}
+
+export craft taxonomy_find(entries, type_id) {
+    when kind(entries) != "list" or kind(type_id) != "text" {
+        yield ["invalid", "", ""]
+    }
+    each entry in entries {
+        when kind(entry) == "list" and size(entry) == 3 and entry[0] == type_id {
+            yield ["found", entry[1], entry[2]]
+        }
+    }
+    yield ["missing", "", ""]
+}
