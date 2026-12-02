@@ -1,5 +1,6 @@
 name: Ivan-VHS ecosystem release governance
 # Governance audits are read-only; stable manifests require main plus every evidence gate.
+# The audit artifact is the reviewable record for each candidate source snapshot.
 
 on:
   pull_request:
