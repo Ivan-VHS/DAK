@@ -18,7 +18,7 @@ The portfolio is a **federation of distinct product and research brands**, not o
 
 | Public-facing brand | Repository | Category and primary role | Naming boundary |
 |---|---|---|---|
-| **Duck** | DAK | Experimental x86_64 operating-system foundation and desktop architecture | DAK is the repository name; the OS brand is **Duck** / **Duck** |
+| **Duck** | DAK | Experimental x86_64 operating-system foundation and desktop architecture | DAK is the repository name; the operating-system brand is **Duck** |
 | **Reaper** | Reaper | Systems programming language and local developer toolchain | Use “Reaper programming language” when category clarity matters |
 | **Pytyliki** | Pytyliki | Native processor-systems workstation and bounded local diagnostics | Preserve the exact spelling **Pytyliki** |
 | **OPlague** | OPlague | Read-only device and driver-evidence workbench | Preserve **OPlague**; never imply driver installation or remediation |
