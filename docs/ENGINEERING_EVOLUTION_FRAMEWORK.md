@@ -154,6 +154,18 @@ A catalogue entry, mock screen, placeholder, generated example, design document 
 For repositories whose project-contract v1 schema accepts a narrower status set, keep planned and not_applicable items in the roadmap or implementation-status ledger. Do not force those states into the contract or widen an existing enum without an explicit schema migration.
  Never use “complete”, “absolute”, “all”, “maximum” or equivalent wording to imply capabilities beyond the explicitly declared scope. A product can be complete for its defined scope while clearly documenting future or excluded capabilities.
 
+### Repository completeness inventory states (RCS)
+
+Use these item-inventory labels independently of the capability lifecycle above:
+
+- **DONE** — the item meets every declared, evidence-backed acceptance criterion at the reviewed revision.
+- **PARTIAL** — a verified subset exists and the remaining criteria are named.
+- **STUB** — the artifact is a placeholder, scaffold, mock, reserved ID or design-only shell with no qualifying operational behavior.
+- **MISSING** — no qualifying artifact was found within the recorded repository/revision/search scope.
+- **DEPRECATED** — the item is retained for compatibility or replaced; state the successor and migration/removal policy.
+
+Every inventory entry carries a stable ID, owner, scope, state, acceptance criteria, evidence references, reviewer/date and next action. Report exclusions and unassessed areas explicitly. Do not map RCS labels onto `planned`, `partial`, `implemented` or `not_applicable`: those maturity values answer a different question. In particular, documentation or schema can be DONE while the described product capability remains specified or partial.
+
 ### Measurable acceptance gate
 
 A capability may be promoted to **implemented** only when its record points to:

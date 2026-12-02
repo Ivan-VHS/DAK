@@ -77,6 +77,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Project evolution ladder](PROJECT_EVOLUTION_LADDER.md) — cumulative evidence gates.
 - [Implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged native implementation.
 - [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md) — terminology, maturity states and evidence rules.
+- [Scientific corpus revision standard v1](SCIENTIFIC_CORPUS_REVISION_STANDARD_V1.md) — 20-stage NTSR/КНФ-20 audit, proof/evidence classification, semantic deduplication and controlled compaction.
 - [Engineering evolution framework](ENGINEERING_EVOLUTION_FRAMEWORK.md) — completeness and acceptance criteria.
 
 Describe behavior from source, build configuration, schemas, tests and CI. Mark future work as planned; never present a host prototype or a policy contract as native kernel enforcement.

@@ -46,9 +46,9 @@ Use these terms consistently:
 
 Use **capability** for atomic status claims. Avoid assigning one maturity value to a broad product area when its constituent capabilities have different maturity.
 
-## 3. Keep four status dimensions separate
+## 3. Keep status dimensions separate
 
-A bare word such as “status” is ambiguous. New documentation SHOULD name the dimension explicitly: `maturity_status`, `runtime_state`, `verification_status` or `integration_policy`.
+A bare word such as “status” is ambiguous. New documentation SHOULD name the dimension explicitly: `maturity_status`, `runtime_state`, `verification_status`, `integration_policy` or `inventory_state`.
 
 ### 3.1 Implementation maturity
 
@@ -128,6 +128,28 @@ Describe current availability separately: available, unavailable in this environ
 Some existing project-contract v1 files use a generic `status` property in more than one object type. Interpret it according to that object's schema and context; do not infer that every `status` field means capability maturity.
 
 This standard does not silently change existing manifest schemas or field meanings. Any schema migration MUST be versioned, validated by the repository's contract checks and documented with a compatibility path. New schemas SHOULD use explicit property names for each status dimension.
+
+### 3.6 Repository completeness inventory state (RCS)
+
+Use the following five values only for the state of an item in a repository-completeness inventory. This is a separate axis from capability maturity, runtime state, verification result and integration policy.
+
+| Inventory state | Meaning | Minimum acceptance evidence |
+|---|---|---|
+| `DONE` | The in-scope item exists and all item-specific acceptance criteria are satisfied. | Source or authoritative artifact, linked tests/checks, exact revision and reproducible evidence. |
+| `PARTIAL` | A real subset exists, but one or more declared criteria remain unmet. | Evidence for the working subset plus explicit gaps and next acceptance criteria. |
+| `STUB` | Only a placeholder, scaffold, reserved identifier, mock, design-only artifact or non-operational shell exists. | Exact placeholder location and the missing behavior; never imply that it works. |
+| `MISSING` | No qualifying artifact or implementation exists in the audited scope. | Inventory/search scope and the unmet requirement; absence claims must state the checked revision and scope. |
+| `DEPRECATED` | The item is retained only for compatibility or has been superseded and must not be extended for new work. | Deprecation reason, replacement, compatibility boundary and migration/removal policy. |
+
+Rules:
+
+- `DONE` is not automatically equal to capability maturity `implemented` or verification result `passed`; the axes answer different questions. A RCS item may be DONE because the required documentation, design or inventory itself is complete while the product capability remains only `specified`.
+- `PARTIAL` must name the unmet criteria; it must not be used as a vague synonym for uncertain.
+- `STUB` must not be promoted to `PARTIAL` or `DONE` merely because its identifier, schema or UI shell exists.
+- `MISSING` is a scoped finding, not a claim that no such capability exists anywhere. Record repository, branch/revision, directories and search method.
+- `DEPRECATED` requires a migration path and must not erase historical evidence.
+- Every RCS row MUST carry a stable item ID, owner, scope, status, evidence references, acceptance criteria, reviewer/date and next action or an explicit no-action rationale.
+- The audit summary MUST report counts by state and identify unassessed or excluded areas; do not silently omit them.
 
 ## 4. Evidence and claims
 
@@ -216,28 +238,16 @@ Before merging a documentation change, check:
 
 A documentation-only change does not change implementation maturity. A source change that changes behavior MUST trigger a review of the affected README, feature matrix, architecture page, user guide, schema and localized documentation.
 
-## 9. Plans and roadmaps
 
-A plan describes intended work, not current capability. A maintained engineering plan SHOULD state:
+## 9. Scientific corpus revision and semantic consolidation
 
-- its purpose, target outcome and non-goals;
-- the current source-backed baseline and known gaps;
-- atomic capabilities and their separate maturity values;
-- owning components, dependencies, interfaces and version constraints;
-- independent work packages and operations that must remain serialized;
-- compatibility, migration, security, privacy and resource constraints;
-- measurable acceptance criteria and the verification needed to satisfy them;
-- failure behavior, rollback or recovery;
-- affected documentation, schemas, examples and localized pages;
-- actual branch, pull-request, commit and CI state when delivery begins.
+Every repository MUST apply the [Scientific Corpus Revision Standard v1](SCIENTIFIC_CORPUS_REVISION_STANDARD_V1.md) to its complete inventoried scientific/theoretical corpus and to factual or measurable technical claims. This is the NTSR module of the КНФ-20 cascade. The twenty stages are distinct checks, not repeated copies of one generic review.
 
-A plan MUST distinguish parallelizable work from shared-state operations. Independent design and implementation may proceed concurrently only after interfaces and dependencies are stable. Shared schemas, registries, migrations, build configuration and release state MUST be changed in dependency order.
+The procedure requires provenance, epistemic classification, axiomatic and assumption audits, terminology/notation normalization, logical and proof checks, counterexample search, methodology/data/reproducibility review, computational-evidence boundaries, semantic deduplication and controlled compaction. Every reviewed item must retain its scope, evidence, uncertainty, limitations and source trace.
 
-Words such as "immediately", "all at once", "fully" or "automatically" MUST NOT be interpreted as permission to bypass review, compatibility, security, verification or recovery. Automation MUST be deterministic, idempotent, bounded, observable and least-privileged.
+A document may be shortened only when meaning and verifiability are preserved. Tests do not prove general mathematical claims; finite verification is limited to the enumerated domain; schemas establish structure, not implementation; simulations and models are not direct observations. Unique results, proofs, counterexamples, negative findings and caveats MUST NOT be removed as redundant.
 
-Plans MUST NOT use completion checkboxes, catalogue entries, mock-ups or accepted proposals as proof of implementation. The [Implementation Status](IMPLEMENTATION_STATUS.md) is the source-backed DuckOS snapshot; the [Markdown and Roadmap Execution Plan](MARKDOWN_AND_ROADMAP_EXECUTION_PLAN.md) is the repository-specific lifecycle for document inventory and coordinated plan maintenance.
-
-A completed plan item requires the stated acceptance criteria and evidence. A merged change, a passing test and a released capability are different events and MUST be recorded separately.
+The procedure is domain-sensitive: Kaskad applies mathematical proof discipline; other repositories apply the relevant parts to formal semantics, hardware, kernel, security, DSP, measurements, performance and compatibility claims. Every excluded or not-applicable area must be recorded. Full completion requires a reconciled inventory and a revision-specific evidence report; a sampled review MUST be labelled sampled.
 
 ---
 
