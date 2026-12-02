@@ -49,7 +49,7 @@
       "id": "ventusample",
       "repository": "Ivan-VHS/VentuSample",
       "path": "projects/ventusample",
-      "pinned_commit": "d2831b1481dcdee07cd1ab2c4e23055314a7bdfb",
+      "pinned_commit": "8363c33138027856ac6cac4821b471e990caeace",
       "license": "Apache-2.0",
       "license_file": "projects/ventusample/LICENSE",
       "runtime_boundary": "user-space-offline-by-default",
@@ -136,15 +136,11 @@
       "artifacts": [
         "projects/ventusample/schemas/ventusample.pack.v1.schema.json",
         "projects/ventusample/docs/REAPER_PACK_AUDIT.md",
+        "projects/reaper/docs/NEXUS_FEDERATION_PROFILE_V1.md",
         "projects/ventusample/docs/NEXUS_AUDIO_PROFILE_V1.md",
-        "projects/reaper/reaper/ventusample.py",
-        "projects/reaper/reaper/ventusample_pack.v1.schema.json",
-        "projects/reaper/reaper/runtime.py",
-        "projects/reaper/tests/test_ventusample_pack.py",
-        "projects/reaper/tests/test_gpu_telemetry.py",
-        "projects/reaper/docs/NEXUS_FEDERATION_PROFILE_V1.md"
+        "projects/ventusample/docs/NEXUS_SYSTEM_SERVICE_BOUNDARIES_V1.md"
       ],
-      "boundary": "Reaper reference runtime consumes only VentuSample pack-v1 metadata, validates the schema and safe WAV names, derives 22 normalized descriptors and performs deterministic comparisons with a canonical report digest. It never opens WAV assets, runs DSP or starts real-time audio. Pack v2 is not silently treated as v1."
+      "boundary": "The pinned VentuSample source now includes the pack manifest schema, Reaper pack audit and NEXUS audio/system-service profiles. The pinned Reaper checkout still has no actual pack-v1 consumer; the exchange remains metadata-only and specified-only. No generated audio, DSP execution or real-time device stream is claimed inside DuckOS."
     }
   ],
   "release_pipeline": {

@@ -90,7 +90,7 @@
       "url": "https://github.com/Ivan-VHS/VentuSample.git",
       "path": "projects/ventusample",
       "default_branch": "main",
-      "pinned_commit": "d2831b1481dcdee07cd1ab2c4e23055314a7bdfb",
+      "pinned_commit": "8363c33138027856ac6cac4821b471e990caeace",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "audio-and-dsp",
