@@ -22,14 +22,17 @@ A full-system ISO gate requires a native user session, persistent storage, Reape
 - [x] Reaper Beelzebul 66-rule repository scanner and defense-context TSV inspected as separate specialist inputs; neither is represented as DuckOS endpoint protection.
 - [ ] Re-verify the Java context-classifier source/test paths named in Reaper documentation before claiming that classifier is implemented or using it as a shipped DuckOS dependency.
 
-## Mora application architecture — 2026-11-25
+## Mora host-native shell — 2026-11-25
 
-- [x] Seven versioned architectural categories are registered for all 34 existing Mora applications and federated workbench panels.
-- [x] Mora category groups and filters are generated from local JSON manifests; unknown/mismatched registrations fail closed and the original static launcher remains a fallback.
-- [x] The v1 application/category schemas preserve each app's original product domain while defining one canonical architectural category.
-- [x] Reaper native-launch admission policy requires explicit category and app capability grants and rejects invalid manifests or unknown categories.
-- [ ] Native capability-token issuer/broker, process launcher and kernel enforcement remain unimplemented; privileged categories therefore have no native launch path in Stage 1. Browser panels are not native applications.
+- [x] Added a Qt 6 Widgets desktop executable as a host-native Mora surface; its windows are real top-level host windows, not HTML elements or WebView content.
+- [x] Reused `mora/apps.json` for built-in apps and ecosystem workbench discovery; the native launcher does not execute manifest command strings.
+- [x] Added local Poi draft persistence through `QSettings` and a user-selected, read-only folder listing in Abriganza.
+- [x] Added an explicitly visual-only VentuSample waveform panel that states audio playback and DSP integration are unavailable.
+- [x] Added a CMake target, headless native-window/navigation smoke test and dedicated Qt 6 CI workflow.
+- [ ] Obtain a passing Qt 6 build and smoke-test run before marking the host-native shell build gate verified.
+- [ ] Launch Mora inside a DuckOS user session after the process model, syscall ABI, filesystem, service supervisor, native input path and compositor exist.
 
+The Qt application is native to the host OS. It is not a kernel-owned DuckOS compositor, window manager, system service or process launcher. The bootable Stage 1 image still halts before a user session.
 ## Implemented in Reaper source
 
 - [x] Boot phase sequence validation and transition validation.

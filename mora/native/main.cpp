@@ -1,15 +1,9 @@
-// DAK native host desktop — authored and maintained by Ivan-VHS.
-// Qt windows are managed by the host OS; this is not the DAK kernel compositor.
 #include <QApplication>
 #include <QButtonGroup>
 #include <QCloseEvent>
 #include <QColor>
 #include <QComboBox>
 #include <QDateTime>
-#include <QFileInfo>
-#include <QMessageBox>
-#include <QProcess>
-#include <QStandardPaths>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -50,29 +44,29 @@
 #include <algorithm>
 #include <cmath>
 
-#ifndef DAK_DESKTOP_CATALOG_PATH
-#define DAK_DESKTOP_CATALOG_PATH "mora/apps.json"
+#ifndef DUCKOS_MORA_CATALOG_PATH
+#define DUCKOS_MORA_CATALOG_PATH "mora/apps.json"
 #endif
-#ifndef DAK_DESKTOP_THEME_PATH
-#define DAK_DESKTOP_THEME_PATH "mora/theme.json"
+#ifndef DUCKOS_MORA_THEME_PATH
+#define DUCKOS_MORA_THEME_PATH "mora/theme.json"
 #endif
 
 namespace {
 
-QColor kPage("#050505");
-QColor kSurface("#101010");
-QColor kRaised("#171717");
+QColor kPage("#080808");
+QColor kSurface("#151515");
+QColor kRaised("#242424");
 QColor kText("#FFFFFF");
 QColor kSecondary("#E5E5E5");
 QColor kMuted("#A6A6A6");
-QColor kBrand("#FFD700");
-QColor kBrandHover("#FFE6A3");
-QColor kBorder("#343434");
-QColor kSelection("#2B2200");
+QColor kBrand("#FFD400");
+QColor kBrandHover("#FFE45C");
+QColor kBorder("#3A3A3A");
+QColor kSelection("#3A3100");
 
 void loadThemeTokens()
 {
-    QFile file(QString::fromUtf8(DAK_DESKTOP_THEME_PATH));
+    QFile file(QString::fromUtf8(DUCKOS_MORA_THEME_PATH));
     if (!file.open(QIODevice::ReadOnly)) return;
 
     QJsonParseError error{};
@@ -101,16 +95,16 @@ void loadThemeTokens()
 QString applyThemeTokens(QString style)
 {
     const QList<QPair<QString, QString>> replacements{
-        {"#050505", "@@MORA_PAGE@@"},
-        {"#101010", "@@MORA_SURFACE@@"},
-        {"#171717", "@@MORA_RAISED@@"},
+        {"#080808", "@@MORA_PAGE@@"},
+        {"#151515", "@@MORA_SURFACE@@"},
+        {"#242424", "@@MORA_RAISED@@"},
         {"#FFFFFF", "@@MORA_TEXT@@"},
         {"#E5E5E5", "@@MORA_SECONDARY@@"},
         {"#A6A6A6", "@@MORA_MUTED@@"},
-        {"#FFD700", "@@MORA_BRAND@@"},
-        {"#FFE6A3", "@@MORA_BRAND_HOVER@@"},
-        {"#343434", "@@MORA_BORDER@@"},
-        {"#2B2200", "@@MORA_SELECTION@@"}
+        {"#FFD400", "@@MORA_BRAND@@"},
+        {"#FFE45C", "@@MORA_BRAND_HOVER@@"},
+        {"#3A3A3A", "@@MORA_BORDER@@"},
+        {"#3A3100", "@@MORA_SELECTION@@"}
     };
     for (const auto& replacement : replacements) {
         style.replace(replacement.first, replacement.second);
@@ -192,233 +186,6 @@ QString maturityText(const QString& maturity)
     if (maturity.contains("specified")) return "Спецификация";
     return "Локальная панель";
 }
-
-
-struct EcosystemLaunchPlan {
-    bool ready = false;
-    QString displayName;
-    QString program;
-    QStringList arguments;
-    QString workingDirectory;
-    QString explanation;
-};
-
-class EcosystemWorkbenchLauncher final {
-public:
-    static bool supports(const QString& id)
-    {
-        return id == "reaper-workbench"
-            || id == "pytyliki-workbench"
-            || id == "oplague-workbench"
-            || id == "ventusample-workbench";
-    }
-
-    static EcosystemLaunchPlan resolve(const QString& id)
-    {
-        EcosystemLaunchPlan plan;
-        if (!supports(id)) {
-            plan.explanation = "Этот элемент не является разрешённой рабочей станцией экосистемы.";
-            return plan;
-        }
-
-        const QString root = repositoryRoot();
-        if (root.isEmpty()) {
-            plan.explanation = "Корень DuckOS не найден. Откройте Mora из полного checkout DuckOS или из его распакованного релизного каталога.";
-            return plan;
-        }
-
-        if (id == "reaper-workbench") {
-            plan.displayName = "Reaper Studio";
-            const QString project = trustedDirectory(root, "projects/reaper");
-            if (project.isEmpty()
-                || trustedFile(root, "projects/reaper/pyproject.toml", false).isEmpty()
-                || trustedFile(root, "projects/reaper/reaper/__main__.py", false).isEmpty()) {
-                plan.explanation = "Исходник Reaper не найден в закреплённом каталоге projects/reaper.";
-                return plan;
-            }
-            QStringList prefix;
-            const QString interpreter = pythonInterpreter(prefix);
-            if (interpreter.isEmpty()) {
-                plan.explanation = "Python не найден в PATH. Upstream Reaper указывает Python 3.10–3.12; Mora не устанавливает интерпретатор и не проверяет его minor-версию.";
-                return plan;
-            }
-            plan.program = interpreter;
-            plan.arguments = prefix;
-            plan.arguments << "-m" << "reaper.desktop";
-            plan.workingDirectory = project;
-            plan.ready = true;
-            plan.explanation = "Reaper Studio найден. Запуск будет выполнен в отдельном пользовательском процессе хостовой ОС.";
-            return plan;
-        }
-
-        if (id == "oplague-workbench") {
-            plan.displayName = "OPlague";
-            const QString project = trustedDirectory(root, "projects/oplague");
-            const QString entry = trustedFile(root, "projects/oplague/oplague_app.py", false);
-            if (project.isEmpty() || entry.isEmpty()) {
-                plan.explanation = "Исходник OPlague не найден в закреплённом каталоге projects/oplague.";
-                return plan;
-            }
-            QStringList prefix;
-            const QString interpreter = pythonInterpreter(prefix);
-            if (interpreter.isEmpty()) {
-                plan.explanation = "Python или Tk не найдены. Upstream OPlague указывает Python 3.10–3.12; Mora не устанавливает зависимости и не проверяет minor-версию Python.";
-                return plan;
-            }
-            plan.program = interpreter;
-            plan.arguments = prefix;
-            plan.arguments << entry;
-            plan.workingDirectory = project;
-            plan.ready = true;
-            plan.explanation = "OPlague найден. Его операции остаются пользовательскими и read-only по отношению к устройствам и драйверам.";
-            return plan;
-        }
-
-        if (id == "pytyliki-workbench") {
-            plan.displayName = "Pytyliki";
-#if defined(Q_OS_WIN)
-            const QStringList candidates{
-                "release/bin/pytyliki-gui.exe",
-                "build/release/build/pytyliki/Release/pytyliki-gui.exe",
-                "build/release/build/pytyliki/pytyliki-gui.exe",
-                "projects/pytyliki/build/Release/pytyliki-gui.exe",
-                "projects/pytyliki/build/Debug/pytyliki-gui.exe",
-                "projects/pytyliki/build/pytyliki-gui.exe"
-            };
-            for (const QString& candidate : candidates) {
-                const QString executable = trustedFile(root, candidate, true);
-                if (executable.isEmpty()) continue;
-                plan.program = executable;
-                plan.workingDirectory = QFileInfo(executable).absolutePath();
-                plan.ready = true;
-                plan.explanation = "Нативная Win32-версия Pytyliki найдена. Сборка и запуск выполняются только по явному действию пользователя.";
-                return plan;
-            }
-            plan.explanation = "Исходник Pytyliki подключён, но pytyliki-gui.exe не найден. Нужна отдельная сборка Win32 GUI; CLI не выдаётся за графическое приложение.";
-#else
-            plan.explanation = "В текущем upstream Pytyliki графическая цель pytyliki-gui собирается только для Windows. C11 CLI доступен отдельно и не подменяет рабочее окно.";
-#endif
-            return plan;
-        }
-
-        if (id == "ventusample-workbench") {
-            plan.displayName = "VentuSample";
-            const QStringList candidates{
-                "release/bin/VentuSample",
-                "release/bin/VentuSample.exe",
-                "build/release/payload/duckos/release/bin/VentuSample",
-                "build/release/payload/duckos/release/bin/VentuSample.exe",
-                "build/release/build/ventusample/VentuSample",
-                "build/release/build/ventusample/VentuSample.exe",
-                "projects/ventusample/build/VentuSample",
-                "projects/ventusample/build/VentuSample.exe",
-                "projects/ventusample/build/Release/VentuSample.exe",
-                "projects/ventusample/build/Debug/VentuSample.exe"
-            };
-            for (const QString& candidate : candidates) {
-                const QString executable = trustedFile(root, candidate, true);
-                if (executable.isEmpty()) continue;
-                plan.program = executable;
-                plan.workingDirectory = QFileInfo(executable).absolutePath();
-                plan.ready = true;
-                plan.explanation = "Нативная сборка VentuSample найдена. Обработка остаётся offline-first; доступ к аудиоустройствам этой кнопкой не предоставляется.";
-                return plan;
-            }
-            plan.explanation = "Исходник VentuSample подключён, но готовый Qt 6 executable не найден. Mora не запускает сборку автоматически.";
-            return plan;
-        }
-
-        return plan;
-    }
-
-    static bool start(const EcosystemLaunchPlan& plan, qint64* processId, QString* error)
-    {
-        if (!plan.ready || plan.program.isEmpty()) {
-            if (error) *error = plan.explanation;
-            return false;
-        }
-        if (!QFileInfo(plan.program).isExecutable()) {
-            if (error) *error = "Исполняемый файл больше недоступен или не имеет права на запуск. Обновите статус рабочей станции.";
-            return false;
-        }
-        if (!QProcess::startDetached(plan.program, plan.arguments, plan.workingDirectory, processId)) {
-            if (error) *error = "Хостовая ОС не смогла создать отдельный процесс приложения.";
-            return false;
-        }
-        return true;
-    }
-
-private:
-    static QString repositoryRoot()
-    {
-        const QStringList seeds{
-            QCoreApplication::applicationDirPath(),
-            QDir::currentPath()
-        };
-        for (const QString& seed : seeds) {
-            QDir directory(seed);
-            if (!directory.exists()) continue;
-            for (int depth = 0; depth < 10; ++depth) {
-                const QString manifest = directory.filePath("federation/repositories.v1.json");
-                const QString modules = directory.filePath(".gitmodules");
-                if (QFileInfo(manifest).isFile() && QFileInfo(modules).isFile()) {
-                    return directory.canonicalPath();
-                }
-                if (!directory.cdUp()) break;
-            }
-        }
-        return {};
-    }
-
-    static bool isBelowRoot(const QString& root, const QString& candidate)
-    {
-        const QString canonicalRoot = QDir::cleanPath(QFileInfo(root).canonicalFilePath());
-        const QString canonicalCandidate = QDir::cleanPath(QFileInfo(candidate).canonicalFilePath());
-        if (canonicalRoot.isEmpty() || canonicalCandidate.isEmpty()) return false;
-
-        QString prefix = canonicalRoot;
-        if (!prefix.endsWith(QDir::separator())) prefix += QDir::separator();
-#if defined(Q_OS_WIN)
-        return canonicalCandidate.startsWith(prefix, Qt::CaseInsensitive);
-#else
-        return canonicalCandidate.startsWith(prefix, Qt::CaseSensitive);
-#endif
-    }
-
-    static QString trustedDirectory(const QString& root, const QString& relative)
-    {
-        const QFileInfo info(QDir(root).filePath(relative));
-        if (!info.isDir() || info.isSymLink()) return {};
-        const QString canonical = info.canonicalFilePath();
-        return isBelowRoot(root, canonical) ? canonical : QString{};
-    }
-
-    static QString trustedFile(const QString& root, const QString& relative, bool executable)
-    {
-        const QFileInfo info(QDir(root).filePath(relative));
-        if (!info.isFile() || info.isSymLink()) return {};
-        const QString canonical = info.canonicalFilePath();
-        if (!isBelowRoot(root, canonical)) return {};
-        if (executable && !QFileInfo(canonical).isExecutable()) return {};
-        return canonical;
-    }
-
-    static QString pythonInterpreter(QStringList& prefix)
-    {
-        QString interpreter = QStandardPaths::findExecutable("python3");
-        if (!interpreter.isEmpty()) return interpreter;
-        interpreter = QStandardPaths::findExecutable("python");
-        if (!interpreter.isEmpty()) return interpreter;
-#if defined(Q_OS_WIN)
-        interpreter = QStandardPaths::findExecutable("py");
-        if (!interpreter.isEmpty()) {
-            prefix << "-3";
-            return interpreter;
-        }
-#endif
-        return {};
-    }
-};
 
 QLabel* label(const QString& text, const QString& role = "body")
 {
@@ -530,21 +297,20 @@ public:
     {
         setWindowFlag(Qt::Window, true);
         setAttribute(Qt::WA_DeleteOnClose, true);
-        setProperty("dakAppId", app_.id);
-        setWindowTitle(app_.name + " — DAK Desktop");
+        setProperty("moraAppId", app_.id);
+        setWindowTitle(app_.name + " — Mora");
         setMinimumSize(480, 340);
         resize(720, 470);
         setStyleSheet(applyThemeTokens(QString::fromUtf8(R"(
-            QMainWindow { background: #050505; color: #FFFFFF; }
+            QMainWindow { background: #080808; color: #FFFFFF; }
             QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; }
-            QFrame#panel { background: #101010; border: 1px solid #343434; border-radius: 16px; }
+            QFrame#panel { background: #151515; border: 1px solid #3A3A3A; border-radius: 16px; }
             QLabel[role="muted"] { color: #A6A6A6; }
-            QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
-            QPushButton { color: #FFFFFF; background: #171717; border: 1px solid #343434; border-radius: 10px; padding: 9px 14px; }
-            QPushButton:hover { border-color: #FFD700; background: #2B281A; }
-            QPushButton:focus { border: 2px solid #FFE6A3; }
-            QPlainTextEdit, QTreeWidget { background: #101010; color: #FFFFFF; border: 1px solid #343434; border-radius: 10px; padding: 8px; selection-background-color: #2B2200; }
-            QHeaderView::section { background: #171717; color: #FFD700; border: 0; padding: 7px; }
+            QLabel[role="eyebrow"] { color: #FFD400; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
+            QPushButton { color: #FFFFFF; background: #242424; border: 1px solid #3A3A3A; border-radius: 10px; padding: 9px 14px; }
+            QPushButton:hover { border-color: #FFD400; background: #2B281A; }
+            QPlainTextEdit, QTreeWidget { background: #101010; color: #FFFFFF; border: 1px solid #3A3A3A; border-radius: 10px; padding: 8px; selection-background-color: #3A3100; }
+            QHeaderView::section { background: #242424; color: #FFD400; border: 0; padding: 7px; }
         )")));
         buildContent();
     }
@@ -586,12 +352,12 @@ private:
         auto* editor = new QPlainTextEdit;
         editor->setObjectName("poi-note-editor");
         editor->setPlaceholderText("Запишите мысль, идею или короткую заметку…");
-        QSettings settings("Ivan-VHS", "DAK Desktop");
+        QSettings settings("DuckOS", "Mora");
         editor->setPlainText(settings.value("notes/poi").toString());
         layout->addWidget(editor, 1);
 
         auto* footer = new QHBoxLayout;
-        auto* state = label("Хранится локально в настройках DAK", "muted");
+        auto* state = label("Хранится локально в настройках Mora", "muted");
         auto* save = actionButton("Сохранить заметку");
         footer->addWidget(state, 1);
         footer->addWidget(save);
@@ -604,14 +370,14 @@ private:
             timer->start(450);
         });
         QObject::connect(timer, &QTimer::timeout, editor, [editor, state]() {
-            QSettings local("Ivan-VHS", "DAK Desktop");
+            QSettings local("DuckOS", "Mora");
             local.setValue("notes/poi", editor->toPlainText());
             local.sync();
             state->setText("Сохранено локально");
         });
         QObject::connect(save, &QPushButton::clicked, editor, [timer, editor, state]() {
             timer->stop();
-            QSettings local("Ivan-VHS", "DAK Desktop");
+            QSettings local("DuckOS", "Mora");
             local.setValue("notes/poi", editor->toPlainText());
             local.sync();
             state->setText("Сохранено локально");
@@ -622,7 +388,7 @@ private:
     {
         auto* description = label(
             "Выберите папку, чтобы просмотреть имена и метаданные файлов. "
-            "DAK не открывает и не запускает выбранные элементы.", "muted");
+            "Mora не открывает и не запускает выбранные элементы.", "muted");
         layout->addWidget(description);
 
         auto* tree = new QTreeWidget;
@@ -688,94 +454,13 @@ private:
         layout->addStretch(1);
     }
 
-    void buildWorkbenchPanel(QVBoxLayout* layout)
-    {
-        QString description;
-        if (app_.id == "reaper-workbench") {
-            description = "Язык, компилятор и Reaper Studio. Инструмент запускается в пользовательском пространстве и не получает привилегии ядра, драйверов или администратора.";
-        } else if (app_.id == "pytyliki-workbench") {
-            description = "Системная диагностика и профиль CPU. Аппаратная информация используется только для чтения; изменение частот, напряжения и прошивки не выполняется.";
-        } else if (app_.id == "oplague-workbench") {
-            description = "Проверка устройств, пакетов и драйверов. Анализ read-only: эта интеграция не устанавливает, не включает и не обновляет драйверы.";
-        } else {
-            description = "Генерация семплов и offline DSP. Эта кнопка не включает real-time audio, аудиодрайверы или доступ к аппаратным устройствам.";
-        }
-
-        auto* summary = panel();
-        auto* summaryLayout = new QVBoxLayout(summary);
-        summaryLayout->setContentsMargins(18, 16, 18, 16);
-        summaryLayout->setSpacing(9);
-        summaryLayout->addWidget(label("РАБОЧАЯ СТАНЦИЯ ЭКОСИСТЕМЫ", "eyebrow"));
-        summaryLayout->addWidget(label(description));
-        summaryLayout->addWidget(label(
-            "Запускается отдельное приложение хостовой ОС из доверенного каталога DuckOS. "
-            "Это не запуск процесса внутри ядра DuckOS и не выдача системных разрешений.",
-            "muted"));
-        layout->addWidget(summary);
-
-        auto* status = label({}, "muted");
-        status->setWordWrap(true);
-        layout->addWidget(status);
-
-        auto* controls = new QHBoxLayout;
-        auto* launch = actionButton("Запустить приложение");
-        auto* refresh = actionButton("Проверить доступность");
-        controls->addWidget(launch);
-        controls->addWidget(refresh);
-        controls->addStretch(1);
-        layout->addLayout(controls);
-
-        const QString id = app_.id;
-        auto refreshStatus = [id, status, launch]() {
-            const EcosystemLaunchPlan plan = EcosystemWorkbenchLauncher::resolve(id);
-            status->setText(plan.explanation);
-            launch->setEnabled(plan.ready);
-            launch->setToolTip(plan.ready ? plan.program : plan.explanation);
-        };
-        refreshStatus();
-        QObject::connect(refresh, &QPushButton::clicked, this, refreshStatus);
-        QObject::connect(launch, &QPushButton::clicked, this, [this, id, status, refreshStatus]() {
-            const EcosystemLaunchPlan plan = EcosystemWorkbenchLauncher::resolve(id);
-            if (!plan.ready) {
-                status->setText(plan.explanation);
-                refreshStatus();
-                return;
-            }
-            const auto answer = QMessageBox::question(
-                this,
-                "Запуск " + plan.displayName,
-                "Открыть " + plan.displayName + " отдельным процессом хостовой ОС?\n\n"
-                "Программа запускается из проверенного каталога DuckOS. "
-                "Она не становится процессом ядра DuckOS и не получает дополнительных привилегий.",
-                QMessageBox::Yes | QMessageBox::No,
-                QMessageBox::No);
-            if (answer != QMessageBox::Yes) return;
-
-            qint64 processId = 0;
-            QString error;
-            if (EcosystemWorkbenchLauncher::start(plan, &processId, &error)) {
-                status->setText(processId > 0
-                    ? QString("Приложение запущено в хостовой ОС. PID: %1.").arg(processId)
-                    : "Приложение передано хостовой ОС для запуска.");
-            } else {
-                status->setText(error);
-                refreshStatus();
-            }
-        });
-        layout->addStretch(1);
-    }
-
     void buildCataloguePanel(QVBoxLayout* layout)
     {
-        if (EcosystemWorkbenchLauncher::supports(app_.id)) {
-            buildWorkbenchPanel(layout);
-            return;
-        }
         auto* info = panel();
         auto* infoLayout = new QVBoxLayout(info);
         infoLayout->setContentsMargins(18, 16, 18, 16);
         infoLayout->setSpacing(8);
-        infoLayout->addWidget(label("Нативное окно DAK", "eyebrow"));
+        infoLayout->addWidget(label("Нативное окно Mora", "eyebrow"));
         infoLayout->addWidget(label(
             "Это отдельное окно приложения хостовой ОС. Оно не встроено "
             "в HTML, WebView или браузерный контейнер."));
@@ -788,18 +473,18 @@ private:
     }
 };
 
-class DAKDesktopWindow final : public QMainWindow {
+class MoraWindow final : public QMainWindow {
 public:
-    explicit DAKDesktopWindow(QWidget* parent = nullptr)
+    explicit MoraWindow(QWidget* parent = nullptr)
         : QMainWindow(parent)
     {
-        setWindowTitle("DAK Desktop");
+        setWindowTitle("Mora — DuckOS");
         setMinimumSize(1120, 720);
         resize(1440, 900);
         loadCatalogue();
         buildInterface();
 
-        QSettings settings("Ivan-VHS", "DAK Desktop");
+        QSettings settings("DuckOS", "Mora");
         const QByteArray geometry = settings.value("shell/geometry").toByteArray();
         if (!geometry.isEmpty()) restoreGeometry(geometry);
 
@@ -809,9 +494,9 @@ public:
         updateClock();
     }
 
-    ~DAKDesktopWindow() override
+    ~MoraWindow() override
     {
-        QSettings settings("Ivan-VHS", "DAK Desktop");
+        QSettings settings("DuckOS", "Mora");
         settings.setValue("shell/geometry", saveGeometry());
         settings.sync();
     }
@@ -825,18 +510,6 @@ public:
         if (!pageStack_ || !homePage_ || !appsPage_ || !workspacePage_) {
             return fail("A required desktop page was not created.");
         }
-        const QStringList workbenches{
-            "reaper-workbench", "pytyliki-workbench",
-            "oplague-workbench", "ventusample-workbench"
-        };
-        for (const QString& id : workbenches) {
-            if (!EcosystemWorkbenchLauncher::supports(id)) {
-                return fail("An ecosystem workbench is missing from the native launch allowlist.");
-            }
-        }
-        if (EcosystemWorkbenchLauncher::supports("untrusted-command")) {
-            return fail("The ecosystem launch allowlist accepts an unknown identifier.");
-        }
         auto* appsButton = findChild<QPushButton*>("nav-apps");
         if (!appsButton) return fail("The native app navigation control is missing.");
         appsButton->click();
@@ -847,13 +520,13 @@ public:
         QApplication::processEvents();
         int nativeWindows = 0;
         for (QWidget* widget : QApplication::topLevelWidgets()) {
-            if (widget->property("dakAppId").isValid()) ++nativeWindows;
+            if (widget->property("moraAppId").isValid()) ++nativeWindows;
         }
         if (nativeWindows < 3) {
             return fail("The three-window workspace did not create three native top-level windows.");
         }
         for (QWidget* widget : QApplication::topLevelWidgets()) {
-            if (widget->property("dakAppId").isValid()) widget->close();
+            if (widget->property("moraAppId").isValid()) widget->close();
         }
         return true;
     }
@@ -883,7 +556,7 @@ private:
 
     void loadCatalogue()
     {
-        QFile file(QString::fromUtf8(DAK_DESKTOP_CATALOG_PATH));
+        QFile file(QString::fromUtf8(DUCKOS_MORA_CATALOG_PATH));
         if (!file.open(QIODevice::ReadOnly)) return;
         QJsonParseError error{};
         const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
@@ -924,20 +597,19 @@ private:
         setStyleSheet(applyThemeTokens(QString::fromUtf8(R"(
             QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; }
             QLabel[role="muted"] { color: #A6A6A6; }
-            QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
+            QLabel[role="eyebrow"] { color: #FFD400; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
             QLabel[role="title"] { color: #FFFFFF; font-size: 25pt; font-weight: 650; }
             QLabel[role="subtitle"] { color: #E5E5E5; }
-            QFrame#panel { background: rgba(21,21,21,238); border: 1px solid #343434; border-radius: 16px; }
-            QFrame#softPanel { background: rgba(36,36,36,218); border: 1px solid #343434; border-radius: 14px; }
-            QPushButton { color: #FFFFFF; background: #101010; border: 1px solid #343434; border-radius: 10px; padding: 9px 12px; text-align: left; }
-            QPushButton:hover { border-color: #FFD700; background: #222016; }
-            QPushButton:focus { border: 2px solid #FFE6A3; }
-            QPushButton:checked { color: #050505; background: #FFD700; border-color: #FFD700; }
+            QFrame#panel { background: rgba(21,21,21,238); border: 1px solid #3A3A3A; border-radius: 16px; }
+            QFrame#softPanel { background: rgba(36,36,36,218); border: 1px solid #3A3A3A; border-radius: 14px; }
+            QPushButton { color: #FFFFFF; background: #151515; border: 1px solid #3A3A3A; border-radius: 10px; padding: 9px 12px; text-align: left; }
+            QPushButton:hover { border-color: #FFD400; background: #222016; }
+            QPushButton:checked { color: #080808; background: #FFD400; border-color: #FFD400; }
             QPushButton:disabled { color: #777777; background: #171717; border-color: #303030; }
             QPushButton#appTile { background: rgba(21,21,21,235); border-radius: 14px; min-height: 78px; }
-            QPushButton#appTile:hover { background: #242118; border-color: #FFD700; }
-            QLineEdit, QComboBox { color: #FFFFFF; background: #101010; border: 1px solid #343434; border-radius: 10px; padding: 9px 12px; min-height: 24px; }
-            QLineEdit:focus, QComboBox:focus { border: 2px solid #FFE6A3; }
+            QPushButton#appTile:hover { background: #242118; border-color: #FFD400; }
+            QLineEdit, QComboBox { color: #FFFFFF; background: #151515; border: 1px solid #3A3A3A; border-radius: 10px; padding: 9px 12px; min-height: 24px; }
+            QLineEdit:focus, QComboBox:focus { border: 2px solid #FFE45C; }
             QScrollArea { border: 0; background: transparent; }
         )")));
 
@@ -954,7 +626,7 @@ private:
         bodyLayout->addWidget(buildNavigationRail());
 
         pageStack_ = new QStackedWidget;
-        pageStack_->setObjectName("dak-page-stack");
+        pageStack_->setObjectName("mora-page-stack");
         homePage_ = buildHomePage();
         appsPage_ = buildAppsPage();
         workspacePage_ = buildWorkspacePage();
@@ -987,7 +659,7 @@ private:
         layout->setContentsMargins(22, 4, 22, 4);
         layout->setSpacing(16);
 
-        auto* brand = label("DAK", "eyebrow");
+        auto* brand = label("mora", "eyebrow");
         QFont brandFont = brand->font();
         brandFont.setPointSize(15);
         brandFont.setWeight(QFont::Bold);
@@ -995,11 +667,11 @@ private:
         layout->addWidget(brand);
         layout->addWidget(label("Рабочее пространство", "muted"));
         layout->addStretch(1);
-        layout->addWidget(label("DAK", "muted"));
+        layout->addWidget(label("DuckOS", "muted"));
 
         globalSearch_ = new QLineEdit;
         globalSearch_->setObjectName("global-search");
-        globalSearch_->setPlaceholderText("Найти в DAK   Ctrl+K");
+        globalSearch_->setPlaceholderText("Найти в Mora   Ctrl+K");
         globalSearch_->setMaximumWidth(270);
         globalSearch_->setClearButtonEnabled(true);
         layout->addWidget(globalSearch_);
@@ -1048,15 +720,15 @@ private:
         layout->addStretch(1);
 
         auto* settings = new QPushButton("⚙");
-        settings->setAccessibleName("Настройки DAK");
-        settings->setToolTip("Настройки DAK");
+        settings->setAccessibleName("Настройки Mora");
+        settings->setToolTip("Настройки Mora");
         settings->setFixedSize(48, 48);
         layout->addWidget(settings);
         QObject::connect(settings, &QPushButton::clicked, this, [this]() { openAppWindow("workspace"); });
 
         auto* power = new QPushButton("⏻");
-        power->setAccessibleName("Закрыть DAK");
-        power->setToolTip("Закрыть DAK");
+        power->setAccessibleName("Закрыть Mora");
+        power->setToolTip("Закрыть Mora");
         power->setFixedSize(48, 48);
         layout->addWidget(power);
         QObject::connect(power, &QPushButton::clicked, this, &QWidget::close);
@@ -1081,7 +753,7 @@ private:
         };
         for (const auto& item : items) {
             auto* button = new QPushButton(item.first);
-            button->setFixedSize(44, 44);
+            button->setFixedSize(42, 40);
             button->setToolTip(item.second);
             QFont font = button->font();
             font.setPointSize(15);
@@ -1141,7 +813,7 @@ private:
         recentHeader->addWidget(label("Локально", "muted"));
         recentLayout->addLayout(recentHeader);
         recentLayout->addWidget(label(
-            "Здесь появятся документы и проекты, которые вы откроете в нативных приложениях DAK.",
+            "Здесь появятся документы и проекты, которые вы откроете в нативных приложениях Mora.",
             "muted"));
         recentLayout->addStretch(1);
         mainColumn->addWidget(recent, 1);
@@ -1153,11 +825,11 @@ private:
         auto* sessionLayout = new QVBoxLayout(session);
         sessionLayout->setContentsMargins(16, 14, 16, 16);
         sessionLayout->addWidget(label("СЕССИЯ", "eyebrow"));
-        sessionLayout->addWidget(label("Нативная DAK", "heading"));
+        sessionLayout->addWidget(label("Нативная Mora", "heading"));
         sessionLayout->addWidget(label("Работает как отдельное приложение хостовой ОС.", "muted"));
         sessionLayout->addWidget(label("Окна ОС", "muted"));
         sessionLayout->addWidget(label("Включены", "body"));
-        sessionLayout->addWidget(label("Службы ядра DAK", "muted"));
+        sessionLayout->addWidget(label("Службы ядра DuckOS", "muted"));
         sessionLayout->addWidget(label("Пока не подключены", "body"));
         side->addWidget(session);
 
@@ -1348,7 +1020,7 @@ private:
 
         auto* window = new AppWindow(app, this);
         windows_.insert(id, window);
-        // QPointer tracks window lifetime without a callback into DAKDesktopWindow during base-class teardown.
+        // QPointer tracks window lifetime without a callback into MoraWindow during base-class teardown.
 
         const QRect available = QApplication::primaryScreen()
             ? QApplication::primaryScreen()->availableGeometry() : QRect(0, 0, 1440, 900);
@@ -1382,18 +1054,18 @@ int main(int argc, char* argv[])
 {
     QApplication application(argc, argv);
     loadThemeTokens();
-    QApplication::setApplicationName("DAK Desktop");
-    QApplication::setOrganizationName("Ivan-VHS");
+    QApplication::setApplicationName("Mora");
+    QApplication::setOrganizationName("DuckOS");
 
     const bool selfTest = application.arguments().contains("--self-test");
-    DAKDesktopWindow window;
+    MoraWindow window;
     if (selfTest) {
         QString failure;
         if (!window.runSelfTest(&failure)) {
-            qCritical("DAK native desktop smoke test failed: %s", qPrintable(failure));
+            qCritical("Mora native smoke test failed: %s", qPrintable(failure));
             return 1;
         }
-        qInfo("DAK native desktop smoke test passed.");
+        qInfo("Mora native smoke test passed.");
         return 0;
     }
 

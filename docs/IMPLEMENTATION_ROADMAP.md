@@ -1,14 +1,14 @@
 # DuckOS native implementation roadmap
 
 **Reviewed:** 2026-11-25  
-**Product:** DuckOS operating-system foundation; Mora is the desktop/browser shell.  
+**Product:** DuckOS operating-system foundation; Mora has a browser reference preview and a host-native Qt 6 Widgets desktop application.  
 **Source of truth:** native source, Reaper contracts, tests, CMake targets, CI and the versioned system-capability profile.
 
 ## Product maturity contract
 
 DuckOS currently combines three distinct surfaces. They must never be conflated:
 
-1. **Mora browser shell:** application discovery, local preferences, local tools and UI workflows. Browser code cannot enforce kernel privileges or control host devices.
+1. **Mora host surfaces:** a Qt 6 Widgets host-native application plus a retained browser reference preview. The native app uses host OS top-level windows but cannot enforce DuckOS kernel privileges or start DuckOS processes.
 2. **Reaper reference contracts:** executable policy models for boot sequencing, memory arithmetic, scheduling decisions, IPC admission, capabilities, service restart and telemetry classification. Passing these tests proves policy behavior on the Reaper reference runtime only.
 3. **Native foundation:** a host-buildable C11 boot-handoff validation library plus an experimental x86_64 freestanding Stage 1 kernel and reproducible Limine BIOS/UEFI ISO pipeline. The Stage 1 target is not yet a process runtime, scheduler, driver stack or bootable desktop OS.
 
@@ -33,7 +33,7 @@ DuckOS consumes the canonical seven-category taxonomy owned by Reaper: `kernel-r
 | Boot handoff | Versioned Boot Info v1, Limine BIOS/UEFI handoff and native kernel entry | Limine is a pinned third-party bootloader; no in-house UEFI loader or Secure Boot policy |
 | Validation and early memory | Boot Info and memory-map validation; monotonic 4 KiB allocator over validated USABLE regions, allocating and clearing one HHDM-mapped frame | No free/reclaim, page tables, heap or virtual-memory manager |
 | Reaper contracts | Boot phases, resource budgets, scheduling/IPC policies, capabilities and service restart decisions | Reference-runtime policy, not kernel enforcement |
-| Mora | Browser desktop shell, app catalogue, local preferences and local UI tools | Not a native compositor or privileged shell |
+| Mora | Qt 6 Widgets host-native shell, local app catalogue, native host windows and a retained browser reference preview | Not yet a kernel-launched DuckOS desktop or privileged shell |
 | Release tooling | Deterministic component archive, SHA-256 inventory, optional Ed25519 manifest signature, non-destructive deployment planning and an experimental x86_64 Stage 1 ISO pipeline | No disk installer, production image, verified boot chain or supported hardware matrix |
 
 ## Native implementation sequence
@@ -134,17 +134,17 @@ DuckOS consumes the canonical seven-category taxonomy owned by Reaper: `kernel-r
 
 ### D8 — Native desktop, input, graphics and audio
 
-**Status: Partial — native host desktop delivered; DuckOS kernel desktop session remains planned.**
+**Status: Planned for the DuckOS kernel session. A separate host-native Qt 6 Widgets Mora application now exists; its build gate is pending CI evidence.**
 
-- [x] Native C++20 / Qt 6 Widgets desktop target with real host OS windows and controls; no browser engine or WebView.
-- [x] Native catalog imports all 30 Mora identities and the four federated workbenches, while explicitly marking unported products instead of inventing launchable executables.
-- [x] Native Files, Notes, Calculator, Clock, Settings, file metadata and SHA-256 tools, system status and rhythm profiles.
-- [x] Bounded per-user JSON collections for tasks, journals, quick capture, knowledge cards, manual route notes, album/media labels, expense text records, game-library metadata, sharing checklists and automation drafts. Limits: 500 records, 2,000 characters per record and 1 MiB per collection; atomic save.
-- [x] Explicit QProcess allowlist for Reaper, Pytyliki, OPlague and VentuSample; fixed argv, no shell, package-contained canonical path checks, no elevation or driver installation.
-- [ ] Complete native ports of Cockos recording, Kavun image indexing/retouch, Po browser, Illidia game runtime, Unify authenticated device sync, Gloverty rule execution, GameCharager game process launch, EXEdotEXE compatibility, Mora AI and BAV enforcement.
-- [ ] Native DuckOS kernel process model, ELF loader, user address spaces, syscall ABI and service supervisor; the current kernel still halts after Stage 1 boot.
-- [ ] Kernel display/input services, compositor/window manager, focus/virtual workspace protocol and per-process accessibility boundary.
-- [ ] GPU command submission, accelerated compositor, native audio graph, microphone permissions and supported hardware matrix.
+- Keep the host-native Mora application as a separate delivery surface while the kernel session is unavailable. It uses host OS top-level windows and must not be packaged or described as a kernel service.
+- Preserve the Figma composition: compact system top bar, left navigation rail, black radial/folded workspace, restrained yellow selection, application catalogue and bottom dock. Application windows remain independently movable and focusable host windows.
+- Do not route shell launch actions through manifest command strings. A later DuckOS launcher must resolve installed trusted binaries and obtain capabilities through the native broker.
+- Choose a native display and windowing architecture for the initial hardware target.
+- Implement graphics buffer ownership, input event routing, focus, accessibility and display-mode failure recovery.
+- Add font shaping and text input only with a defined Unicode and fallback policy.
+- Treat audio engine/device scheduling as a separate bounded subsystem.
+- Apply [DuckOS interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) to Mora and native apps: keyboard-complete primary workflows, visible focus, semantic accessibility tree, text scaling, reduced motion, recoverable dialogs, saved workspace geometry and safe display migration.
+- Keep the Mora visual system as a design reference, not as proof of compositor or GPU implementation.
 
 **Host-shell exit evidence:** Qt 6 C++20 Linux and Windows builds, native catalog validation, offscreen UI smoke test, no WebEngine/WebView dependency, QProcess argv/path policy and portable Windows bundle. This does not satisfy the kernel-desktop exit gate until D2-D7 provide a real userspace runtime.
 

@@ -125,16 +125,45 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
     )
 endif()
 
+option(DUCKOS_BUILD_NATIVE_MORA "Build the host-native Mora desktop shell when Qt 6 Widgets is available" ON)
+if(DUCKOS_BUILD_NATIVE_MORA)
+    include(CheckLanguage)
+    check_language(CXX)
+    if(CMAKE_CXX_COMPILER)
+        enable_language(CXX)
+        set(CMAKE_CXX_STANDARD 17)
+        set(CMAKE_CXX_STANDARD_REQUIRED ON)
+        set(CMAKE_CXX_EXTENSIONS OFF)
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(duckos-native-desktop
-        COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_CURRENT_SOURCE_DIR}/desktop-native"
-            -B "${CMAKE_BINARY_DIR}/duckos-native-desktop"
-            -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-        COMMAND "${CMAKE_COMMAND}" --build "${CMAKE_BINARY_DIR}/duckos-native-desktop" --parallel 2
-        COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${CMAKE_BINARY_DIR}/duckos-native-desktop" --output-on-failure
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-        USES_TERMINAL
-        COMMENT "Building and testing the native Qt DuckOS desktop shell"
-    )
+        find_package(Qt6 6.4 COMPONENTS Widgets QUIET)
+        if(Qt6_FOUND)
+            add_executable(duckos_mora_native
+                mora/native/main.cpp
+            )
+            target_link_libraries(duckos_mora_native PRIVATE Qt6::Widgets)
+            target_compile_definitions(duckos_mora_native PRIVATE
+                DUCKOS_MORA_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
+                DUCKOS_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
+            )
+            if(MSVC)
+                target_compile_options(duckos_mora_native PRIVATE /W4 /permissive-)
+            else()
+                target_compile_options(duckos_mora_native PRIVATE -Wall -Wextra -Wpedantic)
+            endif()
+
+            if(BUILD_TESTING)
+                add_test(
+                    NAME duckos-mora-native-smoke
+                    COMMAND duckos_mora_native --self-test
+                )
+                set_tests_properties(duckos-mora-native-smoke PROPERTIES
+                    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+                )
+            endif()
+        else()
+            message(STATUS "Qt 6 Widgets was not found; the optional native Mora target is skipped.")
+        endif()
+    else()
+        message(STATUS "No C++ compiler was found; the optional native Mora target is skipped.")
+    endif()
 endif()

@@ -22,13 +22,7 @@ The policy layer remains Reaper-first. A narrow freestanding C11 x86_64 entry br
 | Semantic store | graph-reference checks, journal sequence and deterministic LWW register | contract implemented; BLAKE3 and persistent CRDT graph pending |
 | Three media | choose CPU, accelerator or node-mesh policy | deterministic selector implemented; execution backends pending |
 | Telemetry | bounded samples and threshold-based alerts | sample policy implemented; sensor collection pending |
-| Desktop | Tri-Color Duck palette, reduced-motion, frame-budget, window/workspace/session/command and notification contracts | Mora browser shell plus initial native C/X11 compositor/window manager; Wayland/DRM and kernel session manager pending |
-
-## Host executable runtime boundary
-
-The optional Python runtime service is a host-side adapter for the current Mora desktop. On Windows it asks the Windows host to create a PE process. On POSIX it delegates PE API compatibility to an installed Wine runtime; DOS programs use an installed DOSBox; a registered guest disk is booted with QEMU. The service uses opaque app IDs, integrity-checked imports, structured argument arrays and an authenticated loopback API.
-
-This host service does not create DuckOS kernel processes. The native process model, address spaces, syscall ABI, kernel PE loader, Win32/NT API layer, kernel-enforced capabilities and bootable image remain native bring-up gates. DXVK is an optional Wine graphics component for Direct3D 9/10/11 to Vulkan; Direct3D 12 and QEMU GPU passthrough are not part of the current implementation.
+| Desktop | Black/white/yellow Mora design contract, Reaper UI policies and a Qt 6 Widgets host-native shell | host-native app windows are separate from the still-pending DuckOS compositor/renderer |
 
 ## Startup contract
 
@@ -96,7 +90,11 @@ The shared DuckOS/Mora shell uses the black/white/yellow product identity and se
 
 The [interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) is normative for browser and native surfaces. It covers keyboard-first operation, focus, pointer/touch targets, window and workspace behavior, density, text scaling, accessible semantics, asynchronous feedback, drafts, Undo, error recovery, privacy and measurable usability. The native implementation must be verified separately for each supported platform.
 
-This is not a window manager, Wayland compositor, Vulkan renderer or 240-FPS guarantee. Rendering, input handling, font shaping and accessibility integration require native desktop modules.
+## Mora native host adapter
+
+Mora now has a separate host-native application built with Qt 6 Widgets. It uses the host operating system's normal top-level window, focus, input and decoration path; no browser engine or HTML surface is embedded. The launcher reads the versioned local application catalogue, stores Poi drafts in local application settings, and opens read-only folder metadata in Abriganza only after the user selects a folder. VentuSample's waveform is explicitly a visual sample; no audio engine or device routing is implied.
+
+This is a native host application, not yet the native DuckOS desktop session. It is not launched by the Stage 1 kernel and does not create DuckOS processes, map framebuffer pages, manage host devices or enforce kernel capabilities. The browser shell remains a reference preview. Kernel-owned window management, compositor, input routing, font shaping, accessibility services and a freestanding Reaper UI runtime remain pending.
 
 
 ## Mora desktop shell

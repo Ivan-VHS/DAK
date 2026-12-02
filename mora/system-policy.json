@@ -13,8 +13,8 @@
   ],
   "capabilities": {
     "desktop": {
-      "maturity": "implemented",
-      "scope": "browser shell, responsive layout, draggable windows, dock, 33 first-party product panels including 13 local-first Commons apps, nine system tools"
+      "maturity": "partial",
+      "scope": "Qt 6 Widgets host-native shell with host-managed top-level windows, local catalogue and native host input/focus; browser workspace retained as reference preview; not launched by DuckOS Stage 1"
     },
     "intent_ui": {
       "maturity": "partial",
@@ -33,8 +33,8 @@
       "scope": "Mora preferences have versioned integrity envelopes and Restore can display a gated A/B plan; no signed OS image updater, boot-slot switch or system rollback is connected"
     },
     "app_sandboxing": {
-      "maturity": "partial",
-      "scope": "Bubblewrap host-side wrapper; no kernel-enforced process sandbox in DuckOS"
+      "maturity": "planned",
+      "scope": "catalogue entries are metadata only and are never executed by the native shell; future process isolation and capability enforcement require DuckOS native services"
     },
     "zero_trust_permissions": {
       "maturity": "partial",
@@ -46,7 +46,7 @@
     },
     "adaptive_workspace": {
       "maturity": "partial",
-      "scope": "Responsive browser layout, reduced-motion preference and one fixed DuckOS black/white/yellow palette; native display migration, XR and hardware adaptation remain absent."
+      "scope": "Figma-derived home, app catalogue and multi-window workspace implemented in host-native Qt UI; host display topology and host window manager own placement; no DuckOS virtual workspace runtime"
     },
     "multimodal_input": {
       "maturity": "partial",
@@ -54,7 +54,7 @@
     },
     "material_interface": {
       "maturity": "implemented",
-      "scope": "Fixed DuckOS black/white/yellow palette, near-black radial workspace, white content, duck-yellow accent and restrained fold texture; no alternate palette modes."
+      "scope": "canonical black/white/yellow Mora material language: black structural surfaces, white content, #FFD400 selection and focus, restrained graphite depth; no alternate shell palettes"
     },
     "compatibility": {
       "maturity": "partial",
@@ -74,11 +74,11 @@
     },
     "shared_design_system": {
       "maturity": "implemented",
-      "scope": "One fixed versioned DuckOS palette with semantic colors, geometry, spacing, typography and motion tokens; native adapters remain distinct and must preserve semantic roles and contrast."
+      "scope": "mora/theme.json canonical Duck palette, semantic geometry/spacing/typography/motion; native adapter consumes the fixed black/white/yellow roles; kernel UI integration remains pending"
     },
     "installable_workspace": {
       "maturity": "partial",
-      "scope": "web manifest and scoped offline cache including the Mora Commons catalogue and 13 local-first base app modules; not an OS installer"
+      "scope": "browser reference preview remains locally servable; Qt host-native shell is built as a host executable; neither is a DuckOS installer or kernel-launched session"
     },
     "hardware_inventory": {
       "maturity": "partial",
@@ -86,7 +86,7 @@
     },
     "system_application_catalogue": {
       "maturity": "partial",
-      "scope": "native Python user-space utility for read-only desktop/process audit, reversible current-user startup management and confirmed move-to-Inbox; no native compositor, virtual desktop manager, kernel scheduler or machine-wide service control"
+      "scope": "existing native user-space maintenance utility for read-only desktop/process audit, reversible current-user startup management and confirmed move-to-Inbox; it is not the Mora compositor or kernel desktop"
     },
     "language_profile": {
       "maturity": "partial",
@@ -98,7 +98,15 @@
     },
     "local_first_documents": {
       "maturity": "partial",
-      "scope": "IndexedDB-first bounded browser document store with a localStorage fallback for Red Sparrow notes; no CRDT replication, cross-device sync or native SQLite service is connected."
+      "scope": "Poi notes use host-local QSettings in the native adapter; browser preview has its existing local browser store; no DuckOS-native VFS/SQLite service or CRDT sync is connected"
+    },
+    "native_host_shell": {
+      "maturity": "partial",
+      "scope": "Qt 6 Widgets executable; uses host operating system window manager, focus, input and decoration; local app catalogue; no WebView or embedded browser; native build and smoke-test evidence pending CI"
+    },
+    "kernel_desktop": {
+      "maturity": "planned",
+      "scope": "kernel-owned compositor, window manager, display/input services, font shaping, accessibility bridge, process launcher and capability broker not yet present"
     }
   },
   "not_in_scope_as_implemented_features": [
