@@ -37,6 +37,7 @@ import "duckos/ui/canvas.rpr" as canvas
 import "duckos/input/spatial.rpr" as spatial_input
 import "duckos/ui/desktop.rpr" as desktop
 import "duckos/ui/shell_policy.rpr" as shell_policy
+import "duckos/ui/intent_centers.rpr" as intent_centers
 import "duckos/ui/window_manager.rpr" as window_manager
 import "duckos/ui/taskbar.rpr" as taskbar
 import "duckos/ui/notifications.rpr" as notifications
@@ -287,6 +288,33 @@ make invalid_desktop_session := ["dak.session.v1", "main", "standard", 17, "poi"
 assert(shell_policy["session_snapshot_valid"](valid_desktop_session), "versioned desktop session is accepted")
 assert(not shell_policy["session_snapshot_valid"](invalid_desktop_session), "invalid session snapshot is rejected")
 assert(shell_policy["layout_for"]("engineering") == "editor-diagnostics-inspector", "engineering workspace selects its task layout")
+
+assert(intent_centers["center_valid"]("work"), "work is a semantic center")
+assert(not intent_centers["center_valid"]("unknown"), "unknown semantic centers are rejected")
+assert(intent_centers["center_for"]("resume-work") == "work", "resume intent routes to work")
+assert(intent_centers["center_for"]("find-application") == "applications", "app discovery routes to applications")
+assert(intent_centers["center_for"]("diagnose-system") == "system", "diagnostics route to system")
+assert(intent_centers["center_for"]("compare-evidence") == "evidence", "evidence comparison routes to evidence")
+assert(intent_centers["center_for"]("restore-session") == "recovery", "session restore routes to recovery")
+assert(intent_centers["center_for"]("invent-action") == "unresolved", "unknown intent stays unresolved")
+assert(intent_centers["route_valid"]("find-application", "applications", "search", "user_session", false), "valid local intent route is accepted")
+assert(not intent_centers["route_valid"]("find-application", "system", "search", "user_session", false), "intent cannot escape its semantic center")
+assert(not intent_centers["route_valid"]("find-application", "applications", "restore", "user_session", false), "center rejects an unrelated action")
+assert(not intent_centers["route_valid"]("find-application", "applications", "search", "machine", false), "intent route cannot request machine scope")
+assert(not intent_centers["route_valid"]("restore-session", "recovery", "restore", "user_session", false), "session restore requires confirmation")
+assert(intent_centers["route_valid"]("restore-session", "recovery", "restore", "user_session", true), "confirmed session restore is policy-valid")
+assert(not intent_centers["route_valid"]("reset-user-workspace", "recovery", "reset", "user_session", false), "workspace reset requires confirmation")
+assert(intent_centers["route_valid"]("reset-user-workspace", "recovery", "reset", "user_session", true), "confirmed workspace reset is policy-valid")
+assert(intent_centers["macro_step_count_valid"](8, 8), "macro plan accepts its declared upper bound")
+assert(not intent_centers["macro_step_count_valid"](9, 8), "macro plan rejects excess steps")
+assert(not intent_centers["macro_step_count_valid"](2, 9), "macro budget itself is capped")
+assert(intent_centers["macro_progress_valid"](3, 5, false), "in-progress macro state is valid")
+assert(intent_centers["macro_result_state"](3, 5, false) == "running", "incomplete macro reports running")
+assert(intent_centers["macro_result_state"](0, 4, true) == "failed", "zero-step failure is distinct")
+assert(intent_centers["macro_result_state"](2, 4, true) == "partial", "partial macro completion is preserved")
+assert(intent_centers["macro_result_state"](4, 4, false) == "succeeded", "complete macro reports success")
+assert(not intent_centers["macro_progress_valid"](5, 4, false), "macro cannot complete more steps than planned")
+assert(not intent_centers["macro_progress_valid"](4, 4, true), "failed macro cannot claim full success")
 
 make history_root := [1, 0, "main", "create", "initial"]
 make history_row_a := history["append_revision"]([history_root], 2, 1, "main", "edit", "first")
