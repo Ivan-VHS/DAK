@@ -62,7 +62,8 @@
         "duckos/storage/",
         "duckos/network/",
         "duckos/system/",
-        "duckos/gaming/"
+        "duckos/gaming/",
+        "services/game-loop-scheduler/"
       ],
       "owner": "reaper",
       "responsibility": "Policy, admission, service orchestration and declarative OS behavior.",
@@ -123,6 +124,7 @@
         "catalogs/",
         "manifests/",
         "tests/",
+        "tests/reaper/",
         "evidence/",
         "docs/"
       ],
