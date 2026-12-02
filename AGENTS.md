@@ -1,19 +1,10 @@
-# DAK engineering agreement
+# DuckOS engineering agreement
 
-DAK is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
-
-## Language and architecture boundary
-
-- Reaper is the canonical language for DAK policy, service contracts, system configuration, user-space behavior, desktop/session logic, applications and orchestration.
-- Pytyliki is the only language/toolchain for native boot, kernel, memory, processor, driver, device, interrupt, storage, network and other hardware-facing mechanisms.
-- New executable DAK product logic and canonical tests must use Reaper or Pytyliki only. Do not add new Python, C/C++, Rust, JavaScript/TypeScript, HTML-based application logic, Lua, Java, Go, PowerShell or shell-program implementations.
-- Existing C/C++ boot and hardware sources, Python/JavaScript tooling and other non-target components are bootstrap/compatibility sources only. Keep them until an equivalent Reaper/Pytyliki replacement is built and passes parity checks; do not add new features to them except narrowly scoped bootstrap maintenance required to keep migration possible.
-- A source file is not migrated by changing its extension or adding a contract stub. The replacement must compile or execute in its target toolchain and preserve documented behavior, interfaces, safety and error handling.
-- Declarative workflow/build configuration, JSON schemas/data and documentation remain data/configuration. Do not hide third-language programs inside workflow steps or build scripts.
-- Reaper policy must never bypass Pytyliki native capability enforcement. Reaper describes the typed request and admission decision; Pytyliki implements the authorized mechanism.
+DuckOS is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
 
 ## Code and architecture
 
+- Prefer plain, idiomatic C, C++ and Python that follows the surrounding module's conventions.
 - Use names that communicate responsibility. Keep functions cohesive and control flow direct.
 - Add an abstraction when it represents a real boundary or removes meaningful duplication, not to make the architecture look larger.
 - Keep comments for invariants, hardware constraints, failure handling and decisions that are not obvious from the code.
@@ -39,7 +30,6 @@ DAK is built in small, verifiable layers. Keep the implementation understandable
 - Distinguish implemented, experimental, host-dependent, simulated and planned functionality in documentation.
 - Record the exact command and result when a capability claim depends on a local or CI run.
 - Keep generated images, manifests and reports reproducible where practical; verify hashes before trusting transported build inputs.
-- During migration, compare Reaper/Pytyliki replacements against the legacy baseline. Legacy-only tests are not migration evidence.
 
 ## Changes and review
 
@@ -50,16 +40,3 @@ DAK is built in small, verifiable layers. Keep the implementation understandable
 - CI may build and test a proposal. It must not approve or merge its own changes or bypass branch protection.
 
 The goal is not maximum code volume. The goal is a boot path and system whose behavior can be explained, reproduced and checked.
-
-## Architectural naming
-
-Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code and repository structure. For every candidate rename, record the A/B/C alternatives, selected name, rationale, compatibility impact and verification. Preserve established language conventions, public contracts and repository-specific boundaries; do not rename for decoration.
-
-
-## ASCII-first custom language input
-
-- All first-party DSL syntax, custom identifiers and keywords intended for manual typing must use ASCII words and ordinary keyboard punctuation.
-- Use lower-case English keywords and identifiers matching [A-Za-z_][A-Za-z0-9_]*.
-- Do not require Unicode math glyphs, Greek/Cyrillic identifiers, typographic arrows, emoji, decorative punctuation or case-only keyword distinctions.
-- Keep UTF-8 in documentation, comments, strings and localized UI labels; do not rewrite standard C/C++/Rust language syntax.
-- Update parsers, schemas, formatters, editors, conformance fixtures and consumers together when a syntax version changes.
