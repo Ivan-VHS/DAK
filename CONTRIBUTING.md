@@ -1,11 +1,11 @@
-# Contributing to DuckOS
+# Contributing to Duck
 
-DuckOS is a Reaper-first operating-system project. Keep its native boot path, Reaper policy layer, and Mora host application as separate implementation tracks. A passing host-side policy test is not evidence of a native kernel capability.
+Duck is a Reaper-first operating-system project. Keep its native boot path, Reaper policy layer, and Mora host application as separate implementation tracks. A passing host-side policy test is not evidence of a native kernel capability.
 
 ## Engineering boundaries
 
 - Use Reaper for OS policy, service contracts, and system-level logic. Keep C11 limited to the narrow freestanding boot and architecture boundary that requires it.
-- Mora is a local browser-hosted application, not a kernel-launched desktop, native compositor, or privileged system shell.
+- Mora is a local host application, not a kernel-launched desktop, native compositor, or privileged system shell.
 - Prefer local-first, offline-capable behavior. Do not add hidden network access, remote telemetry, external CDNs, cloud dependencies, or background data transfer.
 - Keep device, firmware, process, memory-mapping, and driver operations read-only or simulated until a reviewed native implementation and authorization path exist.
 - Version cross-repository contracts with an owner, schema version, limits, provenance, failure states, and maturity.
