@@ -130,10 +130,11 @@ test("DAK uses one accessible black, white and yellow DAK palette", () => {
   assert.ok(!/data-theme="(amber|dark|light)"/.test(css));
   assert.ok(css.includes("#FFD700"));
   assert.ok(css.includes(".commons-grid"));
-  const allowedColors = new Set([
-    "#050505", "#101010", "#171717", "#343434", "#2B2200",
-    "#A6A6A6", "#E5E5E5", "#FFFFFF", "#FFD700", "#FFE6A3"
-  ].map((color) => color.toLowerCase()));
+  const allowedColors = new Set(
+    Object.values(palette)
+      .filter((color) => typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color))
+      .map((color) => color.toLowerCase())
+  );
   const cssColors = [...css.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
   assert.ok(cssColors.every((color) => allowedColors.has(color)), "CSS uses only DAK palette colors");
   const inlineColors = [...html.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
