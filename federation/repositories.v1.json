@@ -36,7 +36,7 @@
       "url": "https://github.com/Ivan-VHS/Reaper.git",
       "path": "projects/reaper",
       "default_branch": "main",
-      "pinned_commit": "bf87827cc7be7e16ff2faabd27e9a4ce9391f927",
+      "pinned_commit": "95605b454ecef6c01da6ef24dd8671b45798306a",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "language-and-toolchain",
