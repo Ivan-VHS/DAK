@@ -173,7 +173,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--token-env", default="IVAN_VHS_SYNC_TOKEN")
     parser.add_argument("--expected-source-repository")
-    parser.add_argument("--expected-source-commit")
     args = parser.parse_args(argv)
 
     try:
@@ -187,8 +186,6 @@ def main(argv: list[str] | None = None) -> int:
             raise MigrationFlowError("\n".join(errors))
         if args.expected_source_repository and package["source"]["repository"] != args.expected_source_repository:
             raise MigrationFlowError("package source repository does not match dispatch payload")
-        if args.expected_source_commit and package["source"]["commit"] != args.expected_source_commit:
-            raise MigrationFlowError("package source commit does not match dispatch payload")
 
         token = os.environ.get(args.token_env, "")
         if not token:
