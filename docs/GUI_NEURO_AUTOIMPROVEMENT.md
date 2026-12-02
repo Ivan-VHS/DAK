@@ -17,6 +17,9 @@ This profile covers DAK's Reaper policy layer and the host-native Qt 6 desktop. 
 
 ## Repository-specific surfaces
 
+- \`duckos/ui/live_shell.rpr\`
+- \`tests/reaper/live_shell_policy_tests.rpr\`
+- \`docs/MORA_LIVE_SHELL.md\`
 - \`duckos/ui/desktop.rpr\`
 - \`duckos/ui/accessibility.rpr\`
 - \`duckos/ui/theme.rpr\`
