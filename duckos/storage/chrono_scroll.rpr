@@ -122,6 +122,16 @@ export craft page_valid(page, before_cursor, page_size) {
     yield true
 }
 
+export craft prefetch_due(remaining_messages, loading) {
+    when kind(remaining_messages) != "number" or remaining_messages % 1 != 0 or remaining_messages < 0 {
+        yield false
+    }
+    when kind(loading) != "boolean" {
+        yield false
+    }
+    yield not loading and remaining_messages <= 10
+}
+
 export craft load_plan(before_cursor, loading, page_size) {
     when kind(loading) != "boolean" {
         yield ["INVALID_STATE"]
