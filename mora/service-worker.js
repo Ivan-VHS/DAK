@@ -1,10 +1,11 @@
-const CACHE = "mora-shell-v7-duck-palette";
+const CACHE = "mora-shell-v9-blade-hub";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./runtime-manager.css",
   "./app.js",
+  "./xbox-hub.js",
   "./commons-catalog.js",
   "./core.js",
   "./compatibility.js",

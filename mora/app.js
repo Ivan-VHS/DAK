@@ -34,7 +34,7 @@ const systemApps = [
   { id: "term-sysmon", name: "Терминал и монитор", subtitle: "Процессы и телеметрия", glyph: ">_", color: "#9BA98D", role: "Процессы, CPU/NPU, PCIe/USB-инвентаризация, TTY0 и серийные журналы стенда.", apis: "os.processes.v1 · os.telemetry.v1 · os.devices.v1 · os.bench.v1" }
 ];
 
-const DUCK_ACCENT = "#FFD400";
+const DUCK_ACCENT = "#D6BE65";
 
 const appDefinitions = {
   cockos: { name: "Cockos", subtitle: "Звук и запись", color: DUCK_ACCENT, glyph: "∿" },
@@ -222,6 +222,7 @@ function commonsPanelMarkup() {
 const windowLayer = document.getElementById("window-layer");
 const activeAppLabel = document.getElementById("active-app");
 const toastElement = document.getElementById("toast");
+const MAX_OPEN_WINDOWS = 6;
 let nextZIndex = 10;
 let toastTimeout = null;
 
@@ -1062,10 +1063,7 @@ function focusWindow(appWindow) {
 }
 
 function openApp(appId) {
-  if (appId === "mora-belle") {
-    window.location.assign("./belle/index.html");
-    return;
-  }
+  if (typeof appId !== "string" || !Object.prototype.hasOwnProperty.call(appDefinitions, appId)) return;
   const definition = appDefinitions[appId];
   if (!definition) return;
   if (definition.entryPoint) {
@@ -1076,6 +1074,11 @@ function openApp(appId) {
   if (appWindow) {
     window.dispatchEvent(new CustomEvent("mora:window-focus", { detail: { appId } }));
     focusWindow(appWindow);
+    return;
+  }
+
+  if (windowLayer.querySelectorAll(".app-window").length >= MAX_OPEN_WINDOWS) {
+    showToast("Открыто максимальное число окон. Закройте одно из шести приложений.");
     return;
   }
 
