@@ -65,7 +65,7 @@ flowchart TB
 
 ## Federated workbenches
 
-The four repositories below are pinned by exact Git commits in `federation/repositories.v1.json`. Their source trees and license notices remain attributable to their own projects.
+The four specialist projects below are vendored as complete source trees at exact upstream commits. Their project boundaries and licenses remain preserved; `federation/vendor-sources.v1.json` records commit and tree provenance.
 
 | Project | Role in the ecosystem | Native foundation |
 |---|---|---|
@@ -108,12 +108,12 @@ npm test
 
 The four current first-party repositories are pinned by exact commit under projects/, retain their licenses, and are registered in federation/:
 
-The reproducible release pipeline targets Linux x86_64 and expects Git/submodules, GCC/G++, Clang/lld-link, dosfstools/mtools, CMake, Python 3, Node.js 22, Qt 6 Widgets, xorriso, curl, tar, QEMU and OVMF.
+The reproducible release pipeline targets Linux x86_64 and expects Git, jq and, GCC/G++, CMake, Python 3, Node.js 22, Qt 6 Widgets, xorriso, curl, tar, QEMU and OVMF.
 
 ```sh
-git clone --recurse-submodules https://github.com/Ivan-VHS/DAK.git
-cd DAK
-bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Release-x86_64.iso
+git clone https://github.com/Ivan-VHS/DuckOS.git
+cd DuckOS
+bash boot/build-release-iso.sh --work-dir build/release --output dist/DuckOS-Release-x86_64.iso
 ```
 
 The pipeline validates repository pins, tests Mora, builds/tests the Reaper and Pytyliki host tools, builds/tests VentuSample, verifies OPlague source and tests, packages source and license notices, checks the SHA-256 inventory, and produces a hybrid BIOS/UEFI ISO. GitHub Actions runs the release pipeline and QEMU boot gates.
@@ -143,10 +143,12 @@ DAK now records **x86_64 as the primary target for Intel and AMD**. The architec
 
 ## Source federation and integrity
 
-The active source set is defined in `federation/repositories.v1.json`. Initialize the exact pinned sources with:
+The [NEXUS ecosystem integration map](docs/ECOSYSTEM_NEXUS_INTEGRATION.md) records the direct peer contracts, data boundaries and native implementation gates. The machine-readable peer registry is `federation/nexus-peers.v1.json`.
+
+The complete source trees are vendored under `projects/` as ordinary tracked directories. `federation/repositories.v1.json` records project roles; `federation/vendor-sources.v1.json` locks exact upstream commits and source tree hashes. Verify the monorepo snapshot with:
 
 ```sh
-git submodule update --init --recursive
+bash scripts/vendor-ecosystem.sh --verify
 ```
 
 The pre-release DAK repository snapshot is preserved on `archive/pre-release-snapshot-2026-11-25`. That branch preserves this repository's Git state; it does not recreate the histories of external repositories.

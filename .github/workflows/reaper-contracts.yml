@@ -17,13 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: DuckOS
-
-      - name: Check out pinned Reaper toolchain
-        uses: actions/checkout@v4
-        with:
-          repository: Ivan-VHS/Reaper
-          ref: 348a084efbbc2b712d63fcfcda5df0419bbbcf3c
-          path: Reaper
+          submodules: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
