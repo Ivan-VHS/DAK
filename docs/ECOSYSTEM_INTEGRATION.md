@@ -1,28 +1,48 @@
-# Ecosystem integration
+# DuckOS ecosystem integration
 
-## Model
+DuckOS is the host repository; four independently maintained peer repositories are pinned as submodules. Cloned, built, interoperable and integrated into the running kernel are different states.
 
-DuckOS is the OS core. Specialist repositories stay independently built and released. Their source trees are attached under `ecosystem/` as pinned Git submodules, preserving histories, licenses and CI.
+## Source set
 
-| Project | Owned domain | Existing interfaces | Boundary |
+| Peer | Path | License | Runtime role |
 |---|---|---|---|
-| Pytyliki | CPU/processor inventory and bounded analysis | `pytyliki.c-abi.v1` | read-only evidence; no scheduler, clock/voltage or firmware control |
-| Reaper | Language, parser, VM, IDE/LSP/DAP and toolchain | versioned language APIs; OPlague report consumer | Python reference is authoritative; C17 is partial; not a kernel compiler |
-| OPlague | Device inventory, INF/ZIP/UDRV inspection and candidate graph | `oplage.device-snapshot.v1`, `udrv.v1` | no driver install/load/extract/execute; candidate match is not certification |
-| VentuSample | Sample import/export, generation and offline DSP | `ventusample.pack.v1/v2` | no real-time audio device or system driver |
+| Reaper | \`projects/reaper\` | Apache-2.0 | Language/toolchain and policy contracts; user-space only |
+| Pytyliki | \`projects/pytyliki\` | MIT | C11 compute/inspection ABI and read-only host evidence |
+| OPlague | \`projects/oplague\` | Apache-2.0 | Read-only device, driver-package and GPU telemetry evidence |
+| VentuSample | \`projects/ventusample\` | Apache-2.0 | Offline-first C++20/C11 audio and DSP |
 
-## Beelzebul
+Exact commits are recorded in \`federation/repositories.v1.json\` and mirrored in \`federation/integration-graph.v1.json\`. Keep each source history, license and notice intact; do not flatten the repositories into the kernel tree.
 
-The 66-rule Beelzebul policy, schema, scanner, regression tests and CI workflow are copied from Pytyliki into the DuckOS root. It can independently guard changes to this repository; the Pytyliki submodule retains its own workflow and scans its own source.
+## Interface maturity
 
-The scanner is read-only. CI applies its verdict. It does not rewrite source, execute plugins, scan runtime memory or protect a running kernel.
+| Producer → consumer | Contract | Status |
+|---|---|---|
+| Pytyliki → Reaper | C ABI v1 | Working host interop; explicit absolute library path and ABI-version check |
+| OPlague → Reaper | Device snapshot v1 | Working read-only validation/comparison |
+| DuckOS → Reaper | Hardware inventory v1 | Working read-only host inventory audit |
+| OPlague → DuckOS | GPU telemetry v1 | Reaper policy adapter only; trusted JSON ingest still required |
+| VentuSample → Reaper | Pack manifest v1 | Specified metadata-only exchange; Reaper consumer not implemented |
 
-## Interface rules
+The GPU adapter receives a normalized record only after a trusted ingest layer validates the JSON schema and canonical digest. It does not parse JSON, authenticate the publisher, probe the GPU or grant hardware rights. UTC remains provenance; the caller supplies monotonic time. Unknown sensor values remain absent.
 
-1. Every cross-project exchange requires a versioned schema or ABI.
-2. Native libraries are opt-in and loaded only from an explicitly trusted path.
-3. Device records and package metadata are untrusted data.
-4. No project implicitly launches another project's code.
-5. Privileged OS services are implemented and reviewed in DuckOS.
+VentuSample pack-v1 remains \`specified_only\`: a schema and integration document do not prove a consumer implementation.
 
-Pinned URLs and commit IDs are recorded in `.gitmodules` and `ecosystem/registry.v1.json`.
+## Build and verification
+
+\`boot/build-release-iso.sh\` and its workflow build/test the four host projects and package source, licenses/notices, host tools and checksums. Host binaries are not DuckOS kernel binaries, and the Stage 1 kernel does not launch them.
+
+\`\`\`sh
+git submodule update --init --recursive
+python tools/federate_repositories.py validate --json
+python tools/federate_repositories.py status --json
+npm run validate:ecosystem
+npm test
+\`\`\`
+
+The Node check verifies exact pin agreement, source/license paths, workbench metadata, interface evidence, schema contract IDs and release boundaries. Existing federation validation remains responsible for Git links and \`.gitmodules\`.
+
+## Runtime and security boundary
+
+Peer executables remain user-space programs. No automatic library loading, execution, driver installation, firmware change, clock/voltage write or device mutation is permitted. Native libraries are called only through explicitly trusted paths. VentuSample remains offline by default; real-time audio needs a separately reviewed service.
+
+The current Stage 1 kernel still lacks the scheduler/task lifecycle, Ring 3 address spaces, syscall dispatcher, filesystem, package manager, service supervisor and complete native desktop runtime needed to start peer workbenches inside DuckOS. Those runtime gates are distinct from source federation.

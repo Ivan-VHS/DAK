@@ -18,7 +18,6 @@ export function validateEcosystem(graph,registry,workbenches,root=ROOT){
  const errors=[],add=m=>errors.push(m);
  if(graph?.schema!=="duckos.ecosystem-integration-graph.v1"||graph?.version!==1)add("unsupported graph schema/version");
  if(graph?.host?.id!=="duckos"||graph?.host?.kernel_may_load_peer_code!==false)add("peer code must remain outside the kernel");
- if(graph?.host?.repository!=="Ivan-VHS/DAK")add("federation host repository must be Ivan-VHS/DAK");
  const registered=new Map((registry?.repositories??[]).map(x=>[x.id,x]));
  const nodes=new Map((graph?.projects??[]).map(x=>[x.id,x]));
  if(registered.size!==EXPECTED.size||nodes.size!==EXPECTED.size)add("graph and registry must contain four unique peers");

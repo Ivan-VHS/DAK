@@ -2,17 +2,20 @@
 
 Updated: 2026-11-25
 
-## Duck Full System target
+## Ecosystem source and interface integration — 2026-11-25
 
-The ten required domains and their implementation dependencies are now tracked in [Duck Full System plan](FULL_SYSTEM_IMPLEMENTATION_PLAN.md) and [.architecture/full-system-roadmap.v1.json](../.architecture/full-system-roadmap.v1.json). Current maturity is evidence-based:
+- [x] DuckOS pins Reaper, Pytyliki, OPlague and VentuSample as four independent Git submodules with exact commits and preserved upstream licenses.
+- [x] Release ISO pipeline builds/tests the four host workbenches and packages source, notices and checksums; host binaries are not kernel executables.
+- [x] Reaper consumes Pytyliki C ABI v1 through an explicit absolute library path and checks ABI version before calls.
+- [x] Reaper validates OPlague device snapshot v1 and DuckOS hardware inventory v1 for read-only audit workflows.
+- [x] Machine-readable integration graph and Node tests verify source pins, licenses, interface artifacts and maturity labels.
+- [x] Reaper policy adapter for normalized OPlague GPU telemetry v1 validates provider/mode/bounds and preserves unknown readings as absent.
+- [ ] Implement trusted native JSON ingestion that verifies OPlague schema and canonical digest before constructing normalized Reaper records.
+- [ ] Add publisher/build provenance verification; SHA-256 is not a signature.
+- [ ] Implement a VentuSample pack-v1 Reaper consumer; the current metadata interface remains specified-only.
+- [ ] Connect peer workbenches to a native DuckOS process/package service only after scheduler, syscall, filesystem and kernel capability enforcement exist.
 
-- [x] Native partial: Boot Info v1 and the early physical-frame allocator; only one early frame is allocated and cleared. General page tables, free/reclaim and address spaces remain pending.
-- [x] Native partial: 256-entry x86_64 IDT with fatal CPU exception handlers for vectors 0–31, merged to main in commit e2fb3d1. Maskable IRQs/APIC/timers/preemption remain pending.
-- [ ] Policy only: process/thread, Ring 3, DABI64, VFS, persistent profiles, driver discovery and hardware policy contracts; no corresponding full native runtime is claimed.
-- [ ] Host/policy only: Reaper tooling, Mora host shell, Jora/DuckBridge/BAV foundations and deployment planning; these do not yet form a freestanding Reaper service OS, native compositor, package sandbox, installer or Secure Boot chain.
-- [ ] Planned: complete GPU/audio/network/power drivers, signed A/B updates, recovery and hardware qualification.
-
-A full-system ISO gate requires a native user session, persistent storage, Reaper services and verified device/runtime paths. A larger payload or a catalogue entry does not satisfy the gate.
+Peer applications and host tools remain user-space programs. None is a kernel module or an executable that the Stage 1 kernel can start.
 
 ## Newly specified contracts — 2026-11-25
 
