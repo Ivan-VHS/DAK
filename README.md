@@ -68,6 +68,32 @@ Reaper service contracts for installers, packages, updates and drivers currently
 
 DAK targets **x86-64 Intel/AMD first**. Elbrus remains a preserved compatibility track; this does not imply a completed Elbrus backend, boot image or physical test matrix. No Secure Boot, physical-hardware qualification or complete installable desktop OS claim is made.
 
+## Mora and ecosystem UI gallery
+
+The repository currently contains visual assets for the previous browser-reference desktop and for the four federated workbenches. The `duckos-*.webp` images below are explicitly **legacy browser-preview captures**, not screenshots of the newer Qt 6 native Mora shell. A verified capture of the current native Mora shell is not yet checked into this repository, so it is not fabricated or mislabeled here.
+
+### Browser reference preview — legacy
+
+![Legacy DAK browser desktop preview](assets/readme/duckos-desktop.webp)
+
+![Legacy DAK launcher preview](assets/readme/duckos-launcher.webp)
+
+![Legacy DAK quick settings preview](assets/readme/duckos-quick-settings.webp)
+
+![Legacy DAK application window preview](assets/readme/duckos-app-window.webp)
+
+### Federated workbench interfaces
+
+These captured application views belong to the peer projects and run as host-side tools; they are not kernel windows or evidence of a kernel-owned desktop session.
+
+![Reaper Studio interface](projects/reaper/assets/screenshots/reaper-studio.png)
+
+![Pytyliki workstation interface](projects/pytyliki/assets/screenshots/pytyliki-workstation.png)
+
+![OPlague workbench interface](projects/oplague/assets/screenshots/oplague-workbench.png)
+
+![VentuSample Studio interface](projects/ventusample/assets/screenshots/ventusample-studio.png)
+
 ## Ecosystem federation
 
 Four peer projects are pinned by exact Git commits in [the federation manifest](federation/repositories.v1.json). They retain independent source ownership, licenses and release cycles.

@@ -68,6 +68,32 @@ bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Releas
 
 Перша цільова архітектура — **x86-64 Intel/AMD**. Elbrus зберігається як сумісний напрям; це не означає наявності готового backend, завантажувального образу або фізичної матриці випробувань. Не заявляються Secure Boot, кваліфікація на фізичному обладнанні та повноцінна встановлювана desktop OS.
 
+## Візуальна галерея Mora та екосистеми
+
+У репозиторії є візуальні матеріали попередньої браузерної оболонки та чотирьох федеративних робочих середовищ. Зображення `duckos-*.webp` нижче — **знімки попереднього браузерного preview**, а не інтерфейсу нової нативної оболонки Mora на Qt 6. Перевірений знімок поточної нативної Mora ще не додано до репозиторію, тому старий preview не видається за новий інтерфейс.
+
+### Браузерний reference preview — попередня версія
+
+![Попередній браузерний desktop preview DAK](assets/readme/duckos-desktop.webp)
+
+![Попередній preview launcher DAK](assets/readme/duckos-launcher.webp)
+
+![Попередній preview швидких налаштувань DAK](assets/readme/duckos-quick-settings.webp)
+
+![Попередній preview вікна застосунку DAK](assets/readme/duckos-app-window.webp)
+
+### Інтерфейси федеративних робочих середовищ
+
+Це знімки застосунків суміжних проєктів, що працюють як інструменти хостової ОС; вони не є вікнами ядра чи свідченням наявності kernel-owned desktop session.
+
+![Інтерфейс Reaper Studio](projects/reaper/assets/screenshots/reaper-studio.png)
+
+![Інтерфейс робочої станції Pytyliki](projects/pytyliki/assets/screenshots/pytyliki-workstation.png)
+
+![Інтерфейс робочого середовища OPlague](projects/oplague/assets/screenshots/oplague-workbench.png)
+
+![Інтерфейс VentuSample Studio](projects/ventusample/assets/screenshots/ventusample-studio.png)
+
 ## Федерація екосистеми
 
 Чотири суміжні проєкти закріплені точними Git-комітами в [маніфесті федерації](federation/repositories.v1.json). Вони зберігають незалежне володіння вихідним кодом, ліцензії та цикли випуску.

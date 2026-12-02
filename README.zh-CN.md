@@ -68,6 +68,32 @@ Reaper 中 installer、package manager、updates 和 driver runtime 契约目前
 
 首要目标架构为 **x86-64 Intel/AMD**。Elbrus 保留为兼容路线；这不表示已有完整的 Elbrus backend、启动镜像或物理测试矩阵。本项目不声称已支持 Secure Boot、通过物理硬件资格验证或具备完整可安装桌面 OS。
 
+## Mora 与生态系统 UI 图集
+
+仓库包含此前浏览器桌面预览和四个联邦工作台的视觉素材。下方 `duckos-*.webp` 图片明确属于**旧版浏览器预览截图**，并非新版 Qt 6 原生 Mora shell 的截图。当前原生 Mora shell 的已验证截图尚未提交到仓库，因此这里不会伪造或错误标注旧截图。
+
+### 浏览器参考预览 — 旧版
+
+![旧版 DAK 浏览器桌面预览](assets/readme/duckos-desktop.webp)
+
+![旧版 DAK launcher 预览](assets/readme/duckos-launcher.webp)
+
+![旧版 DAK 快速设置预览](assets/readme/duckos-quick-settings.webp)
+
+![旧版 DAK 应用窗口预览](assets/readme/duckos-app-window.webp)
+
+### 联邦工作台界面
+
+以下是同伴项目应用的界面截图，它们作为宿主操作系统上的工具运行；它们不是内核窗口，也不证明 kernel-owned desktop session 已经存在。
+
+![Reaper Studio 界面](projects/reaper/assets/screenshots/reaper-studio.png)
+
+![Pytyliki 工作站界面](projects/pytyliki/assets/screenshots/pytyliki-workstation.png)
+
+![OPlague 工作台界面](projects/oplague/assets/screenshots/oplague-workbench.png)
+
+![VentuSample Studio 界面](projects/ventusample/assets/screenshots/ventusample-studio.png)
+
 ## 生态系统联邦
 
 四个同伴项目通过 [联邦清单](federation/repositories.v1.json) 中的精确 Git commit 固定版本。它们保留独立的源码所有权、许可证与发布周期。
