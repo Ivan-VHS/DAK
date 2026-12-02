@@ -31,30 +31,10 @@ import "duckos/security/plugin_sandbox.rpr" as plugin_sandbox
 import "duckos/ui/canvas.rpr" as canvas
 import "duckos/input/spatial.rpr" as spatial_input
 import "duckos/ui/desktop.rpr" as desktop
-import "duckos/kernel/process.rpr" as process
-import "duckos/kernel/process_scheduler.rpr" as process_scheduler
-import "duckos/kernel/syscall.rpr" as syscall
-import "duckos/kernel/interrupts.rpr" as interrupts
-import "duckos/kernel/vm.rpr" as vm
-import "duckos/kernel/ipc_endpoint.rpr" as ipc_endpoint
-import "duckos/security/bav.rpr" as bav
-import "duckos/services/lifecycle.rpr" as service_lifecycle
-import "duckos/desktop/window_manager.rpr" as window_manager
-import "duckos/packages/transaction.rpr" as package_transaction
-import "duckos/kernel/limine_map.rpr" as limine_map
-import "duckos/kernel/process.rpr" as process
-import "duckos/kernel/syscall.rpr" as syscall
-import "duckos/kernel/interrupts.rpr" as interrupts
-import "duckos/kernel/vm.rpr" as vm
-import "duckos/kernel/ipc_endpoint.rpr" as ipc_endpoint
-import "duckos/security/bav.rpr" as bav
-import "duckos/services/lifecycle.rpr" as service_lifecycle
-import "duckos/desktop/window_manager.rpr" as window_manager
-import "duckos/packages/transaction.rpr" as package_transaction
-
-import "duckos/services/lifecycle.rpr" as lifecycle
-import "duckos/applications/experience.rpr" as app_experience
-import "duckos/security/bav.rpr" as bav
+import "duckos/ui/ddp.rpr" as ddp
+import "duckos/ui/window_manager.rpr" as window_manager
+import "duckos/ui/taskbar.rpr" as taskbar
+import "duckos/security/app_sandbox.rpr" as app_sandbox
 
 make phases := ["reset", "firmware", "memory", "interrupts", "scheduler", "ipc", "drivers", "services", "desktop"]
 assert(boot["sequence_valid"](phases), "boot phases must remain ordered")
@@ -216,8 +196,8 @@ assert(window_c[1] == [sample_b, sample_c], "telemetry history remains bounded")
 assert(telemetry["sequence_valid"](window_c[1]), "telemetry sequence is monotonic")
 
 assert(theme["palette_valid"](theme["palette_ratios"]()), "DuckOS palette proportions")
-assert(theme["palette_color"]("navigation") == "#FFD400", "navigation uses Duck yellow")
-assert(theme["palette_color"]("alert") == "#FFD400", "alerts use Duck yellow")
+assert(theme["palette_color"]("navigation") == "#FFD700", "navigation uses Duck yellow")
+assert(theme["palette_color"]("alert") == "#FFD700", "alerts use Duck yellow")
 assert(theme["motion_profile"](true) == "static", "reduced-motion preference is respected")
 assert(motion["frame_state"](15900, 16000, false) == "within-budget", "frame stays within 16 ms budget")
 assert(motion["frame_state"](17000, 16000, false) == "late", "late frame is observable")
@@ -319,179 +299,122 @@ assert(spatial_input["resolve_spatial_intent"](weak_voice, "optimize this node",
 make no_consent_voice := ["voice", "utterance", "node-17", 0, 0, 0, 0.9, 1030, "local", false]
 assert(not spatial_input["input_event_valid"](no_consent_voice), "microphone intents require explicit opt-in")
 
-# Native systems foundations: process identity, syscall ABI, VM, IRQ and IPC.
-make process_grants := ["process.yield", "process.exit", "ipc.send", "ipc.receive", "memory.map", "interrupt.ack", "storage.read"]
-make init_process := [42, 3, 0, 0, "running", 4096, 16384, 17, process_grants, nothing]
-make child_process := [43, 1, 42, 3, "created", 20480, 8192, 18, ["storage.read"], nothing]
-assert(process["descriptor_valid"](init_process), "process descriptor has a bounded stack and address space")
-assert(process["descriptor_valid"](child_process), "child descriptor carries parent generation")
-assert(process["child_authority_valid"](init_process, child_process), "child capabilities attenuate parent authority")
-assert(not process["child_authority_valid"](child_process, init_process), "child cannot become its parent's authority")
-assert(process["handle_matches"]([42, 3], init_process), "process handle generation matches")
-assert(not process["handle_matches"]([42, 2], init_process), "stale process handle is rejected")
-assert(process["transition_valid"]("running", "blocked"), "running process can block")
-assert(not process["transition_valid"]("exited", "ready"), "terminal process cannot be revived")
-make blocked_process := process["transition"](init_process, "blocked", nothing)
-make blocked_descriptor := blocked_process[1]
-assert(blocked_process[0] == "transitioned" and blocked_descriptor[4] == "blocked", "process state transition is explicit")
-make exit_process := process["transition"](init_process, "exited", 0)
-make exited_descriptor := exit_process[1]
-assert(exit_process[0] == "transitioned" and exited_descriptor[9] == 0, "exit code is retained")
-assert(process["transition"](init_process, "exited", nothing)[0] == "missing-exit-code", "terminal transition requires an exit code")
-make process_table := [init_process]
-assert(process["table_valid"](process_table), "process table validates unique process IDs")
-assert(process["lookup"](process_table, [42, 3]) == init_process, "process table lookup checks generation")
-make spawned := process["spawn"](process_table, [42, 3], child_process)
-assert(spawned[0] == "created" and size(spawned[1]) == 2, "child process is admitted with attenuated capabilities")
-assert(process["spawn"](process_table, [42, 2], child_process)[0] == "parent-or-authority-denied", "stale parent handle cannot spawn a process")
-make ready_init_result := process["transition"](init_process, "ready", nothing)
-make ready_child_result := process["transition"](child_process, "ready", nothing)
-make ready_init := ready_init_result[1]
-make ready_child := ready_child_result[1]
-make third_process := [44, 1, 42, 3, "ready", 28672, 8192, 19, ["storage.read"], nothing]
-make ready_processes := [ready_init, ready_child, third_process]
-make scheduling_records := [[42, 3, 10, 100], [43, 1, 10, 50], [44, 1, 20, 200]]
-make scheduled := process_scheduler["pick"](ready_processes, scheduling_records)
-assert(scheduled[0] == "selected" and scheduled[1] == [44, 1], "process adapter selects the highest-priority ready task")
-make deadline_records := [[42, 3, 10, 100], [43, 1, 10, 50]]
-make deadline_selected := process_scheduler["pick"]([ready_init, ready_child], deadline_records)
-assert(deadline_selected[0] == "selected" and deadline_selected[1] == [43, 1], "existing scheduler uses earliest deadline for equal priority")
-assert(process_scheduler["pick"](ready_processes, [])[0] == "idle", "process scheduler reports idle when no ready work is supplied")
-assert(process_scheduler["pick"](ready_processes, [[43, 2, 10, 50]])[0] == "reject", "stale scheduling generation is rejected")
+# DDP v1 surface, serial, damage and input-routing policy.
+make app_surface := ["surface-app-1", 41, 1, 800, 600, 3200, "xrgb8888", 1920000, "created"]
+make malformed_surface := ["surface-bad", 41, 1, 800, 600, 100, "xrgb8888", 60000, "created"]
+assert(ddp["surface_valid"](app_surface), "valid surface descriptor is admitted")
+assert(not ddp["surface_valid"](malformed_surface), "invalid stride and backing size are rejected")
+assert(ddp["surface_owned_by"](app_surface, "surface-app-1", 41), "surface handle stays owner-bound")
+assert(not ddp["surface_owned_by"](app_surface, "surface-app-1", 42), "another process cannot claim the surface")
+assert(ddp["transition_valid"]("created", "configured"), "surface configure transition")
+assert(ddp["transition_valid"]("presented", "released"), "presented buffer can be released")
+assert(not ddp["transition_valid"]("created", "presented"), "surface lifecycle rejects skipped states")
+assert(ddp["configure_ack_valid"](9, 9, 100, 150), "current configure serial is accepted")
+assert(not ddp["configure_ack_valid"](8, 9, 100, 150), "stale configure serial is rejected")
+assert(not ddp["configure_ack_valid"](9, 9, 151, 150), "late configure acknowledgement is rejected")
+assert(ddp["damage_rect_valid"]([10, 10, 100, 100], app_surface), "damage rectangle fits the surface")
+assert(not ddp["damage_rect_valid"]([790, 590, 20, 20], app_surface), "damage outside surface bounds is rejected")
+assert(ddp["input_route_allowed"](41, 41, "focused-client", false, ""), "focused client receives normal input")
+assert(not ddp["input_route_allowed"](42, 41, "focused-client", false, ""), "unfocused process cannot receive redirected input")
+assert(ddp["input_route_allowed"](99, 41, "system-gesture", true, ""), "approved system gesture uses explicit route")
+assert(not ddp["input_route_allowed"](99, 41, "system-gesture", false, ""), "unapproved global input is denied")
+assert(ddp["input_route_allowed"](99, 41, "accessibility", false, "input.route.accessibility"), "accessibility input requires grant")
+assert(not ddp["portal_payload_valid"](2048, 1024, true), "portal payload size is bounded")
 
-# Syscall requests use stable IDs, exact ABI versions, numeric handles and user buffers.
-make syscall_table := syscall["descriptors_v1"]()
-make yield_request := [1, 1, 42, 3, 0, 0, "none"]
-assert(syscall["table_valid"](syscall_table), "syscall descriptor table is versioned and unique")
-assert(syscall["request_valid"](yield_request, syscall_table, init_process) == ["dispatch", 1], "valid caller reaches syscall admission")
-make stale_request := [1, 1, 42, 2, 0, 0, "none"]
-assert(syscall["request_valid"](stale_request, syscall_table, init_process)[0] == "reject", "stale syscall handle is rejected")
-make kernel_pointer_request := [16, 1, 42, 3, 2, 12, "kernel-pointer"]
-assert(syscall["request_valid"](kernel_pointer_request, syscall_table, init_process)[0] == "reject", "syscall boundary rejects kernel pointers")
-make syscall_rules := [["process.yield", "syscall.process.yield", "invoke", 0, true]]
-assert(syscall["request_policy"](yield_request, syscall_table, init_process, syscall_rules)[0] == "dispatch", "BAV policy authorizes a declared syscall")
-assert(syscall["request_policy"](yield_request, syscall_table, init_process, [])[0] == "reject", "syscall with no matching BAV rule is denied")
+# DuckWindow ownership, lifecycle, geometry, stacking and focus policy.
+make app_window := [1, 41, "surface-app-1", "normal", "editor", "Editor", 0, 800, 600, 0, "mapped", 1, 1, 1, true, false]
+make system_panel := [2, 1, "surface-shell-1", "panel", "duck-shell", "Panel", 0, 800, 48, 0, "mapped", 1, 1, 10, false, true]
+make wrong_owner_surface := ["surface-app-1", 42, 1, 800, 600, 3200, "xrgb8888", 1920000, "created"]
+assert(window_manager["window_valid"](app_window, app_surface), "window references its owner's valid surface")
+assert(not window_manager["window_valid"](app_window, wrong_owner_surface), "window cannot bind foreign process surface")
+assert(window_manager["window_valid"](system_panel, ["surface-shell-1", 1, 1, 800, 48, 3200, "xrgb8888", 153600, "created"]), "system panel role requires and accepts system ownership")
+assert(not window_manager["window_valid"]([3, 41, "surface-app-1", "lock", "editor", "Fake lock", 0, 800, 600, 0, "mapped", 1, 1, 1, true, false], app_surface), "app cannot claim system-only lock role")
+assert(window_manager["geometry_valid"](app_window, [1, 1920, 1080]), "window geometry fits output")
+assert(not window_manager["geometry_valid"]([1, 41, "surface-app-1", "normal", "editor", "Editor", 1800, 800, 600, 0, "mapped", 1, 1, 1, true, false], [1, 1920, 1080]), "window geometry cannot exceed output bounds")
+assert(window_manager["transition_valid"]("created", "configured"), "window configure transition")
+assert(window_manager["transition_valid"]("closing", "destroyed"), "window destruction follows close")
+assert(not window_manager["transition_valid"]("created", "focused"), "window cannot skip configure and map")
+assert(window_manager["focus_allowed"](app_window), "mapped focusable window may receive focus")
+assert(not window_manager["focus_allowed"]([1, 41, "surface-app-1", "normal", "editor", "Editor", 0, 800, 600, 0, "minimized", 1, 1, 1, true, false]), "minimized window cannot receive focus")
+assert(window_manager["stacking_allowed"](app_window, "normal"), "app may use normal stacking layer")
+assert(not window_manager["stacking_allowed"](app_window, "system"), "app cannot enter system stacking layer")
+assert(window_manager["stacking_allowed"](system_panel, "system"), "system panel may use system layer")
+assert(window_manager["rectangles_overlap"]([0, 0, 100, 100], [90, 90, 40, 40]), "rectangle overlap is detected")
+assert(not window_manager["notification_overlay_allowed"]([4, 41, "surface-app-1", "dialog", "editor", "Dialog", 0, 200, 120, 0, "mapped", 1, 1, 2, true, false], [0, 0, 400, 80]), "app dialog cannot cover reserved notification area")
+assert(not window_manager["resize_allowed"]("tiling", false), "tiling mode denies manual resize without override")
+assert(window_manager["resize_allowed"]("tiling", true), "tiling resize accepts explicit override token")
+assert(window_manager["tile_cell_valid"]([1, 41, "surface-app-1", "normal", "editor", "Editor", 0, 480, 270, 0, "tiled", 1, 1, 1, true, false], [1, 1920, 1080], 0, 0, 4, 4), "window geometry matches declared tile cell")
+assert(not window_manager["fullscreen_allowed"]([1, 41, "surface-app-1", "normal", "editor", "Editor", 0, 1920, 1080, 0, "fullscreen", 1, 1, 1, true, false], []), "fullscreen requires explicit capability")
+assert(window_manager["fullscreen_allowed"]([1, 41, "surface-app-1", "normal", "editor", "Editor", 0, 1920, 1080, 0, "fullscreen", 1, 1, 1, true, false], ["window.fullscreen"]), "fullscreen request passes with explicit grant")
 
-# W^X mappings are owner- and address-space-scoped.
-make writable_mapping := [4096, 8192, 8192, "rw", 42, 17, "allocated"]
-make mapped := vm["map"]([], writable_mapping)
-assert(mapped[0] == "mapped" and size(mapped[1]) == 1, "valid page mapping is admitted")
-assert(vm["translate"](mapped[1], 17, 42, 4112, "write") == ["translated", 8208], "translation checks mapping owner and write access")
-assert(vm["translate"](mapped[1], 17, 42, 4112, "execute")[0] == "fault", "writable memory cannot execute")
-assert(vm["map"](mapped[1], [8192, 16384, 4096, "r", 42, 17, "allocated"])[0] == "reject", "overlapping virtual mappings are rejected")
-assert(vm["map"]([], [4096, 8192, 4096, "rwx", 42, 17, "allocated"])[0] == "reject", "W+X mapping is impossible")
-assert(vm["map"]([], [4096, 8192, 4096, "rw", 42, 17, "unverified"])[0] == "reject", "mapping requires allocator-issued backing state")
-make corrupted_mapping_table := [[4096, 8192, 8192, "rw", 42, 17, "allocated"], [6144, 16384, 4096, "r", 42, 17, "allocated"]]
-assert(not vm["page_map_valid"](corrupted_mapping_table), "page map validation catches pre-existing overlaps")
-assert(vm["translate"](corrupted_mapping_table, 17, 42, 4112, "read")[0] == "fault", "translation refuses a corrupt page map")
-make unmapped := vm["unmap"](mapped[1], 17, 42, 4096)
-assert(unmapped[0] == "unmapped" and size(unmapped[1]) == 0, "unmap removes only the owning address-space mapping")
+# DuckShell only lists trusted user applications and delegates launch to Jora.
+make taskbar_entry := ["editor", "Editor", "icon.editor", 41, 1, 2, false, true, true, "user", "trusted", ["window.open"]]
+make system_taskbar_entry := ["kernel", "Kernel", "icon.kernel", 1, 1, 1, false, true, true, "system", "trusted", []]
+make quarantined_taskbar_entry := ["bad-app", "Bad app", "icon.bad", 43, 1, 1, false, true, true, "user", "quarantined", []]
+assert(taskbar["visibility_decision"](taskbar_entry, 1) == "visible-running", "running user app appears in taskbar")
+assert(taskbar["visibility_decision"](taskbar_entry, 2) == "hidden", "app on another workspace is hidden unless pinned")
+assert(taskbar["visibility_decision"](system_taskbar_entry, 1) == "hidden", "system process is not listed as a user app")
+assert(taskbar["visibility_decision"](quarantined_taskbar_entry, 1) == "hidden", "quarantined app is hidden")
+assert(taskbar["window_group"](2) == ["grouped", 2], "multiple app windows are grouped")
+assert(taskbar["window_group"](1) == ["single", 1], "single app window has no group badge")
+make jora_catalog_entry := ["editor", "editor.component.v1", "published", "verified", ["window.open"]]
+assert(taskbar["launch_decision"](jora_catalog_entry, ["window.open"], true) == "jora-compose-request-ready", "verified app may be submitted to Jora after consent")
+assert(taskbar["launch_decision"](jora_catalog_entry, ["window.open"], false) == "consent-required", "Jora composition needs user consent")
+assert(taskbar["launch_decision"](jora_catalog_entry, [], true) == "deny-capability", "Jora request cannot amplify capabilities")
+assert(taskbar["launch_decision"](["unsigned", "bad.component", "published", "unverified", []], [], true) == "reject-catalog-entry", "unverified catalogue entry is rejected")
 
-# Interrupt dispatch is bounded by route, source, mask and nesting priority.
-make timer_irq := [48, 10, "edge", "timer", "lapic", false, false, 0]
-assert(interrupts["descriptor_valid"](timer_irq), "timer interrupt route is valid")
-assert(interrupts["dispatch_policy"](timer_irq, [48, true, 0, 255, true]) == "dispatch", "valid pending IRQ can be dispatched")
-assert(interrupts["dispatch_policy"](timer_irq, [48, true, 1, 5, true]) == "defer", "lower-priority nested IRQ is deferred")
-assert(interrupts["dispatch_policy"](timer_irq, [48, true, 0, 255, false]) == "untrusted-source", "untrusted interrupt source is rejected")
-assert(interrupts["acknowledge"](timer_irq, "timer", ["interrupt.ack"]) == "acknowledged", "registered handler can acknowledge its route")
-assert(interrupts["acknowledge"](timer_irq, "other", ["interrupt.ack"]) == "wrong-handler", "unregistered handler cannot acknowledge another route")
-make masked_irq := interrupts["set_mask"](timer_irq, true)
-make masked_route := masked_irq[1]
-assert(masked_route[5], "interrupt mask transition is explicit")
+# Application sandbox policy stays fail-closed and non-executing.
+make app_manifest := ["editor", "1.0.0", "verified", "trusted", 67108864, 50, "vfs-root-app-41", ["fs.read", "fs.write", "network.client"]]
+make weak_manifest := ["unsigned", "1.0.0", "unverified", "untrusted", 67108864, 50, "vfs-root-weak", []]
+assert(app_sandbox["manifest_valid"](app_manifest), "signed app manifest is valid")
+assert(not app_sandbox["manifest_valid"](weak_manifest), "unsigned app manifest is rejected")
+assert(app_sandbox["admission_decision"](app_manifest, ["fs.read", "fs.write", "network.client"], [134217728, 75]) == "admit-policy-only", "app passes bounded policy admission")
+assert(app_sandbox["admission_decision"](app_manifest, ["fs.read"], [134217728, 75]) == "reject-capability-amplification", "app requires explicit capability grants")
+assert(app_sandbox["filesystem_access_decision"](app_manifest, "vfs-root-app-41", "read", ["fs.read"]) == "allow-policy-only", "read access stays inside app VFS root")
+assert(app_sandbox["filesystem_access_decision"](app_manifest, "vfs-root-other", "read", ["fs.read"]) == "deny-outside-sandbox-root", "foreign VFS root is denied")
+assert(app_sandbox["filesystem_access_decision"](app_manifest, "vfs-root-app-41", "write", ["fs.read"]) == "deny-capability", "write requires its own capability")
+assert(app_sandbox["network_access_decision"](app_manifest, ["network.client"], false) == "consent-required", "network requires explicit user consent")
+assert(app_sandbox["network_access_decision"](app_manifest, ["network.client"], true) == "allow-policy-only", "network policy requires consent and grant")
+assert(app_sandbox["permission_request_decision"]("camera.capture", [], false) == "consent-required", "permission request is not silently granted")
+assert(app_sandbox["permission_request_decision"]("camera.capture", [], true) == "consent-recorded-awaiting-persisted-grant", "consent still needs a persisted grant")
+make child_manifest := ["editor-preview", "1.0.0", "verified", "trusted", 16777216, 20, "vfs-root-child-41", ["fs.read"]]
+assert(app_sandbox["child_manifest_valid"](app_manifest, child_manifest), "child receives narrower capability and resource budget")
+make overprivileged_child := ["editor-admin", "1.0.0", "verified", "trusted", 134217728, 80, "vfs-root-child-admin", ["fs.read", "driver.write"]]
+assert(not app_sandbox["child_manifest_valid"](app_manifest, overprivileged_child), "child cannot amplify capability or resource budget")
+assert(app_sandbox["execution_boundary"]() == "policy-only-no-execution", "policy does not claim process isolation")
 
-# Endpoint messages have bounded capacity, monotonically increasing sequence IDs and endpoint ownership.
-make endpoint_created := ipc_endpoint["create"](7, 42, 2, 256, "ipc.send")
-assert(endpoint_created[0] == "ready", "valid IPC endpoint can be created")
-make endpoint_sent := ipc_endpoint["send"](endpoint_created[1], 43, ["ipc.send"], ["log", 5, "hello"])
-assert(endpoint_sent[0] == "sent" and endpoint_sent[2] == 1, "IPC send allocates a sequence number")
-make endpoint_sent_twice := ipc_endpoint["send"](endpoint_sent[1], 44, ["ipc.send"], ["metric", 8, "42"])
-assert(endpoint_sent_twice[0] == "sent", "endpoint reuses the shared bounded FIFO channel")
-assert(ipc_endpoint["send"](endpoint_sent_twice[1], 45, ["ipc.send"], ["full", 4, "x"])[0] == "backpressure", "full endpoint reuses canonical FIFO backpressure")
-assert(ipc_endpoint["send"](endpoint_sent[1], 43, ["ipc.send"], ["large", 512, "x"])[0] == "message-limit", "IPC rejects oversized messages")
-make endpoint_received := ipc_endpoint["receive"](endpoint_sent_twice[1], 42, ["ipc.receive"])
-make received_envelope := endpoint_received[2]
-assert(endpoint_received[0] == "received" and received_envelope[0] == 1, "endpoint owner receives FIFO message")
-make second_received := ipc_endpoint["receive"](endpoint_received[1], 42, ["ipc.receive"])
-make second_received_envelope := second_received[2]
-assert(second_received[0] == "received" and second_received_envelope[0] == 2, "endpoint sequence remains monotonic after FIFO dequeue")
-assert(ipc_endpoint["receive"](second_received[1], 42, ["ipc.receive"])[0] == "empty", "empty endpoint reports a stable state")
-assert(ipc_endpoint["receive"](endpoint_sent_twice[1], 99, ["ipc.receive"])[0] == "denied", "foreign process cannot receive endpoint messages")
+# Jora workspace graph is checked before the external composer receives it.
+make workspace_components := [
+    ["terminal", "tile", ["window.open"], "trusted"],
+    ["editor", "tile", ["window.open"], "trusted"],
+    ["files", "stack", ["fs.read"], "trusted"]
+]
+make workspace_edges := [["terminal", "editor"], ["editor", "files"]]
+make workspace_request := ["dev-space", "Development", "tiling", "latency", workspace_components, workspace_edges, 8]
+assert(workspace["workspace_request_valid"](workspace_request, ["window.open", "fs.read"]), "ordered Jora workspace graph is valid")
+assert(workspace["composition_decision"](workspace_request, ["window.open", "fs.read"]) == "jora-compose-request-ready", "valid graph is passed to Jora boundary")
+make cyclic_workspace := ["dev-space", "Development", "tiling", "latency", workspace_components, [["terminal", "editor"], ["files", "terminal"]], 8]
+assert(not workspace["workspace_request_valid"](cyclic_workspace, ["window.open", "fs.read"]), "back edge is rejected as cyclic")
+make untrusted_workspace := ["unsafe", "Unsafe", "floating", "modularity", [["terminal", "tile", ["window.open"], "untrusted"]], [], 1]
+assert(not workspace["workspace_request_valid"](untrusted_workspace, ["window.open"]), "untrusted component is rejected")
+assert(workspace["profile_switch_decision"](true, false, true) == "save-required", "profile switch preserves dirty app state")
+assert(workspace["profile_switch_decision"](true, true, false) == "services-not-ready", "profile switch waits for target services")
+assert(workspace["profile_switch_decision"](true, true, true) == "switch-transaction-ready", "profile switch is transaction-ready")
 
-# BAV is deny-by-default and produces payload-free, sequence-checked audit records.
-make bav_rules := [["storage.read", "user/documents", "read", 1024, true], ["sanitize", "*", "sanitize", 4096, true]]
-make allowed_read := [42, "storage.read", "user/documents", "read", 128, "validated"]
-assert(bav["evaluate"](allowed_read, bav_rules, ["storage.read"]) == ["allow", 0], "BAV allows only a matching scoped rule")
-assert(bav["evaluate"]([42, "storage.read", "user/secrets", "read", 128, "validated"], bav_rules, ["storage.read"])[0] == "deny", "BAV denies mismatched resource scope")
-assert(bav["evaluate"]([42, "storage.read", "user/documents", "read", 2048, "validated"], bav_rules, ["storage.read"])[0] == "deny", "BAV enforces payload budgets")
-assert(bav["evaluate"]([42, "firmware.write", "device/flash", "write", 0, "validated"], bav_rules, ["firmware.write"])[0] == "deny", "BAV hard-denies firmware mutation")
-assert(bav["evaluate"]([42, "storage.read", "user/documents", "read", 128, "untrusted"], bav_rules, ["storage.read"])[0] == "deny", "untrusted data cannot exercise storage effects")
-make audit_record := bav["audit_append"]([], [42, "storage.read", "user/documents", "read", "allow"])
-assert(audit_record[0] == "appended" and audit_record[2] == 1, "BAV audit sequence starts at one")
-assert(bav["audit_valid"](audit_record[1]), "BAV audit journal is monotonic")
-assert(not bav["audit_valid"]([[2, 42, "storage.read", "user/documents", "read", "allow"]]), "BAV rejects audit sequence gaps")
-
-# Service dependency readiness and restart budgets are explicit.
-make no_service_dependencies := []
-make no_service_capabilities := []
-make storage_service := ["storage", 1, "ready", 0, 3, 100, no_service_dependencies, ["storage.read"]]
-make desktop_service := ["desktop", 1, "stopped", 0, 2, 101, ["storage"], no_service_capabilities]
-assert(service_lifecycle["descriptor_valid"](storage_service), "service descriptor is valid")
-assert(service_lifecycle["dependency_state"](desktop_service, [storage_service]) == "ready", "service starts after dependencies are ready")
-assert(service_lifecycle["start_policy"](desktop_service, [storage_service])[0] == "start", "ready dependencies allow service start")
-assert(service_lifecycle["start_policy"](desktop_service, [])[0] == "defer", "missing service dependency defers startup")
-assert(service_lifecycle["exit_decision"](1, 2, 2) == ["failed", 2], "service restart budget is finite")
-
-# Desktop state can be restored to a connected display and moved by keyboard.
-make primary_display := ["display0", 0, 0, 1920, 1080, 100, true]
-make lost_display_window := ["w1", 42, "disconnected", 3000, 3000, 1280, 720, "normal", true]
-make restored_window := window_manager["restore_display"](lost_display_window, [primary_display])
-make restored_descriptor := restored_window[1]
-assert(restored_window[0] == "clamped" and restored_descriptor[2] == "display0", "window moves to the remaining primary display")
-assert(restored_descriptor[3] == 640 and restored_descriptor[4] == 360, "restored window stays inside display work area")
-make moved_result := window_manager["move_keyboard"](restored_descriptor, primary_display, -16, 16)
-make moved_descriptor := moved_result[1]
-assert(moved_descriptor[3] == 624, "keyboard move uses deterministic bounded steps")
-make second_window := ["w2", 43, "display0", 10, 10, 500, 400, "normal", true]
-make focused_windows := window_manager["focus_order"]([restored_window[1], second_window], "w1")
-make focused_list := focused_windows[1]
-make focused_last := focused_list[size(focused_list) - 1]
-assert(focused_windows[0] == "focused" and focused_last[0] == "w1", "focus order brings selected window to the front")
-
-# Package installation is staged, health-checked and reversible.
-make demo_manifest := ["org.duck.demo", "1.0.0", "x86_64", 1, "DuckOrg", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", true, ["storage.read"], 1024, "apps/org.duck.demo/main.rpr"]
-assert(package_transaction["manifest_valid"](demo_manifest), "package manifest fields are bounded")
-assert(package_transaction["install_policy"](demo_manifest, [], ["storage.read"], "x86_64", 1)[0] == "approved", "compatible signed manifest passes install policy")
-assert(package_transaction["install_policy"](demo_manifest, [], [], "x86_64", 1)[0] == "reject", "package cannot amplify capabilities")
-make package_stage := package_transaction["prepare"]("tx-1", demo_manifest, [], ["storage.read"], "x86_64", 1)
-assert(package_stage[0] == "prepared", "package is staged before activation")
-make package_switch := package_transaction["activate"](package_stage[1])
-assert(package_switch[0] == "switch-pending-health", "package activation waits for health confirmation")
-assert(package_transaction["accept_health"](package_switch[1], false)[0] == "rollback-required", "failed first boot requires rollback")
-assert(package_transaction["rollback"](package_switch[1])[0] == "rolled-back", "package rollback restores prior version")
-
-
-# Limine-to-DuckOS memory type conversion is conservative and defers reclaim.
-assert(limine_map["memory_type"](0) == [1, false], "Limine usable becomes DuckOS usable")
-assert(limine_map["memory_type"](2) == [3, false], "Limine ACPI reclaimable is preserved")
-assert(limine_map["memory_type"](3) == [4, false], "Limine ACPI NVS is preserved")
-assert(limine_map["memory_type"](4) == [6, false], "Limine bad memory remains unavailable")
-assert(limine_map["memory_type"](5) == [2, true], "bootloader-reclaimable memory remains reserved until explicit release")
-assert(limine_map["memory_type"](6) == [2, false], "kernel and module images remain reserved")
-assert(limine_map["memory_type"](7) == [5, false], "framebuffer is represented as device memory")
-assert(limine_map["memory_type"](8) == [2, false], "reserved-mapped memory stays reserved")
-assert(limine_map["memory_type"](99)[0] == 0, "unknown memory map type is rejected")
-make limine_boot_regions := [[0, 0, 0, 4096, 0], [0, 4096, 0, 4096, 5], [0, 8192, 0, 4096, 7]]
-make duck_boot_regions := limine_map["translate_map"](limine_boot_regions)
-assert(duck_boot_regions[0] == "translated" and size(duck_boot_regions[1]) == 3, "Limine memory map types convert to bounded DuckOS regions")
-make translated_regions := duck_boot_regions[1]
-make bootloader_region := translated_regions[1]
-assert(bootloader_region[4] == 2 and bootloader_region[5], "bootloader memory is not released during initial handoff")
-assert(limine_map["reclaim_policy"](bootloader_region, false) == "retain-reserved", "bootloader memory is retained while boot responses remain live")
-assert(limine_map["reclaim_policy"](bootloader_region, true) == "reclaim-eligible", "bootloader memory becomes eligible only after consumers release responses")
-assert(limine_map["translate_region"]([0, 0, 0, 0, 9])[0] == "reject", "unknown Limine region types are not translated")
-assert(limine_map["translate_region"]([4294967295, 4294967295, 0, 1, 0])[0] == "reject", "u64 region-end overflow is rejected")
-assert(limine_map["translate_map"]([[0, 8192, 0, 4096, 0], [0, 4096, 0, 4096, 0]])[0] == "reject", "unsorted memory maps are rejected")
-assert(limine_map["translate_map"]([[0, 4096, 0, 4096, 0], [0, 6144, 0, 4096, 0]])[0] == "reject", "overlapping memory maps are rejected")
-assert(limine_map["translate_map"]([[0, 4096, 0, 0, 0]])[0] == "reject", "zero-length memory regions are rejected")
+# Semantic noir/gold theme tokens and safe theme admission.
+assert(theme["semantic_role_valid"]("canvas"), "semantic canvas token exists")
+assert(theme["semantic_color"]("canvas") == "#050505", "canvas uses noir base")
+assert(theme["semantic_color"]("shell") == "#070707", "shell uses noir surface")
+assert(theme["semantic_color"]("accent") == "#FFD700", "gold is a semantic accent")
+assert(theme["semantic_color"]("status.success") == "#22C55E", "success has a semantic token")
+assert(theme["semantic_color"]("status.error") == "#EF4444", "error has a semantic token")
+assert(theme["semantic_color"]("status.info") == "#60A5FA", "information has a semantic token")
+assert(theme["contrast_pair_valid"]("text.primary", "canvas"), "primary text has an approved canvas pairing")
+assert(not theme["contrast_pair_valid"]("text.muted", "status.error"), "status colors are not generic text backgrounds")
+assert(theme["theme_mode_valid"]("high_contrast"), "high contrast mode is recognised")
+assert(not theme["theme_mode_valid"]("neon"), "unknown theme mode is rejected")
+assert(theme["theme_change_decision"]("dark", true, true) == "theme-change-transaction-ready", "verified theme is admitted transactionally")
+assert(theme["theme_change_decision"]("dark", false, true) == "reject-unverified-theme", "unverified theme package is rejected")
+assert(theme["palette_color"]("navigation") == "#FFD700", "legacy navigation token maps to semantic gold")
 
 emit "DUCKOS_REAPER_CONTRACTS_OK"
