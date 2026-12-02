@@ -42,6 +42,14 @@ int main(int argc, char *argv[])
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;
     }
+    for (const QString &id : {QStringLiteral("hardware-monitor"),
+                              QStringLiteral("driver-manager"),
+                              QStringLiteral("gamepad-hardware"),
+                              QStringLiteral("audio-routing"),
+                              QStringLiteral("ai-inference")}) {
+        const ApplicationInfo *entry = catalog.find(id);
+        if (!entry || !entry->launchable || entry->nativeAction != id) return 10;
+    }
     for (const QString &id : {QStringLiteral("kavun"), QStringLiteral("kabon"),
                               QStringLiteral("gloverty"), QStringLiteral("illidia"),
                               QStringLiteral("unify"), QStringLiteral("olaab"),

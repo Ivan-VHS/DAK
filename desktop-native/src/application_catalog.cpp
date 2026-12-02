@@ -74,7 +74,12 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("files"), QStringLiteral("file-manager")},
         {QStringLiteral("notes"), QStringLiteral("notes")},
         {QStringLiteral("calculator"), QStringLiteral("calculator")},
-        {QStringLiteral("clock"), QStringLiteral("clock")}
+        {QStringLiteral("clock"), QStringLiteral("clock")},
+        {QStringLiteral("hardware-monitor"), QStringLiteral("hardware-monitor")},
+        {QStringLiteral("driver-manager"), QStringLiteral("driver-manager")},
+        {QStringLiteral("gamepad-hardware"), QStringLiteral("gamepad-hardware")},
+        {QStringLiteral("audio-routing"), QStringLiteral("audio-routing")},
+        {QStringLiteral("ai-inference"), QStringLiteral("ai-inference")}
     };
     return actions.value(id);
 }
@@ -167,6 +172,28 @@ bool ApplicationCatalog::addBuiltIns(const QJsonObject &mora, const QJsonObject 
         app.nativeAction = nativeActionFor(app.id);
         app.state = app.nativeAction.isEmpty() ? QStringLiteral("not-ported") : QStringLiteral("native");
         app.launchable = !app.nativeAction.isEmpty();
+        applications_.push_back(std::move(app));
+    }
+
+    // Keep host hardware panels separate from Mora's browser/PWA registry.
+    const QJsonArray nativeHostApps = mora.value(QStringLiteral("native_host_apps")).toArray();
+    for (const QJsonValue &value : nativeHostApps) {
+        const QJsonObject entry = value.toObject();
+        ApplicationInfo app;
+        app.id = entry.value(QStringLiteral("id")).toString().trimmed();
+        app.name = entry.value(QStringLiteral("name")).toString().trimmed();
+        if (app.id.isEmpty() || app.name.isEmpty() || seen.contains(app.id)) continue;
+        app.category = entry.value(QStringLiteral("category")).toString(QStringLiteral("System"));
+        app.description = entry.value(QStringLiteral("description")).toString(
+            QStringLiteral("Native host hardware service; kernel authority is not implied."));
+        app.nativeAction = nativeActionFor(app.id);
+        if (app.nativeAction.isEmpty()) {
+            if (error) *error = QStringLiteral("Native host app %1 has no native action mapping.").arg(app.id);
+            return false;
+        }
+        app.state = QStringLiteral("native");
+        app.launchable = true;
+        seen.insert(app.id);
         applications_.push_back(std::move(app));
     }
 

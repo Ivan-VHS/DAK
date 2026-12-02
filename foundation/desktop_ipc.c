@@ -79,7 +79,7 @@ static duckos_desktop_ipc_status validate_frame(const void *frame,size_t size,
   return DUCKOS_DESKTOP_IPC_MALFORMED_FRAME;
  memcpy(r,frame,sizeof(*r));
  if(r->operation<(uint16_t)REAPER_SYSTEM_WINDOW_CREATE ||
-    r->operation>(uint16_t)REAPER_SYSTEM_SHELL_SETTINGS_QUERY)
+    r->operation>(uint16_t)REAPER_SYSTEM_AI_INFERENCE)
   return DUCKOS_DESKTOP_IPC_NOT_DESKTOP_OPERATION;
  st=reaper_dabi64_desktop_request_validate(r,size);
  if(st==REAPER_DABI64_DESKTOP_STATUS_UNKNOWN_OPERATION) return DUCKOS_DESKTOP_IPC_UNKNOWN_OPERATION;
