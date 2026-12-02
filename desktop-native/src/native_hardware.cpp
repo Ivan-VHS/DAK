@@ -35,7 +35,7 @@
 #include <onnxruntime_cxx_api.h>
 #endif
 #ifdef DAK_HAS_ONNXRUNTIME_DML
-#include <onnxruntime/core/providers/dml/dml_provider_factory.h>
+#include <dml_provider_factory.h>
 #endif
 
 namespace dak::hardware {
