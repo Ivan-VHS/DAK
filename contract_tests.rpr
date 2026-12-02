@@ -800,6 +800,11 @@ make chrono_conflict_page := [
 ]
 assert(chrono_scroll["merge_earlier"](chrono_buffer, chrono_conflict_page, chrono_anchor)[0] == "ID_CONFLICT", "changed content for a stable message ID must be rejected")
 
+assert(chrono_scroll["prefetch_due"](10, false), "prefetch must begin at the ten-message threshold")
+assert(chrono_scroll["prefetch_due"](0, false), "prefetch must begin when the buffer is exhausted")
+assert(not chrono_scroll["prefetch_due"](11, false), "prefetch must not begin outside the threshold")
+assert(not chrono_scroll["prefetch_due"](10, true), "prefetch must not overlap an in-flight request")
+assert(not chrono_scroll["prefetch_due"](-1, false), "negative remaining-message count must be rejected")
 assert(chrono_scroll["load_plan"](chrono_anchor, false, 40) == ["FETCH_BEFORE", chrono_anchor, 40], "earlier-page request plan mismatch")
 assert(chrono_scroll["load_plan"](chrono_anchor, true, 40) == ["ALREADY_LOADING"], "concurrent earlier fetch must be excluded")
 assert(chrono_scroll["load_plan"](chrono_anchor, false, 41) == ["INVALID_PAGE_SIZE"], "page size above 40 must be rejected")
