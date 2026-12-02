@@ -922,13 +922,13 @@ input[type="range"] { accent-color: #FFD700; }
   }
 
   /* Native nesting keeps component state next to its base declaration. */
-  .mora-enhanced-tile {
+  .app-tile {
     min-height: 44px;
     border: 1px solid var(--mora-border, #343434);
     border-radius: var(--mora-radius-card);
     background: var(--mora-surface, #101010);
 
-    & .mora-enhanced-tile__meta {
+    & .app-subtitle {
       color: var(--mora-muted, #A6A6A6);
     }
 
@@ -942,13 +942,13 @@ input[type="range"] { accent-color: #FFD700; }
     }
   }
 
-  @supports selector(.app-window:has(input:invalid)) {
-    .app-window:has(input:invalid) .window-titlebar {
-      border-bottom-color: var(--mora-danger, #E35D5B);
+  @supports selector(.app-area:has(.app-tile:focus-visible)) {
+    .app-area:has(.app-tile:focus-visible) .section-heading {
+      border-bottom-color: var(--mora-brand, #FFD700);
     }
   }
 
-  .mora-glass-surface {
+  .time-panel {
     border: 1px solid var(--mora-material-edge);
     background: var(--mora-material-glass);
     -webkit-backdrop-filter: blur(18px) saturate(125%);
@@ -985,12 +985,12 @@ input[type="range"] { accent-color: #FFD700; }
 }
 
 @layer utilities {
-  .mora-motion-surface {
+  .app-tile {
     translate: 0 0;
     transition: translate var(--mora-motion-feedback) ease, opacity var(--mora-motion-feedback) ease;
   }
 
-  .mora-motion-surface:hover {
+  .app-tile:hover {
     translate: 0 -2px;
   }
 
