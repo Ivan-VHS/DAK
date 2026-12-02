@@ -19,6 +19,7 @@ DAK is an experimental operating-system foundation built in explicit, testable l
 ## What DAK does today
 
 - **Boots a verified kernel stage.** The x86-64 Stage 1 path validates the Limine handoff and Boot Info v1, installs exception IDT entries for vectors 0–31 and allocates early 4 KiB physical frames.
+- **Records bounded system evidence.** The C11 event journal assigns monotonic sequence numbers to validated boot/kernel/host events in caller-owned memory; event producers are not connected yet.
 - **Tests the boot path.** The declared BIOS and UEFI configurations are exercised in QEMU.
 - **Defines system policy.** Reaper-based contracts describe planned subsystem behavior; native kernel enforcement remains separate work.
 - **Provides a host-side desktop surface.** The Qt 6 Widgets desktop is a native application running on the current operating system—not a session launched by the Stage 1 kernel.
