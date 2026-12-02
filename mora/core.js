@@ -3,9 +3,7 @@ export const RECOVERY_KEY = "duckos.mora.recovery.v1";
 
 export const APP_IDS = Object.freeze([
   "cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify",
-  "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
-  "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe",
-  "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "mora-boost", "red-sparrow"
+  "mora-ai", "security", "updates", "runtime", "workspace", "provenance"
 ]);
 
 const CAPABILITIES = ["microphone", "camera", "location", "files", "network", "clipboard"];
@@ -16,8 +14,7 @@ export function createDefaultPreferences() {
     version: 1,
     appearance: {
       reducedMotion: false,
-      density: "comfortable",
-      theme: "duck"
+      density: "comfortable"
     },
     focusMode: false,
     powerProfile: "balanced",
@@ -39,8 +36,7 @@ export function normalizePreferences(value) {
     version: 1,
     appearance: {
       reducedMotion: appearance.reducedMotion === true,
-      density: appearance.density === "compact" ? "compact" : defaults.appearance.density,
-      theme: "duck"
+      density: appearance.density === "compact" ? "compact" : defaults.appearance.density
     },
     focusMode: source.focusMode === true,
     powerProfile: POWER_PROFILES.includes(source.powerProfile)
@@ -98,9 +94,7 @@ const APP_ALIASES = [
   { id: "updates", pattern: /restore|обновлен|восстановлен/i },
   { id: "runtime", pattern: /bridge|совместим|runtime|\.exe/i },
   { id: "workspace", pattern: /control|настройк|системн/i },
-  { id: "provenance", pattern: /proof|подлин|происхожд|провер.*файл/i },
-  { id: "mora-boost", pattern: /mora\s*boost|игров(ая|ую)\s+лаборатор|game\s*boost/i },
-  { id: "red-sparrow", pattern: /red\s*sparrow|красн.*вороб|赤雀|chi\s*que/i }
+  { id: "provenance", pattern: /proof|подлин|происхожд|провер.*файл/i }
 ];
 
 export function buildIntentPlan(rawInput) {
