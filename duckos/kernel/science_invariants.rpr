@@ -43,17 +43,17 @@ export craft smoothed_step(previous, sample, window) {
         yield [-1, false]
     }
     when sample >= previous {
-        yield [previous + (sample - previous) / window, true]
+        yield [previous + (sample - previous) // window, true]
     }
-    yield [previous - (previous - sample) / window, true]
+    yield [previous - (previous - sample) // window, true]
 }
 
 export craft table_rebuild_required(occupied, capacity, threshold_percent) {
     when occupied < 0 or capacity <= 0 or occupied > capacity or threshold_percent < 50 or threshold_percent > 95 {
         yield "invalid"
     }
-    make whole := (capacity / 100) * threshold_percent
-    make remainder := ((capacity % 100) * threshold_percent + 99) / 100
+    make whole := (capacity // 100) * threshold_percent
+    make remainder := ((capacity % 100) * threshold_percent + 99) // 100
     when occupied >= whole + remainder {
         yield "rebuild-or-dampen"
     }
@@ -92,7 +92,7 @@ export craft alignment_valid(address, bytes, alignment) {
     vary reduced := alignment
     each step in range(0, 63) {
         when reduced > 1 and reduced % 2 == 0 {
-            change reduced := reduced / 2
+            change reduced := reduced // 2
         }
     }
     when reduced != 1 {
@@ -162,7 +162,7 @@ export craft cacheline_separated(left_address, right_address, line_bytes) {
     when left_address < 0 or right_address < 0 or line_bytes <= 0 {
         yield false
     }
-    yield left_address / line_bytes != right_address / line_bytes
+    yield left_address // line_bytes != right_address // line_bytes
 }
 
 export craft capability_subset(requested, granted) {
