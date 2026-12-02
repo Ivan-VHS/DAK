@@ -872,3 +872,139 @@ def evaluate_release(
         else:
             current_catalog_fingerprint = catalog_migration_fingerprint(catalog)
             current_migrations_fingerprint = migration_items_fingerprint(migrations)
+if review.get("catalog_fingerprint") != current_catalog_fingerprint:
+                blockers.append({"code": "migration-inventory-out-of-date", "expected_fingerprint": current_catalog_fingerprint, "reviewed_fingerprint": review.get("catalog_fingerprint")})
+            if review.get("migrations_fingerprint") != current_migrations_fingerprint:
+                blockers.append({"code": "migration-review-content-mismatch", "expected_fingerprint": current_migrations_fingerprint, "reviewed_fingerprint": review.get("migrations_fingerprint")})
+    if policy.get("host_integration_graph"):
+        host_source = graph.get("host_graph_source", {})
+        host_repository = policy.get("host_repository")
+        host_row = next((row for row in catalog.get("repositories", []) if isinstance(row, dict) and row.get("full_name") == host_repository), None)
+        if not isinstance(host_source, dict) or host_source.get("status") != "loaded":
+            blockers.append({"code": "host-integration-graph-unconfirmed", "source": host_source})
+        elif not host_row or host_source.get("commit_sha") != host_row.get("commit_sha") or not HEX40.fullmatch(host_source.get("blob_sha") or ""):
+            blockers.append({"code": "host-integration-graph-provenance-mismatch", "source": host_source, "host_commit": host_row.get("commit_sha") if host_row else None})
+        else:
+            by_id = _repo_lookup(catalog)
+            for edge in graph.get("edges", []):
+                if not isinstance(edge, dict):
+                    continue
+                host_artifacts = edge.get("host_graph_evidence", [])
+                if edge.get("kind") == "host-integration" and not host_artifacts:
+                    host_artifacts = edge.get("evidence", [])
+                for artifact in host_artifacts:
+                    if not _safe_repo_path(artifact):
+                        blockers.append({"code": "host-integration-evidence-path-invalid", "edge": edge.get("id"), "path": artifact})
+                        continue
+                    parts = artifact.split("/")
+                    evidence_owner = host_row
+                    relative_path = artifact
+                    if len(parts) >= 3 and parts[0] == "projects":
+                        evidence_owner = by_id.get(parts[1])
+                        relative_path = "/".join(parts[2:])
+                    if not evidence_owner:
+                        blockers.append({"code": "host-integration-evidence-owner-unknown", "edge": edge.get("id"), "path": artifact})
+                        continue
+                    evidence_paths = set(evidence_owner.get("tree_paths", []))
+                    if relative_path not in evidence_paths:
+                        blockers.append({"code": "host-integration-evidence-path-missing", "edge": edge.get("id"), "repository": evidence_owner.get("full_name"), "path": relative_path})
+    blockers.extend(migration_blockers(migrations))
+    for migration in migrations.get("migrations", []) if isinstance(migrations, dict) else []:
+        if not isinstance(migration, dict) or migration.get("status") != "verified":
+            continue
+        owner_id = migration.get("canonical_owner")
+        owner_repo = _repo_lookup(catalog).get(owner_id)
+        evidence = migration.get("evidence", {})
+        if not isinstance(evidence, dict):
+            evidence = {}
+        if not owner_repo:
+            blockers.append({"code": "migration-owner-not-in-catalog", "feature_id": migration.get("feature_id"), "owner": owner_id})
+            continue
+        if evidence.get("owner_commit_sha") != owner_repo.get("commit_sha"):
+            blockers.append({"code": "migration-evidence-stale-commit", "feature_id": migration.get("feature_id"), "owner": owner_id})
+        tree_paths = set(owner_repo.get("tree_paths", []))
+        for path in evidence.get("files", []) if isinstance(evidence.get("files"), list) else []:
+            if path not in tree_paths:
+                blockers.append({"code": "migration-evidence-path-missing", "feature_id": migration.get("feature_id"), "owner": owner_id, "path": path})
+        passed_ids = set()
+        for run in owner_repo.get("checks", {}).get("runs", []):
+            if run.get("status") == "completed" and run.get("conclusion") == "success" and run.get("head_sha") == owner_repo.get("commit_sha"):
+                passed_ids.add(run.get("id"))
+        for run_id in evidence.get("check_run_ids", []):
+            if run_id not in passed_ids:
+                blockers.append({"code": "migration-ci-evidence-unconfirmed", "feature_id": migration.get("feature_id"), "check_run_id": run_id, "owner": owner_id})
+    for edge in graph.get("edges", []):
+        if edge.get("required") and edge.get("direction") == "undetermined":
+            blockers.append({"code": "required-dependency-direction-unknown", "edge": edge.get("id")})
+        if edge.get("source_pin_status") in ("stale", "missing"):
+            blockers.append({"code": "stale-or-missing-source-pin", "edge": edge.get("id"), "status": edge.get("source_pin_status")})
+        if edge.get("required") and edge.get("status") in ("planned", "partial", "specified_only", "policy_adapter_only", "not_applicable"):
+            blockers.append({"code": "required-dependency-not-implemented", "edge": edge.get("id"), "status": edge.get("status")})
+    unique = { _canonical_sha256(item): item for item in blockers }
+    blockers = [unique[key] for key in sorted(unique)]
+    return {
+        "schema": "ivhs.release-audit.v1",
+        "release_version": release_version,
+        "generated_at": _utc_now(),
+        "status": "eligible" if not blockers else "blocked",
+        "blocker_count": len(blockers),
+        "blockers": blockers,
+        "catalog_sha256": _canonical_sha256(catalog),
+        "dependency_graph_sha256": _canonical_sha256(graph),
+        "compatibility_matrix_sha256": None,
+        "migration_registry_sha256": _canonical_sha256(migrations),
+        "migration_catalog_fingerprint": catalog_migration_fingerprint(catalog),
+        "migration_review_status": review.get("status") if isinstance(review, dict) else "missing",
+    }
+
+
+def validate_release_policy(policy: Any) -> list[str]:
+    errors = []
+    if not isinstance(policy, dict) or policy.get("schema") != "ivhs.ecosystem-release-policy.v1" or policy.get("version") != 1:
+        return ["release policy must use ivhs.ecosystem-release-policy.v1"]
+    if policy.get("owner") != OWNER:
+        errors.append("release policy owner must be Ivan-VHS")
+    required = policy.get("required_repositories")
+    excluded = policy.get("excluded_repositories", [])
+    if not isinstance(required, list) or not required or not all(isinstance(x, str) and x.startswith(OWNER + "/") for x in required):
+        errors.append("required_repositories must be a non-empty array of owner-qualified repository names")
+    if not isinstance(excluded, list) or not all(isinstance(x, str) and x.startswith(OWNER + "/") for x in excluded):
+        errors.append("excluded_repositories must be an array of owner-qualified repository names")
+    if isinstance(required, list) and isinstance(excluded, list):
+        overlap = sorted(set(required) & set(excluded))
+        if overlap:
+            errors.append("required_repositories and excluded_repositories overlap: " + ", ".join(overlap))
+    overrides = policy.get("repository_overrides")
+    if not isinstance(overrides, dict):
+        errors.append("repository_overrides must be an object")
+    else:
+        for repository, override in overrides.items():
+            if not isinstance(repository, str) or not repository.startswith(OWNER + "/") or not isinstance(override, dict):
+                errors.append("repository_overrides entries must be keyed by Ivan-VHS full name and contain objects")
+                continue
+            if not isinstance(override.get("project_id"), str) or not re.fullmatch(r"[a-z][a-z0-9-]*", override["project_id"]):
+                errors.append(f"{repository}: project_id must be a lowercase identifier")
+            if not isinstance(override.get("role"), str) or not override["role"].strip():
+                errors.append(f"{repository}: role must be non-empty text")
+            if override.get("version_kind", "repository") not in ("repository", "specification", "host-edition"):
+                errors.append(f"{repository}: invalid version_kind")
+            for source_field in ("contract_source", "version_source"):
+                if source_field in override and not _safe_repo_path(override[source_field]):
+                    errors.append(f"{repository}: {source_field} must be a safe repository-relative path")
+        if isinstance(required, list):
+            missing_classifications = sorted(set(required) - set(overrides))
+            if missing_classifications:
+                errors.append("required repositories need explicit classification: " + ", ".join(missing_classifications))
+        if isinstance(excluded, list):
+            overlap = sorted(set(excluded) & set(overrides))
+            if overlap:
+                errors.append("excluded repositories cannot also have overrides: " + ", ".join(overlap))
+    if not isinstance(policy.get("minimum_successful_check_runs"), int) or policy["minimum_successful_check_runs"] < 1:
+        errors.append("minimum_successful_check_runs must be a positive integer")
+    if not isinstance(policy.get("allow_prerelease_component_versions"), bool):
+        errors.append("allow_prerelease_component_versions must be boolean")
+    if not isinstance(policy.get("allow_policy_only_contracts"), bool):
+        errors.append("allow_policy_only_contracts must be boolean")
+    if not isinstance(policy.get("require_migration_review"), bool):
+        errors.append("require_migration_review must be boolean")
+    return errors
