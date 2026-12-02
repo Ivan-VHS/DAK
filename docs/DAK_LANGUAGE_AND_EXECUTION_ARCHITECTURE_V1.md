@@ -238,11 +238,11 @@ All first-party language and DSL source intended for manual entry in DAK uses on
 
 - Keywords are lower-case English ASCII words.
 - Identifiers match [A-Za-z_][A-Za-z0-9_]*.
-- Operators use ordinary ASCII characters and conventional spellings: ->, ==, !=, <=, >=, +, -, *, /, %, && and || where the grammar defines them.
-- Prefer named operations such as compose(a, b), tensor_product(a, b) and direct_sum(a, b) instead of requiring mathematical glyphs.
+- Use ordinary arithmetic characters `+`, `-`, `*`, `/` and `%`; use `==`, `!=`, `<=` and `>=` where common punctuation is clearer than a named predicate. Prefer the words `and`, `or`, `not`, `implies`, `maps_to` and named calls instead of `&&`, `||` or arrow operators.
+- Prefer named operations such as `compose(a, b)`, `tensor_product(a, b)`, `direct_sum(a, b)` and `maps_to(source, target)` instead of requiring mathematical glyphs or hard-to-enter symbolic operators.
 - Do not require Greek letters, Cyrillic identifiers, Unicode arrows, combining marks, emoji, decorative sigils, punctuation suffixes or case-only distinctions.
 - UTF-8 remains allowed in strings, comments, documentation, localized UI text and rendered mathematical notation.
 
 This input rule does not rewrite C11, C++20, Rust or other standard implementation languages. Their established grammars remain intact. It governs custom language surfaces, examples and DSL input. A syntax profile change must update its parser, schema, IDE highlighting, formatter, fixtures, bridges and downstream admission policy together.
 
-The DAK Iron metadata admission policy now accepts only `pytyliki.iron-syntax-ast.v2` version `2.0.0`. It remains metadata-only and never grants execution or hardware capabilities.
+The DAK Iron metadata admission policy accepts only `pytyliki.iron-syntax-ast.v2` version `2.0.0`. It remains metadata-only and never grants execution or hardware capabilities. The shared spelling policy is [Mobile-Keyboard Source Standard v1](https://github.com/Ivan-VHS/Reaper/blob/feat/mobile-first-source-syntax-2026-12-02/docs/MOBILE_KEYBOARD_SOURCE_STANDARD_V1.md).
