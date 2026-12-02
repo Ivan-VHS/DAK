@@ -7,33 +7,74 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 option(DUCKOS_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
-add_library(duckos_boot_contract STATIC
+add_library(dak_boot_info STATIC
     foundation/boot_info.c
     foundation/boot_info.h
-    foundation/frame_allocator.c
-    foundation/frame_allocator.h
+)
+target_include_directories(dak_boot_info PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+
+add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
+)
+target_include_directories(dak_kernel_invariants PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core)
+
+add_library(dak_frame_allocator STATIC
+    foundation/frame_allocator.c
+    foundation/frame_allocator.h
+)
+target_include_directories(dak_frame_allocator
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+target_link_libraries(dak_frame_allocator PUBLIC dak_boot_info dak_kernel_invariants)
+
+add_library(dak_interrupt_tables STATIC
     foundation/idt.c
     foundation/idt.h
     foundation/gdt_descriptor.c
     foundation/gdt_descriptor.h
 )
-target_include_directories(duckos_boot_contract
-    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+target_include_directories(dak_interrupt_tables PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+
+# Compatibility umbrella: existing consumers can keep linking this target,
+# while tests and new components link only the owning native module.
+add_library(duckos_boot_contract INTERFACE)
+target_include_directories(duckos_boot_contract INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+target_link_libraries(duckos_boot_contract INTERFACE
+    dak_boot_info
+    dak_frame_allocator
+    dak_kernel_invariants
+    dak_interrupt_tables
 )
 
+set(_dak_native_targets
+    dak_boot_info
+    dak_kernel_invariants
+    dak_frame_allocator
+    dak_interrupt_tables
+)
 if(MSVC)
-    target_compile_options(duckos_boot_contract PRIVATE /W4 /sdl)
+    foreach(target IN LISTS _dak_native_targets)
+        target_compile_options(${target} PRIVATE /W4 /sdl)
+    endforeach()
 else()
-    target_compile_options(duckos_boot_contract PRIVATE -Wall -Wextra -Wpedantic)
+    foreach(target IN LISTS _dak_native_targets)
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    endforeach()
 endif()
 
 if(DUCKOS_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(duckos_boot_contract PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(duckos_boot_contract PUBLIC -fsanitize=address,undefined)
+        foreach(target IN LISTS _dak_native_targets)
+            target_compile_options(${target} PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
+            target_link_options(${target} PUBLIC -fsanitize=address,undefined)
+        endforeach()
+        target_compile_options(duckos_boot_contract INTERFACE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(duckos_boot_contract INTERFACE -fsanitize=address,undefined)
     else()
         message(FATAL_ERROR "DUCKOS_ENABLE_SANITIZERS requires GCC or Clang")
     endif()
@@ -42,7 +83,7 @@ endif()
 include(CTest)
 if(BUILD_TESTING)
     add_executable(duckos_boot_info_tests tests/test_boot_info.c)
-    target_link_libraries(duckos_boot_info_tests PRIVATE duckos_boot_contract)
+    target_link_libraries(duckos_boot_info_tests PRIVATE dak_boot_info)
     if(MSVC)
         target_compile_options(duckos_boot_info_tests PRIVATE /W4 /sdl)
     else()
@@ -51,7 +92,7 @@ if(BUILD_TESTING)
     add_test(NAME duckos-boot-info-contract COMMAND duckos_boot_info_tests)
 
     add_executable(duckos_frame_allocator_tests tests/test_frame_allocator.c)
-    target_link_libraries(duckos_frame_allocator_tests PRIVATE duckos_boot_contract)
+    target_link_libraries(duckos_frame_allocator_tests PRIVATE dak_frame_allocator)
     target_include_directories(duckos_frame_allocator_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
     )
@@ -63,7 +104,7 @@ if(BUILD_TESTING)
     add_test(NAME duckos-frame-allocator COMMAND duckos_frame_allocator_tests)
 
     add_executable(duckos_idt_tests tests/test_idt.c)
-    target_link_libraries(duckos_idt_tests PRIVATE duckos_boot_contract)
+    target_link_libraries(duckos_idt_tests PRIVATE dak_interrupt_tables)
     target_include_directories(duckos_idt_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
     )
@@ -75,7 +116,7 @@ if(BUILD_TESTING)
     add_test(NAME duckos-idt-contract COMMAND duckos_idt_tests)
 
     add_executable(duckos_gdt_tests tests/test_gdt.c)
-    target_link_libraries(duckos_gdt_tests PRIVATE duckos_boot_contract)
+    target_link_libraries(duckos_gdt_tests PRIVATE dak_interrupt_tables)
     if(MSVC)
         target_compile_options(duckos_gdt_tests PRIVATE /W4 /sdl)
     else()
@@ -84,7 +125,7 @@ if(BUILD_TESTING)
     add_test(NAME duckos-x86-64-gdt-tss COMMAND duckos_gdt_tests)
 
     add_executable(duckos_kernel_invariant_tests tests/test_kernel_invariants.c)
-    target_link_libraries(duckos_kernel_invariant_tests PRIVATE duckos_boot_contract)
+    target_link_libraries(duckos_kernel_invariant_tests PRIVATE dak_kernel_invariants)
     target_include_directories(duckos_kernel_invariant_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
     )
