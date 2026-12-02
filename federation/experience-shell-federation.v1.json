@@ -5,7 +5,7 @@
   "coordinator": "Ivan-VHS/DAK",
   "policy": {
     "repository": "Ivan-VHS/Reaper",
-    "commit": "5db2b2e85e164ed5ec383623e1f8a6ef79c55f4f",
+    "commit": "88de1d041bf89e95978daa3ebd1fca30fbfe4a09",
     "path": "federation/ivan-vhs-six-repo.v1.rpr",
     "expected_result": "IVAN_VHS_FEDERATION_V1:PASS"
   },
@@ -27,7 +27,7 @@
     {
       "id": "reaper",
       "repository": "Ivan-VHS/Reaper",
-      "commit": "5db2b2e85e164ed5ec383623e1f8a6ef79c55f4f",
+      "commit": "88de1d041bf89e95978daa3ebd1fca30fbfe4a09",
       "role": "language-and-studio-workbench",
       "source": "studio/experience_shell.rpr",
       "test": "tests/studio_experience_shell.rpr",
