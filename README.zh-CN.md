@@ -64,4 +64,4 @@ DAK 将四个领域分开管理：内核启动与执行、host 应用、版本�
 
 修改前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 的流程报告。构建输入和 host 要求见 [DEPENDENCIES.md](DEPENDENCIES.md)。
 
-**许可证状态：** 尚未选定项目根许可证。请勿假设本仓库已获准对外再分发。
+**许可证状态：** 尚未选定项目根许可证。请勿假设本仓库已获准对外再分发。详情见[许可状态说明](docs/LICENSING_STATUS.md)。
