@@ -1,5 +1,6 @@
 # DAK single-palette design contract — Ivan-VHS.
 # Imperial Noir & Glass: black canvas, white information, restrained warm gold.
+# Status meaning remains separate: green, red and blue.
 
 export craft palette_ratios() {
     yield [65, 25, 10]
@@ -15,8 +16,17 @@ export craft role_valid(role) {
 }
 
 export craft palette_color(role) {
-    when role == "page" {
+    when role == "alert" {
+        yield "#FFD700"
+    }
+    when not role_valid(role) {
+        yield ""
+    }
+    when role == "canvas" or role == "page" {
         yield "#050505"
+    }
+    when role == "shell" {
+        yield "#070707"
     }
     when role == "surface" {
         yield "#101010"
@@ -24,22 +34,45 @@ export craft palette_color(role) {
     when role == "elevated" {
         yield "#171717"
     }
-    when role == "navigation" {
-        yield "#FFD700"
-    }
-    when role == "accent" {
-        yield "#FFD700"
-    }
-    when role == "alert" {
-        yield "#FFD700"
-    }
     when role == "border" {
         yield "#343434"
+    }
+    when role == "text-primary" {
+        yield "#FFFFFF"
+    }
+    when role == "text-secondary" {
+        yield "#D8D8D8"
+    }
+    when role == "accent" or role == "navigation" {
+        yield "#FFD700"
     }
     when role == "focus" {
         yield "#FFE6A3"
     }
-    yield "#FFFFFF"
+    when role == "on-accent" {
+        yield "#050505"
+    }
+    yield ""
+}
+
+export craft status_role_valid(status) {
+    yield status == "success" or status == "error" or status == "danger" or status == "info"
+}
+
+export craft status_color(status) {
+    when not status_role_valid(status) {
+        yield ""
+    }
+    when status == "success" {
+        yield "#22C55E"
+    }
+    when status == "error" or status == "danger" {
+        yield "#EF4444"
+    }
+    when status == "info" {
+        yield "#3B82F6"
+    }
+    yield ""
 }
 
 export craft theme_mode_valid(mode) {
@@ -82,5 +115,5 @@ export craft motion_profile(reduced_motion) {
     when reduced_motion {
         yield "static"
     }
-    yield "spring-with-frame-budget"
+    yield "fluid"
 }

@@ -35,6 +35,12 @@ import "duckos/ui/canvas.rpr" as canvas
 import "duckos/input/spatial.rpr" as spatial_input
 import "duckos/ui/desktop.rpr" as desktop
 import "duckos/ui/shell_policy.rpr" as shell_policy
+import "duckos/ui/window_manager.rpr" as window_manager
+import "duckos/ui/taskbar.rpr" as taskbar
+import "duckos/ui/notifications.rpr" as notifications
+import "duckos/ui/session.rpr" as session
+import "duckos/security/desktop_sandbox.rpr" as desktop_sandbox
+import "duckos/ui/native_bridge.rpr" as native_bridge
 
 make phases := ["reset", "firmware", "memory", "interrupts", "scheduler", "ipc", "drivers", "services", "desktop"]
 assert(boot["sequence_valid"](phases), "boot phases must remain ordered")
@@ -226,6 +232,16 @@ assert(theme["palette_color"]("page") == "#050505", "DAK uses the Imperial Noir 
 assert(theme["palette_color"]("focus") == "#FFE6A3", "DAK uses warm gold focus feedback")
 assert(theme["palette_color"]("navigation") == "#FFD700", "navigation uses DAK gold")
 assert(theme["palette_color"]("alert") == "#FFD700", "alerts use DAK gold")
+assert(theme["status_color"]("success") == "#22C55E", "success uses semantic status green")
+assert(theme["status_color"]("danger") == "#EF4444", "danger uses semantic status red")
+assert(theme["status_color"]("info") == "#3B82F6", "information uses semantic status blue")
+assert(not theme["role_valid"]("alert"), "legacy alert alias is not a semantic palette role")
+assert(theme["theme_mode_valid"]("high-contrast"), "high-contrast theme mode is supported")
+assert(theme["token_allowed"]("accent", "#FFD700"), "approved accent token is accepted")
+assert(theme["token_allowed"]("danger", "#EF4444"), "approved danger status token is accepted")
+assert(not theme["token_allowed"]("accent", "#00FF00"), "arbitrary accent colors are rejected")
+assert(theme["text_pair_valid"]("text-primary", "page"), "primary text is allowed on the page surface")
+assert(not theme["text_pair_valid"]("text-primary", "accent"), "accent is not a default text background")
 assert(theme["motion_profile"](true) == "static", "reduced-motion preference is respected")
 assert(motion["frame_state"](15900, 16000, false) == "within-budget", "frame stays within 16 ms budget")
 assert(motion["frame_state"](17000, 16000, false) == "late", "late frame is observable")
@@ -382,7 +398,7 @@ assert(window_manager["transition_valid"]("floating", "maximized"), "known windo
 assert(not window_manager["transition_valid"]("floating", "unmanaged"), "unknown window mode is rejected")
 make four_tile_metrics := window_manager["tile_metrics"](3, 4, 1920, 1080, 8)
 assert(four_tile_metrics[0] == "grid" and four_tile_metrics[1] == 2 and four_tile_metrics[2] == 2, "four windows use a deterministic two-by-two grid")
-assert(window_manager["tile_metrics"](16, 16, 320, 200, 8)[0] == "deny-display-too-small", "tile layout rejects cells below the minimum size")
+assert(window_manager["tile_metrics"](0, 16, 320, 200, 8)[0] == "deny-display-too-small", "tile layout rejects cells below the minimum size")
 assert(window_manager["tile_metrics"](0, 4, 1920, 1080, 8)[3] == quotient(1920 - 3 * 8, 2), "tile cell width uses whole pixels")
 assert(not window_manager["stacking_order_valid"]([1, 2, 0]), "stacking order rejects invalid window identifiers")
 
