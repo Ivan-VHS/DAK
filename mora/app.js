@@ -24,7 +24,8 @@ const appDefinitions = {
   "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#C19A6A", glyph: "✦" },
   security: { name: "Sentinel", subtitle: "Права и доверие", color: "#829078", glyph: "◇" },
   updates: { name: "Restore", subtitle: "Обновления и откат", color: "#A97866", glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "PE и ELF инспектор", color: "#948F7D", glyph: "⇄" },
+  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: "#948F7D", glyph: "⇄" },
+  compatibility: { name: "Compatibility", subtitle: "Windows и DOS", color: "#C49B66", glyph: "↔" },
   workspace: { name: "Control", subtitle: "Среда и питание", color: "#A08B98", glyph: "⌘" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#8A8A76", glyph: "⌁" },
   "mora-boost": { name: "Mora Boost", subtitle: "Игровая производительность", color: "#A6A17D", glyph: "⚡" },
@@ -446,7 +447,16 @@ function panelMarkup(appId) {
         '<p class="window-copy">Проверка заголовка работает локально. Реальный запуск выполняет подключённый native host-agent через API операционной системы, Wine, DOSBox или QEMU — не браузер и не shell-команда.</p>' +
         '<label class="file-picker">Проверить заголовок<input type="file" data-executable-file accept=".exe,.dll,.so"></label>' +
         '<div class="inspection-report" data-runtime-report>Файл ещё не выбран.</div>' +
-        '<section data-runtime-manager aria-label="Нативный менеджер процессов"></section>';
+        '<div class="setting-block"><strong>Инструменты DuckOS</strong><span>После установки пакета duckos-build-tools в среде разработки:</span>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>duckos inspect-pe ./game.exe — заголовки PE32/PE32+, секции и импортируемые DLL</span></div>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>duckos prefix-create ./prefixes game --architecture x86_64 — отдельный профиль игры</span></div>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>duckos compat-diagnose ./game.exe --prefix ./prefixes/game — поиск отсутствующих DLL</span></div>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>duckos compat-plan ./game.exe --prefix ./prefixes/game — отчёт о блокерах запуска</span></div></div>' +
+        '<div class="system-notice warning"><span class="notice-dot"></span><span>Нативный NT/Win32 runtime DuckOS остаётся отдельной незавершённой работой. Для запуска выбранного файла через установленный Wine, Proton или DOSBox откройте host compatibility backend.</span></div>' +
+        '<button class="wide-action" data-app="compatibility">Открыть центр совместимости</button>' +
+        '<p class="window-copy">PE-инспекция и native runtime foundation сохранены. Linux host backend использует upstream Wine/Proton/DOSBox; это не эквивалент нативному Windows kernel runtime.</p>';
+    case "compatibility":
+      return compatibilityPanelMarkup();
     case "workspace":
       return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">Рабочая среда Mora</h2>' +
         '<div class="setting-block"><strong>Профиль ресурсов</strong><span>Локальная настройка оболочки, не планировщик ядра</span>' +
@@ -706,12 +716,13 @@ document.addEventListener("click", (event) => {
     const owner = compatibilityAction.closest(".app-window");
     const value = (selector) => owner.querySelector(selector)?.value || "";
     try {
-      const command = buildCompatibilityCommand(compatibilityAction.dataset.compatAction, {
+      const action = compatibilityAction.dataset.compatAction;
+      const command = buildCompatibilityCommand(action, {
         architecture: value("[data-compat-arch]"),
         engine: value("[data-compat-engine]"),
-        prefix: compatibilityAction.dataset.compatAction === "install-component"
+        prefix: action === "install-component"
           ? value("[data-compat-prefix-component]")
-          : compatibilityAction.dataset.compatAction === "launch"
+          : action === "launch"
             ? value("[data-compat-prefix-launch]")
             : value("[data-compat-prefix]"),
         compatData: value("[data-compat-compatdata]"),
@@ -733,7 +744,8 @@ document.addEventListener("click", (event) => {
       status.textContent = "Команда сформирована. Выполните её в терминале DuckOS после проверки параметров.";
       copyCompatibilityText(command, status);
     } catch (error) {
-      owner.querySelector("[data-compat-status]").textContent = error.message || "Не удалось сформировать команду.";
+      owner.querySelector("[data-compat-status]").textContent =
+        error.message || "Не удалось сформировать команду.";
     }
     return;
   }

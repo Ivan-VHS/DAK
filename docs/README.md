@@ -18,7 +18,7 @@
 
 The ownership catalogue is an architecture/adoption contract. It does not assert that 1,000 upstream packages are copied, installed or implemented.
 
-[The current Mora shell](../mora/index.html) — unified home screen, seven first-party app identities and six system tools, with local intent, preference, recovery, file inspection and an optional authenticated host-runtime bridge.
+[The current Mora shell](../mora/index.html) — unified home screen, seven first-party app identities and eight system tools, with local intent, preference, recovery, file-inspection and Mora Boost/OPlague entry points.
 
 [Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) defines the seven first-party web app identities, their prototype scope, boundaries and proposed cross-app workflows. The versioned inventory is [preinstalled-applications.v1.json](../catalogs/preinstalled-applications.v1.json), validated against [its JSON Schema](../schemas/preinstalled-applications.v1.schema.json).
 
@@ -46,10 +46,4 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 ## Windows application compatibility
 
-[Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics, the current non-executing boundary and implementation status against the 66-point specification.
-
-
-## Cross-project engineering
-
-- [Engineering Evolution Framework](ENGINEERING_EVOLUTION_FRAMEWORK.md) — shared machine-readable 20-domain contract, 40 practices and 20 execution directives.
-- [Repository-wide implementation directives](REPOSITORY_EVOLUTION_DIRECTIVES.md) — the 20 requested directions, their engineering meaning and acceptance rules.
+[Windows compatibility foundation and host runtime](WINDOWS_COMPATIBILITY.md) documents PE inspection, managed Wine prefixes, the Wine/Proton/DOSBox host CLI, Winetricks components, external managers, ReactOS QEMU guests, and the boundaries of native NT/Win32 implementation.

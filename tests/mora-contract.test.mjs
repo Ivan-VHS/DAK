@@ -13,10 +13,10 @@ const policy = JSON.parse(await readFile(new URL("../mora/system-policy.json", i
 
 const appIds = [
   "cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify",
-  "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "mora-boost", "mora-belle"
+  "mora-ai", "security", "updates", "runtime", "compatibility", "workspace", "provenance", "mora-boost"
 ];
 
-test("desktop exposes the original apps, system tools and Mora Belle", () => {
+test("desktop exposes all seven first-party apps and eight system tools", () => {
   for (const id of appIds) {
     const matches = html.match(new RegExp('data-app="' + id + '"', "g")) || [];
     assert.ok(matches.length >= 1, id + " is missing from the desktop");
@@ -28,7 +28,7 @@ test("desktop exposes the original apps, system tools and Mora Belle", () => {
     assert.ok(matches.length >= 2, id + " must remain available from desktop and dock/widget");
   }
   assert.deepEqual(registry.built_in_apps.map((app) => app.id), appIds);
-  assert.equal(registry.system_services.length, 12);
+  assert.equal(registry.system_services.length, 9);
 });
 
 test("required dashboard surfaces and launch affordances are present", () => {
@@ -136,9 +136,10 @@ test("Mora design system exposes Amber, Dark and Light themes", () => {
   assert.ok(css.includes(".app-grid::before"));
   assert.ok(css.includes(".dock-wrap::before"));
   assert.ok(css.includes("#526347"));
-  assert.ok(js.includes('const nextTheme = { amber: "dark", dark: "light", light: "belle", belle: "amber" }'));
-  assert.ok(serviceWorker.includes("mora-shell-v5-belle"));
-  assert.ok(serviceWorker.includes("./belle/index.html"));
+  assert.ok(js.includes('const nextTheme = { amber: "dark", dark: "light", light: "amber" }'));
+  assert.ok(serviceWorker.includes("mora-shell-v5-compatibility"));
+  assert.ok(serviceWorker.includes("./compatibility.js"));
+  assert.ok(serviceWorker.includes("./compatibility.css"));
   assert.ok(serviceWorker.includes("./core.js"));
   assert.ok(serviceWorker.includes("self.location.origin"));
 });

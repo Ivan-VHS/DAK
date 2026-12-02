@@ -6,7 +6,12 @@ import json
 from pathlib import Path
 from typing import Any
 
-from . import compatibility
+from .compat import (
+    compatibility_status, create_prefix, diagnose_binary,
+    inspect_pe_file, plan_launch, read_prefix,
+)
+from . import compatibility as host_compatibility
+from .hardware_inventory import collect_host_inventory
 from .image_layout import plan_image
 from .manifest import validate_manifest
 from .module_abi import resolve_load_order
@@ -113,6 +118,57 @@ def main(argv: list[str] | None = None) -> int:
 
     _add_runtime_commands(commands)
 
+    compat = commands.add_parser(
+        "compatibility", help="run installed Wine/Proton/DOS compatibility tools on a Linux host"
+    )
+    compat_commands = compat.add_subparsers(dest="compat_action", required=True)
+    compat_commands.add_parser("status", help="detect host runtimes, launchers and graphics tools")
+    compat_commands.add_parser("prefixes", help="list DuckOS-managed Wine prefixes")
+
+    manager = compat_commands.add_parser(
+        "open-manager", help="open an installed third-party compatibility manager"
+    )
+    manager.add_argument(
+        "--name", required=True, choices=sorted(host_compatibility.MANAGER_COMMANDS)
+    )
+
+    vm_disk = compat_commands.add_parser(
+        "create-reactos-disk", help="create a qcow2 virtual disk for a separate ReactOS guest"
+    )
+    vm_disk.add_argument("--path", type=Path, required=True)
+    vm_disk.add_argument("--size-gib", type=int, default=16)
+
+    vm = compat_commands.add_parser(
+        "launch-reactos", help="boot a user-supplied ReactOS installation in QEMU"
+    )
+    vm.add_argument("--disk", type=Path, required=True)
+    vm.add_argument("--iso", type=Path, help="optional ReactOS installation ISO")
+    vm.add_argument("--memory-mib", type=int, default=2048)
+    vm.add_argument("--cpus", type=int, default=2)
+
+    create_runtime_prefix = compat_commands.add_parser(
+        "create-prefix", help="initialize a real Wine prefix with wineboot"
+    )
+    create_runtime_prefix.add_argument("--name", required=True)
+    create_runtime_prefix.add_argument("--arch", choices=("win32", "win64"), default="win64")
+
+    component = compat_commands.add_parser(
+        "install-component", help="install an allowlisted Winetricks component"
+    )
+    component.add_argument("--prefix", required=True)
+    component.add_argument(
+        "--component", required=True, choices=sorted(host_compatibility.COMPONENTS)
+    )
+
+    run = compat_commands.add_parser(
+        "launch", help="launch a file through Wine, Steam Proton or DOSBox"
+    )
+    run.add_argument("--engine", choices=("wine", "proton", "dosbox"), default="wine")
+    run.add_argument("--prefix", help="DuckOS-managed Wine prefix name")
+    run.add_argument("--compat-data", type=Path, help="existing Steam compatdata directory for Proton")
+    run.add_argument("executable", type=Path)
+    run.add_argument("arguments", nargs=argparse.REMAINDER)
+
     try:
         args = parser.parse_args(argv)
         if args.command == "validate-manifest":
@@ -133,85 +189,52 @@ def main(argv: list[str] | None = None) -> int:
                 "modules_loaded": False,
             })
             return 0
-
-        manager = RuntimeManager()
-        action = args.runtime_command
-        if action == "list":
-            _print(manager.capabilities())
-            return 0
-        if action == "import":
-            _print(manager.import_app(args.source, entrypoint=args.entrypoint, display_name=args.name))
-            return 0
-        if action == "apps":
-            _print({"apps": manager.store.list_apps()})
-            return 0
-        if action == "launch":
-            arguments = list(args.arguments)
-            if arguments and arguments[0] == "--":
-                arguments.pop(0)
-            approved = args.yes or _confirm(
-                "Launch the untrusted imported application through the selected host runtime?"
-            )
-            if not approved:
-                print("Launch cancelled.")
-                return 1
-            result = manager.launch_app(
-                args.app_id,
-                runtime_id=args.adapter,
-                arguments=arguments,
-                approved=True,
-                allow_unisolated=args.allow_unisolated,
-                allow_network=args.allow_network,
-            )
-            _print(result)
-            return 0
-        if action == "processes":
-            _print({"processes": manager.list_processes()})
-            return 0
-        if action == "stop":
-            _print(manager.terminate_process(args.process_id))
-            return 0
-        if action == "bridge":
-            serve_runtime_bridge(manager, port=args.port)
-            return 0
-        if action == "dxvk-install":
-            _print(manager.install_dxvk(args.app_id, args.archive, args.sha256))
-            return 0
-        if action == "vm-register":
-            _print(manager.store.register_vm(
-                args.name, args.disk, memory_mb=args.memory, cpus=args.cpus
-            ))
-            return 0
-        if action == "vms":
-            _print({"vms": manager.store.list_vms()})
-            return 0
-        if action == "vm-launch":
-            approved = args.yes or _confirm(
-                "Boot the registered guest machine using the selected disk and network policy?"
-            )
-            if not approved:
-                print("VM launch cancelled.")
-                return 1
-            persistent_approved = False
-            if args.persistent:
-                persistent_approved = args.yes or _confirm(
-                    "Write guest changes permanently to the original virtual disk? This cannot be undone by QEMU snapshot mode."
+        elif args.command == "inspect-pe":
+            result = inspect_pe_file(args.file)
+        elif args.command == "prefix-create":
+            result = create_prefix(args.store, args.name, architecture=args.architecture)
+        elif args.command == "prefix-info":
+            result = read_prefix(args.prefix)
+        elif args.command == "compat-diagnose":
+            result = diagnose_binary(args.file, args.prefix)
+        elif args.command == "compat-plan":
+            result = plan_launch(args.file, args.prefix)
+        elif args.command == "compatibility":
+            if args.compat_action == "status":
+                result = host_compatibility.compatibility_status()
+            elif args.compat_action == "prefixes":
+                result = host_compatibility.list_prefixes()
+            elif args.compat_action == "open-manager":
+                result = host_compatibility.open_manager(args.name)
+            elif args.compat_action == "create-reactos-disk":
+                result = host_compatibility.create_reactos_disk(args.path, args.size_gib)
+            elif args.compat_action == "launch-reactos":
+                result = host_compatibility.launch_reactos(
+                    args.disk, iso=args.iso, memory_mib=args.memory_mib, cpus=args.cpus
                 )
-                if not persistent_approved:
-                    print("Persistent guest write cancelled.")
-                    return 1
-            _print(manager.launch_vm(
-                args.name,
-                approved=True,
-                allow_unisolated=args.allow_unisolated,
-                allow_network=args.allow_network,
-                persistent=args.persistent,
-                allow_persistent=persistent_approved,
-            ))
-            return 0
-        raise RuntimeErrorBase(f"unknown runtime action: {action}")
-    except (OSError, TypeError, ValueError, RuntimeErrorBase) as error:
-        parser.exit(2, f"DuckOS operation failed: {error}\n")
+            elif args.compat_action == "create-prefix":
+                result = host_compatibility.create_prefix(args.name, args.arch)
+            elif args.compat_action == "install-component":
+                result = host_compatibility.install_component(args.prefix, args.component)
+            elif args.compat_action == "launch":
+                arguments = list(args.arguments)
+                if arguments and arguments[0] == "--":
+                    arguments.pop(0)
+                result = host_compatibility.launch_program(
+                    args.executable,
+                    engine=args.engine,
+                    prefix=args.prefix,
+                    compat_data=args.compat_data,
+                    arguments=arguments,
+                )
+            else:
+                raise ValueError("unknown compatibility operation")
+        else:
+            result = compatibility_status()
+        _print_result(result)
+        return 0
+    except (OSError, TypeError, ValueError) as error:
+        parser.exit(2, f"DuckOS check failed: {error}\n")
 
 
 if __name__ == "__main__":

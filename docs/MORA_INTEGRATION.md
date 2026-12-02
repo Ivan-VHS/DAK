@@ -15,7 +15,8 @@ The default Mora Amber profile uses warm vertical drapery with a repeating fold 
 | Mora AI | Parse safe local intents, preview plan, request approval | Allowlisted rules, no model or shell |
 | Sentinel | Show and store capability preferences | No native process enforcement |
 | Restore | Save/restore shell settings and preview an update sequence | No OS image update/rollback |
-| Bridge | Inspect PE/ELF headers; pair with host runtime-agent; import, launch and stop PE/DOS apps and QEMU guests | Real host processes on the OS running the agent; not a DuckOS kernel process ABI |
+| Bridge | Inspect PE/ELF file headers and architecture | No executable loading; static diagnostics only |
+| Compatibility | Build bounded Wine/Proton/DOSBox, Winetricks, manager and ReactOS QEMU CLI commands | Commands are copied for explicit terminal use; no browser process execution |
 | Control | Persist focus, motion and resource-profile choices | No kernel/device scheduler |
 | Proof | Calculate local SHA-256 | No signer or C2PA verification |
 | Katyuhen | Browse the local project registry and open repository pages | Navigation only; no external process launcher |
@@ -52,18 +53,11 @@ The future updater should download signed metadata, verify the complete payload,
 
 Bridge keeps its local PE/ELF header inspection and also pairs with the optional Python host service through a loopback-only authenticated API. The host agent imports PE/DOS executables and ZIP game packages into a private application store, records a per-file SHA-256 manifest, detects installed runtimes, creates processes with an argv vector and shell disabled, lists managed process IDs and supports termination.
 
-The available execution paths are deliberately distinct:
+The separate Compatibility panel prepares bounded commands for the Linux host CLI. The CLI can use separately installed Wine, Steam Proton and DOSBox; manage Wine prefixes; install a small Winetricks allowlist; open installed CrossOver/Bottles/Lutris/Heroic/PortProton/PlayOnLinux managers; and start a user-supplied ReactOS disk as a QEMU guest. Mora only copies these commands. The user runs them in a terminal.
 
-- **Windows host:** Windows PE applications are passed to the Windows process-creation API via the host's native process manager. The Windows OS supplies the PE loader, Win32/NT APIs and installed graphics drivers. The child receives the current user's permissions. This is a real host process, not a DuckOS kernel PE/Win32 implementation or an AppContainer sandbox.
-- **POSIX host:** Wine supplies the Windows API implementation for PE programs. On Linux, bubblewrap can provide an optional filesystem and network namespace boundary. Without it, launch requires explicit approval for an unisolated host process.
-- **DOS:** DOSBox/DOSBox-X runs compatible MZ/COM/legacy DOS applications in an emulator. It is not a modern Windows runtime.
-- **QEMU:** a registered Windows guest disk can be booted as a full virtual machine. Snapshot mode and disabled networking are defaults. The current QEMU profile uses virtual VGA and does not configure GPU passthrough.
+This host integration is not a native DuckOS NT/Win32 process runtime. Wine/Proton applications inherit the current user's permissions and are not sandboxed by this subsystem. macOS-only tools remain outside the Linux build. Kernel-driver loading and anti-cheat bypass are not part of this design.
 
-The host agent accepts only loopback requests with a random bearer token. File imports are bounded, reject symbolic links/path traversal and are re-hashed before launch. Launch requires an explicit approval flag and uses an argument vector, never a shell command string. Windows-native runs are not OS-sandboxed; the current user's Windows permissions and network access remain available. A user must separately approve that unisolated execution.
-
-Graphics translation remains a separate component. DXVK can be installed into a managed Wine prefix from a user-supplied archive after its expected SHA-256 is checked; it covers Direct3D 9/10/11 to Vulkan. Direct3D 12 needs vkd3d-proton and is not enabled. A Vulkan loader/device check is not a benchmark or proof that a game works. No anti-cheat bypass is included.
-
-**Kernel boundary:** DuckOS still has no bootable native kernel process model, syscall ABI, PE image loader, Win32/NT implementation or kernel-enforced capability sandbox. The manager launches on the host OS running Mora. Cross-architecture Windows user-mode binary translation is not integrated. A QEMU guest may use translated guest CPUs inside its VM, but that does not turn QEMU into a host PE API layer.
+A native compatibility environment still needs PE loading, Win32/NT services, process and memory mapping, API translation, DirectX/Vulkan/OpenGL support, audio, input, a capability-enforced sandbox and per-game compatibility validation.
 
 ## Provenance
 
