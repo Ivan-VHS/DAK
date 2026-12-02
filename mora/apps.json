@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.4.0",
+  "schema_version": "1.3.0",
   "shell": {
     "id": "ivan-vhs.duckos.mora",
     "name": "Mora",
@@ -227,9 +227,15 @@
       "id": "mora-commons",
       "name": "Mora Commons",
       "category": "application_catalogue",
-      "maturity": "implemented_local_catalog",
-      "runtime": "pyside6",
-      "scope": "user-space"
+      "panel": "mora/app.js#mora-commons",
+      "maturity": "implemented_local_catalog"
+    },
+    {
+      "id": "foundry",
+      "name": "Foundry",
+      "category": "system",
+      "panel": "mora/app.js#foundry",
+      "maturity": "partial_native_user_space"
     }
   ],
   "widgets": [
@@ -316,39 +322,9 @@
       "scope": "read-only local desktop/process audit, reversible current-user startup controls, confirmed move-to-Inbox operation and native Tk maintenance window; no compositor or kernel enforcement"
     },
     {
-      "id": "publisher-trust",
-      "maturity": "partial_cli_key_allowlist",
-      "scope": "caller-supplied Ed25519 public keys; no publisher account service or key provisioning"
-    },
-    {
-      "id": "content-rights-verifier",
-      "maturity": "partial_native_cli",
-      "scope": "signed entitlement and content-manifest verification; launch gate not connected"
-    },
-    {
-      "id": "content-provenance",
-      "maturity": "partial_local_records",
-      "scope": "user-declared creator/source metadata and publisher-signed content manifests"
-    },
-    {
-      "id": "rights-audit",
-      "maturity": "partial_local_hash_chain",
-      "scope": "local tamper-evident event journal; not immutable against a privileged local administrator"
-    },
-    {
-      "id": "capture-policy",
-      "maturity": "specified",
-      "scope": "publisher-declared screenshot/recording/stream policy; compositor enforcement not connected"
-    },
-    {
-      "id": "controller-input",
-      "maturity": "partial_browser_gamepad_api",
-      "scope": "Web Gamepad API and keyboard focus navigation in optional Mora TV mode; no native input daemon"
-    },
-    {
-      "id": "console-navigation",
-      "maturity": "partial_browser_shell",
-      "scope": "D-pad, left stick, A/B/X/Y mapping and TV-distance UI scaling"
+      "id": "foundry-operations",
+      "maturity": "partial_native_user_space",
+      "scope": "native Tk and CLI workbench correlating existing read-only desktop audit, hardware inventory and runtime discovery; manual runbooks and explicit local report export; no system writes or machinery control"
     }
   ]
 }

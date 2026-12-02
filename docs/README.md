@@ -12,7 +12,7 @@
 
 The ownership catalogue is an architecture/adoption contract. It does not assert that 1,000 upstream packages are copied, installed or implemented.
 
-[The current Mora shell](../duckos/mora/native_ui.py) — native home screen, application launcher, local preferences, guarded intent preview, recovery settings, file inspection and Duck Desktop/Reaper entry points.
+[The current Mora shell](../mora/index.html) — unified home screen, seven original and thirteen extended app identities, plus ten system tools including Foundry and Mora Commons.
 
 The previous HTML prototypes have been removed. Mora remains a user-space application and is not the DuckOS compositor or proof that kernel and hardware services are available.
 

@@ -36,11 +36,7 @@ from .desktop import (
 )
 from .deployment import build_release_bundle, create_deployment_plan, verify_release_bundle
 from .terminal import TerminalService, run_interactive
-from .settings import SettingsStore, network_probe
-from .toolbox import (
-    convert_json_xml, convert_text_encoding, convert_units, generate_secret,
-    inspect_csv, list_listening_ports, read_rss, sha256_file, text_statistics, verify_tls,
-)
+from . import foundry as foundry_service
 
 
 def _load(path: Path) -> Any:
@@ -185,20 +181,20 @@ def main(argv: list[str] | None = None) -> int:
     startup_restore = startup_commands.add_parser("restore", help="restore a previously disabled startup entry")
     startup_restore.add_argument("entry_id")
 
-    mora = commands.add_parser("mora", help="open the native Mora desktop environment")
-    mora_commands = mora.add_subparsers(dest="mora_command", required=True)
-    mora_commands.add_parser("gui", help="launch the native PySide6 desktop shell")
-    mora_commands.add_parser("tui", help="open the optional native Textual terminal workspace")
-    mora_commands.add_parser("gpu", help="open the separate Dear PyGui diagnostic utility")
-    mora_commands.add_parser("plot", help="open the optional PyQtGraph CSV viewer")
-    mora_commands.add_parser("scene", help="open the native Qt Quick declarative scene preview")
-    mora_commands.add_parser("bridges", help="report available native platform bridge capabilities")
-
-    apps = commands.add_parser("apps", help="discover and open native specialist applications")
-    apps_commands = apps.add_subparsers(dest="apps_command", required=True)
-    apps_commands.add_parser("list", help="show installed source checkouts and built native apps")
-    app_open = apps_commands.add_parser("open", help="open one registered native application")
-    app_open.add_argument("app_id", choices=("reaper", "pytyliki", "oplague", "ventusample"))
+    foundry = commands.add_parser(
+        "foundry", help="open the read-only industrial operations workbench"
+    )
+    foundry_commands = foundry.add_subparsers(dest="foundry_command", required=True)
+    foundry_commands.add_parser("gui", help="open the native Duck Foundry window")
+    foundry_audit = foundry_commands.add_parser("audit", help="collect a local industrial operations snapshot")
+    foundry_audit.add_argument("--skip-devices", action="store_true")
+    foundry_audit.add_argument("--skip-runtimes", action="store_true")
+    foundry_audit.add_argument("--output", type=Path, help="create a new JSON report; existing files are not overwritten")
+    foundry_plan = foundry_commands.add_parser("plan", help="create a manual operator runbook")
+    foundry_plan.add_argument(
+        "--profile", choices=("routine", "preventive", "incident", "commissioning"),
+        default="preventive",
+    )
 
     terminal = commands.add_parser(
         "terminal", help="open the separate DuckOS extended terminal"
@@ -569,24 +565,21 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "desktop" and args.desktop_command == "gui":
             from .desktop.native_ui import run_native_desktop
             return run_native_desktop()
-        elif args.command == "apps":
-            from .desktop.native_apps import NativeApplicationHub
-
-            hub = NativeApplicationHub()
-            if args.apps_command == "list":
-                result = {
-                    "schema": "duckos.native-applications.v1",
-                    "applications": hub.inspect_all(),
-                }
-            else:
-                process = hub.open(args.app_id)
-                result = {
-                    "schema": "duckos.native-app-launch.v1",
-                    "app_id": args.app_id,
-                    "started": True,
-                    "pid": process.pid,
-                    "shell": False,
-                }
+        elif args.command == "foundry" and args.foundry_command == "gui":
+            from .foundry_ui import run_foundry
+            return run_foundry()
+        elif args.command == "foundry" and args.foundry_command == "audit":
+            snapshot = foundry_service.collect_foundry_snapshot(
+                include_devices=not args.skip_devices,
+                include_runtimes=not args.skip_runtimes,
+            )
+            result = (
+                foundry_service.write_snapshot(args.output, snapshot)
+                if args.output else snapshot
+            )
+        elif args.command == "foundry" and args.foundry_command == "plan":
+            snapshot = foundry_service.collect_foundry_snapshot()
+            result = foundry_service.build_runbook(args.profile, snapshot)
         elif args.command == "reaper":
             from .desktop.reaper import ReaperWorkbench
 

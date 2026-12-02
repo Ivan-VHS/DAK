@@ -42,15 +42,18 @@ Optional capabilities are isolated behind extras and entry points:
 
 | Extra | Command | Function |
 |---|---|---|
-| `terminal-ui` | `duckos mora tui` | Textual terminal dashboard with searchable app registry |
-| `gpu-tools` | `duckos mora gpu` | Separate Dear PyGui GPU-accelerated read-only diagnostic window |
-| `plots` | `duckos mora plot` | PyQtGraph numeric CSV viewer in a native Qt window |
-| `native-ui` | `duckos mora scene` | Qt Quick / QML native declarative scene preview |
-| `windows-native` | `duckos mora bridges` | Optional PyWin32 functions on Windows |
-| `macos-native` | `duckos mora bridges` | PyObjC availability detection on macOS; no app-control API is claimed |
-| `native-ffi` | `duckos mora bridges` | CFFI availability for explicit native plugin contracts |
+| Desktop | Clock, status bar, app launcher, widgets and dock | Browser-hosted |
+| App windows | Focus, move, close, running state and Escape handling | DOM window manager |
+| Mora AI | Parse safe local intents, preview plan, request approval | Allowlisted rules, no model or shell |
+| Sentinel | Show and store capability preferences | No native process enforcement |
+| Restore | Save/restore shell settings and preview an update sequence | No OS image update/rollback |
+| Bridge | Inspect PE/ELF file headers and architecture | No executable loading |
+| Control | Persist focus, motion and resource-profile choices | No kernel/device scheduler |
+| Proof | Calculate local SHA-256 | No signer or C2PA verification |
+| Mora Boost | Link to OPlague gaming performance workbench | Browser catalog only; host telemetry and reversible power sessions run in OPlague, not in the page |
+| Foundry | Industrial operations diagnostics, subsystem signals and operator runbooks | Native user-space Tk/CLI workbench; read-only existing sources, manual checklists and explicit report export |
 
-Install only the profiles that are needed:
+The seven original apps remain: Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify. Foundry is an additional native user-space system application that correlates existing host diagnostics without replacing their providers. Mora Boost is an additional system tool that opens the native OPlague gaming workbench; it does not make the browser a privileged driver or telemetry service.
 
 ```sh
 python -m pip install '.[native-ui,terminal-ui,plots]'
@@ -84,4 +87,63 @@ python -m unittest discover -s tests -v
 - **Specified:** product concepts and optional toolkit adapters that have not been installed or implemented as app services.
 - **Planned:** compositor, boot shell, native window manager, process manager, notifications, capability broker and per-application native services.
 
-A native panel does not prove that the corresponding kernel service, driver, bootloader or bootable OS image exists.
+The native design must use deny-by-default capabilities, short-lived grants, per-app identity, path and device scoping, revocation, resource limits and audit events. Apps must run inside an actual sandbox before this UI can be represented as an enforcement surface.
+
+## Recovery and atomic updates
+
+Restore can save and restore the normalized Mora preference object using a versioned local snapshot. It does not back up user files, packages, boot metadata or OS partitions.
+
+The future updater should download signed metadata, verify the complete payload, stage an inactive system slot, check capacity and compatibility, run health tests, switch boot selection atomically and preserve the previous slot until first boot is accepted. Recovery must work when an update is interrupted. This flow is currently displayed as an architecture preview only.
+
+## Compatibility boundary
+
+Bridge reads a user-selected local file and inspects PE or ELF headers without executing it or uploading it. Detecting an x86/x64/ARM64 machine value is not evidence that the corresponding ABI or graphics stack can run.
+
+A native compatibility environment still needs PE loading, Win32/NT services, process and memory mapping, API translation, DirectX/Vulkan/OpenGL support, audio, input, prefixes, launchers and a clear anti-cheat compatibility policy. Anti-cheat bypass is not part of this design.
+
+## Provenance
+
+Proof computes SHA-256 through Web Crypto when available. A digest can identify a file for comparison; it does not establish authorship, signer trust, edit history or C2PA provenance. Those require manifest parsing, signature verification, trusted certificate policy and explicit failure reporting.
+
+## Installable web shell
+
+The Mora shell publishes a web manifest for installation in supported browsers. Its service worker is limited to the `mora/` directory, precaches only the shell HTML, CSS, JavaScript, catalogue, policy and icon files, and removes only obsolete caches with the `mora-shell-` prefix. It does not clear other applications' caches or cache cross-origin requests.
+
+The shared palette and design constraints are defined by [Mora Design System](../MORA_DESIGN_SYSTEM.md) and [mora/theme.json](../mora/theme.json). The browser shell provides a persisted light/dark preference; native toolkit adapters must implement the same semantic tokens independently.
+
+## Responsive workspace and accessibility
+
+Mora supports a responsive browser layout and a reduced-motion preference. Its focus and power-profile controls affect only the shell presentation. Native display migration, XR, voice, gesture input, high-contrast profiles, VRR and hardware resource scheduling require dedicated services and accessibility testing.
+
+## Data handling
+
+All legacy photo, budget, game, compass, device and audio content remains clearly identified as fictional demo content. New settings are stored in the browser's local storage. Selected executable and provenance files are read locally by the page; the shell does not transmit them.
+
+The local browser profile can be removed by clearing site data. The snapshot is a copy of Mora preferences only and should not be called a system restore point.
+
+## External application integration
+
+External projects may publish **integrations/mora/manifest.json** using **mora/app-manifest.schema.json**. The manifest describes an entry point; it does not install the app, confer trust or grant capabilities.
+
+A native launcher must discover manifests only in trusted installation roots, validate the full schema, resolve paths without traversal, launch with an argument vector rather than a shell, show publisher and requested capabilities, require first-run approval and log failures. The current shell does not launch external processes.
+
+## Maturity vocabulary
+
+- **Implemented:** exercised by this repository's code within the browser shell.
+- **Partial:** a bounded part works, but the complete service is absent.
+- **Specified:** the contract and policy are documented but not enforced.
+- **Planned:** implementation is not present.
+- **Verified:** reserved for a feature with repeatable tests and evidence at the layer being claimed.
+
+Never promote a feature to native/verified status because its UI panel exists.
+
+
+## Duck Foundry integration
+
+The native Foundry workbench is available through the command duckos foundry gui and machine-readable audit/runbook commands. It reuses the existing Duck Desktop, hardware inventory and DuckBridge collectors rather than creating competing providers. The browser panel is informational and does not read system sensors or launch a host process. Reports stay local and are exported only after explicit user selection. See [Duck Foundry](FOUNDRY.md).
+
+## Duck Desktop integration
+
+Mora exposes Duck Desktop as a system tool, but the browser panel is informational. It gives the user the `duckos desktop gui` launch command and does not request browser access to local directories or claim to manage host processes. The native utility is installed with the DuckOS Python package and owns desktop auditing, safe Inbox moves and reversible current-user startup operations.
+
+Its boundaries and CLI are documented in [Duck Desktop optimization](DESKTOP_OPTIMIZATION.md). It does not replace the native compositor, window manager or system service manager.

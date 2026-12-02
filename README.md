@@ -4,9 +4,9 @@ DuckOS is the operating-system project. **Mora** is its unified desktop: one hom
 
 ## One desktop, three content types
 
-The product catalog now defines **20 first-party application concepts**: the original seven (Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify) plus 13 additions (Sestem, SetupUP, Orriganize, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE). The new names were supplied without role descriptions, so their first-scope meanings are documented as working product interpretations. Their Mora panels are partial native catalogue views, not native system services. Product boundaries and proposed integrations remain in the [preinstalled application specification](docs/PREINSTALLED_APPLICATIONS.md) and [versioned application catalog](catalogs/preinstalled-applications.v1.json). A product specification is not evidence that an app ships in a bootable image.
+The product catalog now defines **21 first-party application entries**: the original seven (Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify), 13 extended applications (Sestem, SetupUP, Orriganize, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE), and the native Foundry operations console. The new names were supplied without role descriptions, so their first-scope meanings are documented as working product interpretations. Their Mora panels are partial browser-local tools, not native system services. Product boundaries and proposed integrations remain in the [preinstalled application specification](docs/PREINSTALLED_APPLICATIONS.md) and [versioned application catalog](catalogs/preinstalled-applications.v1.json). A product specification is not evidence that an app ships in a bootable image.
 
-The separate DAK foundational package proposal contains the existing 15 system and everyday apps plus these 13 additions. It remains a design catalog: proposed API and capability identifiers must be registered before production packaging ([DAK base application catalog](catalogs/dak-base-applications.v1.yaml)).
+The separate DuckOS foundational package proposal contains the existing 15 system and everyday apps, the 13 extended applications and Foundry. It remains a design catalog: proposed API and capability identifiers must be registered before production packaging ([DuckOS base application catalog](catalogs/dak-base-applications.v1.yaml)).
 
 **Seven first-party web workspaces** — Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify. They open inside Mora windows using the maintained local browser module runtime in [prototype/mora-home.html](prototype/mora-home.html). They use browser-local data and supported browser APIs. Microphone, camera, screen-capture and clipboard access remain subject to browser permissions. These modules are not native OS services.
 
@@ -167,34 +167,17 @@ duckos desktop startup list
 
 It does not claim to be the native compositor or manage machine-wide services. See [Duck Desktop optimization](docs/DESKTOP_OPTIMIZATION.md) for commands, safety boundaries and implementation status.
 
-## Duck settings and built-in user-space tools
+## Duck Foundry industrial operations console
 
-The native Duck Desktop window now includes a **Настройки** tab backed by a versioned user-scoped settings store. It provides independently editable network, power, appearance and security preferences; named profiles; field validation; draft/apply/cancel behavior; JSON import/export; a bounded event journal and snapshots. The settings panel is available through:
-
-~~~sh
-duckos desktop gui
-duckos settings show
-duckos settings profile list
-duckos settings network-test example.com --port 443
-~~~
-
-Settings are stored as desired user preferences. They do not silently reconfigure the host's NIC, routes, power controller, display driver or kernel. See [Deep settings and user-space tools](docs/DEEP_SETTINGS_AND_USERLAND_TOOLS.md) for the full boundary and verification matrix.
-
-DuckOS also provides bounded user-space utilities:
+Duck Foundry is a native user-space operations workbench. It correlates the existing read-only Duck Desktop resource/workspace audit, PCI/USB or Windows PnP inventory and DuckBridge runtime discovery. It produces threshold-based findings, versioned local reports and manual runbooks for routine checks, preventive maintenance, incident review and commissioning.
 
 ~~~sh
-duckos tools secret --length 40
-duckos tools text-stats ./notes.txt
-duckos tools csv-inspect ./table.csv
-duckos tools data-convert ./data.json --to xml
-duckos tools units 1 km m
-duckos tools tls-check example.com
-duckos tools rss ./feed.xml
-duckos tools sha256 ./release.tar.gz
-duckos tools ports
+duckos foundry gui
+duckos foundry audit
+duckos foundry plan --profile preventive
 ~~~
 
-These tools are explicit CLI operations, not arbitrary shell execution. They cover token generation, text metrics, CSV inspection, encoding and JSON/XML conversion, SI/data/time conversions, TLS verification, RSS/Atom parsing, SHA-256 and read-only listening-port inspection.
+Foundry does not control machinery, modify hardware or drivers, stop processes, change system services or perform automatic remediation. Its recovery and security entries remain explicitly marked as specified until native enforcement exists. See [Duck Foundry](docs/FOUNDRY.md).
 
 ## Windows application compatibility
 
