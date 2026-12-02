@@ -872,102 +872,152 @@ input[type="range"] { accent-color: #FFD700; }
   border-color: var(--mora-brand);
   background: rgba(21,21,21,.98);
 }
-.catalog-search > span {
-  color: var(--mora-brand);
-  font-size: 24px;
-  line-height: 1;
+
+@layer components {
+  /* Component-level responsiveness follows available width, not viewport guesses. */
+  .app-area {
+    container-name: mora-app;
+    container-type: inline-size;
+  }
+
+  @container mora-app (max-width: 460px) {
+    .app-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--mora-space-2);
+    }
+
+    .app-tile {
+      min-height: 116px;
+      padding: var(--mora-space-3);
+    }
+  }
+
+  @container mora-app (max-width: 330px) {
+    .app-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Native nesting keeps component state next to its base declaration. */
+  .app-tile {
+    min-height: 44px;
+    border: 1px solid var(--mora-border, #343434);
+    border-radius: var(--mora-radius-card);
+    background: var(--mora-surface, #101010);
+
+    & .app-subtitle {
+      color: var(--mora-muted, #A6A6A6);
+    }
+
+    &:hover {
+      border-color: var(--mora-brand, #FFD700);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mora-focus);
+      outline-offset: 3px;
+    }
+  }
+
+  @supports selector(.app-area:has(.app-tile:focus-visible)) {
+    .app-area:has(.app-tile:focus-visible) .section-heading {
+      border-bottom-color: var(--mora-brand, #FFD700);
+    }
+  }
+
+  .time-panel {
+    border: 1px solid var(--mora-material-edge);
+    background: var(--mora-material-glass);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    backdrop-filter: blur(18px) saturate(125%);
+  }
+
+  .mora-scroll-progress {
+    position: fixed;
+    z-index: 90;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: 2px;
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: var(--mora-brand, #FFD700);
+  }
+
+  [popover].mora-popover {
+    max-width: min(26rem, calc(100vw - 32px));
+    padding: var(--mora-space-4);
+    border: 1px solid var(--mora-border, #343434);
+    border-radius: var(--mora-radius-card);
+    color: var(--mora-text, #FFFFFF);
+    background: #101010;
+    box-shadow: 0 20px 64px rgba(0, 0, 0, .48);
+  }
+
+  .mora-subgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--mora-space-3);
+  }
 }
-.catalog-search input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  color: var(--mora-text);
-  background: transparent;
-  font: inherit;
-  font-size: 11px;
-}
-.catalog-search input::placeholder { color: var(--mora-muted); }
-.catalog-search input:focus-visible { outline: 0; }
-.catalog-count {
-  white-space: nowrap;
-  color: var(--mora-muted);
-}
-.catalog-categories {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 0 0 16px;
-}
-.catalog-filter {
-  min-height: 36px;
-  padding: 8px 13px;
-  border: 1px solid var(--mora-border);
-  border-radius: 999px;
-  color: var(--mora-secondary);
-  background: rgba(21,21,21,.78);
-  font: inherit;
-  font-size: 10px;
-  cursor: pointer;
-  transition: color .16s ease, background .16s ease, border-color .16s ease;
-}
-.catalog-filter:hover { border-color: var(--mora-brand); }
-.catalog-filter[aria-pressed="true"] {
-  border-color: var(--mora-brand);
-  color: #080808;
-  background: var(--mora-brand);
-  font-weight: 700;
-}
-.app-tile {
-  position: relative;
-  min-height: 154px;
-  padding: 18px;
-  border: 1px solid rgba(255,215,0,.18);
-  border-radius: 18px;
-  background: linear-gradient(145deg, rgba(26,26,26,.94), rgba(8,8,8,.88));
-  box-shadow: 0 12px 30px rgba(0,0,0,.22);
-  text-align: left;
-  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
-}
-.app-tile:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255,215,0,.58);
-  background: linear-gradient(145deg, rgba(36,34,25,.98), rgba(12,12,12,.94));
-  box-shadow: 0 16px 34px rgba(0,0,0,.32);
-}
-.app-tile:focus-visible {
-  outline: 2px solid var(--mora-focus);
-  outline-offset: 3px;
-}
-.app-icon {
-  width: 46px;
-  height: 46px;
-  margin-bottom: 9px;
-  border: 1px solid rgba(255,215,0,.2);
-  border-radius: 14px;
-  background: rgba(255,215,0,.075);
-}
-.app-name { font-size: 14px; line-height: 1.25; }
-.app-subtitle { margin-top: 1px; line-height: 1.4; }
-.app-tile::after {
-  content: "ОТКРЫТЬ  ↗";
-  position: absolute;
-  right: 15px;
-  bottom: 14px;
-  color: var(--mora-brand);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  opacity: .72;
-}
-.app-tile[hidden] { display: none !important; }
-.extension-section-heading[hidden],
-.system-section-heading[hidden] { display: none !important; }
-@media (max-width: 760px) {
-  .catalog-toolbar { align-items: stretch; flex-direction: column; }
-  .catalog-count { align-self: flex-end; }
-  .catalog-categories { gap: 6px; }
-  .catalog-filter { min-height: 40px; padding-inline: 11px; }
+
+@layer utilities {
+  .app-tile {
+    translate: 0 0;
+    transition: translate var(--mora-motion-feedback) ease, opacity var(--mora-motion-feedback) ease;
+  }
+
+  .app-tile:hover {
+    translate: 0 -2px;
+  }
+
+  @supports (color: oklch(0.5 0.1 0)) {
+    :root {
+      --mora-brand-soft: color-mix(in oklch, var(--mora-brand) 14%, transparent);
+      --mora-brand-derived: oklch(from var(--mora-brand) calc(l + .08) c h);
+    }
+
+    .mora-glass-surface {
+      border-color: color-mix(in oklch, var(--mora-text) 16%, transparent);
+      background: color-mix(in oklch, var(--mora-surface) 88%, transparent);
+    }
+  }
+
+  @supports (container-type: inline-size) {
+    .mora-adaptive-layout {
+      container: mora-layout / inline-size;
+    }
+  }
+
+  @supports (grid-template-columns: subgrid) {
+    .mora-subgrid {
+      grid-template-columns: subgrid;
+    }
+  }
+
+  @supports (top: anchor(bottom)) and (anchor-name: --mora-anchor) {
+    .mora-anchor-trigger {
+      anchor-name: --mora-anchor;
+    }
+
+    .mora-anchor-panel {
+      position: absolute;
+      position-anchor: --mora-anchor;
+      inset-block-start: anchor(bottom);
+      inset-inline-start: anchor(start);
+    }
+  }
+
+  @supports (animation-timeline: scroll(root block)) {
+    .mora-scroll-progress {
+      animation: mora-reading-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    @keyframes mora-reading-progress {
+      to { transform: scaleX(1); }
+    }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
