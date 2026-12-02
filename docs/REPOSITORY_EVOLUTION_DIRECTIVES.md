@@ -71,8 +71,11 @@ Use the shared adoption sequence **Inventory → Model → Pilot → Verify → 
 
 No project should add kernel/BIOS writes, firmware flashing, driver installation, unbounded extraction, arbitrary shell execution or implicit native-library loading merely to satisfy a broad modernization phrase.
 
-## Documentation and roadmap alignment
 
-The 20 directives above remain the canonical wording and engineering interpretation. The [Markdown and Roadmap Execution Plan](MARKDOWN_AND_ROADMAP_EXECUTION_PLAN.md) applies them to every maintained Markdown file and project plan in DuckOS, defines the dependency-aware execution lifecycle and records the document ownership map. Do not create a competing list or re-interpret the same directions in individual feature plans.
+## Structural consolidation, joining and absorption
 
-A project plan records intended scope, baseline, dependencies, work packages, acceptance criteria, verification and recovery. The [Implementation Status](IMPLEMENTATION_STATUS.md) records only source-backed present capability. These documents must never be treated as interchangeable.
+The additional SCJA-1 standard defines how to interpret compaction, joining, cohesion, absorption, consolidation, homogenization, accumulation, processing and controlled retirement across the five engineering repositories. It supplements—not replaces—the 20 canonical directions and the project contracts. It does not authorize bulk merging or assert that code has already been consolidated.
+
+- Normative standard: [Structural consolidation, joining and absorption](STRUCTURAL_CONSOLIDATION_STANDARD_V1.md)
+- Adoption requires the six stages Inventory → Model → Pilot → Verify → Adopt → Measure.
+- Project-specific ownership and safety boundaries are mandatory; see section 7 of the standard.
