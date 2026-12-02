@@ -1,5 +1,7 @@
 ## DAK change dossier
 
+**Branch family:** `boot/<area>-<change>` / `kernel/<arch>-<mechanism>` / `policy/<service>-<contract>` / `desktop/<surface>-<change>` / `release/<target>-<artifact>`
+
 **Change class:** boot-chain / kernel mechanism / system ABI / Reaper policy / service / desktop-app / image-release / cross-repository adoption  
 **Risk:** documentation-only / unprivileged / boot-critical / privileged / ABI-or-disk-format  
 **Primary tree layer:** 
