@@ -1,7 +1,7 @@
-# DuckOS repository layout and governance v1
+# DAK repository layout and governance v1
 
 **Repository:** `Ivan-VHS/DAK`  
-**System:** DuckOS (DAK foundation repository)  
+**System:** DAK (DAK foundation repository)  
 **Status:** current layout and governance contract  
 **Normative companion:** [Ivan-VHS Repository Structure Standard](REPOSITORY_STRUCTURE_STANDARD.md)
 
@@ -9,7 +9,7 @@ This document describes the repository that exists today. It does not require a 
 
 ## 1. Repository identity and source of truth
 
-The Git repository is named **DAK**. It contains the DuckOS system foundation, Reaper policy sources, the host-native Mora desktop, boot tooling and peer-repository federation. Use `Ivan-VHS/DAK` as the canonical repository identity in contracts, badges, workflows and federation records; DuckOS remains the system/product identity.
+The Git repository is named **DAK**. It contains the DAK system foundation, Reaper policy sources, the host-native Mora desktop, boot tooling and peer-repository federation. Use `Ivan-VHS/DAK` as the canonical repository identity in contracts, badges, workflows and federation records; DAK remains the system/product identity.
 
 Authority is claim-specific:
 
@@ -32,11 +32,11 @@ The machine-readable source of truth for the physical layout is [`repository-lay
 | Reaper policy and system semantics | `duckos/**/*.rpr`, `contract_tests.rpr`, `core_mvp_tests.rpr`, `system_platform_tests.rpr` | Canonical policy, admission rules, system contracts and deterministic reference tests | Reference-runtime execution is not native privilege or kernel enforcement |
 | Native boot and kernel boundary | `kernel/boot/`, `kernel/arch/x86_64/`, `kernel/linker.ld` | Freestanding x86_64 entry, descriptor/interrupt setup, linker layout and privileged instructions | Experimental Stage 1; no process/session OS yet |
 | Boot foundation and host-testable primitives | `foundation/` | Boot Info v1, frame allocator, IDT/GDT descriptors and shared C11 invariants | C11 is a narrow freestanding bridge, not a second general application language |
-| Desktop and host applications | `mora/native/`, `mora/apps.json`, `mora/theme.json`, `desktop/demo/` | Qt host shell, application catalogue and browser reference | Host-native windows and browser preview are not a kernel compositor or DuckOS user session |
+| Desktop and host applications | `mora/native/`, `mora/apps.json`, `mora/theme.json`, `desktop/demo/` | Qt host shell, application catalogue and browser reference | Host-native windows and browser preview are not a kernel compositor or DAK user session |
 | Ecosystem federation | `projects/`, `.gitmodules`, `federation/` | Exact Git submodules, license/provenance records and versioned peer interfaces | Peer projects are independent user-space/host tools; they are not kernel modules |
 | Build and release | `CMakeLists.txt`, `boot/`, `tools/`, `package.json` | Host contracts, freestanding ISO, QEMU checks, ecosystem validators and release packaging | Build-time tools are not kernel runtime dependencies |
 | Verification and machine contracts | `tests/`, `schemas/`, `.architecture/`, `engineering-evolution.v1.json` | Unit/contract/integration fixtures, JSON schemas and maturity/capability metadata | Validators prove only the declared structural or finite test domain |
-| Third-party inputs | `third_party/limine-protocol/` | Pinned Limine protocol header with retained upstream notice | External source; not DuckOS-owned implementation |
+| Third-party inputs | `third_party/limine-protocol/` | Pinned Limine protocol header with retained upstream notice | External source; not DAK-owned implementation |
 
 ## 3. Why the layout is not a generic UNIX kernel template
 
@@ -52,9 +52,9 @@ Do not add empty `src/arch/aarch64`, `src/drivers/`, `lib/libc`, `include/duckos
 
 ## 4. Runtime and language ownership
 
-- **Reaper** owns DuckOS system policy, service descriptions, declarative contracts and Reaper-native source under `duckos/`.
+- **Reaper** owns DAK system policy, service descriptions, declarative contracts and Reaper-native source under `duckos/`.
 - **Native boot/architecture bridge** is currently freestanding C11 plus x86_64 assembly where the firmware ABI, linker and CPU instruction boundary requires it. It is deliberately narrow.
-- **Host tooling** validates schemas, federation and release artifacts. Host scripts are not privileged DuckOS executables.
+- **Host tooling** validates schemas, federation and release artifacts. Host scripts are not privileged DAK executables.
 - **Mora** is a host-native Qt application plus a browser reference. Neither is launched by the Stage 1 kernel.
 - **Peer workbenches** remain independent submodules with explicit user-space/offline/read-only boundaries.
 
