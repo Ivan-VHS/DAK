@@ -89,3 +89,38 @@ A green workflow proves only the configuration and test cases it actually ran. P
 ## 7. Completion criteria
 
 This proposal becomes implemented only when the record format, validator, panic capture path, regression fixtures and QEMU checks exist in source and pass CI. Keep a source-linked status row for each item. No roadmap checkbox alone may be marked DONE.
+
+## 8. Multi-level system evolution
+
+DAK is improved as a complete operating-system stack, but every level advances only when its lower-level contract is executable and evidenced.
+
+| Level | Responsibility | Advancement gate |
+|---|---|---|
+| L0 — identity and boot truth | canonical DAK identity, firmware entry, image layout, handoff contract | reproducible image and validated firmware handoff |
+| L1 — machine foundation | CPU mode, exceptions, physical frames, virtual memory and architecture primitives | boundary, overflow, reserved-range and fault tests |
+| L2 — kernel services | scheduling, address spaces, IPC, timers and resource accounting | isolation, concurrency, starvation and recovery tests |
+| L3 — capability and security | identities, permissions, capability admission, syscall validation and audit records | negative authorization tests and confused-deputy checks |
+| L4 — device and I/O | driver lifecycle, buses, storage, network and input devices | bounded driver contracts, failure isolation and fake-device tests |
+| L5 — user-space and services | Reaper-owned policy, service supervision, process lifecycle and package services | service restart, permission and resource-budget tests |
+| L6 — desktop and interaction | compositor/session boundary, window lifecycle, input, accessibility, settings and notifications | latency, focus, keyboard, scaling and recovery checks |
+| L7 — applications and ecosystem | native applications, developer tools, compatibility and federation | versioned APIs, installation/removal and compatibility suites |
+| L8 — release and operations | bootable images, updates, recovery, provenance, signing and support diagnostics | reproducible artifacts, verified signatures and rollback evidence |
+
+The levels are not a claim that every listed subsystem exists today. Each capability remains specified, implemented, tested or deferred independently. In particular, desktop UX work cannot substitute for a process model, syscall ABI or kernel-owned session.
+
+### Cross-cutting quality gates
+
+Every level must satisfy the same evidence dimensions: correctness, explicit failure behavior, security boundary, bounded resource use, performance budget, accessibility where user-facing, diagnostics, compatibility and reproducible verification. A failed lower-level gate blocks dependent upper-level claims.
+
+### Implementation waves
+
+1. Stabilize boot and memory invariants; capture panic evidence and malformed-input fixtures.
+2. Establish address-space, interrupt, scheduling and capability primitives.
+3. Introduce isolated device and I/O contracts with simulation before physical drivers.
+4. Build service supervision, process/IPC boundaries and storage/network services.
+5. Connect the compositor and desktop only through implemented kernel/user-space contracts.
+6. Mature applications, update/recovery and signed release delivery.
+
+### DAK pull-request taxonomy
+
+Use one focused PR family per boundary: boot, memory, architecture, interrupts, scheduler, capability, driver, storage, network, service, session, desktop, application or release. A PR must name its owning layer, dependent contracts, preserved invariants, negative tests and rollback path. Cross-layer work is split when ownership or test evidence can be reviewed independently.
