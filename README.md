@@ -62,4 +62,4 @@ Build the foundation before the spectacle. Keep policy separate from enforcement
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md). Architecture changes require an ADR when they alter ownership, public contracts or system invariants. Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
 
-**License status:** a root project license has not yet been selected. Do not assume the repository is cleared for external redistribution.
+**License status:** a root project license has not yet been selected. Do not assume the repository is cleared for external redistribution. See [licensing details](docs/LICENSING_STATUS.md).

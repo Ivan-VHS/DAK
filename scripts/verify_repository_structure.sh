@@ -20,7 +20,11 @@ require_dir() {
   fi
 }
 
-for path in README.md LICENSE CONTRIBUTING.md SECURITY.md; do require_file "$path"; done
+for path in README.md CONTRIBUTING.md SECURITY.md; do require_file "$path"; done
+if [[ ! -f LICENSE && ! -s docs/LICENSING_STATUS.md ]]; then
+  printf '::error::Publish LICENSE or document the repository licensing status in docs/LICENSING_STATUS.md\n'
+  failures=1
+fi
 for path in .github/workflows docs tests schemas scripts assets; do require_dir "$path"; done
 require_file docs/REPOSITORY_STRUCTURE_PROFILE.md
 require_file scripts/verify_repository_structure.sh

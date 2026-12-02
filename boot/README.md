@@ -1,19 +1,23 @@
 # DAK boot foundation
 
-This directory contains the boot-image configuration and the scripts used to assemble and smoke-test the current x86_64 stage-1 boot path.
+This directory contains the repository-owned boot and image-production entry points for the x86-64 Stage 1 path.
 
-## Files
+| File | Responsibility |
+|---|---|
+| `limine.conf` | Limine boot menu and kernel image path |
+| `limine-toolchain.lock` | Pinned Limine release and integrity metadata |
+| `build-iso.sh` | Build the freestanding kernel payload and BIOS/UEFI hybrid ISO |
+| `build-release-iso.sh` | Assemble the offline ecosystem release payload and ISO |
+| `test-qemu.sh` | Smoke-test a built ISO with BIOS and optional OVMF/UEFI |
 
-- `limine.conf` — bootloader entries and the serial-console configuration.
-- `limine-toolchain.lock` — pinned bootloader toolchain source and checksum metadata.
-- `build-iso.sh` — builds a stage-1 ISO, verifies the pinned archive, compiles the freestanding boot objects and assembles the image.
-- `build-release-iso.sh` — validates the repository's pinned project sources, builds the native tools, assembles the offline release payload and produces a release image.
-- `test-qemu.sh` — runs bounded BIOS and optional UEFI QEMU smoke tests and checks for the expected boot handoff markers.
+Typical entry points from the repository root:
 
-## Safety and reproducibility
+```sh
+bash boot/build-iso.sh --help
+bash boot/build-release-iso.sh --help
+bash boot/test-qemu.sh --help
+```
 
-- Build scripts write only to their selected work/output directories and the requested image path.
-- The bootloader archive is checksum-verified against the committed toolchain lock before use.
-- QEMU smoke tests are time-bounded and operate on an explicitly supplied image.
-- A successful stage-1 smoke test proves only the tested boot path and machine profile; it does not establish complete hardware support or a production-ready OS.
-- Firmware changes, physical-device writes and host driver installation are outside this boot workflow.
+The ISO build requires GCC, binutils, `xorriso`, `curl`, `tar` and `make`. The QEMU test requires `qemu-system-x86_64`; the UEFI path additionally requires OVMF code and variables images. See each script for its exact arguments and output paths.
+
+Building an ISO is not, by itself, proof of a successful boot. The smoke test checks the serial handoff marker and CPU exception-table installation. Hardware support and boot-stage maturity must be reported only from corresponding test evidence.

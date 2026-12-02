@@ -42,7 +42,7 @@ export craft irq_budget_decision(execution_ticks, budget_ticks, nesting_depth) {
         yield "nested-overrun"
     }
     when execution_ticks >= budget_ticks { yield "deadline-miss" }
-    when execution_ticks >= budget_ticks - (budget_ticks / 4) { yield "near-budget-defer-telemetry" }
+    when execution_ticks >= budget_ticks - (budget_ticks // 4) { yield "near-budget-defer-telemetry" }
     yield "within-budget"
 }
 
@@ -59,7 +59,7 @@ export craft periodic_release_advance(previous_release, period, now) {
     make completed_periods := lateness // period
     when completed_periods == 9223372036854775807 { yield ["ERR", "missed-period counter overflow"] }
     make missed := completed_periods + 1
-    when missed > (9223372036854775807 - next_release) / period {
+    when missed > (9223372036854775807 - next_release) // period {
         yield ["ERR", "release catch-up overflow"]
     }
     yield ["OK", next_release + missed * period, missed]
