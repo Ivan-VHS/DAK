@@ -4,11 +4,20 @@
   "language": "Reaper",
   "primary_architecture": "x86_64",
   "secondary_architectures": [
-    {"architecture": "aarch64", "status": "contract-seam"},
-    {"architecture": "e2k", "status": "target-contract-only"}
+    {
+      "architecture": "aarch64",
+      "status": "contract-seam"
+    },
+    {
+      "architecture": "e2k",
+      "status": "target-contract-only"
+    }
   ],
   "execution": {
-    "contract_engines": ["reference-tree-walk", "reaper-vm"],
+    "contract_engines": [
+      "reference-tree-walk",
+      "reaper-vm"
+    ],
     "hardware_execution": false,
     "native_freestanding_codegen": "not-yet-qualified"
   },
@@ -44,18 +53,15 @@
     {"id":"package-transactions","path":"duckos/system/package_manager.rpr","contract":"implemented","backend":"pending"},
     {"id":"ab-updater","path":"duckos/system/updater.rpr","contract":"implemented","backend":"pending"},
     {"id":"build-graph-contract","path":"duckos/system/build.rpr","contract":"implemented","backend":"pending"},
-    {"id":"system-utilities","path":"duckos/system/utilities.rpr","contract":"implemented","backend":"pending"},
-    {"id":"gaming-session-resource-policy","path":"duckos/gaming/session.rpr","contract":"implemented","backend":"pending"},
-    {"id":"game-profile-loader","path":"services/game-loop-scheduler/profile_loader.rpr","contract":"implemented","backend":"pending"},
-    {"id":"game-affinity-planner","path":"services/game-loop-scheduler/affinity_planner.rpr","contract":"implemented","backend":"pending"},
-    {"id":"game-frame-budget-guard","path":"services/game-loop-scheduler/budget_guard.rpr","contract":"implemented","backend":"pending"},
-    {"id":"game-kapi-request-gate","path":"services/game-loop-scheduler/kapi_bridge.rpr","contract":"implemented","backend":"pending"},
-    {"id":"game-loop-scheduler-policy","path":"services/game-loop-scheduler/dak_sched_daemon.rpr","contract":"implemented","backend":"pending"}
+    {"id":"system-utilities","path":"duckos/system/utilities.rpr","contract":"implemented","backend":"pending"}
   ],
   "verification": {
-    "source_check": "all .rpr under duckos/, services/game-loop-scheduler/ and tests/reaper/",
-    "contract_suite": "system_platform_tests.rpr; tests/reaper/game_loop_policy_tests.rpr",
-    "engines": ["reference-tree-walk", "reaper-vm"],
+    "source_check": "all .rpr under duckos/",
+    "contract_suite": "system_platform_tests.rpr",
+    "engines": [
+      "reference-tree-walk",
+      "reaper-vm"
+    ],
     "workflow": ".github/workflows/reaper-system-platform.yml"
   }
 }
