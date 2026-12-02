@@ -9,6 +9,9 @@ on:
       - 'federation/ivhs-release-policy.v1.json'
       - 'federation/ivhs-migration-registry.v1.json'
       - '.github/workflows/ivhs-ecosystem-release.yml'
+      - '.github/workflows/experience-shell-federation.yml'
+      - 'federation/experience-shell-federation.v1.json'
+      - 'schemas/experience-shell-federation.v1.schema.json'
   push:
     branches: [main]
     paths:
@@ -16,6 +19,9 @@ on:
       - 'federation/ivhs-release-policy.v1.json'
       - 'federation/ivhs-migration-registry.v1.json'
       - '.github/workflows/ivhs-ecosystem-release.yml'
+      - '.github/workflows/experience-shell-federation.yml'
+      - 'federation/experience-shell-federation.v1.json'
+      - 'schemas/experience-shell-federation.v1.schema.json'
   workflow_dispatch:
     inputs:
       release_version:
@@ -72,6 +78,87 @@ jobs:
           fi
           echo "RELEASE_VERSION=$version" >> "$GITHUB_ENV"
           echo "RELEASE_MODE=$mode" >> "$GITHUB_ENV"
+      - name: Verify pinned shells and federation checks before stable release
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          manifest="federation/experience-shell-federation.v1.json"
+          test -f "$manifest"
+
+          echo "## Experience-shell federation" >> "$GITHUB_STEP_SUMMARY"
+          echo >> "$GITHUB_STEP_SUMMARY"
+          while IFS=          set -euo pipefail
+          if [[ "$RELEASE_MODE" == "release" ]]; then
+            python tools/ivhs_release_orchestrator.py release --release-version "$RELEASE_VERSION" --output-dir build/ivhs-release
+          else
+            python tools/ivhs_release_orchestrator.py audit --release-version "$RELEASE_VERSION" --output-dir build/ivhs-release
+          fi
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ivhs-ecosystem-release-audit-${{ github.run_id }}
+          path: build/ivhs-release/
+          if-no-files-found: warn
+          retention-days: 90
+\t' read -r repository commit shell_id; do
+            status="$(gh api "repos/$repository/compare/$commit...main" --jq '.status')"
+            if [[ "$status" != "ahead" && "$status" != "identical" ]]; then
+              echo "Stable release blocked: $shell_id pin $commit is not contained in $repository main (compare=$status)." >&2
+              exit 1
+            fi
+            echo "- $shell_id: exact source commit is contained in default main history." >> "$GITHUB_STEP_SUMMARY"
+          done < <(jq -r '.shells[] | [.repository, .commit, .id] | @tsv' "$manifest")
+
+          checks="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100")"
+          required_checks=(
+            "Verify Reaper six-repository policy"
+            "dak experience shell"
+            "reaper experience shell"
+            "pytyliki experience shell"
+            "oplague experience shell"
+            "ventusample experience shell"
+            "kaskad experience shell"
+          )
+          for required in "${required_checks[@]}"; do
+            observed="$(jq -r --arg name "$required" --arg sha "$GITHUB_SHA" '
+              [
+                .[] | .check_runs[]?
+                | select((.name == $name or (.name | endswith("/ " + $name))) and .head_sha == $sha)
+              ]
+              | sort_by(.started_at // .completed_at // .id)
+              | last // empty
+              | [.status // "", .conclusion // ""] | @tsv
+            ' <<< "$checks")"
+            if [[ -z "$observed" ]]; then
+              echo "Stable release blocked: required check is missing: $required" >&2
+              exit 1
+            fi
+            IFS=          set -euo pipefail
+          if [[ "$RELEASE_MODE" == "release" ]]; then
+            python tools/ivhs_release_orchestrator.py release --release-version "$RELEASE_VERSION" --output-dir build/ivhs-release
+          else
+            python tools/ivhs_release_orchestrator.py audit --release-version "$RELEASE_VERSION" --output-dir build/ivhs-release
+          fi
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ivhs-ecosystem-release-audit-${{ github.run_id }}
+          path: build/ivhs-release/
+          if-no-files-found: warn
+          retention-days: 90
+\t' read -r status conclusion <<< "$observed"
+            if [[ "$status" != "completed" || "$conclusion" != "success" ]]; then
+              echo "Stable release blocked: $required has status=$status conclusion=$conclusion" >&2
+              exit 1
+            fi
+            echo "- $required: success." >> "$GITHUB_STEP_SUMMARY"
+          done
+
       - name: Generate catalog, graph, matrix and release audit
         run: |
           set -euo pipefail
