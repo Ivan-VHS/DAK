@@ -1,0 +1,133 @@
+{
+  "schema": "ivan-vhs.repository-os.federation.v1",
+  "version": 1,
+  "contract": {
+    "id": "ivan-vhs.repository-os.v1",
+    "document": "docs/REPOSITORY_OS_V1.md",
+    "record_schema": "schemas/repository-os.v1.schema.json",
+    "status": "specified"
+  },
+  "canonicalization": {
+    "json": "RFC 8785 JCS",
+    "digest": "SHA-256",
+    "domain_separation": "repository-os:v1"
+  },
+  "engineering_repositories": [
+    {
+      "id": "dak",
+      "repository": "Ivan-VHS/DAK",
+      "domain": "operating-system",
+      "role": "distribution-consumer-and-recovery-owner",
+      "status": "specified",
+      "adapter": "DAK Repository Core and Snapshot Manager",
+      "boundary": "Package manager, filesystem-backed snapshots and atomic activation are not implemented in the current Stage 1 kernel.",
+      "adapter_document": "docs/REPOSITORY_OS_V1.md",
+      "adapter_schema": "schemas/repository-os.v1.schema.json"
+    },
+    {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "domain": "systems-inventory",
+      "role": "read-only-observation-and-verification-producer",
+      "status": "specified",
+      "adapter": "Pytyliki Repository OS Adapter v1",
+      "boundary": "No remote repository mutation, package installation, key import or driver/firmware operation.",
+      "adapter_document": "projects/pytyliki/docs/REPOSITORY_OS_ADAPTER_V1.md",
+      "adapter_schema": "projects/pytyliki/schemas/pytyliki.repository-os-evidence.v1.schema.json"
+    },
+    {
+      "id": "reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "domain": "language-and-policy",
+      "role": "semantic-policy-and-plan-verifier",
+      "status": "specified",
+      "adapter": "Reaper Repository Plan v1",
+      "boundary": "Plan validation is not host execution; source-level bindings and runtime parity remain future work.",
+      "adapter_document": "projects/reaper/docs/REPOSITORY_OS_SEMANTICS_V1.md",
+      "adapter_schema": "projects/reaper/schemas/reaper.repository-plan.v1.schema.json"
+    },
+    {
+      "id": "oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "domain": "device-and-driver-evidence",
+      "role": "driver-package-and-hardware-evidence-adapter",
+      "status": "specified",
+      "adapter": "OPlague Repository OS Evidence v1",
+      "boundary": "Candidate compatibility and hashes are evidence only; no install, load, delete or rollback operation.",
+      "adapter_document": "projects/oplague/docs/REPOSITORY_OS_ADAPTER_V1.md",
+      "adapter_schema": "projects/oplague/schemas/oplage.repository-os-evidence.v1.schema.json"
+    },
+    {
+      "id": "ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "domain": "offline-audio-content",
+      "role": "reproducible-content-artifact-producer",
+      "status": "specified",
+      "adapter": "VentuSample Repository OS Artifact v1",
+      "boundary": "Offline content packs are not operating-system packages or real-time audio services.",
+      "adapter_document": "projects/ventusample/docs/REPOSITORY_OS_ADAPTER_V1.md",
+      "adapter_schema": "projects/ventusample/schemas/ventusample.repository-os-artifact.v1.schema.json"
+    }
+  ],
+  "package_repositories": [],
+  "planned_package_repositories": [
+    {
+      "id": "dak.apt.system",
+      "format": "apt",
+      "driver": "repository-os.apt.v1",
+      "status": "specified",
+      "role": "first reference package-repository driver",
+      "trust_profile": "apt.archive-trust.v1"
+    }
+  ],
+  "channels": [
+    {
+      "id": "stable",
+      "promotion_policy": "Reviewed, verified snapshots only"
+    },
+    {
+      "id": "beta",
+      "promotion_policy": "Verified snapshots with explicit pre-release admission"
+    },
+    {
+      "id": "nightly",
+      "promotion_policy": "Signed provenance required; non-production by default"
+    }
+  ],
+  "lifecycle": [
+    "source_revision",
+    "build_record",
+    "package_version",
+    "artifact",
+    "publication_staging",
+    "signature_and_attestation",
+    "repository_index",
+    "immutable_snapshot",
+    "channel_promotion"
+  ],
+  "states": [
+    "planned",
+    "specified",
+    "staged",
+    "verified",
+    "published",
+    "active",
+    "revoked",
+    "expired",
+    "failed",
+    "superseded",
+    "rolled_back",
+    "not_applicable"
+  ],
+  "trust_invariants": [
+    "A digest establishes byte identity, not publisher identity or safety.",
+    "A signature is trusted only under an explicit keyring, fingerprint, validity and revocation policy.",
+    "A snapshot is immutable after publication; channel pointers are separate mutable records.",
+    "parent_snapshot records lineage and does not confer trust on the child.",
+    "Acquire-By-Hash provides content-addressed index retrieval and is not downgrade protection.",
+    "Freshness and replay resistance require Date and Valid-Until checks plus accepted-snapshot policy.",
+    "Rollback is a new authorized channel or system-state transition; it never rewrites a snapshot.",
+    "Repository inspection is read-only by default; publication and activation require separate capabilities."
+  ],
+  "maturity_rule": "Documentation and schemas establish a specified contract only. A capability becomes implemented or verified only when source, negative tests, build/CI evidence and reviewed implementation are linked."
+}

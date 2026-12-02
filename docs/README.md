@@ -20,6 +20,12 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 [Duck Full System implementation plan](FULL_SYSTEM_IMPLEMENTATION_PLAN.md) defines the ten native OS domains, their dependency order, evidence maturity and ISO release gates. The machine-readable register is [full-system-roadmap.v1.json](../.architecture/full-system-roadmap.v1.json); it is checked by the dedicated CI validator.
 
+## Repository OS and distribution lifecycle
+
+- [Repository OS v1](REPOSITORY_OS_V1.md) — canonical engineering/package repository ontology, evidence/provenance model, immutable snapshots, APT trust chain, atomic publication and recovery gates.
+- [Repository OS federation registry](../federation/repository-os.v1.json) — machine-readable ownership and maturity map for five software repositories.
+- [Repository OS record schema](../schemas/repository-os.v1.schema.json) and [federation schema](../schemas/repository-os-federation.v1.schema.json) — versioned entity and registry contracts.
+
 ## Desktop and application interfaces
 
 - [DAK Desktop](DAK_DESKTOP.md) — native host shell, Reaper session policies and interactive HTML demo.

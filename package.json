@@ -5,8 +5,12 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/mora-*.test.mjs",
-    "validate:ecosystem": "node tools/validate_ecosystem.mjs",
-    "test:ecosystem": "node --test tests/ecosystem-federation.test.mjs"
+    "validate:ecosystem": "node tools/validate_ecosystem.mjs && node tools/validate_repository_os.mjs",
+    "test:ecosystem": "node --test tests/ecosystem-federation.test.mjs tests/repository-os.test.mjs",
+    "validate:layout": "node tools/validate_repository_layout.mjs",
+    "test:layout": "node --test tests/repository-layout.test.mjs",
+    "validate:repository-os": "node tools/validate_repository_os.mjs",
+    "test:repository-os": "node --test tests/repository-os.test.mjs"
   },
   "engines": {
     "node": ">=18"

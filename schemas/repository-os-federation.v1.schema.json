@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ivan-vhs:repository-os:federation:v1",
+  "title": "Repository OS federation registry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "contract",
+    "canonicalization",
+    "engineering_repositories",
+    "package_repositories",
+    "planned_package_repositories",
+    "channels",
+    "lifecycle",
+    "states",
+    "trust_invariants",
+    "maturity_rule"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ivan-vhs.repository-os.federation.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "contract": {
+      "type": "object",
+      "required": [
+        "id",
+        "document",
+        "record_schema",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "const": "ivan-vhs.repository-os.v1"
+        },
+        "document": {
+          "type": "string"
+        },
+        "record_schema": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "specified",
+            "implemented",
+            "verified"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "canonicalization": {
+      "type": "object",
+      "required": [
+        "json",
+        "digest",
+        "domain_separation"
+      ],
+      "properties": {
+        "json": {
+          "const": "RFC 8785 JCS"
+        },
+        "digest": {
+          "const": "SHA-256"
+        },
+        "domain_separation": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "engineering_repositories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "repository",
+          "domain",
+          "role",
+          "status",
+          "adapter",
+          "boundary",
+          "adapter_document",
+          "adapter_schema"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "specified",
+              "implemented",
+              "verified"
+            ]
+          },
+          "adapter": {
+            "type": "string"
+          },
+          "boundary": {
+            "type": "string"
+          },
+          "adapter_document": {
+            "type": "string",
+            "minLength": 1
+          },
+          "adapter_schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "package_repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "format",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "apt",
+              "rpm_yum",
+              "oci",
+              "custom"
+            ]
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "specified",
+              "implemented",
+              "verified"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "planned_package_repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "format",
+          "driver",
+          "status",
+          "role",
+          "trust_profile"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "apt",
+              "rpm_yum",
+              "oci",
+              "custom"
+            ]
+          },
+          "driver": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "specified",
+              "implemented",
+              "verified"
+            ]
+          },
+          "role": {
+            "type": "string"
+          },
+          "trust_profile": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "promotion_policy"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "stable",
+              "beta",
+              "nightly"
+            ]
+          },
+          "promotion_policy": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "lifecycle": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "states": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "trust_invariants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "maturity_rule": {
+      "type": "string"
+    }
+  }
+}

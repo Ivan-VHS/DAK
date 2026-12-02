@@ -1,99 +1,39 @@
-# DuckOS monorepo and source provenance
+# DAK repository federation
 
-DuckOS is the integration host and the single monorepo checkout. The four specialist upstream repositories are vendored as ordinary tracked directory trees under `projects/`. A normal clone contains every source file; it does not require submodule initialization, a second checkout or network access to populate the source trees.
+DAK is the host operating-system repository. Pytyliki, Reaper, OPlague and VentuSample remain independently versioned Engineering Repositories with separate source histories, release cadences, build systems and license notices.
 
-## Monorepo layout
+## Source federation is not package distribution
 
-| Workspace path | Upstream project | Source responsibility | License |
+- federation/repositories.v1.json is the existing source-checkout and exact-submodule-pin registry retained for current tooling.
+- federation/repository-os.v1.json is the Repository OS lifecycle registry. It records project roles, package-repository targets, channels, lifecycle stages and trust invariants.
+- docs/REPOSITORY_OS_V1.md and schemas/repository-os.v1.schema.json define the canonical entity and snapshot contract.
+
+A Git submodule pin identifies a selected source revision. It does not prove that the project was built, packaged, signed, published, installable or integrated into the running DAK kernel.
+
+## Engineering repositories
+
+| Project | Domain | Repository OS role | Boundary |
 |---|---|---|---|
-| `projects/reaper` | [Reaper](https://github.com/Ivan-VHS/Reaper) | Primary language, compiler/toolchain and system-policy contracts | Apache-2.0 |
-| `projects/pytyliki` | [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | C11 processor, memory and diagnostics workstation | MIT |
-| `projects/oplague` | [OPlague](https://github.com/Ivan-VHS/OPlague) | Read-only device, driver, signature and GPU evidence | Apache-2.0 |
-| `projects/ventusample` | [VentuSample](https://github.com/Ivan-VHS/VentuSample) | C++20 procedural audio and offline DSP workstation | Apache-2.0 |
+| Pytyliki | C11 systems inventory | Read-only observation and verification producer | No remote mutation, package installation or key import |
+| Reaper | Language and toolchain | Semantic policy and plan verifier | No repository scanning or privileged execution |
+| OPlague | Device and driver evidence | Driver-package evidence adapter | No driver install, load, removal or rollback execution |
+| VentuSample | Offline audio content | Reproducible content-artifact producer | Audio packs are not system packages |
+| DAK | Operating system | Distribution, activation and recovery consumer | Package manager and filesystem-backed snapshot activation remain future work |
 
-DuckOS root owns the kernel, boot, Mora desktop, system contracts, release pipeline and cross-project adapters. Each imported product keeps its own source layout: source, headers, tests, docs, schemas, tools, examples, assets, build files and project-local metadata are not flattened into one namespace.
+Kaskad is an independent mathematical research corpus and is not a DAK runtime dependency, software package source or part of the Repository OS engineering federation.
 
-## Source identity and provenance
+## Package repository maturity
 
-Two versioned files are authoritative:
+No active Package Repository is registered yet. The APT v1 driver is specified as the first reference format; DAK's system package repository, signed indexes, package builder, channel promotion and atomic activation remain planned or specified work. Do not report a package as installable merely because its source repository is pinned.
 
-- `federation/repositories.v1.json` describes product roles, workspace paths, licenses, runtime boundaries and integration policy.
-- `federation/vendor-sources.v1.json` pins the exact upstream commit SHA and root tree SHA for each copied source tree, together with file counts, content byte counts and license information.
+## Integration and security boundary
 
-The vendored directory is accepted only when its Git tree SHA, tracked file count, content byte count and upstream LICENSE match the source lock. The source commit signatures were verified when the current pins were selected. A content/tree match proves snapshot identity; it does not certify the project or its runtime behavior.
+Preferred integration order is versioned JSON evidence first, narrow C ABI second and IPC only after DAK has process isolation, capabilities, resource quotas, cancellation and audit. Imported source is not built or executed automatically. Package inspection, package publication, package installation and system activation are separate authority domains.
 
-## First checkout
+A successful host-workbench launch is not evidence that a project runs inside the DAK kernel session. Keep user-space tools, host services and kernel subsystems explicitly distinct.
 
-```sh
-git clone https://github.com/Ivan-VHS/DuckOS.git
-cd DuckOS
-bash scripts/vendor-ecosystem.sh --verify
-```
+## Reproducibility
 
-No `--recurse-submodules` flag is needed. `.gitmodules` is not part of the monorepo layout.
+Every superproject commit pins exact submodule commits. Update pins intentionally in a reviewed change after upstream tests and license/provenance checks. Do not use branch heads as build inputs. Preserve source history, license files and third-party notices.
 
-## Import and update process
-
-The source importer is `scripts/vendor-ecosystem.sh`. Its `--import` mode:
-
-1. Refuses to run on a dirty worktree.
-2. Removes only the four expected Git submodule entries and the obsolete `.gitmodules` file.
-3. Imports each exact upstream commit with Git fetch and `git read-tree --prefix`.
-4. Preserves each upstream repository's root tree below its existing `projects/<id>` path.
-5. Verifies tree SHA, file count, source byte count and license file after import.
-
-The importer never selects a floating branch head and never overwrites an already-vendored directory with a different tree. A new upstream revision requires a reviewed change to both provenance manifests and a successful import/verification run.
-
-The source lock preserves upstream commit and tree identities. Full development history remains authoritative in the original upstream repository; the vendored snapshot and its provenance are part of DuckOS history. This keeps DuckOS's mainline history reviewable without replaying every historical upstream commit.
-
-## Build and verification
-
-```sh
-npm test
-bash scripts/vendor-ecosystem.sh --verify
-bash boot/build-release-iso.sh --work-dir build/release --output dist/DuckOS-Release-x86_64.iso
-```
-
-The release pipeline builds and tests Reaper's native C17 tools, Pytyliki's C11 tools, VentuSample's C++20/Qt target and OPlague's user-space inspection/test suite, packages source and license notices, then verifies the x86_64 BIOS/UEFI Stage 1 image in QEMU. Host binaries remain host tools; they are not implicitly kernel executables.
-
-## Native host workbench launch boundary
-
-The Qt host-native Mora shell provides explicit, per-launch entry points for the four federated workbenches. It uses a fixed ID allowlist and fixed relative executable/script locations beneath the validated DuckOS checkout. It does not execute manifest strings, build missing projects, use a shell command line or elevate privileges.
-
-- Reaper Studio and OPlague use an already installed host Python runtime to open their upstream user-space applications.
-- Pytyliki is launched only when its Windows GUI target exists; the portable C11 command-line utility is not represented as a GUI.
-- VentuSample is launched only when an existing Qt desktop executable is found; the workbench stays offline-first.
-
-Each launch is an explicit user action with a confirmation prompt. The bridge is a development/host integration only. It does not replace the missing DuckOS process model, syscall ABI, capability enforcement, service supervisor, native filesystem or compositor. Never use a successful host launch as evidence that a project runs inside the DuckOS kernel session.
-
-## How projects fit together
-
-- **Pytyliki** provides processor inventory and bounded benchmark/profile evidence. Its Win32 GUI is launched as a separate native window when the pinned checkout contains the built target. DuckOS consumes only reviewed versioned interfaces or JSON reports; it must not silently change clocks, voltage, affinity, fan curves or firmware.
-- **Reaper** is the user-space language and toolchain. Its federation status is `native-workbench`: Mora, Duck Desktop and the `duckos reaper` CLI can launch Studio or request static checks through a bounded subprocess bridge. Imported interpreters, plugins and programs never become kernel code.
-- **OPlague** provides read-only device, package and driver evidence. Its Python/Tk workbench has a native launcher; live Plug and Play inventory remains Windows-only. Device matches are candidates, not permission to install a driver.
-- **VentuSample** owns audio generation and offline DSP. Its Qt 6 / C++20 workstation is launched when a built native target is available. Its CMake project supports an optional local Reaper source path; this is recorded as an optional dependency, not a mandatory boot dependency. Real-time audio and device access need a separate service design.
-
-Preferred peer exchange remains versioned JSON/artifacts first, explicit trusted C ABI second and kernel IPC only after DuckOS has processes, capabilities, quotas, cancellation and audit.
-
-## Native application launcher
-
-The native Mora Qt shell lists all four specialist projects in the same searchable application catalogue. A fixed DuckOS launcher resolves the registered project paths under `projects/`, checks the platform and documented entry point, then starts a separate user-space process only after the user selects Open. The CLI exposes the same registry through `duckos apps list` and `duckos apps open <id>`.
-
-The registry distinguishes source checkout, runtime readiness and native build availability. Pytyliki is Windows-only; OPlague requires Python 3.10+ and Tkinter; VentuSample requires a platform-specific Qt 6 build; Reaper uses its existing Studio bridge. A missing executable is reported as unavailable instead of triggering an implicit build. See [Native specialist applications](NATIVE_PROJECT_APPLICATIONS.md) for commands, build instructions, platform limitations and verification.
-
-## Native application launcher
-
-The native Mora Qt shell lists all four specialist projects in the same searchable application catalogue. A fixed DuckOS launcher resolves the registered project paths under `projects/`, checks the platform and documented entry point, then starts a separate user-space process only after the user selects Open. The CLI exposes the same registry through `duckos apps list` and `duckos apps open <id>`.
-
-The registry distinguishes source checkout, runtime readiness and native build availability. Pytyliki is Windows-only; OPlague requires Python 3.10+ and Tkinter; VentuSample requires a platform-specific Qt 6 build; Reaper uses its existing Studio bridge. A missing executable is reported as unavailable instead of triggering an implicit build. See [Native specialist applications](NATIVE_PROJECT_APPLICATIONS.md) for commands, build instructions, platform limitations and verification.
-
-## Reproducibility and safety
-
-- Preserve each upstream `LICENSE`, `NOTICE`, copyright header and nested third-party notice in its original relative path.
-- Do not flatten project files or silently rename public APIs during import.
-- Retain upstream `.github/workflows` files inside each project as provenance and project documentation; only DuckOS root workflows execute for this monorepo.
-- The OS build does not automatically launch imported apps, scripts, plugins, drivers or installers.
-- Keep Reaper, Pytyliki, OPlague and VentuSample runtime boundaries explicit. Vendoring source does not grant kernel, administrator, FFI, device or microphone privileges.
-- Apply changes upstream first when the product's own repository is authoritative, then update its exact DuckOS snapshot in a separate reviewed PR.
-
-The NEXUS peer contract map is documented in [Ecosystem NEXUS integration](ECOSYSTEM_NEXUS_INTEGRATION.md).
+The legacy federation validator remains responsible for Git links and .gitmodules. Repository OS registry validation is an additional contract check; it does not replace source federation validation.
