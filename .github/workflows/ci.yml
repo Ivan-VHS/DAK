@@ -10,13 +10,20 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: duckos-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   python-3-10:
     name: Python 3.10
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.10"
       - run: python -m pip install --upgrade pip jsonschema pyyaml
@@ -28,9 +35,12 @@ jobs:
   python-3-11:
     name: Python 3.11
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
       - run: python -m pip install --upgrade pip jsonschema pyyaml
@@ -42,9 +52,12 @@ jobs:
   python-3-12:
     name: Python 3.12
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip jsonschema pyyaml
@@ -56,9 +69,12 @@ jobs:
   mora-native:
     name: Mora native desktop tests
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -p 'test_mora.py' -v
@@ -100,9 +116,13 @@ jobs:
   native-c:
     name: Native C
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - name: Install X11 development and virtual-display dependencies
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build native targets when present
+        shell: bash
         run: |
           set -euo pipefail
           if [[ -f CMakeLists.txt ]]; then
