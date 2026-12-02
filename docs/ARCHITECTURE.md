@@ -1,5 +1,12 @@
 # DAK architecture
 
+## Engineering entry points
+
+- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md)
+- [Architecture decisions](adr/README.md)
+- [Mathematical invariant index](../math/README.md)
+- [Restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md)
+
 ## Product boundary
 
 DAK is a Reaper-first operating-system implementation. Reaper owns the source-language semantics and system policy. Native platform code is a narrow, auditable boundary for operations that require privilege or architecture-specific instructions.

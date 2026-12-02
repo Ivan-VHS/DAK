@@ -11,6 +11,14 @@ Duck is a Reaper-first operating-system project. Keep its native boot path, Reap
 - Version cross-repository contracts with an owner, schema version, limits, provenance, failure states, and maturity.
 - A catalog entry or policy validator is not proof of runtime implementation.
 
+## Source of truth
+
+Use [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) for documentation ownership, ADRs, mathematical traceability and release evidence. CMake owns native targets; package.json owns Node commands; pyproject.toml owns Python package metadata. Update the owning file before synchronizing README and CI.
+
+## Architecture decisions
+
+Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link only non-trivial algorithms and invariants to selective records in `math/`; tests do not replace mathematical proof.
+
 ## Local checks
 
 Repository layout and governance contract:

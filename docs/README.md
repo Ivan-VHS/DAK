@@ -8,6 +8,13 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 - [Source decomposition v1](SOURCE_DECOMPOSITION_V1.md) — implemented native CMake module boundaries, compatibility aggregates and remaining Reaper/Pytyliki migration gates.
 
+## Engineering system
+
+- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md) — SSOT, file hygiene and verification.
+- [Architecture Decision Records](adr/README.md) — accepted ownership decisions.
+- [Mathematical invariant index](../math/README.md) — selective algorithm-to-code references.
+- [Architectural restructuring](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module boundaries and migration gates.
+
 ## Current maturity boundary
 
 The verified kernel milestone is the x86_64 Stage 1 boot path and its host/QEMU checks. The Qt desktop is a host application; Reaper policy descriptors are reference contracts; the browser preview is illustrative. None of these is evidence of a kernel-owned user session or privileged subsystem. For current delivered, partial and pending work, use [Implementation status](IMPLEMENTATION_STATUS.md) and the project [README](../README.md).
