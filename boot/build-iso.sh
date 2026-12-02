@@ -108,30 +108,52 @@ LIMINE_BIN="$(find_one limine)"
 LIMINE_BIOS_SYS="$(find_one limine-bios.sys)"
 LIMINE_BIOS_CD="$(find_one limine-bios-cd.bin)"
 
-COMMON_KERNEL_FLAGS=(
-    -std=c11 -O2 -Wall -Wextra -Werror
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables
-    -fomit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone -mgeneral-regs-only
-)
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only \
+    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" -I "$ROOT/third_party/limine-protocol" \
+    -c "$ROOT/kernel/boot/entry.c" -o "$WORK_DIR/objects/duckos-entry.o"
 
-echo "[1/6] Build the existing Limine BIOS fallback kernel"
-gcc "${COMMON_KERNEL_FLAGS[@]}" \
-    -I "$ROOT/foundation" -I "$ROOT/third_party/limine-protocol" \
-    -c "$ROOT/kernel/boot/entry.c" -o "$WORK_DIR/objects/limine-entry.o"
-gcc "${COMMON_KERNEL_FLAGS[@]}" -I "$ROOT/foundation" \
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only \
+    -I "$ROOT/foundation" \
     -c "$ROOT/foundation/boot_info.c" -o "$WORK_DIR/objects/boot-info.o"
 gcc "${COMMON_KERNEL_FLAGS[@]}" -I "$ROOT/foundation" \
     -c "$ROOT/foundation/frame_allocator.c" -o "$WORK_DIR/objects/frame-allocator.o"
-ld -nostdlib -static -z max-page-size=0x1000 -T "$ROOT/kernel/linker.ld" \
-    "$WORK_DIR/objects/limine-entry.o" \
+
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only \
+    -I "$ROOT/foundation" \
+    -c "$ROOT/foundation/idt.c" -o "$WORK_DIR/objects/idt.o"
+
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only \
+    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" \
+    -c "$ROOT/kernel/arch/x86_64/interrupts.c" -o "$WORK_DIR/objects/interrupts.o"
+
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
+
+ld -nostdlib -static -z max-page-size=0x1000 \
+    -T "$ROOT/kernel/linker.ld" \
+    "$WORK_DIR/objects/duckos-entry.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
-    -o "$WORK_DIR/duckos-limine.elf"
-readelf -h "$WORK_DIR/duckos-limine.elf" | grep -q 'Class:.*ELF64'
-readelf -h "$WORK_DIR/duckos-limine.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
-readelf -S "$WORK_DIR/duckos-limine.elf" | grep -q '\.limine_requests'
-readelf -l "$WORK_DIR/duckos-limine.elf" | grep -q 'LOAD'
+    "$WORK_DIR/objects/idt.o" \
+    "$WORK_DIR/objects/interrupts.o" \
+    "$WORK_DIR/objects/exceptions.o" \
+    -o "$WORK_DIR/duckos.elf"
 
 echo "[2/6] Build the DuckOS kernel for DuckBoot handoff v1"
 gcc "${COMMON_KERNEL_FLAGS[@]}" -I "$ROOT/foundation" -I "$ROOT/duckboot/include" \

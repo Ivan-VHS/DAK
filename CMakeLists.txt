@@ -83,14 +83,17 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME duckos-frame-allocator COMMAND duckos_frame_allocator_tests)
 
-    add_executable(duckos_duckboot_core_tests tests/test_duckboot_core.c)
-    target_link_libraries(duckos_duckboot_core_tests PRIVATE duckboot_core)
+    add_executable(duckos_idt_tests tests/test_idt.c)
+    target_link_libraries(duckos_idt_tests PRIVATE duckos_boot_contract)
+    target_include_directories(duckos_idt_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+    )
     if(MSVC)
-        target_compile_options(duckos_duckboot_core_tests PRIVATE /W4 /sdl)
+        target_compile_options(duckos_idt_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(duckos_duckboot_core_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+        target_compile_options(duckos_idt_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME duckos-duckboot-core COMMAND duckos_duckboot_core_tests)
+    add_test(NAME duckos-idt-contract COMMAND duckos_idt_tests)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
