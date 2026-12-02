@@ -14,13 +14,11 @@ The root [README](../README.md) is the first-stop guide for the current project 
 
 ## Native platform and developer tools
 
-- [Architecture](ARCHITECTURE.md) — implemented Reaper-first system contracts and pending native backends.
-- [Native Reaper integration](REAPER_INTEGRATION.md) — process-isolated Studio launch and delegated CLI checks.
-- [Repository federation](REPOSITORY_FEDERATION.md) — pinned Pytyliki, Reaper, OPlague and VentuSample submodules.
-- [DuckOS Extended Terminal](EXTENDED_TERMINAL.md) — allowlisted user-space command environment and trust boundaries.
-- [Duck Desktop optimization](DESKTOP_OPTIMIZATION.md) — native user-space maintenance and current compositor boundary.
-- [Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) — PE inspection, profiles and diagnostic tools.
-- [DuckBridge](DUCKBRIDGE.md) — runtime discovery and structured dry-run launch plans; no target launch is claimed.
+## Security doctrine
+
+[BAV Defender Doctrine — Red Sparrow](BAV_DEFENDER_DOCTRINE.md) defines the versioned content-safety policy and review boundaries. It is specified; no running antivirus engine or native enforcement is claimed.
+
+## Visual design
 
 ## Versioned contracts and utilities
 
