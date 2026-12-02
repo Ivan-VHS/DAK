@@ -57,6 +57,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 Describe behavior from source, build configuration, schemas, tests and CI. Mark future work as planned; never present a host prototype or a policy contract as native kernel enforcement.
 
-## Related mathematical research
+## Repository structure
 
-- [Vyunenko Theory K3 v0.4.0 — external research reference](VYUNENKO_K3_RESEARCH_REFERENCE.md) — mathematical context only; no DAK kernel, boot or desktop dependency.
+- [Repository structure standard](REPOSITORY_STRUCTURE_STANDARD.md) — shared logical architecture and adoption requirements for the Ivan-VHS repositories.
+- [DAK repository profile](REPOSITORY_STRUCTURE_PROFILE.md) — maps the standard to the Reaper-native OS, kernel, desktop and test layout.
