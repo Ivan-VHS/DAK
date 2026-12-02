@@ -1,23 +1,57 @@
 #include "security.h"
 
+#ifdef DUCKOS_SECURITY_FREESTANDING
+static void *security_memset(void *destination, int value, size_t count) {
+    unsigned char *out = (unsigned char *)destination;
+    for (size_t index = 0u; index < count; ++index) out[index] = (unsigned char)value;
+    return destination;
+}
+static void *security_memcpy(void *destination, const void *source, size_t count) {
+    unsigned char *out = (unsigned char *)destination;
+    const unsigned char *in = (const unsigned char *)source;
+    for (size_t index = 0u; index < count; ++index) out[index] = in[index];
+    return destination;
+}
+static const void *security_memchr(const void *memory, int value, size_t count) {
+    const unsigned char *bytes = (const unsigned char *)memory;
+    for (size_t index = 0u; index < count; ++index)
+        if (bytes[index] == (unsigned char)value) return &bytes[index];
+    return NULL;
+}
+static size_t security_strlen(const char *value) {
+    size_t length = 0u;
+    while (value[length] != '\0') ++length;
+    return length;
+}
+static int security_strcmp(const char *left, const char *right) {
+    while (*left != '\0' && *left == *right) { ++left; ++right; }
+    return (int)(unsigned char)*left - (int)(unsigned char)*right;
+}
+#else
 #include <string.h>
+#define security_memset memset
+#define security_memcpy memcpy
+#define security_memchr memchr
+#define security_strlen strlen
+#define security_strcmp strcmp
+#endif
 
 static int string_ok(const char *text, size_t capacity, int required) {
-    const char *end = (const char *)memchr(text, '\0', capacity);
+    const char *end = (const char *)security_memchr(text, '\0', capacity);
     return end != NULL && (!required || end != text);
 }
 
 static void copy_text(char *destination, size_t capacity, const char *source) {
-    size_t length = strlen(source);
+    size_t length = security_strlen(source);
     if (length >= capacity) length = capacity - 1u;
-    (void)memcpy(destination, source, length);
+    (void)security_memcpy(destination, source, length);
     destination[length] = '\0';
 }
-static int same(const char *a, const char *b) { return strcmp(a, b) == 0; }
+static int same(const char *a, const char *b) { return security_strcmp(a, b) == 0; }
 static int file_kind(uint32_t k) {
-    return k == DUCKOS_SECURITY_FILE_MODIFY ||
-           k == DUCKOS_SECURITY_FILE_DELETE ||
-           k == DUCKOS_SECURITY_FILE_RENAME;
+    return k == (uint32_t)DUCKOS_SECURITY_FILE_MODIFY ||
+           k == (uint32_t)DUCKOS_SECURITY_FILE_DELETE ||
+           k == (uint32_t)DUCKOS_SECURITY_FILE_RENAME;
 }
 static int time_in_window(uint64_t newer, uint64_t older, uint64_t window) {
     return newer >= older && newer - older <= window;
@@ -53,16 +87,16 @@ static int is_lolbin(const char *name) {
 }
 
 void duckos_security_engine_init(duckos_security_engine *engine) {
-    if (engine != NULL) (void)memset(engine, 0, sizeof(*engine));
+    if (engine != NULL) (void)security_memset(engine, 0, sizeof(*engine));
 }
 
 duckos_security_status duckos_security_event_validate(const duckos_security_event_v1 *e) {
     if (e == NULL) return DUCKOS_SECURITY_INVALID_ARGUMENT;
     if (e->struct_size < sizeof(*e) || e->version != DUCKOS_SECURITY_ABI_VERSION)
         return DUCKOS_SECURITY_UNSUPPORTED_VERSION;
-    if (e->kind < DUCKOS_SECURITY_PROCESS_START ||
-        e->kind > DUCKOS_SECURITY_DRIVER_LOAD ||
-        e->source_trust > DUCKOS_SECURITY_TRUST_TRUSTED ||
+    if (e->kind < (uint32_t)DUCKOS_SECURITY_PROCESS_START ||
+        e->kind > (uint32_t)DUCKOS_SECURITY_DRIVER_LOAD ||
+        e->source_trust > (uint32_t)DUCKOS_SECURITY_TRUST_TRUSTED ||
         (e->flags & ~DUCKOS_SECURITY_KNOWN_EVENT_FLAGS) != 0u ||
         e->sequence == 0u || e->monotonic_ns == 0u || e->entropy_delta_bp > 10000u ||
         !string_ok(e->event_id, sizeof(e->event_id), 1) ||
@@ -86,7 +120,7 @@ duckos_security_status duckos_security_ingest(
         return DUCKOS_SECURITY_INVALID_ARGUMENT;
     duckos_security_status status = duckos_security_event_validate(e);
     if (status != DUCKOS_SECURITY_OK) return status;
-    if (e->source_trust != DUCKOS_SECURITY_TRUST_TRUSTED)
+    if (e->source_trust != (uint32_t)DUCKOS_SECURITY_TRUST_TRUSTED)
         return DUCKOS_SECURITY_UNTRUSTED_SOURCE;
 
     for (size_t i = 0; i < engine->count; ++i) {
@@ -101,7 +135,7 @@ duckos_security_status duckos_security_ingest(
     }
 
     duckos_security_evaluation_v1 v;
-    (void)memset(&v, 0, sizeof(v));
+    (void)security_memset(&v, 0, sizeof(v));
     v.struct_size = (uint32_t)sizeof(v);
     v.version = DUCKOS_SECURITY_ABI_VERSION;
     v.advisory_only = 1u;
@@ -111,20 +145,20 @@ duckos_security_status duckos_security_ingest(
     engine->next_write = (engine->next_write + 1u) % DUCKOS_SECURITY_EVENT_CAPACITY;
     if (engine->count < DUCKOS_SECURITY_EVENT_CAPACITY) ++engine->count;
 
-    if (e->kind == DUCKOS_SECURITY_PROCESS_INJECT)
+    if (e->kind == (uint32_t)DUCKOS_SECURITY_PROCESS_INJECT)
         signal(&v, DUCKOS_SECURITY_IND_PROCESS_INJECTION, 50u);
-    if (e->kind == DUCKOS_SECURITY_MEMORY_READ &&
+    if (e->kind == (uint32_t)DUCKOS_SECURITY_MEMORY_READ &&
         (e->flags & DUCKOS_SECURITY_FLAG_SENSITIVE_TARGET) != 0u &&
         (e->flags & DUCKOS_SECURITY_FLAG_AUTHORIZED) == 0u)
         signal(&v, DUCKOS_SECURITY_IND_SENSITIVE_MEMORY_READ, 45u);
-    if (e->kind == DUCKOS_SECURITY_IDENTITY_ACCESS &&
+    if (e->kind == (uint32_t)DUCKOS_SECURITY_IDENTITY_ACCESS &&
         (e->flags & DUCKOS_SECURITY_FLAG_CREDENTIAL_MATERIAL) != 0u &&
         (e->flags & DUCKOS_SECURITY_FLAG_AUTHORIZED) == 0u)
         signal(&v, DUCKOS_SECURITY_IND_CREDENTIAL_ACCESS, 60u);
-    if (e->kind == DUCKOS_SECURITY_INTEGRITY_CHANGE &&
+    if (e->kind == (uint32_t)DUCKOS_SECURITY_INTEGRITY_CHANGE &&
         (e->flags & DUCKOS_SECURITY_FLAG_PROTECTED_COMPONENT) != 0u)
         signal(&v, DUCKOS_SECURITY_IND_PROTECTED_TAMPERING, 60u);
-    if (e->kind == DUCKOS_SECURITY_DRIVER_LOAD &&
+    if (e->kind == (uint32_t)DUCKOS_SECURITY_DRIVER_LOAD &&
         (e->flags & DUCKOS_SECURITY_FLAG_SIGNATURE_VERIFIED) == 0u)
         signal(&v, DUCKOS_SECURITY_IND_UNVERIFIED_DRIVER, 45u);
 
@@ -150,14 +184,14 @@ duckos_security_status duckos_security_ingest(
             signal(&v, DUCKOS_SECURITY_IND_ENTROPY_CHANGE, 12u);
     }
 
-    if (e->kind == DUCKOS_SECURITY_NETWORK_CONNECT) {
+    if (e->kind == (uint32_t)DUCKOS_SECURITY_NETWORK_CONNECT) {
         if ((e->flags & DUCKOS_SECURITY_FLAG_DESTINATION_MALICIOUS) != 0u)
             signal(&v, DUCKOS_SECURITY_IND_MALICIOUS_DESTINATION, 60u);
         if ((e->flags & DUCKOS_SECURITY_FLAG_BEACON_PERIODIC) != 0u && e->repeat_count >= 4u)
             signal(&v, DUCKOS_SECURITY_IND_PERIODIC_BEACON, 20u);
     }
 
-    if (e->kind == DUCKOS_SECURITY_PROCESS_START) {
+    if (e->kind == (uint32_t)DUCKOS_SECURITY_PROCESS_START) {
         const uint32_t context = DUCKOS_SECURITY_FLAG_ENCODED_COMMAND |
             DUCKOS_SECURITY_FLAG_HIDDEN_WINDOW | DUCKOS_SECURITY_FLAG_USER_WRITABLE_ORIGIN |
             DUCKOS_SECURITY_FLAG_UNEXPECTED_PARENT | DUCKOS_SECURITY_FLAG_NETWORK_CHILD;
@@ -170,30 +204,45 @@ duckos_security_status duckos_security_ingest(
     }
 
     if (e->indicator[0] != '\0' && e->observed_at_ms != 0u) {
-        char hosts[DUCKOS_SECURITY_EVENT_CAPACITY][64];
         size_t host_count = 0u;
-        for (size_t i = 0; i < engine->count; ++i) {
+        int current_host_seen = 0;
+        for (size_t i = 0u; i < engine->count; ++i) {
             const duckos_security_event_v1 *candidate;
             at(engine, i, &candidate);
-            if (candidate->indicator[0] == '\0' || !same(candidate->indicator, e->indicator))
+            if (candidate->indicator[0] == '\0' ||
+                !same(candidate->indicator, e->indicator)) {
                 continue;
-            uint64_t low = e->observed_at_ms < candidate->observed_at_ms ?
-                e->observed_at_ms : candidate->observed_at_ms;
-            uint64_t high = e->observed_at_ms < candidate->observed_at_ms ?
-                candidate->observed_at_ms : e->observed_at_ms;
-            if (high - low > DUCKOS_SECURITY_MESH_WINDOW_MS) continue;
-            int found = 0;
-            for (size_t j = 0; j < host_count; ++j)
-                if (same(hosts[j], candidate->host_id)) found = 1;
-            if (!found && host_count < DUCKOS_SECURITY_EVENT_CAPACITY) {
-                copy_text(hosts[host_count], sizeof(hosts[host_count]), candidate->host_id);
-                ++host_count;
             }
+            const uint64_t low = e->observed_at_ms < candidate->observed_at_ms
+                ? e->observed_at_ms : candidate->observed_at_ms;
+            const uint64_t high = e->observed_at_ms < candidate->observed_at_ms
+                ? candidate->observed_at_ms : e->observed_at_ms;
+            if (high - low > DUCKOS_SECURITY_MESH_WINDOW_MS) continue;
+            if (same(candidate->host_id, e->host_id)) current_host_seen = 1;
+
+            int host_seen_before = 0;
+            for (size_t prior_index = 0u; prior_index < i; ++prior_index) {
+                const duckos_security_event_v1 *prior;
+                at(engine, prior_index, &prior);
+                if (prior->indicator[0] == '\0' ||
+                    !same(prior->indicator, e->indicator)) {
+                    continue;
+                }
+                const uint64_t prior_low =
+                    e->observed_at_ms < prior->observed_at_ms
+                        ? e->observed_at_ms : prior->observed_at_ms;
+                const uint64_t prior_high =
+                    e->observed_at_ms < prior->observed_at_ms
+                        ? prior->observed_at_ms : e->observed_at_ms;
+                if (prior_high - prior_low <= DUCKOS_SECURITY_MESH_WINDOW_MS &&
+                    same(prior->host_id, candidate->host_id)) {
+                    host_seen_before = 1;
+                    break;
+                }
+            }
+            if (!host_seen_before) ++host_count;
         }
-        int found_current = 0;
-        for (size_t j = 0; j < host_count; ++j)
-            if (same(hosts[j], e->host_id)) found_current = 1;
-        if (!found_current && host_count < DUCKOS_SECURITY_EVENT_CAPACITY) ++host_count;
+        if (!current_host_seen) ++host_count;
         v.distinct_hosts_in_cluster = (uint32_t)host_count;
         if (host_count >= 4u)
             signal(&v, DUCKOS_SECURITY_IND_MULTI_HOST_CLUSTER, 25u);
@@ -259,7 +308,7 @@ duckos_security_status duckos_security_ingest(
 
 static uint64_t capability_for(uint32_t action) {
     switch (action) {
-        case DUCKOS_SECURITY_OP_OBSERVE: return DUCKOS_SECURITY_CAP_OBSERVE;
+        case (uint32_t)DUCKOS_SECURITY_OP_OBSERVE: return DUCKOS_SECURITY_CAP_OBSERVE;
         case DUCKOS_SECURITY_OP_SNAPSHOT_CREATE: return DUCKOS_SECURITY_CAP_SNAPSHOT_CREATE;
         case DUCKOS_SECURITY_OP_INTEGRITY_VERIFY: return DUCKOS_SECURITY_CAP_INTEGRITY_VERIFY;
         case DUCKOS_SECURITY_OP_FILE_RESTORE: return DUCKOS_SECURITY_CAP_FILE_RESTORE;
@@ -273,7 +322,7 @@ static uint64_t capability_for(uint32_t action) {
 int duckos_security_authorize(const duckos_security_authorization_request_v1 *r) {
     if (r == NULL || r->struct_size < sizeof(*r) ||
         r->version != DUCKOS_SECURITY_ABI_VERSION ||
-        r->caller_trust != DUCKOS_SECURITY_TRUST_TRUSTED || r->reserved != 0u ||
+        r->caller_trust != (uint32_t)DUCKOS_SECURITY_TRUST_TRUSTED || r->reserved != 0u ||
         (r->flags & ~((1u << 6) - 1u)) != 0u)
         return 0;
     const uint32_t must = DUCKOS_SECURITY_AUTH_EVIDENCE_FRESH |
@@ -281,16 +330,16 @@ int duckos_security_authorize(const duckos_security_authorization_request_v1 *r)
     if ((r->flags & must) != must) return 0;
     uint64_t cap = capability_for(r->action);
     if (cap == 0u || (r->granted_capabilities & cap) == 0u) return 0;
-    if (r->action == DUCKOS_SECURITY_OP_FILE_RESTORE) {
+    if (r->action == (uint32_t)DUCKOS_SECURITY_OP_FILE_RESTORE) {
         const uint32_t restore = DUCKOS_SECURITY_AUTH_SNAPSHOT_AUTHENTICATED |
             DUCKOS_SECURITY_AUTH_CONTENT_VERIFIED | DUCKOS_SECURITY_AUTH_TARGET_AUTHORIZED;
         if ((r->flags & restore) != restore) return 0;
     }
     if ((r->action == DUCKOS_SECURITY_OP_FILE_RESTORE ||
-         r->action == DUCKOS_SECURITY_OP_PROCESS_ISOLATE ||
-         r->action == DUCKOS_SECURITY_OP_PROCESS_TERMINATE ||
-         r->action == DUCKOS_SECURITY_OP_NETWORK_ISOLATE ||
-         r->action == DUCKOS_SECURITY_OP_DRIVER_QUARANTINE) &&
+         r->action == (uint32_t)DUCKOS_SECURITY_OP_PROCESS_ISOLATE ||
+         r->action == (uint32_t)DUCKOS_SECURITY_OP_PROCESS_TERMINATE ||
+         r->action == (uint32_t)DUCKOS_SECURITY_OP_NETWORK_ISOLATE ||
+         r->action == (uint32_t)DUCKOS_SECURITY_OP_DRIVER_QUARANTINE) &&
         (r->flags & DUCKOS_SECURITY_AUTH_HUMAN_APPROVED) == 0u)
         return 0;
     return 1;

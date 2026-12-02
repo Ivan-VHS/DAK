@@ -17,27 +17,21 @@ The kernel needs Clang/LLD. The Windows compatibility tool needs CMake 3.20+ and
 
 | Subsystem | State | Boundary |
 |---|---|---|
-| Kernel | Early bring-up | Reports boot information, memory map and framebuffer state, then halts |
-| Boot/initramfs | Builder and validator | The kernel does not yet unpack the archive and launch PID 1 |
-| Wayland | Compositor/EGL preview | Uses host Linux drivers; input seat and focus remain incomplete |
-| Package store | Local staged package prototype | No signed publisher metadata or full OS updater |
-| Security | Bubblewrap host wrapper | Not a DuckOS kernel security boundary |
-| Core services | Seven Python service prototypes plus Newsroom | User-space only; not kernel modules |
-| Windows compatibility | PE inspector and Wine-backed launcher | Not native Win32 execution and not a sandbox |
+| Kernel | Early bring-up with security foundation | Freestanding x86-64 ELF, Limine base revision 6 requests, COM1 logging, memory-map summary, framebuffer test pattern and linked C11 BAV event/risk/authorization core initialized at boot; no live event hooks or enforcement |
+| Bootloader | Integrated external project | Limine config and ISO staging; Limine itself is not forked or modified |
+| initramfs | Builder implemented | Deterministic newc CPIO generator and an early init script; kernel does not yet unpack it or launch PID 1 |
+| Wayland compositor | Preview bring-up | wlroots backend, renderer, output frame path, compositor and xdg-shell globals; input seat/focus and desktop policy remain unfinished |
+| Package manager | Local prototype | SHA-256 verified, traversal-safe, staged package store with list/verify/remove |
+| Driver ABI | Contract only | Versioned C header; security admission policy exists in Reaper branch, but no kernel module loader or device model exists yet |
+| GPU acceleration | Host integration only | wlroots/Mesa EGL-GLES renderer path; no GPU driver or DRM subsystem in the DuckOS kernel |
+| AI sandbox | Linux host wrapper | Bubblewrap namespaces, network isolation, reduced filesystem view and resource limits; not a kernel security boundary |
+| Installer image | Builder integrated | Hybrid BIOS/UEFI ISO staging; it currently boots the bring-up kernel, not a complete desktop installation |
 
 ## Compatibility CLI
 
-The C++20 tool lives under `native/compat`:
+The current kernel is intentionally small. It validates the Limine base revision, initializes a serial console and the fixed-capacity C11 security event/risk engine, reports bootloader information, the HHDM offset, usable RAM and boot modules, and paints the provided 32-bit RGB framebuffer. It then halts safely. The security API is linked into the freestanding kernel image and initialized, but there are no process/filesystem/network/driver callbacks to submit live events and no privileged enforcement broker yet.
 
-```sh
-make -C native compat-test
-build/compat/os-run doctor
-build/compat/os-run inspect ./application.exe
-build/compat/os-run prefix create application --arch win64 --profile modern
-build/compat/os-run run ./application.exe --prefix application --profile modern
-```
-
-The command uses an argv vector and does not invoke a shell. Wine, graphics translation libraries and 32-bit support are external host dependencies. Kernel-mode anti-cheat is unsupported.
+Not implemented: GDT/IDT ownership, APIC and interrupt routing, physical/virtual page allocators, SMP startup, scheduler, syscall boundary, process loader, VFS, filesystem drivers, PCI enumeration, USB, storage, networking, power management, module loader, IOMMU and firmware services. The BAV core does not yet have kernel event sources, filesystem pre-operation journaling, process termination/isolation, hardware memory isolation or driver quarantine. These are explicit future milestones, not hidden behind placeholder APIs.
 
 ## Security and release rules
 

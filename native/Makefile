@@ -5,7 +5,7 @@ PYTHON ?= python3
 CC = clang
 LD = ld.lld
 
-.PHONY: all kernel initramfs compositor shell iso test services-test compat compat-test clean
+.PHONY: all kernel initramfs compositor shell iso test security-test clean
 all: kernel initramfs
 
 kernel:
@@ -36,18 +36,13 @@ shell:
 iso:
 	bash scripts/build-iso.sh
 
-test:
+test: security-test
 	$(PYTHON) -m unittest discover -s tests -v
 
-services-test:
-	PYTHONPATH=services $(PYTHON) -m unittest discover -s services/tests -v
-
-compat:
-	cmake -S compat -B $(COMPAT_BUILD) -DDUCKOS_COMPAT_BUILD_TESTS=ON
-	cmake --build $(COMPAT_BUILD) --parallel
-
-compat-test: compat
-	ctest --test-dir $(COMPAT_BUILD) --output-on-failure
+security-test:
+	mkdir -p $(BUILD)
+	clang -std=c11 -Wall -Wextra -Werror -I../foundation ../foundation/security.c tests/test_security_foundation.c -o $(BUILD)/security-test
+	$(BUILD)/security-test
 
 clean:
 	$(MAKE) -C kernel clean
