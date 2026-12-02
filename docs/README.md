@@ -1,6 +1,6 @@
 # DAK documentation
 
-- [DAK Language and Execution Architecture v1](DAK_LANGUAGE_AND_EXECUTION_ARCHITECTURE_V1.md) — Language ownership across Reaper, Pytyliki/KREMNIY and Ventu; DAK-native boundaries and staged acceptance.
+- [DAK Language and Execution Architecture v1](DAK_LANGUAGE_AND_EXECUTION_ARCHITECTURE_V1.md) — canonical language ownership, versioned bridges, privilege validation, subsystem responsibilities and evidence gates.
 
 > **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-12-02 (UTC)
 
