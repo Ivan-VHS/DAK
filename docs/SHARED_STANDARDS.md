@@ -1,11 +1,10 @@
 # Shared engineering standards
 
-DuckOS hosts the canonical shared standards for the Ivan-VHS project ecosystem. Product repositories keep short local entry pages where a stable path is useful; their source code, tests, schemas and versioned profiles remain authoritative for local behavior.
+DAK hosts the canonical shared standards for the Ivan-VHS project ecosystem. Product repositories keep short local entry pages where a stable path is useful; their source code, tests, schemas and versioned profiles remain authoritative for local behavior.
 
 ## Documentation and delivery
 
 - [Project Evolution Ladder](PROJECT_EVOLUTION_LADDER.md) — ten cumulative, evidence-led project maturity rungs and repository-owned assessment records.
-
 - [Unified documentation and semantics](UNIFIED_DOCUMENTATION_STANDARD.md) — maturity, evidence, terminology, localization and acceptance.
 - [Engineering evolution framework](ENGINEERING_EVOLUTION_FRAMEWORK.md) — 20 domains, 40 practices, coordinated directives and capability-completeness gates.
 - [Repository-wide implementation directives](REPOSITORY_EVOLUTION_DIRECTIVES.md) — cross-project execution and adoption model.
@@ -18,8 +17,7 @@ DuckOS hosts the canonical shared standards for the Ivan-VHS project ecosystem. 
 
 ## Architecture and shared contracts
 
-- [NEXUS Architecture Profile v1](NEXUS_ARCHITECTURE_V1.md) — additive federation vocabulary, ownership boundaries, safe integration rules and staged adoption.
-- [NEXUS Application Catalog v1](NEXUS_APPLICATION_CATALOG_V1.md) — proposed new Mora applications; all existing application identities remain unchanged.
+- [Monolithic experience and semantic centers](superpowers/specs/2026-12-01-github-ecosystem-monolithization-design.md) — intent-led navigation, bounded macro-actions, repository adapters and GitHub lifecycle.
 - [Backend engineering](BACKEND_ENGINEERING_STANDARD.md) — service boundaries, contracts, resource limits, failure handling and observability.
 - [Unified report envelope](REPORT_ENVELOPE.md) — shared ivan-vhs.report.v1 metadata contract.
 - [System capability profile](SYSTEM_CAPABILITY_PROFILE.md) — evidence-based maturity assessment; each repository owns its own profile data.
