@@ -3,7 +3,7 @@
   "version": 1,
   "owner": "Ivan-VHS",
   "integration_host": "DuckOS",
-  "checkout_strategy": "vendored-monorepo",
+  "checkout_strategy": "git-submodules",
   "projects_root": "projects",
   "repositories": [
     {
@@ -12,10 +12,7 @@
       "url": "https://github.com/Ivan-VHS/Pytyliki.git",
       "path": "projects/pytyliki",
       "default_branch": "main",
-      "pinned_commit": "455e1c9d397b6dd308a9ce68aa194e686fa4fa1a",
-      "upstream_tree_sha": "caf4f2411b63c92869018eed13d3ff15714280ed",
-      "source_files": 327,
-      "source_bytes": 1539388,
+      "pinned_commit": "6a20e4d4bc02a62b6fe91a8d2717f6275b75661e",
       "license": "MIT",
       "license_file": "LICENSE",
       "domain": "processor-systems",
@@ -23,14 +20,13 @@
       "integration_mode": [
         "versioned C ABI",
         "JSON evidence reports",
-        "user-space inspection adapter",
-        "native Windows GUI launcher when the Win32 target is built"
+        "user-space inspection adapter"
       ],
       "runtime_boundary": "user-space",
       "build_system": "CMake / C11",
       "depends_on": [],
       "optional_dependencies": [],
-      "integration_status": "native-app-launcher",
+      "integration_status": "source-pinned-only",
       "auto_build": false,
       "auto_execute": false
     },
@@ -40,25 +36,21 @@
       "url": "https://github.com/Ivan-VHS/Reaper.git",
       "path": "projects/reaper",
       "default_branch": "main",
-      "pinned_commit": "95605b454ecef6c01da6ef24dd8671b45798306a",
-      "upstream_tree_sha": "9005db4985b95d9f2a7d24b51344f159af837a33",
-      "source_files": 426,
-      "source_bytes": 4099931,
+      "pinned_commit": "02a1008bb071de50f2890d3f045aef0d50b9dc04",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "language-and-toolchain",
-      "responsibility": "Reaper language, compiler/toolchain, reference runtime, CLI/REPL, Studio, LSP/DAP and system-policy contracts.",
+      "responsibility": "Reaper language, reference runtime, CLI/REPL, Studio, LSP/DAP, parser and native toolchain contracts.",
       "integration_mode": [
-        "primary DuckOS system language",
-        "native compiler/toolchain workbench",
-        "versioned peer interfaces",
-        "DABI64 desktop host boundary"
+        "user-space CLI",
+        "versioned JSON protocol",
+        "sandboxed extension ABI"
       ],
-      "runtime_boundary": "user-space-toolchain; freestanding kernel target pending",
-      "build_system": "CMake / C17 plus Reaper reference runtime",
+      "runtime_boundary": "user-space-only",
+      "build_system": "CMake / C17 plus Python reference runtime",
       "depends_on": [],
       "optional_dependencies": [],
-      "integration_status": "source-vendored",
+      "integration_status": "source-pinned-only",
       "auto_build": false,
       "auto_execute": false
     },
@@ -68,24 +60,20 @@
       "url": "https://github.com/Ivan-VHS/OPlague.git",
       "path": "projects/oplague",
       "default_branch": "main",
-      "pinned_commit": "a7b9d6bca778cd0556fd7c0f621e7715ad282063",
-      "upstream_tree_sha": "60616bd78e1d856751887fd684fb510ae22df520",
-      "source_files": 286,
-      "source_bytes": 1523039,
+      "pinned_commit": "c0ebba86d8a851c8b1d6abbcd660909be4bd50ca",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "device-and-driver-evidence",
-      "responsibility": "Read-only device and driver inventory, package and PE inspection, signature evidence, hashes, SBOM and GPU telemetry.",
+      "responsibility": "Read-only device and driver inventory, package and PE inspection, signature evidence, hashes and SBOM metadata.",
       "integration_mode": [
         "read-only user-space service",
-        "versioned JSON evidence reports",
-        "native Python/Tk workbench launcher"
+        "versioned JSON evidence reports"
       ],
       "runtime_boundary": "user-space-read-only",
       "build_system": "Python 3.10+ / Tkinter; Windows live inventory",
       "depends_on": [],
       "optional_dependencies": [],
-      "integration_status": "native-app-launcher",
+      "integration_status": "source-pinned-only",
       "auto_build": false,
       "auto_execute": false
     },
@@ -95,10 +83,7 @@
       "url": "https://github.com/Ivan-VHS/VentuSample.git",
       "path": "projects/ventusample",
       "default_branch": "main",
-      "pinned_commit": "8363c33138027856ac6cac4821b471e990caeace",
-      "upstream_tree_sha": "001f9e9ac4ce8f00c4b2697b1b901e77a6f8990d",
-      "source_files": 282,
-      "source_bytes": 1636661,
+      "pinned_commit": "f98aa06fd407823cb289acaf4590c864ff29cb0e",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "audio-and-dsp",
@@ -106,8 +91,7 @@
       "integration_mode": [
         "versioned C/C++ library boundary",
         "offline render jobs",
-        "JSON manifests",
-        "native Qt 6 desktop launcher when the target is built"
+        "JSON manifests"
       ],
       "runtime_boundary": "user-space-offline-by-default",
       "build_system": "CMake / C++20; optional Qt 6 desktop",
@@ -115,7 +99,7 @@
       "optional_dependencies": [
         "reaper"
       ],
-      "integration_status": "native-app-launcher",
+      "integration_status": "source-pinned-only",
       "auto_build": false,
       "auto_execute": false
     }
@@ -126,12 +110,9 @@
     "Do not copy upstream source files into DuckOS directories; preserve repository history, license files and notices.",
     "Do not automatically build, load, launch or execute imported project content.",
     "Reaper tools and extensions run only in user space with explicit filesystem scope, capabilities, quotas and audit.",
-    "The native Duck Desktop Reaper workbench uses a bounded subprocess bridge; it does not grant kernel, driver, administrator or ambient FFI privileges.",
     "Pytyliki and OPlague hardware inspection remains read-only; no clock, voltage, firmware, device or driver writes.",
     "VentuSample processing is offline by default; real-time audio and device access need a separate reviewed OS service contract.",
     "Validate licenses, provenance, schema versions and dependency boundaries before creating a native cross-project link.",
-    "An initialized submodule means source is present, not that the project is integrated, bootable, trusted or shipped in a DuckOS image.",
-    "DuckOS native application discovery uses a fixed allowlist, verifies each entry point inside its pinned project checkout, and launches only after explicit user action with shell execution disabled.",
-    "Native application availability is platform- and build-dependent; missing binaries remain unavailable and are never built or launched automatically."
+    "An initialized submodule means source is present, not that the project is integrated, bootable, trusted or shipped in a DuckOS image."
   ]
 }

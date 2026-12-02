@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Ivan-VHS/DuckOS/blob/main/schemas/repository-federation.v1.schema.json",
-  "title": "DuckOS vendored repository registry v1",
+  "title": "DuckOS repository federation manifest",
   "type": "object",
   "required": [
     "schema",
@@ -27,7 +27,7 @@
       "const": "DuckOS"
     },
     "checkout_strategy": {
-      "const": "vendored-monorepo"
+      "const": "git-submodules"
     },
     "projects_root": {
       "const": "projects"
@@ -45,9 +45,6 @@
           "path",
           "default_branch",
           "pinned_commit",
-          "upstream_tree_sha",
-          "source_files",
-          "source_bytes",
           "license",
           "license_file",
           "domain",
@@ -72,7 +69,7 @@
           },
           "url": {
             "type": "string",
-            "pattern": "^https://github\\\\.com/Ivan-VHS/[A-Za-z0-9_.-]+\\\\.git$"
+            "pattern": "^https://github\\.com/Ivan-VHS/[A-Za-z0-9_.-]+\\.git$"
           },
           "path": {
             "type": "string",
@@ -85,18 +82,6 @@
             "type": "string",
             "pattern": "^[0-9a-f]{40}$"
           },
-          "upstream_tree_sha": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{40}$"
-          },
-          "source_files": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "source_bytes": {
-            "type": "integer",
-            "minimum": 1
-          },
           "license": {
             "enum": [
               "MIT",
@@ -107,8 +92,7 @@
             "const": "LICENSE"
           },
           "domain": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "responsibility": {
             "type": "string",
@@ -122,12 +106,10 @@
             }
           },
           "runtime_boundary": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "build_system": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "depends_on": {
             "type": "array",
@@ -142,11 +124,7 @@
             }
           },
           "integration_status": {
-            "enum": [
-              "source-pinned-only",
-              "native-workbench",
-              "native-app-launcher"
-            ]
+            "const": "source-pinned-only"
           },
           "auto_build": {
             "const": false
@@ -162,8 +140,7 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "type": "string",
-        "minLength": 1
+        "type": "string"
       }
     }
   },

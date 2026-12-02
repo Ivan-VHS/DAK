@@ -2,77 +2,43 @@ name: Repository federation
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
     paths:
       - '.gitmodules'
       - 'projects/**'
       - 'federation/**'
       - 'schemas/repository-federation.v1.schema.json'
-      - 'schemas/ecosystem-integration-graph.v1.schema.json'
-      - 'tools/validate_ecosystem.mjs'
-      - 'tests/ecosystem-federation.test.mjs'
       - 'tools/federate_repositories.py'
       - 'tests/test_repository_federation.py'
-      - 'tools/validate_migration_flow.py'
-      - 'tools/open_migration_receipts.py'
-      - 'tests/test_migration_flow.py'
-      - 'schemas/migration-package.v1.schema.json'
-      - '.github/workflows/unified-migration.yml'
       - '.github/workflows/repository-federation.yml'
   push:
-    branches: ["**"]
+    branches: [main]
     paths:
       - '.gitmodules'
       - 'projects/**'
       - 'federation/**'
       - 'schemas/repository-federation.v1.schema.json'
-      - 'schemas/ecosystem-integration-graph.v1.schema.json'
-      - 'tools/validate_ecosystem.mjs'
-      - 'tests/ecosystem-federation.test.mjs'
       - 'tools/federate_repositories.py'
       - 'tests/test_repository_federation.py'
-      - 'tools/validate_migration_flow.py'
-      - 'tools/open_migration_receipts.py'
-      - 'tests/test_migration_flow.py'
-      - 'schemas/migration-package.v1.schema.json'
-      - '.github/workflows/unified-migration.yml'
       - '.github/workflows/repository-federation.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
-  actions: write
-
-concurrency:
-  group: duckos-repository-federation-${{ github.event.pull_request.head.ref || github.ref_name }}
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  vendor-sources:
-    name: Import exact upstream trees into the monorepo
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    outputs:
-      changed: ${{ steps.import.outputs.changed }}
+  pinned-sources:
+    name: Validate pinned project sources
+    runs-on: ubuntu-latest
     steps:
-      - name: Check out the requested source branch without submodules
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          fetch-depth: 0
-          submodules: false
-
-      - name: Check Git and JSON tooling
-        run: jq --version && git --version
-
-      - name: Configure import identity
-        run: |
-          python -m unittest tests.test_repository_federation -v
-          npm test
-          npm run test:ecosystem
-      - name: Validate Unified Flow graph and bundled migration packages
-        run: python tools/validate_migration_flow.py --check
-      - name: Test Unified Flow graph and package invariants
-        run: python -m unittest tests.test_migration_flow -v
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate registry, Git links and .gitmodules
+        run: python tools/federate_repositories.py validate --json
+      - name: Confirm every repository is checked out at its pin
+        run: python tools/federate_repositories.py status --json
+      - name: Test federation policy
+        run: python -m unittest tests.test_repository_federation -v

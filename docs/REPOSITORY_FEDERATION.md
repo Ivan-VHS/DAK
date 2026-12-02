@@ -1,39 +1,71 @@
-# DAK repository federation
+# DuckOS repository federation
 
-DAK is the host operating-system repository. Pytyliki, Reaper, OPlague and VentuSample remain independently versioned Engineering Repositories with separate source histories, release cadences, build systems and license notices.
+DuckOS keeps the four specialist repositories as pinned Git submodules. This gives the OS workspace a real checkout of every source project while preserving each project's own Git history, release cadence, build system, contributors and licence notices.
 
-## Source federation is not package distribution
+## Included repositories
 
-- federation/repositories.v1.json is the existing source-checkout and exact-submodule-pin registry retained for current tooling.
-- federation/repository-os.v1.json is the Repository OS lifecycle registry. It records project roles, package-repository targets, channels, lifecycle stages and trust invariants.
-- docs/REPOSITORY_OS_V1.md and schemas/repository-os.v1.schema.json define the canonical entity and snapshot contract.
-
-A Git submodule pin identifies a selected source revision. It does not prove that the project was built, packaged, signed, published, installable or integrated into the running DAK kernel.
-
-## Engineering repositories
-
-| Project | Domain | Repository OS role | Boundary |
+| Workspace path | Upstream project | Domain | License |
 |---|---|---|---|
-| Pytyliki | C11 systems inventory | Read-only observation and verification producer | No remote mutation, package installation or key import |
-| Reaper | Language and toolchain | Semantic policy and plan verifier | No repository scanning or privileged execution |
-| OPlague | Device and driver evidence | Driver-package evidence adapter | No driver install, load, removal or rollback execution |
-| VentuSample | Offline audio content | Reproducible content-artifact producer | Audio packs are not system packages |
-| DAK | Operating system | Distribution, activation and recovery consumer | Package manager and filesystem-backed snapshot activation remain future work |
+| `projects/pytyliki` | [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | C11 processor and host systems workstation | MIT |
+| `projects/reaper` | [Reaper](https://github.com/Ivan-VHS/Reaper) | language, reference runtime, IDE and toolchain | Apache-2.0 |
+| `projects/oplague` | [OPlague](https://github.com/Ivan-VHS/OPlague) | read-only device and driver evidence workstation | Apache-2.0 |
+| `projects/ventusample` | [VentuSample](https://github.com/Ivan-VHS/VentuSample) | C++20 procedural audio and offline DSP | Apache-2.0 |
 
-Kaskad is an independent mathematical research corpus and is not a DAK runtime dependency, software package source or part of the Repository OS engineering federation.
+DuckOS itself is the fifth repository and remains the superproject. It must not add itself as a submodule.
 
-## Package repository maturity
+## First checkout
 
-No active Package Repository is registered yet. The APT v1 driver is specified as the first reference format; DAK's system package repository, signed indexes, package builder, channel promotion and atomic activation remain planned or specified work. Do not report a package as installable merely because its source repository is pinned.
+```sh
+git clone --recurse-submodules https://github.com/Ivan-VHS/DuckOS.git
+cd DuckOS
+python tools/federate_repositories.py status
+```
 
-## Integration and security boundary
+For an existing DuckOS clone:
 
-Preferred integration order is versioned JSON evidence first, narrow C ABI second and IPC only after DAK has process isolation, capabilities, resource quotas, cancellation and audit. Imported source is not built or executed automatically. Package inspection, package publication, package installation and system activation are separate authority domains.
+```sh
+python tools/federate_repositories.py sync
+```
 
-A successful host-workbench launch is not evidence that a project runs inside the DAK kernel session. Keep user-space tools, host services and kernel subsystems explicitly distinct.
+The sync command validates the registry, `.gitmodules` and all four pinned Git links, then runs Git's recursive submodule initialization at the exact commits recorded in the superproject. It does not use `--remote`, so it will not silently advance to whatever happens to be newest on upstream `main`.
 
-## Reproducibility
+## Status and validation
 
-Every superproject commit pins exact submodule commits. Update pins intentionally in a reviewed change after upstream tests and license/provenance checks. Do not use branch heads as build inputs. Preserve source history, license files and third-party notices.
+```sh
+python tools/federate_repositories.py validate
+python tools/federate_repositories.py status --json
+python -m unittest tests.test_repository_federation -v
+```
 
-The legacy federation validator remains responsible for Git links and .gitmodules. Repository OS registry validation is an additional contract check; it does not replace source federation validation.
+The registry is machine-readable at `federation/repositories.v1.json`; its contract is in `schemas/repository-federation.v1.schema.json`. The existing `manifests/ivan-vhs-program-adoption.v1.json` remains the authority for the disjoint 1,000-entry catalogue allocation. The repository federation registry is the authority for source URLs, checkout paths, commit pins, licences and runtime boundaries.
+
+## How projects fit together
+
+- **Pytyliki** provides processor inventory and bounded benchmark/profile evidence. DuckOS should call narrow versioned interfaces or consume JSON reports; it must not silently change clocks, voltage, affinity, fan curves or firmware.
+- **Reaper** is the user-space language and toolchain. It can implement system policy and developer tools, but imported interpreters, plugins and programs never become kernel code.
+- **OPlague** provides read-only device, package and driver evidence. Device matches are candidates, not permission to install a driver.
+- **VentuSample** owns audio generation and offline DSP. Its CMake project supports an optional local Reaper source path; this is recorded as an optional dependency, not a mandatory boot dependency. Real-time audio and device access need a separate service design.
+
+Preferred integration order is versioned JSON first, narrow C ABI second, and IPC only after DuckOS has a process model, capabilities, resource quotas, cancellation and audit. Keep the upstream projects separate; use adapters under DuckOS rather than copying source files into kernel or Mora directories.
+
+## Reproducibility and safety
+
+Every superproject commit pins exact submodule commits. Update pins intentionally in a reviewed change after upstream tests and license/provenance checks. Do not use branch heads as build inputs.
+
+Before syncing, the tool refuses to proceed if an initialized top-level submodule has local modifications or untracked files. Commit or move local work first. Recursive submodules are included if an upstream project adds any later.
+
+Submodule initialization only downloads source. The federation tool never compiles or runs imported content. All entries have `auto_build=false` and `auto_execute=false`. A cloned repository is not thereby a DuckOS app, kernel driver, trusted package or bootable OS feature.
+
+Each upstream LICENSE and its notices remain in the original checkout. Pytyliki is MIT; Reaper, OPlague and VentuSample are Apache-2.0. Preserve both the top-level notices and any third-party attribution shipped by each project.
+
+## Optional local VentuSample + Reaper CMake integration
+
+VentuSample can be configured against the pinned Reaper checkout when that optional native integration is needed:
+
+```sh
+cmake -S projects/ventusample -B build/ventusample \
+  -DREAPER_SOURCE_DIR="$PWD/projects/reaper"
+cmake --build build/ventusample --parallel
+```
+
+This is a developer build of those user-space projects; it is not part of DuckOS's boot chain and is not automatically invoked by the OS build.
