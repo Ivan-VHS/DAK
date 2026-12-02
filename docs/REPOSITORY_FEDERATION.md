@@ -81,6 +81,6 @@ The four specialist source links are advanced together to the exact upstream `ma
 | OPlague | `c0ebba86d8a851c8b1d6abbcd660909be4bd50ca` | `521f45f8d4324b3e99c8cfd2c5cd457e5ec8199e` | [PR #162](https://github.com/Ivan-VHS/OPlague/pull/162) |
 | VentuSample | `f98aa06fd407823cb289acaf4590c864ff29cb0e` | `658cf5c9d4a571621d23e358c4bfa57f7de98b56` | [PR #123](https://github.com/Ivan-VHS/VentuSample/pull/123) |
 
-The graph distinguishes working Pytyliki ABI v1 and OPlague device-snapshot v1 interop, DAK hardware-inventory v1 read-only audit, a GPU policy adapter that still needs trusted ingest, and the specified-only VentuSample pack-v1 metadata edge.
+The graph distinguishes working Pytyliki ABI v1, OPlague device-snapshot/GPU-telemetry v1 and VentuSample pack-v1 Reaper user-space consumers, DuckOS hardware-inventory v1 read-only audit, and the separate OPlague-to-DuckOS normalized policy adapter that still needs trusted native ingestion and publisher/build provenance.
 
 Do not flatten submodules into the kernel tree. Preserve provenance, pins and licenses. Do not upgrade maturity labels until consumer code, tests and runtime boundaries are verified.
