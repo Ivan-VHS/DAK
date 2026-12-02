@@ -1,19 +1,8 @@
 {
-  "name": "DAK Desktop — Ivan-VHS",
-  "short_name": "DAK",
-  "id": "./",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#050505",
-  "theme_color": "#FFD700",
-  "description": "Единый рабочий стол и системная оболочка DAK.",
-  "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+  "name":"Mora Desktop","short_name":"Mora","description":"Unified Ivan-VHS workspace",
+  "start_url":"./index.html","scope":"./","display":"standalone",
+  "background_color":"#10142a","theme_color":"#10142a",
+  "icons":[
+    {"src":"icon.svg","sizes":"192x192 512x512","type":"image/svg+xml","purpose":"any"}
   ]
 }
