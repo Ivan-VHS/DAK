@@ -20,6 +20,7 @@ on:
       - "DuckOS CI"
       - "Repository completeness gate"
       - "Repository automation contract"
+      - "Workflow Static Analysis"
     types: [completed]
 
 permissions:
