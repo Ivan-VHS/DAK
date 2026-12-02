@@ -68,12 +68,18 @@ Each launch is an explicit user action with a confirmation prompt. The bridge is
 
 ## How projects fit together
 
-- **Reaper** is the primary language and toolchain for DuckOS-owned system code. Its present native/host workbench and DABI64 frame validators are distinct from a freestanding kernel compiler or kernel IPC implementation.
-- **Pytyliki** provides processor inventory and bounded benchmark/profile evidence. It must not change clocks, voltage, affinity, fan curves, firmware, MMIO or scheduler state.
-- **OPlague** provides read-only device, package, driver-signature and GPU evidence. Device matches are candidates, not permission to install a driver.
-- **VentuSample** owns audio generation and offline DSP. Its existing renderer does not automatically become a real-time audio service or kernel driver.
+- **Pytyliki** provides processor inventory and bounded benchmark/profile evidence. Its Win32 GUI is launched as a separate native window when the pinned checkout contains the built target. DuckOS consumes only reviewed versioned interfaces or JSON reports; it must not silently change clocks, voltage, affinity, fan curves or firmware.
+- **Reaper** is the user-space language and toolchain. Its federation status is `native-workbench`: Mora, Duck Desktop and the `duckos reaper` CLI can launch Studio or request static checks through a bounded subprocess bridge. Imported interpreters, plugins and programs never become kernel code.
+- **OPlague** provides read-only device, package and driver evidence. Its Python/Tk workbench has a native launcher; live Plug and Play inventory remains Windows-only. Device matches are candidates, not permission to install a driver.
+- **VentuSample** owns audio generation and offline DSP. Its Qt 6 / C++20 workstation is launched when a built native target is available. Its CMake project supports an optional local Reaper source path; this is recorded as an optional dependency, not a mandatory boot dependency. Real-time audio and device access need a separate service design.
 
 Preferred peer exchange remains versioned JSON/artifacts first, explicit trusted C ABI second and kernel IPC only after DuckOS has processes, capabilities, quotas, cancellation and audit.
+
+## Native application launcher
+
+The native Mora Qt shell lists all four specialist projects in the same searchable application catalogue. A fixed DuckOS launcher resolves the registered project paths under `projects/`, checks the platform and documented entry point, then starts a separate user-space process only after the user selects Open. The CLI exposes the same registry through `duckos apps list` and `duckos apps open <id>`.
+
+The registry distinguishes source checkout, runtime readiness and native build availability. Pytyliki is Windows-only; OPlague requires Python 3.10+ and Tkinter; VentuSample requires a platform-specific Qt 6 build; Reaper uses its existing Studio bridge. A missing executable is reported as unavailable instead of triggering an implicit build. See [Native specialist applications](NATIVE_PROJECT_APPLICATIONS.md) for commands, build instructions, platform limitations and verification.
 
 ## Native application launcher
 

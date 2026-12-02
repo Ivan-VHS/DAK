@@ -30,7 +30,7 @@
       "build_system": "CMake / C11",
       "depends_on": [],
       "optional_dependencies": [],
-      "integration_status": "source-vendored",
+      "integration_status": "native-app-launcher",
       "auto_build": false,
       "auto_execute": false
     },
@@ -77,15 +77,15 @@
       "domain": "device-and-driver-evidence",
       "responsibility": "Read-only device and driver inventory, package and PE inspection, signature evidence, hashes, SBOM and GPU telemetry.",
       "integration_mode": [
-        "read-only user-space workbench",
+        "read-only user-space service",
         "versioned JSON evidence reports",
-        "device compatibility evidence"
+        "native Python/Tk workbench launcher"
       ],
       "runtime_boundary": "user-space-read-only",
       "build_system": "Python 3.10+ / Tkinter; Windows live inventory",
       "depends_on": [],
       "optional_dependencies": [],
-      "integration_status": "source-vendored",
+      "integration_status": "native-app-launcher",
       "auto_build": false,
       "auto_execute": false
     },
@@ -106,7 +106,8 @@
       "integration_mode": [
         "versioned C/C++ library boundary",
         "offline render jobs",
-        "JSON pack/preset manifests"
+        "JSON manifests",
+        "native Qt 6 desktop launcher when the target is built"
       ],
       "runtime_boundary": "user-space-offline-by-default",
       "build_system": "CMake / C++20; optional Qt 6 desktop",
@@ -114,22 +115,23 @@
       "optional_dependencies": [
         "reaper"
       ],
-      "integration_status": "source-vendored",
+      "integration_status": "native-app-launcher",
       "auto_build": false,
       "auto_execute": false
     }
   ],
   "shared_rules": [
-    "DuckOS stores complete upstream source snapshots as ordinary tracked directories under projects/<id>; a normal clone contains all four source trees without submodule initialization.",
-    "Import exact source commits with Git fetch plus git read-tree --prefix; never vendor a floating branch head.",
-    "The upstream commit SHA and root tree SHA are recorded in federation/vendor-sources.v1.json and checked against the committed directory tree.",
-    "Keep every upstream LICENSE, NOTICE, contributor attribution and nested third-party notice in its original relative path.",
-    "Do not flatten or merge product source directories; keep project-local include, src, tests, docs, schemas, tools and build files intact.",
-    "Reconcile root-level build, CI and package metadata centrally; nested upstream .github workflows are retained as provenance but are not active root workflows.",
-    "Upstream repositories remain independent development and release sources; sync changes as reviewed, reproducible source-tree imports.",
-    "Do not automatically execute imported programs, plugins, drivers, installers, scripts or manifests during normal OS boot.",
-    "Reaper programs and extensions remain user-space unless a separate freestanding ABI, kernel gate and target test explicitly authorize a native system component.",
-    "Pytyliki and OPlague hardware evidence remains read-only; VentuSample remains offline by default.",
-    "An imported source tree is not proof of runtime integration, native DuckOS execution, kernel privilege, device support or release qualification."
+    "Each upstream repository remains an independently versioned Git repository and is pinned by an exact commit in the DuckOS superproject.",
+    "Use git submodule update --init --recursive; never use --remote in a reproducible build or silently advance pins.",
+    "Do not copy upstream source files into DuckOS directories; preserve repository history, license files and notices.",
+    "Do not automatically build, load, launch or execute imported project content.",
+    "Reaper tools and extensions run only in user space with explicit filesystem scope, capabilities, quotas and audit.",
+    "The native Duck Desktop Reaper workbench uses a bounded subprocess bridge; it does not grant kernel, driver, administrator or ambient FFI privileges.",
+    "Pytyliki and OPlague hardware inspection remains read-only; no clock, voltage, firmware, device or driver writes.",
+    "VentuSample processing is offline by default; real-time audio and device access need a separate reviewed OS service contract.",
+    "Validate licenses, provenance, schema versions and dependency boundaries before creating a native cross-project link.",
+    "An initialized submodule means source is present, not that the project is integrated, bootable, trusted or shipped in a DuckOS image.",
+    "DuckOS native application discovery uses a fixed allowlist, verifies each entry point inside its pinned project checkout, and launches only after explicit user action with shell execution disabled.",
+    "Native application availability is platform- and build-dependent; missing binaries remain unavailable and are never built or launched automatically."
   ]
 }

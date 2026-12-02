@@ -40,7 +40,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .controls import MoraSlider
+from ..desktop.native_apps import NativeApplicationError, NativeApplicationHub
+
 from .model import (
     build_intent_plan,
     calculate_sha256,
@@ -142,12 +143,7 @@ class MoraWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.preferences = load_preferences()
-        self._display_scale = self.preferences["appearance"]["uiScale"]
-        self._app_dialogs: dict[str, QDialog] = {}
-        self.theme = _read_packaged_json("theme.json", {})
-        glass = self.theme.get("materials", {}).get("glass", {})
-        self.glass_surface = str(glass.get("surface", "rgba(21, 21, 21, 236)"))
-        self.glass_border = str(glass.get("border", "rgba(255, 255, 255, 30)"))
+        self.native_apps = NativeApplicationHub()
         registry = _read_packaged_json("apps.json", {"built_in_apps": []})
         commons = _read_packaged_json("commons-catalog.json", {"apps": [], "categories": []})
         self.apps = list(registry.get("built_in_apps", []))
@@ -538,15 +534,9 @@ class MoraWindow(QMainWindow):
         if app_id == "reaper":
             self._open_reaper()
             return
-
-        current = self._app_dialogs.get(app_id)
-        if current is not None:
-            if current.isMinimized():
-                current.showNormal()
-            current.raise_()
-            current.activateWindow()
+        if app_id in {"pytyliki", "oplague", "ventusample"}:
+            self._open_native_project_app(app_id)
             return
-
         app = self.apps_by_id.get(app_id)
         if app is None:
             QMessageBox.warning(self, "Mora", "Приложение отсутствует в реестре.")
@@ -1013,6 +1003,56 @@ class MoraWindow(QMainWindow):
         dialog.show()
         dialog.raise_()
         dialog.activateWindow()
+
+    def _open_native_project_app(self, app_id: str) -> None:
+        try:
+            state = self.native_apps.inspect(app_id)
+        except (NativeApplicationError, OSError, ValueError, RuntimeError) as error:
+            QMessageBox.critical(self, "Нативное приложение", str(error))
+            return
+
+        dialog = QDialog(self)
+        name = str(state.get("name", app_id))
+        dialog.setWindowTitle(f"{name} — DuckOS")
+        dialog.resize(680, 420)
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(self._label(name, "SectionTitle"))
+        layout.addWidget(self._label(
+            "Отдельное нативное окно · пользовательский процесс · без браузерного исполнения",
+            "Muted",
+        ))
+
+        report = QPlainTextEdit()
+        report.setReadOnly(True)
+        report.setPlainText(_json_text(state))
+        layout.addWidget(report, 1)
+
+        actions = QHBoxLayout()
+        launch = QPushButton("Открыть приложение")
+        launch.setObjectName("Primary")
+        launch.setEnabled(bool(state.get("available")))
+        close = QPushButton("Закрыть")
+        close.clicked.connect(dialog.accept)
+        actions.addWidget(launch)
+        actions.addWidget(close)
+        actions.addStretch(1)
+        layout.addLayout(actions)
+
+        def start() -> None:
+            try:
+                process = self.native_apps.open(app_id)
+            except (NativeApplicationError, OSError, ValueError, RuntimeError) as error:
+                QMessageBox.critical(dialog, name, str(error))
+                return
+            QMessageBox.information(
+                dialog,
+                name,
+                f"{name} открыт в отдельном процессе. PID: {process.pid}",
+            )
+            dialog.accept()
+
+        launch.clicked.connect(start)
+        dialog.exec()
 
     def _open_native_project_app(self, app_id: str) -> None:
         try:

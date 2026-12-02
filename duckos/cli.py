@@ -209,6 +209,12 @@ def main(argv: list[str] | None = None) -> int:
     gaming_transition.add_argument("--process-identity")
     gaming_transition.add_argument("--snapshot-id")
 
+    apps = commands.add_parser("apps", help="discover and open native specialist applications")
+    apps_commands = apps.add_subparsers(dest="apps_command", required=True)
+    apps_commands.add_parser("list", help="show installed source checkouts and built native apps")
+    app_open = apps_commands.add_parser("open", help="open one registered native application")
+    app_open.add_argument("app_id", choices=("reaper", "pytyliki", "oplague", "ventusample"))
+
     terminal = commands.add_parser(
         "terminal", help="open the separate DuckOS extended terminal"
     )
@@ -577,42 +583,24 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "desktop" and args.desktop_command == "gui":
             from .desktop.native_ui import run_native_desktop
             return run_native_desktop()
-        elif args.command == "jora":
-            from .jora.engine import analyze_formula, normalize_formula
-            from .jora.packages import generate_package, list_catalog, publish_package, verify_package
-            from .jora.registry import COMPONENTS
-            if args.jora_command == "status":
-                from .desktop.reaper import ReaperWorkbench
-                workbench = ReaperWorkbench()
+        elif args.command == "apps":
+            from .desktop.native_apps import NativeApplicationHub
+
+            hub = NativeApplicationHub()
+            if args.apps_command == "list":
                 result = {
-                    "schema": "duckos.jora.status.v1",
-                    "status": "partial_user_space_implementation",
-                    "component_registry": "duckos.jora.component-registry.v1",
-                    "canonical_component_count": len(COMPONENTS),
-                    "reaper": workbench.inspect(),
-                    "store": "current_user_local_catalog",
-                    "public_store": False,
-                    "native_installer": False,
-                    "stable_channel": False,
+                    "schema": "duckos.native-applications.v1",
+                    "applications": hub.inspect_all(),
                 }
-            elif args.jora_command == "formula":
-                current_catalog = list_catalog()
-                requested_hash = normalize_formula(args.formula)["formula_hash"]
-                existing_slugs = {
-                    item.get("slug") for item in current_catalog["applications"]
-                    if item.get("slug") and item.get("formula_hash") != requested_hash
-                }
-                result = analyze_formula(args.formula, profile=args.profile, existing_slugs=existing_slugs)
-            elif args.jora_command == "create":
-                result = generate_package(args.formula, args.output, profile=args.profile)
-            elif args.jora_command == "verify":
-                result = verify_package(args.package)
-            elif args.jora_command == "publish":
-                result = publish_package(args.package, channel=args.channel)
-            elif args.jora_command == "catalog":
-                result = list_catalog()
             else:
-                raise ValueError("unknown Jora command")
+                process = hub.open(args.app_id)
+                result = {
+                    "schema": "duckos.native-app-launch.v1",
+                    "app_id": args.app_id,
+                    "started": True,
+                    "pid": process.pid,
+                    "shell": False,
+                }
         elif args.command == "reaper":
             from .desktop.reaper import ReaperWorkbench
 

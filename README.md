@@ -41,22 +41,125 @@ DAK is an experimental Reaper-first operating-system project. Its current work i
 
 ## System map
 
-~~~mermaid
-flowchart TB
-  subgraph BOOT["x86_64 Stage 1 — QEMU verified"]
-    L["Limine handoff"] --> B["Boot Info v1"]
-    B --> F["Early 4 KiB frame"]
-    F --> M["Serial marker / halt"]
-  end
-  subgraph POLICY["Reaper policy contracts"]
-    R["Reference contracts"] --> T["Contract tests"]
-    T -.-> N["Native enforcement pending"]
-  end
-  subgraph HOST["DAK host desktop — separate from kernel"]
-    Q["Qt 6 Widgets"] --> W["Host-managed windows"]
-    H["Browser reference preview"]
-  end
-  BOOT -.->|"desktop integration pending"| HOST
+Reaper is integrated into the native **Duck Desktop** maintenance workspace as a first-class developer tool. It discovers the pinned `projects/reaper` checkout, opens Reaper Studio in its own process and delegates static checks to Reaper's own CLI. It does not embed a second language runtime into DuckOS.
+
+Initialize the specialist checkout and inspect the integration:
+
+```sh
+git submodule update --init projects/reaper
+duckos reaper status
+duckos reaper studio
+duckos reaper check ./examples/program.rpr
+duckos reaper typecheck ./examples/program.rpr
+```
+
+Reaper Studio is also available directly from the native Mora launcher and through `duckos reaper studio`. Native launch is handled by the DuckOS user-space integration. See [Native Reaper integration](docs/REAPER_INTEGRATION.md).
+
+## Native specialist application launcher
+
+The native Mora catalogue exposes the four federated projects as separate user-space applications. Reaper keeps its existing Studio workbench; Pytyliki opens its Windows GUI when built; OPlague opens its Python/Tk workbench; VentuSample opens its Qt 6 workstation when built. The launcher checks project paths, platform support and binary availability before enabling the Open action. It never runs a shell command or builds imported projects automatically.
+
+```sh
+duckos apps list
+duckos apps open reaper
+duckos apps open pytyliki
+duckos apps open oplague
+duckos apps open ventusample
+```
+
+Build and platform requirements are documented in [Native specialist applications](docs/NATIVE_PROJECT_APPLICATIONS.md).
+
+## Visual system and offline support
+
+The portable palette and geometry tokens are maintained in [mora/theme.json](mora/theme.json). The application registry and visual tokens are packaged as JSON resources; no web cache or browser runtime is part of the native application.
+
+## Hardware inventory and driver audit
+
+Collect a bounded, read-only snapshot of PCI/USB devices on Linux or present Plug-and-Play devices on Windows:
+
+```sh
+duckos hardware-inventory --output hardware-inventory.json
+```
+
+The versioned [hardware inventory contract](schemas/hardware-inventory.v1.schema.json) records detected bus IDs, driver binding state and privacy-preserving per-snapshot identity hashes. It does not install, update, enable or unload drivers. Use Reaper's read-only audit command to validate the snapshot and produce a diagnostic report; actual device support, signed driver packages and kernel enforcement remain native DuckOS work.
+
+## Run and validate
+
+Install and launch the native desktop (Python must include Tk support):
+
+```sh
+python -m pip install '.[native-ui]'
+duckos mora gui
+# or: duckos-mora
+```
+
+Run the Python validation suite:
+
+```sh
+python -m pip install jsonschema
+python -m unittest discover -s tests -v
+python tools/validate_app_catalog.py
+```
+
+The tests cover the native Qt user-space shell and local helper logic; they do not prove kernel, driver, compositor or boot-image behavior.
+
+
+### Optional native UI toolkits
+
+The primary desktop is PySide6. Install only the optional profiles that are needed:
+
+```sh
+python -m pip install '.[native-ui,terminal-ui,plots]'
+duckos mora tui
+duckos mora plot
+
+python -m pip install '.[gpu-tools]'
+duckos mora gpu
+
+duckos mora scene
+
+# Platform-only extras when needed:
+python -m pip install '.[windows-native]'  # Windows
+python -m pip install '.[macos-native]'    # macOS
+duckos mora bridges
+```
+
+The complete 66-toolkit evaluation is recorded in [GUI framework architecture](docs/GUI_FRAMEWORK_ARCHITECTURE.md). The list is a compatibility matrix, not a bundle of mandatory dependencies. Textual, Dear PyGui, PyQtGraph and Qt Quick have separate entry points; web and WebView runtimes remain excluded.
+
+## Release packaging and deployment planning
+
+The native Python toolchain now provides deterministic, optionally Ed25519-signed component bundles, SHA-256 inventory and verification, plus non-destructive GPT A/B/recovery/data layout planning for USB, PXE, UEFI HTTP Boot/iPXE and cloud deployment targets.
+
+See [Release and deployment tooling](docs/DEPLOYMENT.md). These commands produce a verified component archive or deployment plan; they do not yet build a bootable ISO/USB image, install to a physical disk, convert cloud images, or implement firmware Secure Boot and boot rollback.
+
+## System architecture and maturity
+
+The 2026 OS design directions are tracked as service contracts in [Mora system policy](mora/system-policy.json) and in the [Mora integration guide](docs/MORA_INTEGRATION.md).
+
+| Area | Current native Mora shell | Native DuckOS work still required |
+|---|---|---|
+| Intent UI and approvals | Limited allowlisted local actions with review | privileged action broker, audit and rollback |
+| Local models and AI-native scheduling | Not connected | local inference runtime, NPU discovery and kernel scheduler |
+| Immutable atomic updates | Local settings snapshot only | signed images, A/B slots, boot verification and recovery |
+| Sandboxing and zero trust | Preferences only | per-process isolation, capability checks and device broker |
+| Provenance | SHA-256 only | C2PA parsing, signer trust and signature validation |
+| Adaptive workspace | PySide6 Qt Widgets launcher, search, category filters and reduced-motion preference | native compositor, display migration, virtual workspaces and XR runtime |
+| Multimodal input | Keyboard, pointer and touch | speech, gesture and accessibility services |
+| Windows/Linux compatibility | PE32/PE32+ header, section and import inspection; prefix scaffolding and CLI diagnostics | native executable loader, Win32/NT APIs, graphics/audio translation and launcher integration |
+| Declarative configuration | Versioned shell preference object | system-wide desired-state and package manager |
+| Energy awareness | UI profile preference | CPU/GPU/NPU scheduler, thermal policy and VRR |
+| Hardware inventory | Read-only PCI/USB (Linux) and PnP (Windows) snapshot | PCI/USB/ACPI enumeration in kernel, signed driver installation and device recovery |
+
+No Mora user-space control is described as a native kernel, driver, sandbox, updater or hardware implementation. In particular, PE inspection is not Windows program execution, settings snapshots are not atomic OS rollback, and SHA-256 does not authenticate a file's author.
+
+## DuckOS Extended Terminal
+
+The separate user-space extended terminal is available through `duckos terminal`. It provides an allowlisted command registry for existing hardware, desktop, DuckBridge, compatibility and module diagnostics, plus local aliases, bounded history, prompt settings and an explicit extension API. It does not launch a host shell, execute arbitrary commands or load third-party extensions automatically. See [Extended Terminal](docs/EXTENDED_TERMINAL.md) for commands, state handling, security boundaries and tests.
+
+~~~sh
+duckos terminal
+duckos terminal run "hardware inventory"
+duckos terminal run "bridge runtimes"
 ~~~
 
 ## Build native DAK
