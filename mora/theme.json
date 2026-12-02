@@ -6,26 +6,30 @@
     "duck": {
       "canvas": "#050505",
       "page": "#070707",
-      "surface": "#111111",
-      "elevated": "#1B1B1B",
-      "text": "#FFFFFF",
-      "secondary": "#FFFFFF",
-      "muted": "#FFFFFF",
+      "shell": "#070707",
+      "surface": "#111315",
+      "elevated": "#1A1C20",
+      "text": "#F5F5F5",
+      "secondary": "#D8DADF",
+      "muted": "#979BA4",
       "brand": "#FFD700",
-      "brandHover": "#FFE45C",
-      "onBrand": "#050505",
+      "brandHover": "#FFE36A",
+      "onBrand": "#070707",
       "secondaryAccent": "#FFD700",
-      "onSecondaryAccent": "#050505",
-      "border": "#333333",
-      "selection": "#332800",
-      "danger": "#D32F2F",
-      "onDanger": "#FFFFFF"
+      "onSecondaryAccent": "#070707",
+      "border": "#34373D",
+      "selection": "#332A00",
+      "success": "#22C55E",
+      "danger": "#EF4444",
+      "info": "#3B82F6",
+      "warning": "#FFD700",
+      "onDanger": "#070707"
     }
   },
-  "textOpacity": {
-    "primary": 1,
-    "secondary": 0.72,
-    "tertiary": 0.42
+  "shape": {
+    "windowRadius": 18,
+    "cardRadius": 14,
+    "controlRadius": 8
   },
   "shape": {
     "windowRadius": 6,

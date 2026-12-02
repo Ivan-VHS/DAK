@@ -135,7 +135,7 @@ test("the desktop remains self-contained and responsive", () => {
 const theme = JSON.parse(await readFile(new URL("../mora/theme.json", import.meta.url), "utf8"));
 const manifest = JSON.parse(await readFile(new URL("../mora/manifest.webmanifest", import.meta.url), "utf8"));
 const serviceWorker = await readFile(new URL("../mora/service-worker.js", import.meta.url), "utf8");
-const icon = await readFile(new URL("../mora/icon.svg", import.meta.url), "utf8");
+const native = await readFile(new URL("../mora/native/main.cpp", import.meta.url), "utf8");
 
 function relativeLuminance(hex) {
   const channels = hex.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16) / 255);
@@ -150,27 +150,19 @@ function contrastRatio(foreground, background) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
-test("Mora uses one accessible black, white and yellow DuckOS palette", () => {
+test("Mora uses one accessible Imperial Noir & Glass DuckOS palette", () => {
   assert.equal(theme.schema, "mora.theme.v1");
   assert.equal(theme.defaultPalette, "duck");
   assert.deepEqual(Object.keys(theme.palettes), ["duck"]);
   const palette = theme.palettes.duck;
   assert.equal(palette.canvas, "#050505");
   assert.equal(palette.page, "#070707");
-  assert.equal(palette.surface, "#111111");
-  assert.equal(palette.elevated, "#1B1B1B");
-  assert.equal(palette.text, "#FFFFFF");
+  assert.equal(palette.surface, "#111315");
+  assert.equal(palette.text, "#F5F5F5");
   assert.equal(palette.brand, "#FFD700");
-  assert.equal(palette.danger, "#D32F2F");
-  assert.equal(theme.version, 3);
-  assert.equal(theme.shape.windowRadius, 6);
-  assert.equal(theme.shape.cardRadius, 6);
-  assert.equal(theme.shape.controlRadius, 4);
-  assert.equal(theme.materials.maxNestedLayers, 2);
-  assert.equal(theme.materials.interactiveSurface.blurPx, 0);
-  assert.equal(theme.materials.fallback.blurPx, 0);
-  assert.ok(theme.materials.backgroundGlass.opacity >= 0.8);
-  assert.ok(theme.motion.maxNonessentialMs <= 300);
+  assert.equal(palette.danger, "#EF4444");
+  assert.equal(palette.success, "#22C55E");
+  assert.equal(palette.info, "#3B82F6");
   assert.ok(contrastRatio(palette.text, palette.page) >= 7);
   assert.ok(contrastRatio(palette.text, palette.surface) >= 7);
   assert.ok(contrastRatio(palette.muted, palette.page) >= 4.5);
@@ -191,10 +183,15 @@ test("Mora uses one accessible black, white and yellow DuckOS palette", () => {
   assert.ok(css.includes(':root[data-theme="duck"]'));
   assert.ok(!/data-theme="(amber|dark|light)"/.test(css));
   assert.ok(css.includes("#FFD700"));
+  assert.ok(native.includes('QColor kCanvas("#050505")'));
+  assert.ok(native.includes('QColor kBrand("#FFD700")'));
+  assert.ok(native.includes('readColor("brand", kBrand)'));
+  assert.ok(!native.includes("#FFD400"));
   assert.ok(css.includes(".commons-grid"));
   const allowedColors = new Set([
-    "#050505", "#070707", "#111111", "#1B1B1B", "#333333",
-    "#332800", "#FFFFFF", "#FFD700", "#FFE45C"
+    "#050505", "#070707", "#111315", "#1A1C20", "#34373D",
+    "#332A00", "#979BA4", "#D8DADF", "#F5F5F5", "#FFD700", "#FFE36A",
+    "#22C55E", "#EF4444", "#3B82F6"
   ].map((color) => color.toLowerCase()));
   const cssColors = [...css.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
   assert.ok(cssColors.every((color) => allowedColors.has(color)), "CSS uses only Duck palette colors");

@@ -58,16 +58,18 @@
 
 namespace {
 
+QColor kCanvas("#050505");
 QColor kPage("#070707");
-QColor kSurface("#111111");
-QColor kRaised("#1B1B1B");
-QColor kText("#FFFFFF");
-QColor kSecondary("#FFFFFF");
-QColor kMuted("#FFFFFF");
+QColor kSurface("#111315");
+QColor kRaised("#1A1C20");
+QColor kText("#F5F5F5");
+QColor kSecondary("#D8DADF");
+QColor kMuted("#979BA4");
 QColor kBrand("#FFD700");
-QColor kBrandHover("#FFE45C");
-QColor kBorder("#333333");
-QColor kSelection("#332800");
+QColor kBrandHover("#FFE36A");
+QColor kBorder("#34373D");
+QColor kSelection("#332A00");
+QColor kDanger("#EF4444");
 
 void loadThemeTokens()
 {
@@ -85,6 +87,7 @@ void loadThemeTokens()
         const QColor candidate(palette.value(QLatin1String(key)).toString());
         if (candidate.isValid()) target = candidate;
     };
+    readColor("canvas", kCanvas);
     readColor("page", kPage);
     readColor("surface", kSurface);
     readColor("elevated", kRaised);
@@ -95,25 +98,21 @@ void loadThemeTokens()
     readColor("brandHover", kBrandHover);
     readColor("border", kBorder);
     readColor("selection", kSelection);
+    readColor("danger", kDanger);
 }
 
 QString applyThemeTokens(QString style)
 {
     const QList<QPair<QString, QString>> replacements{
-        {"#070707", "@@MORA_PAGE@@"},
-        {"#111111", "@@MORA_SURFACE@@"},
-        {"#1B1B1B", "@@MORA_RAISED@@"},
-        {"#FFFFFF", "@@MORA_TEXT@@"},
-        {"#FFFFFF", "@@MORA_SECONDARY@@"},
-        {"#FFFFFF", "@@MORA_MUTED@@"},
-        {"#FFD700", "@@MORA_BRAND@@"},
-        {"#FFE45C", "@@MORA_BRAND_HOVER@@"},
-        {"#333333", "@@MORA_BORDER@@"},
-        {"#332800", "@@MORA_SELECTION@@"}
+        {"#050505", "@@MORA_CANVAS@@"}, {"#070707", "@@MORA_PAGE@@"},
+        {"#111315", "@@MORA_SURFACE@@"}, {"#1A1C20", "@@MORA_RAISED@@"},
+        {"#F5F5F5", "@@MORA_TEXT@@"}, {"#D8DADF", "@@MORA_SECONDARY@@"},
+        {"#979BA4", "@@MORA_MUTED@@"}, {"#FFD700", "@@MORA_BRAND@@"},
+        {"#FFE36A", "@@MORA_BRAND_HOVER@@"}, {"#34373D", "@@MORA_BORDER@@"},
+        {"#332A00", "@@MORA_SELECTION@@"}, {"#EF4444", "@@MORA_DANGER@@"}
     };
-    for (const auto& replacement : replacements) {
-        style.replace(replacement.first, replacement.second);
-    }
+    for (const auto& replacement : replacements) style.replace(replacement.first, replacement.second);
+    style.replace("@@MORA_CANVAS@@", kCanvas.name(QColor::HexRgb));
     style.replace("@@MORA_PAGE@@", kPage.name(QColor::HexRgb));
     style.replace("@@MORA_SURFACE@@", kSurface.name(QColor::HexRgb));
     style.replace("@@MORA_RAISED@@", kRaised.name(QColor::HexRgb));
@@ -124,6 +123,7 @@ QString applyThemeTokens(QString style)
     style.replace("@@MORA_BRAND_HOVER@@", kBrandHover.name(QColor::HexRgb));
     style.replace("@@MORA_BORDER@@", kBorder.name(QColor::HexRgb));
     style.replace("@@MORA_SELECTION@@", kSelection.name(QColor::HexRgb));
+    style.replace("@@MORA_DANGER@@", kDanger.name(QColor::HexRgb));
     return style;
 }
 
@@ -235,31 +235,60 @@ protected:
     {
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing, true);
-        painter.fillRect(rect(), kPage);
+        painter.fillRect(rect(), kCanvas);
 
-        QRadialGradient glow(QPointF(width() * 0.51, height() * 0.38),
-                             std::max(width(), height()) * 0.78);
-        glow.setColorAt(0.0, QColor("#1B1B1B"));
-        glow.setColorAt(0.46, QColor("#111111"));
-        glow.setColorAt(1.0, kPage);
-        painter.fillRect(rect(), glow);
+        QRadialGradient depth(QPointF(width() * 0.52, height() * 0.42),
+                              std::max(width(), height()) * 0.82);
+        depth.setColorAt(0.0, kRaised);
+        depth.setColorAt(0.42, kSurface);
+        depth.setColorAt(1.0, kPage);
+        painter.fillRect(rect(), depth);
 
-        const int foldCount = 15;
-        for (int i = 0; i < foldCount; ++i) {
-            const qreal x = (static_cast<qreal>(i) / (foldCount - 1)) * width();
-            QPainterPath path;
-            path.moveTo(x, 0);
-            path.cubicTo(x - width() * 0.025, height() * 0.29,
-                         x + width() * 0.035, height() * 0.63,
+        QColor reflectedGold = kBrand;
+        reflectedGold.setAlpha(15);
+        QRadialGradient reflection(QPointF(width() * 0.82, height() * 0.19),
+                                   std::max(width(), height()) * 0.42);
+        reflection.setColorAt(0.0, reflectedGold);
+        reflection.setColorAt(0.58, QColor(255, 215, 0, 5));
+        reflection.setColorAt(1.0, QColor(255, 215, 0, 0));
+        painter.fillRect(rect(), reflection);
+
+        for (int i = 0; i < 11; ++i) {
+            const qreal x = (static_cast<qreal>(i) / 10.0) * width();
+            QPainterPath fold;
+            fold.moveTo(x, 0);
+            fold.cubicTo(x - width() * 0.035, height() * 0.28,
+                         x + width() * 0.045, height() * 0.64,
                          x + width() * 0.008, height());
-            QPen pen(QColor(255, 255, 255, i % 3 == 0 ? 15 : 7));
-            pen.setWidthF(i % 3 == 0 ? 1.3 : 0.8);
-            painter.setPen(pen);
-            painter.drawPath(path);
+            QPen edge(QColor(245, 245, 245, i % 3 == 0 ? 13 : 5));
+            edge.setWidthF(i % 3 == 0 ? 1.1 : 0.7);
+            painter.setPen(edge);
+            painter.drawPath(fold);
         }
-        QLinearGradient lower(0, height() * 0.72, 0, height());
+
+        QPainterPath glassArc;
+        glassArc.moveTo(width() * 0.48, height() * 0.94);
+        glassArc.cubicTo(width() * 0.66, height() * 0.88,
+                         width() * 0.70, height() * 0.49,
+                         width() * 0.98, height() * 0.30);
+        QColor goldEdge = kBrand;
+        goldEdge.setAlpha(66);
+        painter.setPen(QPen(goldEdge, 1.1));
+        painter.drawPath(glassArc);
+
+        QPainterPath dune;
+        dune.moveTo(0, height() * 0.78);
+        dune.cubicTo(width() * 0.20, height() * 0.70,
+                     width() * 0.30, height() * 0.83,
+                     width() * 0.48, height() * 0.79);
+        dune.cubicTo(width() * 0.69, height() * 0.73,
+                     width() * 0.83, height() * 0.80,
+                     width(), height() * 0.74);
+        painter.fillPath(dune, QColor(245, 245, 245, 4));
+
+        QLinearGradient lower(0, height() * 0.70, 0, height());
         lower.setColorAt(0.0, QColor(0, 0, 0, 0));
-        lower.setColorAt(1.0, QColor(0, 0, 0, 105));
+        lower.setColorAt(1.0, QColor(0, 0, 0, 112));
         painter.fillRect(rect(), lower);
     }
 };
@@ -297,7 +326,9 @@ protected:
         }
         painter.setPen(QPen(kBrand, 1.35));
         painter.drawPath(waveform);
-        painter.setPen(QPen(QColor(255, 212, 0, 55), 5));
+        QColor playhead = kBrand;
+        playhead.setAlpha(55);
+        painter.setPen(QPen(playhead, 5));
         painter.drawLine(width() * 0.42, 8, width() * 0.42, height() - 8);
     }
 };
@@ -314,15 +345,15 @@ public:
         setMinimumSize(480, 340);
         resize(720, 470);
         setStyleSheet(applyThemeTokens(QString::fromUtf8(R"(
-            QMainWindow { background: #070707; color: #FFFFFF; }
-            QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; }
-            QFrame#panel { background: #111111; border: 1px solid rgba(255,255,255,38); border-top-color: rgba(255,255,255,82); border-radius: 6px; }
-            QLabel[role="muted"] { color: rgba(255,255,255,122); }
+            QMainWindow { background: #070707; color: #F5F5F5; }
+            QWidget { color: #F5F5F5; font-family: "Segoe UI"; font-size: 10pt; }
+            QFrame#panel { background: #111315; border: 1px solid #34373D; border-radius: 16px; }
+            QLabel[role="muted"] { color: #979BA4; }
             QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
-            QPushButton { color: #FFFFFF; background: #1B1B1B; border: 1px solid #333333; border-radius: 4px; padding: 9px 14px; }
-            QPushButton:hover { border-color: #FFD700; background: #1B1B1B; }
-            QPlainTextEdit, QTreeWidget { background: #111111; color: #FFFFFF; border: 1px solid #333333; border-radius: 4px; padding: 8px; selection-background-color: #332800; }
-            QHeaderView::section { background: #1B1B1B; color: #FFD700; border: 0; padding: 7px; }
+            QPushButton { color: #F5F5F5; background: #1A1C20; border: 1px solid #34373D; border-radius: 10px; padding: 9px 14px; }
+            QPushButton:hover { border-color: #FFD700; background: #2B281A; }
+            QPlainTextEdit, QTreeWidget { background: #101010; color: #F5F5F5; border: 1px solid #34373D; border-radius: 10px; padding: 8px; selection-background-color: #332A00; }
+            QHeaderView::section { background: #1A1C20; color: #FFD700; border: 0; padding: 7px; }
         )")));
         buildContent();
     }
@@ -1033,21 +1064,27 @@ private:
     void buildInterface()
     {
         setStyleSheet(applyThemeTokens(QString::fromUtf8(R"(
-            QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; }
-            QLabel[role="muted"] { color: rgba(255,255,255,122); }
+            QWidget { color: #F5F5F5; font-family: "Segoe UI"; font-size: 10pt; }
+            QLabel[role="muted"] { color: #979BA4; }
             QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
-            QLabel[role="title"] { color: #FFFFFF; font-size: 25pt; font-weight: 650; }
-            QLabel[role="subtitle"] { color: rgba(255,255,255,184); }
-            QFrame#panel { background: rgba(17,17,17,244); border: 1px solid rgba(255,255,255,38); border-top-color: rgba(255,255,255,82); border-radius: 6px; }
-            QFrame#softPanel { background: rgba(27,27,27,238); border: 1px solid rgba(255,255,255,30); border-top-color: rgba(255,255,255,64); border-radius: 6px; }
-            QPushButton { color: #FFFFFF; background: #1B1B1B; border: 1px solid #333333; border-radius: 4px; padding: 9px 12px; text-align: left; }
-            QPushButton:hover { border-color: #FFD700; background: #1B1B1B; }
+            QLabel[role="title"] { color: #F5F5F5; font-size: 25pt; font-weight: 650; }
+            QLabel[role="subtitle"] { color: #D8DADF; }
+            QFrame#panel { background: rgba(17,19,21,224); border: 1px solid rgba(245,245,245,0.13); border-top: 1px solid rgba(245,245,245,0.22); border-radius: 14px; }
+            QFrame#softPanel { background: rgba(26,28,32,190); border: 1px solid rgba(245,245,245,0.11); border-radius: 12px; }
+            QPushButton { color: #F5F5F5; background: #111315; border: 1px solid #34373D; border-radius: 10px; padding: 9px 12px; text-align: left; }
+            QPushButton:hover { border-color: #FFD700; background: rgba(255,215,0,0.08); }
             QPushButton:checked { color: #070707; background: #FFD700; border-color: #FFD700; }
-            QPushButton:disabled { color: #FFFFFF; background: #1B1B1B; border-color: #333333; }
-            QPushButton#appTile { background: rgba(17,17,17,235); border-radius: 6px; min-height: 78px; }
-            QPushButton#appTile:hover { background: #1B1B1B; border-color: #FFD700; }
-            QLineEdit, QComboBox { color: #FFFFFF; background: #1B1B1B; border: 1px solid #333333; border-radius: 4px; padding: 9px 12px; min-height: 24px; }
-            QLineEdit:focus, QComboBox:focus { border: 2px solid #FFE45C; }
+            QPushButton:disabled { color: #777777; background: #171717; border-color: #303030; }
+            QPushButton#appTile { background: rgba(17,19,21,218); border-radius: 12px; min-height: 78px; }
+            QPushButton#appTile:hover { background: rgba(255,215,0,0.07); border-color: #FFD700; }
+            QPushButton[class="shellAction"] { min-width: 40px; max-width: 40px; min-height: 40px; max-height: 40px; border-radius: 12px; padding: 0; text-align: center; font-size: 16pt; }
+            QCheckBox { spacing: 10px; }
+            QCheckBox::indicator { width: 20px; height: 20px; }
+            QListWidget { background: #101010; color: #F5F5F5; border: 1px solid #34373D; border-radius: 10px; padding: 8px; }
+            QListWidget::item { min-height: 42px; padding: 8px 10px; border-radius: 8px; }
+            QListWidget::item:selected { color: #FFD700; background: #332A00; }
+            QLineEdit, QComboBox { color: #F5F5F5; background: #111315; border: 1px solid #34373D; border-radius: 10px; padding: 9px 12px; min-height: 24px; }
+            QLineEdit:focus, QComboBox:focus { border: 2px solid #FFE36A; }
             QScrollArea { border: 0; background: transparent; }
         )")));
 
