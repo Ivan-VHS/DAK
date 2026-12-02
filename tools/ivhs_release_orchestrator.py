@@ -276,4 +276,137 @@ def _check_summary(check_runs: Sequence[Any], policy: Mapping[str, Any], expecte
     }
 
 
-def _collect_evidence_paths(contract: Mapping[str, Any] | 
+def _collect_evidence_paths(contract: Mapping[str, Any] | None) -> list[str]:
+    if not isinstance(contract, Mapping):
+        return []
+    found: set[str] = set()
+    for collection_name in ("capabilities", "interfaces", "integrations"):
+        collection = contract.get(collection_name, [])
+        if not isinstance(collection, list):
+            continue
+        for item in collection:
+            if not isinstance(item, dict):
+                continue
+            evidence = item.get("evidence", [])
+            if isinstance(evidence, list):
+                for path in evidence:
+                    if isinstance(path, str) and _safe_repo_path(path):
+                        found.add(path)
+    return sorted(found)
+
+
+def _fetch_file_json(client: GitHubAPI, full_name: str, path: str, ref: str) -> tuple[Any | None, str | None]:
+    encoded = urllib.parse.quote(path, safe="/")
+    url = f"{API}/repos/{full_name}/contents/{encoded}?ref={urllib.parse.quote(ref, safe='')}"
+    payload, _ = client.get(url)
+    if payload is None:
+        return None, None
+    raw = _decode_content(payload)
+    if raw is None:
+        raise ReleaseError(f"cannot decode {full_name}:{path} at {ref}")
+    try:
+        return json.loads(raw), payload.get("sha")
+    except json.JSONDecodeError as error:
+        raise ReleaseError(f"invalid JSON in {full_name}:{path} at {ref}: {error}") from error
+
+
+def discover_catalog(client: GitHubAPI, policy: Mapping[str, Any]) -> dict[str, Any]:
+    owner = str(policy.get("owner") or OWNER)
+    max_pages = int(policy.get("max_repository_pages", 20))
+    repositories = client.paginate(f"{API}/users/{urllib.parse.quote(owner)}/repos?per_page=100&type=owner&sort=full_name", max_pages=max_pages)
+    overrides = policy.get("repository_overrides", {})
+    if not isinstance(overrides, dict):
+        raise ReleaseError("repository_overrides must be an object")
+    normalized: list[dict[str, Any]] = []
+    for metadata in sorted(repositories, key=lambda row: str(row.get("full_name", "")).casefold()):
+        if not isinstance(metadata, dict):
+            continue
+        repo_owner = (metadata.get("owner") or {}).get("login")
+        if str(repo_owner).casefold() != owner.casefold():
+            continue
+        full_name = metadata.get("full_name")
+        branch = metadata.get("default_branch")
+        if not isinstance(full_name, str) or not isinstance(branch, str) or not branch:
+            continue
+        if full_name in set(policy.get("excluded_repositories", [])):
+            continue
+        override = overrides.get(full_name, {})
+        if not isinstance(override, dict):
+            override = {}
+        repo_api = f"{API}/repos/{full_name}"
+        commit_payload, _ = client.get(f"{repo_api}/commits/{urllib.parse.quote(branch, safe='')}")
+        commit_sha = commit_payload.get("sha") if isinstance(commit_payload, dict) else None
+        if not isinstance(commit_sha, str) or not HEX40.fullmatch(commit_sha):
+            normalized.append({
+                "id": _project_id(None, full_name, override), "full_name": full_name,
+                "default_branch": branch, "commit_sha": None, "catalog_status": "commit-unavailable",
+                "archived": bool(metadata.get("archived")), "private": bool(metadata.get("private")),
+                "visibility": metadata.get("visibility"), "html_url": metadata.get("html_url"),
+            })
+            continue
+        tree_payload, _ = client.get(f"{repo_api}/git/trees/{commit_sha}?recursive=1")
+        tree_rows = tree_payload.get("tree", []) if isinstance(tree_payload, dict) else []
+        tree_paths = {row.get("path") for row in tree_rows if isinstance(row, dict) and isinstance(row.get("path"), str)}
+        tree_truncated = bool(tree_payload.get("truncated")) if isinstance(tree_payload, dict) else True
+        contract_source = str(override.get("contract_source") or "project-contract.json")
+        contract, contract_sha = _fetch_file_json(client, full_name, contract_source, commit_sha)
+        contract_status = "missing" if contract is None else "present"
+        if contract is not None and not isinstance(contract, dict):
+            contract_status = "invalid"
+        if override.get("contract_mode") == "policy-only":
+            contract_status = "policy-only"
+        elif isinstance(contract, dict) and contract.get("schema") == "unified.project-contract.v1":
+            contract_status = "standard-v1"
+        elif isinstance(contract, dict) and contract.get("schema_version"):
+            contract_status = "custom"
+        elif isinstance(contract, dict) and contract_status == "present":
+            contract_status = "unrecognized"
+        evidence_paths = _collect_evidence_paths(contract if isinstance(contract, dict) else None)
+        missing_evidence = [] if tree_truncated else [path for path in evidence_paths if path not in tree_paths]
+        tags = client.paginate(f"{repo_api}/tags?per_page=100", max_pages=max_pages)
+        resolved_override = dict(override)
+        version_source = override.get("version_source")
+        if isinstance(version_source, str):
+            version_doc, _ = _fetch_file_json(client, full_name, version_source, commit_sha)
+            if isinstance(version_doc, dict):
+                version_value: Any = version_doc
+                pointer = override.get("version_pointer", "version")
+                if isinstance(pointer, str):
+                    for part in pointer.split("."):
+                        version_value = version_value.get(part) if isinstance(version_value, dict) else None
+                resolved_override["resolved_version"] = version_value
+        version = _select_version(tags, contract if isinstance(contract, dict) else None, resolved_override, policy, commit_sha)
+        check_runs = _paginate_check_runs(client, f"{repo_api}/commits/{commit_sha}/check-runs?per_page=100&page=1")
+        checks = _check_summary(check_runs, policy, commit_sha)
+        contract_project = contract.get("project", {}) if isinstance(contract, dict) else {}
+        project_name = contract_project.get("name") if isinstance(contract_project, dict) else None
+        scope_boundary = contract.get("scope_boundary", []) if isinstance(contract, dict) else []
+        dependency_scope = override.get("dependency_scope")
+        if not dependency_scope and isinstance(scope_boundary, list) and "cross_repository_relationships_are_mathematical_only" in scope_boundary:
+            dependency_scope = "mathematical-only"
+        if not dependency_scope:
+            dependency_scope = "runtime-and-contracts"
+        normalized.append({
+            "id": _project_id(contract if isinstance(contract, dict) else None, full_name, override),
+            "full_name": full_name,
+            "name": metadata.get("name"),
+            "display_name": project_name or metadata.get("name"),
+            "html_url": metadata.get("html_url"),
+            "default_branch": branch,
+            "commit_sha": commit_sha,
+            "tree_sha": (tree_payload or {}).get("sha") if isinstance(tree_payload, dict) else None,
+            "tree_complete": not tree_truncated,
+            "tree_path_count": len(tree_paths),
+            "tree_paths": sorted(tree_paths) if not tree_truncated else [],
+            "catalog_status": "complete" if not tree_truncated else "tree-truncated",
+            "archived": bool(metadata.get("archived")),
+            "private": bool(metadata.get("private")),
+            "visibility": metadata.get("visibility"),
+            "pushed_at": metadata.get("pushed_at"),
+            "contract": {
+                "status": contract_status,
+                "source": contract_source if contract is not None else None,
+                "sha": contract_sha,
+                "schema": (contract or {}).get("schema") if isinstance(contract, dict) else None,
+                "project_id": (contract_project.get("id") if isinstance(contract_project, dict) else None) or override.get("project_id"),
+                "summary": (contract_project.get("summary") 
