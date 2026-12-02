@@ -36,11 +36,11 @@
       "url": "https://github.com/Ivan-VHS/Reaper.git",
       "path": "projects/reaper",
       "default_branch": "main",
-      "pinned_commit": "db5f988ea143b8830c1ff2a96bf711b52bc6aea7",
+      "pinned_commit": "2267b2a087311a5ac4e72a0888a11bca2888e6b6",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "language-and-toolchain",
-      "responsibility": "Reaper language, Python reference runtime, CLI/REPL, Studio, LSP/DAP, conservative static analysis, experimental scalar C17 AOT, hardware frontends and toolchain discovery.",
+      "responsibility": "Reaper language, reference runtime, CLI/REPL, Studio, LSP/DAP, parser, static type diagnostics, scalar native AOT and the checked DuckOS boot-info v1 conformance target.",
       "integration_mode": [
         "native Duck Desktop workbench",
         "bounded user-space subprocess bridge",
@@ -49,7 +49,8 @@
         "stdio LSP and DAP relay",
         "read-only toolchain inventory",
         "versioned JSON protocol",
-        "explicit capability extension interfaces (not an OS sandbox)"
+        "sandboxed extension ABI",
+        "DuckOS boot-contract reference/AOT/C parity gate"
       ],
       "runtime_boundary": "user-space-only; no kernel or OS-sandbox claim",
       "build_system": "CMake / C17 plus Python reference runtime",
@@ -119,6 +120,7 @@
     "Pytyliki and OPlague hardware inspection remains read-only; no clock, voltage, firmware, device or driver writes.",
     "VentuSample processing is offline by default; real-time audio and device access need a separate reviewed OS service contract.",
     "Validate licenses, provenance, schema versions and dependency boundaries before creating a native cross-project link.",
-    "An initialized submodule means source is present, not that the project is integrated, bootable, trusted or shipped in a DuckOS image."
+    "An initialized submodule means source is present, not that the project is integrated, bootable, trusted or shipped in a DuckOS image.",
+    "The Reaper boot-info v1 target is a conformance specification only; DuckOS C remains the kernel-facing ABI until Reaper has typed records, bounded collections, full unsigned address semantics and a freestanding object/linker/startup toolchain."
   ]
 }

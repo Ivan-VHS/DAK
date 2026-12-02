@@ -11,7 +11,7 @@ import os
 import re
 import subprocess
 import sys
-import threading
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -294,68 +294,114 @@ class ReaperWorkbench:
             )
         return self._run(["typecheck", str(path), "--json"])
 
-    def _require_application_suite(self) -> None:
-        if "application_suite" not in self.inspect()["capabilities"]:
+
+    def build_native(
+        self,
+        source: str | Path,
+        output: str | Path,
+        *,
+        optimization: str = "2",
+    ) -> dict[str, Any]:
+        """Build a host executable from Reaper's explicitly supported AOT subset."""
+        path = self._source_path(source)
+        if optimization not in {"0", "1", "2", "3", "s"}:
+            raise ReaperIntegrationError("optimization must be one of 0, 1, 2, 3, or s")
+
+        destination = Path(output).expanduser()
+        if destination.is_symlink():
+            raise ReaperIntegrationError("native output path must not be a symbolic link")
+        try:
+            resolved_output = destination.resolve(strict=False)
+        except OSError as error:
+            raise ReaperIntegrationError(f"cannot resolve native output path: {error}") from error
+        if resolved_output == path:
+            raise ReaperIntegrationError("native output must not overwrite its Reaper source file")
+        if resolved_output.suffix.lower() in {".c", ".h", ".rpr", ".most"}:
+            raise ReaperIntegrationError("native output must be an executable path, not a source file")
+        return self._run(
+            [str(path), "--native", str(resolved_output), "--optimization", optimization],
+            timeout=150,
+        )
+
+    def check_duckos_target(self) -> dict[str, Any]:
+        """Run the fixed DuckOS boot-contract conformance program in both Reaper engines."""
+        root = self._require_repository()
+        relative = Path("targets") / "duckos" / "boot_contract_v1.rpr"
+        source = root / relative
+        if source.is_symlink():
+            raise ReaperIntegrationError("DuckOS target source must not be a symbolic link")
+        try:
+            resolved_source = source.resolve(strict=True)
+        except OSError as error:
             raise ReaperIntegrationError(
-                "this Reaper checkout does not contain the first-party application suite; update projects/reaper"
+                "this Reaper checkout does not contain the DuckOS boot-info v1 target"
+            ) from error
+        if root not in resolved_source.parents or not resolved_source.is_file():
+            raise ReaperIntegrationError("DuckOS target source is outside the Reaper checkout")
+
+        expected = "0\\n0\\n-2\\n-3\\n-4\\n-5\\n-6\\n-6\\n-7\\n"
+        syntax = self._run(
+            ["--check", "--syntax-only", str(resolved_source)],
+            timeout=COMMAND_TIMEOUT_SECONDS,
+        )
+        if not syntax["ok"]:
+            raise ReaperIntegrationError(
+                f"DuckOS Reaper target failed syntax validation: {syntax['stderr'][:2000]}"
             )
 
-    @staticmethod
-    def _json_input_path(source: str | Path) -> Path:
-        path = Path(source).expanduser()
-        if path.is_symlink():
-            raise ReaperIntegrationError("application JSON input must not be a symbolic link")
-        try:
-            resolved = path.resolve(strict=True)
-        except OSError as error:
-            raise ReaperIntegrationError(f"cannot open application JSON input: {error}") from error
-        if not resolved.is_file() or resolved.suffix.lower() != ".json":
-            raise ReaperIntegrationError("application input must be an existing regular .json file")
-        if resolved.stat().st_size > MAX_APP_INPUT_BYTES:
-            raise ReaperIntegrationError(f"application JSON input exceeds {MAX_APP_INPUT_BYTES} bytes")
-        return resolved
+        reference = self._run([str(resolved_source)], timeout=COMMAND_TIMEOUT_SECONDS)
+        if not reference["ok"] or reference["stdout"] != expected:
+            raise ReaperIntegrationError(
+                "DuckOS boot target reference output differs from its expected conformance matrix"
+            )
 
-    @staticmethod
-    def _json_output_path(destination: str | Path, source: Path) -> Path:
-        path = Path(destination).expanduser()
-        if path.is_symlink():
-            raise ReaperIntegrationError("application JSON output must not be a symbolic link")
-        if path.suffix.lower() != ".json":
-            raise ReaperIntegrationError("application output must use the .json extension")
-        if not path.parent.is_dir():
-            raise ReaperIntegrationError("application output directory must already exist")
-        if path.exists() and path.is_dir():
-            raise ReaperIntegrationError("application output path must not be a directory")
-        resolved = path.resolve()
-        if resolved == source:
-            raise ReaperIntegrationError("application output must not overwrite its input")
-        return resolved
+        with tempfile.TemporaryDirectory(prefix="duckos-reaper-target-") as folder:
+            output = Path(folder) / ("boot-contract.exe" if os.name == "nt" else "boot-contract")
+            build = self._run(
+                [str(resolved_source), "--native", str(output)],
+                timeout=150,
+            )
+            if not build["ok"] or not output.is_file():
+                raise ReaperIntegrationError(
+                    f"DuckOS Reaper target native build failed: {build['stderr'][:2000]}"
+                )
+            try:
+                completed = subprocess.run(
+                    [str(output)],
+                    cwd=root,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=COMMAND_TIMEOUT_SECONDS,
+                    shell=False,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired as error:
+                raise ReaperIntegrationError("DuckOS native conformance program exceeded its time limit") from error
+            except OSError as error:
+                raise ReaperIntegrationError(f"cannot run DuckOS conformance executable: {error}") from error
 
-    def list_apps(self) -> dict[str, Any]:
-        self._require_application_suite()
-        return self._run(["apps", "list"])
-
-    def describe_app(self, app_id: str) -> dict[str, Any]:
-        self._require_application_suite()
-        if not isinstance(app_id, str) or not APP_ID_PATTERN.fullmatch(app_id):
-            raise ReaperIntegrationError("application ID must contain lowercase ASCII letters, digits and underscores")
-        return self._run(["apps", "describe", app_id])
-
-    def run_app(
-        self,
-        app_id: str,
-        input_file: str | Path,
-        output_file: str | Path | None = None,
-    ) -> dict[str, Any]:
-        self._require_application_suite()
-        if not isinstance(app_id, str) or not APP_ID_PATTERN.fullmatch(app_id):
-            raise ReaperIntegrationError("application ID must contain lowercase ASCII letters, digits and underscores")
-        source = self._json_input_path(input_file)
-        arguments = ["apps", "run", app_id, "--input", str(source)]
-        if output_file is not None:
-            destination = self._json_output_path(output_file, source)
-            arguments.extend(["--output", str(destination)])
-        return self._run(arguments)
+        stdout = completed.stdout or ""
+        stderr = completed.stderr or ""
+        if len(stdout) > MAX_OUTPUT_CHARS or len(stderr) > MAX_OUTPUT_CHARS:
+            raise ReaperIntegrationError("DuckOS conformance output exceeded the configured limit")
+        if completed.returncode != 0 or stdout != expected:
+            raise ReaperIntegrationError(
+                "DuckOS Reaper native output differs from its expected conformance matrix"
+            )
+        return {
+            "schema": "duckos.reaper-boot-target-check.v1",
+            "valid": True,
+            "target": relative.as_posix(),
+            "fixtures": len(expected.splitlines()),
+            "reference_runtime": "pass",
+            "native_aot": "pass",
+            "status_stream": expected.splitlines(),
+            "native_program_executed": True,
+            "hardware_accessed": False,
+            "kernel_or_driver_state_changed": False,
+        }
 
     def open_studio(self) -> subprocess.Popen[str]:
         root = self._require_repository()
