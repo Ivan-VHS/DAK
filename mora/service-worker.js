@@ -1,9 +1,10 @@
-const CACHE = "mora-shell-v2";
-const FILES = [
+const CACHE = "mora-shell-v3";
+const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
-  "./compatibility.css",
+  "./amber.css",
+  "./wallpaper.svg",
   "./app.js",
   "./compatibility.js",
   "./compatibility-targets.v1.json",

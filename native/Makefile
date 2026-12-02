@@ -1,10 +1,11 @@
 ROOT := $(abspath .)
 BUILD := $(ROOT)/../build/native
+COMPAT_BUILD := $(ROOT)/../build/compat
 PYTHON ?= python3
 CC = clang
 LD = ld.lld
 
-.PHONY: all kernel initramfs compositor shell iso test services-test clean
+.PHONY: all kernel initramfs compositor shell iso test services-test compat compat-test clean
 all: kernel initramfs
 
 kernel:
@@ -41,6 +42,13 @@ test:
 services-test:
 	PYTHONPATH=services $(PYTHON) -m unittest discover -s services/tests -v
 
+compat:
+	cmake -S compat -B $(COMPAT_BUILD) -DDUCKOS_COMPAT_BUILD_TESTS=ON
+	cmake --build $(COMPAT_BUILD) --parallel
+
+compat-test: compat
+	ctest --test-dir $(COMPAT_BUILD) --output-on-failure
+
 clean:
 	$(MAKE) -C kernel clean
-	rm -rf $(BUILD) desktop/compositor/build desktop/shell/build
+	rm -rf $(BUILD) $(COMPAT_BUILD) desktop/compositor/build desktop/shell/build

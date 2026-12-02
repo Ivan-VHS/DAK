@@ -41,7 +41,7 @@ Use predictable, low-amplitude movement with `ease-in-out`. Typical feedback is 
 
 `prototype/mora-home.html` applies the palette, vertical folded-cloth SVG backdrop, radial application stage, grounded app tiles, restrained dock and reduced-motion behavior. Application data and local persistence remain independent of the presentation layer.
 
-The file remains a browser prototype, not a native compositor or a bootable DuckOS desktop. Native shell integration, monitor-by-monitor visual validation and real-service wiring remain separate engineering work.
+The palette and visual contract are also applied to the unified Mora shell in `mora/amber.css` and `mora/wallpaper.svg`. This remains a browser desktop theme; the native compositor still needs its own renderer/theme adapter and physical display validation.
 
 ## Acceptance
 
