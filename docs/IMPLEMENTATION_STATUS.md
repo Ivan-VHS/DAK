@@ -94,38 +94,21 @@ Peer applications and host tools remain user-space programs. None is a kernel mo
 - [x] Reaper Beelzebul 66-rule repository scanner and defense-context TSV inspected as separate specialist inputs; neither is represented as DuckOS endpoint protection.
 - [ ] Re-verify the Java context-classifier source/test paths named in Reaper documentation before claiming that classifier is implemented or using it as a shipped DuckOS dependency.
 
-## Kernel Runtime — x86-64 virtual-memory groundwork
+## Reaper-VHS GPU protocol — 2026-11-25
 
-- [x] Four-level 48-bit canonical page-table manager for 4 KiB leaves: create intermediate tables, map, unmap and translate.
-- [x] User/kernel address split checks, bounded physical-address bits, W^X validation and optional per-page invalidation callback.
-- [x] Host C tests cover user and kernel mappings, translation offsets, duplicate-map rejection, unmap, invalid addresses/flags and allocation failure.
-- [ ] Connect the frame allocator and HHDM to a live kernel address space and preserve required Limine mappings.
-- [ ] Add page-fault recovery, page-table reclamation, active TLB invalidation/shootdown, large pages and per-process address-space activation.
-- [ ] No CR3 switch, user-mode entry, process isolation or scheduler is claimed by this groundwork.
+- [x] Reaper GPU ABI and explicit per-process GPU context/capability contract.
+- [x] Four-tier GPU memory admission: physical VRAM, raw host RAM, compressed host RAM and swap; virtual commitment remains bounded by declared backing.
+- [x] VHS Codec v1 lossless zero/constant/RLE/raw policy with a 4096-byte block limit and trusted SHA-256 handoff.
+- [x] Same-security-domain deduplication with exact-byte confirmation, immutable-page restriction, reference counts and copy-on-write decisions.
+- [x] HyperSwap cold-page eviction/reload decisions, dirty/pinned/render-critical protection, transfer budget and IOMMU-gated DMA admission.
+- [x] Read-only thermal governor with stale-sensor/error fallback, board-specific limits and OEM-driver-bounded profile requests.
+- [x] OPlague -> Reaper v1 telemetry bridge and dedicated GPU contract suite for tree-walk and VM.
+- [ ] Native GPU driver adapters for NVIDIA/AMD/Intel, physical VRAM page tables, IOMMU programming, pinned-page DMA and context fault/replay.
+- [ ] Native verified crypto, shader-IR verifier, kernel-enforced per-context isolation and device-reset/quiescence path.
+- [ ] LZ4/Zstd and hardware texture codecs; the initial VHS codec is RLE/zero/constant/raw and is not advertised as LZ4.
+- [ ] Physical hardware measurements and per-board thermal qualification; no voltage or forced overclock controls are enabled.
 
-## Mora host-native shell — 2026-11-25
-
-- [x] Added a Qt 6 Widgets desktop executable as a host-native Mora surface; its windows are real top-level host windows, not HTML elements or WebView content.
-- [x] Reused `mora/apps.json` for built-in apps and ecosystem workbench discovery; the native launcher does not execute manifest command strings.
-- [x] Added local Poi draft persistence through `QSettings` and a user-selected, read-only folder listing in Abriganza.
-- [x] Added an explicitly visual-only VentuSample waveform panel that states audio playback and DSP integration are unavailable.
-- [x] Added a CMake target, headless native-window/navigation smoke test and dedicated Qt 6 CI workflow.
-- [ ] Obtain a passing Qt 6 build and smoke-test run before marking the host-native shell build gate verified.
-- [ ] Launch Mora inside a DuckOS user session after the process model, syscall ABI, filesystem, service supervisor, native input path and compositor exist.
-
-The Qt application is native to the host OS. It is not a kernel-owned DuckOS compositor, window manager, system service or process launcher. The bootable Stage 1 image still halts before a user session.
-## DAK compact atomic core — 2026-11-28
-
-- [x] Added the compact Reaper core module at `dak/kernel/core.rpr`, composing the existing memory, VM, process, atomic-order and scheduler contracts.
-- [x] Added fixed 34-byte little-endian passports, CRC32C integrity checks, AtomicRule-to-passport binding, bounded model lifecycle, dual load/risk predictor guard, five-sector application preparation, cross-application range/ID admission, explicit inter-sector grants, terminal mandatory-step commit barrier and non-overwriting bounded journal.
-- [x] Added `dak_kernel_tests.rpr` with positive and negative contract cases and connected it to the Reaper reference-tree-walk and VM CI paths.
-- [ ] Run and review the new CI checks before marking the Reaper contract suite verified.
-- [ ] Connect passport ownership and sector ranges to the real physical frame allocator and page tables.
-- [ ] Replace verifier receipts with trusted cryptographic signature verification and bind model immutability to read-only mappings.
-- [ ] Implement kernel-enforced IPC, process identity, per-sector permissions, DMA/IOMMU isolation, persistent audit journal and scheduler integration.
-- [ ] Compile freestanding Reaper kernel code and qualify the native backend on the x86_64 boot path.
-
-The compact core currently supplies executable policy contracts only. It does not allocate physical memory, enforce page permissions, verify signatures, switch CPU contexts or perform hardware IPC. These boundaries remain explicit until native backend evidence exists.
+The Reaper modules are policy contracts executed by the reference runtime. They do not hook CUDA/OpenCL allocations, load a kernel module, write GPU registers, double physical VRAM, or guarantee unchanged frame rate. OPlague v1 currently exports read-only NVIDIA `nvidia-smi` telemetry only; unavailable sensors remain null.
 
 ## Implemented in Reaper source
 
