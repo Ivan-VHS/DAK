@@ -1,32 +1,35 @@
 cmake_minimum_required(VERSION 3.16)
-project(DuckOSDabi64 VERSION 0.1.0 LANGUAGES C)
+project(DuckOSFoundation LANGUAGES C)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-add_library(duckos_dabi64 STATIC src/abi/dabi64.c)
-target_include_directories(duckos_dabi64 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+option(DUCKOS_BUILD_DABI64_TESTS "Build the Reaper host adapter contract tests" OFF)
+set(REAPER_SOURCE_DIR "" CACHE PATH "Path to a Reaper checkout containing src/dabi64.c and include/reaper/dabi64.h")
 
-add_library(duckos_runtime STATIC src/runtime/value.c)
-target_include_directories(duckos_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(duckos_runtime PUBLIC duckos_dabi64)
+if(DUCKOS_BUILD_DABI64_TESTS)
+    if(NOT EXISTS "${REAPER_SOURCE_DIR}/src/dabi64.c" OR
+       NOT EXISTS "${REAPER_SOURCE_DIR}/include/reaper/dabi64.h")
+        message(FATAL_ERROR "Set REAPER_SOURCE_DIR to a Reaper checkout with the DABI64 v1 runtime")
+    endif()
 
-if(MSVC)
-    target_compile_options(duckos_dabi64 PRIVATE /W4)
-    target_compile_options(duckos_runtime PRIVATE /W4)
-else()
-    target_compile_options(duckos_dabi64 PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    target_compile_options(duckos_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
+    add_executable(duckos-reaper-host-tests
+        tests/test_reaper_host.c
+        ${REAPER_SOURCE_DIR}/src/dabi64.c
+    )
+    target_include_directories(duckos-reaper-host-tests PRIVATE
+        include
+        ${REAPER_SOURCE_DIR}/include
+    )
+    if(MSVC)
+        target_compile_options(duckos-reaper-host-tests PRIVATE /W4)
+    else()
+        target_compile_options(duckos-reaper-host-tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
 
-include(CTest)
-if(BUILD_TESTING)
-    add_executable(duckos-dabi64-tests tests/abi_dabi64.c)
-    target_link_libraries(duckos-dabi64-tests PRIVATE duckos_dabi64)
-    add_test(NAME duckos-dabi64-abi COMMAND duckos-dabi64-tests)
-
-    add_executable(duckos-runtime-tests tests/runtime_value.c)
-    target_link_libraries(duckos-runtime-tests PRIVATE duckos_runtime)
-    add_test(NAME duckos-runtime-values COMMAND duckos-runtime-tests)
+    enable_testing()
+    add_test(NAME duckos-reaper-host-adapter COMMAND duckos-reaper-host-tests)
 endif()
