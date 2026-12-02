@@ -1,4 +1,4 @@
-# Beelzebub AV for DuckOS
+# Beelzebub AV for DAK
 
 Beelzebub AV is a standalone Java 17+ user-space file scanner with a native Swing interface designed in the DuckOS Mora visual language (black, white and duck yellow). It is a new DuckOS application and is not a port of the similarly named Go honeypot/deception runtime.
 
