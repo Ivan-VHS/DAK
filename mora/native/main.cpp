@@ -1019,13 +1019,26 @@ public:
             return fail("The Applications navigation action did not change pages.");
         }
         openDesignWorkspace();
+        openAppWindow("kaskad-k3-workbench");
         QApplication::processEvents();
+
         int nativeWindows = 0;
+        bool k3CalculatorReady = false;
         for (QWidget* widget : QApplication::topLevelWidgets()) {
-            if (widget->property("dakAppId").isValid()) ++nativeWindows;
+            if (!widget->property("dakAppId").isValid()) continue;
+            ++nativeWindows;
+            if (widget->property("dakAppId").toString() == "kaskad-k3-workbench") {
+                k3CalculatorReady =
+                    widget->findChild<QComboBox*>() != nullptr
+                    && widget->findChild<QLineEdit*>() != nullptr
+                    && widget->findChild<QPushButton*>() != nullptr;
+            }
         }
-        if (nativeWindows < 3) {
-            return fail("The three-window workspace did not create three native top-level windows.");
+        if (nativeWindows < 4) {
+            return fail("The three-window workspace and K3 calculator did not create four native windows.");
+        }
+        if (!k3CalculatorReady) {
+            return fail("The K3 native calculator did not create its operation selector and operand controls.");
         }
         for (QWidget* widget : QApplication::topLevelWidgets()) {
             if (widget->property("dakAppId").isValid()) widget->close();
