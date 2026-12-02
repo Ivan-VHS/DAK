@@ -1,103 +1,114 @@
 #include "frame_allocator.h"
 
+#include <stddef.h>
 #include <stdint.h>
 
-static int power_of_two(uint64_t value) {
-    return value != 0u && (value & (value - 1u)) == 0u;
-}
+typedef struct duckos_frame_extent {
+    uint64_t page_count;
+    uint64_t next_phys;
+} duckos_frame_extent;
 
-static int align_up(uint64_t value, uint64_t alignment, uint64_t *out) {
-    const uint64_t rem = value % alignment;
-    const uint64_t add = rem == 0u ? 0u : alignment - rem;
-    if (out == 0 || value > UINT64_MAX - add) return 0;
-    *out = value + add;
+_Static_assert(sizeof(duckos_frame_extent) <= DUCKOS_FRAME_PAGE_SIZE,
+    "free-extent metadata must fit inside one physical page");
+
+static int add_u64(uint64_t left, uint64_t right, uint64_t *result) {
+    if (result == NULL || left > UINT64_MAX - right) return 0;
+    *result = left + right;
     return 1;
 }
 
-static int range_end(uint64_t base, uint64_t pages, uint64_t *end) {
-    if (end == 0 || pages == 0u ||
-        (base & (DUCKOS_FRAME_PAGE_SIZE - 1u)) != 0u ||
-        pages > UINT64_MAX / DUCKOS_FRAME_PAGE_SIZE) return 0;
-    const uint64_t bytes = pages * DUCKOS_FRAME_PAGE_SIZE;
-    if (base > UINT64_MAX - bytes) return 0;
-    *end = base + bytes;
-    return *end > base;
-}
-
-static void erase(duckos_frame_range *ranges, uint32_t *count, uint32_t at) {
-    for (uint32_t i = at + 1u; i < *count; ++i) ranges[i - 1u] = ranges[i];
-    --*count;
-}
-
-static uint32_t lower_bound(const duckos_frame_range *ranges, uint32_t count, uint64_t base) {
-    uint32_t lo = 0u, hi = count;
-    while (lo < hi) {
-        const uint32_t mid = lo + (hi - lo) / 2u;
-        if (ranges[mid].base < base) lo = mid + 1u;
-        else hi = mid;
+static int align_up(uint64_t value, uint64_t alignment, uint64_t *result) {
+    uint64_t remainder;
+    if (alignment == 0u || result == NULL) return 0;
+    remainder = value % alignment;
+    if (remainder == 0u) {
+        *result = value;
+        return 1;
     }
-    return lo;
+    return add_u64(value, alignment - remainder, result);
 }
 
-/* Plans a sorted insertion and reports adjacent extents before any mutation. */
-static duckos_frame_allocator_status plan_insert(
-    const duckos_frame_range *ranges, uint32_t count, uint32_t capacity,
-    uint64_t base, uint64_t end, int release, uint32_t *at, int *left, int *right
+static duckos_frame_extent *extent_at(
+    const duckos_frame_allocator *allocator,
+    uint64_t physical_address
 ) {
-    const uint32_t pos = lower_bound(ranges, count, base);
-    const duckos_frame_range *before = pos ? &ranges[pos - 1u] : 0;
-    const duckos_frame_range *after = pos < count ? &ranges[pos] : 0;
-    if ((before && before->end > base) || (after && after->base < end))
-        return release ? DUCKOS_FRAME_ALLOCATOR_INVALID_RELEASE : DUCKOS_FRAME_ALLOCATOR_CORRUPT_STATE;
-    *left = before && before->end == base;
-    *right = after && end == after->base;
-    if (!*left && !*right && count >= capacity) return DUCKOS_FRAME_ALLOCATOR_METADATA_EXHAUSTED;
-    *at = pos;
-    return DUCKOS_FRAME_ALLOCATOR_OK;
+    uint64_t virtual_address;
+    if (allocator == NULL ||
+        (physical_address & (DUCKOS_FRAME_PAGE_SIZE - 1u)) != 0u ||
+        !add_u64(allocator->hhdm_offset, physical_address, &virtual_address) ||
+        virtual_address > (uint64_t)UINTPTR_MAX) {
+        return NULL;
+    }
+    return (duckos_frame_extent *)(uintptr_t)virtual_address;
 }
 
-static void insert_range(duckos_frame_range *ranges, uint32_t *count,
-                         uint32_t at, uint64_t base, uint64_t end,
-                         int merge_left, int merge_right) {
-    if (merge_left && merge_right) {
-        ranges[at - 1u].end = ranges[at].end;
-        erase(ranges, count, at);
-    } else if (merge_left) {
-        ranges[at - 1u].end = end;
-    } else if (merge_right) {
-        ranges[at].base = base;
-    } else {
-        for (uint32_t i = *count; i > at; --i) ranges[i] = ranges[i - 1u];
-        ranges[at].base = base;
-        ranges[at].end = end;
-        ++*count;
+static int extent_size_bytes(const duckos_frame_extent *extent, uint64_t *bytes) {
+    if (extent == NULL || bytes == NULL || extent->page_count == 0u ||
+        extent->page_count > UINT64_MAX / DUCKOS_FRAME_PAGE_SIZE) {
+        return 0;
     }
+    *bytes = extent->page_count * DUCKOS_FRAME_PAGE_SIZE;
+    return 1;
+}
+
+static int managed_range_contains(
+    const duckos_frame_allocator *allocator,
+    uint64_t base,
+    uint64_t end
+) {
+    if (allocator == NULL || base >= end) return 0;
+    for (uint32_t index = 0u; index < allocator->range_count; ++index) {
+        const duckos_frame_managed_range *range = &allocator->ranges[index];
+        if (base >= range->base && end <= range->end) return 1;
+    }
+    return 0;
+}
+
+static void write_extent(
+    const duckos_frame_allocator *allocator,
+    uint64_t physical_address,
+    uint64_t page_count,
+    uint64_t next_phys
+) {
+    duckos_frame_extent *extent = extent_at(allocator, physical_address);
+    extent->page_count = page_count;
+    extent->next_phys = next_phys;
 }
 
 duckos_frame_allocator_status duckos_frame_allocator_init(
     duckos_frame_allocator *allocator,
     const duckos_memory_region *regions,
     uint32_t region_count,
-    uint64_t min_address
+    uint64_t min_address,
+    uint64_t hhdm_offset
 ) {
     uint64_t previous_end = 0u;
-    if (!allocator || !regions || region_count == 0u || region_count > DUCKOS_BOOT_MAX_MEMORY_REGIONS)
+    uint64_t tail_phys = 0u;
+
+    if (allocator == NULL || regions == NULL || region_count == 0u ||
+        region_count > DUCKOS_BOOT_MAX_MEMORY_REGIONS) {
         return DUCKOS_FRAME_ALLOCATOR_INVALID_ARGUMENT;
 
-    allocator->free_range_count = 0u;
-    allocator->allocated_range_count = 0u;
+    allocator->hhdm_offset = hhdm_offset;
+    allocator->free_head_phys = 0u;
     allocator->total_pages = 0u;
     allocator->free_pages = 0u;
     allocator->allocated_pages = 0u;
+    allocator->range_count = 0u;
+    allocator->allocation_count = 0u;
 
-    for (uint32_t i = 0u; i < region_count; ++i) {
-        const duckos_memory_region *region = &regions[i];
-        if (region->length == 0u || region->base > UINT64_MAX - region->length ||
-            region->type < DUCKOS_MEMORY_USABLE || region->type > DUCKOS_MEMORY_BAD ||
-            (i && region->base < previous_end)) return DUCKOS_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
-        const uint64_t end = region->base + region->length;
-        previous_end = end;
-        if (region->type != DUCKOS_MEMORY_USABLE) continue;
+    for (uint32_t index = 0u; index < region_count; ++index) {
+        const duckos_memory_region *region = &regions[index];
+        uint64_t region_end;
+
+        if (region->type < (uint32_t)DUCKOS_MEMORY_USABLE ||
+            region->type > (uint32_t)DUCKOS_MEMORY_BAD ||
+            region->length == 0u ||
+            !add_u64(region->base, region->length, &region_end) ||
+            (index != 0u && region->base < previous_end)) {
+            return DUCKOS_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
+        }
+        previous_end = region_end;
 
         uint64_t base;
         if (!align_up(region->base > min_address ? region->base : min_address,
@@ -107,20 +118,62 @@ duckos_frame_allocator_status duckos_frame_allocator_init(
         const uint64_t pages = (aligned_end - base) / DUCKOS_FRAME_PAGE_SIZE;
         if (allocator->total_pages > UINT64_MAX - pages) return DUCKOS_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
 
-        if (allocator->free_range_count) {
-            duckos_frame_range *last = &allocator->free_ranges[allocator->free_range_count - 1u];
-            if (last->end == base) {
-                last->end = aligned_end;
-                allocator->total_pages += pages;
+        uint64_t begin = region->base > min_address ? region->base : min_address;
+        uint64_t end = region_end & ~((uint64_t)DUCKOS_FRAME_PAGE_SIZE - 1u);
+        if (!align_up(begin, DUCKOS_FRAME_PAGE_SIZE, &begin)) {
+            return DUCKOS_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
+        }
+        if (begin >= end) continue;
+
+        uint64_t mapped_end;
+        if (!add_u64(hhdm_offset, end - 1u, &mapped_end) ||
+            mapped_end > (uint64_t)UINTPTR_MAX) {
+            return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+        }
+
+        if (allocator->range_count != 0u) {
+            duckos_frame_managed_range *previous =
+                &allocator->ranges[allocator->range_count - 1u];
+            if (previous->end == begin) {
+                previous->end = end;
+                const uint64_t extra_pages = (end - begin) / DUCKOS_FRAME_PAGE_SIZE;
+                if (allocator->total_pages > UINT64_MAX - extra_pages) {
+                    return DUCKOS_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
+                }
+                allocator->total_pages += extra_pages;
+                allocator->free_pages += extra_pages;
+                duckos_frame_extent *tail = extent_at(allocator, tail_phys);
+                if (tail == NULL || tail->page_count > UINT64_MAX - extra_pages) {
+                    return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+                }
+                tail->page_count += extra_pages;
                 continue;
             }
         }
-        if (allocator->free_range_count >= DUCKOS_FRAME_ALLOCATOR_MAX_RANGES)
+
+        if (allocator->range_count >= DUCKOS_FRAME_ALLOCATOR_MAX_RANGES) {
             return DUCKOS_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
-        duckos_frame_range *slot = &allocator->free_ranges[allocator->free_range_count++];
-        slot->base = base;
-        slot->end = aligned_end;
+        }
+
+        const uint64_t pages = (end - begin) / DUCKOS_FRAME_PAGE_SIZE;
+        if (allocator->total_pages > UINT64_MAX - pages) {
+            return DUCKOS_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
+        }
+        allocator->ranges[allocator->range_count].base = begin;
+        allocator->ranges[allocator->range_count].end = end;
+        ++allocator->range_count;
         allocator->total_pages += pages;
+        allocator->free_pages += pages;
+
+        write_extent(allocator, begin, pages, 0u);
+        if (allocator->free_head_phys == 0u) {
+            allocator->free_head_phys = begin;
+        } else {
+            duckos_frame_extent *tail = extent_at(allocator, tail_phys);
+            if (tail == NULL) return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+            tail->next_phys = begin;
+        }
+        tail_phys = begin;
     }
 
     if (allocator->total_pages == 0u) return DUCKOS_FRAME_ALLOCATOR_NO_USABLE_MEMORY;
@@ -187,62 +240,227 @@ duckos_frame_allocator_status duckos_frame_allocator_allocate_contiguous(
     return DUCKOS_FRAME_ALLOCATOR_EXHAUSTED;
 }
 
-duckos_frame_allocator_status duckos_frame_allocator_allocate(
-    duckos_frame_allocator *allocator, uint64_t *physical_address
+duckos_frame_allocator_status duckos_frame_allocator_allocate_pages(
+    duckos_frame_allocator *allocator,
+    uint64_t page_count,
+    uint64_t alignment_pages,
+    uint64_t *physical_address
 ) {
-    return duckos_frame_allocator_allocate_contiguous(allocator, 1u, 1u, physical_address);
-}
+    uint64_t allocation_bytes;
+    uint64_t alignment_bytes;
+    uint64_t previous_phys = 0u;
+    uint64_t current_phys;
 
-duckos_frame_allocator_status duckos_frame_allocator_release(
-    duckos_frame_allocator *allocator, uint64_t physical_address, uint64_t page_count
-) {
-    uint64_t end;
-    if (!allocator || page_count == 0u) return DUCKOS_FRAME_ALLOCATOR_INVALID_ARGUMENT;
-    if (allocator->free_pages > allocator->total_pages ||
-        allocator->allocated_pages != allocator->total_pages - allocator->free_pages ||
-        allocator->free_range_count > DUCKOS_FRAME_ALLOCATOR_MAX_RANGES ||
-        allocator->allocated_range_count > DUCKOS_FRAME_ALLOCATOR_MAX_ALLOCATED_RANGES ||
-        !range_end(physical_address, page_count, &end) ||
-        page_count > allocator->total_pages - allocator->free_pages)
-        return DUCKOS_FRAME_ALLOCATOR_INVALID_RELEASE;
-
-    uint32_t allocated_at = UINT32_MAX;
-    for (uint32_t i = 0u; i < allocator->allocated_range_count; ++i) {
-        const duckos_frame_range *r = &allocator->allocated_ranges[i];
-        if (physical_address >= r->base && end <= r->end) { allocated_at = i; break; }
-        if (r->base > physical_address) break;
+    if (allocator == NULL || physical_address == NULL || page_count == 0u ||
+        alignment_pages == 0u) {
+        return DUCKOS_FRAME_ALLOCATOR_INVALID_ARGUMENT;
     }
-    if (allocated_at == UINT32_MAX) return DUCKOS_FRAME_ALLOCATOR_INVALID_RELEASE;
+    if ((alignment_pages & (alignment_pages - 1u)) != 0u ||
+        page_count > UINT64_MAX / DUCKOS_FRAME_PAGE_SIZE ||
+        alignment_pages > UINT64_MAX / DUCKOS_FRAME_PAGE_SIZE) {
+        return DUCKOS_FRAME_ALLOCATOR_INVALID_ALIGNMENT;
+    }
+    allocation_bytes = page_count * DUCKOS_FRAME_PAGE_SIZE;
+    alignment_bytes = alignment_pages * DUCKOS_FRAME_PAGE_SIZE;
+    if (page_count > allocator->free_pages) return DUCKOS_FRAME_ALLOCATOR_EXHAUSTED;
+    if (allocator->allocation_count >= DUCKOS_FRAME_ALLOCATOR_MAX_ALLOCATIONS) {
+        return DUCKOS_FRAME_ALLOCATOR_ALLOCATION_METADATA_EXHAUSTED;
+    }
 
-    uint32_t free_at;
-    int free_left, free_right;
-    duckos_frame_allocator_status status = plan_insert(
-        allocator->free_ranges, allocator->free_range_count,
-        DUCKOS_FRAME_ALLOCATOR_MAX_RANGES, physical_address, end, 1,
-        &free_at, &free_left, &free_right);
-    if (status != DUCKOS_FRAME_ALLOCATOR_OK) return status;
+    current_phys = allocator->free_head_phys;
+    while (current_phys != 0u) {
+        duckos_frame_extent *extent = extent_at(allocator, current_phys);
+        uint64_t extent_bytes;
+        uint64_t extent_end;
+        uint64_t allocation_begin;
+        uint64_t allocation_end;
+        uint64_t next_phys;
+        uint64_t prefix_pages;
+        uint64_t suffix_pages;
 
-    const duckos_frame_range allocated = allocator->allocated_ranges[allocated_at];
-    const int keep_alloc_left = allocated.base < physical_address;
-    const int keep_alloc_right = end < allocated.end;
-    if (keep_alloc_left && keep_alloc_right &&
-        allocator->allocated_range_count >= DUCKOS_FRAME_ALLOCATOR_MAX_ALLOCATED_RANGES)
-        return DUCKOS_FRAME_ALLOCATOR_METADATA_EXHAUSTED;
+        if (extent == NULL || !extent_size_bytes(extent, &extent_bytes) ||
+            !add_u64(current_phys, extent_bytes, &extent_end)) {
+            return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+        }
+        next_phys = extent->next_phys;
+        if (!align_up(current_phys, alignment_bytes, &allocation_begin) ||
+            !add_u64(allocation_begin, allocation_bytes, &allocation_end)) {
+            return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+        }
 
-    insert_range(allocator->free_ranges, &allocator->free_range_count,
-                 free_at, physical_address, end, free_left, free_right);
-    if (keep_alloc_left && keep_alloc_right) {
-        for (uint32_t i = allocator->allocated_range_count; i > allocated_at + 1u; --i)
-            allocator->allocated_ranges[i] = allocator->allocated_ranges[i - 1u];
-        allocator->allocated_ranges[allocated_at].end = physical_address;
-        allocator->allocated_ranges[allocated_at + 1u].base = end;
-        allocator->allocated_ranges[allocated_at + 1u].end = allocated.end;
-        ++allocator->allocated_range_count;
-    } else if (keep_alloc_left) allocator->allocated_ranges[allocated_at].end = physical_address;
-    else if (keep_alloc_right) allocator->allocated_ranges[allocated_at].base = end;
-    else erase(allocator->allocated_ranges, &allocator->allocated_range_count, allocated_at);
+        if (allocation_begin >= current_phys && allocation_end <= extent_end) {
+            prefix_pages = (allocation_begin - current_phys) / DUCKOS_FRAME_PAGE_SIZE;
+            suffix_pages = (extent_end - allocation_end) / DUCKOS_FRAME_PAGE_SIZE;
+
+            if (prefix_pages != 0u && suffix_pages != 0u) {
+                write_extent(allocator, allocation_end, suffix_pages, next_phys);
+                extent->page_count = prefix_pages;
+                extent->next_phys = allocation_end;
+            } else if (prefix_pages != 0u) {
+                extent->page_count = prefix_pages;
+            } else if (suffix_pages != 0u) {
+                write_extent(allocator, allocation_end, suffix_pages, next_phys);
+                if (previous_phys == 0u) allocator->free_head_phys = allocation_end;
+                else {
+                    duckos_frame_extent *previous = extent_at(allocator, previous_phys);
+                    if (previous == NULL) return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+                    previous->next_phys = allocation_end;
+                }
+            } else {
+                if (previous_phys == 0u) allocator->free_head_phys = next_phys;
+                else {
+                    duckos_frame_extent *previous = extent_at(allocator, previous_phys);
+                    if (previous == NULL) return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+                    previous->next_phys = next_phys;
+                }
+            }
+
+            allocator->free_pages -= page_count;
+            allocator->allocated_pages += page_count;
+            allocator->allocations[allocator->allocation_count].base = allocation_begin;
+            allocator->allocations[allocator->allocation_count].end = allocation_end;
+            ++allocator->allocation_count;
+            *physical_address = allocation_begin;
+            return DUCKOS_FRAME_ALLOCATOR_OK;
+        }
+
+        previous_phys = current_phys;
+        current_phys = next_phys;
+    }
 
     allocator->free_pages += page_count;
     allocator->allocated_pages -= page_count;
+    return DUCKOS_FRAME_ALLOCATOR_OK;
+}
+
+duckos_frame_allocator_status duckos_frame_allocator_free(
+    duckos_frame_allocator *allocator,
+    uint64_t physical_address,
+    uint64_t page_count
+) {
+    uint64_t bytes;
+    uint64_t end;
+    uint64_t previous_phys = 0u;
+    uint64_t next_phys;
+    uint64_t merged_base;
+    duckos_frame_extent *previous = NULL;
+    duckos_frame_extent *next = NULL;
+
+    if (allocator == NULL || page_count == 0u) {
+        return DUCKOS_FRAME_ALLOCATOR_INVALID_ARGUMENT;
+    }
+    if ((physical_address & (DUCKOS_FRAME_PAGE_SIZE - 1u)) != 0u ||
+        page_count > UINT64_MAX / DUCKOS_FRAME_PAGE_SIZE) {
+        return DUCKOS_FRAME_ALLOCATOR_INVALID_ARGUMENT;
+    }
+    bytes = page_count * DUCKOS_FRAME_PAGE_SIZE;
+    if (!add_u64(physical_address, bytes, &end)) {
+        return DUCKOS_FRAME_ALLOCATOR_OUT_OF_RANGE;
+    }
+    if (!managed_range_contains(allocator, physical_address, end)) {
+        return DUCKOS_FRAME_ALLOCATOR_OUT_OF_RANGE;
+    }
+
+    next_phys = allocator->free_head_phys;
+    while (next_phys != 0u && next_phys < physical_address) {
+        duckos_frame_extent *candidate = extent_at(allocator, next_phys);
+        uint64_t candidate_bytes;
+        uint64_t candidate_end;
+        if (candidate == NULL || !extent_size_bytes(candidate, &candidate_bytes) ||
+            !add_u64(next_phys, candidate_bytes, &candidate_end)) {
+            return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+        }
+        previous_phys = next_phys;
+        previous = candidate;
+        next_phys = candidate->next_phys;
+    }
+
+    if (previous != NULL) {
+        uint64_t previous_bytes;
+        uint64_t previous_end;
+        if (!extent_size_bytes(previous, &previous_bytes) ||
+            !add_u64(previous_phys, previous_bytes, &previous_end)) {
+            return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+        }
+        if (previous_end > physical_address) return DUCKOS_FRAME_ALLOCATOR_ALREADY_FREE;
+    }
+    if (next_phys != 0u) {
+        next = extent_at(allocator, next_phys);
+        if (next == NULL) return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+        if (end > next_phys) return DUCKOS_FRAME_ALLOCATOR_ALREADY_FREE;
+    }
+
+    if (page_count > allocator->allocated_pages ||
+        page_count > allocator->total_pages - allocator->free_pages) {
+        return DUCKOS_FRAME_ALLOCATOR_COUNTER_ERROR;
+    }
+
+    /*
+     * Only an exact allocation returned by this allocator may be released.
+     * Check free extents first so a repeated release keeps ALREADY_FREE.
+     */
+    uint32_t allocation_index = allocator->allocation_count;
+    for (uint32_t index = 0u; index < allocator->allocation_count; ++index) {
+        if (allocator->allocations[index].base == physical_address &&
+            allocator->allocations[index].end == end) {
+            allocation_index = index;
+            break;
+        }
+    }
+    if (allocation_index == allocator->allocation_count) {
+        return DUCKOS_FRAME_ALLOCATOR_INVALID_RELEASE;
+    }
+
+    merged_base = physical_address;
+    if (previous != NULL) {
+        uint64_t previous_bytes;
+        uint64_t previous_end;
+        if (!extent_size_bytes(previous, &previous_bytes) ||
+            !add_u64(previous_phys, previous_bytes, &previous_end)) {
+            return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+        }
+        if (previous_end == physical_address) {
+            if (previous->page_count > UINT64_MAX - page_count) {
+                return DUCKOS_FRAME_ALLOCATOR_COUNTER_ERROR;
+            }
+            previous->page_count += page_count;
+            merged_base = previous_phys;
+        } else {
+            write_extent(allocator, physical_address, page_count, next_phys);
+            previous->next_phys = physical_address;
+        }
+    } else {
+        write_extent(allocator, physical_address, page_count, next_phys);
+        allocator->free_head_phys = physical_address;
+    }
+
+    duckos_frame_extent *merged = extent_at(allocator, merged_base);
+    if (merged == NULL) return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+    if (next != NULL) {
+        uint64_t merged_bytes;
+        uint64_t merged_end;
+        if (!extent_size_bytes(merged, &merged_bytes) ||
+            !add_u64(merged_base, merged_bytes, &merged_end)) {
+            return DUCKOS_FRAME_ALLOCATOR_ADDRESS_ERROR;
+        }
+        if (merged_end == next_phys) {
+            if (merged->page_count > UINT64_MAX - next->page_count) {
+                return DUCKOS_FRAME_ALLOCATOR_COUNTER_ERROR;
+            }
+            merged->page_count += next->page_count;
+            merged->next_phys = next->next_phys;
+        }
+    }
+
+    allocator->free_pages += page_count;
+    allocator->allocated_pages -= page_count;
+
+    --allocator->allocation_count;
+    if (allocation_index != allocator->allocation_count) {
+        allocator->allocations[allocation_index] =
+            allocator->allocations[allocator->allocation_count];
+    }
+    allocator->allocations[allocator->allocation_count].base = 0u;
+    allocator->allocations[allocator->allocation_count].end = 0u;
     return DUCKOS_FRAME_ALLOCATOR_OK;
 }
