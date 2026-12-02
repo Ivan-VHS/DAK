@@ -61,7 +61,19 @@ OS reduced-motion preferences override decorative movement. Disable nonessential
 
 ## Integration contract
 
-`mora/theme.json` is the canonical token source. Native adapters may expose toolkit-specific names but must preserve semantic roles and contrast. The shell may read local theme assets; it must not fetch CSS or theme data from a remote server at runtime.
+`mora/theme.json` is the portable token source. Native adapters may expose toolkit-specific aliases, but must preserve the same semantic values and contrast. Applications must not fetch CSS or theme data from a network at runtime.
 
-Mora remains a browser desktop shell, not a native process launcher. Native application capabilities and security boundaries remain owned by their respective projects; a permissioned launcher/IPC layer must be implemented and verified separately.
+## Unified web and native catalogue
 
+The home screen contains three runtime groups in one navigation hierarchy: seven first-party browser workspaces, six Mora system tools and four native project tools. They share card proportions, title/subtitle hierarchy, focus, spacing, accent handling and status semantics.
+
+- Browser workspaces open in Mora-managed windows using the local web-module runtime. Their local browser data and permission boundaries remain intact.
+- Native project entries show a readiness state from the local launcher. An unavailable build is disabled and must never look like a running app.
+- Opening a native project shows its details in a Mora window; launching it creates a separate native OS process/window. Do not place a native process inside an iframe or describe a browser modal as its native window.
+- Native availability, process-running state and launch errors must have explicit text labels. A color or icon alone is insufficient.
+
+## Runtime theme hand-off
+
+The browser shell and embedded web workspaces use the same semantic tokens. Theme changes are propagated to same-origin web modules. The local native launcher passes MORA_THEME_MODE=dark or light to newly started processes; the application applies that preference before its first themed widgets are created. Already-running native processes are not remotely repainted.
+
+Native tools retain specialist visualizations and status colors where their product meaning depends on them. Shared Mora styling governs common surfaces and controls, not domain-specific telemetry or safety indicators.

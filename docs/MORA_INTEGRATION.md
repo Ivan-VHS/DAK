@@ -93,27 +93,21 @@ A native launcher must discover manifests only in trusted installation roots, va
 
 Never promote a feature to native/verified status because its UI panel exists.
 
+## Native project applications in the Mora desktop
 
-## Mora Amber, Newsroom and Horizon
+The canonical desktop catalogue also exposes four specialist project applications as native tools: Reaper Studio, OPlague, VentuSample and Pytyliki. These are launched from the local Mora host through fixed application IDs and reviewed entry points. They open as separate OS-managed processes; the browser shell does not host native windows in iframes or claim that their process isolation is implemented.
 
-The unified shell loads `mora/amber.css` after the shared responsive layout. `mora/wallpaper.svg` carries the curtain-fold material; `mora/theme.json` defines matching dark and light semantic palettes. The service worker was versioned and precaches both Amber assets. A theme switch remains available in the status bar and retains the user's light/dark choice.
+| Project | Role in the desktop | Runtime boundary |
+|---|---|---|
+| Reaper Studio | Language and developer workstation | Existing Python/Tk desktop entry point; user-space execution |
+| OPlague | Device and driver-package workbench | Existing Python/Tk entry point; read-only inspection |
+| VentuSample | Sample and DSP workstation | Existing Qt 6 desktop target; offline audio processing |
+| Pytyliki | Processor-systems workstation | Existing Windows GUI target; bounded, local diagnostics |
 
-The launcher now includes **Вечерний курьер** and **Horizon** as the fourteenth and fifteenth built-in entries. Newsroom reads only the local API at `http://127.0.0.1:8765/api/news`; refresh uses its explicit `POST /api/news/refresh` route. It renders feed content via `textContent`, accepts only publisher URLs using HTTPS and the built-in host allow-list, and never renders remote HTML. The Python backend restricts serving to loopback addresses, bounds feed sizes and refresh rates, and keeps cached results when refresh fails.
+The local launcher only accepts the four registered IDs. It resolves the process target in host code; it never executes a browser-supplied command or a manifest-provided shell string. Availability is reported from the actual local checkout and built target.
 
-Horizon is a status board, not a claim of native completion. It labels the native boot track, Reaper contracts, Windows runtime, services, application isolation, updates, provenance, AI/NPU and multimodal input according to their present maturity.
+The 1,000-program adoption catalogue assigns ownership across the four specialist projects. It is an architecture/ownership contract, not a claim that 1,000 upstream programs are installed or that all catalogue capabilities are complete. See [PROGRAM_CATALOGUE_INTEGRATION.md](PROGRAM_CATALOGUE_INTEGRATION.md) and [the versioned ownership manifest](../manifests/ivan-vhs-program-adoption.v1.json).
 
-## User-space services and compatibility runtime
+### One theme across web and native content
 
-The existing seven Python services are retained as host user-space prototypes. They are not kernel modules and do not yet have authenticated IPC to the compositor or kernel. The separate Newsroom service is exposed through the loopback API.
-
-The C++20 compatibility CLI lives under `native/compat`. It parses PE32/PE32+ as data, creates per-application Wine prefixes and starts Wine using an argv vector, not a shell command string. Install Wine and graphics translation dependencies separately on a POSIX host. A Wine prefix does not restrict filesystem/network access; kernel-mode anti-cheat and a complete DirectX/Proton stack are not claimed.
-
-The main repository also contains Reaper source contracts for memory, scheduling, IPC, security, storage and driver orchestration, plus Python build-manifest/image-layout/driver-module validators. Those contracts and validators are not a running kernel or an installer.
-
-## Maturity boundary
-
-- **Implemented:** the Mora browser shell, Newsroom loopback backend and tested host-side service utilities within their stated scope.
-- **Partial:** the early Limine kernel bring-up, native graphics preview, package staging, Bubblewrap wrapper, Wine compatibility runner and the Reaper contract layer.
-- **Planned:** a complete scheduler/process ABI/VFS/driver stack, native capability enforcement, signed A/B OS updates, signer/C2PA verification, local LLM/NPU runtime, voice/XR input and hardware resource scheduling.
-
-The test ISO remains a boot test image, not an installer. The app shell does not make host-side permissions or kernel capabilities enforceable.
+The web shell and embedded browser modules share the current Mora theme and window system. Before a native process starts, the host passes MORA_THEME_MODE=dark or light; the native adapter applies that preference before constructing its widgets. Existing native windows keep their current appearance until restarted. Specialist telemetry, warning semantics and product indicators retain their meaning instead of being recoloured indiscriminately.

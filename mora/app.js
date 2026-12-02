@@ -13,20 +13,54 @@ import {
 } from "./core.js";
 
 const appDefinitions = {
-  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#BDA27D", glyph: "∿" },
-  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#AF806B", glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#D58B3D", glyph: "₴" },
-  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#A78A8A", glyph: "ϟ" },
-  po: { name: "Po", subtitle: "Компас", color: "#AAA18A", glyph: "⌖" },
-  illidia: { name: "Illidia", subtitle: "Игры", color: "#82916F", glyph: "⌘" },
-  unify: { name: "Unify", subtitle: "Устройства", color: "#7C9387", glyph: "∞" },
-  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#C19A6A", glyph: "✦" },
-  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#829078", glyph: "◇" },
-  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#A97866", glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "PE и ELF инспектор", color: "#948F7D", glyph: "⇄" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: "#A08B98", glyph: "⌘" },
-  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#8A8A76", glyph: "⌁" }
+  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#78c9d1", glyph: "∿" },
+  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#f17b79", glyph: "◒" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#e9bb72", glyph: "₴" },
+  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#e9a0cf", glyph: "ϟ" },
+  po: { name: "Po", subtitle: "Компас", color: "#a8b6ee", glyph: "⌖" },
+  illidia: { name: "Illidia", subtitle: "Игры", color: "#9dce9b", glyph: "⌘" },
+  unify: { name: "Unify", subtitle: "Устройства", color: "#9bd8c5", glyph: "∞" },
+  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#f2c58d", glyph: "✦" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#92d7c5", glyph: "◇" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#efad9a", glyph: "↶" },
+  runtime: { name: "Bridge", subtitle: "PE и ELF инспектор", color: "#aebcf0", glyph: "⇄" },
+  workspace: { name: "Control", subtitle: "Среда и питание", color: "#e9a4cd", glyph: "⌘" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#d7c2f0", glyph: "⌁" },
+  "native-reaper": { name: "Reaper Studio", subtitle: "Native · язык и IDE", color: "#a78bfa", glyph: "R" },
+  "native-oplague": { name: "OPlague", subtitle: "Native · устройства и драйверы", color: "#ff8eac", glyph: "O" },
+  "native-ventusample": { name: "VentuSample", subtitle: "Native · аудио и DSP", color: "#c1aeff", glyph: "V" },
+  "native-pytyliki": { name: "Pytyliki", subtitle: "Native · процессорные системы", color: "#38d4b7", glyph: "P" }
 };
+
+const webAppIds = new Set(["cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify"]);
+const nativeApps = {
+  reaper: {
+    appId: "native-reaper",
+    name: "Reaper Studio",
+    repository: "https://github.com/Ivan-VHS/Reaper",
+    description: "Язык Reaper/MOST, Studio IDE, проверка и запуск программ, отладчик и LSP/DAP."
+  },
+  oplague: {
+    appId: "native-oplague",
+    name: "OPlague",
+    repository: "https://github.com/Ivan-VHS/OPlague",
+    description: "Локальная read-only инвентаризация устройств и инспекция INF, ZIP и PE/COFF."
+  },
+  ventusample: {
+    appId: "native-ventusample",
+    name: "VentuSample",
+    repository: "https://github.com/Ivan-VHS/VentuSample",
+    description: "Нативная C++20/Qt 6 рабочая станция для генерации сэмплов и офлайн-DSP."
+  },
+  pytyliki: {
+    appId: "native-pytyliki",
+    name: "Pytyliki",
+    repository: "https://github.com/Ivan-VHS/Pytyliki",
+    description: "Рабочая станция процессорных систем с C11-ядром и Windows GUI."
+  }
+};
+const nativeAvailability = new Map();
+let nativeBridgeOnline = false;
 
 const windowLayer = document.getElementById("window-layer");
 const activeAppLabel = document.getElementById("active-app");
@@ -53,12 +87,28 @@ function applyPreferences() {
     themeButton.setAttribute("aria-label", "Текущая тема: " + labels[currentTheme] + ". Нажмите, чтобы переключить.");
     themeButton.title = "Тема: " + labels[currentTheme];
   }
+  syncEmbeddedWebThemes();
 }
 
 function persistPreferences() {
   preferences = normalizePreferences(preferences);
   savePreferences(preferences);
   applyPreferences();
+  syncNativeThemePreference();
+}
+
+async function syncNativeThemePreference() {
+  try {
+    const response = await fetch("/api/theme", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ theme: preferences.appearance.theme })
+    });
+    if (!response.ok) return false;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function capabilityRow(id, title, description) {
@@ -169,119 +219,136 @@ function updateWorkspacePanel() {
   });
 }
 
+function nativeAvailabilityMessage(nativeId) {
+  const state = nativeAvailability.get(nativeId);
+  if (!nativeBridgeOnline) return "Локальный узел Mora не подключён. Запустите python mora_host.py.";
+  if (!state) return "Проверяется состояние приложения…";
+  if (state.running) return "Приложение уже запущено в отдельном нативном окне.";
+  if (state.available) return "Сборка обнаружена. Приложение готово к запуску.";
+  return state.status_message || "Репозиторий или исполняемая сборка не найдены.";
+}
 
-const NEWS_API = "http://127.0.0.1:8765/api/news";
-const NEWS_HOSTS = new Set(["bbci.co.uk", "bbc.com", "bbc.co.uk", "kyivindependent.com"]);
+function nativePanelMarkup(nativeId) {
+  const app = nativeApps[nativeId];
+  const state = nativeAvailability.get(nativeId);
+  const launchLabel = state?.running ? "Уже запущено" :
+    state?.available ? "Запустить нативное приложение" : "Проверка готовности…";
+  const disabled = !nativeBridgeOnline || !state?.available || state.running;
+  return '<p class="window-kicker">NATIVE WORKSPACE · ОТДЕЛЬНЫЙ ПРОЦЕСС</p>' +
+    '<h2 class="window-heading">' + app.name + '</h2>' +
+    '<p class="window-copy">' + app.description + '</p>' +
+    '<div class="native-runtime-card"><span class="notice-dot"></span>' +
+    '<span data-native-detail-status="' + nativeId + '">' + nativeAvailabilityMessage(nativeId) + '</span></div>' +
+    '<div class="native-panel-actions">' +
+    '<button class="action-button native-launch-button" data-action="launch-native" data-native-id="' + nativeId + '"' +
+    (disabled ? ' disabled' : '') + '>' + launchLabel + '</button>' +
+    '<a href="' + app.repository + '" target="_blank" rel="noopener noreferrer">Репозиторий ↗</a>' +
+    '</div>' +
+    '<p class="window-copy">Mora передаёт запрос локальному launcher с фиксированной точкой входа. Команды из браузера и манифестов не исполняются. Нативное приложение открывается в отдельном окне операционной системы.</p>';
+}
 
-async function loadNewsroom(appWindow, refresh = false) {
-  const status = appWindow.querySelector("[data-news-status]");
-  const list = appWindow.querySelector("[data-news-list]");
-  if (!status || !list) return;
-
-  status.textContent = refresh ? "Обновляю источники…" : "Подключаю локальную службу новостей…";
-  list.replaceChildren();
-
+async function refreshNativeApps() {
   try {
-    if (refresh) {
-      const refreshed = await fetch(NEWS_API + "/refresh", {
-        method: "POST",
-        headers: { "Accept": "application/json" },
-        cache: "no-store"
-      });
-      if (!refreshed.ok) throw new Error("Служба отклонила обновление");
-    }
-
-    const response = await fetch(NEWS_API + "?limit=12", {
-      headers: { "Accept": "application/json" },
-      cache: "no-store"
-    });
-    if (!response.ok) throw new Error("Служба новостей ответила с ошибкой");
-
+    const response = await fetch("/api/apps", { cache: "no-store" });
+    if (!response.ok) throw new Error("Локальный узел не ответил.");
     const payload = await response.json();
-    if (!Array.isArray(payload.items)) throw new Error("Неверный формат новостной ленты");
-
-    for (const item of payload.items) {
-      if (!item || typeof item.title !== "string") continue;
-      const card = document.createElement("article");
-      card.className = "news-card";
-
-      const heading = document.createElement("h3");
-      heading.textContent = item.title;
-      card.appendChild(heading);
-
-      if (typeof item.summary === "string" && item.summary) {
-        const summary = document.createElement("p");
-        summary.textContent = item.summary;
-        card.appendChild(summary);
-      }
-
-      const meta = document.createElement("div");
-      meta.className = "news-meta";
-      const source = document.createElement("span");
-      source.textContent = [item.source, item.category, item.published_at].filter(Boolean).join(" · ");
-      meta.appendChild(source);
-
-      try {
-        const url = new URL(item.url);
-        const trusted = url.protocol === "https:" &&
-          Array.from(NEWS_HOSTS).some(host => url.hostname === host || url.hostname.endsWith("." + host));
-        if (trusted) {
-          const link = document.createElement("a");
-          link.href = url.href;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "Читать у издателя ↗";
-          meta.appendChild(link);
-        }
-      } catch {
-        // Invalid publisher URLs are left as plain text, never made clickable.
-      }
-
-      card.appendChild(meta);
-      list.appendChild(card);
+    nativeBridgeOnline = true;
+    nativeAvailability.clear();
+    for (const app of payload.apps || []) {
+      nativeAvailability.set(app.id, app);
     }
-
-    status.textContent = payload.items.length
-      ? "Материалов: " + payload.total + " · обновлено " + (payload.updated_at || "недавно")
-      : "Лента пока пуста. Нажмите «Обновить», чтобы запросить источники.";
   } catch {
-    status.textContent = "Локальная служба новостей недоступна. Запустите её командой из README или docs/NEWSROOM.md.";
+    nativeBridgeOnline = false;
+    nativeAvailability.clear();
+  }
+
+  document.querySelectorAll("[data-native-status]").forEach((element) => {
+    const state = nativeAvailability.get(element.dataset.nativeStatus);
+    element.textContent = nativeAvailabilityMessage(element.dataset.nativeStatus);
+    element.classList.toggle("native-ready", Boolean(state?.available));
+  });
+
+  document.querySelectorAll("[data-native-detail-status]").forEach((element) => {
+    element.textContent = nativeAvailabilityMessage(element.dataset.nativeDetailStatus);
+  });
+
+  document.querySelectorAll('[data-action="launch-native"]').forEach((button) => {
+    const state = nativeAvailability.get(button.dataset.nativeId);
+    button.disabled = !nativeBridgeOnline || !state?.available || Boolean(state.running);
+    button.textContent = state?.running ? "Уже запущено" :
+      state?.available ? "Запустить нативное приложение" :
+      nativeBridgeOnline ? "Сборка недоступна" : "Локальный launcher offline";
+  });
+
+  const counter = document.getElementById("native-tools-count");
+  if (counter) {
+    const total = Object.keys(nativeApps).length;
+    const ready = Array.from(nativeAvailability.values()).filter((app) => app.available).length;
+    counter.textContent = nativeBridgeOnline ? ready + " из " + total + " готовы" : "launcher offline";
   }
 }
 
-const horizonFeatures = [
-  ["Нативная загрузка", "Частично", "Limine и ранний x86-64 kernel bring-up; планировщик, VFS и процессная модель ещё впереди"],
-  ["Mora Desktop", "Работает", "Единая оболочка, окна, dock, локальные настройки и управление рабочим пространством"],
-  ["Core Services", "Работает", "Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia и Unify как пользовательские службы"],
-  ["Newsroom", "Работает", "RSS/Atom backend с ограниченным списком HTTPS-источников и локальным API"],
-  ["Windows compatibility", "Частично", "PE-инспектор и Wine-backed os-run; DirectX/Proton и античит не обещаны"],
-  ["Безопасность приложений", "Частично", "Bubblewrap host wrapper и deny-by-default настройки Mora; kernel sandbox ещё не готов"],
-  ["Разрешения", "Частично", "Профиль Sentinel хранит предпочтения, но пока не ограничивает нативные процессы"],
-  ["Пакеты", "Частично", "Локальная проверка хеша и безопасная staging-установка; подписи и системный updater впереди"],
-  ["Восстановление", "Частично", "Снимки пользовательской сессии и настроек; A/B rollback системы не реализован"],
-  ["Проверка происхождения", "Частично", "SHA-256 работает локально; доверенные подписи и C2PA ещё не подключены"],
-  ["AI и NPU", "План", "Mora использует локальные правила с подтверждением; локальная модель и NPU runtime не подключены"],
-  ["Планировщик ресурсов", "План", "Профили Mora пока меняют оболочку, а не CPU/GPU/NPU scheduler ядра"],
-  ["Голос и пространственный ввод", "План", "Есть клавиатура, мышь и touch; voice/gesture/XR сервисы не реализованы"],
-  ["Доступность", "Частично", "Есть reduced motion и контрастные палитры сервиса Gloverty; единый native provider впереди"],
-  ["Федерация приложений", "Частично", "Pytyliki, Reaper, OPlague и VentuSample подключаются отдельно с сохранением их лицензий"],
-  ["Reaper-native contracts", "Частично", "Контракты памяти, IPC, планирования, доверия и драйверов существуют как исходные спецификации, а не как загружаемое ядро"],
-  ["Build manifest tooling", "Работает", "Python CLI проверяет системные манифесты, размещение образа и зависимости модулей; установщик ОС ещё не реализован"]
-];
+async function launchNativeApp(nativeId, button) {
+  const state = nativeAvailability.get(nativeId);
+  const app = nativeApps[nativeId];
+  if (!app) return;
+  if (!nativeBridgeOnline || !state?.available) {
+    showToast(nativeAvailabilityMessage(nativeId));
+    return;
+  }
 
-function horizonMarkup() {
-  const rows = horizonFeatures.map(([name, state, detail]) =>
-    '<article class="feature-row"><div class="feature-row-top"><strong>' + name +
-    '</strong><span class="feature-state">' + state + '</span></div><p>' + detail + '</p></article>'
-  ).join("");
-  return '<p class="window-kicker">DUCKOS · SYSTEM MAP</p>' +
-    '<h2 class="window-heading">Что уже работает и что ещё строится</h2>' +
-    '<p class="window-copy">Сводка отражает код и пользовательские службы в этом репозитории. «Частично» означает реальный ограниченный компонент, а не готовую функцию всей ОС.</p>' +
-    '<div class="feature-list">' + rows + '</div>';
+  button.disabled = true;
+  button.textContent = "Запуск…";
+  try {
+    await syncNativeThemePreference();
+    const response = await fetch("/api/launch/" + encodeURIComponent(nativeId), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Не удалось запустить приложение.");
+    showToast(result.message || app.name + " запускается в отдельном окне.");
+    await refreshNativeApps();
+  } catch (error) {
+    const status = windowLayer.querySelector(
+      '[data-window="' + app.appId + '"] [data-native-detail-status]'
+    );
+    if (status) status.textContent = error.message;
+    button.disabled = false;
+    button.textContent = "Повторить запуск";
+    showToast(error.message || "Ошибка запуска нативного приложения.");
+  }
+}
+
+function embeddedWebPanel(appId) {
+  const src = "../prototype/mora-home.html?app=" + encodeURIComponent(appId) +
+    "&embed=1&theme=" + encodeURIComponent(preferences.appearance.theme);
+  return '<iframe class="embedded-web-app" title="' + appDefinitions[appId].name +
+    ' — веб-приложение Mora" src="' + src +
+    '" loading="eager" allow="microphone; camera; display-capture; clipboard-read; clipboard-write" referrerpolicy="same-origin"></iframe>';
+}
+
+function syncEmbeddedWebThemes() {
+  windowLayer.querySelectorAll(".embedded-web-app").forEach((frame) => {
+    frame.contentWindow?.postMessage({
+      type: "mora:theme",
+      theme: preferences.appearance.theme
+    }, location.origin);
+  });
 }
 
 function panelMarkup(appId) {
+  if (webAppIds.has(appId)) return embeddedWebPanel(appId);
   switch (appId) {
+    case "native-reaper":
+      return nativePanelMarkup("reaper");
+    case "native-oplague":
+      return nativePanelMarkup("oplague");
+    case "native-ventusample":
+      return nativePanelMarkup("ventusample");
+    case "native-pytyliki":
+      return nativePanelMarkup("pytyliki");
     case "cockos":
       return '<p class="window-kicker">АУДИОЦЕНТР · ДЕМО</p>' +
         '<h2 class="window-heading">Звук под контролем</h2>' +
@@ -448,7 +515,15 @@ function openApp(appId) {
     '<header class="window-titlebar"><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
-  if (appId === "newsroom") void loadNewsroom(appWindow);
+  const embeddedFrame = appWindow.querySelector(".embedded-web-app");
+  if (embeddedFrame) {
+    embeddedFrame.addEventListener("load", () => {
+      embeddedFrame.contentWindow?.postMessage({
+        type: "mora:theme",
+        theme: preferences.appearance.theme
+      }, location.origin);
+    });
+  }
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
@@ -459,6 +534,13 @@ function openApp(appId) {
   appWindow.querySelector(".window-close").focus();
   showToast(definition.name + " открыто");
 }
+
+window.addEventListener("message", (event) => {
+  if (event.origin !== location.origin || event.data?.type !== "mora:close-app") return;
+  const frame = Array.from(windowLayer.querySelectorAll(".embedded-web-app"))
+    .find((item) => item.contentWindow === event.source);
+  if (frame) closeWindow(frame.closest(".app-window"));
+});
 
 function closeWindow(appWindow) {
   if (!appWindow) return;
@@ -519,6 +601,12 @@ document.addEventListener("click", (event) => {
   const refreshNews = event.target.closest('[data-action="refresh-news"]');
   if (refreshNews) {
     void loadNewsroom(refreshNews.closest(".app-window"), true);
+    return;
+  }
+
+  const nativeLaunchButton = event.target.closest('[data-action="launch-native"]');
+  if (nativeLaunchButton) {
+    launchNativeApp(nativeLaunchButton.dataset.nativeId, nativeLaunchButton);
     return;
   }
 
@@ -762,6 +850,12 @@ applyPreferences();
 updateClock();
 window.setInterval(updateClock, 1000);
 updateActiveApp();
+syncNativeThemePreference();
+refreshNativeApps();
+window.addEventListener("focus", refreshNativeApps);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshNativeApps();
+});
 
 if ("serviceWorker" in navigator &&
     (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {

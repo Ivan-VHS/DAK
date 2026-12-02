@@ -1,124 +1,72 @@
-# DuckOS
+# DuckOS · Mora desktop
 
-DuckOS is the operating-system project. **Mora** is its unified desktop environment: the home screen, application launcher, dock, window workspace and system control surface use one visual language and interaction model.
+DuckOS is the operating-system project. **Mora** is its unified desktop: one home screen, one application catalogue, one visual language and one window workspace for browser content, system tools and native project applications.
 
-## Product direction
+## One desktop, three content types
 
-The default application suite contains seven first-party apps: Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify. Their roles, data boundaries and proposed integrations remain defined by the [preinstalled application specification](docs/PREINSTALLED_APPLICATIONS.md) and the [versioned application catalog](catalogs/preinstalled-applications.v1.json). A product specification is not evidence that an app ships in a bootable image.
+The canonical shell is [mora/index.html](mora/index.html), styled by [mora/styles.css](mora/styles.css) and powered by [mora/app.js](mora/app.js). Its catalogue contains 17 entries:
 
-## Mora desktop
+**Seven first-party web workspaces** — Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify. They open inside Mora windows using the maintained local browser module runtime in [prototype/mora-home.html](prototype/mora-home.html). They use browser-local data and supported browser APIs. Microphone, camera, screen-capture and clipboard access remain subject to browser permissions. These modules are not native OS services.
 
-**Start here:** [Mora desktop shell](mora/index.html).
+**Six Mora system tools** — Mora AI, Sentinel, Restore, Bridge, Control and Proof. They provide the current browser-shell functions: allowlisted intent planning with explicit approval, local permission preferences, shell-settings recovery, PE/ELF header inspection, workspace preferences and SHA-256 hashing. They do not claim to be kernel services, a native capability broker, atomic OS updater or executable loader.
 
-Mora Amber is the default visual profile: walnut surfaces, amber-sand highlights, muted olive glass and a controlled vertical fold rhythm around a deep radial centre. Dark and Light remain available alternatives. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies shared semantic tokens; the shell adds an installable web manifest, persistent Amber/Dark/Light theme and a scoped offline cache. It brings the seven application identities and six system tools into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
+**Four native project applications** — Reaper Studio, OPlague, VentuSample and Pytyliki. They appear in the same catalogue and open a Mora details window with build readiness and a launch action. Mora starts them as separate OS-managed processes using fixed entry points. Native windows are not embedded in browser iframes.
 
-The system tools are:
+## The 1,000-program ecosystem contract
 
-- **Mora AI:** allowlisted local intent planning, readable action preview and explicit approval. No free-form shell execution or connected LLM is claimed.
-- **Sentinel:** deny-by-default capability preferences for microphone, camera, location, files, network and clipboard. A native capability broker is still needed for process enforcement.
-- **Restore:** versioned backup and restore of Mora preferences, with an A/B update workflow preview. This is not an OS-image updater or boot rollback.
-- **Bridge:** local PE/ELF header inspection plus a documented native `os-run` route. The C++ tool can launch Windows programs through a separately installed Wine runtime on a POSIX host; the browser panel itself never executes files.
-- **Control:** persistent shell preferences for focus, reduced motion and a selectable resource profile. These do not change kernel scheduling or hardware power.
-- **Proof:** local SHA-256 calculation. It does not verify C2PA manifests or signer identity.
+The 1,000-entry catalogue is an **ownership and integration plan**, not a request to bundle 1,000 applications or copy their source code. The four specialist repositories own their domains:
 
-The **Вечерний курьер** panel reads the local RSS/Atom service at `127.0.0.1:8765`; it displays publisher-attributed headlines, and opens full stories on publisher sites. **Horizon** shows an implementation-maturity map, distinguishing working user-space services from partial native bring-up and future capabilities. The previous one-file [Mora seven-app prototype](prototype/mora-home.html) is retained as a reference implementation.
+| Repository | Assigned entries | Responsibility |
+|---|---:|---|
+| Pytyliki | 200 | CPU/host inventory, bounded benchmarks and system evidence |
+| Reaper | 250 | Language/runtime, compiler, IDE and developer tooling |
+| OPlague | 200 | Device/driver inspection, package and provenance evidence |
+| VentuSample | 350 | DSP, audio analysis, sampling, synthesis and offline rendering |
+| DuckOS | 0 catalogue IDs | OS integration, IPC, system services and packaging |
 
-## Visual system and offline support
+The versioned ownership allocation is in [manifests/ivan-vhs-program-adoption.v1.json](manifests/ivan-vhs-program-adoption.v1.json). Its interfaces, safety rules and adoption order are described in [PROGRAM_CATALOGUE_INTEGRATION.md](docs/PROGRAM_CATALOGUE_INTEGRATION.md). These are integration contracts, not proof that every listed capability is implemented. Hardware inspection stays read-only, Reaper runs in user space, OPlague never installs inspected packages, and VentuSample remains an offline DSP owner unless a separately reviewed audio service exists.
 
-The portable palette and geometry tokens are maintained in [mora/theme.json](mora/theme.json). The service worker is scoped to the Mora directory, caches only Mora shell assets and removes only older caches named with the `mora-shell-` prefix.
+## Start the combined workspace
 
-## Run and validate
+From the DuckOS repository root:
 
-Open **mora/index.html** in a modern browser. The shell has no external runtime dependencies. A secure browser context may be needed for Web Crypto file hashing.
+    python mora_host.py
 
-Run the JavaScript contract tests with Node.js 18 or newer:
+The local host listens only on 127.0.0.1:43860 and opens the canonical desktop at http://127.0.0.1:43860/mora/. It serves the PWA assets, the seven embedded web modules and the local application-discovery/launch API.
 
-```sh
-npm test
-```
+For a browser-only preview without native launching:
 
-The existing Python validation remains available:
+    python -m http.server 8000
 
-```sh
-python -m pip install jsonschema
-python -m unittest discover -s tests -v
-python tools/validate_app_catalog.py
-```
+Open http://localhost:8000/mora/. The web modules and Mora system tools remain available, while native applications correctly report that the local launcher is not connected.
 
-| Project | Role | Desktop technology |
-| --- | --- | --- |
-| [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | Processor diagnostics and metrics | Win32 |
-| [Reaper](https://github.com/Ivan-VHS/Reaper) | Programming language and Studio IDE | Tk |
-| [OPlague](https://github.com/Ivan-VHS/OPlague) | Device/driver inspection and reversible gaming profiles | Tk |
-| [VentuSample](https://github.com/Ivan-VHS/VentuSample) | Procedural audio workstation | Qt |
-| DuckOS | OS and desktop shell | Mora web shell prototype |
+Python 3.10 or newer is required for the local launcher. Place the four application repositories beside DuckOS or configure their local paths in the user-level Mora workspace settings. Each project retains its own compiler, toolkit, platform and build requirements.
 
-Mora shows the real desktop captures published by the native projects and links to their repositories/releases. The **Mora Boost** workspace links to OPlague's gaming lab for hardware snapshots, reversible Windows power-plan sessions, measured frametime reports and validated local game profiles. Its capability schema is documented in [Gaming Performance Integration](docs/GAMING_PERFORMANCE_INTEGRATION.md); direct host control remains a native-service responsibility, not a browser permission. It does **not** claim to execute native binaries in a browser. A permissioned OS launcher/IPC bridge is a separate integration layer and is not part of this web shell.
+## Native launch readiness
 
-The 2026 OS design directions are tracked as service contracts in [Mora system policy](mora/system-policy.json) and in the [Mora integration guide](docs/MORA_INTEGRATION.md).
-
-| Area | Current Mora shell | Native DuckOS work still required |
+| Application | Existing entry point | Availability requirement |
 |---|---|---|
-| Intent UI and approvals | Limited allowlisted local actions with review | privileged action broker, audit and rollback |
-| Local models and AI-native scheduling | Not connected | local inference runtime, NPU discovery and kernel scheduler |
-| Immutable atomic updates | Local settings snapshot only | signed images, A/B slots, boot verification and recovery |
-| Sandboxing and zero trust | Preferences only | per-process isolation, capability checks and device broker |
-| Provenance | SHA-256 only | C2PA parsing, signer trust and signature validation |
-| Adaptive workspace | Responsive browser layout, reduced motion | native compositor, display migration and XR runtime |
-| Multimodal input | Keyboard, pointer and touch | speech, gesture and accessibility services |
-| Windows/DOS compatibility | PE, DOS, ELF and Mach-O header inspection; fifteen-system reference matrix | native process manager, PE/DOS loaders, Win32/NT, CPU translation, graphics/audio adapters, VM manager and launcher integration |
-| Declarative configuration | Versioned shell preference object | system-wide desired-state and package manager |
-| Energy awareness | UI profile preference | CPU/GPU/NPU scheduler, thermal policy and VRR |
+| Reaper Studio | reaper_desktop.py | Reaper checkout and Python/Tk desktop dependencies |
+| OPlague | oplague_app.py | OPlague checkout and Python/Tk desktop dependencies |
+| VentuSample | CMake target VentuSample | Built Qt 6 Widgets desktop target |
+| Pytyliki | pytyliki-gui.exe | Built Windows GUI target |
 
-No browser control is described as a native kernel, driver, sandbox, updater or hardware implementation. In particular, PE inspection is not Windows program execution, settings snapshots are not atomic OS rollback, and SHA-256 does not authenticate a file's author.
+A card is not marked ready merely because a repository is listed. Mora checks the local checkout and expected executable target. Unbuilt targets remain disabled with an explanatory status.
 
-## Documentation
+## Shared design and maturity
 
-Start with the [DuckOS documentation index](docs/README.md). The [unified documentation and semantics standard](docs/UNIFIED_DOCUMENTATION_STANDARD.md) defines terminology, maturity states, runtime claims and evidence requirements.
+The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DESIGN_SYSTEM.md) and [mora/theme.json](mora/theme.json). The PWA, embedded web modules and native adapters use the same dark/light palette, typography hierarchy, spacing, focus, motion and surface roles. The local host passes MORA_THEME_MODE=dark or light to newly started native processes. Existing native windows retain their current appearance until restarted.
 
-- [Preinstalled application suite](docs/PREINSTALLED_APPLICATIONS.md)
-- [Mora shell and native integration](docs/MORA_INTEGRATION.md)
-- [Mora Amber design system](docs/MORA_AMBER_DESIGN_SYSTEM.md)
-- [2026 feature and maturity matrix](docs/OS_2026_FEATURE_MATRIX.md)
-- [Windows compatibility runtime](docs/WINDOWS_COMPATIBILITY.md)
-- [Mora machine-readable system policy](mora/system-policy.json)
-- [Executable compatibility architecture](docs/EXECUTABLE_COMPATIBILITY.md)
-- [Fifteen-system compatibility catalog](catalogs/compatibility-targets.v1.json)
+The service worker is scoped to /mora/ and caches the current modular shell assets. The local /api/ endpoints are not used as cached availability or launch state.
 
-Implementation maturity, supported platforms and subsystem behavior must be stated from the current source, build configuration and tests. Architecture proposals and roadmap entries are not implementation evidence.
+Browser and native capability boundaries remain explicit. The presence of a card, specification or policy toggle does not establish that a kernel, driver, compositor, updater, sandbox or hardware service is implemented. Current maturity is described in [Mora integration](docs/MORA_INTEGRATION.md), [the detailed desktop integration guide](docs/MORA_DESKTOP.md) and the [system policy](mora/system-policy.json).
 
-## Attribution
+## Validate
 
-Project author/developer: **Ivan-VHS**. Preserve the authorship, contributions and license notices of existing contributors and dependencies.
+    npm test
+    python -m pip install jsonschema
+    python -m unittest discover -s tests -v
+    python tools/validate_app_catalog.py
+    python tools/validate_program_adoption.py
 
-## Integrated native and compatibility work
-
-The unified branch also consolidates the existing native platform and user-space service work:
-
-- Limine x86-64 boot bring-up, initramfs builder and validator, wlroots/EGL desktop preview, a local staged package store, driver ABI headers and a fail-closed Bubblewrap host wrapper.
-- Seven Python user-space services: Cockos (PipeWire routing), Kavun (window geometry), Ka-bon (shortcuts), Gloverty (palettes and contrast), Po (safe command registry), Illidia (session snapshots) and Unify (profiles/events).
-- Newsroom RSS/Atom service with a fixed HTTPS source list, cache, bounded loopback API and feed safety limits.
-- Windows compatibility utility under `native/compat`: PE32/PE32+ inspection, per-app Wine prefixes and argv-based `os-run` without shell interpolation.
-- Reaper kernel/flow/trust/device contracts and the `duckos` build-manifest, image-layout and driver-module validators remain available alongside the native C/C++ work.
-
-The browser Newsroom uses a fixed local endpoint. Start it from the repository root in another terminal:
-
-```sh
-PYTHONPATH=native/services python -m duckos_services news serve
-```
-
-For local desktop development use `python -m http.server 4173`, then open `http://127.0.0.1:4173/mora/`. The desktop remains usable without Newsroom; it reports when the local service is unavailable.
-
-Build and test the host Windows compatibility utility:
-
-```sh
-make -C native compat-test
-build/compat/os-run doctor
-build/compat/os-run inspect ./application.exe
-build/compat/os-run prefix create app --arch win64 --profile modern
-build/compat/os-run run ./application.exe --prefix app --profile modern
-```
-
-Wine is an external host dependency; DXVK/VKD3D are not bundled. A Wine prefix is not a security sandbox, and kernel-mode anti-cheat is unsupported.
-
-The native kernel is still an early boot foundation rather than a daily-driver OS: scheduler, process ABI, syscall layer, VFS, complete driver model and native GPU stack remain to be implemented. User-space service prototypes are not kernel modules. Signed A/B OS updates, kernel-enforced capabilities, C2PA signer verification, local model/NPU runtime, voice/XR input and hardware resource scheduling remain planned. The [2026 feature matrix](docs/OS_2026_FEATURE_MATRIX.md) and Horizon panel label these boundaries explicitly.
+Maintained by Ivan-VHS. Preserve the authorship, contributions and license notices of existing contributors and dependencies.
