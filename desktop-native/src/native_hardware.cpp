@@ -38,7 +38,12 @@
 #include <onnxruntime_cxx_api.h>
 #endif
 #ifdef DAK_HAS_ONNXRUNTIME_DML
-#include <onnxruntime/core/providers/dml/dml_provider_factory.h>
+// The DirectML NuGet package ships the native provider runtime, not its C++
+// provider header. Resolve its documented provider API through OrtApi instead.
+struct DakOrtDmlApiV1 {
+    OrtStatus*(ORT_API_CALL *SessionOptionsAppendExecutionProvider_DML)(
+        OrtSessionOptions*, int);
+};
 #endif
 
 namespace dak::hardware {
@@ -1537,7 +1542,22 @@ InferenceResult run_onnx_model(const std::filesystem::path& model_path,
         options.DisableMemPattern();
 #ifdef DAK_HAS_ONNXRUNTIME_DML
         if (execution_provider == "directml") {
-            OrtStatus* status = OrtSessionOptionsAppendExecutionProvider_DML(options, 0);
+            const void* provider_api = nullptr;
+            OrtStatus* status = Ort::GetApi().GetExecutionProviderApi(
+                "DML", ORT_API_VERSION, &provider_api);
+            if (status != nullptr) {
+                result.error = Ort::GetApi().GetErrorMessage(status);
+                Ort::GetApi().ReleaseStatus(status);
+                return result;
+            }
+            const auto* dml_api =
+                static_cast<const DakOrtDmlApiV1*>(provider_api);
+            if (dml_api == nullptr ||
+                dml_api->SessionOptionsAppendExecutionProvider_DML == nullptr) {
+                result.error = "The linked ONNX Runtime does not expose its DirectML provider API.";
+                return result;
+            }
+            status = dml_api->SessionOptionsAppendExecutionProvider_DML(options, 0);
             if (status != nullptr) {
                 result.error = Ort::GetApi().GetErrorMessage(status);
                 Ort::GetApi().ReleaseStatus(status);
