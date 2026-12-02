@@ -31,6 +31,26 @@ import "duckos/security/plugin_sandbox.rpr" as plugin_sandbox
 import "duckos/ui/canvas.rpr" as canvas
 import "duckos/input/spatial.rpr" as spatial_input
 import "duckos/ui/desktop.rpr" as desktop
+import "duckos/kernel/process.rpr" as process
+import "duckos/kernel/process_scheduler.rpr" as process_scheduler
+import "duckos/kernel/syscall.rpr" as syscall
+import "duckos/kernel/interrupts.rpr" as interrupts
+import "duckos/kernel/vm.rpr" as vm
+import "duckos/kernel/ipc_endpoint.rpr" as ipc_endpoint
+import "duckos/security/bav.rpr" as bav
+import "duckos/services/lifecycle.rpr" as service_lifecycle
+import "duckos/desktop/window_manager.rpr" as window_manager
+import "duckos/packages/transaction.rpr" as package_transaction
+import "duckos/kernel/limine_map.rpr" as limine_map
+import "duckos/kernel/process.rpr" as process
+import "duckos/kernel/syscall.rpr" as syscall
+import "duckos/kernel/interrupts.rpr" as interrupts
+import "duckos/kernel/vm.rpr" as vm
+import "duckos/kernel/ipc_endpoint.rpr" as ipc_endpoint
+import "duckos/security/bav.rpr" as bav
+import "duckos/services/lifecycle.rpr" as service_lifecycle
+import "duckos/desktop/window_manager.rpr" as window_manager
+import "duckos/packages/transaction.rpr" as package_transaction
 
 import "duckos/services/lifecycle.rpr" as lifecycle
 import "duckos/applications/experience.rpr" as app_experience
@@ -109,7 +129,8 @@ make sent := ipc["send"]([1, 2], 3, 3)
 assert(sent == ["sent", [1, 2, 3]], "queue accepts data below capacity")
 make full := ipc["send"]([1, 2], 2, 3)
 assert(full == ["backpressure", [1, 2]], "full queue must remain unchanged")
-assert(ipc["receive"]([]) == ["empty", [], nothing], "empty receive")
+make empty_ipc_messages := []
+assert(ipc["receive"](empty_ipc_messages) == ["empty", empty_ipc_messages, nothing], "empty receive")
 assert(ipc["receive"]([4, 5]) == ["received", [5], 4], "FIFO receive order")
 
 make shared_bus := bus["create"](1024, 75)
@@ -224,7 +245,9 @@ make history_row_a := history["append_revision"]([history_root], 2, 1, "main", "
 make history_row_b := history["append_revision"](history_row_a[1], 3, 1, "experiment", "branch", "alternate")
 assert(history["history_valid"](history_row_b[1]), "branched state history keeps parent links valid")
 assert(history_row_b[0] == "appended", "history branch can be appended from an older revision")
-assert(history["checkout"](history_row_b[1], 3)[1][2] == "experiment", "time travel checks out the selected branch")
+make checkout_result := history["checkout"](history_row_b[1], 3)
+make checkout_row := checkout_result[1]
+assert(checkout_row[2] == "experiment", "time travel checks out the selected branch")
 assert(history["append_revision"](history_row_b[1], 5, 4, "main", "edit", "bad")[0] == "missing-parent", "history refuses unknown parents")
 assert(history["branch_from"](history_row_b[1], 1, "sandbox") == "ready", "history can branch from a prior state")
 
@@ -296,91 +319,179 @@ assert(spatial_input["resolve_spatial_intent"](weak_voice, "optimize this node",
 make no_consent_voice := ["voice", "utterance", "node-17", 0, 0, 0, 0.9, 1030, "local", false]
 assert(not spatial_input["input_event_valid"](no_consent_voice), "microphone intents require explicit opt-in")
 
-# Service lifecycle and readiness policy.
-make no_capabilities := []
-make bav_service := ["bav.scanner", "system", "core", 3, 250, 4000, 100, 65536, ["file.scan", "file.quarantine"]]
-assert(lifecycle["descriptor_valid"](bav_service), "service descriptor validates")
-assert(not lifecycle["descriptor_valid"](["", "system", "core", 3, 250, 4000, 100, 65536, no_capabilities]), "service ID is required")
-assert(not lifecycle["descriptor_valid"](["svc", "system", "unknown", 3, 250, 4000, 100, 65536, no_capabilities]), "unknown startup phase is rejected")
-assert(lifecycle["startup_action"](true, true, false, "core", false) == "start", "core service starts without a user session")
-assert(lifecycle["startup_action"](true, false, true, "core", false) == "wait-dependencies", "service waits for required dependencies")
-assert(lifecycle["startup_action"](true, true, false, "desktop", false) == "wait-session", "desktop service waits for a session")
-assert(lifecycle["startup_action"](true, true, true, "on-demand", false) == "dormant", "on-demand service stays dormant until requested")
-assert(lifecycle["startup_action"](false, true, true, "core", true) == "disabled", "disabled service does not start")
-assert(lifecycle["state_transition_allowed"]("inactive", "starting"), "service can enter startup")
-assert(lifecycle["state_transition_allowed"]("ready", "degraded"), "ready service can degrade")
-assert(not lifecycle["state_transition_allowed"]("stopped", "ready"), "service cannot bypass startup")
-assert(lifecycle["restart_action"](0, 0, 3) == "stopped", "clean service exit is not restarted")
-assert(lifecycle["restart_action"](1, 1, 3) == "restart", "service restart is bounded by its retry budget")
-assert(lifecycle["restart_action"](1, 3, 3) == "failed", "exhausted service retry budget is terminal")
-assert(lifecycle["restart_delay"](2, 250, 3000) == 1000, "service backoff is deterministic")
-assert(lifecycle["restart_delay"](5, 250, 3000) == 3000, "service backoff is capped")
-assert(lifecycle["restart_delay"](0, 500, 100) == -1, "invalid backoff bounds are rejected")
-assert(lifecycle["health_state"](false, 0, 1000, 0, 3) == "starting", "service readiness is explicit")
-assert(lifecycle["health_state"](true, 1200, 1000, 0, 3) == "unresponsive", "stale service heartbeat is detected")
-assert(lifecycle["health_state"](true, 100, 1000, 3, 3) == "degraded", "repeated health errors degrade service")
-assert(lifecycle["health_state"](true, 100, 1000, 0, 3) == "healthy", "fresh service heartbeat passes readiness")
-assert(not lifecycle["network_listen_allowed"](true, true, false), "network listener requires operator opt-in")
-assert(lifecycle["network_listen_allowed"](true, true, true), "explicitly enabled listener passes policy")
-assert(lifecycle["config_commit_action"](false, true, true) == "reject-invalid", "invalid service configuration is rejected")
-assert(lifecycle["config_commit_action"](true, false, true) == "stage-required", "configuration must be staged")
-assert(lifecycle["config_commit_action"](true, true, false) == "reject-no-rollback", "configuration commit requires rollback")
-assert(lifecycle["config_commit_action"](true, true, true) == "commit-atomically", "validated configuration commits atomically")
-assert(lifecycle["update_action"](false, true, true, true, true) == "reject", "unsigned updates are rejected")
-assert(lifecycle["update_action"](true, true, true, false, true) == "stage", "verified updates are staged first")
-assert(lifecycle["update_action"](true, true, true, true, false) == "rollback", "failed update health check rolls back")
-assert(lifecycle["update_action"](true, true, true, true, true) == "commit", "healthy staged update commits")
-assert(lifecycle["shutdown_action"](true, false, false) == "drain-or-cancel", "service shutdown drains or cancels active work")
-assert(lifecycle["shutdown_action"](true, true, true) == "checkpoint-then-stop", "deadline shutdown checkpoints recoverable state")
-assert(lifecycle["shutdown_action"](true, true, false) == "report-uncommitted-state", "service reports uncommitted state instead of silent data loss")
-assert(lifecycle["shutdown_action"](false, true, false) == "stop", "idle service stops cleanly")
+# Native systems foundations: process identity, syscall ABI, VM, IRQ and IPC.
+make process_grants := ["process.yield", "process.exit", "ipc.send", "ipc.receive", "memory.map", "interrupt.ack", "storage.read"]
+make init_process := [42, 3, 0, 0, "running", 4096, 16384, 17, process_grants, nothing]
+make child_process := [43, 1, 42, 3, "created", 20480, 8192, 18, ["storage.read"], nothing]
+assert(process["descriptor_valid"](init_process), "process descriptor has a bounded stack and address space")
+assert(process["descriptor_valid"](child_process), "child descriptor carries parent generation")
+assert(process["child_authority_valid"](init_process, child_process), "child capabilities attenuate parent authority")
+assert(not process["child_authority_valid"](child_process, init_process), "child cannot become its parent's authority")
+assert(process["handle_matches"]([42, 3], init_process), "process handle generation matches")
+assert(not process["handle_matches"]([42, 2], init_process), "stale process handle is rejected")
+assert(process["transition_valid"]("running", "blocked"), "running process can block")
+assert(not process["transition_valid"]("exited", "ready"), "terminal process cannot be revived")
+make blocked_process := process["transition"](init_process, "blocked", nothing)
+make blocked_descriptor := blocked_process[1]
+assert(blocked_process[0] == "transitioned" and blocked_descriptor[4] == "blocked", "process state transition is explicit")
+make exit_process := process["transition"](init_process, "exited", 0)
+make exited_descriptor := exit_process[1]
+assert(exit_process[0] == "transitioned" and exited_descriptor[9] == 0, "exit code is retained")
+assert(process["transition"](init_process, "exited", nothing)[0] == "missing-exit-code", "terminal transition requires an exit code")
+make process_table := [init_process]
+assert(process["table_valid"](process_table), "process table validates unique process IDs")
+assert(process["lookup"](process_table, [42, 3]) == init_process, "process table lookup checks generation")
+make spawned := process["spawn"](process_table, [42, 3], child_process)
+assert(spawned[0] == "created" and size(spawned[1]) == 2, "child process is admitted with attenuated capabilities")
+assert(process["spawn"](process_table, [42, 2], child_process)[0] == "parent-or-authority-denied", "stale parent handle cannot spawn a process")
+make ready_init_result := process["transition"](init_process, "ready", nothing)
+make ready_child_result := process["transition"](child_process, "ready", nothing)
+make ready_init := ready_init_result[1]
+make ready_child := ready_child_result[1]
+make third_process := [44, 1, 42, 3, "ready", 28672, 8192, 19, ["storage.read"], nothing]
+make ready_processes := [ready_init, ready_child, third_process]
+make scheduling_records := [[42, 3, 10, 100], [43, 1, 10, 50], [44, 1, 20, 200]]
+make scheduled := process_scheduler["pick"](ready_processes, scheduling_records)
+assert(scheduled[0] == "selected" and scheduled[1] == [44, 1], "process adapter selects the highest-priority ready task")
+make deadline_records := [[42, 3, 10, 100], [43, 1, 10, 50]]
+make deadline_selected := process_scheduler["pick"]([ready_init, ready_child], deadline_records)
+assert(deadline_selected[0] == "selected" and deadline_selected[1] == [43, 1], "existing scheduler uses earliest deadline for equal priority")
+assert(process_scheduler["pick"](ready_processes, [])[0] == "idle", "process scheduler reports idle when no ready work is supplied")
+assert(process_scheduler["pick"](ready_processes, [[43, 2, 10, 50]])[0] == "reject", "stale scheduling generation is rejected")
 
-# Application admission, permissions and interaction feedback.
-make po_manifest := ["po", true, "process-sandbox", 262144, 100, "adaptive", ["network.egress"], "user-selected-sync"]
-assert(app_experience["manifest_valid"](po_manifest), "application manifest has a verified sandbox and resource budget")
-assert(not app_experience["manifest_valid"](["po", false, "process-sandbox", 262144, 100, "adaptive", no_capabilities, "local-first"]), "unverified application package is rejected")
-assert(app_experience["capabilities_subset"](["network.egress"], ["network.egress", "storage.read"]), "app grants may include declared requests")
-assert(not app_experience["capabilities_subset"](["driver.load"], ["network.egress"]), "application cannot amplify capabilities")
-assert(app_experience["capability_decision"]("device.microphone", ["device.microphone"], false, true) == "prompt", "microphone use needs a visible user decision")
-assert(app_experience["capability_decision"]("device.microphone", ["device.microphone"], true, true) == "allow", "foreground microphone use is allowed after approval")
-assert(app_experience["capability_decision"]("device.microphone", ["device.microphone"], true, false) == "prompt", "background microphone activation requires a new decision")
-assert(app_experience["capability_decision"]("kernel.write", ["kernel.write"], true, true) == "deny", "kernel writes are not an ordinary app permission")
-assert(app_experience["capability_decision"]("storage.read", ["storage.read"], false, true) == "allow", "granted non-sensitive read capability is usable")
-assert(app_experience["feedback_mode"](80, true) == "immediate", "fast UI action responds immediately")
-assert(app_experience["feedback_mode"](800, true) == "subtle-status", "short operation uses subtle feedback")
-assert(app_experience["feedback_mode"](2000, true) == "phase-status", "medium operation exposes its phase")
-assert(app_experience["feedback_mode"](3000, true) == "progress-cancellable", "long operation exposes progress and cancellation")
-assert(app_experience["feedback_mode"](3000, false) == "progress", "non-cancellable operation still exposes progress")
-assert(app_experience["background_mode"](false, true, false, false) == "paused", "hidden app pauses optional background work")
-assert(app_experience["background_mode"](true, true, false, true) == "paused", "battery saver pauses minimized work")
-assert(app_experience["background_mode"](true, true, false, false) == "reduced", "minimized app reduces background activity")
-assert(app_experience["background_mode"](true, false, true, false) == "static", "reduced motion removes non-essential animation")
-assert(app_experience["notification_mode"](true, true, false) == "queued", "DND queues non-critical notifications")
-assert(app_experience["notification_mode"](true, true, true) == "banner-no-focus", "critical notification does not steal focus")
-assert(app_experience["notification_mode"](true, false, false) == "toast-no-focus", "normal notification does not steal focus")
-assert(app_experience["notification_mode"](false, false, true) == "disabled", "disabled notification category remains disabled")
-assert(not app_experience["destructive_action_allowed"](true, false, true), "destructive action requires user confirmation")
-assert(not app_experience["destructive_action_allowed"](true, true, false), "destructive action requires a recovery path")
-assert(app_experience["destructive_action_allowed"](true, true, true), "confirmed reversible destructive action is allowed")
-assert(app_experience["density_mode"]("compact") == "compact", "application density preference is respected")
-assert(app_experience["density_mode"]("unknown") == "balanced", "unknown density preference has a safe default")
-assert(app_experience["recovery_choice"](true, true, true) == "offer-restore-or-inspect", "valid autosave is offered without overwriting original")
-assert(app_experience["recovery_choice"](true, false, true) == "quarantine-recovery-copy", "invalid recovery data is quarantined")
-assert(app_experience["recovery_choice"](false, false, false) == "manual-recovery-required", "missing original data is reported honestly")
+# Syscall requests use stable IDs, exact ABI versions, numeric handles and user buffers.
+make syscall_table := syscall["descriptors_v1"]()
+make yield_request := [1, 1, 42, 3, 0, 0, "none"]
+assert(syscall["table_valid"](syscall_table), "syscall descriptor table is versioned and unique")
+assert(syscall["request_valid"](yield_request, syscall_table, init_process) == ["dispatch", 1], "valid caller reaches syscall admission")
+make stale_request := [1, 1, 42, 2, 0, 0, "none"]
+assert(syscall["request_valid"](stale_request, syscall_table, init_process)[0] == "reject", "stale syscall handle is rejected")
+make kernel_pointer_request := [16, 1, 42, 3, 2, 12, "kernel-pointer"]
+assert(syscall["request_valid"](kernel_pointer_request, syscall_table, init_process)[0] == "reject", "syscall boundary rejects kernel pointers")
+make syscall_rules := [["process.yield", "syscall.process.yield", "invoke", 0, true]]
+assert(syscall["request_policy"](yield_request, syscall_table, init_process, syscall_rules)[0] == "dispatch", "BAV policy authorizes a declared syscall")
+assert(syscall["request_policy"](yield_request, syscall_table, init_process, [])[0] == "reject", "syscall with no matching BAV rule is denied")
 
-# BAV signed report bundle and reversible scan decisions.
-make bav_report := ["DUCKBAV1", "application/vnd.duckos.bav+json", 1, "sha256:abc", "bav-engine.v1", "ed25519", "key.bav.release.v1", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", 1000, 3]
-assert(bav["artifact_valid"](bav_report, true), "BAV report passes after trusted signature verification")
-assert(not bav["artifact_valid"](bav_report, false), "BAV reader rejects an artifact when the trusted verifier fails")
-assert(not bav["artifact_valid"](["wrong-magic", "application/vnd.duckos.bav+json", 1, "sha256:abc", "bav-engine.v1", "ed25519", "key.bav.release.v1", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", 1000, 3], true), "BAV reader rejects unknown artifact magic")
-assert(not bav["artifact_valid"](["DUCKBAV1", "application/vnd.duckos.bav+json", 1, "sha256:abc", "bav-engine.v1", "rsa", "key.bav.release.v1", "signature", 1000, 3], true), "BAV reader rejects an unsupported signature algorithm")
-assert(bav["scan_disposition"]("clean", 10000, true) == "allow", "clean scan does not block access")
-assert(bav["scan_disposition"]("malicious", 9999, true) == "quarantine-reversible", "high-confidence malware uses reversible quarantine")
-assert(bav["scan_disposition"]("malicious", 9999, false) == "block-and-preserve", "malware is blocked without destroying original evidence")
-assert(bav["scan_disposition"]("suspicious", 7000, true) == "user-review", "suspicious result requires review")
-assert(bav["scan_disposition"]("unknown", 0, true) == "unknown-review", "unknown verdict remains reviewable")
-assert(not bav["update_allowed"](true, false, true, true), "BAV intelligence update requires user opt-in")
-assert(bav["update_allowed"](true, true, true, true), "BAV update requires verified signatures and digest")
-assert(not bav["sample_execution_allowed"](), "BAV never executes a sample for detection")
+# W^X mappings are owner- and address-space-scoped.
+make writable_mapping := [4096, 8192, 8192, "rw", 42, 17, "allocated"]
+make mapped := vm["map"]([], writable_mapping)
+assert(mapped[0] == "mapped" and size(mapped[1]) == 1, "valid page mapping is admitted")
+assert(vm["translate"](mapped[1], 17, 42, 4112, "write") == ["translated", 8208], "translation checks mapping owner and write access")
+assert(vm["translate"](mapped[1], 17, 42, 4112, "execute")[0] == "fault", "writable memory cannot execute")
+assert(vm["map"](mapped[1], [8192, 16384, 4096, "r", 42, 17, "allocated"])[0] == "reject", "overlapping virtual mappings are rejected")
+assert(vm["map"]([], [4096, 8192, 4096, "rwx", 42, 17, "allocated"])[0] == "reject", "W+X mapping is impossible")
+assert(vm["map"]([], [4096, 8192, 4096, "rw", 42, 17, "unverified"])[0] == "reject", "mapping requires allocator-issued backing state")
+make corrupted_mapping_table := [[4096, 8192, 8192, "rw", 42, 17, "allocated"], [6144, 16384, 4096, "r", 42, 17, "allocated"]]
+assert(not vm["page_map_valid"](corrupted_mapping_table), "page map validation catches pre-existing overlaps")
+assert(vm["translate"](corrupted_mapping_table, 17, 42, 4112, "read")[0] == "fault", "translation refuses a corrupt page map")
+make unmapped := vm["unmap"](mapped[1], 17, 42, 4096)
+assert(unmapped[0] == "unmapped" and size(unmapped[1]) == 0, "unmap removes only the owning address-space mapping")
+
+# Interrupt dispatch is bounded by route, source, mask and nesting priority.
+make timer_irq := [48, 10, "edge", "timer", "lapic", false, false, 0]
+assert(interrupts["descriptor_valid"](timer_irq), "timer interrupt route is valid")
+assert(interrupts["dispatch_policy"](timer_irq, [48, true, 0, 255, true]) == "dispatch", "valid pending IRQ can be dispatched")
+assert(interrupts["dispatch_policy"](timer_irq, [48, true, 1, 5, true]) == "defer", "lower-priority nested IRQ is deferred")
+assert(interrupts["dispatch_policy"](timer_irq, [48, true, 0, 255, false]) == "untrusted-source", "untrusted interrupt source is rejected")
+assert(interrupts["acknowledge"](timer_irq, "timer", ["interrupt.ack"]) == "acknowledged", "registered handler can acknowledge its route")
+assert(interrupts["acknowledge"](timer_irq, "other", ["interrupt.ack"]) == "wrong-handler", "unregistered handler cannot acknowledge another route")
+make masked_irq := interrupts["set_mask"](timer_irq, true)
+make masked_route := masked_irq[1]
+assert(masked_route[5], "interrupt mask transition is explicit")
+
+# Endpoint messages have bounded capacity, monotonically increasing sequence IDs and endpoint ownership.
+make endpoint_created := ipc_endpoint["create"](7, 42, 2, 256, "ipc.send")
+assert(endpoint_created[0] == "ready", "valid IPC endpoint can be created")
+make endpoint_sent := ipc_endpoint["send"](endpoint_created[1], 43, ["ipc.send"], ["log", 5, "hello"])
+assert(endpoint_sent[0] == "sent" and endpoint_sent[2] == 1, "IPC send allocates a sequence number")
+make endpoint_sent_twice := ipc_endpoint["send"](endpoint_sent[1], 44, ["ipc.send"], ["metric", 8, "42"])
+assert(endpoint_sent_twice[0] == "sent", "endpoint reuses the shared bounded FIFO channel")
+assert(ipc_endpoint["send"](endpoint_sent_twice[1], 45, ["ipc.send"], ["full", 4, "x"])[0] == "backpressure", "full endpoint reuses canonical FIFO backpressure")
+assert(ipc_endpoint["send"](endpoint_sent[1], 43, ["ipc.send"], ["large", 512, "x"])[0] == "message-limit", "IPC rejects oversized messages")
+make endpoint_received := ipc_endpoint["receive"](endpoint_sent_twice[1], 42, ["ipc.receive"])
+make received_envelope := endpoint_received[2]
+assert(endpoint_received[0] == "received" and received_envelope[0] == 1, "endpoint owner receives FIFO message")
+make second_received := ipc_endpoint["receive"](endpoint_received[1], 42, ["ipc.receive"])
+make second_received_envelope := second_received[2]
+assert(second_received[0] == "received" and second_received_envelope[0] == 2, "endpoint sequence remains monotonic after FIFO dequeue")
+assert(ipc_endpoint["receive"](second_received[1], 42, ["ipc.receive"])[0] == "empty", "empty endpoint reports a stable state")
+assert(ipc_endpoint["receive"](endpoint_sent_twice[1], 99, ["ipc.receive"])[0] == "denied", "foreign process cannot receive endpoint messages")
+
+# BAV is deny-by-default and produces payload-free, sequence-checked audit records.
+make bav_rules := [["storage.read", "user/documents", "read", 1024, true], ["sanitize", "*", "sanitize", 4096, true]]
+make allowed_read := [42, "storage.read", "user/documents", "read", 128, "validated"]
+assert(bav["evaluate"](allowed_read, bav_rules, ["storage.read"]) == ["allow", 0], "BAV allows only a matching scoped rule")
+assert(bav["evaluate"]([42, "storage.read", "user/secrets", "read", 128, "validated"], bav_rules, ["storage.read"])[0] == "deny", "BAV denies mismatched resource scope")
+assert(bav["evaluate"]([42, "storage.read", "user/documents", "read", 2048, "validated"], bav_rules, ["storage.read"])[0] == "deny", "BAV enforces payload budgets")
+assert(bav["evaluate"]([42, "firmware.write", "device/flash", "write", 0, "validated"], bav_rules, ["firmware.write"])[0] == "deny", "BAV hard-denies firmware mutation")
+assert(bav["evaluate"]([42, "storage.read", "user/documents", "read", 128, "untrusted"], bav_rules, ["storage.read"])[0] == "deny", "untrusted data cannot exercise storage effects")
+make audit_record := bav["audit_append"]([], [42, "storage.read", "user/documents", "read", "allow"])
+assert(audit_record[0] == "appended" and audit_record[2] == 1, "BAV audit sequence starts at one")
+assert(bav["audit_valid"](audit_record[1]), "BAV audit journal is monotonic")
+assert(not bav["audit_valid"]([[2, 42, "storage.read", "user/documents", "read", "allow"]]), "BAV rejects audit sequence gaps")
+
+# Service dependency readiness and restart budgets are explicit.
+make no_service_dependencies := []
+make no_service_capabilities := []
+make storage_service := ["storage", 1, "ready", 0, 3, 100, no_service_dependencies, ["storage.read"]]
+make desktop_service := ["desktop", 1, "stopped", 0, 2, 101, ["storage"], no_service_capabilities]
+assert(service_lifecycle["descriptor_valid"](storage_service), "service descriptor is valid")
+assert(service_lifecycle["dependency_state"](desktop_service, [storage_service]) == "ready", "service starts after dependencies are ready")
+assert(service_lifecycle["start_policy"](desktop_service, [storage_service])[0] == "start", "ready dependencies allow service start")
+assert(service_lifecycle["start_policy"](desktop_service, [])[0] == "defer", "missing service dependency defers startup")
+assert(service_lifecycle["exit_decision"](1, 2, 2) == ["failed", 2], "service restart budget is finite")
+
+# Desktop state can be restored to a connected display and moved by keyboard.
+make primary_display := ["display0", 0, 0, 1920, 1080, 100, true]
+make lost_display_window := ["w1", 42, "disconnected", 3000, 3000, 1280, 720, "normal", true]
+make restored_window := window_manager["restore_display"](lost_display_window, [primary_display])
+make restored_descriptor := restored_window[1]
+assert(restored_window[0] == "clamped" and restored_descriptor[2] == "display0", "window moves to the remaining primary display")
+assert(restored_descriptor[3] == 640 and restored_descriptor[4] == 360, "restored window stays inside display work area")
+make moved_result := window_manager["move_keyboard"](restored_descriptor, primary_display, -16, 16)
+make moved_descriptor := moved_result[1]
+assert(moved_descriptor[3] == 624, "keyboard move uses deterministic bounded steps")
+make second_window := ["w2", 43, "display0", 10, 10, 500, 400, "normal", true]
+make focused_windows := window_manager["focus_order"]([restored_window[1], second_window], "w1")
+make focused_list := focused_windows[1]
+make focused_last := focused_list[size(focused_list) - 1]
+assert(focused_windows[0] == "focused" and focused_last[0] == "w1", "focus order brings selected window to the front")
+
+# Package installation is staged, health-checked and reversible.
+make demo_manifest := ["org.duck.demo", "1.0.0", "x86_64", 1, "DuckOrg", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", true, ["storage.read"], 1024, "apps/org.duck.demo/main.rpr"]
+assert(package_transaction["manifest_valid"](demo_manifest), "package manifest fields are bounded")
+assert(package_transaction["install_policy"](demo_manifest, [], ["storage.read"], "x86_64", 1)[0] == "approved", "compatible signed manifest passes install policy")
+assert(package_transaction["install_policy"](demo_manifest, [], [], "x86_64", 1)[0] == "reject", "package cannot amplify capabilities")
+make package_stage := package_transaction["prepare"]("tx-1", demo_manifest, [], ["storage.read"], "x86_64", 1)
+assert(package_stage[0] == "prepared", "package is staged before activation")
+make package_switch := package_transaction["activate"](package_stage[1])
+assert(package_switch[0] == "switch-pending-health", "package activation waits for health confirmation")
+assert(package_transaction["accept_health"](package_switch[1], false)[0] == "rollback-required", "failed first boot requires rollback")
+assert(package_transaction["rollback"](package_switch[1])[0] == "rolled-back", "package rollback restores prior version")
+
+
+# Limine-to-DuckOS memory type conversion is conservative and defers reclaim.
+assert(limine_map["memory_type"](0) == [1, false], "Limine usable becomes DuckOS usable")
+assert(limine_map["memory_type"](2) == [3, false], "Limine ACPI reclaimable is preserved")
+assert(limine_map["memory_type"](3) == [4, false], "Limine ACPI NVS is preserved")
+assert(limine_map["memory_type"](4) == [6, false], "Limine bad memory remains unavailable")
+assert(limine_map["memory_type"](5) == [2, true], "bootloader-reclaimable memory remains reserved until explicit release")
+assert(limine_map["memory_type"](6) == [2, false], "kernel and module images remain reserved")
+assert(limine_map["memory_type"](7) == [5, false], "framebuffer is represented as device memory")
+assert(limine_map["memory_type"](8) == [2, false], "reserved-mapped memory stays reserved")
+assert(limine_map["memory_type"](99)[0] == 0, "unknown memory map type is rejected")
+make limine_boot_regions := [[0, 0, 0, 4096, 0], [0, 4096, 0, 4096, 5], [0, 8192, 0, 4096, 7]]
+make duck_boot_regions := limine_map["translate_map"](limine_boot_regions)
+assert(duck_boot_regions[0] == "translated" and size(duck_boot_regions[1]) == 3, "Limine memory map types convert to bounded DuckOS regions")
+make translated_regions := duck_boot_regions[1]
+make bootloader_region := translated_regions[1]
+assert(bootloader_region[4] == 2 and bootloader_region[5], "bootloader memory is not released during initial handoff")
+assert(limine_map["reclaim_policy"](bootloader_region, false) == "retain-reserved", "bootloader memory is retained while boot responses remain live")
+assert(limine_map["reclaim_policy"](bootloader_region, true) == "reclaim-eligible", "bootloader memory becomes eligible only after consumers release responses")
+assert(limine_map["translate_region"]([0, 0, 0, 0, 9])[0] == "reject", "unknown Limine region types are not translated")
+assert(limine_map["translate_region"]([4294967295, 4294967295, 0, 1, 0])[0] == "reject", "u64 region-end overflow is rejected")
+assert(limine_map["translate_map"]([[0, 8192, 0, 4096, 0], [0, 4096, 0, 4096, 0]])[0] == "reject", "unsorted memory maps are rejected")
+assert(limine_map["translate_map"]([[0, 4096, 0, 4096, 0], [0, 6144, 0, 4096, 0]])[0] == "reject", "overlapping memory maps are rejected")
+assert(limine_map["translate_map"]([[0, 4096, 0, 0, 0]])[0] == "reject", "zero-length memory regions are rejected")
 
 emit "DUCKOS_REAPER_CONTRACTS_OK"

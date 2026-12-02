@@ -2,14 +2,6 @@
 
 Updated: 2026-11-25
 
-## Newly specified contracts — 2026-11-25
-
-- [x] DuckOS interaction and application ergonomics standard: normative requirements for motor/visual/cognitive interaction, keyboard, focus, accessibility, windowing, errors, recovery, privacy and usability evidence. This is a specification, not proof that native desktop services meet it.
-- [x] BAV Security Bundle v1 JSON contract and schema: the .bav namespace is reserved for signed declarative antivirus policy bundles; signature verification, scanner execution, quarantine and enforcement are not implemented by the schema.
-- [x] .bav / .bufspec namespace collision recorded for separate Reaper registry migration; no extension parser support is claimed.
-- [x] Reaper Beelzebul 66-rule repository scanner and defense-context TSV inspected as separate specialist inputs; neither is represented as DuckOS endpoint protection.
-- [ ] Re-verify the Java context-classifier source/test paths named in Reaper documentation before claiming that classifier is implemented or using it as a shipped DuckOS dependency.
-
 ## Implemented in Reaper source
 
 - [x] Boot phase sequence validation and transition validation.
@@ -145,20 +137,31 @@ The shared [Engineering Evolution and Capability Completeness Standard](ENGINEER
 The existing implemented/partial boundary list above remains authoritative. This standard does not promote any partial or planned subsystem automatically.
 
 
-## Jora application synthesis — 2026-11-24
+## First native-systems implementation slice — 2026-11-25
 
-- [x] Versioned 25-entry base component registry with Russian/English aliases, capability contracts and suggestions.
-- [x] Formula normalization with primary/background/optional roles, bounded weights, duplicate detection and offline/cloud conflict diagnostics.
-- [x] Deterministic application identity and a bounded hub/cluster integration graph with O(N*M) edge growth.
-- [x] Reaper-first language selection based on discoverable optional toolchains; native Reaper compilation is not assumed.
-- [x] Source-first Jora package generation with Reaper .rpr entry point, integration graph, language plan, coherent synthetic demo data, store-listing draft, README and SHA-256 inventory.
-- [x] Package path and checksum verification; helper syntax checks; static Reaper CLI check through the existing bounded process bridge when available.
-- [x] Per-user local catalogue with experimental and verified_preview channels.
-- [x] Mora Formula Studio with formula preview, graph and language plan, local draft storage and native CLI command handoff.
-- [ ] Full 666 independently registered component variations and additional domain packs.
-- [ ] Native compilation and runtime packaging for generated apps.
-- [ ] Public hosted catalogue, remote ingestion workers, account/reputation system and public distribution.
-- [ ] Production screenshot capture from running generated applications and visual-regression gates.
-- [ ] Native package installer, app process sandbox, capability enforcement and OS service integration.
+The branch `feat/kernel-syscall-process-contracts-v1` adds Reaper-authored, executable policy/state contracts for process identity and scheduling, syscall admission, W^X virtual mappings, interrupt routing, process-bound IPC endpoints over the canonical FIFO, BAV policy, service lifecycle, native-window state, package transactions and validated Limine memory-map translation.
 
-Jora is a partial user-space source synthesis workbench. Browser drafts are local to Mora; the native CLI produces source-first packages. Experimental publication registers a local package path only. verified_preview requires a successful Reaper reference-runtime static check and does not mean the application was executed, natively compiled or installed.
+- [x] Process descriptor and generation-handle validation, lifecycle transitions and child capability attenuation model.
+- [x] Process-aware adapter binds ready PID/generation handles to the existing priority/deadline scheduler; stale generations are rejected.
+- [x] Versioned syscall descriptor table, caller-handle validation, bounded argument/payload metadata and BAV admission model.
+- [x] Virtual mapping metadata validation with 4 KiB alignment and W^X policy.
+- [x] Interrupt route, mask, priority and nesting policy.
+- [x] Capability-gated bounded IPC endpoint and sequence model reusing `duckos/kernel/ipc.rpr` for canonical FIFO/backpressure behavior.
+- [x] BAV deny-by-default rule matching, trust-state checks and sequence audit model.
+- [x] Service dependency and health lifecycle model reuses the existing finite restart policy in `duckos/services/supervisor.rpr`.
+- [x] Native desktop window/display state, keyboard movement and focus-order policy.
+- [x] Package admission and reversible inactive-slot transaction model.
+- [x] Limine memory-map type conversion with split-u64 end-overflow, sort and overlap checks; loader/module ranges stay reserved until safe release.
+- [x] Reaper contract fixtures for the new models and CI invocation through tree-walk and VM.
+- [ ] Execute the updated Reaper suite on the exact PR head and retain successful CI evidence.
+- [ ] Implement a freestanding Limine entry point and serial boot marker.
+- [ ] Implement a physical page-frame allocator, page tables and TLB management.
+- [ ] Implement GDT/IDT/exception entry, timer and interrupt-controller operations.
+- [ ] Implement actual context switching, process address spaces and syscall entry/return.
+- [ ] Implement real cross-process IPC memory/wakeup/cancellation.
+- [ ] Enforce BAV in a native syscall/service broker and add actual process sandboxing.
+- [ ] Implement init/service process supervision, VFS/block/network/audio/graphics services.
+- [ ] Implement native window/input/display compositor and package installation/runtime.
+- [ ] Extend Reaper's native compiler to records, bounded collections, unsigned target types, freestanding runtime and direct object/ELF output.
+
+**Scope warning:** the checked Reaper modules in this branch are deterministic contract models. They do not install IDT/GDT, change CR3, write page tables, allocate physical pages, enter kernel privilege, switch CPU contexts, access devices, create native processes, launch applications or build a bootable image. Do not promote the existing `[ ]` native milestones until those operations and their target tests exist.
