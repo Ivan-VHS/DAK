@@ -1,6 +1,6 @@
-# Contributing to Duck
+# Contributing to DAK
 
-Duck is a Reaper-first operating-system project. Keep its native boot path, Reaper policy layer, and Mora host application as separate implementation tracks. A passing host-side policy test is not evidence of a native kernel capability.
+DAK is a Reaper-first operating-system project. Keep its native boot path, Reaper policy layer, and Mora host application as separate implementation tracks. A passing host-side policy test is not evidence of a native kernel capability.
 
 ## Engineering boundaries
 
@@ -10,6 +10,10 @@ Duck is a Reaper-first operating-system project. Keep its native boot path, Reap
 - Keep device, firmware, process, memory-mapping, and driver operations read-only or simulated until a reviewed native implementation and authorization path exist.
 - Version cross-repository contracts with an owner, schema version, limits, provenance, failure states, and maturity.
 - A catalog entry or policy validator is not proof of runtime implementation.
+
+## Source of truth
+
+Use [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) for documentation ownership, ADRs, mathematical traceability, file policy and release evidence. CMake owns native targets; `package.json` owns Node commands; `pyproject.toml` owns Python package metadata. Do not copy version or command definitions into a second independent configuration.
 
 ## Local checks
 
@@ -38,6 +42,10 @@ npm test
 ```
 
 These checks do not qualify physical hardware, a native process model, a kernel service, or a production desktop. BIOS/UEFI and ISO claims require the repository's QEMU boot and release workflows.
+
+## Architecture decisions
+
+Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link non-trivial algorithms and invariants to the selective `math/` index; do not add theorem references to glue code or claim that tests prove universal mathematical statements.
 
 ## Pull request expectations
 
