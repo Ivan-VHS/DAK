@@ -37,17 +37,18 @@
       "url": "https://github.com/Ivan-VHS/Reaper.git",
       "path": "projects/reaper",
       "default_branch": "main",
-      "pinned_commit": "188b6782c9b672624891a14fff08d337e78092ea",
+      "pinned_commit": "e83f55760be63c216300b03c4eacdb8aba195cf8",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "language-and-toolchain",
-      "responsibility": "Reaper language, reference runtime, CLI/REPL, Studio, LSP/DAP, parser, static type diagnostics and native toolchain contracts.",
+      "responsibility": "Reaper language, reference runtime, CLI/REPL, Studio, LSP/DAP, parser, static type diagnostics and native toolchain contracts. Windows build/test compatibility fixes are backported on a DAK-compatible source revision without importing unrelated upstream history.",
       "integration_mode": [
         "native Duck Desktop workbench",
         "bounded user-space subprocess bridge",
         "user-space CLI",
         "versioned JSON protocol",
-        "sandboxed extension ABI"
+        "sandboxed extension ABI",
+        "DAK-pinned Windows test compatibility backport"
       ],
       "runtime_boundary": "user-space-only",
       "build_system": "CMake / C17 plus Python reference runtime",
