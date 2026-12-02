@@ -39,7 +39,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^DAK-[A-Z0-9]+-[0-9]{3}$"
+            "pattern": "^DAK-(?:[A-Z0-9]+-)+[0-9]{3}$"
           },
           "title": {
             "type": "string",
