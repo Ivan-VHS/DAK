@@ -1,14 +1,14 @@
-# Pytyliki Iron Syntax v2 admission policy contract.
+# Pytyliki Iron Syntax v1 admission policy contract.
 #
 # This is an executable policy fixture for Reaper contract tests. It is not
 # wired into kernel admission yet. A successful result admits source metadata
 # only; it never grants hardware or process capabilities.
 
 craft iron_syntax_metadata_admission(schema, version, canonical_owner, execution_performed, record_count) {
-    when schema != "pytyliki.iron-syntax-ast.v2" {
+    when schema != "pytyliki.iron-syntax-ast.v1" {
         yield "REJECT_SCHEMA"
     }
-    when version != "2.0.0" {
+    when version != "1.0.0" {
         yield "REJECT_VERSION"
     }
     when canonical_owner != "Pytyliki" {
