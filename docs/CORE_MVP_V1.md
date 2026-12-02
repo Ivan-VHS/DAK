@@ -1,10 +1,10 @@
-# DuckOS core subsystem MVP v1
+# DAK core subsystem MVP v1
 
 Updated: 2026-11-25
 
 ## Purpose
 
-This change adds forty deterministic Reaper contracts across the ten core subsystem groups requested for DuckOS. It gives the project a consistent, testable policy boundary before those decisions are wired to privileged kernel mechanisms.
+This change adds forty deterministic Reaper contracts across the ten core subsystem groups requested for DAK. It gives the project a consistent, testable policy boundary before those decisions are wired to privileged kernel mechanisms.
 
 The contracts run on Reaper's reference runtime. They validate descriptors, enforce deterministic admission decisions, reject invalid state transitions and bound resource requests. They do **not** create processes, map pages, mount filesystems, encrypt blocks, send packets, load drivers, submit GPU work, schedule audio interrupts or enforce MAC from ring 0.
 
