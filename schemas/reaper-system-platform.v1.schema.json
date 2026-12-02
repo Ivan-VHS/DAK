@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/reaper-system-platform.v1.schema.json",
+  "title": "DAK Reaper System Platform Contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "language",
+    "primary_architecture",
+    "secondary_architectures",
+    "execution",
+    "policy",
+    "components",
+    "verification"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.reaper-system-platform.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "language": {
+      "const": "Reaper"
+    },
+    "primary_architecture": {
+      "const": "x86_64"
+    },
+    "secondary_architectures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["architecture", "status"],
+        "properties": {
+          "architecture": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "contract-seam",
+              "target-contract-only",
+              "planned",
+              "implemented"
+            ]
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_engines",
+        "hardware_execution",
+        "native_freestanding_codegen"
+      ],
+      "properties": {
+        "contract_engines": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["reference-tree-walk", "reaper-vm"]
+          }
+        },
+        "hardware_execution": {
+          "type": "boolean"
+        },
+        "native_freestanding_codegen": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deny_by_default",
+        "caller_identity_source",
+        "signature_boolean_must_come_from",
+        "shell_interpretation",
+        "upstream_source_copied",
+        "claim_rule"
+      ],
+      "properties": {
+        "deny_by_default": {
+          "type": "boolean",
+          "const": true
+        },
+        "caller_identity_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_boolean_must_come_from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shell_interpretation": {
+          "const": false
+        },
+        "upstream_source_copied": {
+          "const": false
+        },
+        "claim_rule": {
+          "type": "string",
+          "minLength": 40
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "path", "contract", "backend"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^duckos/[a-z0-9_/-]+[.]rpr$"
+          },
+          "contract": {
+            "enum": ["implemented", "partial", "planned"]
+          },
+          "backend": {
+            "enum": ["pending", "partial", "planned", "implemented"]
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_check", "contract_suite", "engines", "workflow"],
+      "properties": {
+        "source_check": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_suite": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engines": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["reference-tree-walk", "reaper-vm"]
+          }
+        },
+        "workflow": {
+          "type": "string",
+          "pattern": "^[/]?[.]github/workflows/[a-z0-9-]+[.]yml$"
+        }
+      }
+    }
+  }
+}
