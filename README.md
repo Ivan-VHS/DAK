@@ -45,9 +45,15 @@ python -m unittest discover -s tests -v
 python tools/validate_app_catalog.py
 ```
 
-The tests cover the browser-shell contracts and local helper logic; they do not prove kernel, driver, compositor or boot-image behavior.
+| Project | Role | Desktop technology |
+| --- | --- | --- |
+| [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | Processor diagnostics and metrics | Win32 |
+| [Reaper](https://github.com/Ivan-VHS/Reaper) | Programming language and Studio IDE | Tk |
+| [OPlague](https://github.com/Ivan-VHS/OPlague) | Device/driver inspection and reversible gaming profiles | Tk |
+| [VentuSample](https://github.com/Ivan-VHS/VentuSample) | Procedural audio workstation | Qt |
+| DuckOS | OS and desktop shell | Mora web shell prototype |
 
-## System architecture and maturity
+Mora shows the real desktop captures published by the native projects and links to their repositories/releases. The **Mora Boost** workspace links to OPlague's gaming lab for hardware snapshots, reversible Windows power-plan sessions, measured frametime reports and validated local game profiles. Its capability schema is documented in [Gaming Performance Integration](docs/GAMING_PERFORMANCE_INTEGRATION.md); direct host control remains a native-service responsibility, not a browser permission. It does **not** claim to execute native binaries in a browser. A permissioned OS launcher/IPC bridge is a separate integration layer and is not part of this web shell.
 
 The 2026 OS design directions are tracked as service contracts in [Mora system policy](mora/system-policy.json) and in the [Mora integration guide](docs/MORA_INTEGRATION.md).
 
