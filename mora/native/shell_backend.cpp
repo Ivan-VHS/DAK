@@ -186,7 +186,10 @@ bool writeAtomic(const fs::path& path, const std::string& content)
     std::error_code error;
     fs::create_directories(path.parent_path(), error);
     if (error) return false;
-    const fs::path temporary = path.string() + ".tmp-" + std::to_string(unixMilliseconds());
+
+    const std::string nonce = snapshotId();
+    const fs::path temporary = path.string() + ".tmp-" + nonce;
+    const fs::path backup = path.string() + ".bak-" + nonce;
     {
         std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
         if (!output) return false;
@@ -198,14 +201,41 @@ bool writeAtomic(const fs::path& path, const std::string& content)
             return false;
         }
     }
+
+    // POSIX rename atomically replaces an existing file. Windows generally
+    // requires moving the old file aside first; restore it if commit fails.
+    fs::rename(temporary, path, error);
+    if (!error) return true;
+
+    error.clear();
+    const bool hadPrevious = fs::exists(path, error) && !error;
+    if (error) {
+        fs::remove(temporary, error);
+        return false;
+    }
+    if (hadPrevious) {
+        fs::rename(path, backup, error);
+        if (error) {
+            fs::remove(temporary, error);
+            return false;
+        }
+    }
+
     fs::rename(temporary, path, error);
     if (error) {
-        fs::remove(path, error);
-        error.clear();
-        fs::rename(temporary, path, error);
+        if (hadPrevious) {
+            std::error_code rollbackError;
+            fs::rename(backup, path, rollbackError);
+        }
+        std::error_code cleanupError;
+        fs::remove(temporary, cleanupError);
+        return false;
     }
-    if (error) fs::remove(temporary, error);
-    return !error;
+    if (hadPrevious) {
+        std::error_code cleanupError;
+        fs::remove(backup, cleanupError);
+    }
+    return true;
 }
 
 std::map<std::string, std::string> readKeyValues(const fs::path& path)
@@ -350,6 +380,8 @@ std::vector<std::string> validMacroActions()
     return {
         "open:abriganza", "open:poi", "open:ventusample-workbench", "open:reaper-workbench",
         "open:mora-ai", "open:desktop", "open:updates", "open:exedotexe", "open:unify",
+        "open:terminal", "open:clipboard-vault", "open:notifications", "open:spatial-tiler",
+        "open:quick-macros", "open:ai-copilot",
         "preference:ui.focus_mode=true", "preference:notifications.quiet_mode=true",
         "preference:privacy.agent_offline=true"
     };

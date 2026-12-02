@@ -42,6 +42,9 @@ int main()
     assert(backend.setPreference("privacy.clipboard_capture", "true"));
     assert(!backend.setPreference("system.run_arbitrary_commands", "true"));
     assert(backend.preference("privacy.clipboard_capture") == "true");
+    assert(backend.setPreference("privacy.clipboard_capture", "false"));
+    assert(backend.preference("privacy.clipboard_capture") == "false");
+    assert(backend.setPreference("privacy.clipboard_capture", "true"));
     assert(backend.saveClipboardText("clipboard payload").succeeded);
     assert(backend.listClipboardEntries().size() == 1);
     assert(backend.clearClipboardVault().succeeded);
@@ -53,10 +56,11 @@ int main()
     assert(backend.markNotificationRead(notification.id).succeeded);
     assert(backend.listNotifications().front().read);
 
-    const auto macro = backend.saveMacro("Code workspace", {"open:abriganza", "open:reaper-workbench"});
+    const auto macro = backend.saveMacro("Code workspace", {"open:abriganza", "open:reaper-workbench", "open:terminal"});
     assert(macro.succeeded);
     assert(backend.listMacros().size() == 1);
-    assert(backend.macroActions(macro.id).size() == 2);
+    assert(backend.macroActions(macro.id).size() == 3);
+    assert(backend.macroActions(macro.id).back() == "open:terminal");
     assert(!backend.saveMacro("Unsafe", {"exec:rm -rf /"}).succeeded);
 
     const auto snapshot = backend.createSnapshot(source, "before-refactor");
