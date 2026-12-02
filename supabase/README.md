@@ -1,17 +1,29 @@
-# Supabase schema
+# Supabase Local Contract
 
-This directory holds the canonical Supabase database migrations for the optional DuckOS ecosystem control plane.
+Supabase is an optional data plane. DuckOS, Reaper and the companion tools remain usable without an account, hosted project or network connection.
 
-No hosted project is configured yet. Do not apply these migrations to production until a project has been explicitly provisioned and the migration has passed local database and pgTAP checks.
+## Requirements
 
-## Local validation
+- Docker-compatible container runtime
+- Supabase CLI 3.4.0
+- PostgreSQL 17 (pinned in `config.toml`)
 
-1. Install the Supabase CLI and Docker using the official instructions.
-2. Run `supabase init` in this repository to generate the CLI configuration; preserve the existing migration directory.
-3. Start the local stack with `supabase start`.
-4. Apply migrations to the local database and run database tests with `supabase test db`.
-5. Test that two authenticated users cannot read, update or delete each other's installations or checkpoints, and that anonymous requests cannot access either table.
+## Local workflow
 
-Before exposing the `public` schema through the Data API, verify the project's Exposed Schemas setting, grants and RLS policies together. Never place service-role or secret keys in this repository or in a client build.
+```sh
+supabase start
+supabase test db
+supabase stop --no-backup
+```
 
-The current migration stores only user-owned installation metadata and opaque sync cursors. Application payloads remain in their local owning repositories.
+`supabase test db` runs the pgTAP suite in `tests/`. The suite covers tenant isolation, least-privilege grants, immutable sync events, idempotency, bounded schema IDs, artifact path validation and the private Storage bucket.
+
+## Security invariants
+
+- RLS is enabled on all public application tables.
+- A device row uses a random registration UUID; no serial, raw PnP ID or hardware fingerprint is persisted.
+- Events are append-only and authenticated against the event actor, organization and device owner.
+- Artifact object keys are organization-scoped and restricted to canonical ASCII path segments.
+- Storage is private; uploads are organization-role scoped and must be explicitly selected by the user.
+- No client receives a service-role key or database credential.
+- No hosted project is linked by this repository's CI workflow.
