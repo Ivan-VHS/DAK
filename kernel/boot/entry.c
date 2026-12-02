@@ -8,13 +8,21 @@
 #include "virtual_memory.h"
 #include "limine.h"
 #include "interrupts.h"
-#include "gdt.h"
+#include "paging.h"
 
 #define SERIAL_PORT 0x3f8u
 #define MAX_BOOT_REGIONS DUCKOS_BOOT_MAX_MEMORY_REGIONS
 
 extern unsigned char __kernel_start[];
 extern unsigned char __kernel_end[];
+extern unsigned char __limine_requests_start[];
+extern unsigned char __limine_requests_end[];
+extern unsigned char __text_start[];
+extern unsigned char __text_end[];
+extern unsigned char __rodata_start[];
+extern unsigned char __rodata_end[];
+extern unsigned char __data_start[];
+extern unsigned char __data_end[];
 
 __attribute__((used, section(".limine_requests_start"), aligned(8)))
 static volatile uint64_t requests_start[4] = LIMINE_REQUESTS_START_MARKER;
@@ -73,6 +81,7 @@ static struct limine_framebuffer *active_framebuffer;
 static duckos_frame_allocator early_frame_allocator;
 static duckos_x86_page_table kernel_page_tables;
 static uint64_t first_frame_phys;
+static duckos_page_table_space kernel_page_tables;
 
 static inline void port_out8(uint16_t port, uint8_t value) {
     __asm__ volatile ("outb %0, %1" : : "a"(value), "Nd"(port));
@@ -433,6 +442,149 @@ static int initialize_early_memory(uint32_t memory_region_count) {
             early_frame_allocator.total_pages;
 }
 
+static int protect_kernel_sections(void) {
+    uint64_t read_only = DUCKOS_PAGE_PRESENT;
+    uint64_t writable = DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE;
+    if (duckos_x86_paging_nx_enabled()) {
+        read_only |= DUCKOS_PAGE_NX;
+        writable |= DUCKOS_PAGE_NX;
+    }
+
+    return duckos_x86_paging_protect_range(
+            &kernel_page_tables,
+            (uint64_t)(uintptr_t)__limine_requests_start,
+            (uint64_t)(uintptr_t)__limine_requests_end,
+            read_only
+        ) &&
+        duckos_x86_paging_protect_range(
+            &kernel_page_tables,
+            (uint64_t)(uintptr_t)__text_start,
+            (uint64_t)(uintptr_t)__text_end,
+            DUCKOS_PAGE_PRESENT
+        ) &&
+        duckos_x86_paging_protect_range(
+            &kernel_page_tables,
+            (uint64_t)(uintptr_t)__rodata_start,
+            (uint64_t)(uintptr_t)__rodata_end,
+            read_only
+        ) &&
+        duckos_x86_paging_protect_range(
+            &kernel_page_tables,
+            (uint64_t)(uintptr_t)__data_start,
+            (uint64_t)(uintptr_t)__data_end,
+            writable
+        );
+}
+
+static int verify_kernel_page_permissions(void) {
+    uint64_t physical = 0u;
+    uint64_t flags = 0u;
+    const uint64_t text_address = (uint64_t)(uintptr_t)__text_start;
+    const uint64_t rodata_address = (uint64_t)(uintptr_t)__rodata_start;
+    const uint64_t data_address = (uint64_t)(uintptr_t)__data_start;
+
+    if (duckos_page_table_translate(
+            &kernel_page_tables, text_address, &physical, &flags
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        (flags & DUCKOS_PAGE_WRITABLE) != 0u) {
+        return 0;
+    }
+    if (duckos_x86_paging_nx_enabled() != 0 &&
+        (flags & DUCKOS_PAGE_NX) != 0u) {
+        return 0;
+    }
+
+    if (duckos_page_table_translate(
+            &kernel_page_tables, rodata_address, &physical, &flags
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        (flags & DUCKOS_PAGE_WRITABLE) != 0u) {
+        return 0;
+    }
+    if (duckos_x86_paging_nx_enabled() != 0 &&
+        (flags & DUCKOS_PAGE_NX) == 0u) {
+        return 0;
+    }
+
+    if (duckos_page_table_translate(
+            &kernel_page_tables, data_address, &physical, &flags
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        (flags & DUCKOS_PAGE_WRITABLE) == 0u) {
+        return 0;
+    }
+    if (duckos_x86_paging_nx_enabled() != 0 &&
+        (flags & DUCKOS_PAGE_NX) == 0u) {
+        return 0;
+    }
+    return 1;
+}
+
+static int verify_live_page_mapping(void) {
+    const uint64_t probe_virtual = UINT64_C(0x0000400000000000);
+    uint64_t probe_physical = 0u;
+    uint64_t translated = 0u;
+    uint64_t flags = 0u;
+
+    if (duckos_page_table_translate(
+            &kernel_page_tables, probe_virtual, &translated, NULL
+        ) != DUCKOS_PAGE_TABLE_NOT_MAPPED) {
+        return 0;
+    }
+    if (duckos_frame_allocator_allocate(
+            &early_frame_allocator, &probe_physical
+        ) != DUCKOS_FRAME_ALLOCATOR_OK) {
+        return 0;
+    }
+
+    if (duckos_page_table_map(
+            &kernel_page_tables,
+            probe_virtual,
+            probe_physical,
+            DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE |
+                (duckos_x86_paging_nx_enabled() ? DUCKOS_PAGE_NX : 0u)
+        ) != DUCKOS_PAGE_TABLE_OK) {
+        (void)duckos_frame_allocator_release(&early_frame_allocator, probe_physical);
+        return 0;
+    }
+
+    if (duckos_page_table_translate(
+            &kernel_page_tables, probe_virtual, &translated, &flags
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        translated != probe_physical ||
+        (flags & DUCKOS_PAGE_WRITABLE) == 0u) {
+        (void)duckos_page_table_unmap(&kernel_page_tables, probe_virtual);
+        (void)duckos_frame_allocator_release(&early_frame_allocator, probe_physical);
+        return 0;
+    }
+
+    const uint64_t protected_flags = DUCKOS_PAGE_PRESENT |
+        (duckos_x86_paging_nx_enabled() ? DUCKOS_PAGE_NX : 0u);
+    if (duckos_page_table_protect(
+            &kernel_page_tables, probe_virtual, protected_flags
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        duckos_page_table_translate(
+            &kernel_page_tables, probe_virtual, &translated, &flags
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        (flags & DUCKOS_PAGE_WRITABLE) != 0u) {
+        (void)duckos_page_table_unmap(&kernel_page_tables, probe_virtual);
+        (void)duckos_frame_allocator_release(&early_frame_allocator, probe_physical);
+        return 0;
+    }
+
+    if (duckos_page_table_unmap(
+            &kernel_page_tables, probe_virtual
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        duckos_page_table_translate(
+            &kernel_page_tables, probe_virtual, &translated, NULL
+        ) != DUCKOS_PAGE_TABLE_NOT_MAPPED) {
+        (void)duckos_frame_allocator_release(&early_frame_allocator, probe_physical);
+        return 0;
+    }
+
+    return duckos_frame_allocator_release(
+        &early_frame_allocator, probe_physical
+    ) == DUCKOS_FRAME_ALLOCATOR_OK;
+}
+
 static void boot_failure(const char *reason) __attribute__((noreturn));
 static void boot_failure(const char *reason) {
     serial_write("DUCKOS_BOOT_ERROR ");
@@ -545,22 +697,28 @@ void _start(void) {
         boot_failure("bootstrap physical frame allocation failed");
     }
 
-    struct limine_hhdm_response *hhdm = hhdm_request.response;
-    if (hhdm == NULL ||
-        !duckos_x86_virtual_memory_init(
-            &early_frame_allocator,
+    if (!duckos_x86_paging_takeover(
             &kernel_page_tables,
-            &info,
-            boot_regions,
-            hhdm->offset
+            &early_frame_allocator,
+            hhdm_request.response->offset
         )) {
-        boot_failure("could not build and activate Duck Kernel page tables");
+        boot_failure("could not clone and activate owned x86_64 page tables");
     }
-    serial_write("DUCKOS_PAGING_OK mode=4level pml4=active root=");
-    serial_hex(kernel_page_tables.root_phys);
-    serial_write(" table_pages=");
-    serial_decimal(kernel_page_tables.table_pages);
-    serial_write("\n");
+    if (!protect_kernel_sections()) {
+        boot_failure("could not establish kernel section page permissions");
+    }
+    if (!verify_kernel_page_permissions()) {
+        boot_failure("kernel text, rodata or data page permissions are invalid");
+    }
+    if (!verify_live_page_mapping()) {
+        boot_failure("live page-table map/protect/unmap smoke test failed");
+    }
+
+    serial_write("paging=owned-cr3 root=");
+    serial_hex(kernel_page_tables.root_physical);
+    serial_write(" nx=");
+    serial_write(duckos_x86_paging_nx_enabled() ? "enabled" : "unavailable");
+    serial_write(" write_protect=enabled vm=map-protect-unmap-verified\n");
 
     serial_write("firmware=");
     serial_decimal(info.flags);
@@ -595,6 +753,6 @@ void _start(void) {
         serial_write("framebuffer=unavailable; serial console remains active\n");
     }
 
-    serial_write("DUCKOS_BOOT_OK stage=2 handoff=v1 paging=4level reaper_policy=reference-only\n");
+    serial_write("DUCKOS_BOOT_OK stage=2 handoff=v1 paging=owned-cr3 reaper_policy=reference-only\n");
     halt_forever();
 }

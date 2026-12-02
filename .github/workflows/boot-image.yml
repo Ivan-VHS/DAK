@@ -11,7 +11,7 @@ on:
       - "tests/test_frame_allocator.c"
       - "tests/test_page_table.c"
       - "tests/test_idt.c"
-      - "tests/test_gdt.c"
+      - "tests/test_page_table.c"
       - "CMakeLists.txt"
       - ".github/workflows/boot-image.yml"
   push:
@@ -23,6 +23,7 @@ on:
       - "foundation/**"
       - "tests/test_boot_info.c"
       - "tests/test_frame_allocator.c"
+      - "tests/test_idt.c"
       - "tests/test_page_table.c"
       - "CMakeLists.txt"
       - ".github/workflows/boot-image.yml"
