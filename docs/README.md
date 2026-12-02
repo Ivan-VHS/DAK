@@ -1,6 +1,9 @@
 # DuckOS documentation
 
-## Application interfaces
+| Document | Scope |
+|---|---|
+| [MORA_INTEGRATION.md](MORA_INTEGRATION.md) | desktop shell, built-in applications, external manifests, safe launch boundary |
+| [SEREIN.md](SEREIN.md) | native C++20 application manager, manifest validation, process tracking and command console |
 
 [Unify manual transfer format v1](UNIFY_TRANSFER_FORMAT_V1.md) specifies the bounded JSON file used for manual tab, clip and selected-setting transfer in the browser prototype. Its schema is [`unify.transfer.v1.schema.json`](../schemas/unify.transfer.v1.schema.json).
 

@@ -37,14 +37,9 @@ test("required dashboard surfaces and launch affordances are present", () => {
   assert.ok(html.includes("status-control"));
 });
 
-test("system panels expose approvals, permissions, recovery and local file inspection", () => {
-  for (const marker of [
-    "data-intent-form", "data-intent-preview", "approve-intent", "deny-intent",
-    "data-capability", "save-recovery", "restore-recovery", "preview-update",
-    "data-executable-file", "data-provenance-file", "data-power-profile",
-    "data-setting"
-  ]) {
-    assert.ok(js.includes(marker), "missing system control: " + marker);
+test("application panels expose their requested live controls", () => {
+  for (const marker of ["data-range", 'data-action="record"', "data-photo", "data-direction-tab", 'role="switch"', "expense-track", "progress-track"]) {
+    assert.ok(js.includes(marker), "missing panel control: " + marker);
   }
   assert.ok(js.includes('event.key.toLowerCase() === "k"'));
   assert.ok(js.includes("Ctrl+K") === false);
@@ -66,4 +61,17 @@ test("the desktop remains self-contained and responsive", () => {
   assert.ok(css.includes("backdrop-filter"));
   assert.ok(css.includes("prefers-reduced-motion"));
   assert.ok(css.includes(".reduce-motion"));
+});
+
+test("demo data is explicitly declared", () => {
+  assert.equal(registry.shell.data_policy, "fictional_demo_data");
+  assert.equal(registry.integration.external_launch, "specified_not_enabled");
+});
+
+test("Serein is exposed as a native system utility, not a browser process launcher", () => {
+  assert.ok(html.includes('data-app="serein"'));
+  assert.ok(js.includes('case "serein"'));
+  assert.ok(registry.system_utilities.some((item) => item.id === "serein" && item.kind === "native_cli"));
+  assert.equal(registry.integration.external_launch, "implemented_cli_opt_in");
+  assert.ok(js.includes("Браузерная версия Mora не может запускать процессы ОС"));
 });
