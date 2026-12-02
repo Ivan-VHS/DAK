@@ -29,10 +29,16 @@ jobs:
           set -euo pipefail
           while IFS= read -r -d '' source; do
             PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check "$source"
-          done < <(find "$GITHUB_WORKSPACE/duckos" -type f -name '*.rpr' -print0)
+          done < <(find "$GITHUB_WORKSPACE/duckos" "$GITHUB_WORKSPACE/services/game-loop-scheduler" "$GITHUB_WORKSPACE/tests/reaper" -type f -name '*.rpr' -print0)
 
       - name: Run system platform contracts with the reference engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/system_platform_tests.rpr"
 
       - name: Run system platform contracts with the Reaper VM
         run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/system_platform_tests.rpr"
+
+      - name: Run game-loop scheduler policy with the reference engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/tests/reaper/game_loop_policy_tests.rpr"
+
+      - name: Run game-loop scheduler policy with the Reaper VM
+        run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/tests/reaper/game_loop_policy_tests.rpr"

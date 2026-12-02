@@ -27,6 +27,7 @@ The verified kernel milestone is the x86_64 Stage 1 boot path and its host/QEMU 
 ## Gaming and frame-time architecture
 
 - [DAK Gaming System Architecture v1](DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md) — Reaper session policy, task-class precedence, frame-time budgets, quiet mode, consent/rollback gates and native implementation boundaries.
+- [DAK Game-loop Scheduler v1](DAK_GAME_LOOP_SCHEDULER_V1.md) — `dak.sched` service policy, `dak.game-profile.v1`, normalized topology/telemetry contracts, frame-budget hysteresis and Pytyliki KAPI boundary.
 - [Gaming Performance Policy — 66 rules](GAMING_POLICY_66.md) — canonical detection, CPU, memory, graphics, I/O and power/reliability catalogue.
 
 ## Desktop and application interfaces

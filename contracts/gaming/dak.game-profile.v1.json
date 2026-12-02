@@ -1,0 +1,39 @@
+{
+  "schema": "dak.game-profile.v1",
+  "profile_id": "fps-competitive-144hz",
+  "target": {
+    "game_id": "arena-shooter-demo",
+    "compat_mode": "native"
+  },
+  "frame_timing": {
+    "target_fps": 144,
+    "frame_budget_us": 6944,
+    "max_p99_frametime_us": 9500,
+    "max_p0_1_frametime_us": 14000
+  },
+  "scheduler": {
+    "critical_threads": [
+      "render",
+      "physics",
+      "input",
+      "audio"
+    ],
+    "pin_to_performance_cores": true,
+    "background_policy": "cap-cpu",
+    "background_cpu_cap_percent": 10
+  },
+  "memory_and_io": {
+    "vram_prefetch_mb": 2048,
+    "direct_io_queues": 4,
+    "interrupt_coalescing_us": 16
+  },
+  "input_and_net": {
+    "input_polling_override_hz": 1000,
+    "net_qos_class": "realtime-game"
+  },
+  "lifecycle": {
+    "require_explicit_consent": true,
+    "restore_on_exit": true,
+    "fallback_mode": "workstation"
+  }
+}

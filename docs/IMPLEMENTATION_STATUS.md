@@ -16,6 +16,10 @@ Updated: 2026-12-02
 - [x] Registered the Reaper policy source in `.architecture/reaper-system-platform.v1.json` and documented its ownership and integration boundaries.
 - [ ] Native scheduler, process ancestry, input/render execution, frame presentation, device QoS, notification delivery and reversible profile providers remain unimplemented. The new module is a reference policy, not kernel enforcement.
 - [ ] Collect reproducible hardware frame-time distributions and input-to-display measurements before publishing performance claims.
+- [x] Added `dak.game-profile.v1`, normalized `dak.hardware-topology.v1` and `dak.frame-telemetry.v1` schemas, plus the canonical 144 Hz example.
+- [x] Added Reaper `dak.sched` policy modules for profile validation, topology-bound CPU-set planning, session/sequence-bound telemetry hysteresis, and consent/snapshot/capability-gated KAPI request plans.
+- [x] Added `tests/reaper/game_loop_policy_tests.rpr`, registered the service in architecture and repository-layout manifests, and configured reference-engine/VM CI checks.
+- [ ] Native Pytyliki KAPI transport/enforcement, affinity and background quotas, device-specific VRAM/I/O/IRQ/input/network controls, durable snapshots and authenticated applied-state reporting remain pending. Reaper emits `PLAN_ONLY` records only.
 
 ## Repository architecture and governance — 2026-12-01
 

@@ -3,7 +3,7 @@
   "schema": "duckos.repository-layout.v1",
   "version": 1,
   "repository": "Ivan-VHS/DAK",
-  "profile_version": "1.1.0",
+  "profile_version": "1.2.0",
   "entries": [
     {
       "id": "project.readme",
@@ -574,6 +574,126 @@
       "state": "present",
       "required": true,
       "purpose": "Negative and positive tests for category count, layer ownership and maturity metadata."
+    },
+    {
+      "id": "contracts.game-profile-v1",
+      "path": "contracts/gaming/dak.game-profile.v1.json",
+      "kind": "file",
+      "layer": "versioned-contracts",
+      "owner": "dak.sched",
+      "state": "present",
+      "required": true,
+      "purpose": "Canonical declarative gaming profile; expresses requested policy, not applied state."
+    },
+    {
+      "id": "schemas.game-profile-v1",
+      "path": "schemas/gaming/dak.game-profile.v1.schema.json",
+      "kind": "file",
+      "layer": "versioned-contracts",
+      "owner": "dak.sched",
+      "state": "present",
+      "required": true,
+      "purpose": "Strict schema for game scheduling profile fields and resource bounds."
+    },
+    {
+      "id": "schemas.hardware-topology-v1",
+      "path": "schemas/gaming/dak.hardware-topology.v1.schema.json",
+      "kind": "file",
+      "layer": "versioned-contracts",
+      "owner": "dak.sched",
+      "state": "present",
+      "required": true,
+      "purpose": "Normalized provider-attributed hardware topology input and trust authority."
+    },
+    {
+      "id": "schemas.frame-telemetry-v1",
+      "path": "schemas/gaming/dak.frame-telemetry.v1.schema.json",
+      "kind": "file",
+      "layer": "versioned-contracts",
+      "owner": "dak.sched",
+      "state": "present",
+      "required": true,
+      "purpose": "Session-bound frame telemetry with validity and sampling requirements."
+    },
+    {
+      "id": "reaper.game-loop-scheduler",
+      "path": "services/game-loop-scheduler",
+      "kind": "directory",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Reaper user-space gaming scheduler policy modules and native KAPI request seam."
+    },
+    {
+      "id": "reaper.game-profile-loader",
+      "path": "services/game-loop-scheduler/profile_loader.rpr",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Typed game-profile validation and frame-budget arithmetic invariants."
+    },
+    {
+      "id": "reaper.game-affinity-planner",
+      "path": "services/game-loop-scheduler/affinity_planner.rpr",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Candidate CPU sets derived from trusted normalized topology; policy only."
+    },
+    {
+      "id": "reaper.game-budget-guard",
+      "path": "services/game-loop-scheduler/budget_guard.rpr",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Session/sequence-bound telemetry validation and frame-tail hysteresis."
+    },
+    {
+      "id": "reaper.game-kapi-bridge",
+      "path": "services/game-loop-scheduler/kapi_bridge.rpr",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Consent, snapshot, capability and topology-generation gate for native request plans."
+    },
+    {
+      "id": "reaper.game-scheduler-daemon",
+      "path": "services/game-loop-scheduler/dak_sched_daemon.rpr",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Service policy facade composing profile, affinity, telemetry and restoration decisions."
+    },
+    {
+      "id": "reaper.game-scheduler-tests",
+      "path": "tests/reaper/game_loop_policy_tests.rpr",
+      "kind": "file",
+      "layer": "verification",
+      "owner": "verification",
+      "state": "present",
+      "required": true,
+      "purpose": "Reference-engine and VM conformance for the game-loop scheduler policy contract."
+    },
+    {
+      "id": "docs.game-loop-scheduler",
+      "path": "docs/DAK_GAME_LOOP_SCHEDULER_V1.md",
+      "kind": "file",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "Scheduler ownership, profile invariants, topology/telemetry semantics and native backend gates."
     }
   ],
   "planned_subsystems": [
