@@ -765,6 +765,8 @@ each concept in quality_catalogue {
     assert(size(concept) == 3, "quality concept has id, label and synonyms")
     assert(size(concept[2]) == 20, "each quality concept has exactly twenty synonyms")
 }
+assert(quality["finite_number"](1.0), "finite numeric policy values are accepted")
+assert(not quality["finite_number"]("1.0"), "numeric text is not accepted as a numeric value")
 assert(quality["specialization_valid"](2, 1), "specialization declares scope and exclusions")
 assert(not quality["specialization_valid"](0, 1), "specialization rejects missing scope")
 assert(quality["interaction_valid"](true, true), "interaction policy requires consent and uncertainty")
