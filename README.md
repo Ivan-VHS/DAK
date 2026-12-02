@@ -17,8 +17,7 @@ Mora Amber is the default visual profile: walnut surfaces, amber-sand highlights
 - **Mora AI:** allowlisted local intent planning, readable action preview and explicit approval. No free-form shell execution or connected LLM is claimed.
 - **Sentinel:** deny-by-default capability preferences for microphone, camera, location, files, network and clipboard. A native capability broker is still needed for process enforcement.
 - **Restore:** versioned backup and restore of Mora preferences, with an A/B update workflow preview. This is not an OS-image updater or boot rollback.
-- **Bridge:** local PE/ELF header inspection. It does not load or launch executables.
-- **Compatibility:** a Mora centre for the Linux host runtime CLI. It discovers installed Wine/Proton/DOSBox and external managers, creates Wine prefixes, installs allowlisted Winetricks components, starts selected files through an explicit runtime and can boot a user-supplied ReactOS guest in QEMU. Mora copies commands to the terminal; it does not execute host processes.
+- **Bridge:** local PE/ELF inspection in Mora; the native DuckBridge CLI discovers compatibility runtimes and prepares reviewable launch plans. It still does not launch targets.
 - **Control:** persistent shell preferences for focus, reduced motion and a selectable resource profile. These do not change kernel scheduling or hardware power.
 - **Proof:** local SHA-256 calculation. It does not verify C2PA manifests or signer identity.
 - **Compatibility:** Windows/DOS compatibility centre. Mora builds explicit CLI commands; the Linux host backend detects Wine/Proton/DOSBox and external launchers, manages Wine prefixes, installs selected Winetricks components, launches chosen executables and opens ReactOS QEMU guests after a terminal command is run.
@@ -130,13 +129,7 @@ A card is not marked ready merely because a repository is listed. Mora checks th
 
 ## Windows application compatibility
 
-DuckOS includes a read-only PE32/PE32+ inspection engine and an optional Linux host integration for upstream Wine, Proton and DOSBox. This host layer can launch programs through those installed engines, but it is not a native DuckOS NT/Win32 runtime or a sandbox. Whisky, Kegworks, PlayOnMac and Apple's Game Porting Toolkit remain macOS-only; ReactOS runs as a separate QEMU guest. See [Windows compatibility](docs/WINDOWS_COMPATIBILITY.md) for commands, scope and the 66-point implementation map.
-
-## Katyuhen ecosystem
-
-**Katyuhen** unifies the project directory and cross-repository contracts for DuckOS/Mora, Reaper, OPlague, Pytyliki and VentuSample. Open the [Katyuhen hub in Mora](mora/index.html) or read the [ecosystem architecture](docs/KATYUHEN_ECOSYSTEM.md) and [versioned registry](ecosystem/katyuhen.v1.json).
-
-The separate upstream adapters for Proton, Lutris, Bottles, CrossOver and Wine are documented in [Upstream Windows compatibility engines](docs/UPSTREAM_COMPATIBILITY_ENGINES.md). They launch through an explicit Linux host CLI action and do not activate a native DuckOS NT/Win32 process runtime.
+DuckOS now includes a read-only PE32/PE32+ inspection engine, isolated prefix scaffolding and dry-run launch diagnostics. This is the first compatibility layer, not yet a Wine replacement; native Windows process execution remains blocked until the NT/Win32 runtime and graphics/audio backends exist. See [Windows compatibility](docs/WINDOWS_COMPATIBILITY.md) for the PE foundation and [DuckBridge](docs/DUCKBRIDGE.md) for Wine/Proton/CrossOver/Bottles discovery and non-executing command plans.
 
 ## Documentation
 
@@ -144,7 +137,8 @@ The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DE
 
 - [Preinstalled application suite](docs/PREINSTALLED_APPLICATIONS.md)
 - [Mora shell and native integration](docs/MORA_INTEGRATION.md)
-- [Windows compatibility runtime](docs/WINDOWS_COMPATIBILITY.md)
+- [DuckBridge runtime discovery and launch planning](docs/DUCKBRIDGE.md)
+- [Mora Boost and OPlague gaming integration](docs/GAMING_PERFORMANCE_INTEGRATION.md)
 - [Mora machine-readable system policy](mora/system-policy.json)
 
 Implementation maturity, supported platforms and subsystem behavior must be stated from the current source, build configuration and tests.
