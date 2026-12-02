@@ -37,7 +37,7 @@
       "id": "pytyliki",
       "repository": "Ivan-VHS/Pytyliki",
       "path": "projects/pytyliki",
-      "commit": "fcf9843bea20c8b6a2708f49c399bd8dfef31fba",
+      "commit": "455e1c9d397b6dd308a9ce68aa194e686fa4fa1a",
       "license": "MIT",
       "build": "CMake / C11 native CLI and FFI",
       "scope": "user-space compute tools and host inspection"
