@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/dak.shader-compat.v1.schema.json",
+  "title": "DAK shader and runtime compatibility artifact v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "artifact_key", "game_build_id", "gpu_architecture", "driver_abi_version", "precompile_state", "sandbox_policy"],
+  "properties": {
+    "schema": { "const": "dak.shader-compat.v1" },
+    "version": { "const": 1 },
+    "artifact_key": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "game_build_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "gpu_architecture": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "driver_abi_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "precompile_state": { "enum": ["pending", "warming", "ready", "fallback-jit", "rejected"] },
+    "compiler_identity": { "type": ["string", "null"], "maxLength": 128 },
+    "sandbox_policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["filesystem_read_roots", "registry_emulation", "network_ports", "attestation_required"],
+      "properties": {
+        "filesystem_read_roots": { "type": "array", "uniqueItems": true, "maxItems": 128, "items": { "type": "string", "minLength": 1, "maxLength": 2048 } },
+        "registry_emulation": { "type": "boolean" },
+        "network_ports": { "type": "array", "uniqueItems": true, "maxItems": 1024, "items": { "type": "integer", "minimum": 1, "maximum": 65535 } },
+        "attestation_required": { "type": "boolean" }
+      }
+    }
+  }
+}

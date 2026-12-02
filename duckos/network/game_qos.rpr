@@ -1,0 +1,88 @@
+# DAK deterministic game-network QoS policy.
+# Flow: [flow_id, qos_class, dscp, queue_depth, queue_limit, deadline_us, weight].
+# The policy ranks/defer queues; native NIC queue configuration remains Pytyliki.
+
+export craft game_flow_valid(flow) {
+    when kind(flow) != "list" or size(flow) != 7 { yield false }
+    when kind(flow[0]) != "text" or kind(flow[1]) != "text" or
+         kind(flow[2]) != "number" or kind(flow[3]) != "number" or
+         kind(flow[4]) != "number" or kind(flow[5]) != "number" or
+         kind(flow[6]) != "number" {
+        yield false
+    }
+    when size(flow[0]) == 0 or size(flow[0]) > 128 or
+         (flow[1] != "real-time-input" and flow[1] != "interactive-game" and flow[1] != "default") or
+         flow[2] < 0 or flow[2] > 63 or
+         flow[3] < 0 or flow[4] <= 0 or flow[3] > flow[4] or flow[4] > 65536 or
+         flow[5] < 0 or flow[5] > 9007199254740991 or
+         flow[6] < 1 or flow[6] > 256 {
+        yield false
+    }
+    yield true
+}
+
+export craft qos_rank(qos_class) {
+    when qos_class == "real-time-input" { yield 0 }
+    when qos_class == "interactive-game" { yield 1 }
+    when qos_class == "default" { yield 2 }
+    yield 99
+}
+
+export craft adjudicate_packet_egress(flow, packet_bytes, mtu_bytes, available_token_bytes) {
+    when not game_flow_valid(flow) or
+         kind(packet_bytes) != "number" or kind(mtu_bytes) != "number" or
+         kind(available_token_bytes) != "number" or
+         packet_bytes <= 0 or mtu_bytes < 576 or mtu_bytes > 65535 or
+         available_token_bytes < 0 {
+        yield ["deny-invalid-packet-or-flow"]
+    }
+    when packet_bytes > mtu_bytes { yield ["deny-mtu-exceeded"] }
+    when flow[3] >= flow[4] { yield ["queue-backpressure", flow[0]] }
+    when packet_bytes > available_token_bytes {
+        yield ["defer-rate-budget", flow[0], qos_rank(flow[1])]
+    }
+    yield ["admit-packet-intent", flow[0], packet_bytes, qos_rank(flow[1])]
+}
+
+export craft flow_list_valid(flows) {
+    when kind(flows) != "list" or size(flows) > 256 { yield false }
+    vary index := 0
+    loop while index < size(flows) {
+        when not game_flow_valid(flows[index]) { yield false }
+        vary previous := 0
+        loop while previous < index {
+            when flows[previous][0] == flows[index][0] { yield false }
+            change previous := previous + 1
+        }
+        change index := index + 1
+    }
+    yield true
+}
+
+export craft pick_egress_flow(flows) {
+    when not flow_list_valid(flows) { yield ["ERR", "invalid-flow-list"] }
+    vary found := false
+    vary selected_id := ""
+    vary selected_rank := 99
+    vary selected_deadline := 9007199254740991
+    vary selected_weight := -1
+    each flow in flows {
+        when flow[3] < flow[4] {
+            make rank := qos_rank(flow[1])
+            make deadline := flow[5]
+            when deadline == 0 { change deadline := 9007199254740991 }
+            when not found or rank < selected_rank or
+                 (rank == selected_rank and deadline < selected_deadline) or
+                 (rank == selected_rank and deadline == selected_deadline and flow[6] > selected_weight) or
+                 (rank == selected_rank and deadline == selected_deadline and flow[6] == selected_weight and flow[0] < selected_id) {
+                change found := true
+                change selected_id := flow[0]
+                change selected_rank := rank
+                change selected_deadline := deadline
+                change selected_weight := flow[6]
+            }
+        }
+    }
+    when not found { yield ["IDLE", ""] }
+    yield ["OK", selected_id, selected_rank, selected_deadline]
+}

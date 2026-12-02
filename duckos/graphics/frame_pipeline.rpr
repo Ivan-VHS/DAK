@@ -1,0 +1,99 @@
+# DAK frame and predictive asset-admission policy.
+# ExecutionFrame:
+# [frame_id, session_generation, input_sequence, input_sampled_at_us,
+#  target_refresh_hz, cpu_budget_us, vram_budget_bytes, display_generation].
+#
+# The module does not submit GPU commands, create a swapchain or bypass a compositor.
+
+export craft execution_frame_valid(frame) {
+    when kind(frame) != "list" or size(frame) != 8 { yield false }
+    when kind(frame[0]) != "text" or kind(frame[1]) != "number" or
+         kind(frame[2]) != "number" or kind(frame[3]) != "number" or
+         kind(frame[4]) != "number" or kind(frame[5]) != "number" or
+         kind(frame[6]) != "number" or kind(frame[7]) != "number" {
+        yield false
+    }
+    when size(frame[0]) == 0 or size(frame[0]) > 128 or
+         frame[1] <= 0 or frame[2] < 0 or frame[3] < 0 or
+         frame[4] < 30 or frame[4] > 1000 or
+         frame[5] <= 0 or frame[5] > 1000000 or
+         frame[6] < 0 or frame[6] > 1099511627776 or
+         frame[7] <= 0 {
+        yield false
+    }
+    when frame[5] > 1000000 / frame[4] { yield false }
+    yield true
+}
+
+export craft frame_budget_us(refresh_hz) {
+    when kind(refresh_hz) != "number" or refresh_hz < 30 or refresh_hz > 1000 {
+        yield ["ERR", 0]
+    }
+    yield ["OK", 1000000 / refresh_hz]
+}
+
+export craft adjudicate_frame_timing(frame, render_cpu_us, submit_cpu_us) {
+    when not execution_frame_valid(frame) or
+         kind(render_cpu_us) != "number" or kind(submit_cpu_us) != "number" or
+         render_cpu_us < 0 or submit_cpu_us < 0 or
+         render_cpu_us > 1000000 or submit_cpu_us > 1000000 {
+        yield ["invalid", 0, 0]
+    }
+    make total_cpu_us := render_cpu_us + submit_cpu_us
+    make refresh_budget := frame_budget_us(frame[4])[1]
+    make effective_budget := frame[5]
+    when refresh_budget < effective_budget { change effective_budget := refresh_budget }
+    when total_cpu_us > effective_budget {
+        yield ["over-budget", total_cpu_us, 0]
+    }
+    yield ["within-budget", total_cpu_us, effective_budget - total_cpu_us]
+}
+
+# Asset descriptor: [asset_id, delta_x_mm, delta_y_mm, bytes, priority].
+# Velocity and displacement use millimetres and millimetres/second.
+# Positive dot product means the camera is travelling toward the asset.
+
+export craft adjudicate_vram_prefetch(camera_velocity, horizon_ms, asset, free_vram_bytes, protected_vram_bytes) {
+    when kind(camera_velocity) != "list" or size(camera_velocity) != 2 or
+         kind(asset) != "list" or size(asset) != 5 or
+         kind(asset[0]) != "text" or
+         kind(camera_velocity[0]) != "number" or kind(camera_velocity[1]) != "number" or
+         kind(asset[1]) != "number" or kind(asset[2]) != "number" or
+         kind(asset[3]) != "number" or kind(asset[4]) != "number" {
+        yield ["invalid", "", 0, 0]
+    }
+    when size(asset[0]) == 0 or size(asset[0]) > 128 or
+         camera_velocity[0] < -1000000 or camera_velocity[0] > 1000000 or
+         camera_velocity[1] < -1000000 or camera_velocity[1] > 1000000 or
+         asset[1] < -1000000 or asset[1] > 1000000 or
+         asset[2] < -1000000 or asset[2] > 1000000 or
+         asset[3] <= 0 or asset[3] > 1099511627776 or
+         asset[4] < 0 or asset[4] > 255 or
+         kind(horizon_ms) != "number" or horizon_ms < 1 or horizon_ms > 5000 or
+         kind(free_vram_bytes) != "number" or kind(protected_vram_bytes) != "number" or
+         free_vram_bytes < 0 or protected_vram_bytes < 0 or
+         protected_vram_bytes > free_vram_bytes {
+        yield ["invalid", "", 0, 0]
+    }
+    make approach_score := camera_velocity[0] * asset[1] + camera_velocity[1] * asset[2]
+    make speed_squared := camera_velocity[0] * camera_velocity[0] + camera_velocity[1] * camera_velocity[1]
+    when approach_score <= 0 or speed_squared == 0 { yield ["defer-not-on-camera-path", asset[0], 0, asset[4]] }
+    make time_to_asset_ms := approach_score * 1000 / speed_squared
+    when time_to_asset_ms > horizon_ms { yield ["defer-outside-horizon", asset[0], 0, asset[4]] }
+    when asset[3] > free_vram_bytes - protected_vram_bytes {
+        yield ["defer-vram-pressure", asset[0], 0, asset[4]]
+    }
+    yield ["prefetch-intent", asset[0], asset[3], asset[4]]
+}
+
+export craft adjudicate_overlay_budget(overlay_gpu_us, frame_budget_us, available_gpu_budget_us) {
+    when kind(overlay_gpu_us) != "number" or kind(frame_budget_us) != "number" or
+         kind(available_gpu_budget_us) != "number" or
+         overlay_gpu_us < 0 or frame_budget_us <= 0 or available_gpu_budget_us < 0 {
+        yield "invalid"
+    }
+    when overlay_gpu_us > available_gpu_budget_us or overlay_gpu_us * 100 > frame_budget_us {
+        yield "suppress-overlay"
+    }
+    yield "admit-bounded-overlay"
+}

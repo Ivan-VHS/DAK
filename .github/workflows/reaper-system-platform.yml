@@ -36,3 +36,31 @@ jobs:
 
       - name: Run system platform contracts with the Reaper VM
         run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/system_platform_tests.rpr"
+
+  game-first-schemas:
+    name: Validate DAK game-first schema fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate the versioned game-first contract fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check jsonschema==4.23.0
+          while IFS=' ' read -r schema instance; do
+            jsonschema --instance "$instance" "$schema"
+            echo "VALID $schema <- $instance"
+          done <<'EOF'
+          schemas/dak.game-profile.v1.schema.json contracts/examples/game-profile.v1.json
+          schemas/dak.frame-telemetry.v1.schema.json contracts/examples/frame-telemetry.v1.json
+          schemas/dak.hardware-topology.v1.schema.json contracts/examples/hardware-topology.v1.json
+          schemas/dak.shader-compat.v1.schema.json contracts/examples/shader-compat.v1.json
+          schemas/dak.slot-release.v1.schema.json contracts/examples/slot-release.v1.json
+          EOF
+          python -m json.tool contracts/game-first.v1.json >/dev/null
