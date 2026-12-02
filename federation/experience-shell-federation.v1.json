@@ -1,0 +1,73 @@
+{
+  "$schema": "../../schemas/experience-shell-federation.v1.schema.json",
+  "schema": "ivan-vhs.experience-shell-federation.v1",
+  "version": 1,
+  "coordinator": "Ivan-VHS/DAK",
+  "policy": {
+    "repository": "Ivan-VHS/Reaper",
+    "commit": "5db2b2e85e164ed5ec383623e1f8a6ef79c55f4f",
+    "path": "federation/ivan-vhs-six-repo.v1.rpr",
+    "expected_result": "IVAN_VHS_FEDERATION_V1:PASS"
+  },
+  "execution": {
+    "language": "Reaper",
+    "model": "reference-runtime",
+    "native_backend_parity_claimed": false
+  },
+  "shells": [
+    {
+      "id": "dak",
+      "repository": "Ivan-VHS/DAK",
+      "commit": "b61ade9b304cb67fceafb774e74c79bdfc66a8d7",
+      "role": "operating-system-experience",
+      "source": "duckos/ui/experience_shell.rpr",
+      "test": "tests/reaper/desktop_2026_experience_shell.rpr",
+      "success_marker": "DAK_DESKTOP_2026_EXPERIENCE_SHELL:PASS"
+    },
+    {
+      "id": "reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "commit": "5db2b2e85e164ed5ec383623e1f8a6ef79c55f4f",
+      "role": "language-and-studio-workbench",
+      "source": "studio/experience_shell.rpr",
+      "test": "tests/studio_experience_shell.rpr",
+      "success_marker": "REAPER_STUDIO_EXPERIENCE_SHELL:PASS"
+    },
+    {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "commit": "0ee59014830ff42d4c064c2ad931c9902236a4fd",
+      "role": "native-systems-workstation",
+      "source": "automation/reaper/workstation_shell.rpr",
+      "test": "automation/reaper/workstation_shell_tests.rpr",
+      "success_marker": "PYTYLIKI_REAPER_WORKSTATION_SHELL:PASS"
+    },
+    {
+      "id": "oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "commit": "ef52a36dd0dd98d9e77b0f5e78b64676078a4be6",
+      "role": "read-only-device-inspection",
+      "source": "integrations/reaper/workbench_shell.rpr",
+      "test": "integrations/reaper/workbench_shell_tests.rpr",
+      "success_marker": "OPLAGUE_REAPER_WORKBENCH_SHELL:PASS"
+    },
+    {
+      "id": "ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "commit": "e2664bfdfd8b1c1e87506d8a58c82ea6e62e8484",
+      "role": "offline-audio-workstation",
+      "source": "integrations/reaper/audio_shell.rpr",
+      "test": "integrations/reaper/audio_shell_tests.rpr",
+      "success_marker": "VENTUSAMPLE_REAPER_AUDIO_SHELL:PASS"
+    },
+    {
+      "id": "kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "commit": "09b93713b684e0b68a8b395de1c878a950486a51",
+      "role": "mathematics-first-research-environment",
+      "source": "research/experience_shell.rpr",
+      "test": "tests/research_experience_shell.rpr",
+      "success_marker": "KASKAD_RESEARCH_EXPERIENCE_SHELL:PASS"
+    }
+  ]
+}
