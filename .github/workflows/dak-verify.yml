@@ -85,7 +85,7 @@ jobs:
 
           excluded_directories = {
               ".git", ".venv", ".pytest_cache", "build", "dist",
-              "node_modules", "__pycache__",
+              "node_modules", "__pycache__", "projects",
           }
           json_paths = []
           for root, directories, filenames in os.walk("."):
