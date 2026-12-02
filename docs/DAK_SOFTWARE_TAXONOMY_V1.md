@@ -6,7 +6,7 @@
 
 DAK's software ecosystem is classified from the firmware handoff to user applications. The taxonomy keeps three questions independent: **where** a responsibility belongs, **who owns it and where it executes**, and **what evidence supports its maturity state**.
 
-The machine-readable source is [software-taxonomy.v1.json](../.architecture/software-taxonomy.v1.json), validated by [software-taxonomy.v1.schema.json](../schemas/software-taxonomy.v1.schema.json) and [validate_software_taxonomy.mjs](../tools/validate_software_taxonomy.mjs). Reaper exposes the policy-side classification in [software_taxonomy.rpr](../duckos/system/software_taxonomy.rpr); reference tests run in both Reaper engines.
+The machine-readable source is [software-taxonomy.v1.json](../.architecture/software-taxonomy.v1.json), validated by [software-taxonomy.v1.schema.json](../schemas/software-taxonomy.v1.schema.json) and [validate_software_taxonomy.mjs](../tools/validate_software_taxonomy.mjs). Reaper exposes the policy-side classification in [software_taxonomy.rpr](../duckos/system/software_taxonomy.rpr). The Node validator cross-checks every Reaper category against the JSON registry by ID, order, layer and maturity, while reference contract tests run in both Reaper engines.
 
 ## The five layers
 
