@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This profile covers DAK's Reaper policy layer and the host-native Qt 6 desktop. The browser demo is reference material, not the compositor. Keep the kernel, boot, driver and security layers outside GUI-only changes. Use Reaper `.rpr` for DAK policy and examples; Qt/C++ is reserved for the existing host-native shell.
+This profile covers DAK's Reaper policy layer and the host-native Qt 6 desktop. The browser demo is reference material, not the compositor. Keep the kernel, boot, driver and security layers outside GUI-only changes. Use Reaper \`.rpr\` for DAK policy and examples; Qt/C++ is reserved for the existing host-native shell.
 
 ## Closed-loop engineering cycle
 
@@ -17,17 +17,56 @@ This profile covers DAK's Reaper policy layer and the host-native Qt 6 desktop. 
 
 ## Repository-specific surfaces
 
-- `duckos/ui/desktop.rpr`
-- `duckos/ui/accessibility.rpr`
-- `duckos/ui/theme.rpr`
-- `duckos/graphics/compositor.rpr`
-- `mora/native/main.cpp`
-- `mora/theme.json`
-- `tests/test_desktop.py`
+- \`duckos/ui/desktop.rpr\`
+- \`duckos/ui/accessibility.rpr\`
+- \`duckos/ui/theme.rpr\`
+- \`duckos/graphics/compositor.rpr\`
+- \`mora/native/main.cpp\`
+- \`mora/theme.json\`
+- \`tests/test_desktop.py\`
+
+## UI architecture and decomposition contract
+
+### Ownership boundaries
+
+- **View:** Qt widgets, layout, focus and accessibility metadata. It renders a supplied screen state and emits user intent; it does not make OS-policy or hardware decisions.
+- **Controller / presenter:** translates UI intent into typed application commands, coordinates screen state and maps outcomes into visible status.
+- **Application services:** expose narrowly scoped capabilities to the host shell. They do not depend on Qt widgets.
+- **Policy:** Reaper \`.rpr\` contracts define DAK user-space policy. Pytyliki remains the owner of native hardware-facing mechanisms and capability enforcement.
+- **Host adapter:** Qt 6 owns this desktop process and its real host windows. It is not the DAK kernel compositor.
+
+Dependencies are assembled at the application boundary and passed into controllers. Do not add cross-view singletons, manifest-executed commands, remote theme loading or implicit privileged operations. State moves from services to controller to view; user actions travel back as explicit commands.
+
+### Current structural pressure
+
+\`mora/native/main.cpp\` is a 1,403-line native host entry point. Treat it as a composition root to be reduced, not as the permanent home for the shell, application catalogue, session behavior, settings persistence and service orchestration.
+
+Target responsibility groups, introduced only when supported by the existing source and CMake target:
+
+- desktop bootstrap and application composition;
+- top-level host window and workspace presentation;
+- application catalogue and launch-intent presentation;
+- session / window-state controller;
+- local settings repository;
+- explicit host-service adapters.
+
+Keep the current browser preview reference-only. Do not move kernel, driver, boot or security behavior into a GUI module.
+
+### State and interaction
+
+Use explicit screen-state values and command outcomes. Every long-running action exposes idle, running, succeeded, failed and cancelled states where applicable. Disable only the action that is actually unavailable; preserve safe navigation and cancellation. Do not equate a visible application tile with permission to execute it.
+
+### Verification
+
+- Reaper policy validation for changed \`.rpr\` contracts.
+- Qt 6 build and offscreen lifecycle / navigation smoke tests.
+- Keyboard traversal, visible focus, high-DPI scaling and contrast review.
+- Tests proving that GUI-only changes do not add kernel or privileged behavior.
+- Manual review of host-window lifecycle and error recovery.
 
 ## Allowed and protected scope
 
-The machine-readable source of truth is `gui-neuro-profile.v1.json`. Changes outside `allowed_write_paths` are rejected by the profile gate. `protected_write_paths` always win over allow rules.
+The machine-readable source of truth is \`gui-neuro-profile.v1.json\`. Changes outside \`allowed_write_paths\` are rejected by the profile gate. \`protected_write_paths\` always win over allow rules. If a future decomposition adds source files, update the allowlist and its validation tests in the same reviewed change.
 
 ## Acceptance gates
 
@@ -54,8 +93,8 @@ The machine-readable source of truth is `gui-neuro-profile.v1.json`. Changes out
 
 ## Running the gate
 
-```sh
+\`\`\`sh
 node tools/validate_gui_neuro_profile.mjs
-```
+\`\`\`
 
 For pull requests, CI also checks every changed path against the repository's allowlist and protected-path list.
