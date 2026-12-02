@@ -11,6 +11,8 @@
   "allow_fork_prs": false,
   "required_workflows": [
     "Repository completeness gate",
-    "Repository automation contract"
+    "Repository automation contract",
+    "Repository quality",
+    "Secret history scan"
   ]
 }
