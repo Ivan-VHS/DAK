@@ -1,53 +1,17 @@
-# DAK Boot Handoff Contract v1
+# DuckOS Boot Handoff Contract v1
 
 **Author / project direction:** Ivan-VHS  
-**Implementation status:** host-testable C11 boot/allocator/IDT contracts and an experimental x86_64 Limine Stage 1 kernel with CPU exception diagnostics. The image is firmware-bootable when the BIOS/UEFI QEMU gate passes; it is not a complete kernel or usable desktop OS.
+**Implementation status:** host-testable C11 contract. It is not a bootloader, kernel or bootable image.
 
 ## Purpose
 
-The first foundation component defines the data boundary between a future bootloader and the DAK kernel. The handoff uses fixed-width integer fields and carries a version and structure size. The physical memory map is passed separately so the record contains no native pointer whose width or layout changes across targets.
+The first foundation component defines the data boundary between a future bootloader and the DuckOS kernel. The handoff uses fixed-width integer fields and carries a version and structure size. The physical memory map is passed separately so the record contains no native pointer whose width or layout changes across targets.
 
 Implemented files:
 
 - `foundation/boot_info.h` — v1 structures, memory-region types and validation status codes.
 - `foundation/boot_info.c` — range, memory-map, image-overlap and framebuffer validation.
 - `tests/test_boot_info.c` — host-side positive and negative fixtures.
-- `kernel/boot/entry.c` — freestanding x86_64 Limine entry, COM1 diagnostics, CPU-exception panic reporting and basic 32-bit RGB framebuffer output.
-- `foundation/idt.h` / `foundation/idt.c` — host-testable 64-bit IDT gate construction.
-- `kernel/arch/x86_64/interrupts.c` and `exceptions.S` — IDT loading and normalized exception entry stubs.
-- `tests/test_idt.c` — descriptor and C/assembly exception-frame layout contracts.
-- `kernel/linker.ld` — high-half ELF layout with separate read-only, executable and writable load segments.
-- `boot/build-iso.sh` — pinned hybrid BIOS/UEFI ISO build; `boot/test-qemu.sh` — serial-marker boot test.
-
-
-## Canonical binary layout
-
-The C11 x86-64 handoff ABI is pinned by compile-time assertions in
-`tests/test_boot_info.c`. The v1 record is 88 bytes with 8-byte alignment;
-the memory-region entry is 24 bytes with 8-byte alignment. The stable offsets
-are:
-
-| Type | Field | Offset | Width |
-|---|---|---:|---:|
-| `dak_boot_info_v1` | `struct_size` | 0 | 4 |
-| `dak_boot_info_v1` | `version` | 4 | 4 |
-| `dak_boot_info_v1` | `flags` | 8 | 8 |
-| `dak_boot_info_v1` | `kernel_phys_base` | 16 | 8 |
-| `dak_boot_info_v1` | `initramfs_phys_base` | 32 | 8 |
-| `dak_boot_info_v1` | `framebuffer_phys_base` | 48 | 8 |
-| `dak_boot_info_v1` | `framebuffer_width` | 64 | 4 |
-| `dak_boot_info_v1` | `memory_region_count` | 80 | 4 |
-| `dak_boot_info_v1` | `reserved` | 84 | 4 |
-| `dak_memory_region` | `type` | 16 | 4 |
-| `dak_memory_region` | `flags` | 20 | 4 |
-
-A compatible extension appends fields after the complete 88-byte v1 prefix and
-sets `struct_size` to the actual accessible allocation size. The v1 validator
-reads only the known 88-byte prefix, requires the v1 reserved word to be zero,
-and does not modify caller memory. It cannot prove the allocation size from a
-pointer: the caller remains responsible for passing at least the number of
-bytes it declares. Changes to existing offsets, widths, or alignment require a
-new ABI version.
 
 ## Handoff record
 
@@ -74,10 +38,7 @@ The validator rejects:
 6. partially populated or inconsistent framebuffer metadata;
 7. unsupported framebuffer depth, undersized pitch or undersized framebuffer extent;
 8. empty, oversized, unsorted, overlapping or malformed memory maps;
-9. unknown memory-region types;
-10. non-zero reserved fields in the v1 handoff record;
-11. a kernel or initramfs range not fully covered by reserved memory-map entries;
-12. a framebuffer range not fully covered by MMIO memory-map entries.
+9. unknown memory-region types.
 
 Memory-map entries must be sorted by ascending base and must not overlap. Gaps are allowed. The caller must map the handoff record and array before calling the validator; stored physical addresses are validated but never dereferenced by this routine.
 
@@ -87,17 +48,17 @@ The version identifies the semantics of the record. `struct_size` allows a futur
 
 ## Deliberate non-goals
 
-This v1 handoff and stage-0 entry do not yet:
+This contract does not yet:
 
-- build or manage kernel page tables or a physical/virtual page allocator;
-- initialize PIC/APIC or timer routing, or enable maskable interrupts;
-- allocate general-purpose kernel memory;
-- start a scheduler, process, thread or syscall runtime;
-- mount an initramfs or filesystem;
-- provide a production framebuffer console, compositor or display driver;
-- probe and initialise PCI/USB/ACPI devices or load drivers.
+- enter long mode or establish CPU page tables;
+- install an interrupt descriptor table;
+- allocate physical or virtual memory;
+- start a scheduler or process;
+- mount an initramfs;
+- draw to the framebuffer;
+- probe or initialize hardware.
 
-The boot protocol, initial CPU target and fatal CPU-exception IDT are now present for Stage 1. The reusable allocator, page tables, owned GDT/TSS/IST, interrupt-controller routing, process and device subsystems remain subsequent native implementation gates.
+Those steps require a selected boot protocol and CPU target, recorded as architecture decisions before the kernel entry implementation.
 
 ## Build and test
 
@@ -114,13 +75,3 @@ cmake -S . -B build-sanitize -DDUCKOS_ENABLE_SANITIZERS=ON
 cmake --build build-sanitize --parallel
 ctest --test-dir build-sanitize --output-on-failure
 ```
-
-
-## Bootable stage-0 image
-
-The native adapter is built into the experimental x86_64 ISO using the instructions in [BOOTABLE_IMAGE.md](BOOTABLE_IMAGE.md). Limine is pinned by version and SHA-256, and the upstream protocol header retains its 0BSD notice. The adapter rejects unsupported Limine base revision, missing required responses, malformed map data, reserved-range violations and framebuffer/MMIO inconsistencies. It reports the handoff and then halts; it does not transfer into an init process or claim that the remaining kernel subsystems exist.
-
-
-## Canonical DAK naming
-
-The public API now exposes `dak_boot_info_v1`, `dak_memory_region`, `dak_boot_info_validate` and `dak_boot_info_status_name`. The previous `duckos_*` typedefs, constants and function symbols remain as compatibility aliases/wrappers; the v1 binary record layout is unchanged. The new reserved-field error is an appended status value and does not change the structure ABI.
