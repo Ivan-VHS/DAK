@@ -522,7 +522,8 @@
       "owner": "governance",
       "state": "present",
       "required": true,
-      "purpose": "Ninja-based freestanding Stage 1 ISO build and BIOS/UEFI QEMU serial readiness verification."
+      "purpose": "Ninja-based freestanding Stage 1 ISO build and BIOS/UEFI QEMU serial readiness verification.",
+      "kind": "file"
     },
     {
       "id": "governance.native-contract-evidence",
@@ -531,7 +532,8 @@
       "owner": "governance",
       "state": "present",
       "required": true,
-      "purpose": "Native C11 contract tests, freestanding kernel link and reproducible boot-image evidence."
+      "purpose": "Native C11 contract tests, freestanding kernel link and reproducible boot-image evidence.",
+      "kind": "file"
     },
     {
       "id": "docs.architecture-transition",
@@ -540,7 +542,8 @@
       "owner": "docs",
       "state": "present",
       "required": true,
-      "purpose": "Verified module ownership, dependency direction, telemetry limits and deferred IPC/ABI gates."
+      "purpose": "Verified module ownership, dependency direction, telemetry limits and deferred IPC/ABI gates.",
+      "kind": "file"
     },
     {
       "id": "desktop.theme-styles",
@@ -549,7 +552,8 @@
       "owner": "mora",
       "state": "present",
       "required": true,
-      "purpose": "Host-native Mora browser-reference theme styles using the declared DAK design palette."
+      "purpose": "Host-native Mora browser-reference theme styles using the declared DAK design palette.",
+      "kind": "file"
     },
     {
       "id": "build.cmake-presets",
@@ -558,7 +562,8 @@
       "owner": "build",
       "state": "present",
       "required": true,
-      "purpose": "Canonical CMake/Ninja configure, build and CTest presets for host contracts and Stage 1 kernel."
+      "purpose": "Canonical CMake/Ninja configure, build and CTest presets for host contracts and Stage 1 kernel.",
+      "kind": "file"
     },
     {
       "id": "build.dak-ci-runner",
@@ -567,7 +572,8 @@
       "owner": "build",
       "state": "present",
       "required": true,
-      "purpose": "Single local verification entry point for Ninja build, tests, boot ISO checksum and QEMU smoke testing."
+      "purpose": "Single local verification entry point for Ninja build, tests, boot ISO checksum and QEMU smoke testing.",
+      "kind": "file"
     }
   ],
   "planned_subsystems": [
