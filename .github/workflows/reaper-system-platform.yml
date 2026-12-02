@@ -48,19 +48,54 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate the versioned game-first contract fixtures
+      - name: Validate schemas and reject invalid contract instances
         shell: bash
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check jsonschema==4.23.0
-          while IFS=' ' read -r schema instance; do
-            jsonschema --instance "$instance" "$schema"
-            echo "VALID $schema <- $instance"
-          done <<'EOF'
-          schemas/dak.game-profile.v1.schema.json contracts/examples/game-profile.v1.json
-          schemas/dak.frame-telemetry.v1.schema.json contracts/examples/frame-telemetry.v1.json
-          schemas/dak.hardware-topology.v1.schema.json contracts/examples/hardware-topology.v1.json
-          schemas/dak.shader-compat.v1.schema.json contracts/examples/shader-compat.v1.json
-          schemas/dak.slot-release.v1.schema.json contracts/examples/slot-release.v1.json
-          EOF
-          python -m json.tool contracts/game-first.v1.json >/dev/null
+          python - <<'PY'
+          import copy
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, FormatChecker
+
+          cases = [
+              ("schemas/dak.game-profile.v1.schema.json", "contracts/examples/game-profile.v1.json"),
+              ("schemas/dak.frame-telemetry.v1.schema.json", "contracts/examples/frame-telemetry.v1.json"),
+              ("schemas/dak.hardware-topology.v1.schema.json", "contracts/examples/hardware-topology.v1.json"),
+              ("schemas/dak.shader-compat.v1.schema.json", "contracts/examples/shader-compat.v1.json"),
+              ("schemas/dak.slot-release.v1.schema.json", "contracts/examples/slot-release.v1.json"),
+          ]
+
+          validators = {}
+          instances = {}
+          for schema_path, instance_path in cases:
+              schema = json.loads(Path(schema_path).read_text(encoding="utf-8"))
+              instance = json.loads(Path(instance_path).read_text(encoding="utf-8"))
+              Draft202012Validator.check_schema(schema)
+              validator = Draft202012Validator(schema, format_checker=FormatChecker())
+              validator.validate(instance)
+              validators[schema_path] = validator
+              instances[schema_path] = instance
+              print(f"VALID {schema_path} <- {instance_path}")
+
+          negative_cases = [
+              ("schemas/dak.game-profile.v1.schema.json", lambda x: x.update({"unexpected": True})),
+              ("schemas/dak.frame-telemetry.v1.schema.json", lambda x: x.update({"frame_time_us": -1})),
+              ("schemas/dak.hardware-topology.v1.schema.json", lambda x: x["gpus"][0].update({"pci_bdf": "not-a-bdf"})),
+              ("schemas/dak.shader-compat.v1.schema.json", lambda x: x.update({"artifact_key": "bad"})),
+              ("schemas/dak.slot-release.v1.schema.json", lambda x: x.update({"fallback_slot_id": x["slot_id"]})),
+          ]
+
+          for schema_path, mutate in negative_cases:
+              invalid = copy.deepcopy(instances[schema_path])
+              mutate(invalid)
+              if validators[schema_path].is_valid(invalid):
+                  raise SystemExit(f"NEGATIVE CASE ACCEPTED: {schema_path}")
+              print(f"REJECTED invalid fixture for {schema_path}")
+
+          registry = json.loads(Path("contracts/game-first.v1.json").read_text(encoding="utf-8"))
+          assert registry["schema"] == "dak.game-first-contract-index.v1"
+          assert all(item["status"] in registry["lifecycle"] for item in registry["contracts"])
+          print("VALID contracts/game-first.v1.json")
+          PY
