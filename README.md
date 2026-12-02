@@ -10,7 +10,7 @@ DAK is an experimental operating-system foundation built in explicit, testable l
 
 **Core loop:** `Boot → Verify → Extend`
 
-[Boot guide](docs/BOOTABLE_IMAGE.md) · [Kernel status](docs/IMPLEMENTATION_STATUS.md) · [Architecture](docs/README.md) · [Dependencies](DEPENDENCIES.md) · [Security](SECURITY.md)
+[Boot guide](docs/BOOTABLE_IMAGE.md) · [Kernel status](docs/IMPLEMENTATION_STATUS.md) · [Architecture](docs/README.md) · [Transition manifest](docs/ARCHITECTURE_TRANSITION_2026.md) · [Dependencies](DEPENDENCIES.md) · [Security](SECURITY.md)
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
 

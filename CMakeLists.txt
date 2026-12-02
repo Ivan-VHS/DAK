@@ -1,11 +1,16 @@
 cmake_minimum_required(VERSION 3.21)
-project(DAKFoundation VERSION 0.1.0 LANGUAGES C)
+project(DAK VERSION 0.1.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-option(DUCKOS_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(DAK_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(DUCKOS_ENABLE_SANITIZERS "Deprecated compatibility alias for DAK_ENABLE_SANITIZERS" OFF)
+if(DUCKOS_ENABLE_SANITIZERS)
+    message(DEPRECATION "Use DAK_ENABLE_SANITIZERS instead of DUCKOS_ENABLE_SANITIZERS.")
+    set(DAK_ENABLE_SANITIZERS ON)
+endif()
 
 add_library(dak_boot_info STATIC
     foundation/boot_info.c
@@ -67,7 +72,7 @@ else()
     endforeach()
 endif()
 
-if(DUCKOS_ENABLE_SANITIZERS)
+if(DAK_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         foreach(target IN LISTS _dak_native_targets)
             target_compile_options(${target} PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
@@ -138,17 +143,76 @@ if(BUILD_TESTING)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(duckos-boot-iso
+    enable_language(ASM)
+    if(NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        message(FATAL_ERROR "The freestanding x86_64 kernel target requires GCC or Clang.")
+    endif()
+
+    add_executable(dak_kernel_stage1
+        kernel/boot/entry.c foundation/boot_info.c foundation/frame_allocator.c
+        kernel/core/invariants.c foundation/idt.c foundation/gdt_descriptor.c
+        kernel/arch/x86_64/gdt.c kernel/arch/x86_64/interrupts.c
+        kernel/arch/x86_64/segments.S kernel/arch/x86_64/exceptions.S
+    )
+    set_target_properties(dak_kernel_stage1 PROPERTIES
+        OUTPUT_NAME "dak-kernel-stage1" SUFFIX ".elf"
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/kernel"
+        POSITION_INDEPENDENT_CODE OFF
+    )
+    set_property(TARGET dak_kernel_stage1 APPEND PROPERTY LINK_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/kernel/linker.ld"
+    )
+    target_include_directories(dak_kernel_stage1 PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/foundation"
+        "${CMAKE_CURRENT_SOURCE_DIR}/kernel/core"
+        "${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64"
+        "${CMAKE_CURRENT_SOURCE_DIR}/third_party/limine-protocol"
+    )
+    target_compile_options(dak_kernel_stage1 PRIVATE
+        $<$<COMPILE_LANGUAGE:C>:-std=c11>
+        $<$<COMPILE_LANGUAGE:C>:-O2>
+        $<$<COMPILE_LANGUAGE:C>:-Wall>
+        $<$<COMPILE_LANGUAGE:C>:-Wextra>
+        $<$<COMPILE_LANGUAGE:C>:-Werror>
+        $<$<COMPILE_LANGUAGE:C>:-ffreestanding>
+        $<$<COMPILE_LANGUAGE:C>:-fno-stack-protector>
+        $<$<COMPILE_LANGUAGE:C>:-fno-pic>
+        $<$<COMPILE_LANGUAGE:C>:-fno-pie>
+        $<$<COMPILE_LANGUAGE:C>:-fno-builtin>
+        $<$<COMPILE_LANGUAGE:C>:-fno-asynchronous-unwind-tables>
+        $<$<COMPILE_LANGUAGE:C>:-fno-unwind-tables>
+        $<$<COMPILE_LANGUAGE:C>:-fno-omit-frame-pointer>
+        $<$<COMPILE_LANGUAGE:C>:-m64>
+        $<$<COMPILE_LANGUAGE:C>:-mcmodel=kernel>
+        $<$<COMPILE_LANGUAGE:C>:-mno-red-zone>
+        $<$<COMPILE_LANGUAGE:C>:-mgeneral-regs-only>
+        $<$<COMPILE_LANGUAGE:ASM>:-m64>
+        $<$<COMPILE_LANGUAGE:ASM>:-mcmodel=kernel>
+        $<$<COMPILE_LANGUAGE:ASM>:-mno-red-zone>
+        $<$<COMPILE_LANGUAGE:ASM>:-fno-pic>
+        $<$<COMPILE_LANGUAGE:ASM>:-fno-pie>
+    )
+    target_link_options(dak_kernel_stage1 PRIVATE
+        -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie
+        -nostdlib -static -no-pie
+        "-Wl,-z,max-page-size=0x1000"
+        "-Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/kernel/linker.ld"
+        "-Wl,--build-id=none"
+    )
+    add_custom_target(dak-boot-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-iso.sh"
-            --work-dir "${CMAKE_BINARY_DIR}/duckos-boot"
+            --kernel "$<TARGET_FILE:dak_kernel_stage1>"
+            --work-dir "${CMAKE_BINARY_DIR}/dak-boot"
             --output "${CMAKE_BINARY_DIR}/DuckOS-Stage1-x86_64.iso"
+        DEPENDS dak_kernel_stage1
         BYPRODUCTS
             "${CMAKE_BINARY_DIR}/DuckOS-Stage1-x86_64.iso"
             "${CMAKE_BINARY_DIR}/DuckOS-Stage1-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the DuckOS x86_64 BIOS/UEFI stage-1 ISO"
+        COMMENT "Building the DAK x86_64 BIOS/UEFI stage-1 ISO"
     )
+    add_custom_target(duckos-boot-iso DEPENDS dak-boot-iso)
 endif()
 
 

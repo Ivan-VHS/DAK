@@ -34,7 +34,7 @@ jobs:
       - name: Execute boot, allocator, GDT and IDT tests
         run: ctest --test-dir build-native --output-on-failure --output-junit build-native/ctest-results.xml
       - name: Build BIOS/UEFI stage-1 ISO
-        run: cmake --build build-native --target duckos-boot-iso --parallel 2
+        run: cmake --build build-native --target dak-boot-iso --parallel 2
       - name: Verify ISO checksum
         run: |
           cd build-native
