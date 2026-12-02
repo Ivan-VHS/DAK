@@ -10,7 +10,7 @@ jq -e '
   .base_branch == "main" and
   .merge_method == "squash" and
   .require_human_approval == true and
-  .require_copilot_approval == true and
+  .require_copilot_review == true and
 .require_current_head_approval == true and
   .require_resolved_review_threads == true and
   (.required_workflows | type == "array" and length > 0)
@@ -46,13 +46,13 @@ review_state() {
     | sort_by(.submitted_at)
     | group_by(.login)
     | map(.[-1]) as $latest
-    | any($latest[]; .login != $author and .login != "copilot-pull-request-reviewer[bot]" and (.login | endswith("[bot]") | not) and .state == "CHANGES_REQUESTED") as $changes_requested
+    | any($latest[]; .login != $author and .state == "CHANGES_REQUESTED") as $changes_requested
     | any($latest[]; .login != $author and .login != "copilot-pull-request-reviewer[bot]" and (.login | endswith("[bot]") | not) and .state == "APPROVED" and .commit_id == $sha) as $human_approved
-    | any($latest[]; .login == "copilot-pull-request-reviewer[bot]" and .state == "APPROVED" and .commit_id == $sha) as $copilot_approved
+    | any($latest[]; .login == "copilot-pull-request-reviewer[bot]" and (.state == "COMMENTED" or .state == "APPROVED") and .commit_id == $sha) as $copilot_reviewed
     | if $changes_requested then "changes-requested"
-      elif $human_approved and $copilot_approved then "approved"
+      elif $human_approved and $copilot_reviewed then "approved"
       elif ($human_approved | not) then "missing-current-head-human-approval"
-      else "missing-current-head-copilot-approval" end
+      else "missing-current-head-copilot-review" end
   ' <<< "$reviews_json"
 }
 
@@ -203,7 +203,7 @@ while IFS= read -r encoded_pr; do
   reviews="$(gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/reviews?per_page=100" --jq '.[]' | jq -s '.')"
   current_review_state="$(review_state "$reviews" "$PR_AUTHOR" "$HEAD_SHA")"
   if [[ "$current_review_state" != "approved" ]]; then
-    block_pr "an exact-current-head human approval and Copilot approval are required; state=$current_review_state"
+    block_pr "a current-head human approval and completed Copilot review are required; state=$current_review_state"
     blocked_count=$((blocked_count + 1))
     echo "::endgroup::"
     continue
