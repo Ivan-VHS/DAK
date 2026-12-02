@@ -304,18 +304,6 @@ def main(argv: list[str] | None = None) -> int:
     deployment.add_argument("--output", type=Path, help="write the JSON plan to this path")
 
 
-    beelzebub = commands.add_parser(
-        "beelzebub", help="run the native Java file scanner and quarantine manager"
-    )
-    beelzebub.add_argument("--root", type=Path, help="DuckOS source root (defaults to this checkout)")
-    beelzebub_commands = beelzebub.add_subparsers(dest="beelzebub_command", required=True)
-    beelzebub_commands.add_parser("status", help="inspect the Java runtime and scanner build state")
-    beelzebub_commands.add_parser("gui", help="build if needed and open the native Beelzebub AV window")
-    beelzebub_commands.add_parser("ingest", help="build and start the loopback-only Go honeypot event receiver")
-    beelzebub_scan = beelzebub_commands.add_parser("scan", help="scan a user-selected directory without executing files")
-    beelzebub_scan.add_argument("path", type=Path)
-    beelzebub_scan.add_argument("--timeout", type=int, default=3600, help="scan timeout in seconds (1..86400)")
-
     reaper = commands.add_parser(
         "reaper", help="open and inspect the Reaper language workbench"
     )
@@ -327,23 +315,6 @@ def main(argv: list[str] | None = None) -> int:
     reaper_check.add_argument("source", type=Path)
     reaper_typecheck = reaper_commands.add_parser("typecheck", help="run the focused Reaper type diagnostics")
     reaper_typecheck.add_argument("source", type=Path)
-
-    jora = commands.add_parser("jora", help="compose, synthesize, verify and locally catalogue Jora applications")
-    jora_commands = jora.add_subparsers(dest="jora_command", required=True)
-    jora_commands.add_parser("status", help="show Jora capabilities and the local Reaper toolchain")
-    jora_formula = jora_commands.add_parser("formula", help="analyze a component formula and print its graph and language plan")
-    jora_formula.add_argument("formula", help="quoted formula, for example 'текстовый редактор + аудиоредактор + переводчик'")
-    jora_formula.add_argument("--profile", choices=("desktop", "web", "cli", "source_only"), default="desktop")
-    jora_create = jora_commands.add_parser("create", help="generate a source-first .jora package directory")
-    jora_create.add_argument("--formula", required=True)
-    jora_create.add_argument("--output", required=True, type=Path)
-    jora_create.add_argument("--profile", choices=("desktop", "web", "cli", "source_only"), default="desktop")
-    jora_verify = jora_commands.add_parser("verify", help="validate package paths, hashes, helper syntax and Reaper source")
-    jora_verify.add_argument("package", type=Path)
-    jora_publish = jora_commands.add_parser("publish", help="register a package in the current user's local catalog")
-    jora_publish.add_argument("package", type=Path)
-    jora_publish.add_argument("--channel", choices=("experimental", "verified_preview"), default="experimental")
-    jora_catalog = jora_commands.add_parser("catalog", help="list applications in the current user's local Jora catalog")
 
     bridge = commands.add_parser(
         "bridge", help="discover compatibility runtimes and prepare non-executing launch plans"
@@ -583,24 +554,6 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "desktop" and args.desktop_command == "gui":
             from .desktop.native_ui import run_native_desktop
             return run_native_desktop()
-        elif args.command == "apps":
-            from .desktop.native_apps import NativeApplicationHub
-
-            hub = NativeApplicationHub()
-            if args.apps_command == "list":
-                result = {
-                    "schema": "duckos.native-applications.v1",
-                    "applications": hub.inspect_all(),
-                }
-            else:
-                process = hub.open(args.app_id)
-                result = {
-                    "schema": "duckos.native-app-launch.v1",
-                    "app_id": args.app_id,
-                    "started": True,
-                    "pid": process.pid,
-                    "shell": False,
-                }
         elif args.command == "reaper":
             from .desktop.reaper import ReaperWorkbench
 
@@ -624,56 +577,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = workbench.typecheck(args.source)
                 _print_result(result)
                 return 0 if result["ok"] else 1
-            elif args.reaper_command == "syntax":
-                if args.syntax_list:
-                    if args.source or args.check or args.polyglot:
-                        raise ValueError("reaper syntax --list cannot be combined with a source, --check or --polyglot")
-                    result = workbench.syntax_registry()
-                else:
-                    if args.source is None:
-                        raise ValueError("reaper syntax requires a source file unless --list is used")
-                    if args.check:
-                        result = workbench.check_syntax(
-                            args.source, syntax=args.syntax, polyglot=args.polyglot,
-                        )
-                    else:
-                        result = workbench.run_syntax(
-                            args.source, syntax=args.syntax, polyglot=args.polyglot,
-                            max_steps=args.steps, input_text=args.input,
-                        )
-                _print_result(result)
-                return 0 if result["ok"] else 1
             else:
                 raise ValueError("unknown Reaper workbench command")
-        elif args.command == "beelzebub":
-            from .security import BeelzebubWorkbench
-
-            workbench = BeelzebubWorkbench(args.root)
-            if args.beelzebub_command == "status":
-                result = workbench.inspect()
-                _print_result(result)
-                return 0 if result["available"] else 3
-            if args.beelzebub_command == "scan":
-                exit_code, result = workbench.scan(
-                    args.target,
-                    hashdb=args.hashdb,
-                    signature=args.signature,
-                    public_key=args.public_key,
-                    min_db_version=args.min_db_version,
-                    clam_port=args.clam_port,
-                    yara_bin=args.yara_bin,
-                    yara_rules=args.yara_rules,
-                    yara_timeout=args.yara_timeout,
-                    quarantine=args.quarantine,
-                    quarantine_dir=args.quarantine_dir,
-                    quarantine_key=args.quarantine_key,
-                    state_dir=args.state_dir,
-                    work_dir=args.work_dir,
-                    audit=args.audit,
-                )
-                _print_result(result)
-                return exit_code
-            raise ValueError("unknown Beelzebub command")
         else:
             result = compatibility_status()
         _print_result(result)

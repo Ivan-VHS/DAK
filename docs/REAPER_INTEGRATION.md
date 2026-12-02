@@ -78,20 +78,6 @@ duckos reaper --root /path/to/Reaper check ./program.rpr
 
 The `check` command delegates to Reaper's `--check --json` path. The focused `typecheck` command is enabled only when the located checkout contains both the type-checking module and its CLI dispatch. Older pinned checkouts are reported as lacking that capability rather than being treated as if it were present.
 
-
-## Read-only hardware inventory handoff
-
-DuckOS can export a bounded, versioned host inventory and ask Reaper to validate it as a separate diagnostic step:
-
-```sh
-python -m duckos hardware-inventory --output hardware-inventory.json
-PYTHONPATH="projects/reaper" python -m reaper.duckos_bridge hardware-inventory.json --output hardware-audit.json
-```
-
-The producer schema is `schemas/hardware-inventory.v1.schema.json`; the Reaper consumer mirrors it at `projects/reaper/schemas/duckos.hardware-inventory.v1.schema.json`. Reaper verifies the exact field set, canonical digest, device totals and bounded values. The audit is read-only and cannot install or modify drivers, firmware or devices. A passing digest proves content consistency, not publisher authenticity or device correctness.
-
-The `Reaper contract tests` workflow also runs `tests.test_reaper_hardware_contract` against the pinned Reaper submodule. It creates a temporary sysfs fixture, sends the actual DuckOS collector output into the Reaper validator and checks the resulting diagnostic report. This is a producer-to-consumer contract test; it does not inspect or mutate the CI host's physical hardware.
-
 ## Process and trust boundaries
 
 - Every process is started with a fixed argument list and `shell=False`.
@@ -105,14 +91,6 @@ The `Reaper contract tests` workflow also runs `tests.test_reaper_hardware_contr
 
 This is a native user-space integration surface, not a claim that the DuckOS kernel has already implemented process isolation, a privileged application broker or a hardware compositor.
 
-The exact Reaper submodule revision and all current DuckOS .rpr modules are tracked by the migration contract at duckos/reaper-migration.v1.json. Validate its Git pin, federation entry and source inventory with:
-
-~~~sh
-python tools/validate_reaper_target.py
-~~~
-
-This contract distinguishes reference-runtime/VM policy execution from native kernel compilation. The current Reaper scalar AOT backend does not yet compile the collection, import and iteration constructs used by DuckOS. See REAPER_MIGRATION.md for the system-wide migration gates and the evidence required before DuckOS may claim a Reaper-native or bootable kernel.
-
 ## Verification
 
 Run the focused tests:
@@ -122,7 +100,3 @@ python -m unittest tests.test_reaper_integration tests.test_reaper_cli -v
 ```
 
 The tests use temporary fake Reaper checkouts and mocked subprocess boundaries. They verify discovery, capability detection, argument-vector construction, JSON result handling, timeouts, source validation and the native Studio launch handoff. They do not run Reaper source or claim kernel-level process isolation.
-
-## Full language migration
-
-The current workbench remains a bounded user-space process integration. The longer-term transition is specified in [the full DuckOS–Reaper migration blueprint](REAPER_DUCKOS_FULL_MIGRATION.md), with per-component tasks in [the migration matrix](REAPER_DUCKOS_MIGRATION_MATRIX.md). Those documents define compiler, runtime, ABI, kernel and service milestones; they do not change the current launcher into a native kernel integration.
