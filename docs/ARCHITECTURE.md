@@ -2,7 +2,26 @@
 
 ## Current baseline
 
-The repository was previously an empty bootstrap. This integration supplies ecosystem references, contracts, security scanning and a roadmap; it does not yet contain executable OS or boot code.
+~~~text
+┌─────────────────────────────────────────────────────────────┐
+│ DuckOS Desktop Shell                                        │
+│ windows · dock · search · quick settings · notifications    │
+├─────────────────────────────────────────────────────────────┤
+│ DuckOS Session / App Launcher                               │
+│ app manifests · command dispatch · user preferences         │
+├─────────────────────────────────────────────────────────────┤
+│ DuckOS Core Services (user space)                            │
+│ Cockos · Kavun · Ka-bon · Gloverty · Po · Illidia · Unify    │
+├───────────────────────────┬─────────────────────────────────┤
+│ DuckOS Tools               │ Ivan-VHS Federation             │
+│ procfs · mmap · filesystem │ Pytyliki · Reaper · OPlague     │
+│ diagnostics · safe writes │ VentuSample                     │
+├───────────────────────────┴─────────────────────────────────┤
+│ Host operating system: Linux first; Windows UI preview       │
+├─────────────────────────────────────────────────────────────┤
+│ Hardware: CPU · memory · storage · network · audio · GPU     │
+└─────────────────────────────────────────────────────────────┘
+~~~
 
 ## Target layers
 
@@ -38,7 +57,9 @@ A device snapshot, INF record or package hash is evidence, not permission to loa
 
 Start with a QEMU-tested framebuffer console. Add input and IPC before a compositor. Hardware acceleration is an optional backend with a truthful capability report and software fallback; never assume a GPU/API is present.
 
-## Security and package management
+Каталог native/services — отдельный Python user-space слой: управление связями PipeWire, планировщик геометрии окон, маршрутизатор аккордов ввода, семантические темы, реестр команд, контрольные точки сессии и общий event/config hub. Он не загружается в freestanding kernel; адаптеры для Wayland seat/compositor и аутентифицированного IPC остаются следующим шагом.
+
+## Следующий архитектурный шаг
 
 The package manager should verify immutable metadata and signatures, solve dependencies and activate updates transactionally. Beelzebul scans source at development time; it does not provide secure boot, memory protection, runtime isolation or driver signature enforcement.
 
