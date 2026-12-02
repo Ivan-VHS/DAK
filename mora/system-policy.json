@@ -9,10 +9,7 @@
     "Unconfigured capabilities default to denied in the shell preference profile.",
     "File inspection and hashing run locally; uploads are not performed by the shell.",
     "A UI control is not evidence that a kernel, driver, updater, model or runtime is connected.",
-    "The Russian locale is the default shell language; Ukrainian is a first-class peer interface locale with local command aliases.",
-    "Deep-time epochs use arbitrary-precision integer values and never replace civil wall-clock time.",
-    "CRC32 checks detect accidental local snapshot corruption only; they are not signatures or proof of origin.",
-    "A browser update preview cannot change boot entries, partitions, kernel state or drivers."
+    "BAV context tags describe subject matter only and never establish a malware verdict or authorize quarantine."
   ],
   "capabilities": {
     "desktop": {
@@ -91,9 +88,9 @@
       "maturity": "partial",
       "scope": "native Python user-space utility for read-only desktop/process audit, reversible current-user startup management and confirmed move-to-Inbox; no native compositor, virtual desktop manager, kernel scheduler or machine-wide service control"
     },
-    "predictive_security": {
+    "bav_context_classification": {
       "maturity": "partial",
-      "scope": "Compiled C11 bounded event/risk/authorization foundation plus Reaper OS service/kernel/IPC/telemetry/driver policy contracts, Python offline event analysis, managed-root snapshots, SHA-256 integrity verification, HMAC mesh envelope and forensic export; no live kernel sensors or enforcement"
+      "scope": "Java 17 bounded local classifier for 60 descriptive terms in three categories; no malware engine, binary scanning, signature verification, sandboxing or quarantine"
     }
   },
   "not_in_scope_as_implemented_features": [

@@ -1,37 +1,22 @@
-# Security Policy
+# DuckOS security policy
 
-DuckOS is an experimental operating-system foundation. Its current bootable Stage 1 image is not a production OS and must not be treated as a secure daily-driver environment.
+DuckOS security changes are reviewed as system-boundary changes. Report suspected vulnerabilities through the repository's GitHub Security tab or a private vulnerability-reporting channel provided by GitHub. Do not publish exploit details, secrets, private keys, personal data or live attack material in public issues.
 
-## Supported security surface
+## Current protection boundaries
 
-Security reports are welcome for code and configuration maintained in this repository, including:
+- Mora is a browser desktop shell; its UI preferences do not enforce kernel or process permissions.
+- Sentinel stores deny-by-default shell preferences; native permission enforcement still requires a privileged broker and OS support.
+- File inspection is local and read-only by default. A digest alone does not establish signer identity or safety.
+- The BAV module currently implements bounded, local, descriptive context classification only. It is not a complete antivirus engine.
+- Context labels in `security/defense-context.v1.tsv` are not malware signatures. They must never independently block, delete or quarantine a file.
+- Native sandboxing, process monitoring, signature trust, real-time protection and recovery remain separate implementation work until supported by code and tests.
 
-- boot handoff validation, early memory handling and x86_64 exception setup;
-- Reaper policy contracts and their host/native adapters;
-- repository build, release, federation and artifact-validation workflows;
-- schemas, manifests, package metadata and bounded host-side parsers;
-- the native host desktop and its application-discovery boundary.
+## Security references
 
-Third-party submodules and bootloader inputs retain their own upstream security policies. A report affecting an upstream project should identify the exact pinned commit and affected component.
+- [Defensive security doctrine and BAV context taxonomy](docs/DEFENSIVE_SECURITY_DOCTRINE.md)
+- [BAV context module scope and self-test](bav/README.md)
+- [Mora integration and permission boundaries](docs/MORA_INTEGRATION.md)
 
-## Private disclosure
+## Review requirements
 
-**Do not publish suspected vulnerabilities in a public GitHub issue, discussion or pull request.**
-
-Use GitHub's private vulnerability reporting flow for this repository when it is enabled. If that control is unavailable, contact the repository maintainer through a private GitHub channel and request a coordinated disclosure route before sending exploit details.
-
-Include the affected revision, component and platform, impact, preconditions, a minimal reproduction, and any relevant logs. Remove personal data, credentials, device identifiers and unrelated files from evidence.
-
-## Safe research boundaries
-
-- Test only systems and devices you own or are explicitly authorized to assess.
-- Do not flash firmware, install or unload drivers, change device configuration, or run destructive payloads as part of a report.
-- Do not attach live secrets, private keys, access tokens, user data or unredacted hardware identifiers.
-- Prefer a bounded proof of concept that demonstrates the issue without persistence, data destruction or lateral movement.
-- Preserve the original artifact and record the exact commit and tool versions used.
-
-## Response and disclosure
-
-The maintainer will assess scope, reproducibility, severity and affected revisions, then coordinate a fix and disclosure timeline with the reporter. There is no published response-time SLA or bug-bounty program.
-
-A fix may include a code change, a contract/schema correction, a build-pipeline mitigation, or an explicit statement that the behavior belongs to an upstream dependency.
+Security-sensitive changes require a documented threat model, bounded input validation, least privilege, explicit trust boundaries, tests for negative cases and an auditable rollback path. Do not claim a capability is implemented or verified based solely on a UI control, specification or placeholder.

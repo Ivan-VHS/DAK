@@ -78,8 +78,3 @@ java -ea -cp build/bav-context duckos.bav.context.ContextClassifierSelfTest \
 ```
 
 This test validates the context classifier only. It is not a malware-detection benchmark, a sandbox certification or proof of full antivirus protection.
-
-
-## Canonical location
-
-The shared context catalogue is maintained in DuckOS. Product repositories may keep local copies for their scanner workflow, but must preserve the same meaning: context terms are descriptive metadata, never malware signatures or standalone blocking evidence.
