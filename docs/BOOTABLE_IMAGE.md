@@ -24,21 +24,24 @@ The script downloads the pinned Limine binary release, checks its SHA-256 before
 
     boot/build-iso.sh --work-dir build/duckos-boot --output build/DAK-Stage1-x86_64.iso
 
-CMake integration:
+CMake preset integration (CMake 3.21+ on Linux x86-64):
 
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-    cmake --build build --target duckos-boot-iso
-    ctest --test-dir build --output-on-failure
+    cmake --preset dak-stage1
+    cmake --build --preset dak-stage1-host --parallel 2
+    ctest --preset dak-stage1-tests
+    cmake --build --preset dak-stage1-iso --parallel 2
+
+The preset disables the optional Qt host desktop so this build path stays focused on the native kernel and its host-testable contracts.
 
 ## Verify in QEMU
 
 Install qemu-system-x86 and OVMF firmware, then run:
 
-    boot/test-qemu.sh --iso build/DAK-Stage1-x86_64.iso --ovmf-code /usr/share/OVMF/OVMF_CODE.fd --ovmf-vars /usr/share/OVMF/OVMF_VARS.fd
+    boot/test-qemu.sh --iso build/dak-stage1/DAK-Stage1-x86_64.iso --ovmf-code /usr/share/OVMF/OVMF_CODE.fd --ovmf-vars /usr/share/OVMF/OVMF_VARS.fd
 
 The test boots through BIOS and UEFI and requires both the IDT-installed marker and `DUCKOS_BOOT_OK stage=1` in the serial log. This verifies that `lidt` was reached; it does not inject a fault to exercise every exception handler. The kernel halts after the marker by design; QEMU is stopped by the test timeout.
 
-GitHub Actions builds the same ISO, runs Boot Info, frame-allocator and IDT CTests, boots the image in BIOS and OVMF UEFI, and uploads the ISO, checksum and serial logs.
+GitHub Actions builds the same ISO, runs Boot Info, frame-allocator and IDT CTests, boots the image in BIOS and OVMF UEFI, and uploads the ISO, checksum, serial logs and build-evidence manifest.
 
 ## Allocator contract and tests
 

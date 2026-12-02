@@ -1,4 +1,4 @@
-# GitHub repository governance — DuckOS
+# GitHub repository governance — DAK
 
 This document separates controls tracked in Git from settings enforced by GitHub. A policy document, CODEOWNERS file or workflow does not by itself activate a remote branch rule.
 
@@ -10,7 +10,7 @@ The repository now tracks:
 - `.github/PULL_REQUEST_TEMPLATE.md` — subsystem ownership, runtime boundaries, compatibility and evidence checklist.
 - `.github/ISSUE_TEMPLATE/` — structured bug and architecture-proposal intake; public issues are not the vulnerability channel.
 - `SECURITY.md` — private vulnerability disclosure policy.
-- `.github/workflows/ci.yml` and `.github/workflows/completeness-check.yml` — build, tests, schemas, documentation and repository-layout checks.
+- `.github/workflows/ci.yml`, `.github/workflows/completeness-check.yml`, `.github/workflows/reaper-contracts.yml` and `.github/workflows/native-static-analysis.yml` — host tests, JSON Schema, Reaper coverage, Clang-Tidy, documentation and repository-layout checks.
 - `.github/workflows/release-iso.yml` — controlled ecosystem release workflow.
 
 The current CODEOWNERS file has one maintainer owner. Do not invent specialist teams or path owners that do not exist.
@@ -45,6 +45,14 @@ A successful unit test does not replace QEMU evidence for a changed boot path. A
 - Keep secret scanning and push protection enabled where supported by the repository plan.
 - Protect the default branch and review workflow changes with CODEOWNERS.
 - Use least-privilege workflow permissions and `persist-credentials: false` for read-only checkout jobs unless a later step explicitly needs a write token.
+
+## Observed ruleset state — 2026-12-02
+
+The active repository ruleset `DAK Hyper-Velocity Main` targets `refs/heads/main`, but its current rule list contains only branch-deletion protection. It does **not** currently require successful status checks, pull requests, signed commits or approvals. The older `Auto-Merge Ruleset` is disabled.
+
+The tracked verified-auto-merge policy is being expanded to wait for the Repository completeness gate, Repository automation contract, Reaper contract tests, Native kernel contract and boot ISO evidence, and DAK Native Static Analysis workflows. This workflow-level admission gate is not a substitute for GitHub branch-protection required checks.
+
+The exact required-check contexts still need to be enabled in repository Settings after successful runs. The active ruleset must be updated there to require pull requests, approvals, CODEOWNERS review, signed commits and selected status checks. The available repository connection can inspect the ruleset but cannot edit its remote rule configuration.
 
 ## Verification record
 

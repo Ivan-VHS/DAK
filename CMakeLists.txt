@@ -5,7 +5,13 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-option(DUCKOS_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(DAK_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+if(DEFINED DUCKOS_ENABLE_SANITIZERS)
+    message(DEPRECATION "DUCKOS_ENABLE_SANITIZERS is deprecated; use DAK_ENABLE_SANITIZERS.")
+    if(DUCKOS_ENABLE_SANITIZERS)
+        set(DAK_ENABLE_SANITIZERS ON)
+    endif()
+endif()
 
 add_library(dak_boot_info STATIC
     foundation/boot_info.c
@@ -48,12 +54,13 @@ target_link_libraries(dak_interrupt_tables INTERFACE dak_idt dak_gdt_descriptor)
 
 # Compatibility umbrella: existing consumers can keep linking this target,
 # while tests and new components link only the owning native module.
-add_library(duckos_boot_contract INTERFACE)
-target_include_directories(duckos_boot_contract INTERFACE
+add_library(dak_boot_contract INTERFACE)
+add_library(duckos_boot_contract ALIAS dak_boot_contract)
+target_include_directories(dak_boot_contract INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
-target_link_libraries(duckos_boot_contract INTERFACE
+target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
     dak_frame_allocator
     dak_kernel_invariants
@@ -77,16 +84,16 @@ else()
     endforeach()
 endif()
 
-if(DUCKOS_ENABLE_SANITIZERS)
+if(DAK_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         foreach(target IN LISTS _dak_native_targets)
             target_compile_options(${target} PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
             target_link_options(${target} PUBLIC -fsanitize=address,undefined)
         endforeach()
-        target_compile_options(duckos_boot_contract INTERFACE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(duckos_boot_contract INTERFACE -fsanitize=address,undefined)
+        target_compile_options(dak_boot_contract INTERFACE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_boot_contract INTERFACE -fsanitize=address,undefined)
     else()
-        message(FATAL_ERROR "DUCKOS_ENABLE_SANITIZERS requires GCC or Clang")
+        message(FATAL_ERROR "DAK_ENABLE_SANITIZERS requires GCC or Clang")
     endif()
 endif()
 
@@ -99,7 +106,7 @@ if(BUILD_TESTING)
     else()
         target_compile_options(duckos_boot_info_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME duckos-boot-info-contract COMMAND duckos_boot_info_tests)
+    add_test(NAME dak-boot-info-contract COMMAND duckos_boot_info_tests)
 
     add_executable(duckos_frame_allocator_tests tests/test_frame_allocator.c)
     target_link_libraries(duckos_frame_allocator_tests PRIVATE dak_frame_allocator)
@@ -111,7 +118,7 @@ if(BUILD_TESTING)
     else()
         target_compile_options(duckos_frame_allocator_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME duckos-frame-allocator COMMAND duckos_frame_allocator_tests)
+    add_test(NAME dak-frame-allocator COMMAND duckos_frame_allocator_tests)
 
     add_executable(duckos_idt_tests tests/test_idt.c)
     target_link_libraries(duckos_idt_tests PRIVATE dak_idt)
@@ -123,7 +130,7 @@ if(BUILD_TESTING)
     else()
         target_compile_options(duckos_idt_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME duckos-idt-contract COMMAND duckos_idt_tests)
+    add_test(NAME dak-idt-contract COMMAND duckos_idt_tests)
 
     add_executable(duckos_gdt_tests tests/test_gdt.c)
     target_link_libraries(duckos_gdt_tests PRIVATE dak_gdt_descriptor)
@@ -132,7 +139,7 @@ if(BUILD_TESTING)
     else()
         target_compile_options(duckos_gdt_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME duckos-x86-64-gdt-tss COMMAND duckos_gdt_tests)
+    add_test(NAME dak-x86-64-gdt-tss COMMAND duckos_gdt_tests)
 
     add_executable(duckos_kernel_invariant_tests tests/test_kernel_invariants.c)
     target_link_libraries(duckos_kernel_invariant_tests PRIVATE dak_kernel_invariants)
@@ -144,36 +151,38 @@ if(BUILD_TESTING)
     else()
         target_compile_options(duckos_kernel_invariant_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME duckos-kernel-invariants COMMAND duckos_kernel_invariant_tests)
+    add_test(NAME dak-kernel-invariants COMMAND duckos_kernel_invariant_tests)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(duckos-boot-iso
+    add_custom_target(dak-boot-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-iso.sh"
-            --work-dir "${CMAKE_BINARY_DIR}/duckos-boot"
-            --output "${CMAKE_BINARY_DIR}/DuckOS-Stage1-x86_64.iso"
+            --work-dir "${CMAKE_BINARY_DIR}/dak-boot"
+            --output "${CMAKE_BINARY_DIR}/DAK-Stage1-x86_64.iso"
         BYPRODUCTS
-            "${CMAKE_BINARY_DIR}/DuckOS-Stage1-x86_64.iso"
-            "${CMAKE_BINARY_DIR}/DuckOS-Stage1-x86_64.iso.sha256"
+            "${CMAKE_BINARY_DIR}/DAK-Stage1-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/DAK-Stage1-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the DuckOS x86_64 BIOS/UEFI stage-1 ISO"
+        COMMENT "Building the DAK x86_64 BIOS/UEFI stage-1 ISO"
     )
+    add_custom_target(duckos-boot-iso DEPENDS dak-boot-iso)
 endif()
 
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(duckos-release-iso
+    add_custom_target(dak-release-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-release-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/release"
-            --output "${CMAKE_BINARY_DIR}/DuckOS-Release-x86_64.iso"
+            --output "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso"
         BYPRODUCTS
-            "${CMAKE_BINARY_DIR}/DuckOS-Release-x86_64.iso"
-            "${CMAKE_BINARY_DIR}/DuckOS-Release-x86_64.iso.sha256"
+            "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the DuckOS ecosystem release ISO and testing federated projects"
+        COMMENT "Building the DAK ecosystem release ISO and testing federated projects"
     )
+    add_custom_target(duckos-release-iso DEPENDS dak-release-iso)
 endif()
 
 option(DAK_BUILD_NATIVE_DESKTOP "Build the DAK host-native desktop shell when Qt 6 Widgets is available" ON)

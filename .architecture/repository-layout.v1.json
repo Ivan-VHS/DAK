@@ -3,7 +3,7 @@
   "schema": "duckos.repository-layout.v1",
   "version": 1,
   "repository": "Ivan-VHS/DAK",
-  "profile_version": "1.1.0",
+  "profile_version": "1.2.0",
   "entries": [
     {
       "id": "project.readme",
@@ -574,6 +574,76 @@
       "state": "present",
       "required": true,
       "purpose": "Negative and positive tests for category count, layer ownership and maturity metadata."
+    },
+    {
+      "id": "policy.index",
+      "path": "policy/README.md",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Stable entry point to authoritative Reaper policy sources and maturity status."
+    },
+    {
+      "id": "policy.status",
+      "path": "policy/POLICY_STATUS.md",
+      "kind": "file",
+      "layer": "verification",
+      "owner": "verification",
+      "state": "present",
+      "required": true,
+      "purpose": "Evidence-backed distinction between planned, contract-tested and kernel-enforced invariants."
+    },
+    {
+      "id": "docs.repository-zoning",
+      "path": "docs/REPOSITORY_ZONING.md",
+      "kind": "file",
+      "layer": "architecture",
+      "owner": "architecture",
+      "state": "present",
+      "required": true,
+      "purpose": "Ownership and migration boundaries for kernel, host, policy and federation zones."
+    },
+    {
+      "id": "docs.license-decision",
+      "path": "docs/LICENSE_DECISION_REQUIRED.md",
+      "kind": "file",
+      "layer": "governance",
+      "owner": "governance",
+      "state": "present",
+      "required": true,
+      "purpose": "Records the unresolved project-license choice without inventing legal terms."
+    },
+    {
+      "id": "build.cmake-presets",
+      "path": "CMakePresets.json",
+      "kind": "file",
+      "layer": "build-and-tooling",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Reproducible Linux x86-64 Stage 1 configure/build/test entry point."
+    },
+    {
+      "id": "verification.schema-targets",
+      "path": "schemas/validation-targets.v1.json",
+      "kind": "file",
+      "layer": "verification",
+      "owner": "verification",
+      "state": "present",
+      "required": true,
+      "purpose": "Explicit JSON instance-to-schema validation map consumed by CI."
+    },
+    {
+      "id": "governance.native-static-analysis",
+      "path": ".github/workflows/native-static-analysis.yml",
+      "kind": "file",
+      "layer": "github-governance",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Clang-Tidy analysis over every C translation unit in the native compile database."
     }
   ],
   "planned_subsystems": [

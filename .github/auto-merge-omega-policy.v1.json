@@ -13,7 +13,10 @@
     "Repository completeness gate",
     "Repository automation contract",
     "Workflow Static Analysis",
-    "Automatic Copilot code review"
+    "Automatic Copilot code review",
+    "Reaper contract tests",
+    "Native kernel contract and boot ISO evidence",
+    "DAK Native Static Analysis"
   ],
   "require_copilot_review": false
 }

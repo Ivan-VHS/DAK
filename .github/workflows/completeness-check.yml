@@ -140,6 +140,15 @@ jobs:
             "tools/validate_engineering_evolution.py"
             "tools/validate_system_capability_profile.py"
             "tests/test_engineering_evolution.py"
+            "policy/README.md"
+            "policy/POLICY_STATUS.md"
+            "docs/REPOSITORY_ZONING.md"
+            "docs/LICENSE_DECISION_REQUIRED.md"
+            "CMakePresets.json"
+            "schemas/validation-targets.v1.json"
+            "schemas/validation-targets.v1.schema.json"
+            ".clang-tidy"
+            ".github/workflows/native-static-analysis.yml"
           )
 
           for path in "${required[@]}"; do
@@ -214,6 +223,21 @@ jobs:
           print(f"Validated {checked} tracked JSON/TOML files.")
           PY
 
+      - name: Validate registered JSON profiles against their JSON Schemas
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check check-jsonschema==0.40.0
+          check-jsonschema --check-metaschema schemas/*.schema.json
+          check-jsonschema --schemafile schemas/validation-targets.v1.schema.json schemas/validation-targets.v1.json
+          while read -r schema instance; do
+            [[ -s "$schema" && -s "$instance" ]] || {
+              echo "::error::Missing JSON Schema validation input: $schema -> $instance"
+              exit 1
+            }
+            check-jsonschema --schemafile "$schema" "$instance"
+          done < <(jq -r '.targets[] | "\(.schema) \(.instance)"' schemas/validation-targets.v1.json)
+
       - name: Parse every tracked YAML file
         shell: bash
         run: |
@@ -237,7 +261,7 @@ jobs:
           echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum --check
 
           tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
-          "$RUNNER_TEMP/actionlint" .github/workflows/completeness-check.yml .github/workflows/verified-auto-merge.yml
+          "$RUNNER_TEMP/actionlint" .github/workflows/completeness-check.yml .github/workflows/verified-auto-merge.yml .github/workflows/native-static-analysis.yml .github/workflows/boot-image.yml .github/workflows/reaper-contracts.yml .github/workflows/native-contract-evidence.yml
 
       - name: Compile every tracked Python file
         shell: bash

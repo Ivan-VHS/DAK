@@ -12,7 +12,7 @@ DAK is an experimental operating-system foundation built in explicit, testable l
 
 [Boot guide](docs/BOOTABLE_IMAGE.md) · [Kernel status](docs/IMPLEMENTATION_STATUS.md) · [Architecture](docs/README.md) · [32 software types](docs/DAK_SOFTWARE_TAXONOMY_V1.md) · [Dependencies](DEPENDENCIES.md) · [Security](SECURITY.md)
 
-[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
+[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Policy status](policy/POLICY_STATUS.md) · [Repository zoning](docs/REPOSITORY_ZONING.md)
 
 ---
 
@@ -35,6 +35,28 @@ DAK is an experimental operating-system foundation built in explicit, testable l
 | Host-native Qt desktop and reference policy contracts | Kernel-owned desktop session and production-ready OS |
 
 **DAK is not yet a daily-driver operating system.** The host desktop, browser preview and policy specifications must not be confused with kernel capabilities. See [the implementation ledger](docs/IMPLEMENTATION_STATUS.md) for the current evidence and open work.
+
+## Build and verify Stage 1
+
+On Linux x86-64, install CMake 3.21+, a C11 toolchain, Make, binutils, curl, tar, xorriso and sha256sum. The preset keeps Qt desktop dependencies out of the kernel build.
+
+```sh
+cmake --preset dak-stage1
+cmake --build --preset dak-stage1-host --parallel 2
+ctest --preset dak-stage1-tests
+cmake --build --preset dak-stage1-iso --parallel 2
+```
+
+For BIOS and UEFI boot verification (install QEMU and OVMF first):
+
+```sh
+boot/test-qemu.sh \
+  --iso build/dak-stage1/DAK-Stage1-x86_64.iso \
+  --ovmf-code /path/to/OVMF_CODE.fd \
+  --ovmf-vars /path/to/OVMF_VARS.fd
+```
+
+The QEMU runner checks the BIOS and OVMF UEFI serial markers. Without the OVMF arguments it runs BIOS only. See [the boot guide](docs/BOOTABLE_IMAGE.md) for firmware package paths and test limits. Policy maturity is tracked in [the policy status ledger](policy/POLICY_STATUS.md).
 
 ## Build the host desktop
 

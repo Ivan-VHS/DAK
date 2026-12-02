@@ -12,7 +12,7 @@ DAK 是一个以明确、可测试层次构建的实验性操作系统基础项�
 
 [启动指南](docs/BOOTABLE_IMAGE.md) · [内核状态](docs/IMPLEMENTATION_STATUS.md) · [架构文档](docs/README.md) · [依赖项](DEPENDENCIES.md) · [安全策略](SECURITY.md)
 
-[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
+[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [策略状态](policy/POLICY_STATUS.md) · [仓库分区](docs/REPOSITORY_ZONING.md) · [32 software types](docs/DAK_SOFTWARE_TAXONOMY_V1.md)
 
 ---
 
@@ -35,6 +35,28 @@ DAK 是一个以明确、可测试层次构建的实验性操作系统基础项�
 | Host 原生 Qt 桌面与策略参考契约 | 内核管理的桌面会话和可日用 OS |
 
 **DAK 目前还不是日常使用的操作系统。** Host 桌面、浏览器预览和策略规范不能被描述为内核能力。当前证据和未完成工作见[实现状态记录](docs/IMPLEMENTATION_STATUS.md)。
+
+## 构建并验证 Stage 1
+
+在 Linux x86-64 上安装 CMake 3.21+、C11 工具链、Make、binutils、curl、tar、xorriso 和 sha256sum。该 preset 不会把 Qt 桌面依赖带入内核构建。
+
+```sh
+cmake --preset dak-stage1
+cmake --build --preset dak-stage1-host --parallel 2
+ctest --preset dak-stage1-tests
+cmake --build --preset dak-stage1-iso --parallel 2
+```
+
+要验证 BIOS 和 UEFI 启动，请先安装 QEMU 与 OVMF：
+
+```sh
+boot/test-qemu.sh \
+  --iso build/dak-stage1/DAK-Stage1-x86_64.iso \
+  --ovmf-code /path/to/OVMF_CODE.fd \
+  --ovmf-vars /path/to/OVMF_VARS.fd
+```
+
+QEMU runner 会检查 BIOS 和 OVMF UEFI 串口标记。不提供 OVMF 参数时只运行 BIOS 检查。固件路径和测试边界见[启动指南](docs/BOOTABLE_IMAGE.md)。契约成熟度见[策略状态登记表](policy/POLICY_STATUS.md)。
 
 ## 构建 host 桌面
 

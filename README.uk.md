@@ -12,7 +12,7 @@ DAK — експериментальний фундамент операційн
 
 [Посібник із завантаження](docs/BOOTABLE_IMAGE.md) · [Стан ядра](docs/IMPLEMENTATION_STATUS.md) · [Архітектура](docs/README.md) · [Залежності](DEPENDENCIES.md) · [Безпека](SECURITY.md)
 
-[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
+[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Статус політик](policy/POLICY_STATUS.md) · [Зонування репозиторію](docs/REPOSITORY_ZONING.md) · [32 software types](docs/DAK_SOFTWARE_TAXONOMY_V1.md)
 
 ---
 
@@ -35,6 +35,28 @@ DAK — експериментальний фундамент операційн
 | Host-native Qt desktop і довідкові контракти політики | Desktop-сеанс під керуванням ядра та готова ОС |
 
 **DAK поки не є повсякденною операційною системою.** Host desktop, браузерна демоверсія та специфікації політик не мають видаватися за можливості ядра. Поточні свідчення й незавершену роботу наведено в [журналі реалізації](docs/IMPLEMENTATION_STATUS.md).
+
+## Збирання та перевірка Stage 1
+
+У Linux x86-64 встановіть CMake 3.21+, C11 toolchain, Make, binutils, curl, tar, xorriso та sha256sum. Preset не додає залежності Qt desktop до збирання ядра.
+
+```sh
+cmake --preset dak-stage1
+cmake --build --preset dak-stage1-host --parallel 2
+ctest --preset dak-stage1-tests
+cmake --build --preset dak-stage1-iso --parallel 2
+```
+
+Для перевірки завантаження BIOS та UEFI встановіть QEMU й OVMF:
+
+```sh
+boot/test-qemu.sh \
+  --iso build/dak-stage1/DAK-Stage1-x86_64.iso \
+  --ovmf-code /path/to/OVMF_CODE.fd \
+  --ovmf-vars /path/to/OVMF_VARS.fd
+```
+
+Засіб QEMU перевіряє serial-маркери BIOS та UEFI через OVMF. Без аргументів OVMF запускається лише перевірка BIOS. Докладніше — у [посібнику із завантаження](docs/BOOTABLE_IMAGE.md). Статуси контрактів наведено в [реєстрі політик](policy/POLICY_STATUS.md).
 
 ## Збирання host desktop
 
