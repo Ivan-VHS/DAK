@@ -29,9 +29,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - name: Fetch source without the repository's broken submodule metadata
+        env:
+          DAK_GIT_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$DAK_GIT_REF"
+          git checkout --detach FETCH_HEAD
 
       - name: Compile with strict C11 diagnostics
         run: |
