@@ -42,6 +42,7 @@ import "duckos/ui/window_manager.rpr" as window_manager
 import "duckos/ui/taskbar.rpr" as taskbar
 import "duckos/ui/notifications.rpr" as notifications
 import "duckos/ui/session.rpr" as session
+import "duckos/system/project_quality.rpr" as quality
 import "duckos/security/desktop_sandbox.rpr" as desktop_sandbox
 import "duckos/ui/native_bridge.rpr" as native_bridge
 
@@ -755,3 +756,34 @@ assert(not application_workflows["workflow_event_valid"]("automation.weekly-budg
 assert(not application_workflows["workflow_event_valid"]("unknown.workflow.v1", budget_event), "unknown workflow IDs are rejected")
 emit "DAK_APPLICATION_WORKFLOWS_V1:PASS"
 assert(not application_domains["payload_valid"]("dak.files", ["read", 2, 128, false, false]), "Files rejects a source that the user did not select")
+
+
+# Project quality: six independent Reaper policy dimensions.
+make quality_catalogue := quality["quality_catalogue"]()
+assert(size(quality_catalogue) == 6, "quality catalogue has six independent dimensions")
+each concept in quality_catalogue {
+    assert(size(concept) == 3, "quality concept has id, label and synonyms")
+    assert(size(concept[2]) == 20, "each quality concept has exactly twenty synonyms")
+}
+assert(quality["specialization_valid"](2, 1), "specialization declares scope and exclusions")
+assert(not quality["specialization_valid"](0, 1), "specialization rejects missing scope")
+assert(quality["interaction_valid"](true, true), "interaction policy requires consent and uncertainty")
+assert(not quality["interaction_valid"](false, true), "consequential interaction without consent is rejected")
+assert(quality["formula_valid"](0.000000001, 0.000000001, 0.000000001, 1.0, true),
+    "formula comparison accepts a finite result within its declared error budget")
+assert(not quality["formula_valid"](-1.0, 0.0, 0.0, 1.0, true),
+    "formula error must be non-negative")
+assert(not quality["formula_valid"](0.0, -1.0, 0.0, 1.0, true),
+    "formula tolerance must be non-negative")
+assert(quality["name_valid"]("Duck OS", "duck-os", true), "brand name and canonical slug are explicit")
+assert(not quality["name_valid"]("", "duck-os", true), "empty canonical brand name is rejected")
+assert(quality["marketing_claim_valid"]("Stage 1 boot path is verified", ["boot/build-iso.sh", "tests/test_boot_info.c"]),
+    "marketing claim requires evidence references")
+assert(not quality["marketing_claim_valid"]("Unsupported claim", []),
+    "marketing claim without evidence is rejected")
+assert(quality["recognition_valid"](false, 0, 0, false, 0.0),
+    "unmeasured recognition is represented explicitly")
+assert(quality["recognition_valid"](true, 100, 30, true, 0.42),
+    "measured recognition includes source, window and sample count")
+assert(not quality["recognition_valid"](true, 0, 30, true, 0.42),
+    "recognition without a positive sample count is rejected")
