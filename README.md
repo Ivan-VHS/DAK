@@ -219,7 +219,7 @@ DuckOS includes a read-only PE32/PE32+ inspection engine, isolated prefix scaffo
 
 ## Documentation
 
-The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DESIGN_SYSTEM.md) and [mora/theme.json](mora/theme.json). The PWA, embedded web modules and native adapters use the same dark/light palette, typography hierarchy, spacing, focus, motion and surface roles. The local host passes MORA_THEME_MODE=dark or light to newly started native processes. Existing native windows retain their current appearance until restarted.
+Start with the [DuckOS documentation index](docs/README.md). The [unified documentation and semantics standard](docs/UNIFIED_DOCUMENTATION_STANDARD.md) defines terminology, maturity states, runtime claims and evidence requirements. The [repository-wide Markdown and Roadmap Execution Plan](docs/MARKDOWN_AND_ROADMAP_EXECUTION_PLAN.md) governs all 32 maintained Markdown files, technical plans, documentation ownership, evidence gates and coordinated updates.
 
 - [Mora Commons unified application catalogue](docs/MORA_COMMONS.md)
 - [Preinstalled application suite](docs/PREINSTALLED_APPLICATIONS.md)

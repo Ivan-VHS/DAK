@@ -12,7 +12,7 @@
 
 The ownership catalogue is an architecture/adoption contract. It does not assert that 1,000 upstream packages are copied, installed or implemented.
 
-[The current Mora shell](../mora/index.html) — unified home screen, seven first-party app identities and eight system tools, including Mora Commons, with local intent, preference, recovery, file-inspection and Mora Boost/OPlague entry points.
+[The current Mora shell](../mora/index.html) — unified home screen, first-party application identities and system-tool panels, including Mora Commons, with local intent, preference, recovery, file-inspection and Mora Boost/OPlague entry points.
 
 [Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) defines the seven first-party web app identities, their prototype scope, boundaries and proposed cross-app workflows. The versioned inventory is [preinstalled-applications.v1.json](../catalogs/preinstalled-applications.v1.json), validated against [its JSON Schema](../schemas/preinstalled-applications.v1.schema.json).
 
@@ -51,6 +51,12 @@ The ownership catalogue is an architecture/adoption contract. It does not assert
 ## Mora language and chronology
 
 [Mora language, chronology and recovery contracts](MORA_LANGUAGE_AND_CHRONOLOGY.md) documents the Russian/Ukrainian interface layer, command semantics, BigInt deep-time model, CRC32-checked preference history and the boundary between shell update planning and native A/B boot updates.
+
+## Roadmap and coordinated engineering plans
+
+[Repository-wide Markdown and Roadmap Execution Plan](MARKDOWN_AND_ROADMAP_EXECUTION_PLAN.md) governs the complete 32-file Markdown inventory, technical plans, document ownership, implementation evidence, dependency-aware parallel work, verification gates and coordinated documentation updates.
+
+[Repository-wide implementation directives](REPOSITORY_EVOLUTION_DIRECTIVES.md) retains the canonical 20 directions and their engineering outcomes. [Engineering Evolution Framework](ENGINEERING_EVOLUTION_FRAMEWORK.md) defines the shared adoption model. [Implementation status](IMPLEMENTATION_STATUS.md) remains the dated evidence-based snapshot; it is not a roadmap and must not be used to infer unimplemented work as delivered.
 
 ## Normative standard
 
