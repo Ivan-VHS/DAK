@@ -29,6 +29,17 @@ Those are different lifecycles and must become separately governed modules. This
 
 The machine-readable version is [`.architecture/module-boundaries.v1.json`](../.architecture/module-boundaries.v1.json).
 
+## 2.1 Implemented native source decomposition
+
+The initial CMake extraction now builds four independently owned libraries:
+
+- `dak_boot_info` — boot handoff and memory-map validation.
+- `dak_kernel_invariants` — bounded kernel invariant and accounting helpers.
+- `dak_frame_allocator` — frame accounting/allocator contract; depends on boot information and kernel invariants.
+- `dak_interrupt_tables` — x86_64 IDT and GDT/TSS descriptor construction.
+
+The existing `duckos_boot_contract` name remains as an **INTERFACE compatibility umbrella**. Existing consumers can keep their target name while focused tests link directly to the owning library. This is a real build-boundary extraction, not a file move. The boot protocol and public structure layouts are unchanged.
+
 ## 3. Dependency direction
 
 The allowed dependency direction is:
