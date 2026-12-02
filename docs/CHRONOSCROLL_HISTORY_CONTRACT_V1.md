@@ -42,7 +42,7 @@ The tuple comparison makes equal timestamps deterministic. The storage adapter f
 | Retry attempts | 3 |
 | Backoff | 150 ms, 300 ms, 600 ms; capped at 2,000 ms |
 
-The module validates the requested cursor and page size, refuses a second concurrent request, validates strict page order and rejects duplicate IDs inside a page. The merge performs an ordered merge of the earlier page and the existing buffer. Repeated IDs with identical contents are collapsed; an ID whose timestamp or payload differs is treated as a conflict.
+The module validates the requested cursor and page size, triggers prefetch only at or below the ten-message threshold, refuses a second concurrent request, validates strict page order and rejects duplicate IDs inside a page. The merge performs an ordered merge of the earlier page and the existing buffer. Repeated IDs with identical contents are collapsed; an ID whose timestamp or payload differs is treated as a conflict.
 
 A gap report of up to 200 items can be stitched by the storage adapter. A larger gap must halt pagination and request a resynchronization. The Reaper module only classifies the reported gap; it does not pretend to detect holes in a database that has not been connected.
 
