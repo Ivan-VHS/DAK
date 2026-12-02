@@ -34,7 +34,17 @@ The versioned ownership allocation is in [manifests/ivan-vhs-program-adoption.v1
 
 ## Start the combined workspace
 
-From the DuckOS repository root:
+## Hardware inventory and driver audit
+
+Collect a bounded, read-only snapshot of PCI/USB devices on Linux or present Plug-and-Play devices on Windows:
+
+```sh
+duckos hardware-inventory --output hardware-inventory.json
+```
+
+The versioned [hardware inventory contract](schemas/hardware-inventory.v1.schema.json) records detected bus IDs, driver binding state and privacy-preserving per-snapshot identity hashes. It does not install, update, enable or unload drivers. Use Reaper's read-only audit command to validate the snapshot and produce a diagnostic report; actual device support, signed driver packages and kernel enforcement remain native DuckOS work.
+
+## Run and validate
 
     python mora_host.py
 
@@ -62,6 +72,7 @@ Python 3.10 or newer is required for the local launcher. Place the four applicat
 | Windows/Linux compatibility | PE32/PE32+ header, section and import inspection; prefix scaffolding and CLI diagnostics | native executable loader, Win32/NT APIs, graphics/audio translation and launcher integration |
 | Declarative configuration | Versioned shell preference object | system-wide desired-state and package manager |
 | Energy awareness | UI profile preference | CPU/GPU/NPU scheduler, thermal policy and VRR |
+| Hardware inventory | Read-only PCI/USB (Linux) and PnP (Windows) snapshot | PCI/USB/ACPI enumeration in kernel, signed driver installation and device recovery |
 
 A card is not marked ready merely because a repository is listed. Mora checks the local checkout and expected executable target. Unbuilt targets remain disabled with an explanatory status.
 
@@ -78,7 +89,7 @@ The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DE
 - [Mora Boost and OPlague gaming integration](docs/GAMING_PERFORMANCE_INTEGRATION.md)
 - [Mora machine-readable system policy](mora/system-policy.json)
 
-Browser and native capability boundaries remain explicit. The presence of a card, specification or policy toggle does not establish that a kernel, driver, compositor, updater, sandbox or hardware service is implemented. Current maturity is described in [Mora integration](docs/MORA_INTEGRATION.md), [the detailed desktop integration guide](docs/MORA_DESKTOP.md) and the [system policy](mora/system-policy.json).
+Implementation maturity, supported platforms and subsystem behavior must be stated from the current source, build configuration and tests.
 
 ## Validate
 
