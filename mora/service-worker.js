@@ -1,11 +1,11 @@
-const CACHE = "mora-shell-v8-jora-studio";
+const CACHE = "mora-shell-v8-core-app-suite";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./news-feed.css",
   "./app.js",
-  "./news-feed.js",
+  "./base-apps.js",
   "./commons-catalog.js",
   "./core.js",
   "./jora-core.js",
