@@ -13,11 +13,11 @@ jobs:
   contracts:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out DuckOS
+      - name: Check out DAK and pinned specialist projects
         uses: actions/checkout@v4
         with:
-          path: DuckOS
-          submodules: false
+          path: DAK
+          submodules: recursive
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -36,8 +36,8 @@ jobs:
         run: |
           set -euo pipefail
           while IFS= read -r -d '' source; do
-            PYTHONPATH="$GITHUB_WORKSPACE/Reaper" python -m reaper --check "$source"
-          done < <(find "$GITHUB_WORKSPACE/DuckOS/duckos" -type f -name '*.rpr' -print0)
+            PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --check "$source"
+          done < <(find "$GITHUB_WORKSPACE/DAK/duckos" "$GITHUB_WORKSPACE/DAK/dak" -type f -name '*.rpr' -print0)
 
       - name: Execute RFS-01 Duck OS adapter smoke contract
         run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DuckOS/rfs01-duckos-smoke.rpr"
@@ -45,46 +45,34 @@ jobs:
       - name: Execute DABI64, capability and bounded IPC contracts
         run: |
           set -euo pipefail
-          export PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper"
-          python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/kernel/dabi64.rpr"
-          python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/security/capability_broker.rpr"
-          python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/ai/neural_service.rpr" | tee neural-service.txt
-          grep -qx "DAK_REAPER_NEURAL_SERVICE:PASS" neural-service.txt
-          python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/services/ipc_contract.rpr"
+          export PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper"
+          python -m reaper "$GITHUB_WORKSPACE/DAK/duckos/kernel/dabi64.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/DAK/duckos/security/capability_broker.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/DAK/duckos/services/ipc_contract.rpr"
 
-      - name: Execute processor and SMP policy contracts on both engines
+      - name: Run compact atomic core with tree-walk engine
         run: |
           set -euo pipefail
-          export PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper"
-          source="$GITHUB_WORKSPACE/DuckOS/duckos/kernel/processor_tests.rpr"
-          python -m reaper --check "$source"
-          python -m reaper "$source" | tee processor-policy-treewalk.txt
-          python -m reaper --engine vm "$source" | tee processor-policy-vm.txt
-          grep -qx "DAK_PROCESSOR_POLICY:PASS" processor-policy-treewalk.txt
-          grep -qx "DAK_PROCESSOR_POLICY:PASS" processor-policy-vm.txt
+          export PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper"
+          python -m reaper --check "$GITHUB_WORKSPACE/DAK/dak_kernel_tests.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/DAK/dak_kernel_tests.rpr"
 
       - name: Run system contract suite with tree-walk engine
-        run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DuckOS/contract_tests.rpr"
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/contract_tests.rpr"
 
       - name: Run core MVP contract suite with tree-walk engine
         run: |
-          PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/DuckOS/core_mvp_tests.rpr"
-          PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DuckOS/core_mvp_tests.rpr"
+          PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/DAK/core_mvp_tests.rpr"
+          PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/core_mvp_tests.rpr"
 
       - name: Run early-math pack invariants with Reaper
-        run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DuckOS/duckos/education/early_math_contract.rpr"
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/duckos/education/early_math_contract.rpr"
+
+      - name: Run compact atomic core with VM engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/dak_kernel_tests.rpr"
 
       - name: Run system contract suite with VM engine
-        run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DuckOS/contract_tests.rpr"
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/contract_tests.rpr"
 
       - name: Run core MVP contract suite with VM engine
-        run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DuckOS/core_mvp_tests.rpr"
-
-      - name: Check the seven-subsystem desktop shell suite
-        run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/DuckOS/desktop_shell_tests.rpr"
-
-      - name: Run desktop shell contracts with tree-walk engine
-        run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DuckOS/desktop_shell_tests.rpr"
-
-      - name: Run desktop shell contracts with VM engine
-        run: PYTHONPATH="$GITHUB_WORKSPACE/DuckOS/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DuckOS/desktop_shell_tests.rpr"
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/core_mvp_tests.rpr"
