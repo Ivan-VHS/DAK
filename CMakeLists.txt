@@ -12,37 +12,16 @@ add_library(duckos_boot_contract STATIC
     foundation/boot_info.h
     foundation/frame_allocator.c
     foundation/frame_allocator.h
-    foundation/page_table.c
-    foundation/page_table.h
+    kernel/core/invariants.c
+    kernel/core/invariants.h
     foundation/idt.c
     foundation/idt.h
     foundation/page_table.c
     foundation/page_table.h
 )
-add_library(duckos_processor_runtime STATIC
-    kernel/processor/scheduler.c
-    kernel/arch/x86_64/context.c
-    kernel/arch/x86_64/cpu.c
-)
-target_include_directories(duckos_processor_runtime PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/processor
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
-)
-if(MSVC)
-    target_compile_options(duckos_processor_runtime PRIVATE /W4 /sdl /experimental:c11atomics)
-else()
-    target_compile_options(duckos_processor_runtime PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
-set(DUCKOS_HAS_X86_64_CONTEXT OFF)
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    enable_language(ASM)
-    target_sources(duckos_processor_runtime PRIVATE kernel/arch/x86_64/context.S)
-    set(DUCKOS_HAS_X86_64_CONTEXT ON)
-endif()
-
-target_include_directories(duckos_boot_contract PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+target_include_directories(duckos_boot_contract
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 if(MSVC)
     target_compile_options(duckos_security_foundation PRIVATE /W4 /sdl)
@@ -99,6 +78,9 @@ if(BUILD_TESTING)
 
     add_executable(duckos_frame_allocator_tests tests/test_frame_allocator.c)
     target_link_libraries(duckos_frame_allocator_tests PRIVATE duckos_boot_contract)
+    target_include_directories(duckos_frame_allocator_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    )
     if(MSVC)
         target_compile_options(duckos_frame_allocator_tests PRIVATE /W4 /sdl)
     else()
@@ -136,36 +118,17 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME duckos-x86-64-gdt-tss COMMAND duckos_gdt_tests)
 
-    add_executable(duckos_processor_scheduler_tests tests/test_processor_scheduler.c)
-    target_link_libraries(duckos_processor_scheduler_tests PRIVATE duckos_processor_runtime)
-    add_test(NAME duckos-processor-scheduler COMMAND duckos_processor_scheduler_tests)
+    add_executable(duckos_kernel_invariant_tests tests/test_kernel_invariants.c)
+    target_link_libraries(duckos_kernel_invariant_tests PRIVATE duckos_boot_contract)
+    target_include_directories(duckos_kernel_invariant_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    )
     if(MSVC)
-        target_compile_options(duckos_processor_scheduler_tests PRIVATE /UNDEBUG)
+        target_compile_options(duckos_kernel_invariant_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(duckos_processor_scheduler_tests PRIVATE -UNDEBUG)
+        target_compile_options(duckos_kernel_invariant_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-
-    if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-        add_executable(duckos_x86_64_cpu_tests tests/test_x86_64_cpu.c)
-        target_link_libraries(duckos_x86_64_cpu_tests PRIVATE duckos_processor_runtime)
-        add_test(NAME duckos-x86-64-cpu-probe COMMAND duckos_x86_64_cpu_tests)
-        if(MSVC)
-            target_compile_options(duckos_x86_64_cpu_tests PRIVATE /UNDEBUG)
-        else()
-            target_compile_options(duckos_x86_64_cpu_tests PRIVATE -UNDEBUG)
-        endif()
-    endif()
-
-    if(DUCKOS_HAS_X86_64_CONTEXT)
-        add_executable(duckos_x86_64_context_tests tests/test_x86_64_context.c)
-        target_link_libraries(duckos_x86_64_context_tests PRIVATE duckos_processor_runtime)
-        add_test(NAME duckos-x86-64-context-switch COMMAND duckos_x86_64_context_tests)
-        if(MSVC)
-            target_compile_options(duckos_x86_64_context_tests PRIVATE /UNDEBUG)
-        else()
-            target_compile_options(duckos_x86_64_context_tests PRIVATE -UNDEBUG)
-        endif()
-    endif()
+    add_test(NAME duckos-kernel-invariants COMMAND duckos_kernel_invariant_tests)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")

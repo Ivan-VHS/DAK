@@ -113,7 +113,7 @@ gcc -std=c11 -O2 -Wall -Wextra -Werror \
     -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
     -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
     -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" -I "$ROOT/kernel/processor" -I "$ROOT/third_party/limine-protocol" \
+    -I "$ROOT/foundation" -I "$ROOT/kernel/core" -I "$ROOT/kernel/arch/x86_64" -I "$ROOT/third_party/limine-protocol" \
     -c "$ROOT/kernel/boot/entry.c" -o "$WORK_DIR/objects/duckos-entry.o"
 
 gcc -std=c11 -O2 -Wall -Wextra -Werror \
@@ -131,8 +131,16 @@ gcc -std=c11 -O2 -Wall -Wextra -Werror \
     -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
     -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
     -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/page_table.c" -o "$WORK_DIR/objects/page-table.o"
+    -I "$ROOT/foundation" -I "$ROOT/kernel/core" \
+    -c "$ROOT/kernel/core/invariants.c" -o "$WORK_DIR/objects/kernel-invariants.o"
+
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only \
+    -I "$ROOT/foundation" -I "$ROOT/kernel/core" \
+    -c "$ROOT/foundation/frame_allocator.c" -o "$WORK_DIR/objects/frame-allocator.o"
 
 gcc -std=c11 -O2 -Wall -Wextra -Werror \
     -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
@@ -220,25 +228,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/duckos-entry.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
-    "$WORK_DIR/objects/page-table.o" \
-    "$WORK_DIR/objects/idt.o" \
-    "$WORK_DIR/objects/page-table.o" \
-    "$WORK_DIR/objects/paging.o" \
-    "$WORK_DIR/objects/interrupts.o" \
-    "$WORK_DIR/objects/exceptions.o" \
-    "$WORK_DIR/objects/processor-scheduler.o" \
-    "$WORK_DIR/objects/processor-context.o" \
-    "$WORK_DIR/objects/processor-cpu.o" \
-    "$WORK_DIR/objects/context-switch.o" \
-    -o "$WORK_DIR/duckos.elf"
-
-echo "[2/6] Build the DuckOS kernel for DuckBoot handoff v1"
-gcc "${COMMON_KERNEL_FLAGS[@]}" -I "$ROOT/foundation" -I "$ROOT/duckboot/include" \
-    -c "$ROOT/duckboot/kernel_entry.c" -o "$WORK_DIR/objects/duckboot-kernel-entry.o"
-ld -nostdlib -static -z max-page-size=0x1000 -T "$ROOT/duckboot/kernel.ld" \
-    "$WORK_DIR/objects/duckboot-kernel-entry.o" \
-    "$WORK_DIR/objects/boot-info.o" \
-    "$WORK_DIR/objects/frame-allocator.o" \
+    "$WORK_DIR/objects/kernel-invariants.o" \
     "$WORK_DIR/objects/idt.o" \
     "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/exceptions.o" \

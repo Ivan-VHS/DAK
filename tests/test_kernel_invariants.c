@@ -46,17 +46,6 @@ static int test_resource_bounds_and_alignment(void) {
     return 1;
 }
 
-static int test_half_open_range_overlap(void) {
-    CHECK(duckos_kernel_ranges_overlap(0x1000u, 0x2000u, 0x2000u, 0x1000u) == 1);
-    CHECK(duckos_kernel_ranges_overlap(0x1000u, 0x1000u, 0x2000u, 0x1000u) == 0);
-    CHECK(duckos_kernel_ranges_overlap(0x1000u, 0x2000u, 0x1000u, 0x2000u) == 1);
-    CHECK(duckos_kernel_ranges_overlap(0x1000u, 0x1000u, 0x4000u, 0x1000u) == 0);
-    CHECK(duckos_kernel_ranges_overlap(UINT64_MAX - 3u, 8u, 0u, 1u) == -1);
-    CHECK(duckos_kernel_ranges_overlap(0u, 1u, UINT64_MAX - 3u, 8u) == -1);
-    CHECK(duckos_kernel_ranges_overlap(0u, 0u, 0x1000u, 0x1000u) == -1);
-    return 1;
-}
-
 static int test_wait_graph_and_retry_budget(void) {
     const duckos_kernel_wait_edge acyclic[] = {{0u, 1u}, {1u, 2u}, {0u, 3u}};
     const duckos_kernel_wait_edge cyclic[] = {{0u, 1u}, {1u, 2u}, {2u, 0u}};
@@ -145,7 +134,6 @@ static int test_smoothing_and_integrity(void) {
 int main(void) {
     if (!test_accounting_and_monotonic_clock() ||
         !test_resource_bounds_and_alignment() ||
-        !test_half_open_range_overlap() ||
         !test_wait_graph_and_retry_budget() ||
         !test_interrupt_security_and_identifiers() ||
         !test_idempotent_transition_and_watchdog() ||

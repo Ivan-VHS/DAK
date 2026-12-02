@@ -1,4 +1,5 @@
 #include "frame_allocator.h"
+#include "invariants.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -20,25 +21,32 @@ static int test_allocate_free_and_reuse(void) {
         {0x9000u, 0x7000u, DUCKOS_MEMORY_USABLE, 0u}
     };
     duckos_frame_allocator allocator;
-    uint64_t pages[14];
-    CHECK(duckos_frame_allocator_init(&allocator, regions, 4u, 0u,
-        (uint64_t)(uintptr_t)memory) == DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(allocator.total_pages == 14u && allocator.free_pages == 14u);
-    for (unsigned i = 0u; i < 14u; ++i) {
-        CHECK(duckos_frame_allocator_allocate(&allocator, &pages[i]) == DUCKOS_FRAME_ALLOCATOR_OK);
-        CHECK((pages[i] & 0xfffu) == 0u);
+    uint64_t page = 0u;
+
+    CHECK(duckos_frame_allocator_init(&allocator, regions, 4u, 0x00100000u) ==
+        DUCKOS_FRAME_ALLOCATOR_OK);
+    CHECK(allocator.total_pages == 5u);
+    CHECK(allocator.reserved_pages == 257u);
+    CHECK(allocator.managed_pages == 262u);
+    CHECK(duckos_frame_allocator_accounting_valid(&allocator));
+
+    const uint64_t expected[] = {
+        0x00100000u, 0x00101000u, 0x00102000u, 0x00104000u, 0x00105000u
+    };
+    for (size_t index = 0u; index < sizeof(expected) / sizeof(expected[0]); ++index) {
+        CHECK(duckos_frame_allocator_allocate(&allocator, &page) == DUCKOS_FRAME_ALLOCATOR_OK);
+        CHECK(page == expected[index]);
+        CHECK((page % DUCKOS_FRAME_PAGE_SIZE) == 0u);
     }
-    CHECK(allocator.free_pages == 0u && allocator.allocated_pages == 14u);
-    uint64_t ignored = 0u;
-    CHECK(duckos_frame_allocator_allocate(&allocator, &ignored) == DUCKOS_FRAME_ALLOCATOR_EXHAUSTED);
-    CHECK(duckos_frame_allocator_free(&allocator, pages[4], 1u) == DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(duckos_frame_allocator_free(&allocator, pages[3], 1u) == DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(duckos_frame_allocator_free(&allocator, pages[5], 1u) == DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(allocator.free_pages == 3u && allocator.allocated_pages == 11u);
-    uint64_t run = 0u;
-    CHECK(duckos_frame_allocator_allocate_pages(&allocator, 3u, 1u, &run) == DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(run == pages[3]);
-    CHECK(allocator.free_pages == 0u && allocator.allocated_pages == 14u);
+    CHECK(allocator.allocated_pages == 5u);
+    CHECK(allocator.reserved_pages == 257u);
+    CHECK(allocator.managed_pages == 262u);
+    CHECK(duckos_frame_allocator_accounting_valid(&allocator));
+    CHECK(duckos_frame_allocator_allocate(&allocator, &page) == DUCKOS_FRAME_ALLOCATOR_EXHAUSTED);
+    CHECK(allocator.reserved_pages == 257u);
+    CHECK(allocator.managed_pages == 262u);
+    CHECK(duckos_frame_allocator_accounting_valid(&allocator));
+    CHECK(duckos_kernel_memory_accounting_valid(262u, 0u, 5u, 257u) == 1);
     return 1;
 }
 
@@ -68,44 +76,17 @@ static int test_rejects_double_free_and_invalid_ranges(void) {
     };
     duckos_frame_allocator allocator;
     uint64_t page = 0u;
-    CHECK(duckos_frame_allocator_init(&allocator, regions, 2u, 0x1000u,
-        (uint64_t)(uintptr_t)memory - 0x1000u) == DUCKOS_FRAME_ALLOCATOR_OK);
+
+    CHECK(duckos_frame_allocator_init(&allocator, regions, 1u, 0x00001001u) ==
+        DUCKOS_FRAME_ALLOCATOR_OK);
+    CHECK(allocator.total_pages == 1u);
+    CHECK(allocator.reserved_pages == 2u);
+    CHECK(allocator.managed_pages == 3u);
+    CHECK(duckos_frame_allocator_accounting_valid(&allocator));
     CHECK(duckos_frame_allocator_allocate(&allocator, &page) == DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(duckos_frame_allocator_free(&allocator, page, 1u) == DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(duckos_frame_allocator_free(&allocator, page, 1u) == DUCKOS_FRAME_ALLOCATOR_ALREADY_FREE);
-    CHECK(duckos_frame_allocator_free(&allocator, 0x8000u, 1u) == DUCKOS_FRAME_ALLOCATOR_OUT_OF_RANGE);
-    CHECK(duckos_frame_allocator_free(&allocator, 0x1001u, 1u) == DUCKOS_FRAME_ALLOCATOR_INVALID_ARGUMENT);
-    CHECK(duckos_frame_allocator_allocate_pages(&allocator, 1u, 3u, &page) == DUCKOS_FRAME_ALLOCATOR_INVALID_ALIGNMENT);
-    return 1;
-}
-
-static int test_rejects_untracked_and_partial_release(void) {
-    const duckos_memory_region regions[] = {
-        {0x1000u, 0x10000u, DUCKOS_MEMORY_USABLE, 0u}
-    };
-    duckos_frame_allocator allocator;
-    uint64_t run = 0u;
-    CHECK(duckos_frame_allocator_init(&allocator, regions, 1u, 0x1000u,
-        (uint64_t)(uintptr_t)memory - 0x1000u) == DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(duckos_frame_allocator_allocate_pages(
-        &allocator, 3u, 1u, &run) == DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(allocator.allocation_count == 1u);
-    CHECK(allocator.allocated_pages == 3u);
-
-    CHECK(duckos_frame_allocator_free(
-        &allocator, run + DUCKOS_FRAME_PAGE_SIZE, 1u) ==
-        DUCKOS_FRAME_ALLOCATOR_INVALID_RELEASE);
-    CHECK(allocator.allocation_count == 1u);
-    CHECK(allocator.allocated_pages == 3u);
-    CHECK(allocator.free_pages == allocator.total_pages - 3u);
-
-    CHECK(duckos_frame_allocator_free(
-        &allocator, run, 3u) == DUCKOS_FRAME_ALLOCATOR_OK);
-    CHECK(allocator.allocation_count == 0u);
-    CHECK(allocator.allocated_pages == 0u);
-    CHECK(allocator.free_pages == allocator.total_pages);
-    CHECK(duckos_frame_allocator_free(
-        &allocator, run, 3u) == DUCKOS_FRAME_ALLOCATOR_ALREADY_FREE);
+    CHECK(page == 0x00002000u);
+    CHECK(allocator.allocated_pages == 1u);
+    CHECK(duckos_frame_allocator_accounting_valid(&allocator));
     return 1;
 }
 
@@ -281,7 +262,9 @@ static int same_allocator(
     if (left->range_count != right->range_count ||
         left->active_range != right->active_range ||
         left->total_pages != right->total_pages ||
-        left->allocated_pages != right->allocated_pages) {
+        left->allocated_pages != right->allocated_pages ||
+        left->reserved_pages != right->reserved_pages ||
+        left->managed_pages != right->managed_pages) {
         return 0;
     }
     for (uint32_t index = 0u; index < DUCKOS_FRAME_ALLOCATOR_MAX_RANGES; ++index) {
