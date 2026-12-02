@@ -10,7 +10,7 @@ The default application suite contains seven first-party apps: Cockos, Kavun, Ka
 
 **Start here:** [Mora desktop shell](mora/index.html).
 
-Mora uses the Amber drapery identity: folded ochre fabric around a dark radial work area, walnut/graphite surfaces and restrained amber highlights. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies shared semantic tokens; the shell keeps the installable web manifest, persistent light/dark theme and scoped offline cache. It brings seven first-party apps, six system tools, Newsroom and Horizon into one workspace: 15 built-in entries in the same launcher and window model. The shell includes draggable windows, live clock, widgets, responsive layout, local preferences, keyboard navigation and reduced-motion support.
+Mora Amber is the default visual profile: walnut surfaces, amber-sand highlights, muted olive glass and a controlled vertical fold rhythm around a deep radial centre. Dark and Light remain available alternatives. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies shared semantic tokens; the shell adds an installable web manifest, persistent Amber/Dark/Light theme and a scoped offline cache. It brings the seven application identities and six system tools into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
 
 The system tools are:
 
