@@ -219,22 +219,48 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
 endif()
 
 option(DAK_BUILD_NATIVE_DESKTOP "Build the DAK host-native desktop shell when Qt 6 Widgets is available" ON)
-if(DAK_BUILD_NATIVE_DESKTOP)
-    include(CheckLanguage)
-    check_language(CXX)
-    if(CMAKE_CXX_COMPILER)
-        enable_language(CXX)
-        set(CMAKE_CXX_STANDARD 17)
-        set(CMAKE_CXX_STANDARD_REQUIRED ON)
-        set(CMAKE_CXX_EXTENSIONS OFF)
+include(CheckLanguage)
+check_language(CXX)
+if(CMAKE_CXX_COMPILER)
+    enable_language(CXX)
+    set(CMAKE_CXX_STANDARD 17)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+    set(CMAKE_CXX_EXTENSIONS OFF)
 
-        find_package(Qt6 COMPONENTS Widgets QUIET)
-        if(Qt6_FOUND AND TARGET Qt6::Widgets)
-            message(STATUS "DAK: Qt6 Widgets found (version ${Qt6_VERSION}), enabling dak_desktop_native.")
+    add_library(dak_shell_backend STATIC
+        mora/native/shell_backend.cpp
+        mora/native/shell_backend.hpp
+    )
+    target_include_directories(dak_shell_backend PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/mora/native)
+    if(WIN32)
+        target_link_libraries(dak_shell_backend PUBLIC Psapi)
+    endif()
+    if(MSVC)
+        target_compile_options(dak_shell_backend PRIVATE /W4 /sdl /permissive-)
+    else()
+        target_compile_options(dak_shell_backend PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    if(BUILD_TESTING)
+        add_executable(dak_shell_backend_tests tests/test_shell_backend.cpp)
+        target_link_libraries(dak_shell_backend_tests PRIVATE dak_shell_backend)
+        if(MSVC)
+            target_compile_options(dak_shell_backend_tests PRIVATE /W4 /sdl /permissive-)
+        else()
+            target_compile_options(dak_shell_backend_tests PRIVATE -Wall -Wextra -Wpedantic)
+        endif()
+        add_test(NAME dak-shell-backend-contract COMMAND dak_shell_backend_tests)
+    endif()
+
+    if(DAK_BUILD_NATIVE_DESKTOP)
+        find_package(Qt6 6.4 COMPONENTS Widgets QUIET)
+        if(Qt6_FOUND)
             add_executable(dak_desktop_native
                 mora/native/main.cpp
+                mora/native/shell_panels.cpp
+                mora/native/shell_panels.hpp
             )
-            target_link_libraries(dak_desktop_native PRIVATE Qt6::Widgets)
+            target_link_libraries(dak_desktop_native PRIVATE Qt6::Widgets dak_shell_backend)
             target_compile_definitions(dak_desktop_native PRIVATE
                 DAK_DESKTOP_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_DESKTOP_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
@@ -257,7 +283,7 @@ if(DAK_BUILD_NATIVE_DESKTOP)
         else()
             message(STATUS "DAK: Qt6 Widgets not found; skipping dak_desktop_native target.")
         endif()
-    else()
-        message(STATUS "No C++ compiler was found; the optional native Mora target is skipped.")
     endif()
+else()
+    message(STATUS "No C++ compiler was found; the optional DAK shell backend and Qt desktop targets are skipped.")
 endif()

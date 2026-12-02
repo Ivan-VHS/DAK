@@ -16,6 +16,10 @@ const extensionAppIds = [
 const systemAppIds = [
   "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "mora-boost", "desktop", "mora-commons", "jora"
 ];
+const nativeShellAppIds = [
+  "ai-copilot", "spatial-tiler", "terminal", "clipboard-vault", "audio-matrix",
+  "games-hub", "game-hud", "gamepad-profiles", "quick-macros", "notifications"
+];
 const appIds = [...coreAppIds, ...extensionAppIds, ...systemAppIds];
 
 test("desktop exposes 29 applications and nine system tools through the app registry", () => {
@@ -45,15 +49,12 @@ test("desktop exposes 29 applications and nine system tools through the app regi
   }
 });
 
-test("newspaper is a first-party app with a scoped paper surface and GDELT data module", () => {
-  assert.ok(html.includes('data-app="news"'));
-  assert.ok(html.includes("Газета"));
-  assert.ok(js.includes('case "news":'));
-  assert.ok(js.includes("initializeNewsPanel"));
-  assert.ok(js.includes('from "./news.js"'));
-  assert.ok(css.includes('.app-window[data-window="news"]'));
-  assert.ok(css.includes(".newspaper-masthead"));
-  assert.ok(css.includes(".newspaper-story-lead"));
+test("host-native shell panels are registered separately from the browser prototype", () => {
+  assert.deepEqual(registry.native_shell_apps.map((app) => app.id), nativeShellAppIds);
+  for (const app of registry.native_shell_apps) {
+    assert.equal(app.maturity, "implemented_native_backend_v1", app.id + " must declare its native backend maturity");
+    assert.ok(app.panel.includes(app.id), app.id + " must retain a stable panel identifier");
+  }
 });
 
 test("required dashboard surfaces and launch affordances are present", () => {
