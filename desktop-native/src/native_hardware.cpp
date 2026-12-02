@@ -192,15 +192,14 @@ public:
 
     NvmlApi()
     {
-        library = LoadLibraryW(L"nvml.dll");
-        if (!library) {
-            wchar_t system_directory[MAX_PATH]{};
-            const UINT length = GetSystemDirectoryW(system_directory, MAX_PATH);
-            if (length > 0 && length < static_cast<UINT>(MAX_PATH)) {
-                std::wstring candidate(system_directory, length);
-                candidate += L"\\nvml.dll";
-                library = LoadLibraryW(candidate.c_str());
-            }
+        constexpr DWORD load_flags =
+            LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS;
+        wchar_t system_directory[MAX_PATH]{};
+        const UINT system_length = GetSystemDirectoryW(system_directory, MAX_PATH);
+        if (system_length > 0 && system_length < static_cast<UINT>(MAX_PATH)) {
+            std::wstring candidate(system_directory, system_length);
+            candidate += L"\\nvml.dll";
+            library = LoadLibraryExW(candidate.c_str(), nullptr, load_flags);
         }
         if (!library) {
             wchar_t program_files[1024]{};
@@ -210,7 +209,7 @@ public:
             if (length > 0 && length < static_cast<DWORD>(sizeof(program_files) / sizeof(program_files[0]))) {
                 std::wstring candidate(program_files, length);
                 candidate += L"\\NVIDIA Corporation\\NVSMI\\nvml.dll";
-                library = LoadLibraryW(candidate.c_str());
+                library = LoadLibraryExW(candidate.c_str(), nullptr, load_flags);
             }
         }
         if (!library) return;
