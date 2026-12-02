@@ -41,6 +41,12 @@ add_library(dak_gdt_descriptor STATIC
 )
 target_include_directories(dak_gdt_descriptor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
 
+add_library(dak_event_journal STATIC
+    foundation/event_journal.c
+    foundation/event_journal.h
+)
+target_include_directories(dak_event_journal PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+
 # Preserve the established aggregate target for downstream bootstrap consumers.
 add_library(dak_interrupt_tables INTERFACE)
 target_include_directories(dak_interrupt_tables INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
@@ -58,6 +64,7 @@ target_link_libraries(duckos_boot_contract INTERFACE
     dak_frame_allocator
     dak_kernel_invariants
     dak_interrupt_tables
+    dak_event_journal
 )
 
 set(_dak_native_targets
@@ -66,6 +73,7 @@ set(_dak_native_targets
     dak_frame_allocator
     dak_idt
     dak_gdt_descriptor
+    dak_event_journal
 )
 if(MSVC)
     foreach(target IN LISTS _dak_native_targets)
@@ -133,6 +141,15 @@ if(BUILD_TESTING)
         target_compile_options(duckos_gdt_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME duckos-x86-64-gdt-tss COMMAND duckos_gdt_tests)
+
+    add_executable(duckos_event_journal_tests tests/test_event_journal.c)
+    target_link_libraries(duckos_event_journal_tests PRIVATE dak_event_journal)
+    if(MSVC)
+        target_compile_options(duckos_event_journal_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(duckos_event_journal_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME duckos-event-journal COMMAND duckos_event_journal_tests)
 
     add_executable(duckos_kernel_invariant_tests tests/test_kernel_invariants.c)
     target_link_libraries(duckos_kernel_invariant_tests PRIVATE dak_kernel_invariants)
