@@ -1,12 +1,24 @@
+![Ivan-VHS / DAK — Duck OS foundation](assets/ivan-vhs-brand.svg)
+
 # DAK
 
-**A new operating system, built from first principles—and one verifiable layer at a time.**
+**Duck OS begins at a verifiable boot boundary.**
 
-DAK is a Reaper-first operating-system project exploring what a coherent system foundation can become when the kernel, policy language, desktop and local-first tools are designed as connected parts of one architecture.
+DAK is the engineering repository for Duck OS: an x86_64 system foundation built in small, inspectable layers. It connects a tested Stage 1 boot path with Reaper-based policy contracts, a native host desktop and a federated source workflow—while keeping the kernel, host application and illustrative browser preview clearly separate.
 
-The work brings together an x86_64 boot foundation, Reaper-based reference policy contracts and a native desktop application. Its defining idea is engineering transparency: each layer has a clear responsibility, every boundary is explicit, and a prototype is never presented as a finished subsystem.
+**Best for:** systems developers and OS researchers who want to follow a real boot foundation as it grows, without mistaking a prototype for a finished daily-use operating system.
+
+**Signature workflow:** `Boot → Verify → Extend`
+
+- Validate the Limine handoff and Boot Info v1, install exception IDT entries for vectors 0–31 and allocate early 4 KiB physical frames.
+- Exercise the declared x86_64 boot configurations in QEMU BIOS and UEFI.
+- Keep host desktop features, reference policy contracts and future kernel services distinct from what Stage 1 actually runs.
+
+[Boot foundation](boot/) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Pinned dependencies](DEPENDENCIES.md)
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
+---
 
 ## Implementation status and evidence
 
@@ -57,3 +69,4 @@ The [browser reference preview](desktop/demo/index.html) can be launched locally
 Build the foundation before the spectacle. Keep policy separate from enforcement. Keep the host desktop distinct from the kernel. Make each capability earn its place through an explicit contract and a reproducible check.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. Security reports use the private route in [SECURITY.md](SECURITY.md); pinned build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md). The repository does not yet contain a root project license; select one before external redistribution.
+
