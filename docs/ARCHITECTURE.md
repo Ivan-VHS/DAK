@@ -36,8 +36,8 @@ See [x86-64 GDT/TSS/IST bootstrap v1](X86_64_GDT_TSS_IST_V1.md) for the owned bo
 | Service supervisor | finite restart budget | policy implemented; process manager pending |
 | Semantic store | graph-reference checks, journal sequence and deterministic LWW register | contract implemented; BLAKE3 and persistent CRDT graph pending |
 | Three media | choose CPU, accelerator or node-mesh policy | deterministic selector implemented; execution backends pending |
-| Telemetry | bounded samples and threshold-based alerts | sample policy implemented; sensor collection pending |
-| Desktop | Reaper-first DABI64 Desktop Host v1, bounded IPC endpoint foundation, Reaper window policies and a Qt 6 Widgets host-native shell | message framing and endpoint queues are tested; syscall delivery, task-authenticated endpoint creation, native window manager and DuckOS compositor remain pending |
+| Telemetry | bounded system samples, Reaper OPlague GPU snapshot consumer and normalized DuckOS policy adapter | Reaper validates explicit v1 snapshots in user space; trusted DuckOS native ingest/provenance, native sensors and non-NVIDIA providers remain pending |
+| Desktop | Black/white/yellow Mora design contract, Reaper UI policies and a Qt 6 Widgets host-native shell | host-native app windows are separate from the still-pending DuckOS compositor/renderer |
 
 ## Startup contract
 
