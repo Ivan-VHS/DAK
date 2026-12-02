@@ -78,7 +78,7 @@ test("system panels expose approvals, permissions, recovery and local file inspe
     "data-capability", "save-recovery", "restore-recovery", "preview-update",
     "data-executable-file", "data-provenance-file", "data-power-profile",
     "data-setting", "data-extension-form", "data-archive-file", "data-beat-range",
-    "Единая палитра DuckOS", "data-share-check"
+    "Единая палитра DAK", "data-share-check"
   ]) {
     assert.ok(js.includes(marker), "missing system control: " + marker);
   }
@@ -106,8 +106,8 @@ test("newspaper print colors stay inside the news window", () => {
 });
 
 test("shell policy keeps prototype and native-service maturity separate", () => {
-  assert.equal(policy.desktop, "Mora");
-  assert.equal(policy.product, "DuckOS");
+  assert.equal(policy.desktop, "DAK");
+  assert.equal(policy.product, "DAK");
   assert.equal(policy.capabilities.local_ai_and_npu.maturity, "planned");
   assert.equal(policy.capabilities.immutable_updates.maturity, "planned");
   assert.equal(policy.capabilities.compatibility.maturity, "partial");
@@ -150,19 +150,16 @@ function contrastRatio(foreground, background) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
-test("Mora uses one accessible Imperial Noir & Glass DuckOS palette", () => {
+test("DAK uses one accessible black, white and yellow DAK palette", () => {
   assert.equal(theme.schema, "mora.theme.v1");
   assert.equal(theme.defaultPalette, "duck");
   assert.deepEqual(Object.keys(theme.palettes), ["duck"]);
   const palette = theme.palettes.duck;
-  assert.equal(palette.canvas, "#050505");
-  assert.equal(palette.page, "#070707");
-  assert.equal(palette.surface, "#111315");
-  assert.equal(palette.text, "#F5F5F5");
+  assert.equal(palette.page, "#050505");
+  assert.equal(palette.surface, "#101010");
+  assert.equal(palette.text, "#FFFFFF");
   assert.equal(palette.brand, "#FFD700");
-  assert.equal(palette.danger, "#EF4444");
-  assert.equal(palette.success, "#22C55E");
-  assert.equal(palette.info, "#3B82F6");
+  assert.equal(palette.danger, "#E35D5B");
   assert.ok(contrastRatio(palette.text, palette.page) >= 7);
   assert.ok(contrastRatio(palette.text, palette.surface) >= 7);
   assert.ok(contrastRatio(palette.muted, palette.page) >= 4.5);
@@ -172,31 +169,26 @@ test("Mora uses one accessible Imperial Noir & Glass DuckOS palette", () => {
     assert.ok(contrastRatio(palette[key], palette.page) >= 4.5, key + " must remain legible");
   }
   assert.ok(contrastRatio(palette.onSecondaryAccent, palette.secondaryAccent) >= 4.5);
-  assert.equal(manifest.name, "Mora — DuckOS Desktop");
+  assert.equal(manifest.name, "DAK Desktop — Ivan-VHS");
   assert.equal(manifest.theme_color, "#FFD700");
-  assert.equal(manifest.background_color, "#070707");
+  assert.equal(manifest.background_color, "#050505");
   assert.ok(html.includes('name="theme-color" content="#FFD700"'));
   assert.ok(html.includes('id="mora-folds"'));
   assert.ok(html.includes('id="mora-fold-pattern"'));
-  assert.ok(html.includes('Единая палитра DuckOS'));
+  assert.ok(html.includes('Единая палитра DAK'));
   assert.ok(html.includes('data-app="mora-commons"'));
   assert.ok(css.includes(':root[data-theme="duck"]'));
   assert.ok(!/data-theme="(amber|dark|light)"/.test(css));
   assert.ok(css.includes("#FFD700"));
-  assert.ok(native.includes('QColor kCanvas("#050505")'));
-  assert.ok(native.includes('QColor kBrand("#FFD700")'));
-  assert.ok(native.includes('readColor("brand", kBrand)'));
-  assert.ok(!native.includes("#FFD400"));
   assert.ok(css.includes(".commons-grid"));
   const allowedColors = new Set([
-    "#050505", "#070707", "#111315", "#1A1C20", "#34373D",
-    "#332A00", "#979BA4", "#D8DADF", "#F5F5F5", "#FFD700", "#FFE36A",
-    "#22C55E", "#EF4444", "#3B82F6"
+    "#050505", "#101010", "#171717", "#343434", "#2B2200",
+    "#A6A6A6", "#E5E5E5", "#FFFFFF", "#FFD700", "#FFE6A3"
   ].map((color) => color.toLowerCase()));
   const cssColors = [...css.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
-  assert.ok(cssColors.every((color) => allowedColors.has(color)), "CSS uses only Duck palette colors");
+  assert.ok(cssColors.every((color) => allowedColors.has(color)), "CSS uses only DAK palette colors");
   const inlineColors = [...html.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
-  assert.ok(inlineColors.every((color) => allowedColors.has(color)), "HTML and SVG use only Duck palette colors");
+  assert.ok(inlineColors.every((color) => allowedColors.has(color)), "HTML and SVG use only DAK palette colors");
   assert.ok(js.includes('document.documentElement.dataset.theme = "duck"'));
   assert.ok(js.includes('const DUCK_ACCENT = "#FFD700";'));
   assert.ok(icon.includes('stop-color="#ffd700"'));

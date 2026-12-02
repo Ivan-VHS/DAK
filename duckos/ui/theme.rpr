@@ -1,6 +1,5 @@
-# DuckOS Imperial Noir & Glass design-token policy.
-# Surfaces stay monochrome; yellow is the semantic brand accent.
-# Green, red and blue are reserved for status meaning.
+# DAK single-palette design contract — Ivan-VHS.
+# Imperial Noir & Glass: black canvas, white information, restrained warm gold.
 
 export craft palette_ratios() {
     yield [65, 25, 10]
@@ -16,58 +15,29 @@ export craft role_valid(role) {
 }
 
 export craft palette_color(role) {
-    when not role_valid(role) {
-        yield ""
-    }
-    when role == "canvas" {
+    when role == "page" {
         yield "#050505"
-    }
-    when role == "shell" or role == "page" {
-        yield "#070707"
     }
     when role == "surface" {
-        yield "#111111"
+        yield "#101010"
     }
     when role == "elevated" {
-        yield "#1B1B1B"
+        yield "#171717"
+    }
+    when role == "navigation" {
+        yield "#FFD700"
+    }
+    when role == "accent" {
+        yield "#FFD700"
+    }
+    when role == "alert" {
+        yield "#FFD700"
     }
     when role == "border" {
-        yield "#333333"
-    }
-    when role == "text-primary" {
-        yield "#FFFFFF"
-    }
-    when role == "text-secondary" {
-        yield "#D8D8D8"
-    }
-    when role == "accent" or role == "navigation" {
-        yield "#FFD700"
+        yield "#343434"
     }
     when role == "focus" {
-        yield "#FFD700"
-    }
-    when role == "on-accent" {
-        yield "#050505"
-    }
-    yield ""
-}
-
-export craft status_role_valid(status) {
-    yield status == "success" or status == "error" or status == "danger" or status == "info"
-}
-
-export craft status_color(status) {
-    when not status_role_valid(status) {
-        yield ""
-    }
-    when status == "success" {
-        yield "#22C55E"
-    }
-    when status == "error" or status == "danger" {
-        yield "#EF4444"
-    }
-    when status == "info" {
-        yield "#3B82F6"
+        yield "#FFE6A3"
     }
     yield "#FFFFFF"
 }
