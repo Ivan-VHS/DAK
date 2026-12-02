@@ -1,5 +1,17 @@
 # Ivan-VHS ecosystem portal
 
+
+## 🧸 Kids’ Corner
+
+**What is this?** This folder contains a simple website that introduces the projects and links to their repositories.
+
+**How do I use it?** Open a project link to read its own README and current status. Use the repository page for the real instructions.
+
+**Remember:** The portal is a map, not an installer, app store or operating system. A link does not install or run anything.
+
+**Little dictionary:** portal = a project directory; link = a path to another page; repository = a project’s file cabinet.
+
+
 A dependency-free, responsive static website introducing the public Ivan-VHS repositories:
 
 - [DuckOS](https://github.com/Ivan-VHS/DuckOS) — operating-system foundation

@@ -1,7 +1,15 @@
 # DAK documentation
 
-> **Editorial revision · 2026-11-28:** Documentation navigation and editorial presentation refreshed; existing authorship and project-specific legal notices remain unchanged.
-> **Shared editorial profile:** [Psychoporter 666 Documentation Style v1.1](PSYCHOPORTER_DOCUMENTATION_STYLE_V1.md) — the DAK product identity remains black, white and yellow; the shared profile does not change its UI palette.
+
+## 🧸 Kids’ Corner
+
+**What is this?** This page is a map of Duck/DAK technical documents. It points to system parts, services, boot evidence and project rules.
+
+**How do I use it?** Choose one topic and open its page. Read the status and safety limits before following any build or boot instructions.
+
+**Remember:** A design or roadmap describes a plan; it does not prove that the feature is already working on a real computer.
+
+**Little dictionary:** architecture = the system’s plan; boot = the computer starting; evidence = a record of what was actually tested.
 
 
 > **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-25 (UTC)

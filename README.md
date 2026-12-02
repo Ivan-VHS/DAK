@@ -1,5 +1,17 @@
 # 🦆 DAK — Reaper-First Operating-System Project
 
+
+## 🧸 Kids’ Corner
+
+**What is this?** DAK is the home of the Duck operating-system project and its related tools. An operating system is the manager that helps a computer start, run programs and talk to devices.
+
+**How do I use it?** Begin with the build and status notes in this README. Try system experiments only in the documented test environment, such as a virtual machine when the instructions say so.
+
+**Remember:** The project is in development. Do not replace your everyday operating system, change boot settings, or install drivers or firmware just because a page describes a future idea.
+
+**Little dictionary:** kernel = the computer’s main manager; app = a tool you open; driver = a translator between the system and a device.
+
+
 <p align="center">[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
 
 > **Psychoporter 666** — architectural precision × exploratory energy × traceable evidence. [Shared documentation style](https://github.com/Ivan-VHS/DAK/blob/main/docs/PSYCHOPORTER_DOCUMENTATION_STYLE_V1.md).  

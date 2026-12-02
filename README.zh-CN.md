@@ -1,5 +1,17 @@
 # 🦆 DAK — Reaper 优先的操作系统项目
 
+
+## 🧸 儿童小课堂
+
+**这是什么？** DAK 是 Duck 操作系统项目及相关工具的家。操作系统像电脑的管理员，帮助电脑启动、运行程序并与设备交流。
+
+**怎样开始？** 先阅读本 README 中的构建说明和当前状态。只有在文档明确说明时，才在虚拟机等指定测试环境中尝试系统实验。
+
+**请记住：** 项目仍在开发中。不要用它替换日常操作系统，不要擅自更改启动设置，也不要因为看到未来计划就安装驱动或固件。
+
+**小词典：** kernel = 电脑的总管理员；app = 一个工具程序；driver = 系统与设备之间的翻译员。
+
+
 <p align="center">[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
 
 > **Psychoporter 666** — 架构的精确 × 探索的能量 × 可追溯的证据。[共享文档规范](https://github.com/Ivan-VHS/DAK/blob/main/docs/PSYCHOPORTER_DOCUMENTATION_STYLE_V1.md)。  
