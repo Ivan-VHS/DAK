@@ -46,9 +46,18 @@
     "ecoVisualsMaxMs": 90
   },
   "typography": {
-    "ui": "system-ui",
-    "display": "system-ui",
-    "code": "ui-monospace"
+    "ui": "Segoe UI",
+    "uiFallbacks": [
+      "Noto Sans",
+      "Arial",
+      "sans-serif"
+    ],
+    "cyrillicCoverage": [
+      "ru",
+      "uk"
+    ],
+    "display": "Unbounded",
+    "code": "Cascadia Mono"
   },
   "defaultPalette": "duck"
 }

@@ -82,7 +82,7 @@ test("shell policy keeps prototype and native-service maturity separate", () => 
   assert.equal(policy.desktop, "Mora");
   assert.equal(policy.product, "DuckOS");
   assert.equal(policy.capabilities.local_ai_and_npu.maturity, "planned");
-  assert.equal(policy.capabilities.immutable_updates.maturity, "planned");
+  assert.equal(policy.capabilities.immutable_updates.maturity, "partial");
   assert.equal(policy.capabilities.compatibility.maturity, "partial");
   assert.equal(policy.capabilities.newsroom.maturity, "implemented");
   assert.equal(policy.capabilities.windows_runtime.maturity, "partial");
@@ -170,7 +170,7 @@ test("Mora uses one accessible black, white and yellow DuckOS palette", () => {
   assert.ok(!js.includes("nextTheme"));
   assert.ok(!js.includes("data-setup-theme"));
   assert.ok(!html.includes('data-action="toggle-theme"'));
-  assert.ok(serviceWorker.includes("mora-shell-v9-blade-hub"));
+  assert.ok(serviceWorker.includes("mora-shell-v8-bilingual-platform"));
   assert.ok(serviceWorker.includes("./commons-catalog.js"));
   assert.ok(serviceWorker.includes("./core.js"));
   assert.ok(serviceWorker.includes("self.location.origin"));

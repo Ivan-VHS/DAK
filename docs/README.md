@@ -24,6 +24,14 @@ The ownership catalogue is an architecture/adoption contract. It does not assert
 
 [DuckOS Extended Terminal](EXTENDED_TERMINAL.md) documents the separate allowlisted user-space command environment, command registry, local configuration, bounded history, extension contract and security boundaries.
 
+## Command-line tools
+
+[DuckOS Extended Terminal](EXTENDED_TERMINAL.md) documents the separate allowlisted user-space command environment, command registry, local configuration, bounded history, extension contract and security boundaries.
+
+## Native workbench
+
+[Native Reaper integration](REAPER_INTEGRATION.md) documents the process-isolated Reaper Studio launcher, static-check bridge and Duck Desktop panel.
+
 ## Desktop optimization
 
 [Duck Desktop optimization](DESKTOP_OPTIMIZATION.md) documents the native user-space maintenance window, read-only audit, safe file organization, reversible per-user startup controls and the current compositor boundary.
@@ -39,6 +47,10 @@ The ownership catalogue is an architecture/adoption contract. It does not assert
 ## Personal application suite
 
 [Mora Personal Suite](PERSONAL_SUITE.md) describes fifteen local-first apps, their shared profile, privacy boundaries, cross-app actions and current browser-shell maturity. The machine-readable inventory is [personal-suite.v1.json](../catalogs/personal-suite.v1.json), with [JSON Schema](../schemas/personal-suite.v1.schema.json).
+
+## Mora language and chronology
+
+[Mora language, chronology and recovery contracts](MORA_LANGUAGE_AND_CHRONOLOGY.md) documents the Russian/Ukrainian interface layer, command semantics, BigInt deep-time model, CRC32-checked preference history and the boundary between shell update planning and native A/B boot updates.
 
 ## Normative standard
 

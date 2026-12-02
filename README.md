@@ -12,7 +12,8 @@ The separate DAK foundational package proposal contains the existing 15 system a
 
 **Six Mora system tools** — Mora AI, Sentinel, Restore, Bridge, Control and Proof. They provide the current browser-shell functions: allowlisted intent planning with explicit approval, local permission preferences, shell-settings recovery, PE/ELF header inspection, workspace preferences and SHA-256 hashing. They do not claim to be kernel services, a native capability broker, atomic OS updater or executable loader.
 
-Mora uses the single DuckOS black/white/yellow visual profile: near-black surfaces, white content and a shared duck-yellow accent, with restrained vertical folds around a deep radial centre. Amber, Dark and Light are not separate modes. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies the canonical semantic tokens; the shell adds an installable web manifest, persistent single-palette preferences and a scoped offline cache. It brings the seven application identities and eight system tools, including the Mora Commons catalogue, into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
+Clone the complete source workspace with `git clone --recurse-submodules https://github.com/Ivan-VHS/DuckOS.git`. For an existing checkout, run `python tools/federate_repositories.py sync`; it initializes only the commits pinned by DuckOS and refuses to overwrite local submodule changes. Imported projects are source checkouts, not automatically built, launched, loaded as drivers or claimed as boot-ready OS services. Reaper is the explicit exception for user-approved source checking and Studio launch through the [native Reaper workbench](docs/REAPER_INTEGRATION.md); this does not grant kernel or device privileges. See [Repository federation](docs/REPOSITORY_FEDERATION.md).
+## Mora desktop
 
 **Start here:** [Mora desktop shell](mora/index.html).
 
@@ -31,15 +32,33 @@ The system tools are:
 - **Illidia:** local game library and CLI launcher with per-game Wine/Proton data, optional GameMode/MangoHud and structured process results. The Mora browser shell cannot launch host executables directly.
 - **Mora Boost:** a single entry point to OPlague's Windows gaming lab for hardware snapshots, NVIDIA telemetry, Windows reliability events, reversible power sessions, frametime benchmarking and validated per-device profiles. It does not claim browser-side driver or kernel control.
 
-| Repository | Assigned entries | Responsibility |
-|---|---:|---|
-| Pytyliki | 200 | CPU/host inventory, bounded benchmarks and system evidence |
-| Reaper | 250 | Language/runtime, compiler, IDE and developer tooling |
-| OPlague | 200 | Device/driver inspection, package and provenance evidence |
-| VentuSample | 350 | DSP, audio analysis, sampling, synthesis and offline rendering |
-| DuckOS | 0 catalogue IDs | OS integration, IPC, system services and packaging |
+### Bilingual and deep-time platform layer
 
-The versioned ownership allocation is in [manifests/ivan-vhs-program-adoption.v1.json](manifests/ivan-vhs-program-adoption.v1.json). Its interfaces, safety rules and adoption order are described in [PROGRAM_CATALOGUE_INTEGRATION.md](docs/PROGRAM_CATALOGUE_INTEGRATION.md). These are integration contracts, not proof that every listed capability is implemented. Hardware inspection stays read-only, Reaper runs in user space, OPlague never installs inspected packages, and VentuSample remains an offline DSP owner unless a separately reviewed audio service exists.
+Mora starts in Russian and includes a persistent Ukrainian interface option across the desktop shell, common system panels and core application screens. The reviewed dictionary covers the primary navigation, application catalogue, local workspace tools, accessibility labels and demo panels. The local intent parser accepts Ukrainian forms for its existing allowlisted actions. App IDs, file paths and user-authored notes remain unchanged.
+
+The Sestem panel displays the separate epoch `86 452 654 432 564 423 644` years using bounded JavaScript `BigInt` values. This speculative chronology never replaces the host civil clock. Restore stores local Mora preference snapshots in versioned UTF-8 envelopes with CRC32 corruption detection and bounded parent-linked settings branches. CRC32 is not cryptographic authentication. The update screen builds a gated A/B plan; it does not install a system image, write a boot slot or perform a native rollback.
+
+The Mora command palette opens with `Ctrl+K`, Control with `Ctrl+,`, and the top Mora window closes with `Ctrl+W`. These are browser-shell shortcuts, not global native desktop hotkeys. See [Mora language, chronology and recovery contracts](docs/MORA_LANGUAGE_AND_CHRONOLOGY.md).
+
+The previous one-file [Mora seven-app prototype](prototype/mora-home.html) is retained as a reference implementation while the unified shell evolves.
+
+## Native Reaper workbench
+
+Reaper is integrated into the native **Duck Desktop** maintenance workspace as a first-class developer tool. It discovers the pinned `projects/reaper` checkout, opens Reaper Studio in its own process and delegates static checks to Reaper's own CLI. It does not embed a second language runtime into DuckOS.
+
+Initialize the specialist checkout and inspect the integration:
+
+```sh
+git submodule update --init projects/reaper
+duckos reaper status
+duckos reaper studio
+duckos reaper check ./examples/program.rpr
+duckos reaper typecheck ./examples/program.rpr
+```
+
+The same controls are available in the **Reaper** tab of the native Duck Desktop window (`duckos desktop gui`). The browser-based Mora shell does not launch host processes; native launch is handled by Duck Desktop and the DuckOS CLI. See [Native Reaper integration](docs/REAPER_INTEGRATION.md).
+
+## Visual system and offline support
 
 ## Start the combined workspace
 
@@ -157,6 +176,16 @@ duckos terminal run "hardware inventory"
 duckos terminal run "bridge runtimes"
 ~~~
 
+## DuckOS Extended Terminal
+
+The separate user-space extended terminal is available through `duckos terminal`. It provides an allowlisted command registry for existing hardware, desktop, DuckBridge, compatibility and module diagnostics, plus local aliases, bounded history, prompt settings and an explicit extension API. It does not launch a host shell, execute arbitrary commands or load third-party extensions automatically. See [Extended Terminal](docs/EXTENDED_TERMINAL.md) for commands, state handling, security boundaries and tests.
+
+~~~sh
+duckos terminal
+duckos terminal run "hardware inventory"
+duckos terminal run "bridge runtimes"
+~~~
+
 ## Native Duck Desktop optimizer
 
 The native user-space maintenance utility complements the Mora browser shell. It provides a read-only desktop and resource audit, confirmed move-to-Inbox file organization, reversible current-user startup management and a Tk maintenance window.
@@ -195,7 +224,7 @@ The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DE
 - [Mora Commons unified application catalogue](docs/MORA_COMMONS.md)
 - [Preinstalled application suite](docs/PREINSTALLED_APPLICATIONS.md)
 - [Mora shell and native integration](docs/MORA_INTEGRATION.md)
-- [Mora Blade Hub navigation](docs/MORA_BLADE_HUB.md)
+- [Mora language, chronology and recovery contracts](docs/MORA_LANGUAGE_AND_CHRONOLOGY.md)
 - [DuckBridge runtime discovery and launch planning](docs/DUCKBRIDGE.md)
 - [Illidia game library and launcher](docs/ILLIDIA.md)
 - [Mora Boost and OPlague gaming integration](docs/GAMING_PERFORMANCE_INTEGRATION.md)
