@@ -32,6 +32,12 @@ See [x86-64 GDT/TSS/IST bootstrap v1](X86_64_GDT_TSS_IST_V1.md) for the owned bo
 | Telemetry | bounded system samples plus an OPlague GPU telemetry policy adapter | normalized GPU records become device-labelled monotonic samples; trusted JSON ingest, native sensors and non-NVIDIA providers remain pending |
 | Desktop | Imperial Noir & Glass Mora tokens; Reaper-first window, taskbar, session, notification and sandbox policies; Qt 6 Widgets host-native shell | Qt host windows and Reaper reference policies are implemented; kernel-owned compositor/renderer and capability enforcement remain pending |
 
+## Five-layer software taxonomy
+
+The full [32-type taxonomy](DAK_SOFTWARE_TAXONOMY_V1.md) is the ownership and maturity map for the DAK ecosystem. It assigns every category to one of five layers and records execution domain, owner, evidence paths, implementation boundary and next acceptance gate. Its machine-readable registry and schema are validated in CI.
+
+The taxonomy is a classification, not a kernel feature checklist: a host compiler, Reaper reference VM, Qt shell, external database or game workload does not become a DAK kernel service because it appears in the map. The current Stage 1 boundary and all pending privileged capabilities remain unchanged.
+
 ## Startup contract
 
 The required sequence is:

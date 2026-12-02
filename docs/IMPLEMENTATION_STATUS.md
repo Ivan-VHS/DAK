@@ -2,6 +2,13 @@
 
 Updated: 2026-12-02
 
+## Five-layer software taxonomy v1 — 2026-12-02
+
+- [x] Classified all 32 software types across five architectural layers (4/6/8/7/7), including owner, execution domain, maturity, source evidence, boundary and next acceptance gate.
+- [x] Added a versioned JSON registry/schema, a read-only Node validator, negative/positive tests and a Reaper reference catalogue with tree-walk/VM contract assertions.
+- [ ] Taxonomy completion does not deliver any planned subsystem. Hypervisor, user runtime, process model, full memory manager, driver execution, VFS, network stack, endpoint scanning/enforcement and native user session remain separately gated.
+
+
 ## Gaming system policy v1 — 2026-12-02
 
 - [x] Added `duckos/gaming/session.rpr`: bounded game-session identity, task-class admission and deterministic selection, foreground/background priority behavior, frame-budget arithmetic, quiet-notification decisions, explicit-consent and pre-change-snapshot gates, and lifecycle transitions.

@@ -514,6 +514,66 @@
       "state": "present",
       "required": true,
       "purpose": "Gaming system architecture, ownership boundaries, measurable goals and native implementation gates."
+    },
+    {
+      "id": "architecture.software-taxonomy",
+      "path": ".architecture/software-taxonomy.v1.json",
+      "kind": "file",
+      "layer": "architecture",
+      "owner": "architecture",
+      "state": "present",
+      "required": true,
+      "purpose": "Normative 32-category, five-layer software ownership and maturity registry."
+    },
+    {
+      "id": "verification.software-taxonomy-schema",
+      "path": "schemas/software-taxonomy.v1.schema.json",
+      "kind": "file",
+      "layer": "verification",
+      "owner": "verification",
+      "state": "present",
+      "required": true,
+      "purpose": "Closed JSON Schema for the versioned five-layer software taxonomy."
+    },
+    {
+      "id": "docs.software-taxonomy",
+      "path": "docs/DAK_SOFTWARE_TAXONOMY_V1.md",
+      "kind": "file",
+      "layer": "documentation",
+      "owner": "docs",
+      "state": "present",
+      "required": true,
+      "purpose": "Human-readable five-layer mapping, all 32 categories, maturity limits and native implementation sequence."
+    },
+    {
+      "id": "reaper.software-taxonomy-policy",
+      "path": "duckos/system/software_taxonomy.rpr",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Reaper-native reference classifier and five-layer distribution invariants."
+    },
+    {
+      "id": "verification.software-taxonomy-validator",
+      "path": "tools/validate_software_taxonomy.mjs",
+      "kind": "file",
+      "layer": "verification",
+      "owner": "build",
+      "state": "present",
+      "required": true,
+      "purpose": "Read-only taxonomy registry and evidence-boundary validator."
+    },
+    {
+      "id": "verification.software-taxonomy-tests",
+      "path": "tests/software-taxonomy.test.mjs",
+      "kind": "file",
+      "layer": "verification",
+      "owner": "verification",
+      "state": "present",
+      "required": true,
+      "purpose": "Negative and positive tests for category count, layer ownership and maturity metadata."
     }
   ],
   "planned_subsystems": [

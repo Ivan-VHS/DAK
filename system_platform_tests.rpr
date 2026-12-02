@@ -30,6 +30,7 @@ import "duckos/system/package_manager.rpr" as packages
 import "duckos/system/updater.rpr" as updater
 import "duckos/system/build.rpr" as build
 import "duckos/system/utilities.rpr" as utilities
+import "duckos/system/software_taxonomy.rpr" as taxonomy
 
 # Atomics: invalid order pairs and unsupported 16-byte operations fail closed.
 assert(atomic["load_order_valid"]("acquire"), "acquire is a valid load order")
@@ -298,5 +299,21 @@ assert(gaming["transition_valid"]("idle", "starting"), "game session may start f
 assert(gaming["transition_valid"]("active", "background"), "foreground loss enters background state")
 assert(gaming["transition_valid"]("background", "restoring"), "game exit begins restoration")
 assert(not gaming["transition_valid"]("idle", "active"), "game session cannot bypass snapshot and starting phases")
+
+# Five-layer software taxonomy: all 32 categories remain classified and bounded.
+make software_taxonomy := taxonomy["taxonomy_catalogue"]()
+assert(size(software_taxonomy) == 32, "taxonomy must retain all 32 software categories")
+assert(taxonomy["taxonomy_catalogue_valid"](software_taxonomy), "taxonomy layer distribution and descriptors are valid")
+assert(taxonomy["taxonomy_layer_count"](software_taxonomy, "boot-hardware-virtualization") == 4, "boot and hardware layer has four categories")
+assert(taxonomy["taxonomy_layer_count"](software_taxonomy, "kernel-and-system-services") == 6, "kernel/services layer has six categories")
+assert(taxonomy["taxonomy_layer_count"](software_taxonomy, "toolchain-and-verification") == 8, "toolchain layer has eight categories")
+assert(taxonomy["taxonomy_layer_count"](software_taxonomy, "shell-graphics-data-and-network") == 7, "shell/data/network layer has seven categories")
+assert(taxonomy["taxonomy_layer_count"](software_taxonomy, "user-applications-and-games") == 7, "application layer has seven categories")
+assert(taxonomy["taxonomy_find"](software_taxonomy, "hypervisor") == ["found", "boot-hardware-virtualization", "planned"], "hypervisor remains planned")
+assert(taxonomy["taxonomy_find"](software_taxonomy, "build-system") == ["found", "toolchain-and-verification", "implemented"], "host build system remains implemented")
+assert(taxonomy["taxonomy_find"](software_taxonomy, "shell") == ["found", "shell-graphics-data-and-network", "prototype"], "Mora host shell remains a prototype")
+assert(taxonomy["taxonomy_find"](software_taxonomy, "video-game") == ["found", "user-applications-and-games", "target-scenario"], "games remain target workloads")
+assert(not taxonomy["taxonomy_catalogue_valid"]([]), "empty taxonomy must be rejected")
+assert(not taxonomy["taxonomy_descriptor_valid"](["bad", "not-a-layer", "implemented"]), "unknown architectural layer must be rejected")
 
 emit "DAK Reaper Native System Platform: contract suite passed"
