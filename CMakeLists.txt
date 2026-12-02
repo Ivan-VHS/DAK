@@ -7,67 +7,57 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 option(DUCKOS_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
-add_library(duckos_boot_contract STATIC
-    foundation/boot_info.c
-    foundation/boot_info.h
-    foundation/frame_allocator.c
-    foundation/frame_allocator.h
+add_library(duckos_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
+)
+target_include_directories(duckos_kernel_invariants
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+
+add_library(duckos_x86_64_descriptor_contract STATIC
     foundation/idt.c
     foundation/idt.h
     foundation/page_table.c
     foundation/page_table.h
 )
+target_include_directories(duckos_x86_64_descriptor_contract
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+
+add_library(duckos_boot_contract STATIC
+    foundation/boot_info.c
+    foundation/boot_info.h
+    foundation/frame_allocator.c
+    foundation/frame_allocator.h
+)
 target_include_directories(duckos_boot_contract
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
-if(MSVC)
-    target_compile_options(duckos_security_foundation PRIVATE /W4 /sdl)
-else()
-    target_compile_options(duckos_security_foundation PRIVATE -Wall -Wextra -Wpedantic)
-endif()
+target_link_libraries(duckos_boot_contract
+    PUBLIC duckos_kernel_invariants duckos_x86_64_descriptor_contract
+)
 
-if(MSVC)
-    target_compile_options(duckos_boot_contract PRIVATE /W4 /sdl)
-else()
-    target_compile_options(duckos_boot_contract PRIVATE -Wall -Wextra -Wpedantic)
-endif()
+foreach(target duckos_boot_contract duckos_kernel_invariants duckos_x86_64_descriptor_contract)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+endforeach()
 
 if(DUCKOS_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(duckos_boot_contract PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(duckos_boot_contract PUBLIC -fsanitize=address,undefined)
-        target_compile_options(duckos_security_foundation PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(duckos_security_foundation PUBLIC -fsanitize=address,undefined)
+        foreach(target duckos_boot_contract duckos_kernel_invariants duckos_x86_64_descriptor_contract)
+            target_compile_options(${target} PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
+            target_link_options(${target} PUBLIC -fsanitize=address,undefined)
+        endforeach()
     else()
         message(FATAL_ERROR "DUCKOS_ENABLE_SANITIZERS requires GCC or Clang")
     endif()
 endif()
 
-
-# DAK native kernel-integrity core. CMake builds the host-testable library;
-# boot/build-iso.sh compiles the same sources freestanding into the Stage 1 ELF.
-option(DAK_BUILD_KERNEL_INTEGRITY_CORE "Build the DAK native integrity core" ON)
-if(DAK_BUILD_KERNEL_INTEGRITY_CORE)
-    add_library(dak_kernel_core STATIC
-        foundation/rule_epoch.c
-        foundation/rule_epoch.h
-        foundation/predictive_guard.c
-        foundation/predictive_guard.h
-        foundation/app_sector.c
-        foundation/app_sector.h
-    )
-    target_include_directories(dak_kernel_core PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-    )
-    if(MSVC)
-        target_compile_options(dak_kernel_core PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_kernel_core PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    endif()
-endif()
 
 include(CTest)
 if(BUILD_TESTING)
