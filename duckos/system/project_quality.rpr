@@ -64,8 +64,7 @@ export craft quality_catalogue() {
 
 export craft finite_number(value) {
     when kind(value) != "number" { yield false }
-    yield value == value and value <= 1.7976931348623157e308 and
-        value >= -1.7976931348623157e308
+    yield value == value and value - value == 0.0
 }
 
 export craft specialization_valid(scope_count, exclusion_count) {
