@@ -199,3 +199,34 @@ The architecture is complete only when:
 ## 11. Explicit non-goals
 
 This profile does not claim that DAK is a complete OS, that Pytyliki already has a general compiler, that Ventu already has a .vnt parser, that realtime audio is available, or that current Reaper policy contracts enforce privileged operations. It does not authorize third-language runtime dependencies in the shipped DAK product.
+
+
+## 12. DAK build graph and bootstrap chain
+
+Builds are part of the language architecture because target meaning, ABI identity, source ownership and generated artifacts must remain reproducible.
+
+Reaper owns the declarative build graph: module identities, dependency versions, feature selection, policy checks, test obligations and artifact composition. Pytyliki owns native compilation/lowering, target-specific code generation, object validation, relocation handling, linker-layout checks and native ABI verification. The DAK image process assembles verified outputs with pinned external boot inputs. Ventu may produce user-space audio assets or a bounded service payload; it cannot contribute kernel entry code.
+
+A release build records:
+
+- source revision and content digest for every module;
+- compiler, verifier and linker identities and versions;
+- target profile, ABI, object format and relocation model;
+- exact dependency digests and external input provenance;
+- feature set, optimization profile and reproducibility settings;
+- linker layout, entry symbol, stack and image-size ceilings;
+- validation results, conformance vectors and QEMU boot evidence;
+- final artifact digest and release manifest.
+
+The build graph is acyclic. Release mode forbids ambient include/library discovery, unpinned network dependencies, arbitrary shell command execution and implicit host-architecture feature selection. Registered tools receive typed argument records, explicit input/output handles and bounded resource budgets.
+
+The bootstrap chain is explicit:
+
+1. pinned external boot input and verified stage-zero toolchain;
+2. Pytyliki native bootstrap and target primitives;
+3. Reaper frontend, semantic checker and IR verifier for the supported source subset;
+4. verified IR and target-specific native lowering;
+5. DAK kernel and service artifacts;
+6. image assembly, provenance recording and QEMU BIOS/UEFI verification.
+
+Self-hosting is not complete merely because a compiler is written in Reaper. It requires reproducible stage-0/stage-1 builds, matching semantic behavior, conformance parity, dependency closure and a documented recovery path if the bootstrap compiler fails.
