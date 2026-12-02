@@ -73,6 +73,11 @@ class UnifiedFlowTests(unittest.TestCase):
         altered["consistency_model"]["distributed_atomic_merge"] = True
         self.assertTrue(any("atomic merge" in error for error in validate_graph(altered)))
 
+    def test_missing_migration_trigger_is_rejected(self):
+        altered = copy.deepcopy(self.package)
+        altered["trigger"] = "ordinary-change"
+        self.assertTrue(any("trigger must be" in error for error in validate_package(altered, self.graph)))
+
     def test_runtime_dependency_is_rejected(self):
         altered = copy.deepcopy(self.package)
         altered["compatibility"]["requires_runtime_dependency"] = True
