@@ -50,7 +50,7 @@ The Qt application is native to the host OS. It is not a kernel-owned DuckOS com
 - [x] Deterministic last-writer-wins register merge.
 - [x] CPU / accelerator / node-mesh policy selector and thermal profile.
 - [x] Bounded telemetry history and warning/critical classification.
-- [x] Tri-Color Duck palette, reduced-motion policy and frame-budget classification.
+- [x] Imperial Noir & Glass semantic palette, reduced-motion policy and frame-budget classification.
 - [x] Reaper contract suite for tree-walk and VM execution, wired into GitHub Actions.
 
 ## Implemented host-side executable runtime
@@ -172,7 +172,7 @@ The native Tk tool is a user-space utility. It is not a compositor, a boot-time 
 
 The shared [Engineering Evolution and Capability Completeness Standard](ENGINEERING_EVOLUTION_FRAMEWORK.md) applies to every Mora and DuckOS capability. A feature is complete only for its explicitly declared scope and only when source, tests, CI and documentation agree.
 
-- Mora browser-shell behavior, local preferences and catalog entries are tracked separately from native DuckOS services.
+- Mora now has a Qt 6 Widgets host-native adapter and retains the browser preview separately; neither is a kernel-owned desktop session. The Reaper native bridge is a policy-only event envelope pending freestanding runtime, DABI64/IPC transport and kernel service integration.
 - User-space maintenance utilities are not kernel services, a compositor, a bootloader, a driver manager or proof of a bootable operating-system image.
 - Catalogued applications and proposed DAK services remain specifications until executable implementations and integration tests exist.
 - Kernel, boot, process, filesystem, compositor, driver and capability-enforcement work stays partial or planned until the relevant native code and target-platform tests are present.
@@ -180,16 +180,19 @@ The shared [Engineering Evolution and Capability Completeness Standard](ENGINEER
 
 The existing implemented/partial boundary list above remains authoritative. This standard does not promote any partial or planned subsystem automatically.
 
-## Desktop and boot profile integration — 2026-11-25
 
-- [x] Reaper-authored registry and readiness policy for 20 desktop environments/window managers, with X11/Wayland requirements, explicit Linux ABI dependencies and capability/checkpoint-gated rollback transitions.
-- [x] Versioned JSON desktop profile catalog and schema; external profiles remain `catalog-only` and `native_supported: false`.
-- [x] Reaper-authored classification of 20 boot ecosystem entries, separating real UEFI/BIOS targets from firmware, network loaders, helper modules, embedded loaders, techniques and kernel handoff.
-- [x] Limine ISO menu renderer for operator-supplied existing UEFI boot-entry names and BIOS drive/partition targets; validates input, rejects duplicates and performs atomic config replacement.
-- [x] Optional chainload targets are forwarded through Stage 1 and release ISO builders; the native DuckOS Limine entry remains the default.
-- [x] Renderer and policy tests are registered in the boot-image and Reaper workflows. QEMU BIOS/OVMF UEFI Stage 1 build-and-boot workflow and repository completeness workflow passed for this branch.
-- [ ] Native DuckOS process/session manager, Linux ABI, VFS, input services, X11/Wayland host, compositor and actual DE/WM process launch.
-- [ ] Automatic discovery of UEFI NVRAM entries and physical BIOS disk targets; this version requires explicit operator-supplied targets.
-- [ ] Physical hardware chainload qualification for supported external loaders and Secure Boot/authenticated update validation.
 
-The Limine menu is an implemented ISO-build feature. Desktop switching is currently an executable Reaper readiness/state-machine contract, not yet a running native graphical session switcher. Stage 1 still halts after its boot marker.
+## Duck Desktop policy core — 2026-11-25
+
+- [x] Deterministic Reaper window records, geometry bounds, modal-focus rules, reserved z-order layers, resize policy and bounded tile metrics.
+- [x] Taskbar entry validation, system-process hiding, pinned/running visibility, per-app window grouping and workspace-aware activation decisions.
+- [x] Desktop session lifecycle, workspace-switch authorization and snapshot restore admission policy.
+- [x] Notification admission, anti-spoofing, system-priority separation, expiry and bounded queue/backpressure rules.
+- [x] App sandbox admission policy with catalog/signature evidence gates, capability-subset checks, network broker requirement and explicit permission approval boundary.
+- [x] Replaced the earlier flat palette tokens with the Imperial Noir & Glass semantic palette and status roles; reduced-motion behavior remains policy-controlled.
+- [x] Reaper contract tests added to the existing tree-walk and VM CI suite.
+- [ ] Native DABI64/IPC host adapter, trusted capability broker and process-backed window lifecycle.
+- [ ] Boot-time desktop session, compositor, input dispatch, notification service, persistent profiles and real Jora launch adapter.
+- [ ] Software framebuffer presentation and GPU compositor, hotplug recovery, accessibility bridge and target-hardware qualification.
+
+The new policy core is executable through the Reaper reference runtime, but it is not yet a native desktop session. Signature/catalog verification booleans must be produced by independent native verifiers; policy functions do not perform cryptography or enforce address-space isolation. Stage 1 still halts before process and service startup. See the Reaper-first desktop policy architecture document.

@@ -22,7 +22,7 @@ The policy layer remains Reaper-first. A narrow freestanding C11 x86_64 entry br
 | Semantic store | graph-reference checks, journal sequence and deterministic LWW register | contract implemented; BLAKE3 and persistent CRDT graph pending |
 | Three media | choose CPU, accelerator or node-mesh policy | deterministic selector implemented; execution backends pending |
 | Telemetry | bounded samples and threshold-based alerts | sample policy implemented; sensor collection pending |
-| Desktop | Black/white/yellow Mora design contract, Reaper UI policies and a Qt 6 Widgets host-native shell | host-native app windows are separate from the still-pending DuckOS compositor/renderer |
+| Desktop | Imperial Noir & Glass Mora tokens; Reaper-first window, taskbar, session, notification and sandbox policies; Qt 6 Widgets host-native shell | Qt host windows and Reaper reference policies are implemented; kernel-owned compositor/renderer and capability enforcement remain pending |
 
 ## Startup contract
 
@@ -127,8 +127,7 @@ The Live build recipe packages this userspace, Mora and the native X11 backend i
 
 Each gate needs a conformance suite and target hardware or emulator evidence. Do not skip a gate by relabelling a reference-runtime test as a hardware test.
 
-## Desktop session and boot target selection
 
-The desktop session catalog separates full desktop environments from window managers and records their X11/Wayland host requirements. Reaper owns the versioned profile/readiness policy and the prepare/start/health-check/commit-or-rollback transition model. The current 20 external profiles are catalog-only: the Stage 1 kernel does not yet provide the process/session manager, Linux ABI, VFS, input services or X11/Wayland compositor required to launch them. Mora remains the existing shell surface; it is not replaced by a third-party profile.
+## DABI64 Desktop Host v1
 
-The boot target catalog distinguishes external UEFI firmware entries and legacy BIOS chainload targets from firmware stacks, PXE loaders, helper modules and kernel handoff mechanisms. The ISO build may append operator-supplied targets to the existing Limine menu. Limine remains pinned and active, the default DuckOS entry remains first, and the renderer never installs loaders or modifies firmware images. This build-time selection does not imply a running native desktop or automatic hardware inventory.
+The host-side foundation now has a C11 DIPC v1 framing/sequence validator, bounded event ring and peer-identity-bound capability-broker core. Native integration is deliberately incomplete: the process model and user address spaces are a separate gate, and the trusted peer-identity callback must be implemented by a kernel endpoint or OS credential adapter. See DABI64_DESKTOP_HOST_V1.md.
