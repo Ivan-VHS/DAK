@@ -537,3 +537,156 @@ def build_dependency_graph(catalog: Mapping[str, Any], host_graph: Mapping[str, 
                 edge["status"] = status
             elif edge["status"] in ("implemented", "optional") and status in ("implemented", "optional"):
                 edge["status"] = "declared"
+    # The DAK host graph records the exact peer commits used by the OS integration build.
+    if isinstance(host_graph, dict) and isinstance(host_graph.get("interfaces"), list):
+        project_pins = {row.get("id"): row.get("pinned_commit") for row in host_graph.get("projects", []) if isinstance(row, dict)}
+        for item in host_graph["interfaces"]:
+            if not isinstance(item, dict):
+                continue
+            producer = item.get("producer")
+            consumer = item.get("consumer")
+            interface_id = item.get("contract") or item.get("id")
+            if not isinstance(producer, str) or not isinstance(consumer, str) or not isinstance(interface_id, str):
+                continue
+            host_id = (host_graph.get("host") or {}).get("id", "duckos")
+            if producer == host_id:
+                producer = "dak"
+            if consumer == host_id:
+                consumer = "dak"
+            if producer not in lookup or consumer not in lookup:
+                continue
+            source, target = producer, consumer
+            key = (source, target, interface_id)
+            original_producer = item.get("producer")
+            original_consumer = item.get("consumer")
+            host_id = (host_graph.get("host") or {}).get("id", "duckos")
+            producer_pin = None if original_producer == host_id else project_pins.get(original_producer)
+            consumer_pin = None if original_consumer == host_id else project_pins.get(original_consumer)
+            pin_status = "matches"
+            for endpoint, original_endpoint, pin in ((producer, original_producer, producer_pin), (consumer, original_consumer, consumer_pin)):
+                if endpoint != "dak":
+                    if not isinstance(pin, str) or not HEX40.fullmatch(pin):
+                        pin_status = "missing"
+                    elif pin != lookup[endpoint].get("commit_sha"):
+                        pin_status = "stale"
+            status = item.get("status", "unspecified")
+            row = edges.get(key)
+            if row is None:
+                row = {
+                    "id": f"{source}->{target}:{interface_id}", "provider": source,
+                    "consumer": target, "members": None, "direction": "directed",
+                    "kind": "host-integration", "interface": interface_id,
+                    "status": status, "declarations": [], "opt_in": False,
+                    "evidence": list(item.get("artifacts", [])),
+                    "contract_version": item.get("version") or _contract_version(interface_id),
+                    "source_pin_status": pin_status,
+                    "pinned_commits": {producer: producer_pin, consumer: consumer_pin},
+                    "host_graph_evidence": list(item.get("artifacts", [])),
+                    "boundary": item.get("boundary"),
+                }
+                edges[key] = row
+            else:
+                row["source_pin_status"] = pin_status
+                row["host_graph_status"] = status
+                row["host_graph_id"] = item.get("id")
+                row["pinned_commits"] = {producer: producer_pin, consumer: consumer_pin}
+                row["host_graph_evidence"] = sorted(set(row.get("host_graph_evidence", [])) | set(item.get("artifacts", [])))
+    nodes = [{
+        "id": repo_id, "repository": row.get("full_name"),
+        "commit_sha": row.get("commit_sha"), "dependency_scope": row.get("dependency_scope"),
+        "release_role": row.get("release_role"),
+    } for repo_id, row in sorted(lookup.items())]
+    return {
+        "schema": "ivhs.dependency-graph.v1",
+        "generated_at": catalog.get("generated_at"),
+        "nodes": nodes,
+        "edges": sorted(edges.values(), key=lambda item: item["id"]),
+        "edge_count": len(edges),
+        "hard_dependency_count": sum(1 for edge in edges.values() if edge.get("required") is True),
+        "host_graph_source": (host_graph or {}).get("_orchestrator_source", {"status": "not-required"}) if isinstance(host_graph, dict) else {"status": "not-required"},
+        "policy": "Only declared interfaces create edges; shared meshes are undirected governance links, not runtime dependencies.",
+    }
+
+
+def _contract_version(interface_id: str) -> str | None:
+    match = re.search(r"\.v([0-9]+)(?:$|\.)", interface_id)
+    return match.group(1) if match else None
+
+
+def build_compatibility_matrix(catalog: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[str, Any]:
+    nodes = sorted((row.get("id") for row in catalog.get("repositories", []) if isinstance(row, dict) and row.get("id")))
+    edges_by_pair: dict[tuple[str, str], list[Mapping[str, Any]]] = {}
+    for edge in graph.get("edges", []):
+        if not isinstance(edge, dict):
+            continue
+        if edge.get("direction") == "undirected":
+            members = edge.get("members") or []
+            if len(members) == 2:
+                pair = tuple(sorted(members))
+                edges_by_pair.setdefault(pair, []).append(edge)
+        else:
+            pair = (edge.get("provider"), edge.get("consumer"))
+            if all(isinstance(part, str) for part in pair):
+                edges_by_pair.setdefault(pair, []).append(edge)
+    cells = []
+    for provider in nodes:
+        for consumer in nodes:
+            if provider == consumer:
+                continue
+            edges = edges_by_pair.get((provider, consumer), [])
+            reverse_shared = edges_by_pair.get((consumer, provider), [])
+            combined = edges + [edge for edge in reverse_shared if edge.get("direction") == "undirected"]
+            if not combined:
+                state = "independent"
+            elif any(edge.get("source_pin_status") == "stale" for edge in combined):
+                state = "stale-source-pin"
+            elif any(edge.get("source_pin_status") == "missing" for edge in combined):
+                state = "unverified"
+            elif any(edge.get("status") in ("declared", "implemented_interop") for edge in combined):
+                state = "declared-contract"
+            elif any(edge.get("status") == "partial" or edge.get("status") == "policy_adapter_only" for edge in combined):
+                state = "partial"
+            elif any(edge.get("status") == "planned" or edge.get("status") == "specified_only" for edge in combined):
+                state = "planned"
+            elif any(edge.get("status") == "not_applicable" for edge in combined):
+                state = "not-applicable"
+            else:
+                state = "unverified"
+            cells.append({
+                "provider": provider,
+                "consumer": consumer,
+                "status": state,
+                "contracts": sorted({str(edge.get("interface")) for edge in combined}),
+                "edge_ids": sorted({str(edge.get("id")) for edge in combined}),
+            })
+    return {
+        "schema": "ivhs.compatibility-matrix.v1",
+        "generated_at": catalog.get("generated_at"),
+        "repositories": nodes,
+        "cells": cells,
+        "semantics": {
+            "independent": "No directed runtime or data contract is declared.",
+            "declared-contract": "Both the integration relation and contract identity are recorded; this is not a substitute for a cross-repository runtime test.",
+            "partial": "The integration is explicitly partial or policy-adapter-only.",
+            "planned": "A future/specification-only relation; not an active dependency.",
+            "stale-source-pin": "The DAK host integration graph pins a different peer commit than the current catalog head.",
+            "unverified": "A relation is declared but its endpoints or contract declarations cannot be reconciled.",
+        },
+    }
+
+
+def compatibility_markdown(matrix: Mapping[str, Any]) -> str:
+    repos = matrix.get("repositories", [])
+    cells = {(row.get("provider"), row.get("consumer")): row for row in matrix.get("cells", []) if isinstance(row, dict)}
+    lines = ["# Ivan-VHS compatibility matrix", "", "Rows are providers; columns are consumers. Shared contracts are reported as governance links in the dependency graph and are not runtime dependencies.", "", "| Provider / consumer | " + " | ".join(repos) + " |", "|---|" + "---|" * len(repos)]
+    for provider in repos:
+        values = [provider]
+        for consumer in repos:
+            if provider == consumer:
+                values.append("—")
+            else:
+                values.append(cells.get((provider, consumer), {}).get("status", "unknown"))
+        lines.append("| " + " | ".join(values) + " |")
+    lines.extend(["", "## Interpretation", "", "- `independent` means no declared direct interface.", "- `declared-contract` means the interface is declared; it does not claim runtime compatibility without cross-repository test evidence.", "- `partial` and `planned` are not silently upgraded to implemented.", "- `stale-source-pin` identifies a mismatch between DAK's pinned integration snapshot and the current repository head.", ""])
+    return "\n".join(lines)
+
