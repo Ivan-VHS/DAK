@@ -65,6 +65,10 @@ The verified kernel milestone is the x86_64 Stage 1 boot path and its host/QEMU 
 
 - [DAK Reaper + Pytyliki source inventory](REAPER_PYTYLIKI_SOURCE_INVENTORY.md) — OS/application ownership, executable-source baseline and native migration gates.
 
+## Build and verification
+
+- [DAK Verify workflow](../.github/workflows/dak-verify.yml) — tracked JSON and Reaper contracts, README localization parity, Qt-optional host desktop builds, and BIOS/UEFI QEMU Stage 1 smoke checks.
+
 ## Planning and evidence
 
 - [Reaper + Pytyliki-only migration program](REAPER_PYTYLIKI_ONLY_MIGRATION_PROGRAM.md) — 50 dependency-ordered PR slices, source-language boundaries and auto-merge gates.
