@@ -64,4 +64,4 @@ DAK keeps four concerns distinct: boot and kernel execution, host-side applicati
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
 
-**License status:** a root project license has not yet been selected. Do not assume the repository is cleared for external redistribution.
+**License status:** a root project license has not yet been selected. Do not assume the repository is cleared for external redistribution. See [licensing details](docs/LICENSING_STATUS.md).
