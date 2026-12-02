@@ -1,6 +1,6 @@
 # DAK Host Hardware Inventory Agent
 
-Python 3 standard library only. Start with a read-only report:
+Python 3 standard library only. The script retains its historical `duckos_hardware_agent.py` filename; the product name is DAK. Start with a read-only report:
 
 \`\`\`powershell
 python agent/duckos_hardware_agent.py snapshot --output hardware-snapshot.json
@@ -9,9 +9,9 @@ python agent/duckos_hardware_agent.py snapshot --output hardware-snapshot.json
 Windows driver operations are separate:
 
 \`\`\`powershell
-python agent/duckos_hardware_agent.py export-drivers --output D:\\DuckOSDriverBackup
+python agent/duckos_hardware_agent.py export-drivers --output D:\\DAKDriverBackup
 python agent/duckos_hardware_agent.py scan-driver-updates --output driver-offers.json
-python agent/duckos_hardware_agent.py install-driver-update --update-id <GUID> --backup-dir D:\\DuckOSDriverBackup
+python agent/duckos_hardware_agent.py install-driver-update --update-id <GUID> --backup-dir D:\\DAKDriverBackup
 \`\`\`
 
 The export folder must be empty and the path absolute. Run elevated for a full Driver Store export. Installation is never unattended: the agent rechecks the exact Windows Update ID, asks for a confirmation phrase, exports the existing Driver Store and creates a Windows System Restore checkpoint before installing one offer. The EULA must already have been reviewed and accepted by the user in Windows Update Settings; the agent will not accept it automatically. A failed prerequisite aborts the operation.
