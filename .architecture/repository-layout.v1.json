@@ -316,6 +316,16 @@
       "purpose": "Canonical Reaper system policy and service contract source tree."
     },
     {
+      "id": "reaper.project-quality-policy",
+      "path": "duckos/system/project_quality.rpr",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Reaper-native six-axis project-quality policy and synonym catalogue; reference semantics only, not kernel enforcement."
+    },
+    {
       "id": "reaper.contract-tests",
       "path": "contract_tests.rpr",
       "kind": "file",
