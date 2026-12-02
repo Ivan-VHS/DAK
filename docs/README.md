@@ -26,6 +26,13 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Mathematical invariant index](../math/README.md) — traceability for selected algorithms and kernel invariants.
 - [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — component boundaries and staged migration plan.
 
+## Engineering system
+
+- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md) — SSOT, file hygiene and verification.
+- [Architecture Decision Records](adr/README.md) — accepted ownership decisions.
+- [Mathematical invariant index](../math/README.md) — selective algorithm-to-code references.
+- [Architectural restructuring](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module boundaries and migration gates.
+
 ## Current maturity boundary
 
 [Duck Full System implementation plan](FULL_SYSTEM_IMPLEMENTATION_PLAN.md) defines the ten native OS domains, their dependency order, evidence maturity and ISO release gates. The machine-readable register is [full-system-roadmap.v1.json](../.architecture/full-system-roadmap.v1.json); it is checked by the dedicated CI validator.

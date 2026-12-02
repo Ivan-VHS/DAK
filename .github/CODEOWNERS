@@ -1,5 +1,5 @@
-# DAK ownership map. All paths currently have one verified maintainer.
-# Add additional owners only after repository access and responsibility are confirmed.
+# Repository ownership.
+# All repository changes require review from the maintainer.
 /kernel/ @Ivan-VHS
 /foundation/ @Ivan-VHS
 /boot/ @Ivan-VHS

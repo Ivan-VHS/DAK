@@ -2,10 +2,10 @@
 
 ## Engineering entry points
 
-- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md) — single-source-of-truth rules, file policy and verification expectations.
-- [Architecture decisions](adr/README.md) — accepted and superseding ADRs.
-- [Mathematical and invariant specifications](../math/README.md) — selected formula-to-code references.
-- [Repository restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — staged component separation and dependency-direction plan.
+- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md)
+- [Architecture decisions](adr/README.md)
+- [Mathematical invariant index](../math/README.md)
+- [Restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md)
 
 ## Product boundary
 

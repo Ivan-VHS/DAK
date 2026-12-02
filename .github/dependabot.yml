@@ -15,12 +15,12 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     commit-message:
-      prefix: chore(npm)
-  - package-ecosystem: pip
+      prefix: "build(deps-python)"
+  - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
     commit-message:
-      prefix: chore(python)
+      prefix: chore(npm)

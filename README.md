@@ -18,7 +18,11 @@ The work brings together an x86_64 boot foundation, Reaper-based reference polic
 
 ## One architecture. Clearly separated realities.
 
-DAK is an experimental system foundation, not yet a complete daily-driver operating system. The current kernel stage does not provide process isolation, a scheduler, a syscall ABI, a filesystem, driver loading, networking or a persistent user session. The desktop application and browser preview are separate from the booting kernel. These distinctions are intentional: the architecture advances through testable layers instead of claims that outrun implementation.
+## Engineering system
+
+See [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md), [architecture decisions](docs/adr/README.md), [mathematical invariant map](math/README.md) and the [architectural restructuring program](docs/ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) for ownership, source-of-truth and evidence rules.
+
+## What DAK does today
 
 ## Build the native desktop
 
