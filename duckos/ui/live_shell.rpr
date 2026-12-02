@@ -342,11 +342,13 @@ export craft timeline_valid(events) {
         yield false
     }
     vary previous_sequence := 0
+    vary previous_timestamp := 0
     each event in events {
-        when not timeline_event_valid(event) or event[0] <= previous_sequence {
+        when not timeline_event_valid(event) or event[0] <= previous_sequence or event[5] < previous_timestamp {
             yield false
         }
         change previous_sequence := event[0]
+        change previous_timestamp := event[5]
     }
     yield true
 }
