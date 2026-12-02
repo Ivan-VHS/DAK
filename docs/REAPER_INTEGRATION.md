@@ -94,4 +94,18 @@ python tools/check_reaper_boot_contract.py \
 
 The current Reaper AOT backend emits hosted C17 for a limited scalar language subset. It does not yet emit freestanding object files, define a bootloader calling convention, link a kernel image, provide records or general collections, implement complete unsigned integer types, or cover arbitrary memory-map arrays in the source-level fixture validator. The Reaper model currently covers two memory regions; DuckOS C remains authoritative for maps of up to 256 entries.
 
-A genuine kernel migration must not begin until typed records and bounded collections, complete u64/u32 semantics, a versioned target ABI, a freestanding backend, object/ELF generation, linker and entry-point contracts, startup/runtime support, target emulator tests and hardware validation are implemented. The current parity gate is the first measurable migration slice, not a claim that a bootable Reaper kernel exists.
+Run the focused tests:
+
+```sh
+python -m unittest tests.test_reaper_integration tests.test_reaper_cli -v
+```
+
+The tests use temporary fake Reaper checkouts and mocked subprocess boundaries. They verify discovery, capability detection, argument-vector construction, JSON result handling, timeouts, source validation and the native Studio launch handoff. They do not run Reaper source or claim kernel-level process isolation.
+
+## Jora application generation
+
+Mora exposes Jora as the unified catalogue and application composer. The browser panel creates a versioned request file; it does not execute local commands. The native bridge supports the explicit CLI path:
+
+    duckos jora build ./request.json ./NewApplication
+
+The bridge accepts only a regular JSON request below the 1 MiB limit, rejects symlinks and existing output paths, and delegates to Reaper through the existing argv-based, shell-free process adapter. The native Reaper tab in Duck Desktop also has a Jora panel where the user selects the exported JSON request, sets a new project destination and starts generation on a background worker. Reaper resolves the request and writes a non-installable project scaffold with a manifest, lock file, Reaper entry point, component contract stubs and selected locale dictionaries. Current text/audio/translation packs are specifications only, not functioning editors or translation engines. No generated source is run and no system permissions are granted.

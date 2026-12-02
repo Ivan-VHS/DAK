@@ -63,6 +63,7 @@ class DakBaseApplicationCatalogTests(unittest.TestCase):
             "dak.beelzebub-av",
         }
         self.assertTrue(expected.issubset(app_ids))
+        self.assertIn("dak.jora", app_ids)
 
 
 if __name__ == "__main__":

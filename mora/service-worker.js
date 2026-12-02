@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v10-responsive-workspace";
+const CACHE = "mora-shell-v10-independent-app-names";
 const ASSETS = [
   "./",
   "./index.html",

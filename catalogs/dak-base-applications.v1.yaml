@@ -42,8 +42,7 @@ services:
   - dak.route-planner.v1
   - dak.game-library.v1
   - dak.executable-inspection.v1
-  - dak.endpoint-protection.v1
-  - dak.beelzebub-events.v1
+  - dak.app-synthesis.v1
 
 applications:
   - id: dak.settings
@@ -256,9 +255,9 @@ applications:
     permissions: [files.read.selected, executable.inspect]
     services: [dak.executable-inspection.v1]
 
-  - id: dak.beelzebub-av
-    name: Beelzebub AV
-    entry: app://dak.beelzebub-av/main
-    category: security
-    permissions: [files.read.selected, files.watch.selected, security.scan.user, security.quarantine.manage, telemetry.honeypot.read.local, network.loopback.bind]
-    services: [dak.endpoint-protection.v1, dak.beelzebub-events.v1, dak.vfs.v1]
+  - id: dak.jora
+    name: Jora
+    entry: app://dak.jora/main
+    category: development
+    permissions: [packages.read, packages.create.request, files.write.selected, network.access.request]
+    services: [dak.app-synthesis.v1, dak.packages.v1, dak.policy.v1, dak.search.v1, dak.vfs.v1]
