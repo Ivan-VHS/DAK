@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dak-build-tools"
+name = "dakos-build-tools"
 version = "0.2.0"
-description = "DAK image, driver ABI and Windows-compatibility inspection tools."
+description = "DAKOS image, driver ABI and Windows-compatibility inspection tools."
 requires-python = ">=3.10"
 
 [project.optional-dependencies]
@@ -18,7 +18,10 @@ macos-native = ["pyobjc-framework-Cocoa>=10; platform_system == 'Darwin'"]
 native-ffi = ["cffi>=1.16"]
 
 [project.scripts]
-dak = "dak.cli:main"
+dakos = "dakos.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["dak*"]
+include = ["dakos*"]
+
+[tool.setuptools.package-data]
+"dakos.gaming" = ["game-performance-rules.v1.json"]

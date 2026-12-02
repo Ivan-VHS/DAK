@@ -1,5 +1,5 @@
-#ifndef DAK_FRAME_ALLOCATOR_H
-#define DAK_FRAME_ALLOCATOR_H
+#ifndef DAKOS_FRAME_ALLOCATOR_H
+#define DAKOS_FRAME_ALLOCATOR_H
 
 #include <stdint.h>
 #include "boot_info.h"
@@ -8,30 +8,30 @@
 extern "C" {
 #endif
 
-#define DAK_FRAME_PAGE_SIZE 4096u
-#define DAK_FRAME_ALLOCATOR_MAX_RANGES DAK_BOOT_MAX_MEMORY_REGIONS
+#define DAKOS_FRAME_PAGE_SIZE 4096u
+#define DAKOS_FRAME_ALLOCATOR_MAX_RANGES DAKOS_BOOT_MAX_MEMORY_REGIONS
 
-typedef struct dak_frame_range {
+typedef struct dakos_frame_range {
     uint64_t next;
     uint64_t end;
-} dak_frame_range;
+} dakos_frame_range;
 
-typedef struct dak_frame_allocator {
+typedef struct dakos_frame_allocator {
     uint32_t range_count;
     uint32_t active_range;
     uint64_t total_pages;
     uint64_t free_pages;
     uint64_t allocated_pages;
-    dak_frame_range ranges[DAK_FRAME_ALLOCATOR_MAX_RANGES];
-} dak_frame_allocator;
+    dakos_frame_range ranges[DAKOS_FRAME_ALLOCATOR_MAX_RANGES];
+} dakos_frame_allocator;
 
-typedef enum dak_frame_allocator_status {
-    DAK_FRAME_ALLOCATOR_OK = 0,
-    DAK_FRAME_ALLOCATOR_INVALID_ARGUMENT,
-    DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP,
-    DAK_FRAME_ALLOCATOR_NO_USABLE_MEMORY,
-    DAK_FRAME_ALLOCATOR_EXHAUSTED
-} dak_frame_allocator_status;
+typedef enum dakos_frame_allocator_status {
+    DAKOS_FRAME_ALLOCATOR_OK = 0,
+    DAKOS_FRAME_ALLOCATOR_INVALID_ARGUMENT,
+    DAKOS_FRAME_ALLOCATOR_INVALID_MEMORY_MAP,
+    DAKOS_FRAME_ALLOCATOR_NO_USABLE_MEMORY,
+    DAKOS_FRAME_ALLOCATOR_EXHAUSTED
+} dakos_frame_allocator_status;
 
 /*
  * Builds a single-core bootstrap frame allocator transactionally.
@@ -41,9 +41,9 @@ typedef enum dak_frame_allocator_status {
  * managed_pages is exactly total_pages + reserved_pages.
  * MMIO and BAD memory are not counted as managed RAM.
  */
-dak_frame_allocator_status dak_frame_allocator_init(
-    dak_frame_allocator *allocator,
-    const dak_memory_region *regions,
+dakos_frame_allocator_status dakos_frame_allocator_init(
+    dakos_frame_allocator *allocator,
+    const dakos_memory_region *regions,
     uint32_t region_count,
     uint64_t min_address,
     uint64_t hhdm_offset
@@ -55,8 +55,8 @@ int duckos_frame_allocator_accounting_valid(
 );
 
 /* Returns one aligned 4 KiB physical page. Pages are never returned twice. */
-dak_frame_allocator_status dak_frame_allocator_allocate(
-    dak_frame_allocator *allocator,
+dakos_frame_allocator_status dakos_frame_allocator_allocate(
+    dakos_frame_allocator *allocator,
     uint64_t *physical_address
 ) {
     return duckos_frame_allocator_allocate_pages(allocator, 1u, 1u, physical_address);

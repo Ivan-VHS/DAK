@@ -1,4 +1,4 @@
-# DAK
+# 🦆 DAK — операційна система з пріоритетом Reaper
 
 **Нова операційна система з перших принципів — шар за шаром, із перевірюваною інженерією.**
 
@@ -8,7 +8,7 @@ DAK — проєкт операційної системи, у центрі ар
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-## Система, побудована шарами
+<p align="center"><img src="assets/readme/dakos-overview.svg" alt="DAK system architecture overview" width="100%"></p>
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Статус політик](policy/POLICY_STATUS.md) · [Зонування репозиторію](docs/REPOSITORY_ZONING.md) · [32 software types](docs/DAK_SOFTWARE_TAXONOMY_V1.md)
 
@@ -16,11 +16,73 @@ DAK — проєкт операційної системи, у центрі ар
 
 DAK — експериментальна системна основа, а не готова операційна система для щоденного використання. Поточний етап ядра ще не надає ізоляцію процесів, планувальник, syscall ABI, файлову систему, завантаження драйверів, мережу чи постійну користувацьку сесію. Desktop-застосунок і браузерне демо існують окремо від завантажуваного ядра. Це свідомий підхід: архітектура зростає через перевірювані шари, а не через обіцянки, що випереджають реалізацію.
 
-## Збирання нативного робочого столу
+DAK — експериментальний проєкт ОС із пріоритетом Reaper. Поточну роботу навмисно розділено на завантажувальну основу ядра, policy-контракти Reaper і нативний desktop-застосунок Mora для хостової ОС.
 
 **Вимоги:** CMake, інструментарій C++, Qt 6 Widgets і залежності, наведені в документації збирання.
 
-| Уже доступно | Чого поки немає на поточному етапі ядра |
+- Шлях x86_64 Stage 1 перевіряє передавання керування від Limine та Boot Info v1, виділяє ранній кадр 4 KiB, виводить DAKOS_BOOT_OK stage=1 і зупиняється. QEMU-перевірки BIOS та UEFI проходять.
+- Reaper надає еталонний напрям policy-контрактів, зокрема 40 контрактів Core Subsystem MVP. Нативне enforcement ядром ще не реалізовано.
+- Mora має нативний host-застосунок Qt 6 Widgets із вікнами під керуванням хостової ОС та локальним каталогом застосунків. Stage 1 kernel його не запускає.
+- mora/index.html збережено як браузерне reference preview. Це не нативний compositor і не desktop ядра.
+
+## Мапа системи
+
+~~~mermaid
+flowchart TB
+  subgraph BOOT["x86_64 Stage 1 — QEMU verified"]
+    L["Limine handoff"] --> B["Boot Info v1"]
+    B --> F["Early 4 KiB frame"]
+    F --> M["Serial marker / halt"]
+  end
+  subgraph POLICY["Reaper policy contracts"]
+    R["Reference contracts"] --> T["Contract tests"]
+    T -.-> N["Native enforcement pending"]
+  end
+  subgraph HOST["Mora host desktop — separate from kernel"]
+    Q["Qt 6 Widgets"] --> W["Host-managed windows"]
+    H["Browser reference preview"]
+  end
+  BOOT -.->|"desktop integration pending"| HOST
+~~~
+
+## Збирання нативної Mora
+
+Збирання release-образу орієнтоване на Linux x86_64 і потребує Git із submodules, GCC/G++, CMake, Python 3 як інструмент збирання, Node.js 22, Qt 6 Widgets, xorriso, curl, tar, QEMU та OVMF.
+
+~~~sh
+cmake -S . -B build/mora-native -DCMAKE_BUILD_TYPE=Release -DDAKOS_BUILD_NATIVE_MORA=ON
+cmake --build build/mora-native --target dakos_mora_native --parallel
+ctest --test-dir build/mora-native --output-on-failure
+~~~
+
+Ціль Qt Desktop необов’язкова й пропускається, якщо Qt 6 Widgets не знайдено. Mora працює як нативний застосунок хостової ОС і не запускається ядром Stage 1.
+
+## Браузерне reference preview
+
+Linux:
+~~~sh
+./scripts/run-mora.sh
+npm test
+~~~
+Windows PowerShell:
+~~~powershell
+.\scripts\run-mora.ps1
+npm test
+~~~
+
+Браузерна оболонка — демонстраційна поверхня. Вона не є нативним композитором і не означає інтеграції з ядром.
+
+## Збирання release-образу
+
+~~~sh
+bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Release-x86_64.iso
+~~~
+
+Release-конвеєр перевіряє pins репозиторіїв, запускає збирання й тести проєктів, створює SHA-256 inventory та збирає гібридний BIOS/UEFI ISO. ISO — preview вихідного коду й інструментів, а не повноцінна встановлювана ОС.
+
+## Стан ядра та наступні шари
+
+| Layer | Status |
 |---|---|
 | Завантаження Stage 1 на x86-64 і перевірка Boot Info | Ізоляція та користувацькі процеси |
 | Записи IDT для винятків 0–31 | Планувальник і syscall ABI |

@@ -1,41 +1,43 @@
-# DAK integration contract suite.
+# DAKOS integration contract suite.
 # Run with Reaper's tree-walk engine and VM.
 
-import "dak/kernel/boot.rpr" as boot
-import "dak/kernel/memory.rpr" as memory
-import "dak/kernel/arena.rpr" as arena
-import "dak/kernel/scheduler.rpr" as scheduler
-import "dak/kernel/flock.rpr" as flock
-import "dak/kernel/ipc.rpr" as ipc
-import "dak/kernel/zero_copy_bus.rpr" as bus
-import "dak/security/capabilities.rpr" as capabilities
-import "dak/security/trust.rpr" as trust
-import "dak/drivers/abi.rpr" as drivers
-import "dak/drivers/orchestrator.rpr" as orchestrator
-import "dak/services/supervisor.rpr" as supervisor
-import "dak/storage/hypergraph.rpr" as storage
-import "dak/storage/crdt.rpr" as crdt
-import "dak/system/three_media.rpr" as media
-import "dak/system/telemetry.rpr" as telemetry
-import "dak/gpu/oplage_bridge.rpr" as oplage_gpu
-import "dak/ui/theme.rpr" as theme
-import "dak/ui/motion.rpr" as motion
-import "dak/storage/history.rpr" as history
-import "dak/ui/workspace.rpr" as workspace
-import "dak/system/prefetch.rpr" as prefetch
-import "dak/ui/config.rpr" as config
-import "dak/system/recovery.rpr" as recovery
-import "dak/ui/physics.rpr" as physics
-import "dak/ui/command_palette.rpr" as palette
-import "dak/security/plugin_sandbox.rpr" as plugin_sandbox
-import "dak/ui/canvas.rpr" as canvas
-import "dak/input/spatial.rpr" as spatial_input
-import "dak/ui/desktop.rpr" as desktop
-import "dak/system/installer.rpr" as installer
-import "dak/drivers/runtime.rpr" as driver_runtime
-import "dak/packages/manager.rpr" as packages
-import "dak/system/updates.rpr" as updates
-import "dak/system/audit.rpr" as audit
+import "dakos/kernel/boot.rpr" as boot
+import "dakos/kernel/memory.rpr" as memory
+import "dakos/kernel/arena.rpr" as arena
+import "dakos/kernel/scheduler.rpr" as scheduler
+import "dakos/kernel/flock.rpr" as flock
+import "dakos/kernel/ipc.rpr" as ipc
+import "dakos/kernel/zero_copy_bus.rpr" as bus
+import "dakos/security/capabilities.rpr" as capabilities
+import "dakos/security/trust.rpr" as trust
+import "dakos/drivers/abi.rpr" as drivers
+import "dakos/drivers/orchestrator.rpr" as orchestrator
+import "dakos/services/supervisor.rpr" as supervisor
+import "dakos/storage/hypergraph.rpr" as storage
+import "dakos/storage/crdt.rpr" as crdt
+import "dakos/system/three_media.rpr" as media
+import "dakos/system/telemetry.rpr" as telemetry
+import "dakos/gpu/oplage_bridge.rpr" as oplage_gpu
+import "dakos/ui/theme.rpr" as theme
+import "dakos/ui/motion.rpr" as motion
+import "dakos/storage/history.rpr" as history
+import "dakos/ui/workspace.rpr" as workspace
+import "dakos/system/prefetch.rpr" as prefetch
+import "dakos/ui/config.rpr" as config
+import "dakos/system/recovery.rpr" as recovery
+import "dakos/ui/physics.rpr" as physics
+import "dakos/ui/command_palette.rpr" as palette
+import "dakos/security/plugin_sandbox.rpr" as plugin_sandbox
+import "dakos/ui/canvas.rpr" as canvas
+import "dakos/input/spatial.rpr" as spatial_input
+import "dakos/ui/desktop.rpr" as desktop
+import "dakos/ui/shell_policy.rpr" as shell_policy
+import "dakos/ui/window_manager.rpr" as window_manager
+import "dakos/ui/taskbar.rpr" as taskbar
+import "dakos/ui/notifications.rpr" as notifications
+import "dakos/ui/session.rpr" as session
+import "dakos/security/desktop_sandbox.rpr" as desktop_sandbox
+import "dakos/ui/native_bridge.rpr" as native_bridge
 
 make phases := ["reset", "firmware", "memory", "interrupts", "scheduler", "ipc", "drivers", "services", "desktop"]
 assert(boot["sequence_valid"](phases), "boot phases must remain ordered")
@@ -539,4 +541,23 @@ assert(audit["append_policy"]([audit_one], broken_audit_link, 1024) == "reject-c
 assert(audit["append_policy"]([audit_one], [3, "req-3", "updates", "update.stage", "slot-b", "accepted", "reason", "sha256:audit-1", "sha256:audit-3"], 1024) == "reject-sequence", "audit rejects a skipped sequence")
 assert(audit["append_policy"]([audit_one], [2, "req-2", "updates", "update.stage", "slot-b", "accepted", "reason", "sha256:audit-1", "sha256:audit-2"], 1) == "reject-capacity", "audit journal is bounded")
 
-emit "DAK_REAPER_CONTRACTS_OK"
+make bridge_theme_event := [1, 1, 9012, 77, 0, "theme.resolve", 64, 1700000006]
+assert(native_bridge["route_decision"](bridge_theme_event, false, ["ui.theme.read"]) == "route-theme-policy", "theme lookups route through semantic token policy")
+
+make bridge_settings_event := [1, 1, 9013, 77, 0, "settings.validate", 128, 1700000007]
+assert(native_bridge["route_decision"](bridge_settings_event, false, ["ui.settings.validate"]) == "route-config-policy", "settings validation routes through Reaper config policy")
+
+assert(not native_bridge["next_sequence"](8, 10), "native bridge rejects sequence gaps")
+assert(native_bridge["next_sequence"](8, 9), "native bridge accepts the next event sequence")
+
+make bridge_system_notice := [1, 2, 9002, 1, 0, "system.notification.post", 128, 1700000001]
+assert(native_bridge["route_decision"](bridge_system_notice, false, ["ui.notification.system"]) == "deny-system-origin", "apps cannot forge system notifications")
+assert(native_bridge["route_decision"](bridge_system_notice, true, ["ui.notification.system"]) == "route-notification-policy", "authenticated system notifications reach notification policy")
+
+make bridge_oversized := [1, 3, 9003, 77, 0, "launcher.resolve", 65537, 1700000002]
+assert(not native_bridge["event_valid"](bridge_oversized), "native bridge rejects oversized payloads")
+
+make bridge_unknown := [1, 4, 9004, 77, 0, "shell.execute", 8, 1700000003]
+assert(not native_bridge["event_valid"](bridge_unknown), "native bridge rejects unknown operations")
+
+emit "DAKOS_REAPER_CONTRACTS_OK"

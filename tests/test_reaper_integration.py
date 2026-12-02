@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from dak.desktop.reaper import ReaperIntegrationError, ReaperWorkbench
+from dakos.desktop.reaper import ReaperIntegrationError, ReaperWorkbench
 
 
 class ReaperWorkbenchTests(unittest.TestCase):
@@ -65,7 +65,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps(response, ensure_ascii=False), stderr="",
         )
-        with patch("dak.desktop.reaper.subprocess.run", return_value=completed) as run:
+        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.check(self.source)
         self.assertTrue(result["ok"])
         self.assertEqual(result["result"], response)
@@ -81,19 +81,32 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps(response, ensure_ascii=False), stderr="",
         )
-        with patch("dak.desktop.reaper.subprocess.run", return_value=completed) as run:
+        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.typecheck(self.source)
         self.assertTrue(result["ok"])
         self.assertEqual(run.call_args.args[0][2:4], ["reaper", "typecheck"])
         self.assertIn(str(self.source.resolve()), run.call_args.args[0])
 
+    def test_syntax_registry_uses_the_local_reaper_checkout(self):
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0,
+            stdout=json.dumps({"syntaxes": [{"name": "brainfuck"}]}), stderr="",
+        )
+        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            result = self.workbench.syntax_registry()
+        self.assertEqual(result["result"]["syntaxes"][0]["name"], "brainfuck")
+        self.assertEqual(run.call_args.args[0][2:], ["reaper", "syntax", "--list", "--json"])
+        self.assertFalse(run.call_args.kwargs["shell"])
 
-    def test_native_build_uses_the_explicit_output_path_and_no_shell(self):
-        completed = subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
-        with tempfile.TemporaryDirectory() as folder:
-            output = Path(folder) / "program"
-            with patch("duckos.desktop.reaper.subprocess.run", return_value=completed) as run:
-                result = self.workbench.build_native(self.source, output, optimization="s")
+    def test_syntax_check_accepts_python_subset_and_uses_validation_only(self):
+        source = self.root / "sample.py"
+        source.write_text("print(42)\n", encoding="utf-8")
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0,
+            stdout=json.dumps({"valid": True, "execution_performed": False}), stderr="",
+        )
+        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            result = self.workbench.check_syntax(source, syntax="python")
         self.assertTrue(result["ok"])
         command = run.call_args.args[0]
         self.assertEqual(command[:4], ["python-test", "-m", "reaper", str(self.source.resolve())])
@@ -102,11 +115,18 @@ class ReaperWorkbenchTests(unittest.TestCase):
         self.assertFalse(run.call_args.kwargs["shell"])
         self.assertEqual(run.call_args.kwargs["timeout"], 150)
 
-    def test_native_build_rejects_source_overwrite_and_invalid_optimization(self):
-        with self.assertRaisesRegex(ReaperIntegrationError, "overwrite"):
-            self.workbench.build_native(self.source, self.source)
-        with self.assertRaisesRegex(ReaperIntegrationError, "optimization"):
-            self.workbench.build_native(self.source, self.root / "program", optimization="fast")
+    def test_polyglot_run_preserves_steps_and_uses_the_shared_runtime(self):
+        source = self.root / "demo.polyglot"
+        source.write_text("%% brainfuck\n+.", encoding="utf-8")
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0,
+            stdout=json.dumps({"block_count": 1, "steps": 2}), stderr="",
+        )
+        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            result = self.workbench.run_syntax(source, polyglot=True, max_steps=500)
+        self.assertEqual(result["result"]["block_count"], 1)
+        self.assertIn("--polyglot", run.call_args.args[0])
+        self.assertIn("500", run.call_args.args[0])
 
     def test_duckos_target_check_compares_reference_and_native_output(self):
         expected = "0\\n0\\n-2\\n-3\\n-4\\n-5\\n-6\\n-6\\n-7\\n"
@@ -141,7 +161,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
 
     def test_studio_launch_uses_a_separate_process(self):
         fake_process = object()
-        with patch("dak.desktop.reaper.subprocess.Popen", return_value=fake_process) as launch:
+        with patch("dakos.desktop.reaper.subprocess.Popen", return_value=fake_process) as launch:
             result = self.workbench.open_studio()
         self.assertIs(result, fake_process)
         self.assertEqual(launch.call_args.args[0], ["python-test", "-m", "reaper.desktop"])
@@ -156,7 +176,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             workbench.open_studio()
 
     def test_invalid_environment_override_does_not_fall_back_to_checkout(self):
-        with patch.dict("os.environ", {"DAK_REAPER_ROOT": str(self.root / "not-a-repository")}):
+        with patch.dict("os.environ", {"DAKOS_REAPER_ROOT": str(self.root / "not-a-repository")}):
             workbench = ReaperWorkbench()
         self.assertFalse(workbench.inspect()["available"])
         self.assertEqual(workbench.inspect()["status"], "not_found")
@@ -178,7 +198,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
 
     def test_timeout_is_reported_as_an_integration_error(self):
         with patch(
-            "dak.desktop.reaper.subprocess.run",
+            "dakos.desktop.reaper.subprocess.run",
             side_effect=subprocess.TimeoutExpired(cmd=["python"], timeout=1),
         ):
             with self.assertRaisesRegex(ReaperIntegrationError, "time limit"):

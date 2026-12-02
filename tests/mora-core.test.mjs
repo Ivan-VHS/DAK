@@ -133,7 +133,7 @@ test("PE inspection recognises a 64-bit image without attempting to launch it", 
 });
 
 
-test("legacy appearance settings migrate to the fixed DAK palette", () => {
+test("legacy appearance settings migrate to the fixed DAKOS palette", () => {
   const defaults = createDefaultPreferences();
   assert.equal(defaults.appearance.theme, "dak");
   for (const theme of ["amber", "dark", "light", "system", "custom", null]) {

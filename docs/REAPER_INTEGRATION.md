@@ -1,21 +1,21 @@
 # Native Reaper integration
 
-**Project:** DAK  
+**Project:** DAKOS  
 **Specialist runtime:** Reaper  
 **Maintainer:** Ivan-VHS  
-**Status:** implemented user-space launcher, static-check bridge, native AOT build command and boot-contract parity gate
+**Status:** implemented user-space launcher, source-check bridge and native DAK Desktop panel
 
 ## Ownership and architecture
 
-DAK treats Reaper as its canonical systems-language and policy implementation while keeping the two repositories independently versioned. The Reaper source remains the pinned Git submodule at `projects/reaper`; the federation registry records the reviewed integration commit and the native-workbench status.
+DAKOS treats Reaper as its canonical systems-language and policy implementation while keeping the two repositories independently versioned. The Reaper source remains the pinned Git submodule at `projects/reaper`; the federation registry records the reviewed integration commit and the native-workbench status.
 
 The integration is intentionally a process boundary:
 
 ```text
-Duck Desktop native window / dak CLI
+DAK Desktop native window / dakos CLI
                  |
                  v
-       dak.desktop.reaper
+       dakos.desktop.reaper
        ReaperWorkbench
                  |
        explicit argument vector
@@ -27,11 +27,11 @@ Duck Desktop native window / dak CLI
        └── Reaper Studio (separate process)
 ```
 
-DAK does not import the Reaper interpreter, AST or Python modules into its own process. Reaper owns its language grammar, runtime, compiler and diagnostics. DAK provides discovery, native UI entry points and a bounded host process bridge.
+DAKOS does not import the Reaper interpreter, AST or Python modules into its own process. Reaper owns its language grammar, runtime, compiler and diagnostics. DAKOS provides discovery, native UI entry points and a bounded host process bridge.
 
 ## Initialize the source checkout
 
-From an existing DAK clone:
+From an existing DAKOS clone:
 
 ```sh
 git submodule update --init projects/reaper
@@ -39,16 +39,16 @@ python -m pip install -e .
 duckos reaper status
 ```
 
-The DAK package installs the `dak` command. The Reaper submodule is an independent Python project and keeps its own editable install and dependency contract.
+The DAKOS package installs the `dakos` command. The Reaper submodule is an independent Python project and keeps its own editable install and dependency contract.
 
-When the source checkout is outside the standard `projects/reaper` location, set `DAK_REAPER_ROOT` to its absolute path or pass `--root` to the CLI.
+When the source checkout is outside the standard `projects/reaper` location, set `DAKOS_REAPER_ROOT` to its absolute path or pass `--root` to the CLI.
 
 ## Native shell entry points
 
-Open the native Duck Desktop window:
+Open the native DAK Desktop window:
 
 ```sh
-dak desktop gui
+dakos desktop gui
 ```
 
 The **Reaper** tab offers:
@@ -64,10 +64,10 @@ The panel's source-check operations run on a worker thread, so a large local sou
 ## Command shell
 
 ```sh
-dak reaper status
-dak reaper studio
-dak reaper check ./examples/program.rpr
-dak reaper typecheck ./examples/program.rpr
+dakos reaper status
+dakos reaper studio
+dakos reaper check ./examples/program.rpr
+dakos reaper typecheck ./examples/program.rpr
 ```
 
 - `check` invokes the static parser/type-check path; it does not execute the selected program.
@@ -90,8 +90,8 @@ The DuckOS native CMake test adds a small C fixture runner linked to `duckos_boo
 Run the complete native contract check after initializing the Reaper submodule:
 
 ```sh
-dak reaper --root /path/to/Reaper status
-dak reaper --root /path/to/Reaper check ./program.rpr
+dakos reaper --root /path/to/Reaper status
+dakos reaper --root /path/to/Reaper check ./program.rpr
 ```
 
 Or run the bridge directly after building the conformance harness:
@@ -105,15 +105,15 @@ python tools/check_reaper_boot_contract.py \
 ## Process and trust boundaries
 
 - Every process is started with a fixed argument list and `shell=False`.
-- The Reaper checkout is discovered from the DAK submodule path, `DAK_REAPER_ROOT`, an explicit `--root`, or the current working directory.
+- The Reaper checkout is discovered from the DAKOS submodule path, `DAKOS_REAPER_ROOT`, an explicit `--root`, or the current working directory.
 - A selected source must be an existing regular `.rpr` or `.most` file. Symbolic-link sources are rejected by the bridge.
 - Check and typecheck are static operations; they do not execute the selected source program.
 - Check commands have a 30-second timeout and captured output is limited to one million characters per stream.
 - Opening Reaper Studio starts a separate user-space process. Studio's own Run/Debug actions remain explicit user actions.
-- DAK does not silently grant Reaper FFI, device access, administrator rights, driver installation, kernel access or filesystem-wide permissions.
-- The browser-based Mora shell is not used as a host-process launcher. The actual launch path is the native Duck Desktop panel or the `dak reaper` command.
+- DAKOS does not silently grant Reaper FFI, device access, administrator rights, driver installation, kernel access or filesystem-wide permissions.
+- The browser-based Mora shell is not used as a host-process launcher. The actual launch path is the native DAK Desktop panel or the `dakos reaper` command.
 
-This is a native user-space integration surface, not a claim that the DAK kernel has already implemented process isolation, a privileged application broker or a hardware compositor.
+This is a native user-space integration surface, not a claim that the DAKOS kernel has already implemented process isolation, a privileged application broker or a hardware compositor.
 
 The current Reaper AOT backend emits hosted C17 for a limited scalar language subset. It does not yet emit freestanding object files, define a bootloader calling convention, link a kernel image, provide records or general collections, implement complete unsigned integer types, or cover arbitrary memory-map arrays in the source-level fixture validator. The Reaper model currently covers two memory regions; DuckOS C remains authoritative for maps of up to 256 entries.
 

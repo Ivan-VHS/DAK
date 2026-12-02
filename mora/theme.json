@@ -4,9 +4,9 @@
   "version": 2,
   "palettes": {
     "dak": {
-      "page": "#080808",
-      "surface": "#151515",
-      "elevated": "#242424",
+      "page": "#050505",
+      "surface": "#101010",
+      "elevated": "#171717",
       "text": "#FFFFFF",
       "secondary": "#E5E5E5",
       "muted": "#A6A6A6",

@@ -1,59 +1,59 @@
 .section .text
-.extern dak_x86_exception_dispatch
+.extern dakos_x86_exception_dispatch
 
-.macro DAK_ISR_NO_ERROR number
-    .global dak_x86_isr_\number
-    .type dak_x86_isr_\number, @function
-dak_x86_isr_\number:
+.macro DAKOS_ISR_NO_ERROR number
+    .global dakos_x86_isr_\number
+    .type dakos_x86_isr_\number, @function
+dakos_x86_isr_\number:
     pushq $0
     pushq $\number
-    jmp dak_x86_exception_common
+    jmp dakos_x86_exception_common
 .endm
 
-.macro DAK_ISR_ERROR number
-    .global dak_x86_isr_\number
-    .type dak_x86_isr_\number, @function
-dak_x86_isr_\number:
+.macro DAKOS_ISR_ERROR number
+    .global dakos_x86_isr_\number
+    .type dakos_x86_isr_\number, @function
+dakos_x86_isr_\number:
     pushq $\number
-    jmp dak_x86_exception_common
+    jmp dakos_x86_exception_common
 .endm
 
 # CPU-supplied error-code vectors: 8, 10-14, 17, 21, 29 and 30.
-DAK_ISR_NO_ERROR 0
-DAK_ISR_NO_ERROR 1
-DAK_ISR_NO_ERROR 2
-DAK_ISR_NO_ERROR 3
-DAK_ISR_NO_ERROR 4
-DAK_ISR_NO_ERROR 5
-DAK_ISR_NO_ERROR 6
-DAK_ISR_NO_ERROR 7
-DAK_ISR_ERROR    8
-DAK_ISR_NO_ERROR 9
-DAK_ISR_ERROR    10
-DAK_ISR_ERROR    11
-DAK_ISR_ERROR    12
-DAK_ISR_ERROR    13
-DAK_ISR_ERROR    14
-DAK_ISR_NO_ERROR 15
-DAK_ISR_NO_ERROR 16
-DAK_ISR_ERROR    17
-DAK_ISR_NO_ERROR 18
-DAK_ISR_NO_ERROR 19
-DAK_ISR_NO_ERROR 20
-DAK_ISR_ERROR    21
-DAK_ISR_NO_ERROR 22
-DAK_ISR_NO_ERROR 23
-DAK_ISR_NO_ERROR 24
-DAK_ISR_NO_ERROR 25
-DAK_ISR_NO_ERROR 26
-DAK_ISR_NO_ERROR 27
-DAK_ISR_NO_ERROR 28
-DAK_ISR_ERROR    29
-DAK_ISR_ERROR    30
-DAK_ISR_NO_ERROR 31
+DAKOS_ISR_NO_ERROR 0
+DAKOS_ISR_NO_ERROR 1
+DAKOS_ISR_NO_ERROR 2
+DAKOS_ISR_NO_ERROR 3
+DAKOS_ISR_NO_ERROR 4
+DAKOS_ISR_NO_ERROR 5
+DAKOS_ISR_NO_ERROR 6
+DAKOS_ISR_NO_ERROR 7
+DAKOS_ISR_ERROR    8
+DAKOS_ISR_NO_ERROR 9
+DAKOS_ISR_ERROR    10
+DAKOS_ISR_ERROR    11
+DAKOS_ISR_ERROR    12
+DAKOS_ISR_ERROR    13
+DAKOS_ISR_ERROR    14
+DAKOS_ISR_NO_ERROR 15
+DAKOS_ISR_NO_ERROR 16
+DAKOS_ISR_ERROR    17
+DAKOS_ISR_NO_ERROR 18
+DAKOS_ISR_NO_ERROR 19
+DAKOS_ISR_NO_ERROR 20
+DAKOS_ISR_ERROR    21
+DAKOS_ISR_NO_ERROR 22
+DAKOS_ISR_NO_ERROR 23
+DAKOS_ISR_NO_ERROR 24
+DAKOS_ISR_NO_ERROR 25
+DAKOS_ISR_NO_ERROR 26
+DAKOS_ISR_NO_ERROR 27
+DAKOS_ISR_NO_ERROR 28
+DAKOS_ISR_ERROR    29
+DAKOS_ISR_ERROR    30
+DAKOS_ISR_NO_ERROR 31
 
-.type dak_x86_exception_common, @function
-dak_x86_exception_common:
+.type dakos_x86_exception_common, @function
+dakos_x86_exception_common:
     cld
     pushq %rax
     pushq %rbx
@@ -73,7 +73,7 @@ dak_x86_exception_common:
 
     movq %rsp, %rdi
     andq $-16, %rsp
-    call dak_x86_exception_dispatch
+    call dakos_x86_exception_dispatch
 
 1:
     cli

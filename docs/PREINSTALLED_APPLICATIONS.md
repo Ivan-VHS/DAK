@@ -1,11 +1,11 @@
-# DAK preinstalled application suite
+# DAKOS preinstalled application suite
 
-**Catalog ID:** `dak.preinstalled-applications.v1`  
+**Catalog ID:** `dakos.preinstalled-applications.v1`  
 **Catalog version:** 1.0  
 **Maturity:** `specified`  
-**Distribution intent:** seven default applications in the DAK product design
+**Distribution intent:** seven default applications in the DAKOS product design
 
-This document defines the intended roles, first-scope capabilities and cross-application workflows for 20 DAK first-party application concepts. The original seven remain the core suite; 13 additions expand the product catalog and Mora desktop. The names of the additions were provided without functional descriptions, so their initial roles are explicit working interpretations. This is a product specification, not evidence that the applications, services, cloud backends or operating-system integrations have been implemented or shipped.
+This document defines the intended roles, first-scope capabilities and cross-application workflows for 20 DAKOS first-party application concepts. The original seven remain the core suite; 13 additions expand the product catalog and Mora desktop. The names of the additions were provided without functional descriptions, so their initial roles are explicit working interpretations. This is a product specification, not evidence that the applications, services, cloud backends or operating-system integrations have been implemented or shipped.
 
 The machine-readable inventory is maintained in [`preinstalled-applications.v1.json`](../catalogs/preinstalled-applications.v1.json). The separate DAK package-design catalog is [`dak-base-applications.v1.yaml`](../catalogs/dak-base-applications.v1.yaml). Shared terminology and maturity rules come from the [Ivan-VHS Unified Documentation and Semantics Standard](UNIFIED_DOCUMENTATION_STANDARD.md).
 
@@ -283,7 +283,7 @@ Names in this catalog are working product names. Cockos requires an explicit nam
 ## 7. Related documents
 
 - [Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md)
-- [DAK documentation index](README.md)
+- [DAKOS documentation index](README.md)
 - [Machine-readable application catalog](../catalogs/preinstalled-applications.v1.json)
 
 ## 8. Native Mora shell and application maturity
@@ -292,12 +292,12 @@ Mora is now a native PySide6 / Qt Widgets user-space application. The former bro
 
 The following maturity values remain separate:
 
-- `maturity_status: specified` describes the intended native DAK applications. This repository does not yet contain seven native application packages, OS services, package manifests or a bootable distribution.
+- `maturity_status: specified` describes the intended native DAKOS applications. This repository does not yet contain seven native application packages, OS services, package manifests or a bootable distribution.
 - `prototype_status: partial` describes the interactive browser implementation. It is useful for exercising local workflows, but it is not equivalent to a native OS application.
 
 ### Current native shell surfaces
 
-| Application | Working local behavior | Still requires native DAK services or external providers |
+| Application | Working local behavior | Still requires native DAKOS services or external providers |
 |---|---|---|
 | Launcher | Application grid, search, category filters and native app windows | Does not replace the host window manager |
 | Control | Local focus, density, reduced-motion and preference profile | Does not change kernel scheduling, hardware power or global desktop settings |

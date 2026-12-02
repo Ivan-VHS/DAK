@@ -17,13 +17,47 @@
   <a href="docs/CORE_MVP_V1.md">Core subsystem MVP</a> · <a href="docs/DAK_SYSTEM_SERVICES_V1.md">System services v1</a>
 </p>
 
-> **Current release boundary:** DAK has an experimental x86_64 Stage 1 kernel image that passes QEMU BIOS and UEFI boot checks. The kernel validates the firmware handoff, allocates and clears an early 4 KiB frame, emits `DAK_BOOT_OK stage=1`, and halts. Mora now has a host-native Qt 6 Widgets desktop application and a retained browser reference preview; neither is started by this Stage 1 kernel.
+<p align="center"><img src="assets/readme/dakos-overview.svg" alt="DAK system architecture overview" width="100%"></p>
 
 The four project sources are pinned by exact Git commits, retain their individual licenses and are included under projects/. The release pipeline builds/tests their host tools and packages those results with the full source and Mora assets. Host binaries are not kernel binaries. The Mora workbench panels provide documentation and build/test guidance; browser code does not execute external commands.
 
 ## Run the desktop shell
 
-```mermaid
+## Mission & scope
+
+DAK is an experimental Reaper-first operating-system project. Its current work is intentionally split into a bootable kernel foundation, Reaper policy contracts and a host-native DAK desktop application.
+
+## Capabilities
+
+- The x86_64 Stage 1 path validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB frame, emits DAKOS_BOOT_OK stage=1 and halts. QEMU BIOS and UEFI checks pass.
+- Reaper provides a reference policy-contract track, including 40 Core Subsystem MVP contracts. Native kernel enforcement remains pending.
+- DAK has a Qt 6 Widgets host-native desktop application with host-managed windows and a local app catalogue. It is not launched by the Stage 1 kernel.
+- desktop/demo/index.html remains available as a browser reference preview. It is not a native compositor or the kernel desktop.
+
+## DAK Desktop
+
+- The Qt 6 host-native shell opens separate top-level windows managed by the host OS; it is not the DAK kernel compositor.
+- Reaper desktop policies validate window actions, geometry, density profiles and versioned session snapshots.
+- The [interactive HTML demo](desktop/demo/index.html) runs locally; resource and device values are illustrative demo data.
+- Architecture and engineering direction: **Ivan-VHS**. See [DAK Desktop](docs/DAK_DESKTOP.md).
+
+## Contents
+
+- [System map](#system-map)
+- [Capabilities](#capabilities)
+- [Source federation and integrity](#source-federation-and-integrity)
+- [Build native DAK](#build-native-dak)
+- [Browser reference preview](#browser-reference-preview)
+- [Build the release image](#build-the-release-image)
+- [Kernel status and next layers](#kernel-status-and-next-layers)
+- [Architecture targets](#architecture-targets)
+- [Source federation and integrity](#source-federation-and-integrity)
+- [Licensing and attribution](#licensing-and-attribution)
+- [Engineering rule](#engineering-rule)
+
+## System map
+
+~~~mermaid
 flowchart TB
   subgraph BOOT["DAK native boot path — QEMU verified"]
     L["Limine firmware handoff"] --> B["x86_64 Stage 1 entry"]
@@ -164,7 +198,37 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [engineering governance st
 git submodule update --init --recursive
 ```
 
-The pre-release DAK repository snapshot is preserved on `archive/pre-release-snapshot-2026-11-25`. That branch preserves this repository's Git state; it does not recreate the histories of external repositories.
+The peer projects remain separate repositories with independent ownership, licenses, contracts and release cycles:
+
+- [Reaper](https://github.com/Ivan-VHS/Reaper)
+- [Pytyliki](https://github.com/Ivan-VHS/Pytyliki)
+- [OPlague](https://github.com/Ivan-VHS/OPlague)
+- [VentuSample](https://github.com/Ivan-VHS/VentuSample)
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Bootable image](docs/BOOTABLE_IMAGE.md)
+- [Core subsystem MVP](docs/CORE_MVP_V1.md)
+- [Ecosystem integration](docs/ECOSYSTEM_INTEGRATION.md)
+- [Project evolution ladder](docs/PROJECT_EVOLUTION_LADDER.md)
+- [Native Reaper integration](docs/REAPER_INTEGRATION.md)
+- [Documentation index](docs/README.md)
+
+The implementation-status ledger, bootable-image guide and project evolution ladder are the authoritative records for delivered and pending system layers.
+
+## License and legal status
+
+No LICENSE file or license declaration is present at the repository root. Do not assume MIT, Apache-2.0 or redistribution rights. A license must be selected and approved by the rights holder before distribution.
+
+Do not redistribute bundled or third-party materials outside the applicable license grants. A Git submodule pin records a source revision; it does not change ownership or license terms.
+
+## Licensing and attribution
+
+The federated workbenches remain independently licensed. Their declared license identifiers and pinned source revisions are recorded in [the repository federation manifest](federation/repositories.v1.json). Preserve each upstream repository's `LICENSE` file and applicable notices with its source; federation does not relicense or transfer ownership of those components.
+
+The DAKOS root repository currently has no root-level `LICENSE` file, so this README does not claim a single project-wide license for DAKOS-owned files or for the federated source. A root-project license remains an explicit governance decision and should be published before a common license grant is claimed.
 
 ## Engineering rule
 

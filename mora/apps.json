@@ -1,7 +1,7 @@
 {
   "schema_version": "1.4.0",
   "shell": {
-    "id": "ivan-vhs.dak.mora",
+    "id": "ivan-vhs.dakos.mora",
     "name": "Mora",
     "data_policy": "demo_content_with_local_hardware_reports"
   },

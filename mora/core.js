@@ -1,6 +1,5 @@
-export const PREFERENCES_KEY = "dak.mora.preferences.v1";
-export const RECOVERY_KEY = "dak.mora.recovery.v1";
-const LEGACY_PREFERENCES_KEY = "duckos.mora.preferences.v1";
+export const PREFERENCES_KEY = "dakos.mora.preferences.v1";
+export const RECOVERY_KEY = "dakos.mora.recovery.v1";
 
 export const APP_IDS = Object.freeze([
   "cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify",

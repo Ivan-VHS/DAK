@@ -218,8 +218,8 @@ test("Mora uses one accessible black, white and yellow DAK palette", () => {
   assert.equal(theme.defaultPalette, "dak");
   assert.deepEqual(Object.keys(theme.palettes), ["dak"]);
   const palette = theme.palettes.dak;
-  assert.equal(palette.page, "#080808");
-  assert.equal(palette.surface, "#151515");
+  assert.equal(palette.page, "#050505");
+  assert.equal(palette.surface, "#101010");
   assert.equal(palette.text, "#FFFFFF");
   assert.equal(palette.brand, "#FFD700");
   assert.equal(palette.danger, "#E35D5B");
