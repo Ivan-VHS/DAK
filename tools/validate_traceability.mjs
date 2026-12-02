@@ -41,7 +41,7 @@ export function validateMatrix(matrix, rootDir = ROOT) {
 
   for (const req of requirements) {
     if (!req || typeof req !== "object") { fail("requirement must be an object"); continue; }
-    if (!/^DAK-[A-Z0-9]+-[0-9]{3}$/.test(req.id ?? "")) fail(`invalid requirement ID: ${req.id}`);
+    if (!/^DAK-(?:[A-Z0-9]+-)+[0-9]{3}$/.test(req.id ?? "")) fail(`invalid requirement ID: ${req.id}`);
     if (ids.has(req.id)) fail(`duplicate requirement ID: ${req.id}`);
     ids.add(req.id);
     if (!req.title || !req.statement) fail(`${req.id}: title and statement are required`);
