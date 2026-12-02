@@ -38,7 +38,7 @@ export craft arguments_valid(arguments) {
         when kind(argument) != "text" or size(argument) > 4096 {
             yield false
         }
-        when "\\0" in argument {
+        when contains(argument, "\\\\0") {
             yield false
         }
     }
