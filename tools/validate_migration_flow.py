@@ -78,6 +78,10 @@ def _text(value: Any, limit: int = 4096) -> bool:
     return isinstance(value, str) and bool(value.strip()) and len(value) <= limit
 
 
+def _matches(pattern: re.Pattern[str], value: Any) -> bool:
+    return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
 def _safe_relative_path(value: Any) -> bool:
     if not _text(value, 512) or "\\" in value:
         return False
@@ -126,11 +130,12 @@ def validate_graph(graph: Any) -> list[str]:
         if repo_id in repo_by_id:
             errors.append(f"duplicate repository id: {repo_id}")
         repo_by_id[repo_id] = item
-        if REPOSITORIES.get(repo_id) != full_name:
+        if not isinstance(full_name, str) or REPOSITORIES.get(repo_id) != full_name:
             errors.append(f"{repo_id}: repository identity is not canonical")
-        if full_name in seen_names:
+        elif full_name in seen_names:
             errors.append(f"duplicate repository name: {full_name}")
-        seen_names.add(full_name)
+        else:
+            seen_names.add(full_name)
         for field in ("role", "responsibility"):
             if not _text(item.get(field)):
                 errors.append(f"{repo_id}: {field} must be non-empty text")
@@ -150,6 +155,9 @@ def validate_graph(graph: Any) -> list[str]:
             errors.append("component entries must be objects")
             continue
         component_id = component.get("id")
+        if not isinstance(component_id, str) or not re.fullmatch(r"^[a-z][a-z0-9-]{1,31}$", component_id):
+            errors.append("component id is invalid")
+            continue
         if component_id in component_ids:
             errors.append(f"duplicate component id: {component_id}")
         component_ids.add(component_id)
@@ -177,6 +185,9 @@ def validate_graph(graph: Any) -> list[str]:
         source = edge.get("from")
         target = edge.get("to")
         contract = edge.get("contract")
+        if not isinstance(source, str) or not isinstance(target, str) or not isinstance(contract, str):
+            errors.append("edge endpoints and contract must be strings")
+            continue
         key = (source, target, contract)
         if key in edge_index:
             errors.append(f"duplicate migration edge: {key}")
@@ -231,8 +242,9 @@ def validate_graph(graph: Any) -> list[str]:
             errors.append(f"release stage {stage.get('id')!r} has no members")
             continue
         for member in members:
-            if member not in valid_nodes:
+            if not isinstance(member, str) or member not in valid_nodes:
                 errors.append(f"unknown release-stage member: {member!r}")
+                continue
             if member in stage_by_node:
                 errors.append(f"duplicate release-stage membership: {member}")
             stage_by_node[member] = order
@@ -299,9 +311,9 @@ def validate_package(
         errors.append("unsupported migration package schema")
     if package.get("trigger") != "[MIGRATE]":
         errors.append("migration package trigger must be [MIGRATE]")
-    if not IDENTIFIER.fullmatch(package.get("package_id", "")):
+    if not _matches(IDENTIFIER, package.get("package_id")):
         errors.append("package_id must be a lowercase stable identifier")
-    if not SEMVER.fullmatch(package.get("version", "")):
+    if not _matches(SEMVER, package.get("version")):
         errors.append("package version must be semantic version X.Y.Z")
 
     repo_to_id = {item["repository"]: item["id"] for item in graph.get("repositories", [])}
@@ -311,7 +323,7 @@ def validate_package(
         errors.append("source must be an object")
         source = {}
     source_repository = source.get("repository")
-    source_repo_id = repo_to_id.get(source_repository)
+    source_repo_id = repo_to_id.get(source_repository) if isinstance(source_repository, str) else None
     if source_repo_id is None:
         errors.append("source.repository must name one of the six canonical repositories")
     if not isinstance(source.get("commit"), str) or not COMMIT.fullmatch(source["commit"]):
@@ -326,14 +338,14 @@ def validate_package(
     if not isinstance(artifact, dict):
         errors.append("artifact must be an object")
         artifact = {}
-    if not IDENTIFIER.fullmatch(artifact.get("id", "")):
+    if not _matches(IDENTIFIER, artifact.get("id")):
         errors.append("artifact.id must be a stable lowercase identifier")
     if artifact.get("kind") not in ARTIFACT_KINDS:
         errors.append("artifact.kind is not supported")
     contract = artifact.get("contract")
     if not isinstance(contract, str) or not CONTRACT.fullmatch(contract):
         errors.append("artifact.contract is invalid")
-    if not SEMVER.fullmatch(artifact.get("contract_version", "")):
+    if not _matches(SEMVER, artifact.get("contract_version")):
         errors.append("artifact.contract_version must be semantic version X.Y.Z")
     if not _text(artifact.get("summary"), 4000):
         errors.append("artifact.summary must be non-empty text")
@@ -352,7 +364,7 @@ def validate_package(
             errors.append("target entries must be objects")
             continue
         target_repo = target.get("repository")
-        target_id = repo_to_id.get(target_repo)
+        target_id = repo_to_id.get(target_repo) if isinstance(target_repo, str) else None
         if target_id is None:
             errors.append(f"target repository is not registered: {target_repo!r}")
             continue
@@ -364,7 +376,7 @@ def validate_package(
         interface = target.get("interface")
         if interface != contract:
             errors.append(f"{target_repo}: target interface must match artifact.contract")
-        if not SEMVER.fullmatch(target.get("version", "")):
+        if not _matches(SEMVER, target.get("version")):
             errors.append(f"{target_repo}: target version must be semantic version X.Y.Z")
         acceptance = target.get("acceptance")
         if not isinstance(acceptance, list) or not acceptance or not all(_text(x, 1000) for x in acceptance):
