@@ -1,7 +1,7 @@
-# DAK Cross-Language Interface and Acceptance Annex v1
+# DAK Language and Execution Architecture v1
 
-**Contract:** `dak.language-interoperability/v1`  
-**Status:** companion annex to [DAK Language Architecture v1](DAK_LANGUAGE_ARCHITECTURE_V1.md); defines interface and acceptance detail  
+**Contract:** `dak.language-architecture/v1`  
+**Status:** specified architecture; implementation and kernel-enforcement evidence remain separate  
 **Primary target:** x86-64 Intel/AMD  
 **Compatibility track:** Elbrus, with an independent target profile and no inherited x86-64 ABI assumptions
 
@@ -199,6 +199,3 @@ The architecture is complete only when:
 ## 11. Explicit non-goals
 
 This profile does not claim that DAK is a complete OS, that Pytyliki already has a general compiler, that Ventu already has a .vnt parser, that realtime audio is available, or that current Reaper policy contracts enforce privileged operations. It does not authorize third-language runtime dependencies in the shipped DAK product.
-
-
-**Parent architecture:** [DAK Language Architecture v1](DAK_LANGUAGE_ARCHITECTURE_V1.md). This annex does not create a second owner or competing language contract.
