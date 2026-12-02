@@ -102,10 +102,9 @@ python -m unittest tests.test_reaper_integration tests.test_reaper_cli -v
 
 The tests use temporary fake Reaper checkouts and mocked subprocess boundaries. They verify discovery, capability detection, argument-vector construction, JSON result handling, timeouts, source validation and the native Studio launch handoff. They do not run Reaper source or claim kernel-level process isolation.
 
-## Jora application generation
 
-Mora exposes Jora as the unified catalogue and application composer. The browser panel creates a versioned request file; it does not execute local commands. The native bridge supports the explicit CLI path:
+## Reaper System Runtime policy module
 
-    duckos jora build ./request.json ./NewApplication
+DuckOS now has an additive Reaper policy module at [`duckos/services/system_runtime.rpr`](../duckos/services/system_runtime.rpr). It maps the proposed system-service operation IDs 111–130 to stable capability names and validates bounded request envelopes, lifecycle transitions, restart delays, log records and device-event descriptors. Firmware, package and container helpers are admission decisions only.
 
-The bridge accepts only a regular JSON request below the 1 MiB limit, rejects symlinks and existing output paths, and delegates to Reaper through the existing argv-based, shell-free process adapter. The native Reaper tab in Duck Desktop also has a Jora panel where the user selects the exported JSON request, sets a new project destination and starts generation on a background worker. Reaper resolves the request and writes a non-installable project scaffold with a manifest, lock file, Reaper entry point, component contract stubs and selected locale dictionaries. Current text/audio/translation packs are specifications only, not functioning editors or translation engines. No generated source is run and no system permissions are granted.
+The module does not issue syscalls, map physical memory, load firmware, install packages, spawn containers or implement a privileged provider. Those effects remain owned by the DuckOS kernel, HAL and dedicated user-mode services. The operation registry and Reaper source policy are not a substitute for the separate System Runtime ABI and end-to-end implementation gates. Contract assertions are included in `contract_tests.rpr` and run through the existing Reaper tree-walk and VM contract workflow.

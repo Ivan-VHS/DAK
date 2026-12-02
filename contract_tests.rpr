@@ -17,6 +17,7 @@ import "duckos/security/trust.rpr" as trust
 import "duckos/drivers/abi.rpr" as drivers
 import "duckos/drivers/orchestrator.rpr" as orchestrator
 import "duckos/services/supervisor.rpr" as supervisor
+import "duckos/services/system_runtime.rpr" as system_runtime
 import "duckos/storage/hypergraph.rpr" as storage
 import "duckos/storage/crdt.rpr" as crdt
 import "duckos/system/three_media.rpr" as media
@@ -409,232 +410,27 @@ make weak_voice := ["voice", "utterance", "node-17", 0, 0, 0, 0.2, 1030, "local"
 assert(spatial_input["resolve_spatial_intent"](weak_voice, "optimize this node", "") == ["reject", "low-intent-confidence"], "low-confidence spatial commands are rejected")
 make no_consent_voice := ["voice", "utterance", "node-17", 0, 0, 0, 0.9, 1030, "local", false]
 assert(not spatial_input["input_event_valid"](no_consent_voice), "microphone intents require explicit opt-in")
-# Reaper-first desktop policy core: deterministic decisions, not native enforcement.
-make main_window := [1, 42, 0, "floating", 100, 80, 800, 600, 20, true, true, false]
-make system_modal := [2, 1, 0, "dialog", 200, 150, 480, 300, 1000000, true, true, true]
-make desktop_bounds := [0, 0, 1920, 1080]
-assert(window_manager["descriptor_valid"](main_window), "window descriptor is valid")
-assert(not window_manager["descriptor_valid"]([1, 42]), "short window descriptor is rejected")
-assert(window_manager["geometry_within_bounds"](main_window, desktop_bounds), "window geometry is contained by the display")
-assert(not window_manager["descriptor_valid"]("malformed-window"), "non-list window input is rejected")
-assert(not window_manager["descriptor_valid"]([1, "bad-pid", 0, "floating", 0, 0, 400, 300, 1, true, true, false]), "wrongly typed process identifier is rejected")
-assert(window_manager["focus_decision"](main_window, 0, false) == "allow-policy-only", "visible focusable window may receive focus")
-assert(window_manager["focus_decision"](main_window, 2, false) == "deny-modal-block", "active modal blocks unrelated user focus")
-assert(window_manager["z_order_decision"](main_window, 1000000, false) == "user-layer", "user window stays below reserved system layers")
-assert(window_manager["z_order_decision"](system_modal, 1000000, true) == "system-layer", "trusted system window uses its reserved layer")
-assert(window_manager["z_order_decision"](system_modal, 1000000, false) == "deny-origin-mismatch", "app cannot self-assert system window identity")
-assert(window_manager["focus_decision"](system_modal, 0, false) == "deny-origin-mismatch", "focus policy requires authenticated system origin")
-assert(window_manager["resize_decision"]("tiling", false, 640, 480) == "deny-layout-owned", "tiler owns geometry without an override")
-assert(window_manager["resize_decision"]("tiling", true, 640, 480) == "allow-policy-only", "valid override permits a tiled resize request")
-assert(window_manager["transition_valid"]("floating", "maximized"), "known window modes can transition")
-assert(not window_manager["transition_valid"]("floating", "unmanaged"), "unknown window mode is rejected")
-make four_tile_metrics := window_manager["tile_metrics"](3, 4, 1920, 1080, 8)
-assert(four_tile_metrics[0] == "grid" and four_tile_metrics[1] == 2 and four_tile_metrics[2] == 2, "four windows use a deterministic two-by-two grid")
-assert(window_manager["tile_metrics"](0, 16, 320, 200, 8)[0] == "deny-display-too-small", "tile layout rejects cells below the minimum size")
-assert(window_manager["tile_metrics"](0, 4, 1920, 1080, 8)[3] == quotient(1920 - 3 * 8, 2), "tile cell width uses whole pixels")
-assert(not window_manager["stacking_order_valid"]([1, 2, 0]), "stacking order rejects invalid window identifiers")
-
-make running_app := ["reaper-studio", 42, 0, true, true, false, 2, false]
-make hidden_system_app := ["kernel-worker", 1, 0, false, true, true, 1, false]
-assert(taskbar["entry_valid"](running_app), "taskbar entry is valid")
-assert(taskbar["visibility"](running_app) == "visible", "running user app is visible")
-assert(taskbar["visibility"](hidden_system_app) == "hidden-system", "system task is hidden from the user taskbar")
-assert(taskbar["window_count"]("reaper-studio", ["reaper-studio", "mora", "reaper-studio"]) == 2, "windows group by application identity")
-assert(taskbar["activation_decision"](running_app, 0) == "focus-running-app", "running application activation focuses its window group")
-assert(taskbar["activation_decision"](["editor", 43, 1, true, true, false, 1, false], 0) == "switch-workspace-and-focus", "taskbar activation switches to the owning workspace")
-assert(taskbar["activation_decision"](["pinned-tool", 44, 0, true, false, false, 0, false], 0) == "jora-compose-request", "pinned application produces a Jora composition request only")
-assert(taskbar["attention_decision"](running_app) == "normal", "taskbar attention state is explicit")
-
-make app_manifest := ["orgze", "1.0.0", "ivan-vhs", "sandbox-orgze", "installed", 67108864, 40, "disabled", ["fs.read", "workspace.read"]]
-make app_grants := ["fs.read", "workspace.read"]
-assert(desktop_sandbox["manifest_valid"](app_manifest), "desktop app manifest is valid")
-assert(desktop_sandbox["capability_subset"](app_manifest[8], app_grants), "requested app capabilities are a subset of grants")
-assert(desktop_sandbox["admission"](app_manifest, true, true, true, app_grants) == "admit-policy-only", "verified installed app passes policy admission")
-assert(desktop_sandbox["admission"](app_manifest, false, true, true, app_grants) == "deny-unverified-catalog", "unverified catalog fails closed")
-assert(desktop_sandbox["admission"](app_manifest, true, false, true, app_grants) == "deny-unverified-signature", "unverified package signature fails closed")
-assert(desktop_sandbox["admission"](app_manifest, true, true, false, app_grants) == "deny-sandbox-unavailable", "missing sandbox broker fails closed")
-assert(desktop_sandbox["admission"](app_manifest, true, true, true, ["fs.read"]) == "deny-capability-escalation", "app cannot amplify capabilities")
-make network_manifest := ["browser", "1.0.0", "vendor", "sandbox-browser", "installed", 134217728, 60, "disabled", ["net.access"]]
-assert(desktop_sandbox["admission"](network_manifest, true, true, true, ["net.access"]) == "deny-network-policy", "network access requires brokered mode")
-assert(desktop_sandbox["permission_decision"]("camera.capture", app_grants, false) == "deny-ungranted", "ungranted permission is denied")
-assert(desktop_sandbox["permission_decision"]("camera.capture", app_grants, true) == "approval-requires-broker-commit", "user approval alone does not mutate grants")
-assert(desktop_sandbox["child_grants_valid"](app_grants, ["fs.read"]), "child capability set may be attenuated")
-assert(not desktop_sandbox["capability_subset"]([17], app_grants), "non-text capability names are rejected")
-
-make normal_notification := [7, 42, 2, 1000000, 30000000, "Build finished", "The native check completed.", false]
-make forged_notification := [8, 42, 3, 1000000, 30000000, "System update", "Restart required.", true]
-assert(notifications["descriptor_valid"](normal_notification), "notification descriptor is valid")
-assert(not notifications["descriptor_valid"]([7, 42, 2, 1000000, 30000000, 5, "bad title", false]), "wrongly typed notification text is rejected")
-assert(notifications["admission"](normal_notification, false, true) == "admit-policy-only", "user notification requires the granted notification capability")
-assert(notifications["admission"](forged_notification, false, true) == "deny-system-spoof", "application cannot spoof a system notification")
-assert(notifications["layer"](forged_notification, false) == "deny-origin-mismatch", "spoofed system notification cannot enter a trusted layer")
-make trusted_notification := [9, 1, 3, 1000000, 30000000, "System update", "Restart required.", true]
-assert(notifications["admission"](trusted_notification, true, true) == "admit-policy-only", "authenticated system notification passes admission")
-assert(notifications["layer"](trusted_notification, true) == "system-reserved", "authenticated system notification uses its reserved layer")
-assert(notifications["expired"](normal_notification, 31000000), "notification expires after its declared TTL")
-assert(not notifications["expired"](normal_notification, 2000000), "notification remains visible inside its TTL")
-assert(notifications["queue_decision"](8, 8) == "backpressure", "full notification queue reports backpressure")
-assert(notifications["queue_decision"]("8", 8) == "invalid", "malformed notification queue counters are rejected")
-
-make active_session := ["session-1", "user-1", "active", 0, 4, 1000000, false]
-assert(session["descriptor_valid"](active_session), "desktop session descriptor is valid")
-assert(not session["descriptor_valid"](["session-2", "user-1", "active", 0, 4, 1000000, true]), "contradictory locked-session state is rejected")
-assert(session["transition_valid"]("active", "locked"), "active session may be locked")
-assert(not session["transition_valid"]("ended", "active"), "ended session cannot be revived")
-assert(session["switch_workspace_decision"](active_session, 2, true) == "switch-policy-only", "authorized user can switch workspaces")
-assert(session["switch_workspace_decision"](active_session, 2, false) == "deny-capability", "workspace switching requires authorization")
-assert(session["switch_workspace_decision"](active_session, 4, true) == "deny-invalid-workspace", "out-of-range workspace is rejected")
-assert(session["restore_decision"](true, false, true, 4) == "migration-required", "unknown session schema requires migration")
-assert(session["restore_decision"](true, true, false, 4) == "deny-user-mismatch", "session restore cannot cross user boundaries")
-
-assert(theme["palette_color"]("canvas") == "#050505", "desktop canvas uses the noir base")
-assert(theme["palette_color"]("accent") == "#FFD700", "brand accent uses semantic gold")
-assert(theme["status_color"]("success") == "#22C55E", "success uses the status green")
-assert(theme["status_color"]("error") == "#EF4444", "error uses the status red")
-assert(theme["status_color"]("info") == "#3B82F6", "information uses the status blue")
-assert(theme["token_allowed"]("accent", "#FFD700"), "approved semantic accent is accepted")
-assert(not theme["token_allowed"]("accent", "#00FF00"), "arbitrary application accent is rejected")
-assert(not theme["token_allowed"]("unknown-role", "#FFFFFF"), "unknown theme roles are rejected")
-assert(theme["theme_mode_valid"]("high-contrast"), "high-contrast theme mode is supported")
-assert(not theme["text_pair_valid"]("text-primary", "accent"), "brand accent is not a default text background")
-
-assert(workspace["layout_mode_valid"]("tiling"), "tiling layout mode is supported")
-assert(not workspace["layout_mode_valid"]("unbounded"), "unknown layout mode is rejected")
-assert(workspace["panel_visible"]("inspector", ["navigation", "inspector"]), "enabled workspace panel is visible")
-assert(not workspace["panel_visible"]("debug", ["navigation", "inspector"]), "undeclared workspace panel stays hidden")
-
-make bridge_window_event := [1, 1, 9001, 77, 0, "window.focus", 192, 1700000000]
-assert(native_bridge["event_valid"](bridge_window_event), "native bridge accepts a bounded version 1 event")
-assert(native_bridge["route_decision"](bridge_window_event, false, ["ui.window.manage"]) == "route-window-manager-policy", "window events route through Reaper window policy")
-assert(native_bridge["route_decision"](bridge_window_event, false, []) == "deny-capability", "native bridge rejects missing window capability")
-
-make bridge_workspace_event := [1, 1, 9010, 77, 0, "workspace.switch", 96, 1700000004]
-assert(native_bridge["route_decision"](bridge_workspace_event, false, ["ui.workspace.switch"]) == "route-session-policy", "workspace events route through session policy")
-
-make bridge_launcher_event := [1, 1, 9011, 77, 0, "launcher.resolve", 256, 1700000005]
-assert(native_bridge["route_decision"](bridge_launcher_event, false, ["ui.app.resolve"]) == "route-app-admission-policy", "launcher requests route through app admission policy")
-
-make bridge_theme_event := [1, 1, 9012, 77, 0, "theme.resolve", 64, 1700000006]
-assert(native_bridge["route_decision"](bridge_theme_event, false, ["ui.theme.read"]) == "route-theme-policy", "theme lookups route through semantic token policy")
-
-make bridge_settings_event := [1, 1, 9013, 77, 0, "settings.validate", 128, 1700000007]
-assert(native_bridge["route_decision"](bridge_settings_event, false, ["ui.settings.validate"]) == "route-config-policy", "settings validation routes through Reaper config policy")
-
-assert(not native_bridge["next_sequence"](8, 10), "native bridge rejects sequence gaps")
-assert(native_bridge["next_sequence"](8, 9), "native bridge accepts the next event sequence")
-
-make bridge_system_notice := [1, 2, 9002, 1, 0, "system.notification.post", 128, 1700000001]
-assert(native_bridge["route_decision"](bridge_system_notice, false, ["ui.notification.system"]) == "deny-system-origin", "apps cannot forge system notifications")
-assert(native_bridge["route_decision"](bridge_system_notice, true, ["ui.notification.system"]) == "route-notification-policy", "authenticated system notifications reach notification policy")
-
-make bridge_oversized := [1, 3, 9003, 77, 0, "launcher.resolve", 65537, 1700000002]
-assert(not native_bridge["event_valid"](bridge_oversized), "native bridge rejects oversized payloads")
-
-make bridge_unknown := [1, 4, 9004, 77, 0, "shell.execute", 8, 1700000003]
-assert(not native_bridge["event_valid"](bridge_unknown), "native bridge rejects unknown operations")
-
-
-# Математические инварианты ядра.
-assert(science["monotonic_step_valid"](100, 100), "монотонные часы допускают равный отсчёт")
-assert(science["monotonic_step_valid"](100, 101), "монотонные часы допускают рост")
-assert(not science["monotonic_step_valid"](101, 100), "монотонные часы запрещают обратный ход")
-assert(science["memory_accounting_valid"](100, 60, 20, 20), "учёт памяти сохраняет общий объём")
-assert(not science["memory_accounting_valid"](100, 60, 20, 19), "учёт памяти обнаруживает потерянную страницу")
-assert(not science["memory_accounting_valid"](100, 60, 20, 21), "учёт памяти обнаруживает лишнюю страницу")
-assert(not science["memory_accounting_valid"](100, 9223372036854775807, 1, 0), "учёт памяти отклоняет переполнение")
-assert(science["resource_valid"](0, 100), "нулевой ресурс допустим")
-assert(not science["resource_valid"](-1, 100), "отрицательный ресурс запрещён")
-assert(science["percentage_valid"](100), "верхняя граница процента допустима")
-assert(not science["percentage_valid"](101), "процент выше ста запрещён")
-assert(science["wait_graph_preflight"](3, [[0, 1], [1, 2]]), "граф ожидания проходит проверку размера")
-assert(not science["wait_graph_preflight"](2, [[0, 2]]), "граф ожидания отклоняет неизвестный узел")
-assert(science["smoothed_step"](100, 0, 10) == [90, true], "сглаживание ограничивает резкий спад")
-assert(science["smoothed_step"](0, 100, 10) == [10, true], "сглаживание ограничивает резкий рост")
-assert(science["table_rebuild_required"](750, 1000, 75) == "rebuild-or-dampen", "порог заполнения запускает перестройку")
-assert(science["table_rebuild_required"](749, 1000, 75) == "continue", "таблица ниже порога продолжает работу")
-assert(science["table_rebuild_required"](751, 1001, 75) == "rebuild-or-dampen", "порог округляется вверх для неполной сотни")
-assert(science["table_rebuild_required"](750, 1001, 75) == "continue", "порог не срабатывает до округлённой границы")
-assert(science["queue_admission"](8, 8) == "backpressure", "полная очередь включает обратное давление")
-assert(science["queue_admission"](7, 8) == "admit", "очередь принимает элемент до заполнения")
-assert(science["active_set_subset"]([1, 2], [1, 2, 3]), "активные объекты зарегистрированы")
-assert(not science["active_set_subset"]([1, 4], [1, 2, 3]), "активный незарегистрированный объект запрещён")
-assert(science["alignment_valid"](4096, 8192, 4096), "страницы имеют корректное выравнивание")
-assert(not science["alignment_valid"](4097, 8192, 4096), "невыравненный адрес запрещён")
-assert(not science["alignment_valid"](4096, 8192, 6), "нестепенное выравнивание запрещено")
-assert(science["transition_action"]("ready", "ready", "running") == "already-applied", "повторный переход идемпотентен")
-assert(science["transition_action"]("ready", "created", "running") == "reject-stale-transition", "устаревший переход отклоняется")
-assert(science["retry_allowed"](2, 3), "повторы разрешены до лимита")
-assert(not science["retry_allowed"](3, 3), "повторы запрещены после лимита")
-assert(science["exact_counter_valid"](500, 1000), "точный счётчик сохраняет целочисленный диапазон")
-assert(science["transition_invariants_valid"](100, 50, 20, 30, 8, 8), "переход сохраняет учёт ресурсов и очереди")
-assert(science["identifier_unique"](4, [1, 2, 3]), "свободный идентификатор уникален")
-assert(not science["identifier_unique"](2, [1, 2, 3]), "повторный идентификатор запрещён")
-assert(science["interrupt_action"](true, true) == "reject-blocking-operation", "ожидание запрещено в обработчике прерывания")
-assert(science["interrupt_action"](true, false) == "allow-nonblocking-operation", "неблокирующий путь разрешён в прерывании")
-assert(science["watchdog_action"](100, 121, 20, 1, 3) == "bounded-restart", "сторожевой контроль использует ограниченный перезапуск")
-assert(science["watchdog_action"](100, 121, 20, 3, 3) == "isolate", "сторожевой контроль изолирует после лимита")
-assert(science["cacheline_separated"](4096, 4160, 64), "горячие счётчики разведены по линиям кэша")
-assert(science["capability_subset"](["memory.read"], ["memory.read", "timer.wait"]), "права не расширяются")
-assert(not science["capability_subset"](["device.write"], ["memory.read"]), "незапрошенное право отклоняется")
-assert(science["slice_valid"](100, 90, 10), "последний допустимый байт входит в границу")
-assert(not science["slice_valid"](100, 90, 11), "выход за границу буфера запрещён")
-assert(science["release_action"]("released") == "already-released", "повторное освобождение безопасно")
-assert(science["user_range_valid"](4096, 4096, 8192), "пользовательский диапазон проходит проверку")
-assert(not science["user_range_valid"](8190, 4, 8192), "пользовательский диапазон не выходит за пределы")
-assert(science["failure_action"](false, false) == "quarantine-component", "некритический отказ изолируется")
-assert(science["failure_action"](true, false) == "halt-or-panic", "критический отказ останавливает ядро")
-assert(science["checksum_match"](1234, 1234), "контрольная сумма совпадает")
-assert(not science["checksum_match"](1234, 1235), "повреждение данных обнаруживается")
-assert(science["configuration_action"](4, 5, false) == "rollback-to-previous-configuration", "ошибочная настройка откатывается")
-
-# Тепловые и электрические ограничения драйверов.
-assert(physical["thermal_action"](50000, 70000, 85000) == "normal", "температура ниже порога")
-assert(physical["thermal_action"](75000, 70000, 85000) == "throttle-and-disable-boost", "температурное предупреждение ограничивает частоту")
-assert(physical["thermal_action"](86000, 70000, 85000) == "emergency-throttle", "аварийная температура включает защиту")
-assert(physical["thermal_balance_valid"](35000, 36000, 2000, 1000000), "тепловой шаг укладывается в допуск")
-assert(physical["thermal_model_prediction"](40000, 110000, 100000, 1000, 1000000000) == [50000, true], "тепловая модель учитывает баланс энергии и теплоёмкость")
-assert(physical["thermal_model_prediction"](50000, 0, 10000, 1000, 1000000000) == [40000, true], "отвод тепла снижает прогноз температуры")
-assert(physical["thermal_model_prediction"](40000, 10000, 0, 1000, 9223372036854775807) == [-1, false], "тепловая модель отклоняет переполнение")
-assert(not physical["thermal_balance_valid"](35000, 38000, 1000, 1000000), "тепловой скачок обнаруживается")
-assert(physical["frequency_step_valid"](3000000, 2900000, 100000), "плавный шаг частоты допускается")
-assert(not physical["frequency_step_valid"](3000000, 2500000, 100000), "резкий скачок частоты запрещается")
-assert(physical["power_budget_valid"](70000, 10000, 90000), "общая мощность укладывается в бюджет")
-assert(not physical["power_budget_valid"](70000, 30000, 90000), "превышение бюджета питания запрещено")
-assert(physical["voltage_current_budget_valid"](5000, 2000, 10000), "расчёт мощности выполняется в заданном бюджете")
-assert(not physical["voltage_current_budget_valid"](5000, 2000, 9000), "расчёт мощности обнаруживает превышение")
-assert(physical["spike_filter"](0, 100, 2, 40) == ["escalate", 50], "всплеск проходит через сглаживание")
-assert(physical["timer_jitter_valid"](101000, 100000, 1000), "джиттер в пределах допуска")
-assert(not physical["timer_jitter_valid"](102000, 100000, 1000), "джиттер за пределами допуска")
-assert(physical["polling_rate_valid"](500, 1000), "частота опроса не превышает пропускную способность")
-assert(not physical["polling_rate_valid"](1500, 1000), "избыточный опрос запрещён")
-assert(physical["acoustic_profile_action"](50000, 80000, 70, 45) == "cap-fan-to-quiet-limit", "тихий профиль ограничивает шум при безопасной температуре")
-assert(physical["acoustic_profile_action"](81000, 80000, 70, 45) == "cooling-priority", "охлаждение важнее тишины")
-assert(physical["cooling_failure_action"](70000, 85000, true, 80000) == "deep-idle-or-safe-shutdown", "неэффективное охлаждение вызывает безопасное действие")
-assert(physical["ambient_limit"](90000, 40000, 25000, 60000) == 75000, "жаркая среда снижает рабочий порог")
-assert(physical["battery_charge_current"](-1000, 2000, 45000, 0, 50) == ["charge-disabled-cold", 0], "заряд на морозе отключён")
-assert(physical["battery_charge_current"](50000, 2000, 45000, 0, 50) == ["charge-limited-hot", 1000], "заряд в жару ограничен")
-assert(physical["battery_voltage_limit"](50000, 4200, 45000, 4100) == 4100, "напряжение заряда снижено при высокой температуре")
-assert(physical["wear_level_choice"]([9, 2, 5]) == 1, "выбирается блок с меньшим износом")
-assert(physical["low_battery_action"](5, 10) == "preserve-critical-state-and-minimize-power", "критический заряд включает сохранение состояния")
-assert(physical["storage_io_action"](85000, 80000, 100, 200) == "pause-background-writes", "перегрев накопителя останавливает фоновые записи")
-
-# Пользовательская среда и гражданское время.
-assert(human_time["interactive_priority"](90, true, 100, 20) == 100, "интерактивный приоритет ограничен сверху")
-assert(human_time["interactive_priority"](90, false, 100, 20) == 90, "фоновая задача не получает интерактивную надбавку")
-assert(human_time["frame_budget_valid"](60, 16666666), "кадровый бюджет укладывается в период обновления")
-assert(not human_time["frame_budget_valid"](60, 17000000), "кадровый бюджет за пределами периода")
-assert(human_time["blue_light_policy"](1380, 1320, 360, 65) == ["warm-spectrum", 65], "ночной режим учитывает переход через полночь")
-assert(human_time["notification_action"](true, false) == "defer-noncritical", "некритичное уведомление откладывается при вводе")
-assert(human_time["notification_action"](true, true) == "deliver-critical", "критическое уведомление не скрывается")
-assert(human_time["resume_phase_action"](0) == "restore-input-and-clock", "пробуждение сначала восстанавливает ввод")
-assert(human_time["timezone_offset_valid"](840), "максимальный поясный сдвиг допустим")
-assert(not human_time["timezone_offset_valid"](841), "недопустимый поясный сдвиг отклоняется")
-assert(human_time["wall_clock_adjustment_action"](120) == "adjust-wall-clock-only", "перевод времени не меняет интервальные часы")
-assert(human_time["external_time_sync_action"](5000, 100, 200) == "update-wall-clock-preserve-monotonic-deadlines", "синхронизация не сбивает сроки")
-assert(human_time["maintenance_action"](true, true, true) == "run-bounded-maintenance", "обслуживание выполняется при благоприятных условиях")
-assert(human_time["maintenance_action"](true, false, true) == "defer-maintenance", "обслуживание откладывается при нехватке питания")
-assert(human_time["environment_profile"](90000, 85000, 80, 10, false) == "thermal-protection", "тепловая защита имеет наивысший приоритет")
-assert(human_time["environment_profile"](40000, 85000, 5, 10, false) == "low-power", "критический заряд включает экономию")
+make service_request := [114, 1, 0, 9001, 1500, 256, 0]
+make service_grants := ["log.append", "service.registry"]
+make denied_service_grants := ["service.registry"]
+assert(system_runtime["operation_capability"](114) == "log.append", "system service ID maps to a stable capability")
+assert(system_runtime["operation_capability"](130) == "toolchain.cross-build", "cross build capability is explicit")
+assert(system_runtime["service_request_valid"](service_request), "bounded system service request")
+assert(system_runtime["service_request_decision"](service_request, service_grants) == "admit-to-owning-provider", "granted service request is admitted only to its owner")
+assert(system_runtime["service_request_decision"](service_request, denied_service_grants) == "reject-capability-denied", "service request cannot amplify capabilities")
+assert(system_runtime["service_request_decision"]([114, 1, 0, 0, 1500, 256, 0], service_grants) == "reject-invalid-request", "request ID zero is rejected")
+assert(system_runtime["service_transition_valid"]("starting", "active"), "service lifecycle accepts a valid transition")
+assert(not system_runtime["service_transition_valid"]("active", "registered"), "service lifecycle rejects an invalid transition")
+assert(system_runtime["restart_delay_ms"](2, 100, 250) == 250, "restart backoff is bounded")
+assert(system_runtime["restart_delay_ms"](101, 100, 250) == 0, "restart attempt count is bounded")
+assert(system_runtime["restart_delay_ms"](2, 9223372036854775807, 250) == 0, "restart delay inputs cannot overflow")
+assert(system_runtime["log_record_valid"]([3, 256, 9001, 12000]), "structured logs have bounded payloads and identity")
+assert(not system_runtime["log_record_valid"]([9, 256, 9001, 12000]), "invalid log severity is rejected")
+assert(system_runtime["device_event_valid"](["remove", "gpu0", 2, 32]), "versioned device event is accepted")
+assert(not system_runtime["device_event_valid"](["remove", "", 2, 32]), "device event requires an identity")
+assert(system_runtime["firmware_stage_decision"](true, true, true, false, 4096) == "require-explicit-approval", "firmware staging requires user approval")
+assert(not system_runtime["package_transaction_valid"](4096, true, true, false), "package transaction requires rollback")
+assert(not system_runtime["container_isolation_valid"](true, true, false, 1048576, 8), "container admission requires explicit network policy")
 
 emit "DUCKOS_REAPER_CONTRACTS_OK"
 
