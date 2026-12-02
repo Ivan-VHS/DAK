@@ -1,28 +1,24 @@
-# DuckOS Security Policy
-
-DuckOS is an experimental operating-system project. Its boot image, policy layer, and Mora host application have separate trust boundaries. See [Implementation Status](docs/IMPLEMENTATION_STATUS.md) and the [Defensive Security Doctrine](docs/DEFENSIVE_SECURITY_DOCTRINE.md) before treating any capability as available.
+# Security Policy
 
 ## Reporting a vulnerability
 
-Do not publish exploit details, credentials, private device identifiers, or a working exploit in a public issue or pull request.
+Please do not disclose suspected vulnerabilities in public issues, pull requests, discussions, or commit messages.
 
-Use the repository's **Security → Report a vulnerability** flow when private vulnerability reporting is available. If that option is not enabled, contact the repository maintainer through GitHub and request a private reporting channel. This policy does not promise a response-time SLA.
+Use GitHub's private vulnerability reporting feature for this repository when it is enabled. If private reporting is unavailable, contact the repository maintainer privately through the GitHub account that owns this repository and request a secure reporting channel before sending exploit details.
 
-Include, where safe, the affected commit/component/platform, impact and preconditions, a minimal non-destructive reproduction, expected and observed behavior, and redacted logs. Do not attach real credentials, private keys, customer data, or unredacted device identifiers.
+Include, where safe:
 
-## Scope and current limitations
+- the affected component and revision;
+- the impact and realistic attack prerequisites;
+- minimal reproduction steps or a proof of concept;
+- any suggested mitigation.
 
-Security-relevant surfaces include the freestanding boot boundary, firmware handoff validation, Reaper policy contracts, versioned service/package schemas, release artifacts, and the local Mora host application.
+Do not include real credentials, private user data, or destructive payloads in a report.
 
-The current project does not claim a production process model, kernel-enforced capabilities, a native service supervisor, a driver loader, a cryptographic firmware trust chain, or a native desktop compositor. Reference policies and read-only inspectors do not enforce kernel isolation.
+## Response and coordination
 
-## Safe handling rules
+The maintainer will acknowledge reports as soon as reasonably practical, assess severity and affected revisions, coordinate a fix, and agree on a disclosure timeline with the reporter. Please allow time for a patched release or mitigation before public disclosure.
 
-- Treat source, package manifests, firmware images, archives, and plugin metadata as untrusted input.
-- Bound parsers by size, depth, count, and time; reject malformed encodings and path traversal.
-- Do not execute or load inspected artifacts during validation.
-- Do not add device writes, firmware flashing, driver installation, process injection, or privileged host mutation without a separately reviewed scope and explicit authorization.
-- Keep telemetry local by default; do not silently upload source, device identifiers, file paths, or reports.
-- Keep context classification separate from malware verdicts; a topic match is not evidence of malicious behavior.
+## Scope and safety
 
-Security fixes should include regression tests and identify the trust boundary they change.
+Security reports are welcome for DAK source, build and release tooling, boot/image handling, capability boundaries, and repository-managed integrations. Do not test against systems or devices you do not own or have explicit permission to assess. Do not flash firmware, modify physical disks, or disrupt production services as part of vulnerability research.
