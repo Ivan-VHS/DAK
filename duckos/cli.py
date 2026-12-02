@@ -30,10 +30,11 @@ from .desktop import DesktopService, audit_desktop
 from .image_layout import plan_image
 from .manifest import validate_manifest
 from .module_abi import resolve_load_order
-from .shell import host_status as shell_host_status, read_app_catalog, readiness_report
-from .host import CapabilityPolicy, NativeHostBroker, NativeHostClient, NativeHostClient
-from .host.runtime import HostError, current_uid, current_uid
-from .host.server import serve_native_host
+from .desktop import (
+    ABUpdateManager, AuditLog, LauncherRegistry, PackageTrustStore,
+    load_bench_profile, load_system_catalog, system_app_ids,
+)
+from .deployment import build_release_bundle, create_deployment_plan, verify_release_bundle
 
 
 def _load(path: Path) -> Any:
@@ -279,117 +280,40 @@ def main(argv: list[str] | None = None) -> int:
         help="append one target argument; repeat to add more than one",
     )
 
-    illidia = commands.add_parser(
-        "illidia", help="manage and launch games through DuckBridge"
-    )
-    illidia_commands = illidia.add_subparsers(dest="illidia_command", required=True)
+    desktop = commands.add_parser("desktop", help="DuckOS desktop application and bench contracts")
+    desktop_commands = desktop.add_subparsers(dest="desktop_command", required=True)
+    desktop_commands.add_parser("catalog", help="show the fifteen system utility applications")
 
-    illidia_list = illidia_commands.add_parser("list", help="list registered local games")
-    illidia_list.add_argument("--library", type=Path, help="alternate library JSON path")
+    slots = desktop_commands.add_parser("slots", help="manage persistent numbered launcher slots")
+    slots.add_argument("--state", type=Path, required=True, help="launcher state JSON path")
+    slot_commands = slots.add_subparsers(dest="slot_action", required=True)
+    slot_commands.add_parser("list", help="list all numbered slots")
+    assign_slot = slot_commands.add_parser("assign", help="assign an application to a slot")
+    assign_slot.add_argument("slot", type=int)
+    assign_slot.add_argument("app_id")
+    assign_slot.add_argument("--replace", action="store_true", help="explicitly replace an occupied slot")
+    assign_slot.add_argument("--unpin", action="store_true", help="assign without pinning")
+    unassign_slot = slot_commands.add_parser("unassign", help="clear a slot without shifting other slots")
+    unassign_slot.add_argument("slot", type=int)
+    resolve_slot = slot_commands.add_parser("resolve", help="resolve a slot to its application identity")
+    resolve_slot.add_argument("slot", type=int)
 
-    illidia_add = illidia_commands.add_parser("add", help="register an existing PE or ELF game executable")
-    illidia_add.add_argument("file", type=Path)
-    illidia_add.add_argument("--name", help="display name for the game")
-    illidia_add.add_argument("--id", dest="game_id", help="stable lowercase game identifier")
-    illidia_add.add_argument(
-        "--backend", choices=("auto", "wine", "proton", "crossover", "bottles"), default="auto"
-    )
-    illidia_add.add_argument("--bottle", help="existing CrossOver or Bottles bottle name")
-    illidia_add.add_argument("--library", type=Path, help="alternate library JSON path")
-    illidia_add.add_argument(
-        "--arg", dest="arguments", action="append", default=[],
-        help="save one target argument; repeat to add more than one",
-    )
+    package_verify = desktop_commands.add_parser("package-verify", help="calculate SHA-256 and evaluate local package trust")
+    package_verify.add_argument("file", type=Path)
+    package_verify.add_argument("--trust-store", type=Path, required=True)
+    package_approve = desktop_commands.add_parser("package-approve", help="approve one unsigned file by exact SHA-256")
+    package_approve.add_argument("file", type=Path)
+    package_approve.add_argument("--trust-store", type=Path, required=True)
+    package_approve.add_argument("--confirm-unsigned", action="store_true", help="confirm this exact unsigned file")
 
-    illidia_remove = illidia_commands.add_parser("remove", help="remove a game from the library")
-    illidia_remove.add_argument("game_id")
-    illidia_remove.add_argument("--library", type=Path, help="alternate library JSON path")
+    image_state = desktop_commands.add_parser("image-state", help="show the local A/B image-slot state")
+    image_state.add_argument("--state", type=Path, required=True)
 
-    illidia_launch = illidia_commands.add_parser("launch", help="start a registered game")
-    illidia_launch.add_argument("game_id")
-    illidia_launch.add_argument(
-        "--backend", choices=("auto", "wine", "proton", "crossover", "bottles"),
-        help="override the saved compatibility backend",
-    )
-    illidia_launch.add_argument("--bottle", help="override the saved CrossOver or Bottles bottle")
-    illidia_launch.add_argument("--library", type=Path, help="alternate library JSON path")
-    illidia_launch.add_argument("--compatibility-root", type=Path, help="per-game Wine/Proton data directory")
-    illidia_launch.add_argument(
-        "--arg", dest="arguments", action="append", default=[],
-        help="append one target argument; repeat to add more than one",
-    )
-    illidia_launch.add_argument("--gamemode", action="store_true", help="wrap the launch with GameMode")
-    illidia_launch.add_argument("--mangohud", action="store_true", help="show MangoHud telemetry")
-    illidia_launch.add_argument("--wined3d", action="store_true", help="use Proton's WineD3D fallback instead of DXVK/VKD3D")
-    illidia_launch.add_argument("--no-esync", action="store_true", help="disable Proton esync")
-    illidia_launch.add_argument("--no-fsync", action="store_true", help="disable Proton fsync")
-    illidia_launch.add_argument("--wait", action="store_true", help="wait for the game and return its exit code")
+    bench_profile = desktop_commands.add_parser("bench-profile", help="validate a board-specific hardware bench profile")
+    bench_profile.add_argument("file", type=Path)
 
-    shell = commands.add_parser(
-        "shell", help="inspect the Mora desktop shell and current host without changing the system"
-    )
-    shell_commands = shell.add_subparsers(dest="shell_command", required=True)
-    shell_commands.add_parser("status", help="show real host information and native desktop boundaries")
-    shell_commands.add_parser("apps", help="list the local Mora application catalogue")
-    shell_verify = shell_commands.add_parser("verify", help="check shell source wiring and Reaper runtime availability")
-    shell_verify.add_argument("--root", type=Path, help="DuckOS project root")
-    shell_verify.add_argument("--catalogue", type=Path, help="alternate Mora app catalogue JSON")
-
-    host = commands.add_parser("host", help="native host broker, sessions, safe terminal, drivers and Reaper bridge")
-    host_commands = host.add_subparsers(dest="host_command", required=True)
-    host_status = host_commands.add_parser("status", help="show native host and Reaper runtime availability")
-    host_status.add_argument("--socket", type=Path, help="query a running broker over its Unix socket")
-
-    host_sessions = host_commands.add_parser("sessions", help="list processes managed by the running host broker")
-    host_sessions.add_argument("--socket", type=Path, default=Path("/run/duckos/host.sock"))
-
-    host_start = host_commands.add_parser("session-start", help="start an allowlisted native application")
-    host_start.add_argument("application_id")
-    host_start.add_argument("--socket", type=Path, default=Path("/run/duckos/host.sock"))
-
-    host_stop = host_commands.add_parser("session-stop", help="stop a session owned by the caller")
-    host_stop.add_argument("session_id")
-    host_stop.add_argument("--socket", type=Path, default=Path("/run/duckos/host.sock"))
-
-    host_serve = host_commands.add_parser("serve", help="serve native host requests over a Unix socket")
-    host_serve.add_argument("--socket", type=Path, default=Path("/run/duckos/host.sock"))
-    host_serve.add_argument("--policy", type=Path, default=Path("/etc/duckos/host-policy.json"))
-    host_serve.add_argument("--http-host", choices=("127.0.0.1", "::1"))
-    host_serve.add_argument("--http-port", type=int, default=8765)
-    host_serve.add_argument("--token-file", type=Path)
-    host_serve.add_argument("--origin", action="append", default=[])
-    host_serve.add_argument("--socket-mode", type=lambda value: int(value, 8), default=0o660)
-    host_serve.add_argument("--socket-gid", type=int)
-
-    host_policy = host_commands.add_parser("policy-init", help="create an initial UID capability policy")
-    host_policy.add_argument("--path", type=Path, default=Path("host-policy.json"))
-    host_policy.add_argument("--uid", type=int, default=current_uid())
-    host_policy.add_argument("--grant", action="append", default=None, help="capability to grant; may be repeated (default: safe desktop grants)")
-
-    host_token = host_commands.add_parser("token-create", help="create a Mora bridge token; raw token is shown once")
-    host_token.add_argument("--path", type=Path, default=Path("bridge-tokens.json"))
-    host_token.add_argument("--uid", type=int, default=current_uid())
-
-    host_terminal = host_commands.add_parser("terminal", help="execute one fixed diagnostic command")
-    host_terminal.add_argument("command_id", choices=("system", "date", "uptime", "memory", "storage", "processes", "network", "home"))
-    host_terminal.add_argument("--socket", type=Path, help="run through a privileged host broker")
-    host_terminal.add_argument("--socket", type=Path, help="run through a privileged host broker")
-
-    host_driver = host_commands.add_parser("drivers", help="inspect safe Linux driver availability")
-    host_driver.add_argument("--load", nargs=2, metavar=("CATEGORY", "MODULE"))
-    host_driver.add_argument("--socket", type=Path, help="run through a privileged host broker")
-    host_driver.add_argument("--socket", type=Path, help="run through a privileged host broker")
-
-    host_reaper = host_commands.add_parser("reaper", help="inspect or evaluate an allowlisted Reaper contract")
-    host_reaper.add_argument("--contract", choices=(
-        "capability.permits", "desktop.command_policy",
-        "desktop.session_transition", "window.transition",
-    ))
-    host_reaper.add_argument("--arguments", type=Path, help="JSON object with contract arguments")
-    host_reaper.add_argument("--socket", type=Path, help="run through a native host broker")
-    host_reaper.add_argument("--socket", type=Path, help="run through a native host broker")
-
-
+    audit_verify = desktop_commands.add_parser("audit-verify", help="verify an audit/serial journal hash chain")
+    audit_verify.add_argument("file", type=Path)
     try:
         args = parser.parse_args(argv)
         if args.command == "build-release":
@@ -467,21 +391,48 @@ def main(argv: list[str] | None = None) -> int:
                 wine_prefix=args.wine_prefix,
                 arguments=args.arguments,
             )
-        elif args.command == "desktop" and args.desktop_command == "audit":
-            result = audit_desktop(item_limit=args.item_limit)
-        elif args.command == "desktop" and args.desktop_command == "startup" and args.startup_command == "list":
-            result = {
-                "schema": "duckos.startup-list.v1",
-                "scope": "current_user",
-                "entries": DesktopService().startup.list_entries(),
-                "machine_wide_entries_included": False,
-            }
-        elif args.command == "desktop" and args.desktop_command == "startup" and args.startup_command in {"disable", "restore"}:
-            enabled = args.startup_command == "restore"
-            result = DesktopService().startup.set_enabled(args.entry_id, enabled)
-        elif args.command == "desktop" and args.desktop_command == "gui":
-            from .desktop.native_ui import run_native_desktop
-            return run_native_desktop()
+        elif args.command == "desktop":
+            if args.desktop_command == "catalog":
+                result = load_system_catalog()
+            elif args.desktop_command == "slots":
+                registry = LauncherRegistry(args.state, app_ids=system_app_ids())
+                if args.slot_action == "list":
+                    result = {"schema": "duckos.launcher-slots.v1", "slots": registry.list_slots()}
+                elif args.slot_action == "assign":
+                    result = registry.assign(
+                        args.slot, args.app_id, pinned=not args.unpin, replace=args.replace
+                    )
+                elif args.slot_action == "unassign":
+                    result = {
+                        "slot": args.slot,
+                        "removed": registry.unassign(args.slot),
+                        "other_slots_shifted": False,
+                    }
+                else:
+                    app_id = registry.resolve(args.slot)
+                    result = {
+                        "slot": args.slot,
+                        "app_id": app_id,
+                        "launch_request": registry.prepare_launch_request(args.slot) if app_id else None,
+                    }
+            elif args.desktop_command == "package-verify":
+                result = PackageTrustStore(args.trust_store).verify(args.file)
+            elif args.desktop_command == "package-approve":
+                result = PackageTrustStore(args.trust_store).approve_unsigned(
+                    args.file, confirmed=args.confirm_unsigned
+                )
+            elif args.desktop_command == "image-state":
+                result = ABUpdateManager(args.state).status()
+            elif args.desktop_command == "bench-profile":
+                result = {
+                    "profile": load_bench_profile(args.file),
+                    "hardware_access_enabled": False,
+                    "native_adapter_required": True,
+                }
+            elif args.desktop_command == "audit-verify":
+                result = AuditLog(args.file).verify()
+            else:
+                raise ValueError("unsupported DuckOS desktop command")
         else:
             result = compatibility_status()
         _print_result(result)

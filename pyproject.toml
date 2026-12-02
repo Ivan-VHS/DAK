@@ -16,9 +16,4 @@ illidia = "duckos.illidia.cli:main"
 include = ["duckos*"]
 
 [tool.setuptools.package-data]
-duckos = [
-    "host/*.json",
-    "host/*.rpr",
-    "security/*.rpr",
-    "ui/*.rpr",
-]
+"duckos.desktop" = ["system-applications.v1.json"]

@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v7-duck-palette";
+const CACHE = "mora-shell-v6-system-apps";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const ASSETS = [
   "./compatibility.js",
   "./compatibility.css",
   "./apps.json",
+  "./commons-catalog.js",
   "./system-policy.json",
   "./theme.json",
   "./manifest.webmanifest",

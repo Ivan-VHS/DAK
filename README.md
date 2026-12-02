@@ -16,7 +16,7 @@ Mora uses the single DuckOS black/white/yellow visual profile: near-black surfac
 
 **Start here:** [Mora desktop shell](mora/index.html).
 
-Mora uses the single DuckOS black/white/yellow visual profile: near-black surfaces, white content and a shared duck-yellow accent, with restrained vertical folds around a deep radial centre. Amber, Dark and Light are not separate modes. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies the canonical semantic tokens; the shell adds an installable web manifest, persistent single-palette preferences and a scoped offline cache. It brings 20 application identities and the existing eight system tools, including the Mora Commons catalogue, into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
+Mora Amber is the default visual profile: walnut surfaces, amber-sand highlights, muted olive glass and a controlled vertical fold rhythm around a deep radial centre. Dark and Light remain available alternatives. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies shared semantic tokens; the shell adds an installable web manifest, persistent Amber/Dark/Light theme and a scoped offline cache. It brings 20 application identities and the existing eight system tools, including Mora Commons and the fifteen-entry System Apps catalogue, into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
 
 The system tools are:
 
@@ -84,8 +84,11 @@ node --check mora/shell.js
 
 The existing Python validation remains available:
 
-```powershell
-py -m http.server 8000
+```sh
+python -m pip install jsonschema
+python -m unittest discover -s tests -v
+python tools/validate_app_catalog.py
+python tools/validate_system_apps.py
 ```
 
 Open `http://localhost:8000/mora/`. Select an EXE or ZIP game package in Bridge, import it, select its runtime and approve the launch. The pairing token stays only in the current Mora window's memory.
@@ -154,6 +157,21 @@ duckos desktop startup list
 
 It does not claim to be the native compositor or manage machine-wide services. See [Duck Desktop optimization](docs/DESKTOP_OPTIMIZATION.md) for commands, safety boundaries and implementation status.
 
+## Fifteen system utilities and hardware bench contracts
+
+The additional system utility catalogue is kept separate from the twenty first-party Mora application identities: [catalogue](catalogs/system-applications.v1.json), [JSON Schema](schemas/system-applications.v1.schema.json) and [runtime guide](docs/DESKTOP_RUNTIME.md). Mora exposes a System Apps entry with all fifteen identities. The host-side `duckos.desktop` package provides numbered launcher slots, exact-hash unsigned approvals, A/B image state transitions, board-profile interlocks and hash-chained audit/serial records.
+
+Useful commands:
+
+```sh
+duckos desktop catalog
+duckos desktop slots --state ~/.local/state/duckos/launcher.json list
+duckos desktop package-verify ./candidate.pkg --trust-store ~/.local/state/duckos/trust.json
+duckos desktop bench-profile ./bench/board-rev-a.json
+```
+
+The launcher currently creates structured requests rather than processes. Image activation and bench operation require explicit native adapters; the repository does not yet provide physical power switching, PCIe/NPU register access, probe sampling or UART device drivers.
+
 ## Windows application compatibility
 
 DuckOS includes a read-only PE32/PE32+ inspection engine, isolated prefix scaffolding and structured runtime planning. **Illidia** adds a real local game library and can launch native matching-architecture ELF games or start installed Wine/Proton/CrossOver/Bottles runtimes for Windows games. It is not a Wine replacement: native NT/Win32 process execution, graphics/audio translation inside DuckOS and kernel-enforced sandboxing remain future work. See [Windows compatibility](docs/WINDOWS_COMPATIBILITY.md), [DuckBridge](docs/DUCKBRIDGE.md) and [Illidia](docs/ILLIDIA.md) for supported workflows and boundaries.
@@ -170,7 +188,8 @@ The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DE
 - [Illidia game library and launcher](docs/ILLIDIA.md)
 - [Mora Boost and OPlague gaming integration](docs/GAMING_PERFORMANCE_INTEGRATION.md)
 - [Mora machine-readable system policy](mora/system-policy.json)
-- [Illidia universal game library and launcher](docs/ILLIDIA_GAME_LAUNCHER.md)
+- [Fifteen system utilities and bench runtime](docs/DESKTOP_RUNTIME.md)
+- [System utility catalogue](catalogs/system-applications.v1.json)
 
 Implementation maturity, supported platforms and subsystem behavior must be stated from the current source, build configuration and tests.
 

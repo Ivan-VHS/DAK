@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.4.0",
   "shell": {
     "id": "ivan-vhs.duckos.mora",
     "name": "Mora",
@@ -196,11 +196,19 @@
       "maturity": "external_native_workbench"
     },
     {
+      "id": "system-apps",
+      "name": "System Apps",
+      "category": "system",
+      "panel": "mora/app.js#system-apps",
+      "maturity": "partial_catalogue_and_host_contracts",
+      "catalogue": "../catalogs/system-applications.v1.json"
+    },
+    {
       "id": "mora-commons",
       "name": "Mora Commons",
-      "category": "application_catalogue",
+      "category": "catalogue",
       "panel": "mora/app.js#mora-commons",
-      "maturity": "implemented_local_catalog"
+      "maturity": "catalog_implemented_products_specified"
     }
   ],
   "widgets": [
@@ -282,9 +290,14 @@
       "scope": "Mora first-run preferences only; no OS installer or boot configuration."
     },
     {
-      "id": "desktop-optimizer",
-      "maturity": "partial_native_userland",
-      "scope": "read-only local desktop/process audit, reversible current-user startup controls, confirmed move-to-Inbox operation and native Tk maintenance window; no compositor or kernel enforcement"
+      "id": "desktop-runtime-contracts",
+      "maturity": "partial",
+      "scope": "host-side catalogue, numbered launcher, SHA-256 trust store and A/B state machine; no native process dispatcher or image writer"
+    },
+    {
+      "id": "bench-controller",
+      "maturity": "partial",
+      "scope": "board-profile validation and fail-closed controller contract; no connected board-specific adapter"
     }
   ]
 }

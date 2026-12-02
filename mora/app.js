@@ -10,43 +10,63 @@ import {
   savePreferences,
   validateRecoverySnapshot
 } from "./core.js";
-import { buildCompatibilityCommand, compatibilityPanelMarkup } from "./compatibility.js";
+import {
+  MORA_COMMONS_APPS,
+  MORA_COMMONS_CATEGORIES,
+  filterCommonsApps
+} from "./commons-catalog.js";
 
-const DUCK_ACCENT = "#FFD400";
-
-const DUCK_ACCENT = "#FFD400";
-
-const DUCK_ACCENT = "#FFD400";
+const systemApps = [
+  { id: "sys-settings", name: "Настройки", subtitle: "Параметры и разрешения", glyph: "⚙", color: "#D58B3D", role: "Темы, разрешения, профили изоляции, параметры питания и состояние A/B-образов.", apis: "os.settings.v1 · os.permissions.v1 · os.images.v1 · os.bench.v1" },
+  { id: "pkg-center", name: "Магазин приложений", subtitle: "Пакеты и доверие", glyph: "▣", color: "#C19A6A", role: "Каталоги пакетов, манифесты, SHA-256, статус подписи и подтверждение точного хеша неподписанной сборки.", apis: "os.packages.v1 · os.trust.v1 · os.launcher.v1" },
+  { id: "web-browser", name: "Веб-браузер", subtitle: "Документация и сеть", glyph: "◎", color: "#8FA8B8", role: "Документация и диагностические веб-панели в отдельном сетевом профиле.", apis: "os.network.v1 · os.sandbox.v1 · os.storage.v1" },
+  { id: "mail-client", name: "Почта", subtitle: "Отчёты и сообщения", glyph: "✉", color: "#A78A8A", role: "Почта и отправка отчётов испытаний только с выбранными пользователем вложениями.", apis: "os.secrets.v1 · os.notifications.v1 · os.storage.v1" },
+  { id: "contacts-dir", name: "Контакты", subtitle: "Команда и владельцы", glyph: "♧", color: "#82916F", role: "Справочник команды, инженеров, владельцев модулей и ответственных сборок.", apis: "os.identity.v1 · os.storage.v1" },
+  { id: "file-manager", name: "Файловый менеджер", subtitle: "Файлы и образы", glyph: "▤", color: "#C7A77D", role: "Файлы, staging-пакеты, образы, слоты A/B, дампы и диагностические журналы.", apis: "os.storage.v1 · os.packages.v1 · os.images.v1" },
+  { id: "quick-notes", name: "Заметки", subtitle: "Гипотезы и заметки", glyph: "✎", color: "#A68EAC", role: "Заметки с привязкой к номерным слотам лаунчера и сессиям аппаратных испытаний.", apis: "os.storage.v1 · os.launcher.v1 · os.audit.v1" },
+  { id: "todo-tasks", name: "Задачи", subtitle: "Инженерная очередь", glyph: "☷", color: "#9AA98B", role: "Очередь тестов, чек-листы, зависимости задач и связь с прогонами стенда.", apis: "os.scheduler.v1 · os.bench.v1 · os.notifications.v1" },
+  { id: "os-calendar", name: "Календарь", subtitle: "Релизы и обслуживание", glyph: "▦", color: "#D1A36E", role: "Календарь релизов, окон обслуживания, длительных тестов и контрольных точек.", apis: "os.scheduler.v1 · os.notifications.v1 · os.storage.v1" },
+  { id: "clocks-timers", name: "Часы и таймеры", subtitle: "Время и охлаждение", glyph: "◷", color: "#8BA39B", role: "Системное время, секундомер и таймеры прогрева, охлаждения и телеметрии.", apis: "os.clock.v1 · os.notifications.v1 · os.telemetry.v1" },
+  { id: "os-calc", name: "Калькулятор", subtitle: "Инженерные расчёты", glyph: "±", color: "#D6B58C", role: "Расчёты V/A/W, бюджетов, единиц измерения, таймингов и систем счисления.", apis: "os.units.v1 · os.storage.v1 · os.telemetry.v1" },
+  { id: "text-doc-view", name: "Текст и документы", subtitle: "Конфиги и манифесты", glyph: "¶", color: "#A7A4BD", role: "Редактирование и просмотр JSON, манифестов, скриптов, спецификаций и логов.", apis: "os.storage.v1 · os.packages.v1 · os.audit.v1" },
+  { id: "media-gallery", name: "Галерея", subtitle: "Снимки и осциллограммы", glyph: "▧", color: "#B68C79", role: "Скриншоты, фотографии стенда, схемы, осциллограммы и артефакты тестов.", apis: "os.storage.v1 · os.devices.v1 · os.bench.v1" },
+  { id: "av-player", name: "Аудио и видео", subtitle: "Мультимедиа и сигналы", glyph: "▷", color: "#8E9EB3", role: "Воспроизведение контрольных файлов, сигналов, записей экрана и видеоотчётов.", apis: "os.media.v1 · os.audio.v1 · os.devices.v1" },
+  { id: "term-sysmon", name: "Терминал и монитор", subtitle: "Процессы и телеметрия", glyph: ">_", color: "#9BA98D", role: "Процессы, CPU/NPU, PCIe/USB-инвентаризация, TTY0 и серийные журналы стенда.", apis: "os.processes.v1 · os.telemetry.v1 · os.devices.v1 · os.bench.v1" }
+];
 
 const appDefinitions = {
-  cockos: { name: "Cockos", subtitle: "Звук и запись", color: DUCK_ACCENT, glyph: "∿" },
-  kavun: { name: "Kavun", subtitle: "Фотографии", color: DUCK_ACCENT, glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DUCK_ACCENT, glyph: "₴" },
-  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DUCK_ACCENT, glyph: "ϟ" },
-  po: { name: "Po", subtitle: "Компас", color: DUCK_ACCENT, glyph: "⌖" },
-  illidia: { name: "Illidia", subtitle: "Игры", color: DUCK_ACCENT, glyph: "⌘" },
-  unify: { name: "Unify", subtitle: "Устройства", color: DUCK_ACCENT, glyph: "∞" },
-  sestem: { name: "Sestem", subtitle: "Статус системы", color: DUCK_ACCENT, glyph: "♟" },
-  setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DUCK_ACCENT, glyph: "✳" },
-  orriganize: { name: "Orriganize", subtitle: "Задачи и проекты", color: DUCK_ACCENT, glyph: "▦" },
-  abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DUCK_ACCENT, glyph: "▤" },
-  olaab: { name: "Olaab", subtitle: "Медиатека", color: DUCK_ACCENT, glyph: "◈" },
-  "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DUCK_ACCENT, glyph: "♫" },
-  "seu-beu": { name: "Seu-Beu", subtitle: "Проверка обмена", color: DUCK_ACCENT, glyph: "◇" },
-  "love-il": { name: "Love-IL", subtitle: "Личный дневник", color: DUCK_ACCENT, glyph: "♡" },
-  poi: { name: "Poi", subtitle: "Быстрые заметки", color: DUCK_ACCENT, glyph: "⌖" },
-  "poi-2": { name: "Poi-2", subtitle: "База знаний", color: DUCK_ACCENT, glyph: "▧" },
-  "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DUCK_ACCENT, glyph: "➤" },
-  gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DUCK_ACCENT, glyph: "▣" },
-  exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DUCK_ACCENT, glyph: "E" },
-  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: DUCK_ACCENT, glyph: "✦" },
-  security: { name: "Sentinel", subtitle: "Права и доверие", color: DUCK_ACCENT, glyph: "◇" },
-  updates: { name: "Restore", subtitle: "Обновления и откат", color: DUCK_ACCENT, glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DUCK_ACCENT, glyph: "⇄" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: DUCK_ACCENT, glyph: "⌘" },
-  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DUCK_ACCENT, glyph: "⌁" },
-  "mora-boost": { name: "Mora Boost", subtitle: "Игровая производительность", color: DUCK_ACCENT, glyph: "⚡" },
-  "mora-commons": { name: "Mora Commons", subtitle: "Единый центр приложений", color: DUCK_ACCENT, glyph: "✣" }
+  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#BDA27D", glyph: "∿" },
+  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#AF806B", glyph: "◒" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#D58B3D", glyph: "₴" },
+  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#A78A8A", glyph: "ϟ" },
+  po: { name: "Po", subtitle: "Компас", color: "#AAA18A", glyph: "⌖" },
+  illidia: { name: "Illidia", subtitle: "Игры", color: "#82916F", glyph: "⌘" },
+  unify: { name: "Unify", subtitle: "Устройства", color: "#7C9387", glyph: "∞" },
+  sestem: { name: "Sestem", subtitle: "Статус системы", color: "#D2AA65", glyph: "♟" },
+  setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: "#B9C6A5", glyph: "✳" },
+  orriganize: { name: "Orriganize", subtitle: "Задачи и проекты", color: "#C5A4A0", glyph: "▦" },
+  abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: "#C5B58C", glyph: "▤" },
+  olaab: { name: "Olaab", subtitle: "Медиатека", color: "#9EB7B2", glyph: "◈" },
+  "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: "#D4A26F", glyph: "♫" },
+  "seu-beu": { name: "Seu-Beu", subtitle: "Проверка обмена", color: "#A6B6A0", glyph: "◇" },
+  "love-il": { name: "Love-IL", subtitle: "Личный дневник", color: "#C49BAE", glyph: "♡" },
+  poi: { name: "Poi", subtitle: "Быстрые заметки", color: "#B7B2D2", glyph: "⌖" },
+  "poi-2": { name: "Poi-2", subtitle: "База знаний", color: "#A5B5C8", glyph: "▧" },
+  "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: "#A9B6A0", glyph: "➤" },
+  gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: "#BBA77D", glyph: "▣" },
+  exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: "#A7AAB7", glyph: "E" },
+  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#C19A6A", glyph: "✦" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#829078", glyph: "◇" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#A97866", glyph: "↶" },
+  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: "#948F7D", glyph: "⇄" },
+  workspace: { name: "Control", subtitle: "Среда и питание", color: "#A08B98", glyph: "⌘" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#8A8A76", glyph: "⌁" },
+  "mora-boost": { name: "Mora Boost", subtitle: "Игровая производительность", color: "#A6A17D", glyph: "⚡" },
+  "mora-commons": { name: "Mora Commons", subtitle: "Каталог приложений", color: "#C19A6A", glyph: "▦" },
+  "system-apps": { name: "System Apps", subtitle: "15 системных приложений", color: "#D58B3D", glyph: "▦" },
+  ...Object.fromEntries(systemApps.map((item) => [item.id, {
+    name: item.name, subtitle: item.subtitle, color: item.color, glyph: item.glyph
+  }]))
 };
 const paletteDefinitions = [
   {
@@ -121,6 +141,84 @@ const nativeApps = {
 };
 const nativeAvailability = new Map();
 let nativeBridgeOnline = false;
+
+
+const COMMONS_FAVORITES_KEY = "duckos.mora.commons.favorites.v1";
+
+function readCommonsFavorites() {
+  try {
+    const raw = localStorage.getItem(COMMONS_FAVORITES_KEY);
+    const saved = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(saved)) return new Set();
+    const knownIds = new Set(MORA_COMMONS_APPS.map((item) => item.id));
+    return new Set(saved.filter((id) => knownIds.has(id)));
+  } catch {
+    return new Set();
+  }
+}
+
+function escapeCommonsText(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function renderCommonsResults(owner) {
+  if (!owner) return;
+  const results = owner.querySelector("[data-commons-results]");
+  const search = owner.querySelector("[data-commons-search]");
+  const status = owner.querySelector("[data-commons-status]");
+  if (!results || !search) return;
+
+  const activeFilter = owner.querySelector("[data-commons-category].active");
+  const category = activeFilter ? activeFilter.dataset.commonsCategory : "all";
+  const matches = filterCommonsApps(search.value, category);
+  const favorites = readCommonsFavorites();
+
+  results.innerHTML = matches.map((item) => {
+    const favorite = favorites.has(item.id);
+    const capabilities = item.capabilities.map((capability) =>
+      "<li>" + escapeCommonsText(capability) + "</li>"
+    ).join("");
+    return '<article class="commons-card">' +
+      '<div class="commons-card-top"><span class="commons-glyph">' + escapeCommonsText(item.glyph) + '</span>' +
+      '<button type="button" class="commons-favorite" data-commons-favorite="' + escapeCommonsText(item.id) +
+      '" aria-label="' + (favorite ? "Убрать из избранного" : "Добавить в избранное") +
+      '" aria-pressed="' + String(favorite) + '">' + (favorite ? "★" : "☆") + '</button></div>' +
+      '<p class="commons-category-label">' + escapeCommonsText(MORA_COMMONS_CATEGORIES.find((categoryItem) => categoryItem.id === item.category)?.title || item.category) + '</p>' +
+      '<h3>' + escapeCommonsText(item.name) + '</h3>' +
+      '<p class="commons-subtitle">' + escapeCommonsText(item.subtitle) + '</p>' +
+      '<p class="commons-description">' + escapeCommonsText(item.description) + '</p>' +
+      '<details><summary>Возможности</summary><ul>' + capabilities + '</ul></details>' +
+      '</article>';
+  }).join("");
+
+  if (status) {
+    status.textContent = matches.length
+      ? "Найдено: " + matches.length + " из " + MORA_COMMONS_APPS.length
+      : "По этому запросу ничего не найдено.";
+  }
+}
+
+function commonsPanelMarkup() {
+  const filters = [{ id: "all", title: "Все" }, ...MORA_COMMONS_CATEGORIES];
+  return '<p class="window-kicker">MORA COMMONS · КАТАЛОГ ПРИЛОЖЕНИЙ</p>' +
+    '<h2 class="window-heading">Mora Commons</h2>' +
+    '<p class="window-copy">Единый каталог из пятнадцати прикладных инструментов. Ищите по названию, назначению и возможностям; избранное хранится локально в профиле браузера.</p>' +
+    '<label class="commons-search-label" for="commons-search">Поиск по каталогу</label>' +
+    '<input id="commons-search" class="commons-search" type="search" data-commons-search placeholder="Например, затяжки, тренировка, маршрут…" autocomplete="off">' +
+    '<div class="commons-filters" data-commons-filters role="group" aria-label="Категории каталога">' +
+      filters.map((item, index) =>
+        '<button type="button" class="commons-filter' + (index === 0 ? " active" : "") +
+        '" data-commons-category="' + escapeCommonsText(item.id) +
+        '" aria-pressed="' + String(index === 0) + '">' + escapeCommonsText(item.title) + '</button>'
+      ).join("") +
+    '</div>' +
+    '<p class="commons-status" data-commons-status aria-live="polite">Загружаю каталог…</p>' +
+    '<div class="commons-grid" data-commons-results></div>' +
+    '<p class="window-copy">Каталог и спецификации доступны офлайн. Доступность отдельного нативного пакета зависит от его реализации и сборки DuckOS.</p>';
+}
+
 
 const windowLayer = document.getElementById("window-layer");
 const activeAppLabel = document.getElementById("active-app");
@@ -753,14 +851,19 @@ function initializeCommonsPanel(appWindow) {
 function panelMarkup(appId) {
   if (webAppIds.has(appId)) return embeddedWebPanel(appId);
   switch (appId) {
-    case "native-reaper":
-      return nativePanelMarkup("reaper");
-    case "native-oplague":
-      return nativePanelMarkup("oplague");
-    case "native-ventusample":
-      return nativePanelMarkup("ventusample");
-    case "native-pytyliki":
-      return nativePanelMarkup("pytyliki");
+    case "mora-commons":
+      return commonsPanelMarkup();
+    case "system-apps":
+      return '<p class="window-kicker">DUCKOS SYSTEM UTILITIES · CATALOGUE V1</p>' +
+        '<h2 class="window-heading">Системные приложения</h2>' +
+        '<p class="window-copy">Пятнадцать отдельных инструментов вокруг общей инфраструктуры DuckOS. Выберите приложение, чтобы открыть его назначение и системные интерфейсы.</p>' +
+        '<div class="system-utility-grid">' + systemApps.map((app, index) =>
+          '<button class="system-utility-card" data-app="' + app.id + '">' +
+          '<span class="system-utility-number">' + String(index + 1).padStart(2, "0") + '</span>' +
+          '<span class="system-utility-glyph" style="--utility-accent:' + app.color + '">' + app.glyph + '</span>' +
+          '<strong>' + app.name + '</strong><small>' + app.subtitle + '</small></button>'
+        ).join("") + '</div>' +
+        '<div class="system-notice warning"><span class="notice-dot"></span><span>Каталог и host-side контракты подключены. Нативные GUI-пакеты и привилегированные системные службы ещё требуют реализации.</span></div>';
     case "cockos":
       return '<p class="window-kicker">АУДИОЦЕНТР · ДЕМО</p>' +
         '<h2 class="window-heading">Звук под контролем</h2>' +
@@ -900,10 +1003,16 @@ function panelMarkup(appId) {
         '<label class="file-picker">Выбрать файл для проверки<input type="file" data-provenance-file></label>' +
         '<div class="inspection-report" data-provenance-report>Файл ещё не выбран.</div>' +
         '<div class="system-notice warning"><span class="notice-dot"></span><span>Проверка подписей и C2PA provenance manifest пока не реализована. Не считайте хеш криптографическим подтверждением происхождения.</span></div>';
-    case "mora-commons":
-      return commonsPanelMarkup();
-    default:
-      return renderPersonalApp(appId);
+    default: {
+      const utility = systemApps.find((item) => item.id === appId);
+      if (!utility) return '<h2 class="window-heading">Приложение не найдено</h2>';
+      return '<p class="window-kicker">DUCKOS SYSTEM UTILITY · ' + String(systemApps.indexOf(utility) + 1).padStart(2, "0") + ' / 15</p>' +
+        '<h2 class="window-heading">' + utility.name + '</h2>' +
+        '<p class="window-copy">' + utility.role + '</p>' +
+        '<div class="setting-block"><strong>Системные API</strong><span>' + utility.apis + '</span></div>' +
+        '<div class="system-notice warning"><span class="notice-dot"></span><span>Это зарегистрированная точка приложения и контракт интеграции. Нативная реализация и выдача полномочий ядром пока не подключены.</span></div>' +
+        '<button class="subtle-button" data-app="system-apps">← Ко всем системным приложениям</button>';
+    }
   }
 }
 
@@ -989,7 +1098,7 @@ function openApp(appId) {
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
-  if (appId === "mora-commons") initializeCommonsPanel(appWindow);
+  if (appId === "mora-commons") renderCommonsResults(appWindow);
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
@@ -1054,6 +1163,121 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
+  const commonsFavorite = event.target.closest("[data-commons-favorite]");
+  if (commonsFavorite) {
+    const owner = commonsFavorite.closest(".app-window");
+    const favorites = readCommonsFavorites();
+    const appId = commonsFavorite.dataset.commonsFavorite;
+    if (!MORA_COMMONS_APPS.some((item) => item.id === appId)) return;
+    if (favorites.has(appId)) favorites.delete(appId);
+    else favorites.add(appId);
+    try {
+      localStorage.setItem(COMMONS_FAVORITES_KEY, JSON.stringify([...favorites]));
+      renderCommonsResults(owner);
+      showToast(favorites.has(appId) ? "Добавлено в избранное" : "Удалено из избранного");
+    } catch {
+      const status = owner && owner.querySelector("[data-commons-status]");
+      if (status) status.textContent = "Не удалось сохранить избранное в профиле браузера.";
+    }
+    return;
+  }
+
+  const commonsCategory = event.target.closest("[data-commons-category]");
+  if (commonsCategory) {
+    const owner = commonsCategory.closest(".app-window");
+    owner.querySelectorAll("[data-commons-category]").forEach((button) => {
+      const active = button === commonsCategory;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    renderCommonsResults(owner);
+    return;
+  }
+  const themeToggle = event.target.closest('[data-action="toggle-theme"]');
+  if (themeToggle) {
+    const nextTheme = { amber: "dark", dark: "light", light: "amber" };
+    preferences.appearance.theme = nextTheme[preferences.appearance.theme] || "amber";
+    persistPreferences();
+    const themeNames = { amber: "Mora Amber", dark: "Тёмная тема", light: "Светлая тема" };
+    showToast("Тема: " + themeNames[preferences.appearance.theme]);
+    return;
+  }
+
+  const setupTheme = event.target.closest("[data-setup-theme]");
+  if (setupTheme) {
+    const theme = setupTheme.dataset.setupTheme;
+    if (!["amber", "dark", "light"].includes(theme)) return;
+    preferences.appearance.theme = theme;
+    persistPreferences();
+    applyPreferences();
+    const owner = setupTheme.closest(".app-window");
+    if (owner) owner.querySelectorAll("[data-setup-theme]").forEach((button) => {
+      const active = button.dataset.setupTheme === theme;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    showToast("Тема Mora обновлена");
+    return;
+  }
+
+  const setupComplete = event.target.closest('[data-action="setup-complete"]');
+  if (setupComplete) {
+    const status = setupComplete.closest(".app-window").querySelector("[data-setup-status]");
+    try {
+      localStorage.setItem("duckos.mora.setupup.v1", new Date().toISOString());
+      if (status) status.textContent = "Настройка Mora завершена и сохранена в профиле браузера.";
+      showToast("Первичная настройка Mora завершена");
+    } catch {
+      if (status) status.textContent = "Не удалось сохранить состояние настройки.";
+    }
+    return;
+  }
+
+  const extensionRemove = event.target.closest("[data-extension-remove]");
+  if (extensionRemove) {
+    const appId = extensionRemove.dataset.extensionApp;
+    const index = Number(extensionRemove.dataset.extensionRemove);
+    const entries = loadExtensionEntries(appId);
+    if (!EXTENSION_APP_IDS.has(appId) || !Number.isInteger(index) || index < 0 || index >= entries.length) return;
+    entries.splice(index, 1);
+    const owner = extensionRemove.closest(".app-window");
+    if (!saveExtensionEntries(appId, entries)) {
+      const status = owner && owner.querySelector("[data-extension-status]");
+      if (status) status.textContent = "Не удалось обновить локальный список.";
+      return;
+    }
+    if (owner) {
+      renderExtensionEntries(owner);
+      const status = owner.querySelector("[data-extension-status]");
+      if (status) status.textContent = "Запись удалена из локального списка.";
+    }
+    return;
+  }
+
+  const beatSave = event.target.closest('[data-action="save-beat-profile"]');
+  if (beatSave) {
+    const owner = beatSave.closest(".app-window");
+    const bpm = Number(owner.querySelector('[data-beat-range="bpm"]').value);
+    const swing = Number(owner.querySelector('[data-beat-range="swing"]').value);
+    try {
+      localStorage.setItem("duckos.mora.concrete-thump.v1", JSON.stringify({ bpm, swing, savedAt: new Date().toISOString() }));
+      owner.querySelector("[data-beat-status]").textContent = "Профиль " + bpm + " BPM / " + swing + "% сохранён локально.";
+      showToast("Ритмический профиль сохранён");
+    } catch {
+      owner.querySelector("[data-beat-status]").textContent = "Не удалось сохранить профиль браузера.";
+    }
+    return;
+  }
+
+  const shareReview = event.target.closest('[data-action="review-share"]');
+  if (shareReview) {
+    const owner = shareReview.closest(".app-window");
+    const total = owner.querySelectorAll("[data-share-check]").length;
+    const checked = owner.querySelectorAll("[data-share-check]:checked").length;
+    owner.querySelector("[data-share-status]").textContent =
+      checked + " из " + total + " пунктов отмечено. Проверьте получателя и содержимое передачи самостоятельно.";
+    return;
+  }
 
   const opener = event.target.closest("[data-app]");
   if (opener) {
@@ -1174,6 +1398,11 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("input", (event) => {
+  const commonsSearch = event.target.closest("[data-commons-search]");
+  if (commonsSearch) {
+    renderCommonsResults(commonsSearch.closest(".app-window"));
+    return;
+  }
   const beatRange = event.target.closest("[data-beat-range]");
   if (beatRange) {
     const output = beatRange.closest(".extension-range-row").querySelector('[data-beat-value="' + beatRange.dataset.beatRange + '"]');
