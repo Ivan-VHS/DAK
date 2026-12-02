@@ -1,11 +1,11 @@
-const CACHE = "mora-shell-v5-commons";
+const CACHE = "mora-shell-v5-personal";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./runtime-manager.css",
   "./app.js",
-  "./commons-catalog.js",
+  "./personal-suite.js",
   "./core.js",
   "./compatibility.js",
   "./compatibility.css",

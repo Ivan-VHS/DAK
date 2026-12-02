@@ -166,8 +166,7 @@ test("Mora design system exposes five accessible selectable palettes", () => {
   assert.ok(css.includes(".dock-wrap::before"));
   assert.ok(css.includes("#526347"));
   assert.ok(js.includes('const nextTheme = { amber: "dark", dark: "light", light: "amber" }'));
-  assert.ok(serviceWorker.includes("mora-shell-v5-commons"));
-  assert.ok(serviceWorker.includes("./commons-catalog.js"));
+  assert.ok(serviceWorker.includes("mora-shell-v5-personal"));
   assert.ok(serviceWorker.includes("./core.js"));
   assert.ok(serviceWorker.includes("self.location.origin"));
 });

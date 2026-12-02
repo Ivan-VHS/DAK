@@ -1,4 +1,4 @@
-import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
+import { personalAppDefinitions, renderPersonalApp, installPersonalSuite } from "./personal-suite.js";
 
 import {
   RECOVERY_KEY,
@@ -30,7 +30,7 @@ const appDefinitions = {
   workspace: { name: "Control", subtitle: "Среда и питание", color: "#A08B98", glyph: "⌘" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#8A8A76", glyph: "⌁" },
   "mora-boost": { name: "Mora Boost", subtitle: "Игровая производительность", color: "#A6A17D", glyph: "⚡" },
-  "mora-commons": { name: "Mora Commons", subtitle: "Единый центр приложений", color: "#D58B3D", glyph: "✣" }
+  ...personalAppDefinitions
 };
 const paletteDefinitions = [
   {
@@ -738,7 +738,7 @@ function panelMarkup(appId) {
     case "mora-commons":
       return commonsPanelMarkup();
     default:
-      return '<h2 class="window-heading">Приложение не найдено</h2>';
+      return renderPersonalApp(appId);
   }
 }
 
@@ -1188,6 +1188,12 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     openApp("mora-ai");
   }
+});
+
+installPersonalSuite();
+window.addEventListener("mora:open-app", (event) => {
+  const appId = event.detail && event.detail.appId;
+  if (appId && appDefinitions[appId]) openApp(appId);
 });
 
 applyPreferences();

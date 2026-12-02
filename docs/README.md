@@ -38,6 +38,10 @@ The ownership catalogue is an architecture/adoption contract. It does not assert
 
 [Katyuhen](KATYUHEN_ECOSYSTEM.md) is the shared directory and federation contract for DuckOS/Mora, Reaper, OPlague, Pytyliki and VentuSample. The canonical project graph is [ecosystem/katyuhen.v1.json](../ecosystem/katyuhen.v1.json); Mora exposes it through the Katyuhen system panel.
 
+## Personal application suite
+
+[Mora Personal Suite](PERSONAL_SUITE.md) describes fifteen local-first apps, their shared profile, privacy boundaries, cross-app actions and current browser-shell maturity. The machine-readable inventory is [personal-suite.v1.json](../catalogs/personal-suite.v1.json), with [JSON Schema](../schemas/personal-suite.v1.schema.json).
+
 ## Normative standard
 
 ## Normative standards and validation
