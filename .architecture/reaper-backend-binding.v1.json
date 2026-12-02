@@ -1,0 +1,62 @@
+{
+  "schema": "reaper.backend-binding/v1",
+  "version": 1,
+  "project": {
+    "id": "dak",
+    "repository": "Ivan-VHS/DAK",
+    "role": "os_runtime",
+    "domain": "duckos-services"
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "contract": "reaper.backend-federation/v1",
+    "contract_version": 1,
+    "abi": "Reaper language contract v1; DABI64 and DuckOS local IPC where explicitly bound",
+    "ownership": "Reaper owns user-facing typed service contracts and semantic admission; DAK owns OS service lifecycle, local IPC, VFS and journal policy; Pytyliki owns delegated native/privileged mechanisms."
+  },
+  "binding": {
+    "id": "RPR-FED-003",
+    "adapter": "dak.os-services",
+    "transports": [
+      "local_IPC",
+      "DABI64",
+      "versioned_file"
+    ],
+    "capabilities": [
+      "service_supervision",
+      "bounded_IPC",
+      "storage_journal",
+      "VFS_contracts",
+      "capability_gated_services"
+    ]
+  },
+  "execution_policy": {
+    "network_mode": "disabled",
+    "privilege": "os-policy-gated",
+    "resource_limits": {
+      "bounded_payloads": true,
+      "bounded_queues": true,
+      "bounded_execution": true
+    },
+    "restrictions": [
+      "Kernel, user-space service and storage layers remain separate.",
+      "IPC validates sender, target, payload size, priority, flags, queue capacity and aggregate mailbox memory before admission.",
+      "Service restart count and delay are finite; clean stop is distinct from crash failure.",
+      "Storage adapters own actual durability, flush ordering and media recovery; a Reaper policy fixture is not proof of durable writes.",
+      "Privileged device, MMIO, DMA and IRQ operations require OS-issued capabilities and a verified Pytyliki/platform adapter."
+    ]
+  },
+  "maturity": {
+    "binding": "specified",
+    "runtime_integration": "existing-tested-path",
+    "implementation_claim": "This manifest describes an integration boundary; it does not claim every listed capability is complete."
+  },
+  "evidence": [
+    "duckos/services/ipc_contract.rpr",
+    "duckos/services/supervisor.rpr",
+    "duckos/storage/journal.rpr",
+    "duckos/storage/vfs.rpr",
+    "duckos/kernel/ipc.rpr",
+    ".github/workflows/reaper-contracts.yml"
+  ]
+}
