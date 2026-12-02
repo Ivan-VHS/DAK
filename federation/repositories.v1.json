@@ -12,15 +12,15 @@
       "url": "https://github.com/Ivan-VHS/Pytyliki.git",
       "path": "projects/pytyliki",
       "default_branch": "main",
-      "pinned_commit": "b871c8eb6508e33ac278691e8f16b4066b5ca1dd",
+      "pinned_commit": "455e1c9d397b6dd308a9ce68aa194e686fa4fa1a",
       "license": "MIT",
       "license_file": "LICENSE",
       "domain": "processor-systems",
       "responsibility": "Processor and host inventory, bounded benchmarks, profiling evidence, static analysis and C11 systems utilities.",
       "integration_mode": [
-        "versioned C ABI",
-        "JSON evidence reports",
-        "user-space inspection adapter"
+        "versioned C ABI v1 for explicit native consumers",
+        "JSON evidence reports and processor profiles",
+        "read-only user-space inspection and bounded benchmark tools"
       ],
       "runtime_boundary": "user-space",
       "build_system": "CMake / C11",
@@ -36,26 +36,24 @@
       "url": "https://github.com/Ivan-VHS/Reaper.git",
       "path": "projects/reaper",
       "default_branch": "main",
-      "pinned_commit": "95605b454ecef6c01da6ef24dd8671b45798306a",
+      "pinned_commit": "dd652a77c905eca518873cd28f94550b22de9f11",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "language-and-toolchain",
       "responsibility": "Reaper language, reference runtime, CLI/REPL, Studio, LSP/DAP, parser, static type diagnostics, scalar native AOT and the checked DuckOS boot-info v1 conformance target.",
       "integration_mode": [
-        "native Duck Desktop workbench",
-        "bounded user-space subprocess bridge",
-        "quota-limited explicit program execution",
-        "experimental C17 AOT build adapter",
-        "stdio LSP and DAP relay",
-        "read-only toolchain inventory",
-        "versioned JSON protocol",
-        "sandboxed extension ABI",
-        "DuckOS boot-contract reference/AOT/C parity gate"
+        "native Duck Desktop user-space workbench",
+        "bounded CLI subprocess bridge with shell disabled",
+        "C17 native runtime, system ABI and DABI64 Desktop Host v1",
+        "optional Pytyliki C ABI v1 metric bridge",
+        "read-only OPlague device-snapshot v1 importer"
       ],
       "runtime_boundary": "user-space-only; no kernel or OS-sandbox claim",
       "build_system": "CMake / C17 plus Python reference runtime",
       "depends_on": [],
-      "optional_dependencies": [],
+      "optional_dependencies": [
+        "pytyliki"
+      ],
       "integration_status": "native-workbench",
       "auto_build": false,
       "auto_execute": false
@@ -66,20 +64,23 @@
       "url": "https://github.com/Ivan-VHS/OPlague.git",
       "path": "projects/oplague",
       "default_branch": "main",
-      "pinned_commit": "df2f19c2e865af9d1dd2cf4f642393e5f0f52696",
+      "pinned_commit": "a7b9d6bca778cd0556fd7c0f621e7715ad282063",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "device-and-driver-evidence",
       "responsibility": "Read-only device and driver inventory, package and PE inspection, signature evidence, hashes, SBOM metadata, and bounded NVIDIA GPU telemetry export.",
       "integration_mode": [
-        "read-only user-space service",
-        "versioned JSON evidence reports",
-        "versioned oplage.gpu-telemetry.v1 JSON snapshot"
+        "read-only user-space device and driver evidence",
+        "versioned OPlague device-snapshot v1 JSON",
+        "optional explicit-path Reaper C17 FFI and Pytyliki C ABI v1 cross-checks"
       ],
       "runtime_boundary": "user-space-read-only",
       "build_system": "Python 3.10+ / Tkinter; Windows live inventory",
       "depends_on": [],
-      "optional_dependencies": [],
+      "optional_dependencies": [
+        "pytyliki",
+        "reaper"
+      ],
       "integration_status": "source-pinned-only",
       "auto_build": false,
       "auto_execute": false
@@ -90,15 +91,15 @@
       "url": "https://github.com/Ivan-VHS/VentuSample.git",
       "path": "projects/ventusample",
       "default_branch": "main",
-      "pinned_commit": "e3790712444275afcada3fb2e541044457e371e0",
+      "pinned_commit": "8363c33138027856ac6cac4821b471e990caeace",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "audio-and-dsp",
       "responsibility": "C++20 procedural audio and sample generation, offline DSP, WAV/MIDI processing, synthesis, effects and analysis.",
       "integration_mode": [
-        "versioned C/C++ library boundary",
-        "offline render jobs",
-        "JSON manifests"
+        "versioned C++20/C11 user-space library boundary",
+        "offline render jobs and versioned pack manifests",
+        "optional Reaper C17 FFI via REAPER_SOURCE_DIR"
       ],
       "runtime_boundary": "user-space-offline-by-default",
       "build_system": "CMake / C++20; optional Qt 6 desktop",
@@ -122,6 +123,8 @@
     "VentuSample processing is offline by default; real-time audio and device access need a separate reviewed OS service contract.",
     "Validate licenses, provenance, schema versions and dependency boundaries before creating a native cross-project link.",
     "An initialized submodule means source is present, not that the project is integrated, bootable, trusted or shipped in a DuckOS image.",
-    "The Reaper boot-info v1 target is a conformance specification only; DuckOS C remains the kernel-facing ABI until Reaper has typed records, bounded collections, full unsigned address semantics and a freestanding object/linker/startup toolchain."
+    "Cross-project native libraries are loaded or linked only through documented ABI versions and explicit trusted paths; no PATH or implicit plugin search is allowed.",
+    "Reaper reads OPlague device snapshots as bounded read-only JSON; OPlague native metric/expression cross-checks require an operator-supplied absolute library path and an ABI-version match.",
+    "The release pipeline packages Reaper system/DABI64 static libraries and the Pytyliki C ABI shared library as host user-space artifacts; they are not kernel modules and are not auto-loaded."
   ]
 }
