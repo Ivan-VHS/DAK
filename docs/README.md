@@ -1,5 +1,7 @@
 # DAK documentation
 
+- [DAK Language and Execution Architecture v1](DAK_LANGUAGE_AND_EXECUTION_ARCHITECTURE_V1.md) — canonical language ownership, versioned bridges, privilege validation, subsystem responsibilities and evidence gates.
+
 > **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-12-02 (UTC)
 
 Start with the [project README](../README.md) for the current Stage 1 boot evidence, native DAK host application and release boundary. Read [the repository layout](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md), [GitHub governance requirements](GITHUB_GOVERNANCE.md), [pinned dependencies](../DEPENDENCIES.md) and [security policy](../SECURITY.md) before changing repository infrastructure. The [documentation map](INFORMATION_ARCHITECTURE.md) links the full catalogue.
