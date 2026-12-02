@@ -32,34 +32,40 @@ export craft semantic_color(role) {
 }
 
 export craft palette_color(role) {
-    when role == "page" { yield semantic_color("canvas") }
-    when role == "navigation" or role == "accent" or role == "alert" { yield semantic_color("accent") }
-    when role == "surface" { yield semantic_color("surface") }
-    when role == "elevated" { yield semantic_color("elevated") }
-    when role == "border" { yield semantic_color("border") }
-    when role == "focus" { yield semantic_color("focus") }
-    yield semantic_color("text.primary")
-}
-
-export craft contrast_pair_valid(foreground_role, background_role) {
-    when not semantic_role_valid(foreground_role) or not semantic_role_valid(background_role) { yield false }
-    when foreground_role == "text.primary" and (background_role == "canvas" or background_role == "shell" or background_role == "surface" or background_role == "elevated") { yield true }
-    when foreground_role == "text.muted" and (background_role == "canvas" or background_role == "shell" or background_role == "surface" or background_role == "elevated") { yield true }
-    when foreground_role == "accent" and (background_role == "canvas" or background_role == "shell" or background_role == "surface" or background_role == "elevated") { yield true }
-    when foreground_role == "status.success" or foreground_role == "status.error" or foreground_role == "status.info" or foreground_role == "status.warning" {
-        yield background_role == "canvas" or background_role == "shell" or background_role == "surface" or background_role == "elevated"
+    when role == "page" {
+        yield "#050505"
     }
-    yield false
-}
-
-export craft theme_mode_valid(mode) {
-    yield mode == "dark" or mode == "light" or mode == "high_contrast"
-}
-
-export craft theme_change_decision(mode, package_verified, schema_valid) {
-    when not theme_mode_valid(mode) or not schema_valid { yield "reject-invalid-theme" }
-    when not package_verified { yield "reject-unverified-theme" }
-    yield "theme-change-transaction-ready"
+    when role == "surface" {
+        yield "#101010"
+    }
+    when role == "elevated" {
+        yield "#181818"
+    }
+    when role == "navigation" {
+        yield "#FFD700"
+    }
+    when role == "accent" or role == "navigation" {
+        yield "#FFD700"
+    }
+    when role == "alert" or role == "error" {
+        yield "#FF7777"
+    }
+    when role == "success" {
+        yield "#6EDAA3"
+    }
+    when role == "warning" or role == "brand" {
+        yield "#FFD700"
+    }
+    when role == "info" {
+        yield "#79B8FF"
+    }
+    when role == "border" {
+        yield "#343434"
+    }
+    when role == "focus" {
+        yield "#FFE36E"
+    }
+    yield "#FFFFFF"
 }
 
 export craft motion_profile(reduced_motion) {

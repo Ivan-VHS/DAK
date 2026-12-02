@@ -7,7 +7,7 @@ Mora is the shared desktop identity for the Ivan-VHS application family. The she
 
 ## Visual direction
 
-Mora uses one fixed DuckOS palette: soft graphite structure, warm white content and a muted duck-yellow accent for selection, focus and primary action. The desktop keeps a quiet radial workspace with low-contrast original folds and a central application grid. The palette is not user-switchable and the shell does not retain alternate Amber, Dark or Light modes.
+Mora uses one fixed Imperial Noir & Glass palette: near-black structural surfaces, crisp white content, graphite hierarchy and imperial gold for selection, focus and primary action. Glass is a material treatment over opaque fallback surfaces, never a dependency on remote assets. The desktop keeps a deep, near-black radial workspace with a restrained vertical fold rhythm; folds use tonal black, graphite, white highlights and yellow edge light. The palette is not user-switchable and the shell does not retain alternate Amber, Dark or Light modes.
 
 The target composition is approximately 65% black, 25% white/graphite and 10% yellow. These are visual balance targets, not a requirement to recolor imported media or user content. Application identities share the same yellow accent; application meaning comes from names, glyphs and labels rather than a rainbow of per-app colors.
 
@@ -21,16 +21,19 @@ Gazette is an application-scoped exception for long-form reading: its content su
 
 | Token | Value | Role |
 |---|---|---|
-| Coal Abyss | `#040404` | Deepest stage, modal and panel shadow |
-| Graphite Layer | `#111111` | Main panels and containers |
-| Raised Graphite | `#1A1A1A` | Elevated cards, menus and active surfaces |
-| Dark Slate | `#262626` | Recessed controls, tracks and secondary surfaces |
-| Technical Gray | `#3A3A3A` | Dividers, borders and quiet grids |
-| Muted Steel | `#5E5E5E` | Disabled controls and unavailable actions |
-| Cold Ash | `#888888` | Quiet metadata and low-priority labels |
-| Light Silver | `#B8B8B8` | Secondary copy and supporting icons |
-| Soft Ivory | `#E6E6DF` | Long-form body copy on dark surfaces |
-| Warm Milk | `#F5F3E6` | High-priority supporting copy and readable status text |
+| Page | `#050505` | Desktop background |
+| Surface | `#101010` | Primary panel |
+| Elevated | `#181818` | Secondary panel |
+| Text | `#FFFFFF` | Main copy |
+| Secondary | `#D8D8D8` | Supporting copy |
+| Muted | `#A3A3A3` | Quiet metadata |
+| Brand | `#FFD700` | Primary action and selection |
+| Brand hover / focus | `#FFE36E` | Hover and keyboard focus |
+| Brand text | `#050505` | Text on yellow |
+| Secondary accent | `#FFD700` | Shared application accent |
+| Border | `#343434` | Structural edge |
+| Selection | `#3B3000` | Selected surface |
+| Alert | `#FFD700` | Alert marker, accompanied by text and an icon |
 
 ### Warm focus and alerts (6)
 
@@ -79,11 +82,12 @@ Hue is never the only state signal: warnings, errors, success and information re
 - Keep controls crisp and backgrounds quiet; depth comes from light separation, not heavy shadows.
 - Keep top controls compact and grouped. Put progress, discrete ticks and critical markers at the lower boundary instead of floating over work content.
 
-## Newspaper material surface
+## Glass and depth
 
-Газета is a scoped skeuomorphic exception, not a second Mora desktop theme. The application may use an isolated newsprint palette (paper `#F2E8D4`, deeper paper `#E5D7B7`, ink `#2C261D`, muted print `#6C5B43`, rule `#A8997C`, editorial accent `#7E3428`) only beneath `.newspaper-app`. The desktop, status bar, launcher, dock and other windows retain the canonical black/white/yellow DuckOS palette.
-
-The paper surface uses restrained grain, a printed masthead, double rules, serif display type, compact newspaper metadata and shallow paper-card shadows. Material effects must not reduce text contrast, obscure controls or create a global theme override. Reflow article columns at narrow widths; preserve keyboard focus, 44 px targets where practical, reduced-motion behavior and readable publisher metadata. External article images are lazy-loaded with no referrer; original publisher links are explicit and open separately.
+- Canvas: `#050505`; shell: `#070707`; primary panels use translucent graphite over a stable dark fallback.
+- Apply adaptive blur (12–20 px) and restrained saturation only where backdrop filtering is supported.
+- Use fine light borders (`rgba(255,255,255,.14)`), soft inset highlights and low-contrast shadows; never turn gold into a large-area background.
+- Keep text and critical controls opaque and crisp above glass layers.
 
 ## Motion
 
