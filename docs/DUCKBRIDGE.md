@@ -1,6 +1,6 @@
 # DuckBridge
 
-DuckBridge is the runtime discovery and launch-planning front end for DuckOS Windows compatibility. It builds on the existing PE32/PE32+ inspection, prefix metadata and compatibility diagnostics instead of maintaining a second PE parser.
+DuckBridge is the runtime discovery and launch-planning front end for DAK Windows compatibility. It builds on the existing PE32/PE32+ inspection, prefix metadata and compatibility diagnostics instead of maintaining a second PE parser.
 
 ## Commands
 
@@ -80,7 +80,7 @@ Arguments are represented as a structured argv array; the planner never builds o
 - The tool does not install packages, drivers, DLLs or graphics components.
 - No anti-cheat bypass, DRM circumvention, malware verdict or signer trust is claimed.
 - Runtime discovery does not prove ABI, graphics, audio, DRM or per-game compatibility.
-- Mora is a browser shell and cannot inspect installed host programs directly; use the native DuckOS CLI.
+- Mora is a browser shell and cannot inspect installed host programs directly; use the native DAK CLI.
 
 DuckBridge is an orchestration and planning tool, not a PE loader, NT process manager, Win32 subsystem, Wine replacement, DirectX/Vulkan translation layer, sandbox or production launcher. Those native execution layers remain explicitly unimplemented in the Windows compatibility status report.
 
