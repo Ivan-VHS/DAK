@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "schema": "duckos.repository-layout.v1",
+  "schema": "DAK.repository-layout.v1",
   "version": 1,
   "repository": "Ivan-VHS/DAK",
   "profile_version": "1.1.0",
@@ -10,7 +10,7 @@
       "path": "README.md",
       "kind": "file",
       "layer": "project-identity",
-      "owner": "duckos",
+      "owner": "DAK",
       "state": "present",
       "required": true,
       "purpose": "Project overview, runtime scope and public entry point."
@@ -20,7 +20,7 @@
       "path": "CONTRIBUTING.md",
       "kind": "file",
       "layer": "project-identity",
-      "owner": "duckos",
+      "owner": "DAK",
       "state": "present",
       "required": true,
       "purpose": "Contribution boundaries, native build commands and evidence requirements."
@@ -30,7 +30,7 @@
       "path": "SECURITY.md",
       "kind": "file",
       "layer": "project-identity",
-      "owner": "duckos",
+      "owner": "DAK",
       "state": "present",
       "required": true,
       "purpose": "Private vulnerability disclosure and safe research boundary."
@@ -203,7 +203,7 @@
       "owner": "docs",
       "state": "present",
       "required": true,
-      "purpose": "DuckOS repository layout, governance and source-of-truth contract."
+      "purpose": "DAK repository layout, governance and source-of-truth contract."
     },
     {
       "id": "boot.iso-builder",
@@ -307,7 +307,7 @@
     },
     {
       "id": "reaper.policy-root",
-      "path": "duckos",
+      "path": "DAK",
       "kind": "directory",
       "layer": "reaper-policy",
       "owner": "reaper",
@@ -317,7 +317,7 @@
     },
     {
       "id": "reaper.project-quality-policy",
-      "path": "duckos/system/project_quality.rpr",
+      "path": "DAK/system/project_quality.rpr",
       "kind": "file",
       "layer": "reaper-policy",
       "owner": "reaper",
@@ -497,7 +497,7 @@
     },
     {
       "id": "reaper.gaming-session-policy",
-      "path": "duckos/gaming/session.rpr",
+      "path": "DAK/gaming/session.rpr",
       "kind": "file",
       "layer": "reaper-policy",
       "owner": "reaper",

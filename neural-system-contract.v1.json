@@ -4,9 +4,9 @@
   "repository": {
     "full_name": "Ivan-VHS/DAK",
     "project_id": "dak",
-    "role": "Ecosystem neural-architecture coordinator and Duck OS integration authority",
-    "domain": "Duck OS user-space services, process isolation, event orchestration, system capability contracts and cross-repository integration",
-    "implementation_track": "Reaper-native system integration for Duck OS; versioned JSON contracts; isolated user-space execution only"
+    "role": "Ecosystem neural-architecture coordinator and DAK integration authority",
+    "domain": "DAK user-space services, process isolation, event orchestration, system capability contracts and cross-repository integration",
+    "implementation_track": "Reaper-native system integration for DAK; versioned JSON contracts; isolated user-space execution only"
   },
   "catalog": {
     "source_repository": "Ivan-VHS/DAK",
@@ -35,14 +35,14 @@
   "integration": {
     "responsibilities": [
       "Own the canonical twenty-profile catalogue and shared neural-contract vocabulary for the Ivan-VHS ecosystem.",
-      "Define Duck OS service boundaries, process isolation, permission checks and explicit resource budgets for any future model runtime.",
+      "Define DAK service boundaries, process isolation, permission checks and explicit resource budgets for any future model runtime.",
       "Coordinate versioned adapters between Reaper, Pytyliki, OPlague and VentuSample without introducing a mandatory central inference dependency.",
-      "Keep future inference in isolated user space; neural execution must never be placed inside the Duck kernel."
+      "Keep future inference in isolated user space; neural execution must never be placed inside the DAK kernel."
     ],
     "non_goals": [
       "No neural execution, training, model download or network telemetry is enabled by this contract.",
       "No kernel, driver, firmware or system configuration is modified by a model result.",
-      "Duck OS native system code is not moved to Python, and no hidden external runtime is introduced."
+      "DAK native system code is not moved to Python, and no hidden external runtime is introduced."
     ],
     "proposed_interfaces": [
       {
@@ -52,7 +52,7 @@
         "summary": "Canonical ecosystem profile catalogue and contract vocabulary."
       },
       {
-        "id": "duck.neural-service-boundary.v1",
+        "id": "DAK.neural-service-boundary.v1",
         "direction": "provides",
         "status": "planned",
         "summary": "Proposed isolated user-space service envelope with explicit permissions and budgets."

@@ -1,8 +1,8 @@
-# Repository Structure Profile — DAK / DuckOS
+# Repository Structure Profile — DAK / DAK
 
 **Normative reference:** [Ivan-VHS Repository Structure Standard](REPOSITORY_STRUCTURE_STANDARD.md).  
 **Machine-readable map:** [`repository-layout.v1.json`](../.architecture/repository-layout.v1.json).  
-**Repository identity:** `Ivan-VHS/DAK`; product/system identity: DuckOS.
+**Repository identity:** `Ivan-VHS/DAK`; product/system identity: DAK.
 
 This profile maps the shared logical architecture to the paths that exist in this repository. It is not a list of future directories and does not claim that every planned subsystem has shipped.
 
@@ -13,7 +13,7 @@ This profile maps the shared logical architecture to the paths that exist in thi
 | Project identity | `README*.md`, `CONTRIBUTING.md`, `SECURITY.md`, `DEPENDENCIES.md` | Product boundary, engineering rules, private disclosure and reproducible inputs |
 | GitHub governance | `.github/CODEOWNERS`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/`, `.github/workflows/` | Review ownership, structured intake, CI and release workflows |
 | Architecture and status | `docs/README.md`, `docs/ARCHITECTURE.md`, `docs/FOUNDATION_ARCHITECTURE.md`, `docs/IMPLEMENTATION_STATUS.md`, `docs/IMPLEMENTATION_ROADMAP.md` | Layer ownership, maturity evidence, constraints and sequencing |
-| Reaper-native OS policy | `duckos/**/*.rpr`, `contract_tests.rpr`, `core_mvp_tests.rpr`, `system_platform_tests.rpr` | Declarative system policy and reference contract tests |
+| Reaper-native OS policy | `DAK/**/*.rpr`, `contract_tests.rpr`, `core_mvp_tests.rpr`, `system_platform_tests.rpr` | Declarative system policy and reference contract tests |
 | Native kernel boundary | `kernel/boot/`, `kernel/arch/x86_64/`, `kernel/linker.ld` | Freestanding x86_64 entry, GDT/IDT/exception setup and ELF layout; experimental Stage 1 |
 | Native foundation | `foundation/`, `kernel/core/` | Boot Info v1, early frame allocator, descriptor helpers and freestanding invariants |
 | Host desktop and user-facing prototypes | `mora/native/`, `mora/apps.json`, `mora/theme.json`, `desktop/demo/` | Qt host-native shell, local application catalogue and browser reference |
@@ -24,10 +24,10 @@ This profile maps the shared logical architecture to the paths that exist in thi
 
 ## Runtime and language boundaries
 
-- Reaper `.rpr` sources under `duckos/` are the canonical policy and system-contract lane.
+- Reaper `.rpr` sources under `DAK/` are the canonical policy and system-contract lane.
 - Freestanding C11 and x86_64 assembly are restricted to the current firmware/CPU/linker boundary. They do not represent a second general-purpose application runtime.
-- Node, CMake, shell and other host tools are build/verification infrastructure; they do not become DuckOS kernel services.
-- Mora's Qt windows belong to the host OS. The browser preview is illustrative. Neither is a kernel-owned compositor or a DuckOS user session.
+- Node, CMake, shell and other host tools are build/verification infrastructure; they do not become DAK kernel services.
+- Mora's Qt windows belong to the host OS. The browser preview is illustrative. Neither is a kernel-owned compositor or a DAK user session.
 - `projects/*` are independently versioned submodules. A checked-out peer tool is not automatically executable by the kernel and is not a driver module.
 
 ## Deliberate non-directories

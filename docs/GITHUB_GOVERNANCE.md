@@ -1,4 +1,4 @@
-# GitHub repository governance — DuckOS
+# GitHub repository governance — DAK
 
 This document separates controls tracked in Git from settings enforced by GitHub. A policy document, CODEOWNERS file or workflow does not by itself activate a remote branch rule.
 
@@ -22,7 +22,7 @@ Configure the GitHub repository ruleset for `main` with:
 1. Require a pull request; block direct pushes, branch deletion and force-push.
 2. Require **two approving reviews** and require CODEOWNERS review. Dismiss stale approvals after new commits and require review conversations to be resolved.
 3. Require signed commits.
-4. Require the successful status checks produced by DuckOS CI and the repository completeness gate. Select the exact check contexts from a completed workflow run; do not guess their display names.
+4. Require the successful status checks produced by DAK CI and the repository completeness gate. Select the exact check contexts from a completed workflow run; do not guess their display names.
 5. Require the branch to be up to date before merge.
 6. Restrict bypass to a documented emergency process; do not silently exempt routine administrator pushes.
 7. Use squash merge for reviewed feature PRs and Conventional Commit titles.
@@ -33,7 +33,7 @@ Two-review enforcement requires at least two eligible reviewers with repository 
 
 The exact required contexts must be selected from the GitHub UI after the current workflows have run. The minimum evidence families are:
 
-- DuckOS CI: supported host test matrix, Mora tests and Native CMake/CTest.
+- DAK CI: supported host test matrix, Mora tests and Native CMake/CTest.
 - Repository completeness gate: metadata/schema validation, documentation integrity, capability profile, layout registry and Node contract tests.
 - Boot/release workflows for changes that affect image generation, Limine inputs, kernel entry or BIOS/UEFI behavior.
 

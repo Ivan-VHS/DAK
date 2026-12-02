@@ -1,35 +1,35 @@
 # DAK Reaper Native System Platform contracts.
 # Run this file with Reaper's tree-walk engine and VM; no privileged device is touched.
 
-import "duckos/kernel/atomic.rpr" as atomic
-import "duckos/kernel/processor.rpr" as processor
-import "duckos/gaming/session.rpr" as gaming
-import "duckos/kernel/timing.rpr" as timing
-import "duckos/kernel/telemetry.rpr" as telemetry
-import "duckos/kernel/patch.rpr" as patch
-import "duckos/kernel/syscall.rpr" as syscall
-import "duckos/kernel/handles.rpr" as handles
-import "duckos/kernel/threads.rpr" as threads
-import "duckos/kernel/synchronization.rpr" as synchronization
-import "duckos/kernel/arch/x86_64.rpr" as x86
-import "duckos/kernel/arch/aarch64.rpr" as aarch64
-import "duckos/drivers/mmio.rpr" as mmio
-import "duckos/drivers/dma.rpr" as dma
-import "duckos/network/ipv4.rpr" as ipv4
-import "duckos/network/udp.rpr" as udp
-import "duckos/network/tcp.rpr" as tcp
-import "duckos/network/dns.rpr" as dns
-import "duckos/storage/path.rpr" as path
-import "duckos/storage/journal.rpr" as journal
-import "duckos/runtime/foundation.rpr" as foundation
-import "duckos/runtime/data.rpr" as data
-import "duckos/runtime/clock.rpr" as clock
-import "duckos/services/dispatch.rpr" as dispatch
-import "duckos/system/installer.rpr" as installer
-import "duckos/system/package_manager.rpr" as packages
-import "duckos/system/updater.rpr" as updater
-import "duckos/system/build.rpr" as build
-import "duckos/system/utilities.rpr" as utilities
+import "DAK/kernel/atomic.rpr" as atomic
+import "DAK/kernel/processor.rpr" as processor
+import "DAK/gaming/session.rpr" as gaming
+import "DAK/kernel/timing.rpr" as timing
+import "DAK/kernel/telemetry.rpr" as telemetry
+import "DAK/kernel/patch.rpr" as patch
+import "DAK/kernel/syscall.rpr" as syscall
+import "DAK/kernel/handles.rpr" as handles
+import "DAK/kernel/threads.rpr" as threads
+import "DAK/kernel/synchronization.rpr" as synchronization
+import "DAK/kernel/arch/x86_64.rpr" as x86
+import "DAK/kernel/arch/aarch64.rpr" as aarch64
+import "DAK/drivers/mmio.rpr" as mmio
+import "DAK/drivers/dma.rpr" as dma
+import "DAK/network/ipv4.rpr" as ipv4
+import "DAK/network/udp.rpr" as udp
+import "DAK/network/tcp.rpr" as tcp
+import "DAK/network/dns.rpr" as dns
+import "DAK/storage/path.rpr" as path
+import "DAK/storage/journal.rpr" as journal
+import "DAK/runtime/foundation.rpr" as foundation
+import "DAK/runtime/data.rpr" as data
+import "DAK/runtime/clock.rpr" as clock
+import "DAK/services/dispatch.rpr" as dispatch
+import "DAK/system/installer.rpr" as installer
+import "DAK/system/package_manager.rpr" as packages
+import "DAK/system/updater.rpr" as updater
+import "DAK/system/build.rpr" as build
+import "DAK/system/utilities.rpr" as utilities
 
 # Atomics: invalid order pairs and unsupported 16-byte operations fail closed.
 assert(atomic["load_order_valid"]("acquire"), "acquire is a valid load order")
@@ -106,10 +106,10 @@ assert(trace3[0] == "OK" and trace3[1][0][0] == 2, "trace ring discards oldest e
 assert(trace3[2] == 1, "trace overflow increments dropped counter")
 
 # Verified update admission requires integrity, signature, ABI and quiescence.
-make candidate_patch := [1, "duckos-kernel", "x86_64", 4096, 7, "sha256:payload", "DABI64-v1", "kernel", "staged"]
+make candidate_patch := [1, "DAK-kernel", "x86_64", 4096, 7, "sha256:payload", "DABI64-v1", "kernel", "staged"]
 assert(patch["descriptor_valid"](candidate_patch), "update descriptor is valid")
 assert(patch["verify_decision"](candidate_patch, true, true, true, true) == "verified-policy-only", "verified candidate admitted to policy state")
-make verified_patch := [1, "duckos-kernel", "x86_64", 4096, 7, "sha256:payload", "DABI64-v1", "kernel", "verified"]
+make verified_patch := [1, "DAK-kernel", "x86_64", 4096, 7, "sha256:payload", "DABI64-v1", "kernel", "verified"]
 assert(patch["verify_decision"](candidate_patch, true, false, true, true) == "reject-signature", "unsigned candidate rejected")
 assert(patch["verify_decision"](candidate_patch, true, true, false, true) == "reject-abi", "incompatible ABI rejected")
 assert(patch["commit_decision"](verified_patch, false, 0, 0, true) == "defer-until-quiescent", "update cannot commit outside safe point")

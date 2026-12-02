@@ -34,11 +34,11 @@ jobs:
       - name: Execute boot, allocator, GDT and IDT tests
         run: ctest --test-dir build-native --output-on-failure --output-junit build-native/ctest-results.xml
       - name: Build BIOS/UEFI stage-1 ISO
-        run: cmake --build build-native --target duckos-boot-iso --parallel 2
+        run: cmake --build build-native --target DAK-boot-iso --parallel 2
       - name: Verify ISO checksum
         run: |
           cd build-native
-          sha256sum --check DuckOS-Stage1-x86_64.iso.sha256
+          sha256sum --check DAK-Stage1-x86_64.iso.sha256
       - name: Publish ISO and test evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -47,5 +47,5 @@ jobs:
           if-no-files-found: warn
           path: |
             build-native/ctest-results.xml
-            build-native/DuckOS-Stage1-x86_64.iso
-            build-native/DuckOS-Stage1-x86_64.iso.sha256
+            build-native/DAK-Stage1-x86_64.iso
+            build-native/DAK-Stage1-x86_64.iso.sha256

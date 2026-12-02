@@ -26,7 +26,7 @@ static int memory_type_valid(uint32_t type) {
 
 
 static int range_covered_by_type(
-    const duckos_memory_region *regions,
+    const DAK_memory_region *regions,
     size_t region_count,
     uint64_t begin,
     uint64_t end,
@@ -35,7 +35,7 @@ static int range_covered_by_type(
     uint64_t cursor = begin;
 
     for (size_t index = 0u; index < region_count; ++index) {
-        const duckos_memory_region *region = &regions[index];
+        const DAK_memory_region *region = &regions[index];
         uint64_t region_end;
 
         if (region->type != expected_type) continue;
@@ -49,7 +49,7 @@ static int range_covered_by_type(
     return 0;
 }
 
-static int validate_framebuffer(const duckos_boot_info_v1 *info) {
+static int validate_framebuffer(const DAK_boot_info_v1 *info) {
     const int any_field =
         info->framebuffer_phys_base != 0u ||
         info->framebuffer_size != 0u ||
@@ -131,7 +131,7 @@ dak_boot_info_status dak_boot_info_validate(
     }
 
     for (size_t index = 0u; index < region_count; ++index) {
-        const duckos_memory_region *region = &regions[index];
+        const DAK_memory_region *region = &regions[index];
         uint64_t current_end;
 
         if (region->length == 0u ||
@@ -202,14 +202,14 @@ const char *dak_boot_info_status_name(dak_boot_info_status status) {
     }
 }
 
-duckos_boot_info_status duckos_boot_info_validate(
-    const duckos_boot_info_v1 *info,
-    const duckos_memory_region *regions,
+DAK_boot_info_status DAK_boot_info_validate(
+    const DAK_boot_info_v1 *info,
+    const DAK_memory_region *regions,
     size_t region_count
 ) {
     return dak_boot_info_validate(info, regions, region_count);
 }
 
-const char *duckos_boot_info_status_name(duckos_boot_info_status status) {
+const char *DAK_boot_info_status_name(DAK_boot_info_status status) {
     return dak_boot_info_status_name(status);
 }

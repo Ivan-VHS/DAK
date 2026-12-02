@@ -28,7 +28,7 @@ Each memory-map entry is decoded as `[base:u64, length:u64, type:u32, flags:u32]
 
 ## Validation behavior
 
-`duckos/kernel/boot_info.rpr` exports:
+`DAK/kernel/boot_info.rpr` exports:
 
 - `range_end(base, length)` — rejects zero/negative lengths and unsigned 64-bit overflow.
 - `memory_map_valid(regions)` — requires 1–256 entries, four fields per entry, valid type/flags, non-empty non-overflowing ranges and ascending non-overlapping order.
@@ -49,8 +49,8 @@ The C11 and Reaper validators are intended to enforce the same v1 value rules. T
 From the DAK checkout with the pinned Reaper package available:
 
 ```sh
-PYTHONPATH=projects/reaper python -m reaper duckos/kernel/boot_info_contract.rpr
-PYTHONPATH=projects/reaper python -m reaper --engine vm duckos/kernel/boot_info_contract.rpr
+PYTHONPATH=projects/reaper python -m reaper DAK/kernel/boot_info_contract.rpr
+PYTHONPATH=projects/reaper python -m reaper --engine vm DAK/kernel/boot_info_contract.rpr
 ```
 
 A successful contract test proves only that the decoded-value reference validator passes its fixtures on the selected Reaper engine. It does not prove bootloader integration, physical memory safety, kernel execution, or a complete operating system.

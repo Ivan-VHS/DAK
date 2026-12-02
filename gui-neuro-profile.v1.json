@@ -8,10 +8,10 @@
     "JSON design tokens"
   ],
   "primary_ui_surfaces": [
-    "duckos/ui/desktop.rpr",
-    "duckos/ui/accessibility.rpr",
-    "duckos/ui/theme.rpr",
-    "duckos/graphics/compositor.rpr",
+    "DAK/ui/desktop.rpr",
+    "DAK/ui/accessibility.rpr",
+    "DAK/ui/theme.rpr",
+    "DAK/graphics/compositor.rpr",
     "mora/native/main.cpp",
     "mora/theme.json",
     "tests/test_desktop.py"
@@ -50,8 +50,8 @@
     "docs/GUI_NEURO_AUTOIMPROVEMENT.md",
     "tools/validate_gui_neuro_profile.mjs",
     ".github/workflows/gui-neuro-profile.yml",
-    "duckos/ui/",
-    "duckos/graphics/",
+    "DAK/ui/",
+    "DAK/graphics/",
     "mora/native/",
     "mora/theme.json",
     "tests/"
@@ -61,9 +61,9 @@
     "kernel/",
     "drivers/",
     "security/",
-    "duckos/kernel/",
-    "duckos/drivers/",
-    "duckos/security/",
+    "DAK/kernel/",
+    "DAK/drivers/",
+    "DAK/security/",
     "desktop/demo/"
   ],
   "quality_gates": [

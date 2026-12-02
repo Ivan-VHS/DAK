@@ -17,10 +17,10 @@ This profile covers DAK's Reaper policy layer and the host-native Qt 6 desktop. 
 
 ## Repository-specific surfaces
 
-- \`duckos/ui/desktop.rpr\`
-- \`duckos/ui/accessibility.rpr\`
-- \`duckos/ui/theme.rpr\`
-- \`duckos/graphics/compositor.rpr\`
+- \`DAK/ui/desktop.rpr\`
+- \`DAK/ui/accessibility.rpr\`
+- \`DAK/ui/theme.rpr\`
+- \`DAK/graphics/compositor.rpr\`
 - \`mora/native/main.cpp\`
 - \`mora/theme.json\`
 - \`tests/test_desktop.py\`

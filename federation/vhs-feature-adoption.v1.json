@@ -10,7 +10,7 @@
       "id": "DAK-01",
       "name": "Deadline Admission Guard",
       "status": "implemented_in_branch",
-      "module": "duckos/kernel/deadline_admission.rpr",
+      "module": "DAK/kernel/deadline_admission.rpr",
       "tests": "contract_tests.rpr"
     },
     {
