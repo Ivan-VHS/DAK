@@ -317,7 +317,7 @@ jobs:
             exit 1
           fi
 
-          cmake --build build/dak-native --target dak_desktop_native --parallel 2
+          cmake --build build/dak-native --parallel 2
           ctest --test-dir build/dak-native --output-on-failure
 
   qemu-stage1-smoke:

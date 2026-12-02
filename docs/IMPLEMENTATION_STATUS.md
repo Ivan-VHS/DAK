@@ -8,6 +8,13 @@
 - [x] Clarified in all four README languages that Qt 6 Widgets is optional and that the native desktop target is omitted when the component is unavailable.
 - [ ] First execution of the new workflow is pending; no CI result is claimed until GitHub Actions reports it.
 
+## Build verification workflow — 2026-12-02
+
+- [x] Updated the optional host desktop configuration to use `find_package(Qt6 COMPONENTS Widgets QUIET)`, explicit DAK `STATUS` messages, and target-gated desktop smoke-test registration.
+- [x] Added `.github/workflows/dak-verify.yml` with tracked JSON syntax validation, Reaper source checks and tree-walk/VM suites, README localization parity, deterministic Qt-absent configuration, Qt 6 desktop build/CTest, and the repository's BIOS/UEFI QEMU boot scripts.
+- [x] Clarified in all four README languages that Qt 6 Widgets is optional and that the native desktop target is omitted when the component is unavailable.
+- [ ] First execution of the new workflow is pending; no CI result is claimed until GitHub Actions reports it.
+
 ## Gaming system policy v1 — 2026-12-02
 
 - [x] Added Reaper primary-kernel admission policy requiring x86_64, DABI64-v1, freestanding ring-0 execution, qualified native Reaper code generation and disabled hosted fallback.
