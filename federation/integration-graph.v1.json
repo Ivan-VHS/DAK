@@ -13,7 +13,7 @@
       "id": "reaper",
       "repository": "Ivan-VHS/Reaper",
       "path": "projects/reaper",
-      "pinned_commit": "e1cd8451bedad22a85bdd218d53ac174b68e26c3",
+      "pinned_commit": "188b6782c9b672624891a14fff08d337e78092ea",
       "license": "Apache-2.0",
       "license_file": "projects/reaper/LICENSE",
       "runtime_boundary": "user-space-only",
@@ -25,7 +25,7 @@
       "id": "pytyliki",
       "repository": "Ivan-VHS/Pytyliki",
       "path": "projects/pytyliki",
-      "pinned_commit": "455e1c9d397b6dd308a9ce68aa194e686fa4fa1a",
+      "pinned_commit": "fcf9843bea20c8b6a2708f49c399bd8dfef31fba",
       "license": "MIT",
       "license_file": "projects/pytyliki/LICENSE",
       "runtime_boundary": "user-space-only",
@@ -37,7 +37,7 @@
       "id": "oplague",
       "repository": "Ivan-VHS/OPlague",
       "path": "projects/oplague",
-      "pinned_commit": "a7b9d6bca778cd0556fd7c0f621e7715ad282063",
+      "pinned_commit": "b04346240171b9bfe7e723ae08db040cc0174c64",
       "license": "Apache-2.0",
       "license_file": "projects/oplague/LICENSE",
       "runtime_boundary": "user-space-read-only",
@@ -49,7 +49,7 @@
       "id": "ventusample",
       "repository": "Ivan-VHS/VentuSample",
       "path": "projects/ventusample",
-      "pinned_commit": "8363c33138027856ac6cac4821b471e990caeace",
+      "pinned_commit": "d2831b1481dcdee07cd1ab2c4e23055314a7bdfb",
       "license": "Apache-2.0",
       "license_file": "projects/ventusample/LICENSE",
       "runtime_boundary": "user-space-offline-by-default",
@@ -116,11 +116,14 @@
       "status": "policy_adapter_only",
       "transport": "trusted-ingest-normalized-record",
       "artifacts": [
-        "dak/gpu/oplage_bridge.rpr",
-        "dak/system/telemetry.rpr",
+        "projects/oplague/schemas/oplage.gpu-telemetry.v1.schema.json",
+        "projects/oplague/tools/gpu_telemetry_export.py",
+        "projects/oplague/docs/GPU_TELEMETRY_BRIDGE_V1.md",
+        "duckos/gpu/oplage_bridge.rpr",
+        "duckos/system/telemetry.rpr",
         "contract_tests.rpr"
       ],
-      "boundary": "The DAK Reaper policy adapter and contract tests exist, but the OPlague schema/exporter/docs for this contract are only on upstream main and are absent from the OPlague commit pinned by DAK. This is not end-to-end producer/consumer interoperability until a reviewed upstream pin update includes those files. The adapter requires trusted JSON/schema/digest ingestion; publisher attestation and AMD/Intel providers remain pending."
+      "boundary": "The pinned OPlague source includes the v1 schema, read-only NVIDIA exporter and bridge documentation. The Reaper adapter accepts normalized records only after a trusted ingest layer validates the complete schema and canonical digest. Publisher/build attestation and AMD/Intel providers remain pending; this edge is not end-to-end trusted telemetry."
     },
     {
       "id": "ventusample.reaper.pack.v1",
