@@ -4,15 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "duckos-build-tools"
-version = "0.2.0"
-description = "DuckOS image, driver ABI and Windows-compatibility inspection tools."
+version = "0.1.0"
+description = "Offline validation and planning tools for DuckOS system images and module ABI."
 requires-python = ">=3.10"
 
 [project.scripts]
 duckos = "duckos.cli:main"
 
-[tool.setuptools.packages.find]
-include = ["duckos*"]
-
-[tool.setuptools.package-data]
-"duckos.gaming" = ["game-performance-rules.v1.json"]
+[tool.setuptools]
+packages = ["duckos"]
