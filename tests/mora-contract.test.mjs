@@ -13,14 +13,14 @@ const policy = JSON.parse(await readFile(new URL("../mora/system-policy.json", i
 
 const appIds = [
   "cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify",
-  "mora-ai", "security", "updates", "runtime", "compatibility", "workspace", "provenance", "mora-boost"
+  "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "mora-boost", "mora-commons"
 ];
 
-test("desktop exposes all seven first-party apps and eight system tools", () => {
+test("desktop exposes seven first-party apps and eight system tools", () => {
   for (const id of appIds) {
     const matches = html.match(new RegExp('data-app="' + id + '"', "g")) || [];
     assert.ok(matches.length >= 1, id + " is missing from the desktop");
-    const appKey = ["mora-ai", "mora-boost", "mora-belle"].includes(id) ? '"' + id + '":' : id + ":";
+    const appKey = ["mora-ai", "mora-boost", "mora-commons"].includes(id) ? '"' + id + '":' : id + ":";
     assert.ok(js.includes(appKey), id + " must have a panel definition");
   }
   for (const id of appIds.slice(0, 7)) {
@@ -159,20 +159,15 @@ test("Mora design system exposes five accessible selectable palettes", () => {
   assert.ok(html.includes('data-theme="solar"'));
   assert.ok(html.includes('id="mora-folds"'));
   assert.ok(html.includes('id="mora-fold-pattern"'));
-  for (const id of paletteIds) {
-    assert.ok(css.includes(':root[data-theme="' + id + '"]'), id + " palette styles are missing");
-    assert.ok(js.includes('id: "' + id + '"'), id + " selector preview is missing");
-  }
-  assert.ok(js.includes("paletteChoicesMarkup"));
-  assert.ok(js.includes("updatePalettePanel"));
-  assert.ok(js.includes("selectPalette"));
-  assert.ok(css.includes(".palette-choice[aria-pressed=\"true\"]"));
-  assert.ok(css.includes("Five selectable Mora palettes"));
-  assert.ok(css.includes("--mora-wallpaper"));
-  assert.ok(css.includes("var(--mora-brand)"));
-  assert.ok(!css.includes("Mora Amber — final visual pass"));
-  assert.ok(!css.includes("#D58B3D"));
-  assert.ok(serviceWorker.includes("mora-shell-v5-palettes"));
+  assert.ok(css.includes(':root[data-theme="amber"]'));
+  assert.ok(css.includes("repeating-linear-gradient(90deg"));
+  assert.ok(css.includes("Mora Amber — final visual pass"));
+  assert.ok(css.includes(".app-grid::before"));
+  assert.ok(css.includes(".dock-wrap::before"));
+  assert.ok(css.includes("#526347"));
+  assert.ok(js.includes('const nextTheme = { amber: "dark", dark: "light", light: "amber" }'));
+  assert.ok(serviceWorker.includes("mora-shell-v5-commons"));
+  assert.ok(serviceWorker.includes("./commons-catalog.js"));
   assert.ok(serviceWorker.includes("./core.js"));
   assert.ok(serviceWorker.includes("self.location.origin"));
 });

@@ -105,11 +105,11 @@
       "maturity": "external_native_workbench"
     },
     {
-      "id": "mora-belle",
-      "name": "Mora Belle",
-      "category": "personal",
-      "panel": "mora/belle/index.html",
-      "maturity": "partial_local_web_suite"
+      "id": "mora-commons",
+      "name": "Mora Commons",
+      "category": "application_catalogue",
+      "panel": "mora/app.js#mora-commons",
+      "maturity": "implemented_local_catalog"
     }
   ],
   "widgets": [

@@ -10,7 +10,7 @@ The canonical shell is [mora/index.html](mora/index.html), styled by [mora/style
 
 **Six Mora system tools** — Mora AI, Sentinel, Restore, Bridge, Control and Proof. They provide the current browser-shell functions: allowlisted intent planning with explicit approval, local permission preferences, shell-settings recovery, PE/ELF header inspection, workspace preferences and SHA-256 hashing. They do not claim to be kernel services, a native capability broker, atomic OS updater or executable loader.
 
-Obsidian Solar is the default visual profile: near-black graphite, clean white and a focused solar-yellow accent. Mora Amber, Arctic Glass, Amethyst Night and Forest Jade are selectable alternatives in Control → Цветовая палитра. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies five shared semantic token sets; the shell persists the selected palette locally and updates its offline cache. It brings the seven application identities and seven system tools into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
+Mora Amber is the default visual profile: walnut surfaces, amber-sand highlights, muted olive glass and a controlled vertical fold rhythm around a deep radial centre. Dark and Light remain available alternatives. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies shared semantic tokens; the shell adds an installable web manifest, persistent Amber/Dark/Light theme and a scoped offline cache. It brings the seven application identities and eight system tools, including the Mora Commons catalogue, into one workspace. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
 
 ## The 1,000-program ecosystem contract
 
@@ -130,6 +130,7 @@ DuckOS now includes a read-only PE32/PE32+ inspection engine, isolated prefix sc
 
 The authoritative visual and semantic tokens are [MORA_DESIGN_SYSTEM.md](MORA_DESIGN_SYSTEM.md) and [mora/theme.json](mora/theme.json). The PWA, embedded web modules and native adapters use the same dark/light palette, typography hierarchy, spacing, focus, motion and surface roles. The local host passes MORA_THEME_MODE=dark or light to newly started native processes. Existing native windows retain their current appearance until restarted.
 
+- [Mora Commons unified application catalogue](docs/MORA_COMMONS.md)
 - [Preinstalled application suite](docs/PREINSTALLED_APPLICATIONS.md)
 - [Mora shell and native integration](docs/MORA_INTEGRATION.md)
 - [DuckBridge runtime discovery and launch planning](docs/DUCKBRIDGE.md)

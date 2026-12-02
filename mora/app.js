@@ -1,4 +1,4 @@
-import { mountRuntimeManager } from "./runtime-manager.js";
+import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 
 import {
   RECOVERY_KEY,
@@ -16,20 +16,21 @@ import { buildCompatibilityCommand, compatibilityPanelMarkup } from "./compatibi
 const DUCK_ACCENT = "#FFD400";
 
 const appDefinitions = {
-  cockos: { name: "Cockos", subtitle: "Звук и запись", color: DUCK_ACCENT, glyph: "∿" },
-  kavun: { name: "Kavun", subtitle: "Фотографии", color: DUCK_ACCENT, glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DUCK_ACCENT, glyph: "₴" },
-  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DUCK_ACCENT, glyph: "ϟ" },
-  po: { name: "Po", subtitle: "Компас", color: DUCK_ACCENT, glyph: "⌖" },
-  illidia: { name: "Illidia", subtitle: "Игры", color: DUCK_ACCENT, glyph: "⌘" },
-  unify: { name: "Unify", subtitle: "Устройства", color: DUCK_ACCENT, glyph: "∞" },
-  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: DUCK_ACCENT, glyph: "✦" },
-  security: { name: "Sentinel", subtitle: "Права и доверие", color: DUCK_ACCENT, glyph: "◇" },
-  updates: { name: "Restore", subtitle: "Обновления и откат", color: DUCK_ACCENT, glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DUCK_ACCENT, glyph: "⇄" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: DUCK_ACCENT, glyph: "⌘" },
-  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DUCK_ACCENT, glyph: "⌁" },
-  "mora-boost": { name: "Mora Boost", subtitle: "Игровая производительность", color: DUCK_ACCENT, glyph: "⚡" }
+  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#BDA27D", glyph: "∿" },
+  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#AF806B", glyph: "◒" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#D58B3D", glyph: "₴" },
+  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#A78A8A", glyph: "ϟ" },
+  po: { name: "Po", subtitle: "Компас", color: "#AAA18A", glyph: "⌖" },
+  illidia: { name: "Illidia", subtitle: "Игры", color: "#82916F", glyph: "⌘" },
+  unify: { name: "Unify", subtitle: "Устройства", color: "#7C9387", glyph: "∞" },
+  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#C19A6A", glyph: "✦" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#829078", glyph: "◇" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#A97866", glyph: "↶" },
+  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: "#948F7D", glyph: "⇄" },
+  workspace: { name: "Control", subtitle: "Среда и питание", color: "#A08B98", glyph: "⌘" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#8A8A76", glyph: "⌁" },
+  "mora-boost": { name: "Mora Boost", subtitle: "Игровая производительность", color: "#A6A17D", glyph: "⚡" },
+  "mora-commons": { name: "Mora Commons", subtitle: "Единый центр приложений", color: "#D58B3D", glyph: "✣" }
 };
 const paletteDefinitions = [
   {
@@ -415,6 +416,186 @@ function syncEmbeddedWebThemes() {
   });
 }
 
+function commonsPanelMarkup() {
+  const filters = MORA_COMMONS_CATEGORIES.map((category) =>
+    '<button class="commons-filter" type="button" data-commons-filter="' + category.id +
+    '" aria-pressed="false">' + category.title + '</button>'
+  ).join("");
+
+  return '<p class="window-kicker">MORA COMMONS · ЕДИНЫЙ КАТАЛОГ</p>' +
+    '<h2 class="window-heading">Пространство возможностей</h2>' +
+    '<p class="commons-intro">Пятнадцать направлений собраны по задачам, а не по полу. Каждый инструмент открыт каждому пользователю. Настраивайте каталог под свои интересы.</p>' +
+    '<label class="commons-search"><span aria-hidden="true">⌕</span><input type="search" data-commons-search placeholder="Поиск по названию, функциям и ключевым словам" aria-label="Поиск приложений Mora Commons"></label>' +
+    '<div class="commons-filters" data-commons-filters aria-label="Категории приложений">' +
+    '<button class="commons-filter" type="button" data-commons-filter="all" aria-pressed="true">Все приложения</button>' +
+    filters +
+    '</div>' +
+    '<p class="commons-count" data-commons-count aria-live="polite">Показано 15 приложений</p>' +
+    '<div class="commons-grid" data-commons-grid></div>' +
+    '<section class="commons-detail" data-commons-detail aria-live="polite" hidden></section>' +
+    '<p class="window-copy">Каталог и избранное работают локально. Карточки описывают спецификации новых продуктов; отдельные исполняемые модули ещё не подключены.</p>';
+}
+
+function loadCommonsFavorites() {
+  try {
+    const stored = JSON.parse(localStorage.getItem("mora.commons.favorites.v1") || "[]");
+    const knownIds = new Set(MORA_COMMONS_APPS.map((app) => app.id));
+    return new Set(Array.isArray(stored) ? stored.filter((id) => knownIds.has(id)) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+let commonsFavorites = loadCommonsFavorites();
+
+function saveCommonsFavorites() {
+  try {
+    localStorage.setItem("mora.commons.favorites.v1", JSON.stringify([...commonsFavorites]));
+    return true;
+  } catch {
+    showToast("Избранное недоступно в этом профиле браузера");
+    return false;
+  }
+}
+
+function makeCommonsText(tagName, className, value) {
+  const element = document.createElement(tagName);
+  if (className) element.className = className;
+  element.textContent = value;
+  return element;
+}
+
+function renderCommonsDetails(detailPanel, app) {
+  detailPanel.replaceChildren();
+
+  const category = MORA_COMMONS_CATEGORIES.find((item) => item.id === app.category);
+  const header = document.createElement("div");
+  header.className = "commons-detail-head";
+  header.appendChild(makeCommonsText("h3", "", app.name));
+
+  const close = makeCommonsText("button", "commons-detail-close", "×");
+  close.type = "button";
+  close.dataset.commonsCloseDetail = "true";
+  close.setAttribute("aria-label", "Закрыть описание приложения");
+  header.appendChild(close);
+  detailPanel.appendChild(header);
+
+  detailPanel.appendChild(makeCommonsText("p", "commons-card-category", category ? category.title : ""));
+  detailPanel.appendChild(makeCommonsText("p", "", app.description));
+
+  const list = document.createElement("ul");
+  for (const capability of app.capabilities) {
+    list.appendChild(makeCommonsText("li", "", capability));
+  }
+  detailPanel.appendChild(list);
+
+  detailPanel.appendChild(makeCommonsText(
+    "p",
+    "commons-detail-status",
+    "Статус: спецификация. Каталог Mora Commons работает, но отдельный исполняемый модуль этого приложения ещё не подключён."
+  ));
+  detailPanel.hidden = false;
+}
+
+function initializeCommonsPanel(appWindow) {
+  const search = appWindow.querySelector("[data-commons-search]");
+  const filters = appWindow.querySelector("[data-commons-filters]");
+  const grid = appWindow.querySelector("[data-commons-grid]");
+  const count = appWindow.querySelector("[data-commons-count]");
+  const details = appWindow.querySelector("[data-commons-detail]");
+  let activeCategory = "all";
+
+  function renderGrid() {
+    const matches = filterCommonsApps(search.value, activeCategory);
+    grid.replaceChildren();
+
+    count.textContent = "Показано " + matches.length + " из " + MORA_COMMONS_APPS.length;
+
+    if (!matches.length) {
+      grid.appendChild(makeCommonsText("p", "commons-empty", "Ничего не найдено. Измените запрос или выберите другую категорию."));
+      details.hidden = true;
+      return;
+    }
+
+    for (const app of matches) {
+      const category = MORA_COMMONS_CATEGORIES.find((item) => item.id === app.category);
+      const card = document.createElement("article");
+      card.className = "commons-card";
+
+      const top = document.createElement("div");
+      top.className = "commons-card-top";
+      top.appendChild(makeCommonsText("span", "commons-card-glyph", app.glyph));
+
+      const isFavorite = commonsFavorites.has(app.id);
+      const favorite = makeCommonsText("button", "commons-favorite", isFavorite ? "★" : "☆");
+      favorite.type = "button";
+      favorite.dataset.commonsFavorite = app.id;
+      favorite.setAttribute("aria-pressed", String(isFavorite));
+      favorite.setAttribute(
+        "aria-label",
+        (isFavorite ? "Убрать из избранного: " : "Добавить в избранное: ") + app.name
+      );
+      top.appendChild(favorite);
+      card.appendChild(top);
+
+      card.appendChild(makeCommonsText("h3", "", app.name));
+      card.appendChild(makeCommonsText("span", "commons-card-category", category ? category.title : ""));
+      card.appendChild(makeCommonsText("p", "", app.subtitle));
+      card.appendChild(makeCommonsText("p", "", app.description));
+
+      const actions = document.createElement("div");
+      actions.className = "commons-card-actions";
+      const detailsButton = makeCommonsText("button", "", "Подробнее");
+      detailsButton.type = "button";
+      detailsButton.dataset.commonsDetails = app.id;
+      actions.appendChild(detailsButton);
+      card.appendChild(actions);
+      grid.appendChild(card);
+    }
+  }
+
+  filters.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-commons-filter]");
+    if (!button) return;
+    activeCategory = button.dataset.commonsFilter;
+    filters.querySelectorAll("[data-commons-filter]").forEach((item) => {
+      item.setAttribute("aria-pressed", String(item === button));
+    });
+    renderGrid();
+  });
+
+  search.addEventListener("input", renderGrid);
+
+  grid.addEventListener("click", (event) => {
+    const favorite = event.target.closest("[data-commons-favorite]");
+    if (favorite) {
+      const appId = favorite.dataset.commonsFavorite;
+      if (commonsFavorites.has(appId)) commonsFavorites.delete(appId);
+      else commonsFavorites.add(appId);
+      const saved = saveCommonsFavorites();
+      renderGrid();
+      if (saved) {
+        showToast(commonsFavorites.has(appId) ? "Добавлено в избранное" : "Убрано из избранного");
+      }
+      return;
+    }
+
+    const detailsButton = event.target.closest("[data-commons-details]");
+    if (detailsButton) {
+      const app = MORA_COMMONS_APPS.find((item) => item.id === detailsButton.dataset.commonsDetails);
+      if (app) renderCommonsDetails(details, app);
+    }
+  });
+
+  details.addEventListener("click", (event) => {
+    if (event.target.closest("[data-commons-close-detail]")) {
+      details.hidden = true;
+    }
+  });
+
+  renderGrid();
+}
+
 function panelMarkup(appId) {
   if (webAppIds.has(appId)) return embeddedWebPanel(appId);
   switch (appId) {
@@ -554,19 +735,8 @@ function panelMarkup(appId) {
         '<label class="file-picker">Выбрать файл для проверки<input type="file" data-provenance-file></label>' +
         '<div class="inspection-report" data-provenance-report>Файл ещё не выбран.</div>' +
         '<div class="system-notice warning"><span class="notice-dot"></span><span>Проверка подписей и C2PA provenance manifest пока не реализована. Не считайте хеш криптографическим подтверждением происхождения.</span></div>';
-    case "katyuhen":
-      return '<p class="window-kicker">KATYUHEN · PROJECT FEDERATION</p>' +
-        '<h2 class="window-heading">Все проекты в одном пространстве</h2>' +
-        '<p class="window-copy">Katyuhen связывает самостоятельные инструменты общим каталогом, визуальными правилами Mora и проверяемыми контрактами. Каждый продукт сохраняет собственный runtime и ответственность за свои данные.</p>' +
-        '<div class="katyuhen-project-grid">' +
-        '<article class="katyuhen-project"><span class="katyuhen-project-tag">WORKSPACE · OS</span><strong>DuckOS / Mora</strong><span>Рабочий стол, системная среда и точка входа.</span><a href="https://github.com/Ivan-VHS/DuckOS" target="_blank" rel="noopener noreferrer">Открыть репозиторий ↗</a></article>' +
-        '<article class="katyuhen-project"><span class="katyuhen-project-tag">LANGUAGE · IDE</span><strong>Reaper</strong><span>Язык, runtime, Studio, LSP/DAP и native ABI.</span><a href="https://github.com/Ivan-VHS/Reaper" target="_blank" rel="noopener noreferrer">Открыть репозиторий ↗</a></article>' +
-        '<article class="katyuhen-project"><span class="katyuhen-project-tag">DEVICES · EVIDENCE</span><strong>OPlague</strong><span>Read-only инвентаризация устройств и анализ пакетов драйверов.</span><a href="https://github.com/Ivan-VHS/OPlague" target="_blank" rel="noopener noreferrer">Открыть репозиторий ↗</a></article>' +
-        '<article class="katyuhen-project"><span class="katyuhen-project-tag">CPU · SYSTEMS</span><strong>Pytyliki</strong><span>Процессорные данные, bounded measurements и анализ.</span><a href="https://github.com/Ivan-VHS/Pytyliki" target="_blank" rel="noopener noreferrer">Открыть репозиторий ↗</a></article>' +
-        '<article class="katyuhen-project"><span class="katyuhen-project-tag">AUDIO · DSP</span><strong>VentuSample</strong><span>Генерация сэмплов, офлайн DSP и экспорт паков.</span><a href="https://github.com/Ivan-VHS/VentuSample" target="_blank" rel="noopener noreferrer">Открыть репозиторий ↗</a></article>' +
-        '</div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>Каталог и контракты локальны. Внешние программы не запускаются, библиотеки не загружаются автоматически, системные права не выдаются.</span></div>' +
-        '<p class="window-copy"><a href="../ecosystem/katyuhen.v1.json" target="_blank" rel="noopener noreferrer">Открыть машинный реестр Katyuhen ↗</a> · <a href="../docs/KATYUHEN_ECOSYSTEM.md" target="_blank" rel="noopener noreferrer">Архитектура и правила ↗</a></p>';
+    case "mora-commons":
+      return commonsPanelMarkup();
     default:
       return '<h2 class="window-heading">Приложение не найдено</h2>';
   }
@@ -650,7 +820,7 @@ function openApp(appId) {
     '<header class="window-titlebar"><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
-  if (appId === "runtime") mountRuntimeManager(appWindow);
+  if (appId === "mora-commons") initializeCommonsPanel(appWindow);
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
