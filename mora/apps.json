@@ -168,12 +168,7 @@
     {
       "id": "theme-adapter",
       "maturity": "implemented",
-      "scope": "shared dark/light semantic tokens in Mora shell"
-    },
-    {
-      "id": "upstream-runtime-adapters",
-      "maturity": "implemented_host_cli",
-      "scope": "Linux runtime discovery, scenario recommendation, shell-free command planning, explicit host CLI launch and Wine/Bottles environment creation; no Mora browser process bridge"
+      "scope": "single black, white and duck-yellow semantic palette in Mora shell"
     }
   ]
 }

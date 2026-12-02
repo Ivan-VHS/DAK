@@ -112,13 +112,13 @@ test("PE inspection recognises a 64-bit image without attempting to launch it", 
 });
 
 
-test("theme settings accept Amber, Dark, Light and Belle palettes", () => {
+test("all saved appearance settings migrate to the single DuckOS palette", () => {
   const defaults = createDefaultPreferences();
-  assert.equal(defaults.appearance.theme, "amber");
-  assert.equal(normalizePreferences({ appearance: { theme: "light" } }).appearance.theme, "light");
-  assert.equal(normalizePreferences({ appearance: { theme: "dark" } }).appearance.theme, "dark");
-  assert.equal(normalizePreferences({ appearance: { theme: "belle" } }).appearance.theme, "belle");
-  assert.equal(normalizePreferences({ appearance: { theme: "system" } }).appearance.theme, "amber");
+  assert.equal(defaults.appearance.theme, "duck");
+  assert.equal(normalizePreferences({ appearance: { theme: "amber" } }).appearance.theme, "duck");
+  assert.equal(normalizePreferences({ appearance: { theme: "dark" } }).appearance.theme, "duck");
+  assert.equal(normalizePreferences({ appearance: { theme: "light" } }).appearance.theme, "duck");
+  assert.equal(normalizePreferences({ appearance: { theme: "system" } }).appearance.theme, "duck");
 });
 
 

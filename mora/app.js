@@ -13,23 +13,23 @@ import {
 } from "./core.js";
 import { buildCompatibilityCommand, compatibilityPanelMarkup } from "./compatibility.js";
 
+const DUCK_ACCENT = "#FFD400";
+
 const appDefinitions = {
-  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#BDA27D", glyph: "∿" },
-  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#AF806B", glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#D58B3D", glyph: "₴" },
-  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#A78A8A", glyph: "ϟ" },
-  po: { name: "Po", subtitle: "Компас", color: "#AAA18A", glyph: "⌖" },
-  illidia: { name: "Illidia", subtitle: "Игры", color: "#82916F", glyph: "⌘" },
-  unify: { name: "Unify", subtitle: "Устройства", color: "#7C9387", glyph: "∞" },
-  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#C19A6A", glyph: "✦" },
-  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#829078", glyph: "◇" },
-  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#A97866", glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: "#948F7D", glyph: "⇄" },
-  compatibility: { name: "Compatibility", subtitle: "Windows и DOS", color: "#C49B66", glyph: "↔" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: "#A08B98", glyph: "⌘" },
-  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#8A8A76", glyph: "⌁" },
-  "mora-boost": { name: "Mora Boost", subtitle: "Игровая производительность", color: "#A6A17D", glyph: "⚡" },
-  "mora-belle": { name: "Mora Belle", subtitle: "Личное пространство", color: "#A85878", glyph: "✿" }
+  cockos: { name: "Cockos", subtitle: "Звук и запись", color: DUCK_ACCENT, glyph: "∿" },
+  kavun: { name: "Kavun", subtitle: "Фотографии", color: DUCK_ACCENT, glyph: "◒" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DUCK_ACCENT, glyph: "₴" },
+  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DUCK_ACCENT, glyph: "ϟ" },
+  po: { name: "Po", subtitle: "Компас", color: DUCK_ACCENT, glyph: "⌖" },
+  illidia: { name: "Illidia", subtitle: "Игры", color: DUCK_ACCENT, glyph: "⌘" },
+  unify: { name: "Unify", subtitle: "Устройства", color: DUCK_ACCENT, glyph: "∞" },
+  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: DUCK_ACCENT, glyph: "✦" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: DUCK_ACCENT, glyph: "◇" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: DUCK_ACCENT, glyph: "↶" },
+  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DUCK_ACCENT, glyph: "⇄" },
+  workspace: { name: "Control", subtitle: "Среда и питание", color: DUCK_ACCENT, glyph: "⌘" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DUCK_ACCENT, glyph: "⌁" },
+  "mora-boost": { name: "Mora Boost", subtitle: "Игровая производительность", color: DUCK_ACCENT, glyph: "⚡" }
 };
 
 const webAppIds = new Set(["cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify"]);
@@ -74,20 +74,10 @@ let pendingIntentPlan = null;
 
 function applyPreferences() {
   document.documentElement.classList.toggle("reduce-motion", preferences.appearance.reducedMotion);
-  document.documentElement.dataset.theme = preferences.appearance.theme;
+  document.documentElement.dataset.theme = "duck";
   document.body.classList.toggle("focus-mode", preferences.focusMode);
   document.documentElement.dataset.powerProfile = preferences.powerProfile;
 
-  const themeButton = document.querySelector('[data-action="toggle-theme"]');
-  if (themeButton) {
-    const currentTheme = preferences.appearance.theme;
-    const labels = { amber: "Mora Amber", dark: "Тёмная тема", light: "Светлая тема", belle: "Mora Belle" };
-    themeButton.textContent = currentTheme === "belle" ? "✿" : currentTheme === "amber" ? "A" : currentTheme === "dark" ? "◐" : "☼";
-    themeButton.setAttribute("aria-pressed", String(currentTheme !== "amber"));
-    themeButton.setAttribute("aria-label", "Текущая тема: " + labels[currentTheme] + ". Нажмите, чтобы переключить.");
-    themeButton.title = "Тема: " + labels[currentTheme];
-  }
-  syncEmbeddedWebThemes();
 }
 
 function persistPreferences() {
@@ -631,28 +621,6 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
-  const themeToggle = event.target.closest('[data-action="toggle-theme"]');
-  if (themeToggle) {
-    const nextTheme = { amber: "dark", dark: "light", light: "belle", belle: "amber" };
-    preferences.appearance.theme = nextTheme[preferences.appearance.theme] || "amber";
-    persistPreferences();
-    const themeNames = { amber: "Mora Amber", dark: "Тёмная тема", light: "Светлая тема", belle: "Mora Belle" };
-    showToast("Тема: " + themeNames[preferences.appearance.theme]);
-    return;
-  }
-
-  const refreshNews = event.target.closest('[data-action="refresh-news"]');
-  if (refreshNews) {
-    void loadNewsroom(refreshNews.closest(".app-window"), true);
-    return;
-  }
-
-  const nativeLaunchButton = event.target.closest('[data-action="launch-native"]');
-  if (nativeLaunchButton) {
-    launchNativeApp(nativeLaunchButton.dataset.nativeId, nativeLaunchButton);
-    return;
-  }
-
   const opener = event.target.closest("[data-app]");
   if (opener) {
     openApp(opener.dataset.app);
