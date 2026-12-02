@@ -115,7 +115,7 @@ test("PE inspection recognises a 64-bit image without attempting to launch it", 
 });
 
 
-test("all legacy appearance settings normalize to the single DuckOS palette", () => {
+test("legacy appearance settings migrate to the fixed DuckOS palette", () => {
   const defaults = createDefaultPreferences();
   assert.equal(defaults.appearance.theme, "duck");
   for (const theme of ["amber", "dark", "light", "system", "custom", null]) {

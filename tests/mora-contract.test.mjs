@@ -67,7 +67,7 @@ test("system panels expose approvals, permissions, recovery and local file inspe
     "data-capability", "save-recovery", "restore-recovery", "preview-update",
     "data-executable-file", "data-provenance-file", "data-power-profile",
     "data-setting", "data-extension-form", "data-archive-file", "data-beat-range",
-    "data-setup-theme", "data-share-check"
+    "Единая палитра DuckOS", "data-share-check"
   ]) {
     assert.ok(js.includes(marker), "missing system control: " + marker);
   }
@@ -132,7 +132,7 @@ function contrastRatio(foreground, background) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
-test("Mora exposes one accessible black, white and yellow DuckOS palette", () => {
+test("Mora uses one accessible black, white and yellow DuckOS palette", () => {
   assert.equal(theme.schema, "mora.theme.v1");
   assert.equal(theme.defaultPalette, "duck");
   assert.deepEqual(Object.keys(theme.palettes), ["duck"]);
@@ -151,14 +151,26 @@ test("Mora exposes one accessible black, white and yellow DuckOS palette", () =>
   assert.ok(html.includes('name="theme-color" content="#FFD400"'));
   assert.ok(html.includes('id="mora-folds"'));
   assert.ok(html.includes('id="mora-fold-pattern"'));
-  assert.ok(css.includes(':root[data-theme="amber"]'));
-  assert.ok(css.includes("repeating-linear-gradient(90deg"));
-  assert.ok(css.includes("Mora Amber — final visual pass"));
-  assert.ok(css.includes(".app-grid::before"));
-  assert.ok(css.includes(".dock-wrap::before"));
-  assert.ok(css.includes("#526347"));
-  assert.ok(js.includes('const nextTheme = { amber: "dark", dark: "light", light: "amber" }'));
-  assert.ok(serviceWorker.includes("mora-shell-v6-system-apps"));
+  assert.ok(html.includes('Единая палитра DuckOS'));
+  assert.ok(html.includes('data-app="mora-commons"'));
+  assert.ok(css.includes(':root[data-theme="duck"]'));
+  assert.ok(!/data-theme="(amber|dark|light)"/.test(css));
+  assert.ok(css.includes("#FFD400"));
+  assert.ok(css.includes(".commons-grid"));
+  const allowedColors = new Set([
+    "#080808", "#151515", "#242424", "#3A3A3A", "#3A3100",
+    "#A6A6A6", "#E5E5E5", "#FFFFFF", "#FFD400", "#FFE45C"
+  ].map((color) => color.toLowerCase()));
+  const cssColors = [...css.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
+  assert.ok(cssColors.every((color) => allowedColors.has(color)), "CSS uses only Duck palette colors");
+  const inlineColors = [...html.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
+  assert.ok(inlineColors.every((color) => allowedColors.has(color)), "HTML and SVG use only Duck palette colors");
+  assert.ok(js.includes('document.documentElement.dataset.theme = "duck"'));
+  assert.ok(!js.includes("nextTheme"));
+  assert.ok(!js.includes("data-setup-theme"));
+  assert.ok(!html.includes('data-action="toggle-theme"'));
+  assert.ok(serviceWorker.includes("mora-shell-v7-duck-palette"));
+  assert.ok(serviceWorker.includes("./commons-catalog.js"));
   assert.ok(serviceWorker.includes("./core.js"));
   assert.ok(serviceWorker.includes("self.location.origin"));
 });
