@@ -59,7 +59,8 @@ class DakBaseApplicationCatalogTests(unittest.TestCase):
         expected = {
             "dak.sestem", "dak.setupup", "dak.orriganize", "dak.abriganza",
             "dak.olaab", "dak.concrete-thump", "dak.seu-beu", "dak.love-il",
-            "dak.poi", "dak.poi-2", "dak.po-2", "dak.gamecharager", "dak.exedotexe", "dak.gazette",
+            "dak.poi", "dak.poi-2", "dak.po-2", "dak.gamecharager", "dak.exedotexe",
+            "dak.beelzebub-av",
         }
         self.assertTrue(expected.issubset(app_ids))
 

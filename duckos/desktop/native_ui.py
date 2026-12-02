@@ -8,12 +8,14 @@ import sys
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
+from pathlib import Path
 from typing import Any, Callable
 from pathlib import Path
 
 from .service import DesktopService, move_desktop_items_to_inbox
 from .settings_panel import SettingsPanel
 from .reaper import ReaperIntegrationError, ReaperWorkbench
+from .beelzebub import BeelzebubIntegrationError, BeelzebubWorkbench
 
 COLORS = {
     "background": "#080808",
@@ -51,6 +53,13 @@ class DesktopWindow:
         self.root = root
         self.service = DesktopService()
         self.report: dict[str, Any] = {}
+        self.reaper = ReaperWorkbench()
+        self.beelzebub = BeelzebubWorkbench()
+        self._beelzebub_busy = False
+        self.reaper_source: Path | None = None
+        self._reaper_queue: queue.Queue[tuple[str, dict[str, Any] | None, str | None]] = queue.Queue()
+        self._reaper_busy = False
+        self._reaper_studio_process: subprocess.Popen[str] | None = None
         root.title("Duck Desktop — обслуживание рабочего пространства")
         root.geometry("1040x700")
         root.minsize(820, 560)
@@ -92,12 +101,12 @@ class DesktopWindow:
 
         tabs = ttk.Notebook(self.root)
         tabs.pack(fill="both", expand=True, padx=20, pady=(4, 20))
-        overview, clean, startup, processes, rules, reaper_tab, settings_tab = [
+        overview, clean, startup, processes, rules, reaper_tab, beelzebub_tab = [
             ttk.Frame(tabs, padding=18) for _ in range(7)
         ]
         for tab, title in zip(
-            (overview, clean, startup, processes, rules, reaper_tab, settings_tab),
-            ("Обзор", "Рабочий стол", "Автозагрузка", "Процессы", "Правила", "Reaper", "Настройки"),
+            (overview, clean, startup, processes, rules, reaper_tab, beelzebub_tab),
+            ("Обзор", "Рабочий стол", "Автозагрузка", "Процессы", "Правила", "Reaper", "Beelzebub AV"),
         ):
             tabs.add(tab, text=title)
 
@@ -172,8 +181,275 @@ class DesktopWindow:
             ttk.Label(row, text=statement, wraplength=820, justify="left").pack(side="left", fill="x", expand=True)
 
         self._build_reaper_tab(reaper_tab)
-        SettingsPanel(settings_tab).pack(fill="both", expand=True)
+        self._build_beelzebub_tab(beelzebub_tab)
         self.refresh()
+
+    def _build_reaper_tab(self, tab: ttk.Frame) -> None:
+        ttk.Label(tab, text="REAPER WORKBENCH", style="Title.TLabel").pack(anchor="w")
+        ttk.Label(
+            tab,
+            text=(
+                "Нативная интеграция системного языка Reaper. DuckOS использует "
+                "закреплённый исходный checkout и запускает его CLI отдельным процессом."
+            ),
+            style="Muted.TLabel",
+            wraplength=850,
+            justify="left",
+        ).pack(anchor="w", pady=(4, 12))
+
+        self.reaper_status = tk.StringVar(value="Проверка исходного checkout…")
+        self.reaper_location = tk.StringVar(value="Репозиторий ещё не обнаружен")
+        self.reaper_selected = tk.StringVar(value="Исходный файл не выбран")
+
+        status_panel = ttk.Frame(tab, padding=12)
+        status_panel.pack(fill="x", pady=(0, 10))
+        ttk.Label(status_panel, textvariable=self.reaper_status, style="Title.TLabel").pack(anchor="w")
+        ttk.Label(status_panel, textvariable=self.reaper_location, style="Muted.TLabel", wraplength=850).pack(anchor="w", pady=(4, 0))
+        ttk.Label(tab, textvariable=self.reaper_selected, style="Muted.TLabel", wraplength=850).pack(anchor="w", pady=(0, 8))
+
+        actions = ttk.Frame(tab)
+        actions.pack(fill="x", pady=(0, 10))
+        ttk.Button(actions, text="Обновить статус", command=self._refresh_reaper_status).pack(side="left")
+        ttk.Button(actions, text="Открыть Reaper Studio", style="Accent.TButton", command=self._open_reaper_studio).pack(side="left", padx=8)
+        ttk.Button(actions, text="Выбрать .rpr", command=self._choose_reaper_source).pack(side="left", padx=8)
+        ttk.Button(actions, text="Проверить", command=self._check_reaper_source).pack(side="left")
+        ttk.Button(actions, text="Проверить типы", command=self._typecheck_reaper_source).pack(side="left", padx=8)
+
+        ttk.Label(
+            tab,
+            text="Результаты проверки · JSON / диагностика",
+            style="Muted.TLabel",
+        ).pack(anchor="w", pady=(2, 5))
+        self.reaper_output = ScrolledText(
+            tab,
+            height=15,
+            wrap="word",
+            bg=COLORS["surface"],
+            fg=COLORS["text"],
+            insertbackground=COLORS["accent"],
+            relief="flat",
+            padx=12,
+            pady=10,
+            font=("Cascadia Code", 9),
+            state="disabled",
+        )
+        self.reaper_output.pack(fill="both", expand=True)
+        self._refresh_reaper_status()
+
+    def _build_beelzebub_tab(self, tab: ttk.Frame) -> None:
+        ttk.Label(tab, text="BEELZEBUB AV", style="Title.TLabel").pack(anchor="w")
+        ttk.Label(
+            tab,
+            text="Отдельный Java 17+ сканер DuckOS: проверка выбранных папок, локальные SHA-256 индикаторы, Live Guard и карантин.",
+            style="Muted.TLabel", wraplength=850, justify="left",
+        ).pack(anchor="w", pady=(4, 12))
+        self.beelzebub_status = tk.StringVar(value="Проверка Java runtime…")
+        self.beelzebub_location = tk.StringVar(value="")
+        status_panel = ttk.Frame(tab, padding=12)
+        status_panel.pack(fill="x", pady=(0, 10))
+        ttk.Label(status_panel, textvariable=self.beelzebub_status, style="Title.TLabel").pack(anchor="w")
+        ttk.Label(status_panel, textvariable=self.beelzebub_location, style="Muted.TLabel", wraplength=850).pack(anchor="w", pady=(4, 0))
+        actions = ttk.Frame(tab)
+        actions.pack(fill="x", pady=(0, 10))
+        ttk.Button(actions, text="Обновить статус", command=self._refresh_beelzebub_status).pack(side="left")
+        ttk.Button(actions, text="Открыть Beelzebub AV", style="Accent.TButton", command=self._open_beelzebub).pack(side="left", padx=8)
+        ttk.Button(actions, text="Сканировать папку", command=self._scan_beelzebub).pack(side="left")
+        ttk.Button(actions, text="Запустить Go event bridge", command=self._start_beelzebub_bridge).pack(side="left", padx=8)
+        ttk.Label(tab, text="Результаты и границы работы", style="Muted.TLabel").pack(anchor="w", pady=(4, 5))
+        self.beelzebub_output = ScrolledText(
+            tab, height=18, wrap="word", bg=COLORS["surface"], fg=COLORS["text"],
+            insertbackground=COLORS["accent"], relief="flat", padx=12, pady=10,
+            font=("Cascadia Code", 9), state="disabled",
+        )
+        self.beelzebub_output.pack(fill="both", expand=True)
+        self._refresh_beelzebub_status()
+
+    def _append_beelzebub_output(self, value: str) -> None:
+        self.beelzebub_output.configure(state="normal")
+        self.beelzebub_output.insert("end", value.rstrip() + "\n")
+        self.beelzebub_output.see("end")
+        self.beelzebub_output.configure(state="disabled")
+
+    def _refresh_beelzebub_status(self) -> None:
+        state = self.beelzebub.inspect()
+        if not state["available"]:
+            self.beelzebub_status.set("BEELZEBUB · требуется JDK 17+")
+            self.beelzebub_location.set("Не найдены: " + ", ".join(state["missing"]))
+        else:
+            self.beelzebub_status.set("BEELZEBUB · готов к сборке")
+            self.beelzebub_location.set(f"Java: {state['java']} · исходников: {state['source_files']} · JAR: {'есть' if state['built'] else 'будет собран при запуске'}")
+        self._append_beelzebub_output(json.dumps(state, ensure_ascii=False, indent=2))
+
+    def _run_beelzebub_task(self, label: str, operation: Callable[[], Any]) -> None:
+        if self._beelzebub_busy:
+            messagebox.showinfo("Beelzebub AV", "Предыдущая операция ещё выполняется.", parent=self.root)
+            return
+        self._beelzebub_busy = True
+        self.beelzebub_status.set(f"BEELZEBUB · {label}…")
+
+        def worker() -> None:
+            try:
+                result = operation()
+                def success() -> None:
+                    self._beelzebub_busy = False
+                    self.beelzebub_status.set(f"BEELZEBUB · {label}: готово")
+                    self._append_beelzebub_output(json.dumps(result, ensure_ascii=False, indent=2) if isinstance(result, dict) else str(result))
+                self.root.after(0, success)
+            except (OSError, ValueError, RuntimeError, BeelzebubIntegrationError) as error:
+                message = str(error)
+                def failure(message: str = message) -> None:
+                    self._beelzebub_busy = False
+                    self.beelzebub_status.set(f"BEELZEBUB · {label}: ошибка")
+                    self._append_beelzebub_output(message)
+                self.root.after(0, failure)
+        threading.Thread(target=worker, name="duckos-beelzebub", daemon=True).start()
+
+    def _open_beelzebub(self) -> None:
+        self._run_beelzebub_task("запуск", lambda: {
+            "started": True,
+            "pid": self.beelzebub.open_gui().pid,
+            "shell": False,
+        })
+
+    def _start_beelzebub_bridge(self) -> None:
+        self._run_beelzebub_task("запуск Go event bridge", self.beelzebub.start_ingest_bridge)
+
+    def _scan_beelzebub(self) -> None:
+        directory = filedialog.askdirectory(parent=self.root, title="Выберите папку для проверки")
+        if not directory:
+            return
+        self._run_beelzebub_task("сканирование", lambda: self.beelzebub.scan(Path(directory)))
+
+    def _append_reaper_output(self, value: str) -> None:
+        self.reaper_output.configure(state="normal")
+        self.reaper_output.insert("end", value.rstrip() + "\n")
+        self.reaper_output.see("end")
+        self.reaper_output.configure(state="disabled")
+
+    def _refresh_reaper_status(self) -> None:
+        state = self.reaper.inspect()
+        if not state["available"]:
+            self.reaper_status.set("REAPER · checkout не найден")
+            self.reaper_location.set(state["message"])
+            self._append_reaper_output(state["message"])
+            return
+
+        capabilities = state["capabilities"]
+        labels = {
+            "reference_runtime": "reference runtime",
+            "cli": "CLI",
+            "native_studio": "native Studio",
+            "static_typecheck": "static type analysis",
+            "native_aot_subset": "experimental native AOT",
+        }
+        available = ", ".join(labels[item] for item in capabilities if item in labels)
+        self.reaper_status.set("REAPER · доступен")
+        self.reaper_location.set(f"{state['repository']} · {available}")
+        self._append_reaper_output("Reaper integration ready")
+        self._append_reaper_output(json.dumps(state, ensure_ascii=False, indent=2))
+
+    def _choose_reaper_source(self) -> None:
+        filename = filedialog.askopenfilename(
+            parent=self.root,
+            title="Выбрать исходный файл Reaper",
+            filetypes=[
+                ("Reaper source", "*.rpr *.most"),
+                ("All files", "*.*"),
+            ],
+        )
+        if not filename:
+            return
+        self.reaper_source = Path(filename)
+        self.reaper_selected.set(str(self.reaper_source))
+
+    def _start_reaper_task(
+        self,
+        label: str,
+        operation: Callable[[], dict[str, Any]],
+    ) -> None:
+        if self._reaper_busy:
+            messagebox.showinfo("Reaper", "Предыдущая проверка ещё выполняется.", parent=self.root)
+            return
+        if self.reaper_source is None:
+            self._choose_reaper_source()
+            if self.reaper_source is None:
+                return
+
+        source = self.reaper_source
+        self._reaper_busy = True
+        self.reaper_status.set(f"REAPER · {label}…")
+
+        def worker() -> None:
+            try:
+                result = operation()
+                self._reaper_queue.put((label, result, None))
+            except (OSError, ValueError, RuntimeError, ReaperIntegrationError) as error:
+                self._reaper_queue.put((label, None, str(error)))
+            except Exception as error:
+                self._reaper_queue.put((label, None, f"{type(error).__name__}: {error}"))
+
+        threading.Thread(
+            target=worker,
+            name="duckos-reaper-check",
+            daemon=True,
+        ).start()
+
+    def _check_reaper_source(self) -> None:
+        self._start_reaper_task(
+            "Проверка",
+            lambda: self.reaper.check(self.reaper_source),
+        )
+
+    def _typecheck_reaper_source(self) -> None:
+        self._start_reaper_task(
+            "Анализ типов",
+            lambda: self.reaper.typecheck(self.reaper_source),
+        )
+
+    def _poll_reaper_queue(self) -> None:
+        try:
+            while True:
+                label, result, error = self._reaper_queue.get_nowait()
+                self._reaper_busy = False
+                if error:
+                    self.reaper_status.set(f"REAPER · {label}: ошибка")
+                    self._append_reaper_output(f"{label} failed: {error}")
+                    continue
+                assert result is not None
+                state = "успешно" if result["ok"] else f"ошибка ({result['exit_code']})"
+                self.reaper_status.set(f"REAPER · {label}: {state}")
+                payload = result.get("result")
+                rendered = (
+                    json.dumps(payload, ensure_ascii=False, indent=2)
+                    if payload is not None
+                    else result.get("stdout", "")
+                )
+                if rendered:
+                    self._append_reaper_output(rendered)
+                if result.get("stderr"):
+                    self._append_reaper_output("STDERR:\n" + result["stderr"])
+        except queue.Empty:
+            pass
+        try:
+            if self.root.winfo_exists():
+                self.root.after(100, self._poll_reaper_queue)
+        except tk.TclError:
+            return
+
+    def _open_reaper_studio(self) -> None:
+        try:
+            state = self.reaper.inspect()
+            if not state["available"] or "native_studio" not in state["capabilities"]:
+                raise ReaperIntegrationError(
+                    "Reaper Studio is unavailable. Initialize the Reaper source checkout first."
+                )
+            process = self.reaper.open_studio()
+        except (OSError, ValueError, RuntimeError, ReaperIntegrationError) as error:
+            messagebox.showerror("Reaper Studio", str(error), parent=self.root)
+            return
+        self._reaper_studio_process = process
+        self.reaper_status.set("REAPER · Studio запущена")
+        self._append_reaper_output("Reaper Studio started as a separate user-space process.")
 
     @staticmethod
     def _bytes(value: int | None) -> str:

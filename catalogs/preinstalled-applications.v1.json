@@ -4,7 +4,7 @@
   "operating_system": "DuckOS",
   "maturity_status": "specified",
   "distribution_intent": "preinstalled",
-  "note": "Product specification only. The 21 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DuckOS services or boot-image inclusion.",
+  "note": "Product specification only. The 21 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DuckOS services or boot-image inclusion. Beelzebub AV is a partial native Java user-space security application; its scope and boundaries are documented separately. The optional Go event bridge is a telemetry-only integration and does not expand the Java scanner's filesystem or quarantine privileges.",
   "applications": [
     {
       "id": "cockos",
@@ -371,29 +371,40 @@
       ]
     },
     {
-      "id": "gazette",
-      "name": "Gazette",
-      "domain": "news_rss_reader",
-      "maturity_status": "specified",
+      "id": "beelzebub-av",
+      "name": "Beelzebub AV",
+      "domain": "endpoint_file_protection",
+      "maturity_status": "partial",
       "capabilities": [
-        "public_rss_source_aggregation",
-        "category_and_text_filtering",
-        "local_article_bookmarks",
-        "bounded_offline_feed_cache"
+        "on_demand_recursive_directory_scan",
+        "streaming_sha256_hashing",
+        "eicar_test_string_detection",
+        "local_sha256_indicator_import",
+        "conservative_script_pattern_heuristics",
+        "user_approved_file_quarantine",
+        "selected_directory_change_monitoring",
+        "local_beelzebub_event_ingestion",
+        "redacted_honeypot_behavior_telemetry",
+        "loopback_authenticated_event_bridge"
       ],
       "boundaries": [
-        "Loads public publisher RSS feeds through a third-party RSS-to-JSON service; network and provider availability apply",
-        "Displays source-owned headlines and short excerpts and opens the publisher page instead of republishing full articles",
-        "Bookmarks and feed cache remain in the current browser profile; native synchronization is not connected",
-        "Does not verify editorial accuracy or publisher identity beyond the configured feed URL"
+        "Runs as a separate Java 17+ user-space process; it is not a kernel minifilter.",
+        "Detection is limited to the EICAR test string, imported SHA-256 indicators and conservative script heuristics; no maintained malware corpus is bundled.",
+        "WatchService observes only explicitly selected folders and cannot intercept every filesystem operation or guarantee real-time prevention.",
+        "No process blocking, memory, network or boot scanning, automatic disinfection, automatic deletion, cloud upload or automatic signature feed is implemented.",
+        "Quarantine is an explicit user-approved move; restoration verifies SHA-256 and refuses to overwrite an existing destination.",
+        "The Mora browser panel cannot access the host filesystem; native scanning is exposed through Duck Desktop and the DuckOS CLI.",
+        "Honeypot telemetry is behavioural evidence from a decoy, not proof of host infection.",
+        "The Go event bridge binds to loopback only, requires a bearer token and stores normalized metadata/hashes rather than raw credentials, commands, cookies, headers or request bodies.",
+        "Honeypot events never initiate filesystem scanning, quarantine, deletion or remediation."
       ],
       "naming_review": "not_assessed",
       "prototype_status": "partial",
       "prototype_evidence": [
+        "apps/beelzebub-av/README.md",
+        "duckos/desktop/beelzebub.py",
         "mora/index.html",
-        "mora/app.js",
-        "mora/news-feed.js",
-        "mora/news-feed.css"
+        "mora/app.js"
       ]
     }
   ],
@@ -480,12 +491,12 @@
       "user_consent_required": true
     },
     {
-      "id": "language.concrete-thump-to-reaper.v1",
-      "source": "concrete-thump",
-      "target": "reaper",
-      "trigger": "user_exports_reaper_timing_helper",
-      "action": "download_validated_reaper_source_for_manual_timing_analysis",
-      "maturity_status": "partial",
+      "id": "security.executable-to-beelzebub-av.v1",
+      "source": "exedotexe",
+      "target": "beelzebub-av",
+      "trigger": "user_requests_a_scan_of_the_executable_parent_directory",
+      "action": "request_on_demand_directory_scan_in_native_beelzebub_av",
+      "maturity_status": "specified",
       "user_consent_required": true
     }
   ],
@@ -575,10 +586,11 @@
       "exedotexe": [
         "Reuses local PE/ELF inspection and SHA-256; no executable launch or signature validation."
       ],
-      "gazette": [
-        "Reads six configured public RSS feeds through rss2json.com, normalizes untrusted item text and validates publisher URLs before rendering.",
-        "Stores at most 60 normalized headlines and local bookmarks in the current browser profile; it does not cache full publisher articles.",
-        "Uses the source publisher's page for the full article; native account sync and editorial verification are not connected."
+      "beelzebub-av": [
+        "A separate Java 17+ native user-space scanner provides on-demand directory scans, local SHA-256 indicators, EICAR detection, bounded script heuristics, selected-folder WatchService monitoring and explicit quarantine.",
+        "Mora provides a discovery panel only; the native Duck Desktop adapter and CLI bridge to the Java process. Kernel-level and all-system real-time protection remain unimplemented.",
+        "An optional Go bridge ingests authenticated loopback-only events from an external Beelzebub v3 deception runtime and displays redacted behavioural telemetry in Honeypot Intel.",
+        "Honeypot event classifications are not host malware verdicts and are isolated from the file scanner's quarantine workflow; upstream Beelzebub requires the companion event-forwarder patch."
       ]
     }
   },

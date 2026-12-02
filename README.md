@@ -13,9 +13,9 @@ DuckOS is an operating-system engineering project that combines a Reaper-first s
   <img src="mora/icon-light.svg" alt="Mora and DuckOS mark: a circular yellow and dark geometric emblem" width="112">
 </picture>
 
-The product catalog now defines **21 first-party application concepts**: the original seven (Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify) plus 14 additions (Sestem, SetupUP, Orriganize, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager, EXEdotEXE and Gazette). The new names were supplied without role descriptions, so their first-scope meanings are documented as working product interpretations. Their Mora panels are partial browser-local tools, not native system services. Product boundaries and proposed integrations remain in the [preinstalled application specification](docs/PREINSTALLED_APPLICATIONS.md) and [versioned application catalog](catalogs/preinstalled-applications.v1.json). A product specification is not evidence that an app ships in a bootable image.
+The product catalog now defines **21 first-party application concepts**: the original seven (Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify), 13 Mora additions (Sestem, SetupUP, Orriganize, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE), plus Beelzebub AV as a separate Java security application. The new names were supplied without role descriptions, so their first-scope meanings are documented as working product interpretations. Their Mora panels are partial browser-local tools, not native system services. Product boundaries and proposed integrations remain in the [preinstalled application specification](docs/PREINSTALLED_APPLICATIONS.md) and [versioned application catalog](catalogs/preinstalled-applications.v1.json). A product specification is not evidence that an app ships in a bootable image.
 
-The separate DAK foundational package proposal contains the existing 15 system and everyday apps plus these 14 additions. It remains a design catalog: proposed API and capability identifiers must be registered before production packaging ([DAK base application catalog](catalogs/dak-base-applications.v1.yaml)).
+The separate DAK foundational package proposal contains the existing 15 system and everyday apps plus the 13 Mora additions and Beelzebub AV. It remains a design catalog: proposed API and capability identifiers must be registered before production packaging ([DAK base application catalog](catalogs/dak-base-applications.v1.yaml)).
 
 > **Status:** Active development. The browser-based Mora shell, Node.js shell tests, Python build/integration tools and a native C11 boot-contract library with CTest coverage are present. DuckOS is **not yet a bootable general-purpose operating-system image**; hardware enforcement and several native backend services remain future work.
 >
@@ -35,15 +35,43 @@ Mora uses the single DuckOS black/white/yellow visual profile: near-black surfac
 
 The dedicated **Gazette** browser app provides a skeuomorphic paper-style news reader with Ukrainian, world and technology RSS sources, local bookmarks and a bounded offline headline cache. It is separate from system notifications; full stories remain on publisher sites. See [News feed](docs/NEWS_FEED.md) for source, privacy and cache boundaries.
 
-~~~sh
-python -m http.server 8000
-~~~
+- **Mora AI:** allowlisted local intent planning, readable action preview and explicit approval. No free-form shell execution or connected LLM is claimed.
+- **Sentinel:** deny-by-default capability preferences for microphone, camera, location, files, network and clipboard. A native capability broker is still needed for process enforcement.
+- **Beelzebub AV:** separate Java 17+ user-space file scanner with streaming SHA-256, EICAR test-string detection, local indicators, bounded script heuristics, selected-folder WatchService and explicit quarantine. It is not a kernel minifilter or system-wide prevention layer.
+- **Restore:** versioned backup and restore of Mora preferences, with an A/B update workflow preview. This is not an OS-image updater or boot rollback.
+- **Bridge:** local PE/ELF inspection in Mora; the native DuckBridge CLI discovers compatibility runtimes and prepares reviewable launch plans. It still does not launch targets.
+- **Control:** persistent shell preferences for focus, reduced motion and a selectable resource profile. These do not change kernel scheduling or hardware power.
+- **Proof:** local SHA-256 calculation. It does not verify C2PA manifests or signer identity.
+- **Mora Boost:** a single entry point to OPlague's Windows gaming lab for hardware snapshots, NVIDIA telemetry, Windows reliability events, reversible power sessions, frametime benchmarking and validated per-device profiles. It does not claim browser-side driver or kernel control.
 
 Open [http://localhost:8000/mora/](http://localhost:8000/mora/) in a browser. The shell is a local browser application; it does not acquire native process, kernel or driver privileges.
 
 Install the DuckOS CLI and run its validation tools:
 
 See the [Газета news feed implementation note](docs/NEWS_FEED.md) for source, caching, privacy and native-service boundaries.
+
+## Beelzebub AV
+
+The native Beelzebub AV security application is implemented as a Java 17+ process with its own Mora-themed Swing interface. Duck Desktop builds and opens it in a separate process; Mora's browser panel does not access host files. The scanner provides selected-directory scans and JSON reports, local SHA-256 indicator import, EICAR test-string detection, conservative script heuristics, optional selected-folder monitoring and user-approved quarantine with safe restoration.
+
+~~~sh
+duckos beelzebub status
+duckos beelzebub gui
+duckos beelzebub scan "$HOME/Downloads"
+duckos beelzebub ingest
+~~~
+
+The current implementation is a user-space scanner, not a complete kernel antivirus: no memory, network or boot scanning, process blocking, kernel filesystem filter, automatic disinfection, automatic deletion or bundled live malware feed is claimed. Build and verification details are in [Beelzebub AV](docs/BEELZEBUB_AV.md).
+
+## Beelzebub AV · Go honeypot integration
+
+The Java file scanner remains the endpoint-scanning component. An optional standard-library Go event bridge connects the upstream Beelzebub v3 deception runtime to a local behavioural-intelligence view inside the Java application. DuckOS starts it with:
+
+~~~sh
+duckos beelzebub ingest
+~~~
+
+The bridge binds only to loopback, uses a generated bearer token, stores redacted event metadata and hashes, and never receives authority to scan or quarantine host files. Upstream Beelzebub needs the separate patch-set under apps/beelzebub-av/upstream/beelzebub-v3; the DuckOS PR does not modify the third-party upstream repository directly. The patch is pinned to the upstream v3 commit in its README, and CI checks that it applies and runs the focused upstream Go tests.
 
 ## Native Reaper workbench
 
@@ -247,11 +275,13 @@ DuckOS tools use bounded, read-only inspection by default. A SHA-256 digest prov
 
 ## Revival highlights
 
-- The opening now describes the actual product boundary and puts clone, preview, test and native build commands first.
-- The Mora logo is theme-aware on GitHub, with equal-size local SVG assets.
-- The application catalogue, browser shell, native Duck Desktop and future OS services are described separately.
-- A missing screenshot and missing license file are stated openly instead of being represented by placeholders or false badges.
-- The former seven-app/20-concept wording is reconciled: catalogue concepts and implemented shell panels are different maturity levels.
+- [Mora Commons unified application catalogue](docs/MORA_COMMONS.md)
+- [Preinstalled application suite](docs/PREINSTALLED_APPLICATIONS.md)
+- [Mora shell and native integration](docs/MORA_INTEGRATION.md)
+- [DuckBridge runtime discovery and launch planning](docs/DUCKBRIDGE.md)
+- [Mora Boost and OPlague gaming integration](docs/GAMING_PERFORMANCE_INTEGRATION.md)
+- [Mora machine-readable system policy](mora/system-policy.json)
+- [Beelzebub AV implementation and report contract](docs/BEELZEBUB_AV.md)
 
 | Previous README flow | Updated README flow |
 |---|---|

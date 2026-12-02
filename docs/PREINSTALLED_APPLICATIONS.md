@@ -5,7 +5,7 @@
 **Maturity:** `specified`  
 **Distribution intent:** first-party applications in the DuckOS product design; release packaging is not verified
 
-This document defines the intended roles, first-scope capabilities and cross-application workflows for 21 DuckOS first-party application concepts. The original seven remain the core suite; 14 additions expand the product catalog and Mora desktop. The names of the additions were provided without functional descriptions, so their initial roles are explicit working interpretations. This is a product specification, not evidence that the applications, services, cloud backends or operating-system integrations have been implemented or shipped.
+This document defines the intended roles, first-scope capabilities and cross-application workflows for 21 DuckOS first-party application concepts. The original seven remain the core suite; 13 additions expand the product catalog and Mora desktop. The names of the additions were provided without functional descriptions, so their initial roles are explicit working interpretations. This is a product specification, not evidence that the applications, services, cloud backends or operating-system integrations have been implemented or shipped.
 
 The machine-readable inventory is maintained in [`preinstalled-applications.v1.json`](../catalogs/preinstalled-applications.v1.json). The separate DAK package-design catalog is [`dak-base-applications.v1.yaml`](../catalogs/dak-base-applications.v1.yaml). Shared terminology and maturity rules come from the [Ivan-VHS Unified Documentation and Semantics Standard](UNIFIED_DOCUMENTATION_STANDARD.md).
 
@@ -33,7 +33,7 @@ The machine-readable inventory is maintained in [`preinstalled-applications.v1.j
 | **Po-2** | Route planning | Arrange manually entered stops without GPS |
 | **GameCharager** | Game library | Track local game profiles and inspect selected executables |
 | **EXEdotEXE** | Executable inspection | Inspect PE/ELF metadata and calculate a local SHA-256 digest |
-| **Газета** | News aggregation | Browse six current-news topics, search headlines and keep local article bookmarks |
+| **Beelzebub AV** | Endpoint file scanning | Inspect selected directories with a Java user-space scanner, local hash indicators and explicit quarantine |
 
 The names are product working names. **Cockos** is flagged for a naming and trademark review before public distribution. No trademark clearance is asserted for Cockos or the other names by this specification.
 
@@ -325,10 +325,16 @@ The browser prototype uses the versioned [`unify.transfer.v1`](UNIFY_TRANSFER_FO
 
 The prototype enforces a 20 MiB package limit, a 12 MiB per-clip limit, and bounds on tab and clip counts. This is a user-mediated file hand-off, not authenticated pairing or live synchronization.
 
-## 10. Current Mora newspaper feed
 
-The current shell entry point is [`mora/index.html`](../mora/index.html), routed through the first-party app ID `news`. Its panel implementation is split into [`mora/news.js`](../mora/news.js) and the pure request/normalization helpers in [`mora/news-core.js`](../mora/news-core.js). The service worker precaches both modules.
+## Beelzebub AV
 
-The UI is a deliberately isolated skeuomorphic newspaper surface: printed masthead, paper grain, double rules, editorial columns, raised article cards and serif headlines. Its paper/ink colors are scoped to `.newspaper-app`; the desktop continues to use only DuckOS black, white and yellow semantic tokens. See the [news feed implementation note](NEWS_FEED.md).
+**Beelzebub AV** is a partial native Java 17+ endpoint file-scanning application. It provides on-demand selected-directory scans, streaming SHA-256 indicators, EICAR test-string matching, conservative script heuristics, optional monitoring of explicitly selected directories and user-approved reversible quarantine. The browser shell is only a discovery surface; actual filesystem access belongs to the Java process launched through Duck Desktop or the CLI.
 
-The browser implementation is partial and network-dependent. The DAK YAML registers `dak.news` and `dak.news-feed.v1` as a proposal; it does not establish that a native news service or a bootable package exists.
+It is not a kernel antivirus or a system-wide protection guarantee. No memory/network/boot scanning, process blocking, automatic disinfection, automatic deletion or maintained vendor malware corpus is included. See [Beelzebub AV implementation and security boundaries](BEELZEBUB_AV.md).
+
+
+
+## Beelzebub AV · Honeypot intelligence
+
+The native Java Beelzebub AV scanner can optionally receive events from the separate Go Beelzebub v3 deception runtime through a local loopback-only Go bridge. This adds a Honeypot Intel view for normalized behavioural telemetry; it does not treat an attack against a decoy as proof of malware on the user's host and does not trigger quarantine. The upstream Go runtime requires an explicit event-forwarder patch. The integration uses a separate bounded sink and does not consume or replace the existing RabbitMQ event queue.
+

@@ -30,7 +30,7 @@ class ApplicationCatalogTests(unittest.TestCase):
         expected = {
             "cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify",
             "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
-            "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "gazette",
+            "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "beelzebub-av",
         }
         actual = {item["id"] for item in self.catalog["applications"]}
         self.assertEqual(actual, expected)
@@ -43,13 +43,13 @@ class ApplicationCatalogTests(unittest.TestCase):
         self.assertEqual(native_shell["runtime"], "pyside6")
         self.assertIn("not the DuckOS compositor", native_shell["scope"])
         for app in self.catalog["applications"]:
-            self.assertEqual(app["maturity_status"], "specified")
-            self.assertNotIn("prototype_status", app)
-            self.assertNotIn("prototype_evidence", app)
+            expected_status = "partial" if app["id"] == "beelzebub-av" else "specified"
+            self.assertEqual(app["maturity_status"], expected_status)
+            self.assertEqual(app["prototype_status"], "partial")
 
     def test_every_workflow_has_valid_endpoints_and_user_consent(self) -> None:
         app_ids = {item["id"] for item in self.catalog["applications"]}
-        self.assertEqual(len(self.catalog["workflows"]), 9)
+        self.assertEqual(len(self.catalog["workflows"]), 10)
         for workflow in self.catalog["workflows"]:
             self.assertIn(workflow["source"], app_ids)
             self.assertIn(workflow["target"], app_ids)
@@ -78,7 +78,8 @@ class ApplicationCatalogTests(unittest.TestCase):
             "docs/UNIFY_TRANSFER_FORMAT_V1.md",
             "schemas/unify.transfer.v1.schema.json",
             "catalogs/dak-base-applications.v1.yaml",
-            "docs/NEWS_FEED.md",
+            "docs/BEELZEBUB_AV.md",
+            "schemas/beelzebub.scan-report.v1.schema.json",
         ]
         for relative in expected_paths:
             with self.subTest(path=relative):
@@ -100,7 +101,7 @@ class ApplicationCatalogTests(unittest.TestCase):
             "Cockos", "Kavun", "Ka-bon", "Gloverty", "Po", "Illidia", "Unify",
             "Sestem", "SetupUP", "Orriganize", "Abriganza", "Olaab",
             "Concrete Thump", "Seu-Beu", "Love-IL", "Poi", "Poi-2",
-            "Po-2", "GameCharager", "EXEdotEXE", "Gazette",
+            "Po-2", "GameCharager", "EXEdotEXE", "Beelzebub AV",
         ):
             with self.subTest(app=name):
                 self.assertIn(name, desktop + app_source)
@@ -110,6 +111,15 @@ class ApplicationCatalogTests(unittest.TestCase):
         self.assertIn("initializeNewsPanel", app_source)
         self.assertIn("GDELT DOC 2.0", (ROOT / "mora/news.js").read_text(encoding="utf-8"))
 
+    def test_beelzebub_report_schema_and_native_security_boundaries(self) -> None:
+        report_schema = load_json("schemas/beelzebub.scan-report.v1.schema.json")
+        Draft202012Validator.check_schema(report_schema)
+        app = next(item for item in self.catalog["applications"] if item["id"] == "beelzebub-av")
+        self.assertEqual(app["maturity_status"], "partial")
+        self.assertIn("user_approved_file_quarantine", app["capabilities"])
+        self.assertTrue(any("kernel minifilter" in value for value in app["boundaries"]))
+        self.assertIn("security.executable-to-beelzebub-av.v1", {item["id"] for item in self.catalog["workflows"]})
+
     def test_dak_catalog_is_present_and_remains_design_only(self) -> None:
         catalog = (ROOT / "catalogs/dak-base-applications.v1.yaml").read_text(encoding="utf-8")
         self.assertIn("status: design", catalog)
@@ -117,7 +127,7 @@ class ApplicationCatalogTests(unittest.TestCase):
         for app_id in (
             "sestem", "setupup", "orriganize", "abriganza", "olaab",
             "concrete-thump", "seu-beu", "love-il", "poi", "poi-2",
-            "po-2", "gamecharager", "exedotexe", "news",
+            "po-2", "gamecharager", "exedotexe", "beelzebub-av",
         ):
             with self.subTest(app=app_id):
                 self.assertIn("id: dak." + app_id, catalog)

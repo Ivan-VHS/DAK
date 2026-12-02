@@ -298,6 +298,18 @@ def main(argv: list[str] | None = None) -> int:
     deployment.add_argument("--output", type=Path, help="write the JSON plan to this path")
 
 
+    beelzebub = commands.add_parser(
+        "beelzebub", help="run the native Java file scanner and quarantine manager"
+    )
+    beelzebub.add_argument("--root", type=Path, help="DuckOS source root (defaults to this checkout)")
+    beelzebub_commands = beelzebub.add_subparsers(dest="beelzebub_command", required=True)
+    beelzebub_commands.add_parser("status", help="inspect the Java runtime and scanner build state")
+    beelzebub_commands.add_parser("gui", help="build if needed and open the native Beelzebub AV window")
+    beelzebub_commands.add_parser("ingest", help="build and start the loopback-only Go honeypot event receiver")
+    beelzebub_scan = beelzebub_commands.add_parser("scan", help="scan a user-selected directory without executing files")
+    beelzebub_scan.add_argument("path", type=Path)
+    beelzebub_scan.add_argument("--timeout", type=int, default=3600, help="scan timeout in seconds (1..86400)")
+
     reaper = commands.add_parser(
         "reaper", help="open and inspect the Reaper language workbench"
     )
@@ -562,21 +574,29 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "desktop" and args.desktop_command == "gui":
             from .desktop.native_ui import run_native_desktop
             return run_native_desktop()
-        elif args.command == "foundry" and args.foundry_command == "gui":
-            from .foundry_ui import run_foundry
-            return run_foundry()
-        elif args.command == "foundry" and args.foundry_command == "audit":
-            snapshot = foundry_service.collect_foundry_snapshot(
-                include_devices=not args.skip_devices,
-                include_runtimes=not args.skip_runtimes,
-            )
-            result = (
-                foundry_service.write_snapshot(args.output, snapshot)
-                if args.output else snapshot
-            )
-        elif args.command == "foundry" and args.foundry_command == "plan":
-            snapshot = foundry_service.collect_foundry_snapshot()
-            result = foundry_service.build_runbook(args.profile, snapshot)
+        elif args.command == "beelzebub":
+            from .desktop.beelzebub import BeelzebubWorkbench
+
+            workbench = BeelzebubWorkbench(args.root)
+            if args.beelzebub_command == "status":
+                result = workbench.inspect()
+            elif args.beelzebub_command == "ingest":
+                result = workbench.start_ingest_bridge()
+            elif args.beelzebub_command == "gui":
+                process = workbench.open_gui()
+                result = {
+                    "schema": "duckos.beelzebub-launch.v1",
+                    "started": True,
+                    "pid": process.pid,
+                    "jar": str(workbench.jar_path),
+                    "shell": False,
+                }
+            elif args.beelzebub_command == "scan":
+                result = workbench.scan(args.path, timeout=args.timeout)
+                _print_result(result)
+                return 1 if result.get("findings") else 0
+            else:
+                raise ValueError("unknown Beelzebub AV command")
         elif args.command == "reaper":
             from .desktop.reaper import ReaperWorkbench
 

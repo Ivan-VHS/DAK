@@ -29,7 +29,8 @@ def main() -> int:
     expected = {
         "cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify",
         "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
-        "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "gazette",
+        "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe",
+        "beelzebub-av",
     }
     actual = {app["id"] for app in catalog["applications"]}
     if actual != expected or len(actual) != 21:
@@ -53,28 +54,18 @@ def main() -> int:
         raise SystemExit("Mora toolkit policy must keep PySide6 primary and browser runtimes disabled")
 
     for app in catalog["applications"]:
-        if app["id"] == "foundry":
-            if app["maturity_status"] != "partial":
-                raise SystemExit("foundry: native user-space maturity must remain partial")
-            if app["prototype_status"] != "partial":
-                raise SystemExit("foundry: Mora browser panel maturity must remain partial")
-            evidence = set(app["prototype_evidence"])
-            if not {"duckos/foundry.py", "duckos/foundry_ui.py", "duckos/cli.py", "mora/index.html"} <= evidence:
-                raise SystemExit("foundry: missing native implementation or Mora launcher evidence")
-            if not any("physical actuators" in item for item in app["boundaries"]):
-                raise SystemExit("foundry: physical equipment boundary must be explicit")
-            continue
-        if app["maturity_status"] != "specified":
+        expected_maturity = "partial" if app["id"] == "beelzebub-av" else "specified"
+        if app["maturity_status"] != expected_maturity:
             raise SystemExit(
-                f"{app['id']}: native application maturity must remain specified"
+                f"{app['id']}: native app maturity must be {expected_maturity}"
             )
         if "prototype_status" in app or "prototype_evidence" in app:
             raise SystemExit(
                 f"{app['id']}: retired browser-prototype metadata must be removed"
             )
 
-    if len(catalog["workflows"]) != 9:
-        raise SystemExit("Expected four core and five extended app workflows")
+    if len(catalog["workflows"]) != 10:
+        raise SystemExit("Expected four core, five extended and one security workflow")
 
     for workflow in catalog["workflows"]:
         if workflow["source"] not in actual or workflow["target"] not in actual:
