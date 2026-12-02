@@ -1,56 +1,48 @@
-## User outcome
+## DAK change dossier
 
-What does a user or maintainer need to accomplish, and what observable result does this PR deliver?
+**Change class:** boot-chain / kernel mechanism / system ABI / Reaper policy / service / desktop-app / image-release / cross-repository adoption  
+**Risk:** documentation-only / unprivileged / boot-critical / privileged / ABI-or-disk-format  
+**Primary tree layer:** 
 
-## Scope and ownership
+### 1. User or system outcome
+What observable system capability, safety property or user task changes?
 
-- **Affected surface:** boot/kernel, Reaper contracts, native desktop, application, reference preview, build/release, federation, documentation, or other.
-- **Smallest coherent change:** describe what is added, changed or removed and why this boundary is sufficient.
-- **Owning repository/module:** identify the source of truth and any consumers.
-- **Related work:** link issues, PRs and cross-repository contracts; state merge order for dependent changes.
+### 2. Ownership and dependency path
+- Affected paths and owning subsystem:
+- Reaper policy surface:
+- Pytyliki mechanism surface:
+- Cross-repository contracts and exact merge order:
+- Why this change is one independently reviewable slice:
 
-## Architecture and compatibility
+### 3. System boundary
+- [ ] Kernel, host desktop, user-space service and application responsibilities remain distinct.
+- [ ] Privileged operations and capability grants are explicit.
+- [ ] Boot protocol, Boot Info, memory map, DABI64, syscall, storage or manifest effects are versioned where affected.
+- [ ] No policy declaration is presented as native enforcement.
+- [ ] Existing duckos/ compatibility paths are migrated only with parity evidence.
 
-- [ ] New DAK-owned system/application behavior uses Reaper as the native language, or the reason for an existing low-level/platform-specific implementation is documented.
-- [ ] Boot, kernel, ABI, DABI64, application manifest and runtime boundaries are explicit where affected.
-- [ ] Public contracts are additive or versioned; compatibility effects are described.
-- [ ] No implementation is duplicated in a second layer without a documented ownership boundary.
-- [ ] Planned, prototype, host-side, reference-preview and implemented capabilities are clearly distinguished.
+### 4. Failure, safety and recovery
+Failure states, bounds, cancellation, rollback, boot recovery and data-preservation behavior:
 
-## User experience (when applicable)
+### 5. Evidence matrix
+| Claim | Target/profile | Command or artifact | Result | Link |
+|---|---|---|---|---|
+| Build | | | | |
+| Boot/emulation | | | | |
+| ABI/contract | | | | |
+| Negative/failure path | | | | |
 
-- [ ] The entry point is organized around the user's intent, object and expected outcome.
-- [ ] Duplicate routes to the same operation are consolidated or justified as accessible shortcuts to one canonical behavior.
-- [ ] Expert controls remain available through progressive disclosure.
-- [ ] Keyboard access, visible focus, labels, contrast, localization and responsive behavior are checked.
-- [ ] Context adaptation does not silently change permissions or action semantics.
+- [ ] QEMU/target evidence is named precisely; build success is not boot success.
+- [ ] Hardware-only behavior is marked untested unless actually observed.
+- [ ] Tests cover malformed external input and resource bounds.
+- [ ] Docs, manifests and release claims match the implementation.
 
-## Safety, permissions and resources
+### 6. Rollout and merge
+- Required parent PRs:
+- Migration/recovery sequence:
+- Exact head-SHA checks and independent approvals required:
+- [ ] No direct push, force-push or branch-protection bypass.
+- [ ] Workflow permissions are least-privilege.
 
-- [ ] Privileged actions, hardware/device access and external side effects are explicit.
-- [ ] Driver installation/loading, firmware changes, destructive operations and host mutation are never implicit.
-- [ ] Inputs, memory, time, concurrency and artifact sizes are bounded where relevant.
-- [ ] Offline/read-only behavior and external network dependencies are stated.
-- [ ] Cancellation, rollback or recovery behavior is documented where applicable.
-
-## Verification and evidence
-
-List exact commands and link the relevant CI runs or artifacts. Mark anything not run as pending; do not imply that CI passed before it has.
-
-- [ ] Reaper syntax, type/effect, IR/Span, ABI or runtime checks pass where affected.
-- [ ] Native build, unit, integration and regression checks pass for affected components.
-- [ ] Negative, boundary and failure-path behavior is tested.
-- [ ] Cross-repository contracts and compatibility checks pass where affected.
-- [ ] Documentation, examples and release claims match the verified implementation.
-
-## Delivery and recovery
-
-- [ ] No direct push or force-push to `main`.
-- [ ] Workflow permissions are least-privilege; jobs have bounded time and resource budgets.
-- [ ] The PR is a single independently reviewable change.
-- [ ] The exact head SHA has complete required checks and independent human approval before merge.
-- [ ] Rollback, migration or recovery steps are recorded.
-
-## Honest implementation status
-
-State what is **implemented and verified**, what is **partially implemented**, what remains **planned**, and what could not be tested. List known limitations explicitly.
+### 7. Honest status
+Implemented / partial / prototype / planned / not tested, with limitations and exact commands.
