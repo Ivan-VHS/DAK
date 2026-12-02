@@ -82,40 +82,24 @@ The implemented foundation never executes a Windows binary and does not install 
 
 The runtime inventory and plan generator do not invoke a discovered runtime or target. Both execution_started and prefix_created are false in the versioned plan.
 
-## Native transition architecture baseline — 2026-11-23
 
-- [x] One coordinated architecture specification covers all eleven Mora-to-DuckOS workstreams.
-- [x] Shared contracts defined for process identity, capabilities, IPC, service lifecycle, intents, approvals, audit, desired state, provenance and resource budgets.
-- [x] Dependency-gated implementation programme and per-workstream acceptance criteria documented.
-- [x] CI, security testing, emulator/hardware evidence and release requirements documented.
-- [ ] Native implementation of the new architecture components.
-- [ ] Emulator validation of native boot, process isolation, update/recovery and device paths.
-- [ ] Physical-hardware validation and release image.
+## Release packaging and deployment planning — 2026-11-23
 
-The architecture baseline is documentation and planning work only. It does not change any subsystem from specified or contract-tested to native-implemented. Existing Reaper policies, Python host tools and browser-shell features retain their previously documented maturity.
+- [x] Deterministic release component-bundle packaging from a validated system manifest.
+- [x] Component files are copied and re-hashed during packaging to detect changes in the source tree.
+- [x] SHA-256 inventory for release metadata and component payloads.
+- [x] Optional Ed25519 signing of release metadata with OpenSSL.
+- [x] Archive verifier for canonical paths, unsupported links, duplicate files, expanded-size limits, manifest digest, component hashes and checksum inventory.
+- [x] Optional Ed25519 signature verification against an externally supplied public key.
+- [x] Non-destructive GPT deployment layout planner with EFI, two system slots, recovery and user data.
+- [x] USB, PXE, UEFI HTTP Boot/iPXE and cloud deployment plan targets.
+- [x] CLI entry points: `build-release`, `verify-release` and `deployment-plan`.
+- [x] JSON schemas for release metadata and deployment plans.
+- [ ] Real ISO and hybrid USB image assembly, including an actual firmware-compatible EFI bootloader.
+- [ ] PXE/HTTP boot server provisioning, DHCP/TFTP configuration, native boot handoff and boot-chain signature enforcement.
+- [ ] Physical disk installer and safe destructive-write workflow.
+- [ ] Native A/B slot selection, boot-success confirmation and automatic rollback.
+- [ ] Cloud disk-image conversion and validation.
+- [ ] Firmware, VM and hardware boot qualification.
 
-
-## Illidia universal game launcher — 2026-11-23
-
-- [x] Local SQLite library with source-aware records, tags, metadata, launch profile and indexed search fields.
-- [x] Read-only Steam appmanifest/library-folder discovery.
-- [x] Read-only Epic Games Launcher .item manifest discovery with install-root path containment.
-- [x] Read-only GOG goggame-*.info discovery with primary play-task selection.
-- [x] User-selected custom executable scanning and manual registration.
-- [x] Local JSON library import/export and missing-install detection.
-- [x] Per-game argv, working directory, runtime command, prefix and environment profile.
-- [x] Automatic and named Wine/Proton/CrossOver/Bottles/QEMU selection through DuckBridge ready plans, with explicit command override.
-- [x] Windows Authenticode query; unknown/unavailable signature state on platforms without the verifier.
-- [x] SHA-256 fingerprinting and digest-scoped first-run approval for unsigned/unverified direct binaries.
-- [x] Direct host process launch with shell=False, separate process group, log capture and stop request.
-- [x] Post-hook SHA-256 recheck before process creation; abort when a pre-launch hook replaced the approved executable.
-- [x] Store URI handoff is recorded as delegated, not confused with the URI-handler process.
-- [x] Official Steam/Epic/GOG launch URI delegation.
-- [x] Mora Illidia panel updated to remove fictional demo games and disclose the host-tool boundary.
-- [ ] Authenticated native DuckOS Illidia broker and browser IPC integration.
-- [ ] Kernel-enforced per-game sandbox, process handles and stable process-generation tracking.
-- [ ] Provider-specific Battle.net/EA manifest adapters and session APIs.
-- [ ] Cloud-save sync/conflict resolution, achievements and clip-session integration.
-- [ ] Native compositor/window-mode integration and validated per-device performance profiles.
-
-The current implementation is a Python host tool, not a native DuckOS daemon. Store-delegated launch sessions are owned by the store client and cannot be fully supervised by the URI opener. Direct process tracking is best effort pending a native process manager. See [Illidia game launcher](ILLIDIA_GAME_LAUNCHER.md) and [tests](../tests/test_illidia.py).
+The release bundle is a component archive, not a bootable image. Deployment plans are dry-run descriptions and do not write disks. HTTPS transport does not by itself establish UEFI Secure Boot. The Secure Boot plan therefore remains `ready: false`, and the cloud-format list records intended targets rather than completed conversions. See [DEPLOYMENT.md](DEPLOYMENT.md) for commands, boundaries and signing-key handling.
