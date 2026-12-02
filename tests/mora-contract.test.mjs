@@ -121,6 +121,14 @@ test("the desktop remains self-contained and responsive", () => {
   assert.ok(css.includes("backdrop-filter"));
   assert.ok(css.includes("prefers-reduced-motion"));
   assert.ok(css.includes(".reduce-motion"));
+  assert.ok(css.includes("@media(prefers-reduced-transparency:reduce)"));
+  assert.ok(css.includes(".reduce-transparency"));
+  assert.ok(css.includes("@keyframes duck-window-in"));
+  assert.ok(css.includes("@keyframes duck-window-out"));
+  assert.ok(css.includes(".app-window.is-closing"));
+  assert.ok(js.includes("reducedTransparency"));
+  assert.ok(js.includes("loadThemeDocument"));
+  assert.ok(js.includes("prefersReducedMotion"));
 });
 
 
@@ -147,14 +155,22 @@ test("Mora uses one accessible black, white and yellow DuckOS palette", () => {
   assert.equal(theme.defaultPalette, "duck");
   assert.deepEqual(Object.keys(theme.palettes), ["duck"]);
   const palette = theme.palettes.duck;
-  assert.equal(palette.page, "#050505");
-  assert.equal(palette.surface, "#101010");
-  assert.equal(palette.elevated, "#181818");
-  assert.equal(palette.secondary, "#E5E5E5");
-  assert.equal(palette.muted, "#A6A6A6");
+  assert.equal(palette.canvas, "#050505");
+  assert.equal(palette.page, "#070707");
+  assert.equal(palette.surface, "#111111");
+  assert.equal(palette.elevated, "#1B1B1B");
   assert.equal(palette.text, "#FFFFFF");
   assert.equal(palette.brand, "#FFD700");
-  assert.equal(palette.danger, "#C43A45");
+  assert.equal(palette.danger, "#D32F2F");
+  assert.equal(theme.version, 3);
+  assert.equal(theme.shape.windowRadius, 6);
+  assert.equal(theme.shape.cardRadius, 6);
+  assert.equal(theme.shape.controlRadius, 4);
+  assert.equal(theme.materials.maxNestedLayers, 2);
+  assert.equal(theme.materials.interactiveSurface.blurPx, 0);
+  assert.equal(theme.materials.fallback.blurPx, 0);
+  assert.ok(theme.materials.backgroundGlass.opacity >= 0.8);
+  assert.ok(theme.motion.maxNonessentialMs <= 300);
   assert.ok(contrastRatio(palette.text, palette.page) >= 7);
   assert.ok(contrastRatio(palette.text, palette.surface) >= 7);
   assert.ok(contrastRatio(palette.muted, palette.page) >= 4.5);
@@ -165,9 +181,9 @@ test("Mora uses one accessible black, white and yellow DuckOS palette", () => {
   }
   assert.ok(contrastRatio(palette.onSecondaryAccent, palette.secondaryAccent) >= 4.5);
   assert.equal(manifest.name, "Mora — DuckOS Desktop");
-  assert.equal(manifest.theme_color, "#070707");
-  assert.equal(manifest.background_color, "#050505");
-  assert.ok(html.includes('name="theme-color" content="#070707"'));
+  assert.equal(manifest.theme_color, "#FFD700");
+  assert.equal(manifest.background_color, "#070707");
+  assert.ok(html.includes('name="theme-color" content="#FFD700"'));
   assert.ok(html.includes('id="mora-folds"'));
   assert.ok(html.includes('id="mora-fold-pattern"'));
   assert.ok(html.includes('Единая палитра DuckOS'));
@@ -177,8 +193,8 @@ test("Mora uses one accessible black, white and yellow DuckOS palette", () => {
   assert.ok(css.includes("#FFD700"));
   assert.ok(css.includes(".commons-grid"));
   const allowedColors = new Set([
-    "#050505", "#070707", "#080808", "#101010", "#151515", "#181818", "#242424", "#3A3A3A", "#3A3100",
-    "#A6A6A6", "#C43A45", "#E5E5E5", "#FFFFFF", "#FFD700", "#FFE45C"
+    "#050505", "#070707", "#111111", "#1B1B1B", "#333333",
+    "#332800", "#FFFFFF", "#FFD700", "#FFE45C"
   ].map((color) => color.toLowerCase()));
   const cssColors = [...css.matchAll(/#[0-9a-f]{6}/gi)].map((match) => match[0].toLowerCase());
   assert.ok(cssColors.every((color) => allowedColors.has(color)), "CSS uses only Duck palette colors");
@@ -191,7 +207,7 @@ test("Mora uses one accessible black, white and yellow DuckOS palette", () => {
   assert.ok(!js.includes("nextTheme"));
   assert.ok(!js.includes("data-setup-theme"));
   assert.ok(!html.includes('data-action="toggle-theme"'));
-  assert.ok(serviceWorker.includes("mora-shell-v11-industrial-glass-motion"));
+  assert.ok(serviceWorker.includes("mora-shell-v10-industrial-glass"));
   assert.ok(serviceWorker.includes("./local-store.js"));
   assert.ok(serviceWorker.includes("./commons-catalog.js"));
   assert.ok(serviceWorker.includes("./core.js"));
@@ -199,40 +215,15 @@ test("Mora uses one accessible black, white and yellow DuckOS palette", () => {
 });
 
 
-test("Industrial Glass has layered materials, local grain and opaque accessibility fallbacks", () => {
-  assert.equal(theme.version, 4);
-  assert.equal(theme.shape.windowRadius, 8);
-  assert.equal(theme.shape.cardRadius, 8);
-  assert.equal(theme.shape.controlRadius, 6);
-  assert.equal(theme.glass.blurPx, 18);
-  assert.equal(theme.glass.strongBlurPx, 22);
-  assert.equal(theme.glass.grainOpacity, 0.035);
-  assert.equal(theme.glass.maxConcurrentBlurLayers, 5);
-  assert.equal(theme.glass.maxNestedLevels, 2);
-  assert.equal(theme.glass.animateBackdrop, false);
-  assert.equal(theme.glass.reducedTransparency, "opaque");
-  assert.deepEqual(theme.textOpacity, { primary: 1, secondary: 0.7, tertiary: 0.4 });
-  assert.ok(css.includes('background-image: url("./glass-noise.svg")'));
-  assert.ok(css.includes("@supports ((backdrop-filter: blur(1px))"));
-  assert.ok(css.includes("@media (prefers-reduced-transparency: reduce)"));
-  assert.ok(css.includes(":root.reduce-transparency"));
-  assert.ok(css.includes("@media (forced-colors: active)"));
-  assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
-  assert.ok(css.includes(".app-window.is-closing"));
-  assert.ok(css.includes("--ease-spring"));
-  assert.ok(css.includes("--ease-strict"));
-  assert.ok(js.includes('classList.toggle("reduce-transparency", preferences.appearance.reduceTransparency)'));
-  assert.ok(js.includes('data-setting="reduceTransparency"'));
-  assert.ok(js.includes('setting.dataset.setting === "reduceTransparency"'));
-  assert.ok(serviceWorker.includes("./glass-noise.svg"));
-  assert.ok(serviceWorker.includes("mora-shell-v11-industrial-glass-motion"));
-});
-
-test("shell controls stay solid and keep a crisp keyboard focus outline", () => {
-  assert.ok(css.includes(".app-tile {"));
-  assert.ok(css.includes("backdrop-filter: none"));
-  assert.ok(css.includes(":focus-visible"));
-  assert.ok(css.includes("outline: 2px solid #FFD700"));
-  assert.ok(css.includes("--glass-fallback: #101010"));
-  assert.ok(css.includes("--glass-strong-fallback: #070707"));
+test("glass materials preserve readable layering and accessibility fallbacks", () => {
+  assert.equal(theme.materials.backgroundGlass.fill, "#070707");
+  assert.equal(theme.materials.interactiveSurface.blurPx, 0);
+  assert.equal(theme.materials.maxNestedLayers, 2);
+  assert.ok(theme.materials.backgroundGlass.blurPx >= theme.materials.contentGlass.blurPx);
+  assert.equal(theme.powerProfiles.saver.maxBlurPx, 0);
+  assert.equal(theme.accessibility.reducedTransparencySupported, true);
+  assert.equal(theme.accessibility.reducedMotionSupported, true);
+  assert.ok(contrastRatio(palette.text, palette.page) >= 7);
+  assert.ok(contrastRatio(palette.onBrand, palette.brand) >= 4.5);
+  assert.ok(contrastRatio(palette.onDanger, palette.danger) >= 4.5);
 });

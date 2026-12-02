@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v11-industrial-glass-motion";
+const CACHE = "mora-shell-v10-industrial-glass";
 const ASSETS = [
   "./",
   "./index.html",
