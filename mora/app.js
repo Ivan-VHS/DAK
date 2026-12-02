@@ -14,26 +14,21 @@ import {
 import { buildCompatibilityCommand, compatibilityPanelMarkup } from "./compatibility.js";
 
 const appDefinitions = {
-  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#78c9d1", glyph: "∿" },
-  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#f17b79", glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#e9bb72", glyph: "₴" },
-  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#e9a0cf", glyph: "ϟ" },
-  po: { name: "Po", subtitle: "Компас", color: "#a8b6ee", glyph: "⌖" },
-  illidia: { name: "Illidia", subtitle: "Игры", color: "#9dce9b", glyph: "⌘" },
-  unify: { name: "Unify", subtitle: "Устройства", color: "#9bd8c5", glyph: "∞" },
-  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#f2c58d", glyph: "✦" },
-  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#92d7c5", glyph: "◇" },
-  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#efad9a", glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "Windows и игровые runtime", color: "#aebcf0", glyph: "⇄" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: "#e9a4cd", glyph: "⌘" },
-  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#d7c2f0", glyph: "⌁" },
-  "hardware-studio": {
-    name: "Hardware Studio",
-    subtitle: "15 аппаратных и игровых инструментов",
-    color: "#9fc4f4",
-    glyph: "⟁",
-    entryPoint: "./hardware/index.html"
-  }
+  cockos: { name: "Cockos", subtitle: "Звук и запись", color: "#BDA27D", glyph: "∿" },
+  kavun: { name: "Kavun", subtitle: "Фотографии", color: "#AF806B", glyph: "◒" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: "#D58B3D", glyph: "₴" },
+  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: "#A78A8A", glyph: "ϟ" },
+  po: { name: "Po", subtitle: "Компас", color: "#AAA18A", glyph: "⌖" },
+  illidia: { name: "Illidia", subtitle: "Игры", color: "#82916F", glyph: "⌘" },
+  unify: { name: "Unify", subtitle: "Устройства", color: "#7C9387", glyph: "∞" },
+  "mora-ai": { name: "Mora AI", subtitle: "Намерения и планы", color: "#C19A6A", glyph: "✦" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: "#829078", glyph: "◇" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: "#A97866", glyph: "↶" },
+  runtime: { name: "Bridge", subtitle: "PE и ELF инспектор", color: "#948F7D", glyph: "⇄" },
+  workspace: { name: "Control", subtitle: "Среда и питание", color: "#A08B98", glyph: "⌘" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: "#8A8A76", glyph: "⌁" },
+  "mora-boost": { name: "Mora Boost", subtitle: "Игровая производительность", color: "#A6A17D", glyph: "⚡" },
+  "mora-belle": { name: "Mora Belle", subtitle: "Личное пространство", color: "#A85878", glyph: "✿" }
 };
 
 const webAppIds = new Set(["cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify"]);
@@ -85,8 +80,8 @@ function applyPreferences() {
   const themeButton = document.querySelector('[data-action="toggle-theme"]');
   if (themeButton) {
     const currentTheme = preferences.appearance.theme;
-    const labels = { amber: "Mora Amber", dark: "Тёмная тема", light: "Светлая тема" };
-    themeButton.textContent = currentTheme === "amber" ? "A" : currentTheme === "dark" ? "◐" : "☼";
+    const labels = { amber: "Mora Amber", dark: "Тёмная тема", light: "Светлая тема", belle: "Mora Belle" };
+    themeButton.textContent = currentTheme === "belle" ? "✿" : currentTheme === "amber" ? "A" : currentTheme === "dark" ? "◐" : "☼";
     themeButton.setAttribute("aria-pressed", String(currentTheme !== "amber"));
     themeButton.setAttribute("aria-label", "Текущая тема: " + labels[currentTheme] + ". Нажмите, чтобы переключить.");
     themeButton.title = "Тема: " + labels[currentTheme];
@@ -534,6 +529,10 @@ function focusWindow(appWindow) {
 }
 
 function openApp(appId) {
+  if (appId === "mora-belle") {
+    window.location.assign("./belle/index.html");
+    return;
+  }
   const definition = appDefinitions[appId];
   if (!definition) return;
   if (definition.entryPoint) {
@@ -625,10 +624,10 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 document.addEventListener("click", (event) => {
   const themeToggle = event.target.closest('[data-action="toggle-theme"]');
   if (themeToggle) {
-    const nextTheme = { amber: "dark", dark: "light", light: "amber" };
+    const nextTheme = { amber: "dark", dark: "light", light: "belle", belle: "amber" };
     preferences.appearance.theme = nextTheme[preferences.appearance.theme] || "amber";
     persistPreferences();
-    const themeNames = { amber: "Mora Amber", dark: "Тёмная тема", light: "Светлая тема" };
+    const themeNames = { amber: "Mora Amber", dark: "Тёмная тема", light: "Светлая тема", belle: "Mora Belle" };
     showToast("Тема: " + themeNames[preferences.appearance.theme]);
     return;
   }

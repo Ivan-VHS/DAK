@@ -31,7 +31,7 @@ The standard workspace remains visually stable at the centre. Secondary content 
 
 Normal text and controls target WCAG AA contrast (4.5:1); primary body copy targets 7:1 where practical. Meaning is never communicated through hue alone. Red is not used for routine emphasis.
 
-Light and Dark remain available as alternate themes. `mora/theme.json` is the portable, versioned source for all three palettes.
+Light and Dark remain available as alternate themes; Belle is an optional fourth profile. `mora/theme.json` is the portable, versioned source for all three palettes.
 
 ## Composition and geometry
 
@@ -65,15 +65,6 @@ OS reduced-motion preferences override decorative movement. Disable nonessential
 
 ## Unified web and native catalogue
 
-The home screen contains three runtime groups in one navigation hierarchy: seven first-party browser workspaces, six Mora system tools and four native project tools. They share card proportions, title/subtitle hierarchy, focus, spacing, accent handling and status semantics.
+## Optional Mora Belle profile
 
-- Browser workspaces open in Mora-managed windows using the local web-module runtime. Their local browser data and permission boundaries remain intact.
-- Native project entries show a readiness state from the local launcher. An unavailable build is disabled and must never look like a running app.
-- Opening a native project shows its details in a Mora window; launching it creates a separate native OS process/window. Do not place a native process inside an iframe or describe a browser modal as its native window.
-- Native availability, process-running state and launch errors must have explicit text labels. A color or icon alone is insufficient.
-
-## Runtime theme hand-off
-
-The browser shell and embedded web workspaces use the same semantic tokens. Theme changes are propagated to same-origin web modules. The local native launcher passes MORA_THEME_MODE=dark or light to newly started processes; the application applies that preference before its first themed widgets are created. Already-running native processes are not remotely repainted.
-
-Native tools retain specialist visualizations and status colors where their product meaning depends on them. Shared Mora styling governs common surfaces and controls, not domain-specific telemetry or safety indicators.
+Mora Belle is an optional fourth shell palette, not a replacement for Mora Amber. It uses blush, ivory, muted plum and sage semantic tokens from `mora/theme.json`. Scalloped edges, lace-like linework, bows and flower medallions are decorative framing only: they must never overlap content, hide state, reduce contrast or shrink interaction targets. Keyboard focus, WCAG AA contrast, text scaling and reduced-motion behavior remain mandatory. The original Amber, Dark and Light profiles remain available.
