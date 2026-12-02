@@ -10,7 +10,7 @@ def test_mora_uses_layered_progressive_css():
     for feature in (
         "@layer reset, legacy, tokens, base, components, utilities;",
         "@container mora-app",
-        "@supports selector(.app-window:has(input:invalid))",
+        "@supports selector(.app-area:has(.app-tile:focus-visible))",
         "color-mix(in oklch",
         "oklch(from var(--mora-brand)",
         "grid-template-columns: subgrid",
