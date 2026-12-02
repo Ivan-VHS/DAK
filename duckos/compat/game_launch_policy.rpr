@@ -23,7 +23,7 @@ export craft path_parts_valid(parts, allow_dot) {
         when part == "." or part == ".." or part == "" or part == ":" {
             yield false
         }
-        when "/" in part or "\\" in part {
+        when contains(part, "/") or contains(part, "\\\\") {
             yield false
         }
     }
@@ -38,7 +38,7 @@ export craft arguments_valid(arguments) {
         when kind(argument) != "text" or size(argument) > 4096 {
             yield false
         }
-        when "\\0" in argument {
+        when contains(argument, "\\0") {
             yield false
         }
     }
