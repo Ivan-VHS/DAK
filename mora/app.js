@@ -15,23 +15,7 @@ import {
   validateRecoverySnapshot
 } from "./core.js";
 
-import {
-  CHANT_SOURCE_LABELS,
-  buildConcreteThumpPrompt,
-  createReaperGridSource,
-  loadConcreteThumpProfile,
-  normalizeConcreteThumpProfile,
-  saveConcreteThumpProfile,
-  validateAudioSampleFile
-} from "./concrete-thump.js";
-
-import {
-  playConcreteThump,
-  renderConcreteThumpWav,
-  stopConcreteThump
-} from "./concrete-thump-audio.js";
-
-const DUCK_ACCENT = "#FFD400";
+const DUCK_ACCENT = "#FFD700";
 
 const appDefinitions = {
   cockos: { name: "Cockos", subtitle: "Звук и запись", color: DUCK_ACCENT, glyph: "∿" },

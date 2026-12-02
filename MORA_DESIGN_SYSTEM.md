@@ -7,7 +7,7 @@ Mora is the shared desktop identity for the Ivan-VHS application family. The she
 
 ## Visual direction
 
-Mora uses one fixed Imperial Noir & Glass palette: near-black structural surfaces, crisp white content, graphite hierarchy and imperial gold for selection, focus and primary action. Glass is a material treatment over opaque fallback surfaces, never a dependency on remote assets. The desktop keeps a deep, near-black radial workspace with a restrained vertical fold rhythm; folds use tonal black, graphite, white highlights and yellow edge light. The palette is not user-switchable and the shell does not retain alternate Amber, Dark or Light modes.
+Mora uses the Imperial Noir & Glass foundation: near-black structural surfaces, graphite elevation, white content and gold for primary action and focus. The desktop keeps a deep, near-black radial workspace with a restrained vertical fold rhythm; folds use tonal black, graphite, white highlights and yellow edge light. The palette is not user-switchable and the shell does not retain alternate Amber, Dark or Light modes.
 
 The target composition is approximately 65% black, 25% white/graphite and 10% yellow. These are visual balance targets, not a requirement to recolor imported media or user content. Application identities share the same yellow accent; application meaning comes from names, glyphs and labels rather than a rainbow of per-app colors.
 
@@ -25,14 +25,14 @@ Gazette is an application-scoped exception for long-form reading: its content su
 | Surface | `#101010` | Primary panel |
 | Elevated | `#181818` | Secondary panel |
 | Text | `#FFFFFF` | Main copy |
-| Secondary | `#D8D8D8` | Supporting copy |
-| Muted | `#A3A3A3` | Quiet metadata |
+| Secondary | `#E5E5E5` | Supporting copy |
+| Muted | `#A6A6A6` | Quiet metadata |
 | Brand | `#FFD700` | Primary action and selection |
-| Brand hover / focus | `#FFE36E` | Hover and keyboard focus |
+| Brand hover / focus | `#FFE45C` | Hover and keyboard focus |
 | Brand text | `#050505` | Text on yellow |
 | Secondary accent | `#FFD700` | Shared application accent |
-| Border | `#343434` | Structural edge |
-| Selection | `#3B3000` | Selected surface |
+| Border | `#3A3A3A` | Structural edge |
+| Selection | `#3A3100` | Selected surface |
 | Alert | `#FFD700` | Alert marker, accompanied by text and an icon |
 
 ### Warm focus and alerts (6)
@@ -130,41 +130,11 @@ The CSS stacks reference locally installed font families and do not fetch Google
 
 The primary Mora desktop surface is a host-native Qt 6 Widgets application. Its application windows are real top-level host windows managed by the host operating system; the shell does not embed Qt WebEngine, WebView, HTML or browser-rendered application windows. The native shell reads the shared local catalogue and never executes manifest-provided command strings.
 
-The browser implementation remains available as a reference/compatibility preview, not as the native desktop. The Qt host adapter is still distinct from the DuckOS kernel desktop: Stage 1 does not launch user processes, and a kernel-owned compositor, input service, font stack, accessibility bridge and capability broker remain separate D8 work.
-
-The optional TV mode adds geometry-based focus movement, browser Gamepad API input (D-pad/left stick and A/B/X/Y), large-card scaling, a high-contrast focus ring and short synthesized audio cues. It is not a native controller daemon, compositor or console firmware.
-
-Rights Center previews metadata only. Signed entitlements, publisher content manifests, SHA-256 package checks, save attribution, transfer metadata and hash-chained audit events are verified through the native CLI when an explicit trusted public key is supplied. A trusted launch gate, device attestation, store account/revocation service and system-wide capture enforcement remain native work. See [Console navigation and content rights](docs/CONSOLE_AND_CONTENT_RIGHTS.md) for the exact maturity boundary.
 
 
+## Figma source integration
 
-## Blade launcher and dashboard interaction
-
-The Mora desktop uses a horizontal, focus-led application rail inspired by console blade navigation. Channel buttons filter the existing application registry: all apps, local favorites, creation, games, media, tools and system utilities. The selected card grows slightly and receives the Duck-yellow focus surface; neighboring cards remain graphite. This is a navigation treatment over the existing Mora panels, not a second application catalogue.
-
-The rail supports pointer, touch scrolling and keyboard operation. Left/Right move between cards, Home/End jump to the first/last card, **A** opens the selected panel, **X** toggles its local favorite state and **Y** opens accessible details. Enter activates the focused native button. Escape closes the details dialog or the top Mora window. The shell honors reduced-motion preferences when scrolling.
-
-The profile tile is deliberately a local session summary: it shows the number of currently open Mora windows and opens Control. It does not imply an authenticated Duck account, online presence, hardware health, achievements or a gamerscore. Favorites are stored in the browser's local profile under a versioned key; they are not synced to a remote account.
-
-App cards open the existing panel by its registered app ID. They do not launch arbitrary executables or claim native operating-system process control. Any native launch path must remain separately permissioned and implemented by an appropriate Duck service.
-
-
-## Screen and viewport targets
-
-The desktop is responsive to CSS viewport size rather than assuming one fixed monitor resolution. The current layout profiles cover:
-
-| Class | Target examples | Layout behavior |
-|---|---|---|
-| 8K / 5K | 7680×4320, 5120×2880 | Wider centered workspace, larger type, launcher cards, dock and windows |
-| 4K / UHD | 3840×2160, 4096×2160 | Expanded three-column desktop, wider app rail and native-size panel surfaces |
-| QHD / WQHD | 2560×1440, 3440×1440 | Fluid desktop width with a larger central workspace |
-| Full HD | 1920×1080, 1920×1200 | Standard three-column desktop and readable floating application windows |
-| Compact desktop / laptop | 1366×768, 1440×900 | Two-column layout, independently scrollable app region and reduced vertical chrome |
-| Tablet | 1024×768, 1180×820 | Touch-sized controls and reflowed workspace |
-| Phone | 390×844, 360×800, 320×568 | Single-column document flow, horizontal launcher rail and safe-area-aware dock |
-
-Wide desktop layouts use three columns; 16:10, 3:2 and 4:3 workspaces use a two-column composition to protect the central content width. Short landscape viewports reduce vertical spacing instead of clipping the launcher or dock. The shell uses dynamic/small viewport units where browser chrome can change the visible height, and includes safe-area insets for notched devices.
-
-The 8K profile intentionally caps the centered working surface rather than stretching controls across the entire wall. Typography and cards grow with resolution but stop at readable maximum sizes. Application windows remain bounded by both viewport width and height. On small screens, the page becomes scrollable, while app windows and dialogs stay within the visible viewport.
-
-Touch-first devices keep their primary controls at or above 44 CSS pixels. When seven dock shortcuts cannot fit in a narrow viewport, the dock scrolls horizontally instead of shrinking the hit areas.
+The supplied source register and per-surface adoption gates live in
+[FIGMA_VISUAL_INTEGRATION_2026.md](docs/FIGMA_VISUAL_INTEGRATION_2026.md).
+Figma sources are references, not permission to flatten screens or replace
+native interaction patterns.
