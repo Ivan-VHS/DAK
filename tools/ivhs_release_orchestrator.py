@@ -1008,3 +1008,143 @@ def validate_release_policy(policy: Any) -> list[str]:
     if not isinstance(policy.get("require_migration_review"), bool):
         errors.append("require_migration_review must be boolean")
     return errors
+onent_versions must be boolean")
+    if not isinstance(policy.get("allow_policy_only_contracts"), bool):
+        errors.append("allow_policy_only_contracts must be boolean")
+    if not isinstance(policy.get("require_migration_review"), bool):
+        errors.append("require_migration_review must be boolean")
+    return errors
+
+
+def load_json(path: Path) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except OSError as error:
+        raise ReleaseError(f"cannot read {path}: {error}") from error
+    except json.JSONDecodeError as error:
+        raise ReleaseError(f"invalid JSON in {path}: {error}") from error
+
+
+def write_json(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def _load_local_host_graph(client: GitHubAPI, catalog: Mapping[str, Any], policy: Mapping[str, Any]) -> Mapping[str, Any] | None:
+    host = str(policy.get("host_repository") or "")
+    host_row = next((row for row in catalog.get("repositories", []) if row.get("full_name") == host), None)
+    graph_path = policy.get("host_integration_graph")
+    if not host_row or not isinstance(graph_path, str) or not host_row.get("commit_sha"):
+        return {"_orchestrator_source": {"status": "host-unavailable", "repository": host, "path": graph_path}}
+    payload, blob_sha = _fetch_file_json(client, host, graph_path, host_row["commit_sha"])
+    if not isinstance(payload, dict):
+        return {"_orchestrator_source": {"status": "missing", "repository": host, "path": graph_path, "commit_sha": host_row["commit_sha"]}}
+    result = dict(payload)
+    result["_orchestrator_source"] = {
+        "status": "loaded", "repository": host, "path": graph_path,
+        "commit_sha": host_row["commit_sha"], "blob_sha": blob_sha,
+    }
+    return result
+
+
+def run_audit(
+    root: Path,
+    release_version: str,
+    output_dir: Path,
+    client: GitHubAPI | None = None,
+    create_manifest: bool = False,
+) -> dict[str, Any]:
+    client = client or GitHubAPI()
+    policy = load_json(root / POLICY_PATH)
+    migrations = load_json(root / MIGRATION_PATH)
+    policy_errors = validate_release_policy(policy)
+    if policy_errors:
+        raise ReleaseError("invalid release policy:\n" + "\n".join(policy_errors))
+    catalog = discover_catalog(client, policy)
+    host_graph = _load_local_host_graph(client, catalog, policy)
+    graph = build_dependency_graph(catalog, host_graph)
+    matrix = build_compatibility_matrix(catalog, graph)
+    audit = evaluate_release(catalog, graph, migrations, release_version, policy)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    safe_release_name = release_version if RELEASE_ID.fullmatch(release_version) else "invalid-release-version"
+    manifest_path = output_dir / f"{safe_release_name}.manifest.json"
+    write_json(output_dir / "repository-catalog.v1.json", catalog)
+    write_json(output_dir / "dependency-graph.v1.json", graph)
+    write_json(output_dir / "compatibility-matrix.v1.json", matrix)
+    (output_dir / "compatibility-matrix.v1.md").write_text(compatibility_markdown(matrix), encoding="utf-8")
+    write_json(output_dir / "release-audit.v1.json", audit)
+    if audit["status"] == "eligible" and create_manifest:
+        if manifest_path.exists():
+            raise ReleaseError(f"immutable release manifest already exists: {manifest_path}; use a new ecosystem release ID")
+        manifest = {
+            "schema": "ivhs.ecosystem-release.v1",
+            "release": {"id": release_version, "status": "verified", "created_at": _utc_now()},
+            "owner": catalog.get("owner"),
+            "components": [
+                {
+                    "id": row["id"], "repository": row["full_name"],
+                    "version": row["version"]["value"], "version_kind": row["version"].get("kind", "repository"),
+                    "version_source": row["version"]["source"],
+                    "version_commit_sha": row["version"]["commit_sha"],
+                    "commit_sha": row["commit_sha"], "default_branch": row["default_branch"],
+                    "contract_sha": (row.get("contract") or {}).get("sha"),
+                    "checks": row.get("checks"),
+                }
+                for row in sorted(catalog.get("repositories", []), key=lambda item: item["id"])
+                if row.get("release_participant", True)
+            ],
+            "dependency_graph_sha256": audit["dependency_graph_sha256"],
+            "compatibility_matrix_sha256": _canonical_sha256(matrix),
+            "migration_registry_sha256": audit["migration_registry_sha256"],
+            "migration_catalog_fingerprint": audit["migration_catalog_fingerprint"],
+            "evidence": {
+                "catalog_sha256": audit["catalog_sha256"],
+                "release_audit_sha256": _canonical_sha256(audit),
+            },
+        }
+        manifest["manifest_sha256"] = _canonical_sha256(manifest)
+        write_json(manifest_path, manifest)
+    return audit
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("audit", "release", "validate-migrations"))
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    parser.add_argument("--release-version", default="")
+    parser.add_argument("--output-dir", type=Path, default=Path("build/ivhs-release"))
+    args = parser.parse_args(argv)
+    try:
+        root = args.root.resolve()
+        if args.command == "validate-migrations":
+            registry = load_json(root / MIGRATION_PATH)
+            errors = validate_migration_registry(registry)
+            if errors:
+                for error in errors:
+                    print("ERROR: " + error, file=sys.stderr)
+                return 1
+            print("Migration registry valid")
+            return 0
+        if not args.release_version:
+            raise ReleaseError("--release-version is required (IVHS-YYYY.MM.PATCH)")
+        audit = run_audit(root, args.release_version, (root / args.output_dir).resolve(), create_manifest=args.command == "release")
+        print(json.dumps({"status": audit["status"], "blocker_count": audit["blocker_count"], "audit": str((root / args.output_dir / "release-audit.v1.json").resolve())}, ensure_ascii=False))
+        if audit["status"] != "eligible":
+            if args.command == "release":
+                print("Stable manifest was not written: evidence gates are not satisfied.", file=sys.stderr)
+                return 2
+            return 0
+        if args.command == "release":
+            print("Verified ecosystem manifest written")
+        else:
+            print("Audit eligible; no release manifest was created")
+        return 0
+    except ReleaseError as error:
+        print("ERROR: " + str(error), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
