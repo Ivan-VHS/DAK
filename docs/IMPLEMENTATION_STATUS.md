@@ -217,3 +217,17 @@ The existing implemented/partial boundary list above remains authoritative. This
 ## Dak Desktop policy core — 2026-11-25
 
 **Evidence boundary:** these modules return `*-plan-only` decisions. The string trust state `verified` is expected from a future authenticated verifier; the Reaper policy modules do not perform cryptography. No installer, package executor, driver loader, updater or physical-hardware enforcement is claimed complete. See [DAK System Services v1](DAK_SYSTEM_SERVICES_V1.md).
+
+
+## Native kernel capability authority — 2026-12-02
+
+- [x] Added the bounded C11 Capability Ledger v1 under kernel/core: typed object generations, process-principal generations, fixed slot/reservation tables, epoch-bound handles and optional IRQ-save critical-section hooks.
+- [x] Added strict delegation attenuation with escrowed byte/operation quotas; delegation itself consumes one parent operation.
+- [x] Added exact-sequence admission, range checks, transactional reserve/commit/abort, generation-safe slot reuse, descendant revocation, expiry reaping and global epoch invalidation.
+- [x] Added a standalone kernel/core CMake project and native contract tests, including sanitizer execution in a dedicated workflow.
+- [x] Added the Reaper reference-policy module and included its invariants in kernel_integrity_tests.rpr.
+- [x] Published the full kernel architecture and capability trust-boundary documentation.
+- [ ] Capability Ledger is not yet connected to the active Limine Stage 1 boot journal, process table, DABI64 syscall dispatch, scheduler or device/IRQ/DMA callsites.
+- [ ] Ring-3 isolation, AP startup, preemptive SMP scheduling, full virtual memory, VFS, network stack and native device drivers remain unimplemented.
+
+The ledger is a kernel-core authority mechanism, not a cryptographic token system. Raw slot/generation/epoch handles must remain kernel-internal until a process-owned DABI64 handle table is implemented. Reaper policy checks do not prove native hardware enforcement. Stage 1 boot evidence remains separate from these host-side contract tests.

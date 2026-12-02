@@ -1,0 +1,64 @@
+name: DAK Kernel Capability Ledger
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "kernel/core/capability_ledger.c"
+      - "kernel/core/capability_ledger.h"
+      - "tests/test_capability_ledger.c"
+      - ".github/workflows/kernel-capability-ledger.yml"
+  pull_request:
+    paths:
+      - "kernel/core/capability_ledger.c"
+      - "kernel/core/capability_ledger.h"
+      - "tests/test_capability_ledger.c"
+      - ".github/workflows/kernel-capability-ledger.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-capability-ledger-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-c11:
+    name: Native C11 contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Compile with strict C11 diagnostics
+        run: |
+          set -euo pipefail
+          mkdir -p build/kernel-capability-ledger
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror \
+            -I kernel/core \
+            kernel/core/capability_ledger.c \
+            tests/test_capability_ledger.c \
+            -o build/kernel-capability-ledger/contracts
+          build/kernel-capability-ledger/contracts
+
+      - name: Verify standalone kernel-core CMake and CTest
+        run: |
+          set -euo pipefail
+          cmake -S kernel/core -B build/kernel-capability-ledger/cmake \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/kernel-capability-ledger/cmake --parallel 2
+          ctest --test-dir build/kernel-capability-ledger/cmake --output-on-failure
+
+      - name: Compile and run address/undefined-behavior sanitizers
+        run: |
+          set -euo pipefail
+          cc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -I kernel/core \
+            kernel/core/capability_ledger.c \
+            tests/test_capability_ledger.c \
+            -o build/kernel-capability-ledger/contracts-sanitized
+          build/kernel-capability-ledger/contracts-sanitized
