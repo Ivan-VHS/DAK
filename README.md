@@ -20,13 +20,14 @@
   <a href="SECURITY.md">Security</a> ·
   <a href="docs/RELEASE_EDITION.md">Release edition</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="docs/FULL_SYSTEM_IMPLEMENTATION_PLAN.md">Duck Full System plan</a> ·
   <a href="docs/IMPLEMENTATION_STATUS.md">Implementation status</a> ·
   <a href="docs/DUCKBOOT_CORE.md">DuckBoot Core</a> ·
   <a href="docs/IMPLEMENTATION_ROADMAP.md">Roadmap</a> ·
   <a href="docs/CORE_MVP_V1.md">Core subsystem MVP</a>
 </p>
 
-> **Current release boundary:** The main-branch image retains the QEMU-verified Limine Stage 1 path. This feature branch adds a first-party x86-64 UEFI application, ELF64 loading and a DuckBoot kernel handoff; both BIOS fallback and the native DuckBoot UEFI handoff now pass the GitHub Actions QEMU/OVMF gate. Legacy BIOS remains on Limine until a native DuckBoot BIOS stage exists. Mora is a separate host-browser application, not a kernel desktop.
+> **Current release boundary:** DuckOS has an experimental x86_64 Stage 1 kernel image that passes QEMU BIOS and UEFI boot checks. The kernel installs fatal diagnostic handlers for CPU exceptions 0–31, validates the firmware handoff, allocates and clears an early 4 KiB frame, emits `DUCKOS_BOOT_OK stage=1`, and halts. External interrupts remain disabled. Mora is a separate host-browser application; it is not started by this kernel.
 
 ## System map
 
