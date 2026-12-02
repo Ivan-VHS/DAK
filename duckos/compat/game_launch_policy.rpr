@@ -23,7 +23,7 @@ export craft path_parts_valid(parts, allow_dot) {
         when part == "." or part == ".." or part == "" or part == ":" {
             yield false
         }
-        when "/" in part or "\\" in part {
+        when contains(part, "/") or contains(part, "\\\\") {
             yield false
         }
     }
