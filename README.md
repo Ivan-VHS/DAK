@@ -16,6 +16,10 @@ DAK is an experimental operating-system foundation built in explicit, testable l
 
 ---
 
+## Engineering system
+
+See [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md), [architecture decisions](docs/adr/README.md), [mathematical invariant map](math/README.md) and the [architectural restructuring program](docs/ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) for ownership, source-of-truth and evidence rules.
+
 ## What DAK does today
 
 - **Boots a verified kernel stage.** The x86-64 Stage 1 path validates the Limine handoff and Boot Info v1, installs exception IDT entries for vectors 0–31 and allocates early 4 KiB physical frames.
