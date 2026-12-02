@@ -22,7 +22,9 @@ This map is the canonical navigation graph for DuckOS. It describes the document
 - [Mora theme tokens](../mora/theme.json) — versioned machine-readable palettes and interaction tokens.
 - [Mora system policy](../mora/system-policy.json) — maturity and implementation boundaries.
 - [Mora application registry](../mora/apps.json) — first-party panels and shell-level system tools.
-- [Mora native desktop](../duckos/mora/qt_ui.py) — native PySide6 / Qt Widgets shell.
+- [Газета news feed implementation note](NEWS_FEED.md) — provider usage, local cache, privacy model and native DAK boundary.
+- [Газета application](../mora/news.js) and [news query/normalization core](../mora/news-core.js) — GDELT-backed feed and local bookmarks.
+- [Mora desktop entry point](../mora/index.html) — current unified browser shell.
 
 ### 2. Product applications
 
@@ -48,10 +50,10 @@ This map is the canonical navigation graph for DuckOS. It describes the document
 
 ### 5. Runnable prototypes and evidence
 
-- [Current Mora shell](../duckos/mora/native_ui.py) — native launcher, local settings and guarded system-tool panels.
-- [Native application maturity](PREINSTALLED_APPLICATIONS.md#8-native-mora-shell-and-application-maturity) — current implementation boundaries.
+- [Current Mora shell](../mora/index.html) — unified desktop, local settings, nine system tools and the standalone newspaper feed.
+- [Earlier seven-app prototype](../prototype/mora-home.html) — historical/reference implementation.
 - [Application catalog validator](../tools/validate_app_catalog.py) and [catalog tests](../tests/test_app_catalog.py).
-- [Mora contract tests](../tests/mora-contract.test.mjs) and [core tests](../tests/mora-core.test.mjs).
+- [Mora contract tests](../tests/mora-contract.test.mjs), [news feed unit tests](../tests/mora-news-core.test.mjs) and [core tests](../tests/mora-core.test.mjs).
 
 ## Dependency and cross-repository boundaries
 

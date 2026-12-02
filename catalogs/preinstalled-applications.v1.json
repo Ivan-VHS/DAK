@@ -371,36 +371,30 @@
       ]
     },
     {
-      "id": "foundry",
-      "name": "Foundry",
-      "domain": "industrial_system_operations",
-      "maturity_status": "partial",
+      "id": "news",
+      "name": "Газета",
+      "domain": "news_aggregation",
+      "maturity_status": "specified",
       "capabilities": [
-        "read_only_resource_and_process_overview",
-        "workspace_and_startup_audit",
-        "hardware_inventory_correlation",
-        "compatibility_runtime_discovery",
-        "operator_runbook_generation",
-        "explicit_local_report_export"
+        "live_news_search",
+        "topic_sections",
+        "saved_articles",
+        "newspaper_paper_interface",
+        "cached_recent_results"
       ],
       "boundaries": [
-        "Native user-space diagnostic console; does not implement a kernel service",
-        "Combines existing Duck Desktop, hardware inventory and DuckBridge read-only sources",
-        "Runbooks are manual operator checklists and are never auto-executed",
-        "Does not terminate processes, modify drivers, services, power settings, registry, firmware or boot configuration",
-        "Does not control PLCs, industrial machinery or physical actuators",
-        "Mora browser panel is informational and launches no host processes"
+        "The Mora browser app retrieves article metadata from the public GDELT DOC 2.0 API; the native DAK news provider remains a design contract.",
+        "The app links to original HTTPS publisher pages and does not scrape full article text, bypass subscriptions or certify editorial accuracy.",
+        "Search results and up to 100 bookmarks are stored only in the current browser profile; no cross-device sync or account is connected.",
+        "Network access is user-visible and can fail when the external provider is unavailable or rate limited."
       ],
       "naming_review": "not_assessed",
       "prototype_status": "partial",
       "prototype_evidence": [
-        "duckos/foundry.py",
-        "duckos/foundry_ui.py",
-        "duckos/cli.py",
         "mora/index.html",
         "mora/app.js",
-        "tests/test_foundry.py",
-        "tests/test_foundry_cli.py"
+        "mora/news.js",
+        "mora/news-core.js"
       ]
     }
   ],
@@ -505,6 +499,91 @@
     "visible_result",
     "retention_and_privacy_policy"
   ],
+  "prototype": {
+    "path": "prototype/mora-home.html",
+    "maturity_status": "partial",
+    "runtime": "browser",
+    "storage": [
+      "localStorage",
+      "IndexedDB"
+    ],
+    "scope": "Interactive local prototype. It is not a native DuckOS system application or proof of integration with OS services.",
+    "app_boundaries": {
+      "cockos": [
+        "Microphone recording and local track import/mixdown are available where browser media APIs permit.",
+        "Per-application volume settings are stored as preferences and do not change OS audio sessions."
+      ],
+      "kavun": [
+        "Local media import, event slices, metadata search and non-destructive preview/export are available.",
+        "Image understanding and automatic location recognition are not connected."
+      ],
+      "ka-bon": [
+        "Local expense, receipt attachment, subscription and family-member records are available.",
+        "Receipt OCR, banking and cloud family sharing are not connected."
+      ],
+      "gloverty": [
+        "Rules can be created, enabled and manually run against supported local actions.",
+        "OS-wide scheduling, input gestures and global shortcuts are not connected."
+      ],
+      "po": [
+        "Tab records, external navigation and pasted-text reading view are available.",
+        "The network stack, browser-engine isolation and tracker blocking are not connected."
+      ],
+      "illidia": [
+        "Local game catalogue, progress, achievements and user-authorized screen clips are available.",
+        "Native executable launch, cloud saves and platform achievement providers are not connected."
+      ],
+      "unify": [
+        "Local clipboard APIs and manual JSON export/import for tabs, clips and selected settings are available.",
+        "Secure device pairing, live sync, phone notifications and lost-device discovery are not connected."
+      ],
+      "sestem": [
+        "Displays Mora shell state and documented subsystem maturity; does not collect native hardware telemetry."
+      ],
+      "setupup": [
+        "Stores theme selection and a completion marker in local browser preferences; no OS installation."
+      ],
+      "orriganize": [
+        "Stores up to 100 text entries per list in namespaced browser localStorage; no system scheduler."
+      ],
+      "abriganza": [
+        "Reads selected archive filename and size only; no archive extraction."
+      ],
+      "olaab": [
+        "Stores album and collection labels only; no media duplication or cloud indexing."
+      ],
+      "concrete-thump": [
+        "Stores bounded BPM and swing values as local metadata; no audio generation."
+      ],
+      "seu-beu": [
+        "Runs a manual sharing checklist; no encryption or identity verification."
+      ],
+      "love-il": [
+        "Stores text entries in the current browser profile; no cloud sync."
+      ],
+      "poi": [
+        "Stores quick text captures locally."
+      ],
+      "poi-2": [
+        "Stores simple text knowledge cards locally; no semantic search."
+      ],
+      "po-2": [
+        "Stores a manually ordered list of route stops; no GPS or map service."
+      ],
+      "gamecharager": [
+        "Stores game profile names and uses the read-only executable inspector; no process launch."
+      ],
+      "exedotexe": [
+        "Reuses local PE/ELF inspection and SHA-256; no executable launch or signature validation."
+      ],
+      "news": [
+        "Loads current article metadata from GDELT DOC 2.0 using topic sections and explicit search; refresh is user-triggered and requests are rate limited.",
+        "Caches up to eight recent query result sets and stores up to 100 bookmarks in namespaced localStorage for the current browser profile.",
+        "Validates external article and image URLs as HTTPS and opens publishers in a separate tab without sending a referrer.",
+        "Does not scrape full articles, synchronize bookmarks, rank sources by trust or verify claims; native DAK news services remain a design proposal."
+      ]
+    }
+  },
   "interfaces": [
     {
       "id": "unify.transfer.v1",

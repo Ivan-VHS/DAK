@@ -13,9 +13,9 @@ DuckOS is an operating-system engineering project that combines a Reaper-first s
   <img src="mora/icon-light.svg" alt="Mora and DuckOS mark: a circular yellow and dark geometric emblem" width="112">
 </picture>
 
-[![CI](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/DuckOS/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Ivan-VHS/DuckOS/actions/workflows/ci.yml) [![Last commit](https://img.shields.io/github/last-commit/Ivan-VHS/DuckOS?style=flat-square)](https://github.com/Ivan-VHS/DuckOS/commits/main)
+The product catalog now defines **21 first-party application concepts**: the original seven (Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify), 13 extensions (Sestem, SetupUP, Orriganize, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE), and **Газета**, the standalone newspaper-style news reader. The new names were supplied without role descriptions, so their first-scope meanings are documented as working product interpretations. Their Mora panels are partial browser-local tools, not native system services. Product boundaries and proposed integrations remain in the [preinstalled application specification](docs/PREINSTALLED_APPLICATIONS.md) and [versioned application catalog](catalogs/preinstalled-applications.v1.json). A product specification is not evidence that an app ships in a bootable image.
 
-[Quick Start](#quick-start) · [Mora Preview](#mora-desktop-preview) · [Architecture](#architecture) · [Applications](#application-catalogue) · [Roadmap](#roadmap) · [Documentation](docs/README.md) · [Commits](https://github.com/Ivan-VHS/DuckOS/commits/main)
+The separate DAK foundational package proposal contains the existing 15 system and everyday apps plus the 13 extensions and the new news application. It remains a design catalog: proposed API and capability identifiers must be registered before production packaging ([DAK base application catalog](catalogs/dak-base-applications.v1.yaml)).
 
 > **Status:** Active development. The browser-based Mora shell, Node.js shell tests, Python build/integration tools and a native C11 boot-contract library with CTest coverage are present. DuckOS is **not yet a bootable general-purpose operating-system image**; hardware enforcement and several native backend services remain future work.
 >
@@ -31,7 +31,7 @@ cd DuckOS
 npm test
 ~~~
 
-Serve the Mora shell locally:
+Mora uses the single DuckOS black/white/yellow visual profile: near-black surfaces, white content and a shared duck-yellow accent, with restrained vertical folds around a deep radial centre. Amber, Dark and Light are not separate modes. The [Mora Design System](MORA_DESIGN_SYSTEM.md) supplies the canonical semantic tokens and defines the scoped paper-print exception used by Газета; the shell adds an installable web manifest, persistent single-palette preferences and a scoped offline cache. It includes twenty-one first-party applications, the Mora Commons catalogue, nine system tools and the native Duck Desktop optimizer integration. The Газета application fetches current headlines from GDELT DOC 2.0 only when opened or refreshed; saved results and bookmarks remain local to the browser profile. The browser shell includes draggable windows, live clock, dashboard widgets, responsive layout, local preferences and keyboard navigation.
 
 ~~~sh
 python -m http.server 8000
@@ -41,13 +41,9 @@ Open [http://localhost:8000/mora/](http://localhost:8000/mora/) in a browser. Th
 
 Install the DuckOS CLI and run its validation tools:
 
-~~~sh
-python -m pip install -e .
-python -m pip install jsonschema pyyaml
-python -m unittest discover -s tests -v
-python tools/validate_app_catalog.py
-python tools/validate_engineering_evolution.py
-~~~
+See the [Газета news feed implementation note](docs/NEWS_FEED.md) for source, caching, privacy and native-service boundaries.
+
+## Native Reaper workbench
 
 Build and test the native C11 boot-contract library:
 

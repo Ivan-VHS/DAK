@@ -31,7 +31,8 @@ The root [README](../README.md) is the first-stop guide for the current project 
 - [Engineering evolution framework](ENGINEERING_EVOLUTION_FRAMEWORK.md) — maturity states, architecture evolution and measurable completion criteria.
 - [Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md) — capability maturity, runtime states, evidence and documentation terminology.
 
-## Build and verification
+[The current Mora shell](../mora/index.html) — unified home screen, eight core app identities plus 13 extensions, and nine system tools, including Газета and Mora Commons, with local intent, preference, recovery, file-inspection and Mora Boost/OPlague entry points.
+- [Газета news feed](NEWS_FEED.md) — GDELT-backed browser reader, paper-print surface, query/cache contract and DAK native-service boundary.
 
 ~~~sh
 npm test

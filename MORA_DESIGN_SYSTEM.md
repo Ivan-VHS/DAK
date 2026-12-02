@@ -87,6 +87,12 @@ Hue is never the only state signal: warnings, errors, success and information re
 - Keep controls crisp and backgrounds quiet; depth comes from light separation, not heavy shadows.
 - Keep top controls compact and grouped. Put progress, discrete ticks and critical markers at the lower boundary instead of floating over work content.
 
+## Newspaper material surface
+
+Газета is a scoped skeuomorphic exception, not a second Mora desktop theme. The application may use an isolated newsprint palette (paper `#F2E8D4`, deeper paper `#E5D7B7`, ink `#2C261D`, muted print `#6C5B43`, rule `#A8997C`, editorial accent `#7E3428`) only beneath `.newspaper-app`. The desktop, status bar, launcher, dock and other windows retain the canonical black/white/yellow DuckOS palette.
+
+The paper surface uses restrained grain, a printed masthead, double rules, serif display type, compact newspaper metadata and shallow paper-card shadows. Material effects must not reduce text contrast, obscure controls or create a global theme override. Reflow article columns at narrow widths; preserve keyboard focus, 44 px targets where practical, reduced-motion behavior and readable publisher metadata. External article images are lazy-loaded with no referrer; original publisher links are explicit and open separately.
+
 ## Motion
 
 Use restrained iOS-inspired motion without copying proprietary interface assets: 140–180 ms for direct feedback, 200–240 ms for app interactions and 260–300 ms for window transitions. Prefer a short ease-out curve with a slight spring, small scale/opacity changes and no exaggerated bouncing. Avoid random movement, strobing, flashing gradients and perpetual ambient motion.
