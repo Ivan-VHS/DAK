@@ -62,21 +62,21 @@
     },
     {
       "id": "oplague-workbench",
-      "kind": "process",
+      "kind": "python-script",
       "platforms": {
         "unix": {
-          "program": "projects/oplague/target/release/oplague-desktop",
-          "arguments": [],
+          "program": "projects/oplague/oplague_app.py",
+          "python_arguments": [],
           "working_directory": "projects/oplague"
         },
         "windows": {
-          "program": "projects/oplague/target/release/oplague-desktop.exe",
-          "arguments": [],
+          "program": "projects/oplague/oplague_app.py",
+          "python_arguments": [],
           "working_directory": "projects/oplague"
         },
         "macos": {
-          "program": "projects/oplague/target/release/oplague-desktop",
-          "arguments": [],
+          "program": "projects/oplague/oplague_app.py",
+          "python_arguments": [],
           "working_directory": "projects/oplague"
         }
       }
