@@ -60,3 +60,17 @@ This work applies the Ivan-VHS engineering style: explicit contracts, bounded in
 The separate `desktop-native/` target owns Windows host adapters for per-adapter DXGI process-memory budgets, PDH GPU/NPU engine counters, SetupAPI safe-class device state changes, XInput/DirectInput controller polling, MMDevice/WASAPI PCM routing, and local ONNX Runtime inference. The optional Windows build enables DirectML; ONNX Runtime 1.24+ plugin libraries can be user-selected for compatible GPU/NPU execution providers.
 
 These remain host OS services. The Reaper System Runtime and DABI64 codec now define distinct operations and capabilities for these features, and the in-memory queue has host tests, but DAK does not yet create a ring-3 desktop process or expose a kernel-attested desktop IPC endpoint. See [DAK Host Hardware Services v1](DAK_HOST_HARDWARE_V1.md) and [DABI64 Desktop Host v1](DABI64_DESKTOP_HOST_V1.md).
+
+## Federated specialist workbenches
+
+The native catalogue now exposes the specialist repositories through their real execution boundaries:
+
+- **Reaper Studio** starts the repository's `reaper_desktop.py` GUI entrypoint as a separate user-session window; the C17 CLI remains a toolchain component rather than a substitute for the IDE.
+- **Pytyliki** launches its Win32 Processor Workstation when that target is built. On platforms without that GUI target, the catalog keeps the bounded CLI/profile route explicit instead of claiming a native window exists.
+- **OPlague** launches the Rust/Slint `oplague-desktop` application. Its device and package inspection remains read-only; no driver install, package extraction, or native DLL loading is delegated to the desktop.
+- **VentuSample** launches its existing Qt audio workstation and retains offline rendering and its native DSP ownership.
+- **Kaskad Research** opens the pinned local `site/index.html` from the bundled Kaskad source tree in the system browser. It is a static, read-only mathematical research portal—not a second programming runtime, proof checker, or general-purpose shell.
+
+The Kaskad source is pinned as a submodule. The document launcher accepts only the package-contained manifest path and revalidates the canonical path before opening it; arbitrary user-selected paths are not passed to the document handler. The launcher registry remains no-shell, fixed-argument, user-initiated, and non-elevated.
+
+The native desktop CI builds the OPlague Rust workbench before catalog validation, so a catalog entry is not marked ready merely because a manifest names a binary. The Kaskad portal is checked as a bundled static document. Native DAK remains a host application; these integrations do not claim that the Stage 1 kernel starts the applications.

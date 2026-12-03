@@ -14,27 +14,21 @@
   "applications": [
     {
       "id": "reaper-workbench",
-      "kind": "process",
+      "kind": "python-script",
       "platforms": {
         "unix": {
-          "program": "release/bin/reaper-c",
-          "arguments": [
-            "--capabilities"
-          ],
+          "program": "projects/reaper/reaper_desktop.py",
+          "python_arguments": [],
           "working_directory": "projects/reaper"
         },
         "windows": {
-          "program": "release/bin/reaper-c.exe",
-          "arguments": [
-            "--capabilities"
-          ],
+          "program": "projects/reaper/reaper_desktop.py",
+          "python_arguments": [],
           "working_directory": "projects/reaper"
         },
         "macos": {
-          "program": "release/bin/reaper-c",
-          "arguments": [
-            "--capabilities"
-          ],
+          "program": "projects/reaper/reaper_desktop.py",
+          "python_arguments": [],
           "working_directory": "projects/reaper"
         }
       }
@@ -68,21 +62,21 @@
     },
     {
       "id": "oplague-workbench",
-      "kind": "python-script",
+      "kind": "process",
       "platforms": {
         "unix": {
-          "program": "projects/oplague/oplague_app.py",
-          "python_arguments": [],
+          "program": "projects/oplague/target/release/oplague-desktop",
+          "arguments": [],
           "working_directory": "projects/oplague"
         },
         "windows": {
-          "program": "projects/oplague/oplague_app.py",
-          "python_arguments": [],
+          "program": "projects/oplague/target/release/oplague-desktop.exe",
+          "arguments": [],
           "working_directory": "projects/oplague"
         },
         "macos": {
-          "program": "projects/oplague/oplague_app.py",
-          "python_arguments": [],
+          "program": "projects/oplague/target/release/oplague-desktop",
+          "arguments": [],
           "working_directory": "projects/oplague"
         }
       }
@@ -105,6 +99,27 @@
           "program": "release/bin/VentuSample",
           "arguments": [],
           "working_directory": "projects/ventusample"
+        }
+      }
+    },
+    {
+      "id": "kaskad-research-workbench",
+      "kind": "static-document",
+      "platforms": {
+        "unix": {
+          "program": "projects/kaskad/site/index.html",
+          "arguments": [],
+          "working_directory": "projects/kaskad"
+        },
+        "windows": {
+          "program": "projects/kaskad/site/index.html",
+          "arguments": [],
+          "working_directory": "projects/kaskad"
+        },
+        "macos": {
+          "program": "projects/kaskad/site/index.html",
+          "arguments": [],
+          "working_directory": "projects/kaskad"
         }
       }
     }
