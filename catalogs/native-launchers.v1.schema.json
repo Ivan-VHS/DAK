@@ -76,7 +76,8 @@
           "kind": {
             "enum": [
               "process",
-              "python-script"
+              "python-script",
+              "static-document"
             ]
           },
           "platforms": {

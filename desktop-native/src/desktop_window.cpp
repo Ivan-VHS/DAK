@@ -4,6 +4,10 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QDateTime>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFileInfo>
+#include <QUrl>
 #include <QDialog>
 #include <QFrame>
 #include <QGridLayout>
@@ -30,6 +34,21 @@ QString cardStyle()
         "QLabel#appName { color:#f3f3f3; font-size:15px; font-weight:700; }"
         "QLabel#appState { color:#b7b7b7; font-size:11px; }"
         "QPushButton#launchButton { background:#ffd400; color:#080808; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
+}
+}
+
+
+namespace {
+bool isInsidePackagePath(const QString &root, const QString &candidate)
+{
+    const QString canonicalRoot = QFileInfo(root).canonicalFilePath();
+    const QString canonicalCandidate = QFileInfo(candidate).canonicalFilePath();
+    if (canonicalRoot.isEmpty() || canonicalCandidate.isEmpty()) return false;
+    const QString relative = QDir::fromNativeSeparators(
+        QDir::cleanPath(QDir(canonicalRoot).relativeFilePath(canonicalCandidate)));
+    return relative == QStringLiteral(".")
+        || (relative != QStringLiteral("..") && !relative.startsWith(QStringLiteral("../"))
+            && !QDir::isAbsolutePath(relative));
 }
 }
 
@@ -197,6 +216,23 @@ void DesktopWindow::openApplication(const QString &id)
 {
     const ApplicationInfo *application = catalog_.find(id);
     if (!application) return;
+    if (application->launchKind == QStringLiteral("static-document")) {
+        const QString candidate = QDir(catalog_.rootPath()).filePath(application->target);
+        const QFileInfo target(candidate);
+        const QString canonicalTarget = target.canonicalFilePath();
+        if (!target.isFile() || !isInsidePackagePath(catalog_.rootPath(), canonicalTarget)) {
+            QMessageBox::warning(this, QStringLiteral("DuckOS · %1").arg(application->name),
+                QStringLiteral("The bundled research document is missing or resolves outside the package."));
+            return;
+        }
+        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(canonicalTarget))) {
+            QMessageBox::warning(this, application->name,
+                QStringLiteral("The operating system could not open the local research document."));
+            return;
+        }
+        status_->setText(QStringLiteral("%1 открыт в системном браузере как локальный read-only корпус.").arg(application->name));
+        return;
+    }
     if (!application->nativeAction.isEmpty()) {
         NativeApps::open(application->nativeAction, application->id, application->name, this);
         return;
@@ -217,7 +253,8 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
         return;
     }
 
-    bool guiProcess = application.id == QStringLiteral("ventusample-workbench")
+    bool guiProcess = application.id == QStringLiteral("reaper-workbench")
+        || application.id == QStringLiteral("ventusample-workbench")
         || application.id == QStringLiteral("oplague-workbench");
 #ifdef Q_OS_WIN
     guiProcess = guiProcess || application.id == QStringLiteral("pytyliki-workbench");

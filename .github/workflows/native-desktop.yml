@@ -57,6 +57,8 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Rust toolchain for OPlague native desktop
+        uses: dtolnay/rust-toolchain@stable
       - name: Install Qt 6 for MSVC 2022
         uses: jurplel/install-qt-action@v4
         with:
@@ -104,7 +106,7 @@ jobs:
           Copy-Item "build\pytyliki\Release\pytyliki.exe" "$bin\pytyliki.exe"
           Copy-Item "build\pytyliki\Release\pytyliki-gui.exe" "$bin\pytyliki-gui.exe"
           Copy-Item "build\ventusample\Release\VentuSample.exe" "$bin\VentuSample.exe"
-          foreach ($project in @("reaper", "pytyliki", "oplague", "ventusample")) { Copy-Item "projects\$project" "$package\projects\$project" -Recurse -Force }
+          foreach ($project in @("reaper", "pytyliki", "oplague", "ventusample", "kaskad")) { Copy-Item "projects\$project" "$package\projects\$project" -Recurse -Force }
           Copy-Item "mora\apps.json" "$package\mora\apps.json"
           Copy-Item "catalogs\preinstalled-applications.v1.json" "$package\catalogs\preinstalled-applications.v1.json"
           Copy-Item "catalogs\native-launchers.v1.json" "$package\catalogs\native-launchers.v1.json"

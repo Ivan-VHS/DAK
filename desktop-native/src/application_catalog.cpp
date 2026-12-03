@@ -261,7 +261,7 @@ bool ApplicationCatalog::addWorkbenches(const QJsonObject &workbenches, const QJ
         app.workingDirectory = platform.value(QStringLiteral("working_directory")).toString();
         app.launchKind = launcher.value(QStringLiteral("kind")).toString(QStringLiteral("process"));
         app.target = relativeTarget;
-        if (app.launchKind != QStringLiteral("process") && app.launchKind != QStringLiteral("python-script")) {
+        if (app.launchKind != QStringLiteral("process") && app.launchKind != QStringLiteral("python-script") && app.launchKind != QStringLiteral("static-document")) {
             if (error) *error = QStringLiteral("Unsupported native launcher kind for %1.").arg(app.id);
             return false;
         }
