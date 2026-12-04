@@ -520,3 +520,30 @@ dakos_frame_allocator_status dakos_frame_allocator_release(
 ) {
     return dakos_frame_allocator_free(allocator, physical_address, page_count);
 }
+
+duckos_frame_allocator_status duckos_frame_allocator_allocate_contiguous(
+    duckos_frame_allocator *allocator,
+    uint64_t page_count,
+    uint64_t alignment_pages,
+    uint64_t *physical_address
+) {
+    return dakos_frame_allocator_allocate_contiguous(
+        allocator, page_count, alignment_pages, physical_address
+    );
+}
+
+duckos_frame_allocator_status duckos_frame_allocator_free(
+    duckos_frame_allocator *allocator,
+    uint64_t physical_address,
+    uint64_t page_count
+) {
+    return dakos_frame_allocator_free(allocator, physical_address, page_count);
+}
+
+duckos_frame_allocator_status duckos_frame_allocator_release(
+    duckos_frame_allocator *allocator,
+    uint64_t physical_address,
+    uint64_t page_count
+) {
+    return dakos_frame_allocator_release(allocator, physical_address, page_count);
+}
