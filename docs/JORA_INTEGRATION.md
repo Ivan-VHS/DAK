@@ -132,3 +132,25 @@ Not implemented by this change:
 - native system package manager or boot-image integration.
 
 A feature may advance to a stronger maturity state only after source, tests, CI, target-platform evidence and documentation demonstrate that exact scope.
+
+
+## 10. Jora completeness audit and deterministic repair
+
+The DAK Reaper workbench exposes the Reaper-owned quality engine through a bounded user-space CLI bridge:
+
+\`\`\`sh
+dakos reaper jora audit --project ./MyApplication
+dakos reaper jora audit --project ./MyApplication --requirements ./requirements.json
+
+# Read-only plan
+dakos reaper jora repair --project ./MyApplication
+
+# Explicitly create only missing deterministic Jora artifacts
+dakos reaper jora repair --project ./MyApplication --apply
+\`\`\`
+
+The bridge advertises \`jora_completeness_engine\` only when the selected Reaper checkout contains both \`reaper/jora_quality.py\` and the \`jora audit|repair\` dispatch. A checkout that predates this increment reports the capability as unavailable; DAK does not emulate or duplicate the quality engine.
+
+Reaper remains the source of truth for the requirements contract, dependency resolution, scaffold generation, audit report and repair logic. DAK validates the explicitly selected project and optional JSON requirements path, invokes a fixed argument vector with \`shell=False\`, applies a bounded timeout/output limit and returns the child JSON report. Repair remains read-only unless \`--apply\` is explicitly supplied.
+
+This integration does not add a DAK kernel API, package manager, native process loader, installer or sandbox. It never executes generated application code, modifies host services or grants device/network access. A complete scaffold is not the same as a functionally complete or installable DAK application. The current DAK runtime and package lifecycle requirements remain independent release blockers.
