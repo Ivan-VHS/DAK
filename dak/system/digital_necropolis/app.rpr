@@ -211,6 +211,28 @@ export craft prepare_expire(capsule, current_day_utc, grants, principal, confirm
     yield forward_typed_plan(plan, "archive.expire", capsule[1], grants, principal, confirmed, sequence, request_id)
 }
 
+export craft prepare_replicate(
+    capsule, replica_id, destination_locator, destination_storage_class,
+    grants, principal, confirmed, sequence, request_id
+) {
+    make plan := service["replication_request"](
+        capsule, replica_id, destination_locator, destination_storage_class,
+        grants, principal, confirmed
+    )
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.replicate", capsule[1], grants, principal, confirmed, sequence, request_id)
+}
+
+export craft prepare_quarantine(capsule, reason, grants, principal, confirmed, sequence, request_id) {
+    make plan := service["quarantine_request"](capsule, reason, grants, principal, confirmed)
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.quarantine", capsule[1], grants, principal, confirmed, sequence, request_id)
+}
+
 export craft prepare_retention_hold(capsule, hold, grants, principal, confirmed, sequence, request_id) {
     make plan := service["retention_hold_request"](capsule, hold, grants, principal, confirmed)
     when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
@@ -259,6 +281,14 @@ export craft route_action(
     )
     when ui_decision[0] != "DISPATCH_TO_REAPER_SERVICE" {
         yield ui_decision
+    }
+    when action == "stage" or action == "validate-source" or
+        action == "verify" or action == "seal" or action == "replicate" or
+        action == "restore" or action == "quarantine" or action == "delete" or
+        action == "create-worker" or action == "revoke-worker" or
+        action == "review-expiry" or action == "place-legal-hold" or
+        action == "release-legal-hold" {
+        yield ["DENY", "typed-operation-payload-required"]
     }
     make operation := operation_for_action(action)
     when operation == "" {
