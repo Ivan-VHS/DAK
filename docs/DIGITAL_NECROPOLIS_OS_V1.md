@@ -27,14 +27,14 @@ This implementation does not scan, upload, reproduce or preserve human conscious
 | File | Ownership | Implementation |
 |---|---|---|
 | `dak/system/digital_necropolis/capsules.rpr` | Data model and lifecycle | Capsule validation, stable IDs, generation checks, lineage, transition policy, retention, legal hold, delete and restore decisions |
-| `dak/system/digital_necropolis/service.rpr` | Backend control plane | Capability-aware routing, typed provider requests, host result validation, journal plans, storage path admission and bounded job dispatch |
+| `dak/system/digital_necropolis/service.rpr` | Backend control plane | Capability-aware routing, typed provider requests, source preflight, scrub/journal audit, host result validation, storage path admission and bounded job dispatch |
 | `dak/system/digital_necropolis/workers.rpr` | Maintenance worker policy | Purpose allowlist, parent-capability attenuation, TTL <= 30 days, operation quota and revocation plans |
 | `dak/system/digital_necropolis/app.rpr` | Application entrypoint | App manifest, route orchestration, typed backend plans and native shell integration boundary |
 | `policy/specs/ui/digital_necropolis.rpr` | Frontend view-model policy | Screen catalog, view-model assembly, responsive desktop/tablet/mobile layouts, navigation, actions and accessible UI contract |
 | `policy/specs/services/digital_necropolis.rpr` | Service lifecycle policy | Dependency readiness, restart rules, bounded worker admission and activation gate |
 | `policy/specs/nexus/services.rpr` | System service registry | NEXUS service identity and component dependency policy |
 
-The DAK application manifest is `apps/digital-necropolis/manifest.v1.json`; its strict schema is `schemas/dak.digital-necropolis-app.v1.schema.json`. The typed native request format is `schemas/dak.digital-necropolis-host-request.v1.schema.json`.
+The DAK application manifest is `apps/digital-necropolis/manifest.v1.json`; its strict schema is `schemas/dak.digital-necropolis-app.v1.schema.json`. Typed native requests use `schemas/dak.digital-necropolis-host-request.v1.schema.json`; replica descriptors use `schemas/dak.digital-necropolis-replica.v1.schema.json`.
 
 ## 3. Capsule record
 
@@ -77,14 +77,17 @@ Legal hold blocks expiry/deletion. Expiry is a review state, not an implicit del
 
 The backend exposes these policy operations:
 
+- `archive.stage.validate` (read-only source preflight)
 - `archive.stage`
 - `archive.verify`
 - `archive.seal`
 - `archive.replicate` (creates a destination-bound replica plan; the host must return a separately verified replica result before marking the replica healthy)
+- `archive.replicate.commit` (marks a replica verified and the source capsule replicated only after digest, byte count and capability-ticket validation)
 - `archive.restore`
 - `archive.restore.activate`
 - `archive.index`
 - `archive.scrub`
+- `archive.journal.audit` (validates append-only journal sequence and recovery index)
 - `archive.expire`
 - `archive.delete`
 - `archive.quarantine`
