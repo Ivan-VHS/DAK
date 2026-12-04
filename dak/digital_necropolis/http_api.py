@@ -148,6 +148,7 @@ def create_server(
                 self._send(401, {"error": "unauthorized"})
                 return
             path = urlsplit(self.path).path
+            parts = [part for part in path.split("/") if part]
             try:
                 body = self._body()
                 if path == "/v1/estates":
@@ -178,7 +179,6 @@ def create_server(
                     self._send(200, {"persona_id": parts[2], "revoked": True})
                     return
 
-                parts = [part for part in path.split("/") if part]
                 if parts == ["v1", "lco", "observations"]:
                     result = lco_service.record_observation(body)
                     self._send(201, result)
