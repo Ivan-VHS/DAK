@@ -196,8 +196,24 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
 endif()
 
 
+
+# DAK-owned processor control plane migrated from Reaper.
+add_library(dak_processor_control STATIC native/processor_control/processor_control.c)
+target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
+set_target_properties(dak_processor_control PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_processor_control PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
+
+    add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
+    target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
+    add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
+
 
     if(TARGET dak_reaper_dabi64_codegen)
         add_executable(dak_reaper_dabi64_program_tests native/reaper/tests/test_dabi64_program.c)
