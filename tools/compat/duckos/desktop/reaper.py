@@ -66,6 +66,12 @@ class ReaperWorkbench:
 
         package_root = Path(__file__).resolve().parents[2]
         candidates = (
+            # Prefer the managed Reaper ecosystem checkout. The projects/reaper
+            # tree is a compatibility snapshot and may lag the live language.
+            package_root / "ecosystem" / "Reaper",
+            package_root / "federation" / "Reaper",
+            Path.cwd() / "ecosystem" / "Reaper",
+            Path.cwd() / "federation" / "Reaper",
             package_root / "projects" / "reaper",
             Path.cwd() / "projects" / "reaper",
             Path.cwd(),
