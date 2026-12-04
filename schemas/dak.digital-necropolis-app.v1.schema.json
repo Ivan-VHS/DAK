@@ -19,7 +19,8 @@
     "maturity",
     "capabilities",
     "host_adapters",
-    "view_model_schema"
+    "view_model_schema",
+    "capsule_schema"
   ],
   "properties": {
     "schema": {
@@ -136,6 +137,9 @@
     },
     "view_model_schema": {
       "const": "schemas/dak.digital-necropolis-view-model.v1.schema.json"
+    },
+    "capsule_schema": {
+      "const": "schemas/dak.digital-necropolis-capsule.v1.schema.json"
     }
   }
 }
