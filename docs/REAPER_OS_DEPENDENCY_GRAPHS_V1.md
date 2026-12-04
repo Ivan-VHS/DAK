@@ -39,18 +39,21 @@ Mobile may request Desktop to perform indexing or background log analysis when i
 
 ## 3. Common package foundation
 
-The dependency graph includes every referenced prerequisite, including `crypto.blake3`, `storage.snapshot_io`, `hardware.poll` and `display.viewport_stream`. This avoids unresolved dependencies that were implicit in the initial sketch. `storage.snapshot_io` is deliberately a leaf, bootstrap-capable local storage boundary: it must not depend on `kernel.cryo` or `storage.wal`, otherwise the kernel/WAL startup path would become cyclic.
+The dependency graph includes every referenced prerequisite, including `crypto.blake3`, `reaper.primitives`, `storage.snapshot_io`, `hardware.poll`, sensor and power-profile adapters, and `display.viewport_stream`. This avoids unresolved dependencies that were implicit in the initial sketch. `storage.snapshot_io` is deliberately a leaf, bootstrap-capable local storage boundary: it must not depend on `kernel.cryo` or `storage.wal`, otherwise the kernel/WAL startup path would become cyclic.
 
 | Package | Repository | Applies to | Direct dependencies |
 |---|---|---|---|
 | `crypto.blake3` | `repo.core.os` | Both | — |
+| `reaper.primitives` | `repo.core.os` | Both | — |
 | `storage.snapshot_io` | `repo.core.os` | Both | — |
 | `hardware.poll` | `repo.drivers.hw` | Both | — |
-| `hardware.hal.desktop` | `repo.drivers.hw` | Desktop | `hardware.poll` |
-| `hardware.hal.mobile` | `repo.drivers.hw` | Mobile | `hardware.poll` |
+| `hardware.hal.desktop` | `repo.drivers.hw` | Desktop | `hardware.poll`, `kernel.cryo` |
+| `hardware.hal.mobile` | `repo.drivers.hw` | Mobile | `hardware.poll`, `kernel.cryo` |
 | `storage.wal` | `repo.core.os` | Both | `crypto.blake3`, `storage.snapshot_io` |
 | `kernel.cryo` | `repo.core.os` | Both | `hardware.poll`, `storage.wal` |
-| `transport.quic` | `repo.drivers.hw` | Both | `hardware.poll` |
+| `hardware.sensor` | `repo.drivers.hw` | Both | `hardware.poll`, `kernel.cryo` |
+| `power.profile` | `repo.drivers.hw` | Both | `hardware.poll`, `kernel.cryo` |
+| `transport.quic` | `repo.drivers.hw` | Both | `hardware.poll`, `kernel.cryo` |
 | `bus.mesh.rmsp` | `repo.core.os` | Both | `kernel.cryo`, `storage.wal`, `transport.quic` |
 | `vault.sync` | `repo.snapshots.vault` | Both | `bus.mesh.rmsp`, `storage.wal` |
 | `display.viewport_stream` | `repo.ui.shells` | Both | `hardware.poll` |
