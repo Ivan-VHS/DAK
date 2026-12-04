@@ -76,6 +76,7 @@ flowchart TB
     F --> M["DAK_BOOT_OK stage=1"]
     M --> H["Kernel halts"]
   end
+~~~
 
 Linux:
 
