@@ -29,8 +29,24 @@ export const COMPONENTS = Object.freeze(Object.fromEntries(rows.map(([id,label,d
 
 const LOCALES = new Set(["en","ru","uk","most"]);
 const STYLES = new Set(["compact","balanced","descriptive","formula"]);
-const TOPOLOGIES = Object.freeze({auto:"Автоматический выбор",layered:"Слоистая архитектура",event_driven:"Событийная архитектура",plugin_mesh:"Граф плагинов",hybrid:"Гибридная архитектура"});
-const OBJECTIVES = Object.freeze({balanced:"Сбалансированный профиль",modularity:"Модульность",extensibility:"Расширяемость",performance:"Производительность",reliability:"Надёжность"});
+const TOPOLOGIES = Object.freeze({
+ auto:"Автоматический выбор",
+ layered:"Многослойная архитектура",
+ pipeline:"Последовательная архитектура",
+ hub_spoke:"Общий координатор",
+ event_driven:"Событийная архитектура",
+ plugin_mesh:"Сеть возможностей",
+ hybrid:"Гибридная архитектура"
+});
+const OBJECTIVES = Object.freeze({
+ balanced:"Сбалансированная архитектура",
+ low_latency:"Минимальная задержка",
+ modularity:"Модульность",
+ extensibility:"Расширяемость",
+ minimal_complexity:"Минимальная сложность",
+ performance:"Производительность",
+ reliability:"Надёжность"
+});
 const EXTRA_TARGETS = new Set(["java","kotlin","python","typescript","rust","c"]);
 
 function unique(values,label) {
@@ -133,18 +149,33 @@ for(const [id,item] of Object.entries(COMPONENTS)) {
  for(const alias of item.aliases) aliases.set(alias.toLocaleLowerCase("ru-RU"),id);
 }
 aliases.set("аудиоредактор","audio.editor");
+const LEGACY_COMPONENT_IDS = Object.freeze({
+ "text.editor":"text_editor",
+ "audio.editor":"audio_editor",
+ "translation.workspace":"translator",
+ "subtitle.editor":"subtitles",
+ "notes.workspace":"notes",
+ "task.board":"kanban",
+ "glossary.manager":"glossary"
+});
+
 export function analyzeJoraFormula(raw) {
  const formula=String(raw??"").trim();
- if(!formula) return {ok:false,error:"Формула пуста.",ids:[],components:[]};
- if(/строго\s+офлайн/iu.test(formula)&&/облачн\w*\s+стриминг/iu.test(formula)) return {ok:false,error:"Несовместимые требования: строго офлайн и облачный стриминг.",ids:[],components:[]};
+ if(!formula) return {ok:false,error:"Формула пуста.",ids:[],canonicalIds:[],components:[]};
+ if(/строго\s+офлайн/iu.test(formula)&&/облачн\w*\s+стриминг/iu.test(formula)) return {ok:false,error:"Несовместимые требования: строго офлайн и облачный стриминг.",ids:[],canonicalIds:[],components:[]};
  const ids=[];
  for(const term of formula.split(/\s*(?:\+|,|;|\bи\b|\band\b)\s*/iu).map(x=>x.trim()).filter(Boolean)) {
   const id=aliases.get(term.toLocaleLowerCase("ru-RU"));
-  if(!id) return {ok:false,error:"Неизвестный компонент: "+term,ids:[],components:[]};
-  if(ids.includes(id)) return {ok:false,error:"Повторяющийся компонент: "+term,ids:[],components:[]};
+  if(!id) return {ok:false,error:"Неизвестный компонент: "+term,ids:[],canonicalIds:[],components:[]};
+  if(ids.includes(id)) return {ok:false,error:"Повторяющийся компонент: "+term,ids:[],canonicalIds:[],components:[]};
   ids.push(id);
  }
- return {ok:true,ids,components:ids.map(id=>({id,...COMPONENTS[id]}))};
+ return {
+  ok:true,
+  ids:ids.map(id=>LEGACY_COMPONENT_IDS[id]||id.replaceAll(".","_")),
+  canonicalIds:ids,
+  components:ids.map(id=>({id,...COMPONENTS[id]}))
+ };
 }
 export function buildJoraGraph(components,neighborhood=2) {
  const entries=Array.isArray(components)?components:[];
@@ -160,7 +191,7 @@ export function buildJoraGraph(components,neighborhood=2) {
 }
 export function analyzeJora(raw,profile="desktop") {
  const result=analyzeJoraFormula(raw); if(!result.ok) return result;
- const ids=result.ids;
+ const ids=result.canonicalIds || result.ids;
  const isCore=ids.length===3&&["text.editor","audio.editor","translation.workspace"].every(id=>ids.includes(id));
  return {
   ok:true,components:result.components,graph:buildJoraGraph(result.components),
