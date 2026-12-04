@@ -167,8 +167,48 @@ else()
 endif()
 
 
+
+# The compiler itself remains owned by Reaper. DAK links its pinned toolchain
+# only to build and qualify the DAK-owned target backends copied above.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
+    set(REAPER_BUILD_TESTS OFF CACHE BOOL "Do not duplicate the Reaper test suite inside DAK" FORCE)
+    add_subdirectory(ecosystem/Reaper reaper-toolchain-build EXCLUDE_FROM_ALL)
+
+    add_library(dak_reaper_dabi64_codegen STATIC
+        native/reaper/src/dabi64_program.c
+        native/reaper/src/codegen_dak_dabi64.c
+    )
+    target_include_directories(dak_reaper_dabi64_codegen PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/include
+    )
+    target_link_libraries(dak_reaper_dabi64_codegen PUBLIC dak_reaper_system_abi PRIVATE reaper_core)
+    set_target_properties(dak_reaper_dabi64_codegen PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_reaper_dabi64_codegen PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_reaper_dabi64_codegen PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+endif()
+
+
 include(CTest)
 if(BUILD_TESTING)
+
+    if(TARGET dak_reaper_dabi64_codegen)
+        add_executable(dak_reaper_dabi64_program_tests native/reaper/tests/test_dabi64_program.c)
+        target_link_libraries(dak_reaper_dabi64_program_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
+        add_test(NAME dak-reaper-dabi64-program-runtime COMMAND dak_reaper_dabi64_program_tests)
+
+        add_executable(dak_reaper_codegen_tests native/reaper/tests/test_dak_codegen.c)
+        target_link_libraries(dak_reaper_codegen_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
+        add_test(NAME dak-reaper-dabi64-codegen COMMAND dak_reaper_codegen_tests)
+    endif()
+
 
     # Test the imported DAK-owned Reaper ABI and system-service implementation.
     add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
