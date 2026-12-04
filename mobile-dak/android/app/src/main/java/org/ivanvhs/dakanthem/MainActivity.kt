@@ -14,6 +14,7 @@ import android.provider.Settings
 import android.view.InputDevice
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -22,6 +23,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -44,7 +46,8 @@ private val modules = listOf(
     Module("ARSENAL", "CATALOG ONLY", "This module will list verified, signed and compatible packages. No installation or update action is enabled in this scaffold."),
     Module("SETTINGS", "CAPABILITY CONTROL", "Native host: not connected. No network, location, microphone or device-admin permissions are requested by this shell."),
     Module("K3 WORKBENCH", "BOUNDED NATIVE ENGINE", "Evaluate canonical K3 integer notation using the deterministic signed-int64 native core. The broader arbitrary-precision mathematical corpus remains in Kaskad."),
-    Module("REAPER EVALUATOR", "VERIFIED I64 SUBSET", "Evaluate pure signed-i64 arithmetic expressions through Reaper's C17 lexer, parser, typed IR verifier and checked executor. This is not general .rpr program execution.")
+    Module("REAPER EVALUATOR", "VERIFIED I64 SUBSET", "Evaluate pure signed-i64 arithmetic expressions through Reaper's C17 lexer, parser, typed IR verifier and checked executor. This is not general .rpr program execution."),
+    Module("VENTU PREVIEW", "NATIVE OFFLINE DSP", "Generate a bounded deterministic stereo PCM preview with VentuSample's native C++20 engine. PCM remains in native storage; this workbench draws a downsampled waveform and does not claim a real-time DAW or live audio host.")
 )
 
 class MainActivity : ComponentActivity() {
@@ -70,6 +73,10 @@ class MainActivity : ComponentActivity() {
                     onReaperEvaluate = { expression ->
                         val value = state.evaluateReaperI64(expression, SystemClock.elapsedRealtimeNanos())
                         value to state.snapshot()
+                    },
+                    onVentuRender = {
+                        val preview = state.renderVentuPreview()
+                        preview to state.snapshot()
                     }
                 )
             }
@@ -149,7 +156,8 @@ class MainActivity : ComponentActivity() {
 private fun AnthemHome(
     initialSnapshot: NativeContinuumSnapshot,
     onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>,
-    onReaperEvaluate: (String) -> Pair<Long, NativeContinuumSnapshot>
+    onReaperEvaluate: (String) -> Pair<Long, NativeContinuumSnapshot>,
+    onVentuRender: () -> Pair<VentuPreviewInfo, NativeContinuumSnapshot>
 ) {
     var snapshot by remember { mutableStateOf(initialSnapshot) }
     var selected by remember { mutableStateOf<Module?>(null) }
@@ -160,6 +168,8 @@ private fun AnthemHome(
     var reaperExpression by remember { mutableStateOf("(6 * 7) - 1") }
     var reaperResult by remember { mutableStateOf<String?>(null) }
     var reaperError by remember { mutableStateOf<String?>(null) }
+    var ventuPreview by remember { mutableStateOf<VentuPreviewInfo?>(null) }
+    var ventuError by remember { mutableStateOf<String?>(null) }
     MaterialTheme(colorScheme = darkColorScheme(primary = Signal, background = Graphite, surface = Panel)) {
         Column(
             Modifier.fillMaxSize().background(Graphite)
@@ -321,6 +331,75 @@ private fun AnthemHome(
                         Text("RESULT RECORDED IN GLOBAL EVENT JOURNAL · GENERATION ${snapshot.generation}", color = Muted, fontSize = 10.sp)
                     }
                     reaperError?.let { Text(it, color = Signal, fontSize = 11.sp) }
+                }
+                if (selected!!.title == "VENTU PREVIEW") {
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        "EAST COAST · 93 BPM · 1 BAR · 22.05 KHZ",
+                        color = Amber,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Button(
+                        onClick = {
+                            try {
+                                val (preview, updated) = onVentuRender()
+                                ventuPreview = preview
+                                snapshot = updated
+                                ventuError = null
+                            } catch (failure: Exception) {
+                                ventuPreview = null
+                                ventuError = failure.message ?: "NATIVE VENTUSAMPLE RENDER FAILED"
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("GENERATE NATIVE PCM PREVIEW")
+                    }
+                    ventuPreview?.let { preview ->
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "\${"%.2f".format(preview.durationSeconds)} SEC · \${preview.frameCount} FRAMES",
+                            color = Color.White,
+                            fontSize = 11.sp
+                        )
+                        Text(
+                            "PEAK \${"%.4f".format(preview.peak)} · RMS \${"%.4f".format(preview.rms)}",
+                            color = Muted,
+                            fontSize = 10.sp
+                        )
+                        Canvas(
+                            modifier = Modifier.fillMaxWidth()
+                                .height(112.dp)
+                                .background(Panel, MaterialTheme.shapes.small)
+                        ) {
+                            val points = preview.waveform
+                            if (points.size > 1) {
+                                val mid = size.height / 2f
+                                val scale = size.height * 0.44f
+                                val dx = size.width / (points.size - 1).toFloat()
+                                for (index in 0 until points.lastIndex) {
+                                    drawLine(
+                                        color = Signal,
+                                        start = Offset(index * dx, mid - points[index] * scale),
+                                        end = Offset((index + 1) * dx, mid - points[index + 1] * scale),
+                                        strokeWidth = 1.25f
+                                    )
+                                }
+                            }
+                        }
+                        Text(
+                            "PCM REMAINS IN NATIVE VENTUSAMPLE STORAGE · PREVIEW IS OFFLINE",
+                            color = Muted,
+                            fontSize = 9.sp
+                        )
+                        Text(
+                            "GLOBAL AUDIO TOKEN \${preview.token} · STATE GENERATION \${snapshot.generation}",
+                            color = Muted,
+                            fontSize = 9.sp
+                        )
+                    }
+                    ventuError?.let { Text(it, color = Signal, fontSize = 11.sp) }
                 }
                 Spacer(Modifier.weight(1f))
                 Button(onClick = { selected = null }, modifier = Modifier.fillMaxWidth()) {
