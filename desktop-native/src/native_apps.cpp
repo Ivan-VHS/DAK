@@ -1,6 +1,7 @@
 #include <QAbstractItemView>
 #include "native_apps.hpp"
 #include "native_hardware_panels.hpp"
+#include "file_workbench.hpp"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -263,16 +264,7 @@ void NativeApps::showSettings(QWidget *parent)
 
 void NativeApps::showFileManager(QWidget *parent)
 {
-    auto *dialog = makeDialog(QStringLiteral("DuckOS Files"), parent);
-    auto *layout = new QVBoxLayout(dialog);
-    auto *model = new QFileSystemModel(dialog);
-    model->setRootPath(QDir::homePath());
-    auto *tree = new QTreeView(dialog);
-    tree->setModel(model);
-    tree->setRootIndex(model->index(QDir::homePath()));
-    tree->setColumnWidth(0, 360);
-    layout->addWidget(tree);
-    dialog->show();
+    DakFileWorkbench::show(parent);
 }
 
 
