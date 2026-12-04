@@ -89,3 +89,12 @@ This directory contains the DAK ANTHEM design profile and reusable tokens. They 
 ![DAK ANTHEM mobile Today screen concept — no live system metrics](anthem-shell-concept.svg)
 
 The drawing is a concept illustration. Resource pressure and recent activity are shown as unavailable rather than represented with fabricated telemetry.
+
+
+## Retro-Future Luxury interaction skin
+
+The MORA-native material extension is available from `mobile/anthem.tokens.css`. Mobile components can use `anthem-system-rail`, `anthem-today-hero`, `anthem-commandbar`, `anthem-softkey` and `anthem-module-tab` as reusable class contracts. They map to MORA theme/profile tokens and keep mobile geometry independent from desktop window geometry.
+
+The command bar has a 48 px minimum height, explicit left/right command affordances and a separate central launcher/pen affordance. Safe-area insets are included. The title band and Today card can use restrained metal edges and a single specular highlight, while evidence/data panels stay opaque.
+
+The S60 / Pocket PC softkey idiom is an additional fast interaction path; it is never the only way to activate a command. Android/iPhone touch, keyboard, accessibility and system-back paths remain first-class. The mobile adapter shares color semantics with MORA; it does not claim to implement the native mobile compositor or OS services.
