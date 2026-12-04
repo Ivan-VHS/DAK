@@ -372,8 +372,6 @@ class LifeContinuityService:
             "provenance":{"recorded_by":recorded,
                 "input_record_ids":sorted(normalized_input_ids),
                 "content_hash":""},
-            "non_authorizations":{"clinical_use":False,"human_subject_authorization":False,
-                "cryogenic_equipment_authorization":False,"phase_discovery_claim":False}
         }
         digest=hashlib.sha256(_canonical(payload).encode()).hexdigest()
         payload["provenance"]["content_hash"]=digest
