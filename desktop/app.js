@@ -79,6 +79,8 @@ import * as ExperienceShell from "./experience-shell.js";
     const status = journal.status();
     const undo = document.getElementById("undoAction");
     const redo = document.getElementById("redoAction");
+    const restoreSnapshot = document.getElementById("restoreSnapshotTrigger");
+    if (restoreSnapshot) restoreSnapshot.disabled = !hasSavedSemanticSnapshot();
     if (undo) {
       undo.disabled = !status.canUndo;
       undo.setAttribute("aria-label", status.canUndo ? "Отменить: " + journalLabel("undo") : "Нет действий для отмены");
@@ -133,6 +135,15 @@ import * as ExperienceShell from "./experience-shell.js";
       surface.appendChild(button);
     }
     surface.hidden = false;
+  }
+
+  function hasSavedSemanticSnapshot() {
+    try {
+      const snapshot = JSON.parse(window.localStorage.getItem(snapshotStorageKey) || "null");
+      return ExperienceShell.validateSemanticSnapshot(snapshot, ownerId);
+    } catch {
+      return false;
+    }
   }
 
   function saveSemanticSnapshot() {
@@ -409,6 +420,7 @@ import * as ExperienceShell from "./experience-shell.js";
   });
   document.getElementById("intentApprove").addEventListener("click", executeIntentPlan);
   document.getElementById("snapshotTrigger").addEventListener("click", saveSemanticSnapshot);
+  document.getElementById("restoreSnapshotTrigger").addEventListener("click", restoreSemanticSnapshot);
   document.getElementById("privacyTrigger").addEventListener("click", openPrivacyPreview);
   document.getElementById("privacyClose").addEventListener("click", () => document.getElementById("privacyDialog").close());
   document.getElementById("privacyCloseButton").addEventListener("click", () => document.getElementById("privacyDialog").close());
