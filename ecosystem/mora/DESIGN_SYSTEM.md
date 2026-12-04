@@ -1,123 +1,67 @@
-# Mora Design System — Imperial Noir & Glass
+# MORA Design System
 
-**Canonical source:** DAKOS / Mora · **Schema:** `mora.theme.v1` · **Maintainer:** Ivan-VHS.
+**Scope:** MORA desktop shell and shared application surfaces across desktop, tablet and mobile layouts.  
+**Canonical tokens:** `mora/theme.json` · **Browser shell:** `ecosystem/mora/` · **Schema:** `mora.theme.v1`.
 
-Mora is the shared desktop identity for DuckOS and the Ivan-VHS application family. Its visual language is **Imperial Noir & Glass**: architectural black surfaces, white information, semantic duck-gold light and industrial acrylic.
+MORA is the single visual and interaction system for the desktop workspace. Its two supported appearance modes are **MORA Dark** and **MORA Light**. They share component geometry, hierarchy, semantics, focus behavior and interaction contracts; only semantic color tokens and material contrast change.
 
-## Identity and semantic palette
+## Foundations
 
-Mora uses one fixed DAKOS palette: black structural surfaces, white content and dak yellow for selection, focus and primary action. The desktop keeps a deep, near-black radial workspace with a restrained vertical fold rhythm; folds use tonal black, graphite, white highlights and yellow edge light. The palette is not user-switchable and the shell does not retain alternate Amber, Dark or Light modes.
+- **Hierarchy first:** navigation, page title, primary task, supporting context and secondary actions must be visually distinguishable without relying on color alone.
+- **Content before chrome:** the current task takes priority over decoration, status chrome and dashboard ornament.
+- **One source of truth:** palette, shape, spacing and motion tokens live in `mora/theme.json`. CSS consumes semantic roles; component styles do not create competing palettes.
+- **Honest state:** unavailable, simulated, planned and unmeasured capabilities are labelled. Never display static connectivity, battery, health, latency, security or success values as live telemetry.
+- **Progressive materials:** glass/blur is decorative only. Every surface has an opaque fallback; reduced-transparency mode removes blur.
 
-The shell uses a black canvas (`#050505`) and structural shell (`#070707`). Surfaces are layered charcoal acrylic; depth comes from restrained translucency, thin edge light, overlapping curves and local highlights. Gold `#FFD700` replaces the former `#FFD400` and acts only as the selection, focus and primary-action colour. Copper and amber tones from the source become low-opacity gold reflections, never additional product accent colours.
+## Semantic tokens
 
-The composition remains content-first: dark material structure frames the work area, a narrow glint marks the active plane, and cards/windows retain readable text and predictable boundaries. The browser reference may use CSS backdrop filtering; the Qt host adapter uses translucent native widget surfaces and painted highlights. Neither claims a compositor-level blur effect.
+Every mode defines: `canvas`, `page`, `surface`, `elevated`, `text`, `secondary`, `muted`, `brand`, `brandHover`, `onBrand`, `border`, `selection`, `selectionText`, `focus`, `success`, `warning`, `danger` and `info`.
 
-Application identity comes from names, glyphs and labels rather than per-app rainbow colours. Imported media and user content are not recoloured. Status meaning stays semantic: success green, danger red, information blue, warning gold—with labels and icons in addition to colour.
+- Brand yellow is reserved for primary actions, current selection and focus—not errors or ordinary body text.
+- Success is green; warning is amber; danger/destructive is red; information is blue.
+- Every status uses text or an icon in addition to color.
+- Normal text meets WCAG 2.2 AA contrast (4.5:1); large text and non-text UI indicators meet at least 3:1. Test composited surfaces, not only token pairs.
 
-## Semantic palette
+## Typography and geometry
 
-| Token | Value | Role |
-|---|---|---|
-| Canvas | `#050505` | Deep workspace outside the shell |
-| Page / shell | `#070707` | Structural desktop surface |
-| Surface | `#111315` | Primary panel and window content |
-| Elevated | `#1A1C20` | Raised surface and active group |
-| Text | `#F5F5F5` | Main copy |
-| Secondary | `#D8DADF` | Supporting copy |
-| Muted | `#979BA4` | Secondary metadata |
-| Brand | `#FFD700` | Selection, focus and primary action |
-| Brand hover / focus | `#FFE36A` | Interactive highlight |
-| Brand text | `#070707` | Text on gold |
-| Border | `#34373D` | Structural edge |
-| Selection | `#332A00` | Gold-tinted selected surface |
-| Success | `#22C55E` | Positive system status |
-| Danger | `#EF4444` | Error or critical state |
-| Information | `#3B82F6` | Informational state |
-| Warning | `#FFD700` | Warning state |
+- Base text is 16 CSS px (1 rem), with body line-height 1.5. Do not scale the root font to imitate display typography.
+- Use a compact type scale: 12/14 px metadata, 14 px supporting copy, 16 px body/control labels, 20–28 px section titles. Display clocks may scale fluidly but must not dominate small screens.
+- Use a 4 px spacing base and 4/8/12/16/24/32/48 px steps.
+- Touch targets are at least 44 × 44 CSS px. A compact glyph may sit inside a full-size hit area.
+- Use consistent modest radii; avoid rounding every nested content surface independently.
 
-Normal text and controls target WCAG AA contrast (4.5:1); primary body copy targets 7:1 where practical. Meaning is never communicated through hue alone: status and alert states retain explicit labels, icons and text.
+## Interaction and accessibility
 
-`mora/theme.json` is the canonical, versioned token source. It contains exactly one palette, `dak`. Saved legacy theme preferences are normalized to this profile; the shell has no theme-cycling control.
+- Every control has a programmatic name, visible focus, logical tab order and a keyboard-operable action.
+- Use native buttons for actions, links for navigation, labels for inputs, fieldset/legend for related option sets and dialog semantics for modal decisions.
+- Focus remains visible on buttons, links, text fields, selects and custom controls. Hover, focus, selected and disabled states are distinct.
+- Escape closes the topmost dialog/window where appropriate and focus returns to its invoking control.
+- Validation appears beside the affected field or in an announced status region. Errors identify the problem and the next action; never use color alone.
+- Avoid hover-only information and drag-only interactions. Provide a keyboard path for movable/resizable surfaces.
+- Respect `prefers-reduced-motion`, the user Reduced Motion preference and Reduced Transparency preference. Avoid decorative animation loops and continuous status pulses.
 
-mora/theme.json is the canonical token source. Each material defines fill, opacity, blur, grain, specular response and border independently.
+## Responsive layout
 
-- Build depth from layered charcoal planes, a soft radial field and a restrained asymmetrical gold reflection.
-- Translate vertical cloth folds into a few low-contrast, curved structural lines; keep them behind the content layer.
-- Use ring and quarter-circle geometry as clipped panel accents, progress tracks, compact app glyph containers and window overview thumbnails—not as oversized decorative controls.
-- Use dune-like curves only as broad workspace transitions or empty-state separators; preserve straight alignment for toolbars, tables and data entry.
-- Put a single thin gold glint on the active surface edge. Do not outline every card in bright gold.
-- Keep the foreground crisp; background highlights may soften with distance. Material effects never obscure focus rings, text or hit targets.
-- Maintain a stable work area and compact groups. Progress and critical markers sit at clear boundaries rather than floating over task content.
+- Desktop: use available width for task content; panels may collapse and scroll independently without hiding controls.
+- Tablet: reflow multi-column workspaces before text or controls become cramped.
+- Mobile: use a single-column content flow, reachable actions, safe-area padding and scrollable windows. Never lock the page or crop a long form behind `overflow:hidden`.
+- Use fluid sizing and `minmax(0, 1fr)`; prevent long names, formulas, URLs and diagnostic text from forcing horizontal overflow.
+- Support 320 CSS px viewport width and OS/browser text zoom without loss of content or functionality.
 
-## Figma material-to-shell mapping
+## Jora Formula Studio
 
-| Reference family | Adapted shell form |
-|---|---|
-| Складки света | Low-contrast curved desktop folds and directional edge reflections |
-| Медное стекло | Translucent charcoal planes, ring-like clipping and a fine gold rim |
-| Тихие дюны | Quiet workspace separators and empty-state silhouettes |
-| Световые поля | Local radial illumination for active panels and launcher surfaces |
-| Пластика форм | Quarter-circles and overlapping geometry in app tiles and window overview cards |
-| Янтарная ночь | A single thin gold edge on the active surface |
+- Group feature selection, naming/locales, target languages, graph options and output preview into labelled sections.
+- Use explicit defaults and show validation before exporting. Editing any input invalidates the previous preview/export.
+- Explain pending language adapters and preview-only boundaries before export.
+- Export remains disabled until a valid composition exists. The live preview announces state changes without stealing focus.
+- Browser composition never implies process launch or application installation.
 
-The source is [a Figma material library](https://www.figma.com/design/RWjphsEdITgECaS8G31o9H/Untitled?node-id=0-1), not a completed UI kit. Its compositions are translated as local CSS/SVG and Qt-painted primitives, not imported as full-frame image backgrounds. Copper/amber reflections are recoloured as low-opacity gold and do not create a second accent palette.
+## Completion gates
 
-Nested backdrop-glass depth is capped at two. Text contrast is checked on the composited surface. Corner radii are architectural: windows/cards 6 px, controls 4 px.
-
-## Shell material and control contract
-
-The shell uses neutral graphite for ordinary surfaces and the Duck yellow accent for focus, selection, primary actions and occasional edge light. Yellow-tinted panels are reserved for selected or hovered states; default cards, docks and window chrome remain neutral so application content stays visually dominant.
-
-Glass surfaces must retain a readable solid fallback when backdrop blur is unavailable. Separate depth through surface tone, a restrained border and shadow rather than increasing saturation. Keep status text neutral; use a gold marker alongside a readable label for active or selected state.
-
-The top status area, navigation rail, application catalogue and dock form one consistent shell hierarchy. Dock shortcuts and frequent controls target at least 44 × 44 px where the viewport allows. Narrow layouts keep those targets intact and permit horizontal dock scrolling instead of compressing controls. Keyboard focus uses the brand-hover token and remains visibly distinct from hover and selection.
-
-The native Qt host and browser preview share this material contract. The browser preview remains a compatibility surface; it must not be presented as the kernel-owned DuckOS compositor or as a substitute for native application windows.
-
-## Geometry, scale and interaction
-
-- Spacing follows 4, 8, 12, 16, 24 and 32 px.
-- Window corners: 18 px; cards: 14 px; controls: 8 px. Use 4/8/12/16/24/32 px spacing.
-- Interactive targets are at least 44 × 44 px where the platform allows.
-- Preserve visible keyboard focus, labels, tab order, Escape handling, native DPI and text scaling.
-- Keep the centre stable as layouts reflow; at narrow widths, collapse columns instead of shrinking text or hit areas.
-
-## Quality gates
-
-`mora/theme.json` is the canonical token source. Native adapters may expose toolkit-specific names but must preserve semantic roles and contrast. The shell may read local theme assets; it must not fetch CSS or theme data from a remote server at runtime. Browser backdrop filters are progressive enhancement; native Qt panels use translucent fills and painted edge lighting rather than claiming compositor blur.
-
-The primary Mora desktop surface is a host-native Qt 6 Widgets application. Its application windows are real top-level host windows managed by the host operating system; the shell does not embed Qt WebEngine, WebView, HTML or browser-rendered application windows. The native shell reads the shared local catalogue and never executes manifest-provided command strings.
-
-The browser implementation remains available as a reference/compatibility preview, not as the native desktop. The Qt host adapter is still distinct from the DAKOS kernel desktop: Stage 1 does not launch user processes, and a kernel-owned compositor, input service, font stack, accessibility bridge and capability broker remain separate D8 work.
-
-
-## Blade launcher and dashboard interaction
-
-The Mora desktop uses a horizontal, focus-led application rail inspired by console blade navigation. Channel buttons filter the existing application registry: all apps, local favorites, creation, games, media, tools and system utilities. The selected card grows slightly and receives the Duck-yellow focus surface; neighboring cards remain graphite. This is a navigation treatment over the existing Mora panels, not a second application catalogue.
-
-The rail supports pointer, touch scrolling and keyboard operation. Left/Right move between cards, Home/End jump to the first/last card, **A** opens the selected panel, **X** toggles its local favorite state and **Y** opens accessible details. Enter activates the focused native button. Escape closes the details dialog or the top Mora window. The shell honors reduced-motion preferences when scrolling.
-
-The profile tile is deliberately a local session summary: it shows the number of currently open Mora windows and opens Control. It does not imply an authenticated Duck account, online presence, hardware health, achievements or a gamerscore. Favorites are stored in the browser's local profile under a versioned key; they are not synced to a remote account.
-
-App cards open the existing panel by its registered app ID. They do not launch arbitrary executables or claim native operating-system process control. Any native launch path must remain separately permissioned and implemented by an appropriate Duck service.
-
-
-## Screen and viewport targets
-
-The desktop is responsive to CSS viewport size rather than assuming one fixed monitor resolution. The current layout profiles cover:
-
-| Class | Target examples | Layout behavior |
-|---|---|---|
-| 8K / 5K | 7680×4320, 5120×2880 | Wider centered workspace, larger type, launcher cards, dock and windows |
-| 4K / UHD | 3840×2160, 4096×2160 | Expanded three-column desktop, wider app rail and native-size panel surfaces |
-| QHD / WQHD | 2560×1440, 3440×1440 | Fluid desktop width with a larger central workspace |
-| Full HD | 1920×1080, 1920×1200 | Standard three-column desktop and readable floating application windows |
-| Compact desktop / laptop | 1366×768, 1440×900 | Two-column layout, independently scrollable app region and reduced vertical chrome |
-| Tablet | 1024×768, 1180×820 | Touch-sized controls and reflowed workspace |
-| Phone | 390×844, 360×800, 320×568 | Single-column document flow, horizontal launcher rail and safe-area-aware dock |
-
-Wide desktop layouts use three columns; 16:10, 3:2 and 4:3 workspaces use a two-column composition to protect the central content width. Short landscape viewports reduce vertical spacing instead of clipping the launcher or dock. The shell uses dynamic/small viewport units where browser chrome can change the visible height, and includes safe-area insets for notched devices.
-
-The 8K profile intentionally caps the centered working surface rather than stretching controls across the entire wall. Typography and cards grow with resolution but stop at readable maximum sizes. Application windows remain bounded by both viewport width and height. On small screens, the page becomes scrollable, while app windows and dialogs stay within the visible viewport.
-
-Touch-first devices keep their primary controls at or above 44 CSS pixels. When seven dock shortcuts cannot fit in a narrow viewport, the dock scrolls horizontally instead of shrinking the hit areas.
+1. Both MORA themes load from the canonical schema and preserve semantic color meanings.
+2. No missing shell asset imports; the local host resolves every referenced asset.
+3. Keyboard navigation, visible focus, accessible names, 44 px targets and Escape behavior are verified.
+4. Content and dialogs work at 320, 390, 768, 1024 and 1440 CSS px without clipped content or accidental horizontal scrolling.
+5. Reduced Motion and Reduced Transparency preferences work.
+6. No fictitious live telemetry or unsupported completion states are shown.
+7. Automated unit, contract and browser smoke checks pass; unrun real-device checks are explicitly reported as unverified.
