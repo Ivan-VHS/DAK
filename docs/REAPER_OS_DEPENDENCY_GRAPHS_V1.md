@@ -62,6 +62,9 @@ The dependency graph includes every referenced prerequisite, including `crypto.b
 | `security.extension_sandbox` | `repo.core.os` | Both | — |
 | `ui.plugins` | `repo.community.ext` | Both | Mesh and extension sandbox |
 
+ 
+**Interface binding:** both shell packages consume `UiCommand` and `SyncState` through `bus.mesh.rmsp`, and consume `ViewportInfo` through `display.viewport_stream`. The selected shell binds to the current `width_dp` and active power/display profile. `reaper.primitives` supplies user-space policy/runtime primitives; it does not turn Reaper code into kernel code or bypass DAK's native capability boundary.
+
 ### Activation order
 
 1. **Foundation:** core primitives, BLAKE3, local snapshot I/O, WAL, hardware polling, platform HALs, kernel and QUIC adapter. All package dependencies are resolved before activation; the stage label does not override the package DAG.
