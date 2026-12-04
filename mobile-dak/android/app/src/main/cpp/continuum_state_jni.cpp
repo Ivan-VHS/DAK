@@ -122,8 +122,6 @@ Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeEvaluateK3Integer(
         return nullptr;
     }
 
-    const dak_global_state_view *unused = nullptr;
-    (void)unused;
     const jlong result_values[2] = {
         static_cast<jlong>(value),
         static_cast<jlong>(dak_k3_depth_i64(value))
