@@ -1,5 +1,21 @@
 # Dak implementation status
 
+## Reaper Mesh Sync Protocol v1 — 2026-12-05
+
+- [x] Added the DAK-owned RMSP v1 specification for authenticated Desktop/Mobile session synchronization over QUIC/TLS.
+- [x] Added a strict decoded-frame JSON Schema for HELLO, STATE_DIGEST, DeltaBatch, ACK/NACK and snapshot/control payloads; deterministic CBOR remains the specified wire representation.
+- [x] Added a Reaper policy mirror for generation-bound vector-clock causality, frame/batch validation, operation-version checks, sequence repair, durable-ACK eligibility, concurrent scalar conflict selection, idempotent PN-Counter component merge, mobile outbox decisions and immutable snapshot seals.
+- [x] Added an RMSP federation adapter that composes Tier 13 `global_hive.rpr` peer admission rather than duplicating trust, freshness, consent, resource and capability policy; adapter tests cover those gates and authenticated replica binding.
+- [x] Added focused Reaper policy and JSON Schema conformance cases.
+- [ ] Execute and verify RMSP core, RMSP federation adapter and reused Global Hive policy cases with both Reaper tree-walk and VM engines in CI; source addition is not test evidence.
+- [ ] Select and qualify the production QUIC v1/TLS 1.3 provider and authenticated DAK device-identity/key provider.
+- [ ] Connect the service to the DAK network path, capability broker, authenticated IPC and service supervisor.
+- [ ] Implement crash-safe desktop/mobile operation journals, atomic state commits, BLAKE3/canonical-CBOR codecs and type-specific CRDTs.
+- [ ] Verify reconnect/path migration, packet loss, duplicate/replay, sequence gaps, malformed payloads, power loss, low-battery scheduling, quota/backpressure and multi-device conflict cases.
+
+**Maturity:** SPECIFIED ONLY. The DAK network stack and native service lifecycle are not complete; no running QUIC/mesh service or production Desktop ↔ Mobile replication is claimed.
+
+
 Updated: 2026-11-25
 
 ## Nobara-informed Mora experience — 2026-11-25

@@ -115,6 +115,8 @@ IPC channels are bounded by message count, bytes, sender identity, receiver gene
 
 The init/service supervisor owns service generations, restart budgets, dependency readiness and health state. Restarting a service creates a new generation and invalidates old endpoints. Dependency cycles are rejected or require an explicit cycle-breaking contract.
 
+The planned [RMSP v1 Mesh Sync service](DAK_MESH_SYNC_PROTOCOL_V1.md) is a user-space service above the network/socket provider and authenticated IPC boundary. The kernel remains responsible for socket/IPC admission, process identity, capability enforcement, resource quotas and protected system state; the RMSP service owns session protocol, durable operation exchange and conflict-policy orchestration. QUIC, TLS, CBOR, BLAKE3 and CRDT processing are not added to the freestanding kernel by this contract. RMSP remains specified-only until the native network path, service lifecycle and durable providers are implemented and qualified.
+
 ### Storage and filesystems
 
 Block I/O is asynchronous and completion-based. Every request binds to a device generation, queue generation and buffer lease. The VFS namespace, mount tree, filesystem driver and storage scheduler are separate contracts. Writes that affect persistent state use a journal/transaction boundary with readback or device completion evidence before publishing a durable result.

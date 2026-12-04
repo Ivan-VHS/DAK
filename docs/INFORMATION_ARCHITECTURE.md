@@ -93,6 +93,10 @@ DAK may link to specialist repositories, but a link is not evidence of shared so
 
 ### R
 
+- [DAK Mesh Sync Protocol v1](DAK_MESH_SYNC_PROTOCOL_V1.md) — specified-only QUIC session replication contract, bounded frames, causal clocks, durable ACK and conflict policy.
+- RMSP composes the Tier 13 `global_hive.rpr` federation-admission policy through `policy/specs/network/rmsp_federation.rpr`; this is not a second peer-trust or transport stack.
+- [ADR-0003 — Reaper Mesh Sync Protocol v1](adr/0003-reaper-mesh-sync-protocol-v1.md) — proposed DAK user-space transport and replication decision.
+
 - [REAPER INTEGRATION](REAPER_INTEGRATION.md)
 - [RELEASE EDITION](RELEASE_EDITION.md)
 - [REPORT ENVELOPE](REPORT_ENVELOPE.md)
