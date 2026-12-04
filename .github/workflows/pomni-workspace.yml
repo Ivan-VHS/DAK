@@ -1,0 +1,29 @@
+name: Pomni local workspace
+on:
+  pull_request:
+    paths:
+      - "desktop/pomni/**"
+      - "desktop/app.js"
+      - "desktop/index.html"
+      - "desktop/README.md"
+      - "tests/pomni-workspace.test.mjs"
+      - ".github/workflows/pomni-workspace.yml"
+  push:
+    branches: [main]
+    paths:
+      - "desktop/pomni/**"
+      - "desktop/app.js"
+      - "desktop/index.html"
+      - "tests/pomni-workspace.test.mjs"
+permissions:
+  contents: read
+jobs:
+  pomni:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate Pomni UI and local-first contracts
+        run: node --test tests/pomni-workspace.test.mjs

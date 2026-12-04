@@ -60,6 +60,9 @@
         <button class="nav-item" data-app="Файлы" data-description="Файловые пространства и последние документы">
           <span class="nav-icon">▤</span><span>Файлы</span>
         </button>
+        <button class="nav-item" data-app="Pomni" data-description="Локальные задачи, заметки, поиск и резервное копирование">
+          <span class="nav-icon">◷</span><span>Pomni</span><span class="nav-count">LOCAL</span>
+        </button>
         <button class="nav-item" data-app="Новости" data-description="Вечерний курьер — актуальные публикации из открытых RSS/Atom-источников">
           <span class="nav-icon">▤</span><span>Новости</span><span class="nav-count">LIVE</span>
         </button>
@@ -248,6 +251,7 @@
     <div class="dialog-top"><span class="dialog-mark">🦆</span><div><strong id="dialogTitle">DuckOS</strong><small id="dialogSubtitle">Приложение</small></div><button class="dialog-close" id="dialogClose" aria-label="Закрыть">×</button></div>
     <div class="dialog-body"><div class="dialog-illustration">◈</div><h2 id="dialogHeading">Рабочее пространство</h2><p id="dialogDescription">Локальный запуск приложения.</p><div class="dialog-note">Эта сборка показывает оболочку и точки интеграции. Запуск нативного приложения выполняется установленной системой, а не браузерным preview.</div><button class="primary-button dialog-ok" id="dialogOk">Понятно <b>✓</b></button></div>
     <div class="newsroom-frame" id="newsroomFrame" hidden><iframe src="newsroom/index.html" title="Вечерний курьер — новостная лента DuckOS" loading="lazy"></iframe></div>
+    <div class="newsroom-frame" id="pomniFrame" hidden><iframe src="pomni/index.html" title="Pomni — локальные задачи и заметки" loading="lazy"></iframe></div>
   </dialog>
 
   <dialog class="command-dialog" id="commandDialog" aria-labelledby="commandTitle">
@@ -255,6 +259,7 @@
     <div class="command-label" id="commandTitle">БЫСТРЫЙ ПОИСК</div>
     <div class="command-results" id="commandResults">
       <button data-app="Новости" data-description="Вечерний курьер — живая лента новостей"><span>📰</span><strong>Вечерний курьер</strong><small>Открытые RSS/Atom-источники</small><kbd>↵</kbd></button>
+      <button data-app="Pomni" data-description="Локальные задачи и заметки"><span>◷</span><strong>Pomni</strong><small>Задачи · заметки · локально</small><kbd>↵</kbd></button>
       <button data-app="Файлы" data-description="Файловое пространство"><span>▤</span><strong>Файлы</strong><small>Открыть приложение</small><kbd>↵</kbd></button>
       <button data-app="Система" data-description="Диагностика системы"><span>◈</span><strong>Система</strong><small>Открыть приложение</small><kbd>↵</kbd></button>
       <button data-app="Настройки" data-description="Настройки DuckOS"><span>⚙</span><strong>Настройки</strong><small>Открыть приложение</small><kbd>↵</kbd></button>

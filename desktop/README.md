@@ -1,6 +1,6 @@
 # DuckOS Desktop Shell
 
-The browser shell contains a built-in application window for **«Вечерний курьер»**.
+The browser shell contains built-in application windows for **«Вечерний курьер»** and **Pomni**.
 The newspaper interface is bundled at newsroom/ and reads only from the local
 DuckOS Newsroom API; it never calls publisher domains directly from the browser.
 
@@ -36,3 +36,7 @@ headlines.
 The CPU/GPU/RAM/SSD cards on the home screen remain demonstration values. The
 Newsroom is separate: its source status and publication times come from real
 RSS/Atom responses and are not represented as host telemetry.
+
+## Pomni — local tasks and notes
+
+Open Pomni from the DuckOS application launcher. Create, edit, search, tag and complete tasks; create notes; filter active/completed entries; and export/import a JSON backup. Records are stored in the browser's local storage under a versioned key. Import is size- and record-bounded, validated, and requires confirmation before replacing current entries. No network, host filesystem, process, notification or privileged access is used. Clearing browser storage removes the local data, so keep exported backups.
