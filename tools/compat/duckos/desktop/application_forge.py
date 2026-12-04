@@ -245,7 +245,7 @@ def scan_workspace(
             raise ScaffoldMaterializationError(f"duplicate or recursive evidence path: {relative}")
         seen_paths.add(relative)
         kind = entry.get("kind")
-        if kind not in _ALLOWED_ARTIFACT_KINDS:
+        if not isinstance(kind, str) or kind not in _ALLOWED_ARTIFACT_KINDS:
             raise ScaffoldMaterializationError(f"evidence artifact {relative} has an unsupported kind")
         requirement_ids = entry.get("requirement_ids", [])
         if (
@@ -307,7 +307,9 @@ def scan_workspace(
             or not check_id
             or len(check_id) > 96
             or check_id in seen_checks
+            or not isinstance(kind, str)
             or kind not in _ALLOWED_CHECK_KINDS
+            or not isinstance(outcome, str)
             or outcome not in _ALLOWED_OUTCOMES
         ):
             raise ScaffoldMaterializationError(f"evidence check {index} has an invalid id, kind or outcome")
