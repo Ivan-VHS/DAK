@@ -42,7 +42,8 @@
         "archive.worker.create",
         "archive.worker.activate",
         "archive.worker.revoke",
-        "archive.replicate.commit"
+        "archive.replicate.commit",
+        "archive.stage.validate"
       ]
     },
     {
