@@ -821,6 +821,7 @@ dak_continuum_result dak_global_state_layout_offsets(
         (uint32_t)(offsetof(dak_global_state_v1, policy) + offsetof(dak_policy_snapshot_v1, status)),
         (uint32_t)(offsetof(dak_global_state_v1, policy) + offsetof(dak_policy_snapshot_v1, decision)),
         (uint32_t)(offsetof(dak_global_state_v1, device) + offsetof(dak_device_context_v1, status)),
+        (uint32_t)(offsetof(dak_global_state_v1, device) + offsetof(dak_device_context_v1, valid_fields)),
         (uint32_t)(offsetof(dak_global_state_v1, device) + offsetof(dak_device_context_v1, width_px)),
         (uint32_t)(offsetof(dak_global_state_v1, device) + offsetof(dak_device_context_v1, height_px)),
         (uint32_t)(offsetof(dak_global_state_v1, device) + offsetof(dak_device_context_v1, density_dpi)),
