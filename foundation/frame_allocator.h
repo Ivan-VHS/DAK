@@ -53,6 +53,13 @@ typedef enum dakos_frame_allocator_status {
 
 typedef dakos_frame_allocator_status duckos_frame_allocator_status;
 typedef dakos_frame_allocator duckos_frame_allocator;
+#define DUCKOS_FRAME_ALLOCATOR_OK DAK_FRAME_ALLOCATOR_OK
+#define DUCKOS_FRAME_ALLOCATOR_INVALID_ARGUMENT DAK_FRAME_ALLOCATOR_INVALID_ARGUMENT
+#define DUCKOS_FRAME_ALLOCATOR_INVALID_MEMORY_MAP DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP
+#define DUCKOS_FRAME_ALLOCATOR_NO_USABLE_MEMORY DAK_FRAME_ALLOCATOR_NO_USABLE_MEMORY
+#define DUCKOS_FRAME_ALLOCATOR_EXHAUSTED DAK_FRAME_ALLOCATOR_EXHAUSTED
+#define DUCKOS_FRAME_ALLOCATOR_CAPACITY_EXHAUSTED DAK_FRAME_ALLOCATOR_CAPACITY_EXHAUSTED
+#define DUCKOS_FRAME_ALLOCATOR_INVALID_FREE DAK_FRAME_ALLOCATOR_INVALID_FREE
 
 /*
  * Builds the allocator transactionally from a sorted, non-overlapping memory
@@ -105,6 +112,10 @@ dakos_frame_allocator_status dakos_frame_allocator_release(
 );
 
 /* Legacy DuckOS names are thin wrappers over the canonical dakos API. */
+duckos_frame_allocator_status duckos_frame_allocator_allocate(
+    duckos_frame_allocator *allocator,
+    uint64_t *physical_address
+);
 duckos_frame_allocator_status duckos_frame_allocator_allocate_contiguous(
     duckos_frame_allocator *allocator,
     uint64_t page_count,
