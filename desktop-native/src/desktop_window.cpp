@@ -85,9 +85,15 @@ void DesktopWindow::buildUi()
     search_ = new QLineEdit(root);
     search_->setPlaceholderText(QStringLiteral("Найти приложение…"));
     category_ = new QComboBox(root);
-    category_->addItems({QStringLiteral("Все приложения"), QStringLiteral("System"), QStringLiteral("Developer Tools"),
-                         QStringLiteral("Productivity"), QStringLiteral("Multimedia"), QStringLiteral("Games"),
-                         QStringLiteral("Tools"), QStringLiteral("Applications"), QStringLiteral("Utilities")});
+    QStringList categories;
+    for (const ApplicationInfo &application : catalog_.applications()) {
+        if (!application.category.isEmpty() && !categories.contains(application.category)) {
+            categories.push_back(application.category);
+        }
+    }
+    categories.sort(Qt::CaseInsensitive);
+    category_->addItem(QStringLiteral("Все приложения"));
+    category_->addItems(categories);
     toolbar->addWidget(search_, 1);
     toolbar->addWidget(category_);
     layout->addLayout(toolbar);
@@ -125,7 +131,7 @@ void DesktopWindow::buildUi()
     addDockButton(QStringLiteral("Notes"), QStringLiteral("notes"));
     addDockButton(QStringLiteral("Calculator"), QStringLiteral("calculator"));
     addDockButton(QStringLiteral("Settings"), QStringLiteral("setupup"));
-    addDockButton(QStringLiteral("Sestem"), QStringLiteral("sestem"));
+    addDockButton(QStringLiteral("System"), QStringLiteral("sestem"));
     dock->addStretch();
     layout->addLayout(dock);
 
@@ -137,6 +143,21 @@ void DesktopWindow::buildUi()
     connect(fullscreen, &QShortcut::activated, this, [this] {
         isFullScreen() ? showMaximized() : showFullScreen();
     });
+    auto *palette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
+    connect(palette, &QShortcut::activated, this, [this] {
+        search_->setFocus(Qt::ShortcutFocusReason);
+        search_->selectAll();
+    });
+    auto *clearSearch = new QShortcut(QKeySequence(Qt::Key_Escape), this);
+    connect(clearSearch, &QShortcut::activated, this, [this] {
+        if (!search_->text().isEmpty()) {
+            search_->clear();
+            search_->clearFocus();
+        }
+    });
+    auto *openFiles = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F), this);
+    connect(openFiles, &QShortcut::activated, this, [this] { openApplication(QStringLiteral("files")); });
+
     auto *quit = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), this);
     connect(quit, &QShortcut::activated, qApp, &QApplication::quit);
 
