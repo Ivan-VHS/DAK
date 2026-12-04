@@ -90,9 +90,9 @@ export craft node_valid(node, repository_ids) {
 }
 
 # Kahn-style bounded topological pass. A graph with unresolved nodes contains a cycle.
-export craft graph_acyclic(nodes) {
-    when kind(nodes) != "list" or size(nodes) == 0 {
-        yield false
+export craft topological_order(nodes) {
+    when kind(nodes) != "list" or size(nodes) == 0 or size(nodes) > 512 {
+        yield []
     }
     vary resolved := []
     each iteration_index in range(0, size(nodes)) {
@@ -110,7 +110,14 @@ export craft graph_acyclic(nodes) {
             }
         }
     }
-    yield size(resolved) == size(nodes)
+    yield resolved
+}
+
+export craft graph_acyclic(nodes) {
+    when kind(nodes) != "list" or size(nodes) == 0 {
+        yield false
+    }
+    yield size(topological_order(nodes)) == size(nodes)
 }
 
 export craft package_graph_valid(nodes, repository_ids) {
