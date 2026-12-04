@@ -132,6 +132,9 @@ export craft capsule_set_state(capsule, next_state) {
     when next_state == "expired" {
         yield ["DENY", "expiry-requires-retention-review"]
     }
+    when next_state == "restore_pending" or next_state == "restored" {
+        yield ["DENY", "restore-requires-new-generation-and-provider-verification"]
+    }
     yield [
         capsule[0], capsule[1], capsule[2], capsule[3], capsule[4],
         capsule[5], capsule[6], capsule[7], capsule[8], capsule[9],
@@ -215,9 +218,6 @@ export craft operation_for_state(next_state) {
     when next_state == "sealed" { yield "archive.seal" }
     when next_state == "replicated" { yield "archive.replicate" }
     when next_state == "degraded" { yield "archive.recover" }
-    when next_state == "restore_pending" { yield "archive.restore" }
-    when next_state == "restored" { yield "archive.restore.activate" }
-    when next_state == "expired" { yield "archive.expire" }
     when next_state == "quarantined" { yield "archive.quarantine" }
     yield ""
 }
@@ -225,6 +225,12 @@ export craft operation_for_state(next_state) {
 export craft transition_decision(capsule, next_state, grants, principal, confirmed) {
     when next_state == "expired" {
         yield ["DENY", "expiry-requires-retention-review"]
+    }
+    when next_state == "restore_pending" {
+        yield ["DENY", "restore-requires-new-generation"]
+    }
+    when next_state == "restored" {
+        yield ["DENY", "restore-requires-provider-verification"]
     }
     when not capsule_valid(capsule) or not lifecycle_transition_valid(capsule[10], next_state) {
         yield ["DENY", "invalid-transition"]
@@ -292,6 +298,28 @@ export craft provider_verification_valid(capsule, result) {
         yield false
     }
     yield result[5] == true
+}
+
+export craft restore_activation_decision(capsule, provider_result, grants, principal, confirmed) {
+    when not capsule_valid(capsule) or capsule[10] != "restore_pending" {
+        yield ["DENY", "capsule-not-awaiting-restore-verification"]
+    }
+    when kind(confirmed) != "boolean" or confirmed != true {
+        yield ["DENY", "explicit-restore-activation-confirmation-required"]
+    }
+    when not provider_verification_valid(capsule, provider_result) {
+        yield ["DENY", "restore-payload-verification-failed"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], "archive.restore") {
+        yield ["DENY", "capability-required", "archive.restore"]
+    }
+    make restored_capsule := [
+        capsule[0], capsule[1], capsule[2], capsule[3], capsule[4],
+        capsule[5], capsule[6], capsule[7], capsule[8], capsule[9],
+        "restored", capsule[11], capsule[12], capsule[13],
+        capsule[14], capsule[15]
+    ]
+    yield ["PLAN_ONLY", "archive.restore.activate", restored_capsule, provider_result[4]]
 }
 
 export craft verify_decision(capsule, result, grants, principal) {
