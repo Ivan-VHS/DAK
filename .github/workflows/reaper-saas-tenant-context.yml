@@ -8,12 +8,14 @@ on:
       - "policy/tests/tenant_context_tests.rpr"
       - "docs/SAAS_TENANT_SERVICE_BOUNDARY_V1.md"
       - ".github/workflows/reaper-saas-tenant-context.yml"
+      - ".ecosystem/component.json"
   pull_request:
     paths:
       - "policy/specs/services/tenant_context.rpr"
       - "policy/tests/tenant_context_tests.rpr"
       - "docs/SAAS_TENANT_SERVICE_BOUNDARY_V1.md"
       - ".github/workflows/reaper-saas-tenant-context.yml"
+      - ".ecosystem/component.json"
   workflow_dispatch:
 
 permissions:
@@ -27,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Ivan-VHS/Reaper
-          ref: e748a44d37a4676b57e47035ad9e5ac9966fff44
+          ref: 078861783000f4c5cf943b208faf6ad43679e757
           path: _deps/Reaper
       - uses: actions/setup-python@v5
         with:
