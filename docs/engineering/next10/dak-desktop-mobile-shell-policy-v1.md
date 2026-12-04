@@ -44,4 +44,7 @@
 - Added a mobile app lifecycle/touch policy, shared surface/portal contract and responsive MORA layout policy.
 - Added an integration fixture and Python test harness. CI configuration uses the recursive DAK submodule checkout and the pinned Reaper toolchain.
 - Added the OS source ownership decision to DAK governance and documentation.
+- Initial Reaper-side historical OS inventory was recorded in `docs/REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md`; general compiler/codegen mechanisms are distinguished from DAK-owned OS contracts.
+- DAK PR #395 remains a draft and its focused policy CI and broader DAK workflows were queued when last inspected; no successful run is claimed.
+- Reaper PR #636 had already merged the policy tranche before this ownership correction. Reaper PR #639 proposes removing those OS-specific files from the Reaper repository; it remains a draft and unmerged.
 - No tests are yet claimed as passed in this work log; the branch CI run is the verification gate.
