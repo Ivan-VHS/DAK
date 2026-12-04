@@ -43,6 +43,7 @@ services:
   - dak.game-library.v1
   - dak.executable-inspection.v1
   - dak.app-synthesis.v1
+  - dak.seamvault.v1
 
 applications:
   - id: dak.settings
@@ -177,6 +178,15 @@ applications:
     category: productivity
     permissions: [workspace.items.read, workspace.items.write]
     services: [dak.workspace.v1, dak.search.v1]
+
+  - id: dak.seamvault
+    name: Seamvault
+    entry: app://dak.seamvault/main
+    category: productivity
+    permissions: [seamvault.pacts.read, seamvault.pacts.write, files.read.selected, files.write.selected]
+    services: [dak.seamvault.v1, dak.vfs.v1]
+    status: partial
+    boundary: Local sealed-pact ledger and user-selected .svl file exchange only; no provider-backed sync, scheduler, background jobs or native process launch.
 
   - id: dak.abriganza
     name: Abriganza
