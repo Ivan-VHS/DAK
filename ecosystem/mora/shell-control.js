@@ -2,7 +2,8 @@ const SCHEMA = "mora.shell-control.v1";
 export const SHELL_CONTROL_STORAGE_KEY = "dakos.mora.shell-control.v1";
 
 export const SHELL_CONTROL_FIELDS = Object.freeze([
-  "theme", "layout", "density", "navigation", "windowing", "material", "motion"
+  "theme", "layout", "density", "navigation", "windowing", "material", "motion",
+  "wallpaper", "icons", "typography", "windowChrome", "dockPosition", "dockSize", "inputMode"
 ]);
 
 const ENUMS = Object.freeze({
@@ -14,7 +15,14 @@ const ENUMS = Object.freeze({
   navigation: ["auto", "classic", "rail", "bottom"],
   windowing: ["auto", "single", "tiled", "floating"],
   material: ["auto", "glass", "matte", "solid"],
-  motion: ["system", "full", "reduced"]
+  motion: ["system", "full", "reduced"],
+  wallpaper: ["auto", "xp", "graphite", "field", "minimal"],
+  icons: ["auto", "classic", "outline", "solid", "minimal"],
+  typography: ["auto", "compact", "standard", "large"],
+  windowChrome: ["auto", "classic", "minimal", "compact"],
+  dockPosition: ["auto", "bottom", "left", "right", "top"],
+  dockSize: ["auto", "compact", "standard", "large"],
+  inputMode: ["auto", "touch", "pointer", "hybrid"]
 });
 
 const DEFAULT_SELECTIONS = Object.freeze({
@@ -24,7 +32,14 @@ const DEFAULT_SELECTIONS = Object.freeze({
   navigation: "auto",
   windowing: "auto",
   material: "auto",
-  motion: "system"
+  motion: "system",
+  wallpaper: "auto",
+  icons: "auto",
+  typography: "auto",
+  windowChrome: "auto",
+  dockPosition: "auto",
+  dockSize: "auto",
+  inputMode: "auto"
 });
 
 function isRecord(value) {
@@ -174,7 +189,7 @@ function normalizeEnvironment(environment = {}) {
   };
 }
 
-function autoValue(field, environment) {
+function autoValue(field, environment, profile) {
   switch (field) {
     case "theme":
       return environment.colorScheme;
@@ -200,6 +215,21 @@ function autoValue(field, environment) {
       return "glass";
     case "motion":
       return environment.reducedMotion ? "reduced" : "full";
+    case "wallpaper":
+      return ({ classic: "xp", tactical: "graphite", explorer: "field", sovereign: "minimal" })[profile] || "xp";
+    case "icons":
+      return environment.coarsePointer ? "solid" : "classic";
+    case "typography":
+      return "standard";
+    case "windowChrome":
+      return profile === "classic" ? "classic" : profile === "tactical" ? "compact" : "minimal";
+    case "dockPosition":
+      return environment.width < 840 ? "bottom" : "bottom";
+    case "dockSize":
+      return environment.coarsePointer ? "large" : "standard";
+    case "inputMode":
+      if (environment.coarsePointer && environment.finePointer) return "hybrid";
+      return environment.coarsePointer ? "touch" : "pointer";
     default:
       return DEFAULT_SELECTIONS[field] || "auto";
   }
@@ -217,7 +247,7 @@ export function resolveShellControlConfig(value, environment = {}) {
       (config.mode === "hybrid" && config.locks.includes(field));
     const useAutomatic = !locked || selection === "auto" || selection === "system";
     effective[field] = useAutomatic
-      ? autoValue(field, env)
+      ? autoValue(field, env, config.profile)
       : selection;
     sourceByField[field] = useAutomatic ? "automatic" : "manual";
   }
@@ -252,7 +282,14 @@ export function applyResolvedShellConfig(root, resolved) {
     moraNavigation: resolved.navigation,
     moraWindowing: resolved.windowing,
     moraMaterial: resolved.material,
-    moraMotion: resolved.motion
+    moraMotion: resolved.motion,
+    moraWallpaper: resolved.wallpaper,
+    moraIcons: resolved.icons,
+    moraTypography: resolved.typography,
+    moraWindowChrome: resolved.windowChrome,
+    moraDockPosition: resolved.dockPosition,
+    moraDockSize: resolved.dockSize,
+    moraInputMode: resolved.inputMode
   };
 
   for (const [key, value] of Object.entries(attributes)) {
