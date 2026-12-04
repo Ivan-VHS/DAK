@@ -1,0 +1,59 @@
+name: DAK Reaper OS heritage
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-heritage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out DAK and pinned ecosystem dependencies
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Configure DAK native heritage targets
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+      - name: Build migrated DAK ABI and system-runtime targets
+        run: >
+          cmake --build build --parallel
+          --target dak_reaper_system_abi dak_system_runtime
+          dak_reaper_dabi64_codegen dak_reaper_dabi64_tests
+          dak_reaper_dabi64_desktop_tests dak_reaper_dabi64_process_tests
+          dak_system_runtime_tests dak_reaper_dabi64_program_tests
+          dak_reaper_codegen_tests
+      - name: Run migrated contract and runtime tests
+        run: >
+          ctest --test-dir build --output-on-failure
+          -R "dak-reaper-dabi64|dak-system-runtime"
+
+  reaper-language-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out DAK and pinned Reaper toolchain
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate every imported DAK Reaper source module
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f ecosystem/Reaper/reaper/__main__.py
+          count=0
+          while IFS= read -r -d '' source; do
+            PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check "$source"
+            count=$((count + 1))
+          done < <(find kernel/reaper-heritage policy/reaper-heritage examples/reaper-heritage -type f -name '*.rpr' -print0)
+          test "$count" -gt 0
+          echo "Validated $count DAK-owned .rpr files"

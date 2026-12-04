@@ -1,0 +1,472 @@
+{
+  "schema": "dak.reaper-os-heritage-migration.v1",
+  "migration_mode": "copy_adapt_integrate_verify",
+  "target_repository": "Ivan-VHS/DAK",
+  "target_branch": "feat/desktop-mobile-shell-policy-v1",
+  "source_repository": "Ivan-VHS/Reaper",
+  "source_ref": "main",
+  "source_tree_sha": "78d023376fd74ff96badbb76fa57bed53ac0511d",
+  "source_commit": "main (tree pinned by SHA)",
+  "originals_preserved_in_source_repository": true,
+  "selected_os_heritage_files": 73,
+  "additional_build_dependencies": [
+    {
+      "source_path": "include/reaper/system.h",
+      "destination_path": "native/reaper/include/dak/reaper/system.h",
+      "reason": "required by DABI64 and system service ABI adapters",
+      "status": "native_interface_imported"
+    },
+    {
+      "source_path": "src/system.c",
+      "destination_path": "native/reaper/src/system.c",
+      "reason": "required by DABI64 desktop and process operation registry",
+      "status": "wired_to_build"
+    },
+    {
+      "source_path": "LICENSE",
+      "destination_path": "native/reaper/UPSTREAM-LICENSE-APACHE-2.0.txt",
+      "reason": "license provenance for copied Reaper-origin C components",
+      "status": "copied"
+    }
+  ],
+  "files": [
+    {
+      "source_path": ".architecture/duckos-system-services.v1.json",
+      "source_blob_sha": "e39cfd068b8a1abac5401f5d2a4cd77e5d5fd046",
+      "destination_path": ".architecture/dak-system-services.v1.json",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DABI64_ABI.md",
+      "source_blob_sha": "e6b472340a1a618bfeb55972798d206d48e2c801",
+      "destination_path": "docs/reaper-heritage/DABI64_ABI.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DABI64_DESKTOP_HOST_V1.md",
+      "source_blob_sha": "0d4e9a8e118e359bdb52d7d851201083c3f88a98",
+      "destination_path": "docs/reaper-heritage/DABI64_DESKTOP_HOST_V1.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DABI64_PROCESS_ABI_V1.md",
+      "source_blob_sha": "67def2658b91ff713b1a1f108aa1d47ee8b52a9b",
+      "destination_path": "docs/reaper-heritage/DABI64_PROCESS_ABI_V1.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DABI64_RUNTIME.md",
+      "source_blob_sha": "78a45f12419369f9b856ca4a2e5f4325975788cc",
+      "destination_path": "docs/reaper-heritage/DABI64_RUNTIME.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DUCKOS_CROSS_PLATFORM_RUNTIME_V1.md",
+      "source_blob_sha": "e440f78247b8ad92ad71d9e0c1b38c69e6015041",
+      "destination_path": "docs/reaper-heritage/dak_CROSS_PLATFORM_RUNTIME_V1.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DUCKOS_DABI64_HOST.md",
+      "source_blob_sha": "b6ab29836e57b894f90471e3b2ff764c5b91d31e",
+      "destination_path": "docs/reaper-heritage/dak_DABI64_HOST.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DUCKOS_DESKTOP_BOOT_CONTRACTS_V1.md",
+      "source_blob_sha": "57430a8121083625fae022a388e8f8e352ddd9ea",
+      "destination_path": "docs/reaper-heritage/DAK_DESKTOP_BOOT_CONTRACTS_V1.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DUCKOS_NATIVE_TARGET_PROFILE.md",
+      "source_blob_sha": "45bb25bb4edf3167eefb57c6b693769b86a91298",
+      "destination_path": "docs/reaper-heritage/DAK_NATIVE_TARGET_PROFILE.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DUCKOS_RITUAL_TRAP_WORKFLOW.md",
+      "source_blob_sha": "2b207c1a1b88ec18be317f22cc03826d5a068a42",
+      "destination_path": "docs/reaper-heritage/DAK_RITUAL_TRAP_WORKFLOW.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DUCKOS_SYSTEM_SERVICES.md",
+      "source_blob_sha": "80db68213cf3d94c3a7293bf1fc79a999bf77461",
+      "destination_path": "docs/reaper-heritage/DAK_SYSTEM_SERVICES.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DUCKOS_SYSTEM_SERVICE_CONTRACTS.md",
+      "source_blob_sha": "ce5cf93c91e8fa2b90e08c62b81502b2b7bf1420",
+      "destination_path": "docs/reaper-heritage/DAK_SYSTEM_SERVICE_CONTRACTS.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DUCKOS_TARGET.md",
+      "source_blob_sha": "7f28ab916a29e80e4f1d1137fdc1d0512887d28b",
+      "destination_path": "docs/reaper-heritage/DAK_TARGET.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/PROCESSOR_KERNEL_MODEL_V1.md",
+      "source_blob_sha": "d394022a3d9199b8ff37803608f307faa91ff014",
+      "destination_path": "docs/reaper-heritage/PROCESSOR_KERNEL_MODEL_V1.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/PROCESSOR_KERNEL_V1.md",
+      "source_blob_sha": "97a68a65c5448de6b300af96b81c11aa23f2f044",
+      "destination_path": "docs/reaper-heritage/PROCESSOR_KERNEL_V1.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/SYSTEM_RUNTIME.md",
+      "source_blob_sha": "360446b848f5c714ab37139620b6f3fde791ba78",
+      "destination_path": "docs/reaper-heritage/SYSTEM_RUNTIME.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/SYSTEM_RUNTIME_ABI_V1.md",
+      "source_blob_sha": "31b434ad3ef2e45c5b7f71f1f572a5e01cddd0fd",
+      "destination_path": "docs/reaper-heritage/SYSTEM_RUNTIME_ABI_V1.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/engineering/next10/duckos-cross-platform-platform-v1.md",
+      "source_blob_sha": "d41d94176e79b63dd4c91697369773cb7dcb4bfa",
+      "destination_path": "docs/reaper-heritage/engineering/next10/dak-cross-platform-platform-v1.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "examples/duckos_cross_platform_shell.rpr",
+      "source_blob_sha": "fef63effe3fa7b13c3318f0a71506b4319e365e1",
+      "destination_path": "examples/reaper-heritage/dak_cross_platform_shell.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "examples/duckos_ritual_trap_grid.rpr",
+      "source_blob_sha": "33d2b778ea704c8aa20efa740b2b0c3be24bc168",
+      "destination_path": "examples/reaper-heritage/dak_ritual_trap_grid.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "examples/processor_kernel.rpr",
+      "source_blob_sha": "170c07b920964ba3d2f08ff627f81f7f0a007f68",
+      "destination_path": "examples/reaper-heritage/processor_kernel.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "examples/system_runtime.rpr",
+      "source_blob_sha": "0133a79ff437009d1642d8fc6bf0eb38dbc65f5b",
+      "destination_path": "examples/reaper-heritage/system_runtime.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "examples/system_runtime_inventory.rpr",
+      "source_blob_sha": "d79ea97ea75d8672a4e9bc362792f398f9e56854",
+      "destination_path": "examples/reaper-heritage/system_runtime_inventory.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "examples/system_services_policy.rpr",
+      "source_blob_sha": "5f2ebd1a4586153c51842f63ed6f1f388f6a67d0",
+      "destination_path": "examples/reaper-heritage/system_services_policy.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "freestanding/reaper-os.json",
+      "source_blob_sha": "79b9055e87e76faa5bf2abe34e96f3651ef918b5",
+      "destination_path": "boot/reaper-heritage/reaper-os.json",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "freestanding/x86_64/boot.c",
+      "source_blob_sha": "72b53e8271e768a54ed33862d92539da23bdd816",
+      "destination_path": "boot/reaper-heritage/x86_64/boot.c",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "freestanding/x86_64/entry.S",
+      "source_blob_sha": "35fbd9188123a9f5542875c79804e6f04a733ff0",
+      "destination_path": "boot/reaper-heritage/x86_64/entry.S",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "freestanding/x86_64/linker.ld",
+      "source_blob_sha": "215d8f09b28f7200b84db160e79a5c5c7645cb9f",
+      "destination_path": "boot/reaper-heritage/x86_64/linker.ld",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "include/reaper/codegen_duckos_lir.h",
+      "source_blob_sha": "95add9944e452e1182e7b5e175dc9286214f2d3d",
+      "destination_path": "native/reaper/include/dak/reaper/codegen_dak_lir.h",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "include/reaper/dabi64.h",
+      "source_blob_sha": "9895dd114db9d0bf3d564d44d188a2ba39c71ce8",
+      "destination_path": "native/reaper/include/dak/reaper/dabi64.h",
+      "status": "native_interface_imported"
+    },
+    {
+      "source_path": "include/reaper/dabi64_desktop.h",
+      "source_blob_sha": "1f8db24d05b87f97dacd3af1981b05ba0caece7e",
+      "destination_path": "native/reaper/include/dak/reaper/dabi64_desktop.h",
+      "status": "native_interface_imported"
+    },
+    {
+      "source_path": "include/reaper/dabi64_process.h",
+      "source_blob_sha": "2638cca2b3de6f75c041d8329ddb0aa242c4037f",
+      "destination_path": "native/reaper/include/dak/reaper/dabi64_process.h",
+      "status": "native_interface_imported"
+    },
+    {
+      "source_path": "include/reaper/dabi64_program.h",
+      "source_blob_sha": "4cf946a1f56c6d9744b0ca7e77f9e75325dacea2",
+      "destination_path": "native/reaper/include/dak/reaper/dabi64_program.h",
+      "status": "native_interface_imported"
+    },
+    {
+      "source_path": "include/reaper/duckos_abi.h",
+      "source_blob_sha": "5cab8cbdf7277c0d390c364a755e90f3252fa200",
+      "destination_path": "native/reaper/include/dak/reaper/dak_abi.h",
+      "status": "native_interface_imported"
+    },
+    {
+      "source_path": "include/reaper/system_runtime.h",
+      "source_blob_sha": "dbb802ee31b70d9e503835f5057b5c594bb7f601",
+      "destination_path": "native/reaper/include/dak/reaper/system_runtime.h",
+      "status": "native_interface_imported"
+    },
+    {
+      "source_path": "language/duckos_system_services.v1.json",
+      "source_blob_sha": "fa9adfc93bbb46c8e0baec2f9482bec7f802cb0c",
+      "destination_path": "contracts/reaper/dak_system_services.v1.json",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "language/targets/duckos-kernel.v1.json",
+      "source_blob_sha": "96c4ffb41077fa75a8d3843d974aa9c19c499ec6",
+      "destination_path": "contracts/reaper/targets/dak-kernel.v1.json",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "scripts/duckos_assemble.py",
+      "source_blob_sha": "b20dd2f2afd02fadb2f8e79235c85f478e9a10eb",
+      "destination_path": "tools/reaper/dak_assemble.py",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "selfhost/dabi64.rpr",
+      "source_blob_sha": "6f7c54b88d3ae9d54e7e9356946467982d83692b",
+      "destination_path": "kernel/reaper-heritage/dabi64.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "selfhost/kernel_graph.rpr",
+      "source_blob_sha": "02f9c21b25dad1679616bc0324ab326c72d83b64",
+      "destination_path": "kernel/reaper-heritage/kernel_graph.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "selfhost/kernel_pulse.rpr",
+      "source_blob_sha": "22ef09f5d0d37a36f697fd9cb5c10cdfd00380fd",
+      "destination_path": "kernel/reaper-heritage/kernel_pulse.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "selfhost/kernel_scheduler.rpr",
+      "source_blob_sha": "762bb4af3619302a9b57a3485699b96abb952460",
+      "destination_path": "kernel/reaper-heritage/kernel_scheduler.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "selfhost/kernel_state.rpr",
+      "source_blob_sha": "d26be5ec517517dd942717794a4ec18f3fe96291",
+      "destination_path": "kernel/reaper-heritage/kernel_state.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "selfhost/kernel_table.rpr",
+      "source_blob_sha": "66bf3f30eb393e60ee7c65a2b6ef98a2b3bee957",
+      "destination_path": "kernel/reaper-heritage/kernel_table.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "selfhost/kernel_target.rpr",
+      "source_blob_sha": "d98a69ad654e8c1988c277106e5de4f61fbc4a2d",
+      "destination_path": "kernel/reaper-heritage/kernel_target.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "selfhost/kernel_trace.rpr",
+      "source_blob_sha": "231dbbd9bab2a0effb303423d8964628e02dfee8",
+      "destination_path": "kernel/reaper-heritage/kernel_trace.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "selfhost/kernel_version.rpr",
+      "source_blob_sha": "6ab761147734a0245fd9d8b4ea055604ac1cb5db",
+      "destination_path": "kernel/reaper-heritage/kernel_version.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "selfhost/processor_kernel.rpr",
+      "source_blob_sha": "704839fba7b5cabec5807d1d333bb40b6883bc4b",
+      "destination_path": "kernel/reaper-heritage/processor_kernel.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "src/codegen_duckos_dabi64.c",
+      "source_blob_sha": "16adba10bb81d7af0e506342f1ee3a110a0c1e99",
+      "destination_path": "native/reaper/src/codegen_dak_dabi64.c",
+      "status": "wired_to_build_with_pinned_reaper_ir"
+    },
+    {
+      "source_path": "src/codegen_duckos_lir.c",
+      "source_blob_sha": "b18b58fb33dbace84f301364bdcf2bb4436b6a8d",
+      "destination_path": "native/reaper/src/codegen_dak_lir.c",
+      "status": "copied_integration_pending_reaper_lir_build_target"
+    },
+    {
+      "source_path": "src/dabi64.c",
+      "source_blob_sha": "22db792876e57566a56e003c96fa28e3cbad25bd",
+      "destination_path": "native/reaper/src/dabi64.c",
+      "status": "wired_to_build"
+    },
+    {
+      "source_path": "src/dabi64_desktop.c",
+      "source_blob_sha": "9d35a188fc5ed18d69527f71711e449a524d4cfd",
+      "destination_path": "native/reaper/src/dabi64_desktop.c",
+      "status": "wired_to_build"
+    },
+    {
+      "source_path": "src/dabi64_process.c",
+      "source_blob_sha": "b6b464624a3eb47af26d7fdacc59f038e2e6b567",
+      "destination_path": "native/reaper/src/dabi64_process.c",
+      "status": "wired_to_build"
+    },
+    {
+      "source_path": "src/dabi64_program.c",
+      "source_blob_sha": "8cb8b3b9ef0fc01420f91826d3512f25c225ef3b",
+      "destination_path": "native/reaper/src/dabi64_program.c",
+      "status": "wired_to_build_with_pinned_reaper_ir"
+    },
+    {
+      "source_path": "src/system_runtime.c",
+      "source_blob_sha": "7ba9dd2e033d48ae0ed703fbc1fab9cde16881f8",
+      "destination_path": "native/reaper/src/system_runtime.c",
+      "status": "wired_to_build"
+    },
+    {
+      "source_path": "targets/duckos/boot_contract_v1.rpr",
+      "source_blob_sha": "7b87d1e75595e88c3dc34ede4f3245bf5de395bc",
+      "destination_path": "policy/reaper-heritage/boot_contract_v1.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "targets/duckos/desktop_shell_v1.rpr",
+      "source_blob_sha": "6c67119d02699c5c38154478bd61bba83619430e",
+      "destination_path": "policy/reaper-heritage/desktop_shell_v1.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "targets/duckos/mobile_shell_v1.rpr",
+      "source_blob_sha": "ae5177ebf01411b45432a90dc6f2fa18f84c062e",
+      "destination_path": "policy/reaper-heritage/mobile_shell_v1.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "targets/duckos/mora_adaptive_layout_v1.rpr",
+      "source_blob_sha": "dfb69d41486468bfc27cea57d1b9ace794f6dae4",
+      "destination_path": "policy/reaper-heritage/mora_adaptive_layout_v1.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "targets/duckos/ui_contract_v1.rpr",
+      "source_blob_sha": "4fb852980d8539018c7b35632239e0c0d92ba54d",
+      "destination_path": "policy/reaper-heritage/ui_contract_v1.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "tests/dabi64_lir_abi.h",
+      "source_blob_sha": "b6c9f58e3d4204d5cb05352646ba839a332c2ae1",
+      "destination_path": "native/reaper/tests/dabi64_lir_abi.h",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "tests/native_dabi64_lir_smoke.py",
+      "source_blob_sha": "7053944edb20afe890610a440e88059592afa6fe",
+      "destination_path": "native/reaper/tests/native_dabi64_lir_smoke.py",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "tests/native_dabi64_object_smoke.py",
+      "source_blob_sha": "18412e9bcd963e797ecc874401d5162a8d3196c1",
+      "destination_path": "native/reaper/tests/native_dabi64_object_smoke.py",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "tests/native_dabi64_smoke.py",
+      "source_blob_sha": "40c0b53ccc8a8622ffa1487a00f078b6e31473c2",
+      "destination_path": "native/reaper/tests/native_dabi64_smoke.py",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "tests/test_codegen_duckos_lir.c",
+      "source_blob_sha": "2fb3524141cac5476985bbc8d273cde21030838e",
+      "destination_path": "native/reaper/tests/test_codegen_dak_lir.c",
+      "status": "copied_test_pending_lir_backend"
+    },
+    {
+      "source_path": "tests/test_dabi64.c",
+      "source_blob_sha": "8b0bd461080738ecc42b1bf4711d52fd5971cfb7",
+      "destination_path": "native/reaper/tests/test_dabi64.c",
+      "status": "test_wired"
+    },
+    {
+      "source_path": "tests/test_dabi64_desktop.c",
+      "source_blob_sha": "78bf5d7b1d8b99f03bd12421f4c39656d0bbfa86",
+      "destination_path": "native/reaper/tests/test_dabi64_desktop.c",
+      "status": "test_wired"
+    },
+    {
+      "source_path": "tests/test_dabi64_process.c",
+      "source_blob_sha": "07b7d5c36fddc37941920b7e9a73f0d4f9bacb51",
+      "destination_path": "native/reaper/tests/test_dabi64_process.c",
+      "status": "test_wired"
+    },
+    {
+      "source_path": "tests/test_dabi64_program.c",
+      "source_blob_sha": "5a68e94397af857440eda37fb9af8daa217df533",
+      "destination_path": "native/reaper/tests/test_dabi64_program.c",
+      "status": "test_wired_with_pinned_reaper_ir"
+    },
+    {
+      "source_path": "tests/test_duckos_codegen.c",
+      "source_blob_sha": "4da544db08b5f4088f7dd7d157f11461031ad0c7",
+      "destination_path": "native/reaper/tests/test_dak_codegen.c",
+      "status": "test_wired_with_pinned_reaper_ir"
+    },
+    {
+      "source_path": "tests/test_duckos_cross_platform_shell.py",
+      "source_blob_sha": "c2aee55ee695f9ce3d4fe22cb27b8238d58476dc",
+      "destination_path": "native/reaper/tests/test_dak_cross_platform_shell.py",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "tests/test_duckos_target.py",
+      "source_blob_sha": "81e6045c0ca93770e25848aeaefda1257c6f96f7",
+      "destination_path": "native/reaper/tests/test_dak_target.py",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "tests/test_system_runtime.c",
+      "source_blob_sha": "3af50992d377b5b5ea690cbe3fe660cc106df62d",
+      "destination_path": "native/reaper/tests/test_system_runtime.c",
+      "status": "test_wired"
+    }
+  ]
+}
