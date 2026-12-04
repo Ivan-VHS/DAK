@@ -1,0 +1,146 @@
+# Digital Necropolis app entrypoint v1.
+# All domain decisions and view models are Reaper-authored.
+# The shell renderer and privileged host provider remain explicit DAK adapters.
+
+import "service.rpr" as service
+import "workers.rpr" as workers
+import "../../../policy/specs/ui/digital_necropolis.rpr" as presentation
+
+export craft app_manifest() {
+    yield [
+        "dak.digital-necropolis.app.v1",
+        "1.0.0",
+        "dak.digital-necropolis",
+        "Digital Necropolis",
+        "dak/system/digital_necropolis/app.rpr",
+        "dak/system/digital_necropolis/service.rpr",
+        "policy/specs/ui/digital_necropolis.rpr",
+        ["desktop", "tablet", "mobile"],
+        "Reaper",
+        "native-shell-view-model"
+    ]
+}
+
+export craft app_manifest_valid(manifest) {
+    when kind(manifest) != "list" or size(manifest) != 10 {
+        yield false
+    }
+    when manifest[0] != "dak.digital-necropolis.app.v1" or manifest[1] != "1.0.0" {
+        yield false
+    }
+    when manifest[2] != "dak.digital-necropolis" or manifest[8] != "Reaper" {
+        yield false
+    }
+    when manifest[4] == "" or manifest[5] == "" or manifest[6] == "" {
+        yield false
+    }
+    when kind(manifest[7]) != "list" or size(manifest[7]) != 3 {
+        yield false
+    }
+    yield contains(manifest[7], "desktop") and
+        contains(manifest[7], "tablet") and contains(manifest[7], "mobile")
+}
+
+export craft service_status() {
+    yield [
+        "dak.digital-necropolis",
+        "policy-ready",
+        "native-storage-provider-required",
+        "native-shell-renderer-required",
+        "network-replication-disabled-by-default"
+    ]
+}
+
+export craft open_screen(screen_id, width, height, touch_mode, text_scale, summary) {
+    yield presentation["view_model"](
+        screen_id, width, height, touch_mode, text_scale, summary
+    )
+}
+
+export craft operation_for_action(action) {
+    when action == "list" or action == "open" or action == "read" {
+        yield "archive.read"
+    }
+    when action == "search" or action == "open-capsules" {
+        yield "archive.index"
+    }
+    when action == "export" {
+        yield "archive.export"
+    }
+    when action == "validate-source" or action == "stage" {
+        yield "archive.stage"
+    }
+    when action == "verify" or action == "scrub" or action == "open-integrity" {
+        yield "archive.verify"
+    }
+    when action == "seal" {
+        yield "archive.seal"
+    }
+    when action == "replicate" {
+        yield "archive.replicate"
+    }
+    when action == "restore" or action == "preview" {
+        yield "archive.restore"
+    }
+    when action == "quarantine" {
+        yield "archive.quarantine"
+    }
+    when action == "create-worker" or action == "revoke-worker" {
+        yield "archive.worker.manage"
+    }
+    when action == "place-legal-hold" or action == "release-legal-hold" {
+        yield "archive.retention.manage"
+    }
+    when action == "review-expiry" or action == "open-retention" {
+        yield "archive.expire"
+    }
+    when action == "delete" {
+        yield "archive.delete"
+    }
+    yield ""
+}
+
+# This is the sole UI-to-service path. The native shell must authenticate
+# the session and the kernel capability broker must re-check the operation.
+export craft route_action(
+    screen_id, action, archive_id, grants, principal,
+    confirmed, sequence, request_id, generation, payload_bytes
+) {
+    make ui_decision := presentation["route_decision"](
+        screen_id, action, archive_id, grants, principal, confirmed
+    )
+    when ui_decision[0] != "DISPATCH_TO_REAPER_SERVICE" {
+        yield ui_decision
+    }
+    make operation := operation_for_action(action)
+    when operation == "" {
+        yield ["DENY", "action-has-no-service-operation"]
+    }
+    make request := [
+        1, sequence, request_id, principal, operation,
+        archive_id, generation, payload_bytes, confirmed
+    ]
+    yield service["dispatch_decision"](request, grants)
+}
+
+export craft worker_request(request, parent_capabilities, current_day_utc, grants, principal) {
+    yield workers["worker_create_plan"](
+        request, parent_capabilities, current_day_utc, grants, principal
+    )
+}
+
+export craft launch_decision(manifest, shell_ready, provider_ready, renderer_ready) {
+    when not app_manifest_valid(manifest) {
+        yield "deny-invalid-app-manifest"
+    }
+    when not shell_ready {
+        yield "wait-for-native-shell"
+    }
+    when not provider_ready {
+        yield "wait-for-native-storage-provider"
+    }
+    when not renderer_ready {
+        yield "wait-for-reaper-view-model-renderer"
+    }
+    yield "eligible-for-native-integration-review"
+}
