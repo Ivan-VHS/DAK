@@ -1,7 +1,7 @@
 const DEFAULT_API_BASE = "http://127.0.0.1:8765";
 const sessions = new WeakMap();
 
-function normalizeLocalApiBase(value) {
+export function normalizeLocalApiBase(value) {
   let url;
   try {
     url = new URL(value);
