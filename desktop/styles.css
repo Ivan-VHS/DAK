@@ -23,7 +23,7 @@
 
 * { box-sizing: border-box; }
 html { min-width: 320px; min-height: 100%; background: var(--bg-deep); }
-body {
+body {font-size: 32px;
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
