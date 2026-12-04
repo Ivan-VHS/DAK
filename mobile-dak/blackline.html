@@ -67,4 +67,6 @@ qs("#search").oninput=e=>{const q=e.target.value.toLowerCase();qs("#allapps").in
 qs("#brightness").oninput=e=>{qs("#brightval").textContent=e.target.value+"%";document.querySelector(".phone").style.filter="brightness("+(.62+e.target.value/250)+")"};qs("#volume").oninput=e=>qs("#volumeval").textContent=e.target.value+"%";
 qs("#bootbtn").onclick=()=>{qs("#boot").classList.add("hidden");toast("DAK ANTHEM shell initialized · preview mode")};qs("#profile").onclick=()=>toast("IVAN-VHS / DAK ANTHEM · concept build");
 drawApps();drawToggles();clock();setInterval(clock,30000);
+const hostState=window.DAKAnthemBridge.state();
+const hostNotice=document.createElement("div");hostNotice.className="meta";hostNotice.style.marginTop="12px";hostNotice.textContent="HOST / "+hostState.mode.toUpperCase()+" · "+(hostState.connected?"CONNECTED":"NO NATIVE SERVICE");document.querySelector(".intro")?.after(hostNotice);
 </script></body></html>
