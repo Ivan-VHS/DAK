@@ -18,7 +18,8 @@ class DigitalNecropolisApiTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory()
         self.service=DigitalNecropolisService(Path(self.temp.name)/"archive")
         self.token="x"*48
-        self.server=create_server(self.service,port=0,token=self.token)
+        self.server=create_server(self.service,port=0,token=self.token,
+            allowed_origins=("http://127.0.0.1:4173",))
         self.thread=threading.Thread(target=self.server.serve_forever,daemon=True)
         self.thread.start()
         self.base=f"http://127.0.0.1:{self.server.server_address[1]}"
@@ -40,6 +41,25 @@ class DigitalNecropolisApiTests(unittest.TestCase):
         req=Request(self.base+path,data=data,headers=headers,method=method)
         with urlopen(req,timeout=3) as response:
             return response.status,json.loads(response.read())
+
+    def test_cors_requires_exact_explicit_local_origin(self):
+        request=Request(self.base+"/health",headers={"Origin":"http://127.0.0.1:4173"})
+        with urlopen(request,timeout=3) as response:
+            self.assertEqual(response.headers.get("Access-Control-Allow-Origin"),"http://127.0.0.1:4173")
+        options=Request(self.base+"/v1/lco/summary",method="OPTIONS",headers={
+            "Origin":"http://127.0.0.1:4173",
+            "Access-Control-Request-Method":"GET",
+            "Access-Control-Request-Headers":"authorization",
+        })
+        with urlopen(options,timeout=3) as response:
+            self.assertEqual(response.status,204)
+            self.assertEqual(response.headers.get("Access-Control-Allow-Headers"),"Authorization, Content-Type")
+        blocked=Request(self.base+"/health",headers={"Origin":"http://evil.example"})
+        with urlopen(blocked,timeout=3) as response:
+            self.assertIsNone(response.headers.get("Access-Control-Allow-Origin"))
+        with self.assertRaises(ApiConfigurationError):
+            create_server(self.service,port=0,token=self.token,
+                allowed_origins=("https://127.0.0.1:4173",))
 
     def test_health_is_public_and_other_routes_require_bearer(self):
         status,body=self.request("/health",token=False)
