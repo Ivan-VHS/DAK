@@ -1,6 +1,6 @@
 # Backend Engineering Standard
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Owner:** Ivan-VHS  
 **Applies to:** backend services, operating-system services, runtimes, compilers, native cores, device adapters, local processing pipelines and their storage boundaries.
 
@@ -26,6 +26,20 @@ Use an explicit flow appropriate to the product:
 
 A local CLI, stdio LSP/DAP, offline audio engine or read-only hardware inspector can use file, process, IPC or device adapters without pretending to be a hosted service.
 
+### 2.1 Deterministic domain core and explicit effects
+
+- Keep domain decisions independent of transport, persistence, UI and platform adapters. Use pure functions for rules that can be expressed as input-to-output transformations; do not force artificial purity on operations that inherently own state or effects.
+- Pass wall-clock time, random sources, environment snapshots, caller identity and other nondeterministic inputs through explicit interfaces or values at the boundary. Do not read ambient time, randomness or process environment from deterministic domain rules.
+- Define the required determinism level for each subsystem: exact output, stable ordering, fixed-seed reproducibility or documented numeric tolerance. Floating-point DSP, target-specific SIMD and cross-platform rendering must state their numeric model rather than promise bit-identical output without evidence.
+- Keep side effects in narrow adapters with explicit capabilities, resource limits, cancellation and failure semantics. The domain core must not acquire hidden network, filesystem, process, device or database authority.
+
+### 2.2 Semantic ownership and typed domain values
+
+- Give each domain concept one authoritative semantic owner. Share a type only when its identity, invariants and lifecycle truly match; similarly named concepts in different products may remain separate.
+- Use strong value types for identifiers, money, units, ranges, versions and other values whose invariants prevent meaningful classes of mistakes. Do not add wrapper types that merely rename primitives without enforcing a rule.
+- Keep domain entities, value objects, transport DTOs, persistence records and compiler IR nodes distinct. Convert them at explicit boundaries; do not make storage or wire layout the accidental definition of domain semantics.
+- Shared libraries should contain only genuinely shared contracts or mechanisms. Project-specific policy and algorithms remain in their owning project.
+
 ## 3. Contracts, validation and idempotency
 
 Every public boundary defines input and output types, required fields, units, valid ranges, maximum lengths, error codes and compatibility rules. Version serialized formats and protocol envelopes. Reject unknown or malformed data deliberately; do not silently coerce security-sensitive values.
@@ -35,6 +49,14 @@ Validate at the trust boundary and repeat critical invariants at the owning doma
 Operations that may be retried or submitted twice must define idempotency. Use a caller-supplied operation key or an optimistic generation/version check where appropriate. Repeating a successful request must not create duplicate records, apply a migration twice or corrupt state. Do not add idempotency machinery to pure operations that cannot mutate state.
 
 Configuration, ports, limits and feature flags belong in typed configuration. Secrets belong in an approved secret store or protected host configuration, never in source control, example fixtures, command output or logs.
+
+### 3.1 Canonical schema ownership and evolution
+
+- Maintain one canonical schema source for each persistent or cross-project contract, with a named owner, stable identifier and explicit version. The owning producer repository is the default authority unless the federation registry assigns another owner.
+- Generate validators and language bindings from the canonical schema where practical. A consumer-side copy is a generated or pinned mirror, not an independently edited competing definition; verify mirrors against the owner revision.
+- Keep domain types separate from wire schemas. Schema changes must not silently redefine business rules or compiler semantics.
+- Treat additive, optional changes as backward-compatible only when existing consumers demonstrably continue to validate and behave correctly. Breaking field meaning, required fields, encoding or invariants requires a new major contract version and an explicit migration/rejection path.
+- Maintain producer/consumer compatibility fixtures for every supported version. Reject unknown major versions and malformed or ambiguous values explicitly.
 
 ## 4. Low-level I/O and transport
 
@@ -75,6 +97,13 @@ Treat the data store as a final integrity boundary. Use schema constraints, uniq
 For concurrent updates, use locks or optimistic versions/generations and return a recognizable conflict instead of overwriting newer state. Migrations are versioned, monotonic where possible, backed up and paired with compatibility and rollback tests.
 
 Normalize wall-clock timestamps to UTC for interchange. Use a monotonic clock for elapsed time, deadlines and timeout accounting. Keep analytical work out of latency-sensitive transactions. Backups count as a safety feature only after restoration has been tested.
+### 7.1 Audit history and event-driven state
+
+- Use append-only audit records for security-sensitive, administrative, billing, quota, deployment and other state transitions where accountability or incident reconstruction is required. Record stable actor/tenant/object/operation identifiers, schema version, outcome, correlation/idempotency identifiers and appropriate time provenance without copying secrets or unnecessary personal data.
+- Adopt event sourcing only when the product needs authoritative event history, replay or reconstruction of past state. It is not the default persistence model for every service or local application.
+- When events are authoritative, define ordering, duplicate delivery, schema evolution, retention, replay limits and atomic relationship between state changes and event publication. Materialized views and snapshots must be rebuildable or independently reconciled against the event stream.
+- Keep an audit log distinct from a complete event-sourced domain model. A log entry is evidence of an operation, not automatically a command to replay it.
+
 
 ## 8. Failure handling and lifecycle
 
@@ -105,12 +134,26 @@ A local application may use bounded logs, diagnostic reports and reproducible be
 Measure before optimizing. Record workload shape, input size, hardware, environment and repeatability conditions. Define resource budgets and performance baselines for hot paths. Use batching, indexes, streaming and caching only with measurable benefit and explicit invalidation/expiry rules.
 
 Keep horizontally scalable service state recoverable and outside a single process when the product actually requires multiple instances. Do not claim horizontal scalability from modular code alone. Under overload, shed optional work and return honest statuses such as `429` or `503` on applicable service interfaces; local applications should report a bounded, actionable resource error instead.
+### 11.1 Cache ownership and invalidation
+
+- Introduce a cache only after measurement identifies a meaningful repeated cost. Prefer caching derived, reproducible results over mutable authoritative state.
+- Define deterministic cache keys from the complete semantic inputs, relevant contract/schema version, target profile and algorithm revision. Exclude secrets and unstable process-local addresses.
+- Choose and document invalidation, expiry and capacity rules. Domain events or monotonic generation/version changes should invalidate affected entries when correctness depends on state changes; TTL is a bound, not a substitute for a consistency model.
+- Cache misses and cache failures must fall back to the authoritative source or return a clear bounded error. A cache must never become an undocumented second source of truth.
+
 
 ## 12. Configuration, extensibility and integration
 
 Prefer narrow versioned interfaces, explicit dependency injection and capability-based adapters. Extensions must declare their contract, permissions, lifecycle and compatibility range. Discovery must not imply execution; loading untrusted plugins or drivers requires a separate sandbox and supply-chain review.
 
 Configuration is validated at startup and on update. Invalid critical configuration fails clearly before the component accepts work. Changes are atomic or staged when partial application would leave inconsistent state. Preserve backward compatibility or provide a migration path for persisted formats and public interfaces.
+
+### 12.1 Dependency and build reproducibility
+
+- Keep dependency direction acyclic and machine-checkable. Cross-project dependencies belong in the federation registry or an equivalent authoritative graph; reject unknown nodes, cycles, floating source revisions and undeclared optional dependencies.
+- Pin compiler/toolchain and dependency versions using the repository's existing package manager and lockfile mechanism. Reuse the established build system rather than imposing one universal orchestrator on repositories with different native stacks.
+- Make generated code and schemas reproducible from pinned inputs. Keep generated outputs distinguishable from their canonical source and verify drift in CI.
+- A federated workspace or monorepo is an organizational choice, not a quality property. Preserve independent release/build boundaries when they reduce coupling and retain a clear contract graph across repositories.
 
 ## 13. Verification and delivery
 
@@ -137,6 +180,9 @@ Use the narrowest truthful status. A design note, catalog entry, proposed API or
 ## 15. Review acceptance checklist
 
 - [ ] Boundaries, ownership and public contracts are explicit.
+
+- [ ] Deterministic domain rules receive time, randomness and environment through explicit inputs or ports.
+- [ ] Semantic types and schemas have one authoritative owner and tested compatibility rules.
 - [ ] Inputs, sizes, arithmetic, deadlines and resource budgets are bounded.
 - [ ] Blocking work cannot stall latency-sensitive paths.
 - [ ] State changes are transactional or have a documented recovery path.
@@ -144,6 +190,7 @@ Use the narrowest truthful status. A design note, catalog entry, proposed API or
 - [ ] Privileges, secrets and sensitive diagnostics are controlled.
 - [ ] Failure, cancellation, shutdown and cleanup paths are tested.
 - [ ] Measurements and maturity claims match the implementation.
+- [ ] Event sourcing, audit history and caches are used only with explicit ownership, lifecycle and invalidation semantics.
 - [ ] The repository profile and CI gate are updated and pass.
 - [ ] The PR is reviewed and merged only after its checks are verified.
 
