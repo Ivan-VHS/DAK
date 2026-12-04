@@ -16,24 +16,31 @@ Application identity comes from names, glyphs and labels rather than per-app rai
 
 ## Semantic palette
 
-| Token | Value | Role |
+| Token | Dark default | Role |
 |---|---|---|
-| Canvas | `#050505` | Deep workspace outside the shell |
-| Page / shell | `#070707` | Structural desktop surface |
-| Surface | `#111315` | Primary panel and window content |
-| Elevated | `#1A1C20` | Raised surface and active group |
-| Text | `#F5F5F5` | Main copy |
-| Secondary | `#D8DADF` | Supporting copy |
-| Muted | `#979BA4` | Secondary metadata |
-| Brand | `#FFD700` | Selection, focus and primary action |
-| Brand hover / focus | `#FFE36A` | Interactive highlight |
-| Brand text | `#070707` | Text on gold |
-| Border | `#34373D` | Structural edge |
-| Selection | `#332A00` | Gold-tinted selected surface |
-| Success | `#22C55E` | Positive system status |
-| Danger | `#EF4444` | Error or critical state |
-| Information | `#3B82F6` | Informational state |
-| Warning | `#FFD700` | Warning state |
+| Canvas / page | `#0D141A` | Structural workspace |
+| Surface | `#151E27` | Primary panel and window content |
+| Elevated | `#263541` | Raised surface and active group |
+| Text | `#E7EDF2` | Main copy |
+| Secondary | `#AEBCC8` | Supporting copy |
+| Muted | `#8FA2B1` | Secondary metadata |
+| Classic profile accent | `#2675BC` | Classic XP selection, focus and primary action |
+| Classic accent hover | `#76BDED` | Interactive highlight |
+| Border | `#354A5C` | Structural edge |
+| Selection | `rgba(38,117,188,.22)` | Profile-tinted selected surface |
+| Success | `#728B73` | Positive system status |
+| Danger | `#B84D49` | Error or critical state |
+| Information | `#56A8D9` | Informational state |
+| Warning | `#D3A15B` | Warning state |
+
+### MORA profile accents
+
+| Profile | Accent | Character |
+|---|---|---|
+| Classic XP | `#2675BC` | Familiar blue, dimensional controls and friendly surfaces |
+| Tactical | `#00B8D4` | Spectre cyan, graphite and industrial precision |
+| Explorer | `#668E5E` | Field green and discovery-oriented information |
+| Sovereign | `#B9575B` | Restrained crimson and quiet authority |
 
 Normal text and controls target WCAG AA contrast (4.5:1); primary body copy targets 7:1 where practical. Meaning is never communicated through hue alone: status and alert states retain explicit labels, icons and text.
 
