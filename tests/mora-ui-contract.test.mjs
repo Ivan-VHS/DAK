@@ -49,3 +49,15 @@ test("service worker only precaches assets wired into the shell", async () => {
   assert.doesNotMatch(html, /news-feed\.css/);
   assert.match(sw, /\.\/jora\.js/);
 });
+
+
+test("MORA window and Jora live-region behavior supports keyboard and screen-reader users", async () => {
+  const [html, app] = await Promise.all([
+    read("../ecosystem/mora/index.html"),
+    read("../ecosystem/mora/app.js")
+  ]);
+  assert.doesNotMatch(html, /id="window-layer"[^>]*aria-live/);
+  assert.match(app, /data-jora-preview role="status" aria-live="polite" aria-atomic="true"/);
+  assert.match(app, /function restoreWindowFocus/);
+  assert.match(app, /if \(event\.key !== "Escape"\) return;/);
+});
