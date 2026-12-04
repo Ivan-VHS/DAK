@@ -121,27 +121,101 @@ class ReaperCliTests(unittest.TestCase):
         }
         input_path = self.root / "forge-request.json"
         input_path.write_text(json.dumps(request), encoding="utf-8")
-        response = {
+        application_result = {
             "schema": "reaper.application-result.v1",
             "app_id": "application_forge",
             "ok": True,
             "result": {"schema": "reaper.application-forge.analysis.v1", "release_decision": "not-certified"},
         }
-        completed = subprocess.CompletedProcess(
-            args=[], returncode=0, stdout=json.dumps(response), stderr=""
-        )
-        with patch("duckos.desktop.reaper.subprocess.run", return_value=completed) as run:
+
+        def fake_run(command, **kwargs):
+            output_path = Path(command[command.index("--output") + 1])
+            output_path.write_text(json.dumps(application_result), encoding="utf-8")
+            completion = {"ok": True, "app_id": "application_forge", "written": str(output_path.resolve())}
+            return subprocess.CompletedProcess(args=command, returncode=0, stdout=json.dumps(completion), stderr="")
+
+        with patch("duckos.desktop.reaper.subprocess.run", side_effect=fake_run) as run:
             code, output = self.invoke(
                 "reaper", "--root", str(self.root), "forge", "--input", str(input_path)
             )
         self.assertEqual(code, 0)
-        self.assertEqual(json.loads(output), response)
+        self.assertEqual(json.loads(output), application_result)
         command = run.call_args.args[0]
         self.assertEqual(command[2:7], ["reaper", "apps", "run", "application_forge", "--input"])
-        self.assertEqual(command[-1], "-")
+        self.assertEqual(command[7], "-")
+        self.assertIn("--output", command)
         self.assertEqual(json.loads(run.call_args.kwargs["input"]), request)
         self.assertEqual(run.call_args.kwargs["cwd"], self.root)
         self.assertFalse(run.call_args.kwargs["shell"])
+
+    def test_reaper_forge_materializes_only_after_explicit_approval(self):
+        manifest = self.root / "reaper" / "apps" / "manifest.json"
+        manifest.write_text(json.dumps({
+            "schema": "reaper.application-suite.v1",
+            "version": 1,
+            "applications": [{"id": "application_forge"}],
+        }), encoding="utf-8")
+        request = {
+            "task": "scaffold",
+            "project": {"id": "visual-suite", "name": "Visual Suite", "domain": "visual"},
+            "requirements": [{"id": "svg", "title": "SVG export", "description": "Create safe SVG", "acceptance": ["valid output"]}],
+        }
+        input_path = self.root / "forge-scaffold.json"
+        input_path.write_text(json.dumps(request), encoding="utf-8")
+        import hashlib
+        readme = "# Generated Visual Suite\n"
+        scaffold_result = {
+            "schema": "reaper.application-forge.scaffold.v1",
+            "project_id": "visual-suite",
+            "file_count": 1,
+            "total_bytes": len(readme.encode("utf-8")),
+            "write_policy": "no-write-performed",
+            "files": [{
+                "path": "README.md",
+                "content": readme,
+                "sha256": hashlib.sha256(readme.encode("utf-8")).hexdigest(),
+            }],
+        }
+        application_result = {
+            "schema": "reaper.application-result.v1",
+            "app_id": "application_forge",
+            "ok": True,
+            "result": scaffold_result,
+        }
+
+        def fake_run(command, **kwargs):
+            output_path = Path(command[command.index("--output") + 1])
+            output_path.write_text(json.dumps(application_result), encoding="utf-8")
+            completion = {"ok": True, "app_id": "application_forge", "written": str(output_path.resolve())}
+            return subprocess.CompletedProcess(args=command, returncode=0, stdout=json.dumps(completion), stderr="")
+
+        with patch("duckos.desktop.reaper.subprocess.run", side_effect=fake_run):
+            code, output = self.invoke(
+                "reaper", "--root", str(self.root), "forge",
+                "--input", str(input_path),
+                "--write-to", str(self.root),
+                "--workspace-name", "visual-suite",
+                "--approve-write",
+            )
+        payload = json.loads(output)
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["schema"], "dakos.application-forge.execution.v1")
+        workspace = Path(payload["materialization"]["workspace_path"])
+        self.assertEqual((workspace / "README.md").read_text(encoding="utf-8"), readme)
+        self.assertTrue(payload["materialization"]["existing_workspace_overwritten"] is False)
+
+    def test_reaper_forge_rejects_write_without_approval_before_process_start(self):
+        request_path = self.root / "request.json"
+        request_path.write_text("{}", encoding="utf-8")
+        destination = self.root / "generated"
+        with patch("duckos.desktop.reaper.subprocess.run") as run:
+            with self.assertRaises(SystemExit):
+                self.invoke(
+                    "reaper", "--root", str(self.root), "forge",
+                    "--input", str(request_path), "--write-to", str(self.root),
+                )
+        run.assert_not_called()
+        self.assertFalse(destination.exists())
 
     def test_reaper_forge_rejects_symlink_request_before_launch(self):
         target = self.root / "request.json"
