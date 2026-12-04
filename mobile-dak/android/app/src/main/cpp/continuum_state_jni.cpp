@@ -2,8 +2,10 @@
 
 #include <dak/continuum_state.h>
 #include <dak/repository_adapters.h>
+#include <dak/ventusample_adapter.h>
 
 #include <cstdint>
+#include <limits>
 
 namespace {
 
@@ -191,6 +193,151 @@ Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeEvaluateReaperI64(
     }
 
     return static_cast<jlong>(value);
+}
+
+
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeRenderVentuPreview(
+    JNIEnv *env, jobject, jlong handle, jint style, jint bpm,
+    jint bars, jint sample_rate, jint seed, jlong timestamp_ns)
+{
+    dak_global_state_store *store = store_from_handle(handle);
+    if (store == nullptr) {
+        throw_state_error(env, "DAK_CONTINUUM_VENTU_INVALID_ARGUMENT");
+        return nullptr;
+    }
+
+    dak_ventu_preview_request_v1 request{};
+    request.struct_size = static_cast<uint32_t>(sizeof(request));
+    request.style = style < 0 ? UINT32_MAX : static_cast<uint32_t>(style);
+    request.sample_rate_hz = sample_rate < 0 ? 0u : static_cast<uint32_t>(sample_rate);
+    request.bars = bars < 0 ? 0u : static_cast<uint32_t>(bars);
+    request.bpm = bpm < 0 ? 0u : static_cast<uint32_t>(bpm);
+    request.seed = static_cast<int32_t>(seed);
+
+    dak_ventu_preview_info_v1 info{};
+    const uint64_t timestamp = timestamp_ns > 0
+        ? static_cast<uint64_t>(timestamp_ns)
+        : UINT64_C(0);
+    const dak_continuum_result status =
+        dak_ventu_preview_render(store, &request, timestamp, &info);
+    if (status != DAK_CONTINUUM_OK) {
+        jclass exception = env->FindClass(
+            status == DAK_CONTINUUM_NO_MEMORY
+                ? "java/lang/OutOfMemoryError"
+                : "java/lang/IllegalArgumentException");
+        if (exception != nullptr) {
+            env->ThrowNew(exception, "VentuSample rejected or could not render the bounded offline preview");
+        }
+        return nullptr;
+    }
+
+    const jlong values[5] = {
+        static_cast<jlong>(info.token),
+        static_cast<jlong>(info.generation),
+        static_cast<jlong>(info.frame_count),
+        static_cast<jlong>(info.sample_rate_hz),
+        static_cast<jlong>(info.channels)
+    };
+    jlongArray result = env->NewLongArray(5);
+    if (result == nullptr) {
+        (void)dak_ventu_preview_release(store, info.token, info.generation, timestamp);
+        return nullptr;
+    }
+    env->SetLongArrayRegion(result, 0, 5, values);
+    return result;
+}
+
+extern "C" JNIEXPORT jdoubleArray JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeVentuPreviewLevels(
+    JNIEnv *env, jobject, jlong handle, jlong token, jlong generation)
+{
+    dak_global_state_store *store = store_from_handle(handle);
+    dak_global_state_view view{};
+    if (store == nullptr ||
+        dak_global_state_acquire(store, &view) != DAK_CONTINUUM_OK) {
+        throw_state_error(env, "DAK_CONTINUUM_VENTU_STATE_UNAVAILABLE");
+        return nullptr;
+    }
+
+    const dak_audio_snapshot_v1 *audio = &view.snapshot->audio;
+    const bool matches =
+        audio->status == static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE) &&
+        audio->buffer_token == static_cast<uint64_t>(token) &&
+        audio->buffer_generation == static_cast<uint64_t>(generation) &&
+        (audio->valid_fields & DAK_AUDIO_FIELD_LEVELS) != 0u;
+    const jdouble levels[2] = {
+        matches ? static_cast<jdouble>(audio->peak) : 0.0,
+        matches ? static_cast<jdouble>(audio->rms) : 0.0
+    };
+    const dak_continuum_result released = dak_global_state_release(&view);
+    if (released != DAK_CONTINUUM_OK || !matches) {
+        throw_state_error(env, "DAK_CONTINUUM_VENTU_PREVIEW_STALE");
+        return nullptr;
+    }
+
+    jdoubleArray result = env->NewDoubleArray(2);
+    if (result != nullptr) {
+        env->SetDoubleArrayRegion(result, 0, 2, levels);
+    }
+    return result;
+}
+
+extern "C" JNIEXPORT jobject JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativePinVentuPcm(
+    JNIEnv *env, jobject, jlong, jlong token, jlong generation)
+{
+    const float *samples = nullptr;
+    uint64_t sample_count = 0u;
+    const dak_continuum_result status = dak_ventu_preview_pin(
+        static_cast<uint64_t>(token),
+        static_cast<uint64_t>(generation),
+        &samples,
+        &sample_count);
+    if (status != DAK_CONTINUUM_OK || samples == nullptr ||
+        sample_count > static_cast<uint64_t>(std::numeric_limits<jlong>::max()) / sizeof(float)) {
+        throw_state_error(env, "DAK_CONTINUUM_VENTU_BUFFER_PIN_FAILED");
+        return nullptr;
+    }
+
+    const jlong bytes = static_cast<jlong>(sample_count * sizeof(float));
+    jobject buffer = env->NewDirectByteBuffer(
+        const_cast<float *>(samples),
+        bytes);
+    if (buffer == nullptr) {
+        (void)dak_ventu_preview_unpin(static_cast<uint64_t>(token), static_cast<uint64_t>(generation));
+    }
+    return buffer;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeUnpinVentuPcm(
+    JNIEnv *env, jobject, jlong, jlong token, jlong generation)
+{
+    const dak_continuum_result status = dak_ventu_preview_unpin(
+        static_cast<uint64_t>(token),
+        static_cast<uint64_t>(generation));
+    if (status != DAK_CONTINUUM_OK) {
+        throw_state_error(env, "DAK_CONTINUUM_VENTU_BUFFER_UNPIN_FAILED");
+    }
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeReleaseVentuPreview(
+    JNIEnv *env, jobject, jlong handle, jlong token, jlong generation, jlong timestamp_ns)
+{
+    dak_global_state_store *store = store_from_handle(handle);
+    const uint64_t timestamp = timestamp_ns > 0
+        ? static_cast<uint64_t>(timestamp_ns)
+        : UINT64_C(0);
+    const dak_continuum_result status = dak_ventu_preview_release(
+        store,
+        static_cast<uint64_t>(token),
+        static_cast<uint64_t>(generation),
+        timestamp);
+    if (status != DAK_CONTINUUM_OK) {
+        throw_state_error(env, "DAK_CONTINUUM_VENTU_PREVIEW_RELEASE_FAILED");
+    }
 }
 
 extern "C" JNIEXPORT jint JNICALL
