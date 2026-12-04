@@ -22,6 +22,7 @@ import {
   normalizeShellControlConfig,
   resolveShellControlConfig,
   saveShellControlConfig,
+  SHELL_CONTROL_FIELDS,
   updateShellControlConfig
 } from "./shell-control.js";
 
