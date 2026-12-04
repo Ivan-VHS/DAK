@@ -88,6 +88,54 @@ Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeReleaseView(
     }
 }
 
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeEvaluateK3Integer(
+    JNIEnv *env, jobject, jlong handle, jstring canonical_word, jlong timestamp_ns)
+{
+    dak_global_state_store *store = store_from_handle(handle);
+    if (store == nullptr || canonical_word == nullptr) {
+        throw_state_error(env, "DAK_CONTINUUM_K3_INVALID_ARGUMENT");
+        return nullptr;
+    }
+
+    const char *word = env->GetStringUTFChars(canonical_word, nullptr);
+    if (word == nullptr) {
+        return nullptr;
+    }
+
+    int64_t value = 0;
+    const uint64_t timestamp = timestamp_ns > 0
+        ? static_cast<uint64_t>(timestamp_ns)
+        : UINT64_C(0);
+    const dak_continuum_result status =
+        dak_continuum_evaluate_k3_integer(store, word, timestamp, &value);
+    env->ReleaseStringUTFChars(canonical_word, word);
+
+    if (status != DAK_CONTINUUM_OK) {
+        jclass exception = env->FindClass(
+            status == DAK_CONTINUUM_OUT_OF_RANGE
+                ? "java/lang/ArithmeticException"
+                : "java/lang/IllegalArgumentException");
+        if (exception != nullptr) {
+            env->ThrowNew(exception, "K3 input is non-canonical or outside signed int64");
+        }
+        return nullptr;
+    }
+
+    const dak_global_state_view *unused = nullptr;
+    (void)unused;
+    const jlong result_values[2] = {
+        static_cast<jlong>(value),
+        static_cast<jlong>(dak_k3_depth_i64(value))
+    };
+    jlongArray result = env->NewLongArray(2);
+    if (result == nullptr) {
+        return nullptr;
+    }
+    env->SetLongArrayRegion(result, 0, 2, result_values);
+    return result;
+}
+
 extern "C" JNIEXPORT jint JNICALL
 Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeRefreshProcessorSnapshot(
     JNIEnv *, jobject, jlong handle, jlong timestamp_ns)
