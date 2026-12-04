@@ -28,7 +28,7 @@ No Reaper file is removed by the DAK migration PR. Any future deprecation or rem
 
 ## Inventory and copied tranche
 
-The first focused inventory contained 73 OS-specific artifacts from Reaper main. They cover:
+The the initial focused inventory contained 73 OS-specific artifacts and the processor-control/RAS extension added nine DAK-relevant artifacts, for 82 tracked source artifacts from Reaper main. They cover:
 - DABI64 ABI and process/desktop contracts, system runtime and service catalogue;
 - self-hosted kernel/processor modules and target policy .rpr files;
 - desktop, mobile and MORA cross-platform shell contracts;
@@ -41,12 +41,14 @@ All 73 inventory entries have DAK-owned destinations in contracts/reaper-os-heri
 ## Implementation status
 
 ### Native portions wired into DAK
+- `dak_processor_control` compiles the migrated bounded processor-control validation API; its conformance fixture is registered with CTest.
 - dak_reaper_system_abi compiles the imported DAK system operation ABI, DABI64 runtime validation, desktop message-frame validation and process return-frame validation.
 - dak_system_runtime compiles the imported system-service registry, profile/effect/capability authorization and bounded runtime helpers.
 - When the pinned Reaper submodule is present, dak_reaper_dabi64_codegen builds DABI64 program lowering and the x86-64 DAK DABI64 code emitter against the Reaper core IR.
 - CTest entries cover DABI64, desktop, process, system runtime, program lowering and DABI64 code generation.
 
 ### Copied, but further implementation/qualification remains
+- The processor-control and processor reliability `.rpr` modules are now DAK-owned policy sources. The dedicated workflow syntax-checks them; execution and hardware/provider parity remain separate gates.
 - The Reaper LIR DAK backend and its tests are copied into DAK. They remain pending a stable Reaper LIR verifier/build target; they are not described as build-qualified.
 - Self-hosted .rpr kernel/target modules are copied. Parser/reference-runtime/VM execution is wired into a dedicated workflow but must pass on the actual CI run before acceptance.
 - Freestanding C/assembly/linker inputs are copied. They must be reconciled with DAK's current boot chain and verified in QEMU; their presence is not a bootable-image claim.
