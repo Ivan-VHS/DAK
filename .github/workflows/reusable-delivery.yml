@@ -170,7 +170,7 @@ jobs:
 
       - name: Read project-scoped S3 credentials from Vault KV
         id: mirror_credentials
-        if: steps.vault_login.outcome == 'success'
+        if: steps.vault_login.outcome == 'success' && env.DAK_S3_ENDPOINT_1 != '' && env.DAK_S3_ENDPOINT_2 != '' && env.DAK_S3_ENDPOINT_3 != ''
         shell: bash
         run: |
           set -euo pipefail
