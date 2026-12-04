@@ -248,6 +248,7 @@ function persistPreferences() {
   preferences = normalizePreferences(preferences);
   savePreferences(preferences);
   applyPreferences();
+  refreshShellControlEnvironment();
 }
 
 const SHELL_CONTROL_CHOICES = Object.freeze({
