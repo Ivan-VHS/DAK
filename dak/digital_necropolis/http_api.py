@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
+from dak.ecosystem import EvidenceGateway, EvidenceGatewayError
 from dak.life_continuity import LifeContinuityService, LifeContinuityError
 from .service import ArchiveError, AuthorizationError, DigitalNecropolisService
 
@@ -45,6 +46,7 @@ def create_server(
     port: int = 8765,
     token: str,
     lco_service: LifeContinuityService | None = None,
+    evidence_gateway: EvidenceGateway | None = None,
 ) -> ThreadingHTTPServer:
     try:
         address = ipaddress.ip_address(host)
@@ -59,6 +61,8 @@ def create_server(
 
     if lco_service is None:
         lco_service = LifeContinuityService(service.root / "lco")
+    if evidence_gateway is None:
+        evidence_gateway = EvidenceGateway(service.root / "ecosystem-evidence")
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "DigitalNecropolisAPI/1"
@@ -118,6 +122,17 @@ def create_server(
                 if parts == ["v1", "lco", "summary"]:
                     self._send(200, lco_service.dashboard_summary())
                     return
+                if parts == ["v1", "ecosystem", "evidence"]:
+                    query = parse_qs(parsed.query)
+                    producer = query.get("producer_id", [None])[0]
+                    contract = query.get("contract_id", [None])[0]
+                    limit = int(query.get("limit", ["100"])[0])
+                    self._send(200, {"events": evidence_gateway.list(
+                        producer_id=producer, contract_id=contract, limit=limit)})
+                    return
+                if len(parts) == 4 and parts[:3] == ["v1", "ecosystem", "evidence"]:
+                    self._send(200, evidence_gateway.get(parts[3]))
+                    return
                 if parts == ["v1", "lco", "observations"]:
                     query = parse_qs(parsed.query)
                     domain = query.get("domain", [None])[0]
@@ -136,6 +151,8 @@ def create_server(
                 self._send(404, {"error": "not_found"})
             except LifeContinuityError as error:
                 self._send(400, {"error": "lco_error", "detail": str(error)})
+            except EvidenceGatewayError as error:
+                self._send(400, {"error": "evidence_error", "detail": str(error)})
             except (ValueError, TypeError) as error:
                 self._send(400, {"error": "invalid_request", "detail": str(error)})
             except AuthorizationError as error:
@@ -177,6 +194,11 @@ def create_server(
                         raise ValueError("persona revocation does not accept a request body")
                     service.revoke_persona(parts[2])
                     self._send(200, {"persona_id": parts[2], "revoked": True})
+                    return
+
+                if parts == ["v1", "ecosystem", "evidence"]:
+                    result = evidence_gateway.submit(body)
+                    self._send(201, result)
                     return
 
                 if parts == ["v1", "lco", "observations"]:
@@ -226,6 +248,8 @@ def create_server(
                 self._send(404, {"error": "not_found"})
             except LifeContinuityError as error:
                 self._send(400, {"error": "lco_error", "detail": str(error)})
+            except EvidenceGatewayError as error:
+                self._send(400, {"error": "evidence_error", "detail": str(error)})
             except AuthorizationError as error:
                 self._send(403, {"error": "forbidden", "detail": str(error)})
             except ArchiveError as error:
