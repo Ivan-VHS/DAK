@@ -45,6 +45,14 @@ assert(graph_plan[0] == "dependency-plan-only", "valid repository and package de
 assert(size(graph_plan[1]) == size(nodes), "topological plan contains every package")
 assert(dependency_graph["contains_value"](graph_plan[1], "crypto.blake3"), "topological plan includes the WAL integrity primitive")
 assert(dependency_graph["contains_value"](graph_plan[1], "kernel.cryo"), "topological plan includes the kernel node")
+assert(dependency_graph["order_index"](graph_plan[1], "crypto.blake3") < dependency_graph["order_index"](graph_plan[1], "storage.wal"), "BLAKE3 precedes WAL")
+assert(dependency_graph["order_index"](graph_plan[1], "storage.snapshot_io") < dependency_graph["order_index"](graph_plan[1], "storage.wal"), "snapshot I/O precedes WAL")
+assert(dependency_graph["order_index"](graph_plan[1], "hardware.poll") < dependency_graph["order_index"](graph_plan[1], "kernel.cryo"), "hardware polling precedes kernel")
+assert(dependency_graph["order_index"](graph_plan[1], "storage.wal") < dependency_graph["order_index"](graph_plan[1], "kernel.cryo"), "WAL precedes kernel activation")
+assert(dependency_graph["order_index"](graph_plan[1], "kernel.cryo") < dependency_graph["order_index"](graph_plan[1], "bus.mesh.rmsp"), "kernel precedes mesh")
+assert(dependency_graph["order_index"](graph_plan[1], "transport.quic") < dependency_graph["order_index"](graph_plan[1], "bus.mesh.rmsp"), "QUIC precedes mesh")
+assert(dependency_graph["order_index"](graph_plan[1], "bus.mesh.rmsp") < dependency_graph["order_index"](graph_plan[1], "vault.sync"), "mesh precedes vault sync")
+assert(dependency_graph["order_index"](graph_plan[1], "vault.sync") < dependency_graph["order_index"](graph_plan[1], "ui.desktop.shell"), "vault precedes desktop shell")
 assert(dependency_graph["build_os_dependency_graph"](repositories, [["bad", "unknown-repo", "any", "foundation", []]])[0] == "deny-invalid-package-graph", "unknown repository blocks graph construction")
 assert(not dependency_graph["package_graph_valid"]([
     ["kernel.cryo", "repo.core.os", "any", "foundation", ["missing.hardware"]]
