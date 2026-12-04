@@ -1347,3 +1347,25 @@ input[type="range"] { accent-color: #FFD700; }
 :root[data-mora-input-mode="hybrid"] .shell-choice { touch-action:manipulation; }
 :root[data-mora-input-mode="pointer"] .app-tile:hover,
 :root[data-mora-input-mode="pointer"] .widget-card:hover { transform:translateY(-2px); }
+
+:root[data-mora-windowing="single"] .app-window:not(.is-focused) { display:none; }
+:root[data-mora-windowing="single"] .app-window.is-focused { display:flex; }
+:root[data-mora-layout="mobile"][data-mora-dock-size="large"] .dock-item {
+  width:48px; height:48px; flex-basis:48px;
+}
+:root[data-mora-layout="mobile"][data-mora-input-mode="touch"] .dock-item {
+  width:48px; height:48px; flex-basis:48px;
+}
+:root[data-mora-dock-position="left"] .desktop-content {
+  width:min(1320px,calc(100% - 112px));
+  margin-left:92px;
+}
+:root[data-mora-dock-position="right"] .desktop-content {
+  width:min(1320px,calc(100% - 112px));
+  margin-right:92px;
+}
+:root[data-mora-layout="mobile"] .desktop-content {
+  width:calc(100% - 28px);
+  margin-left:auto;
+  margin-right:auto;
+}
