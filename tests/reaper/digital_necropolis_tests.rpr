@@ -213,6 +213,13 @@ assert(typed_expire[0] == "DISPATCH_TO_DAK_HOST", "expiry uses retention and exp
 assert(not service["typed_request_valid"](["untrusted", 1, "archive.stage", archive_id, "user-1", typed_stage[1][5]]), "unversioned host request is rejected")
 assert(app["route_action"]("ingest", "stage", archive_id, grants, "user-1", true, 16, "request-0003", 1, 4096)[0] == "DENY", "mutating UI actions require typed operation payloads")
 assert(app["route_action"]("dashboard", "open-capsules", archive_id, grants, "user-1", false, 15, "request-0005", 1, 0)[0] == "DISPATCH_TO_DAK_HOST", "read-only catalogue navigation uses the bounded generic route")
+make source_preflight := app["prepare_validate_source"](capsule, grants, "user-1", 16, "source-preflight-001")
+assert(source_preflight[0] == "DISPATCH_TO_DAK_HOST" and source_preflight[1][4] == "archive.stage.validate", "import preflight validates source metadata without committing it")
+make scrub_plan := app["prepare_scrub"](seal_plan[2], grants, "user-1", 17, "scrub-0001")
+assert(scrub_plan[0] == "DISPATCH_TO_DAK_HOST" and scrub_plan[1][4] == "archive.scrub", "read-only scrub carries object generation, size and expected digest")
+make audit_entries := [[1, "archive.stage", payload_digest, "committed"]]
+make journal_audit := app["prepare_journal_audit"](audit_entries, archive_id, grants, "user-1", 18, "journal-audit-001")
+assert(journal_audit[0] == "DISPATCH_TO_DAK_HOST" and journal_audit[1][4] == "archive.verify", "journal audit validates the append-only sequence before host verification")
 assert(app["route_action"]("ingest", "cancel", archive_id, grants, "user-1", false, 2, "request-0004", 1, 0)[0] == "LOCAL_UI_ACTION", "cancel remains local to the presentation surface")
 
 emit "DAK_DIGITAL_NECROPOLIS_REAPER:PASS"
