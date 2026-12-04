@@ -8,7 +8,7 @@ DAK ANTHEM is the mobile product identity; BLACKLINE is its UI visual system. DA
 |---|---|---|
 | Reaper | policy/effect decisions | Reaper Semantic Core; reference-runtime evidence required |
 | Pytyliki | processor snapshot and bounded measurements | read-only public core/ABI; preserve measurement provenance |
-| OPlague | device/package evidence inspection | bounded inspector; never install or load drivers |
+| OPlague | read-only device/package evidence summary | typed C ABI accepts a schema-validated oplage.device-snapshot.v1 summary and preserves its digest/provenance; no driver install or load |
 | VentuSample | deterministic offline asset render | offline renderer; no mic/background capture |
 | Kaskad | canonical expression and atlas evaluation | versioned math/evidence API; no theorem status inflation |
 | DAK | session, capability broker, UI and native package | owns user consent, authorization, session epoch, revocation and release |
