@@ -34,6 +34,9 @@ add_library(dak_continuum_state STATIC
 target_include_directories(dak_continuum_state
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
+target_link_libraries(dak_continuum_state
+    PUBLIC dak_pytyliki_processor dak_kaskad_k3
+)
 set_target_properties(dak_continuum_state PROPERTIES
     POSITION_INDEPENDENT_CODE ON
     C_VISIBILITY_PRESET hidden
