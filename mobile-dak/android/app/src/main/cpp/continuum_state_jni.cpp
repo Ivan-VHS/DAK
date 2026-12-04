@@ -1,0 +1,169 @@
+#include <jni.h>
+
+#include <dak/continuum_state.h>
+
+#include <cstdint>
+#include <new>
+
+namespace {
+
+dak_global_state_store *store_from_handle(jlong handle)
+{
+    if (handle == 0) {
+        return nullptr;
+    }
+    return reinterpret_cast<dak_global_state_store *>(static_cast<uintptr_t>(handle));
+}
+
+jlong handle_from_store(dak_global_state_store *store)
+{
+    return static_cast<jlong>(reinterpret_cast<uintptr_t>(store));
+}
+
+void throw_state_error(JNIEnv *env, const char *message)
+{
+    jclass exception = env->FindClass("java/lang/IllegalStateException");
+    if (exception != nullptr) {
+        env->ThrowNew(exception, message);
+    }
+}
+
+} // namespace
+
+extern "C" JNIEXPORT jlong JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeCreateState(
+    JNIEnv *, jobject, jlong session_epoch)
+{
+    if (session_epoch <= 0) {
+        return 0;
+    }
+    return handle_from_store(dak_global_state_create(static_cast<uint64_t>(session_epoch)));
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeDestroyState(
+    JNIEnv *env, jobject, jlong handle)
+{
+    dak_global_state_store *store = store_from_handle(handle);
+    if (store == nullptr) {
+        return;
+    }
+    dak_global_state_destroy(store);
+    (void)env;
+}
+
+extern "C" JNIEXPORT jobject JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeAcquireView(
+    JNIEnv *env, jobject, jlong handle)
+{
+    dak_global_state_store *store = store_from_handle(handle);
+    dak_global_state_view view{};
+    if (store == nullptr ||
+        dak_global_state_acquire(store, &view) != DAK_CONTINUUM_OK) {
+        throw_state_error(env, "DAK_CONTINUUM_VIEW_UNAVAILABLE");
+        return nullptr;
+    }
+
+    jobject buffer = env->NewDirectByteBuffer(
+        const_cast<dak_global_state_v1 *>(view.snapshot),
+        static_cast<jlong>(view.snapshot->struct_size));
+    if (buffer == nullptr) {
+        (void)dak_global_state_release(&view);
+        return nullptr;
+    }
+    return buffer;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeReleaseView(
+    JNIEnv *env, jobject, jlong handle, jobject buffer)
+{
+    dak_global_state_store *store = store_from_handle(handle);
+    const auto *snapshot = static_cast<const dak_global_state_v1 *>(
+        env->GetDirectBufferAddress(buffer));
+    if (store == nullptr || snapshot == nullptr ||
+        dak_global_state_release_snapshot(store, snapshot) != DAK_CONTINUUM_OK) {
+        throw_state_error(env, "DAK_CONTINUUM_VIEW_RELEASE_FAILED");
+    }
+}
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeLayoutOffsets(
+    JNIEnv *env, jobject)
+{
+    uint32_t offsets[DAK_LAYOUT_OFFSET_COUNT]{};
+    if (dak_global_state_layout_offsets(offsets, DAK_LAYOUT_OFFSET_COUNT) != DAK_CONTINUUM_OK) {
+        throw_state_error(env, "DAK_CONTINUUM_LAYOUT_UNAVAILABLE");
+        return nullptr;
+    }
+
+    jintArray result = env->NewIntArray(static_cast<jsize>(DAK_LAYOUT_OFFSET_COUNT));
+    if (result == nullptr) {
+        return nullptr;
+    }
+
+    jint values[DAK_LAYOUT_OFFSET_COUNT]{};
+    for (size_t index = 0u; index < DAK_LAYOUT_OFFSET_COUNT; ++index) {
+        values[index] = static_cast<jint>(offsets[index]);
+    }
+    env->SetIntArrayRegion(result, 0, static_cast<jsize>(DAK_LAYOUT_OFFSET_COUNT), values);
+    return result;
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativePublishDeviceContext(
+    JNIEnv *env,
+    jobject,
+    jlong handle,
+    jint width_px,
+    jint height_px,
+    jint density_dpi,
+    jboolean hardware_keyboard,
+    jboolean pointing_device,
+    jboolean external_display,
+    jint battery_percent,
+    jboolean charging,
+    jint thermal_state,
+    jboolean reduced_motion)
+{
+    dak_global_state_store *store = store_from_handle(handle);
+    if (store == nullptr) {
+        return static_cast<jint>(DAK_CONTINUUM_INVALID_ARGUMENT);
+    }
+    if (width_px <= 0 || height_px <= 0 || density_dpi <= 0 ||
+        width_px > 32768 || height_px > 32768 ||
+        (battery_percent < -1 || battery_percent > 100) ||
+        (thermal_state < -1 || thermal_state > static_cast<jint>(DAK_THERMAL_SHUTDOWN))) {
+        return static_cast<jint>(DAK_CONTINUUM_OUT_OF_RANGE);
+    }
+
+    dak_device_context_v1 context{};
+    context.struct_size = static_cast<uint32_t>(sizeof(context));
+    context.status = static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE);
+    context.valid_fields =
+        DAK_DEVICE_FIELD_DISPLAY |
+        DAK_DEVICE_FIELD_DENSITY |
+        DAK_DEVICE_FIELD_KEYBOARD |
+        DAK_DEVICE_FIELD_POINTER |
+        DAK_DEVICE_FIELD_EXTERNAL_DISPLAY |
+        DAK_DEVICE_FIELD_REDUCED_MOTION;
+    context.width_px = static_cast<uint32_t>(width_px);
+    context.height_px = static_cast<uint32_t>(height_px);
+    context.density_dpi = static_cast<uint32_t>(density_dpi);
+    context.hardware_keyboard = hardware_keyboard == JNI_TRUE ? 1u : 0u;
+    context.pointing_device = pointing_device == JNI_TRUE ? 1u : 0u;
+    context.external_display = external_display == JNI_TRUE ? 1u : 0u;
+    context.reduce_motion = reduced_motion == JNI_TRUE ? 1u : 0u;
+
+    if (battery_percent >= 0) {
+        context.valid_fields |= DAK_DEVICE_FIELD_BATTERY;
+        context.battery_percent = static_cast<uint32_t>(battery_percent);
+        context.charging = charging == JNI_TRUE ? 1u : 0u;
+    }
+    if (thermal_state >= 0) {
+        context.valid_fields |= DAK_DEVICE_FIELD_THERMAL;
+        context.thermal_state = static_cast<uint32_t>(thermal_state);
+    }
+
+    return static_cast<jint>(dak_global_state_publish_device(store, &context));
+}
