@@ -2,7 +2,7 @@
 
 **Owner:** DAK  
 **Language/toolchain:** Reaper  
-**Status:** the first inventory-defined 83-file heritage tranche is copied into DAK; native ABI/system-runtime targets and selected tests are wired; full parity and boot/device qualification remain open.
+**Status:** the first inventory-defined 95-file heritage tranche is copied into DAK; native ABI/system-runtime targets and selected tests are wired; full parity and boot/device qualification remain open.
 
 ## Non-destructive migration rule
 
@@ -39,6 +39,8 @@ The DAK processor-control contract, native C validation library and conformance 
 
 The DAK-owned target profile and its JSON Schema now live together in contracts/targets; the service host-call contract is in contracts/system-services. Both are removed from the Reaper-owned target/service-contract paths and validated from DAK CI.
 
+The expanded kernel/boot/driver source set now also includes generic ABI contract, boot ordering, interrupt-vector, kernel-handle, memory-protection, privilege-transition, syscall and driver-ABI `.rpr` modules, plus native ABI self-hosted tests and target-runtime fixture. These are DAK-owned policy inputs; their actual semantics still have to pass the pinned Reaper parser/reference runtime and DAK integration tests.
+
 ## What is implemented in this tranche
 
 ### Native system boundary
@@ -60,7 +62,7 @@ The copied LIR backend and its qualification fixture are retained in DAK but are
 
 ## Inventory and provenance
 
-The machine-readable file `contracts/reaper-os-heritage-import.v1.json` enumerates every one of the 83 inventory-defined source artifacts, its upstream path, upstream Git blob SHA, DAK destination, and migration status. The manifest also lists the two direct build dependencies (`system.h`, `system.c`) and the copied upstream license text.
+The machine-readable file `contracts/reaper-os-heritage-import.v1.json` enumerates every one of the 95 inventory-defined source artifacts, its upstream path, upstream Git blob SHA, DAK destination, and migration status. The manifest also lists the two direct build dependencies (`system.h`, `system.c`) and the copied upstream license text.
 
 This provenance is deliberately per-file. It permits future re-syncs without replacing DAK-specific adaptations, and it distinguishes source origin from present implementation maturity.
 
