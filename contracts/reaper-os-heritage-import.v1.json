@@ -5,10 +5,10 @@
   "target_branch": "feat/desktop-mobile-shell-policy-v1",
   "source_repository": "Ivan-VHS/Reaper",
   "source_ref": "main",
-  "source_tree_sha": "3bcafc1f23085f38c6a61d7e815ba8afd1090917",
+  "source_tree_sha": "bec05cb9b11666fcb99c66b417848b77d7218646",
   "source_commit": "main (tree pinned by SHA)",
   "originals_preserved_in_source_repository": true,
-  "selected_os_heritage_files": 83,
+  "selected_os_heritage_files": 95,
   "additional_build_dependencies": [
     {
       "source_path": "include/reaper/system.h",
@@ -163,6 +163,12 @@
       "status": "copied_integration_or_qualification_pending"
     },
     {
+      "source_path": "examples/native_target_runtime_smoke.rpr",
+      "source_blob_sha": "e13e0a8eea51a9673502d37b535836319cbd8418",
+      "destination_path": "examples/reaper-heritage/native_target_runtime_smoke.rpr",
+      "status": "copied_fixture_validation_pending"
+    },
+    {
       "source_path": "examples/processor_control.rpr",
       "source_blob_sha": "3a06dc14e799f9527245101785fe6b9452ee8822",
       "destination_path": "examples/processor-control.rpr",
@@ -283,6 +289,60 @@
       "status": "copied_integration_or_qualification_pending"
     },
     {
+      "source_path": "reaper/frameworks/02-platform/abi_contract.rpr",
+      "source_blob_sha": "acecade38d1a06f575e4a2430b8a9d721f314e60",
+      "destination_path": "policy/reaper-heritage/platform/abi_contract.rpr",
+      "status": "copied_rpr_source_validation_pending"
+    },
+    {
+      "source_path": "reaper/frameworks/07-foundation/boot_order.rpr",
+      "source_blob_sha": "9f0833c339605b2436fda7b5c1f48448032d41d8",
+      "destination_path": "policy/reaper-heritage/boot/boot_order.rpr",
+      "status": "copied_rpr_source_validation_pending"
+    },
+    {
+      "source_path": "reaper/frameworks/07-foundation/bootstrap_order.rpr",
+      "source_blob_sha": "109532a41856b392c0e9480a95893ee227f47804",
+      "destination_path": "policy/reaper-heritage/boot/bootstrap_order.rpr",
+      "status": "copied_rpr_source_validation_pending"
+    },
+    {
+      "source_path": "reaper/frameworks/19-kernel/interrupt_vector.rpr",
+      "source_blob_sha": "aea4c2d72987417d4bb55a7d07887080763f2beb",
+      "destination_path": "policy/reaper-heritage/kernel/interrupt_vector.rpr",
+      "status": "copied_rpr_source_validation_pending"
+    },
+    {
+      "source_path": "reaper/frameworks/19-kernel/kernel_handle.rpr",
+      "source_blob_sha": "645b7d4d786c5a5b86de398635e8ca86946e860b",
+      "destination_path": "policy/reaper-heritage/kernel/kernel_handle.rpr",
+      "status": "copied_rpr_source_validation_pending"
+    },
+    {
+      "source_path": "reaper/frameworks/19-kernel/memory_protection.rpr",
+      "source_blob_sha": "d7778ead3fd0e581587f3ec5efad8b5a9e82a446",
+      "destination_path": "policy/reaper-heritage/kernel/memory_protection.rpr",
+      "status": "copied_rpr_source_validation_pending"
+    },
+    {
+      "source_path": "reaper/frameworks/19-kernel/privilege_transition.rpr",
+      "source_blob_sha": "74e3346e234e547cf42876695e2e28846ad71e67",
+      "destination_path": "policy/reaper-heritage/kernel/privilege_transition.rpr",
+      "status": "copied_rpr_source_validation_pending"
+    },
+    {
+      "source_path": "reaper/frameworks/19-kernel/syscall_contract.rpr",
+      "source_blob_sha": "bf903d1eb2c5041e462d619a73217631d9ff8881",
+      "destination_path": "policy/reaper-heritage/kernel/syscall_contract.rpr",
+      "status": "copied_rpr_source_validation_pending"
+    },
+    {
+      "source_path": "reaper/frameworks/65-hardware-software-base/driver_abi.rpr",
+      "source_blob_sha": "7adf655562cd020edb2f8a9bc6bf1f2fe12511c5",
+      "destination_path": "policy/reaper-heritage/drivers/driver_abi.rpr",
+      "status": "copied_rpr_source_validation_pending"
+    },
+    {
       "source_path": "schemas/system-target.v1.schema.json",
       "source_blob_sha": "26d2d99b061cfccceb4ee5792612f44e7a0c0d70",
       "destination_path": "contracts/targets/dak-system-target.v1.schema.json",
@@ -347,6 +407,18 @@
       "source_blob_sha": "6ab761147734a0245fd9d8b4ea055604ac1cb5db",
       "destination_path": "kernel/reaper-heritage/kernel_version.rpr",
       "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "selfhost/native_abi_tests.rpr",
+      "source_blob_sha": "ec7f4b27f6e46c5ae028966aa676742747816d18",
+      "destination_path": "kernel/reaper-heritage/native_abi_tests.rpr",
+      "status": "copied_rpr_source_validation_pending"
+    },
+    {
+      "source_path": "selfhost/native_abi.rpr",
+      "source_blob_sha": "60c8ebb2b1d5a82d3efc140cb551110b3774cbda",
+      "destination_path": "kernel/reaper-heritage/native_abi.rpr",
+      "status": "copied_rpr_source_validation_pending"
     },
     {
       "source_path": "selfhost/processor_kernel.rpr",
@@ -536,5 +608,5 @@
     "pin_date": "2026-11-22",
     "note": "The imported heritage is sourced from Reaper main; the DAK submodule is pinned to an earlier toolchain commit. Compatibility must be established by the new CI workflow or by a separately reviewed pin update."
   },
-  "scope_note": "73-file core OS heritage set plus 9 shared processor-control and processor-reliability/RAS artifacts whose OS policy or kernel integration belongs to DAK; generic Reaper compiler infrastructure remains an external pinned toolchain."
+  "scope_note": "Core DAK OS heritage plus processor-control/RAS extensions and kernel/boot/driver ABI framework modules explicitly relevant to DAK. Generic Reaper compiler, parser, IR, VM, standard library and IDE remain Reaper-owned."
 }
