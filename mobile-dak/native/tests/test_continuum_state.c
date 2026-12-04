@@ -1,4 +1,5 @@
 #include <dak/continuum_state.h>
+#include <dak/repository_adapters.h>
 
 #include <assert.h>
 #include <stddef.h>
@@ -217,6 +218,44 @@ static void test_direct_view_and_layout_descriptor(void)
     dak_global_state_destroy(store);
 }
 
+
+static void test_repository_adapters(void)
+{
+    dak_global_state_store *store = dak_global_state_create(29u);
+    dak_global_state_view view = {0};
+    int64_t value = INT64_C(-77);
+
+    assert(store != NULL);
+    assert(dak_continuum_refresh_pytyliki(store, UINT64_C(4000)) == DAK_CONTINUUM_OK);
+    assert(dak_global_state_acquire(store, &view) == DAK_CONTINUUM_OK);
+    assert(view.snapshot->processor.status == (uint32_t)DAK_PROVIDER_AVAILABLE);
+    assert((view.snapshot->processor.valid_fields & DAK_PROCESSOR_FIELD_LOGICAL_CPUS) != 0u);
+    assert(view.snapshot->processor.logical_cpu_count > 0u);
+    /* Utilization and temperature are not reported by the current provider. */
+    assert((view.snapshot->processor.valid_fields & DAK_PROCESSOR_FIELD_CPU_LOAD) == 0u);
+    assert((view.snapshot->processor.valid_fields & DAK_PROCESSOR_FIELD_TEMPERATURE) == 0u);
+    assert(dak_global_state_release(&view) == DAK_CONTINUUM_OK);
+
+    assert(dak_continuum_evaluate_k3_integer(
+        store, "50k0k", UINT64_C(5000), &value) == DAK_CONTINUUM_OK);
+    assert(value == INT64_C(50000000));
+    assert(dak_global_state_acquire(store, &view) == DAK_CONTINUUM_OK);
+    assert(view.snapshot->math.status == (uint32_t)DAK_PROVIDER_AVAILABLE);
+    assert(view.snapshot->math.radix == DAK_CONTINUUM_K3_RADIX);
+    assert(view.snapshot->math.depth == 3u);
+    assert(view.snapshot->math.value_i64 == INT64_C(50000000));
+    assert(dak_global_state_release(&view) == DAK_CONTINUUM_OK);
+
+    assert(dak_continuum_evaluate_k3_integer(
+        store, "5k00k", UINT64_C(6000), &value) == DAK_CONTINUUM_INVALID_ARGUMENT);
+    assert(value == INT64_C(50000000));
+    assert(dak_continuum_evaluate_k3_integer(
+        store, "9k223k372k36k854k775k808", UINT64_C(7000), &value) ==
+        DAK_CONTINUUM_OUT_OF_RANGE);
+
+    dak_global_state_destroy(store);
+}
+
 int main(void)
 {
     test_initial_state_and_layout();
@@ -224,6 +263,7 @@ int main(void)
     test_k3_depth_and_math_adapter();
     test_event_ring_reports_dropped_history();
     test_direct_view_and_layout_descriptor();
+    test_repository_adapters();
     (void)puts("DAK Continuum State v1: all tests passed");
     return 0;
 }
