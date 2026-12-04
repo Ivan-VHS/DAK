@@ -121,3 +121,11 @@ Wide desktop layouts use three columns; 16:10, 3:2 and 4:3 workspaces use a two-
 The 8K profile intentionally caps the centered working surface rather than stretching controls across the entire wall. Typography and cards grow with resolution but stop at readable maximum sizes. Application windows remain bounded by both viewport width and height. On small screens, the page becomes scrollable, while app windows and dialogs stay within the visible viewport.
 
 Touch-first devices keep their primary controls at or above 44 CSS pixels. When seven dock shortcuts cannot fit in a narrow viewport, the dock scrolls horizontally instead of shrinking the hit areas.
+
+## Application-scoped visual profiles
+
+MORA may host first-party applications whose content has a distinct visual vocabulary. Such profiles are strictly local to their owning application root and must not redefine the desktop shell palette, global preferences, launcher, dock, or native window material.
+
+**AETHER-WIN03 / Spectre-K** is one such app-scoped profile. Its Void Black, Luna Blue, Kable Yellow and Ghost Cyan values are permitted only inside `.aether-win03`; the Ging and Shanks accents remain profile-specific semantic accents inside that app. The app's MORA Light / MORA Dark switch changes only the app root and does not change the user's MORA shell appearance. Application content may use its own branded colours, while shell chrome remains MORA black, white and gold.
+
+App-scoped exceptions must keep local state namespaced, avoid external runtime dependencies, preserve focus and touch-target contracts, honor reduced motion, and document any unavailable device or system capabilities. A visual motif never implies a native service or privileged permission.
