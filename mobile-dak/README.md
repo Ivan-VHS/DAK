@@ -16,19 +16,20 @@ Open `http://<your-host>:8000/mobile-dak/`. HTTPS or localhost is required for s
 
 - safe-area aware portrait layout and compact responsive viewport;
 - touch-sized app shortcuts, app library search, navigation and informational app panels;
+- an Android-only, explicit opt-in CHRONO-SYNAPSE accelerometer/gyroscope summary with foreground lifecycle cleanup;
 - live local clock and explicit host-preview/kernel-disconnected status;
 - local appearance control and reduced-motion support;
 - web app manifest and offline static-asset cache.
 
 ## Engineering boundary
 
-This is a mobile shell UI, not a mobile DAK kernel, Android ROM, bootable image, native system service or privileged device-control layer. App cards are informational surfaces; they do not execute host processes. The service worker caches only this static shell. No private user data or telemetry is collected.
+This is a mobile shell UI, not a mobile DAK kernel, Android ROM, bootable image, native system service or privileged device-control layer. App cards are informational surfaces; they do not execute host processes. The service worker caches only this static shell. The PWA does not collect telemetry. The Android CHRONO-SYNAPSE module separately requires an explicit foreground opt-in and keeps only bounded motion magnitudes in process memory; it clears them on stop/background and does not collect text, key data, coordinates, network data or telemetry.
 
 ## Next integration gates
 
 1. Reconcile the mobile UI against the DAK interaction/accessibility contract and Mora catalogue.
 2. Define a versioned mobile session, input and capability contract in Reaper before any native service connection.
-3. Select and prove a native mobile target (Qt Android first; iOS feasibility separately) with a reproducible toolchain and device/emulator smoke test.
+3. Complete Android host integration around the initial motion collector, then prove device/emulator sensor lifecycle and sampling behavior; assess iOS only as a separate target.
 4. Connect only implemented DAK services; surface unavailable capabilities as unavailable, never synthetic live readings.
 5. Add release signing, app packaging, update and rollback policy after the native target is buildable.
 
