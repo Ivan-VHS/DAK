@@ -2,6 +2,7 @@
 
 #include <math.h>
 #include <stdatomic.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -716,7 +717,8 @@ dak_continuum_result dak_global_state_read_events(
     *out_count = 0u;
     *out_next_sequence = after_sequence;
     *out_dropped_count = 0u;
-    if (snapshot->event_count == 0u || out_capacity == 0u) {
+    if (snapshot->event_count == 0u || out_capacity == 0u ||
+        after_sequence == snapshot->last_event_sequence) {
         return DAK_CONTINUUM_OK;
     }
 
