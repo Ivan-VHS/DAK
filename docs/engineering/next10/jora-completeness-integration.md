@@ -38,4 +38,12 @@ Expose Reaper's Jora completeness audit and safe repair planner through the DAK 
 ## Execution log
 
 - Repository reconnaissance completed for DAK main, Reaper copy, CLI, tests and federation metadata.
-- Canonical DAK CLI ownership remains a discovery gate; no integration code has been added in this revision.
+## Execution log
+
+- Located the bounded user-space bridge at `tools/compat/duckos/desktop/reaper.py` and its CLI at `tools/compat/duckos/cli.py`.
+- Added guarded `jora_audit` / `jora_repair` calls, `dakos reaper jora audit|repair` routing, path checks, a 120-second timeout and capability detection.
+- Added bridge/CLI regression tests and updated the DAK Jora integration documentation.
+- Added draft PR [#375](https://github.com/Ivan-VHS/DAK/pull/375). Its Python and integration workflows were queued at the last inspection; no pass result has been observed yet.
+- **Known dependency:** DAK does not duplicate Reaper's quality engine. The new capability remains unavailable until the materialized `projects/reaper` checkout is updated to a revision carrying `reaper/jora_quality.py` and Jora's audit/repair dispatch.
+- **Not yet verified:** canonical test import mapping, full DAK CI, and end-to-end invocation against the updated Reaper checkout.
+- **Next ready stages:** reconcile CI/test import findings, then update the DAK federation pin/checkout through the project's accepted source-linking workflow after Reaper is accepted.
