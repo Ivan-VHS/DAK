@@ -129,6 +129,9 @@ export craft capsule_set_state(capsule, next_state) {
     when not lifecycle_transition_valid(capsule[10], next_state) {
         yield ["DENY", "invalid-lifecycle-transition"]
     }
+    when next_state == "expired" {
+        yield ["DENY", "expiry-requires-retention-review"]
+    }
     yield [
         capsule[0], capsule[1], capsule[2], capsule[3], capsule[4],
         capsule[5], capsule[6], capsule[7], capsule[8], capsule[9],
@@ -220,6 +223,9 @@ export craft operation_for_state(next_state) {
 }
 
 export craft transition_decision(capsule, next_state, grants, principal, confirmed) {
+    when next_state == "expired" {
+        yield ["DENY", "expiry-requires-retention-review"]
+    }
     when not capsule_valid(capsule) or not lifecycle_transition_valid(capsule[10], next_state) {
         yield ["DENY", "invalid-transition"]
     }
@@ -299,6 +305,56 @@ export craft verify_decision(capsule, result, grants, principal) {
         yield ["DENY", "capability-required", "archive.verify"]
     }
     yield ["PLAN_ONLY", "archive.verify", capsule_set_state(capsule, "verified"), result[4]]
+}
+
+export craft expire_decision(capsule, current_day_utc, grants, principal, confirmed) {
+    when not capsule_valid(capsule) or not lifecycle_transition_valid(capsule[10], "expired") {
+        yield ["DENY", "capsule-not-expirable"]
+    }
+    when kind(confirmed) != "boolean" or confirmed != true {
+        yield ["DENY", "explicit-expiry-confirmation-required"]
+    }
+    make retention := retention_decision(capsule, current_day_utc)
+    when retention == "RETAIN_LEGAL_HOLD" {
+        yield ["DENY", "legal-hold"]
+    }
+    when retention != "ELIGIBLE_FOR_EXPIRY_REVIEW" {
+        yield ["DENY", "retention-period-not-complete"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], "archive.expire") {
+        yield ["DENY", "capability-required", "archive.expire"]
+    }
+    make expired_capsule := [
+        capsule[0], capsule[1], capsule[2], capsule[3], capsule[4],
+        capsule[5], capsule[6], capsule[7], capsule[8], capsule[9],
+        "expired", capsule[11], capsule[12], capsule[13],
+        capsule[14], capsule[15]
+    ]
+    yield ["PLAN_ONLY", "archive.expire", expired_capsule]
+}
+
+export craft retention_hold_decision(capsule, hold, grants, principal, confirmed) {
+    when not capsule_valid(capsule) or kind(hold) != "boolean" {
+        yield ["DENY", "invalid-retention-hold-request"]
+    }
+    when capsule[10] == "expired" or capsule[10] == "quarantined" {
+        yield ["DENY", "capsule-state-forbids-retention-change"]
+    }
+    when capsule[13] == hold {
+        yield ["DENY", "retention-hold-unchanged"]
+    }
+    when kind(confirmed) != "boolean" or confirmed != true {
+        yield ["DENY", "explicit-retention-confirmation-required"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], "archive.retention.manage") {
+        yield ["DENY", "capability-required", "archive.retention.manage"]
+    }
+    yield ["PLAN_ONLY", "archive.retention.manage", [
+        capsule[0], capsule[1], capsule[2], capsule[3], capsule[4],
+        capsule[5], capsule[6], capsule[7], capsule[8], capsule[9],
+        capsule[10], capsule[11], capsule[12], hold,
+        capsule[14], capsule[15]
+    ]]
 }
 
 export craft retention_decision(capsule, current_day_utc) {
