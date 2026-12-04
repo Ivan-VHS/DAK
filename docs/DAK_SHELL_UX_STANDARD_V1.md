@@ -29,9 +29,9 @@
 | 13 | Live window thumbnails | GATE | Needs privacy-safe compositor capture. |
 | 14 | Dock autohide | UI + GATE | Preview responds to pointer edge; global dock state requires native shell. |
 | 15 | Quiet counters | UI + GATE | Local event state only; system-wide aggregation needs event service. |
-| 16 | Switch last two windows | GATE | Requires OS focus history. |
+| 16 | Switch last two windows | UI + GATE | Browser shell keeps two-app history; true window focus history requires native session service. |
 | 17 | Context actions / long press | UI | Local app actions; native window/process actions require broker. |
-| 18 | Hot corners | UI + GATE | Preview edge affordance; OS-wide input routing remains gated. |
+| 18 | Hot corners | UI + GATE | Desktop preview top-left corner opens the palette; OS-wide edge routing remains gated. |
 | 19 | Gesture navigation | UI | Mobile edge-back gesture in PWA; system gestures require input service. |
 | 20 | One-hand mode | UI | Mobile shell preference adjusts reachability; full native panels need layout parity. |
 | 21 | Live desktop widgets | GATE | No invented data; each widget requires a timestamped trusted provider. |
@@ -46,7 +46,7 @@
 | 30 | Drop Shelf | GATE | Requires safe URI/file reference lifecycle. |
 | 31 | Search facets | BACKEND + GATE | Bounded lexical search exists; typed/date/content facets need an index. |
 | 32 | Busy removable media explanation | GATE | Requires open-handle ownership and safe-eject service. |
-| 33 | Skeleton directory loading | UI + GATE | Preview skeleton states; native async directory provider remains required. |
+| 33 | Skeleton directory loading | GATE | Requires an asynchronous file provider; the current shell does not fabricate a loading skeleton. |
 | 34 | Grouped notifications | UI + GATE | Local grouping/history; system notification daemon is not connected. |
 | 35 | Focus profiles | UI | Local focus timer; exceptions by contact/app require native identity providers. |
 | 36 | Notification digest | GATE | Scheduling and delivery need a system service. |
