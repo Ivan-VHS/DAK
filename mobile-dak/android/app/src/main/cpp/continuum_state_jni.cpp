@@ -134,6 +134,66 @@ Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeEvaluateK3Integer(
     return result;
 }
 
+
+extern "C" JNIEXPORT jlong JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeEvaluateReaperI64(
+    JNIEnv *env, jobject, jlong handle, jstring expression, jlong timestamp_ns)
+{
+    dak_global_state_store *store = store_from_handle(handle);
+    if (store == nullptr || expression == nullptr) {
+        throw_state_error(env, "DAK_CONTINUUM_REAPER_INVALID_ARGUMENT");
+        return 0;
+    }
+
+    const jsize source_bytes = env->GetStringUTFLength(expression);
+    if (source_bytes <= 0 || source_bytes > 4096) {
+        jclass exception = env->FindClass("java/lang/IllegalArgumentException");
+        if (exception != nullptr) {
+            env->ThrowNew(exception, "Reaper expression must contain 1..4096 UTF-8 bytes");
+        }
+        return 0;
+    }
+
+    const char *source = env->GetStringUTFChars(expression, nullptr);
+    if (source == nullptr) {
+        return 0;
+    }
+
+    char diagnostic[256] = {0};
+    int64_t value = 0;
+    int32_t reaper_status = 0;
+    const uint64_t timestamp = timestamp_ns > 0
+        ? static_cast<uint64_t>(timestamp_ns)
+        : UINT64_C(0);
+
+    const dak_continuum_result status = dak_continuum_evaluate_reaper_i64(
+        store,
+        source,
+        static_cast<uint64_t>(source_bytes),
+        timestamp,
+        &value,
+        &reaper_status,
+        diagnostic,
+        sizeof(diagnostic));
+    env->ReleaseStringUTFChars(expression, source);
+
+    if (status != DAK_CONTINUUM_OK) {
+        const char *message = diagnostic[0] != '\0'
+            ? diagnostic
+            : "Reaper rejected the bounded signed-i64 expression";
+        jclass exception = env->FindClass(
+            status == DAK_CONTINUUM_OUT_OF_RANGE
+                ? "java/lang/ArithmeticException"
+                : "java/lang/IllegalArgumentException");
+        if (exception != nullptr) {
+            env->ThrowNew(exception, message);
+        }
+        return 0;
+    }
+
+    return static_cast<jlong>(value);
+}
+
 extern "C" JNIEXPORT jint JNICALL
 Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeRefreshProcessorSnapshot(
     JNIEnv *, jobject, jlong handle, jlong timestamp_ns)
