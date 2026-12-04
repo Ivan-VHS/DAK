@@ -19,6 +19,12 @@ if(UNIX)
     target_link_libraries(dak_pytyliki_processor PUBLIC m)
 endif()
 
+add_library(dak_kaskad_k3 STATIC
+    third_party/pytyliki-k3/k3.c
+    third_party/pytyliki-k3/k3.h
+)
+target_include_directories(dak_kaskad_k3 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party/pytyliki-k3")
+
 add_library(dak_continuum_state STATIC
     src/continuum_state.c
     src/repository_adapters.c
