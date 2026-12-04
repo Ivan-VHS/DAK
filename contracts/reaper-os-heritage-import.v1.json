@@ -5,10 +5,10 @@
   "target_branch": "feat/desktop-mobile-shell-policy-v1",
   "source_repository": "Ivan-VHS/Reaper",
   "source_ref": "main",
-  "source_tree_sha": "78d023376fd74ff96badbb76fa57bed53ac0511d",
+  "source_tree_sha": "e667d652f1f6e60b09d01d01e621ed88f9bed9bb",
   "source_commit": "main (tree pinned by SHA)",
   "originals_preserved_in_source_repository": true,
-  "selected_os_heritage_files": 73,
+  "selected_os_heritage_files": 82,
   "additional_build_dependencies": [
     {
       "source_path": "include/reaper/system.h",
@@ -91,15 +91,15 @@
       "status": "copied_integration_or_qualification_pending"
     },
     {
-      "source_path": "docs/DUCKOS_SYSTEM_SERVICES.md",
-      "source_blob_sha": "80db68213cf3d94c3a7293bf1fc79a999bf77461",
-      "destination_path": "docs/reaper-heritage/DAK_SYSTEM_SERVICES.md",
-      "status": "copied_integration_or_qualification_pending"
-    },
-    {
       "source_path": "docs/DUCKOS_SYSTEM_SERVICE_CONTRACTS.md",
       "source_blob_sha": "ce5cf93c91e8fa2b90e08c62b81502b2b7bf1420",
       "destination_path": "docs/reaper-heritage/DAK_SYSTEM_SERVICE_CONTRACTS.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/DUCKOS_SYSTEM_SERVICES.md",
+      "source_blob_sha": "80db68213cf3d94c3a7293bf1fc79a999bf77461",
+      "destination_path": "docs/reaper-heritage/DAK_SYSTEM_SERVICES.md",
       "status": "copied_integration_or_qualification_pending"
     },
     {
@@ -107,6 +107,18 @@
       "source_blob_sha": "7f28ab916a29e80e4f1d1137fdc1d0512887d28b",
       "destination_path": "docs/reaper-heritage/DAK_TARGET.md",
       "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/engineering/next10/duckos-cross-platform-platform-v1.md",
+      "source_blob_sha": "d41d94176e79b63dd4c91697369773cb7dcb4bfa",
+      "destination_path": "docs/reaper-heritage/engineering/next10/dak-cross-platform-platform-v1.md",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "docs/PROCESSOR_CONTROL_PLANE.md",
+      "source_blob_sha": "514796948125f480075ff03ad0cc5dc0b4271832",
+      "destination_path": "docs/reaper-heritage/REAPER_PROCESSOR_CONTROL_PLANE.md",
+      "status": "copied_reference"
     },
     {
       "source_path": "docs/PROCESSOR_KERNEL_MODEL_V1.md",
@@ -121,10 +133,10 @@
       "status": "copied_integration_or_qualification_pending"
     },
     {
-      "source_path": "docs/SYSTEM_RUNTIME.md",
-      "source_blob_sha": "360446b848f5c714ab37139620b6f3fde791ba78",
-      "destination_path": "docs/reaper-heritage/SYSTEM_RUNTIME.md",
-      "status": "copied_integration_or_qualification_pending"
+      "source_path": "docs/PROCESSOR_RELIABILITY_CORE_V1.md",
+      "source_blob_sha": "8b2f4d0ed130c5b9d39a707e483c516acc58dda1",
+      "destination_path": "docs/reaper-heritage/PROCESSOR_RELIABILITY_CORE_V1.md",
+      "status": "copied_reference"
     },
     {
       "source_path": "docs/SYSTEM_RUNTIME_ABI_V1.md",
@@ -133,9 +145,9 @@
       "status": "copied_integration_or_qualification_pending"
     },
     {
-      "source_path": "docs/engineering/next10/duckos-cross-platform-platform-v1.md",
-      "source_blob_sha": "d41d94176e79b63dd4c91697369773cb7dcb4bfa",
-      "destination_path": "docs/reaper-heritage/engineering/next10/dak-cross-platform-platform-v1.md",
+      "source_path": "docs/SYSTEM_RUNTIME.md",
+      "source_blob_sha": "360446b848f5c714ab37139620b6f3fde791ba78",
+      "destination_path": "docs/reaper-heritage/SYSTEM_RUNTIME.md",
       "status": "copied_integration_or_qualification_pending"
     },
     {
@@ -151,21 +163,33 @@
       "status": "copied_integration_or_qualification_pending"
     },
     {
+      "source_path": "examples/processor_control.rpr",
+      "source_blob_sha": "3a06dc14e799f9527245101785fe6b9452ee8822",
+      "destination_path": "examples/processor-control.rpr",
+      "status": "rpr_fixture_validation_pending"
+    },
+    {
       "source_path": "examples/processor_kernel.rpr",
       "source_blob_sha": "170c07b920964ba3d2f08ff627f81f7f0a007f68",
       "destination_path": "examples/reaper-heritage/processor_kernel.rpr",
       "status": "copied_integration_or_qualification_pending"
     },
     {
-      "source_path": "examples/system_runtime.rpr",
-      "source_blob_sha": "0133a79ff437009d1642d8fc6bf0eb38dbc65f5b",
-      "destination_path": "examples/reaper-heritage/system_runtime.rpr",
-      "status": "copied_integration_or_qualification_pending"
+      "source_path": "examples/processor_reliability.rpr",
+      "source_blob_sha": "7373df42c9cde3cb4ac9e8567c0ed10df9b0a283",
+      "destination_path": "examples/processor-reliability.rpr",
+      "status": "rpr_fixture_validation_pending"
     },
     {
       "source_path": "examples/system_runtime_inventory.rpr",
       "source_blob_sha": "d79ea97ea75d8672a4e9bc362792f398f9e56854",
       "destination_path": "examples/reaper-heritage/system_runtime_inventory.rpr",
+      "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "examples/system_runtime.rpr",
+      "source_blob_sha": "0133a79ff437009d1642d8fc6bf0eb38dbc65f5b",
+      "destination_path": "examples/reaper-heritage/system_runtime.rpr",
       "status": "copied_integration_or_qualification_pending"
     },
     {
@@ -205,12 +229,6 @@
       "status": "copied_integration_or_qualification_pending"
     },
     {
-      "source_path": "include/reaper/dabi64.h",
-      "source_blob_sha": "9895dd114db9d0bf3d564d44d188a2ba39c71ce8",
-      "destination_path": "native/reaper/include/dak/reaper/dabi64.h",
-      "status": "native_interface_imported"
-    },
-    {
       "source_path": "include/reaper/dabi64_desktop.h",
       "source_blob_sha": "1f8db24d05b87f97dacd3af1981b05ba0caece7e",
       "destination_path": "native/reaper/include/dak/reaper/dabi64_desktop.h",
@@ -229,9 +247,21 @@
       "status": "native_interface_imported"
     },
     {
+      "source_path": "include/reaper/dabi64.h",
+      "source_blob_sha": "9895dd114db9d0bf3d564d44d188a2ba39c71ce8",
+      "destination_path": "native/reaper/include/dak/reaper/dabi64.h",
+      "status": "native_interface_imported"
+    },
+    {
       "source_path": "include/reaper/duckos_abi.h",
       "source_blob_sha": "5cab8cbdf7277c0d390c364a755e90f3252fa200",
       "destination_path": "native/reaper/include/dak/reaper/dak_abi.h",
+      "status": "native_interface_imported"
+    },
+    {
+      "source_path": "include/reaper/processor_control.h",
+      "source_blob_sha": "7901fe1791139cf836d531e82c6729c903746c63",
+      "destination_path": "native/processor_control/include/dak/processor_control.h",
       "status": "native_interface_imported"
     },
     {
@@ -331,12 +361,6 @@
       "status": "copied_integration_pending_reaper_lir_build_target"
     },
     {
-      "source_path": "src/dabi64.c",
-      "source_blob_sha": "22db792876e57566a56e003c96fa28e3cbad25bd",
-      "destination_path": "native/reaper/src/dabi64.c",
-      "status": "wired_to_build"
-    },
-    {
       "source_path": "src/dabi64_desktop.c",
       "source_blob_sha": "9d35a188fc5ed18d69527f71711e449a524d4cfd",
       "destination_path": "native/reaper/src/dabi64_desktop.c",
@@ -355,10 +379,34 @@
       "status": "wired_to_build_with_pinned_reaper_ir"
     },
     {
+      "source_path": "src/dabi64.c",
+      "source_blob_sha": "22db792876e57566a56e003c96fa28e3cbad25bd",
+      "destination_path": "native/reaper/src/dabi64.c",
+      "status": "wired_to_build"
+    },
+    {
+      "source_path": "src/processor_control.c",
+      "source_blob_sha": "bf182fbb9024cb920dd12ff3962d2a82a4391e14",
+      "destination_path": "native/processor_control/processor_control.c",
+      "status": "wired_to_build"
+    },
+    {
       "source_path": "src/system_runtime.c",
       "source_blob_sha": "7ba9dd2e033d48ae0ed703fbc1fab9cde16881f8",
       "destination_path": "native/reaper/src/system_runtime.c",
       "status": "wired_to_build"
+    },
+    {
+      "source_path": "stdlib/processor_control.rpr",
+      "source_blob_sha": "87323905e82ded284fefc5092b7db74dc2c9b492",
+      "destination_path": "kernel/processor/processor_control.rpr",
+      "status": "rpr_source_validation_pending"
+    },
+    {
+      "source_path": "stdlib/processor_reliability.rpr",
+      "source_blob_sha": "fe7ef146a2ab19139e3a8453cc5da0e6e5647cd2",
+      "destination_path": "kernel/processor/reliability_core_v1.rpr",
+      "status": "rpr_source_validation_pending"
     },
     {
       "source_path": "targets/duckos/boot_contract_v1.rpr",
@@ -421,12 +469,6 @@
       "status": "copied_test_pending_lir_backend"
     },
     {
-      "source_path": "tests/test_dabi64.c",
-      "source_blob_sha": "8b0bd461080738ecc42b1bf4711d52fd5971cfb7",
-      "destination_path": "native/reaper/tests/test_dabi64.c",
-      "status": "test_wired"
-    },
-    {
       "source_path": "tests/test_dabi64_desktop.c",
       "source_blob_sha": "78bf5d7b1d8b99f03bd12421f4c39656d0bbfa86",
       "destination_path": "native/reaper/tests/test_dabi64_desktop.c",
@@ -443,6 +485,12 @@
       "source_blob_sha": "5a68e94397af857440eda37fb9af8daa217df533",
       "destination_path": "native/reaper/tests/test_dabi64_program.c",
       "status": "test_wired_with_pinned_reaper_ir"
+    },
+    {
+      "source_path": "tests/test_dabi64.c",
+      "source_blob_sha": "8b0bd461080738ecc42b1bf4711d52fd5971cfb7",
+      "destination_path": "native/reaper/tests/test_dabi64.c",
+      "status": "test_wired"
     },
     {
       "source_path": "tests/test_duckos_codegen.c",
@@ -463,10 +511,23 @@
       "status": "copied_integration_or_qualification_pending"
     },
     {
+      "source_path": "tests/test_processor_control.c",
+      "source_blob_sha": "fb9a3d81bc00b02e35b332ed2f5f814b8cadacbb",
+      "destination_path": "native/processor_control/tests/test_processor_control.c",
+      "status": "test_wired"
+    },
+    {
       "source_path": "tests/test_system_runtime.c",
       "source_blob_sha": "3af50992d377b5b5ea690cbe3fe660cc106df62d",
       "destination_path": "native/reaper/tests/test_system_runtime.c",
       "status": "test_wired"
     }
-  ]
+  ],
+  "toolchain_dependency": {
+    "repository": "Ivan-VHS/Reaper",
+    "dak_submodule_path": "ecosystem/Reaper",
+    "pinned_commit": "bc6363aabd588c6216140fe0a40c11fc623a9544",
+    "pin_date": "2026-11-22",
+    "note": "The imported heritage is sourced from Reaper main; the DAK submodule is pinned to an earlier toolchain commit. Compatibility must be established by the new CI workflow or by a separately reviewed pin update."
+  }
 }
