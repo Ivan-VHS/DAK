@@ -153,3 +153,21 @@ jobs:
         run: cmake --build build --parallel
       - name: Run C, Reaper reference and Reaper native parity tests
         run: ctest --test-dir build --output-on-failure
+
+  mora-shell-control:
+    name: MORA adaptive shell control
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check MORA shell module and application syntax
+        run: |
+          node --check ecosystem/mora/shell-control.js
+          node --check ecosystem/mora/app.js
+      - name: Run MORA shell control contract tests
+        run: node --test tests/mora-shell-control.test.mjs
+      - name: Validate MORA shell control schema JSON
+        run: python -m json.tool schemas/mora-shell-control.v1.schema.json > /dev/null
