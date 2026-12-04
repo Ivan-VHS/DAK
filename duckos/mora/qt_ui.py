@@ -163,9 +163,9 @@ class AppDetailsDialog(QDialog):
 
 
 class MoraWindow(QMainWindow):
-    def __init__(self, apps: list[dict[str, Any]]) -> None:
+    def __init__(self, apps: list[dict[str, Any]] | None = None) -> None:
         super().__init__()
-        self.apps = apps
+        self.apps = load_catalog() if apps is None else apps
         self.apps_by_id = {str(app["id"]): app for app in apps}
         self.theme = load_preferences()["theme"]
         self.setWindowTitle("Mora — DuckOS")
