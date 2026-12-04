@@ -7,7 +7,7 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 option(DAK_CONTINUUM_BUILD_TESTS "Build the native continuum state tests" ON)
 
-set(REAPER_BUILD_TESTS OFF CACHE BOOL "DAK ANTHEM links the Reaper C17 FFI only" FORCE)
+set(REAPER_BUILD_TESTS OFF)
 get_filename_component(DAK_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 set(PYTYLIKI_SOURCE_DIR "${DAK_REPOSITORY_ROOT}/projects/pytyliki/src")
 
@@ -31,6 +31,7 @@ add_subdirectory(
     "${CMAKE_CURRENT_BINARY_DIR}/reaper"
     EXCLUDE_FROM_ALL
 )
+unset(REAPER_BUILD_TESTS)
 
 add_library(dak_continuum_state STATIC
     src/continuum_state.c
