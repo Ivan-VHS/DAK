@@ -4,7 +4,6 @@
 #include <dak/repository_adapters.h>
 
 #include <cstdint>
-#include <new>
 
 namespace {
 
