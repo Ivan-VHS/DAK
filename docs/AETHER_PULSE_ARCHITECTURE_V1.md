@@ -43,7 +43,7 @@ The v1 aggregate metrics are:
 
 The service MUST NOT require a 25 ms polling loop. The default sample period is 5 seconds, configurable from 1 to 60 seconds. The collector uses the lowest permitted cadence that satisfies the selected diagnostic mode and backs off while the device is idle or thermally constrained. There is no continuous high-frequency polling.
 
-One sample is a six-value tuple: schema version, monotonic sample sequence, monotonic timestamp local to that device, CPU pressure, memory pressure, thermal pressure and I/O pressure. The wire/storage form is the strict JSON envelope in `schemas/aether-pulse.profile.v1.schema.json`. It contains no device serial, user ID, stable hardware fingerprint, process identity or wall-clock location.
+Each sample carries a monotonic sequence, a device-local monotonic timestamp and four aggregate pressure values; the schema version is carried by the enclosing JSON envelope. The wire/storage form is the strict JSON envelope in `schemas/aether-pulse.profile.v1.schema.json`. It contains no device serial, user ID, stable hardware fingerprint, process identity or wall-clock location.
 
 ### Deterministic aggregate
 
