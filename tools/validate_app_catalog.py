@@ -53,7 +53,7 @@ def main() -> int:
         raise SystemExit("Mora toolkit policy must keep PySide6 primary and browser runtimes disabled")
 
     for app in catalog["applications"]:
-        expected_maturity = "partial" if app["id"] == "jora" else "specified"
+        expected_maturity = "partial" if app["id"] in {"jora", "beelzebub-av"} else "specified"
         if app["maturity_status"] != expected_maturity:
             raise SystemExit(
                 f"{app['id']}: expected maturity status {expected_maturity}"
