@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(29);
 
 select extensions.has_table('public', 'ecosystem_rate_limit_buckets', 'rate-limit bucket table exists');
 select extensions.has_table('public', 'ecosystem_idempotency_keys', 'idempotency table exists');
