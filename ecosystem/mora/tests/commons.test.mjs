@@ -12,7 +12,7 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const js = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 const serviceWorker = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
-const registry = JSON.parse(await readFile(new URL("../apps.json", import.meta.url), "utf8"));
+const registry = JSON.parse(await readFile(new URL("../../../mora/apps.json", import.meta.url), "utf8"));
 
 test("Mora Commons keeps its 13 runnable base apps and adds sixteen specialist specifications", () => {
   assert.equal(MORA_COMMONS_APPS.length, 29);
@@ -91,4 +91,8 @@ test("Mora shell includes an accessible and offline-cached Commons entry point",
   assert.ok(html.includes('data-app="seamvault"'));
   assert.ok(js.includes("initializeSeamvaultPanel"));
   assert.ok(serviceWorker.includes("./seamvault.js"));
+  assert.ok(serviceWorker.includes("./system-policy.json"));
+  assert.ok(!serviceWorker.includes("./jora.js"));
+  assert.ok(js.includes('import("./jora.js").catch(() => null)'));
+  assert.ok(js.includes('import("./category-shell.js").catch(() => null)'));
 });

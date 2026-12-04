@@ -1,7 +1,16 @@
 import { initializeContinuityPanel, continuityPanelMarkup } from "./continuity-panel.js";
-import { initializeMoraCategories } from "./category-shell.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
-import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
+const categoryShellModule = await import("./category-shell.js").catch(() => null);
+const joraModule = await import("./jora.js").catch(() => null);
+const initializeMoraCategories =
+  typeof categoryShellModule?.initializeMoraCategories === "function"
+    ? categoryShellModule.initializeMoraCategories
+    : () => {};
+const JORA_COMPONENTS = joraModule?.COMPONENTS ?? Object.freeze({});
+const composeJoraRequest =
+  typeof joraModule?.composeJoraRequest === "function"
+    ? joraModule.composeJoraRequest
+    : () => { throw new Error("Jora composition module is not installed in this Mora build."); };
 import { advanceTick, createLedger, exportCapsule, fulfillLedgerPact, forgePact, importCapsule, ledgerScore, nextPactId, pactState, registerPact, sealLedgerPact, validateLedger } from "./seamvault.js";
 
 import {
@@ -849,7 +858,7 @@ function commonsPanelMarkup() {
     escapeMarkup(id) + '"' + (defaultComponents.has(id) ? " checked" : "") +
     '><span><strong>' + escapeMarkup(component.label) + '</strong><small>' +
     escapeMarkup(component.description) + '</small></span></label>'
-  ).join("");
+  ).join("") || '<p class="jora-copy">Модуль фабрики Jora не подключён в этой сборке. Остальные приложения Mora работают независимо.</p>';
 
   return '<p class="window-kicker">JORA · ЕДИНЫЙ МАГАЗИН И ФАБРИКА ПРИЛОЖЕНИЙ</p>' +
     '<h2 class="window-heading">Соберите приложение из возможностей</h2>' +
