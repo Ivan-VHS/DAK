@@ -1,55 +1,55 @@
 # Ivan-VHS Delivery and Operations Fabric v1
 
-**Authority:** Ivan-VHS/DAK  
-**Scope:** DAK, Reaper, Pytyliki, OPlague, VentuSample and Kaskad  
-**Status:** repository implementation and deployment templates; external provisioning remains pending.
+**Authority:** Ivan-VHS/DAK. **Scope:** DAK, Reaper, Pytyliki, OPlague, VentuSample and Kaskad.  
+**Status:** repository implementation and deployment templates; external cloud infrastructure is not provisioned.
 
-## 1. Architecture
+## Distribution topology
 
-Each repository retains its own build, tests, release provenance and domain ownership. DAK owns shared delivery contracts and the reusable publisher. Successful build artifacts are wrapped into a deterministic bundle, SHA-256 inventoried, pushed to an OCI repository and attested. When Vault and three S3-compatible replicas are configured, the same immutable bundle is copied to each location and read back before channel pointers move.
+Each repository retains its own source, tests, build and release evidence. DAK owns canonical delivery schemas, deterministic bundle creation, the reusable publisher and channel-control workflow.
 
-- OCI: `ghcr.io/ivan-vhs/<project>-delivery:<version>`.
-- S3 replicas: three independent HTTPS endpoints, versioned immutable objects.
-- Feeds: `feeds/<project>/<channel>/latest.json`, `previous.json`, immutable `<version>.json`.
-- Evidence: repository/ref/commit, workflow run, file inventory, bundle hash, OCI digest and signature reference.
-- Deltas: xdelta3 VCDIFF from the prior verified channel bundle, reconstructed and byte-compared before publication. Full bundles remain available.
-- Rollback: manual pointer change to a retained, verified version; no source downgrade.
+Successful CI artifacts become reproducible tar.gz bundles with normalized metadata, source provenance, a per-file inventory and SHA-256 checksums. OCI artifacts are published to `ghcr.io/ivan-vhs/<project>-delivery:<version>`. Stable artifacts are signed through Vault Transit; preview and research artifacts use keyless Sigstore and GitHub provenance attestations.
 
-## 2. Per-repository deployment power
+Three independent S3-compatible write endpoints receive immutable objects. Each has a public, read-only HTTPS download/CDN base mapped to its bucket. Update feeds contain only those public download bases, never private API endpoints, credentials or tokens. The publisher verifies immutable payloads by reading each copy back before writing the channel pointers.
 
-| Repository | Artifact | Channels | Runtime boundary |
+Cross-provider channel pointer changes are sequential, not a distributed transaction. If a run is interrupted mid-update, the operator can rerun the promotion/rollback action to reconcile the mirrors.
+
+## Per-repository capacity
+
+| Repository | Current delivery artifact | Channels | Client boundary |
 |---|---|---|---|
-| DAK | x86_64 OS image, checksums and boot evidence | nightly / beta / stable | A/B update policy and feed; native slot writer, boot confirmation and production rollback are incomplete |
-| Reaper | Windows Studio/toolchain bundle | nightly / beta / stable | Desktop package and feed; in-app updater and non-Windows installers remain unintegrated |
-| Pytyliki | native C11 workstation archive | nightly / beta / stable | Windows binary and CI evidence; updater and Linux package build remain pending |
-| OPlague | read-only device inspection bundle | nightly / beta / stable | Windows archive and feed; no driver deployment or device mutation |
-| VentuSample | Qt desktop bundle and release manifest | nightly / beta / stable | Native audio distribution; updater, Linux packages and sample-pack CDN client remain pending |
-| Kaskad | versioned mathematical research corpus | research | Immutable source/schema/vector snapshot; no auto-update client is appropriate |
+| DAK | x86_64 OS image, checksums and boot evidence | nightly / beta / stable | A/B policy exists; trusted native slot writer and boot confirmation remain incomplete |
+| Reaper | Windows Studio/toolchain archive | nightly / beta / stable | desktop updater client not integrated |
+| Pytyliki | native C11 workstation archive | nightly / beta / stable | updater and Linux package build not integrated |
+| OPlague | read-only device-inspection archive | nightly / beta / stable | updater not integrated; no driver installation or device mutation |
+| VentuSample | offline audio desktop archive and release manifest | nightly / beta / stable | in-app updater and sample-pack CDN client not integrated |
+| Kaskad | immutable mathematical research corpus | research | explicit snapshot selection; no app updater |
 
-Future formats in the canonical manifest (DEB, RPM, AppImage, MSIX, Android, DPAK) are targets, not claims that those installers already exist. Existing DAK package-manager and A/B updater modules remain policy contracts until trusted native providers are implemented.
+DEB, RPM, AppImage, MSIX, Android APK/AAB, DPAK and VSIX are future package targets in the project profiles, not claims that those build outputs already exist. The feed server and delta generator do not imply that native application installers are integrated.
 
-## 3. Channels and recovery
+## Channels, deltas and recovery
 
-`nightly` follows successful main-branch builds. `beta` follows prerelease tags. `stable` requires a reviewed semantic tag, production Environment, Vault Transit signing and all three verified mirrors. `research` is reserved for Kaskad corpus snapshots.
+- `nightly`: successful main-branch builds.
+- `beta`: alpha, beta and release-candidate tags.
+- `stable`: reviewed version tags, protected GitHub Environment, Vault Transit signing and three verified replicas.
+- `research`: immutable Kaskad research snapshots.
 
-Immutable objects are stored by project/version. Feed pointers advance only after payload verification on all configured replicas. `previous.json` retains the prior pointer. The delta descriptor includes base/target versions and a SHA-256 digest; consumers must verify it before applying. Every client must fall back to the full bundle if the base version does not match or a delta cannot be validated.
+The feed keeps an immutable document per version plus `latest.json` and `previous.json`. xdelta3 VCDIFF patches are generated against the previous verified full bundle and reconstructed for byte-for-byte validation. Clients must check the base version and patch checksum; the complete bundle remains the fallback.
 
-`.github/workflows/delivery-channel-control.yml` is the operator-only promote/rollback entry point. It confirms that the target full bundle exists and matches its digest on all three replicas before changing the pointer.
+The operator workflow can promote or roll back a channel to an exact retained version after validating the full target bundle on all configured mirrors.
 
-## 4. Vault and signatures
+## Vault and operations
 
-GitHub Actions exchanges a short-lived OIDC JWT for a five-minute Vault token. Claims bind repository, ref and the DAK reusable workflow. Each project policy can read only its own S3 credential record and access its own non-exportable Transit signing key. Stable signatures use Vault Transit; nightly, beta and research artifacts use keyless Sigstore signing. No static Vault token, S3 password, private key or certificate is stored in GitHub or shipped to clients.
+GitHub Actions authenticates to Vault using short-lived OIDC credentials. Per-project roles are scoped to a repository and reusable workflow; Transit keys are non-exportable. No long-lived Vault token, storage credential or signing private key is committed or shipped in app binaries.
 
-Provider-side S3 credentials must be limited to the relevant project's artifact/feed prefixes. Vault templates require administrator review and a real test login before release activation.
+The optional loopback-only operations stack includes OpenTelemetry Collector, Prometheus, Loki and Grafana with privacy filters and local retention. Kubernetes includes a two-replica Collector deployment, PDB and CPU HPA, but expects a separately operated durable Loki backend and authenticated ingress. Traces are currently exported to the Collector debug sink only. Telemetry is disabled by default and crash reports require explicit user submission.
 
-## 5. Delivery operations
+## External activation checklist
 
-The optional local stack combines OpenTelemetry Collector, Prometheus, Loki and Grafana. The Kubernetes Collector template uses two replicas, resource limits, hardened pod settings, PDB and CPU HPA; it expects an independently operated Loki endpoint. Compose is loopback-only and single-node, suitable for local validation rather than high availability.
+1. Provision three independent S3-compatible locations with private HTTPS write endpoints, scoped project credentials and public read-only CDN/download bases.
+2. Enable Vault JWT, KV v2 and Transit; create repository-bound roles, non-exportable keys and scoped storage credentials.
+3. Configure `VAULT_ADDR`, `VAULT_JWT_ROLE`, `DAK_VAULT_TRANSIT_KEY`, three endpoint/bucket pairs and three public download bases in each participating repository.
+4. Protect `release-production` with required reviewers and tag restrictions.
+5. Run mirror restore drills and verify rollback on a preview channel.
+6. Deploy production Loki storage, TLS/mTLS, authenticated OTLP ingress, backups and alerts.
 
-Metrics/logs use OTLP. Traces are accepted but currently sent only to the Collector debug exporter; a persistent trace backend remains a deployment decision. Crash reports require explicit user submission. The Collector strips common identifying attributes as defense in depth. Feature flags are versioned signed JSON snapshots; defaults disable remote telemetry, crash uploads, automatic installation and experimental DAK A/B writing. Client SDKs and a management UI remain future work.
-
-## 6. Required external setup
-
-Before stable publication, provision three distinct HTTPS S3-compatible buckets; Vault JWT, KV v2 and Transit; six repository-scoped delivery roles plus a DAK operator role; six non-exportable Transit keys; scoped project credentials; GitHub repository variables; and a `release-production` Environment with required reviewers. Perform independent replica read/restore drills and define retention.
-
-No bucket, cloud account, cluster, DNS record, Vault role, secret, key or certificate is provisioned by this repository commit. Stable publishing fails closed until the external prerequisites are configured.
+No cloud account, bucket, Vault role, secret, signing key, certificate, DNS record or cluster is created by these commits. Stable publishing fails closed until external prerequisites are configured and verified.
