@@ -457,16 +457,17 @@ void NativeApps::showApplicationForge(QWidget *parent)
         auto *row = new QWidget(dialog);
         auto *rowLayout = new QHBoxLayout(row);
         rowLayout->setContentsMargins(0, 0, 0, 0);
-        *field = new QLineEdit(row);
-        (*field)->setPlaceholderText(placeholder);
+        auto *lineEdit = new QLineEdit(row);
+        lineEdit->setPlaceholderText(placeholder);
+        *field = lineEdit;
         auto *browse = new QPushButton(QStringLiteral("Browse…"), row);
-        rowLayout->addWidget(*field, 1);
+        rowLayout->addWidget(lineEdit, 1);
         rowLayout->addWidget(browse);
-        QObject::connect(browse, &QPushButton::clicked, row, [dialog, field, directory] {
+        QObject::connect(browse, &QPushButton::clicked, row, [dialog, lineEdit, directory] {
             const QString selected = directory
                 ? QFileDialog::getExistingDirectory(dialog, QStringLiteral("Select directory"))
                 : QFileDialog::getOpenFileName(dialog, QStringLiteral("Select JSON request"), {}, QStringLiteral("JSON files (*.json)"));
-            if (!selected.isEmpty()) (*field)->setText(selected);
+            if (!selected.isEmpty()) lineEdit->setText(selected);
         });
         return row;
     };
