@@ -570,7 +570,7 @@ function commonsPanelMarkup() {
         '<p class="jora-copy">Jora строит несколько графов с разными способами соединения модулей. Жёсткие зависимости остаются ацикличными; обратные события допускаются только через асинхронную шину.</p>' +
       '</fieldset>' +
       '<div class="jora-actions"><button class="action-button" type="button" data-action="jora-compose">Сформировать формулу</button><button class="subtle-button" type="button" data-action="jora-export" disabled>Экспортировать JSON</button></div>' +
-      '<div class="jora-preview" data-jora-preview aria-live="polite">Выберите модули и сформируйте комбинацию. Jora предложит имя и покажет итоговую формулу.</div>' +
+      '<div class="jora-preview" data-jora-preview role="status" aria-live="polite" aria-atomic="true">Выберите модули и сформируйте комбинацию. Jora предложит имя и покажет итоговую формулу.</div>' +
       '<p class="jora-footnote">Экспорт создаёт запрос для локальной сборки. Браузерная Mora не запускает процессы на компьютере и не устанавливает приложения самостоятельно.</p>' +
       '<p class="jora-command">duckos jora build ./jora-request.json ./Jora</p>' +
     '</section>' +
