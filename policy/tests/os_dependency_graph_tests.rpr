@@ -40,6 +40,12 @@ make nodes := [
 ]
 assert(dependency_graph["package_graph_valid"](nodes, repository_ids), "complete package graph is valid and acyclic")
 assert(dependency_graph["graph_acyclic"](nodes), "package dependencies admit topological ordering")
+make graph_plan := dependency_graph["build_os_dependency_graph"](repositories, nodes)
+assert(graph_plan[0] == "dependency-plan-only", "valid repository and package declarations produce a plan-only graph")
+assert(size(graph_plan[1]) == size(nodes), "topological plan contains every package")
+assert(dependency_graph["contains_value"](graph_plan[1], "crypto.blake3"), "topological plan includes the WAL integrity primitive")
+assert(dependency_graph["contains_value"](graph_plan[1], "kernel.cryo"), "topological plan includes the kernel node")
+assert(dependency_graph["build_os_dependency_graph"](repositories, [["bad", "unknown-repo", "any", "foundation", []]])[0] == "deny-invalid-package-graph", "unknown repository blocks graph construction")
 assert(not dependency_graph["package_graph_valid"]([
     ["kernel.cryo", "repo.core.os", "any", "foundation", ["missing.hardware"]]
 ], repository_ids), "unknown dependency is rejected")
