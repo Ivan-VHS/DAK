@@ -59,6 +59,13 @@ The Android workbench enforces a 4096-byte input limit even though the underlyin
 This is a bounded pure-expression slice. It is not a general `.rpr` runtime, does not perform file/network/process effects and does not imply that the Reaper native compiler is feature-equivalent to the reference runtime.
 
 
+### OPlague read-only evidence summary
+
+The native C11 repository adapter accepts a typed summary derived from OPlague's oplage.device-snapshot.v1 schema. It bounds the device/package counts, checks that device status categories reconcile with the total, rejects impossible class/identity and valid-package counts, and publishes the source digest, inspected-byte total and item count into the GlobalState evidence slot.
+
+This adapter is deliberately not a JSON parser, content-URI reader or signature verifier. A platform importer must validate the OPlague schema, require source.mode = read_only, validate/recompute the source digest according to the producer contract, and only then call the typed ABI. The digest is provenance/integrity metadata, not proof of publisher identity or package safety. The adapter never installs, loads, extracts or executes driver content.
+
+
 ## 3. Snapshot ownership and zero-copy boundary
 
 `dak_global_state_acquire` pins one immutable native snapshot. JNI exposes that exact snapshot through `NewDirectByteBuffer`. Kotlin reads it as a read-only, native-endian view and releases the pin in a `finally` block.
@@ -118,10 +125,10 @@ The following are not claimed as connected production services by this vertical 
 - general Reaper UI-Gen, full native `.rpr` compiler parity or arbitrary source execution;
 - live CPU load and sensor temperature sampling;
 - VentuSample real-time callback, DAW/VST/AU host, Metal/Vulkan renderer or GPU DSP;
-- OPlague Android content-URI inspection/provider;
+- Android OPlague content-URI import, bounded JSON/schema validation and source-digest verification; the typed native summary adapter exists, but the platform importer remains unconnected;
 - native package store, signed package installation, update/rollback service;
 - mobile network stack, TCP/IP, Bluetooth/Wi-Fi Direct handoff, NAT;
 - physical driver loading, physical DMA or physical memory-bus controller;
 - RISC-V Android target or complete AArch64/RISC-V DAK kernel boot support.
 
-Adapter contracts are not implementation evidence. New providers must use the public APIs of their owning repositories, preserve provenance and validity status, and add boundary tests before their status changes from unknown/not-connected.
+The OPlague typed summary adapter is implemented with native boundary tests; it does not complete the Android file-import path. Adapter contracts are not implementation evidence. New providers must use the public APIs of their owning repositories, preserve provenance and validity status, and add boundary tests before their status changes from unknown/not-connected.
