@@ -68,6 +68,12 @@ typedef enum dakos_boot_info_status {
     DAK_BOOT_INFO_FRAMEBUFFER_NOT_MMIO = -10
 } dakos_boot_info_status;
 
+/* Legacy spelling aliases retained for existing kernel and boot consumers. */
+typedef dakos_memory_type duckos_memory_type;
+typedef dakos_memory_region duckos_memory_region;
+typedef dakos_boot_info_v1 duckos_boot_info_v1;
+typedef dakos_boot_info_status duckos_boot_info_status;
+
 /*
  * Validate a bootloader handoff before the kernel consumes its addresses.
  * The caller must already have mapped the boot-info record and memory-map
