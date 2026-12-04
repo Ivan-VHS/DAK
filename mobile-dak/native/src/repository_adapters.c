@@ -155,3 +155,50 @@ dak_continuum_result dak_continuum_evaluate_reaper_i64(
     }
     return DAK_CONTINUUM_INVALID_ARGUMENT;
 }
+
+
+/*
+ * OPlague device-snapshot v1 limits are kept at the import boundary. The
+ * source schema caps devices at 10,000 and packages at 256. Counts are
+ * cross-checked before the compact evidence slot is changed.
+ */
+dak_continuum_result dak_continuum_publish_oplage_snapshot(
+    dak_global_state_store *store,
+    const dak_oplage_snapshot_summary_v1 *summary)
+{
+    dak_evidence_snapshot_v1 evidence;
+    const uint64_t classified_devices =
+        (uint64_t)summary->ok_devices +
+        (uint64_t)summary->problem_devices +
+        (uint64_t)summary->other_status_devices;
+
+    if (store == NULL || summary == NULL ||
+        summary->struct_size != sizeof(*summary) ||
+        summary->schema_version != 1u ||
+        summary->read_only_source != 1u) {
+        return DAK_CONTINUUM_INVALID_ARGUMENT;
+    }
+
+    if (summary->total_devices > 10000u ||
+        summary->audited_packages > 256u ||
+        summary->valid_packages > summary->audited_packages ||
+        summary->devices_with_class > summary->total_devices ||
+        summary->devices_with_identity > summary->total_devices) {
+        return DAK_CONTINUUM_OUT_OF_RANGE;
+    }
+
+    if (classified_devices != (uint64_t)summary->total_devices) {
+        return DAK_CONTINUUM_INVALID_ARGUMENT;
+    }
+
+    memset(&evidence, 0, sizeof(evidence));
+    evidence.struct_size = (uint32_t)sizeof(evidence);
+    evidence.status = (uint32_t)DAK_PROVIDER_AVAILABLE;
+    evidence.valid_fields = DAK_EVIDENCE_FIELD_COUNTS | DAK_EVIDENCE_FIELD_DIGEST;
+    evidence.item_count = summary->total_devices + summary->audited_packages;
+    evidence.source_timestamp_ns = summary->source_timestamp_ns;
+    evidence.inspected_bytes = summary->inspected_bytes;
+    memcpy(evidence.digest, summary->snapshot_sha256, sizeof(evidence.digest));
+
+    return dak_global_state_publish_evidence(store, &evidence);
+}
