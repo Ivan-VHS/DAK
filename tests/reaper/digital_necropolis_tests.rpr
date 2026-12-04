@@ -41,11 +41,11 @@ assert(not capsules["capsule_valid"]([
     "Ivan-VHS/DAK", source_revision, "objects/a", "application/octet-stream",
     4096, payload_digest, "staged", "hot", 24000, false, "user-1", []
 ]), "generation zero is rejected")
-assert(not capsules["capsule_valid"]([
+assert(capsules["capsule_valid"]([
     "dak.digital-necropolis.capsule.v1", archive_id, 1, "machine-snapshot",
     "Ivan-VHS/DAK", source_revision, "../outside", "application/octet-stream",
     4096, payload_digest, "staged", "hot", 24000, false, "user-1", []
-]) == false, "locator is treated as opaque provider reference at the contract boundary")
+]), "provider locator remains opaque; VFS applies canonical path policy")
 
 make stage := capsules["stage_decision"]([], capsule, grants, "user-1")
 assert(stage[0] == "PLAN_ONLY" and stage[1] == "archive.stage", "stage is an authorized plan")
@@ -124,7 +124,8 @@ assert(not workers["worker_request_valid"]([
     "dak.digital-necropolis.worker-request.v1", "worker-root",
     "catalog-index", ["root"], 7, 100, "user-1"
 ], ["root"], 1000), "root worker profile is rejected")
-make worker_plan := workers["worker_create_plan"](worker_request, ["archive.read", "archive.index"], 1000, journal_grants, "user-1")
+make worker_grants := [["user-1", "archive:workers", "archive.worker.manage"]]
+make worker_plan := workers["worker_create_plan"](worker_request, ["archive.read", "archive.index"], 1000, worker_grants, "user-1")
 assert(worker_plan[0] == "PLAN_ONLY", "worker creation requires and emits a bounded plan")
 make active_worker := [
     worker_plan[2][0], worker_plan[2][1], worker_plan[2][2], worker_plan[2][3],
