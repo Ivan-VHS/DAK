@@ -130,6 +130,9 @@ def create_server(
                 if len(parts) == 4 and parts[:3] == ["v1", "lco", "sasv"]:
                     self._send(200, lco_service.get_sasv_result(parts[3]))
                     return
+                if len(parts) == 3 and parts[:2] == ["v1", "personas"]:
+                    self._send(200, service.get_persona_manifest(parts[2]))
+                    return
                 self._send(404, {"error": "not_found"})
             except LifeContinuityError as error:
                 self._send(400, {"error": "lco_error", "detail": str(error)})
@@ -152,6 +155,27 @@ def create_server(
                         raise ValueError("estate request requires exactly estate_id and directive")
                     service.create_estate(body["estate_id"], body["directive"])
                     self._send(201, {"created": True, "estate_id": body["estate_id"]})
+                    return
+
+                if len(parts) == 4 and parts[:2] == ["v1", "estates"] and parts[3] == "personas":
+                    allowed = {"persona_id", "model_source_ref", "capabilities"}
+                    if set(body) - allowed or not {"persona_id", "model_source_ref"}.issubset(body):
+                        raise ValueError("persona request has missing or unknown fields")
+                    capabilities = body.get("capabilities", ["archive.read_metadata", "response.draft"])
+                    if not isinstance(capabilities, list) or len(capabilities) > 8:
+                        raise ValueError("capabilities must be a bounded list")
+                    manifest = service.create_persona_manifest(
+                        parts[2], body["persona_id"], model_source_ref=body["model_source_ref"],
+                        capabilities=tuple(capabilities),
+                    )
+                    self._send(201, manifest)
+                    return
+
+                if len(parts) == 4 and parts[:2] == ["v1", "personas"] and parts[3] == "revoke":
+                    if body:
+                        raise ValueError("persona revocation does not accept a request body")
+                    service.revoke_persona(parts[2])
+                    self._send(200, {"persona_id": parts[2], "revoked": True})
                     return
 
                 parts = [part for part in path.split("/") if part]
