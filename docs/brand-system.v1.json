@@ -1,0 +1,179 @@
+{
+  "schema": "ivhs.brand-system.v1",
+  "version": "1.0.0",
+  "project": "Duck",
+  "repository": "Ivan-VHS/DAK",
+  "identity": {
+    "publicName": "Duck",
+    "repositoryName": "DAK",
+    "descriptor": "Experimental operating-system foundation",
+    "tagline": "Build the foundation before the spectacle.",
+    "essence": "A layered operating-system project whose kernel, policy, host desktop and evidence stay distinct.",
+    "personality": [
+      "grounded",
+      "layered",
+      "inventive",
+      "approachable",
+      "verifiable"
+    ],
+    "audiences": [
+      "OS and kernel developers",
+      "systems-language and runtime developers",
+      "desktop and platform designers"
+    ],
+    "symbolConcept": "A boot arch built from three restrained system layers, finished with a small forward-facing golden notch. It is a subtle Duck signature, not a cartoon mascot; layers signal boot, kernel and host separation.",
+    "lockup": {
+      "primary": "layered boot mark + Duck wordmark + Experimental OS descriptor",
+      "repositoryRule": "Use DAK only for repository, code, CI and administration references",
+      "minimumSymbolPx": 24,
+      "minimumLockupWidthPx": 170,
+      "clearSpace": "one system-layer thickness"
+    }
+  },
+  "palette": {
+    "dark": {
+      "canvas": "#10171D",
+      "surface": "#19232B",
+      "elevated": "#22313B",
+      "text": "#F2F0E8",
+      "secondary": "#D3D7D2",
+      "muted": "#B0B9BC",
+      "border": "#3B4C55",
+      "brand": "#D9B65B",
+      "onBrand": "#202018",
+      "brandSubtle": "#3A311D",
+      "accent": "#65A28E",
+      "success": "#79C49A",
+      "warning": "#E2B65B",
+      "danger": "#E07C73",
+      "info": "#7DA9CE",
+      "focus": "#E9CC7C"
+    },
+    "light": {
+      "canvas": "#F4F1E8",
+      "surface": "#FFFEFA",
+      "elevated": "#FFFFFF",
+      "text": "#202A30",
+      "secondary": "#435058",
+      "muted": "#69777D",
+      "border": "#D8D2C2",
+      "brand": "#805F17",
+      "onBrand": "#FFFFFF",
+      "brandSubtle": "#F1E8CF",
+      "accent": "#276A59",
+      "success": "#28684A",
+      "warning": "#85540C",
+      "danger": "#A23F37",
+      "info": "#2D6891",
+      "focus": "#805F17"
+    }
+  },
+  "typography": {
+    "ui": [
+      "Segoe UI",
+      "Inter",
+      "Arial",
+      "sans-serif"
+    ],
+    "display": [
+      "Aptos Display",
+      "Inter",
+      "Segoe UI",
+      "sans-serif"
+    ],
+    "code": [
+      "Cascadia Code",
+      "Consolas",
+      "monospace"
+    ],
+    "scalePx": {
+      "caption": 12,
+      "small": 14,
+      "body": 16,
+      "lead": 18,
+      "h3": 20,
+      "h2": 26,
+      "h1": 36,
+      "display": 48
+    }
+  },
+  "geometry": {
+    "spacingBasePx": 4,
+    "spacingScalePx": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64
+    ],
+    "radiusPx": {
+      "control": 8,
+      "card": 12,
+      "panel": 16,
+      "window": 20
+    },
+    "minimumTargetPx": 44,
+    "focusRingPx": 2
+  },
+  "accessibility": {
+    "normalTextContrast": 4.5,
+    "largeTextContrast": 3,
+    "focusContrast": 3,
+    "colorAloneNeverEncodesStatus": true,
+    "keyboardRequired": true,
+    "dpiAndTextScaling": true,
+    "reducedMotion": "disable-nonessential"
+  },
+  "motion": {
+    "feedbackMs": [
+      80,
+      140
+    ],
+    "panelMs": [
+      160,
+      240
+    ],
+    "contextMs": [
+      260,
+      360
+    ],
+    "animateLayoutDimensions": false,
+    "perpetualMotion": false
+  },
+  "voice": {
+    "traits": [
+      "grounded",
+      "layered",
+      "inventive",
+      "verifiable"
+    ],
+    "principles": [
+      "name the exact layer that owns a capability",
+      "distinguish kernel, host-native desktop and browser preview",
+      "publish boot/test evidence with platform scope",
+      "describe policy contracts separately from native enforcement"
+    ],
+    "avoid": [
+      "daily-driver OS claims",
+      "implying the host shell is the kernel compositor",
+      "using architecture diagrams that collapse trust boundaries"
+    ]
+  },
+  "imagery": {
+    "style": "layered boot paths, clean system topology, quiet imperial gold, host/kernel boundary diagrams and native application captures",
+    "avoid": [
+      "sci-fi control-room clichés",
+      "fake boot screenshots",
+      "mascot cartoons that reduce engineering credibility"
+    ]
+  },
+  "claimGuardrails": [
+    "Duck is an experimental OS foundation, not a complete daily-driver operating system.",
+    "Stage 1 boot evidence is limited to the documented x86_64/firmware paths.",
+    "Reaper policy contracts and host desktop capabilities are distinct from kernel-enforced mechanisms.",
+    "The browser demo is a reference preview, not the native compositor."
+  ]
+}
