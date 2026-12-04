@@ -4,6 +4,7 @@
 #include <QElapsedTimer>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 
 class QEvent;
