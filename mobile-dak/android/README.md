@@ -1,4 +1,16 @@
 # DAK ANTHEM Android shell
-Native Android companion scaffold (API 26+, target SDK 35), not an Android distribution or kernel port.
-Build with compatible JDK, Android SDK 35 and Gradle 8.9+: gradle -p mobile-dak/android :app:assembleDebug
-Not reproducible yet: no checked-in wrapper, dependency lock/checksum, CI build or emulator smoke test. No network/device permissions are declared. Native adapters default unavailable.
+
+Native Android companion scaffold (API 26+, target SDK 35), not an Android distribution or kernel port. The desktop counterpart is the native Qt 6 Mora shell.
+
+The app uses Jetpack Compose and JNI to call the shared C11 GlobalState implementation in `../native/`. Current connected native providers are limited to Pytyliki CPU topology/memory, bounded Kaskad K3 signed-int64 evaluation and the pure Reaper signed-int64 expression FFI.
+
+OPlague package evidence and VentuSample PCM/audio rendering are not yet connected. CPU utilization, sensor temperature, network services and kernel IPC remain unavailable/unknown.
+
+Build with JDK 17, Android SDK 35, NDK 27.2.12479018, CMake 3.22.1 and Gradle 8.9:
+
+```sh
+gradle -p mobile-dak/android :app:testDebugUnitTest
+gradle -p mobile-dak/android :app:assembleDebug
+```
+
+A checked-in Gradle wrapper and dependency verification/lockfiles are still required for fully reproducible local builds. The CI workflow assembles a debug APK; it does not create a production-signed release. No network, location, microphone or device-admin permission is requested by the current shell.
