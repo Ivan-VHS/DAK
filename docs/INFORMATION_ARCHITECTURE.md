@@ -25,6 +25,8 @@ This map is the canonical navigation graph for Dak. It describes the documentati
 
 ## Complete documentation catalog
 
+- [REAPER OS SOURCE OWNERSHIP AUDIT V1](REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md)
+
 Every Markdown page currently under `docs/` is listed below. Nested directories retain their path so the links resolve without guessing. This catalog is navigation, not proof of implementation.
 
 ### A
