@@ -160,3 +160,88 @@ export craft optical_surface_decision(surface) {
     when surface[2] == true { yield "render-opaque-reduced-effect" }
     yield "allow-bounded-optical-material"
 }
+
+
+export craft liquid_app_surface_decision(app_id, task_action_count, context_match, local_only, confirmed) {
+    when kind(app_id) != "text" or kind(task_action_count) != "number" or kind(context_match) != "boolean" or kind(local_only) != "boolean" or kind(confirmed) != "boolean" { yield "deny-invalid-surface-request" }
+    when app_id == "" or task_action_count < 1 or task_action_count > 8 { yield "deny-invalid-task-surface" }
+    when context_match != true { yield "deny-context-mismatch" }
+    when local_only != true { yield "deny-nonlocal-surface" }
+    when confirmed != true { yield "require-explicit-action-selection" }
+    yield "show-task-scoped-application-surface"
+}
+
+export craft semantic_binding_valid(binding) {
+    when kind(binding) != "list" or size(binding) != 5 { yield false }
+    when kind(binding[0]) != "text" or kind(binding[1]) != "text" or kind(binding[2]) != "text" or kind(binding[3]) != "boolean" or kind(binding[4]) != "boolean" { yield false }
+    when binding[0] == "" or binding[1] == "" or binding[2] == "" { yield false }
+    yield binding[3] == true and binding[4] == true
+}
+
+export craft anticipatory_clipboard_decision(item, same_user, destination_local, explicit_paste) {
+    when kind(item) != "list" or size(item) != 5 { yield "deny-invalid-clipboard-item" }
+    when kind(item[0]) != "text" or kind(item[1]) != "boolean" or kind(item[2]) != "boolean" or kind(item[3]) != "number" or kind(item[4]) != "boolean" { yield "deny-invalid-clipboard-item" }
+    when item[0] == "" or item[3] < 0 { yield "deny-invalid-clipboard-item" }
+    when item[1] == true or item[4] == false { yield "deny-sensitive-clipboard-item" }
+    when same_user != true { yield "deny-user-mismatch" }
+    when destination_local != true { yield "deny-external-destination" }
+    when explicit_paste != true { yield "suggestion-only-no-autopaste" }
+    yield "allow-explicit-local-paste"
+}
+
+export craft cross_device_handoff_decision(handoff, same_owner, encrypted, confirmed) {
+    when kind(handoff) != "list" or size(handoff) != 5 { yield "deny-invalid-handoff" }
+    when kind(handoff[0]) != "text" or kind(handoff[1]) != "text" or kind(handoff[2]) != "boolean" or kind(handoff[3]) != "boolean" or kind(handoff[4]) != "boolean" { yield "deny-invalid-handoff" }
+    when handoff[0] == "" or handoff[1] == "" or handoff[2] != true or handoff[3] != false or handoff[4] != false { yield "deny-unsafe-handoff-payload" }
+    when same_owner != true { yield "deny-owner-mismatch" }
+    when encrypted != true { yield "deny-unencrypted-channel" }
+    when confirmed != true { yield "deny-user-approval" }
+    yield "dispatch-minimal-state-handoff"
+}
+
+export craft quiet_mode_decision(focus_active, user_opted_in, secondary_notification, critical_notification) {
+    when kind(focus_active) != "boolean" or kind(user_opted_in) != "boolean" or kind(secondary_notification) != "boolean" or kind(critical_notification) != "boolean" { yield "deny-invalid-focus-state" }
+    when critical_notification == true { yield "deliver-critical-notification" }
+    when focus_active == true and user_opted_in == true and secondary_notification == true { yield "defer-secondary-notification" }
+    yield "deliver-notification"
+}
+
+export craft ambient_light_profile_valid(profile) {
+    when kind(profile) != "list" or size(profile) != 5 { yield false }
+    when kind(profile[0]) != "number" or kind(profile[1]) != "number" or kind(profile[2]) != "number" or kind(profile[3]) != "number" or kind(profile[4]) != "boolean" { yield false }
+    when profile[0] < 0 or profile[0] > 200000 or profile[1] < 1800 or profile[1] > 10000 { yield false }
+    when profile[2] < 4.5 or profile[2] > 21 or profile[3] < 20 or profile[3] > 100 { yield false }
+    yield profile[4] == true
+}
+
+export craft agent_ghost_state_valid(agent) {
+    when kind(agent) != "list" or size(agent) != 7 { yield false }
+    when kind(agent[0]) != "text" or kind(agent[1]) != "text" or kind(agent[2]) != "number" or kind(agent[3]) != "number" or kind(agent[4]) != "boolean" or kind(agent[5]) != "boolean" or kind(agent[6]) != "boolean" { yield false }
+    when agent[0] == "" or agent[2] < 1 or agent[2] > 8 or agent[3] < 0 or agent[3] > agent[2] { yield false }
+    when agent[1] != "preview" and agent[1] != "running" and agent[1] != "paused" and agent[1] != "completed" and agent[1] != "failed" and agent[1] != "cancelled" { yield false }
+    yield agent[4] == true and agent[5] == true and agent[6] == true
+}
+
+export craft live_data_flow_aura_decision(adapter_available, source_verified, sample_current, declaration_count) {
+    when kind(adapter_available) != "boolean" or kind(source_verified) != "boolean" or kind(sample_current) != "boolean" or kind(declaration_count) != "number" { yield "unknown-unverifiable-flow" }
+    when adapter_available != true { yield "show-declared-flows-only" }
+    when source_verified != true or sample_current != true or declaration_count < 0 or declaration_count > 128 { yield "unknown-unverifiable-flow" }
+    yield "show-verified-live-flow"
+}
+
+export craft perceptual_profile_valid(profile) {
+    when kind(profile) != "list" or size(profile) != 5 { yield false }
+    when kind(profile[0]) != "number" or kind(profile[1]) != "number" or kind(profile[2]) != "number" or kind(profile[3]) != "boolean" or kind(profile[4]) != "boolean" { yield false }
+    when profile[0] < 75 or profile[0] > 200 or profile[1] < 0 or profile[1] > 100 or profile[2] < 0 or profile[2] > 100 { yield false }
+    when profile[3] == true and profile[2] > 30 { yield false }
+    yield true
+}
+
+export craft temporal_depth_decision(snapshot_valid, same_owner, confirmed, depth) {
+    when kind(snapshot_valid) != "boolean" or kind(same_owner) != "boolean" or kind(confirmed) != "boolean" or kind(depth) != "number" { yield "deny-invalid-timeline-request" }
+    when snapshot_valid != true { yield "deny-missing-snapshot" }
+    when same_owner != true { yield "deny-owner-mismatch" }
+    when depth < 0 or depth > 128 { yield "deny-depth-budget" }
+    when confirmed != true { yield "preview-time-layer-only" }
+    yield "restore-confirmed-time-layer"
+}
