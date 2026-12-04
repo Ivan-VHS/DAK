@@ -7,12 +7,6 @@ import {
   MORA_COMMONS_POLICY,
   filterCommonsApps
 } from "../commons-catalog.js";
-import {
-  BASE_APP_DEFINITIONS,
-  BASE_APP_IDS,
-  calculateExpression,
-  renderBaseAppPanel
-} from "../base-apps.js";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const js = await readFile(new URL("../app.js", import.meta.url), "utf8");
@@ -53,29 +47,14 @@ test("all catalogue entries belong to a task category and have useful specificat
   }
 });
 
-test("all thirteen base products have a runnable Mora panel and registry definition", () => {
-  assert.equal(BASE_APP_IDS.length, 13);
-  assert.equal(new Set(BASE_APP_IDS).size, 13);
+test("the original 13 local-first entries remain catalogue specifications", () => {
   const baseProducts = MORA_COMMONS_APPS.filter((app) => app.runtime === "local_browser");
   assert.equal(baseProducts.length, 13);
-  assert.deepEqual(baseProducts.map((app) => app.id), BASE_APP_IDS);
-  assert.deepEqual(
-    baseProducts.map((app) => app.category),
-    MORA_COMMONS_CATEGORIES.map((category) => category.id)
-  );
+  assert.deepEqual(baseProducts.map((app) => app.category), MORA_COMMONS_CATEGORIES.map((category) => category.id));
   for (const app of baseProducts) {
-    assert.ok(BASE_APP_DEFINITIONS[app.id], app.id + " needs a launcher definition");
-    assert.ok(renderBaseAppPanel(app.id), app.id + " needs a working panel");
+    assert.ok(app.description.length > 20, app.id + " needs a useful specification");
+    assert.ok(app.capabilities.length >= 3, app.id + " needs a capability list");
   }
-});
-
-test("Calcora parses arithmetic safely and rejects invalid or non-finite expressions", () => {
-  assert.equal(calculateExpression("(12 + 8) * 3"), 60);
-  assert.equal(calculateExpression("10 / 2 + 3"), 8);
-  assert.equal(calculateExpression("7 % 4"), 3);
-  assert.throws(() => calculateExpression("5 / 0"), /Деление на ноль/);
-  assert.throws(() => calculateExpression("window.alert(1)"), /Недопустимый символ/);
-  assert.throws(() => calculateExpression("(3 + 2"), /Не закрыта скобка/);
 });
 
 test("search and category filters return the expected catalogue entries", () => {
@@ -104,15 +83,12 @@ test("Mora shell includes an accessible and offline-cached Commons entry point",
   assert.ok(js.includes("data-commons-filters"));
   assert.ok(js.includes("data-commons-favorite"));
   assert.ok(js.includes("data-commons-launch"));
-  assert.ok(js.includes("initializeBaseAppPanel(appWindow)"));
   assert.ok(css.includes(".commons-grid"));
   assert.ok(css.includes("@media (max-width:760px)"));
   assert.ok(serviceWorker.includes("./commons-catalog.js"));
-  assert.ok(serviceWorker.includes("./base-apps.js"));
   assert.ok(registry.built_in_apps.some((app) => app.id === "mora-commons"));
   assert.ok(registry.built_in_apps.some((app) => app.id === "seamvault"));
   assert.ok(html.includes('data-app="seamvault"'));
   assert.ok(js.includes("initializeSeamvaultPanel"));
   assert.ok(serviceWorker.includes("./seamvault.js"));
-  for (const id of BASE_APP_IDS) assert.ok(registry.built_in_apps.some((app) => app.id === id), id + " must be in the Mora registry");
 });
