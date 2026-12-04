@@ -119,6 +119,7 @@ compile_kernel_c() {
 # The boot image has one explicit freestanding source graph. Keep this list
 # aligned with the CMake-owned kernel target and never substitute host libraries.
 compile_kernel_c kernel/boot/entry.c dakos-entry.o
+compile_kernel_c kernel/src/string.c kernel-string.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c foundation/boot_info.c boot-info.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
@@ -140,6 +141,7 @@ gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
     "$WORK_DIR/objects/dakos-entry.o" \
+    "$WORK_DIR/objects/kernel-string.o" \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
