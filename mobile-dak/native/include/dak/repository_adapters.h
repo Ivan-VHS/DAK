@@ -10,6 +10,38 @@ extern "C" {
 #endif
 
 /*
+ * Typed summary imported from an OPlague oplage.device-snapshot.v1 record.
+ * The platform importer must validate the schema, read_only source mode and
+ * source digest before calling this adapter. The digest is provenance data,
+ * not a publisher signature or a trust decision.
+ */
+typedef struct dak_oplage_snapshot_summary_v1 {
+    uint32_t struct_size;
+    uint32_t schema_version;
+    uint32_t read_only_source;
+    uint32_t total_devices;
+    uint32_t ok_devices;
+    uint32_t problem_devices;
+    uint32_t other_status_devices;
+    uint32_t devices_with_class;
+    uint32_t devices_with_identity;
+    uint32_t audited_packages;
+    uint32_t valid_packages;
+    uint64_t inspected_bytes;
+    uint64_t source_timestamp_ns;
+    uint8_t snapshot_sha256[DAK_CONTINUUM_DIGEST_BYTES];
+} dak_oplage_snapshot_summary_v1;
+
+/*
+ * Publish an already parsed and validated OPlague summary into the shared
+ * evidence slot. This is a typed adapter, not a JSON parser or signature
+ * verifier. Raw device identifiers and package payloads are not imported.
+ */
+dak_continuum_result dak_continuum_publish_oplage_snapshot(
+    dak_global_state_store *store,
+    const dak_oplage_snapshot_summary_v1 *summary);
+
+/*
  * Capture a bounded read-only processor/topology/memory snapshot through
  * Pytyliki's public C API. No benchmark, hardware write or UI-thread polling
  * is performed by this adapter.
