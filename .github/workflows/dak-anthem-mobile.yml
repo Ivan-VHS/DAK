@@ -2,9 +2,9 @@ name: DAK ANTHEM Mobile
 on:
   push:
     branches: [feat/dak-anthem-integration]
-    paths: ["mobile-dak/**", "desktop-native/**", "projects/pytyliki/**", "projects/reaper/**", ".github/workflows/dak-anthem-mobile.yml"]
+    paths: ["mobile-dak/**", "desktop-native/**", "projects/pytyliki/**", "projects/reaper/**", "projects/ventusample/**", ".github/workflows/dak-anthem-mobile.yml"]
   pull_request:
-    paths: ["mobile-dak/**", "desktop-native/**", "projects/pytyliki/**", "projects/reaper/**", ".github/workflows/dak-anthem-mobile.yml"]
+    paths: ["mobile-dak/**", "desktop-native/**", "projects/pytyliki/**", "projects/reaper/**", "projects/ventusample/**", ".github/workflows/dak-anthem-mobile.yml"]
   workflow_dispatch:
 permissions:
   contents: read
