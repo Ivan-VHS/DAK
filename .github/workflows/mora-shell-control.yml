@@ -1,0 +1,40 @@
+name: MORA adaptive shell control
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "ecosystem/mora/**"
+      - "schemas/mora-shell-control.v1.schema.json"
+      - "tests/mora-shell-control.test.mjs"
+      - "docs/MORA_SHELL_CONTROL.md"
+      - ".github/workflows/mora-shell-control.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "ecosystem/mora/**"
+      - "schemas/mora-shell-control.v1.schema.json"
+      - "tests/mora-shell-control.test.mjs"
+      - "docs/MORA_SHELL_CONTROL.md"
+      - ".github/workflows/mora-shell-control.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  resolver-and-shell:
+    name: Resolver, app syntax and contract tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check module syntax
+        run: |
+          node --check ecosystem/mora/shell-control.js
+          node --check ecosystem/mora/app.js
+      - name: Run MORA contract suite
+        run: node --test tests/mora-shell-control.test.mjs
+      - name: Validate versioned JSON schema
+        run: python -m json.tool schemas/mora-shell-control.v1.schema.json > /dev/null
