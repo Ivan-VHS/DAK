@@ -1,0 +1,41 @@
+{
+  "contract": "dak-anthem.adapters.v1",
+  "version": 1,
+  "adapters": [
+    {
+      "id": "reaper.policy",
+      "repository": "Ivan-VHS/Reaper",
+      "capability": "reaper.policy.evaluate",
+      "status": "contract-only"
+    },
+    {
+      "id": "pytyliki.processor",
+      "repository": "Ivan-VHS/Pytyliki",
+      "capability": "pytyliki.processor.snapshot",
+      "status": "read-only-adapter-required"
+    },
+    {
+      "id": "oplague.evidence",
+      "repository": "Ivan-VHS/OPlague",
+      "capability": "oplague.evidence.inspect",
+      "status": "read-only-adapter-required"
+    },
+    {
+      "id": "ventusample.assets",
+      "repository": "Ivan-VHS/VentuSample",
+      "capability": "ventusample.asset.render",
+      "status": "offline-adapter-required"
+    },
+    {
+      "id": "kaskad.expression",
+      "repository": "Ivan-VHS/Kaskad",
+      "capability": "kaskad.expression.evaluate",
+      "status": "versioned-api-validation-required"
+    }
+  ],
+  "rules": [
+    "Manifest inclusion does not mean adapter implemented.",
+    "Bind only public repository APIs and prove with tests.",
+    "Host enforces authorization, quotas, provenance and revocation."
+  ]
+}
