@@ -225,6 +225,16 @@ export craft prepare_replicate(
     yield forward_typed_plan(plan, "archive.replicate", capsule[1], grants, principal, confirmed, sequence, request_id)
 }
 
+export craft prepare_replication_commit(capsule, replica, provider_result, grants, principal, confirmed, sequence, request_id) {
+    make plan := service["replication_commit_request"](
+        capsule, replica, provider_result, grants, principal, confirmed
+    )
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.replicate.commit", capsule[1], grants, principal, confirmed, sequence, request_id)
+}
+
 export craft prepare_quarantine(capsule, reason, grants, principal, confirmed, sequence, request_id) {
     make plan := service["quarantine_request"](capsule, reason, grants, principal, confirmed)
     when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
