@@ -309,8 +309,8 @@ export craft transition_decision(capsule, next_state, grants, principal, confirm
     when not capsule_valid(capsule) or not lifecycle_transition_valid(capsule[10], next_state) {
         yield ["DENY", "invalid-transition"]
     }
-    when kind(confirmed) != "boolean" or (confirmed != true and confirmed != false) {
-        yield ["DENY", "invalid-confirmation"]
+    when kind(confirmed) != "boolean" or confirmed != true {
+        yield ["DENY", "explicit-seal-confirmation-required"]
     }
     make operation := operation_for_state(next_state)
     when operation == "" {
