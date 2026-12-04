@@ -1,4 +1,4 @@
-#  DAK — Reaper-First Operating-System Project
+# DAK — Operating System Project
 
 **A new operating system, built from first principles—and one verifiable layer at a time.**
 
@@ -31,14 +31,18 @@ The mobile visual specification lives in [`mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md
 
 ## Run the desktop shell
 
+## Ownership boundary
+
+DAK owns the operating system. Reaper is the programming language and toolchain, not the OS repository or OS product owner. DAK's Reaper-language source files remain DAK-owned OS code. See [OS source ownership v1](docs/OS_SOURCE_OWNERSHIP_V1.md) for the repository boundary.
+
 ## Mission & scope
 
-DAK is an experimental Reaper-first operating-system project. Its current work is intentionally split into a bootable kernel foundation, Reaper policy contracts and a host-native DAK desktop application.
+DAK is the operating-system project and owns all OS-specific architecture, source code, policy, tests, integrations and release evidence. Reaper is a programming language and toolchain used to write and validate selected DAK policy modules; its separate repository owns language and compiler development only. DAK's native kernel, hardware and privileged enforcement remain DAK responsibilities, with bounded native mechanisms supplied through the approved Pytyliki boundary.
 
 ## Capabilities
 
 - The x86_64 Stage 1 path validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB frame, emits DAK_BOOT_OK stage=1 and halts. QEMU BIOS and UEFI checks pass.
-- Reaper provides a reference policy-contract track, including 40 Core Subsystem MVP contracts. Native kernel enforcement remains pending.
+- DAK maintains its system-policy and Core Subsystem MVP contracts in this repository, with Reaper used as the source language and reference/VM execution tool. Native kernel enforcement remains separately gated.
 - DAK now has a native C11 Capability Ledger v1: generation-bound resource grants, attenuating delegation, escrowed quotas, replay-safe reservations, subtree revocation and epoch invalidation. It has its own strict CMake/CTest and sanitizer workflow; process/syscall/driver integration remains pending.
 - DAK has a Qt 6 Widgets host-native desktop application with host-managed windows and a local app catalogue. It is not launched by the Stage 1 kernel.
 - The native `desktop-native/` target adds Windows DXGI/PDH GPU telemetry, bounded SetupAPI device controls, XInput/DirectInput controllers, WASAPI audio routing and optional ONNX CPU/DirectML/vendor-provider inference. These adapters execute in the host application, not in the Stage 1 kernel.
@@ -47,7 +51,7 @@ DAK is an experimental Reaper-first operating-system project. Its current work i
 ## DAK Desktop
 
 - The Qt 6 host-native shell opens separate top-level windows managed by the host OS; it is not the DAK kernel compositor.
-- Reaper desktop policies validate window actions, geometry, density profiles and versioned session snapshots.
+- DAK-owned desktop policies, written in Reaper, validate window actions, geometry, density profiles and versioned session snapshots.
 - The [interactive HTML demo](desktop/demo/index.html) runs locally; resource and device values are illustrative demo data.
 - Architecture and engineering direction: **Ivan-VHS**. See [DAK Desktop](docs/DAK_DESKTOP.md) · [Host hardware services](docs/DAK_HOST_HARDWARE_V1.md) · [DABI64 desktop contract](docs/DABI64_DESKTOP_HOST_V1.md).
 
@@ -89,20 +93,20 @@ Windows PowerShell:
 | Area | Present today | Boundary |
 |---|---|---|
 | **Mora desktop** | Qt 6 Widgets host-native shell, host-managed top-level windows, local app catalogue, Poi drafts, user-selected read-only file listing, plus browser reference preview | Native to the host OS; not yet launched inside a DAK user session or kernel compositor |
-| **Reaper policy layer** | Startup, memory-range, scheduling, bounded IPC, capabilities, service-restart and other deterministic reference contracts | Reference-runtime policy; not yet a privileged native kernel runtime |
+| **DAK policy layer (Reaper source)** | Startup, memory-range, scheduling, bounded IPC, capabilities, service-restart and other deterministic reference contracts owned and stored by DAK | Reference-runtime policy; not yet a privileged native kernel runtime |
 | **Core subsystem MVP** | 40 additional Reaper contracts for process, VM, VFS, network, graphics, audio, MAC, architecture/device, init and accessibility policy; tree-walk and VM contract suite | Policy validation only; no implicit process creation, page mapping, filesystem driver, network stack or hardware enforcement |
-| **Reaper-native system services** | [Installer, driver runtime, package manager, A/B update and audit journal](docs/DAK_SYSTEM_SERVICES_V1.md) | Plan-only decisions; no privileged disk, package, driver, firmware or boot-slot effects |
+| **DAK system services (Reaper policy source)** | [Installer, driver runtime, package manager, A/B update and audit journal](docs/DAK_SYSTEM_SERVICES_V1.md) | Plan-only decisions; no privileged disk, package, driver, firmware or boot-slot effects |
 | **x86_64 boot foundation** | Limine handoff, Boot Info v1 validation, early monotonic physical-frame allocation and serial boot marker | Stage 1 only; no process or service session |
 | **Ecosystem payload** | Pinned source, documentation, schemas, licenses, Mora assets and tested host tools | Host tools are not DAK kernel executables |
 | **Release pipeline** | Source-pin validation, project builds/tests, SHA-256 inventory, hybrid BIOS/UEFI ISO and QEMU boot checks | Preview source-and-tools distribution, not a complete installable OS |
 
 Run the shell contract suite with Node.js 18+:
 
-The four repositories below are pinned by exact Git commits in `federation/repositories.v1.json`. Their source trees and license notices remain attributable to their own projects.
+The four repositories below are pinned by exact Git commits in `federation/repositories.v1.json`. Their source trees and license notices remain attributable to their own projects. DAK-specific operating-system source and contracts remain in this repository, including `.rpr` files authored in Reaper.
 
 | Project | Role in the ecosystem | Native foundation |
 |---|---|---|
-| [Reaper](https://github.com/Ivan-VHS/Reaper) | Language, compiler tooling and system-policy contracts | C17 native track plus reference runtime |
+| [Reaper](https://github.com/Ivan-VHS/Reaper) | Programming language, compiler, runtime and developer toolchain only | C17 native track plus reference runtime; no DAK OS source ownership |
 | [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | Processor inspection, bounded analysis and profiling | C11 core, CLI and Windows desktop |
 | [OPlague](https://github.com/Ivan-VHS/OPlague) | Read-only device/driver evidence and compatibility workbench | Local user-space inspection tools |
 | [VentuSample](https://github.com/Ivan-VHS/VentuSample) | Procedural samples and offline audio processing | C++20 core and optional Qt 6 desktop |
