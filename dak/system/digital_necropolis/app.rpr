@@ -3,7 +3,9 @@
 # The shell renderer and privileged host provider remain explicit DAK adapters.
 
 import "service.rpr" as service
+import "capsules.rpr" as capsules
 import "workers.rpr" as workers
+import "../../../policy/specs/security/capability_broker.rpr" as capabilities
 import "../../../policy/specs/ui/digital_necropolis.rpr" as presentation
 
 export craft app_manifest() {
@@ -109,12 +111,99 @@ export craft operation_for_action(action) {
     yield ""
 }
 
+# Typed plan forwarding preserves operation-specific parameters.
+# A trusted DAK provider must verify the schema, principal, generation,
+# capability ticket and request sequence again before any durable effect.
+export craft forward_typed_plan(plan, operation, archive_id, grants, principal) {
+    when kind(plan) != "list" or size(plan) < 3 or plan[0] != "PLAN_ONLY" or plan[1] != operation {
+        yield ["DENY", "invalid-reaper-provider-plan"]
+    }
+    when kind(archive_id) != "text" or size(archive_id) == 0 or
+        kind(principal) != "text" or size(principal) == 0 {
+        yield ["DENY", "invalid-provider-plan-identity"]
+    }
+    make required := service["operation_capability"](operation)
+    when required == "" {
+        yield ["DENY", "operation-has-no-capability"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ archive_id, required) {
+        yield ["DENY", "capability-required", required]
+    }
+    yield ["DISPATCH_TO_DAK_HOST", [
+        "dak.archive-service.typed-request.v1", 1, operation,
+        archive_id, principal, plan
+    ]]
+}
+
+export craft prepare_stage(capsule_collection, candidate, grants, principal) {
+    make plan := service["stage_request"](capsule_collection, candidate, grants, principal)
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.stage", candidate[1], grants, principal)
+}
+
+export craft prepare_verify(capsule, provider_result, grants, principal) {
+    make plan := service["verify_request"](capsule, provider_result, grants, principal)
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.verify", capsule[1], grants, principal)
+}
+
+export craft prepare_transition(capsule, next_state, grants, principal, confirmed) {
+    make operation := capsules["operation_for_state"](next_state)
+    when operation == "" {
+        yield ["DENY", "unsupported-lifecycle-operation"]
+    }
+    make plan := service["transition_request"](capsule, next_state, grants, principal, confirmed)
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, operation, capsule[1], grants, principal)
+}
+
+export craft prepare_restore(
+    capsule, new_archive_id, new_locator, new_generation,
+    grants, principal, confirmed
+) {
+    make plan := service["restore_request"](
+        capsule, new_archive_id, new_locator, new_generation,
+        grants, principal, confirmed
+    )
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.restore", capsule[1], grants, principal)
+}
+
+export craft prepare_delete(capsule, current_day_utc, grants, principal, confirmed) {
+    make plan := service["remove_request"](capsule, current_day_utc, grants, principal, confirmed)
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.delete", capsule[1], grants, principal)
+}
+
+export craft prepare_worker(request, parent_capabilities, current_day_utc, grants, principal) {
+    make plan := workers["worker_create_plan"](
+        request, parent_capabilities, current_day_utc, grants, principal
+    )
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.worker.create", "workers", grants, principal)
+}
+
 # This is the sole UI-to-service path. The native shell must authenticate
 # the session and the kernel capability broker must re-check the operation.
 export craft route_action(
     screen_id, action, archive_id, grants, principal,
     confirmed, sequence, request_id, generation, payload_bytes
 ) {
+    when action == "cancel" {
+        yield ["LOCAL_UI_ACTION", "cancel"]
+    }
     make ui_decision := presentation["route_decision"](
         screen_id, action, archive_id, grants, principal, confirmed
     )
