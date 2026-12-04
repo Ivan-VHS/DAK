@@ -250,11 +250,11 @@ import * as ExperienceShell from "./experience-shell.js";
   }
 
   const appDetails = {
-    'Обзор': 'Сводка рабочего пространства DuckOS.',
+    'Обзор': 'Сводка рабочего пространства DAK.',
     'Новости': 'Вечерний курьер — актуальные новости из открытых RSS/Atom-источников с автообновлением, поиском и избранным.',
     'Файлы': 'Локальные пространства, документы и недавние файлы.',
     'Приложения': 'Каталог приложений федерации Ivan-VHS.',
-    'Система': 'Системные метрики, диагностика и пользовательские инструменты DuckOS.',
+    'Система': 'Системные метрики, диагностика и пользовательские инструменты DAK.',
     'Настройки': 'Внешний вид, доступность и поведение оболочки.',
     'Pytyliki': 'Процессорная рабочая станция: CPU, память и ограниченные измерения.',
     'Reaper': 'Язык программирования, reference runtime и локальная Studio.',
@@ -268,7 +268,7 @@ import * as ExperienceShell from "./experience-shell.js";
     'Illidia': 'Контрольные точки настроек и рабочего пространства с проверкой целостности.',
     'Unify': 'Профили, общая конфигурация и событийная шина пользовательских служб.',
     'Профиль': 'Локальная учётная запись и настройки пользовательской сессии.',
-    'Проект DuckOS': 'Архитектура и пользовательская оболочка DuckOS.'
+    'Проект DAK': 'Архитектура и пользовательская оболочка DAK.'
   };
 
   const coreServiceApps = new Set(['Cockos', 'Kavun', 'Ka-bon', 'Gloverty', 'Po', 'Illidia', 'Unify']);
@@ -284,11 +284,11 @@ import * as ExperienceShell from "./experience-shell.js";
     activeApp = name === "Обзор" ? "Обзор" : name;
     stateRevision += 1;
     if (name === 'Обзор') {
-      showToast('Вы уже на главном экране DuckOS.');
+      showToast('Вы уже на главном экране DAK.');
       return;
     }
 
-    const details = description || appDetails[name] || 'Локальное приложение DuckOS.';
+    const details = description || appDetails[name] || 'Локальное приложение DAK.';
     const isNewsroom = name === 'Новости';
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
@@ -298,10 +298,10 @@ import * as ExperienceShell from "./experience-shell.js";
 
     document.getElementById('dialogTitle').textContent = isNewsroom ? 'Вечерний курьер' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
-      ? 'DuckOS Newsroom · live RSS/Atom'
+      ? 'DAK Newsroom · live RSS/Atom'
       : (coreServiceApps.has(name)
-        ? 'DuckOS Core Services · пользовательский прототип'
-        : 'Приложение DuckOS');
+        ? 'DAK Core Services · пользовательский прототип'
+        : 'Приложение DAK');
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     if (typeof appDialog.showModal === 'function' && !appDialog.open) appDialog.showModal();
