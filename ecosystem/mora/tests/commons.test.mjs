@@ -6,19 +6,19 @@ import {
   MORA_COMMONS_CATEGORIES,
   MORA_COMMONS_POLICY,
   filterCommonsApps
-} from "../mora/commons-catalog.js";
+} from "../commons-catalog.js";
 import {
   BASE_APP_DEFINITIONS,
   BASE_APP_IDS,
   calculateExpression,
   renderBaseAppPanel
-} from "../mora/base-apps.js";
+} from "../base-apps.js";
 
-const html = await readFile(new URL("../mora/index.html", import.meta.url), "utf8");
-const js = await readFile(new URL("../mora/app.js", import.meta.url), "utf8");
-const css = await readFile(new URL("../mora/styles.css", import.meta.url), "utf8");
-const serviceWorker = await readFile(new URL("../mora/service-worker.js", import.meta.url), "utf8");
-const registry = JSON.parse(await readFile(new URL("../mora/apps.json", import.meta.url), "utf8"));
+const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const js = await readFile(new URL("../app.js", import.meta.url), "utf8");
+const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+const serviceWorker = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
+const registry = JSON.parse(await readFile(new URL("../apps.json", import.meta.url), "utf8"));
 
 test("Mora Commons keeps its 13 runnable base apps and adds sixteen specialist specifications", () => {
   assert.equal(MORA_COMMONS_APPS.length, 29);
