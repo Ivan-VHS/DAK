@@ -145,7 +145,7 @@ private fun AnthemHome(
             Spacer(Modifier.height(18.dp))
             Text(selected?.title ?: "MOBILE SHELL", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
             Text(
-                "NATIVE ANDROID · \${snapshot.layoutLabel()} · ABI v1",
+                "NATIVE ANDROID · ${snapshot.layoutLabel()} · ABI v1",
                 color = Muted,
                 fontSize = 10.sp
             )
@@ -153,18 +153,18 @@ private fun AnthemHome(
             Surface(color = Panel, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(
-                        "GLOBAL STATE · GENERATION \${snapshot.generation}",
+                        "GLOBAL STATE · GENERATION ${snapshot.generation}",
                         color = Amber,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        "LAYOUT \${snapshot.gridColumns} COLUMNS · K3 DEPTH \${snapshot.maxExpandedK3Depth}",
+                        "LAYOUT ${snapshot.gridColumns} COLUMNS · K3 DEPTH ${snapshot.maxExpandedK3Depth}",
                         color = Color.White,
                         fontSize = 11.sp
                     )
                     Text(
-                        "\${snapshot.renderComplexityPermille / 10}% VISUAL BUDGET · \${snapshot.targetFrameRateHz} FPS TARGET",
+                        "${snapshot.renderComplexityPermille / 10}% VISUAL BUDGET · ${snapshot.targetFrameRateHz} FPS TARGET",
                         color = Signal,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
