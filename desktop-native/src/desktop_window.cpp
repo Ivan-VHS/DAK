@@ -183,6 +183,10 @@ void DesktopWindow::refreshContinuumContext()
             device->type() == QInputDevice::DeviceType::TouchPad;
     }
 
+    const uint64_t sourceTimestampNs =
+        static_cast<uint64_t>(QDateTime::currentMSecsSinceEpoch()) * UINT64_C(1000000);
+    (void)dak_continuum_refresh_pytyliki(continuumStore_, sourceTimestampNs);
+
     dak_device_context_v1 context{};
     context.struct_size = static_cast<uint32_t>(sizeof(context));
     context.status = static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE);
@@ -234,11 +238,25 @@ void DesktopWindow::refreshContinuumContext()
     const bool gridChanged = columns != gridColumns_ || nextLayout != layoutLabel_;
     gridColumns_ = columns >= 1u && columns <= 6u ? columns : 4u;
     layoutLabel_ = nextLayout;
+    QString processorSummary = QStringLiteral("CPU/MEMORY UNKNOWN");
+    if (snapshot->processor.status == static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE)) {
+        QStringList processorParts;
+        if ((snapshot->processor.valid_fields & DAK_PROCESSOR_FIELD_LOGICAL_CPUS) != 0u) {
+            processorParts.push_back(QStringLiteral("%1 logical CPUs").arg(snapshot->processor.logical_cpu_count));
+        }
+        if ((snapshot->processor.valid_fields & DAK_PROCESSOR_FIELD_MEMORY) != 0u) {
+            const uint64_t totalMiB = snapshot->processor.memory_total_bytes / UINT64_C(1048576);
+            const uint64_t availableMiB = snapshot->processor.memory_available_bytes / UINT64_C(1048576);
+            processorParts.push_back(QStringLiteral("RAM %1/%2 MiB available").arg(availableMiB).arg(totalMiB));
+        }
+        if (!processorParts.isEmpty()) processorSummary = processorParts.join(QStringLiteral(" · "));
+    }
     continuumStatus_->setText(
-        QStringLiteral("CONTINUUM / %1 · K3 DEPTH %2 · %3 FPS POLICY")
+        QStringLiteral("CONTINUUM / %1 · K3 DEPTH %2 · %3 FPS POLICY · %4")
             .arg(layoutLabel_)
             .arg(snapshot->layout.max_expanded_k3_depth)
-            .arg(snapshot->render_budget.target_frame_rate_hz));
+            .arg(snapshot->render_budget.target_frame_rate_hz)
+            .arg(processorSummary));
 
     (void)dak_global_state_release(&view);
     if (gridChanged && grid_ != nullptr) rebuildGrid();
