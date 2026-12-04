@@ -329,7 +329,7 @@ function shellControlPanelMarkup() {
       '</strong><span>' + profileCopy[value] + '</span></button>').join("") +
     '</div></div>' +
     '<div class="shell-control-grid">' +
-    ["theme", "layout", "density", "navigation", "windowing", "material", "motion"].map(shellChoiceGroup).join("") +
+    SHELL_CONTROL_FIELDS.map(shellChoiceGroup).join("") +
     '</div>' +
     (shellControlConfig.mode === "hybrid"
       ? '<div class="shell-control-note">В режиме «Смешанно» нажмите «Закрепить» у параметров, которые автоматике нельзя менять. Остальные слои продолжат адаптироваться.</div>'
