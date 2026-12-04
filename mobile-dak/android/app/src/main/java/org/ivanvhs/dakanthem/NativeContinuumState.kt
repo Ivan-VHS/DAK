@@ -6,6 +6,20 @@ import java.nio.ByteOrder
 
 internal data class K3Evaluation(val exactValue: Long, val depth: Int)
 
+internal data class VentuPreviewInfo(
+    val token: Long,
+    val generation: Long,
+    val frameCount: Long,
+    val sampleRateHz: Int,
+    val channels: Int,
+    val peak: Double,
+    val rms: Double,
+    val waveform: FloatArray
+) {
+    val durationSeconds: Double
+        get() = frameCount.toDouble() / sampleRateHz.toDouble()
+}
+
 internal data class NativeContinuumSnapshot(
     val generation: Long,
     val sessionEpoch: Long,
@@ -98,6 +112,7 @@ internal data class NativeContinuumSnapshot(
  */
 internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
     private var handle: Long = 0L
+    private val activeVentuPreviews = linkedMapOf<Long, Long>()
     private val offsets: IntArray
 
     init {
@@ -111,6 +126,94 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
             nativeDestroyState(handle)
             handle = 0L
             throw failure
+        }
+    }
+
+    fun renderVentuPreview(
+        style: Int = 1,
+        bpm: Int = 93,
+        bars: Int = 1,
+        sampleRateHz: Int = 22050,
+        seed: Int = 2500
+    ): VentuPreviewInfo {
+        check(handle != 0L) { "DAK_CONTINUUM_STATE_CLOSED" }
+
+        activeVentuPreviews.toMap().forEach { (token, generation) ->
+            nativeReleaseVentuPreview(handle, token, generation, System.nanoTime())
+        }
+        activeVentuPreviews.clear()
+
+        val metadata = nativeRenderVentuPreview(
+            handle, style, bpm, bars, sampleRateHz, seed, System.nanoTime()
+        ) ?: throw IllegalStateException("DAK_CONTINUUM_VENTU_RENDER_FAILED")
+        check(metadata.size == 5) { "DAK_CONTINUUM_VENTU_RESULT_ABI_MISMATCH" }
+
+        val token = metadata[0]
+        val generation = metadata[1]
+        val frameCount = metadata[2]
+        val rate = metadata[3].toInt()
+        val channels = metadata[4].toInt()
+        check(token != 0L && generation != 0L && frameCount > 0L &&
+            rate in 22050..44100 && channels == 2) {
+            nativeReleaseVentuPreview(handle, token, generation, System.nanoTime())
+            throw IllegalStateException("DAK_CONTINUUM_VENTU_METADATA_INVALID")
+        }
+
+        activeVentuPreviews[token] = generation
+        try {
+            val levels = nativeVentuPreviewLevels(handle, token, generation)
+                ?: throw IllegalStateException("DAK_CONTINUUM_VENTU_LEVELS_UNAVAILABLE")
+            check(levels.size == 2) { "DAK_CONTINUUM_VENTU_LEVEL_ABI_MISMATCH" }
+            val pinned = nativePinVentuPcm(handle, token, generation)
+                ?: throw IllegalStateException("DAK_CONTINUUM_VENTU_PCM_PIN_FAILED")
+            val waveform = try {
+                val expectedBytes = frameCount * channels.toLong() * Float.SIZE_BYTES.toLong()
+                check(expectedBytes == pinned.capacity().toLong()) {
+                    "DAK_CONTINUUM_VENTU_PCM_SIZE_MISMATCH"
+                }
+                val pcm = pinned.asReadOnlyBuffer().order(ByteOrder.nativeOrder()).asFloatBuffer()
+                val buckets = 512
+                FloatArray(buckets) { bucket ->
+                    val startFrame = bucket.toLong() * frameCount / buckets
+                    val endFrame = maxOf(startFrame + 1L, (bucket + 1L) * frameCount / buckets)
+                        .coerceAtMost(frameCount)
+                    var maximum = 0.0f
+                    var frame = startFrame
+                    while (frame < endFrame) {
+                        val base = (frame * channels).toInt()
+                        maximum = maxOf(maximum, kotlin.math.abs(pcm.get(base)))
+                        maximum = maxOf(maximum, kotlin.math.abs(pcm.get(base + 1)))
+                        frame += 1L
+                    }
+                    maximum.coerceIn(0.0f, 1.0f)
+                }
+            } finally {
+                nativeUnpinVentuPcm(handle, token, generation)
+            }
+
+            return VentuPreviewInfo(
+                token = token,
+                generation = generation,
+                frameCount = frameCount,
+                sampleRateHz = rate,
+                channels = channels,
+                peak = levels[0],
+                rms = levels[1],
+                waveform = waveform
+            )
+        } catch (failure: Throwable) {
+            activeVentuPreviews.remove(token)
+            nativeReleaseVentuPreview(handle, token, generation, System.nanoTime())
+            throw failure
+        }
+    }
+
+    fun releaseVentuPreview(preview: VentuPreviewInfo) {
+        check(handle != 0L) { "DAK_CONTINUUM_STATE_CLOSED" }
+        if (activeVentuPreviews.remove(preview.token) != null) {
+            nativeReleaseVentuPreview(
+                handle, preview.token, preview.generation, System.nanoTime()
+            )
         }
     }
 
@@ -275,6 +378,10 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
     override fun close() {
         val current = handle
         if (current != 0L) {
+            activeVentuPreviews.toMap().forEach { (token, generation) ->
+                nativeReleaseVentuPreview(current, token, generation, System.nanoTime())
+            }
+            activeVentuPreviews.clear()
             handle = 0L
             nativeDestroyState(current)
         }
@@ -288,6 +395,24 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
     private external fun nativeRefreshProcessorSnapshot(handle: Long, timestampNs: Long): Int
     private external fun nativeEvaluateK3Integer(handle: Long, canonicalWord: String, timestampNs: Long): LongArray?
     private external fun nativeEvaluateReaperI64(handle: Long, expression: String, timestampNs: Long): Long
+    private external fun nativeRenderVentuPreview(
+        handle: Long,
+        style: Int,
+        bpm: Int,
+        bars: Int,
+        sampleRateHz: Int,
+        seed: Int,
+        timestampNs: Long
+    ): LongArray?
+    private external fun nativeVentuPreviewLevels(handle: Long, token: Long, generation: Long): DoubleArray?
+    private external fun nativePinVentuPcm(handle: Long, token: Long, generation: Long): ByteBuffer?
+    private external fun nativeUnpinVentuPcm(handle: Long, token: Long, generation: Long)
+    private external fun nativeReleaseVentuPreview(
+        handle: Long,
+        token: Long,
+        generation: Long,
+        timestampNs: Long
+    )
     private external fun nativePublishDeviceContext(
         handle: Long,
         widthPx: Int,
