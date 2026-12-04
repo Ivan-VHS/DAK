@@ -13,6 +13,7 @@ Digital Necropolis manages versioned capsules for approved system and user artif
 - **Replica descriptor:** `schemas/dak.digital-necropolis-replica.v1.schema.json`
 - **App manifest:** `manifest.v1.json`
 - **Application schema:** `schemas/dak.digital-necropolis-app.v1.schema.json`
+- **Responsive view-model schema:** `schemas/dak.digital-necropolis-view-model.v1.schema.json`
 - **Typed native request schema:** `schemas/dak.digital-necropolis-host-request.v1.schema.json`
 
 ## UI surfaces
