@@ -10,6 +10,7 @@
 #include <QGuiApplication>
 #include <QInputDevice>
 #include <QScreen>
+#include <QStringList>
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLabel>
