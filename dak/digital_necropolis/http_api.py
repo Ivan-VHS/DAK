@@ -50,8 +50,8 @@ def create_server(
         address = ipaddress.ip_address(host)
     except ValueError as error:
         raise ApiConfigurationError("host must be an explicit loopback IP address") from error
-    if not address.is_loopback:
-        raise ApiConfigurationError("Digital Necropolis API may bind only to loopback")
+    if not address.is_loopback or address.version != 4:
+        raise ApiConfigurationError("Digital Necropolis API may bind only to an IPv4 loopback address")
     if isinstance(port, bool) or not isinstance(port, int) or not 0 <= port <= 65535:
         raise ApiConfigurationError("port must be an integer in 0..65535")
     if not isinstance(token, str) or len(token) < 32:
@@ -133,6 +133,8 @@ def create_server(
                 self._send(404, {"error": "not_found"})
             except LifeContinuityError as error:
                 self._send(400, {"error": "lco_error", "detail": str(error)})
+            except (ValueError, TypeError) as error:
+                self._send(400, {"error": "invalid_request", "detail": str(error)})
             except AuthorizationError as error:
                 self._send(403, {"error": "forbidden", "detail": str(error)})
             except ArchiveError as error:
