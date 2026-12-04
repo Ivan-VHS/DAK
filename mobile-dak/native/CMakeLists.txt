@@ -7,6 +7,7 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 option(DAK_CONTINUUM_BUILD_TESTS "Build the native continuum state tests" ON)
 
+set(REAPER_BUILD_TESTS OFF CACHE BOOL "DAK ANTHEM links the Reaper C17 FFI only" FORCE)
 get_filename_component(DAK_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 set(PYTYLIKI_SOURCE_DIR "${DAK_REPOSITORY_ROOT}/projects/pytyliki/src")
 
@@ -25,6 +26,12 @@ add_library(dak_kaskad_k3 STATIC
 )
 target_include_directories(dak_kaskad_k3 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party/pytyliki-k3")
 
+add_subdirectory(
+    "${DAK_REPOSITORY_ROOT}/projects/reaper"
+    "${CMAKE_CURRENT_BINARY_DIR}/reaper"
+    EXCLUDE_FROM_ALL
+)
+
 add_library(dak_continuum_state STATIC
     src/continuum_state.c
     src/repository_adapters.c
@@ -35,7 +42,10 @@ target_include_directories(dak_continuum_state
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 target_link_libraries(dak_continuum_state
-    PUBLIC dak_pytyliki_processor dak_kaskad_k3
+    PUBLIC dak_pytyliki_processor dak_kaskad_k3 reaper_ffi
+)
+target_include_directories(dak_continuum_state
+    PRIVATE "${DAK_REPOSITORY_ROOT}/projects/reaper/include"
 )
 set_target_properties(dak_continuum_state PROPERTIES
     POSITION_INDEPENDENT_CODE ON
