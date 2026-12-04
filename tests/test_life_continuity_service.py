@@ -27,9 +27,9 @@ class LifeContinuityServiceTests(unittest.TestCase):
     def sasv(self,**changes):
         assays=[
             {"assay_id":"ph","analyte":"pH","value":7.0,"unit":"pH","observed_at":"2026-12-05T09:00:00Z",
-             "method":"validated electrode method","calibration":{"calibration_id":"cal-1","status":"valid"},"quality":"valid"},
+             "method":"validated electrode method","aliquot_id":"aliquot-1","calibration":{"calibration_id":"cal-1","status":"valid"},"quality":"valid"},
             {"assay_id":"conductivity","analyte":"conductivity","value":210,"unit":"uS/cm","observed_at":"2026-12-05T09:00:00Z",
-             "method":"conductivity method","calibration":{"calibration_id":"cal-2","status":"valid"},"quality":"valid"},
+             "method":"conductivity method","aliquot_id":"aliquot-1","calibration":{"calibration_id":"cal-2","status":"valid"},"quality":"valid"},
         ]
         args={"sample_id":"sample-001","sample_origin":"environmental_water",
             "collected_at":"2026-12-05T08:00:00Z","received_at":"2026-12-05T08:05:00Z",
@@ -88,6 +88,13 @@ class LifeContinuityServiceTests(unittest.TestCase):
         self.assertEqual(result["verdict"]["status"],"INDETERMINATE")
         self.assertIn("calibration_unverified:ph",result["verdict"]["reason_codes"])
         self.assertIn("clock_skew_exceeds_tolerance",result["verdict"]["reason_codes"])
+
+    def test_sasv_is_indeterminate_without_shared_aliquot_identity(self):
+        args=self.sasv()
+        args["assays"][1]["aliquot_id"]="aliquot-2"
+        result=self.service.assess_sasv(**args)
+        self.assertEqual(result["verdict"]["status"],"INDETERMINATE")
+        self.assertIn("assays_not_from_same_aliquot",result["verdict"]["reason_codes"])
 
     def test_sasv_refuses_human_subject_sample_origin(self):
         with self.assertRaises(LifeContinuityError):
