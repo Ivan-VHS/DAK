@@ -1,0 +1,5 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://github.com/Ivan-VHS/DAK/blob/main/schemas/feature-flags.v1.schema.json","title":"Signed Feature Flag Snapshot","type":"object","additionalProperties":false,
+  "required":["schema","project","channel","version","issued_at","expires_at","flags"],
+  "properties":{"schema":{"const":"ivan-vhs.feature-flags.v1"},"project":{"type":"string"},"channel":{"enum":["nightly","beta","stable","research"]},"version":{"type":"integer","minimum":1},"issued_at":{"type":"string","format":"date-time"},"expires_at":{"type":"string","format":"date-time"},"flags":{"type":"object","additionalProperties":{"type":"object","required":["enabled","rollout_percent","default"],"properties":{"enabled":{"type":"boolean"},"rollout_percent":{"type":"integer","minimum":0,"maximum":100},"default":{"type":"boolean"},"minimum_version":{"type":"string"},"description":{"type":"string"}},"additionalProperties":false}}}
+}

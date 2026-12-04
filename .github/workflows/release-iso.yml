@@ -17,6 +17,7 @@ on:
       - ".github/workflows/release-iso.yml"
   push:
     branches: [main]
+    tags: ["v*"]
     paths:
       - "boot/**"
       - "kernel/**"

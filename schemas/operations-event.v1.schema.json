@@ -1,0 +1,5 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://github.com/Ivan-VHS/DAK/blob/main/schemas/operations-event.v1.schema.json","title":"Privacy-Safe Operations and Crash Event","type":"object","additionalProperties":false,
+  "required":["schema","event_id","project","event_type","occurred_at","release","consent","payload"],
+  "properties":{"schema":{"const":"ivan-vhs.operations-event.v1"},"event_id":{"type":"string","format":"uuid"},"project":{"type":"string"},"event_type":{"enum":["health","crash","release","update","rollback","deployment"]},"occurred_at":{"type":"string","format":"date-time"},"release":{"type":"object","required":["version","channel","commit"],"properties":{"version":{"type":"string"},"channel":{"type":"string"},"commit":{"type":"string"}}},"consent":{"const":true},"payload":{"type":"object"},"redactions_applied":{"type":"array","items":{"type":"string"}}}
+}

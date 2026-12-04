@@ -1,0 +1,9 @@
+{
+ "schema":"ivan-vhs.project-delivery-profile.v1","version":1,"project":"dak","repository":"Ivan-VHS/DAK",
+ "artifact":{"workflow":"Dak ecosystem release ISO","name":"Dak-Ecosystem-Release-x86_64","kind":"OS image and boot evidence","current_formats":["x86_64-iso","sha256-sidecars","boot-evidence"],"planned_formats":["dpak","deb","rpm","appimage","msix","android-apk","android-aab"]},
+ "channels":["nightly","beta","stable"],
+ "publication":{"registry":"ghcr.io/ivan-vhs/dak-delivery","s3_replicas":3,"delta":"xdelta3-vcdiff","signature":"keyless-preview-vault-transit-stable"},
+ "updates":{"feed":"feeds/dak/{channel}/latest.json","client":"DAK native A-B updater policy; trusted slot writer pending","install_policy":"verified inactive slot, boot health confirmation and last-known-good rollback"},
+ "operations":{"telemetry_default":"disabled","crash_upload":"explicit-user-submission"},
+ "release_gate":{"stable_requires_vault":true,"stable_requires_three_mirrors":true,"review_environment":"release-production"}
+}

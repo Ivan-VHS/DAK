@@ -1,0 +1,9 @@
+{
+  "schema":"ivan-vhs.feature-flags.v1","project":"ecosystem","channel":"stable","version":1,"issued_at":"2026-12-05T00:00:00Z","expires_at":"2027-01-04T00:00:00Z",
+  "flags":{
+    "remote_telemetry":{"enabled":false,"rollout_percent":0,"default":false,"description":"Remote telemetry requires explicit user/admin opt-in."},
+    "automatic_crash_upload":{"enabled":false,"rollout_percent":0,"default":false,"description":"Crash reports remain local unless a user submits them."},
+    "automatic_update_install":{"enabled":false,"rollout_percent":0,"default":false,"description":"Feed discovery never implies permission to install."},
+    "experimental_dak_ab_writer":{"enabled":false,"rollout_percent":0,"default":false,"description":"Native A/B slot writer is not yet production-certified."}
+  }
+}
