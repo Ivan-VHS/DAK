@@ -35,6 +35,13 @@ make created := capsules["capsule_create"](
 assert(created[0] == "OK", "valid capsule is accepted")
 make capsule := created[1]
 assert(capsules["capsule_valid"](capsule), "canonical capsule validates")
+make reused_id_generation := [
+    capsule[0], capsule[1], 2, capsule[3], capsule[4], capsule[5],
+    capsule[6], capsule[7], capsule[8], capsule[9], "staged", capsule[11],
+    capsule[12], capsule[13], capsule[14], capsule[15]
+]
+assert(not capsules["capsule_collection_valid"]([capsule, reused_id_generation]), "archive IDs cannot be reused across generations")
+assert(capsules["stage_decision"]([capsule], reused_id_generation, grants, "user-1")[0] == "DENY", "new generation cannot reuse an existing archive ID")
 assert(not capsules["capsule_valid"](["dak.digital-necropolis.capsule.v1"]), "truncated capsule is rejected")
 assert(not capsules["capsule_valid"]([
     "dak.digital-necropolis.capsule.v1", archive_id, 0, "machine-snapshot",
@@ -128,9 +135,11 @@ make worker_grants := [["user-1", "archive:workers", "archive.worker.manage"]]
 assert(workers["worker_create_plan"](worker_request, ["archive.read", "archive.index"], 1000, worker_grants, "user-1", false)[0] == "DENY", "worker creation without consent is denied")
 make worker_plan := workers["worker_create_plan"](worker_request, ["archive.read", "archive.index"], 1000, worker_grants, "user-1", true)
 assert(worker_plan[0] == "PLAN_ONLY", "worker creation requires and emits a bounded plan")
+assert(workers["worker_activate_decision"](worker_plan[2], worker_grants, "user-1", false)[0] == "DENY", "worker activation requires confirmation")
 make activation_plan := workers["worker_activate_decision"](worker_plan[2], worker_grants, "user-1", true)
 assert(activation_plan[0] == "PLAN_ONLY", "only the owner with worker-management capability can activate the worker")
 make active_worker := activation_plan[2]
+assert(workers["worker_revoke_decision"](active_worker, worker_grants, "user-1", false)[0] == "DENY", "worker revocation requires confirmation")
 assert(workers["worker_revoke_decision"](active_worker, worker_grants, "user-1", true)[0] == "PLAN_ONLY", "owner can request worker revocation")
 assert(app["prepare_worker"](worker_request, ["archive.read", "archive.index"], 1000, worker_grants, "user-1", true, 1, "worker-create-001")[0] == "DISPATCH_TO_DAK_HOST", "app forwards a typed worker-create plan")
 assert(app["prepare_worker_activate"](worker_plan[2], worker_grants, "user-1", true, 2, "worker-activate-001")[0] == "DISPATCH_TO_DAK_HOST", "app forwards a typed worker-activation plan")
