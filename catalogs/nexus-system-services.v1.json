@@ -379,6 +379,46 @@
         "Reaper native compiler maturity is partial; external compilers require explicit project build contracts."
       ],
       "safety_boundary": "User-space only; no implicit shell execution, dependency download, signing-key access, untrusted builds or release publication."
+    },
+    {
+      "id": "digital_necropolis",
+      "name": "DIGITAL_NECROPOLIS",
+      "service_type": "internal_system_service",
+      "owner_repository": "Ivan-VHS/DAKOS",
+      "maturity": "specified",
+      "runtime_state": "not_implemented",
+      "execution_model": "planned_user_space_service",
+      "readiness": "native_providers_and_renderer_pending",
+      "component_dependencies": [
+        "kernel_core",
+        "nexus_shell",
+        "security_module"
+      ],
+      "project_dependencies": [
+        "Ivan-VHS/DAKOS",
+        "Ivan-VHS/Reaper",
+        "Ivan-VHS/Pytyliki",
+        "Ivan-VHS/OPlague",
+        "Ivan-VHS/VentuSample"
+      ],
+      "purpose": "Manage immutable archive capsules, provenance, integrity verification, retention, isolated worker requests and explicit recovery plans for approved system and user artifacts.",
+      "prerequisites": [
+        "Reaper capsule lifecycle and UI policy conformance passes on reference and VM engines.",
+        "A native DAK storage provider enforces kernel capabilities and durable journal semantics.",
+        "SHA-256 and signature verification are supplied by a trusted native provider.",
+        "An authenticated shell bridge renders Reaper view models on desktop, tablet and mobile surfaces."
+      ],
+      "outputs": [
+        "Versioned capsule descriptors and lineage records.",
+        "Capability-gated stage, verify, seal, replicate, restore and expiry requests.",
+        "Retention/legal-hold decisions, worker quotas and append-only audit requests."
+      ],
+      "host_technology_options": [
+        "DAK-owned user-space storage provider with generation-safe object writes.",
+        "Kernel capability-ledger handles and authenticated IPC.",
+        "Native shell renderer consuming Reaper screen view models."
+      ],
+      "safety_boundary": "Read-only is the default. The service cannot upload consciousness, execute archive payloads or mint root privileges. Storage, signing, network and UI effects require authenticated native providers; restore creates a new generation and legal hold blocks expiry."
     }
   ],
   "integration_invariants": [
