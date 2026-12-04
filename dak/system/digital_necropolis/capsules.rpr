@@ -126,6 +126,9 @@ export craft capsule_set_state(capsule, next_state) {
     when not capsule_valid(capsule) or not lifecycle_state_valid(next_state) {
         yield ["DENY", "invalid-capsule-or-state"]
     }
+    when not lifecycle_transition_valid(capsule[10], next_state) {
+        yield ["DENY", "invalid-lifecycle-transition"]
+    }
     yield [
         capsule[0], capsule[1], capsule[2], capsule[3], capsule[4],
         capsule[5], capsule[6], capsule[7], capsule[8], capsule[9],
