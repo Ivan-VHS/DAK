@@ -255,5 +255,33 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ingest": {
+            "properties": {
+              "validation_state": {
+                "const": "accepted"
+              }
+            },
+            "required": [
+              "validation_state"
+            ]
+          }
+        },
+        "required": [
+          "ingest"
+        ]
+      },
+      "then": {
+        "properties": {
+          "copies": {
+            "minItems": 2
+          }
+        }
+      }
+    }
+  ]
 }
