@@ -70,8 +70,11 @@ export craft operation_for_action(action) {
     when action == "validate-source" or action == "stage" {
         yield "archive.stage"
     }
-    when action == "verify" or action == "scrub" or action == "open-integrity" {
+    when action == "verify" or action == "scrub" {
         yield "archive.verify"
+    }
+    when action == "open-integrity" or action == "open-retention" {
+        yield "archive.read"
     }
     when action == "seal" {
         yield "archive.seal"
@@ -79,19 +82,25 @@ export craft operation_for_action(action) {
     when action == "replicate" {
         yield "archive.replicate"
     }
-    when action == "restore" or action == "preview" {
+    when action == "restore" {
         yield "archive.restore"
+    }
+    when action == "preview" {
+        yield "archive.read"
     }
     when action == "quarantine" {
         yield "archive.quarantine"
     }
-    when action == "create-worker" or action == "revoke-worker" {
-        yield "archive.worker.manage"
+    when action == "create-worker" {
+        yield "archive.worker.create"
+    }
+    when action == "revoke-worker" {
+        yield "archive.worker.revoke"
     }
     when action == "place-legal-hold" or action == "release-legal-hold" {
         yield "archive.retention.manage"
     }
-    when action == "review-expiry" or action == "open-retention" {
+    when action == "review-expiry" {
         yield "archive.expire"
     }
     when action == "delete" {
