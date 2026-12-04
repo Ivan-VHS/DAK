@@ -40,6 +40,29 @@ jobs:
           python -m reaper "$GITHUB_WORKSPACE/Dak/dakos/kernel/dabi64.rpr"
           python -m reaper "$GITHUB_WORKSPACE/Dak/dakos/security/capability_broker.rpr"
           python -m reaper "$GITHUB_WORKSPACE/Dak/dakos/services/ipc_contract.rpr"
+      - name: Check Digital Necropolis Reaper source modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          for source in \
+            "$GITHUB_WORKSPACE/Dak/dak/system/digital_necropolis/capsules.rpr" \
+            "$GITHUB_WORKSPACE/Dak/dak/system/digital_necropolis/service.rpr" \
+            "$GITHUB_WORKSPACE/Dak/dak/system/digital_necropolis/workers.rpr" \
+            "$GITHUB_WORKSPACE/Dak/dak/system/digital_necropolis/app.rpr" \
+            "$GITHUB_WORKSPACE/Dak/policy/specs/ui/digital_necropolis.rpr" \
+            "$GITHUB_WORKSPACE/Dak/policy/specs/services/digital_necropolis.rpr"; do
+            python -m reaper --check "$source"
+          done
+
+      - name: Execute Digital Necropolis contracts on reference runtime and VM
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          python -m reaper "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_tests.rpr"
+          python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_tests.rpr"
+
       - name: Run system contract suite with tree-walk engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/Dak/contract_tests.rpr"
 
