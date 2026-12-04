@@ -43,7 +43,8 @@ private val modules = listOf(
     Module("TERMINAL", "EXECUTION DISABLED", "There is no arbitrary command execution, root shell or privileged terminal in the mobile companion."),
     Module("FIELD NOTES", "SESSION-LOCAL", "Notes remain in this screen's memory and are cleared when the process is recreated. Export and encrypted persistence require a later consent flow."),
     Module("ARSENAL", "CATALOG ONLY", "This module will list verified, signed and compatible packages. No installation or update action is enabled in this scaffold."),
-    Module("SETTINGS", "CAPABILITY CONTROL", "Native host: not connected. No network, location, microphone or device-admin permissions are requested by this shell.")
+    Module("SETTINGS", "CAPABILITY CONTROL", "Native host: not connected. No network, location, microphone or device-admin permissions are requested by this shell."),
+    Module("K3 WORKBENCH", "BOUNDED NATIVE ENGINE", "Evaluate canonical K3 integer notation using the deterministic signed-int64 native core. The broader arbitrary-precision mathematical corpus remains in Kaskad.")
 )
 
 class MainActivity : ComponentActivity() {
@@ -54,7 +55,13 @@ class MainActivity : ComponentActivity() {
         continuum = NativeContinuumState(sessionEpoch = System.currentTimeMillis().coerceAtLeast(1L))
         publishNativeDeviceContext()
         requireNotNull(continuum).refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
-        setContent { AnthemHome(requireNotNull(continuum).snapshot()) }
+        val state = requireNotNull(continuum)
+        setContent {
+            AnthemHome(state.snapshot()) { word ->
+                val evaluation = state.evaluateK3Integer(word, SystemClock.elapsedRealtimeNanos())
+                evaluation to state.snapshot()
+            }
+        }
     }
 
     private fun publishNativeDeviceContext() {
@@ -118,9 +125,16 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun AnthemHome(snapshot: NativeContinuumSnapshot) {
+private fun AnthemHome(
+    initialSnapshot: NativeContinuumSnapshot,
+    onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>
+) {
+    var snapshot by remember { mutableStateOf(initialSnapshot) }
     var selected by remember { mutableStateOf<Module?>(null) }
     var note by remember { mutableStateOf("") }
+    var k3Word by remember { mutableStateOf("50k0k") }
+    var k3Result by remember { mutableStateOf<String?>(null) }
+    var k3Error by remember { mutableStateOf<String?>(null) }
     MaterialTheme(colorScheme = darkColorScheme(primary = Signal, background = Graphite, surface = Panel)) {
         Column(
             Modifier.fillMaxSize().background(Graphite)
@@ -198,6 +212,48 @@ private fun AnthemHome(snapshot: NativeContinuumSnapshot) {
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 4
                     )
+                }
+                if (selected!!.title == "K3 WORKBENCH") {
+                    Spacer(Modifier.height(14.dp))
+                    OutlinedTextField(
+                        value = k3Word,
+                        onValueChange = {
+                            k3Word = it.take(63)
+                            k3Error = null
+                        },
+                        label = { Text("Canonical K3 integer") },
+                        supportingText = { Text("Radix 1000 · groups separated by k · signed int64") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        onClick = {
+                            try {
+                                val (evaluation, updated) = onK3Evaluate(k3Word)
+                                snapshot = updated
+                                k3Result = "EXACT VALUE: ${evaluation.exactValue} · K3 DEPTH: ${evaluation.depth}"
+                                k3Error = null
+                            } catch (failure: IllegalArgumentException) {
+                                k3Result = null
+                                k3Error = "NON-CANONICAL K3 WORD"
+                            } catch (failure: ArithmeticException) {
+                                k3Result = null
+                                k3Error = "OUTSIDE SIGNED INT64 RANGE"
+                            } catch (failure: Exception) {
+                                k3Result = null
+                                k3Error = "NATIVE K3 EVALUATION FAILED"
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("EVALUATE WITH NATIVE K3")
+                    }
+                    k3Result?.let {
+                        Text(it, color = Amber, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("GLOBAL STATE GENERATION ${snapshot.generation}", color = Muted, fontSize = 10.sp)
+                    }
+                    k3Error?.let { Text(it, color = Signal, fontSize = 11.sp) }
                 }
                 Spacer(Modifier.weight(1f))
                 Button(onClick = { selected = null }, modifier = Modifier.fillMaxWidth()) {
