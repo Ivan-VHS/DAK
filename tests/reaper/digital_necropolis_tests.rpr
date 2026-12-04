@@ -76,6 +76,16 @@ make replica_plan := capsules["transition_decision"](seal_plan[2], "replicated",
 assert(replica_plan[0] == "PLAN_ONLY" and replica_plan[2][10] == "replicated", "confirmed replica transition is planned")
 
 assert(capsules["retention_decision"](capsule, 23000) == "RETAIN_UNTIL_EXPIRY", "capsule is retained before expiry")
+assert(capsules["expire_decision"](capsule, 23000, grants, "user-1", true)[0] == "DENY", "expiry before retention boundary is denied")
+assert(capsules["expire_decision"](capsule, 25000, grants, "user-1", false)[0] == "DENY", "expiry requires confirmation")
+make expiry_plan := capsules["expire_decision"](capsule, 25000, grants, "user-1", true)
+assert(expiry_plan[0] == "PLAN_ONLY" and expiry_plan[2][10] == "expired", "retention-approved expiry creates an explicit expired generation")
+assert(capsules["transition_decision"](seal_plan[2], "expired", grants, "user-1", true)[0] == "DENY", "generic lifecycle transitions cannot bypass retention review")
+make hold_plan := capsules["retention_hold_decision"](capsule, true, grants, "user-1", true)
+assert(hold_plan[0] == "PLAN_ONLY" and hold_plan[2][13] == true, "legal hold is an explicit immutable metadata plan")
+assert(capsules["expire_decision"](hold_plan[2], 25000, grants, "user-1", true)[0] == "DENY", "legal hold blocks expiry")
+make release_hold_plan := capsules["retention_hold_decision"](hold_plan[2], false, grants, "user-1", true)
+assert(release_hold_plan[0] == "PLAN_ONLY" and release_hold_plan[2][13] == false, "legal hold release requires a separate explicit plan")
 make held_capsule := [
     capsule[0], capsule[1], capsule[2], capsule[3], capsule[4], capsule[5],
     capsule[6], capsule[7], capsule[8], capsule[9], "expired", capsule[11],
@@ -179,6 +189,10 @@ make typed_restore := app["prepare_restore"](seal_plan[2], "dn_capsule002", "obj
 assert(typed_restore[0] == "DISPATCH_TO_DAK_HOST", "restore forwards destination and new generation")
 make typed_delete := app["prepare_delete"](expired_capsule, 25000, grants, "user-1", true, 8, "delete-0001")
 assert(typed_delete[0] == "DISPATCH_TO_DAK_HOST", "delete forwards a typed retention-approved request")
+make typed_hold := app["prepare_retention_hold"](capsule, true, grants, "user-1", true, 10, "hold-0001")
+assert(typed_hold[0] == "DISPATCH_TO_DAK_HOST", "legal hold uses a typed provider request")
+make typed_expire := app["prepare_expire"](seal_plan[2], 25000, grants, "user-1", true, 11, "expire-0001")
+assert(typed_expire[0] == "DISPATCH_TO_DAK_HOST", "expiry uses retention and explicit confirmation policy")
 assert(not service["typed_request_valid"](["untrusted", 1, "archive.stage", archive_id, "user-1", typed_stage[1][5]]), "unversioned host request is rejected")
 assert(app["route_action"]("ingest", "stage", archive_id, grants, "user-1", true, 9, "request-0003", 1, 4096)[0] == "DISPATCH_TO_DAK_HOST", "app entrypoint routes approved UI action to trusted host boundary")
 assert(app["route_action"]("ingest", "cancel", archive_id, grants, "user-1", false, 2, "request-0004", 1, 0)[0] == "LOCAL_UI_ACTION", "cancel remains local to the presentation surface")
