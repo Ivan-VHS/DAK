@@ -1,6 +1,8 @@
 #include "application_catalog.hpp"
 #include "desktop_window.hpp"
 
+#include <dak/continuum_state.h>
+
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QDir>
@@ -38,8 +40,8 @@ int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
-    QApplication::setApplicationName(QStringLiteral("DuckOS Native Desktop"));
-    QApplication::setApplicationDisplayName(QStringLiteral("DuckOS · Native Desktop"));
+    QApplication::setApplicationName(QStringLiteral("Mora Native Desktop"));
+    QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Native Desktop"));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Native Qt desktop shell for DuckOS. It does not embed a browser or WebView."));
@@ -84,9 +86,17 @@ int main(int argc, char *argv[])
         return 0;
     }
 
-    DesktopWindow window(std::move(catalog));
+    dak_global_state_store *continuum = dak_global_state_create(1u);
+    if (continuum == nullptr) {
+        QMessageBox::critical(nullptr, QStringLiteral("Mora"), QStringLiteral("Не удалось создать нативное пространство состояния."));
+        return 3;
+    }
+
+    DesktopWindow window(std::move(catalog), continuum);
     window.showMaximized();
     if (parser.isSet(fullscreenOption)) window.showFullScreen();
     if (parser.isSet(smokeOption)) QTimer::singleShot(250, &app, &QApplication::quit);
-    return app.exec();
+    const int exitCode = app.exec();
+    dak_global_state_destroy(continuum);
+    return exitCode;
 }
