@@ -1,0 +1,211 @@
+name: Reusable delivery publication
+
+on:
+  workflow_call:
+    inputs:
+      project: { required: true, type: string }
+      artifact_name: { required: true, type: string }
+      source_run_id: { required: true, type: string }
+      source_sha: { required: true, type: string }
+      source_ref: { required: true, type: string }
+      version: { required: true, type: string }
+      channel: { required: true, type: string }
+
+permissions:
+  actions: read
+  contents: read
+  packages: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: delivery-${{ inputs.project }}-${{ inputs.channel }}-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Package, sign and replicate ${{ inputs.project }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: ${{ inputs.channel == 'stable' && 'release-production' || 'delivery-preview' }}
+    env:
+      PROJECT: ${{ inputs.project }}
+      CHANNEL: ${{ inputs.channel }}
+      VERSION: ${{ inputs.version }}
+      SOURCE_REPOSITORY: ${{ github.repository }}
+      SOURCE_REF: ${{ inputs.source_ref }}
+      SOURCE_SHA: ${{ inputs.source_sha }}
+      VAULT_ADDR: ${{ vars.VAULT_ADDR }}
+      VAULT_ROLE: ${{ vars.VAULT_JWT_ROLE || format('gha-delivery-{0}', inputs.project) }}
+      DAK_VAULT_TRANSIT_KEY: ${{ vars.DAK_VAULT_TRANSIT_KEY || format('ivan-vhs-delivery-{0}', inputs.project) }}
+      DAK_S3_ENDPOINT_1: ${{ vars.DAK_S3_ENDPOINT_1 }}
+      DAK_S3_BUCKET_1: ${{ vars.DAK_S3_BUCKET_1 }}
+      DAK_S3_ENDPOINT_2: ${{ vars.DAK_S3_ENDPOINT_2 }}
+      DAK_S3_BUCKET_2: ${{ vars.DAK_S3_BUCKET_2 }}
+      DAK_S3_ENDPOINT_3: ${{ vars.DAK_S3_ENDPOINT_3 }}
+      DAK_S3_BUCKET_3: ${{ vars.DAK_S3_BUCKET_3 }}
+    steps:
+      - name: Check out DAK delivery control plane
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/DAK
+          ref: main
+          path: control-plane
+          persist-credentials: false
+
+      - name: Download successful source workflow artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: source-artifact
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Validate project profile and build deterministic bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re
+          cfg=json.load(open("control-plane/distribution/ecosystem-delivery.v1.json",encoding="utf-8"))
+          project=os.environ["PROJECT"]; channel=os.environ["CHANNEL"]
+          rows=[p for p in cfg["projects"] if p["id"]==project and p["repository"]==os.environ["GITHUB_REPOSITORY"]]
+          if len(rows)!=1: raise SystemExit("Project/repository identity is not registered in the central catalog.")
+          if channel not in rows[0]["channels"]: raise SystemExit(f"{project} does not support the {channel} channel.")
+          if not re.fullmatch(r"[0-9a-f]{40}",os.environ["SOURCE_SHA"]): raise SystemExit("A full source commit SHA is required.")
+          version=os.environ["VERSION"]
+          if not version or any(c in version for c in "/\\: "): raise SystemExit("Unsafe artifact version.")
+          PY
+          python3 control-plane/tools/create_delivery_manifest.py \
+            --source-dir source-artifact --output-dir delivery-output \
+            --project "$PROJECT" --channel "$CHANNEL" --version "$VERSION" \
+            --repository "$GITHUB_REPOSITORY" --source-ref "$SOURCE_REF" \
+            --source-sha "$SOURCE_SHA" --source-run-id "${{ inputs.source_run_id }}"
+
+      - name: Install delta and registry tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq xdelta3
+      - name: Install ORAS
+        uses: oras-project/setup-oras@v2
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v4.1.4
+
+      - name: Require stable release prerequisites
+        if: inputs.channel == 'stable'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in VAULT_ADDR VAULT_ROLE DAK_VAULT_TRANSIT_KEY DAK_S3_ENDPOINT_1 DAK_S3_BUCKET_1 DAK_S3_ENDPOINT_2 DAK_S3_BUCKET_2 DAK_S3_ENDPOINT_3 DAK_S3_BUCKET_3; do
+            [[ -n "${!name:-}" ]] || { echo "Stable publication blocked: $name is not configured." >&2; exit 1; }
+          done
+          [[ "$DAK_S3_ENDPOINT_1" != "$DAK_S3_ENDPOINT_2" && "$DAK_S3_ENDPOINT_1" != "$DAK_S3_ENDPOINT_3" && "$DAK_S3_ENDPOINT_2" != "$DAK_S3_ENDPOINT_3" ]] || {
+            echo "Stable publication requires three distinct S3 endpoints." >&2; exit 1;
+          }
+
+      - name: Authenticate to Vault with GitHub OIDC
+        id: vault_login
+        if: env.VAULT_ADDR != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          jwt_response="$(curl --fail --silent --show-error \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=vault")"
+          jwt="$(jq -er '.value' <<< "$jwt_response")"
+          body="$(jq -cn --arg role "$VAULT_ROLE" --arg jwt "$jwt" '{role:$role,jwt:$jwt}')"
+          login="$(curl --fail --silent --show-error -H "Content-Type: application/json" \
+            -X POST "$VAULT_ADDR/v1/auth/jwt/login" -d "$body")"
+          token="$(jq -er '.auth.client_token' <<< "$login")"
+          echo "::add-mask::$token"
+          echo "VAULT_TOKEN=$token" >> "$GITHUB_ENV"
+
+      - name: Authenticate to GHCR and publish immutable OCI artifact
+        id: registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_USER: ${{ github.actor }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          image="ghcr.io/$owner/$PROJECT-delivery"
+          reference="$image:$VERSION"
+          printf '%s' "$GH_TOKEN" | oras login ghcr.io --username "$GH_USER" --password-stdin
+          if oras manifest fetch --descriptor "$reference" >/dev/null 2>&1; then
+            echo "Immutable OCI tag already exists: $reference. Refusing to replace it." >&2
+            exit 1
+          fi
+          oras push --artifact-type application/vnd.ivan-vhs.delivery.v1+tar \
+            "$reference" \
+            "delivery-output/release-bundle.tar.gz:application/vnd.ivan-vhs.delivery.bundle.v1+tar" \
+            "delivery-output/delivery-manifest.json:application/vnd.ivan-vhs.delivery.manifest.v1+json" \
+            "delivery-output/SHA256SUMS:text/plain"
+          descriptor="$(oras manifest fetch --descriptor "$reference")"
+          digest="$(jq -er '.digest' <<< "$descriptor")"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "Invalid OCI digest." >&2; exit 1; }
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "Published $reference@$digest" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sign stable OCI artifact with Vault Transit
+        if: inputs.channel == 'stable'
+        run: |
+          set -euo pipefail
+          cosign sign --yes --key "hashivault://$DAK_VAULT_TRANSIT_KEY" \
+            "${{ steps.registry.outputs.image }}@${{ steps.registry.outputs.digest }}"
+
+      - name: Sign preview and research OCI artifact with Sigstore
+        if: inputs.channel != 'stable'
+        run: |
+          set -euo pipefail
+          cosign sign --yes "${{ steps.registry.outputs.image }}@${{ steps.registry.outputs.digest }}"
+
+      - name: Attest delivery bundle provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: delivery-output/release-bundle.tar.gz
+
+      - name: Read project-scoped S3 credentials from Vault KV
+        id: mirror_credentials
+        if: steps.vault_login.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          response="$(curl --fail --silent --show-error \
+            -H "X-Vault-Token: $VAULT_TOKEN" \
+            "$VAULT_ADDR/v1/secret/data/delivery/$PROJECT")"
+          access="$(jq -er '.data.data.s3_access_key_id' <<< "$response")"
+          secret="$(jq -er '.data.data.s3_secret_access_key' <<< "$response")"
+          echo "::add-mask::$access"
+          echo "::add-mask::$secret"
+          echo "AWS_ACCESS_KEY_ID=$access" >> "$GITHUB_ENV"
+          echo "AWS_SECRET_ACCESS_KEY=$secret" >> "$GITHUB_ENV"
+          echo "AWS_DEFAULT_REGION=us-east-1" >> "$GITHUB_ENV"
+
+      - name: Replicate, verify and publish delta feeds
+        shell: bash
+        env:
+          DELIVERY_DIR: delivery-output
+          REGISTRY_REF: ${{ steps.registry.outputs.image }}
+          REGISTRY_DIGEST: ${{ steps.registry.outputs.digest }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${AWS_ACCESS_KEY_ID:-}" && -n "$DAK_S3_ENDPOINT_1" && -n "$DAK_S3_ENDPOINT_2" && -n "$DAK_S3_ENDPOINT_3" ]]; then
+            bash control-plane/ops/delivery/publish-s3-mirrors.sh
+          elif [[ "$CHANNEL" == "stable" ]]; then
+            echo "Stable publication requires Vault credentials and all three replicas." >&2
+            exit 1
+          else
+            echo "S3 mirrors are not provisioned; OCI and provenance are published, feed replication is skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Retain delivery evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.project }}-delivery-${{ inputs.version }}
+          path: delivery-output/*
+          if-no-files-found: error
+          retention-days: 90
