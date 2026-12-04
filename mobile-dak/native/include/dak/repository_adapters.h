@@ -2,6 +2,7 @@
 #define DAK_REPOSITORY_ADAPTERS_H
 
 #include <dak/continuum_state.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -27,13 +28,6 @@ dak_continuum_result dak_continuum_evaluate_k3_integer(
     uint64_t source_timestamp_ns,
     int64_t *out_value);
 
-#ifdef __cplusplus
-}
-#endif
-
-#endif
-
-
 /*
  * Evaluate Reaper's verified pure signed-i64 expression subset.
  * No shell, file I/O, native module loading or general .rpr program execution.
@@ -48,3 +42,9 @@ dak_continuum_result dak_continuum_evaluate_reaper_i64(
     int32_t *out_reaper_status,
     char *diagnostic,
     size_t diagnostic_capacity);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
