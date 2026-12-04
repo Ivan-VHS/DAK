@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +11,7 @@ from pathlib import Path
 from dakos.desktop.application_forge import (
     ScaffoldMaterializationError,
     materialize_scaffold,
+    scan_workspace,
 )
 
 
@@ -100,6 +104,106 @@ class ScaffoldMaterializationTests(unittest.TestCase):
             with self.assertRaisesRegex(ScaffoldMaterializationError, "only a Reaper"):
                 materialize_scaffold({"schema": "other"}, folder, workspace_name="sample", approved=True)
             self.assertEqual(list(Path(folder).iterdir()), [])
+
+
+class WorkspaceEvidenceScannerTests(unittest.TestCase):
+    def _git_workspace(self, root: Path) -> str:
+        if not shutil.which("git"):
+            self.skipTest("git executable is unavailable")
+        subprocess.run(["git", "-C", str(root), "init", "-q"], check=True, shell=False)
+        subprocess.run(["git", "-C", str(root), "config", "user.name", "DAK Tests"], check=True, shell=False)
+        subprocess.run(["git", "-C", str(root), "config", "user.email", "dak-tests@example.invalid"], check=True, shell=False)
+        (root / "README.md").write_text("Workspace fixture\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(root), "add", "README.md"], check=True, shell=False)
+        subprocess.run(
+            ["git", "-C", str(root), "commit", "-q", "-m", "fixture"],
+            check=True,
+            shell=False,
+        )
+        return subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--verify", "HEAD"],
+            check=True, capture_output=True, text=True, shell=False,
+        ).stdout.strip()
+
+    def test_scanner_recomputes_hashes_and_reads_current_commit_evidence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            head = self._git_workspace(root)
+            source = root / "src" / "feature.py"
+            source.parent.mkdir()
+            source.write_text("def generated_feature():\n    return 42\n", encoding="utf-8")
+            tests = root / "tests" / "test_feature.py"
+            tests.parent.mkdir()
+            tests.write_text("assert True\n", encoding="utf-8")
+            docs = root / "docs" / "feature.md"
+            docs.parent.mkdir()
+            docs.write_text("# Feature\n", encoding="utf-8")
+            contract = root / "schemas" / "feature.json"
+            contract.parent.mkdir()
+            contract.write_text('{"schema":"feature.v1"}\n', encoding="utf-8")
+            evidence = root / ".reaper" / "application-forge-evidence.json"
+            evidence.parent.mkdir()
+            evidence.write_text(json.dumps({
+                "schema": "reaper.application-forge.evidence.v1",
+                "version": 1,
+                "artifacts": [
+                    {"path": "src/feature.py", "kind": "source", "requirement_ids": ["gimp.cap-01"]},
+                    {"path": "tests/test_feature.py", "kind": "test", "requirement_ids": ["gimp.cap-01"]},
+                    {"path": "docs/feature.md", "kind": "docs", "requirement_ids": ["gimp.cap-01"]},
+                    {"path": "schemas/feature.json", "kind": "contract", "requirement_ids": ["gimp.cap-01"]}
+                ],
+                "checks": [
+                    {"id": "linux-tests", "kind": "test", "outcome": "passed", "commit_sha": head,
+                     "targets": ["linux-x86_64"], "requirement_ids": ["gimp.cap-01"]}
+                ]
+            }), encoding="utf-8")
+            result = scan_workspace(root)
+            inventory = result["inventory"]
+            self.assertEqual(inventory["head_commit"], head)
+            self.assertEqual(len(inventory["artifacts"]), 4)
+            self.assertEqual(len(inventory["checks"]), 1)
+            expected = hashlib.sha256(source.read_bytes()).hexdigest()
+            source_row = next(item for item in inventory["artifacts"] if item["path"] == "src/feature.py")
+            self.assertEqual(source_row["sha256"], expected)
+            self.assertEqual(source_row["requirement_ids"], ["gimp.cap-01"])
+            self.assertEqual(result["trust_level"], "locally-hashed-artifacts-caller-reported-checks")
+            self.assertIn("no signed CI attestation", " ".join(result["warnings"]))
+
+    def test_missing_evidence_map_returns_empty_inventory_not_fake_evidence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            head = self._git_workspace(root)
+            result = scan_workspace(root)
+            self.assertFalse(result["manifest_present"])
+            self.assertEqual(result["inventory"]["head_commit"], head)
+            self.assertEqual(result["inventory"]["artifacts"], [])
+            self.assertEqual(result["inventory"]["checks"], [])
+
+    def test_scanner_rejects_traversal_symlinks_and_malformed_kinds(self):
+        cases = [
+            {"path": "../outside", "kind": "source", "requirement_ids": ["req"]},
+            {"path": "src/link.py", "kind": "source", "requirement_ids": ["req"]},
+            {"path": "src/file.py", "kind": [], "requirement_ids": ["req"]},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self._git_workspace(root)
+            (root / "outside.py").write_text("outside\n", encoding="utf-8")
+            (root / "src").mkdir()
+            (root / "src" / "file.py").write_text("safe\n", encoding="utf-8")
+            try:
+                (root / "src" / "link.py").symlink_to(root / "src" / "file.py")
+            except (OSError, NotImplementedError):
+                pass
+            evidence = root / ".reaper" / "application-forge-evidence.json"
+            evidence.parent.mkdir()
+            for case in cases:
+                evidence.write_text(json.dumps({
+                    "schema": "reaper.application-forge.evidence.v1", "version": 1,
+                    "artifacts": [case], "checks": []
+                }), encoding="utf-8")
+                with self.subTest(case=case), self.assertRaises(ScaffoldMaterializationError):
+                    scan_workspace(root)
 
 
 if __name__ == "__main__":
