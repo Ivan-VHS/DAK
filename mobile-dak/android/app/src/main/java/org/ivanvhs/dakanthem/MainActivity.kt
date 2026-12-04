@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -182,7 +183,11 @@ private fun AnthemHome(
     var ventuPreview by remember { mutableStateOf<VentuPreviewInfo?>(null) }
     var ventuError by remember { mutableStateOf<String?>(null) }
     var ventuRendering by remember { mutableStateOf(false) }
-    MaterialTheme(colorScheme = darkColorScheme(primary = Signal, background = Graphite, surface = Panel)) {
+    val systemDensity = LocalDensity.current
+    CompositionLocalProvider(
+        LocalDensity provides systemDensity.copy(fontScale = systemDensity.fontScale * 2f)
+    ) {
+        MaterialTheme(colorScheme = darkColorScheme(primary = Signal, background = Graphite, surface = Panel)) {
         Column(
             Modifier.fillMaxSize().background(Graphite)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -426,6 +431,7 @@ private fun AnthemHome(
             }
             Spacer(Modifier.height(12.dp))
             Text("DAK ANTHEM / NATIVE CONTINUUM PREVIEW", color = Muted, fontSize = 9.sp)
+        }
         }
     }
 }
