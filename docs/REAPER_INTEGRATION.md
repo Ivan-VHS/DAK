@@ -131,3 +131,18 @@ The tests use temporary fake Reaper checkouts and mocked subprocess boundaries. 
 DuckOS now has an additive Reaper policy module at [`duckos/services/system_runtime.rpr`](../duckos/services/system_runtime.rpr). It maps the proposed system-service operation IDs 111–130 to stable capability names and validates bounded request envelopes, lifecycle transitions, restart delays, log records and device-event descriptors. Firmware, package and container helpers are admission decisions only.
 
 The module does not issue syscalls, map physical memory, load firmware, install packages, spawn containers or implement a privileged provider. Those effects remain owned by the DuckOS kernel, HAL and dedicated user-mode services. The operation registry and Reaper source policy are not a substitute for the separate System Runtime ABI and end-to-end implementation gates. Contract assertions are included in `contract_tests.rpr` and run through the existing Reaper tree-walk and VM contract workflow.
+
+
+## Application Forge requirement-gap workbench
+
+The host bridge exposes the Reaper first-party `application_forge` service through the existing user-space process boundary:
+
+```sh
+dakos reaper forge --input ./application-forge-request.json
+```
+
+The request selects `catalog`, `analyze`, `plan` or `scaffold`. DAK validates that the request is a regular, non-symlink JSON file within the 4 MiB input limit, then sends the decoded JSON to the pinned Reaper CLI over stdin with a fixed argument vector, `shell=False`, a 30-second timeout and bounded output. The application ID must be present in the checked-out Reaper application manifest; an older Reaper submodule fails explicitly rather than silently substituting a different implementation.
+
+The bridge returns the versioned Reaper application-result envelope. Scaffold file contents and hashes are returned as data only. The bridge does **not** write generated files into a workspace, execute generated code, launch third-party applications, or grant file/process/device capabilities. Review and a separate transactional workspace-write approval path are required before materializing any scaffold.
+
+Initialize/update the Reaper submodule to a revision that includes Application Forge before using this command. The DAK kernel does not host this service; it runs in the DAK host user space.
