@@ -369,13 +369,6 @@ export craft transition_decision(capsule, next_state, grants, principal, confirm
     when operation == "" {
         yield ["DENY", "unsupported-transition"]
     }
-    when confirmed != true and (
-        next_state == "replicated" or next_state == "restore_pending" or
-        next_state == "restored" or next_state == "expired" or
-        next_state == "quarantined"
-    ) {
-        yield ["DENY", "explicit-confirmation-required"]
-    }
     when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], operation) {
         yield ["DENY", "capability-required", operation]
     }
