@@ -114,6 +114,14 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
         }
     }
 
+    fun evaluateReaperI64(expression: String, timestampNs: Long): Long {
+        check(handle != 0L) { "DAK_CONTINUUM_STATE_CLOSED" }
+        require(expression.isNotEmpty() && expression.toByteArray(Charsets.UTF_8).size <= 4096) {
+            "REAPER_EXPRESSION_LENGTH_OUT_OF_RANGE"
+        }
+        return nativeEvaluateReaperI64(handle, expression, timestampNs)
+    }
+
     fun evaluateK3Integer(canonicalWord: String, timestampNs: Long): K3Evaluation {
         check(handle != 0L) { "DAK_CONTINUUM_STATE_CLOSED" }
         require(canonicalWord.isNotEmpty() && canonicalWord.length < 64) {
@@ -279,6 +287,7 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
     private external fun nativeLayoutOffsets(): IntArray?
     private external fun nativeRefreshProcessorSnapshot(handle: Long, timestampNs: Long): Int
     private external fun nativeEvaluateK3Integer(handle: Long, canonicalWord: String, timestampNs: Long): LongArray?
+    private external fun nativeEvaluateReaperI64(handle: Long, expression: String, timestampNs: Long): Long
     private external fun nativePublishDeviceContext(
         handle: Long,
         widthPx: Int,
