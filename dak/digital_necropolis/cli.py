@@ -21,13 +21,16 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument("--port", type=int, default=8765)
     serve.add_argument("--token-env", default="DAK_DN_API_TOKEN",
                        help="environment variable holding a bearer token of at least 32 characters")
+    serve.add_argument("--cors-origin", action="append", default=[],
+                       help="exact local MORA origin, e.g. http://127.0.0.1:4173; repeat to allow additional local origins")
     args = parser.parse_args(argv)
 
     service = DigitalNecropolisService(args.root)
     if args.command == "serve":
         token = os.environ.get(args.token_env, "")
         try:
-            server = create_server(service, host=args.host, port=args.port, token=token)
+            server = create_server(service, host=args.host, port=args.port, token=token,
+                                   allowed_origins=tuple(args.cors_origin))
         except ValueError as error:
             parser.error(str(error))
         print(json.dumps({"status":"listening","host":args.host,"port":server.server_address[1],
