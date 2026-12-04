@@ -1,0 +1,25 @@
+name: Mobile DAK shell contracts
+on:
+  push:
+    paths:
+      - "mobile-dak/**"
+      - ".github/workflows/mobile-dak.yml"
+  pull_request:
+    paths:
+      - "mobile-dak/**"
+      - ".github/workflows/mobile-dak.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shell-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify JavaScript syntax
+        run: node --check mobile-dak/app.js && node --check mobile-dak/sw.js
+      - name: Run shell contract tests
+        run: node --test mobile-dak/tests/*.test.mjs
