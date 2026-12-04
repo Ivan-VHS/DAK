@@ -2,9 +2,9 @@ name: DAK ANTHEM Mobile
 on:
   push:
     branches: [feat/dak-anthem-integration]
-    paths: ["mobile-dak/**", ".github/workflows/dak-anthem-mobile.yml"]
+    paths: ["mobile-dak/**", "desktop-native/**", "projects/pytyliki/**", "projects/reaper/**", ".github/workflows/dak-anthem-mobile.yml"]
   pull_request:
-    paths: ["mobile-dak/**", ".github/workflows/dak-anthem-mobile.yml"]
+    paths: ["mobile-dak/**", "desktop-native/**", "projects/pytyliki/**", "projects/reaper/**", ".github/workflows/dak-anthem-mobile.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,3 +51,20 @@ jobs:
           name: dak-anthem-android-debug-apk
           path: mobile-dak/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+  desktop-mora:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt 6 desktop SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build qt6-base-dev
+      - name: Configure native Mora
+        run: cmake -S desktop-native -B build/mora -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+      - name: Build native Mora
+        run: cmake --build build/mora --parallel 2
+      - name: Run Mora native tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build/mora --output-on-failure
