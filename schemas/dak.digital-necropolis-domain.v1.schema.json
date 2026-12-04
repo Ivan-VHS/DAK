@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/schemas/dak.digital-necropolis-domain.v1.schema.json",
+  "title": "DAK Digital Necropolis Storage Service Profile v1",
+  "description": "Domain metadata for capability-gated user-space archive storage in DAK.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "provider",
+    "object",
+    "storage",
+    "authorization",
+    "integrity"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.digital-necropolis-domain.v1"
+    },
+    "provider": {
+      "const": "dak.archive_service"
+    },
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "object_id",
+        "generation",
+        "kind",
+        "content_manifest_ref"
+      ],
+      "properties": {
+        "object_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "enum": [
+            "snapshot",
+            "evidence",
+            "audio_asset",
+            "system_image",
+            "research_record",
+            "application_content"
+          ]
+        },
+        "content_manifest_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "volume_id",
+        "replica_count"
+      ],
+      "properties": {
+        "class": {
+          "enum": [
+            "hot",
+            "warm",
+            "cold",
+            "offline"
+          ]
+        },
+        "volume_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "replica_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "last_scrub_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "principal_id",
+        "principal_generation",
+        "capability_ref",
+        "operation"
+      ],
+      "properties": {
+        "principal_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "principal_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "capability_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "operation": {
+          "enum": [
+            "read",
+            "write",
+            "verify",
+            "replicate",
+            "restore",
+            "delete"
+          ]
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "manifest_signature_state"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "manifest_signature_state": {
+          "enum": [
+            "verified",
+            "invalid",
+            "unsigned",
+            "unknown"
+          ]
+        },
+        "verification_report_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
+        }
+      }
+    }
+  }
+}

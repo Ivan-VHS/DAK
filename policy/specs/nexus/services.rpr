@@ -6,7 +6,7 @@ export craft component_known(component_id) {
 }
 
 export craft service_known(service_id) {
-    yield service_id == "kernel_sentinel" or service_id == "memory_forge" or service_id == "vector_gateway" or service_id == "pixel_pipeline" or service_id == "data_orchestrator" or service_id == "build_vanguard"
+    yield service_id == "kernel_sentinel" or service_id == "memory_forge" or service_id == "vector_gateway" or service_id == "pixel_pipeline" or service_id == "data_orchestrator" or service_id == "build_vanguard" or service_id == "digital_necropolis"
 }
 
 export craft service_owner(service_id) {
@@ -51,6 +51,9 @@ export craft service_dependency_allowed(service_id, component_id) {
     }
     when service_id == "build_vanguard" {
         yield component_id == "build_toolchain"
+    }
+    when service_id == "digital_necropolis" {
+        yield component_id == "kernel_core" or component_id == "nexus_shell" or component_id == "security_module"
     }
     yield false
 }
