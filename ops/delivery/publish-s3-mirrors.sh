@@ -2,13 +2,15 @@
 set -euo pipefail
 : "${PROJECT:?}" "${CHANNEL:?}" "${VERSION:?}" "${REGISTRY_REF:?}" "${REGISTRY_DIGEST:?}" "${SOURCE_REPOSITORY:?}" "${SOURCE_REF:?}" "${SOURCE_SHA:?}" "${DELIVERY_DIR:?}"
 for tool in aws jq sha256sum; do command -v "$tool" >/dev/null; done
-endpoints=(); buckets=()
+endpoints=(); buckets=(); bases=()
 for n in 1 2 3; do
-  ev="DAK_S3_ENDPOINT_$n"; bv="DAK_S3_BUCKET_$n"; endpoint="${!ev:-}"; bucket="${!bv:-}"
-  [[ -n "$endpoint" && -n "$bucket" && "$endpoint" == https://* ]] || { echo "All three HTTPS S3 replicas are required." >&2; exit 2; }
-  endpoints+=("$endpoint"); buckets+=("$bucket")
+  ev="DAK_S3_ENDPOINT_$n"; bv="DAK_S3_BUCKET_$n"; pv="DAK_S3_PUBLIC_BASE_$n"
+  endpoint="${!ev:-}"; bucket="${!bv:-}"; public_base="${!pv:-}"
+  [[ -n "$endpoint" && -n "$bucket" && "$endpoint" == https://* && "$public_base" == https://* ]] || { echo "All three replicas need HTTPS API endpoints, buckets and public download bases." >&2; exit 2; }
+  endpoints+=("$endpoint"); buckets+=("$bucket"); bases+=("${public_base%/}")
 done
 [[ "${endpoints[0]}" != "${endpoints[1]}" && "${endpoints[0]}" != "${endpoints[2]}" && "${endpoints[1]}" != "${endpoints[2]}" ]] || { echo "Replica endpoints must be independent." >&2; exit 2; }
+[[ "${bases[0]}" != "${bases[1]}" && "${bases[0]}" != "${bases[2]}" && "${bases[1]}" != "${bases[2]}" ]] || { echo "Public download bases must be independent." >&2; exit 2; }
 bundle="$DELIVERY_DIR/release-bundle.tar.gz"; manifest="$DELIVERY_DIR/delivery-manifest.json"; sums="$DELIVERY_DIR/SHA256SUMS"
 for f in "$bundle" "$manifest" "$sums"; do [[ -s "$f" ]] || { echo "Missing $f" >&2; exit 2; }; done
 bundle_sha="$(sha256sum "$bundle" | awk '{print $1}')"; bundle_size="$(stat -c '%s' "$bundle")"
@@ -49,7 +51,7 @@ for i in 0 1 2; do
   put_immutable "${endpoints[$i]}" "${buckets[$i]}" "$sums_key" "$sums"
   if [[ -n "$delta_file" ]]; then put_immutable "${endpoints[$i]}" "${buckets[$i]}" "$delta_key" "$delta_file"; fi
 done
-mirrors="$(jq -cn --arg e1 "${endpoints[0]}" --arg b1 "${buckets[0]}" --arg e2 "${endpoints[1]}" --arg b2 "${buckets[1]}" --arg e3 "${endpoints[2]}" --arg b3 "${buckets[2]}" '[{id:"primary",endpoint:$e1,bucket:$b1},{id:"replica-2",endpoint:$e2,bucket:$b2},{id:"replica-3",endpoint:$e3,bucket:$b3}]')"
+mirrors="$(jq -cn --arg b1 "${bases[0]}" --arg b2 "${bases[1]}" --arg b3 "${bases[2]}" '[{id:"primary",download_base:$b1},{id:"replica-2",download_base:$b2},{id:"replica-3",download_base:$b3}]')"
 feed="$work/feed.json"
 jq -n --arg project "$PROJECT" --arg channel "$CHANNEL" --arg version "$VERSION" --arg repository "$SOURCE_REPOSITORY" --arg ref "$SOURCE_REF" --arg commit "$SOURCE_SHA" --arg registry "$REGISTRY_REF" --arg digest "$REGISTRY_DIGEST" --arg signature "$REGISTRY_REF@$REGISTRY_DIGEST" --arg bundle_key "$bundle_key" --arg manifest_key "$manifest_key" --arg checksums_key "$sums_key" --arg bundle_sha "$bundle_sha" --argjson bundle_size "$bundle_size" --argjson mirrors "$mirrors" --argjson deltas "$delta_descriptor" '{
  schema:"ivan-vhs.delivery-channel-feed.v1",project:$project,channel:$channel,version:$version,
