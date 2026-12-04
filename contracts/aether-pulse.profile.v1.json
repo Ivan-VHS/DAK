@@ -1,0 +1,89 @@
+{
+  "schema": "dak.aether-pulse.profile.v1",
+  "version": 1,
+  "product": "AETHER-PULSE",
+  "release": {
+    "version": "1.0.0",
+    "requested_label": "1.0.0-FINAL",
+    "state": "architecture-only",
+    "artifacts_verified": false
+  },
+  "targets": [
+    "windows-x86_64",
+    "android-arm64"
+  ],
+  "enabled": false,
+  "sample_interval_ms": 5000,
+  "collection": {
+    "mode": "observe_only",
+    "allowed_metrics": [
+      "cpu_pressure_permille",
+      "memory_pressure_permille",
+      "thermal_pressure_permille",
+      "io_pressure_permille"
+    ],
+    "excluded_signals": [
+      "wifi_csi",
+      "rf_phase",
+      "microphone_audio",
+      "acoustic_spectrum",
+      "magnetometer",
+      "camera",
+      "location",
+      "human_presence",
+      "proximity",
+      "cognitive_state",
+      "clipboard",
+      "keystrokes",
+      "screen_content",
+      "active_window_content",
+      "process_command_line",
+      "raw_tsc",
+      "raw_cntvct"
+    ],
+    "source_policy": "documented_os_read_only_user_mode_only"
+  },
+  "privacy": {
+    "explicit_user_opt_in": true,
+    "visible_status": true,
+    "local_first": true,
+    "no_identity_inference": true,
+    "no_context_capture": true
+  },
+  "sync": {
+    "enabled": false,
+    "protocol": "dak.rmsp.sync.v1",
+    "bilateral_consent": true,
+    "authenticated_peer_required": true,
+    "state_changing_0rtt": false,
+    "payload_scope": "coarse_aggregate_metrics_only"
+  },
+  "policy": {
+    "default_mode": "observe_only",
+    "automatic_scope": "aether_pulse_owned_worker_threads_only",
+    "allowed_actions": [
+      "recommend_profile",
+      "lower_owned_worker_priority"
+    ],
+    "prohibited_actions": [
+      "global_scheduler_policy",
+      "other_process_priority",
+      "cpu_frequency",
+      "voltage",
+      "system_power_plan",
+      "network_route",
+      "irq_configuration",
+      "kernel_driver_installation",
+      "kernel_hooks",
+      "clipboard_capture",
+      "context_interception"
+    ],
+    "handoff": "explicit_user_selection_or_confirmation"
+  },
+  "retention": {
+    "default_persistence": "memory_only",
+    "max_in_memory_seconds": 300,
+    "persistent_history_opt_in": true,
+    "max_history_days": 7
+  }
+}
