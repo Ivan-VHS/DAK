@@ -1,0 +1,369 @@
+# Digital Necropolis capsule domain model v1.
+# Reaper owns validation and lifecycle decisions. Durable I/O, SHA-256,
+# signatures, encryption, IPC and native capability checks are host effects.
+
+export craft safe_text(value, maximum) {
+    when kind(value) != "text" or size(value) == 0 or size(value) > maximum {
+        yield false
+    }
+    when contains(value, "|") or contains(value, "\n") or contains(value, "\r") {
+        yield false
+    }
+    yield true
+}
+
+export craft repository_valid(repository) {
+    yield repository == "Ivan-VHS/Reaper" or
+        repository == "Ivan-VHS/Pytyliki" or
+        repository == "Ivan-VHS/OPlague" or
+        repository == "Ivan-VHS/VentuSample" or
+        repository == "Ivan-VHS/DAK" or
+        repository == "Ivan-VHS/Kaskad"
+}
+
+export craft subject_kind_valid(subject_kind) {
+    yield contains([
+        "machine-snapshot", "device-evidence", "driver-evidence",
+        "audio-asset", "creative-session", "system-image",
+        "service-state", "language-artifact", "execution-trace",
+        "research-claim", "computational-experiment", "worker-profile"
+    ], subject_kind)
+}
+
+export craft storage_class_valid(storage_class) {
+    yield storage_class == "hot" or storage_class == "warm" or
+        storage_class == "cold" or storage_class == "offline"
+}
+
+export craft lifecycle_state_valid(state) {
+    yield state == "staged" or state == "verified" or state == "sealed" or
+        state == "replicated" or state == "degraded" or
+        state == "restore_pending" or state == "restored" or
+        state == "quarantined" or state == "expired"
+}
+
+export craft parent_ids_valid(parent_ids, archive_id) {
+    when kind(parent_ids) != "list" or size(parent_ids) > 64 {
+        yield false
+    }
+    each parent_id in parent_ids {
+        when not safe_text(parent_id, 128) or parent_id == archive_id {
+            yield false
+        }
+    }
+    yield size(unique(parent_ids)) == size(parent_ids)
+}
+
+# Capsule tuple:
+# [schema, archive_id, generation, subject_kind, repository, revision,
+#  locator, media_type, size_bytes, sha256, lifecycle, storage_class,
+#  retention_until_day_utc, legal_hold, owner_principal, parent_archive_ids]
+export craft capsule_valid(capsule) {
+    when kind(capsule) != "list" or size(capsule) != 16 {
+        yield false
+    }
+    when capsule[0] != "dak.digital-necropolis.capsule.v1" {
+        yield false
+    }
+    when not safe_text(capsule[1], 128) or kind(capsule[2]) != "number" {
+        yield false
+    }
+    when capsule[2] < 1 or capsule[2] % 1 != 0 {
+        yield false
+    }
+    when not subject_kind_valid(capsule[3]) or not repository_valid(capsule[4]) {
+        yield false
+    }
+    when not safe_text(capsule[5], 64) {
+        yield false
+    }
+    when size(capsule[5]) != 40 and size(capsule[5]) != 64 {
+        yield false
+    }
+    when not safe_text(capsule[6], 1024) or not safe_text(capsule[7], 128) {
+        yield false
+    }
+    when kind(capsule[8]) != "number" or capsule[8] < 0 or
+        capsule[8] > 4294967296 or capsule[8] % 1 != 0 {
+        yield false
+    }
+    when not safe_text(capsule[9], 64) or size(capsule[9]) != 64 {
+        yield false
+    }
+    when not lifecycle_state_valid(capsule[10]) or not storage_class_valid(capsule[11]) {
+        yield false
+    }
+    when kind(capsule[12]) != "number" or capsule[12] < 1 or capsule[12] % 1 != 0 {
+        yield false
+    }
+    when kind(capsule[13]) != "boolean" or not safe_text(capsule[14], 128) {
+        yield false
+    }
+    yield parent_ids_valid(capsule[15], capsule[1])
+}
+
+export craft capsule_create(
+    archive_id, generation, subject_kind, repository, revision,
+    locator, media_type, size_bytes, sha256, storage_class,
+    retention_until_day_utc, legal_hold, owner_principal, parent_archive_ids
+) {
+    make candidate := [
+        "dak.digital-necropolis.capsule.v1", archive_id, generation,
+        subject_kind, repository, revision, locator, media_type,
+        size_bytes, sha256, "staged", storage_class,
+        retention_until_day_utc, legal_hold, owner_principal,
+        parent_archive_ids
+    ]
+    when not capsule_valid(candidate) {
+        yield ["DENY", "invalid-capsule"]
+    }
+    yield ["OK", candidate]
+}
+
+export craft capsule_set_state(capsule, next_state) {
+    when not capsule_valid(capsule) or not lifecycle_state_valid(next_state) {
+        yield ["DENY", "invalid-capsule-or-state"]
+    }
+    yield [
+        capsule[0], capsule[1], capsule[2], capsule[3], capsule[4],
+        capsule[5], capsule[6], capsule[7], capsule[8], capsule[9],
+        next_state, capsule[11], capsule[12], capsule[13],
+        capsule[14], capsule[15]
+    ]
+}
+
+export craft capsule_pair_exists(capsules, archive_id, generation) {
+    each existing in capsules {
+        when capsule_valid(existing) and existing[1] == archive_id and existing[2] == generation {
+            yield true
+        }
+    }
+    yield false
+}
+
+export craft capsule_id_exists(capsules, archive_id) {
+    each existing in capsules {
+        when capsule_valid(existing) and existing[1] == archive_id {
+            yield true
+        }
+    }
+    yield false
+}
+
+export craft capsule_collection_valid(capsules) {
+    when kind(capsules) != "list" or size(capsules) > 4096 {
+        yield false
+    }
+    vary seen := []
+    each capsule in capsules {
+        when not capsule_valid(capsule) {
+            yield false
+        }
+        when capsule_pair_exists(seen, capsule[1], capsule[2]) {
+            yield false
+        }
+        change seen := push(seen, capsule)
+    }
+    yield true
+}
+
+export craft parent_ids_resolve(capsules, parent_ids) {
+    each parent_id in parent_ids {
+        when not capsule_id_exists(capsules, parent_id) {
+            yield false
+        }
+    }
+    yield true
+}
+
+export craft lifecycle_transition_valid(current, next) {
+    when current == "staged" {
+        yield next == "verified" or next == "quarantined"
+    }
+    when current == "verified" {
+        yield next == "sealed" or next == "quarantined"
+    }
+    when current == "sealed" {
+        yield next == "replicated" or next == "degraded" or
+            next == "restore_pending" or next == "expired"
+    }
+    when current == "replicated" {
+        yield next == "degraded" or next == "restore_pending" or next == "expired"
+    }
+    when current == "degraded" {
+        yield next == "verified" or next == "restore_pending" or next == "quarantined"
+    }
+    when current == "restore_pending" {
+        yield next == "restored" or next == "quarantined"
+    }
+    when current == "restored" {
+        yield next == "verified" or next == "sealed" or next == "quarantined"
+    }
+    yield false
+}
+
+export craft operation_for_state(next_state) {
+    when next_state == "verified" { yield "archive.verify" }
+    when next_state == "sealed" { yield "archive.seal" }
+    when next_state == "replicated" { yield "archive.replicate" }
+    when next_state == "degraded" { yield "archive.recover" }
+    when next_state == "restore_pending" { yield "archive.restore" }
+    when next_state == "restored" { yield "archive.restore.activate" }
+    when next_state == "expired" { yield "archive.expire" }
+    when next_state == "quarantined" { yield "archive.quarantine" }
+    yield ""
+}
+
+export craft transition_decision(capsule, next_state, grants, principal, confirmed) {
+    when not capsule_valid(capsule) or not lifecycle_transition_valid(capsule[10], next_state) {
+        yield ["DENY", "invalid-transition"]
+    }
+    when kind(confirmed) != "boolean" or (confirmed != true and confirmed != false) {
+        yield ["DENY", "invalid-confirmation"]
+    }
+    make operation := operation_for_state(next_state)
+    when operation == "" {
+        yield ["DENY", "unsupported-transition"]
+    }
+    when confirmed != true and (
+        next_state == "replicated" or next_state == "restore_pending" or
+        next_state == "restored" or next_state == "expired" or
+        next_state == "quarantined"
+    ) {
+        yield ["DENY", "explicit-confirmation-required"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], operation) {
+        yield ["DENY", "capability-required", operation]
+    }
+    yield ["PLAN_ONLY", operation, capsule_set_state(capsule, next_state)]
+}
+
+export craft stage_decision(capsules, candidate, grants, principal) {
+    when not capsule_collection_valid(capsules) or not capsule_valid(candidate) {
+        yield ["DENY", "invalid-capsule-collection"]
+    }
+    when candidate[10] != "staged" {
+        yield ["DENY", "new-capsule-must-be-staged"]
+    }
+    when capsule_pair_exists(capsules, candidate[1], candidate[2]) {
+        yield ["DENY", "duplicate-capsule-generation"]
+    }
+    when not parent_ids_resolve(capsules, candidate[15]) {
+        yield ["DENY", "unknown-parent-capsule"]
+    }
+    when candidate[8] > 4294967296 or size(capsules) >= 4096 {
+        yield ["DENY", "archive-capacity-limit"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ candidate[1], "archive.stage") {
+        yield ["DENY", "capability-required", "archive.stage"]
+    }
+    yield ["PLAN_ONLY", "archive.stage", candidate]
+}
+
+# Trusted result tuple:
+# [provider_id, payload_sha256, digest_match, bytes_checked,
+#  signature_state, capability_ticket_valid].
+# Hash computation and kernel ticket validation are native host effects.
+export craft provider_verification_valid(capsule, result) {
+    when not capsule_valid(capsule) or kind(result) != "list" or size(result) != 6 {
+        yield false
+    }
+    when result[0] != "dak.archive-service" or result[1] != capsule[9] {
+        yield false
+    }
+    when kind(result[2]) != "boolean" or result[2] != true {
+        yield false
+    }
+    when kind(result[3]) != "number" or result[3] != capsule[8] {
+        yield false
+    }
+    when result[4] != "verified" and result[4] != "unsigned" {
+        yield false
+    }
+    yield result[5] == true
+}
+
+export craft verify_decision(capsule, result, grants, principal) {
+    when not capsule_valid(capsule) or (capsule[10] != "staged" and capsule[10] != "degraded") {
+        yield ["DENY", "capsule-not-verifiable"]
+    }
+    when not provider_verification_valid(capsule, result) {
+        yield ["DENY", "provider-verification-failed"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], "archive.verify") {
+        yield ["DENY", "capability-required", "archive.verify"]
+    }
+    yield ["PLAN_ONLY", "archive.verify", capsule_set_state(capsule, "verified"), result[4]]
+}
+
+export craft retention_decision(capsule, current_day_utc) {
+    when not capsule_valid(capsule) or kind(current_day_utc) != "number" or
+        current_day_utc < 0 or current_day_utc % 1 != 0 {
+        yield "DENY_INVALID_INPUT"
+    }
+    when capsule[13] == true {
+        yield "RETAIN_LEGAL_HOLD"
+    }
+    when current_day_utc < capsule[12] {
+        yield "RETAIN_UNTIL_EXPIRY"
+    }
+    yield "ELIGIBLE_FOR_EXPIRY_REVIEW"
+}
+
+export craft delete_decision(capsule, current_day_utc, grants, principal, confirmed) {
+    make retention := retention_decision(capsule, current_day_utc)
+    when retention == "DENY_INVALID_INPUT" {
+        yield ["DENY", "invalid-retention-input"]
+    }
+    when capsule[13] == true or retention == "RETAIN_LEGAL_HOLD" {
+        yield ["DENY", "legal-hold"]
+    }
+    when retention != "ELIGIBLE_FOR_EXPIRY_REVIEW" or capsule[10] != "expired" {
+        yield ["DENY", "retention-or-lifecycle-not-expired"]
+    }
+    when confirmed != true {
+        yield ["DENY", "explicit-delete-confirmation-required"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], "archive.delete") {
+        yield ["DENY", "capability-required", "archive.delete"]
+    }
+    yield ["PLAN_ONLY", "archive.delete", capsule[1], capsule[2]]
+}
+
+export craft restore_candidate(capsule, new_archive_id, new_locator, new_generation) {
+    when not capsule_valid(capsule) or
+        (capsule[10] != "sealed" and capsule[10] != "replicated" and capsule[10] != "degraded") {
+        yield ["DENY", "capsule-not-restorable"]
+    }
+    when not safe_text(new_archive_id, 128) or not safe_text(new_locator, 1024) {
+        yield ["DENY", "invalid-restore-target"]
+    }
+    when kind(new_generation) != "number" or new_generation != capsule[2] + 1 {
+        yield ["DENY", "restore-generation-must-increment"]
+    }
+    make parents := push(capsule[15], capsule[1])
+    make candidate := [
+        capsule[0], new_archive_id, new_generation, capsule[3],
+        capsule[4], capsule[5], new_locator, capsule[7], capsule[8],
+        capsule[9], "restore_pending", capsule[11], capsule[12],
+        capsule[13], capsule[14], unique(parents)
+    ]
+    when not capsule_valid(candidate) {
+        yield ["DENY", "invalid-restore-capsule"]
+    }
+    yield ["OK", candidate]
+}
+
+export craft restore_decision(capsule, new_archive_id, new_locator, new_generation, grants, principal, confirmed) {
+    when confirmed != true {
+        yield ["DENY", "explicit-restore-confirmation-required"]
+    }
+    make candidate := restore_candidate(capsule, new_archive_id, new_locator, new_generation)
+    when candidate[0] != "OK" {
+        yield candidate
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], "archive.restore") {
+        yield ["DENY", "capability-required", "archive.restore"]
+    }
+    yield ["PLAN_ONLY", "archive.restore", candidate[1]]
+}
