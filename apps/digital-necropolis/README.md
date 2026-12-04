@@ -10,6 +10,7 @@ Digital Necropolis manages versioned capsules for approved system and user artif
 - **Reaper presentation:** `policy/specs/ui/digital_necropolis.rpr`
 - **System service policy:** `policy/specs/services/digital_necropolis.rpr`
 - **NEXUS registration:** `policy/specs/nexus/services.rpr` and `catalogs/nexus-system-services.v1.json`
+- **Replica descriptor:** `schemas/dak.digital-necropolis-replica.v1.schema.json`
 - **App manifest:** `manifest.v1.json`
 - **Application schema:** `schemas/dak.digital-necropolis-app.v1.schema.json`
 - **Typed native request schema:** `schemas/dak.digital-necropolis-host-request.v1.schema.json`
@@ -20,7 +21,7 @@ Desktop, tablet and mobile view models share one Reaper action/routing contract.
 
 ## Current maturity
 
-The Reaper application, lifecycle policy, worker policy, NEXUS service registration and Reaper test fixtures are present in the integration branch. The trusted native archive storage provider, hashing/signature provider, authenticated IPC bridge, durable journal implementation and native shell renderer remain integration requirements. The app manifest records these boundaries explicitly.
+The Reaper application, lifecycle policy, worker policy, source preflight, integrity scrub, journal audit, two-phase replica commit, NEXUS service registration and Reaper test fixtures are present in the integration branch. The trusted native archive storage provider, hashing/signature provider, authenticated IPC bridge, durable journal implementation and native shell renderer remain integration requirements. The app manifest records these boundaries explicitly.
 
 Network replication is disabled by default. Reaper policy does not claim to compute hashes, commit durable writes, spawn isolated processes or render native widgets.
 
