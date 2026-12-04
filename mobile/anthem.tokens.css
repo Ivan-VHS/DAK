@@ -221,13 +221,13 @@
   .anthem-commandbar {
     position:sticky;
     z-index:20;
-    bottom:env(safe-area-inset-bottom,0px);
+    bottom:0;
     display:grid;
     grid-template-columns:1fr auto 1fr;
     align-items:stretch;
     gap:8px;
     min-height:var(--anthem-softkey-height);
-    padding:6px max(8px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));
+    padding:6px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
     border:1px solid var(--anthem-metal-edge);
     border-radius:9px;
     background:var(--anthem-chrome);
@@ -256,7 +256,7 @@
   .anthem-softkey:active { transform:translateY(1px); }
   .anthem-softkey-primary {
     color:var(--anthem-text);
-    border-color:var(--anthem-brand,var(--anthem-cyan));
+    border-color:var(--anthem-cyan);
     background:var(--anthem-command-active);
   }
   .anthem-commandbar-center {
