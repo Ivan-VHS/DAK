@@ -43,7 +43,12 @@ _CONTRACTS = {
 _KINDS = {"observation", "measurement", "research-evidence", "preservation-manifest",
           "fixity-report", "policy-decision", "workflow-result", "media-derivative",
           "audit-report", "compatibility-report"}
-_FORBIDDEN_KEYS = {"password", "secret", "token", "api_key", "private_key", "authorization"}
+_FORBIDDEN_KEYS = {
+    "password", "secret", "token", "api_key", "private_key", "authorization",
+    "email", "phone", "phone_number", "full_name", "person_name", "date_of_birth",
+    "birth_date", "patient_id", "medical_record_number", "national_id", "ssn",
+    "passport_number", "home_address", "street_address", "biometric", "genome_sequence",
+}
 
 class EvidenceGatewayError(ValueError):
     """Evidence envelope is malformed or conflicts with an existing event."""
