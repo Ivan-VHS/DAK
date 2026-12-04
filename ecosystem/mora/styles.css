@@ -1183,3 +1183,32 @@ input[type="range"] { accent-color: #FFD700; }
   :root[data-mora-motion="full"] .widget-card,
   :root[data-mora-motion="full"] .dock-item { transition:none; }
 }
+
+/* Profile accent is semantic and replaces decorative legacy gold on active controls. */
+:root[data-mora-profile] .status-dot,
+:root[data-mora-profile] .battery-shape i,
+:root[data-mora-profile] .record-dot,
+:root[data-mora-profile] .notice-dot,
+:root[data-mora-profile] .device-mini-list i,
+:root[data-mora-profile] .switch[aria-checked="true"] { background-color:var(--mora-brand); }
+:root[data-mora-profile] input[type="range"] { accent-color:var(--mora-brand); }
+:root[data-mora-profile] .action-button {
+  border-color:color-mix(in srgb,var(--mora-brand) 42%,transparent);
+  background:color-mix(in srgb,var(--mora-brand) 17%,var(--mora-surface));
+}
+:root[data-mora-profile] .window-close:hover {
+  color:var(--mora-text);
+  background:color-mix(in srgb,var(--mora-brand) 28%,var(--mora-surface));
+}
+:root[data-mora-layout="mobile"][data-mora-windowing="tiled"] .window-layer {
+  grid-template-columns:minmax(0,1fr);
+}
+:root[data-mora-layout="tablet"][data-mora-windowing="tiled"] .window-layer {
+  grid-template-columns:repeat(2,minmax(240px,1fr));
+}
+:root[data-mora-theme="light"][data-mora-profile] .app-icon,
+:root[data-mora-theme="light"][data-mora-profile] .widget-icon,
+:root[data-mora-theme="light"][data-mora-profile] .device-icon,
+:root[data-mora-theme="light"][data-mora-profile] .compass-needle {
+  color:var(--mora-brand);
+}
