@@ -115,6 +115,7 @@ internal class ChronoSynapseSensorSession(context: Context) :
         latestTimestampNs = latestTimestampNs
     )
 
+    @Synchronized
     override fun onSensorChanged(event: SensorEvent) {
         if (!active.get() || event.values.size < 3) return
 
