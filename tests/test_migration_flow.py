@@ -150,7 +150,7 @@ class UnifiedFlowTests(unittest.TestCase):
     def test_portal_is_static_and_does_not_load_executable_peer_code(self):
         repository_root = GRAPH_PATH.parents[1]
         page = (repository_root / "portal" / "index.html").read_text(encoding="utf-8")
-        self.assertNotRegex(page.lower(), r"<\\s*script\\b")
+        self.assertNotRegex(page.lower(), r"<\s*script\b")
         self.assertIn('href="assets/portal.css"', page)
         self.assertIn("actions", page.lower())
 
