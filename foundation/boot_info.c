@@ -203,9 +203,9 @@ duckos_boot_info_status duckos_boot_info_validate(
     const duckos_memory_region *regions,
     size_t region_count
 ) {
-    return dak_boot_info_validate(info, regions, region_count);
+    return dakos_boot_info_validate(info, regions, region_count);
 }
 
 const char *duckos_boot_info_status_name(duckos_boot_info_status status) {
-    return dak_boot_info_status_name(status);
+    return dakos_boot_info_status_name(status);
 }
