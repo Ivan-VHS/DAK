@@ -430,7 +430,11 @@ class DigitalNecropolisService:
         except Exception:
             target.unlink(missing_ok=True)
             raise
-        self.verify_restored_file(target, report.expected_sha256, report.expected_bytes)
+        try:
+            self.verify_restored_file(target, report.expected_sha256, report.expected_bytes)
+        except Exception:
+            target.unlink(missing_ok=True)
+            raise
         with self._connect() as db:
             self._append_event(db, "asset.restored", {
                 "asset_id": asset_id, "sha256": report.expected_sha256,
