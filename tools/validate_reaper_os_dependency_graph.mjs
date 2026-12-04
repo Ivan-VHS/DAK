@@ -112,10 +112,15 @@ export function validateDependencyGraphDocument(graph, repositoryRegistry) {
   const expectedEdges = {
     "storage.wal": ["crypto.blake3", "storage.snapshot_io"],
     "kernel.cryo": ["hardware.poll", "storage.wal"],
+    "hardware.hal.desktop": ["hardware.poll", "kernel.cryo"],
+    "hardware.hal.mobile": ["hardware.poll", "kernel.cryo"],
+    "hardware.sensor": ["hardware.poll", "kernel.cryo"],
+    "power.profile": ["hardware.poll", "kernel.cryo"],
+    "transport.quic": ["hardware.poll", "kernel.cryo"],
     "bus.mesh.rmsp": ["kernel.cryo", "storage.wal", "transport.quic"],
     "vault.sync": ["bus.mesh.rmsp", "storage.wal"],
-    "ui.desktop.shell": ["bus.mesh.rmsp", "vault.sync", "display.viewport_stream"],
-    "ui.mobile.shell": ["bus.mesh.rmsp", "vault.sync", "display.viewport_stream"]
+    "ui.desktop.shell": ["bus.mesh.rmsp", "vault.sync", "display.viewport_stream", "hardware.hal.desktop"],
+    "ui.mobile.shell": ["bus.mesh.rmsp", "vault.sync", "display.viewport_stream", "hardware.hal.mobile"]
   };
   for (const [id, required] of Object.entries(expectedEdges)) {
     const item = findPackage(id);
