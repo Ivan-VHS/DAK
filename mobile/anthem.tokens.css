@@ -55,11 +55,6 @@
     --anthem-motion-context: 320ms;
   }
 
-  :root[data-mora-profile="classic"] { --mora-brand:#2675BC; --mora-brand-hover:#76BDED; }
-  :root[data-mora-profile="tactical"] { --mora-brand:#00B8D4; --mora-brand-hover:#69D8EB; }
-  :root[data-mora-profile="explorer"] { --mora-brand:#668E5E; --mora-brand-hover:#A8C69C; }
-  :root[data-mora-profile="sovereign"] { --mora-brand:#B9575B; --mora-brand-hover:#E39B9D; }
-
   [data-theme="light"], :root[data-mora-theme="light"] {
     color-scheme: light;
     --mora-canvas: #CDD4D8;
@@ -98,6 +93,11 @@
     --anthem-bevel-top: rgba(255,255,255,.9);
     --anthem-bevel-bottom: rgba(34,52,63,.18);
   }
+
+  :root[data-mora-profile="classic"] { --mora-brand:#2675BC; --mora-brand-hover:#76BDED; }
+  :root[data-mora-profile="tactical"] { --mora-brand:#00B8D4; --mora-brand-hover:#69D8EB; }
+  :root[data-mora-profile="explorer"] { --mora-brand:#668E5E; --mora-brand-hover:#A8C69C; }
+  :root[data-mora-profile="sovereign"] { --mora-brand:#B9575B; --mora-brand-hover:#E39B9D; }
 }
 
 @layer base {
