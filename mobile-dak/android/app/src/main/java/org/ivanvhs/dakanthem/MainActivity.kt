@@ -359,12 +359,12 @@ private fun AnthemHome(
                     ventuPreview?.let { preview ->
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            "${"%.2f".format(preview.durationSeconds)} SEC · ${preview.frameCount} FRAMES",
+                            "${preview.durationSeconds} SEC · ${preview.frameCount} FRAMES",
                             color = Color.White,
                             fontSize = 11.sp
                         )
                         Text(
-                            "PEAK ${"%.4f".format(preview.peak)} · RMS ${"%.4f".format(preview.rms)}",
+                            "PEAK ${preview.peak} · RMS ${preview.rms}",
                             color = Muted,
                             fontSize = 10.sp
                         )
