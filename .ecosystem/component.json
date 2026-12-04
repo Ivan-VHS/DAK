@@ -1,0 +1,24 @@
+{
+  "schema_version": "ivan-vhs.ecosystem-component.v1",
+  "component_id": "dak.tenant-service-boundary",
+  "repository": "Ivan-VHS/DAK",
+  "component_version": "1.0.0",
+  "contract": "rforge.saas-control-plane.v1",
+  "compatibility_profile": "rforge.saas-control-plane.v1",
+  "runtime": {
+    "repository": "Ivan-VHS/Reaper",
+    "ref": "078861783000f4c5cf943b208faf6ad43679e757"
+  },
+  "requires": [
+    "reaper.control-plane"
+  ],
+  "contract_file": "policy/specs/services/tenant_context.rpr",
+  "test_file": "policy/tests/tenant_context_tests.rpr",
+  "workflow_file": ".github/workflows/reaper-saas-tenant-context.yml",
+  "release_channel": "preview",
+  "capabilities": [
+    "tenant-bound-service-principals",
+    "capability-checked-actions",
+    "privileged-effect-deny"
+  ]
+}
