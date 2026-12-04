@@ -1,0 +1,30 @@
+name: DAK ANTHEM Mobile
+on:
+  push:
+    branches: [feat/dak-anthem-integration]
+    paths: ["mobile-dak/**", ".github/workflows/dak-anthem-mobile.yml"]
+  pull_request:
+    paths: ["mobile-dak/**", ".github/workflows/dak-anthem-mobile.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: node --test mobile-dak/bridge/anthem-host.test.mjs
+      - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+      - run: grep -q "DAK ANTHEM" mobile-dak/blackline.html
+  android-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: "8.9"}
+      - run: gradle -p mobile-dak/android :app:assembleDebug
