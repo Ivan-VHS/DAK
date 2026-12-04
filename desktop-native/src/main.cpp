@@ -4,6 +4,7 @@
 #include <dak/continuum_state.h>
 
 #include <QApplication>
+#include <QFont>
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFileInfo>
@@ -39,6 +40,12 @@ QString discoverRoot(const QString &executablePath)
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+    QFont interfaceFont = app.font();
+    if (interfaceFont.pointSizeF() > 0.0)
+        interfaceFont.setPointSizeF(interfaceFont.pointSizeF() * 2.0);
+    else if (interfaceFont.pixelSize() > 0)
+        interfaceFont.setPixelSize(interfaceFont.pixelSize() * 2);
+    app.setFont(interfaceFont);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QApplication::setApplicationName(QStringLiteral("Mora Native Desktop"));
     QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Native Desktop"));
