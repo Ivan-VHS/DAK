@@ -66,10 +66,11 @@ export craft operation_capability(operation) {
 # Typed operation request carries the complete Reaper plan.
 # Host-side kernel authorization and provider-specific schema validation remain mandatory.
 # Typed request v1:
-# [schema, version, request_id, sequence, operation, archive_id, principal, plan].
+# [schema, version, request_id, sequence, operation, archive_id, principal,
+#  confirmed, plan].
 # The native provider persists sequence by principal and rejects replays/gaps.
 export craft typed_request_valid(request) {
-    when kind(request) != "list" or size(request) != 8 {
+    when kind(request) != "list" or size(request) != 9 {
         yield false
     }
     when request[0] != "dak.archive-service.typed-request.v1" or request[1] != 1 {
@@ -77,7 +78,8 @@ export craft typed_request_valid(request) {
     }
     when kind(request[2]) != "text" or kind(request[3]) != "number" or
         kind(request[4]) != "text" or kind(request[5]) != "text" or
-        kind(request[6]) != "text" or kind(request[7]) != "list" {
+        kind(request[6]) != "text" or kind(request[7]) != "boolean" or
+        kind(request[8]) != "list" {
         yield false
     }
     when size(request[2]) == 0 or size(request[2]) > 128 or
@@ -88,7 +90,10 @@ export craft typed_request_valid(request) {
         size(request[5]) > 128 or size(request[6]) == 0 or size(request[6]) > 128 {
         yield false
     }
-    when size(request[7]) < 3 or request[7][0] != "PLAN_ONLY" or request[7][1] != request[4] {
+    when size(request[8]) < 3 or request[8][0] != "PLAN_ONLY" or request[8][1] != request[4] {
+        yield false
+    }
+    when explicit_confirmation_required(request[4]) and request[7] != true {
         yield false
     }
     yield true
@@ -116,7 +121,7 @@ export craft typed_request_admission(request, grants) {
     when not capabilities["authorize"](grants, request[6], "archive:" ++ request[5], required) {
         yield ["DENY", "capability-required", required]
     }
-    yield ["HOST_RECHECK_REQUIRED", request[4], request[5], request[6], request[7], request[2], request[3]]
+    yield ["HOST_RECHECK_REQUIRED", request[4], request[5], request[6], request[8], request[2], request[3], request[7]]
 }
 
 # Request: [version, sequence, request_id, principal, operation,
