@@ -194,3 +194,19 @@ test("the JSON Schema and resolver expose the same complete shell-control field 
   assert.deepEqual(Object.keys(schema.properties.selections.properties), SHELL_CONTROL_FIELDS);
   assert.deepEqual(schema.properties.locks.items.enum, SHELL_CONTROL_FIELDS);
 });
+
+test("MORA Control presents all fourteen independent shell fields", async () => {
+  const app = await readFile(new URL("../ecosystem/mora/app.js", import.meta.url), "utf8");
+  assert.ok(app.includes("SHELL_CONTROL_FIELDS.map(shellChoiceGroup).join(\"\")"));
+  assert.equal(app.includes('["theme", "layout", "density", "navigation", "windowing", "material", "motion"].map(shellChoiceGroup)'), false);
+});
+
+test("DAK ANTHEM mobile tokens provide Today, softkey and modern input geometry", async () => {
+  const css = await readFile(new URL("../mobile/anthem.tokens.css", import.meta.url), "utf8");
+  for (const token of [
+    "--anthem-metal-edge", ".anthem-system-rail", ".anthem-today-hero",
+    ".anthem-commandbar", ".anthem-softkey", ".anthem-module-tab",
+    "env(safe-area-inset-bottom", "prefers-reduced-transparency:reduce"
+  ]) assert.ok(css.includes(token), "missing DAK ANTHEM mobile UI token: " + token);
+  assert.ok(css.includes("--anthem-softkey-height: 48px"));
+});
