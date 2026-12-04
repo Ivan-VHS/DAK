@@ -148,3 +148,14 @@ Those require a native MORA host adapter plus DAK session, compositor, input, di
 The pure resolver tests are in `tests/mora-shell-control.test.mjs`. They cover schema normalization, breakpoint boundaries, light/dark system preference, touch-first behavior, manual/hybrid lock semantics, accessibility precedence, persistence failure and presentation attribute application.
 
 The browser shell pre-cache manifest includes `shell-control.js`; its cache namespace is bumped so offline installs receive the new resolver. The root Node test suite also asserts that the JSON Schema, resolver field registry and hybrid lock allowlist remain identical.
+
+
+## 11. Platform adapters
+
+- `ecosystem/mora/` is the current executable browser/PWA shell and contains the live Auto/Hybrid/Manual controller.
+- `mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md` defines the DAK ANTHEM mobile ergonomics and semantics as a MORA platform profile.
+- `mobile/anthem.tokens.css` maps mobile component tokens onto MORA semantic colors and profile accents while retaining touch-first geometry.
+- `desktop-native/` is a separate Qt 6 host-native desktop adapter. The current shell-control implementation does not yet persist or apply its fourteen fields inside that native Qt application.
+- A complete native DAK ANTHEM mobile launcher/compositor is not present in this repository revision. The responsive MORA browser shell is not presented as a native mobile OS.
+
+The next native integration stage should consume the same `mora.shell-control.v1` contract through platform adapters, not fork the design rules or invent a second configuration schema.
