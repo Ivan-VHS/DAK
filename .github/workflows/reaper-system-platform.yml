@@ -46,10 +46,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check policy/specs/applications/saas_adapters_tests.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper policy/specs/applications/saas_adapters_tests.rpr | tee saas-common-dak-apps.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/_deps/Reaper" python -m reaper --check policy/specs/applications/saas_adapters_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/_deps/Reaper" python -m reaper policy/specs/applications/saas_adapters_tests.rpr | tee saas-common-dak-apps.txt
           grep -qx "DAK_APPLICATIONS_SAAS_COMMON_V1:PASS" saas-common-dak-apps.txt
-          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm policy/specs/applications/saas_adapters_tests.rpr | tee saas-common-dak-apps-vm.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/_deps/Reaper" python -m reaper --engine vm policy/specs/applications/saas_adapters_tests.rpr | tee saas-common-dak-apps-vm.txt
           grep -qx "DAK_APPLICATIONS_SAAS_COMMON_V1:PASS" saas-common-dak-apps-vm.txt
 
       - name: Run system platform contracts with the Reaper VM
