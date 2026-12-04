@@ -65,7 +65,8 @@ typedef enum dakos_boot_info_status {
     DAK_BOOT_INFO_OVERLAPPING_IMAGES = -7,
     DAK_BOOT_INFO_KERNEL_NOT_RESERVED = -8,
     DAK_BOOT_INFO_INITRAMFS_NOT_RESERVED = -9,
-    DAK_BOOT_INFO_FRAMEBUFFER_NOT_MMIO = -10
+    DAK_BOOT_INFO_FRAMEBUFFER_NOT_MMIO = -10,
+    DAK_BOOT_INFO_INVALID_RESERVED_FIELD = -11
 } dakos_boot_info_status;
 
 /* Legacy spelling aliases retained for existing kernel and boot consumers. */
