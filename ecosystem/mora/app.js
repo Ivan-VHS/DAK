@@ -13,6 +13,17 @@ import {
   savePreferences,
   validateRecoverySnapshot
 } from "./core.js";
+import {
+  applyResolvedShellConfig,
+  createDefaultShellControlConfig,
+  detectShellEnvironment,
+  exportShellControlConfig,
+  loadShellControlConfig,
+  normalizeShellControlConfig,
+  resolveShellControlConfig,
+  saveShellControlConfig,
+  updateShellControlConfig
+} from "./shell-control.js";
 
 const DAK_ACCENT = "#FFD700";
 
@@ -117,6 +128,9 @@ function readLocale() {
   catch { return "ru-RU"; }
 }
 let currentLocale = readLocale();
+let shellControlConfig = loadShellControlConfig();
+let shellControlEnvironment = detectShellEnvironment(window);
+let resolvedShellControl = resolveShellControlConfig(shellControlConfig, shellControlEnvironment);
 function applyChromeLocale() {
   document.documentElement.lang = currentLocale;
   document.documentElement.dir = getMoraDirection();
@@ -233,6 +247,145 @@ function persistPreferences() {
   preferences = normalizePreferences(preferences);
   savePreferences(preferences);
   applyPreferences();
+}
+
+const SHELL_CONTROL_CHOICES = Object.freeze({
+  theme: [["auto", "Системная"], ["light", "MORA Light"], ["dark", "MORA Dark"]],
+  layout: [["auto", "Авто"], ["mobile", "Mobile"], ["tablet", "Tablet"], ["desktop", "Desktop"]],
+  density: [["auto", "Авто"], ["compact", "Компактная"], ["comfortable", "Комфортная"], ["relaxed", "Свободная"]],
+  navigation: [["auto", "Авто"], ["classic", "Классическая"], ["rail", "Боковая"], ["bottom", "Нижняя"]],
+  windowing: [["auto", "Авто"], ["single", "Одно окно"], ["tiled", "Плитка"], ["floating", "Свободные окна"]],
+  material: [["auto", "Авто"], ["glass", "Стекло"], ["matte", "Матовая"], ["solid", "Сплошная"]],
+  motion: [["system", "Система"], ["full", "Полная"], ["reduced", "Сниженная"]]
+});
+
+const SHELL_FIELD_LABELS = Object.freeze({
+  theme: "Тема",
+  layout: "Компоновка",
+  density: "Плотность",
+  navigation: "Навигация",
+  windowing: "Окна",
+  material: "Материалы",
+  motion: "Движение"
+});
+
+const SHELL_PROFILE_LABELS = Object.freeze({
+  classic: "Classic XP",
+  tactical: "Tactical",
+  explorer: "Explorer",
+  sovereign: "Sovereign"
+});
+
+function shellChoiceGroup(field) {
+  const selected = shellControlConfig.selections[field];
+  const choices = SHELL_CONTROL_CHOICES[field] || [];
+  const lockButton = '<button type="button" class="shell-lock-button" data-shell-lock="' + field +
+    '" aria-pressed="' + String(shellControlConfig.locks.includes(field)) + '" aria-label="Закрепить настройку ' +
+    SHELL_FIELD_LABELS[field] + '">' + (shellControlConfig.locks.includes(field) ? "Закреплено" : "Авто") + '</button>';
+  return '<section class="shell-control-group"><div class="shell-control-group-head"><div><strong>' +
+    SHELL_FIELD_LABELS[field] + '</strong><small>' + (resolvedShellControl[field] || "—") +
+    ' · ' + (resolvedShellControl.sourceByField[field] === "manual" ? "ручное" : "автоматическое") +
+    '</small></div>' + (shellControlConfig.mode === "hybrid" ? lockButton : '') + '</div>' +
+    '<div class="shell-choice-list" role="group" aria-label="' + SHELL_FIELD_LABELS[field] + '">' +
+    choices.map(([value, label]) => '<button type="button" class="shell-choice' +
+      (selected === value ? ' is-selected' : '') + '" data-shell-field="' + field +
+      '" data-shell-value="' + value + '" aria-pressed="' + String(selected === value) + '">' +
+      label + '</button>').join("") + '</div></section>';
+}
+
+function shellControlPanelMarkup() {
+  const modeChoices = [["auto", "Автоматически"], ["hybrid", "Смешанно"], ["manual", "Вручную"]];
+  const profileCopy = {
+    classic: "Голубая глубина, чистые панели и объёмная ясность Windows XP.",
+    tactical: "Графит, сталь и строгая инженерная геометрия.",
+    explorer: "Навигация, природные оттенки и исследовательская подача.",
+    sovereign: "Сдержанная композиция, контраст и глубокий красный акцент."
+  };
+  return '<section class="mora-shell-control" aria-labelledby="mora-shell-control-title">' +
+    '<div class="shell-control-heading"><div><p class="window-kicker">MORA · SHELL ORCHESTRATOR</p>' +
+    '<h3 id="mora-shell-control-title">Контроль оболочки</h3><p>Один визуальный язык для Desktop, Mobile и Tablet. Перестроение применяется к оболочке, не меняя системные службы или оборудование.</p></div>' +
+    '<span class="shell-live-indicator">LOCAL</span></div>' +
+    '<div class="shell-control-group"><div class="shell-control-group-head"><div><strong>Режим управления</strong><small>Автоматически, вручную или с фиксацией отдельных слоёв</small></div></div>' +
+    '<div class="shell-choice-list shell-mode-list" role="group" aria-label="Режим управления">' +
+    modeChoices.map(([value, label]) => '<button type="button" class="shell-choice' +
+      (shellControlConfig.mode === value ? ' is-selected' : '') + '" data-shell-mode="' + value +
+      '" aria-pressed="' + String(shellControlConfig.mode === value) + '">' + label + '</button>').join("") +
+    '</div></div>' +
+    '<div class="shell-control-group"><div class="shell-control-group-head"><div><strong>Визуальный профиль MORA</strong><small>' +
+    (profileCopy[shellControlConfig.profile] || "") + '</small></div></div>' +
+    '<div class="shell-profile-grid">' +
+    Object.entries(SHELL_PROFILE_LABELS).map(([value, label]) => '<button type="button" class="shell-profile-card profile-' + value +
+      (shellControlConfig.profile === value ? ' is-selected' : '') + '" data-shell-profile="' + value +
+      '" aria-pressed="' + String(shellControlConfig.profile === value) + '"><strong>' + label +
+      '</strong><span>' + profileCopy[value] + '</span></button>').join("") +
+    '</div></div>' +
+    '<div class="shell-control-grid">' +
+    ["theme", "layout", "density", "navigation", "windowing", "material", "motion"].map(shellChoiceGroup).join("") +
+    '</div>' +
+    (shellControlConfig.mode === "hybrid"
+      ? '<div class="shell-control-note">В режиме «Смешанно» нажмите «Закрепить» у параметров, которые автоматике нельзя менять. Остальные слои продолжат адаптироваться.</div>'
+      : '') +
+    '<div class="shell-resolved-state" data-shell-resolved role="status" aria-live="polite"></div>' +
+    '<div class="shell-control-actions"><button type="button" class="action-button" data-shell-action="reset">Сбросить к Auto</button>' +
+    '<button type="button" class="subtle-button" data-shell-action="export">Экспорт профиля</button></div>' +
+    '<p class="shell-control-boundary">Автоперестройка MORA работает на уровне интерфейса. Реальное переключение системной сессии, композитора, драйверов и служб требует отдельного нативного capability-контракта DAK и здесь не имитируется.</p>' +
+    '</section>';
+}
+
+function refreshShellControlEnvironment() {
+  shellControlEnvironment = detectShellEnvironment(window);
+  resolvedShellControl = resolveShellControlConfig(shellControlConfig, shellControlEnvironment);
+  applyResolvedShellConfig(document.documentElement, resolvedShellControl);
+}
+
+function applyShellControlChange(patch, message) {
+  const next = updateShellControlConfig(shellControlConfig, patch);
+  const persisted = saveShellControlConfig(next);
+  shellControlConfig = next;
+  refreshShellControlEnvironment();
+  updateWorkspacePanel();
+  showToast(message + (persisted ? " · сохранено" : " · действует до закрытия сессии"));
+}
+
+function updateShellControlPanel() {
+  const panel = windowLayer.querySelector('[data-window="workspace"]');
+  if (!panel) return;
+  panel.querySelectorAll("[data-shell-mode]").forEach((button) => {
+    const active = button.dataset.shellMode === shellControlConfig.mode;
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  panel.querySelectorAll("[data-shell-profile]").forEach((button) => {
+    const active = button.dataset.shellProfile === shellControlConfig.profile;
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  panel.querySelectorAll("[data-shell-field]").forEach((button) => {
+    const active = button.dataset.shellValue === shellControlConfig.selections[button.dataset.shellField];
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  panel.querySelectorAll("[data-shell-lock]").forEach((button) => {
+    const active = shellControlConfig.locks.includes(button.dataset.shellLock);
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", String(active));
+    button.textContent = active ? "Закреплено" : "Авто";
+  });
+  const status = panel.querySelector("[data-shell-resolved]");
+  if (status) {
+    const labels = {
+      theme: resolvedShellControl.theme === "light" ? "MORA Light" : "MORA Dark",
+      layout: resolvedShellControl.layout,
+      density: resolvedShellControl.density,
+      navigation: resolvedShellControl.navigation,
+      windowing: resolvedShellControl.windowing,
+      material: resolvedShellControl.material,
+      motion: resolvedShellControl.motion
+    };
+    status.textContent = "Сейчас: " + Object.entries(labels).map(([key, value]) =>
+      SHELL_FIELD_LABELS[key] + " — " + value
+    ).join(" · ") + " · окно " + Math.round(shellControlEnvironment.width) + " px";
+  }
 }
 
 function capabilityRow(id, title, description) {
@@ -354,6 +507,7 @@ function updateWorkspacePanel() {
       ? (isChinese() ? "已开启" : "Включено")
       : (isChinese() ? "已关闭" : "Выключено");
   });
+  updateShellControlPanel();
 }
 
 
@@ -944,6 +1098,7 @@ function panelMarkup(appId) {
         '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "专注模式" : "Режим фокуса") + '</strong><span>' + (currentLocale === "zh-CN" ? "弱化次要界面元素" : "Приглушить второстепенные элементы оболочки") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
         '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "减少动态效果" : "Снижение движения") + '</strong><span>' + (currentLocale === "zh-CN" ? "减少装饰性过渡和移动" : "Убрать декоративные переходы и перемещения") + '</span></div><button class="permission-toggle" data-setting="reducedMotion" aria-pressed="' + String(preferences.appearance.reducedMotion) + '">' + (preferences.appearance.reducedMotion ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
         '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "降低透明度" : "Снижение прозрачности") + '</strong><span>' + (currentLocale === "zh-CN" ? "使用更致密的表面并关闭背景模糊" : "Плотные поверхности без фонового размытия") + '</span></div><button class="permission-toggle" data-setting="reducedTransparency" aria-pressed="' + String(preferences.appearance.reducedTransparency) + '">' + (preferences.appearance.reducedTransparency ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
+        shellControlPanelMarkup() +
         '<div class="system-notice"><span class="notice-dot"></span><span>' + (currentLocale === "zh-CN" ? "自适应布局和无障碍偏好在桌面外壳中生效。硬件配置、VRR 与 NPU 调度仍需原生系统服务。" : "Адаптивная сетка и настройки доступности работают в оболочке. Аппаратные профили, VRR и NPU-планирование требуют native services.") + '</span></div>' +
         '<p class="window-copy">' + (currentLocale === "zh-CN" ? "设置保存在当前浏览器配置中。" : "Настройки хранятся локально в профиле браузера и могут быть сброшены очисткой данных сайта.") + '</p>';
     case "red-sparrow":
@@ -2083,6 +2238,62 @@ document.addEventListener("submit", (event) => {
 });
 
 document.addEventListener("click", (event) => {
+  const shellMode = event.target.closest("[data-shell-mode]");
+  if (shellMode) {
+    applyShellControlChange({ mode: shellMode.dataset.shellMode }, "Режим MORA: " + shellMode.dataset.shellMode);
+    return;
+  }
+
+  const shellProfile = event.target.closest("[data-shell-profile]");
+  if (shellProfile) {
+    applyShellControlChange({ profile: shellProfile.dataset.shellProfile }, "Профиль MORA: " + SHELL_PROFILE_LABELS[shellProfile.dataset.shellProfile]);
+    return;
+  }
+
+  const shellField = event.target.closest("[data-shell-field]");
+  if (shellField) {
+    const field = shellField.dataset.shellField;
+    const value = shellField.dataset.shellValue;
+    if (!SHELL_CONTROL_CHOICES[field]?.some((choice) => choice[0] === value)) return;
+    applyShellControlChange({ selections: { [field]: value } }, SHELL_FIELD_LABELS[field] + ": " + value);
+    return;
+  }
+
+  const shellLock = event.target.closest("[data-shell-lock]");
+  if (shellLock) {
+    const field = shellLock.dataset.shellLock;
+    if (!SHELL_CONTROL_FIELDS.includes(field)) return;
+    const locks = new Set(shellControlConfig.locks);
+    if (locks.has(field)) locks.delete(field);
+    else locks.add(field);
+    applyShellControlChange({ locks: [...locks] }, SHELL_FIELD_LABELS[field] + (locks.has(field) ? " закреплено" : " снова адаптируется"));
+    return;
+  }
+
+  const shellAction = event.target.closest("[data-shell-action]");
+  if (shellAction?.dataset.shellAction === "reset") {
+    const defaults = createDefaultShellControlConfig();
+    const persisted = saveShellControlConfig(defaults);
+    shellControlConfig = defaults;
+    refreshShellControlEnvironment();
+    updateWorkspacePanel();
+    showToast(persisted ? "MORA возвращена к автоматическому профилю" : "Автоматический профиль действует до закрытия сессии");
+    return;
+  }
+  if (shellAction?.dataset.shellAction === "export") {
+    const blob = new Blob([exportShellControlConfig(shellControlConfig)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "mora-shell-control.v1.json";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Профиль MORA экспортирован");
+    return;
+  }
+
   const approve = event.target.closest('[data-action="approve-intent"]');
   if (approve) {
     executeApprovedPlan();
@@ -2254,6 +2465,17 @@ document.addEventListener("keydown", (event) => {
 
 initializeBladeLauncher();
 applyPreferences();
+refreshShellControlEnvironment();
+window.addEventListener("resize", refreshShellControlEnvironment, { passive: true });
+window.addEventListener("orientationchange", refreshShellControlEnvironment, { passive: true });
+for (const query of ["(prefers-color-scheme: light)", "(prefers-reduced-motion: reduce)", "(prefers-reduced-transparency: reduce)", "(pointer: coarse)", "(hover: hover)"]) {
+  try {
+    const media = window.matchMedia(query);
+    if (typeof media.addEventListener === "function") media.addEventListener("change", refreshShellControlEnvironment);
+  } catch {
+    /* Environment signals are optional; automatic mode has safe defaults. */
+  }
+}
 void loadThemeDocument();
 updateClock();
 window.setInterval(updateClock, 1000);
