@@ -15,7 +15,7 @@ The Android companion contains ChronoSynapseSensorSession and a CHRONO-SYNAPSE m
 - Stop, Activity backgrounding and destruction unregister listeners, stop the HandlerThread and clear the in-memory ring.
 - The Android manifest declares HIGH_SAMPLING_RATE_SENSORS for the requested sample rate. The module still remains off until the user starts it.
 
-The current UI exposes sample counts and the latest bounded magnitudes for a local diagnostic preview. It does not yet stream snapshots into the Pytyliki transform core or render the dependency graph.
+The current UI exposes sample counts and the latest bounded magnitudes for a local diagnostic preview. It does not yet stream snapshots into the Pytyliki C17 transform core or render the dependency graph.
 
 ## Capability boundary
 
@@ -41,9 +41,9 @@ The existing mobile session contract is not a peer-authentication protocol. No U
 | Fixed-capacity in-memory motion ring | Implemented in source |
 | Explicit start/stop and foreground cleanup | Implemented in source |
 | Q15 feature normalization tests | Added; test execution pending |
-| Pytyliki graph processing integration | Not implemented |
-| Touch and scroll cadence | Not implemented |
-| Desktop app-scoped capture | Not implemented |
+| Pytyliki C17 graph processing integration | Core library exists in Pytyliki; DAK ABI linkage is not implemented |
+| Touch and scroll cadence | Desktop wheel intervals are sampled; mobile touch/scroll and unified signal fusion are not implemented |
+| Desktop app-scoped capture | Qt event timing adapter and C++ tests added in source; CI verification pending |
 | QUIC peer bridge | Not implemented |
 | Graph rendering, haptics and live audio | Not implemented |
 | Signed production APK | Not available |
