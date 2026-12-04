@@ -1,0 +1,72 @@
+{
+  "schema": "dak.digital-necropolis.app.v1",
+  "version": "1.0.0",
+  "id": "dak.digital-necropolis",
+  "name": "Digital Necropolis",
+  "source_language": "Reaper",
+  "entrypoint": "dak/system/digital_necropolis/app.rpr",
+  "backend": "dak/system/digital_necropolis/service.rpr",
+  "presentation": "policy/specs/ui/digital_necropolis.rpr",
+  "supported_surfaces": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "network_policy": "disabled_by_default",
+  "storage_policy": "generation_scoped_immutable",
+  "maturity": "reaper_policy_and_view_model_implemented",
+  "capabilities": [
+    "archive.read",
+    "archive.index",
+    "archive.export",
+    "archive.stage",
+    "archive.verify",
+    "archive.seal",
+    "archive.replicate",
+    "archive.restore",
+    "archive.expire",
+    "archive.delete",
+    "archive.quarantine",
+    "archive.retention.manage",
+    "archive.worker.manage",
+    "archive.journal.write"
+  ],
+  "host_adapters": [
+    {
+      "id": "dak.archive-service.v1",
+      "responsibility": "Durable immutable object storage, generation control and recovery",
+      "status": "integration_pending",
+      "authority_boundary": "Runs in DAK user space and revalidates kernel capability handles before every object operation."
+    },
+    {
+      "id": "dak.sha256-provider.v1",
+      "responsibility": "Content hashing and archive digest verification",
+      "status": "not_implemented",
+      "authority_boundary": "Reaper accepts only authenticated provider attestations; the application does not claim to compute SHA-256."
+    },
+    {
+      "id": "dak.signature-provider.v1",
+      "responsibility": "Publisher and manifest signature verification",
+      "status": "not_implemented",
+      "authority_boundary": "Unsigned and verified are distinct states; key custody remains outside Reaper policy."
+    },
+    {
+      "id": "dak.capability-ledger.v1",
+      "responsibility": "Principal, object-generation, quota, expiry and revocation enforcement",
+      "status": "existing_contract",
+      "authority_boundary": "The kernel-owned capability ledger remains authoritative; UI and Reaper requests cannot mint privileges."
+    },
+    {
+      "id": "dak.native-shell-view-model.v1",
+      "responsibility": "Render Reaper view models as desktop, tablet and mobile surfaces",
+      "status": "not_implemented",
+      "authority_boundary": "Native shell authenticates the session, validates the view schema and routes actions back through the capability broker."
+    },
+    {
+      "id": "dak.audit-journal.v1",
+      "responsibility": "Durable append-only journal and flush ordering",
+      "status": "integration_pending",
+      "authority_boundary": "Reaper supplies policy decisions; only the trusted storage provider may commit durable journal records."
+    }
+  ]
+}
