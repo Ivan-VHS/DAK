@@ -315,8 +315,12 @@ export function initializeAetherWin03Panel(owner) {
     if (progressCount) progressCount.textContent = completed + " из " + total;
 
     progressSegments.replaceChildren();
+    const filledSegments = Math.ceil(percent / 10);
     for (let index = 0; index < 10; index += 1) {
-      const segment = makeElement("span", "aether-segment" + (index < Math.ceil(percent / 10) ? " is-filled" : ""));
+      const classes = ["aether-segment"];
+      if (index < filledSegments) classes.push("is-filled");
+      if (filledSegments > 0 && index === filledSegments - 1) classes.push("is-current");
+      const segment = makeElement("span", classes.join(" "));
       segment.setAttribute("aria-hidden", "true");
       progressSegments.append(segment);
     }
