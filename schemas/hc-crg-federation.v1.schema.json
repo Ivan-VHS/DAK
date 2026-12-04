@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/hc-crg-federation.v1.schema.json",
+  "title": "HC-CRG Ecosystem Federation Contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "project",
+    "repositories",
+    "workbench",
+    "scientific_maturity",
+    "human_governance",
+    "system_invariants",
+    "data_policy",
+    "verification"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ivan-vhs.hc-crg.federation.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "purpose",
+        "maturity"
+      ],
+      "properties": {
+        "id": {
+          "const": "hc-crg"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 30
+        },
+        "maturity": {
+          "enum": [
+            "architecture_and_contracts_only",
+            "research_prototype",
+            "validated_facility_system"
+          ]
+        }
+      }
+    },
+    "repositories": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository",
+          "role",
+          "artifact"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 3
+          },
+          "artifact": {
+            "type": "string",
+            "minLength": 3
+          }
+        }
+      }
+    },
+    "workbench": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "maturity",
+        "entrypoint",
+        "catalogue_registration",
+        "default_execution",
+        "supported_surface"
+      ],
+      "properties": {
+        "id": {
+          "const": "hc-crg-workbench"
+        },
+        "maturity": {
+          "const": "specification_only"
+        },
+        "entrypoint": {
+          "type": "null"
+        },
+        "catalogue_registration": {
+          "const": false
+        },
+        "default_execution": {
+          "const": "disabled"
+        },
+        "supported_surface": {
+          "const": "local_contract_and_evidence_navigation_only"
+        }
+      }
+    },
+    "scientific_maturity": {
+      "type": "object",
+      "required": [
+        "cellular_and_gamete_biobanking",
+        "tissue_preservation",
+        "organ_preservation",
+        "whole_body_reversible_human_biostasis",
+        "human_restoration_after_long_term_cryopreservation"
+      ],
+      "properties": {
+        "cellular_and_gamete_biobanking": {
+          "type": "string"
+        },
+        "tissue_preservation": {
+          "type": "string"
+        },
+        "organ_preservation": {
+          "type": "string"
+        },
+        "whole_body_reversible_human_biostasis": {
+          "const": "speculative_not_demonstrated"
+        },
+        "human_restoration_after_long_term_cryopreservation": {
+          "const": "not_demonstrated"
+        }
+      }
+    },
+    "human_governance": {
+      "type": "object",
+      "required": [
+        "participation",
+        "coercive_population_management",
+        "discrimination_by_origin_genotype_or_social_value",
+        "participant_data_in_shared_facility_telemetry",
+        "reproductive_decisions"
+      ],
+      "properties": {
+        "participation": {
+          "const": "voluntary_explicit_informed_and_revocable"
+        },
+        "coercive_population_management": {
+          "const": false
+        },
+        "discrimination_by_origin_genotype_or_social_value": {
+          "const": false
+        },
+        "participant_data_in_shared_facility_telemetry": {
+          "const": false
+        },
+        "reproductive_decisions": {
+          "const": "separate_opt_in_and_independent_governance"
+        }
+      }
+    },
+    "system_invariants": {
+      "type": "object",
+      "required": [
+        "remote_actuation",
+        "cryogenic_control",
+        "perfusion_control",
+        "thaw_or_rewarming_control",
+        "clinical_decision_support",
+        "automatic_medical_action",
+        "driver_or_firmware_mutation",
+        "network_export_by_default",
+        "unknown_measurement_is_not_zero",
+        "schema_validity_is_not_device_or_clinical_certification"
+      ],
+      "properties": {
+        "remote_actuation": {
+          "const": false
+        },
+        "cryogenic_control": {
+          "const": false
+        },
+        "perfusion_control": {
+          "const": false
+        },
+        "thaw_or_rewarming_control": {
+          "const": false
+        },
+        "clinical_decision_support": {
+          "const": false
+        },
+        "automatic_medical_action": {
+          "const": false
+        },
+        "driver_or_firmware_mutation": {
+          "const": false
+        },
+        "network_export_by_default": {
+          "const": false
+        },
+        "unknown_measurement_is_not_zero": {
+          "const": true
+        },
+        "schema_validity_is_not_device_or_clinical_certification": {
+          "const": true
+        }
+      }
+    },
+    "data_policy": {
+      "type": "object",
+      "required": [
+        "default",
+        "facility_telemetry",
+        "participant_records",
+        "export"
+      ],
+      "properties": {
+        "default": {
+          "const": "local_only"
+        },
+        "facility_telemetry": {
+          "const": "non_personal_only"
+        },
+        "participant_records": {
+          "const": "separate_restricted_store"
+        },
+        "export": {
+          "const": "explicit_human_approval_and_minimization"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": [
+        "contract_validation",
+        "independent_review",
+        "hardware_qualification",
+        "clinical_validation",
+        "whole_person_recovery"
+      ],
+      "properties": {
+        "contract_validation": {
+          "const": "required"
+        },
+        "independent_review": {
+          "const": "required_for_research_gate"
+        },
+        "hardware_qualification": {
+          "const": "not_claimed"
+        },
+        "clinical_validation": {
+          "const": "not_claimed"
+        },
+        "whole_person_recovery": {
+          "const": "not_demonstrated"
+        }
+      }
+    }
+  }
+}
