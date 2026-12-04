@@ -19,6 +19,8 @@
 
 <p align="center"><img src="assets/readme/dakos-overview.svg" alt="DAK system architecture overview" width="100%"></p>
 
+**AETHER-PULSE:** opt-in desktop/mobile performance coordination is architecture- and policy-specified in [AETHER-PULSE v1](docs/AETHER_PULSE_ARCHITECTURE_V1.md). It is not a shipped system daemon; native platform collectors and release artifacts remain unimplemented.
+
 The four project sources are pinned by exact Git commits, retain their individual licenses and are included under projects/. The release pipeline builds/tests their host tools and packages those results with the full source and Mora assets. Host binaries are not kernel binaries. The Mora workbench panels provide documentation and build/test guidance; browser code does not execute external commands.
 
 ## Visual evolution 1993–2026
