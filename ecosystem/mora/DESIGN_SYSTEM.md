@@ -121,3 +121,8 @@ Wide desktop layouts use three columns; 16:10, 3:2 and 4:3 workspaces use a two-
 The 8K profile intentionally caps the centered working surface rather than stretching controls across the entire wall. Typography and cards grow with resolution but stop at readable maximum sizes. Application windows remain bounded by both viewport width and height. On small screens, the page becomes scrollable, while app windows and dialogs stay within the visible viewport.
 
 Touch-first devices keep their primary controls at or above 44 CSS pixels. When seven dock shortcuts cannot fit in a narrow viewport, the dock scrolls horizontally instead of shrinking the hit areas.
+
+
+## MORA Future Dirty Swag & Uptown Bounce 2026
+
+The shared versioned palette, geometry, type and motion contract is mirrored at `mora/fds-uptown-bounce.tokens.v1.json` and specified in `docs/MORA_FUTURE_DIRTY_SWAG_UPTOWN_BOUNCE_2026.md`. The desktop shell remains on its established fixed dark operating profile in this increment; MORA Light is available as a semantic theme contract for product surfaces and DAK ANTHEM retains its separate mobile token profile. The browser shell loads `future-dirty-swag.css` after the compatibility stylesheet so the native/DuckOS runtime is not replaced by a browser skin.
