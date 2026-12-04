@@ -71,8 +71,21 @@ export function validateDependencyGraphDocument(graph, repositoryRegistry) {
     add("the five package repository sources must be present exactly once");
   }
   const priorities = repositories.map(item => item?.priority);
+  const expectedRepositoryTypes = {
+    "repo.core.os": ["core", 1],
+    "repo.drivers.hw": ["drivers", 2],
+    "repo.snapshots.vault": ["snapshots", 3],
+    "repo.ui.shells": ["ui", 4],
+    "repo.community.ext": ["extensions", 5]
+  };
   if (hasDuplicates(priorities) || repositories.some(item => item?.status !== "specified")) {
     add("package repositories need unique priorities and specified-only maturity");
+  }
+  for (const item of repositories) {
+    const expected = expectedRepositoryTypes[item?.id];
+    if (!expected || item.kind !== expected[0] || item.priority !== expected[1]) {
+      add("repository kind/priority mismatch: " + String(item?.id));
+    }
   }
   for (const repository of repositories) {
     if (!Number.isInteger(repository.priority) || repository.priority < 1 ||
