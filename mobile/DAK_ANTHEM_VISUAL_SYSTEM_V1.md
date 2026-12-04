@@ -76,3 +76,10 @@ This directory contains the DAK ANTHEM design profile and reusable tokens. They 
 - screen-reader labels and textual alternatives for charts / telemetry
 - all data states tested: unknown, stale, unsupported, busy, success and failure
 - design-only artwork is labelled as a concept, never as a live screenshot
+
+
+## Reference concept
+
+![DAK ANTHEM mobile Today screen concept — no live system metrics](anthem-shell-concept.svg)
+
+The drawing is a concept illustration. Resource pressure and recent activity are shown as unavailable rather than represented with fabricated telemetry.
