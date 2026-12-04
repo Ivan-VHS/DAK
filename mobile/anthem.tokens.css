@@ -1,0 +1,125 @@
+/* DAK ANTHEM Mobile — semantic design tokens v1.0.0.
+ * Scope: mobile concept only. Do not import into Mora / DuckOS desktop.
+ */
+@layer reset, tokens, base, components, utilities;
+
+@layer tokens {
+  :root, [data-theme="dark"] {
+    color-scheme: dark;
+    --anthem-chassis: #0B0E11;
+    --anthem-screen: #0F151C;
+    --anthem-panel: #16202A;
+    --anthem-panel-raised: #1E2B38;
+    --anthem-border: #344452;
+    --anthem-border-strong: #536A7A;
+    --anthem-text: #E6F1F5;
+    --anthem-secondary: #C2D0D8;
+    --anthem-muted: #A7B8C4;
+    --anthem-cyan: #00B8D4;
+    --anthem-blue: #287DA8;
+    --anthem-amber: #D99028;
+    --anthem-orange: #D95427;
+    --anthem-danger: #C94B58;
+    --anthem-olive: #566A55;
+    --anthem-success: #63B88C;
+    --anthem-focus: #69D8EB;
+    --anthem-grid: rgba(139, 190, 209, .065);
+    --anthem-glass: rgba(15, 21, 28, .92);
+    --anthem-frame-shadow: 0 18px 50px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.055);
+    --anthem-bevel-top: rgba(170, 215, 232, .28);
+    --anthem-bevel-bottom: rgba(0,0,0,.72);
+    --anthem-radius-frame: 8px;
+    --anthem-radius-panel: 4px;
+    --anthem-radius-control: 3px;
+    --anthem-space-unit: 4px;
+    --anthem-target-min: 44px;
+    --anthem-font-ui: "Segoe UI", Inter, system-ui, sans-serif;
+    --anthem-font-display: "Arial Narrow", "Segoe UI", sans-serif;
+    --anthem-font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+    --anthem-motion-feedback: 120ms;
+    --anthem-motion-panel: 200ms;
+    --anthem-motion-context: 320ms;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+    --anthem-chassis: #CDD4D8;
+    --anthem-screen: #F0F3F4;
+    --anthem-panel: #FFFFFF;
+    --anthem-panel-raised: #E6ECEF;
+    --anthem-border: #B4C1C8;
+    --anthem-border-strong: #8799A4;
+    --anthem-text: #17252E;
+    --anthem-secondary: #334A58;
+    --anthem-muted: #526B79;
+    --anthem-cyan: #007F98;
+    --anthem-blue: #226B91;
+    --anthem-amber: #87510F;
+    --anthem-orange: #A9421F;
+    --anthem-danger: #A93646;
+    --anthem-olive: #4A614A;
+    --anthem-success: #246F4C;
+    --anthem-focus: #006F8A;
+    --anthem-grid: rgba(28, 83, 104, .055);
+    --anthem-glass: rgba(255,255,255,.94);
+    --anthem-frame-shadow: 0 12px 34px rgba(16,34,45,.14), inset 0 1px #fff;
+    --anthem-bevel-top: rgba(255,255,255,.9);
+    --anthem-bevel-bottom: rgba(34,52,63,.18);
+  }
+}
+
+@layer base {
+  * { box-sizing: border-box; }
+  html { min-width: 320px; background: var(--anthem-chassis); }
+  body {
+    margin: 0;
+    color: var(--anthem-text);
+    background: var(--anthem-screen);
+    font-family: var(--anthem-font-ui);
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+  }
+  button, input, select, textarea { font: inherit; }
+  button, [role="button"], a, input, select, textarea { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--anthem-focus); outline-offset: 3px; }
+}
+
+@layer components {
+  .anthem-frame {
+    color: var(--anthem-text);
+    background: var(--anthem-panel);
+    border: 1px solid var(--anthem-border-strong);
+    border-radius: var(--anthem-radius-frame);
+    box-shadow: var(--anthem-frame-shadow);
+  }
+  .anthem-panel {
+    background: var(--anthem-panel);
+    border: 1px solid var(--anthem-border);
+    border-radius: var(--anthem-radius-panel);
+  }
+  .anthem-button {
+    min-width: var(--anthem-target-min);
+    min-height: var(--anthem-target-min);
+    color: var(--anthem-text);
+    background: linear-gradient(180deg, var(--anthem-panel-raised), var(--anthem-panel));
+    border: 1px solid var(--anthem-border-strong);
+    border-top-color: var(--anthem-bevel-top);
+    border-bottom-color: var(--anthem-bevel-bottom);
+    border-radius: var(--anthem-radius-control);
+    transition: transform var(--anthem-motion-feedback) ease, border-color var(--anthem-motion-feedback) ease;
+  }
+  .anthem-button:active { transform: translateY(1px); }
+  .anthem-signal-live { color: var(--anthem-cyan); }
+  .anthem-signal-attention { color: var(--anthem-amber); }
+  .anthem-signal-danger { color: var(--anthem-danger); }
+  .anthem-signal-success { color: var(--anthem-success); }
+  .anthem-mono { font-family: var(--anthem-font-mono); font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --anthem-motion-feedback: 1ms; --anthem-motion-panel: 1ms; --anthem-motion-context: 1ms; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+@media (prefers-contrast: more) {
+  :root { --anthem-border: var(--anthem-border-strong); --anthem-grid: transparent; }
+}

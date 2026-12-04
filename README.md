@@ -21,6 +21,14 @@
 
 The four project sources are pinned by exact Git commits, retain their individual licenses and are included under projects/. The release pipeline builds/tests their host tools and packages those results with the full source and Mora assets. Host binaries are not kernel binaries. The Mora workbench panels provide documentation and build/test guidance; browser code does not execute external commands.
 
+## Visual evolution 1993–2026
+
+<p align="center"><img src="assets/readme/dak-visual-evolution-1993-2026.svg" alt="DAK desktop Mora identity and the separate DAK ANTHEM mobile design profile, with shared visual influences from 1993 to 2026" width="100%"></p>
+
+The mobile visual specification lives in [`mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md`](mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md). It is a separate product profile and does not replace the Mora desktop identity.
+
+<p align="center"><img src="mobile/anthem-shell-concept.svg" alt="DAK ANTHEM mobile Today screen design concept; telemetry is explicitly unavailable" width="340"></p>
+
 ## Run the desktop shell
 
 ## Mission & scope
