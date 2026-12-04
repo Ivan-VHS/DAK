@@ -49,12 +49,14 @@ private val modules = listOf(
     Module("SETTINGS", "CAPABILITY CONTROL", "Native host: not connected. No network, location, microphone or device-admin permissions are requested by this shell."),
     Module("K3 WORKBENCH", "BOUNDED NATIVE ENGINE", "Evaluate canonical K3 integer notation using the deterministic signed-int64 native core. The broader arbitrary-precision mathematical corpus remains in Kaskad."),
     Module("REAPER EVALUATOR", "VERIFIED I64 SUBSET", "Evaluate pure signed-i64 arithmetic expressions through Reaper's C17 lexer, parser, typed IR verifier and checked executor. This is not general .rpr program execution."),
-    Module("VENTU PREVIEW", "NATIVE OFFLINE DSP", "Generate a bounded deterministic stereo PCM preview with VentuSample's native C++20 engine. PCM remains in native storage; this workbench draws a downsampled waveform and does not claim a real-time DAW or live audio host.")
+    Module("VENTU PREVIEW", "NATIVE OFFLINE DSP", "Generate a bounded deterministic stereo PCM preview with VentuSample's native C++20 engine. PCM remains in native storage; this workbench draws a downsampled waveform and does not claim a real-time DAW or live audio host."),
+    Module("CHRONO-SYNAPSE", "OPT-IN LOCAL MOTION", "Foreground-only accelerometer and gyroscope magnitudes in a bounded memory ring. No text, keys, coordinates, persistence, network or telemetry.")
 )
 
 class MainActivity : ComponentActivity() {
     private var continuum: NativeContinuumState? = null
     private var currentSnapshot by mutableStateOf<NativeContinuumSnapshot?>(null)
+    private var chronoSession: ChronoSynapseSensorSession? = null
     private val ventuRenderExecutor = Executors.newSingleThreadExecutor { task ->
         Thread(task, "dak-anthem-ventu-render").apply { isDaemon = true }
     }
@@ -62,6 +64,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         continuum = NativeContinuumState(sessionEpoch = System.currentTimeMillis().coerceAtLeast(1L))
+        chronoSession = ChronoSynapseSensorSession(applicationContext)
         publishNativeDeviceContext()
         requireNotNull(continuum).refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
         val state = requireNotNull(continuum)
@@ -88,6 +91,11 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
+                    },
+                    onChronoStart = { chronoSession?.start() == true },
+                    onChronoStop = { chronoSession?.stop() },
+                    onChronoSnapshot = {
+                        chronoSession?.snapshot() ?: ChronoSynapseSnapshot.inactive()
                     }
                 )
             }
@@ -156,8 +164,15 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    override fun onStop() {
+        chronoSession?.stop()
+        super.onStop()
+    }
+
     override fun onDestroy() {
         ventuRenderExecutor.shutdown()
+        chronoSession?.close()
+        chronoSession = null
         continuum?.close()
         continuum = null
         super.onDestroy()
@@ -169,7 +184,10 @@ private fun AnthemHome(
     initialSnapshot: NativeContinuumSnapshot,
     onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>,
     onReaperEvaluate: (String) -> Pair<Long, NativeContinuumSnapshot>,
-    onVentuRender: ((Result<Pair<VentuPreviewInfo, NativeContinuumSnapshot>>) -> Unit) -> Unit
+    onVentuRender: ((Result<Pair<VentuPreviewInfo, NativeContinuumSnapshot>>) -> Unit) -> Unit,
+    onChronoStart: () -> Boolean,
+    onChronoStop: () -> Unit,
+    onChronoSnapshot: () -> ChronoSynapseSnapshot
 ) {
     var snapshot by remember { mutableStateOf(initialSnapshot) }
     var selected by remember { mutableStateOf<Module?>(null) }
@@ -183,6 +201,8 @@ private fun AnthemHome(
     var ventuPreview by remember { mutableStateOf<VentuPreviewInfo?>(null) }
     var ventuError by remember { mutableStateOf<String?>(null) }
     var ventuRendering by remember { mutableStateOf(false) }
+    var chronoSnapshot by remember { mutableStateOf(ChronoSynapseSnapshot.inactive()) }
+    var chronoMessage by remember { mutableStateOf("SESSION DISABLED") }
     val systemDensity = LocalDensity.current
     CompositionLocalProvider(
         LocalDensity provides systemDensity.copy(fontScale = systemDensity.fontScale * 2f)
@@ -348,6 +368,80 @@ private fun AnthemHome(
                         Text("RESULT RECORDED IN GLOBAL EVENT JOURNAL · GENERATION ${snapshot.generation}", color = Muted, fontSize = 10.sp)
                     }
                     reaperError?.let { Text(it, color = Signal, fontSize = 11.sp) }
+                }
+                if (selected!!.title == "CHRONO-SYNAPSE") {
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        "MOTION METADATA ONLY · FOREGROUND SESSION · 240 HZ REQUEST",
+                        color = Amber,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "Starting is an explicit consent action. Only acceleration and angular-velocity magnitudes are retained in a fixed in-memory ring. No key events, text, touch content, coordinates, network or persistent storage are collected.",
+                        color = Muted,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        enabled = !chronoSnapshot.active,
+                        onClick = {
+                            val started = onChronoStart()
+                            chronoSnapshot = onChronoSnapshot()
+                            chronoMessage = if (started) {
+                                "LOCAL SENSOR SESSION ACTIVE"
+                            } else {
+                                "REQUIRED MOTION SENSORS UNAVAILABLE"
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("I AGREE — START LOCAL SESSION")
+                    }
+                    Button(
+                        enabled = chronoSnapshot.active,
+                        onClick = {
+                            onChronoStop()
+                            chronoSnapshot = onChronoSnapshot()
+                            chronoMessage = "SESSION STOPPED · MEMORY CLEARED"
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("STOP AND CLEAR SESSION")
+                    }
+                    OutlinedButton(
+                        onClick = { chronoSnapshot = onChronoSnapshot() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("REFRESH LOCAL SENSOR SUMMARY")
+                    }
+                    Text(chronoMessage, color = Signal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        "ACCELEROMETER SAMPLES ${chronoSnapshot.accelerometerSamples}",
+                        color = Color.White,
+                        fontSize = 11.sp
+                    )
+                    Text(
+                        "GYROSCOPE SAMPLES ${chronoSnapshot.gyroscopeSamples}",
+                        color = Color.White,
+                        fontSize = 11.sp
+                    )
+                    Text(
+                        "ACCELERATION Q15 ${chronoSnapshot.accelerationMagnitudeQ15} · ANGULAR VELOCITY Q15 ${chronoSnapshot.angularVelocityMagnitudeQ15}",
+                        color = Muted,
+                        fontSize = 10.sp
+                    )
+                    Text(
+                        "LATEST MONOTONIC TIMESTAMP ${chronoSnapshot.latestTimestampNs} NS",
+                        color = Muted,
+                        fontSize = 9.sp
+                    )
+                    Text(
+                        "BACKGROUNDING THE APP STOPS THE SESSION · DATA IS NOT SAVED",
+                        color = Amber,
+                        fontSize = 9.sp
+                    )
                 }
                 if (selected!!.title == "VENTU PREVIEW") {
                     Spacer(Modifier.height(14.dp))
