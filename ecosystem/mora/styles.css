@@ -1442,3 +1442,100 @@ input[type="range"] { accent-color: #FFD700; }
 :root[data-mora-profile="tactical"] { --mora-brand:#00B8D4; --mora-brand-hover:#69D8EB; --mora-focus:#69D8EB; }
 :root[data-mora-profile="explorer"] { --mora-brand:#668E5E; --mora-brand-hover:#A8C69C; --mora-focus:#A8C69C; }
 :root[data-mora-profile="sovereign"] { --mora-brand:#B9575B; --mora-brand-hover:#E39B9D; --mora-focus:#E39B9D; }
+
+
+/* MORA Retro-Future Luxury material pass — shared profile semantics, platform-specific chrome. */
+:root {
+  --mora-chassis: #080E14;
+  --mora-metal: #24313D;
+  --mora-metal-edge: rgba(164,190,207,.27);
+  --mora-chrome-glint: rgba(240,248,255,.09);
+  --mora-window-shadow: 0 24px 78px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.07);
+  --mora-command-surface: color-mix(in srgb,var(--mora-surface) 88%,var(--mora-metal));
+  --mora-softkey-height: 48px;
+}
+:root[data-mora-theme="light"] {
+  --mora-chassis: #DCE6ED;
+  --mora-metal: #C7D5DF;
+  --mora-metal-edge: rgba(49,92,119,.28);
+  --mora-chrome-glint: rgba(255,255,255,.88);
+  --mora-window-shadow: 0 20px 56px rgba(20,49,70,.22),inset 0 1px #fff;
+}
+.statusbar {
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mora-surface) 90%,var(--mora-metal)),var(--mora-page));
+  border-bottom-color:var(--mora-metal-edge);
+  box-shadow:inset 0 1px var(--mora-chrome-glint),0 8px 22px rgba(0,0,0,.08);
+}
+.brand-mark {
+  border:1px solid color-mix(in srgb,var(--mora-brand) 38%,var(--mora-metal-edge));
+  box-shadow:inset 0 1px var(--mora-chrome-glint),0 5px 18px rgba(0,0,0,.18);
+}
+.dock {
+  border-color:var(--mora-metal-edge);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mora-surface) 94%,var(--mora-metal)),var(--mora-page));
+  box-shadow:var(--mora-window-shadow);
+}
+.dock-item {
+  border:1px solid var(--mora-metal-edge);
+  box-shadow:inset 0 1px var(--mora-chrome-glint);
+}
+.dock-item.is-running { outline:1px solid color-mix(in srgb,var(--mora-brand) 46%,transparent); outline-offset:2px; }
+.app-window {
+  border-color:var(--mora-metal-edge);
+  box-shadow:var(--mora-window-shadow);
+}
+.window-titlebar {
+  min-height:48px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mora-surface) 86%,var(--mora-metal)),var(--mora-surface));
+  border-bottom-color:var(--mora-metal-edge);
+  box-shadow:inset 0 1px var(--mora-chrome-glint);
+}
+.window-close,.action-button,.subtle-button,.permission-toggle {
+  min-height:40px;
+  border-radius:7px;
+}
+.window-close { min-width:40px; }
+.action-button {
+  box-shadow:inset 0 1px var(--mora-chrome-glint),0 4px 14px rgba(0,0,0,.13);
+}
+.shell-control-heading {
+  padding-bottom:8px;
+  border-bottom:1px solid var(--mora-metal-edge);
+}
+.shell-choice,.shell-profile-card {
+  border-color:var(--mora-metal-edge);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mora-surface) 86%,var(--mora-metal)),var(--mora-surface));
+  box-shadow:inset 0 1px var(--mora-chrome-glint);
+}
+.shell-choice.is-selected,.shell-profile-card.is-selected {
+  border-color:var(--mora-brand);
+  box-shadow:inset 0 1px var(--mora-chrome-glint),inset 0 -2px var(--mora-brand);
+}
+:root[data-mora-layout="mobile"] .statusbar {
+  padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
+}
+:root[data-mora-layout="mobile"] .dock-wrap {
+  bottom:max(8px,env(safe-area-inset-bottom));
+}
+:root[data-mora-layout="mobile"] .app-window {
+  max-height:calc(100dvh - 72px - env(safe-area-inset-top));
+}
+:root[data-mora-layout="mobile"] .window-titlebar {
+  min-height:48px;
+  padding-left:max(14px,env(safe-area-inset-left));
+  padding-right:max(14px,env(safe-area-inset-right));
+}
+:root[data-mora-input-mode="touch"] .window-close,
+:root[data-mora-input-mode="touch"] .action-button,
+:root[data-mora-input-mode="touch"] .subtle-button,
+:root[data-mora-input-mode="touch"] .permission-toggle {
+  min-height:48px;
+}
+:root[data-mora-profile="tactical"] .app-window { border-radius:10px; }
+:root[data-mora-profile="sovereign"] .window-titlebar { letter-spacing:.015em; }
+@media (prefers-reduced-transparency:reduce) {
+  .statusbar,.dock,.app-window,.app-tile,.widget-card {
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+  }
+}
