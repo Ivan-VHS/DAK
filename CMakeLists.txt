@@ -195,7 +195,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
         USES_TERMINAL
         COMMENT "Building the Dak x86_64 BIOS/UEFI stage-1 ISO"
     )
-    # Preserve the historical DuckOS target used by downstream CI and scripts.
+    # Preserve historic target names while the canonical owner is dakos-boot-iso.
+    add_custom_target(dak-boot-iso DEPENDS dakos-boot-iso)
     add_custom_target(duckos-boot-iso DEPENDS dakos-boot-iso)
 endif()
 
@@ -212,7 +213,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
         USES_TERMINAL
         COMMENT "Building the Dak ecosystem release ISO and testing federated projects"
     )
-    # Compatibility alias; the canonical target is DAKOS-named.
+    # Compatibility aliases; the canonical owner is dakos-release-iso.
+    add_custom_target(dak-release-iso DEPENDS dakos-release-iso)
     add_custom_target(duckos-release-iso DEPENDS dakos-release-iso)
 endif()
 
