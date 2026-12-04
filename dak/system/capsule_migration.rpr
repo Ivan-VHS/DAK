@@ -3,7 +3,7 @@
 # restored or rebooted here. Native providers must re-check capabilities and
 # perform bounded, crash-safe media operations.
 
-import "../platform/targets.rpr" as targets
+import "../../policy/specs/platform/targets.rpr" as targets
 import "restore_points.rpr" as restore_points
 
 export craft capability_granted(grants, capability) {
