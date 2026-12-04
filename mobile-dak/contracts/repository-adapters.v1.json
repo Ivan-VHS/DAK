@@ -50,7 +50,24 @@
       "id": "ventusample.assets",
       "repository": "Ivan-VHS/VentuSample",
       "capability": "ventusample.asset.render",
-      "status": "offline-adapter-required"
+      "status": "bounded-native-offline-preview-adapter-implemented",
+      "implementation": "mobile-dak/native/src/ventusample_adapter.cpp",
+      "api": "ventu::render + ventu::measure",
+      "scope": [
+        "deterministic offline stereo PCM preview",
+        "bounded style, BPM, bar-count and sample-rate parameters",
+        "native PCM ownership behind an opaque token and generation",
+        "pinned direct-buffer access with explicit unpin",
+        "peak/RMS/frame metadata published to GlobalState",
+        "downsampled waveform rendered by the native Android client"
+      ],
+      "not_provided": [
+        "real-time audio callback or DAW host",
+        "VST/AU hosting",
+        "live hardware input/output routing",
+        "Metal/Vulkan/GPU DSP renderer",
+        "kernel-backed shared memory or audio IPC"
+      ]
     },
     {
       "id": "kaskad.expression",
