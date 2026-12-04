@@ -21,7 +21,7 @@ native-ffi = ["cffi>=1.16"]
 dak = "dakos.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["dakos*"]
+include = ["dak*", "dakos*"]
 
 [tool.setuptools.package-data]
 "dakos.gaming" = ["game-performance-rules.v1.json"]

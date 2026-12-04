@@ -95,65 +95,63 @@ LIMINE_BIN="$(find_one limine)"
 LIMINE_BIOS_SYS="$(find_one limine-bios.sys)"
 LIMINE_BIOS_CD="$(find_one limine-bios-cd.bin)"
 
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" -I "$ROOT/third_party/limine-protocol" \
-    -c "$ROOT/kernel/boot/entry.c" -o "$WORK_DIR/objects/dakos-entry.o"
+KERNEL_C_FLAGS=(
+    -std=c11 -O2 -Wall -Wextra -Werror
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone
+    -mgeneral-regs-only
+    -I "$ROOT/foundation"
+    -I "$ROOT/kernel/core"
+    -I "$ROOT/kernel/arch/x86_64"
+    -I "$ROOT/kernel/graphics"
+    -I "$ROOT/third_party/limine-protocol"
+)
 
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only -I "$ROOT/kernel/graphics" \
-    -c "$ROOT/kernel/graphics/framebuffer_compositor.c" -o "$WORK_DIR/objects/framebuffer-compositor.o"
+compile_kernel_c() {
+    local source="$1"
+    local object="$2"
+    gcc "${KERNEL_C_FLAGS[@]}" -c "$ROOT/$source" -o "$WORK_DIR/objects/$object"
+}
 
-if [[ -z "$KERNEL_ELF" ]]; then
-    KERNEL_BUILD_DIR="$WORK_DIR/cmake"
-    cmake -S "$ROOT" -B "$KERNEL_BUILD_DIR" -G Ninja \
-        -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DDAK_BUILD_NATIVE_DESKTOP=OFF
-    cmake --build "$KERNEL_BUILD_DIR" --target dak_kernel_stage1 \
-        --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
-    KERNEL_ELF="$KERNEL_BUILD_DIR/kernel/dak-kernel-stage1.elf"
-fi
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/frame_allocator.c" -o "$WORK_DIR/objects/frame-allocator.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/idt.c" -o "$WORK_DIR/objects/idt.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" \
-    -c "$ROOT/kernel/arch/x86_64/interrupts.c" -o "$WORK_DIR/objects/interrupts.o"
+# The boot image has one explicit freestanding source graph. Keep this list
+# aligned with the CMake-owned kernel target and never substitute host libraries.
+compile_kernel_c kernel/boot/entry.c dakos-entry.o
+compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
+compile_kernel_c foundation/boot_info.c boot-info.o
+compile_kernel_c kernel/core/invariants.c kernel-invariants.o
+compile_kernel_c foundation/frame_allocator.c frame-allocator.o
+compile_kernel_c foundation/page_table.c page-table.o
+compile_kernel_c foundation/idt.c idt.o
+compile_kernel_c foundation/gdt_descriptor.c gdt-descriptor.o
+compile_kernel_c foundation/rule_epoch.c rule-epoch.o
+compile_kernel_c foundation/predictive_guard.c predictive-guard.o
+compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
+compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
+compile_kernel_c kernel/arch/x86_64/paging.c paging.o
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/segments.S" -o "$WORK_DIR/objects/segments.o"
 
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
     "$WORK_DIR/objects/dakos-entry.o" \
+    "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
+    "$WORK_DIR/objects/page-table.o" \
+    "$WORK_DIR/objects/kernel-invariants.o" \
     "$WORK_DIR/objects/idt.o" \
+    "$WORK_DIR/objects/gdt-descriptor.o" \
+    "$WORK_DIR/objects/rule-epoch.o" \
+    "$WORK_DIR/objects/predictive-guard.o" \
     "$WORK_DIR/objects/interrupts.o" \
+    "$WORK_DIR/objects/gdt.o" \
+    "$WORK_DIR/objects/paging.o" \
     "$WORK_DIR/objects/exceptions.o" \
+    "$WORK_DIR/objects/segments.o" \
     -o "$WORK_DIR/dakos.elf"
 
 readelf -h "$WORK_DIR/dakos.elf" | grep -q 'Class:.*ELF64'

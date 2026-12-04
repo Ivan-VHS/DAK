@@ -9,86 +9,132 @@ extern "C" {
 #endif
 
 #define DAK_FRAME_PAGE_SIZE 4096u
-#define DAK_FRAME_ALLOCATOR_MAX_RANGES DAK_BOOT_MAX_MEMORY_REGIONS
+#define DAK_FRAME_ALLOCATOR_MAX_RANGES (DAK_BOOT_MAX_MEMORY_REGIONS * 2u)
+#define DAK_FRAME_ALLOCATOR_MAX_ALLOCATIONS (DAK_BOOT_MAX_MEMORY_REGIONS * 4u)
 
 typedef struct dakos_frame_range {
     uint64_t next;
     uint64_t end;
 } dakos_frame_range;
 
+typedef struct dakos_frame_allocation {
+    uint64_t base;
+    uint64_t page_count;
+} dakos_frame_allocation;
+
+/*
+ * Single-core bootstrap allocator. All addresses are physical and ranges are
+ * half-open [begin, end). The bounded allocation ledger permits exact release
+ * and rejects foreign or duplicate frees without dynamic allocation.
+ */
 typedef struct dakos_frame_allocator {
     uint32_t range_count;
     uint32_t active_range;
+    uint32_t allocation_count;
+    uint32_t reserved;
     uint64_t total_pages;
     uint64_t free_pages;
     uint64_t allocated_pages;
+    uint64_t reserved_pages;
+    uint64_t managed_pages;
     dakos_frame_range ranges[DAK_FRAME_ALLOCATOR_MAX_RANGES];
+    dakos_frame_allocation allocations[DAK_FRAME_ALLOCATOR_MAX_ALLOCATIONS];
 } dakos_frame_allocator;
 
 typedef enum dakos_frame_allocator_status {
     DAK_FRAME_ALLOCATOR_OK = 0,
-    DAK_FRAME_ALLOCATOR_INVALID_ARGUMENT,
-    DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP,
-    DAK_FRAME_ALLOCATOR_NO_USABLE_MEMORY,
-    DAK_FRAME_ALLOCATOR_EXHAUSTED
+    DAK_FRAME_ALLOCATOR_INVALID_ARGUMENT = 1,
+    DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP = 2,
+    DAK_FRAME_ALLOCATOR_NO_USABLE_MEMORY = 3,
+    DAK_FRAME_ALLOCATOR_EXHAUSTED = 4,
+    DAK_FRAME_ALLOCATOR_CAPACITY_EXHAUSTED = 5,
+    DAK_FRAME_ALLOCATOR_INVALID_FREE = 6
 } dakos_frame_allocator_status;
 
+typedef dakos_frame_allocator_status duckos_frame_allocator_status;
+typedef dakos_frame_allocator duckos_frame_allocator;
+#define DUCKOS_FRAME_ALLOCATOR_OK DAK_FRAME_ALLOCATOR_OK
+#define DUCKOS_FRAME_ALLOCATOR_INVALID_ARGUMENT DAK_FRAME_ALLOCATOR_INVALID_ARGUMENT
+#define DUCKOS_FRAME_ALLOCATOR_INVALID_MEMORY_MAP DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP
+#define DUCKOS_FRAME_ALLOCATOR_NO_USABLE_MEMORY DAK_FRAME_ALLOCATOR_NO_USABLE_MEMORY
+#define DUCKOS_FRAME_ALLOCATOR_EXHAUSTED DAK_FRAME_ALLOCATOR_EXHAUSTED
+#define DUCKOS_FRAME_ALLOCATOR_CAPACITY_EXHAUSTED DAK_FRAME_ALLOCATOR_CAPACITY_EXHAUSTED
+#define DUCKOS_FRAME_ALLOCATOR_INVALID_FREE DAK_FRAME_ALLOCATOR_INVALID_FREE
+
 /*
- * Builds a single-core bootstrap frame allocator transactionally.
- * total_pages counts only allocatable complete 4 KiB pages.
- * reserved_pages counts complete RAM pages unavailable to this allocator,
- * including firmware memory and usable pages below min_address.
- * managed_pages is exactly total_pages + reserved_pages.
- * MMIO and BAD memory are not counted as managed RAM.
+ * Builds the allocator transactionally from a sorted, non-overlapping memory
+ * map. total_pages is the initial allocatable capacity. reserved_pages counts
+ * all complete RAM pages not available to the allocator, including firmware
+ * regions and usable pages excluded by min_address. managed_pages is exactly
+ * total_pages + reserved_pages. MMIO and BAD regions are not RAM.
  */
 dakos_frame_allocator_status dakos_frame_allocator_init(
     dakos_frame_allocator *allocator,
     const dakos_memory_region *regions,
     uint32_t region_count,
-    uint64_t min_address,
-    uint64_t hhdm_offset
+    uint64_t min_address
 );
 
-/* Verify free + allocated + reserved == managed for complete physical pages. */
+/* Exact conservation: free + allocated + reserved == managed. */
+int dakos_frame_allocator_accounting_valid(
+    const dakos_frame_allocator *allocator
+);
 int duckos_frame_allocator_accounting_valid(
-    const duckos_frame_allocator *allocator
+    const dakos_frame_allocator *allocator
 );
 
-/* Returns one aligned 4 KiB physical page. Pages are never returned twice. */
+/* Returns one aligned 4 KiB physical page. */
 dakos_frame_allocator_status dakos_frame_allocator_allocate(
     dakos_frame_allocator *allocator,
     uint64_t *physical_address
-) {
-    return duckos_frame_allocator_allocate_pages(allocator, 1u, 1u, physical_address);
-}
+);
 
-/* Releases a run previously returned by this allocator and coalesces neighbors. */
-duckos_frame_allocator_status duckos_frame_allocator_free(
-    duckos_frame_allocator *allocator,
+/* Allocates a bounded, contiguous run with power-of-two page alignment. */
+dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous(
+    dakos_frame_allocator *allocator,
+    uint64_t page_count,
+    uint64_t alignment_pages,
+    uint64_t *physical_address
+);
+
+/* Frees an exact subrange of a previously allocated extent. */
+dakos_frame_allocator_status dakos_frame_allocator_free(
+    dakos_frame_allocator *allocator,
     uint64_t physical_address,
     uint64_t page_count
 );
 
+/* Compatibility synonym for free(). */
+dakos_frame_allocator_status dakos_frame_allocator_release(
+    dakos_frame_allocator *allocator,
+    uint64_t physical_address,
+    uint64_t page_count
+);
+
+/* Legacy DuckOS names are thin wrappers over the canonical dakos API. */
+duckos_frame_allocator_status duckos_frame_allocator_allocate(
+    duckos_frame_allocator *allocator,
+    uint64_t *physical_address
+);
 duckos_frame_allocator_status duckos_frame_allocator_allocate_contiguous(
     duckos_frame_allocator *allocator,
     uint64_t page_count,
     uint64_t alignment_pages,
     uint64_t *physical_address
 );
-
+duckos_frame_allocator_status duckos_frame_allocator_free(
+    duckos_frame_allocator *allocator,
+    uint64_t physical_address,
+    uint64_t page_count
+);
 duckos_frame_allocator_status duckos_frame_allocator_release(
     duckos_frame_allocator *allocator,
     uint64_t physical_address,
     uint64_t page_count
 );
 
-/* Releases a page previously returned by allocate; duplicate and foreign frees are rejected. */
-duckos_frame_allocator_status duckos_frame_allocator_release(
-    duckos_frame_allocator *allocator,
-    uint64_t physical_address
-);
-
 #ifdef __cplusplus
 }
 #endif
+
 #endif

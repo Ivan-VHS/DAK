@@ -7,7 +7,6 @@
 #include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stddef.h>
 #include <string.h>
 
 _Static_assert(sizeof(dakos_memory_region) == 24u,
@@ -64,6 +63,31 @@ static dakos_boot_info_v1 valid_info(void) {
     info.initramfs_size = 0x200000u;
     info.memory_region_count = 3u;
     return info;
+}
+
+static void test_status_names_are_stable(void) {
+    assert(strcmp(dakos_boot_info_status_name(DAK_BOOT_INFO_OK), "ok") == 0);
+    assert(strcmp(dakos_boot_info_status_name(DAK_BOOT_INFO_INVALID_ARGUMENT), "invalid argument") == 0);
+    assert(strcmp(dakos_boot_info_status_name(DAK_BOOT_INFO_UNSUPPORTED_VERSION), "unsupported boot-info version") == 0);
+    assert(strcmp(dakos_boot_info_status_name(DAK_BOOT_INFO_INVALID_RESERVED_FIELD),
+                  "reserved boot-info field is nonzero") == 0);
+    assert(strcmp(dakos_boot_info_status_name((dakos_boot_info_status)1),
+                  "unknown boot-info status") == 0);
+}
+
+static void test_reserved_fields_fail_closed(void) {
+    dakos_boot_info_v1 info = valid_info();
+    dakos_memory_region regions[3];
+
+    info.reserved = 1u;
+    assert(dakos_boot_info_validate(&info, valid_regions, 3u) ==
+           DAK_BOOT_INFO_INVALID_RESERVED_FIELD);
+
+    info = valid_info();
+    memcpy(regions, valid_regions, sizeof(regions));
+    regions[0].flags = 1u;
+    assert(dakos_boot_info_validate(&info, regions, 3u) ==
+           DAK_BOOT_INFO_INVALID_MEMORY_MAP);
 }
 
 static void test_valid_handoff(void) {

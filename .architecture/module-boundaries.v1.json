@@ -41,8 +41,8 @@
         "foundation/"
       ],
       "owner": "pytyliki",
-      "responsibility": "Privileged and hardware-facing mechanisms; current native sources remain bootstrap compatibility until replacement parity.",
-      "status": "migration-boundary",
+      "responsibility": "Privileged and hardware-facing mechanisms are split into independently buildable C11 libraries for boot handoff validation, physical frame allocation, kernel invariants, IDT/GDT descriptors and event journaling. These remain bootstrap contracts, not a complete VM or production SMP kernel.",
+      "status": "modularized-bootstrap",
       "may_depend_on": [
         "versioned-contracts"
       ],

@@ -291,9 +291,9 @@
       "kind": "file",
       "layer": "native-foundation",
       "owner": "kernel",
-      "state": "partial",
+      "state": "present",
       "required": true,
-      "purpose": "Monotonic early 4 KiB physical-frame allocation; no free/reclaim path."
+      "purpose": "Bounded transactional physical-page allocator with aligned contiguous allocation, ownership tracking and exact release; not a virtual-memory manager."
     },
     {
       "id": "foundation.invariants",
@@ -423,7 +423,7 @@
       "owner": "build",
       "state": "present",
       "required": true,
-      "purpose": "Root CMake build graph for C11 host contracts, freestanding x86-64 Stage 1 kernel, BIOS/UEFI ISO targets and optional C++17/Qt host shell."
+      "purpose": "Root CMake graph of independently buildable C11 foundation/kernel contract libraries, an interface-only compatibility umbrella, host tests, freestanding x86-64 Stage 1 image targets and optional C++17/Qt host shell."
     },
     {
       "id": "build.package",

@@ -1,0 +1,71 @@
+"""Command-line tools for safe DAK image-layout planning."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from dak.image_layout import LayoutError, plan_image, validate_layout
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="dak",
+        description="DAK build and image-layout planning utilities",
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    layout = commands.add_parser(
+        "plan-image",
+        aliases=["image-layout"],
+        help="calculate a partition layout without writing a disk image",
+    )
+    layout.add_argument("components", type=Path, help="JSON file containing a components array")
+    layout.add_argument("--sector-size", type=int, default=512)
+    layout.add_argument("--alignment-bytes", type=int, default=1024 * 1024)
+    layout.add_argument("--first-usable-byte", type=int, default=1024 * 1024)
+    layout.add_argument("--output", type=Path, help="optional JSON output path")
+    return parser
+
+
+def _load_components(path: Path) -> list[dict[str, Any]]:
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("components input must be a regular, non-symlink file")
+    if path.stat().st_size > 1024 * 1024:
+        raise ValueError("components input exceeds 1 MiB")
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError(f"cannot read components JSON: {error}") from error
+    components = payload.get("components") if isinstance(payload, dict) else payload
+    if not isinstance(components, list):
+        raise ValueError("components input must be an array or an object with a components array")
+    return components
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        components = _load_components(args.components)
+        result = plan_image(
+            components,
+            sector_size=args.sector_size,
+            alignment_bytes=args.alignment_bytes,
+            first_usable_byte=args.first_usable_byte,
+        )
+        validate_layout(result)
+        rendered = json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+        if args.output:
+            if args.output.is_symlink() or not args.output.parent.is_dir():
+                raise ValueError("output must be a regular path in an existing directory")
+            args.output.write_text(rendered, encoding="utf-8", newline="\n")
+        sys.stdout.write(rendered)
+    except (OSError, TypeError, ValueError, LayoutError) as error:
+        print(f"dak: {error}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

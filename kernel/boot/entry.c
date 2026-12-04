@@ -8,6 +8,10 @@
 #include "limine.h"
 #include "interrupts.h"
 #include "../graphics/framebuffer_compositor.h"
+#include "../arch/x86_64/gdt.h"
+#include "../arch/x86_64/paging.h"
+#include "../../foundation/rule_epoch.h"
+#include "../../foundation/predictive_guard.h"
 
 #define SERIAL_PORT 0x3f8u
 #define MAX_BOOT_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
@@ -80,11 +84,12 @@ static struct limine_framebuffer *active_framebuffer;
 static dakos_frame_allocator early_frame_allocator;
 static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
+static dak_rule_registry active_rule_models;
+static dak_predictor install_predictor;
 
 #define BOOT_SURFACE_MAX_WIDTH 1280u
 #define BOOT_SURFACE_MAX_HEIGHT 720u
 static uint32_t boot_surface_pixels[BOOT_SURFACE_MAX_WIDTH * BOOT_SURFACE_MAX_HEIGHT];
-static duckos_framebuffer_surface boot_surfaces[1];
 static duckos_framebuffer_compositor boot_compositor;
 static uint32_t boot_surface_width;
 static uint32_t boot_surface_height;
@@ -245,9 +250,6 @@ static int present_boot_surface(void) {
 
 static void draw_boot_screen(void) {
     struct limine_framebuffer *fb = active_framebuffer;
-    duckos_framebuffer_target target;
-    duckos_framebuffer_surface surface;
-
     draw_rect(0u, 0u, fb->width, fb->height, 7u, 7u, 7u);
     draw_rect(0u, 0u, fb->width, 92u, 255u, 212u, 0u);
     draw_text(28u, 29u, "DAK OS", 4u, 7u, 7u, 7u);
@@ -505,6 +507,41 @@ static int verify_kernel_page_permissions(void) {
     return 1;
 }
 
+
+static int verify_live_page_mapping(void) {
+    const uint64_t test_virtual = UINT64_C(0xFFFF900000000000);
+    uint64_t test_physical = 0u;
+    uint64_t translated = 0u;
+    uint64_t flags = 0u;
+    const uint64_t map_flags = DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE |
+        (duckos_x86_paging_nx_enabled() ? DUCKOS_PAGE_NX : 0u);
+
+    if (duckos_frame_allocator_allocate(&early_frame_allocator,
+                                        &test_physical) != DUCKOS_FRAME_ALLOCATOR_OK) {
+        return 0;
+    }
+    if (duckos_page_table_map(&kernel_page_tables, test_virtual,
+                              test_physical, map_flags) != DUCKOS_PAGE_TABLE_OK) {
+        (void)duckos_frame_allocator_release(&early_frame_allocator,
+                                              test_physical, 1u);
+        return 0;
+    }
+
+    const int mapped = duckos_page_table_translate(
+        &kernel_page_tables, test_virtual, &translated, &flags);
+    const int mapping_valid = mapped == DUCKOS_PAGE_TABLE_OK &&
+        translated == test_physical &&
+        (flags & (DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE)) ==
+            (DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE);
+
+    const int unmapped = duckos_page_table_unmap(&kernel_page_tables, test_virtual);
+    const int absent = duckos_page_table_translate(
+        &kernel_page_tables, test_virtual, &translated, &flags) ==
+        DUCKOS_PAGE_TABLE_NOT_MAPPED;
+    const int released = duckos_frame_allocator_release(
+        &early_frame_allocator, test_physical, 1u) == DUCKOS_FRAME_ALLOCATOR_OK;
+    return mapping_valid && unmapped == DUCKOS_PAGE_TABLE_OK && absent && released;
+}
 
 static int initialize_kernel_integrity_core(void) {
     /* No model is active at cold boot; install remains denied until verified publication. */

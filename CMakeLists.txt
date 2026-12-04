@@ -7,42 +7,69 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 option(DAK_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
-add_library(dakos_boot_contract STATIC
+# Each low-level contract has one owning target. The compatibility umbrella
+# below composes these libraries without compiling their sources a second time.
+add_library(dak_boot_info STATIC
     foundation/boot_info.c
     foundation/boot_info.h
+)
+target_include_directories(dak_boot_info PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+
+add_library(dak_kernel_invariants STATIC
+    kernel/core/invariants.c
+    kernel/core/invariants.h
+)
+target_include_directories(dak_kernel_invariants PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+
+add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
     foundation/frame_allocator.h
 )
-target_include_directories(duckos_boot_contract
+target_include_directories(dak_frame_allocator
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
-target_link_libraries(dak_frame_allocator PUBLIC dak_boot_info dak_kernel_invariants)
+target_link_libraries(dak_frame_allocator PRIVATE
+    dak_kernel_invariants
+)
 
 add_library(dak_idt STATIC
     foundation/idt.c
     foundation/idt.h
 )
-target_include_directories(dakos_boot_contract PUBLIC
+target_include_directories(dak_idt PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+
+add_library(dak_gdt_descriptor STATIC
+    foundation/gdt_descriptor.c
+    foundation/gdt_descriptor.h
+)
+target_include_directories(dak_gdt_descriptor PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
-target_include_directories(dak_gdt_descriptor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
 
 add_library(dak_event_journal STATIC
     foundation/event_journal.c
     foundation/event_journal.h
 )
-target_include_directories(dak_event_journal PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+target_include_directories(dak_event_journal PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
 
-# Preserve the established aggregate target for downstream bootstrap consumers.
+# Keep the established umbrella names as interface-only compatibility aliases.
 add_library(dak_interrupt_tables INTERFACE)
-target_include_directories(dak_interrupt_tables INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
-target_link_libraries(dak_interrupt_tables INTERFACE dak_idt dak_gdt_descriptor)
+target_include_directories(dak_interrupt_tables INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+target_link_libraries(dak_interrupt_tables INTERFACE
+    dak_idt
+    dak_gdt_descriptor
+)
 
-# Compatibility umbrella: existing consumers can keep linking this target,
-# while tests and new components link only the owning native module.
 add_library(dak_boot_contract INTERFACE)
 add_library(duckos_boot_contract ALIAS dak_boot_contract)
+add_library(dakos_boot_contract ALIAS dak_boot_contract)
 target_include_directories(dak_boot_contract INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
@@ -54,6 +81,21 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_interrupt_tables
     dak_event_journal
 )
+
+foreach(target
+    dak_boot_info
+    dak_kernel_invariants
+    dak_frame_allocator
+    dak_idt
+    dak_gdt_descriptor
+    dak_event_journal
+)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+endforeach()
 
 add_library(duckos_desktop_ipc STATIC
     foundation/desktop_ipc.c
@@ -76,16 +118,23 @@ else()
     target_compile_options(duckos_desktop_ipc PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-if(MSVC)
-    target_compile_options(dakos_boot_contract PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dakos_boot_contract PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
 if(DAK_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dakos_boot_contract PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dakos_boot_contract PUBLIC -fsanitize=address,undefined)
+        foreach(target
+            dak_boot_info
+            dak_kernel_invariants
+            dak_frame_allocator
+            dak_idt
+            dak_gdt_descriptor
+            dak_event_journal
+        )
+            target_compile_options(${target} PRIVATE
+                -fsanitize=address,undefined -fno-omit-frame-pointer
+            )
+            target_link_options(${target} INTERFACE
+                -fsanitize=address,undefined
+            )
+        endforeach()
     else()
         message(FATAL_ERROR "DAK_ENABLE_SANITIZERS requires GCC or Clang")
     endif()
@@ -95,7 +144,7 @@ endif()
 include(CTest)
 if(BUILD_TESTING)
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
-    target_link_libraries(dakos_boot_info_tests PRIVATE dakos_boot_contract)
+    target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
     if(MSVC)
         target_compile_options(dakos_boot_info_tests PRIVATE /W4 /sdl)
     else()
@@ -104,7 +153,7 @@ if(BUILD_TESTING)
     add_test(NAME dakos-boot-info-contract COMMAND dakos_boot_info_tests)
 
     add_executable(dakos_frame_allocator_tests tests/test_frame_allocator.c)
-    target_link_libraries(dakos_frame_allocator_tests PRIVATE dakos_boot_contract)
+    target_link_libraries(dakos_frame_allocator_tests PRIVATE dak_frame_allocator)
     if(MSVC)
         target_compile_options(dakos_frame_allocator_tests PRIVATE /W4 /sdl)
     else()
@@ -113,7 +162,7 @@ if(BUILD_TESTING)
     add_test(NAME dakos-frame-allocator COMMAND dakos_frame_allocator_tests)
 
     add_executable(dakos_idt_tests tests/test_idt.c)
-    target_link_libraries(dakos_idt_tests PRIVATE dakos_boot_contract)
+    target_link_libraries(dakos_idt_tests PRIVATE dak_idt)
     target_include_directories(dakos_idt_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
     )
@@ -125,7 +174,7 @@ if(BUILD_TESTING)
     add_test(NAME dakos-idt-contract COMMAND dakos_idt_tests)
 
     add_executable(dakos_gdt_tests tests/test_gdt.c)
-    target_link_libraries(dakos_gdt_tests PRIVATE dakos_boot_contract)
+    target_link_libraries(dakos_gdt_tests PRIVATE dak_gdt_descriptor)
     if(MSVC)
         target_compile_options(dakos_gdt_tests PRIVATE /W4 /sdl)
     else()
@@ -146,6 +195,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
         USES_TERMINAL
         COMMENT "Building the Dak x86_64 BIOS/UEFI stage-1 ISO"
     )
+    # Preserve historic target names while the canonical owner is dakos-boot-iso.
+    add_custom_target(dak-boot-iso DEPENDS dakos-boot-iso)
+    add_custom_target(duckos-boot-iso DEPENDS dakos-boot-iso)
 endif()
 
 
@@ -161,6 +213,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
         USES_TERMINAL
         COMMENT "Building the Dak ecosystem release ISO and testing federated projects"
     )
+    # Compatibility aliases; the canonical owner is dakos-release-iso.
+    add_custom_target(dak-release-iso DEPENDS dakos-release-iso)
+    add_custom_target(duckos-release-iso DEPENDS dakos-release-iso)
 endif()
 
 option(DAK_BUILD_NATIVE_MORA "Build the host-native Mora desktop shell when Qt 6 Widgets is available" ON)
