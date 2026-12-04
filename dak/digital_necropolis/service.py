@@ -532,6 +532,31 @@ class DigitalNecropolisService:
             })
         return manifest
 
+    def get_persona_manifest(self, persona_id: str) -> dict[str, Any]:
+        persona_id = _identifier(persona_id, "persona_id")
+        with self._connect() as db:
+            row = db.execute("SELECT * FROM personas WHERE persona_id=?", (persona_id,)).fetchone()
+        if row is None:
+            raise ArchiveError(f"unknown persona: {persona_id}")
+        result = json.loads(row["manifest_json"])
+        result["registration_status"] = row["status"]
+        result["created_at"] = row["created_at"]
+        return result
+
+    def revoke_persona(self, persona_id: str) -> None:
+        persona_id = _identifier(persona_id, "persona_id")
+        with self._connect() as db:
+            row = db.execute("SELECT * FROM personas WHERE persona_id=?", (persona_id,)).fetchone()
+            if row is None:
+                raise ArchiveError(f"unknown persona: {persona_id}")
+            if row["status"] == "revoked":
+                return
+            db.execute("UPDATE personas SET status='revoked' WHERE persona_id=?", (persona_id,))
+            self._append_event(db, "persona.revoked", {
+                "persona_id": persona_id,
+                "estate_id": row["estate_id"],
+            })
+
     def authorize_persona_action(self, persona_id: str, capability: str) -> bool:
         """Authorize only a read/draft capability; never execute the action."""
         persona_id = _identifier(persona_id, "persona_id")
