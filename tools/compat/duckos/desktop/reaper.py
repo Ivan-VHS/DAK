@@ -117,9 +117,16 @@ class ReaperWorkbench:
             capabilities.append("native_aot_subset")
         jora_source = root / "reaper" / "jora.py"
         jora_quality_source = root / "reaper" / "jora_quality.py"
+        try:
+            jora_cli_source = jora_source.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            jora_cli_source = ""
         if jora_source.is_file() and 'arguments[0] == "jora"' in cli_source:
             capabilities.append("jora_app_factory")
-            if jora_quality_source.is_file():
+            if (
+                jora_quality_source.is_file()
+                and 'in {"audit", "repair"}' in jora_cli_source
+            ):
                 capabilities.append("jora_completeness_engine")
 
         return {
@@ -226,9 +233,12 @@ class ReaperWorkbench:
     def _requirements_path(requirements: str | Path | None) -> Path | None:
         if requirements is None:
             return None
-        raw = Path(requirements).expanduser()
-        if raw.is_symlink():
-            raise ReaperIntegrationError("Jora requirements file must not be a symbolic link")
+        raw = Path(requirements).expanduser().absolute()
+        cursor = Path(raw.anchor)
+        for part in raw.parts[1:]:
+            cursor = cursor / part
+            if cursor.is_symlink():
+                raise ReaperIntegrationError("Jora requirements path must not traverse symbolic links")
         try:
             resolved = raw.resolve(strict=True)
             metadata = resolved.stat()
