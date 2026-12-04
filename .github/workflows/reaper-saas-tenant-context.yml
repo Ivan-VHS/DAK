@@ -34,13 +34,13 @@ jobs:
           python-version: "3.12"
       - name: Validate tenant policy sources
         env:
-          PYTHONPATH: ${GITHUB_WORKSPACE}/_deps/Reaper
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
         run: |
           python -m reaper --check policy/specs/services/tenant_context.rpr
           python -m reaper --check policy/tests/tenant_context_tests.rpr
       - name: Execute tenant service boundary fixtures
         env:
-          PYTHONPATH: ${GITHUB_WORKSPACE}/_deps/Reaper
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
         run: |
           set -euo pipefail
           python -m reaper policy/tests/tenant_context_tests.rpr | tee tenant-context.txt
