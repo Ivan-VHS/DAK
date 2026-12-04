@@ -23,6 +23,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 - [LCO service and MORA information board](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md) — proposed local-first climate-readiness and biological-preservation research dashboard with provenance-aware telemetry, six information panels and explicit evidence maturity.
 - [LCO Observation v1 schema](../schemas/lco-observation.v1.schema.json) — non-identifying, versioned observation envelope for synchronized environmental and research measurements.
+- [Continuity Archive v1](../schemas/dak.continuity-archive.v1.schema.json) and [archive lifecycle](CONTINUITY_ARCHIVE_SYSTEM_V1.md) — storage metadata, independent replicas, fixity, audit, restore and format migration; does not replace the LCO observation payload.
 
 ## Engineering system
 
