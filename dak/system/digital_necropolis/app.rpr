@@ -193,6 +193,22 @@ export craft prepare_delete(capsule, current_day_utc, grants, principal, confirm
     yield forward_typed_plan(plan, "archive.delete", capsule[1], grants, principal, confirmed, sequence, request_id)
 }
 
+export craft prepare_expire(capsule, current_day_utc, grants, principal, confirmed, sequence, request_id) {
+    make plan := service["expire_request"](capsule, current_day_utc, grants, principal, confirmed)
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.expire", capsule[1], grants, principal, confirmed, sequence, request_id)
+}
+
+export craft prepare_retention_hold(capsule, hold, grants, principal, confirmed, sequence, request_id) {
+    make plan := service["retention_hold_request"](capsule, hold, grants, principal, confirmed)
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.retention.manage", capsule[1], grants, principal, confirmed, sequence, request_id)
+}
+
 export craft prepare_worker(request, parent_capabilities, current_day_utc, grants, principal, confirmed, sequence, request_id) {
     make plan := workers["worker_create_plan"](
         request, parent_capabilities, current_day_utc, grants, principal, confirmed
