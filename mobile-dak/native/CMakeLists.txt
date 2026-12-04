@@ -32,7 +32,7 @@ add_library(dak_continuum_state STATIC
     include/dak/repository_adapters.h
 )
 target_include_directories(dak_continuum_state
-    PUBLIC "\${CMAKE_CURRENT_SOURCE_DIR}/include"
+    PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 set_target_properties(dak_continuum_state PROPERTIES
     POSITION_INDEPENDENT_CODE ON
