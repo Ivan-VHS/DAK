@@ -1,6 +1,6 @@
 # ADR-0003: Deterministic domain core and canonical contract ownership
 
-- **Status:** Accepted
+- **Status:** Proposed — pending PR review and merge
 - **Date:** 2026-12-04
 - **Scope:** Ivan-VHS repository federation and backend architecture
 
