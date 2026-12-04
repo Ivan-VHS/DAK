@@ -152,9 +152,14 @@ export craft action_valid(screen_id, action) {
 }
 
 export craft action_capability(action) {
-    when action == "list" or action == "search" or action == "open" or
-        action == "read" or action == "export" or action == "open-capsules" or
-        action == "open-integrity" or action == "open-retention" {
+    when action == "search" or action == "open-capsules" {
+        yield "archive.index"
+    }
+    when action == "export" {
+        yield "archive.export"
+    }
+    when action == "list" or action == "open" or action == "read" or
+        action == "open-integrity" or action == "open-retention" or action == "preview" {
         yield "archive.read"
     }
     when action == "stage" or action == "validate-source" {
@@ -169,7 +174,7 @@ export craft action_capability(action) {
     when action == "replicate" {
         yield "archive.replicate"
     }
-    when action == "restore" or action == "preview" {
+    when action == "restore" {
         yield "archive.restore"
     }
     when action == "quarantine" {
