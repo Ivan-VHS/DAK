@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <memory>
 #include <mutex>
+#include <limits>
 #include <new>
 #include <unordered_map>
 #include <utility>
@@ -17,12 +18,14 @@ namespace {
 
 struct PreviewEntry {
     std::shared_ptr<ventu::AudioBuffer> audio;
+    dak_global_state_store *owner_store{nullptr};
     uint64_t generation{0u};
     uint32_t pins{0u};
     bool retired{false};
 };
 
 std::mutex g_preview_mutex;
+std::mutex g_publication_mutex;
 std::unordered_map<uint64_t, PreviewEntry> g_previews;
 std::atomic<uint64_t> g_next_token{1u};
 
@@ -103,10 +106,11 @@ extern "C" dak_continuum_result dak_ventu_preview_render(
         }
 
         uint64_t token = g_next_token.fetch_add(1u, std::memory_order_relaxed);
-        if (token == 0u || token == UINT64_MAX) {
+        if (token == 0u || token > static_cast<uint64_t>(std::numeric_limits<int64_t>::max())) {
             return DAK_CONTINUUM_OUT_OF_RANGE;
         }
 
+        std::lock_guard<std::mutex> publication_lock(g_publication_mutex);
         {
             std::lock_guard<std::mutex> lock(g_preview_mutex);
             for (auto it = g_previews.begin(); it != g_previews.end();) {
@@ -121,6 +125,7 @@ extern "C" dak_continuum_result dak_ventu_preview_render(
             }
             PreviewEntry entry{};
             entry.audio = audio;
+            entry.owner_store = store;
             entry.generation = token;
             g_previews.emplace(token, std::move(entry));
         }
@@ -228,10 +233,12 @@ extern "C" dak_continuum_result dak_ventu_preview_release(
         return DAK_CONTINUUM_INVALID_ARGUMENT;
     }
 
+    std::lock_guard<std::mutex> publication_lock(g_publication_mutex);
     {
         std::lock_guard<std::mutex> lock(g_preview_mutex);
         const auto it = g_previews.find(token);
-        if (it == g_previews.end() || it->second.generation != generation) {
+        if (it == g_previews.end() || it->second.generation != generation ||
+            it->second.owner_store != store) {
             return DAK_CONTINUUM_STALE_VIEW;
         }
         it->second.retired = true;
