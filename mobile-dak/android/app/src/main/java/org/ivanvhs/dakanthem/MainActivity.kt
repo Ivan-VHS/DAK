@@ -90,7 +90,8 @@ class MainActivity : ComponentActivity() {
                 PowerManager.THERMAL_STATUS_MODERATE -> 3
                 PowerManager.THERMAL_STATUS_SEVERE -> 4
                 PowerManager.THERMAL_STATUS_CRITICAL -> 5
-                PowerManager.THERMAL_STATUS_EMERGENCY -> 6
+                PowerManager.THERMAL_STATUS_EMERGENCY -> 5
+                PowerManager.THERMAL_STATUS_SHUTDOWN -> 6
                 else -> null
             }
         } else null
