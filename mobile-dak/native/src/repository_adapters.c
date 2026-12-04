@@ -167,10 +167,7 @@ dak_continuum_result dak_continuum_publish_oplage_snapshot(
     const dak_oplage_snapshot_summary_v1 *summary)
 {
     dak_evidence_snapshot_v1 evidence;
-    const uint64_t classified_devices =
-        (uint64_t)summary->ok_devices +
-        (uint64_t)summary->problem_devices +
-        (uint64_t)summary->other_status_devices;
+    uint64_t classified_devices;
 
     if (store == NULL || summary == NULL ||
         summary->struct_size != sizeof(*summary) ||
@@ -187,6 +184,10 @@ dak_continuum_result dak_continuum_publish_oplage_snapshot(
         return DAK_CONTINUUM_OUT_OF_RANGE;
     }
 
+    classified_devices =
+        (uint64_t)summary->ok_devices +
+        (uint64_t)summary->problem_devices +
+        (uint64_t)summary->other_status_devices;
     if (classified_devices != (uint64_t)summary->total_devices) {
         return DAK_CONTINUUM_INVALID_ARGUMENT;
     }
