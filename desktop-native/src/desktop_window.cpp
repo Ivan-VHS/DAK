@@ -74,7 +74,7 @@ void DesktopWindow::buildUi()
     top->addWidget(clock_);
     layout->addLayout(top);
 
-    auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DuckOS"), root);
+    auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
     headline->setStyleSheet(QStringLiteral("font-size:60px; font-weight:800; color:#f5f5f5;"));
     auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
     subtitle->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
@@ -139,6 +139,16 @@ void DesktopWindow::buildUi()
     });
     auto *quit = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), this);
     connect(quit, &QShortcut::activated, qApp, &QApplication::quit);
+    const auto focusSearch = [this] {
+        search_->setFocus(Qt::ShortcutFocusReason);
+        search_->selectAll();
+    };
+    auto *commandPalette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
+    connect(commandPalette, &QShortcut::activated, this, focusSearch);
+    auto *commandPaletteSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space), this);
+    connect(commandPaletteSpace, &QShortcut::activated, this, focusSearch);
+    auto *commandPaletteMeta = new QShortcut(QKeySequence(Qt::META | Qt::Key_K), this);
+    connect(commandPaletteMeta, &QShortcut::activated, this, focusSearch);
 
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
@@ -335,7 +345,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
     QString error;
     QProcess *process = launcher_.start(application, &error);
     if (!process) {
-        QMessageBox::warning(this, QStringLiteral("DuckOS · %1").arg(application.name), error);
+        QMessageBox::warning(this, QStringLiteral("DAK · %1").arg(application.name), error);
         return;
     }
 
