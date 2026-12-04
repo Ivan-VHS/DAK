@@ -133,7 +133,7 @@ class LifeContinuityService:
         _reject_precise_locations(record)
         required={"schema_version","observation_id","observed_at","domain","source","metric",
                   "measurement","quality","provenance"}
-        allowed=required|{"synchronization_group_id","clock_uncertainty_ms","location","data_classification",
+        allowed=required|{"received_at","synchronization_group_id","clock_uncertainty_ms","location","data_classification",
                           "sasv_assessment","crystalline_pact_annotations"}
         if not required.issubset(record) or set(record)-allowed:
             raise LifeContinuityError("observation envelope has missing or unknown fields")
@@ -151,10 +151,18 @@ class LifeContinuityService:
         if source["source_type"] not in _SOURCE_TYPES:
             raise LifeContinuityError("unsupported source type")
         _text(source["method"],"source.method",512)
+        for field,limit in (("device_model",256),("firmware_or_package_version",128),
+                            ("calibration_id",128)):
+            if field in source: _text(source[field],f"source.{field}",limit)
+        if "calibration_status" in source and source["calibration_status"] not in {
+            "valid","due","expired","unknown","not_applicable"}:
+            raise LifeContinuityError("unsupported source calibration status")
         metric=_exact_object(record["metric"],{"name","unit"},
              {"name","unit","material_id","sample_id","subject_class"},"metric")
         _id(metric["name"],"metric.name")
         _text(metric["unit"],"metric.unit",64)
+        for field in ("material_id","sample_id"):
+            if field in metric: _id(metric[field],f"metric.{field}")
         if "subject_class" in metric and metric["subject_class"] not in {
             "water_sample","material_specimen","cell_culture","organism",
             "ecological_population","environment","equipment"}:
@@ -168,6 +176,12 @@ class LifeContinuityService:
             raise LifeContinuityError("measurement.value must be finite")
         if not isinstance(value,(str,int,float,bool)) and value is not None:
             raise LifeContinuityError("measurement.value must be scalar or null")
+        for field in ("lower_detection_limit","upper_detection_limit"):
+            if field in measurement: _finite(measurement[field],f"measurement.{field}")
+        if "phase_label" in measurement and measurement["phase_label"] not in {
+            "liquid_water","supercooled_water","ice_h2o","water_vapor",
+            "biogenic_phase_candidate","other_material_phase","unknown"}:
+            raise LifeContinuityError("unsupported physical phase label")
         if "uncertainty" in measurement:
             uncertainty=measurement["uncertainty"]
             if not isinstance(uncertainty,dict) or set(uncertainty)-{"value","unit","method","confidence_level"}:
@@ -180,14 +194,17 @@ class LifeContinuityService:
             {"status","flags","missing","duplicate","out_of_range"},"quality")
         if quality["status"] not in _QUALITY or not isinstance(quality["flags"],list) or len(quality["flags"])>128:
             raise LifeContinuityError("quality status or flags are invalid")
-        if any(not isinstance(flag,str) or len(flag)>128 for flag in quality["flags"]):
+        if any(not isinstance(flag,str) or not flag or len(flag)>128 for flag in quality["flags"]):
             raise LifeContinuityError("quality flags must be bounded strings")
+        if len(set(quality["flags"])) != len(quality["flags"]):
+            raise LifeContinuityError("quality flags must be unique")
         provenance=_exact_object(record["provenance"],{"recorded_by","input_record_ids","model_version"},
             {"recorded_by","input_record_ids","model_version","source_uri","content_hash"},"provenance")
         _id(provenance["recorded_by"],"provenance.recorded_by")
         _text(provenance["model_version"],"provenance.model_version",128)
         if not isinstance(provenance["input_record_ids"],list) or len(provenance["input_record_ids"])>1024:
             raise LifeContinuityError("input_record_ids must be a bounded array")
+        provenance["input_record_ids"]=[_id(item,"input_record_id") for item in provenance["input_record_ids"]]
         if len(set(provenance["input_record_ids"]))!=len(provenance["input_record_ids"]):
             raise LifeContinuityError("input_record_ids must be unique")
         if "content_hash" in provenance and not _HASH.fullmatch(str(provenance["content_hash"])):
@@ -198,6 +215,26 @@ class LifeContinuityService:
         if "clock_uncertainty_ms" in record: _finite(record["clock_uncertainty_ms"],"clock_uncertainty_ms",0)
         if "data_classification" in record and record["data_classification"] not in {"public","internal","sensitive"}:
             raise LifeContinuityError("unsupported data classification")
+        if "crystalline_pact_annotations" in record:
+            annotations=record["crystalline_pact_annotations"]
+            if not isinstance(annotations,list) or len(annotations)>64:
+                raise LifeContinuityError("crystalline_pact_annotations must be a bounded array")
+            for annotation in annotations:
+                item=_exact_object(annotation,{"concept","epistemic_status","not_a_physical_phase_assertion"},
+                    {"concept","epistemic_status","not_a_physical_phase_assertion","claim_id","note"},"concept annotation")
+                if item["concept"] not in {"TIM","TRUE_ICE","PPU_MATRIX","THERMATION","NIGHT_VISIBILITY","FLORAL_RESONANCE","ARCHIVAL_SUBJECT"}:
+                    raise LifeContinuityError("unknown conceptual annotation")
+                if item["epistemic_status"] not in {"established","supported","experimental","hypothesis","speculative"} or item["not_a_physical_phase_assertion"] is not True:
+                    raise LifeContinuityError("concept annotation must preserve epistemic and physical-phase boundaries")
+                if "claim_id" in item: _id(item["claim_id"],"annotation.claim_id")
+                if "note" in item: _text(item["note"],"annotation.note",1024)
+        if "sasv_assessment" in record:
+            assessment=record["sasv_assessment"]
+            if not isinstance(assessment,dict) or assessment.get("schema_version")!=SASV_SCHEMA:
+                raise LifeContinuityError("sasv_assessment must use the canonical SASV v1 schema")
+            verdict=assessment.get("verdict")
+            if not isinstance(verdict,dict) or verdict.get("scope")!="research_sample_qualification_only" or verdict.get("status") not in {"PASS","FAIL","INDETERMINATE"}:
+                raise LifeContinuityError("SASV verdict is outside the research-sample-only scope")
         record["received_at"]=datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z")
         canonical=_canonical(record)
         digest=hashlib.sha256(canonical.encode()).hexdigest()
@@ -246,9 +283,11 @@ class LifeContinuityService:
             raise LifeContinuityError("received_at cannot precede collected_at")
         if not isinstance(assays,list) or not assays or len(assays)>128:
             raise LifeContinuityError("assays must contain 1..128 entries")
-        if not isinstance(required_assay_ids,list) or not required_assay_ids or len(set(required_assay_ids))!=len(required_assay_ids):
-            raise LifeContinuityError("required_assay_ids must be a nonempty unique list")
+        if not isinstance(required_assay_ids,list) or not required_assay_ids:
+            raise LifeContinuityError("required_assay_ids must be a nonempty list")
         req={_id(x,"required_assay_id") for x in required_assay_ids}
+        if len(req)!=len(required_assay_ids):
+            raise LifeContinuityError("required_assay_ids must be unique")
         if not isinstance(criteria,Mapping) or set(criteria)!=req:
             raise LifeContinuityError("acceptance criteria must be supplied for every required assay")
         normalized=[]; ids=[]; reasons=[]; failures=[]
@@ -259,7 +298,12 @@ class LifeContinuityService:
             aid=_id(a["assay_id"],"assay_id")
             ids.append(aid)
             a["observed_at"]=_time(a["observed_at"],"assay.observed_at")
-            _text(a["analyte"],"assay.analyte",128); _text(a["unit"],"assay.unit",64)
+            if a["analyte"] not in {"temperature","pressure","density","viscosity","conductivity",
+                "salinity","ion_composition","pH","turbidity","absorbance","transmittance",
+                "fluorescence","dissolved_oxygen","total_organic_carbon","microbial_assay",
+                "raman_spectrum","infrared_spectrum","diffraction","other"}:
+                raise LifeContinuityError("unsupported assay analyte")
+            _text(a["unit"],"assay.unit",64)
             _text(a["method"],"assay.method",512)
             calibration=_exact_object(a["calibration"],{"calibration_id","status"},{"calibration_id","status","last_calibrated_at"},"assay.calibration")
             _id(calibration["calibration_id"],"calibration_id")
@@ -271,8 +315,12 @@ class LifeContinuityService:
             normalized.append(a)
         if len(set(ids))!=len(ids): reasons.append("duplicate_assay_id")
         for missing in sorted(req-set(ids)): reasons.append("missing_required_assay:"+missing)
+        if synchronization_status not in {"synchronized","out_of_tolerance","unknown"}:
+            raise LifeContinuityError("unsupported synchronization status")
         if synchronization_status!="synchronized": reasons.append("synchronization_not_verified")
-        if aliquot_policy not in {"same_aliquot","declared_equivalent_aliquots"}: reasons.append("aliquot_policy_incompatible")
+        if aliquot_policy not in {"same_aliquot","declared_equivalent_aliquots","incompatible_or_unknown"}:
+            raise LifeContinuityError("unsupported aliquot policy")
+        if aliquot_policy=="incompatible_or_unknown": reasons.append("aliquot_policy_incompatible")
         allowed=_finite(allowed_skew_ms,"allowed_skew_ms",0)
         uncertainty=_finite(clock_uncertainty_ms,"clock_uncertainty_ms",0)
         observed_skew=_finite(max_observed_skew_ms,"max_observed_skew_ms",0)
@@ -301,6 +349,13 @@ class LifeContinuityService:
         else:
             result_reasons=["all_required_assays_within_declared_protocol_criteria"]
         recorded=_id(recorded_by,"recorded_by")
+        normalized_criteria_version=_text(criteria_version,"criteria_version",32)
+        records = input_record_ids or []
+        if not isinstance(records,list):
+            raise LifeContinuityError("input_record_ids must be a list")
+        normalized_input_ids=[_id(item,"input_record_id") for item in records]
+        if len(set(normalized_input_ids))!=len(normalized_input_ids):
+            raise LifeContinuityError("input_record_ids must be unique")
         payload={
             "schema_version":SASV_SCHEMA,"protocol_id":SASV_PROTOCOL,"sample_id":sid,
             "sample_origin":origin,
@@ -309,7 +364,7 @@ class LifeContinuityService:
                 "clock_uncertainty_ms":uncertainty,"max_observed_skew_ms":observed_skew,
                 "status":synchronization_status,"aliquot_policy":aliquot_policy},
             "analytical_profile":{"profile_id":"caller-declared-acceptance-profile",
-                "version":_text(criteria_version,"criteria_version",32),
+                "version":normalized_criteria_version,
                 "required_assay_ids":sorted(req)},
             "assays":normalized,
             "verdict":{"status":verdict,"scope":"research_sample_qualification_only",
