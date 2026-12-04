@@ -95,7 +95,7 @@ export craft graph_acyclic(nodes) {
         yield false
     }
     vary resolved := []
-    each pass in range(0, size(nodes)) {
+    each iteration_index in range(0, size(nodes)) {
         each node in nodes {
             when not contains_value(resolved, node[0]) {
                 vary dependencies_ready := true
