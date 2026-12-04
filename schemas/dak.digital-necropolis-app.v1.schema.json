@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/schemas/dak.digital-necropolis-app.v1.schema.json",
+  "title": "DAK Digital Necropolis Application Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "id",
+    "name",
+    "source_language",
+    "entrypoint",
+    "backend",
+    "presentation",
+    "supported_surfaces",
+    "network_policy",
+    "storage_policy",
+    "maturity",
+    "capabilities",
+    "host_adapters"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.digital-necropolis.app.v1"
+    },
+    "version": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "const": "dak.digital-necropolis"
+    },
+    "name": {
+      "const": "Digital Necropolis"
+    },
+    "source_language": {
+      "const": "Reaper"
+    },
+    "entrypoint": {
+      "const": "dak/system/digital_necropolis/app.rpr"
+    },
+    "backend": {
+      "const": "dak/system/digital_necropolis/service.rpr"
+    },
+    "presentation": {
+      "const": "policy/specs/ui/digital_necropolis.rpr"
+    },
+    "supported_surfaces": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "desktop",
+          "tablet",
+          "mobile"
+        ]
+      }
+    },
+    "network_policy": {
+      "const": "disabled_by_default"
+    },
+    "storage_policy": {
+      "const": "generation_scoped_immutable"
+    },
+    "maturity": {
+      "enum": [
+        "reaper_policy_and_view_model_implemented",
+        "native_provider_pending",
+        "native_shell_renderer_pending",
+        "production_ready"
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "archive.read",
+          "archive.index",
+          "archive.export",
+          "archive.stage",
+          "archive.verify",
+          "archive.seal",
+          "archive.replicate",
+          "archive.restore",
+          "archive.expire",
+          "archive.delete",
+          "archive.quarantine",
+          "archive.retention.manage",
+          "archive.worker.manage",
+          "archive.journal.write"
+        ]
+      }
+    },
+    "host_adapters": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "responsibility",
+          "status",
+          "authority_boundary"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "responsibility": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 240
+          },
+          "status": {
+            "enum": [
+              "existing_contract",
+              "integration_pending",
+              "not_implemented"
+            ]
+          },
+          "authority_boundary": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 320
+          }
+        }
+      }
+    }
+  }
+}
