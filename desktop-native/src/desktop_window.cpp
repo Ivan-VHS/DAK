@@ -361,7 +361,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
         });
         connect(process, &QProcess::errorOccurred, this, [this, process, name = application.name](QProcess::ProcessError) {
             if (process->state() == QProcess::NotRunning)
-                QMessageBox::warning(this, QStringLiteral("DuckOS"), QStringLiteral("%1: %2").arg(name, process->errorString()));
+                QMessageBox::warning(this, QStringLiteral("DAK"), QStringLiteral("%1: %2").arg(name, process->errorString()));
         });
     } else {
         showProcessOutput(application, process);
