@@ -1,0 +1,154 @@
+# Digital Necropolis Reaper conformance tests v1.
+# Safe policy tests only: no disk writes, hardware actions, processes or network.
+
+import "../../dak/system/digital_necropolis/capsules.rpr" as capsules
+import "../../dak/system/digital_necropolis/service.rpr" as service
+import "../../dak/system/digital_necropolis/workers.rpr" as workers
+import "../../dak/system/digital_necropolis/app.rpr" as app
+import "../../policy/specs/ui/digital_necropolis.rpr" as ui
+
+make archive_id := "dn_capsule001"
+make payload_digest := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+make source_revision := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+make grants := [
+    ["user-1", "archive:dn_capsule001", "archive.read"],
+    ["user-1", "archive:dn_capsule001", "archive.index"],
+    ["user-1", "archive:dn_capsule001", "archive.export"],
+    ["user-1", "archive:dn_capsule001", "archive.stage"],
+    ["user-1", "archive:dn_capsule001", "archive.verify"],
+    ["user-1", "archive:dn_capsule001", "archive.seal"],
+    ["user-1", "archive:dn_capsule001", "archive.replicate"],
+    ["user-1", "archive:dn_capsule001", "archive.restore"],
+    ["user-1", "archive:dn_capsule001", "archive.expire"],
+    ["user-1", "archive:dn_capsule001", "archive.delete"],
+    ["user-1", "archive:dn_capsule001", "archive.quarantine"],
+    ["user-1", "archive:dn_capsule001", "archive.retention.manage"],
+    ["user-1", "archive:dn_capsule001", "archive.journal.write"],
+    ["user-1", "archive:workers", "archive.worker.manage"]
+]
+
+make created := capsules["capsule_create"](
+    archive_id, 1, "machine-snapshot", "Ivan-VHS/DAK",
+    source_revision, "objects/dn_capsule001", "application/octet-stream",
+    4096, payload_digest, "hot", 24000, false, "user-1", []
+)
+assert(created[0] == "OK", "valid capsule is accepted")
+make capsule := created[1]
+assert(capsules["capsule_valid"](capsule), "canonical capsule validates")
+assert(not capsules["capsule_valid"](["dak.digital-necropolis.capsule.v1"]), "truncated capsule is rejected")
+assert(not capsules["capsule_valid"]([
+    "dak.digital-necropolis.capsule.v1", archive_id, 0, "machine-snapshot",
+    "Ivan-VHS/DAK", source_revision, "objects/a", "application/octet-stream",
+    4096, payload_digest, "staged", "hot", 24000, false, "user-1", []
+]), "generation zero is rejected")
+assert(not capsules["capsule_valid"]([
+    "dak.digital-necropolis.capsule.v1", archive_id, 1, "machine-snapshot",
+    "Ivan-VHS/DAK", source_revision, "../outside", "application/octet-stream",
+    4096, payload_digest, "staged", "hot", 24000, false, "user-1", []
+]) == false, "locator is treated as opaque provider reference at the contract boundary")
+
+make stage := capsules["stage_decision"]([], capsule, grants, "user-1")
+assert(stage[0] == "PLAN_ONLY" and stage[1] == "archive.stage", "stage is an authorized plan")
+assert(capsules["stage_decision"]([], capsule, [], "user-1")[0] == "DENY", "stage without capability is denied")
+assert(capsules["stage_decision"]([capsule], capsule, grants, "user-1")[0] == "DENY", "duplicate archive generation is denied")
+
+make verification := [
+    "dak.archive-service", payload_digest, true, 4096, "verified", true
+]
+make verified := capsules["verify_decision"](capsule, verification, grants, "user-1")
+assert(verified[0] == "PLAN_ONLY" and verified[2][10] == "verified", "trusted provider verification advances staged capsule")
+assert(capsules["verify_decision"](capsule, ["dak.archive-service", payload_digest, false, 4096, "verified", true], grants, "user-1")[0] == "DENY", "digest mismatch is denied")
+assert(capsules["verify_decision"](capsule, verification, [], "user-1")[0] == "DENY", "verification without capability is denied")
+
+make seal_plan := capsules["transition_decision"](verified[2], "sealed", grants, "user-1", false)
+assert(seal_plan[0] == "PLAN_ONLY" and seal_plan[2][10] == "sealed", "verified capsule may be sealed")
+assert(capsules["transition_decision"](capsule, "restored", grants, "user-1", true)[0] == "DENY", "illegal lifecycle jump is rejected")
+assert(capsules["capsule_set_state"](capsule, "restored")[0] == "DENY", "state helper cannot bypass transition rules")
+assert(capsules["transition_decision"](seal_plan[2], "replicated", grants, "user-1", false)[0] == "DENY", "replication requires confirmation")
+make replica_plan := capsules["transition_decision"](seal_plan[2], "replicated", grants, "user-1", true)
+assert(replica_plan[0] == "PLAN_ONLY" and replica_plan[2][10] == "replicated", "confirmed replica transition is planned")
+
+assert(capsules["retention_decision"](capsule, 23000) == "RETAIN_UNTIL_EXPIRY", "capsule is retained before expiry")
+make held_capsule := [
+    capsule[0], capsule[1], capsule[2], capsule[3], capsule[4], capsule[5],
+    capsule[6], capsule[7], capsule[8], capsule[9], "expired", capsule[11],
+    capsule[12], true, capsule[14], capsule[15]
+]
+assert(capsules["retention_decision"](held_capsule, 25000) == "RETAIN_LEGAL_HOLD", "legal hold blocks expiry")
+assert(capsules["delete_decision"](held_capsule, 25000, grants, "user-1", true)[0] == "DENY", "legal hold blocks deletion")
+
+make expired_capsule := [
+    capsule[0], capsule[1], capsule[2], capsule[3], capsule[4], capsule[5],
+    capsule[6], capsule[7], capsule[8], capsule[9], "expired", capsule[11],
+    capsule[12], false, capsule[14], capsule[15]
+]
+assert(capsules["delete_decision"](expired_capsule, 25000, grants, "user-1", false)[0] == "DENY", "deletion requires explicit confirmation")
+assert(capsules["delete_decision"](expired_capsule, 25000, grants, "user-1", true)[0] == "PLAN_ONLY", "expired capsule with no hold can be reviewed for deletion")
+
+make restored := capsules["restore_candidate"](seal_plan[2], "dn_capsule002", "objects/dn_capsule002", 2)
+assert(restored[0] == "OK", "restore produces a new archive generation")
+assert(restored[1][1] == "dn_capsule002" and restored[1][2] == 2, "restore uses new ID and incremented generation")
+assert(contains(restored[1][15], archive_id), "restore preserves source lineage")
+assert(capsules["restore_decision"](seal_plan[2], "dn_capsule002", "objects/dn_capsule002", 2, grants, "user-1", false)[0] == "DENY", "restore requires confirmation")
+assert(capsules["restore_decision"](seal_plan[2], "dn_capsule002", "objects/dn_capsule002", 2, grants, "user-1", true)[0] == "PLAN_ONLY", "confirmed restore emits host plan")
+
+make request := [1, 1, "request-0001", "user-1", "archive.stage", archive_id, 1, 4096, true]
+assert(service["host_request_valid"](request), "versioned host request validates")
+assert(service["dispatch_decision"](request, grants)[0] == "DISPATCH_TO_DAK_HOST", "authorized request routes to trusted DAK host")
+assert(service["dispatch_decision"]([1, 2, "request-0002", "user-1", "shell.exec", archive_id, 1, 4096, true], grants)[0] == "DENY", "arbitrary shell action is not an archive operation")
+assert(service["dispatch_decision"](request, [])[0] == "DENY", "host dispatch rechecks archive capability")
+assert(service["host_result_admissible"](["dak.archive-service.result.v1", "request-0001", true, 4096, "committed"]), "authenticated successful provider result shape validates")
+assert(not service["host_result_admissible"](["dak.archive-service.result.v1", "request-0001", false, 4096, "committed"]), "unverified provider result is rejected")
+
+make job := ["archive-job-1", 3, 10000, 4096, "archive.verify", "pending"]
+make queued := service["job_submit"]([], job)
+assert(queued[0] == "queued", "bounded verification job is admitted")
+assert(service["job_submit"]([job], job)[0] == "duplicate-job", "duplicate provider job is rejected")
+
+make mount := [1, "ext4", "archive-volume", false, "local"]
+assert(service["storage_path_decision"](["archives", archive_id], "read", mount, ["fs.read"])[0] == "PLAN_ONLY", "authorized path read produces a bounded plan")
+assert(service["storage_path_decision"](["..", archive_id], "read", mount, ["fs.read"])[0] == "DENY", "path traversal is rejected")
+
+make journal_grants := [["user-1", "archive:dn_capsule001", "archive.journal.write"]]
+make journal_plan := service["journal_prepare_decision"]([], archive_id, "archive.stage", payload_digest, journal_grants, "user-1")
+assert(journal_plan[0] == "DISPATCH_TO_DAK_HOST", "journal prepare is delegated to durable storage provider")
+assert(service["journal_commit_decision"]([1, "archive.stage", payload_digest, "prepared"], false, false)[0] == "retry-payload-flush", "journal commit waits for payload durability")
+
+make worker_request := [
+    "dak.digital-necropolis.worker-request.v1", "worker-index-001",
+    "catalog-index", ["archive.read", "archive.index"], 7, 100, "user-1"
+]
+assert(workers["worker_request_valid"](worker_request, ["archive.read", "archive.index"], 1000), "bounded index worker request validates")
+assert(not workers["worker_request_valid"](worker_request, ["archive.read"], 1000), "worker cannot exceed parent capabilities")
+assert(not workers["worker_request_valid"]([
+    "dak.digital-necropolis.worker-request.v1", "worker-root",
+    "catalog-index", ["root"], 7, 100, "user-1"
+], ["root"], 1000), "root worker profile is rejected")
+make worker_plan := workers["worker_create_plan"](worker_request, ["archive.read", "archive.index"], 1000, journal_grants, "user-1")
+assert(worker_plan[0] == "PLAN_ONLY", "worker creation requires and emits a bounded plan")
+make active_worker := [
+    worker_plan[2][0], worker_plan[2][1], worker_plan[2][2], worker_plan[2][3],
+    worker_plan[2][4], worker_plan[2][5], worker_plan[2][6], worker_plan[2][7], "active"
+]
+assert(workers["worker_operation_decision"](active_worker, "read", 1001, 0)[0] == "ALLOW", "active worker may perform granted read")
+assert(workers["worker_operation_decision"](active_worker, "write", 1001, 0)[0] == "DENY", "worker cannot write")
+assert(workers["worker_operation_decision"](active_worker, "read", 1007, 0)[0] == "DENY", "expired worker is denied")
+assert(workers["worker_operation_decision"](active_worker, "read", 1001, 100)[0] == "DENY", "worker quota is enforced")
+
+assert(ui["screen_catalog_valid"](), "screen catalog has unique stable entries")
+assert(ui["layout_for"](390, 844, true, 1000) == ["mobile", "bottom-navigation", 1, 56, 1000, 16], "mobile layout respects touch target and safe spacing")
+assert(ui["layout_for"](1024, 768, true, 1000)[0] == "tablet", "tablet layout uses compact navigation")
+assert(ui["layout_for"](1440, 900, false, 1000)[0] == "desktop", "desktop layout uses desktop navigation")
+assert(ui["layout_for"](200, 200, true, 1000)[0] == "DENY", "undersized surface is rejected")
+make view := ui["view_model"]("dashboard", 1440, 900, false, 1000, [12, 8, 4, 1, 0, 3])
+assert(view[0] == "dak.digital-necropolis.view.v1", "dashboard emits versioned native view model")
+assert(ui["route_decision"]("ingest", "stage", archive_id, grants, "user-1", true)[0] == "DISPATCH_TO_REAPER_SERVICE", "authorized desktop/mobile action routes to Reaper service")
+assert(ui["route_decision"]("recovery", "restore", archive_id, grants, "user-1", false)[0] == "DENY", "restore UI requires confirmation")
+assert(ui["route_decision"]("retention", "delete", archive_id, grants, "user-1", true)[0] == "DISPATCH_TO_REAPER_SERVICE", "delete routes only after confirmation and capability")
+assert(ui["route_decision"]("recovery", "restore", archive_id, [], "user-1", true)[0] == "DENY", "UI cannot bypass archive capabilities")
+
+assert(app["app_manifest_valid"](app["app_manifest"]()), "application manifest validates")
+assert(app["open_screen"]("capsules", 390, 844, true, 1000, [1, 1, 1, 0, 0, 1])[0] == "dak.digital-necropolis.view.v1", "mobile app entrypoint produces capsule list view model")
+assert(app["route_action"]("ingest", "stage", archive_id, grants, "user-1", true, 1, "request-0003", 1, 4096)[0] == "DISPATCH_TO_DAK_HOST", "app entrypoint routes approved action to trusted host boundary")
+
+emit "DAK_DIGITAL_NECROPOLIS_REAPER:PASS"
