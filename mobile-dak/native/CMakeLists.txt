@@ -1,0 +1,48 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(DakContinuumState VERSION 1.0.0 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+option(DAK_CONTINUUM_BUILD_TESTS "Build the native continuum state tests" ON)
+
+add_library(dak_continuum_state STATIC
+    src/continuum_state.c
+    include/dak/continuum_state.h
+)
+target_include_directories(dak_continuum_state
+    PUBLIC "\${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+set_target_properties(dak_continuum_state PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+    C_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN ON
+)
+
+if(MSVC)
+    target_compile_options(dak_continuum_state PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_continuum_state PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+    if(UNIX)
+        target_link_libraries(dak_continuum_state PUBLIC m)
+    endif()
+endif()
+
+if(DAK_CONTINUUM_BUILD_TESTS AND NOT ANDROID)
+    enable_testing()
+    add_executable(dak_continuum_state_tests
+        tests/test_continuum_state.c
+    )
+    target_link_libraries(dak_continuum_state_tests PRIVATE dak_continuum_state)
+    if(MSVC)
+        target_compile_options(dak_continuum_state_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_continuum_state_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-continuum-state COMMAND dak_continuum_state_tests)
+endif()
