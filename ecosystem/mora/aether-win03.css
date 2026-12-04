@@ -458,3 +458,7 @@ body.aether-standalone {
   .aether-standalone-shell { width: 100%; min-height: 100vh; margin: 0; border: 0; }
   .aether-standalone-bar { padding-inline: 10px; }
 }
+
+/* Static MORA catalogue fallback link; it remains a regular local navigation link. */
+.aether-launch-tile { color: inherit; text-decoration: none; }
+.aether-launch-tile:hover { text-decoration: none; }
