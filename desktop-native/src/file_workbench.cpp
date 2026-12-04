@@ -17,6 +17,7 @@
 #include <QJsonObject>
 #include <QMessageBox>
 #include <QProgressDialog>
+#include <QRegularExpression>
 #include <QPushButton>
 #include <QSaveFile>
 #include <QSet>
@@ -175,8 +176,6 @@ void showRenamePreview(const QString &directory, const QStringList &paths, QWidg
     const auto rebuild = [=] {
         *currentPlan = buildRenamePlan(directory, paths, prefix->text(), suffix->text());
         preview->setRowCount(0);
-        QSet<QString> conflicted;
-        for (const QString &conflict : currentPlan->conflicts) conflicted.insert(conflict);
         for (const RenameEntry &entry : currentPlan->entries) {
             const int row = preview->rowCount();
             preview->insertRow(row);
@@ -261,8 +260,28 @@ RenamePlan buildRenamePlan(const QString &directory, const QStringList &sourcePa
         const QString completeSuffix = source.completeSuffix();
         const QString proposedName = prefix + completeBaseName + suffix
             + (completeSuffix.isEmpty() ? QString() : QStringLiteral(".") + completeSuffix);
+        bool invalidCharacter = proposedName.endsWith(QLatin1Char(' ')) || proposedName.endsWith(QLatin1Char('.'));
+        for (const QChar character : proposedName) {
+            if (character < QChar(0x20) || QStringLiteral("<>:\"|?*").contains(character)) {
+                invalidCharacter = true;
+                break;
+            }
+        }
+        const QString reservedStem = proposedName.section(QLatin1Char('.'), 0, 0).toUpper();
+        const bool reservedName = reservedStem == QStringLiteral("CON")
+            || reservedStem == QStringLiteral("PRN") || reservedStem == QStringLiteral("AUX")
+            || reservedStem == QStringLiteral("NUL") || reservedStem == QStringLiteral("COM1")
+            || reservedStem == QStringLiteral("COM2") || reservedStem == QStringLiteral("COM3")
+            || reservedStem == QStringLiteral("COM4") || reservedStem == QStringLiteral("COM5")
+            || reservedStem == QStringLiteral("COM6") || reservedStem == QStringLiteral("COM7")
+            || reservedStem == QStringLiteral("COM8") || reservedStem == QStringLiteral("COM9")
+            || reservedStem == QStringLiteral("LPT1") || reservedStem == QStringLiteral("LPT2")
+            || reservedStem == QStringLiteral("LPT3") || reservedStem == QStringLiteral("LPT4")
+            || reservedStem == QStringLiteral("LPT5") || reservedStem == QStringLiteral("LPT6")
+            || reservedStem == QStringLiteral("LPT7") || reservedStem == QStringLiteral("LPT8")
+            || reservedStem == QStringLiteral("LPT9");
         if (proposedName.isEmpty() || proposedName == QStringLiteral(".")
-            || proposedName == QStringLiteral("..")
+            || proposedName == QStringLiteral("..") || invalidCharacter || reservedName
             || proposedName.contains(QLatin1Char('/'))
             || proposedName.contains(QLatin1Char('\\'))
             || proposedName != QFileInfo(proposedName).fileName()) {
@@ -335,7 +354,12 @@ bool applyRenamePlan(const RenamePlan &plan, const QString &journalDirectory, QS
 
     QStringList renamedTargets;
     for (const RenameEntry &entry : plan.entries) {
-        if (QFileInfo::exists(entry.targetPath) || !QFile::rename(entry.sourcePath, entry.targetPath)) {
+        const QFileInfo currentSource(entry.sourcePath);
+        const bool sourceChanged = !currentSource.exists() || !currentSource.isFile()
+            || currentSource.isSymLink() || currentSource.size() != entry.expectedSize
+            || currentSource.lastModified().toMSecsSinceEpoch() != entry.expectedModifiedMs;
+        if (sourceChanged || QFileInfo::exists(entry.targetPath)
+            || !QFile::rename(entry.sourcePath, entry.targetPath)) {
             bool rollbackComplete = true;
             for (auto it = renamedTargets.crbegin(); it != renamedTargets.crend(); ++it) {
                 const auto match = std::find_if(plan.entries.cbegin(), plan.entries.cend(),
@@ -470,7 +494,11 @@ void show(QWidget *parent)
         for (auto it = bySize.cbegin(); it != bySize.cend(); ++it) {
             if (it.value().size() > 1) {
                 candidates += it.value().size();
-                totalBytes += it.key() * it.value().size();
+                if (it.key() > 0 && it.key() > kMaximumHashBytes / it.value().size()) {
+                    totalBytes = kMaximumHashBytes + 1;
+                } else if (totalBytes <= kMaximumHashBytes) {
+                    totalBytes += it.key() * it.value().size();
+                }
             }
         }
         if (candidates > kMaximumHashCandidates || totalBytes > kMaximumHashBytes) {
