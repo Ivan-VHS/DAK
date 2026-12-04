@@ -212,7 +212,7 @@ static void test_direct_view_and_layout_descriptor(void)
     assert(dak_global_state_size() == sizeof(dak_global_state_v1));
     assert(dak_global_state_layout_offset_count() == (size_t)DAK_LAYOUT_OFFSET_COUNT);
     assert(dak_global_state_layout_offsets(offsets, DAK_LAYOUT_OFFSET_COUNT) == DAK_CONTINUUM_OK);
-    assert(offsets[DAK_LAYOUT_OFFSET_STRUCT_SIZE] == (uint32_t)sizeof(dak_global_state_v1));
+    assert(offsets[DAK_LAYOUT_OFFSET_STRUCT_SIZE] == (uint32_t)offsetof(dak_global_state_v1, struct_size));
     assert(offsets[DAK_LAYOUT_OFFSET_GENERATION] == (uint32_t)offsetof(dak_global_state_v1, generation));
     dak_global_state_destroy(store);
 }
