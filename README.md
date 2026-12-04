@@ -27,6 +27,8 @@ The four project sources are pinned by exact Git commits, retain their individua
 
 The mobile visual specification lives in [`mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md`](mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md). It is a separate product profile and does not replace the Mora desktop identity.
 
+<p align="center"><img src="mobile/anthem-shell-concept.svg" alt="DAK ANTHEM mobile Today screen design concept; telemetry is explicitly unavailable" width="340"></p>
+
 ## Run the desktop shell
 
 ## Mission & scope
