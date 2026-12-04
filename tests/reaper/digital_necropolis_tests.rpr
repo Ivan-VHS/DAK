@@ -201,6 +201,11 @@ assert(typed_replica[0] == "DISPATCH_TO_DAK_HOST", "replication carries an expli
 make replica_descriptor := capsules["replication_decision"](seal_plan[2], "dnr_replica001", "objects/replica001", "cold", grants, "user-1", true)
 assert(replica_descriptor[0] == "PLAN_ONLY", "replica request includes source identity and destination")
 make replica_result := ["dak.archive-service", "dnr_replica001", payload_digest, true, 4096, true]
+make forged_staged_replica := [
+    "dak.digital-necropolis.replica.v1", "dnr_staged001", archive_id, 1,
+    "objects/replica-staged", "cold", payload_digest, 4096, "user-1", "requested"
+]
+assert(capsules["replication_commit_decision"](capsule, forged_staged_replica, ["dak.archive-service", "dnr_staged001", payload_digest, true, 4096, true], grants, "user-1", true)[0] == "DENY", "staged capsule cannot be marked replicated")
 assert(capsules["replication_commit_decision"](seal_plan[2], replica_descriptor[2], ["dak.archive-service", "dnr_replica001", payload_digest, false, 4096, true], grants, "user-1", true)[0] == "DENY", "replica digest mismatch is rejected")
 make replica_commit := capsules["replication_commit_decision"](seal_plan[2], replica_descriptor[2], replica_result, grants, "user-1", true)
 assert(replica_commit[0] == "PLAN_ONLY" and replica_commit[2][10] == "replicated" and replica_commit[3][9] == "verified", "replica is marked healthy only after provider verification")
