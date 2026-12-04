@@ -399,7 +399,8 @@
         "Ivan-VHS/Reaper",
         "Ivan-VHS/Pytyliki",
         "Ivan-VHS/OPlague",
-        "Ivan-VHS/VentuSample"
+        "Ivan-VHS/VentuSample",
+        "Ivan-VHS/Kaskad"
       ],
       "purpose": "Manage immutable archive capsules, provenance, integrity verification, retention, isolated worker requests and explicit recovery plans for approved system and user artifacts.",
       "prerequisites": [
