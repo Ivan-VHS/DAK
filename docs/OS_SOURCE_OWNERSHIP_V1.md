@@ -19,6 +19,10 @@ This applies regardless of programming language, source extension, implementatio
 | **Pytyliki** | Bounded native processor, hardware and target-specific mechanisms exposed through versioned interfaces | DAK OS product architecture, desktop/mobile product behavior or system-policy ownership |
 | **Other federated projects** | Their declared specialist domains and versioned interfaces | DAK OS source or unreviewed privileged authority |
 
+
+## Non-destructive Reaper heritage migration
+
+When moving OS heritage from Reaper into DAK, **copy and adapt before considering any upstream deprecation**. Keep the Reaper originals intact while DAK integrates and verifies its copy. Record upstream revision/blob provenance, DAK destination, build/test status and remaining parity gates. Do not submit source-deletion changes to Reaper as part of the DAK migration tranche. Any later deprecation is a separate human-reviewed change and requires complete behavioral parity, downstream migration and rollback evidence.
 ## Reaper language use inside DAK
 
 DAK may use Reaper source for portable system policy, validation, service orchestration and conformance tests. Those files are committed under DAK's owned directories, for example:
