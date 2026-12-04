@@ -23,6 +23,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check out the canonical Reaper runtime for SaaS Common v1
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: a5815fcf76310bd4db432ac021f63f0f46ff49e5
+          path: _deps/Reaper
+
+
       - name: Check all DAK Reaper source files
         shell: bash
         run: |
