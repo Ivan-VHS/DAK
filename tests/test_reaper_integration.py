@@ -41,6 +41,25 @@ class ReaperWorkbenchTests(unittest.TestCase):
         self.source.write_text("emit 42\n", encoding="utf-8")
         self.workbench = ReaperWorkbench(self.root, python_executable="python-test")
 
+    def test_default_repository_discovery_prefers_managed_reaper_submodule(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / ".gitmodules").write_text("", encoding="utf-8")
+            module = root / "tools" / "compat" / "duckos" / "desktop"
+            module.mkdir(parents=True)
+            fake_file = module / "reaper.py"
+            fake_file.write_text("", encoding="utf-8")
+            for relative in ("ecosystem/Reaper", "federation/Reaper", "projects/reaper"):
+                candidate = root / relative
+                (candidate / "reaper").mkdir(parents=True)
+                (candidate / "pyproject.toml").write_text("[project]\nname='reaper'\n", encoding="utf-8")
+                (candidate / "reaper" / "__main__.py").write_text("", encoding="utf-8")
+                (candidate / "reaper" / "cli.py").write_text("", encoding="utf-8")
+            with patch("duckos.desktop.reaper.__file__", str(fake_file)):
+                with patch.dict("os.environ", {}, clear=True):
+                    workbench = ReaperWorkbench()
+            self.assertEqual(workbench.repository_root, root / "ecosystem" / "Reaper")
+
     def test_inspect_reports_available_native_capabilities(self):
         result = self.workbench.inspect()
         self.assertTrue(result["available"])
