@@ -265,6 +265,20 @@ export craft restore_activate_request(capsule, provider_result, grants, principa
     yield capsules["restore_activation_decision"](capsule, provider_result, grants, principal, confirmed)
 }
 
+export craft replication_request(
+    capsule, replica_id, destination_locator, destination_storage_class,
+    grants, principal, confirmed
+) {
+    yield capsules["replication_decision"](
+        capsule, replica_id, destination_locator, destination_storage_class,
+        grants, principal, confirmed
+    )
+}
+
+export craft quarantine_request(capsule, reason, grants, principal, confirmed) {
+    yield capsules["quarantine_decision"](capsule, reason, grants, principal, confirmed)
+}
+
 # Bounded host job: [id, qos, deadline, payload_bytes, capability, state].
 export craft submit_provider_job(queue, job) {
     yield dispatch["submit"](queue, 64, job, 65536)
