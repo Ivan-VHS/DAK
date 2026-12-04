@@ -1,5 +1,5 @@
-#include "reaper/codegen_dak_lir.h"
-#include "reaper/dak_abi.h"
+#include "dak/reaper/codegen_dak_lir.h"
+#include "dak/reaper/dak_abi.h"
 
 #include <errno.h>
 #include <inttypes.h>
