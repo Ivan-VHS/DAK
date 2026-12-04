@@ -335,12 +335,12 @@ def main(argv: list[str] | None = None) -> int:
                 request = _load(request_path)
                 if not isinstance(request, dict):
                     raise ValueError("Application Forge request must be a JSON object")
-                result = workbench.run_application_forge(request)
                 write_options_used = args.write_to is not None or args.workspace_name is not None or args.approve_write
                 if write_options_used and not args.approve_write:
                     raise ValueError("scaffold writing requires the explicit --approve-write flag")
                 if args.approve_write and args.write_to is None:
                     raise ValueError("--approve-write requires --write-to")
+                result = workbench.run_application_forge(request)
                 if args.write_to is not None:
                     if not isinstance(result, dict) or not isinstance(result.get("result"), dict):
                         raise ValueError("Reaper did not return a valid Application Forge result")
