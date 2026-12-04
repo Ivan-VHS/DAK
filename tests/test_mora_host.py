@@ -19,10 +19,10 @@ class MoraHostTests(unittest.TestCase):
 
     def test_canonical_mora_and_embedded_web_routes(self) -> None:
         expected = {
-            "/mora/": mora_host.ROOT / "mora" / "index.html",
+            "/mora/": mora_host.ROOT / "ecosystem" / "mora" / "index.html",
             "/projects": mora_host.ROOT / "index.html",
             "/prototype/mora-home.html": mora_host.ROOT / "prototype" / "mora-home.html",
-            "/mora/app.js": mora_host.ROOT / "mora" / "app.js",
+            "/mora/app.js": mora_host.ROOT / "ecosystem" / "mora" / "app.js",
         }
         for route, path in expected.items():
             with self.subTest(route=route):
@@ -60,6 +60,19 @@ class MoraHostTests(unittest.TestCase):
                 self.assertIsNotNone(asset)
                 self.assertEqual(asset[0].name, filename)
 
+    def test_all_mora_shell_assets_resolve_to_real_files(self) -> None:
+        expected = (
+            "/mora/", "/mora/styles.css", "/mora/app.js", "/mora/core.js",
+            "/mora/commons-catalog.js", "/mora/local-store.js", "/mora/jora.js",
+            "/mora/apps.json", "/mora/system-policy.json", "/mora/theme.json",
+            "/mora/service-worker.js", "/mora/manifest.webmanifest", "/mora/icon.svg",
+        )
+        for route in expected:
+            with self.subTest(route=route):
+                asset = mora_host.resolve_static_asset(route)
+                self.assertIsNotNone(asset)
+                self.assertTrue(asset[0].is_file(), str(asset[0]))
+
     def test_four_native_tools_are_part_of_the_same_mora_catalog(self) -> None:
         expected = {"reaper", "oplague", "ventusample", "pytyliki"}
         actual = {app["id"] for app in mora_host.APP_SPECS}
@@ -71,7 +84,7 @@ class MoraHostTests(unittest.TestCase):
                 self.assertTrue(app["fallback"]["capabilities"])
 
     def test_mora_catalog_contains_all_web_and_native_applications(self) -> None:
-        shell = (mora_host.ROOT / "mora" / "app.js").read_text(encoding="utf-8")
+        shell = (mora_host.ROOT / "ecosystem" / "mora" / "app.js").read_text(encoding="utf-8")
         web_page = (mora_host.ROOT / "prototype" / "mora-home.html").read_text(
             encoding="utf-8"
         )

@@ -1,21 +1,16 @@
-const CACHE = "mora-shell-v10-k3-workbench";
+const CACHE = "mora-shell-v11-ui-contract";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
-  "./news-feed.css",
   "./app.js",
-  "./i18n.js",
-  "./i18n.v1.json",
   "./commons-catalog.js",
   "./jora.js",
   "./core.js",
   "./local-store.js",
   "./apps.json",
-  "./categories.v1.json",
   "./system-policy.json",
   "./theme.json",
-  "./glass-noise.svg",
   "./manifest.webmanifest",
   "./icon.svg"
 ];

@@ -3,14 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#FFD400">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#050505">
   <meta name="description" content="Mora — единый рабочий стол DAK">
   <title>Mora — DAK</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="news-feed.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -71,11 +70,9 @@
     <header class="statusbar">
       <div class="brand"><span class="brand-mark">m</span><span>DAK</span></div>
       <div class="active-app" id="active-app" data-i18n="desktop">Рабочий стол</div>
-      <div class="system-status" aria-label="Состояние системы" data-i18n-aria="systemStatus">
-        <span class="status-item"><span class="status-dot wifi-dot"></span> Wi-Fi</span>
-        <span class="status-item battery"><span class="battery-shape"><i></i></span> 86%</span>
-        <button class="status-control" data-app="workspace" aria-label="Открыть параметры системы" data-i18n="system">Система</button>
-        <span class="status-control theme-control" role="img" aria-label="Единая палитра DAK: чёрный, белый и жёлтый" title="Чёрный · белый · жёлтый">DAK</span>
+      <div class="system-status" aria-label="Состояние оболочки" data-i18n-aria="systemStatus">
+        <span class="status-item session-status"><span class="status-dot" aria-hidden="true"></span><span>Локальный сеанс</span></span>
+        <button class="status-control" type="button" data-app="workspace" aria-label="Открыть параметры системы" data-i18n="system">Система</button>
         <time id="status-time">--:--</time>
       </div>
     </header>
@@ -223,7 +220,7 @@
       </nav>
     </footer>
 
-    <div class="window-layer" id="window-layer" aria-live="polite"></div>
+    <div class="window-layer" id="window-layer"></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
 </body>
