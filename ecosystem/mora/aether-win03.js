@@ -86,12 +86,16 @@ export function normalizeAetherState(candidate) {
   const source = candidate && typeof candidate === "object" ? candidate : {};
   const tasks = normalizeItems(source.tasks, "task", MAX_TASKS, 180, false);
   const routes = normalizeItems(source.routes, "route", MAX_ROUTES, 100, true);
-  const safeTasks = tasks.length ? tasks : DEFAULT_TASKS.map(item => ({ ...item }));
-  const safeRoutes = routes.length ? routes : DEFAULT_ROUTES.map(item => ({
-    id: item.id,
-    text: item.name,
-    note: item.note
-  }));
+  const safeTasks = Array.isArray(source.tasks)
+    ? tasks
+    : DEFAULT_TASKS.map(item => ({ ...item }));
+  const safeRoutes = Array.isArray(source.routes)
+    ? routes
+    : DEFAULT_ROUTES.map(item => ({
+      id: item.id,
+      text: item.name,
+      note: item.note
+    }));
   const selectedRoute = Number.isInteger(source.selectedRoute) ? source.selectedRoute : 0;
 
   return {
