@@ -96,9 +96,12 @@ export craft worker_request_valid(request, parent_capabilities, current_day_utc)
     yield true
 }
 
-export craft worker_create_plan(request, parent_capabilities, current_day_utc, grants, principal) {
+export craft worker_create_plan(request, parent_capabilities, current_day_utc, grants, principal, confirmed) {
     when not worker_request_valid(request, parent_capabilities, current_day_utc) {
         yield ["DENY", "invalid-worker-request"]
+    }
+    when kind(confirmed) != "boolean" or confirmed != true {
+        yield ["DENY", "explicit-worker-creation-confirmation-required"]
     }
     when request[6] != principal {
         yield ["DENY", "worker-owner-mismatch"]
@@ -114,9 +117,15 @@ export craft worker_create_plan(request, parent_capabilities, current_day_utc, g
     yield ["PLAN_ONLY", "archive.worker.create", candidate]
 }
 
-export craft worker_activate_decision(worker, grants, principal) {
+export craft worker_activate_decision(worker, grants, principal, confirmed) {
     when not worker_valid(worker) or worker[8] != "requested" {
         yield ["DENY", "worker-not-requested"]
+    }
+    when kind(confirmed) != "boolean" or confirmed != true {
+        yield ["DENY", "explicit-worker-activation-confirmation-required"]
+    }
+    when kind(confirmed) != "boolean" or confirmed != true {
+        yield ["DENY", "explicit-worker-revocation-confirmation-required"]
     }
     when worker[7] != principal {
         yield ["DENY", "worker-owner-mismatch"]
@@ -159,7 +168,7 @@ export craft worker_operation_decision(worker, operation, current_day_utc, opera
     yield ["DENY", "worker-capability-not-granted"]
 }
 
-export craft worker_revoke_decision(worker, grants, principal) {
+export craft worker_revoke_decision(worker, grants, principal, confirmed) {
     when not worker_valid(worker) or worker[8] == "revoked" or worker[8] == "expired" {
         yield ["DENY", "worker-not-revocable"]
     }
