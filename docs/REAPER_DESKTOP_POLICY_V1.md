@@ -1,4 +1,4 @@
-# Reaper-native Duck Desktop policy v1
+# DAK Desktop policy v1 (Reaper source language)
 
 **Status:** executable Reaper policy contracts; native desktop services remain separately gated.  
 **Owner:** DuckOS.  
@@ -7,7 +7,7 @@
 
 ## Scope
 
-This change adds a Reaper-first policy layer for the native Duck Desktop. It extends the existing DuckOS UI and security contracts rather than introducing a second window protocol or a browser-owned desktop runtime.
+This DAK-owned change adds a policy layer for the native Duck Desktop, written in the Reaper programming language. It extends the existing DuckOS UI and security contracts rather than introducing a second window protocol or a browser-owned desktop runtime.
 
 The policy modules cover DDP surface descriptors, ownership, buffer bounds, configure serials, damage rectangles and focused input routing; window ownership, lifecycle, geometry, focus eligibility, stacking layers, notification-safe placement, tiling and fullscreen capability checks; taskbar visibility, application grouping and Jora launch admission; app-manifest trust, resource ceilings, opaque per-app VFS roots, filesystem/network grants and child capability attenuation; Jora workspace graph validation, profile-switch preconditions and semantic theme tokens.
 
