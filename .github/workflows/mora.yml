@@ -5,18 +5,28 @@ on:
     branches: [main, "feature/**"]
     paths:
       - "mora/**"
-      - "native/**"
+      - "ecosystem/mora/**"
+      - "mora_host.py"
       - "tests/mora-contract.test.mjs"
-      - "tests/serein_tests.cpp"
+      - "tests/mora-ui-contract.test.mjs"
+      - "tests/mora-jora.test.mjs"
+      - "tests/jora-ui.test.mjs"
+      - "tests/test_mora_host.py"
+      - "native/**"
       - "package.json"
       - "CMakeLists.txt"
       - ".github/workflows/mora.yml"
   pull_request:
     paths:
       - "mora/**"
-      - "native/**"
+      - "ecosystem/mora/**"
+      - "mora_host.py"
       - "tests/mora-contract.test.mjs"
-      - "tests/serein_tests.cpp"
+      - "tests/mora-ui-contract.test.mjs"
+      - "tests/mora-jora.test.mjs"
+      - "tests/jora-ui.test.mjs"
+      - "tests/test_mora_host.py"
+      - "native/**"
       - "package.json"
       - "CMakeLists.txt"
       - ".github/workflows/mora.yml"
@@ -38,10 +48,16 @@ jobs:
           node-version: 22
 
       - name: Check JavaScript syntax
-        run: node --check mora/app.js
+        run: node --check ecosystem/mora/app.js
 
-      - name: Run Mora contract tests
+      - name: Check Jora module syntax
+        run: node --check mora/jora.js
+
+      - name: Run MORA UI and Jora contract tests
         run: npm test
+
+      - name: Check MORA host routing and shell assets
+        run: python -m unittest discover -s tests -p 'test_mora_host.py' -v
 
   native-build:
     name: Serein native build (${{ matrix.os }})
