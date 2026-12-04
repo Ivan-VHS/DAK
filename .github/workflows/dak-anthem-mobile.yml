@@ -18,6 +18,22 @@ jobs:
       - run: node --test mobile-dak/bridge/anthem-host.test.mjs
       - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - run: grep -q "DAK ANTHEM" mobile-dak/blackline.html
+
+  native-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure C11 continuum core
+        run: cmake -S mobile-dak/native -B build/dak-continuum -DCMAKE_BUILD_TYPE=Debug -DDAK_CONTINUUM_BUILD_TESTS=ON
+      - name: Build native state ABI
+        run: cmake --build build/dak-continuum --parallel 2
+      - name: Run native state contract tests
+        run: ctest --test-dir build/dak-continuum --output-on-failure
+      - name: Compile with undefined-behavior and address sanitizers
+        run: |
+          cmake -S mobile-dak/native -B build/dak-continuum-sanitize -DCMAKE_BUILD_TYPE=Debug -DDAK_CONTINUUM_BUILD_TESTS=ON -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+          cmake --build build/dak-continuum-sanitize --parallel 2
+          ctest --test-dir build/dak-continuum-sanitize --output-on-failure
   android-debug:
     runs-on: ubuntu-latest
     steps:
@@ -25,7 +41,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: "17"}
       - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: "8.9"}
       - run: gradle -p mobile-dak/android :app:testDebugUnitTest
