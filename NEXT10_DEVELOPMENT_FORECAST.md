@@ -62,3 +62,26 @@ The ten slots are rolling: when a stage is verified, update the horizon rather t
 ## Completion report
 
 At task completion summarize: **delivered**, **verified (commands/results)**, **not verified and why**, **forecast accuracy / changed assumptions**, and **next ten stages** if work continues.
+
+## Continuous prediction-to-execution loop (mandatory)
+
+NEXT-10 is an execution controller, not a forecasting-only report. The agent must repeatedly perform this loop during the same task:
+
+**Observe → Forecast 10 → Select ready work → Execute → Verify → Update state → Forecast 10 again → Execute again.**
+
+### Autonomous execution policy
+
+- Immediately begin the highest-priority, dependency-ready predicted stage after producing the forecast. Do not stop to ask the user to approve ordinary, reversible repository work already requested.
+- For each stage, make the actual code, configuration, tests, documentation or integration changes required by its acceptance gate; a forecast item is not complete merely because it was written down.
+- Run relevant checks after implementation. If a check fails, diagnose evidence, fix the cause, rerun checks, and revise the forecast. Never mark an unverified stage Verified.
+- After each completed or blocked stage, inspect changed files, test output, dependencies and risks; discard stale predictions and regenerate the ten-stage horizon from current repository state.
+- Continue executing newly predicted ready stages in the same task. Reforecasting must trigger further work, not a conversational pause.
+- Work through independent branches when safe, then integrate and validate. Respect repository tools, CI, architecture and language policy.
+- Continue until the requested outcome and acceptance criteria are achieved, or a genuine external blocker, unavailable permission/credential/hardware, unsafe side effect, or bounded execution limit prevents further progress. A blocker report includes evidence, completed work, remaining work and next concrete action.
+- Approval remains required for destructive operations, production deployment/release, publishing, irreversible external changes, credential-sensitive access or risky physical hardware actions. Autonomy is not blanket authorization.
+- Each forecast slot must be actionable, measurable and stateful; completed items link to commits, paths, test results or evidence where available.
+- Avoid scope inflation. Optional improvements belong in a separate backlog and must not block the defined goal.
+
+### Required task outcome
+
+The final report distinguishes **implemented**, **verified**, **partially implemented**, and **blocked**. Include actual checks/outcomes, remaining gaps, and refreshed next ten stages only if meaningful work remains. Never claim forecast stages were executed without evidence.
