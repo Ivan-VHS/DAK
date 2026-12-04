@@ -23,6 +23,9 @@ assert(recovery_point["descriptor_valid"](committed_point), "committed recovery-
 assert(not recovery_point["descriptor_valid"]([1, 2, 2, 11, 100, 4096, 1, "x86_64", "sha256:bad", "prepared"]), "future or self parent is rejected")
 assert(not recovery_point["descriptor_valid"]([1, 2, 1, 0, 100, 4096, 1, "x86_64", "sha256:bad", "prepared"]), "zero source generation is rejected")
 assert(not recovery_point["descriptor_valid"]([1, 2, 1, 11, 100, 4096, 1, "x86_64", "sha256:bad", "unknown"]), "unknown lifecycle state is rejected")
+assert(not recovery_point["descriptor_valid"]([1.5, 2, 1, 11, 100, 4096, 1, "x86_64", "sha256:bad", "prepared"]), "fractional schema versions are rejected")
+assert(not recovery_point["descriptor_valid"]([1, 2, 1, 11, 100.5, 4096, 1, "x86_64", "sha256:bad", "prepared"]), "fractional timestamps are rejected")
+assert(not recovery_point["descriptor_valid"]([1, 2, 1, 11, 100, 4096.5, 1, "x86_64", "sha256:bad", "prepared"]), "fractional payload sizes are rejected")
 
 assert(recovery_point["transition_valid"]("requested", "validated"), "request may enter validation")
 assert(recovery_point["transition_valid"]("prepared", "committed"), "prepared point may commit")
@@ -45,6 +48,7 @@ assert(recovery_point["migration_decision"](2, 1, true, true) == "deny-newer-sou
 assert(recovery_point["migration_decision"](1, 2, false, true) == "quarantine-integrity-failure", "invalid payload is not migrated")
 
 assert(recovery_point["restore_decision"](committed_point, 12, "x86_64", true, true, true, true) == "admit-restore-plan-only", "compatible committed point passes policy admission")
+assert(recovery_point["restore_decision"](committed_point, 12.5, "x86_64", true, true, true, true) == "deny-invalid-target-generation", "fractional restore generations are rejected")
 assert(recovery_point["restore_decision"](prepared_point, 12, "x86_64", true, true, true, true) == "quarantine-incomplete-point", "prepared point is never restored")
 assert(recovery_point["restore_decision"](committed_point, 12, "x86_64", true, false, true, true) == "quarantine-integrity-failure", "integrity failure blocks restore")
 assert(recovery_point["restore_decision"](committed_point, 12, "x86_64", false, true, true, true) == "migration-required", "unsupported schema requires migration")
