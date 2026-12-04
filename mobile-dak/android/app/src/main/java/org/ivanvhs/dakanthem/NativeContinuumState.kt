@@ -88,13 +88,21 @@ internal data class NativeContinuumSnapshot(
  * pins one immutable snapshot until the finally block releases it.
  */
 internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
-    private var handle: Long = nativeCreateState(sessionEpoch)
-    private val offsets: IntArray = nativeLayoutOffsets()
-        ?: throw IllegalStateException("DAK_CONTINUUM_LAYOUT_UNAVAILABLE")
+    private var handle: Long = 0L
+    private val offsets: IntArray
 
     init {
+        handle = nativeCreateState(sessionEpoch)
         check(handle != 0L) { "DAK_CONTINUUM_STATE_CREATE_FAILED" }
-        check(offsets.size == OFFSET_COUNT) { "DAK_CONTINUUM_LAYOUT_VERSION_MISMATCH" }
+        try {
+            offsets = nativeLayoutOffsets()
+                ?: throw IllegalStateException("DAK_CONTINUUM_LAYOUT_UNAVAILABLE")
+            check(offsets.size == OFFSET_COUNT) { "DAK_CONTINUUM_LAYOUT_VERSION_MISMATCH" }
+        } catch (failure: Throwable) {
+            nativeDestroyState(handle)
+            handle = 0L
+            throw failure
+        }
     }
 
     fun publishDeviceContext(
@@ -142,10 +150,14 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
             val processorStatus = intAt(OFFSET_PROCESSOR_STATUS)
             val processorFields = intAt(OFFSET_PROCESSOR_VALID_FIELDS)
             val audioStatus = intAt(OFFSET_AUDIO_STATUS)
+            val audioFields = intAt(OFFSET_AUDIO_VALID_FIELDS)
             val mathStatus = intAt(OFFSET_MATH_STATUS)
+            val mathFields = intAt(OFFSET_MATH_VALID_FIELDS)
             val evidenceStatus = intAt(OFFSET_EVIDENCE_STATUS)
+            val evidenceFields = intAt(OFFSET_EVIDENCE_VALID_FIELDS)
             val policyStatus = intAt(OFFSET_POLICY_STATUS)
             val deviceStatus = intAt(OFFSET_DEVICE_STATUS)
+            val deviceFields = intAt(OFFSET_DEVICE_VALID_FIELDS)
 
             return NativeContinuumSnapshot(
                 generation = longAt(OFFSET_GENERATION),
@@ -169,36 +181,48 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
                     (processorFields and NativeContinuumSnapshot.PROCESSOR_FIELD_MEMORY) != 0
                 ) longAt(OFFSET_MEMORY_AVAILABLE_BYTES) else null,
                 audioStatus = audioStatus,
-                audioSampleRateHz = if (audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
-                    intAt(OFFSET_AUDIO_SAMPLE_RATE) else null,
-                audioChannels = if (audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
-                    intAt(OFFSET_AUDIO_CHANNELS) else null,
-                audioFrameCount = if (audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
-                    longAt(OFFSET_AUDIO_FRAME_COUNT) else null,
-                audioPeak = if (audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
-                    doubleAt(OFFSET_AUDIO_PEAK) else null,
-                audioRms = if (audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
-                    doubleAt(OFFSET_AUDIO_RMS) else null,
+                audioSampleRateHz = if (
+                    audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE && (audioFields and AUDIO_FIELD_FORMAT) != 0
+                ) intAt(OFFSET_AUDIO_SAMPLE_RATE) else null,
+                audioChannels = if (
+                    audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE && (audioFields and AUDIO_FIELD_FORMAT) != 0
+                ) intAt(OFFSET_AUDIO_CHANNELS) else null,
+                audioFrameCount = if (
+                    audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE && (audioFields and AUDIO_FIELD_POSITION) != 0
+                ) longAt(OFFSET_AUDIO_FRAME_COUNT) else null,
+                audioPeak = if (
+                    audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE && (audioFields and AUDIO_FIELD_LEVELS) != 0
+                ) doubleAt(OFFSET_AUDIO_PEAK) else null,
+                audioRms = if (
+                    audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE && (audioFields and AUDIO_FIELD_LEVELS) != 0
+                ) doubleAt(OFFSET_AUDIO_RMS) else null,
                 mathStatus = mathStatus,
-                k3Depth = if (mathStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
-                    intAt(OFFSET_MATH_DEPTH) else null,
-                k3CoefficientCount = if (mathStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
-                    intAt(OFFSET_MATH_COEFFICIENT_COUNT) else null,
+                k3Depth = if (
+                    mathStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE && (mathFields and MATH_FIELD_STRUCTURE) != 0
+                ) intAt(OFFSET_MATH_DEPTH) else null,
+                k3CoefficientCount = if (
+                    mathStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE && (mathFields and MATH_FIELD_STRUCTURE) != 0
+                ) intAt(OFFSET_MATH_COEFFICIENT_COUNT) else null,
                 evidenceStatus = evidenceStatus,
-                evidenceItemCount = if (evidenceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
-                    intAt(OFFSET_EVIDENCE_ITEM_COUNT) else null,
-                evidenceInspectedBytes = if (evidenceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
-                    longAt(OFFSET_EVIDENCE_INSPECTED_BYTES) else null,
+                evidenceItemCount = if (
+                    evidenceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE && (evidenceFields and EVIDENCE_FIELD_COUNTS) != 0
+                ) intAt(OFFSET_EVIDENCE_ITEM_COUNT) else null,
+                evidenceInspectedBytes = if (
+                    evidenceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE && (evidenceFields and EVIDENCE_FIELD_COUNTS) != 0
+                ) longAt(OFFSET_EVIDENCE_INSPECTED_BYTES) else null,
                 policyStatus = policyStatus,
                 policyDecision = if (policyStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
                     intAt(OFFSET_POLICY_DECISION) else null,
                 deviceStatus = deviceStatus,
-                displayWidthPx = if (deviceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
-                    intAt(OFFSET_DEVICE_WIDTH_PX) else null,
-                displayHeightPx = if (deviceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
-                    intAt(OFFSET_DEVICE_HEIGHT_PX) else null,
-                densityDpi = if (deviceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
-                    intAt(OFFSET_DEVICE_DENSITY_DPI) else null,
+                displayWidthPx = if (
+                    deviceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE && (deviceFields and DEVICE_FIELD_DISPLAY) != 0
+                ) intAt(OFFSET_DEVICE_WIDTH_PX) else null,
+                displayHeightPx = if (
+                    deviceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE && (deviceFields and DEVICE_FIELD_DISPLAY) != 0
+                ) intAt(OFFSET_DEVICE_HEIGHT_PX) else null,
+                densityDpi = if (
+                    deviceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE && (deviceFields and DEVICE_FIELD_DENSITY) != 0
+                ) intAt(OFFSET_DEVICE_DENSITY_DPI) else null,
                 formFactor = intAt(OFFSET_FORM_FACTOR),
                 maxExpandedK3Depth = intAt(OFFSET_MAX_K3_DEPTH),
                 gridColumns = intAt(OFFSET_GRID_COLUMNS),
@@ -244,7 +268,15 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
         }
 
         private const val RESULT_OK = 0
-        private const val OFFSET_COUNT = 34
+        private const val OFFSET_COUNT = 38
+
+        private const val AUDIO_FIELD_FORMAT = 1 shl 0
+        private const val AUDIO_FIELD_POSITION = 1 shl 1
+        private const val AUDIO_FIELD_LEVELS = 1 shl 2
+        private const val MATH_FIELD_STRUCTURE = 1 shl 1
+        private const val EVIDENCE_FIELD_COUNTS = 1 shl 0
+        private const val DEVICE_FIELD_DISPLAY = 1 shl 0
+        private const val DEVICE_FIELD_DENSITY = 1 shl 1
 
         private const val OFFSET_STRUCT_SIZE = 0
         private const val OFFSET_GENERATION = 1
@@ -257,28 +289,32 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
         private const val OFFSET_MEMORY_TOTAL_BYTES = 8
         private const val OFFSET_MEMORY_AVAILABLE_BYTES = 9
         private const val OFFSET_AUDIO_STATUS = 10
-        private const val OFFSET_AUDIO_SAMPLE_RATE = 11
-        private const val OFFSET_AUDIO_CHANNELS = 12
-        private const val OFFSET_AUDIO_FRAME_COUNT = 13
-        private const val OFFSET_AUDIO_PEAK = 14
-        private const val OFFSET_AUDIO_RMS = 15
-        private const val OFFSET_MATH_STATUS = 16
-        private const val OFFSET_MATH_DEPTH = 17
-        private const val OFFSET_MATH_COEFFICIENT_COUNT = 18
-        private const val OFFSET_EVIDENCE_STATUS = 19
-        private const val OFFSET_EVIDENCE_ITEM_COUNT = 20
-        private const val OFFSET_EVIDENCE_INSPECTED_BYTES = 21
-        private const val OFFSET_POLICY_STATUS = 22
-        private const val OFFSET_POLICY_DECISION = 23
-        private const val OFFSET_DEVICE_STATUS = 24
-        private const val OFFSET_DEVICE_WIDTH_PX = 25
-        private const val OFFSET_DEVICE_HEIGHT_PX = 26
-        private const val OFFSET_DEVICE_DENSITY_DPI = 27
-        private const val OFFSET_FORM_FACTOR = 28
-        private const val OFFSET_MAX_K3_DEPTH = 29
-        private const val OFFSET_GRID_COLUMNS = 30
-        private const val OFFSET_RENDER_COMPLEXITY = 31
-        private const val OFFSET_RENDER_FRAME_RATE = 32
-        private const val OFFSET_LAST_EVENT_SEQUENCE = 33
+        private const val OFFSET_AUDIO_VALID_FIELDS = 11
+        private const val OFFSET_AUDIO_SAMPLE_RATE = 12
+        private const val OFFSET_AUDIO_CHANNELS = 13
+        private const val OFFSET_AUDIO_FRAME_COUNT = 14
+        private const val OFFSET_AUDIO_PEAK = 15
+        private const val OFFSET_AUDIO_RMS = 16
+        private const val OFFSET_MATH_STATUS = 17
+        private const val OFFSET_MATH_VALID_FIELDS = 18
+        private const val OFFSET_MATH_DEPTH = 19
+        private const val OFFSET_MATH_COEFFICIENT_COUNT = 20
+        private const val OFFSET_EVIDENCE_STATUS = 21
+        private const val OFFSET_EVIDENCE_VALID_FIELDS = 22
+        private const val OFFSET_EVIDENCE_ITEM_COUNT = 23
+        private const val OFFSET_EVIDENCE_INSPECTED_BYTES = 24
+        private const val OFFSET_POLICY_STATUS = 25
+        private const val OFFSET_POLICY_DECISION = 26
+        private const val OFFSET_DEVICE_STATUS = 27
+        private const val OFFSET_DEVICE_VALID_FIELDS = 28
+        private const val OFFSET_DEVICE_WIDTH_PX = 29
+        private const val OFFSET_DEVICE_HEIGHT_PX = 30
+        private const val OFFSET_DEVICE_DENSITY_DPI = 31
+        private const val OFFSET_FORM_FACTOR = 32
+        private const val OFFSET_MAX_K3_DEPTH = 33
+        private const val OFFSET_GRID_COLUMNS = 34
+        private const val OFFSET_RENDER_COMPLEXITY = 35
+        private const val OFFSET_RENDER_FRAME_RATE = 36
+        private const val OFFSET_LAST_EVENT_SEQUENCE = 37
     }
 }
