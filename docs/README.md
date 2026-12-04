@@ -19,6 +19,11 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Duck brand positioning](BRAND_POSITIONING_V1.md) — product naming, public category and kernel/host communication boundaries.
 - [Ivan-VHS Brand, Naming and Market Communication Standard v1](BRAND_MARKET_STANDARD_V1.md) — portfolio naming, terminology, identity, promotion and recognition measurement across six repositories.
 
+## Life Continuity Observatory (LCO)
+
+- [LCO service and MORA information board](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md) — proposed local-first climate-readiness and biological-preservation research dashboard with provenance-aware telemetry, six information panels and explicit evidence maturity.
+- [LCO Observation v1 schema](../schemas/lco-observation.v1.schema.json) — non-identifying, versioned observation envelope for synchronized environmental and research measurements.
+
 ## Engineering system
 
 - [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — documentation SSOT, build ownership, file hygiene and release evidence.
