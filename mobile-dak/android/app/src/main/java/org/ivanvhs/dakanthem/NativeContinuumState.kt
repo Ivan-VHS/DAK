@@ -1,0 +1,284 @@
+package org.ivanvhs.dakanthem
+
+import java.io.Closeable
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+internal data class NativeContinuumSnapshot(
+    val generation: Long,
+    val sessionEpoch: Long,
+    val processorStatus: Int,
+    val processorValidFields: Int,
+    val cpuLoadPermille: Int?,
+    val logicalCpuCount: Int?,
+    val memoryTotalBytes: Long?,
+    val memoryAvailableBytes: Long?,
+    val audioStatus: Int,
+    val audioSampleRateHz: Int?,
+    val audioChannels: Int?,
+    val audioFrameCount: Long?,
+    val audioPeak: Double?,
+    val audioRms: Double?,
+    val mathStatus: Int,
+    val k3Depth: Int?,
+    val k3CoefficientCount: Int?,
+    val evidenceStatus: Int,
+    val evidenceItemCount: Int?,
+    val evidenceInspectedBytes: Long?,
+    val policyStatus: Int,
+    val policyDecision: Int?,
+    val deviceStatus: Int,
+    val displayWidthPx: Int?,
+    val displayHeightPx: Int?,
+    val densityDpi: Int?,
+    val formFactor: Int,
+    val maxExpandedK3Depth: Int,
+    val gridColumns: Int,
+    val renderComplexityPermille: Int,
+    val targetFrameRateHz: Int,
+    val lastEventSequence: Long
+) {
+    fun cpuSummary(): String = when (processorStatus) {
+        PROVIDER_AVAILABLE -> cpuLoadPermille?.let {
+            "CPU LOAD " + (it / 10) + "." + (it % 10) + "%"
+        } ?: "CPU PROVIDER CONNECTED · LOAD NOT REPORTED"
+        PROVIDER_STALE -> "CPU SNAPSHOT STALE"
+        PROVIDER_UNAVAILABLE -> "CPU PROVIDER UNAVAILABLE"
+        PROVIDER_FAILED -> "CPU PROVIDER ERROR"
+        else -> "CPU PROVIDER NOT CONNECTED"
+    }
+
+    fun audioSummary(): String = when (audioStatus) {
+        PROVIDER_AVAILABLE -> audioSampleRateHz?.let {
+            "AUDIO " + it + " HZ · " + (audioChannels ?: "?") + " CH"
+        } ?: "AUDIO PROVIDER CONNECTED"
+        PROVIDER_STALE -> "AUDIO SNAPSHOT STALE"
+        PROVIDER_UNAVAILABLE -> "AUDIO PROVIDER UNAVAILABLE"
+        PROVIDER_FAILED -> "AUDIO PROVIDER ERROR"
+        else -> "AUDIO PROVIDER NOT CONNECTED"
+    }
+
+    fun layoutLabel(): String = when (formFactor) {
+        FORM_FACTOR_PHONE -> "PHONE"
+        FORM_FACTOR_TABLET -> "TABLET"
+        FORM_FACTOR_DESKTOP -> "DESKTOP"
+        else -> "LAYOUT UNKNOWN"
+    }
+
+    companion object {
+        const val PROVIDER_UNKNOWN = 0
+        const val PROVIDER_AVAILABLE = 1
+        const val PROVIDER_STALE = 2
+        const val PROVIDER_UNAVAILABLE = 3
+        const val PROVIDER_FAILED = 4
+
+        const val FORM_FACTOR_UNKNOWN = 0
+        const val FORM_FACTOR_PHONE = 1
+        const val FORM_FACTOR_TABLET = 2
+        const val FORM_FACTOR_DESKTOP = 3
+
+        const val PROCESSOR_FIELD_CPU_LOAD = 1 shl 0
+        const val PROCESSOR_FIELD_LOGICAL_CPUS = 1 shl 1
+        const val PROCESSOR_FIELD_MEMORY = 1 shl 2
+    }
+}
+
+/**
+ * Owns the process-local native GlobalState store. A direct ByteBuffer view
+ * pins one immutable snapshot until the finally block releases it.
+ */
+internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
+    private var handle: Long = nativeCreateState(sessionEpoch)
+    private val offsets: IntArray = nativeLayoutOffsets()
+        ?: throw IllegalStateException("DAK_CONTINUUM_LAYOUT_UNAVAILABLE")
+
+    init {
+        check(handle != 0L) { "DAK_CONTINUUM_STATE_CREATE_FAILED" }
+        check(offsets.size == OFFSET_COUNT) { "DAK_CONTINUUM_LAYOUT_VERSION_MISMATCH" }
+    }
+
+    fun publishDeviceContext(
+        widthPx: Int,
+        heightPx: Int,
+        densityDpi: Int,
+        hardwareKeyboard: Boolean,
+        pointingDevice: Boolean,
+        externalDisplay: Boolean,
+        batteryPercent: Int?,
+        charging: Boolean,
+        thermalState: Int?,
+        reducedMotion: Boolean
+    ) {
+        check(handle != 0L) { "DAK_CONTINUUM_STATE_CLOSED" }
+        val result = nativePublishDeviceContext(
+            handle,
+            widthPx,
+            heightPx,
+            densityDpi,
+            hardwareKeyboard,
+            pointingDevice,
+            externalDisplay,
+            batteryPercent ?: -1,
+            charging,
+            thermalState ?: -1,
+            reducedMotion
+        )
+        check(result == RESULT_OK) { "DAK_CONTINUUM_DEVICE_CONTEXT_REJECTED_" + result }
+    }
+
+    fun snapshot(): NativeContinuumSnapshot {
+        check(handle != 0L) { "DAK_CONTINUUM_STATE_CLOSED" }
+        val pinned = nativeAcquireView(handle)
+            ?: throw IllegalStateException("DAK_CONTINUUM_VIEW_UNAVAILABLE")
+        try {
+            val view = pinned.asReadOnlyBuffer().order(ByteOrder.nativeOrder())
+            val size = view.getInt(offsets[OFFSET_STRUCT_SIZE])
+            check(size == view.capacity()) { "DAK_CONTINUUM_ABI_SIZE_MISMATCH" }
+
+            fun intAt(index: Int): Int = view.getInt(offsets[index])
+            fun longAt(index: Int): Long = view.getLong(offsets[index])
+            fun doubleAt(index: Int): Double = view.getDouble(offsets[index])
+
+            val processorStatus = intAt(OFFSET_PROCESSOR_STATUS)
+            val processorFields = intAt(OFFSET_PROCESSOR_VALID_FIELDS)
+            val audioStatus = intAt(OFFSET_AUDIO_STATUS)
+            val mathStatus = intAt(OFFSET_MATH_STATUS)
+            val evidenceStatus = intAt(OFFSET_EVIDENCE_STATUS)
+            val policyStatus = intAt(OFFSET_POLICY_STATUS)
+            val deviceStatus = intAt(OFFSET_DEVICE_STATUS)
+
+            return NativeContinuumSnapshot(
+                generation = longAt(OFFSET_GENERATION),
+                sessionEpoch = longAt(OFFSET_SESSION_EPOCH),
+                processorStatus = processorStatus,
+                processorValidFields = processorFields,
+                cpuLoadPermille = if (
+                    processorStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE &&
+                    (processorFields and NativeContinuumSnapshot.PROCESSOR_FIELD_CPU_LOAD) != 0
+                ) intAt(OFFSET_CPU_LOAD_PERMILLE) else null,
+                logicalCpuCount = if (
+                    processorStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE &&
+                    (processorFields and NativeContinuumSnapshot.PROCESSOR_FIELD_LOGICAL_CPUS) != 0
+                ) intAt(OFFSET_LOGICAL_CPU_COUNT) else null,
+                memoryTotalBytes = if (
+                    processorStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE &&
+                    (processorFields and NativeContinuumSnapshot.PROCESSOR_FIELD_MEMORY) != 0
+                ) longAt(OFFSET_MEMORY_TOTAL_BYTES) else null,
+                memoryAvailableBytes = if (
+                    processorStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE &&
+                    (processorFields and NativeContinuumSnapshot.PROCESSOR_FIELD_MEMORY) != 0
+                ) longAt(OFFSET_MEMORY_AVAILABLE_BYTES) else null,
+                audioStatus = audioStatus,
+                audioSampleRateHz = if (audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    intAt(OFFSET_AUDIO_SAMPLE_RATE) else null,
+                audioChannels = if (audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    intAt(OFFSET_AUDIO_CHANNELS) else null,
+                audioFrameCount = if (audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    longAt(OFFSET_AUDIO_FRAME_COUNT) else null,
+                audioPeak = if (audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    doubleAt(OFFSET_AUDIO_PEAK) else null,
+                audioRms = if (audioStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    doubleAt(OFFSET_AUDIO_RMS) else null,
+                mathStatus = mathStatus,
+                k3Depth = if (mathStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    intAt(OFFSET_MATH_DEPTH) else null,
+                k3CoefficientCount = if (mathStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    intAt(OFFSET_MATH_COEFFICIENT_COUNT) else null,
+                evidenceStatus = evidenceStatus,
+                evidenceItemCount = if (evidenceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    intAt(OFFSET_EVIDENCE_ITEM_COUNT) else null,
+                evidenceInspectedBytes = if (evidenceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    longAt(OFFSET_EVIDENCE_INSPECTED_BYTES) else null,
+                policyStatus = policyStatus,
+                policyDecision = if (policyStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    intAt(OFFSET_POLICY_DECISION) else null,
+                deviceStatus = deviceStatus,
+                displayWidthPx = if (deviceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    intAt(OFFSET_DEVICE_WIDTH_PX) else null,
+                displayHeightPx = if (deviceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    intAt(OFFSET_DEVICE_HEIGHT_PX) else null,
+                densityDpi = if (deviceStatus == NativeContinuumSnapshot.PROVIDER_AVAILABLE)
+                    intAt(OFFSET_DEVICE_DENSITY_DPI) else null,
+                formFactor = intAt(OFFSET_FORM_FACTOR),
+                maxExpandedK3Depth = intAt(OFFSET_MAX_K3_DEPTH),
+                gridColumns = intAt(OFFSET_GRID_COLUMNS),
+                renderComplexityPermille = intAt(OFFSET_RENDER_COMPLEXITY),
+                targetFrameRateHz = intAt(OFFSET_RENDER_FRAME_RATE),
+                lastEventSequence = longAt(OFFSET_LAST_EVENT_SEQUENCE)
+            )
+        } finally {
+            nativeReleaseView(handle, pinned)
+        }
+    }
+
+    override fun close() {
+        val current = handle
+        if (current != 0L) {
+            handle = 0L
+            nativeDestroyState(current)
+        }
+    }
+
+    private external fun nativeCreateState(sessionEpoch: Long): Long
+    private external fun nativeDestroyState(handle: Long)
+    private external fun nativeAcquireView(handle: Long): ByteBuffer?
+    private external fun nativeReleaseView(handle: Long, buffer: ByteBuffer)
+    private external fun nativeLayoutOffsets(): IntArray?
+    private external fun nativePublishDeviceContext(
+        handle: Long,
+        widthPx: Int,
+        heightPx: Int,
+        densityDpi: Int,
+        hardwareKeyboard: Boolean,
+        pointingDevice: Boolean,
+        externalDisplay: Boolean,
+        batteryPercent: Int,
+        charging: Boolean,
+        thermalState: Int,
+        reducedMotion: Boolean
+    ): Int
+
+    companion object {
+        init {
+            System.loadLibrary("dak_anthem_native")
+        }
+
+        private const val RESULT_OK = 0
+        private const val OFFSET_COUNT = 34
+
+        private const val OFFSET_STRUCT_SIZE = 0
+        private const val OFFSET_GENERATION = 1
+        private const val OFFSET_SESSION_EPOCH = 2
+        private const val OFFSET_UPDATED_AT = 3
+        private const val OFFSET_PROCESSOR_STATUS = 4
+        private const val OFFSET_PROCESSOR_VALID_FIELDS = 5
+        private const val OFFSET_CPU_LOAD_PERMILLE = 6
+        private const val OFFSET_LOGICAL_CPU_COUNT = 7
+        private const val OFFSET_MEMORY_TOTAL_BYTES = 8
+        private const val OFFSET_MEMORY_AVAILABLE_BYTES = 9
+        private const val OFFSET_AUDIO_STATUS = 10
+        private const val OFFSET_AUDIO_SAMPLE_RATE = 11
+        private const val OFFSET_AUDIO_CHANNELS = 12
+        private const val OFFSET_AUDIO_FRAME_COUNT = 13
+        private const val OFFSET_AUDIO_PEAK = 14
+        private const val OFFSET_AUDIO_RMS = 15
+        private const val OFFSET_MATH_STATUS = 16
+        private const val OFFSET_MATH_DEPTH = 17
+        private const val OFFSET_MATH_COEFFICIENT_COUNT = 18
+        private const val OFFSET_EVIDENCE_STATUS = 19
+        private const val OFFSET_EVIDENCE_ITEM_COUNT = 20
+        private const val OFFSET_EVIDENCE_INSPECTED_BYTES = 21
+        private const val OFFSET_POLICY_STATUS = 22
+        private const val OFFSET_POLICY_DECISION = 23
+        private const val OFFSET_DEVICE_STATUS = 24
+        private const val OFFSET_DEVICE_WIDTH_PX = 25
+        private const val OFFSET_DEVICE_HEIGHT_PX = 26
+        private const val OFFSET_DEVICE_DENSITY_DPI = 27
+        private const val OFFSET_FORM_FACTOR = 28
+        private const val OFFSET_MAX_K3_DEPTH = 29
+        private const val OFFSET_GRID_COLUMNS = 30
+        private const val OFFSET_RENDER_COMPLEXITY = 31
+        private const val OFFSET_RENDER_FRAME_RATE = 32
+        private const val OFFSET_LAST_EVENT_SEQUENCE = 33
+    }
+}
