@@ -35,7 +35,7 @@ export craft service_descriptor_valid(descriptor) {
 }
 
 export craft operation_known(operation) {
-    yield operation == "archive.read" or operation == "archive.index" or operation == "archive.export" or operation == "archive.stage" or operation == "archive.verify" or
+    yield operation == "archive.read" or operation == "archive.index" or operation == "archive.export" or operation == "archive.stage" or operation == "archive.stage.validate" or operation == "archive.verify" or
         operation == "archive.seal" or operation == "archive.replicate" or operation == "archive.replicate.commit" or
         operation == "archive.restore" or operation == "archive.restore.activate" or
         operation == "archive.index" or operation == "archive.scrub" or
@@ -48,7 +48,7 @@ export craft operation_capability(operation) {
     when operation == "archive.read" { yield "archive.read" }
     when operation == "archive.index" { yield "archive.index" }
     when operation == "archive.export" { yield "archive.export" }
-    when operation == "archive.stage" { yield "archive.stage" }
+    when operation == "archive.stage" or operation == "archive.stage.validate" { yield "archive.stage" }
     when operation == "archive.verify" or operation == "archive.scrub" { yield "archive.verify" }
     when operation == "archive.seal" { yield "archive.seal" }
     when operation == "archive.replicate" or operation == "archive.replicate.commit" { yield "archive.replicate" }
@@ -225,6 +225,38 @@ export craft journal_commit_decision(entry, payload_flushed, metadata_flushed) {
         yield ["DENY", "invalid-flush-evidence"]
     }
     yield journal["commit_decision"](entry, payload_flushed, metadata_flushed)
+}
+
+export craft stage_validation_request(candidate, grants, principal) {
+    when not capsules["capsule_valid"](candidate) or candidate[10] != "staged" {
+        yield ["DENY", "invalid-source-capsule-descriptor"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ candidate[1], "archive.stage") {
+        yield ["DENY", "capability-required", "archive.stage"]
+    }
+    yield ["PLAN_ONLY", "archive.stage.validate", candidate]
+}
+
+export craft scrub_request(capsule, grants, principal) {
+    when not capsules["capsule_valid"](capsule) or
+        (capsule[10] != "sealed" and capsule[10] != "replicated" and capsule[10] != "degraded") {
+        yield ["DENY", "capsule-not-scrubbable"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], "archive.verify") {
+        yield ["DENY", "capability-required", "archive.verify"]
+    }
+    yield ["PLAN_ONLY", "archive.scrub", [
+        capsule[1], capsule[2], capsule[6], capsule[8], capsule[9], "read_only"
+    ]]
+}
+
+export craft journal_audit_request(entries) {
+    when kind(entries) != "list" or not journal["journal_valid"](entries) {
+        yield ["DENY", "journal-chain-invalid"]
+    }
+    yield ["PLAN_ONLY", "archive.verify", [
+        "journal_audit", size(entries), journal["recovery_index"](entries)
+    ]]
 }
 
 export craft stage_request(capsule_collection, candidate, grants, principal) {
