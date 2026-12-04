@@ -1212,3 +1212,138 @@ input[type="range"] { accent-color: #FFD700; }
 :root[data-mora-theme="light"][data-mora-profile] .compass-needle {
   color:var(--mora-brand);
 }
+
+
+/* Full MORA shell profile layer: artwork, icon grammar, typography, chrome and dock. */
+:root[data-mora-wallpaper="xp"] .wallpaper {
+  background: linear-gradient(155deg, #125A9B 0%, #2E83C4 38%, #76B8DD 66%, #5D986E 100%);
+}
+:root[data-mora-wallpaper="xp"] .wallpaper svg { opacity: .12; }
+:root[data-mora-wallpaper="xp"] .wallpaper::after {
+  background: radial-gradient(ellipse at 70% 24%, rgba(255,255,255,.30), transparent 42%),
+    linear-gradient(90deg, rgba(7,40,76,.18), transparent 60%, rgba(6,40,74,.12));
+}
+:root[data-mora-wallpaper="graphite"] .wallpaper {
+  background: radial-gradient(ellipse at 65% 28%, #3A5364 0%, #182630 38%, #0C131A 78%);
+}
+:root[data-mora-wallpaper="graphite"] .wallpaper::after {
+  background: repeating-linear-gradient(135deg, rgba(190,210,224,.045) 0 1px, transparent 1px 42px),
+    linear-gradient(90deg, rgba(4,11,17,.45), transparent 62%);
+}
+:root[data-mora-wallpaper="field"] .wallpaper {
+  background: radial-gradient(ellipse at 75% 22%, #91A889 0%, #425B4B 42%, #172923 100%);
+}
+:root[data-mora-wallpaper="field"] .wallpaper::after {
+  background: linear-gradient(165deg, rgba(15,37,25,.08), rgba(6,17,13,.60));
+}
+:root[data-mora-wallpaper="minimal"] .wallpaper {
+  background: linear-gradient(145deg, #17212A, #0D141B 65%, #121B23);
+}
+:root[data-mora-wallpaper="minimal"] .wallpaper::after { background: none; }
+
+:root[data-mora-icons="outline"] .app-icon,
+:root[data-mora-icons="outline"] .widget-icon,
+:root[data-mora-icons="outline"] .device-icon {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+:root[data-mora-icons="outline"] .app-icon svg { stroke-width: 1.55; }
+:root[data-mora-icons="solid"] .app-icon,
+:root[data-mora-icons="solid"] .widget-icon {
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  background: color-mix(in srgb, currentColor 22%, var(--mora-surface));
+}
+:root[data-mora-icons="minimal"] .app-icon,
+:root[data-mora-icons="minimal"] .widget-icon,
+:root[data-mora-icons="minimal"] .device-icon {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-mora-icons="minimal"] .app-icon { width:34px; height:34px; }
+
+:root[data-mora-typography="compact"] .section-heading h1 { font-size:22px; }
+:root[data-mora-typography="compact"] .app-name { font-size:13px; }
+:root[data-mora-typography="compact"] .window-heading { font-size:21px; }
+:root[data-mora-typography="large"] .app-name { font-size:16px; }
+:root[data-mora-typography="large"] .app-subtitle,
+:root[data-mora-typography="large"] .widget-caption,
+:root[data-mora-typography="large"] .window-copy { font-size:13px; }
+:root[data-mora-typography="large"] .window-heading { font-size:28px; }
+:root[data-mora-typography="large"] .section-heading h1 { font-size:29px; }
+
+:root[data-mora-window-chrome="classic"] .app-window {
+  border-radius:10px;
+  border-color:rgba(48,111,169,.55);
+}
+:root[data-mora-window-chrome="classic"] .window-titlebar {
+  color:#FFFFFF;
+  background:linear-gradient(180deg,#4A99D2 0%,#2369A6 52%,#174D82 100%);
+  border-bottom-color:rgba(12,56,96,.55);
+}
+:root[data-mora-window-chrome="classic"] .window-title,
+:root[data-mora-window-chrome="classic"] .window-app-icon { color:#FFFFFF; }
+:root[data-mora-window-chrome="classic"] .window-close {
+  color:#FFFFFF;
+  background:linear-gradient(180deg,#E78982,#B83E3A);
+  border-color:#8F302C;
+  border-radius:5px;
+}
+:root[data-mora-window-chrome="classic"] .window-close:hover { background:#D84D47; }
+:root[data-mora-window-chrome="compact"] .window-titlebar { min-height:42px; padding-inline:12px; }
+:root[data-mora-window-chrome="minimal"] .app-window { border-radius:11px; box-shadow:0 18px 55px rgba(0,0,0,.25); }
+:root[data-mora-window-chrome="minimal"] .window-titlebar { min-height:46px; border-bottom-color:transparent; background:transparent; }
+
+:root[data-mora-dock-position="left"] .dock-wrap,
+:root[data-mora-dock-position="right"] .dock-wrap {
+  top:50%;
+  bottom:auto;
+  left:12px;
+  right:auto;
+  width:auto;
+  transform:translateY(-50%);
+}
+:root[data-mora-dock-position="right"] .dock-wrap { left:auto; right:12px; }
+:root[data-mora-dock-position="left"] .dock,
+:root[data-mora-dock-position="right"] .dock {
+  max-width:72px;
+  max-height:calc(100dvh - 100px);
+  flex-direction:column;
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+:root[data-mora-dock-position="top"] .dock-wrap {
+  top:62px;
+  bottom:auto;
+  left:50%;
+  right:auto;
+  transform:translateX(-50%);
+}
+:root[data-mora-dock-size="compact"] .dock-item { width:36px; height:36px; flex-basis:36px; border-radius:11px; }
+:root[data-mora-dock-size="large"] .dock-item { width:52px; height:52px; flex-basis:52px; border-radius:16px; }
+:root[data-mora-layout="mobile"][data-mora-dock-position="left"] .dock-wrap,
+:root[data-mora-layout="mobile"][data-mora-dock-position="right"] .dock-wrap {
+  top:auto;
+  bottom:max(8px,env(safe-area-inset-bottom));
+  left:0;
+  right:0;
+  width:auto;
+  transform:none;
+}
+:root[data-mora-layout="mobile"][data-mora-dock-position="left"] .dock,
+:root[data-mora-layout="mobile"][data-mora-dock-position="right"] .dock {
+  max-width:calc(100vw - 16px);
+  max-height:none;
+  flex-direction:row;
+  overflow-x:auto;
+  overflow-y:hidden;
+}
+:root[data-mora-input-mode="touch"] .app-tile,
+:root[data-mora-input-mode="touch"] .dock-item,
+:root[data-mora-input-mode="touch"] .shell-choice,
+:root[data-mora-input-mode="touch"] .shell-profile-card { min-height:48px; }
+:root[data-mora-input-mode="hybrid"] .app-tile,
+:root[data-mora-input-mode="hybrid"] .dock-item,
+:root[data-mora-input-mode="hybrid"] .shell-choice { touch-action:manipulation; }
+:root[data-mora-input-mode="pointer"] .app-tile:hover,
+:root[data-mora-input-mode="pointer"] .widget-card:hover { transform:translateY(-2px); }
