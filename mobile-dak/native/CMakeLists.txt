@@ -7,9 +7,23 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 option(DAK_CONTINUUM_BUILD_TESTS "Build the native continuum state tests" ON)
 
+get_filename_component(DAK_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
+set(PYTYLIKI_SOURCE_DIR "${DAK_REPOSITORY_ROOT}/projects/pytyliki/src")
+
+add_library(dak_pytyliki_processor STATIC
+    "${PYTYLIKI_SOURCE_DIR}/core.c"
+    "${PYTYLIKI_SOURCE_DIR}/processor.c"
+)
+target_include_directories(dak_pytyliki_processor PUBLIC "${PYTYLIKI_SOURCE_DIR}")
+if(UNIX)
+    target_link_libraries(dak_pytyliki_processor PUBLIC m)
+endif()
+
 add_library(dak_continuum_state STATIC
     src/continuum_state.c
+    src/repository_adapters.c
     include/dak/continuum_state.h
+    include/dak/repository_adapters.h
 )
 target_include_directories(dak_continuum_state
     PUBLIC "\${CMAKE_CURRENT_SOURCE_DIR}/include"
