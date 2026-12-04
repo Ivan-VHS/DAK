@@ -252,7 +252,7 @@ def seal_digital_object(
             "ingested_at_utc": utc_now(),
             "source_ref": source_ref,
             "validation_state": "quarantined",
-            "original_preserved": True,
+            "original_preserved": False,
         },
         "copies": [item.as_record() for item in copies],
         "policy": {
