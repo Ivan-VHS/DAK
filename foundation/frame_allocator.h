@@ -51,6 +51,9 @@ typedef enum dakos_frame_allocator_status {
     DAK_FRAME_ALLOCATOR_INVALID_FREE = 6
 } dakos_frame_allocator_status;
 
+typedef dakos_frame_allocator_status duckos_frame_allocator_status;
+typedef dakos_frame_allocator duckos_frame_allocator;
+
 /*
  * Builds the allocator transactionally from a sorted, non-overlapping memory
  * map. total_pages is the initial allocatable capacity. reserved_pages counts
@@ -97,6 +100,24 @@ dakos_frame_allocator_status dakos_frame_allocator_free(
 /* Compatibility synonym for free(). */
 dakos_frame_allocator_status dakos_frame_allocator_release(
     dakos_frame_allocator *allocator,
+    uint64_t physical_address,
+    uint64_t page_count
+);
+
+/* Legacy DuckOS names are thin wrappers over the canonical dakos API. */
+duckos_frame_allocator_status duckos_frame_allocator_allocate_contiguous(
+    duckos_frame_allocator *allocator,
+    uint64_t page_count,
+    uint64_t alignment_pages,
+    uint64_t *physical_address
+);
+duckos_frame_allocator_status duckos_frame_allocator_free(
+    duckos_frame_allocator *allocator,
+    uint64_t physical_address,
+    uint64_t page_count
+);
+duckos_frame_allocator_status duckos_frame_allocator_release(
+    duckos_frame_allocator *allocator,
     uint64_t physical_address,
     uint64_t page_count
 );
