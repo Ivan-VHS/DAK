@@ -80,29 +80,35 @@ class ReaperWorkbenchTests(unittest.TestCase):
         self.assertEqual(catalog["schema"], "reaper.application-suite.v1")
         self.assertEqual([item["id"] for item in catalog["applications"]], ["application_forge"])
 
-    def test_application_forge_uses_bounded_stdin_process_bridge(self):
+    def test_application_forge_uses_bounded_stdin_and_atomic_result_file(self):
         request = {
             "task": "analyze",
             "project": {"id": "sample", "name": "Sample", "domain": "visual"},
             "requirements": [{"id": "svg", "title": "SVG export", "description": "Create safe SVG", "acceptance": ["valid output"]}],
         }
-        response = {
+        application_result = {
             "schema": "reaper.application-result.v1",
             "app_id": "application_forge",
             "ok": True,
             "result": {"schema": "reaper.application-forge.analysis.v1", "release_decision": "not-certified"},
         }
-        completed = subprocess.CompletedProcess(
-            args=[], returncode=0, stdout=json.dumps(response), stderr=""
-        )
-        with patch("duckos.desktop.reaper.subprocess.run", return_value=completed) as run:
+
+        def fake_run(command, **kwargs):
+            output_path = Path(command[command.index("--output") + 1])
+            output_path.write_text(json.dumps(application_result), encoding="utf-8")
+            completion = {"ok": True, "app_id": "application_forge", "written": str(output_path.resolve())}
+            return subprocess.CompletedProcess(args=command, returncode=0, stdout=json.dumps(completion), stderr="")
+
+        with patch("duckos.desktop.reaper.subprocess.run", side_effect=fake_run) as run:
             result = self.workbench.run_application_forge(request)
-        self.assertEqual(result, response)
+        self.assertEqual(result, application_result)
         command = run.call_args.args[0]
         self.assertEqual(
-            command,
-            ["python-test", "-m", "reaper", "apps", "run", "application_forge", "--input", "-"],
+            command[2:7],
+            ["reaper", "apps", "run", "application_forge", "--input"],
         )
+        self.assertEqual(command[7], "-")
+        self.assertIn("--output", command)
         self.assertEqual(json.loads(run.call_args.kwargs["input"]), request)
         self.assertEqual(run.call_args.kwargs["cwd"], self.root)
         self.assertEqual(run.call_args.kwargs["timeout"], 30)
@@ -117,8 +123,12 @@ class ReaperWorkbenchTests(unittest.TestCase):
             self.workbench.run_application_forge(["not", "an", "object"])
 
     def test_application_bridge_rejects_invalid_result_envelopes(self):
-        completed = subprocess.CompletedProcess(args=[], returncode=0, stdout='{"ok": true}', stderr="")
-        with patch("duckos.desktop.reaper.subprocess.run", return_value=completed):
+        def fake_run(command, **kwargs):
+            output_path = Path(command[command.index("--output") + 1])
+            output_path.write_text('{"ok": true}', encoding="utf-8")
+            completion = {"ok": True, "app_id": "application_forge", "written": str(output_path.resolve())}
+            return subprocess.CompletedProcess(args=command, returncode=0, stdout=json.dumps(completion), stderr="")
+        with patch("duckos.desktop.reaper.subprocess.run", side_effect=fake_run):
             with self.assertRaisesRegex(ReaperIntegrationError, "invalid result envelope"):
                 self.workbench.run_application_forge({"task": "catalog"})
 
