@@ -1,78 +1,80 @@
-# Reaper-to-DAK OS source ownership audit v1
+# Reaper-to-DAK OS source ownership and heritage migration audit v2
 
 **Owner:** Ivan-VHS/DAK  
-**Audit date:** 2026-12-05  
-**Status:** initial path inventory; migration is staged and not complete.  
-**Related PRs:** DAK #395 (desktop/mobile policy), Reaper #639 (removal of the newly merged OS policy tranche).
+**Status:** first inventory-defined 73-file heritage tranche copied into DAK; selected native runtime and ABI portions wired to DAK CMake/CTest; full parity and boot qualification remain open.  
+**Related work:** DAK PR #395 — migration and implementation; Reaper PR #639 — closed unmerged because deletion was the wrong operation.
 
-## Decision
+## Canonical ownership rule
 
-DAK owns all operating-system requirements, source, policy, target profiles, system-service contracts, kernel/boot artifacts, OS-specific examples, tests, documentation, integration and release evidence. Reaper is the programming language and its compiler/runtime/toolchain repository.
+DAK owns the DAK operating system: requirements, architecture, source modules, policy contracts, target profiles, system-service definitions, kernel/boot artifacts, OS-specific native code, examples, tests, documentation, packaging, integration and release evidence.
 
-A `.rpr` file does not belong in Reaper merely because it is written in Reaper. If it defines DAK behavior, it belongs in DAK. Reaper may retain the reusable language/compiler implementation needed to parse, type-check, compile or execute DAK source, but DAK remains the canonical owner of the target OS contract and source.
+Reaper owns the general-purpose programming language and toolchain: grammar, parser, language semantics, type/effect/ownership model, generic IR, verifier, optimizer, VM/reference runtime, standard library, compiler infrastructure, IDE/Studio, LSP/DAP and reusable developer tooling.
 
-## Initial Reaper-side inventory
+A .rpr file belongs to DAK when it implements or tests DAK behavior. The fact that Reaper parses or executes it does not change source ownership. DAK consumes a pinned Reaper toolchain; Reaper is not the canonical repository for DAK target metadata, system behavior, boot policy or services.
 
-The following Reaper-main paths were observed during the audit. This list is a migration inventory, not a claim that all paths are already copied or that each should be mechanically relocated without reviewing dependencies.
+Pytyliki supplies bounded native processor/hardware mechanisms through explicit interfaces. DAK owns OS policy, privilege boundaries, capability checks and integration.
 
-### A. DAK-owned OS contracts and policy — relocate or consolidate in DAK
+## Non-destructive migration rule
 
-| Reaper path | DAK destination / disposition | Notes |
-|---|---|---|
-| `language/duckos_system_services.v1.json` | `catalogs/` or another DAK-owned versioned system-service registry | DAK owns operation identity, capability requirements and provider ownership |
-| `.architecture/duckos-system-services.v1.json` | DAK architecture/service registry | Correct the `project` owner to DAK and preserve schema/provenance |
-| `language/targets/duckos-kernel.v1.json` | DAK target contract, with a compiler-consumable exported copy or adapter | DAK owns the approved OS target decision; Reaper owns generic target-profile loading semantics |
-| `targets/duckos/boot_contract_v1.rpr` | `policy/specs/kernel/` | Reconcile with DAK Boot Info v1 and existing kernel boot contracts; do not create a second ABI |
-| `docs/DUCKOS_TARGET.md` | DAK boot/target documentation | Merge the Reaper conformance limits with DAK's boot-info and kernel evidence |
-| `docs/DUCKOS_DESKTOP_BOOT_CONTRACTS_V1.md` | DAK desktop/boot architecture | Consolidate with existing DAK Desktop and DuckBoot architecture documents |
-| `docs/DUCKOS_SYSTEM_SERVICES.md`, `docs/DUCKOS_SYSTEM_SERVICE_CONTRACTS.md` | DAK system-service documentation and registry | DAK owns the service behavior, capability requirements and provider acceptance |
-| `docs/DUCKOS_DABI64_HOST.md`, `docs/DABI64_DESKTOP_HOST_V1.md` | DAK ABI and native-host documentation | Preserve ABI layout, provenance and test compatibility |
-| `docs/PROCESSOR_KERNEL_V1.md`, `docs/PROCESSOR_KERNEL_MODEL_V1.md` | DAK kernel/processor policy documentation | Compare against DAK `policy/specs/kernel/` and Pytyliki boundaries |
-| `selfhost/kernel_*.rpr`, `selfhost/processor_kernel.rpr`, `examples/processor_kernel.rpr` | DAK kernel/scheduler policy and tests | Compare semantic overlap with existing DAK `dak/kernel/` and `policy/specs/kernel/`; consolidate, do not duplicate |
-| `freestanding/reaper-os.json`, `freestanding/x86_64/*` | DAK freestanding/boot integration fixtures or remove after parity | Reconcile against DAK's real Limine entry, linker, startup and QEMU path before copying |
-| `scripts/duckos_assemble.py` | DAK boot/image tooling | Move OS image assembly and ELF/ABI finalization under DAK release/build ownership |
-| `examples/duckos_ritual_trap_grid.rpr` | DAK example or archive after scope review | Retain only if it expresses a current OS or DAK workflow requirement |
-| `tests/test_duckos_target.py`, `tests/test_duckos_codegen.c` | Split: DAK owns OS contract fixtures; Reaper owns compiler-backend unit tests | Keep compiler conformance separate from OS behavior evidence |
+The required operation is **copy, adapt, integrate and verify**. Reaper originals are preserved during this work. DAK stores its own copies with DAK naming and directory ownership, maintains provenance to upstream blob SHAs, and implements the DAK-owned behavior from those sources.
 
-### B. Reaper language/toolchain implementation — retain in Reaper, with DAK-owned requirements
+No Reaper file is removed by the DAK migration PR. Any future deprecation or removal of an OS-specific duplicate from Reaper must be proposed separately after:
+- DAK-owned replacement coverage is complete;
+- contract, integration and negative tests demonstrate parity;
+- builds are reproducible from DAK-owned paths and pinned toolchain versions;
+- downstream imports/callers and release pipelines are migrated;
+- rollback/recovery has been tested;
+- a human-reviewed deprecation proposal is approved.
 
-These are compiler implementation surfaces, not the operating system itself:
+## Inventory and copied tranche
 
-- Reaper lexer, parser, semantic core, typed IR, verifier, optimizer, VM and reference runtime.
-- Generic target/backend interfaces and reusable native code-generation machinery.
-- The implementation of compiler passes, target-lowering extension points and compiler diagnostics.
-- Reaper's general-purpose C17 toolchain and tests proving compiler mechanisms.
+The first focused inventory contained 73 OS-specific artifacts from Reaper main. They cover:
+- DABI64 ABI and process/desktop contracts, system runtime and service catalogue;
+- self-hosted kernel/processor modules and target policy .rpr files;
+- desktop, mobile and MORA cross-platform shell contracts;
+- freestanding x86-64 boot inputs, target descriptors and assembly helper;
+- native C interfaces, implementations, code-generation backends and tests;
+- examples and engineering/ABI/boot/service documentation.
 
-Target-specific details must be driven by a DAK-owned, versioned contract. Do not make Reaper's compiler repository the authoritative location for DAK syscall numbering, OS service definitions, boot protocol, kernel capabilities, device policy or image assembly.
+All 73 inventory entries have DAK-owned destinations in contracts/reaper-os-heritage-import.v1.json, which records source repository/ref/tree SHA, upstream blob SHA, DAK destination and implementation status per file. Two direct C dependencies (include/reaper/system.h, src/system.c) and the upstream license text were copied as additional supporting files.
 
-The current observed target-specific compiler artifacts include:
+## Implementation status
 
-- `src/codegen_duckos_lir.c`, `src/codegen_duckos_dabi64.c`;
-- `include/reaper/codegen_duckos_lir.h`, `include/reaper/duckos_abi.h`;
-- compiler-only tests such as `tests/test_codegen_duckos_lir.c`.
+### Native portions wired into DAK
+- dak_reaper_system_abi compiles the imported DAK system operation ABI, DABI64 runtime validation, desktop message-frame validation and process return-frame validation.
+- dak_system_runtime compiles the imported system-service registry, profile/effect/capability authorization and bounded runtime helpers.
+- When the pinned Reaper submodule is present, dak_reaper_dabi64_codegen builds DABI64 program lowering and the x86-64 DAK DABI64 code emitter against the Reaper core IR.
+- CTest entries cover DABI64, desktop, process, system runtime, program lowering and DABI64 code generation.
 
-Their final split must preserve the Reaper compiler's generic implementation while moving DAK-owned ABI definitions, canonical target metadata, OS tests and provider integration to DAK. A compiler backend implementation may remain Reaper-owned only as language/toolchain code consuming the DAK target contract.
+### Copied, but further implementation/qualification remains
+- The Reaper LIR DAK backend and its tests are copied into DAK. They remain pending a stable Reaper LIR verifier/build target; they are not described as build-qualified.
+- Self-hosted .rpr kernel/target modules are copied. Parser/reference-runtime/VM execution is wired into a dedicated workflow but must pass on the actual CI run before acceptance.
+- Freestanding C/assembly/linker inputs are copied. They must be reconciled with DAK's current boot chain and verified in QEMU; their presence is not a bootable-image claim.
+- OS service and target catalogues are imported; consolidation with current DAK registries must preserve canonical identifiers and avoid two competing sources of truth.
+- Documentation and examples are source knowledge; DAK's current architecture, security policy and release contracts take precedence where newer.
 
-### C. Reaper-only product surfaces — do not misclassify as mobile OS
+## Keep in Reaper
 
-`docs/MOBILE_BACKEND_FOUNDATION_V1.md` describes a mobile companion/language-service backend for Reaper, not a mobile operating system. Reaper's CLI, Studio, LSP/DAP and general remote build APIs likewise remain language-tooling responsibilities. They must not be represented as DAK mobile OS services.
+Do not copy or rebrand generic compiler infrastructure as OS implementation. Reaper retains its lexer/parser, semantic analysis, generic IR, type/effect/ownership machinery, optimizer, generic VM/reference runtime, standard library and development tools. DAK-specific requirements, target ABI, OS policy, acceptance fixtures and integration code remain DAK-owned.
 
-## Migration rules and gates
+docs/MOBILE_BACKEND_FOUNDATION_V1.md and other general Reaper mobile language-service surfaces are not a mobile OS; they remain Reaper toolchain concerns unless a particular DAK-owned OS adapter/contract is identified.
 
-1. DAK is the canonical source of truth for every OS contract and behavior.
-2. Copy or consolidate a source into DAK before removing its Reaper-side historical copy.
-3. Preserve versioned schema IDs, ABI layouts, file formats, exact test vectors, authorship and licensing.
-4. Reuse existing DAK contracts when semantics overlap; no second scheduler, window manager, service registry, boot-info ABI or MORA theme registry.
-5. Keep the Reaper compiler/toolchain code needed to compile supported language constructs, but move DAK-specific requirements and acceptance fixtures to DAK.
-6. DAK CI must consume the pinned Reaper toolchain as a dependency and prove the DAK-owned `.rpr` source with the supported reference/VM engines. Native OS claims require DAK's native build, emulator and device evidence.
-7. Retire a Reaper-side OS artifact only after the DAK copy is complete, its callers/tests/docs are updated, and a DAK CI gate covers the replacement.
-8. The cleanup PR for the first cross-platform policy tranche removes only the newly merged desktop/mobile/MORA files; it does not silently delete the older inventory above.
+## Verification gates
 
-## Current migration status
+1. Close inventory gaps across Reaper's full tree and classify each candidate as DAK OS source, Reaper toolchain, shared interface, or unrelated project asset.
+2. Check every migrated .rpr source with the pinned toolchain and execute suitable cases through reference and VM engines.
+3. Build all native DAK-owned sources with warnings enabled and keep OS-specific codegen behind explicit target contracts.
+4. Exercise positive, negative, malformed, boundary, resource and recovery cases in DAK CI.
+5. Reconcile DABI64/system runtime with existing DAK ABI/IPC structures; eliminate parallel authorities without losing supported behavior.
+6. Integrate boot inputs with the canonical DAK loader/boot protocol and prove boot/syscall/process/memory behavior in QEMU.
+7. Qualify hardware/device paths separately; reference/runtime tests do not prove privileged execution.
+8. Preserve Reaper originals until replacement parity, downstream migration and rollback evidence are reviewed.
 
-- **Desktop/mobile/MORA tranche:** copied to DAK under `policy/specs/ui/`; integration fixture and tests under DAK `policy/tests/` and `tests/`; DAK PR #395 is open as a draft.
-- **Reaper duplicate of that tranche:** removal is proposed in Reaper PR #639; the earlier Reaper PR #636 had already been merged, so the cleanup is a separate reviewable change.
-- **Historical OS artifacts listed in this audit:** still require path-by-path consolidation and parity evidence. Their presence in an old Reaper checkout is not authorization to add more OS implementation there.
-- **Reaper language/compiler/toolchain:** remains a pinned dependency and continues to own general-purpose language and compiler implementation.
+## Current PR/repository state
 
-Do not mark the DAK migration complete until every DAK-owned historical artifact has either been moved/consolidated with evidence or explicitly classified as a reusable Reaper language/toolchain implementation.
+- DAK PR #395 is open, draft and unmerged. It contains the migration tranche and implementation wiring.
+- Reaper PR #639 is closed and unmerged. It proposed source deletion and is superseded; none of its deletion changes were applied to Reaper main.
+- Reaper main remains intact as the source for provenance and the canonical language/toolchain project.
+- CI must be evaluated from actual GitHub Actions run conclusions. Queued/pending is not a pass; this document does not assert that new checks have passed.
+
+Do not mark the entire migration complete until the wider source inventory, parity and release gates have been satisfied.
