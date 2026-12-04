@@ -68,7 +68,8 @@
       "trust_requirements": [
         "ui-shell-abi",
         "viewport-info-v1",
-        "ui-command-v1"
+        "ui-command-v1",
+        "sync-state-v1"
       ],
       "bundled_themes": [
         "obsidian_low_lux",
@@ -277,7 +278,8 @@
       "constraints": [
         "session-capability",
         "snapshot-integrity-verified",
-        "lsn-and-vector-clock-consistent"
+        "lsn-and-vector-clock-consistent",
+        "mobile-consumes-aggregates-without-heavy-recomputation"
       ]
     },
     {
