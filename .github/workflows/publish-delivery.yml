@@ -1,18 +1,14 @@
 name: Publish DAK delivery channel
-
 on:
   workflow_run:
-    workflows:
-      - "Dak ecosystem release ISO"
+    workflows: ["Dak ecosystem release ISO"]
     types: [completed]
-
 permissions:
   actions: read
   contents: read
   packages: write
   id-token: write
   attestations: write
-
 jobs:
   publish:
     if: >-
