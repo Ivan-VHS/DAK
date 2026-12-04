@@ -196,10 +196,10 @@ export craft lifecycle_transition_valid(current, next) {
     }
     when current == "sealed" {
         yield next == "replicated" or next == "degraded" or
-            next == "restore_pending" or next == "expired"
+            next == "restore_pending" or next == "expired" or next == "quarantined"
     }
     when current == "replicated" {
-        yield next == "degraded" or next == "restore_pending" or next == "expired"
+        yield next == "degraded" or next == "restore_pending" or next == "expired" or next == "quarantined"
     }
     when current == "degraded" {
         yield next == "verified" or next == "restore_pending" or next == "quarantined"
@@ -220,6 +220,84 @@ export craft operation_for_state(next_state) {
     when next_state == "degraded" { yield "archive.recover" }
     when next_state == "quarantined" { yield "archive.quarantine" }
     yield ""
+}
+
+# Replica tuple:
+# [schema, replica_id, source_archive_id, source_generation, destination_locator,
+#  storage_class, sha256, size_bytes, owner_principal, state].
+export craft replica_descriptor_valid(replica) {
+    when kind(replica) != "list" or size(replica) != 10 {
+        yield false
+    }
+    when replica[0] != "dak.digital-necropolis.replica.v1" or
+        not safe_text(replica[1], 128) or not safe_text(replica[2], 128) {
+        yield false
+    }
+    when kind(replica[3]) != "number" or replica[3] < 1 or replica[3] % 1 != 0 {
+        yield false
+    }
+    when not safe_text(replica[4], 1024) or not storage_class_valid(replica[5]) {
+        yield false
+    }
+    when not safe_text(replica[6], 64) or size(replica[6]) != 64 {
+        yield false
+    }
+    when kind(replica[7]) != "number" or replica[7] < 0 or replica[7] > 4294967296 {
+        yield false
+    }
+    when not safe_text(replica[8], 128) {
+        yield false
+    }
+    yield replica[9] == "requested" or replica[9] == "verified" or
+        replica[9] == "degraded" or replica[9] == "quarantined"
+}
+
+export craft replication_decision(
+    capsule, replica_id, destination_locator, destination_storage_class,
+    grants, principal, confirmed
+) {
+    when not capsule_valid(capsule) or
+        (capsule[10] != "sealed" and capsule[10] != "replicated") {
+        yield ["DENY", "capsule-not-replicable"]
+    }
+    when not safe_text(replica_id, 128) or replica_id == capsule[1] or
+        not safe_text(destination_locator, 1024) or
+        not storage_class_valid(destination_storage_class) {
+        yield ["DENY", "invalid-replica-target"]
+    }
+    when kind(confirmed) != "boolean" or confirmed != true {
+        yield ["DENY", "explicit-replication-confirmation-required"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], "archive.replicate") {
+        yield ["DENY", "capability-required", "archive.replicate"]
+    }
+    make replica := [
+        "dak.digital-necropolis.replica.v1", replica_id,
+        capsule[1], capsule[2], destination_locator,
+        destination_storage_class, capsule[9], capsule[8],
+        principal, "requested"
+    ]
+    when not replica_descriptor_valid(replica) {
+        yield ["DENY", "invalid-replica-descriptor"]
+    }
+    yield ["PLAN_ONLY", "archive.replicate", replica]
+}
+
+export craft quarantine_decision(capsule, reason, grants, principal, confirmed) {
+    when not capsule_valid(capsule) or
+        not lifecycle_transition_valid(capsule[10], "quarantined") {
+        yield ["DENY", "capsule-not-quarantinable"]
+    }
+    when not safe_text(reason, 512) {
+        yield ["DENY", "quarantine-reason-required"]
+    }
+    when kind(confirmed) != "boolean" or confirmed != true {
+        yield ["DENY", "explicit-quarantine-confirmation-required"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], "archive.quarantine") {
+        yield ["DENY", "capability-required", "archive.quarantine"]
+    }
+    yield ["PLAN_ONLY", "archive.quarantine", capsule_set_state(capsule, "quarantined"), reason]
 }
 
 export craft transition_decision(capsule, next_state, grants, principal, confirmed) {
