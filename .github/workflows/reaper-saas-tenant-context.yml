@@ -9,12 +9,16 @@ on:
       - "docs/SAAS_TENANT_SERVICE_BOUNDARY_V1.md"
       - ".github/workflows/reaper-saas-tenant-context.yml"
       - ".ecosystem/component.json"
+      - "assets/identity/mora-icons.svg"
+      - "docs/MORA_ICONOGRAPHY.md"
       - "mora/theme.json"
       - "desktop/styles.css"
       - "desktop/index.html"
       - "dak/ui/theme.rpr"
       - "docs/MORA_FUTURE_DIRTY_SWAG_UPTOWN_BOUNCE_2026.md"
       - ".ecosystem/component.json"
+      - "assets/identity/mora-icons.svg"
+      - "docs/MORA_ICONOGRAPHY.md"
   pull_request:
     paths:
       - "policy/specs/services/tenant_context.rpr"
@@ -22,12 +26,16 @@ on:
       - "docs/SAAS_TENANT_SERVICE_BOUNDARY_V1.md"
       - ".github/workflows/reaper-saas-tenant-context.yml"
       - ".ecosystem/component.json"
+      - "assets/identity/mora-icons.svg"
+      - "docs/MORA_ICONOGRAPHY.md"
       - "mora/theme.json"
       - "desktop/styles.css"
       - "desktop/index.html"
       - "dak/ui/theme.rpr"
       - "docs/MORA_FUTURE_DIRTY_SWAG_UPTOWN_BOUNCE_2026.md"
       - ".ecosystem/component.json"
+      - "assets/identity/mora-icons.svg"
+      - "docs/MORA_ICONOGRAPHY.md"
   workflow_dispatch:
 
 permissions:
