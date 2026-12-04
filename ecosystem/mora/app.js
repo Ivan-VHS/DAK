@@ -392,7 +392,14 @@ function updateShellControlPanel() {
       navigation: resolvedShellControl.navigation,
       windowing: resolvedShellControl.windowing,
       material: resolvedShellControl.material,
-      motion: resolvedShellControl.motion
+      motion: resolvedShellControl.motion,
+      wallpaper: resolvedShellControl.wallpaper,
+      icons: resolvedShellControl.icons,
+      typography: resolvedShellControl.typography,
+      windowChrome: resolvedShellControl.windowChrome,
+      dockPosition: resolvedShellControl.dockPosition,
+      dockSize: resolvedShellControl.dockSize,
+      inputMode: resolvedShellControl.inputMode
     };
     status.textContent = "Сейчас: " + Object.entries(labels).map(([key, value]) =>
       SHELL_FIELD_LABELS[key] + " — " + value
