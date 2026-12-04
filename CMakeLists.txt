@@ -118,12 +118,6 @@ else()
     target_compile_options(duckos_desktop_ipc PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-if(MSVC)
-    target_compile_options(dakos_boot_contract PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dakos_boot_contract PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
 if(DAK_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         foreach(target
