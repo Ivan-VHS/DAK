@@ -61,3 +61,17 @@ test("MORA window and Jora live-region behavior supports keyboard and screen-rea
   assert.match(app, /function restoreWindowFocus/);
   assert.match(app, /if \(event\.key !== "Escape"\) return;/);
 });
+
+
+test("standalone DAK mobile shell has safe-area, accessible targets and reduced-motion support", async () => {
+  const [html, css] = await Promise.all([
+    read("../mobile-dak/index.html"),
+    read("../mobile-dak/styles.css")
+  ]);
+  assert.match(html, /viewport-fit=cover/);
+  assert.match(html, /name="color-scheme"/);
+  assert.match(css, /--mora-mobile-target:44px/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
