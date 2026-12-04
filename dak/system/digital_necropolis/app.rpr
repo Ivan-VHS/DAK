@@ -19,12 +19,13 @@ export craft app_manifest() {
         "policy/specs/ui/digital_necropolis.rpr",
         ["desktop", "tablet", "mobile"],
         "Reaper",
-        "native-shell-view-model"
+        "native-shell-view-model",
+        "schemas/dak.digital-necropolis-view-model.v1.schema.json"
     ]
 }
 
 export craft app_manifest_valid(manifest) {
-    when kind(manifest) != "list" or size(manifest) != 10 {
+    when kind(manifest) != "list" or size(manifest) != 11 {
         yield false
     }
     when manifest[0] != "dak.digital-necropolis.app.v1" or manifest[1] != "1.0.0" {
@@ -33,7 +34,8 @@ export craft app_manifest_valid(manifest) {
     when manifest[2] != "dak.digital-necropolis" or manifest[8] != "Reaper" {
         yield false
     }
-    when manifest[4] == "" or manifest[5] == "" or manifest[6] == "" {
+    when manifest[4] == "" or manifest[5] == "" or manifest[6] == "" or
+        manifest[10] != "schemas/dak.digital-necropolis-view-model.v1.schema.json" {
         yield false
     }
     when kind(manifest[7]) != "list" or size(manifest[7]) != 3 {
