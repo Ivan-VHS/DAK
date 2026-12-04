@@ -65,39 +65,58 @@ export craft operation_capability(operation) {
 
 # Typed operation request carries the complete Reaper plan.
 # Host-side kernel authorization and provider-specific schema validation remain mandatory.
+# Typed request v1:
+# [schema, version, request_id, sequence, operation, archive_id, principal, plan].
+# The native provider persists sequence by principal and rejects replays/gaps.
 export craft typed_request_valid(request) {
-    when kind(request) != "list" or size(request) != 6 {
+    when kind(request) != "list" or size(request) != 8 {
         yield false
     }
     when request[0] != "dak.archive-service.typed-request.v1" or request[1] != 1 {
         yield false
     }
-    when kind(request[2]) != "text" or kind(request[3]) != "text" or
-        kind(request[4]) != "text" or kind(request[5]) != "list" {
+    when kind(request[2]) != "text" or kind(request[3]) != "number" or
+        kind(request[4]) != "text" or kind(request[5]) != "text" or
+        kind(request[6]) != "text" or kind(request[7]) != "list" {
         yield false
     }
-    when not operation_known(request[2]) or size(request[3]) == 0 or
-        size(request[3]) > 128 or size(request[4]) == 0 or size(request[4]) > 128 {
+    when size(request[2]) == 0 or size(request[2]) > 128 or
+        request[3] <= 0 or request[3] % 1 != 0 {
         yield false
     }
-    when size(request[5]) < 3 or request[5][0] != "PLAN_ONLY" or request[5][1] != request[2] {
+    when not operation_known(request[4]) or size(request[5]) == 0 or
+        size(request[5]) > 128 or size(request[6]) == 0 or size(request[6]) > 128 {
+        yield false
+    }
+    when size(request[7]) < 3 or request[7][0] != "PLAN_ONLY" or request[7][1] != request[4] {
         yield false
     }
     yield true
+}
+
+export craft typed_sequence_valid(previous_sequence, next_sequence) {
+    when kind(previous_sequence) != "number" or kind(next_sequence) != "number" {
+        yield false
+    }
+    when previous_sequence < 0 or next_sequence <= 0 or
+        previous_sequence % 1 != 0 or next_sequence % 1 != 0 {
+        yield false
+    }
+    yield next_sequence == previous_sequence + 1
 }
 
 export craft typed_request_admission(request, grants) {
     when not typed_request_valid(request) {
         yield ["DENY", "invalid-typed-provider-request"]
     }
-    make required := operation_capability(request[2])
+    make required := operation_capability(request[4])
     when required == "" {
         yield ["DENY", "unsupported-provider-operation"]
     }
-    when not capabilities["authorize"](grants, request[4], "archive:" ++ request[3], required) {
+    when not capabilities["authorize"](grants, request[6], "archive:" ++ request[5], required) {
         yield ["DENY", "capability-required", required]
     }
-    yield ["HOST_RECHECK_REQUIRED", request[2], request[3], request[4], request[5]]
+    yield ["HOST_RECHECK_REQUIRED", request[4], request[5], request[6], request[7], request[2], request[3]]
 }
 
 # Request: [version, sequence, request_id, principal, operation,
