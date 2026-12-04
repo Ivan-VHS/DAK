@@ -125,6 +125,7 @@ assert(not workers["worker_request_valid"]([
     "catalog-index", ["root"], 7, 100, "user-1"
 ], ["root"], 1000), "root worker profile is rejected")
 make worker_grants := [["user-1", "archive:workers", "archive.worker.manage"]]
+assert(workers["worker_create_plan"](worker_request, ["archive.read", "archive.index"], 1000, worker_grants, "user-1", false)[0] == "DENY", "worker creation without consent is denied")
 make worker_plan := workers["worker_create_plan"](worker_request, ["archive.read", "archive.index"], 1000, worker_grants, "user-1", true)
 assert(worker_plan[0] == "PLAN_ONLY", "worker creation requires and emits a bounded plan")
 make activation_plan := workers["worker_activate_decision"](worker_plan[2], worker_grants, "user-1", true)
@@ -153,22 +154,24 @@ assert(ui["route_decision"]("recovery", "restore", archive_id, [], "user-1", tru
 
 assert(app["app_manifest_valid"](app["app_manifest"]()), "application manifest validates")
 assert(app["open_screen"]("capsules", 390, 844, true, 1000, [1, 1, 1, 0, 0, 1])[0] == "dak.digital-necropolis.view.v1", "mobile app entrypoint produces capsule list view model")
-make typed_stage := app["prepare_stage"]([], capsule, grants, "user-1", true, 1, "stage-0001")
+assert(app["prepare_stage"]([], capsule, grants, "user-1", false, 4, "stage-no-consent")[0] == "DENY", "typed stage requires explicit user confirmation")
+make typed_stage := app["prepare_stage"]([], capsule, grants, "user-1", true, 4, "stage-0001")
 assert(typed_stage[0] == "DISPATCH_TO_DAK_HOST", "stage sends full versioned typed plan to DAK host")
 assert(service["typed_request_valid"](typed_stage[1]), "typed stage request matches host contract")
 assert(service["typed_request_admission"](typed_stage[1], grants)[0] == "HOST_RECHECK_REQUIRED", "typed provider admission still requires native capability recheck")
 assert(service["typed_sequence_valid"](0, 1), "first typed request sequence is accepted")
 assert(not service["typed_sequence_valid"](0, 2), "sequence gaps are rejected before durable admission")
-make typed_verify := app["prepare_verify"](capsule, verification, grants, "user-1", 2, "verify-0001")
+make typed_verify := app["prepare_verify"](capsule, verification, grants, "user-1", 5, "verify-0001")
 assert(typed_verify[0] == "DISPATCH_TO_DAK_HOST", "verification sends provider digest and result contract")
-make typed_seal := app["prepare_transition"](verified[2], "sealed", grants, "user-1", true, 3, "seal-0001")
+make typed_seal := app["prepare_transition"](verified[2], "sealed", grants, "user-1", false, 6, "seal-no-consent")[0] == "DENY", "typed seal requires explicit user confirmation")
+make typed_seal := app["prepare_transition"](verified[2], "sealed", grants, "user-1", true, 6, "seal-0001")
 assert(typed_seal[0] == "DISPATCH_TO_DAK_HOST", "seal uses a typed lifecycle plan")
-make typed_restore := app["prepare_restore"](seal_plan[2], "dn_capsule002", "objects/dn_capsule002", 2, grants, "user-1", true, 4, "restore-0001")
+make typed_restore := app["prepare_restore"](seal_plan[2], "dn_capsule002", "objects/dn_capsule002", 2, grants, "user-1", true, 7, "restore-0001")
 assert(typed_restore[0] == "DISPATCH_TO_DAK_HOST", "restore forwards destination and new generation")
-make typed_delete := app["prepare_delete"](expired_capsule, 25000, grants, "user-1", true, 5, "delete-0001")
+make typed_delete := app["prepare_delete"](expired_capsule, 25000, grants, "user-1", true, 8, "delete-0001")
 assert(typed_delete[0] == "DISPATCH_TO_DAK_HOST", "delete forwards a typed retention-approved request")
 assert(not service["typed_request_valid"](["untrusted", 1, "archive.stage", archive_id, "user-1", typed_stage[1][5]]), "unversioned host request is rejected")
-assert(app["route_action"]("ingest", "stage", archive_id, grants, "user-1", true, 1, "request-0003", 1, 4096)[0] == "DISPATCH_TO_DAK_HOST", "app entrypoint routes approved UI action to trusted host boundary")
+assert(app["route_action"]("ingest", "stage", archive_id, grants, "user-1", true, 9, "request-0003", 1, 4096)[0] == "DISPATCH_TO_DAK_HOST", "app entrypoint routes approved UI action to trusted host boundary")
 assert(app["route_action"]("ingest", "cancel", archive_id, grants, "user-1", false, 2, "request-0004", 1, 0)[0] == "LOCAL_UI_ACTION", "cancel remains local to the presentation surface")
 
 emit "DAK_DIGITAL_NECROPOLIS_REAPER:PASS"
