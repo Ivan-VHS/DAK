@@ -279,6 +279,55 @@ export craft replication_decision(
     yield ["PLAN_ONLY", "archive.replicate", replica]
 }
 
+# Provider completion tuple:
+# [provider_id, replica_id, payload_sha256, digest_match, bytes_checked,
+#  capability_ticket_valid].
+export craft replica_verification_valid(capsule, replica, result) {
+    when not capsule_valid(capsule) or not replica_descriptor_valid(replica) or
+        kind(result) != "list" or size(result) != 6 {
+        yield false
+    }
+    when replica[2] != capsule[1] or replica[3] != capsule[2] or
+        replica[9] != "requested" {
+        yield false
+    }
+    when result[0] != "dak.archive-service" or result[1] != replica[1] or
+        result[2] != capsule[9] {
+        yield false
+    }
+    when kind(result[3]) != "boolean" or result[3] != true or
+        kind(result[4]) != "number" or result[4] != capsule[8] {
+        yield false
+    }
+    yield result[5] == true
+}
+
+export craft replication_commit_decision(capsule, replica, result, grants, principal, confirmed) {
+    when not replica_verification_valid(capsule, replica, result) {
+        yield ["DENY", "replica-provider-verification-failed"]
+    }
+    when kind(confirmed) != "boolean" or confirmed != true {
+        yield ["DENY", "explicit-replica-commit-confirmation-required"]
+    }
+    when replica[8] != principal {
+        yield ["DENY", "replica-owner-mismatch"]
+    }
+    when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], "archive.replicate") {
+        yield ["DENY", "capability-required", "archive.replicate"]
+    }
+    make verified_replica := [
+        replica[0], replica[1], replica[2], replica[3], replica[4],
+        replica[5], replica[6], replica[7], replica[8], "verified"
+    ]
+    make replicated_capsule := [
+        capsule[0], capsule[1], capsule[2], capsule[3], capsule[4],
+        capsule[5], capsule[6], capsule[7], capsule[8], capsule[9],
+        "replicated", capsule[11], capsule[12], capsule[13],
+        capsule[14], capsule[15]
+    ]
+    yield ["PLAN_ONLY", "archive.replicate.commit", replicated_capsule, verified_replica]
+}
+
 export craft quarantine_decision(capsule, reason, grants, principal, confirmed) {
     when not capsule_valid(capsule) or
         not lifecycle_transition_valid(capsule[10], "quarantined") {
