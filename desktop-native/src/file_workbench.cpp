@@ -1,6 +1,11 @@
 #include "file_workbench.hpp"
 
 #include <QCryptographicHash>
+#include <QAbstractItemView>
+#include <QFormLayout>
+#include <algorithm>
+#include <functional>
+#include <memory>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
