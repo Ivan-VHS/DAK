@@ -47,8 +47,15 @@ The resolver treats the shell as independently configurable layers:
 6. **Windowing** — automatic, single, tiled, floating.
 7. **Material** — automatic, glass, matte, solid.
 8. **Motion** — system, full, reduced.
+9. **Wallpaper** — auto, XP Blue, Graphite, Field, Minimal.
+10. **Icons** — auto, classic, outline, solid, minimal.
+11. **Typography** — auto, compact, standard, large.
+12. **Window chrome** — auto, classic XP, minimal, compact.
+13. **Dock position** — auto, bottom, left, right, top.
+14. **Dock size** — auto, compact, standard, large.
+15. **Input mode** — auto, touch, pointer, hybrid.
 
-Changing one layer does not mutate unrelated preference domains. Configuration is versioned, allowlisted and stored under `dakos.mora.shell-control.v1`, separate from the existing MORA workspace preference record.
+Changing one layer does not mutate unrelated preference domains. Every layer participates in the same Auto/Hybrid/Manual resolver and the same import/export profile. Configuration is versioned, allowlisted and stored under `dakos.mora.shell-control.v1`, separate from the existing MORA workspace preference record.
 
 ## 4. Three control modes
 
@@ -86,6 +93,13 @@ Other automatic defaults:
 | Material | Solid when transparency reduction/power saving is requested; matte on narrow touch-first layouts; otherwise glass |
 | Theme | Operating-system light/dark preference |
 | Motion | System preference, with reduced motion always taking precedence |
+| Wallpaper | Follows the MORA profile: XP Blue / Graphite / Field / Minimal |
+| Icons | Filled glyphs for touch-first contexts; classic grammar for pointer use |
+| Typography | Standard by default; user can pin compact or large |
+| Window chrome | XP-style chrome for Classic; compact for Tactical; minimal for Explorer/Sovereign |
+| Dock position | Bottom by default; left rail for medium-width pointer contexts |
+| Dock size | Large on touch-first contexts; standard for pointer contexts |
+| Input mode | Touch, pointer or hybrid based on available input signals |
 
 The resolver receives normalized signals and has conservative fallbacks when browser APIs are unavailable.
 
@@ -133,4 +147,4 @@ Those require a native MORA host adapter plus DAK session, compositor, input, di
 
 The pure resolver tests are in `tests/mora-shell-control.test.mjs`. They cover schema normalization, breakpoint boundaries, light/dark system preference, touch-first behavior, manual/hybrid lock semantics, accessibility precedence, persistence failure and presentation attribute application.
 
-The browser shell pre-cache manifest includes `shell-control.js`; its cache namespace is bumped so offline installs receive the new resolver.
+The browser shell pre-cache manifest includes `shell-control.js`; its cache namespace is bumped so offline installs receive the new resolver. The root Node test suite also asserts that the JSON Schema, resolver field registry and hybrid lock allowlist remain identical.
