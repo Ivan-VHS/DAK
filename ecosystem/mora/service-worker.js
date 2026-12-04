@@ -1,10 +1,11 @@
-const CACHE = "mora-shell-v11-continuity-dashboard";
+const CACHE = "mora-shell-v12-seamvault";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./news-feed.css",
   "./app.js",
+  "./seamvault.js",
   "./i18n.js",
   "./i18n.v1.json",
   "./commons-catalog.js",

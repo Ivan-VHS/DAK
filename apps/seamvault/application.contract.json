@@ -1,0 +1,64 @@
+{
+  "schema": "dak.application.contract.v1",
+  "id": "seamvault",
+  "name": "Seamvault",
+  "version": "1.0.0",
+  "release_code": "SV-100-OMEGA",
+  "owner": "DAK",
+  "source_language": "Reaper",
+  "source_profile": "reaper.syntax/implemented-v1",
+  "entry": "app/seamvault.rpr",
+  "source_files": [
+    "core/pact_core.rpr",
+    "core/vault_ledger.rpr",
+    "shell/desktop_shell.rpr",
+    "shell/mobile_shell.rpr",
+    "app/seamvault.rpr",
+    "tests/conformance.rpr",
+    "build.py",
+    "release.py"
+  ],
+  "capsule": {
+    "extension": ".svl",
+    "schema": "seamvault.capsule.v1",
+    "integrity": "SHA-256",
+    "authentication": "not-provided",
+    "maximum_bytes": 16777216
+  },
+  "runtime": {
+    "domain_policy": "Reaper source contract",
+    "browser_prototype": "Mora local-first panel",
+    "native_ui": "not-yet-implemented",
+    "native_c17_backend": "not-claimed",
+    "reference_vm_parity": "must-be-verified-in-ci"
+  },
+  "effects": {
+    "ambient_filesystem": false,
+    "ambient_network": false,
+    "ambient_process": false,
+    "automatic_sync": false,
+    "background_jobs": false,
+    "local_browser_storage": true,
+    "user_selected_capsule_import_export": true
+  },
+  "invariants": [
+    "Only a sealed pact may be adjudicated for fulfillment.",
+    "Fulfillment requires a non-empty evidence note.",
+    "Deadline is void when current_tick exceeds deadline_tick.",
+    "A dependency may reference only an earlier sealed pact; this rule guarantees a DAG.",
+    "A pact may enter the result ledger at most once.",
+    "The same seed and ordered event sequence produce the same ledger report.",
+    "Capsule SHA-256 confirms byte integrity only and does not authenticate its author."
+  ],
+  "maturity": "partial",
+  "acceptance": {
+    "reaper_conformance_marker": "SEAMVAULT_V1:PASS",
+    "reaper_test_engines": [
+      "tree-walk",
+      "vm"
+    ],
+    "browser_tests": "node --test ecosystem/mora/tests/seamvault.test.mjs",
+    "catalog_tests": "python -m unittest discover -s tests -p 'test_app_catalog.py' -v",
+    "seamvault_contract_tests": "python -m unittest discover -s tests -p 'test_seamvault_contract.py' -v"
+  }
+}

@@ -154,3 +154,22 @@ AETHER-PULSE is specified separately in [AETHER-PULSE v1](AETHER_PULSE_ARCHITECT
 - The only candidate automatic adjustment is lowering priority for an AETHER-PULSE-owned worker after the user enables it. Changes to global policy or another process are prohibited.
 
 The product label `1.0.0-FINAL` is reserved as a requested release target. This architecture change does not ship a desktop/mobile executable, privileged provider, sensor collector or signed release.
+
+
+## dak.seamvault.v1 — local commitment ledger, specified provider boundary
+
+Seamvault is an application-owned contract and journal, not a general system task scheduler. The browser prototype uses a namespaced local profile record and user-selected `.svl` capsule files. Reaper modules specify the domain invariants and pure ledger transitions. The DAK service ID is registered in the base package design catalogue, but there is no native service provider or kernel capability implementation in this change.
+
+### Contract boundary
+
+- Pact state is `draft → sealed → fulfilled`, or `void` after `current_tick > deadline_tick`. Sealing makes pact conditions immutable for the domain API.
+- Adjudication rejects unsealed or expired pacts. Fulfillment requires a bounded, non-empty evidence note and yields a typed `PactResult`.
+- The ledger accepts at most one result per pact, validates result-to-pact identity/weight, and records an ordered event history.
+- A causal dependency may reference only an earlier sealed pact. This insertion rule produces an acyclic graph without trusting an unbounded external graph traversal.
+- Ledger seed, tick and ordered entries determine the same report for the same event sequence. No wall-clock scheduling is implied by logical ticks.
+- Capsule import/export is manual. The digest is SHA-256 over a canonical payload and protects integrity only; there is no publisher signature, trusted-key or author authentication contract.
+- The current Mora prototype is local to one browser profile. It does not implement RMSP/peer sync, cloud sync, notifications, background jobs, process launch, filesystem-wide access or kernel scheduling.
+
+### API and integration status
+
+The design registration `dak.seamvault.v1` is a proposed application service boundary. The current implementation surface is a Reaper policy package plus a browser user-space panel. A future native provider must use the DAK storage transaction contract: append and flush the WAL entry before publishing a new state/index or emitting any sync delta. It must also version durable recovery semantics, VFS capability checks, event retention, conflict policy and authenticated capsule provenance before it can be marked implemented. Until those gates pass, native service status remains **specified**, not implemented.

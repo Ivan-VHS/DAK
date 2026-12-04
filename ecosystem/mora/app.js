@@ -2,6 +2,7 @@ import { initializeContinuityPanel, continuityPanelMarkup } from "./continuity-p
 import { initializeMoraCategories } from "./category-shell.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
+import { advanceTick, createLedger, exportCapsule, fulfillLedgerPact, forgePact, importCapsule, ledgerScore, nextPactId, pactState, registerPact, sealLedgerPact, validateLedger } from "./seamvault.js";
 
 import {
   RECOVERY_KEY,
@@ -28,6 +29,7 @@ const appDefinitions = {
   sestem: { name: "Sestem", subtitle: "Статус системы", color: DUCK_ACCENT, glyph: "♟" },
   setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DUCK_ACCENT, glyph: "✳" },
   orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DUCK_ACCENT, glyph: "▦" },
+  seamvault: { name: "Seamvault", subtitle: "Запечатанные обязательства", color: DAK_ACCENT, glyph: "⟐" },
   abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DUCK_ACCENT, glyph: "▤" },
   olaab: { name: "Olaab", subtitle: "Медиатека", color: DUCK_ACCENT, glyph: "◈" },
   "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DUCK_ACCENT, glyph: "♫" },
@@ -74,7 +76,7 @@ const BLADE_CHANNELS = Object.freeze({
   favorites: { label: "Избранное", appIds: null },
   creation: {
     label: "Создание",
-    appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "poi", "poi-2", "love-il"]
+    appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "seamvault", "poi", "poi-2", "love-il"]
   },
   games: { label: "Игры", appIds: ["illidia", "gamecharager", "mora-boost"] },
   media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos"] },
@@ -450,6 +452,8 @@ function extensionPanelMarkup(appId) {
     }
     case "orriganize":
       return localCollectionPanel("orriganize","ORRIGANIZE · ПОРЯДОК ДЕЛ","Проекты и задачи","Собирайте рабочие пункты и идеи в локальном списке. Gloverty остаётся отдельным центром автоматизаций; системное расписание и синхронизация не подключены.","Новая задача или проект","Добавить пункт");
+    case "seamvault":
+      return seamvaultPanelMarkup();
     case "abriganza":
       return '<p class="window-kicker">ABRIGANZA · АРХИВНЫЙ ИНСПЕКТОР</p><h2 class="window-heading">Проверка архивного файла</h2>' +
         '<p class="window-copy">Прочитать имя, формат и размер выбранного архива. Содержимое не извлекается, не изменяется и не отправляется в сеть.</p>' +
@@ -505,6 +509,330 @@ function extensionPanelMarkup(appId) {
     default:
       return renderBaseAppPanel(appId) || extensionPanelMarkup(appId);
   }
+}
+
+
+
+function seamvaultPanelMarkup() {
+  const copy = isChinese() ? {
+    kicker: "SEAMVAULT · SEALED COMMITMENTS",
+    title: "带有证据的承诺",
+    intro: "承诺以不可变契约保存。每个契约在履行前都要经过校验；完成必须附带证据。",
+    create: "创建契约草稿",
+    titleLabel: "承诺内容",
+    weight: "权重",
+    deadline: "截止节拍",
+    dependencies: "依赖的已封存契约",
+    add: "创建草稿",
+    tick: "推进一个节拍",
+    export: "导出 .svl",
+    import: "导入 .svl",
+    graph: "因果图与契约状态",
+    tickLabel: "当前节拍",
+    score: "已履行权重",
+    count: "契约数量",
+    status: "数据只保存在此设备的浏览器配置中。",
+    integrity: "SHA-256 只验证文件完整性，不证明作者身份。设备同步、后台提醒和系统服务尚未连接。"
+  } : {
+    kicker: "SEAMVAULT · SEALED COMMITMENTS",
+    title: "Обязательства с доказательствами",
+    intro: "Решения хранятся как запечатанные контракты. Перед исполнением каждый пакт проходит проверку; завершение требует доказательства.",
+    create: "Новый пакт",
+    titleLabel: "Формулировка обязательства",
+    weight: "Вес",
+    deadline: "Дедлайн (такт)",
+    dependencies: "Зависит от запечатанных пактов",
+    add: "Создать черновик",
+    tick: "Следующий такт",
+    export: "Экспорт .svl",
+    import: "Импорт .svl",
+    graph: "Граф причинности и состояние пактов",
+    tickLabel: "Текущий такт",
+    score: "Вес исполненных",
+    count: "Всего пактов",
+    status: "Журнал хранится только в локальном профиле этого устройства.",
+    integrity: "SHA-256 проверяет целостность файла, но не подтверждает автора. Синхронизация устройств, фоновые напоминания и системный сервис не подключены."
+  };
+  return '<div class="seamvault-panel">' +
+    '<p class="window-kicker">' + copy.kicker + '</p><h2 class="window-heading">' + copy.title + '</h2>' +
+    '<p class="window-copy">' + copy.intro + '</p>' +
+    '<div class="seamvault-summary">' +
+      '<div class="seamvault-stat"><span>' + copy.tickLabel + '</span><strong data-seamvault-tick>0</strong></div>' +
+      '<div class="seamvault-stat"><span>' + copy.score + '</span><strong data-seamvault-score>0</strong></div>' +
+      '<div class="seamvault-stat"><span>' + copy.count + '</span><strong data-seamvault-count>0</strong></div>' +
+    '</div>' +
+    '<div class="seamvault-layout">' +
+      '<section class="seamvault-create"><h3>' + copy.create + '</h3>' +
+        '<form data-seamvault-create>' +
+          '<label>' + copy.titleLabel + '<input name="title" maxlength="120" required autocomplete="off"></label>' +
+          '<div class="seamvault-fields">' +
+            '<label>' + copy.weight + '<input name="weight" type="number" min="1" max="100" step="1" value="50" required></label>' +
+            '<label>' + copy.deadline + '<input name="deadlineTick" type="number" min="1" step="1" value="5" required></label>' +
+          '</div>' +
+          '<label>' + copy.dependencies + '<select name="dependencies" data-seamvault-dependencies multiple size="3"></select></label>' +
+          '<button class="action-button" type="submit">' + copy.add + '</button>' +
+        '</form>' +
+      '</section>' +
+      '<section class="seamvault-graph"><h3>' + copy.graph + '</h3><ol data-seamvault-pacts class="seamvault-pacts" aria-live="polite"></ol></section>' +
+    '</div>' +
+    '<div class="seamvault-toolbar">' +
+      '<button class="action-button" type="button" data-seamvault-tick>' + copy.tick + '</button>' +
+      '<button class="subtle-button" type="button" data-seamvault-export>' + copy.export + '</button>' +
+      '<label class="file-picker">' + copy.import + '<input type="file" accept=".svl,application/json" data-seamvault-import></label>' +
+    '</div>' +
+    '<p class="seamvault-status" data-seamvault-status role="status" aria-live="polite">' + copy.status + '</p>' +
+    '<p class="window-copy seamvault-integrity">' + copy.integrity + '</p>' +
+  '</div>';
+}
+
+function initializeSeamvaultPanel(owner) {
+  const form = owner.querySelector("[data-seamvault-create]");
+  const pactsList = owner.querySelector("[data-seamvault-pacts]");
+  const dependencies = owner.querySelector("[data-seamvault-dependencies]");
+  const status = owner.querySelector("[data-seamvault-status]");
+  const tickButton = owner.querySelector("[data-seamvault-tick]");
+  const exportButton = owner.querySelector("[data-seamvault-export]");
+  const importInput = owner.querySelector("[data-seamvault-import]");
+  if (!form || !pactsList || !dependencies || !status || !tickButton || !exportButton || !importInput) return;
+
+  const storageKey = "dak.mora.seamvault.v1";
+  let ledger = createLedger();
+  let storageBlocked = false;
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const checked = validateLedger(parsed);
+      if (!checked.ok) throw new Error(checked.error.message);
+      ledger = parsed;
+    } else {
+      localStorage.setItem(storageKey, JSON.stringify(ledger));
+    }
+  } catch (error) {
+    storageBlocked = true;
+    status.textContent = "Локальный журнал недоступен или повреждён: " + (error.message || "ошибка хранилища") + ". Исправьте хранилище или импортируйте проверенную капсулу.";
+  }
+
+  function saveLedger() {
+    try {
+      const checked = validateLedger(ledger);
+      if (!checked.ok) throw new Error(checked.error.message);
+      const serialized = JSON.stringify(ledger);
+      if (new TextEncoder().encode(serialized).byteLength > 4 * 1024 * 1024) {
+        throw new Error("Локальный журнал превысил предел 4 MiB.");
+      }
+      localStorage.setItem(storageKey, serialized);
+      storageBlocked = false;
+      status.textContent = "Изменения сохранены в локальном хранилище DAK.";
+      return true;
+    } catch (error) {
+      storageBlocked = true;
+      status.textContent = "Не удалось сохранить журнал: " + (error.message || "ошибка хранилища");
+      return false;
+    }
+  }
+
+  function makeText(tag, className, value) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = value;
+    return element;
+  }
+
+  function render() {
+    const score = ledgerScore(ledger);
+    owner.querySelector("[data-seamvault-tick]").textContent = String(ledger[2]);
+    owner.querySelector("[data-seamvault-score]").textContent = score.ok ? String(score.value) : "—";
+    owner.querySelector("[data-seamvault-count]").textContent = String(ledger[3].length);
+    dependencies.replaceChildren();
+    ledger[3].filter((pact) => pact[5]).forEach((pact) => {
+      const option = document.createElement("option");
+      option.value = pact[1];
+      option.textContent = pact[1] + " · " + pact[2];
+      dependencies.append(option);
+    });
+
+    pactsList.replaceChildren();
+    if (ledger[3].length === 0) {
+      pactsList.append(makeText("li", "seamvault-empty", "Пока нет пактов. Создайте черновик, затем отдельно запечатайте его."));
+    }
+    ledger[3].forEach((pact) => {
+      const state = pactState(ledger, pact);
+      const item = document.createElement("li");
+      item.className = "seamvault-node";
+      const heading = document.createElement("div");
+      heading.className = "seamvault-node-heading";
+      heading.append(makeText("strong", "", pact[2]), makeText("span", "seamvault-state seamvault-state-" + state, state.toUpperCase()));
+      item.append(heading);
+      item.append(makeText("p", "seamvault-node-meta",
+        pact[1] + " · вес " + pact[3] + " · дедлайн " + pact[4] + " · такт " + ledger[2]));
+      if (pact[7].length) {
+        item.append(makeText("p", "seamvault-node-dependencies", "Зависит от: " + pact[7].join(", ")));
+      }
+      if (state === "draft") {
+        const seal = document.createElement("button");
+        seal.type = "button";
+        seal.className = "action-button";
+        seal.dataset.seamvaultSeal = pact[1];
+        seal.textContent = "Запечатать условия";
+        item.append(seal);
+      } else if (state === "sealed") {
+        const evidenceForm = document.createElement("form");
+        evidenceForm.className = "seamvault-evidence-form";
+        evidenceForm.dataset.seamvaultEvidenceForm = pact[1];
+        const evidence = document.createElement("input");
+        evidence.name = "evidence";
+        evidence.maxLength = 4096;
+        evidence.required = true;
+        evidence.autocomplete = "off";
+        evidence.placeholder = "Доказательство исполнения";
+        const fulfill = document.createElement("button");
+        fulfill.type = "submit";
+        fulfill.className = "subtle-button";
+        fulfill.textContent = "Подтвердить исполнение";
+        evidenceForm.append(evidence, fulfill);
+        item.append(evidenceForm);
+      } else if (state === "fulfilled") {
+        const result = ledger[4].find((entry) => entry[1] === pact[1]);
+        item.append(makeText("p", "seamvault-evidence", "Доказательство: " + result[4]));
+      } else {
+        item.append(makeText("p", "seamvault-expired", "Дедлайн прошёл. Пакт недействителен."));
+      }
+      pactsList.append(item);
+    });
+
+    form.querySelectorAll("input,select,button").forEach((control) => {
+      control.disabled = storageBlocked;
+    });
+    tickButton.disabled = storageBlocked;
+    exportButton.disabled = !validateLedger(ledger).ok;
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (storageBlocked) return;
+    const data = new FormData(form);
+    const title = String(data.get("title") || "").trim();
+    const weight = Number(data.get("weight"));
+    const deadlineTick = Number(data.get("deadlineTick"));
+    const selectedDependencies = Array.from(dependencies.selectedOptions, (option) => option.value);
+    const drafted = forgePact({
+      id: nextPactId(ledger),
+      title,
+      weight,
+      deadlineTick,
+      originSeed: ledger[1],
+      dependencies: selectedDependencies
+    });
+    if (!drafted.ok) {
+      status.textContent = drafted.error.message;
+      return;
+    }
+    const registered = registerPact(ledger, drafted.value);
+    if (!registered.ok) {
+      status.textContent = registered.error.message;
+      return;
+    }
+    const previous = ledger;
+    ledger = registered.value;
+    if (!saveLedger()) {
+      ledger = previous;
+      render();
+      return;
+    }
+    form.reset();
+    form.elements.weight.value = "50";
+    form.elements.deadlineTick.value = String(Math.max(5, ledger[2] + 1));
+    render();
+  });
+
+  pactsList.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-seamvault-seal]");
+    if (!button || storageBlocked) return;
+    const sealed = sealLedgerPact(ledger, button.dataset.seamvaultSeal);
+    if (!sealed.ok) {
+      status.textContent = sealed.error.message;
+      return;
+    }
+    const previous = ledger;
+    ledger = sealed.value;
+    if (!saveLedger()) ledger = previous;
+    render();
+  });
+
+  pactsList.addEventListener("submit", (event) => {
+    const evidenceForm = event.target.closest("[data-seamvault-evidence-form]");
+    if (!evidenceForm || storageBlocked) return;
+    event.preventDefault();
+    const evidence = String(new FormData(evidenceForm).get("evidence") || "").trim();
+    const fulfilled = fulfillLedgerPact(ledger, evidenceForm.dataset.seamvaultEvidenceForm, evidence);
+    if (!fulfilled.ok) {
+      status.textContent = fulfilled.error.message;
+      return;
+    }
+    const previous = ledger;
+    ledger = fulfilled.value;
+    if (!saveLedger()) ledger = previous;
+    render();
+  });
+
+  tickButton.addEventListener("click", () => {
+    if (storageBlocked) return;
+    const advanced = advanceTick(ledger);
+    if (!advanced.ok) {
+      status.textContent = advanced.error.message;
+      return;
+    }
+    const previous = ledger;
+    ledger = advanced.value;
+    if (!saveLedger()) ledger = previous;
+    render();
+  });
+
+  exportButton.addEventListener("click", async () => {
+    const capsule = await exportCapsule(ledger);
+    if (!capsule.ok) {
+      status.textContent = capsule.error.message;
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([capsule.value], { type: "application/json" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "seamvault-" + ledger[1] + ".svl";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    status.textContent = "Капсула .svl сформирована. SHA-256 проверяет целостность, но не авторство.";
+  });
+
+  importInput.addEventListener("change", async () => {
+    const file = importInput.files && importInput.files[0];
+    if (!file) return;
+    if (file.size > 16 * 1024 * 1024) {
+      status.textContent = "Капсула превышает предел 16 MiB.";
+      importInput.value = "";
+      return;
+    }
+    const imported = await importCapsule(await file.text());
+    if (!imported.ok) {
+      status.textContent = imported.error.message;
+      importInput.value = "";
+      return;
+    }
+    if (!window.confirm("Заменить текущий локальный журнал данными проверенной капсулы?")) {
+      importInput.value = "";
+      return;
+    }
+    const previous = ledger;
+    ledger = imported.value;
+    if (!saveLedger()) ledger = previous;
+    else status.textContent = "Капсула проверена и импортирована. Подлинность автора не подтверждается.";
+    render();
+    importInput.value = "";
+  });
+
+  render();
 }
 
 function commonsPanelMarkup() {
@@ -1101,6 +1429,7 @@ function openApp(appId) {
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
   if (appId === "continuity") initializeContinuityPanel(appWindow);
+  if (appId === "seamvault") initializeSeamvaultPanel(appWindow);
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);

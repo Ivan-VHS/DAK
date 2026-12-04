@@ -5,7 +5,7 @@
 **Maturity:** `specified`  
 **Distribution intent:** seven default applications in the Dak product design
 
-This document defines the intended roles, first-scope capabilities and cross-application workflows for 20 Dak first-party application concepts. The original seven remain the core suite; 13 additions expand the product catalog and Mora desktop. The names of the additions were provided without functional descriptions, so their initial roles are explicit working interpretations. This is a product specification, not evidence that the applications, services, cloud backends or operating-system integrations have been implemented or shipped.
+This document defines the intended roles, first-scope capabilities and cross-application workflows for 23 DAK first-party application concepts. The original seven remain the core suite; 16 additions expand the product catalog and Mora desktop. The names of the additions were provided without functional descriptions, so their initial roles are explicit working interpretations. This is a product specification, not evidence that the applications, services, cloud backends or operating-system integrations have been implemented or shipped.
 
 The machine-readable inventory is maintained in [`preinstalled-applications.v1.json`](../catalogs/preinstalled-applications.v1.json). The separate DAK package-design catalog is [`dak-base-applications.v1.yaml`](../catalogs/dak-base-applications.v1.yaml). Shared terminology and maturity rules come from the [Ivan-VHS Unified Documentation and Semantics Standard](UNIFIED_DOCUMENTATION_STANDARD.md).
 
@@ -35,6 +35,7 @@ The machine-readable inventory is maintained in [`preinstalled-applications.v1.j
 | **GameCharager** | Game library | Track local game profiles and inspect selected executables |
 | **EXEdotEXE** | Executable inspection | Inspect PE/ELF metadata and calculate a local SHA-256 digest |
 | **Beelzebub AV** | Endpoint file scanning | Inspect selected directories with a Java user-space scanner, local hash indicators and explicit quarantine |
+| **Seamvault** | Commitment governance | Seal personal commitments as contracts with invariants, evidence-backed results and a deterministic causal ledger |
 
 The names are product working names. **Cockos** is flagged for a naming and trademark review before public distribution. No trademark clearance is asserted for Cockos or the other names by this specification.
 
@@ -348,3 +349,12 @@ The generator writes a versioned source-first package with a Reaper .rpr entry p
 The current Jora catalogue is a local per-user registry. Supported channels are experimental and verified_preview; verified_preview requires a successful Reaper static check. There is no public server, stable-release pipeline, native installer, system package manager, kernel execution or boot-image integration. A Reaper reference-runtime static check is not native compilation or a full application runtime.
 
 The canonical registry currently contains 25 base components. The larger 666-variation catalogue is not yet imported as 666 independently implemented variation records; it remains future catalogue expansion. See [Jora integration](JORA_INTEGRATION.md).
+
+
+## Seamvault — sealed personal commitments
+
+Seamvault stores decisions, promises and obligations as sealed pact contracts rather than unchecked task-list entries. A pact moves through `draft → sealed → fulfilled` or becomes `void` after its deadline. Fulfillment is admitted only after pact validation and requires a non-empty evidence note; every accepted result becomes a `PactResult` in the ordered ledger.
+
+The domain source is the DAK-owned Reaper package in [`apps/seamvault/`](../apps/seamvault/README.md). Reaper supplies the portable domain and presentation contracts; the DAK repository owns the application and its system integration. The Mora browser panel is a local-first prototype with a responsive desktop/mobile presentation policy, explicit manual tick advancement, dependency selection and a causal DAG. A dependency can only point to an earlier sealed pact, so cycles are rejected by construction.
+
+The `.svl` capsule is a user-selected export/import file. SHA-256 detects changes relative to the embedded digest; it does **not** authenticate the author or establish publisher trust. Cloud/peer synchronization, automatic reminders, background workers, native C17 execution and a native storage provider are not implemented by this integration. The package maturity therefore remains `partial`.

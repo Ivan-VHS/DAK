@@ -20,9 +20,9 @@ const css = await readFile(new URL("../mora/styles.css", import.meta.url), "utf8
 const serviceWorker = await readFile(new URL("../mora/service-worker.js", import.meta.url), "utf8");
 const registry = JSON.parse(await readFile(new URL("../mora/apps.json", import.meta.url), "utf8"));
 
-test("Mora Commons keeps its original products and adds thirteen distinct core apps", () => {
-  assert.equal(MORA_COMMONS_APPS.length, 28);
-  assert.equal(new Set(MORA_COMMONS_APPS.map((app) => app.id)).size, 28);
+test("Mora Commons keeps its 13 runnable base apps and adds sixteen specialist specifications", () => {
+  assert.equal(MORA_COMMONS_APPS.length, 29);
+  assert.equal(new Set(MORA_COMMONS_APPS.map((app) => app.id)).size, 29);
   assert.deepEqual(
     MORA_COMMONS_APPS.slice(0, 13).map((app) => app.name),
     ["Deskline", "Nuvault", "Daymark", "Lexora", "Voxera", "Wayline", "Sumora",
@@ -33,10 +33,14 @@ test("Mora Commons keeps its original products and adds thirteen distinct core a
     [
       "TorqueSpec", "Bore & Thread", "GarageBay Log", "Blade & Edge", "RigCheck",
       "IronCadence", "RoundTimer Pro", "RuckLedger", "Grip & Hang", "RecoveryLedger",
-      "DeadReckon", "CampLoad", "WatchDesk", "MarginLine", "ColdStart"
+      "DeadReckon", "CampLoad", "WatchDesk", "MarginLine", "ColdStart", "Seamvault"
     ]
   );
   assert.equal(MORA_COMMONS_CATEGORIES.length, 13);
+  const seamvault = MORA_COMMONS_APPS.find((app) => app.id === "seamvault");
+  assert.equal(seamvault.category, "productivity");
+  assert.equal(seamvault.runtime, undefined);
+  assert.ok(seamvault.boundaries.some((item) => item.includes("does not authenticate the author")));
 });
 
 test("all catalogue entries belong to a task category and have useful specifications", () => {
@@ -81,13 +85,13 @@ test("search and category filters return the expected catalogue entries", () => 
   assert.ok(filterCommonsApps("затяжки").some((app) => app.id === "torquespec"));
   assert.ok(filterCommonsApps("бокс", "training").some((app) => app.id === "roundtimer-pro"));
   assert.equal(filterCommonsApps("несуществующий запрос").length, 0);
-  assert.equal(filterCommonsApps("", "all").length, 28);
+  assert.equal(filterCommonsApps("", "all").length, 29);
 });
 
 test("equal access is a product rule rather than a user segment", () => {
   assert.equal(MORA_COMMONS_POLICY.audience, "everyone");
   assert.equal(MORA_COMMONS_POLICY.genderSegmentation, false);
-  assert.equal(MORA_COMMONS_POLICY.maturity, "13_local_first_apps_15_specialist_specs");
+  assert.equal(MORA_COMMONS_POLICY.maturity, "13_local_first_apps_16_specialist_specs");
   assert.ok(MORA_COMMONS_POLICY.principles.some((rule) => rule.includes("Equal access")));
   assert.ok(MORA_COMMONS_POLICY.principles.some((rule) => rule.includes("No gender-based")));
   assert.ok(MORA_COMMONS_CATEGORIES.every((category) => !/men|women|мужчин|женщин/i.test(category.title)));
@@ -106,5 +110,9 @@ test("Mora shell includes an accessible and offline-cached Commons entry point",
   assert.ok(serviceWorker.includes("./commons-catalog.js"));
   assert.ok(serviceWorker.includes("./base-apps.js"));
   assert.ok(registry.built_in_apps.some((app) => app.id === "mora-commons"));
+  assert.ok(registry.built_in_apps.some((app) => app.id === "seamvault"));
+  assert.ok(html.includes('data-app="seamvault"'));
+  assert.ok(js.includes("initializeSeamvaultPanel"));
+  assert.ok(serviceWorker.includes("./seamvault.js"));
   for (const id of BASE_APP_IDS) assert.ok(registry.built_in_apps.some((app) => app.id === id), id + " must be in the Mora registry");
 });
