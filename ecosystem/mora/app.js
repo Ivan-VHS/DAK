@@ -328,13 +328,16 @@ function shellControlPanelMarkup() {
       : '') +
     '<div class="shell-resolved-state" data-shell-resolved role="status" aria-live="polite"></div>' +
     '<div class="shell-control-actions"><button type="button" class="action-button" data-shell-action="reset">Сбросить к Auto</button>' +
-    '<button type="button" class="subtle-button" data-shell-action="export">Экспорт профиля</button></div>' +
+    '<button type="button" class="subtle-button" data-shell-action="export">Экспорт</button>' +
+    '<button type="button" class="subtle-button" data-shell-action="import">Импорт</button>' +
+    '<input type="file" data-shell-import accept="application/json,.json" hidden></div>' +
     '<p class="shell-control-boundary">Автоперестройка MORA работает на уровне интерфейса. Реальное переключение системной сессии, композитора, драйверов и служб требует отдельного нативного capability-контракта DAK и здесь не имитируется.</p>' +
     '</section>';
 }
 
 function refreshShellControlEnvironment() {
   shellControlEnvironment = detectShellEnvironment(window);
+  shellControlEnvironment.powerSave = preferences.powerProfile === "saver";
   resolvedShellControl = resolveShellControlConfig(shellControlConfig, shellControlEnvironment);
   applyResolvedShellConfig(document.documentElement, resolvedShellControl);
 }
@@ -2281,6 +2284,11 @@ document.addEventListener("click", (event) => {
     showToast(persisted ? "MORA возвращена к автоматическому профилю" : "Автоматический профиль действует до закрытия сессии");
     return;
   }
+  if (shellAction?.dataset.shellAction === "import") {
+    const input = shellAction.closest(".app-window")?.querySelector("[data-shell-import]");
+    input?.click();
+    return;
+  }
   if (shellAction?.dataset.shellAction === "export") {
     const blob = new Blob([exportShellControlConfig(shellControlConfig)], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -2401,6 +2409,32 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("change", async (event) => {
+  const shellImportInput = event.target.closest("[data-shell-import]");
+  if (shellImportInput) {
+    const file = shellImportInput.files?.[0];
+    shellImportInput.value = "";
+    if (!file) return;
+    if (file.size > 32 * 1024) {
+      showToast("Профиль MORA превышает лимит 32 КБ");
+      return;
+    }
+    try {
+      const imported = JSON.parse(await file.text());
+      if (imported?.schema !== "mora.shell-control.v1") {
+        throw new TypeError("Неизвестная версия профиля MORA");
+      }
+      const normalized = normalizeShellControlConfig(imported);
+      const persisted = saveShellControlConfig(normalized);
+      shellControlConfig = normalized;
+      refreshShellControlEnvironment();
+      updateWorkspacePanel();
+      showToast(persisted ? "Профиль MORA импортирован" : "Профиль импортирован только в текущую сессию");
+    } catch (error) {
+      showToast(error.message || "Не удалось прочитать профиль MORA");
+    }
+    return;
+  }
+
   const localeSelect = event.target.closest("[data-locale-select]");
   if (localeSelect) { setLocale(localeSelect.value); updateWorkspacePanel(); return; }
   const archiveInput = event.target.closest("[data-archive-file]");
