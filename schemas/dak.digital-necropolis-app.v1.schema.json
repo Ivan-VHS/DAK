@@ -18,7 +18,8 @@
     "storage_policy",
     "maturity",
     "capabilities",
-    "host_adapters"
+    "host_adapters",
+    "view_model_schema"
   ],
   "properties": {
     "schema": {
@@ -132,6 +133,9 @@
           }
         }
       }
+    },
+    "view_model_schema": {
+      "const": "schemas/dak.digital-necropolis-view-model.v1.schema.json"
     }
   }
 }
