@@ -170,6 +170,9 @@ def main(argv: list[str] | None = None) -> int:
         "forge", help="analyze application requirements and produce a repair plan or bounded scaffold"
     )
     reaper_forge.add_argument("--input", type=Path, required=True, help="Application Forge v1 JSON request")
+    reaper_forge.add_argument("--write-to", type=Path, help="parent directory for an approved new scaffold workspace")
+    reaper_forge.add_argument("--workspace-name", help="output folder prefix (defaults to the project id)")
+    reaper_forge.add_argument("--approve-write", action="store_true", help="explicitly approve writing the returned scaffold into a new directory")
 
     bridge = commands.add_parser(
         "bridge", help="discover compatibility runtimes and prepare non-executing launch plans"
@@ -333,6 +336,29 @@ def main(argv: list[str] | None = None) -> int:
                 if not isinstance(request, dict):
                     raise ValueError("Application Forge request must be a JSON object")
                 result = workbench.run_application_forge(request)
+                write_options_used = args.write_to is not None or args.workspace_name is not None or args.approve_write
+                if write_options_used and not args.approve_write:
+                    raise ValueError("scaffold writing requires the explicit --approve-write flag")
+                if args.approve_write and args.write_to is None:
+                    raise ValueError("--approve-write requires --write-to")
+                if args.write_to is not None:
+                    if not isinstance(result, dict) or not isinstance(result.get("result"), dict):
+                        raise ValueError("Reaper did not return a valid Application Forge result")
+                    from .desktop.application_forge import materialize_scaffold
+
+                    project = request.get("project", {})
+                    workspace_name = args.workspace_name or (project.get("id") if isinstance(project, dict) else None) or "application"
+                    materialization = materialize_scaffold(
+                        result["result"],
+                        args.write_to,
+                        workspace_name=workspace_name,
+                        approved=args.approve_write,
+                    )
+                    result = {
+                        "schema": "dakos.application-forge.execution.v1",
+                        "application_result": result,
+                        "materialization": materialization,
+                    }
             else:
                 raise ValueError("unknown Reaper workbench command")
         else:
