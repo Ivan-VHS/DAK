@@ -116,6 +116,7 @@ test("MORA exposes AETHER-WIN03 through both its app registry and direct entry",
   const styles = await read("ecosystem/mora/styles.css");
   const aetherCss = await read("ecosystem/mora/aether-win03.css");
   const serviceWorker = await read("ecosystem/mora/service-worker.js");
+  const aetherModule = await read("ecosystem/mora/aether-win03.js");
 
   assert.ok(app.includes('import { createAetherWin03Markup, initializeAetherWin03Panel } from "./aether-win03.js";'));
   assert.ok(app.includes('"aether-win03": { name: "AETHER-WIN03"'));
@@ -132,6 +133,9 @@ test("MORA exposes AETHER-WIN03 through both its app registry and direct entry",
   assert.ok(aetherCss.includes("@media (prefers-reduced-motion: reduce)"));
   assert.ok(aetherCss.includes("--aether-data: #00d9ff"));
   assert.ok(aetherCss.includes("#f5c518"));
+  assert.ok(aetherCss.includes("min-height: 44px"));
+  assert.ok(aetherCss.includes(".aether-segment.is-current"));
+  assert.ok(aetherModule.includes('classes.push("is-current")'));
   assert.ok(styles.includes(".status-control"));
   assert.ok(serviceWorker.includes('const CACHE = "mora-shell-v11-aether-win03"'));
   for (const asset of ["aether-win03.html", "aether-win03.css", "aether-win03.js"]) {
