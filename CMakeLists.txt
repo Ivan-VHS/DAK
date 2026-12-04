@@ -31,8 +31,7 @@ target_include_directories(dak_frame_allocator
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
-target_link_libraries(dak_frame_allocator PUBLIC
-    dak_boot_info
+target_link_libraries(dak_frame_allocator PRIVATE
     dak_kernel_invariants
 )
 
