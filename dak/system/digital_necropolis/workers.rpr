@@ -63,7 +63,7 @@ export craft worker_valid(worker) {
     when kind(worker[6]) != "number" or worker[6] < 1 or worker[6] > 1000000 or worker[6] % 1 != 0 {
         yield false
     }
-    when not safe_text(worker[7], 128) {
+    when not capsule_model["safe_text"](worker[7], 128) {
         yield false
     }
     yield worker[8] == "requested" or worker[8] == "active" or
@@ -75,7 +75,7 @@ export craft worker_request_valid(request, parent_capabilities, current_day_utc)
         yield false
     }
     when request[0] != "dak.digital-necropolis.worker-request.v1" or
-        not safe_text(request[1], 128) or not worker_purpose_valid(request[2]) {
+        not capsule_model["safe_text"](request[1], 128) or not worker_purpose_valid(request[2]) {
         yield false
     }
     when not worker_capabilities_valid(request[3], parent_capabilities) {
@@ -89,7 +89,7 @@ export craft worker_request_valid(request, parent_capabilities, current_day_utc)
         request[5] > 1000000 or request[5] % 1 != 0 {
         yield false
     }
-    when not safe_text(request[6], 128) or kind(current_day_utc) != "number" or current_day_utc < 0 {
+    when not capsule_model["safe_text"](request[6], 128) or kind(current_day_utc) != "number" or current_day_utc < 0 {
         yield false
     }
     yield true
