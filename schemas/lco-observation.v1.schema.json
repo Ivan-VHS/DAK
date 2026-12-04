@@ -5,102 +5,323 @@
   "description": "Non-identifying environmental and research observation envelope. Not a clinical record or consent registry.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "observation_id", "observed_at", "received_at", "domain", "source", "metric", "measurement", "quality", "provenance"],
+  "required": [
+    "schema_version",
+    "observation_id",
+    "observed_at",
+    "received_at",
+    "domain",
+    "source",
+    "metric",
+    "measurement",
+    "quality",
+    "provenance"
+  ],
   "properties": {
-    "schema_version": { "const": "lco-observation.v1" },
-    "observation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
-    "observed_at": { "type": "string", "format": "date-time" },
-    "received_at": { "type": "string", "format": "date-time" },
-    "synchronization_group_id": { "type": "string", "maxLength": 128 },
-    "clock_uncertainty_ms": { "type": "number", "minimum": 0 },
+    "schema_version": {
+      "const": "lco-observation.v1"
+    },
+    "observation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "synchronization_group_id": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "clock_uncertainty_ms": {
+      "type": "number",
+      "minimum": 0
+    },
     "domain": {
       "type": "string",
-      "enum": ["climate", "thermal", "water", "phase_transition", "material_integrity", "low_light", "infrared", "environmental_acoustics", "cell_growth", "organism_population", "ecological_population", "cryogenic_equipment"]
+      "enum": [
+        "climate",
+        "thermal",
+        "water",
+        "phase_transition",
+        "material_integrity",
+        "low_light",
+        "infrared",
+        "environmental_acoustics",
+        "cell_growth",
+        "organism_population",
+        "ecological_population",
+        "cryogenic_equipment"
+      ]
     },
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["source_id", "source_type", "method"],
+      "required": [
+        "source_id",
+        "source_type",
+        "method"
+      ],
       "properties": {
-        "source_id": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "source_type": { "type": "string", "enum": ["sensor", "laboratory", "operator_supplied", "model", "external_dataset", "simulation"] },
-        "device_model": { "type": "string", "maxLength": 256 },
-        "firmware_or_package_version": { "type": "string", "maxLength": 128 },
-        "calibration_id": { "type": "string", "maxLength": 128 },
-        "calibration_status": { "type": "string", "enum": ["valid", "due", "expired", "unknown", "not_applicable"] },
-        "method": { "type": "string", "minLength": 1, "maxLength": 512 }
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "sensor",
+            "laboratory",
+            "operator_supplied",
+            "model",
+            "external_dataset",
+            "simulation"
+          ]
+        },
+        "device_model": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "firmware_or_package_version": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "calibration_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "calibration_status": {
+          "type": "string",
+          "enum": [
+            "valid",
+            "due",
+            "expired",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
       }
     },
     "metric": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "unit"],
+      "required": [
+        "name",
+        "unit"
+      ],
       "properties": {
-        "name": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "unit": { "type": "string", "minLength": 1, "maxLength": 64 },
-        "material_id": { "type": "string", "maxLength": 128 },
-        "sample_id": { "type": "string", "maxLength": 128 },
-        "subject_class": { "type": "string", "enum": ["water_sample", "material_specimen", "cell_culture", "organism", "ecological_population", "environment", "equipment"] }
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "material_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sample_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "subject_class": {
+          "type": "string",
+          "enum": [
+            "water_sample",
+            "material_specimen",
+            "cell_culture",
+            "organism",
+            "ecological_population",
+            "environment",
+            "equipment"
+          ]
+        }
       }
     },
     "measurement": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["value", "kind"],
+      "required": [
+        "value",
+        "kind"
+      ],
       "properties": {
-        "value": { "type": ["number", "integer", "boolean", "string", "null"] },
-        "kind": { "type": "string", "enum": ["measured", "derived", "forecast", "experimental", "hypothesis", "unknown", "not_applicable"] },
+        "value": {
+          "type": [
+            "number",
+            "integer",
+            "boolean",
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "measured",
+            "derived",
+            "forecast",
+            "experimental",
+            "hypothesis",
+            "unknown",
+            "not_applicable"
+          ]
+        },
         "uncertainty": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "value": { "type": "number", "minimum": 0 },
-            "unit": { "type": "string", "maxLength": 64 },
-            "method": { "type": "string", "maxLength": 256 },
-            "confidence_level": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "method": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "confidence_level": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+            }
           }
         },
-        "lower_detection_limit": { "type": "number" },
-        "upper_detection_limit": { "type": "number" },
-        "phase_label": { "type": "string", "enum": ["liquid_water", "supercooled_water", "ice_h2o", "water_vapor", "biogenic_phase_candidate", "other_material_phase", "unknown"] }
+        "lower_detection_limit": {
+          "type": "number"
+        },
+        "upper_detection_limit": {
+          "type": "number"
+        },
+        "phase_label": {
+          "type": "string",
+          "enum": [
+            "liquid_water",
+            "supercooled_water",
+            "ice_h2o",
+            "water_vapor",
+            "biogenic_phase_candidate",
+            "other_material_phase",
+            "unknown"
+          ]
+        }
       }
     },
     "quality": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status", "flags"],
+      "required": [
+        "status",
+        "flags"
+      ],
       "properties": {
-        "status": { "type": "string", "enum": ["valid", "qualified", "invalid", "stale", "unknown"] },
-        "flags": { "type": "array", "items": { "type": "string", "maxLength": 128 }, "uniqueItems": true },
-        "missing": { "type": "boolean" },
-        "duplicate": { "type": "boolean" },
-        "out_of_range": { "type": "boolean" }
+        "status": {
+          "type": "string",
+          "enum": [
+            "valid",
+            "qualified",
+            "invalid",
+            "stale",
+            "unknown"
+          ]
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        },
+        "missing": {
+          "type": "boolean"
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "out_of_range": {
+          "type": "boolean"
+        }
       }
     },
     "location": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Generalized area only. Exact residential coordinates are not accepted.",
+      "description": "Generalized administrative area only. Coordinates are excluded from v1 to avoid residential or patient-level geolocation.",
       "properties": {
-        "area_code": { "type": "string", "maxLength": 128 },
-        "region": { "type": "string", "maxLength": 128 },
-        "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
-        "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
-        "precision_m": { "type": "number", "minimum": 100 }
+        "area_code": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 128
+        }
       }
     },
     "provenance": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["recorded_by", "input_record_ids", "model_version"],
+      "required": [
+        "recorded_by",
+        "input_record_ids",
+        "model_version"
+      ],
       "properties": {
-        "recorded_by": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "input_record_ids": { "type": "array", "items": { "type": "string", "maxLength": 128 }, "uniqueItems": true },
-        "model_version": { "type": "string", "maxLength": 128 },
-        "source_uri": { "type": "string", "format": "uri", "maxLength": 2048 },
-        "content_hash": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" }
+        "recorded_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input_record_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        },
+        "model_version": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "source_uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$"
+        }
       }
     },
-    "data_classification": { "type": "string", "enum": ["public", "internal", "sensitive"], "default": "internal" }
+    "data_classification": {
+      "type": "string",
+      "enum": [
+        "public",
+        "internal",
+        "sensitive"
+      ],
+      "default": "internal"
+    }
   }
 }
