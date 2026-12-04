@@ -32,8 +32,8 @@
 | 5 | Add a dedicated pinned-Reaper CI workflow | Workflow runs both engines on the new suite | Submodule checkout/runtime packaging may differ in CI | Medium | Ready |
 | 6 | Document prototype mapping, durability ordering and native gates | Doc must distinguish policy, volatile journal and real persistence | Keep future work out of current implementation claims | High | Verified in branch |
 | 7 | Run the dedicated CI and resolve any contract/toolchain failures | Green source check, tree-walk and VM assertions | If CI fails, fix the narrow cause and rerun | Medium | Ready |
-| 8 | Define a native provider ABI and capability schema | Requires DABI64, session generation, quiescence and storage ownership | Blocked until native prerequisites exist | Low | Predicted |
-| 9 | Implement bounded Pytyliki storage provider and crash-safe journal integration | Requires writable filesystem/block I/O and digest provider | Power-loss semantics cannot be proven with policy tests alone | Low | Predicted |
+| 8 | Bind the provider design to the canonical Reaper RWAL ABI and define the DAK capability-facing provider contract | Requires a versioned Reaper record layout, DABI64, session generation, quiescence and storage ownership | Reaper `.wal` catalogue is currently design-only; do not invent a competing DAK record format | Low | Predicted |
+| 9 | Implement bounded Pytyliki storage provider using canonical RWAL and crash-safe append/replay | Requires Reaper WAL ABI, writable filesystem/block I/O and digest provider | Power-loss semantics cannot be proven with policy tests alone | Low | Predicted |
 | 10 | Add QEMU fault-injection, reboot recovery and target qualification | Requires stage 9 and a supported writable storage target | Keep restore feature policy-only until end-to-end evidence passes | Low | Predicted |
 
 ## Current delivery state
