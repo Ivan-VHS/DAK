@@ -211,7 +211,9 @@ static int test_contiguous_alignment_and_partial_release(void) {
     CHECK(allocator.allocated_pages == 2u);
     CHECK(dakos_frame_allocator_allocate(&allocator, &page) ==
         DAK_FRAME_ALLOCATOR_OK);
-    CHECK(page == 0x00002000u);
+    CHECK(page == 0x00001000u);
+    CHECK(dakos_frame_allocator_free(&allocator, page, 1u) ==
+        DAK_FRAME_ALLOCATOR_OK);
     CHECK(dakos_frame_allocator_free(&allocator, base, 1u) ==
         DAK_FRAME_ALLOCATOR_OK);
     CHECK(dakos_frame_allocator_free(&allocator, base + 2u * DAK_FRAME_PAGE_SIZE, 1u) ==
