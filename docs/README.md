@@ -21,6 +21,10 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Life Continuity Observatory (LCO)
 
+- [Crystalline Pact Alpha-Genesis service integration](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md#crystalline-pact-alpha-genesis-integration) — MORA research panels and ethical/backend boundaries.
+- [SASV v1 schema](../schemas/crystalline-pact-sasv.v1.schema.json) — machine-readable sample chain, synchronized assays, calibrated evidence and scoped PASS/FAIL/INDETERMINATE verdict.
+- [Crystalline Pact concept ontology](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md) — canonical conceptual and research specification.
+
 - [LCO service and MORA information board](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md) — proposed local-first climate-readiness and biological-preservation research dashboard with provenance-aware telemetry, six information panels and explicit evidence maturity.
 - [LCO Observation v1 schema](../schemas/lco-observation.v1.schema.json) — non-identifying, versioned observation envelope for synchronized environmental and research measurements.
 
