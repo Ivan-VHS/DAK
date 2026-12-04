@@ -29,7 +29,8 @@ export craft dak_tenant_role_allows(role, action) {
 export craft dak_tenant_access_decision(principal, resource, action, capability_granted, current_task_generation) {
     when not dak_tenant_principal_valid(principal) { yield "deny-invalid-principal" }
     when not dak_tenant_resource_valid(resource) { yield "deny-invalid-resource" }
-    when kind(capability_granted) != "boolean" or kind(current_task_generation) != "number" { yield "deny-invalid-authority" }
+    when kind(capability_granted) != "boolean" or kind(current_task_generation) != "number" or kind(action) != "text" { yield "deny-invalid-authority" }
+    when current_task_generation % 1 != 0 or current_task_generation < 1 { yield "deny-invalid-authority" }
     when principal[5] != "active" { yield "deny-principal-inactive" }
     when principal[2] != current_task_generation { yield "deny-stale-task-generation" }
     when principal[0] != resource[0] { yield "deny-tenant-scope" }
