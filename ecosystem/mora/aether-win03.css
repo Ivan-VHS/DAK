@@ -151,7 +151,7 @@
 .aether-control,
 .aether-button,
 .aether-text-button {
-  min-height: 40px;
+  min-height: 44px;
   border: 2px solid var(--aether-border);
   border-radius: 2px;
   font-family: "Courier New", Consolas, monospace;
@@ -183,7 +183,7 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 7px 10px;
   border: 1px solid var(--aether-border);
   border-radius: 2px;
@@ -291,7 +291,7 @@
 .aether-win03 input {
   width: 100%;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 9px;
   border: 1px solid var(--aether-border);
   border-radius: 2px;
@@ -325,9 +325,9 @@
   background: var(--aether-input);
 }
 .aether-task-toggle {
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--aether-data);
   border-radius: 2px;
   color: var(--aether-data);
@@ -339,9 +339,9 @@
 .aether-task-item.is-done .aether-task-text { color: var(--aether-dim); text-decoration: line-through; }
 .aether-task-item.is-done .aether-task-toggle { color: var(--aether-success); border-color: var(--aether-success); }
 .aether-task-remove {
-  flex: 0 0 30px;
-  width: 30px;
-  height: 32px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   border: 1px solid transparent;
   color: var(--aether-dim);
   background: transparent;
@@ -359,7 +359,7 @@
 .aether-segments { display: grid; grid-template-columns: repeat(10, minmax(0,1fr)); gap: 4px; margin: 12px 0 8px; }
 .aether-segment { height: 13px; border: 1px solid var(--aether-border); background: rgba(127,145,158,.12); }
 .aether-segment.is-filled { border-color: var(--aether-data); background: var(--aether-data); box-shadow: 0 0 8px color-mix(in srgb, var(--aether-data) 48%, transparent); }
-.aether-segment.is-filled:last-child { animation: aether-segment-pulse 1.4s steps(2,end) infinite; }
+.aether-segment.is-current { animation: aether-segment-pulse 1.4s steps(2,end) infinite; }
 @keyframes aether-segment-pulse { 50% { opacity: .5; } }
 .aether-progress-foot { color: var(--aether-dim); font: 8px "Courier New", monospace; letter-spacing: .08em; }
 .aether-archetype-summary { min-height: 68px; margin: 0; color: var(--aether-muted); font-size: 11px; line-height: 1.55; }
