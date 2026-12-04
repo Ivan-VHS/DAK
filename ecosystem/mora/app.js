@@ -1235,6 +1235,14 @@ function focusWindow(appWindow) {
   updateActiveApp();
 }
 
+function restoreTopRemainingWindow() {
+  const remaining = Array.from(windowLayer.querySelectorAll(".app-window"))
+    .filter((item) => !item.classList.contains("is-closing"));
+  remaining.sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex));
+  if (remaining[0]) focusWindow(remaining[0]);
+  else updateActiveApp();
+}
+
 function openApp(appId) {
   const definition = appDefinitions[appId];
   if (!definition) return;
@@ -1463,7 +1471,7 @@ function closeWindow(appWindow) {
   if (!appWindow || appWindow.classList.contains("is-closing")) return;
   if (prefersReducedMotion()) {
     appWindow.remove();
-    updateActiveApp();
+    restoreTopRemainingWindow();
     return;
   }
   appWindow.classList.add("is-closing");
@@ -1473,7 +1481,7 @@ function closeWindow(appWindow) {
     appWindow.removeEventListener("animationend", finishClose);
     appWindow.removeEventListener("animationcancel", cancelClose);
     appWindow.remove();
-    updateActiveApp();
+    restoreTopRemainingWindow();
   };
   const cancelClose = () => appWindow.removeEventListener("animationend", finishClose);
   appWindow.addEventListener("animationend", finishClose);
