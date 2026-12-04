@@ -1,12 +1,12 @@
 {
   "schema": "ivan-vhs.dak-system-services.v1",
   "version": 1,
-  "project": "Reaper",
+  "project": "DAK",
   "target_os": "DAK",
   "primary_architecture": "x86_64",
   "source_language": "Reaper",
   "implementation_status": "planned",
-  "statement": "Versioned API contract only. No executable handlers are registered by this manifest.",
+  "statement": "Versioned DAK API contract only. No executable handlers are registered by this manifest.",
   "current_compiler_boundary": {
     "parser_accepts_system_declarations": false,
     "native_aot_supports_system_calls": false,

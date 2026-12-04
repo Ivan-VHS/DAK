@@ -1,5 +1,5 @@
 {
-  "schema": "reaper.system-target.v1",
+  "schema": "dak.system-target.v1",
   "version": 1,
   "target_id": "dak-kernel",
   "name": "DAK freestanding kernel",
@@ -184,5 +184,6 @@
     "Reference-runtime or VM success is not native-code generation or privileged execution.",
     "The target architecture and boot protocol must be approved before ABI layout or entry code is frozen.",
     "No kernel migration milestone is complete without reproducible object/linker output and emulator evidence."
-  ]
+  ],
+  "$schema": "./dak-system-target.v1.schema.json"
 }

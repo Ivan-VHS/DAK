@@ -1,15 +1,15 @@
 {
-  "schema": "reaper.dak-system-services/v1",
-  "title": "Reaper ↔ DAK system service contracts",
+  "schema": "dak.system-services/v1",
+  "title": "DAK host-service boundary contracts",
   "version": 1,
   "status": "contract_only",
   "generated_on": "2026-11-25",
-  "repository": "Ivan-VHS/Reaper",
-  "purpose": "Versioned host-call contracts for a downstream DAK integration. This registry defines boundaries and acceptance criteria; it does not provide executable handlers.",
+  "repository": "Ivan-VHS/DAK",
+  "purpose": "Versioned host-call contracts for DAK operating-system integration. DAK owns OS-visible service identity, capabilities, operation semantics and provider acceptance; Reaper supplies reusable language, effect and host-call machinery.",
   "compatibility": {
     "most_function_registry": "Separate registry. Existing MOST-FN-111 through MOST-FN-130 retain their current meanings and identifiers.",
     "reaper_runtime": "No new callable runtime functions are introduced by this manifest.",
-    "implementation_owner": "DAK owns kernel, driver, service and package implementations. Reaper owns language, effect, type and host-call ABI contracts."
+    "implementation_owner": "DAK owns kernel, driver, service and package behavior. Reaper owns reusable language, effect, type and generic host-call ABI mechanisms."
   },
   "status_model": {
     "planned": "Contract and acceptance criteria exist; no implementation claim is made.",

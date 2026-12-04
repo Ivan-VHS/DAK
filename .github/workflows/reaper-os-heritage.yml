@@ -57,6 +57,8 @@ jobs:
           done < <(find kernel/reaper-heritage kernel/processor policy/reaper-heritage examples/reaper-heritage -type f -name '*.rpr' -print0)
           test "$count" -gt 0
           echo "Validated $count DAK-owned .rpr files"
+          python -m pip install --disable-pip-version-check jsonschema
+          python -m jsonschema -i contracts/targets/dak-kernel.v1.json contracts/targets/dak-system-target.v1.schema.json
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check examples/processor-control.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check examples/processor-reliability.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper examples/processor-control.rpr
