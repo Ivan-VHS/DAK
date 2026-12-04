@@ -54,7 +54,10 @@ class ReaperWorkbenchTests(unittest.TestCase):
         self.assertEqual(result["repository"], str(self.root))
         self.assertEqual(
             result["capabilities"],
-            ["reference_runtime", "cli", "native_studio", "static_typecheck", "native_aot_subset", "jora_app_factory", "jora_completeness_engine"],
+            [
+                "reference_runtime", "cli", "native_studio", "static_typecheck",
+                "native_aot_subset", "jora_app_factory", "jora_completeness_engine",
+            ],
         )
 
     def test_inspect_does_not_advertise_jora_completeness_without_quality_dispatch(self):
