@@ -51,14 +51,15 @@ export craft admission(capsule, target_os, target_arch, current_generation, cons
     yield "capsule-verified-restore-point-required"
 }
 
-# The restore-point plan is available only after capsule admission. The native
-# provider supplies actual capacity and must persist/read back the point itself.
-export craft restore_point_creation_policy(capsule, migration_state, consent,
-    storage_state, required_bytes, available_bytes, grants) {
-    when not capsule_valid(capsule) or capsule[9] != "verified" { yield "reject-capsule" }
+# Re-run full admission at the restore-point boundary instead of trusting a
+# caller-supplied state string. Storage capacity and provider readiness are live inputs.
+export craft restore_point_creation_policy(capsule, target_os, target_arch,
+    current_generation, consent, storage_state, required_bytes, available_bytes, grants) {
+    make admitted := admission(capsule, target_os, target_arch, current_generation, consent, grants)
+    when admitted != "capsule-verified-restore-point-required" { yield admitted }
     yield restore_points["creation_policy"](
         capsule[1], capsule[4], capsule[5], capsule[7],
-        migration_state, consent, storage_state,
+        "capsule-verified", consent, storage_state,
         required_bytes, available_bytes, grants
     )
 }
@@ -71,12 +72,14 @@ export craft restore_point_linked(point, capsule) {
     yield true
 }
 
-# Staging requires a durable, read-back-verified point linked to the exact capsule.
-export craft stage_policy(capsule, point, payload_state, target_capacity_state, grants) {
+# Staging re-checks explicit consent and a dedicated capability. A persisted
+# transaction state is not a substitute for a fresh privileged-boundary check.
+export craft stage_policy(capsule, point, payload_state, target_capacity_state, consent, grants) {
     when not capsule_valid(capsule) or capsule[9] != "verified" { yield "reject-capsule" }
     when not restore_point_linked(point, capsule) { yield "reject-restore-point" }
     when payload_state != "verified" { yield "reject-payload-integrity" }
     when target_capacity_state != "ready" { yield "reject-target-capacity" }
+    when kind(consent) != "boolean" or not consent { yield "reject-consent" }
     when not capability_granted(grants, "system.migration.stage") { yield "deny-capability" }
     yield "stage-capsule-migration-plan-only"
 }

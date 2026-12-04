@@ -24,10 +24,10 @@ make grants := [
 
 assert(migration["capsule_valid"](capsule), "complete signed capsule descriptor is structurally valid")
 assert(migration["admission"](capsule, "DAKOS", "x86_64", 4, true, grants) == "capsule-verified-restore-point-required", "admission requires a restore point before migration")
-assert(migration["restore_point_creation_policy"](capsule, "capsule-verified", true, "ready", 4096, 8192, grants) == "create-system-restore-point-plan-only", "restore-point creation is authorized only after capsule verification")
+assert(migration["restore_point_creation_policy"](capsule, "DAKOS", "x86_64", 4, true, "ready", 4096, 8192, grants) == "create-system-restore-point-plan-only", "restore-point creation is authorized only after full capsule admission")
 assert(points["descriptor_valid"](point), "durable and verified system restore point is valid")
 assert(migration["restore_point_linked"](point, capsule), "restore point is bound to capsule and generations")
-assert(migration["stage_policy"](capsule, point, "verified", "ready", grants) == "stage-capsule-migration-plan-only", "staging requires the linked verified restore point")
+assert(migration["stage_policy"](capsule, point, "verified", "ready", true, grants) == "stage-capsule-migration-plan-only", "staging requires the linked verified restore point")
 assert(migration["commit_policy"]("ready_to_commit", capsule, point, "staged", true, "ready", "verified", grants) == "commit-capsule-migration-plan-only", "commit requires atomic storage readiness and verified boot entry")
 assert(migration["confirmation_policy"]("committed", "healthy") == "confirm-target-generation-plan-only", "healthy target boot can be confirmed")
 assert(migration["confirmation_policy"]("committed", "pending") == "await-boot-health", "pending boot health cannot be confirmed")
@@ -57,12 +57,13 @@ assert(migration["admission"](capsule, "DAKOS", "x86_64", 4, false, grants) == "
 make no_create_grant := ["system.migration.apply"]
 assert(migration["admission"](capsule, "DAKOS", "x86_64", 4, true, no_create_grant) == "deny-capability", "migration cannot proceed without restore-point capability")
 
-assert(migration["restore_point_creation_policy"](capsule, "planned", true, "ready", 4096, 8192, grants) == "reject-capsule-not-verified", "restore point cannot precede capsule verification")
-assert(migration["restore_point_creation_policy"](capsule, "capsule-verified", false, "ready", 4096, 8192, grants) == "reject-consent", "restore point requires explicit consent")
-assert(migration["restore_point_creation_policy"](capsule, "capsule-verified", true, "offline", 4096, 8192, grants) == "reject-storage-unavailable", "offline storage is rejected")
-assert(migration["restore_point_creation_policy"](capsule, "capsule-verified", true, "ready", 4096, 1024, grants) == "reject-insufficient-space", "insufficient recovery capacity blocks migration")
-assert(migration["restore_point_creation_policy"](capsule, "capsule-verified", true, "ready", 0, 8192, grants) == "reject-storage-size", "zero-byte restore point is rejected")
-assert(migration["restore_point_creation_policy"](capsule, "capsule-verified", true, "ready", 4096, 8192, no_create_grant) == "deny-capability", "snapshot writer needs a recovery capability")
+assert(migration["restore_point_creation_policy"](capsule, "DAKOS", "x86_64", 4, true, "ready", 4096, 8192, no_create_grant) == "deny-capability", "restore-point boundary rechecks recovery capability")
+assert(migration["restore_point_creation_policy"](capsule, "DAKOS", "arm64", 4, true, "ready", 4096, 8192, grants) == "reject-architecture", "restore-point request cannot bypass architecture admission")
+assert(migration["restore_point_creation_policy"](capsule, "DAKOS", "x86_64", 3, true, "ready", 4096, 8192, grants) == "reject-source-generation", "restore-point request cannot bypass generation admission")
+assert(migration["restore_point_creation_policy"](capsule, "DAKOS", "x86_64", 4, false, "ready", 4096, 8192, grants) == "reject-consent", "restore point requires explicit consent")
+assert(migration["restore_point_creation_policy"](capsule, "DAKOS", "x86_64", 4, true, "offline", 4096, 8192, grants) == "reject-storage-unavailable", "offline storage is rejected")
+assert(migration["restore_point_creation_policy"](capsule, "DAKOS", "x86_64", 4, true, "ready", 4096, 1024, grants) == "reject-insufficient-space", "insufficient recovery capacity blocks migration")
+assert(migration["restore_point_creation_policy"](capsule, "DAKOS", "x86_64", 4, true, "ready", 0, 8192, grants) == "reject-storage-size", "zero-byte restore point is rejected")
 
 make non_durable_point := [
     "dak.restore-point.v1", "restore-2026-12", "system", "capsule-2026-12",
@@ -104,14 +105,19 @@ assert(not points["descriptor_valid"](unverified_point), "unverified restore poi
 assert(not migration["restore_point_linked"](wrong_capsule_point, capsule), "restore point from another capsule is rejected")
 assert(not migration["restore_point_linked"](wrong_generation_point, capsule), "restore point from another source generation is rejected")
 assert(not migration["restore_point_linked"](wrong_manifest_point, capsule), "restore point from another capsule manifest is rejected")
-assert(migration["stage_policy"](capsule, non_durable_point, "verified", "ready", grants) == "reject-restore-point", "staging waits for durable restore point")
-assert(migration["stage_policy"](capsule, point, "unverified", "ready", grants) == "reject-payload-integrity", "unverified payload cannot be staged")
-assert(migration["stage_policy"](capsule, point, "verified", "full", grants) == "reject-target-capacity", "target capacity is checked before staging")
+assert(migration["stage_policy"](capsule, non_durable_point, "verified", "ready", true, grants) == "reject-restore-point", "staging waits for durable restore point")
+assert(migration["stage_policy"](capsule, point, "unverified", "ready", true, grants) == "reject-payload-integrity", "unverified payload cannot be staged")
+assert(migration["stage_policy"](capsule, point, "verified", "full", true, grants) == "reject-target-capacity", "target capacity is checked before staging")
+assert(migration["stage_policy"](capsule, point, "verified", "ready", false, grants) == "reject-consent", "staging requires fresh explicit consent")
+make no_stage_grant := ["system.migration.apply", "system.recovery.create"]
+assert(migration["stage_policy"](capsule, point, "verified", "ready", true, no_stage_grant) == "deny-capability", "staging requires its own capability")
 
 assert(migration["commit_policy"]("staged", capsule, point, "staged", true, "ready", "verified", grants) == "reject-state", "commit cannot skip ready_to_commit")
 assert(migration["commit_policy"]("ready_to_commit", capsule, point, "staged", true, "pending", "verified", grants) == "reject-atomic-storage", "non-atomic storage cannot commit")
 assert(migration["commit_policy"]("ready_to_commit", capsule, point, "staged", true, "ready", "pending", grants) == "reject-boot-entry", "unverified boot entry cannot commit")
 assert(migration["commit_policy"]("ready_to_commit", capsule, point, "staged", false, "ready", "verified", grants) == "reject-consent", "commit needs current user consent")
+make no_commit_grant := ["system.migration.apply", "system.recovery.create", "system.migration.stage"]
+assert(migration["commit_policy"]("ready_to_commit", capsule, point, "staged", true, "ready", "verified", no_commit_grant) == "deny-capability", "commit requires its own capability")
 
 make no_restore_grant := [
     "system.migration.apply", "system.recovery.create", "system.migration.stage",
