@@ -17,7 +17,6 @@
 #include <QJsonObject>
 #include <QMessageBox>
 #include <QProgressDialog>
-#include <QRegularExpression>
 #include <QPushButton>
 #include <QSaveFile>
 #include <QSet>
