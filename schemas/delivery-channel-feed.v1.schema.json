@@ -1,12 +1,15 @@
 {
-  "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://github.com/Ivan-VHS/DAK/blob/main/schemas/delivery-channel-feed.v1.schema.json","title":"Delivery Channel Update Feed","type":"object","additionalProperties":false,
-  "required":["schema","project","channel","version","source","registry","artifact","mirrors","deltas"],
-  "properties":{
-    "schema":{"const":"ivan-vhs.delivery-channel-feed.v1"},"project":{"type":"string"},"channel":{"enum":["nightly","beta","stable","research"]},"version":{"type":"string"},
-    "source":{"type":"object","required":["repository","ref","commit"],"properties":{"repository":{"type":"string"},"ref":{"type":"string"},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"}}},
-    "registry":{"type":"object","required":["reference","digest","signature"],"properties":{"reference":{"type":"string"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"signature":{"type":"string"}}},
-    "artifact":{"type":"object","required":["bundle_key","sha256","size_bytes","manifest_key","checksums_key"],"properties":{"bundle_key":{"type":"string"},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"size_bytes":{"type":"integer","minimum":1},"manifest_key":{"type":"string"},"checksums_key":{"type":"string"}}},
-    "mirrors":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"object","required":["id","endpoint","bucket"],"properties":{"id":{"type":"string"},"endpoint":{"type":"string","format":"uri"},"bucket":{"type":"string"}}}},
-    "deltas":{"type":"array","items":{"type":"object","required":["from_version","format","key","sha256","size_bytes"],"properties":{"from_version":{"type":"string"},"format":{"const":"xdelta3-vcdiff"},"key":{"type":"string"},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"size_bytes":{"type":"integer","minimum":1}}}}
-  }
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"https://github.com/Ivan-VHS/DAK/blob/main/schemas/delivery-channel-feed.v1.schema.json",
+ "title":"Delivery Channel Update Feed","type":"object","additionalProperties":false,
+ "required":["schema","project","channel","version","source","registry","artifact","mirrors","deltas"],
+ "properties":{
+  "schema":{"const":"ivan-vhs.delivery-channel-feed.v1"},"project":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},
+  "channel":{"enum":["nightly","beta","stable","research"]},"version":{"type":"string","minLength":1},
+  "source":{"type":"object","required":["repository","ref","commit"],"properties":{"repository":{"type":"string"},"ref":{"type":"string"},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"}}},
+  "registry":{"type":"object","required":["reference","digest","signature"],"properties":{"reference":{"type":"string"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"signature":{"type":"string"}}},
+  "artifact":{"type":"object","required":["bundle_key","sha256","size_bytes","manifest_key","checksums_key"],"properties":{"bundle_key":{"type":"string"},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"size_bytes":{"type":"integer","minimum":1},"manifest_key":{"type":"string"},"checksums_key":{"type":"string"}}},
+  "mirrors":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"object","additionalProperties":false,"required":["id","download_base"],"properties":{"id":{"type":"string"},"download_base":{"type":"string","format":"uri"}}}},
+  "deltas":{"type":"array","items":{"type":"object","required":["from_version","format","key","sha256","size_bytes"],"properties":{"from_version":{"type":"string"},"format":{"const":"xdelta3-vcdiff"},"key":{"type":"string"},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"size_bytes":{"type":"integer","minimum":1}}}}
+ }
 }
