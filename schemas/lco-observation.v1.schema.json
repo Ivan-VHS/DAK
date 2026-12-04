@@ -322,6 +322,57 @@
         "sensitive"
       ],
       "default": "internal"
+    },
+    "sasv_assessment": {
+      "$ref": "./crystalline-pact-sasv.v1.schema.json"
+    },
+    "crystalline_pact_annotations": {
+      "type": "array",
+      "description": "Project concept tags. These annotations must never replace physical phase labels or measurement facts.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "concept",
+          "epistemic_status",
+          "not_a_physical_phase_assertion"
+        ],
+        "properties": {
+          "concept": {
+            "type": "string",
+            "enum": [
+              "TIM",
+              "TRUE_ICE",
+              "PPU_MATRIX",
+              "THERMATION",
+              "NIGHT_VISIBILITY",
+              "FLORAL_RESONANCE",
+              "ARCHIVAL_SUBJECT"
+            ]
+          },
+          "epistemic_status": {
+            "type": "string",
+            "enum": [
+              "established",
+              "supported",
+              "experimental",
+              "hypothesis",
+              "speculative"
+            ]
+          },
+          "claim_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "not_a_physical_phase_assertion": {
+            "const": true
+          }
+        }
+      }
     }
   }
 }
