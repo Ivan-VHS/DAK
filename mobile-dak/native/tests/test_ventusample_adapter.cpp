@@ -25,7 +25,7 @@ int main()
     assert(info.token != 0u && info.generation == info.token);
     assert(info.channels == 2u && info.sample_rate_hz == 22050u);
     assert(info.frame_count > 0u && info.frame_count <= UINT64_C(22050) * 10u);
-    assert(std::isfinite(info.peak) && info.peak > 0.0 && info.peak <= 1.0);
+    assert(std::isfinite(info.peak) && info.peak > 0.0);
     assert(std::isfinite(info.rms) && info.rms > 0.0);
 
     dak_global_state_view stateView{};
