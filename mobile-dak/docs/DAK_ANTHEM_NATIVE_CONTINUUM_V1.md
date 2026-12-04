@@ -75,7 +75,9 @@ This avoids JSON serialization and a second byte-buffer allocation for each read
 
 **Important boundary:** this is process-local shared state inside each client process. The current DAK Stage-1 kernel does not yet provide the user-process address spaces, kernel-backed shared-memory objects, authenticated DABI64 IPC endpoint or capability transport required for kernel-mediated cross-process zero-copy. Mora and DAK ANTHEM each instantiate their own store. No kernel IPC completion is claimed.
 
-Audio samples remain owned by VentuSample. `dak_audio_snapshot_v1` carries format, level and opaque generation-bound buffer metadata; it does not copy PCM data into GlobalState or pretend that a live audio stream is already attached.
+VentuSample is now connected through a bounded offline preview adapter. It calls the existing `ventu::render` and `ventu::measure` C++20 APIs. PCM is retained in a native process-local registry behind an opaque token and generation. JNI can pin a read-only direct ByteBuffer view; the Kotlin client samples a small waveform representation and releases the pin, while the PCM remains native-owned until the preview is retired. GlobalState contains only format, level, frame count and buffer identity—not a raw pointer or copied PCM array.
+
+This is deterministic offline preview generation. It is not a real-time audio callback, DAW host, VST/AU host, live hardware audio route or GPU renderer.
 
 ## 4. Adaptive layout and rendering policy
 
@@ -123,7 +125,7 @@ The following are not claimed as connected production services by this vertical 
 - kernel-owned cross-process shared memory, DABI64 IPC and capability enforcement;
 - general Reaper UI-Gen, full native `.rpr` compiler parity or arbitrary source execution;
 - live CPU load and sensor temperature sampling;
-- VentuSample PCM/audio-stream bridge, real-time callback, Metal/Vulkan renderer or GPU DSP;
+- VentuSample real-time callback, DAW/VST/AU host, Metal/Vulkan renderer or GPU DSP;
 - OPlague Android content-URI inspection/provider;
 - native package store, signed package installation, update/rollback service;
 - mobile network stack, TCP/IP, Bluetooth/Wi-Fi Direct handoff, NAT;
