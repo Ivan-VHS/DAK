@@ -166,8 +166,9 @@ class MoraWindow(QMainWindow):
     def __init__(self, apps: list[dict[str, Any]]) -> None:
         super().__init__()
         self.apps = apps
+        self.apps_by_id = {str(app["id"]): app for app in apps}
         self.theme = load_preferences()["theme"]
-        self.setWindowTitle("Mora · DAK")
+        self.setWindowTitle("Mora — DuckOS")
         self.resize(1040, 720)
 
         central = QWidget(self)
@@ -187,9 +188,12 @@ class MoraWindow(QMainWindow):
         root.addLayout(header)
 
         self.search = QLineEdit()
+        self.search_entry = self.search
         self.search.setPlaceholderText("Search applications by name or category…")
         self.search.textChanged.connect(self._filter)
         root.addWidget(self.search)
+        self.count_label = QLabel(f"{len(self.apps)} из {len(self.apps)}")
+        root.addWidget(self.count_label)
 
         body = QHBoxLayout()
         self.app_list = QListWidget()
@@ -226,12 +230,17 @@ class MoraWindow(QMainWindow):
 
     def _filter(self, text: str) -> None:
         query = text.casefold().strip()
+        visible_count = 0
         for index in range(self.app_list.count()):
             item = self.app_list.item(index)
             app_id = str(item.data(Qt.ItemDataRole.UserRole))
-            app = next((entry for entry in self.apps if entry["id"] == app_id), {})
+            app = self.apps_by_id.get(app_id, {})
             searchable = " ".join(str(app.get(key, "")) for key in ("id", "name", "category", "panel"))
-            item.setHidden(query not in searchable.casefold())
+            hidden = query not in searchable.casefold()
+            item.setHidden(hidden)
+            if not hidden:
+                visible_count += 1
+        self.count_label.setText(f"{visible_count} из {len(self.apps)}")
 
     def _show_selected(self, *_: Any) -> None:
         item = self.app_list.currentItem()
