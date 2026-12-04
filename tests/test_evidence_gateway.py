@@ -44,6 +44,19 @@ class EvidenceGatewayTests(unittest.TestCase):
         bad=dict(self.envelope,payload={"api_key":"must-not-be-stored"})
         with self.assertRaises(EvidenceGatewayError): self.gateway.submit(bad)
 
+    def test_rejects_personal_identifiers_and_biometric_payloads(self):
+        for field,value in (
+            ("email","person@example.test"),
+            ("phone_number","+1-555-0100"),
+            ("patient_id","subject-123"),
+            ("genome_sequence","ACGT"),
+            ("date_of_birth","1990-01-01"),
+        ):
+            with self.subTest(field=field):
+                bad=dict(self.envelope,payload={field:value})
+                with self.assertRaises(EvidenceGatewayError):
+                    self.gateway.submit(bad)
+
     def test_query_and_hash_chain(self):
         self.gateway.submit(self.envelope)
         listed=self.gateway.list(producer_id="kaskad",limit=10)
