@@ -19,7 +19,7 @@ native-ffi = ["cffi>=1.16"]
 
 [project.scripts]
 dak = "dakos.cli:main"
-dak-digital-necropolis = "dak.digital_necropolis.cli:main"
+dak-digital-necropolis = "dak.digital_necropolis.cli:main"\ndak-lco = "dak.life_continuity.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["dak*", "dakos*"]
