@@ -139,6 +139,7 @@ The host bridge exposes the Reaper first-party `application_forge` service throu
 
 ```sh
 dakos reaper forge --input ./application-forge-request.json
+dakos reaper forge --input ./application-forge-request.json --write-to ./generated --workspace-name visual-suite --approve-write
 ```
 
 The request selects `catalog`, `analyze`, `plan` or `scaffold`. DAK validates that the request is a regular, non-symlink JSON file within the 4 MiB input limit, then sends the decoded JSON to the pinned Reaper CLI over stdin with a fixed argument vector, `shell=False`, a 30-second timeout and bounded output. The application ID must be present in the checked-out Reaper application manifest; an older Reaper submodule fails explicitly rather than silently substituting a different implementation.
