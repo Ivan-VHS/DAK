@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Ivan-VHS/Reaper
-          ref: 73e1ec4a470bb7136bec7086583e62d275ecf131
+          ref: 7a8a48dcaff2faf184832c2583bb7a81b68b1540
           path: reaper-toolchain
           persist-credentials: false
       - uses: actions/setup-python@v5
