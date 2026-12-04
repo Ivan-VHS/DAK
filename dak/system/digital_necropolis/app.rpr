@@ -75,8 +75,11 @@ export craft operation_for_action(action) {
     when action == "validate-source" {
         yield "archive.stage.validate"
     }
-    when action == "verify" or action == "verify-journal" {
+    when action == "verify" {
         yield "archive.verify"
+    }
+    when action == "verify-journal" {
+        yield "archive.journal.audit"
     }
     when action == "scrub" {
         yield "archive.scrub"
@@ -178,7 +181,7 @@ export craft prepare_journal_audit(entries, audit_archive_id, grants, principal,
     when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
         yield plan
     }
-    yield forward_typed_plan(plan, "archive.verify", audit_archive_id, grants, principal, false, sequence, request_id)
+    yield forward_typed_plan(plan, "archive.journal.audit", audit_archive_id, grants, principal, false, sequence, request_id)
 }
 
 export craft prepare_verify(capsule, provider_result, grants, principal, sequence, request_id) {
