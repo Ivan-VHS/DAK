@@ -72,6 +72,26 @@ class DigitalNecropolisApiTests(unittest.TestCase):
         with self.assertRaises(ApiConfigurationError):
             create_server(self.service,host="127.0.0.1",port=0,token="weak")
 
+    def test_lco_observation_and_summary_are_served_by_same_backend(self):
+        observation={
+            "schema_version":"lco-observation.v1","observation_id":"api-observation-1",
+            "observed_at":"2026-12-05T10:00:00Z","domain":"climate",
+            "source":{"source_id":"meteo-1","source_type":"sensor","method":"station observation"},
+            "metric":{"name":"temperature","unit":"degC","subject_class":"environment"},
+            "measurement":{"value":4.5,"kind":"measured"},
+            "quality":{"status":"valid","flags":[]},
+            "provenance":{"recorded_by":"operator-1","input_record_ids":[],"model_version":"lco-v1"},
+        }
+        status,result=self.request("/v1/lco/observations",method="POST",body=observation)
+        self.assertEqual(status,201)
+        self.assertEqual(result["observation"]["observation_id"],"api-observation-1")
+        status,summary=self.request("/v1/lco/summary")
+        self.assertEqual(status,200)
+        self.assertTrue(summary["unknown_telemetry_is_not_healthy"])
+        status,items=self.request("/v1/lco/observations?domain=climate&limit=10")
+        self.assertEqual(status,200)
+        self.assertEqual(len(items["observations"]),1)
+
     def test_upload_rejects_invalid_base64(self):
         directive={"directive_id":"directive-v1","permitted_purposes":["preservation"]}
         self.request("/v1/estates",method="POST",body={"estate_id":"estate-api","directive":directive})
