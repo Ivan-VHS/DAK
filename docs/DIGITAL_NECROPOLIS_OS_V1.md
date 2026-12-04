@@ -80,7 +80,7 @@ The backend exposes these policy operations:
 - `archive.stage`
 - `archive.verify`
 - `archive.seal`
-- `archive.replicate`
+- `archive.replicate` (creates a destination-bound replica plan; the host must return a separately verified replica result before marking the replica healthy)
 - `archive.restore`
 - `archive.restore.activate`
 - `archive.index`
@@ -92,9 +92,9 @@ The backend exposes these policy operations:
 - `archive.journal.write`
 - `archive.worker.create`, `archive.worker.activate`, `archive.worker.revoke`
 
-Every mutation is capability-gated and returns a Reaper plan. Expiry is a dedicated operation that checks the retention boundary and legal hold; a generic lifecycle transition cannot set `expired`. Legal-hold placement and release are separate confirmed metadata operations. The typed provider request format is:
+Every mutation is capability-gated and returns a Reaper plan. Expiry is a dedicated operation that checks the retention boundary and legal hold; a generic lifecycle transition cannot set `expired`. Legal-hold placement and release are separate confirmed metadata operations. Generic transitions are restricted to `verified -> sealed`; verification, replication, restore activation, quarantine and expiry use dedicated operations with their own evidence and parameters. The typed provider request format is:
 
-`[schema, version, request_id, sequence, operation, archive_id, principal, plan]`
+`[schema, version, request_id, sequence, operation, archive_id, principal, confirmed, plan]`
 
 The native provider persists the last accepted sequence for each principal and rejects replays and sequence gaps. The `confirmed` bit is part of the signed/validated request envelope; a host must not infer confirmation from the UI screen alone. It also revalidates the process-owned kernel capability handle, object generation, operation quota, byte quota, expiry, legal hold and user confirmation before making a durable change. Reaper routing is not itself a kernel authorization token.
 
