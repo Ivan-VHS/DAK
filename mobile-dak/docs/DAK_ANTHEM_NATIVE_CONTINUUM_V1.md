@@ -106,13 +106,15 @@ ctest --test-dir build/dak-continuum --output-on-failure
 Android build:
 
 ```sh
-cd mobile-dak/android
-./gradlew :app:assembleDebug
+gradle -p mobile-dak/android :app:testDebugUnitTest
+gradle -p mobile-dak/android :app:assembleDebug
 ```
 
 The `DAK ANTHEM Mobile` workflow runs native CTest, an ASan/UBSan build, Android debug assembly and the existing web-contract validation. A configured or queued workflow is not a passing run; the exact Actions result is authoritative.
 
 Mora desktop build still requires the Qt 6.4+ SDK and host-platform dependencies documented by `desktop-native/CMakeLists.txt`.
+
+The Android project currently uses Gradle 8.9 provisioned by CI. No Gradle Wrapper JAR or dependency-verification lockfiles are checked in yet, so this is not a fully self-contained/reproducible Gradle toolchain.
 
 ## 6. Explicitly not complete
 
