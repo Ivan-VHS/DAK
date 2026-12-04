@@ -1,45 +1,22 @@
-# Vault-backed signing and delivery credentials
+# Vault-backed delivery credentials and signing
 
-Only configuration templates live here. No Vault address, access token, object-store credential, private key or certificate is committed.
+Only configuration templates live here. No Vault URL, access token, object-store credential, signing key material or certificate is committed.
 
-## Vault engines and keys
+Enable JWT auth at `auth/jwt` with issuer `https://token.actions.githubusercontent.com`, KV v2 at `secret/`, and Transit at `transit/`. Set the OIDC audience to `vault`.
 
-Enable JWT auth at `auth/jwt` with issuer `https://token.actions.githubusercontent.com`, KV v2 at `secret/`, and Transit at `transit/`. Set OIDC audience to `vault`.
+Create non-exportable ECDSA P-256 Transit keys for `dak`, `reaper`, `pytyliki`, `oplague`, `ventusample` and `kaskad`. Apply the per-project HCL policy and JWT role JSON in this directory. Each role is bound to one repository and the central DAK reusable workflow. DAK channel control has its own operator role. Keep Vault-issued credentials short-lived; Transit private keys never leave Vault.
 
-Create non-exportable ECDSA P-256 Transit keys: `ivan-vhs-delivery-dak`, `ivan-vhs-delivery-reaper`, `ivan-vhs-delivery-pytyliki`, `ivan-vhs-delivery-oplague`, `ivan-vhs-delivery-ventusample`, `ivan-vhs-delivery-kaskad`. Apply each matching policy and JWT role file. Every role is bound to one GitHub repository and the central DAK reusable workflow; Kaskad accepts only its `kaskad-v*` tags. The DAK channel-control workflow has a separate role.
-
-Example administrator bootstrap:
-
-```sh
-vault auth enable jwt
-vault write auth/jwt/config oidc_discovery_url="https://token.actions.githubusercontent.com" bound_issuer="https://token.actions.githubusercontent.com"
-vault secrets enable -path=transit transit
-vault secrets enable -path=secret kv-v2
-for project in dak reaper pytyliki oplague ventusample kaskad; do
-  vault write -f "transit/keys/ivan-vhs-delivery-$project" type=ecdsa-p256 exportable=false allow_plaintext_backup=false
-  vault policy write "delivery-$project" "ops/vault/policies/delivery-$project.hcl"
-  vault write "auth/jwt/role/gha-delivery-$project" @"ops/vault/roles/gha-delivery-$project.json"
-done
-vault policy write delivery-dak-ops ops/vault/policies/delivery-dak-ops.hcl
-vault write auth/jwt/role/gha-delivery-dak-ops @ops/vault/roles/gha-delivery-dak-ops.json
-```
-
-Store scoped S3 credentials in the corresponding KV path:
+Store one project-scoped S3 publisher identity in `secret/data/delivery/<project>`. Its provider-side permissions must be limited to that project's artifact/feed prefixes across the three buckets. Never use account-owner or administrator keys. For example:
 
 ```sh
 vault kv put secret/delivery/dak s3_access_key_id="<scoped-access-key>" s3_secret_access_key="<scoped-secret-key>"
 ```
 
-Repeat for each project with a distinct access key. The provider-side policy must limit that key to only `artifacts/<project>/*` and `feeds/<project>/*` in the three buckets. Never use an administrator credential. Keep private key bytes inside Transit.
+Repeat with separate credentials for each project. The publisher retrieves them through GitHub OIDC at job runtime.
 
-## GitHub repository variables
-
-Set in each of the six repositories:
-
+Configure each repository with non-secret GitHub variables:
 - `VAULT_ADDR`, `VAULT_JWT_ROLE`, `DAK_VAULT_TRANSIT_KEY`.
-- `DAK_S3_ENDPOINT_1`, `DAK_S3_BUCKET_1` through replica 3; endpoints must be distinct HTTPS locations.
-- Configure a `release-production` Environment with required reviewers and branch/tag restrictions.
+- `DAK_S3_ENDPOINT_1..3` and `DAK_S3_BUCKET_1..3` for private HTTPS write APIs.
+- `DAK_S3_PUBLIC_BASE_1..3` for public, read-only HTTPS CDN/download prefixes mapped to those buckets. Feeds expose the public bases only.
 
-Only endpoint, bucket and role names belong in GitHub variables. Short-lived Vault tokens and S3 credentials are obtained at job runtime using GitHub OIDC. Stable publication fails closed without Vault and all three replicas.
-
-Vault PKI may issue certificates for separately deployed authenticated feed/API ingress. It is not used to inject TLS private keys into client applications.
+Configure `release-production` with required reviewers and tag restrictions. Stable publishing is blocked until Vault and the three write replicas are configured. Rotate provider credentials by updating Vault before revoking old keys. Rotate Transit keys through a versioned trust-metadata migration and retain public verification keys for historical releases.
