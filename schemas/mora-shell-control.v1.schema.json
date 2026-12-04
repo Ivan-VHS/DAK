@@ -45,7 +45,14 @@
         "navigation",
         "windowing",
         "material",
-        "motion"
+        "motion",
+        "wallpaper",
+        "icons",
+        "typography",
+        "windowChrome",
+        "dockPosition",
+        "dockSize",
+        "inputMode"
       ],
       "properties": {
         "theme": {
@@ -101,6 +108,65 @@
             "full",
             "reduced"
           ]
+        },
+        "wallpaper": {
+          "enum": [
+            "auto",
+            "xp",
+            "graphite",
+            "field",
+            "minimal"
+          ]
+        },
+        "icons": {
+          "enum": [
+            "auto",
+            "classic",
+            "outline",
+            "solid",
+            "minimal"
+          ]
+        },
+        "typography": {
+          "enum": [
+            "auto",
+            "compact",
+            "standard",
+            "large"
+          ]
+        },
+        "windowChrome": {
+          "enum": [
+            "auto",
+            "classic",
+            "minimal",
+            "compact"
+          ]
+        },
+        "dockPosition": {
+          "enum": [
+            "auto",
+            "bottom",
+            "left",
+            "right",
+            "top"
+          ]
+        },
+        "dockSize": {
+          "enum": [
+            "auto",
+            "compact",
+            "standard",
+            "large"
+          ]
+        },
+        "inputMode": {
+          "enum": [
+            "auto",
+            "touch",
+            "pointer",
+            "hybrid"
+          ]
         }
       }
     },
@@ -115,7 +181,14 @@
           "navigation",
           "windowing",
           "material",
-          "motion"
+          "motion",
+          "wallpaper",
+          "icons",
+          "typography",
+          "windowChrome",
+          "dockPosition",
+          "dockSize",
+          "inputMode"
         ]
       }
     },
