@@ -40,7 +40,7 @@ export craft operation_known(operation) {
         operation == "archive.restore" or operation == "archive.restore.activate" or
         operation == "archive.index" or operation == "archive.scrub" or
         operation == "archive.expire" or operation == "archive.delete" or
-        operation == "archive.quarantine" or operation == "archive.journal.write" or
+        operation == "archive.quarantine" or operation == "archive.retention.manage" or operation == "archive.journal.write" or
         operation == "archive.worker.create" or operation == "archive.worker.revoke"
 }
 
@@ -57,6 +57,7 @@ export craft operation_capability(operation) {
     when operation == "archive.expire" { yield "archive.expire" }
     when operation == "archive.delete" { yield "archive.delete" }
     when operation == "archive.quarantine" { yield "archive.quarantine" }
+    when operation == "archive.retention.manage" { yield "archive.retention.manage" }
     when operation == "archive.journal.write" { yield "archive.journal.write" }
     when operation == "archive.worker.create" or operation == "archive.worker.revoke" { yield "archive.worker.manage" }
     yield ""
