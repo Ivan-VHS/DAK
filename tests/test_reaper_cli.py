@@ -107,6 +107,110 @@ class ReaperCliTests(unittest.TestCase):
         self.assertTrue(payload["native_program_executed"])
         self.assertFalse(payload["hardware_accessed"])
 
+    def test_reaper_forge_scans_workspace_and_replaces_untrusted_inventory(self):
+        import shutil
+        if not shutil.which("git"):
+            self.skipTest("git executable is unavailable")
+        manifest = self.root / "reaper" / "apps" / "manifest.json"
+        manifest.write_text(json.dumps({
+            "schema": "reaper.application-suite.v1",
+            "version": 1,
+            "applications": [{"id": "application_forge"}],
+        }), encoding="utf-8")
+        workspace = self.root / "workspace"
+        workspace.mkdir()
+        real_run = subprocess.run
+        real_run(["git", "-C", str(workspace), "init", "-q"], check=True, shell=False)
+        real_run(["git", "-C", str(workspace), "config", "user.name", "DAK CLI Test"], check=True, shell=False)
+        real_run(["git", "-C", str(workspace), "config", "user.email", "dak-cli-test@example.invalid"], check=True, shell=False)
+
+        source = workspace / "src" / "module.py"
+        source.parent.mkdir()
+        source.write_text("def feature():\n    return 1\n", encoding="utf-8")
+        real_run(["git", "-C", str(workspace), "add", "src/module.py"], check=True, shell=False)
+        real_run(["git", "-C", str(workspace), "commit", "-q", "-m", "fixture"], check=True, shell=False)
+        head = real_run(
+            ["git", "-C", str(workspace), "rev-parse", "--verify", "HEAD"],
+            check=True, capture_output=True, text=True, shell=False,
+        ).stdout.strip()
+        evidence = workspace / ".reaper" / "application-forge-evidence.json"
+        evidence.parent.mkdir()
+        evidence.write_text(json.dumps({
+            "schema": "reaper.application-forge.evidence.v1",
+            "version": 1,
+            "artifacts": [{
+                "path": "src/module.py",
+                "kind": "source",
+                "requirement_ids": ["feature"],
+            }],
+            "checks": [{
+                "id": "linux-test",
+                "kind": "test",
+                "outcome": "passed",
+                "commit_sha": head,
+                "targets": ["linux-x86_64"],
+                "requirement_ids": ["feature"],
+            }],
+        }), encoding="utf-8")
+        request = {
+            "task": "analyze",
+            "project": {
+                "id": "sample", "name": "Sample", "domain": "visual",
+                "targets": ["linux-x86_64"],
+            },
+            "requirements": [{
+                "id": "feature", "title": "Feature",
+                "description": "Implement a source feature.",
+                "acceptance": ["Returns one."],
+            }],
+            "inventory": {
+                "head_commit": "0" * 40,
+                "artifacts": [{
+                    "path": "fake.py", "kind": "source",
+                    "sha256": "0" * 64, "requirement_ids": ["feature"],
+                }],
+                "checks": [],
+            },
+        }
+        request_path = self.root / "forge-request.json"
+        request_path.write_text(json.dumps(request), encoding="utf-8")
+        application_result = {
+            "schema": "reaper.application-result.v1",
+            "app_id": "application_forge",
+            "ok": True,
+            "result": {"schema": "reaper.application-forge.analysis.v1", "release_decision": "not-certified"},
+        }
+        captured = {}
+
+        def fake_run(command, **kwargs):
+            if command[0] == "git":
+                return real_run(command, **kwargs)
+            captured["request"] = json.loads(kwargs["input"])
+            output_path = Path(command[command.index("--output") + 1])
+            output_path.write_text(json.dumps(application_result), encoding="utf-8")
+            completion = {"ok": True, "app_id": "application_forge", "written": str(output_path.resolve())}
+            return subprocess.CompletedProcess(args=command, returncode=0, stdout=json.dumps(completion), stderr="")
+
+        with patch("duckos.desktop.reaper.subprocess.run", side_effect=fake_run):
+            code, output = self.invoke(
+                "reaper", "--root", str(self.root), "forge",
+                "--input", str(request_path), "--workspace-root", str(workspace),
+            )
+        self.assertEqual(code, 0)
+        response = json.loads(output)
+        self.assertEqual(response["schema"], "dakos.application-forge.workspace-analysis.v1")
+        self.assertEqual(response["application_result"], application_result)
+        scan = response["workspace_scan"]
+        self.assertEqual(scan["inventory"]["head_commit"], head)
+        self.assertEqual(len(scan["inventory"]["artifacts"]), 1)
+        self.assertEqual(captured["request"]["inventory"]["head_commit"], head)
+        self.assertNotEqual(captured["request"]["inventory"]["head_commit"], "0" * 40)
+        self.assertEqual(
+            captured["request"]["inventory"]["artifacts"][0]["sha256"],
+            hashlib.sha256(source.read_bytes()).hexdigest(),
+        )
+        self.assertEqual(captured["request"]["inventory"]["checks"][0]["commit_sha"], head)
+
     def test_reaper_forge_dispatches_a_bounded_application_request(self):
         manifest = self.root / "reaper" / "apps" / "manifest.json"
         manifest.write_text(json.dumps({
