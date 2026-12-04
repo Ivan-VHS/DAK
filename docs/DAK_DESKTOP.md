@@ -2,16 +2,17 @@
 
 **Project:** Ivan-VHS/DAK  
 **Architecture and engineering direction:** Ivan-VHS  
-**DAK policy language:** Reaper  
+**OS owner:** DAK
+**Policy language:** Reaper (language/toolchain dependency)  
 **Native host UI adapter:** Qt 6 Widgets / C++17  
 **Browser demo:** `desktop/demo/index.html`
 
 ## Architecture boundaries
 
-DAK Desktop contains three separately verified layers:
+DAK owns the desktop and mobile operating-system source. Reaper is used as the policy language; it does not own the DAK desktop or the operating system. DAK Desktop currently contains three separately verified layers:
 
 1. **Native host desktop.** The Qt 6 application creates separate top-level windows, uses the host OS window manager for focus and input routing, and persists local shell preferences. It is a native application on the host OS, not a kernel-launched DAK session.
-2. **Reaper policy layer.** `dakos/ui/shell_policy.rpr` validates workspace IDs, density profiles, window modes/actions, user-session scope, geometry, window counts, focus targets and versioned session snapshots. It does not allocate kernel surfaces, route hardware input or enforce process isolation.
+2. **DAK policy layer written in Reaper.** DAK-owned `.rpr` modules validate workspace IDs, density profiles, window modes/actions, user-session scope, geometry, window counts, focus targets and versioned session snapshots. They do not allocate kernel surfaces, route hardware input or enforce process isolation. The new cross-platform contracts live under `policy/specs/ui/` and are tested by `policy/tests/cross_platform_shell_v1.rpr`.
 3. **HTML demo.** `desktop/demo/index.html` is a dependency-free interactive visual reference. It offers navigation, app discovery, movable demo windows, local notes and workspace presets. It does not run host commands, install packages, open arbitrary filesystem paths or launch processes. Resource/device values are labelled demo data.
 
 The x86_64 Stage 1 boot path remains unchanged. It does not launch Qt, browser content, application processes or a kernel compositor.
@@ -43,6 +44,10 @@ The Qt shell panels are backed by the reusable C++17 `dak_shell_backend` module.
 The native panels now cover bounded file search, host diagnostics and process inventory, user-confirmed snapshots and rollback, PE/DLL inspection, explicit EXE launch, local privacy settings, manual clipboard vault, local notification centre, deterministic allowlisted terminal/assistant commands, telemetry CSV import, window tiling, and persisted audio/gamepad/workspace preferences. Each panel is a Qt host application surface; it does not grant kernel or driver privileges.
 
 See [DAK Native Shell Backend v1](DAK_SHELL_BACKEND.md) for the API map, limits, build gates and non-claims.
+
+## DAK desktop and mobile policy
+
+The shared MORA, desktop-session and mobile-app policy is documented in [DAK Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md). All OS-specific source and tests stay in DAK; Reaper remains the language/toolchain implementation.
 
 ## Reaper contracts
 
