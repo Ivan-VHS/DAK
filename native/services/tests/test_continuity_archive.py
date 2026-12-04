@@ -88,6 +88,12 @@ class ContinuityArchiveTests(unittest.TestCase):
         with self.assertRaises(ServiceError):
             validate_archive_manifest(manifest)
 
+    def test_rejects_non_utc_offset_for_utc_archive_timestamp(self) -> None:
+        manifest = accepted_manifest()
+        manifest["ingest"]["ingested_at_utc"] = "2026-12-05T02:00:00+02:00"
+        with self.assertRaises(ServiceError):
+            validate_archive_manifest(manifest)
+
     def test_rejects_non_monotonic_recovery_objectives(self) -> None:
         manifest = accepted_manifest()
         manifest["policy"]["rto_seconds"] = 0
