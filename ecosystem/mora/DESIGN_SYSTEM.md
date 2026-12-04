@@ -121,3 +121,16 @@ Wide desktop layouts use three columns; 16:10, 3:2 and 4:3 workspaces use a two-
 The 8K profile intentionally caps the centered working surface rather than stretching controls across the entire wall. Typography and cards grow with resolution but stop at readable maximum sizes. Application windows remain bounded by both viewport width and height. On small screens, the page becomes scrollable, while app windows and dialogs stay within the visible viewport.
 
 Touch-first devices keep their primary controls at or above 44 CSS pixels. When seven dock shortcuts cannot fit in a narrow viewport, the dock scrolls horizontally instead of shrinking the hit areas.
+
+
+## MORA Shell Control v1 — adaptive presentation profiles
+
+The shell is still one identity: **MORA**. The browser shell now supports MORA Light and MORA Dark as themes, plus the Classic XP, Tactical, Explorer and Sovereign visual presets. These presets select one accent/material character inside MORA; they are not separate product brands or independent component libraries.
+
+The previous single-palette/no-theme-switching statement describes the original fixed DAK palette and is superseded for the browser shell by the versioned adaptive shell-control contract. The semantic status roles remain fixed: success, warning, danger and information are not repurposed as decorative accent colours.
+
+The control engine is `ecosystem/mora/shell-control.js`. It resolves independent shell layers (theme, responsive layout, density, navigation, windowing, material and motion) in Auto, Hybrid and Manual modes. Hybrid mode supports a per-layer lock. System reduced-motion and reduced-transparency preferences take precedence over visual presets.
+
+The detailed user-facing and native-boundary specification is in `docs/MORA_SHELL_CONTROL.md`; the machine-readable configuration is `schemas/mora-shell-control.v1.schema.json`.
+
+The browser implementation changes only MORA's own presentation. It does not switch the host OS session, control the DAK kernel compositor, install services or alter drivers and hardware. Native shell replacement remains gated by DAK session, compositor, input/display, accessibility and capability services.
