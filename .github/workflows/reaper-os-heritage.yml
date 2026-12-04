@@ -54,6 +54,10 @@ jobs:
           while IFS= read -r -d '' source; do
             PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check "$source"
             count=$((count + 1))
-          done < <(find kernel/reaper-heritage kernel/processor policy/reaper-heritage examples/reaper-heritage examples -type f -name '*.rpr' -print0)
+          done < <(find kernel/reaper-heritage kernel/processor policy/reaper-heritage examples/reaper-heritage -type f -name '*.rpr' -print0)
           test "$count" -gt 0
           echo "Validated $count DAK-owned .rpr files"
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check examples/processor-control.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check examples/processor-reliability.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper examples/processor-control.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper examples/processor-reliability.rpr
