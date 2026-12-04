@@ -17,4 +17,5 @@ private:
     static void showCalculator(QWidget *parent);
     static void showSystemOverview(QWidget *parent);
     static void showRhythmProfile(QWidget *parent);
+    static void showApplicationForge(QWidget *parent);
 };
