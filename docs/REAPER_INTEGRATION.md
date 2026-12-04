@@ -139,11 +139,21 @@ The host bridge exposes the Reaper first-party `application_forge` service throu
 
 ```sh
 dakos reaper forge --input ./application-forge-request.json
-dakos reaper forge --input ./application-forge-request.json --write-to ./generated --workspace-name visual-suite --approve-write
+dakos reaper forge --input ./application-forge-request.json --workspace-root ./workspace
+dakos reaper forge --input ./application-forge-request.json --workspace-root ./workspace --write-to ./generated --workspace-name visual-suite --approve-write
 ```
 
-The request selects `catalog`, `analyze`, `plan` or `scaffold`. DAK validates that the request is a regular, non-symlink JSON file within the 4 MiB input limit, then sends the decoded JSON to the pinned Reaper CLI over stdin with a fixed argument vector, `shell=False`, a 30-second timeout and bounded output. The application ID must be present in the checked-out Reaper application manifest; an older Reaper submodule fails explicitly rather than silently substituting a different implementation.
+The request selects `catalog`, `decompose`, `analyze`, `plan` or `scaffold`. Use `--workspace-root` with `analyze`, `plan` or `scaffold` to replace the request's inventory with a read-only local scan. DAK validates that the request is a regular, non-symlink JSON file within the 4 MiB input limit, then sends the decoded JSON to the pinned Reaper CLI over stdin with a fixed argument vector, `shell=False`, a 30-second timeout and bounded output. The application ID must be present in the checked-out Reaper application manifest; an older Reaper submodule fails explicitly rather than silently substituting a different implementation.
 
 The bridge returns the versioned Reaper application-result envelope. By default, scaffold contents and hashes are returned as data only. Materialization is a separate, explicit operation: the caller must provide both `--write-to` (an existing parent directory) and `--approve-write`. DAK rechecks the result schema, safe relative paths, duplicate paths, per-file and aggregate size limits, and every SHA-256 digest. It builds the complete tree in a private staging directory and atomically publishes it as a new uniquely named child directory; existing workspaces are never replaced. The name is the supplied `--workspace-name` (or project ID) plus a generated unique suffix. The result follows `dakos.application-forge.materialization.v1`, documented in `schemas/application-forge-materialization.v1.schema.json`. Materialization does not execute generated code, launch third-party applications, install packages, run builds/tests or grant new OS capabilities.
 
 Initialize/update the Reaper submodule to a revision that includes Application Forge before using this command. The DAK kernel does not host this service; it runs in the DAK host user space.
+
+
+### Local evidence scanning
+
+Every Application Forge scaffold includes `.reaper/application-forge-evidence.json`, initially empty. After implementing features, add entries that map actual workspace files to stable requirement IDs and classify each file as `contract`, `source`, `test`, `docs`, `ci`, `build` or `package`. Add check records with a unique ID, check kind, outcome, exact 40-character Git commit SHA, every applicable target and the linked requirement IDs. The file follows `schemas/application-forge-evidence.v1.schema.json`.
+
+With `--workspace-root`, DAK obtains the local Git HEAD, reads only that evidence map, refuses symlinks and unsafe paths, and recomputes each listed artifact's SHA-256 from disk before sending the inventory to Reaper. Any caller-supplied `inventory` is replaced by the scan result. The scanner is bounded to 8192 artifacts/checks, 64 MiB per artifact and 256 MiB total hashed content.
+
+The file hashes are locally verified, but check outcomes remain caller-reported and are not cryptographically attested. A trusted GitHub Actions provenance/attestation verifier is not yet implemented; the analysis must continue to label checks as unattested. If the evidence map is absent, the scanner returns an empty inventory instead of guessing that files imply completed functionality.
