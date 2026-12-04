@@ -68,5 +68,6 @@
       "status": "integration_pending",
       "authority_boundary": "Reaper supplies policy decisions; only the trusted storage provider may commit durable journal records."
     }
-  ]
+  ],
+  "view_model_schema": "schemas/dak.digital-necropolis-view-model.v1.schema.json"
 }
