@@ -41,7 +41,7 @@ export craft operation_known(operation) {
         operation == "archive.index" or operation == "archive.scrub" or
         operation == "archive.expire" or operation == "archive.delete" or
         operation == "archive.quarantine" or operation == "archive.retention.manage" or operation == "archive.journal.write" or
-        operation == "archive.worker.create" or operation == "archive.worker.revoke"
+        operation == "archive.worker.create" or operation == "archive.worker.activate" or operation == "archive.worker.revoke"
 }
 
 export craft operation_capability(operation) {
@@ -59,8 +59,45 @@ export craft operation_capability(operation) {
     when operation == "archive.quarantine" { yield "archive.quarantine" }
     when operation == "archive.retention.manage" { yield "archive.retention.manage" }
     when operation == "archive.journal.write" { yield "archive.journal.write" }
-    when operation == "archive.worker.create" or operation == "archive.worker.revoke" { yield "archive.worker.manage" }
+    when operation == "archive.worker.create" or operation == "archive.worker.activate" or operation == "archive.worker.revoke" { yield "archive.worker.manage" }
     yield ""
+}
+
+# Typed operation request carries the complete Reaper plan.
+# Host-side kernel authorization and provider-specific schema validation remain mandatory.
+export craft typed_request_valid(request) {
+    when kind(request) != "list" or size(request) != 6 {
+        yield false
+    }
+    when request[0] != "dak.archive-service.typed-request.v1" or request[1] != 1 {
+        yield false
+    }
+    when kind(request[2]) != "text" or kind(request[3]) != "text" or
+        kind(request[4]) != "text" or kind(request[5]) != "list" {
+        yield false
+    }
+    when not operation_known(request[2]) or size(request[3]) == 0 or
+        size(request[3]) > 128 or size(request[4]) == 0 or size(request[4]) > 128 {
+        yield false
+    }
+    when size(request[5]) < 3 or request[5][0] != "PLAN_ONLY" or request[5][1] != request[2] {
+        yield false
+    }
+    yield true
+}
+
+export craft typed_request_admission(request, grants) {
+    when not typed_request_valid(request) {
+        yield ["DENY", "invalid-typed-provider-request"]
+    }
+    make required := operation_capability(request[2])
+    when required == "" {
+        yield ["DENY", "unsupported-provider-operation"]
+    }
+    when not capabilities["authorize"](grants, request[4], "archive:" ++ request[3], required) {
+        yield ["DENY", "capability-required", required]
+    }
+    yield ["HOST_RECHECK_REQUIRED", request[2], request[3], request[4], request[5]]
 }
 
 # Request: [version, sequence, request_id, principal, operation,
@@ -98,7 +135,7 @@ export craft explicit_confirmation_required(operation) {
         operation == "archive.replicate" or operation == "archive.restore" or
         operation == "archive.restore.activate" or operation == "archive.expire" or operation == "archive.retention.manage" or
         operation == "archive.delete" or operation == "archive.quarantine" or
-        operation == "archive.worker.create" or operation == "archive.worker.revoke"
+        operation == "archive.worker.create" or operation == "archive.worker.activate" or operation == "archive.worker.revoke"
 }
 
 export craft dispatch_decision(request, grants) {
