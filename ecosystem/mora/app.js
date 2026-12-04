@@ -258,7 +258,14 @@ const SHELL_CONTROL_CHOICES = Object.freeze({
   navigation: [["auto", "Авто"], ["classic", "Классическая"], ["rail", "Боковая"], ["bottom", "Нижняя"]],
   windowing: [["auto", "Авто"], ["single", "Одно окно"], ["tiled", "Плитка"], ["floating", "Свободные окна"]],
   material: [["auto", "Авто"], ["glass", "Стекло"], ["matte", "Матовая"], ["solid", "Сплошная"]],
-  motion: [["system", "Система"], ["full", "Полная"], ["reduced", "Сниженная"]]
+  motion: [["system", "Система"], ["full", "Полная"], ["reduced", "Сниженная"]],
+  wallpaper: [["auto", "Авто"], ["xp", "XP Blue"], ["graphite", "Графит"], ["field", "Field"], ["minimal", "Чистая"]],
+  icons: [["auto", "Авто"], ["classic", "Классика"], ["outline", "Контур"], ["solid", "Заливка"], ["minimal", "Минимум"]],
+  typography: [["auto", "Авто"], ["compact", "Компактная"], ["standard", "Стандарт"], ["large", "Крупная"]],
+  windowChrome: [["auto", "Авто"], ["classic", "Классическая"], ["minimal", "Минимальная"], ["compact", "Компактная"]],
+  dockPosition: [["auto", "Авто"], ["bottom", "Снизу"], ["left", "Слева"], ["right", "Справа"], ["top", "Сверху"]],
+  dockSize: [["auto", "Авто"], ["compact", "Маленькая"], ["standard", "Стандарт"], ["large", "Крупная"]],
+  inputMode: [["auto", "Авто"], ["touch", "Сенсор"], ["pointer", "Указатель"], ["hybrid", "Смешанный"]]
 });
 
 const SHELL_FIELD_LABELS = Object.freeze({
@@ -268,7 +275,14 @@ const SHELL_FIELD_LABELS = Object.freeze({
   navigation: "Навигация",
   windowing: "Окна",
   material: "Материалы",
-  motion: "Движение"
+  motion: "Движение",
+  wallpaper: "Обои",
+  icons: "Иконки",
+  typography: "Типографика",
+  windowChrome: "Оформление окон",
+  dockPosition: "Положение панели",
+  dockSize: "Размер панели",
+  inputMode: "Режим ввода"
 });
 
 const SHELL_PROFILE_LABELS = Object.freeze({
