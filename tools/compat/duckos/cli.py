@@ -166,6 +166,10 @@ def main(argv: list[str] | None = None) -> int:
     reaper_check.add_argument("source", type=Path)
     reaper_typecheck = reaper_commands.add_parser("typecheck", help="run the focused Reaper type diagnostics")
     reaper_typecheck.add_argument("source", type=Path)
+    reaper_forge = reaper_commands.add_parser(
+        "forge", help="analyze application requirements and produce a repair plan or bounded scaffold"
+    )
+    reaper_forge.add_argument("--input", type=Path, required=True, help="Application Forge v1 JSON request")
 
     bridge = commands.add_parser(
         "bridge", help="discover compatibility runtimes and prepare non-executing launch plans"
@@ -318,6 +322,17 @@ def main(argv: list[str] | None = None) -> int:
                 result = workbench.typecheck(args.source)
                 _print_result(result)
                 return 0 if result["ok"] else 1
+            elif args.reaper_command == "forge":
+                request_path = args.input.expanduser()
+                if request_path.is_symlink():
+                    raise ValueError("Application Forge request must not be a symbolic link")
+                request_path = request_path.resolve(strict=True)
+                if not request_path.is_file() or request_path.stat().st_size > 4 * 1024 * 1024:
+                    raise ValueError("Application Forge request must be a regular JSON file no larger than 4 MiB")
+                request = _load(request_path)
+                if not isinstance(request, dict):
+                    raise ValueError("Application Forge request must be a JSON object")
+                result = workbench.run_application_forge(request)
             else:
                 raise ValueError("unknown Reaper workbench command")
         else:
