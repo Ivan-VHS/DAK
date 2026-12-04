@@ -2,6 +2,10 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <QFile>
 #include <QTemporaryDir>
 #include <cassert>
