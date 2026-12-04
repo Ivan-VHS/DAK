@@ -253,6 +253,14 @@ export craft remove_request(capsule, current_day_utc, grants, principal, confirm
     yield capsules["delete_decision"](capsule, current_day_utc, grants, principal, confirmed)
 }
 
+export craft expire_request(capsule, current_day_utc, grants, principal, confirmed) {
+    yield capsules["expire_decision"](capsule, current_day_utc, grants, principal, confirmed)
+}
+
+export craft retention_hold_request(capsule, hold, grants, principal, confirmed) {
+    yield capsules["retention_hold_decision"](capsule, hold, grants, principal, confirmed)
+}
+
 # Bounded host job: [id, qos, deadline, payload_bytes, capability, state].
 export craft submit_provider_job(queue, job) {
     yield dispatch["submit"](queue, 64, job, 65536)
