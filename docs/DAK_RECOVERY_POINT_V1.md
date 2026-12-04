@@ -73,6 +73,12 @@ This mirrors the ordering intent already expressed by `policy/specs/storage/jour
 
 V1 does not replicate recovery points over the network. Any future replication or delta stream must be emitted only after the local durable commit and must use a separate authenticated, replay-safe protocol.
 
+## 4.1 Cross-repository WAL dependency
+
+The DAK native provider must use the canonical Reaper WAL record contract rather than inventing a second DAK-specific durable journal format. The required record identity includes the `RWAL` magic (`0x5257414C`), a monotonically increasing local LSN, Lamport timestamp, session identity, key and operation kind. The WAL must durably record state mutations before publishing them to the in-memory index or emitting network deltas.
+
+The current Reaper main-branch `.wal` catalogue is still marked `implementation_state: planned`. Its public format document specifies the generic invariants—intent before durable mutation, monotonic sequence, integrity markers/checksums, deterministic torn-tail recovery, explicit flush/fsync boundaries, and idempotent or duplicate-detecting replay—but does not yet expose a complete binary ABI for all record fields. Therefore this DAK change defines only the recovery-point policy boundary. The canonical binary record ABI must be versioned and verified in Reaper before a Pytyliki provider binds to it; this PR does not claim that the WAL is implemented.
+
 ## 5. Migration and restore
 
 A source schema older than the target requires an explicit migration step followed by complete payload and integrity revalidation. A newer source schema is rejected rather than silently downgraded. An unsupported or damaged payload is quarantined.
