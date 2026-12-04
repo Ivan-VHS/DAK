@@ -62,6 +62,8 @@ jobs:
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
           python -m reaper "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_tests.rpr"
           python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_tests.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_nexus_tests.rpr"
+          python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_nexus_tests.rpr"
 
       - name: Run system contract suite with tree-walk engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/Dak/contract_tests.rpr"
