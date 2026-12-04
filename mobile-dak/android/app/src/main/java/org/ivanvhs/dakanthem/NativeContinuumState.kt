@@ -39,9 +39,16 @@ internal data class NativeContinuumSnapshot(
     val lastEventSequence: Long
 ) {
     fun cpuSummary(): String = when (processorStatus) {
-        PROVIDER_AVAILABLE -> cpuLoadPermille?.let {
-            "CPU LOAD " + (it / 10) + "." + (it % 10) + "%"
-        } ?: "CPU PROVIDER CONNECTED · LOAD NOT REPORTED"
+        PROVIDER_AVAILABLE -> buildString {
+            append("PYTYLIKI · ")
+            logicalCpuCount?.let { append(it).append(" LOGICAL CORES · ") }
+            memoryTotalBytes?.let {
+                append("RAM ").append(it / (1024L * 1024L)).append(" MiB · ")
+            }
+            cpuLoadPermille?.let {
+                append("LOAD ").append(it / 10).append(".").append(it % 10).append("%")
+            } ?: append("LOAD NOT REPORTED")
+        }
         PROVIDER_STALE -> "CPU SNAPSHOT STALE"
         PROVIDER_UNAVAILABLE -> "CPU PROVIDER UNAVAILABLE"
         PROVIDER_FAILED -> "CPU PROVIDER ERROR"
@@ -103,6 +110,12 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
             handle = 0L
             throw failure
         }
+    }
+
+    fun refreshProcessorSnapshot(sourceTimestampNs: Long) {
+        check(handle != 0L) { "DAK_CONTINUUM_STATE_CLOSED" }
+        val result = nativeRefreshProcessorSnapshot(handle, sourceTimestampNs)
+        check(result == RESULT_OK) { "DAK_CONTINUUM_PROCESSOR_REFRESH_FAILED_" + result }
     }
 
     fun publishDeviceContext(
@@ -248,6 +261,7 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
     private external fun nativeAcquireView(handle: Long): ByteBuffer?
     private external fun nativeReleaseView(handle: Long, buffer: ByteBuffer)
     private external fun nativeLayoutOffsets(): IntArray?
+    private external fun nativeRefreshProcessorSnapshot(handle: Long, timestampNs: Long): Int
     private external fun nativePublishDeviceContext(
         handle: Long,
         widthPx: Int,
