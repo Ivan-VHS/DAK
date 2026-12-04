@@ -185,6 +185,16 @@ export craft prepare_restore(
     yield forward_typed_plan(plan, "archive.restore", capsule[1], grants, principal, confirmed, sequence, request_id)
 }
 
+export craft prepare_restore_activate(capsule, provider_result, grants, principal, confirmed, sequence, request_id) {
+    make plan := service["restore_activate_request"](
+        capsule, provider_result, grants, principal, confirmed
+    )
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.restore.activate", capsule[1], grants, principal, confirmed, sequence, request_id)
+}
+
 export craft prepare_delete(capsule, current_day_utc, grants, principal, confirmed, sequence, request_id) {
     make plan := service["remove_request"](capsule, current_day_utc, grants, principal, confirmed)
     when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
