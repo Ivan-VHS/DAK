@@ -8,6 +8,8 @@ set(CMAKE_C_EXTENSIONS OFF)
 option(DAK_CONTINUUM_BUILD_TESTS "Build the native continuum state tests" ON)
 
 set(REAPER_BUILD_TESTS OFF)
+set(VENTU_BUILD_DESKTOP OFF)
+set(VENTU_BUILD_TESTS OFF)
 get_filename_component(DAK_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 set(PYTYLIKI_SOURCE_DIR "${DAK_REPOSITORY_ROOT}/projects/pytyliki/src")
 
@@ -33,6 +35,14 @@ add_subdirectory(
 )
 unset(REAPER_BUILD_TESTS)
 
+add_subdirectory(
+    "${DAK_REPOSITORY_ROOT}/projects/ventusample"
+    "${CMAKE_CURRENT_BINARY_DIR}/ventusample"
+    EXCLUDE_FROM_ALL
+)
+unset(VENTU_BUILD_DESKTOP)
+unset(VENTU_BUILD_TESTS)
+
 add_library(dak_continuum_state STATIC
     src/continuum_state.c
     src/repository_adapters.c
@@ -53,6 +63,24 @@ set_target_properties(dak_continuum_state PROPERTIES
     C_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN ON
 )
+
+add_library(dak_ventusample_adapter STATIC
+    src/ventusample_adapter.cpp
+    include/dak/ventusample_adapter.h
+)
+target_include_directories(dak_ventusample_adapter
+    PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    PRIVATE "${DAK_REPOSITORY_ROOT}/projects/ventusample/src"
+)
+target_link_libraries(dak_ventusample_adapter
+    PUBLIC dak_continuum_state ventusample_core
+)
+target_compile_features(dak_ventusample_adapter PUBLIC cxx_std_20)
+if(MSVC)
+    target_compile_options(dak_ventusample_adapter PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak_ventusample_adapter PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
 
 if(MSVC)
     target_compile_options(dak_pytyliki_processor PRIVATE /W4 /sdl)
@@ -83,4 +111,10 @@ if(DAK_CONTINUUM_BUILD_TESTS AND NOT ANDROID)
         )
     endif()
     add_test(NAME dak-continuum-state COMMAND dak_continuum_state_tests)
+
+    add_executable(dak_ventusample_adapter_tests
+        tests/test_ventusample_adapter.cpp
+    )
+    target_link_libraries(dak_ventusample_adapter_tests PRIVATE dak_ventusample_adapter)
+    add_test(NAME dak-ventusample-offline-preview COMMAND dak_ventusample_adapter_tests)
 endif()
