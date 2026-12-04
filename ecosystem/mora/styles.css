@@ -845,3 +845,45 @@ input[type="range"] { accent-color: #FFD700; }
 .red-sparrow-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .red-sparrow-actions [data-red-sparrow-status]{font-size:10px;color:var(--mora-muted)}
 @media(max-width:720px){.red-sparrow-grid{grid-template-columns:1fr}}
+
+
+/* 1993–2026 visual refinement. Keep Mora / DuckOS as the desktop identity;
+   DAK ANTHEM has a separate mobile profile under mobile/. */
+:root {
+  --mora-page: #090D10;
+  --mora-surface: #11191F;
+  --mora-elevated: #1B262E;
+  --mora-text: #F1F2EE;
+  --mora-secondary: #D8D2C0;
+  --mora-muted: #A3A09A;
+  --mora-brand: #D8AE3E;
+  --mora-brand-hover: #EBC85B;
+  --mora-secondary-accent: #27323A;
+  --mora-border: #3A454D;
+  --mora-selection: #352B15;
+  --mora-danger: #D96C63;
+  --ink: var(--mora-text);
+  --muted: rgba(216, 210, 192, .78);
+  --glass: rgba(15, 22, 28, .88);
+  --line: rgba(196, 205, 207, .18);
+  --panel: rgba(14, 21, 27, .96);
+}
+.wallpaper { background: radial-gradient(ellipse at 74% 22%, #25303A 0%, #10171D 43%, #070A0D 100%); }
+.wallpaper svg { opacity: .22; filter: saturate(.48) contrast(.92); }
+.wallpaper::after { background: linear-gradient(90deg, rgba(5,8,11,.62), rgba(5,8,11,.22) 55%, rgba(5,8,11,.58)), linear-gradient(0deg, rgba(5,8,11,.72), transparent 62%); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #D8AE3E;
+  outline-offset: 3px;
+}
+.app-icon, .dock-item, .widget-card, .app-window { border-color: var(--mora-border); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+@media (max-width: 760px) {
+  .statusbar { gap: 12px; padding-inline: 16px; }
+  .desktop-content { width: min(100% - 32px, 680px); grid-template-columns: 1fr; gap: 22px; padding: 34px 0 108px; }
+  .time-panel { padding-bottom: 0; }
+  .app-grid { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); }
+  .dock-wrap { padding-inline: 10px; }
+  .dock { max-width: 100%; }
+}
