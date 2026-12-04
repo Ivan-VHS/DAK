@@ -622,7 +622,7 @@
       "versioned-packaged-json",
       "atomic-per-user-preferences-file"
     ],
-    "scope": "Native Tk user-space application running as a host process. It is not the DuckOS compositor, boot shell, window manager or kernel.",
+    "scope": "Native PySide6 user-space launcher running as a host process. It is not the DuckOS compositor, boot shell, window manager or kernel.",
     "app_boundaries": {
       "cockos": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
       "kavun": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
@@ -643,7 +643,8 @@
       "poi-2": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
       "po-2": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
       "gamecharager": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "exedotexe": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented."
+      "exedotexe": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
+      "beelzebub-av": "Discovery panel only; the separate scanner and its explicit user-authorized workflow own scanning and quarantine."
     }
   }
 }
