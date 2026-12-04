@@ -1,0 +1,48 @@
+name: Agentic spatial experience-shell contracts
+
+on:
+  pull_request:
+    paths:
+      - "policy/specs/ui/agentic_spatial_shell.rpr"
+      - "tests/reaper/agentic_spatial_shell.rpr"
+      - ".github/workflows/agentic-experience-shell.yml"
+  push:
+    branches: ["main", "feat/**"]
+    paths:
+      - "policy/specs/ui/agentic_spatial_shell.rpr"
+      - "tests/reaper/agentic_spatial_shell.rpr"
+      - ".github/workflows/agentic-experience-shell.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-contract:
+    name: Validate DAK shell contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out shell project
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out pinned Reaper reference runtime
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 88de1d041bf89e95978daa3ebd1fca30fbfe4a09
+          path: reaper-toolchain
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check and execute Reaper conformance fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/reaper-toolchain"
+          python -m reaper --check "policy/specs/ui/agentic_spatial_shell.rpr"
+          python -m reaper --check "tests/reaper/agentic_spatial_shell.rpr"
+          python -m reaper "tests/reaper/agentic_spatial_shell.rpr" | tee shell-contract.txt
+          grep -qx "DAK_AGENTIC_SPATIAL_SHELL_V1:PASS" shell-contract.txt
