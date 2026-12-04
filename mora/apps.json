@@ -194,6 +194,14 @@
       "maturity": "sha256_only"
     },
     {
+      "id": "continuity",
+      "name": "Continuity",
+      "category": "observability",
+      "panel": "ecosystem/mora/app.js#continuity",
+      "maturity": "implemented_local_read_only_dashboard",
+      "data_policy": "local_loopback_api_only_session_memory_token"
+    },
+    {
       "id": "mora-boost",
       "name": "Mora Boost",
       "category": "gaming",
@@ -297,6 +305,11 @@
       "id": "desktop-optimizer",
       "maturity": "partial_native_userland",
       "scope": "read-only local desktop/process audit, reversible current-user startup controls, confirmed move-to-Inbox operation and native Tk maintenance window; no compositor or kernel enforcement"
+    },
+    {
+      "id": "lco-digital-necropolis-api",
+      "maturity": "implemented_local_loopback_v1",
+      "scope": "authenticated read-only observations and evidence listing; explicit local CORS origins; no remote ingress or device actuation"
     }
   ],
   "ecosystem_workbenches": [
