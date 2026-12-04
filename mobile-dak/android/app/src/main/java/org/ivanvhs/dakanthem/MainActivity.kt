@@ -9,6 +9,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.InputDevice
 import android.hardware.input.InputManager
@@ -52,6 +53,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         continuum = NativeContinuumState(sessionEpoch = System.currentTimeMillis().coerceAtLeast(1L))
         publishNativeDeviceContext()
+        requireNotNull(continuum).refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
         setContent { AnthemHome(requireNotNull(continuum).snapshot()) }
     }
 
