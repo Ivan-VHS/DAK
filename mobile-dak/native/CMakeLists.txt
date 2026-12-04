@@ -71,6 +71,9 @@ if(DAK_CONTINUUM_BUILD_TESTS AND NOT ANDROID)
         tests/test_continuum_state.c
     )
     target_link_libraries(dak_continuum_state_tests PRIVATE dak_continuum_state)
+    target_include_directories(dak_continuum_state_tests PRIVATE
+        "${DAK_REPOSITORY_ROOT}/projects/reaper/include"
+    )
     if(MSVC)
         target_compile_options(dak_continuum_state_tests PRIVATE /W4 /sdl)
     else()
