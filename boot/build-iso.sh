@@ -123,8 +123,22 @@ gcc -std=c11 -O2 -Wall -Wextra -Werror \
     -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
     -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
     -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only -I "$ROOT/foundation" \
+    -c "$ROOT/foundation/boot_info.c" -o "$WORK_DIR/objects/boot-info.o"
+
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only -I "$ROOT/foundation" -I "$ROOT/kernel/core" \
+    -c "$ROOT/kernel/core/invariants.c" -o "$WORK_DIR/objects/kernel-invariants.o"
+
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
     -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
+    -I "$ROOT/foundation" -I "$ROOT/kernel/core" \
     -c "$ROOT/foundation/frame_allocator.c" -o "$WORK_DIR/objects/frame-allocator.o"
 
 gcc -std=c11 -O2 -Wall -Wextra -Werror \
@@ -151,6 +165,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/dakos-entry.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
+    "$WORK_DIR/objects/kernel-invariants.o" \
     "$WORK_DIR/objects/idt.o" \
     "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/exceptions.o" \
