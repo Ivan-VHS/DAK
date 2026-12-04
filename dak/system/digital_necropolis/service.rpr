@@ -82,12 +82,13 @@ export craft typed_request_valid(request) {
         kind(request[8]) != "list" {
         yield false
     }
-    when size(request[2]) == 0 or size(request[2]) > 128 or
+    when not capsules["safe_text"](request[2], 128) or
         request[3] <= 0 or request[3] % 1 != 0 {
         yield false
     }
-    when not operation_known(request[4]) or size(request[5]) == 0 or
-        size(request[5]) > 128 or size(request[6]) == 0 or size(request[6]) > 128 {
+    when not operation_known(request[4]) or
+        not capsules["safe_text"](request[5], 128) or
+        not capsules["safe_text"](request[6], 128) {
         yield false
     }
     when size(request[8]) < 3 or request[8][0] != "PLAN_ONLY" or request[8][1] != request[4] {
@@ -131,14 +132,15 @@ export craft host_request_valid(request) {
         yield false
     }
     when request[0] != 1 or kind(request[1]) != "number" or
-        kind(request[2]) != "text" or kind(request[3]) != "text" {
+        kind(request[2]) != "text" or kind(request[3]) != "text" or
+        kind(request[4]) != "text" or kind(request[5]) != "text" {
         yield false
     }
     when request[1] <= 0 or request[1] % 1 != 0 {
         yield false
     }
-    when size(request[2]) == 0 or size(request[2]) > 128 or
-        size(request[3]) == 0 or size(request[3]) > 128 {
+    when not capsules["safe_text"](request[2], 128) or
+        not capsules["safe_text"](request[3], 128) {
         yield false
     }
     when not operation_known(request[4]) or size(request[5]) == 0 or size(request[5]) > 128 {
