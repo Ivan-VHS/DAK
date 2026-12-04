@@ -27,11 +27,11 @@ jobs:
           dak_reaper_dabi64_codegen dak_reaper_dabi64_tests
           dak_reaper_dabi64_desktop_tests dak_reaper_dabi64_process_tests
           dak_system_runtime_tests dak_reaper_dabi64_program_tests
-          dak_reaper_codegen_tests
+          dak_reaper_codegen_tests dak_processor_control_tests
       - name: Run migrated contract and runtime tests
         run: >
           ctest --test-dir build --output-on-failure
-          -R "dak-reaper-dabi64|dak-system-runtime"
+          -R "dak-reaper-dabi64|dak-system-runtime|dak-processor-control"
 
   reaper-language-source:
     runs-on: ubuntu-latest
@@ -54,6 +54,6 @@ jobs:
           while IFS= read -r -d '' source; do
             PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check "$source"
             count=$((count + 1))
-          done < <(find kernel/reaper-heritage policy/reaper-heritage examples/reaper-heritage -type f -name '*.rpr' -print0)
+          done < <(find kernel/reaper-heritage kernel/processor policy/reaper-heritage examples/reaper-heritage examples -type f -name '*.rpr' -print0)
           test "$count" -gt 0
           echo "Validated $count DAK-owned .rpr files"
