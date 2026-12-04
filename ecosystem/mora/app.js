@@ -192,18 +192,11 @@ function applyThemeDocument(themeDocument) {
     const value = Number.parseInt(match[1], 16);
     return "rgba(" + ((value >> 16) & 255) + "," + ((value >> 8) & 255) + "," + (value & 255) + "," + alpha + ")";
   };
-  set("--mora-canvas", palette.canvas);
-  set("--mora-page", palette.page);
-  set("--mora-surface", palette.surface);
-  set("--mora-elevated", palette.elevated);
-  set("--mora-text", palette.text);
-  set("--mora-brand", palette.brand);
-  set("--mora-brand-hover", palette.brandHover);
-  set("--mora-border", palette.border);
-  set("--mora-selection", palette.selection);
-  set("--mora-danger", palette.danger);
-  set("--mora-secondary", "rgba(255,255,255," + bounded(themeDocument.textOpacity?.secondary, 0, 1, 0.72) + ")");
-  set("--mora-muted", "rgba(255,255,255," + bounded(themeDocument.textOpacity?.tertiary, 0, 1, 0.42) + ")");
+  // Shell theme/profile owns semantic colors through the MORA token cascade.
+  // The legacy theme document may still tune material response, shape and motion,
+  // but must not write inline palette values that would defeat MORA Light/Dark
+  // or the user's selected Classic/Tactical/Explorer/Sovereign profile.
+  void palette;
   set("--mora-glass-background", materialColor(materials.backgroundGlass, "rgba(7,7,7,.88)"));
   set("--mora-glass-content", materialColor(materials.contentGlass, "rgba(17,17,17,.88)"));
   set("--mora-glass-modal", materialColor(materials.modalGlass, "rgba(17,17,17,.94)"));
