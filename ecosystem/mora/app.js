@@ -1227,6 +1227,10 @@ function updateActiveApp() {
 }
 
 function focusWindow(appWindow) {
+  windowLayer.querySelectorAll(".app-window.is-focused").forEach((item) => {
+    item.classList.remove("is-focused");
+  });
+  appWindow.classList.add("is-focused");
   appWindow.style.zIndex = String(++nextZIndex);
   updateActiveApp();
 }
