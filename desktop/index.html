@@ -14,7 +14,7 @@
 
   <div class="app-shell" id="shell" data-theme="dark">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="DuckOS home">
+      <a class="brand" href="#" aria-label="DAK home">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 48 48" role="img">
             <path d="M10 25c2-8 9-13 18-12 3 0 6 2 8 4l7 1-5 5c0 8-6 14-15 14-7 0-12-4-13-12Z" fill="currentColor"/>
@@ -97,7 +97,7 @@
 
       <div class="sidebar-footer">
         <div class="system-avatar"><span>🦆</span></div>
-        <div><strong>DuckOS 0.1.0</strong><small>Release candidate</small></div>
+        <div><strong>DAK 0.1.0</strong><small>Release candidate</small></div>
         <span class="online-indicator" title="Демо-сессия"></span>
       </div>
     </aside>
@@ -106,7 +106,7 @@
       <section class="welcome-row">
         <div class="welcome-copy">
           <div class="eyebrow"><span class="eyebrow-line"></span> ВАША СИСТЕМА, ВАШИ ПРАВИЛА</div>
-          <h1>Добро пожаловать<br><span>в DuckOS.</span></h1>
+          <h1>Добро пожаловать<br><span>в DAK.</span></h1>
           <p>Тихая, быстрая и собранная рабочая среда.<br>Всё нужное — на расстоянии одного действия.</p>
           <div class="welcome-actions">
             <button class="primary-button" data-app="Приложения" data-description="Каталог приложений федерации Ivan-VHS">
@@ -116,7 +116,7 @@
           </div>
         </div>
 
-        <div class="hero-orb" aria-label="Декоративный символ DuckOS">
+        <div class="hero-orb" aria-label="Декоративный символ DAK">
           <div class="orb-ring ring-back"></div>
           <div class="orb-ring ring-front"></div>
           <div class="orb-core">
@@ -181,8 +181,8 @@
             <button class="quiet-button" data-app="Файлы" data-description="Открыть файловые пространства">Все файлы ↗</button>
           </div>
           <div class="file-list">
-            <button class="file-row" data-app="Проект DuckOS" data-description="Архитектура и пользовательская оболочка DuckOS">
-              <span class="file-type folder-blue">▰</span><span class="file-meta"><strong>DuckOS</strong><small>Системная оболочка · Обновлено сегодня</small></span><span class="file-size">Рабочее место</span><span class="row-arrow">→</span>
+            <button class="file-row" data-app="Проект DAK" data-description="Архитектура и пользовательская оболочка DAK">
+              <span class="file-type folder-blue">▰</span><span class="file-meta"><strong>DAK</strong><small>Системная оболочка · Обновлено сегодня</small></span><span class="file-size">Рабочее место</span><span class="row-arrow">→</span>
             </button>
             <button class="file-row" data-app="Pytyliki" data-description="Процессорная диагностика и измерения">
               <span class="file-type folder-purple">▰</span><span class="file-meta"><strong>Processor Lab</strong><small>Pytyliki · C11</small></span><span class="file-size">Проект</span><span class="row-arrow">→</span>
@@ -224,7 +224,7 @@
         <article class="surface notifications-panel" id="notificationsPanel">
           <div class="panel-heading"><div><span class="panel-icon">♧</span><div><h3>Уведомления</h3><small>События рабочей сессии</small></div></div><button class="quiet-button" id="clearNotifications">Очистить</button></div>
           <div class="notification-list">
-            <div class="notification-row"><span class="notice-icon success">✓</span><div><strong>DuckOS Shell готова</strong><small>Оболочка открыта в режиме preview</small></div><time>сейчас</time></div>
+            <div class="notification-row"><span class="notice-icon success">✓</span><div><strong>DAK Shell готова</strong><small>Оболочка открыта в режиме preview</small></div><time>сейчас</time></div>
             <div class="notification-row"><span class="notice-icon blue">↗</span><div><strong>Федерация подключена</strong><small>4 проекта доступны как submodules</small></div><time>сегодня</time></div>
             <div class="notification-row"><span class="notice-icon amber">!</span><div><strong>Телеметрия — demo</strong><small>Показания хоста не подключены</small></div><time>сегодня</time></div>
           </div>
@@ -232,7 +232,7 @@
       </section>
 
       <div class="dock" role="toolbar" aria-label="Избранные приложения">
-        <button class="dock-app dock-home selected" data-app="Обзор" data-description="Главная панель DuckOS" aria-label="Обзор">⌂</button>
+        <button class="dock-app dock-home selected" data-app="Обзор" data-description="Главная панель DAK" aria-label="Обзор">⌂</button>
         <span class="dock-separator"></span>
         <button class="dock-app" data-app="Файлы" data-description="Файловое пространство" aria-label="Файлы">▤</button>
         <button class="dock-app" data-app="Система" data-description="Диагностика системы" aria-label="Система">◈</button>
@@ -245,16 +245,16 @@
         <button class="dock-app" id="dockSearch" aria-label="Поиск">⌕</button>
       </div>
 
-      <footer class="workspace-footer"><span>DUCKOS <b>0.1.0-RC.1</b></span><span><i></i> ПРЕДПРОСМОТР ОБОЛОЧКИ</span><time id="clock">22:04</time></footer>
+      <footer class="workspace-footer"><span>DAK <b>0.1.0-RC.1</b></span><span><i></i> ПРЕДПРОСМОТР ОБОЛОЧКИ</span><time id="clock">22:04</time></footer>
     </main>
   </div>
 
   <dialog class="app-dialog" id="appDialog" aria-labelledby="dialogTitle">
-    <div class="dialog-top"><span class="dialog-mark">🦆</span><div><strong id="dialogTitle">DuckOS</strong><small id="dialogSubtitle">Приложение</small></div><button class="dialog-close" id="dialogClose" aria-label="Закрыть">×</button></div>
+    <div class="dialog-top"><span class="dialog-mark">🦆</span><div><strong id="dialogTitle">DAK</strong><small id="dialogSubtitle">Приложение</small></div><button class="dialog-close" id="dialogClose" aria-label="Закрыть">×</button></div>
     <div class="dialog-body"><div class="dialog-illustration">◈</div><h2 id="dialogHeading">Рабочее пространство</h2><p id="dialogDescription">Локальный запуск приложения.</p><div class="dialog-note">Оболочка открывает локальное представление приложения. Привилегированные операции выполняются только нативными службами и после отдельного подтверждения.</div>
       <div class="ephemeral-surface" id="contextSurface" aria-label="Контекстные действия" hidden></div>
       <button class="primary-button dialog-ok" id="dialogOk">Понятно <b>✓</b></button></div>
-    <div class="newsroom-frame" id="newsroomFrame" hidden><iframe src="newsroom/index.html" title="Вечерний курьер — новостная лента DuckOS" loading="lazy"></iframe></div>
+    <div class="newsroom-frame" id="newsroomFrame" hidden><iframe src="newsroom/index.html" title="Вечерний курьер — новостная лента DAK" loading="lazy"></iframe></div>
   </dialog>
 
   <dialog class="command-dialog" id="commandDialog" aria-labelledby="commandTitle">
@@ -264,7 +264,7 @@
       <button data-app="Новости" data-description="Вечерний курьер — живая лента новостей"><span>📰</span><strong>Вечерний курьер</strong><small>Открытые RSS/Atom-источники</small><kbd>↵</kbd></button>
       <button data-app="Файлы" data-description="Файловое пространство"><span>▤</span><strong>Файлы</strong><small>Открыть приложение</small><kbd>↵</kbd></button>
       <button data-app="Система" data-description="Диагностика системы"><span>◈</span><strong>Система</strong><small>Открыть приложение</small><kbd>↵</kbd></button>
-      <button data-app="Настройки" data-description="Настройки DuckOS"><span>⚙</span><strong>Настройки</strong><small>Открыть приложение</small><kbd>↵</kbd></button>
+      <button data-app="Настройки" data-description="Настройки DAK"><span>⚙</span><strong>Настройки</strong><small>Открыть приложение</small><kbd>↵</kbd></button>
       <button data-app="Pytyliki" data-description="Процессорная диагностика"><span>P</span><strong>Pytyliki</strong><small>Федерация Ivan-VHS</small><kbd>↵</kbd></button>
       <button data-app="Reaper" data-description="Язык программирования и Studio"><span>R</span><strong>Reaper</strong><small>Федерация Ivan-VHS</small><kbd>↵</kbd></button>
       <button data-app="OPlague" data-description="Инвентаризация устройств"><span>O</span><strong>OPlague</strong><small>Федерация Ivan-VHS</small><kbd>↵</kbd></button>
