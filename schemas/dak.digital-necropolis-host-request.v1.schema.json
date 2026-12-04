@@ -3,8 +3,8 @@
   "$id": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/schemas/dak.digital-necropolis-host-request.v1.schema.json",
   "title": "DAK Digital Necropolis Typed Host Request v1",
   "type": "array",
-  "minItems": 8,
-  "maxItems": 8,
+  "minItems": 9,
+  "maxItems": 9,
   "prefixItems": [
     {
       "const": "dak.archive-service.typed-request.v1"
@@ -53,6 +53,9 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128
+    },
+    {
+      "type": "boolean"
     },
     {
       "type": "array",
