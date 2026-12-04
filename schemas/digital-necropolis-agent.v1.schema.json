@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/digital-necropolis-agent.v1.schema.json",
+  "title": "Digital Necropolis Agent Instance v1",
+  "description": "A disclosed, sandboxed derivative AI agent. It cannot claim to be the deceased or hold root privileges.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_id",
+    "archive_id",
+    "model",
+    "disclosure",
+    "capabilities",
+    "sandbox",
+    "lifecycle"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "digital-necropolis-agent.v1"
+    },
+    "agent_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "archive_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "parent_agent_id": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "version",
+        "model_class",
+        "source_asset_ids",
+        "evaluation_state"
+      ],
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "model_class": {
+          "type": "string",
+          "enum": [
+            "retrieval_only",
+            "persona_approximation",
+            "research_simulation"
+          ]
+        },
+        "source_asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        },
+        "source_manifest_hash": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$"
+        },
+        "evaluation_state": {
+          "type": "string",
+          "enum": [
+            "not_evaluated",
+            "evaluation_pending",
+            "qualified_for_limited_use",
+            "rejected",
+            "suspended"
+          ]
+        },
+        "known_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "disclosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "is_ai_generated",
+        "persistent_notice",
+        "continuity_claim"
+      ],
+      "properties": {
+        "is_ai_generated": {
+          "const": true
+        },
+        "persistent_notice": {
+          "const": true
+        },
+        "notice_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "continuity_claim": {
+          "const": "not_claimed"
+        },
+        "output_watermarking": {
+          "type": "boolean"
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "archive_scope",
+        "actions",
+        "root_access",
+        "internet_access",
+        "human_approval_for_external_actions"
+      ],
+      "properties": {
+        "archive_scope": {
+          "type": "string",
+          "enum": [
+            "own_archive_only",
+            "explicitly_shared_archives"
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "search",
+              "read",
+              "summarize",
+              "draft",
+              "annotate",
+              "export_approved_items"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "root_access": {
+          "const": false
+        },
+        "internet_access": {
+          "type": "string",
+          "enum": [
+            "none",
+            "allowlisted_read_only"
+          ]
+        },
+        "allowed_domains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 253
+          },
+          "uniqueItems": true
+        },
+        "human_approval_for_external_actions": {
+          "const": true
+        },
+        "prohibited_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "credential_access",
+              "impersonation",
+              "financial_transaction",
+              "legal_signature",
+              "medical_decision",
+              "civic_decision",
+              "physical_infrastructure_control",
+              "autonomous_publication",
+              "self_replication",
+              "privilege_escalation"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "max_runtime_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "token_quota": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "sandbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "isolated_runtime",
+        "egress_policy",
+        "audit_required",
+        "resource_quota_id"
+      ],
+      "properties": {
+        "isolated_runtime": {
+          "const": true
+        },
+        "egress_policy": {
+          "type": "string",
+          "enum": [
+            "deny_all",
+            "domain_allowlist"
+          ]
+        },
+        "audit_required": {
+          "const": true
+        },
+        "resource_quota_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "secrets_access": {
+          "const": false
+        },
+        "host_filesystem_access": {
+          "const": false
+        },
+        "physical_device_access": {
+          "const": false
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "created_at",
+        "expires_at"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "source_authorized",
+            "evaluated",
+            "disclosed",
+            "active_sandboxed",
+            "suspended",
+            "expired",
+            "erased"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "suspended_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revocation_reference": {
+          "type": "string",
+          "maxLength": 128
+        }
+      }
+    }
+  }
+}
