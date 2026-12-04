@@ -97,6 +97,27 @@ class DigitalNecropolisApiTests(unittest.TestCase):
         status,manifest=self.request("/v1/personas/persona-api")
         self.assertEqual(manifest["registration_status"],"revoked")
 
+    def test_cross_repository_evidence_is_stored_as_unverified(self):
+        envelope={
+            "schema":"ivhs.evidence-envelope.v1","event_id":"kaskad-api-event-001",
+            "producer_id":"kaskad","repository":"Ivan-VHS/Kaskad",
+            "contract_id":"kaskad.research-ledger.v1","commit_sha":"a"*40,
+            "artifact":{"path":"research/ledger.json","sha256":"b"*64},
+            "evidence_kind":"research-evidence","created_at_utc":"2026-12-05T12:00:00Z",
+            "payload":{"schema":"kaskad.research-ledger.v1","hypothesis_count":2},
+        }
+        status,stored=self.request("/v1/ecosystem/evidence",method="POST",body=envelope)
+        self.assertEqual(status,201)
+        self.assertEqual(stored["trust_level"],"producer_asserted_unverified")
+        self.assertEqual(stored["signature_status"],"not_verified")
+        self.assertFalse(stored["authorizes_actions"])
+        status,found=self.request("/v1/ecosystem/evidence/kaskad-api-event-001")
+        self.assertEqual(status,200)
+        self.assertEqual(found["event"]["producer_id"],"kaskad")
+        status,listing=self.request("/v1/ecosystem/evidence?producer_id=kaskad&limit=10")
+        self.assertEqual(status,200)
+        self.assertEqual(len(listing["events"]),1)
+
     def test_lco_observation_and_summary_are_served_by_same_backend(self):
         observation={
             "schema_version":"lco-observation.v1","observation_id":"api-observation-1",
