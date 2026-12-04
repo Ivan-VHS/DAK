@@ -1,5 +1,12 @@
 # DAK documentation
 
+## Executable implementation
+
+- [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
+
+- [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — including authenticated cross-repository evidence receipts. — SQLite archive, provenance/fixity, loopback API, observation ledger and scoped SASV evaluation.
+
+
 
 ## 🧸 Kids’ Corner
 
@@ -20,6 +27,14 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Ivan-VHS Brand, Naming and Market Communication Standard v1](BRAND_MARKET_STANDARD_V1.md) — portfolio naming, terminology, identity, promotion and recognition measurement across six repositories.
 
 ## Life Continuity Observatory (LCO)
+
+- [Digital Necropolis service and MORA board v2](DIGITAL_NECROPOLIS_SERVICE_V2.md) — archive registry, digital directives, storage ledger, disclosed persona sandbox, infrastructure and robotics observability.
+- [Digital Necropolis archive schema](../schemas/digital-necropolis-archive.v1.schema.json) — digital-estate, asset-provenance, directive and preservation manifest.
+- [Digital Necropolis agent schema](../schemas/digital-necropolis-agent.v1.schema.json) — disclosed derivative-agent model with least-privilege capabilities and mandatory sandbox constraints.
+
+- [Crystalline Pact Alpha-Genesis service integration](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md#crystalline-pact-alpha-genesis-integration) — MORA research panels and ethical/backend boundaries.
+- [SASV v1 schema](../schemas/crystalline-pact-sasv.v1.schema.json) — machine-readable sample chain, synchronized assays, calibrated evidence and scoped PASS/FAIL/INDETERMINATE verdict.
+- [Crystalline Pact concept ontology](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md) — canonical conceptual and research specification.
 
 - [LCO service and MORA information board](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md) — proposed local-first climate-readiness and biological-preservation research dashboard with provenance-aware telemetry, six information panels and explicit evidence maturity.
 - [LCO Observation v1 schema](../schemas/lco-observation.v1.schema.json) — non-identifying, versioned observation envelope for synchronized environmental and research measurements.

@@ -25,7 +25,7 @@ class MemoryStorage {
 }
 
 test("the shell registry exposes 21 user apps and seven system tools", () => {
-  assert.equal(APP_IDS.length, 28);
+  assert.equal(APP_IDS.length, 29);
   for (const id of ["sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump", "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "red-sparrow"]) {
     assert.ok(APP_IDS.includes(id), id + " must be registered");
   }
@@ -33,6 +33,7 @@ test("the shell registry exposes 21 user apps and seven system tools", () => {
   assert.ok(APP_IDS.includes("mora-ai"));
   assert.ok(APP_IDS.includes("security"));
   assert.ok(APP_IDS.includes("runtime"));
+  assert.ok(APP_IDS.includes("continuity"));
 });
 
 test("intent plans only describe whitelisted local actions", () => {

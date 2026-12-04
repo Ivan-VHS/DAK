@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ivan-vhs.local/ivhs-evidence-envelope.v1.schema.json",
+  "title": "Ivan VHS cross-repository evidence envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "event_id",
+    "producer_id",
+    "repository",
+    "contract_id",
+    "commit_sha",
+    "artifact",
+    "evidence_kind",
+    "created_at_utc",
+    "payload"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ivhs.evidence-envelope.v1"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]+$"
+    },
+    "producer_id": {
+      "enum": [
+        "kaskad",
+        "reaper",
+        "pytyliki",
+        "dak",
+        "oplague",
+        "ventusample"
+      ]
+    },
+    "repository": {
+      "type": "string",
+      "enum": [
+        "Ivan-VHS/Kaskad",
+        "Ivan-VHS/Reaper",
+        "Ivan-VHS/Pytyliki",
+        "Ivan-VHS/DAK",
+        "Ivan-VHS/OPlague",
+        "Ivan-VHS/VentuSample"
+      ]
+    },
+    "contract_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "evidence_kind": {
+      "enum": [
+        "observation",
+        "measurement",
+        "research-evidence",
+        "preservation-manifest",
+        "fixity-report",
+        "policy-decision",
+        "workflow-result",
+        "media-derivative",
+        "audit-report",
+        "compatibility-report"
+      ]
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "payload": {
+      "type": [
+        "object",
+        "array"
+      ]
+    }
+  }
+}

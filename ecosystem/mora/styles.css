@@ -887,3 +887,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .dock-wrap { padding-inline: 10px; }
   .dock { max-width: 100%; }
 }
+
+
+/* MORA Continuity dashboard: local API, read-only status and safe output. */
+.continuity-panel { display:grid; gap:14px; min-width:0; }
+.continuity-panel .setting-block { display:grid; gap:9px; }
+.continuity-panel label { color:var(--mora-text); font-size:13px; }
+.continuity-panel input[data-continuity-api-base],
+.continuity-panel input[data-continuity-api-token] {
+  width:100%; min-width:0; box-sizing:border-box; min-height:42px;
+  border:1px solid var(--mora-border); border-radius:10px; padding:10px 12px;
+  background:var(--mora-surface); color:var(--mora-text); font:inherit;
+}
+.continuity-panel .approval-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.continuity-panel .approval-actions button { min-height:38px; }
+.continuity-panel .intent-status { margin:0; color:var(--mora-muted); }
+.continuity-panel .intent-status[data-status="success"] { color:#84C99A; }
+.continuity-panel .intent-status[data-status="error"] { color:var(--mora-danger); }
+.continuity-panel .intent-status[data-status="pending"] { color:var(--mora-brand); }
+.continuity-panel [data-continuity-output] {
+  max-height:320px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere;
+  font:12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.continuity-panel button:disabled { opacity:.55; cursor:progress; }

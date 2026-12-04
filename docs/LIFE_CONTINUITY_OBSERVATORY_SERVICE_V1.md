@@ -84,3 +84,27 @@ Climate warnings may support voluntary evacuation, cooling centres, clean-water 
 ## Acceptance gates
 
 A panel is IMPLEMENTED only when it uses the production data path, records provenance and uncertainty, handles stale/contradictory values, enforces access policy, has UI and service tests, and passes DAK security/release checks. Static mock data must be labelled as demo data. This document does not claim the service or board is implemented.
+
+## Crystalline Pact Alpha-Genesis integration
+
+The detailed concept ontology, SASV protocol and testable research program are defined in [Kaskad — Crystalline Pact Alpha-Genesis v1](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md).
+
+The MORA LCO stand gains a dedicated **Crystalline Pact** view with:
+1. **Concept Register:** TRUE_ICE, TIM, PPU-Matrix, Thermation, Night Visibility and Floral Resonance with explicit epistemic status.
+2. **SASV Lab:** sample identity, collection-to-analysis timeline, clock skew, assay completeness, calibration, uncertainty and PASS/FAIL/INDETERMINATE reasons.
+3. **PPU-Matrix Materials Lab:** exact PP/PU grade, manufacturer, specimen batch, thermal-cycle history, permeation, shrinkage, cracks, moisture uptake and independent test reports.
+4. **Thermation Bench:** thermal input/output, internal energy change, gradients, boundary conditions and measurement uncertainty.
+5. **Night Visibility Bench:** sensor modality, illumination, wavelength/band, detection limits and false-alarm rate.
+6. **Biological Function:** separate cell proliferation, viability, mitochondrial and tissue-function measures.
+7. **Climate Continuity:** hazard forecasts, infrastructure readiness, water/energy continuity and voluntary preparedness actions.
+8. **Research Governance:** claim status, provenance, reviewer, ethics approval reference where applicable, version and correction history.
+
+The schema records project concept tags separately from physical phase fields. `ICE_H2O` remains the physical label for ordinary water ice; `TRUE_ICE` is an explicitly speculative claim annotation. SASV PASS is only a sample-quality verdict and never grants a capsule, clinical or human-subject authorization.
+
+### Climate and Archival Subject safeguards
+
+Climate alerts are infrastructure-resilience triggers. They may support voluntary evacuation, cooling/warming shelter, clean-water distribution and continuity of essential services. They cannot enroll people, assign Archival Subject status, restrict access to food/water/shelter/health care, or authorize confinement or bodily intervention. Age 30–40 is not a consent or enrollment criterion. Human preservation research is not a pilot activity for this unvalidated protocol.
+
+### Backend contracts
+
+Add a dedicated SASV assessment schema, append-only result records, exact provenance links, deterministic verdict computation and contract tests for stale, missing, duplicate, conflicting and out-of-range assays. The service exposes ingest/query/export only; equipment actuation remains outside the LCO backend.

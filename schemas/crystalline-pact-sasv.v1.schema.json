@@ -1,0 +1,515 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/crystalline-pact-sasv.v1.schema.json",
+  "title": "Crystalline Pact Synchronized Analysis of Water State (SASV) v1",
+  "description": "A non-clinical research-sample quality assessment. PASS/FAIL/INDETERMINATE is not capsule, clinical, human-subject or phase-authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol_id",
+    "sample_id",
+    "sample_origin",
+    "sample_chain",
+    "synchronization",
+    "assays",
+    "verdict",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "crystalline-pact-sasv.v1"
+    },
+    "protocol_id": {
+      "const": "crystalline-pact.alpha-genesis.v1"
+    },
+    "sample_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "sample_origin": {
+      "type": "string",
+      "enum": [
+        "environmental_water",
+        "laboratory_control_water",
+        "plant_associated_water",
+        "plant_extract",
+        "non_human_laboratory_material"
+      ]
+    },
+    "sample_chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "collected_at",
+        "received_at"
+      ],
+      "properties": {
+        "collected_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sealed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "prepared_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "analysis_completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "storage_temperature_c": {
+          "type": "number"
+        },
+        "storage_pressure_kpa": {
+          "type": "number"
+        },
+        "container_material": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "thermal_history_record_id": {
+          "type": "string",
+          "maxLength": 128
+        }
+      }
+    },
+    "synchronization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time_basis",
+        "allowed_skew_ms",
+        "clock_uncertainty_ms",
+        "status"
+      ],
+      "properties": {
+        "time_basis": {
+          "const": "UTC"
+        },
+        "allowed_skew_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "clock_uncertainty_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_observed_skew_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "synchronized",
+            "out_of_tolerance",
+            "unknown"
+          ]
+        },
+        "aliquot_policy": {
+          "type": "string",
+          "enum": [
+            "same_aliquot",
+            "declared_equivalent_aliquots",
+            "incompatible_or_unknown"
+          ]
+        }
+      }
+    },
+    "analytical_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "version",
+        "required_assay_ids"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "required_assay_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "assays": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assay_id",
+          "analyte",
+          "value",
+          "unit",
+          "observed_at",
+          "method",
+          "calibration",
+          "quality"
+        ],
+        "properties": {
+          "assay_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "analyte": {
+            "type": "string",
+            "enum": [
+              "temperature",
+              "pressure",
+              "density",
+              "viscosity",
+              "conductivity",
+              "salinity",
+              "ion_composition",
+              "pH",
+              "turbidity",
+              "absorbance",
+              "transmittance",
+              "fluorescence",
+              "dissolved_oxygen",
+              "total_organic_carbon",
+              "microbial_assay",
+              "raman_spectrum",
+              "infrared_spectrum",
+              "diffraction",
+              "other"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aliquot_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "calibration": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "calibration_id",
+              "status"
+            ],
+            "properties": {
+              "calibration_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "valid",
+                  "due",
+                  "expired",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "last_calibrated_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "uncertainty": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "coverage_factor": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "confidence_level": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 1
+              }
+            }
+          },
+          "detection_limit": {
+            "type": "number"
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "qualified",
+              "invalid",
+              "stale",
+              "below_detection_limit",
+              "not_measured"
+            ]
+          },
+          "reference_control_id": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    "floral_resonance_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Exploratory signal-analysis annotation only; never proof of a quantum mechanism or new substance.",
+      "required": [
+        "status",
+        "controls_complete"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "not_tested",
+            "not_detected",
+            "detected_for_review",
+            "indeterminate"
+          ]
+        },
+        "spectral_feature_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "controls_complete": {
+          "type": "boolean"
+        },
+        "blinded_replicates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "analysis_version": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reviewer_status": {
+          "type": "string",
+          "enum": [
+            "not_reviewed",
+            "pending",
+            "independently_reviewed"
+          ]
+        }
+      }
+    },
+    "phase_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase_label",
+        "model_id",
+        "epistemic_status"
+      ],
+      "properties": {
+        "phase_label": {
+          "type": "string",
+          "enum": [
+            "liquid_water",
+            "supercooled_water",
+            "ice_h2o",
+            "water_vapor",
+            "other_material_phase",
+            "unknown"
+          ]
+        },
+        "temperature_c": {
+          "type": "number"
+        },
+        "pressure_kpa": {
+          "type": "number"
+        },
+        "model_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "model_version": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "epistemic_status": {
+          "type": "string",
+          "enum": [
+            "established",
+            "supported",
+            "experimental",
+            "hypothesis",
+            "speculative",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "scope",
+        "reason_codes",
+        "criteria_version"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INDETERMINATE"
+          ]
+        },
+        "scope": {
+          "const": "research_sample_qualification_only"
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "criteria_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recorded_by",
+        "input_record_ids",
+        "content_hash"
+      ],
+      "properties": {
+        "recorded_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input_record_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        },
+        "source_uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$"
+        },
+        "software_version": {
+          "type": "string",
+          "maxLength": 64
+        }
+      }
+    },
+    "conceptual_annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "concept",
+          "epistemic_status",
+          "not_a_physical_phase_assertion"
+        ],
+        "properties": {
+          "concept": {
+            "type": "string",
+            "enum": [
+              "TIM",
+              "TRUE_ICE",
+              "PPU_MATRIX",
+              "THERMATION",
+              "NIGHT_VISIBILITY",
+              "FLORAL_RESONANCE",
+              "ARCHIVAL_SUBJECT"
+            ]
+          },
+          "epistemic_status": {
+            "type": "string",
+            "enum": [
+              "established",
+              "supported",
+              "experimental",
+              "hypothesis",
+              "speculative"
+            ]
+          },
+          "claim_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "not_a_physical_phase_assertion": {
+            "const": true
+          }
+        }
+      }
+    }
+  }
+}
