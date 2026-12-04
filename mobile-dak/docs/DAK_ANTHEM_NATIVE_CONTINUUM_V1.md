@@ -1,17 +1,17 @@
 # DAK ANTHEM Native Continuum v1
 
-**Status:** native vertical slice implemented on \`feat/dak-anthem-integration\`  
+**Status:** native vertical slice implemented on `feat/dak-anthem-integration`  
 **Product:** DAK ANTHEM (Android companion)  
 **Desktop surface:** Mora native desktop  
-**Shared implementation:** \`mobile-dak/native/\`
+**Shared implementation:** `mobile-dak/native/`
 
 ## 1. What is implemented
 
 The mobile and desktop clients consume the same versioned C ABI:
 
-- fixed-width \`dak_global_state_v1\` records; the ABI contains no process pointers;
+- fixed-width `dak_global_state_v1` records; the ABI contains no process pointers;
 - separate provider snapshots for processor, audio metadata, K3 math, inspection evidence, policy and device context;
-- explicit provider status and per-field validity masks (\`unknown\` is not encoded as zero);
+- explicit provider status and per-field validity masks (`unknown` is not encoded as zero);
 - an immutable double-buffered snapshot store with pinned read-only views;
 - a bounded 16-entry event journal with monotonic sequence numbers and dropped-history reporting;
 - K3-driven layout depth and form-factor policy;
@@ -28,7 +28,7 @@ This is a shared implementation and contract, not two copied layout algorithms.
 
 ### Pytyliki processor snapshot
 
-The C adapter calls the public \`pl_processor_scan\` API from the pinned DAK source copy of Pytyliki. It publishes fields actually reported by that provider:
+The C adapter calls the public `pl_processor_scan` API from the pinned DAK source copy of Pytyliki. It publishes fields actually reported by that provider:
 
 - logical processor count;
 - physical and available system memory, where the OS provider reports them.
@@ -37,27 +37,36 @@ The adapter does **not** run benchmarks in the UI path. It does not currently re
 
 ### Kaskad K3 integer evaluation
 
-The bounded C11 K3 parser/formatter is sourced from the Pytyliki port of Kaskad's canonical integer semantics. It retains the stated source revision and Apache-2.0 license notice in \`native/third_party/pytyliki-k3/\`.
+The bounded C11 K3 parser/formatter is sourced from the Pytyliki port of Kaskad's canonical integer semantics. It retains the stated source revision and Apache-2.0 license notice in `native/third_party/pytyliki-k3/`.
 
 Supported domain:
 
 - radix 1000 and strict canonical K3 integer notation;
-- signed \`int64\` exact evaluation;
+- signed `int64` exact evaluation;
 - strict rejection of noncanonical words;
 - overflow detection;
 - canonical formatting and a derived depth.
 
 This is not arbitrary precision and is not a proof assistant or a replacement for the full Kaskad mathematical corpus. The canonical word must round-trip exactly before the value is published.
 
+
+### Reaper signed-i64 expression evaluator
+
+The native adapter uses the existing `reaper_ffi` C17 ABI target and calls `reaper_v1_eval_i64`. The supported path lexes and parses one pure arithmetic expression, constructs typed i64 IR, verifies the IR and executes it with checked arithmetic. Successful results are appended to the GlobalState event journal with the Reaper provider identity.
+
+The Android workbench enforces a 4096-byte input limit even though the underlying Reaper ABI accepts up to 1 MiB. Syntax errors, unsupported expression nodes, division by zero and integer overflow are surfaced as errors; the output value is left unchanged on failure.
+
+This is a bounded pure-expression slice. It is not a general `.rpr` runtime, does not perform file/network/process effects and does not imply that the Reaper native compiler is feature-equivalent to the reference runtime.
+
 ## 3. Snapshot ownership and zero-copy boundary
 
-\`dak_global_state_acquire\` pins one immutable native snapshot. JNI exposes that exact snapshot through \`NewDirectByteBuffer\`. Kotlin reads it as a read-only, native-endian view and releases the pin in a \`finally\` block.
+`dak_global_state_acquire` pins one immutable native snapshot. JNI exposes that exact snapshot through `NewDirectByteBuffer`. Kotlin reads it as a read-only, native-endian view and releases the pin in a `finally` block.
 
 This avoids JSON serialization and a second byte-buffer allocation for each read of the shared state record. The UI maps selected scalar fields into an immutable Kotlin data class for Compose.
 
 **Important boundary:** this is process-local shared state inside each client process. The current DAK Stage-1 kernel does not yet provide the user-process address spaces, kernel-backed shared-memory objects, authenticated DABI64 IPC endpoint or capability transport required for kernel-mediated cross-process zero-copy. Mora and DAK ANTHEM each instantiate their own store. No kernel IPC completion is claimed.
 
-Audio samples remain owned by VentuSample. \`dak_audio_snapshot_v1\` carries format, level and opaque generation-bound buffer metadata; it does not copy PCM data into GlobalState or pretend that a live audio stream is already attached.
+Audio samples remain owned by VentuSample. `dak_audio_snapshot_v1` carries format, level and opaque generation-bound buffer metadata; it does not copy PCM data into GlobalState or pretend that a live audio stream is already attached.
 
 ## 4. Adaptive layout and rendering policy
 
@@ -77,31 +86,31 @@ The renderer budget is a policy hint, not a hardware clock or system power-contr
 
 Native host build:
 
-\`\`\`sh
+```sh
 cmake -S mobile-dak/native -B build/dak-continuum \\
   -DCMAKE_BUILD_TYPE=Debug \\
   -DDAK_CONTINUUM_BUILD_TESTS=ON
 cmake --build build/dak-continuum --parallel
 ctest --test-dir build/dak-continuum --output-on-failure
-\`\`\`
+```
 
 Android build:
 
-\`\`\`sh
+```sh
 cd mobile-dak/android
 ./gradlew :app:assembleDebug
-\`\`\`
+```
 
-The \`DAK ANTHEM Mobile\` workflow runs native CTest, an ASan/UBSan build, Android debug assembly and the existing web-contract validation. A configured or queued workflow is not a passing run; the exact Actions result is authoritative.
+The `DAK ANTHEM Mobile` workflow runs native CTest, an ASan/UBSan build, Android debug assembly and the existing web-contract validation. A configured or queued workflow is not a passing run; the exact Actions result is authoritative.
 
-Mora desktop build still requires the Qt 6.4+ SDK and host-platform dependencies documented by \`desktop-native/CMakeLists.txt\`.
+Mora desktop build still requires the Qt 6.4+ SDK and host-platform dependencies documented by `desktop-native/CMakeLists.txt`.
 
 ## 6. Explicitly not complete
 
 The following are not claimed as connected production services by this vertical slice:
 
 - kernel-owned cross-process shared memory, DABI64 IPC and capability enforcement;
-- general Reaper UI-Gen, full native \`.rpr\` compiler parity or arbitrary source execution;
+- general Reaper UI-Gen, full native `.rpr` compiler parity or arbitrary source execution;
 - live CPU load and sensor temperature sampling;
 - VentuSample PCM/audio-stream bridge, real-time callback, Metal/Vulkan renderer or GPU DSP;
 - OPlague Android content-URI inspection/provider;
