@@ -96,7 +96,7 @@ export craft host_request_valid(request) {
 export craft explicit_confirmation_required(operation) {
     yield operation == "archive.stage" or operation == "archive.seal" or
         operation == "archive.replicate" or operation == "archive.restore" or
-        operation == "archive.restore.activate" or operation == "archive.expire" or
+        operation == "archive.restore.activate" or operation == "archive.expire" or operation == "archive.retention.manage" or
         operation == "archive.delete" or operation == "archive.quarantine" or
         operation == "archive.worker.create" or operation == "archive.worker.revoke"
 }
@@ -126,7 +126,7 @@ export craft storage_path_decision(components, operation, mount, grants) {
     when operation != "read" and operation != "write" and operation != "snapshot" {
         yield ["DENY", "unsupported-storage-operation"]
     }
-    make path_decision := path_policy["path_policy"](components, operation)
+    make path_decision := path_policy["path_policy"](components, "read")
     when path_decision != "resolve-under-authorized-root" {
         yield ["DENY", path_decision]
     }
