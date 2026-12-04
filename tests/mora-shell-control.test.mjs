@@ -73,7 +73,9 @@ test("manual mode applies concrete user selections", () => {
     profile: "sovereign",
     selections: {
       theme: "light", layout: "desktop", density: "relaxed",
-      navigation: "classic", windowing: "floating", material: "solid", motion: "full"
+      navigation: "classic", windowing: "floating", material: "solid", motion: "full",
+      wallpaper: "minimal", icons: "outline", typography: "large",
+      windowChrome: "minimal", dockPosition: "left", dockSize: "large", inputMode: "hybrid"
     }
   });
   const resolved = resolveShellControlConfig(config, { width: 390, reducedMotion: false });
@@ -82,6 +84,13 @@ test("manual mode applies concrete user selections", () => {
   assert.equal(resolved.layout, "desktop");
   assert.equal(resolved.density, "relaxed");
   assert.equal(resolved.navigation, "classic");
+  assert.equal(resolved.wallpaper, "minimal");
+  assert.equal(resolved.icons, "outline");
+  assert.equal(resolved.typography, "large");
+  assert.equal(resolved.windowChrome, "minimal");
+  assert.equal(resolved.dockPosition, "left");
+  assert.equal(resolved.dockSize, "large");
+  assert.equal(resolved.inputMode, "hybrid");
 });
 
 test("hybrid mode locks chosen fields while adapting unlocked fields", () => {
@@ -150,4 +159,29 @@ test("environment detection safely defaults without browser APIs", () => {
   assert.equal(environment.width, 1024);
   assert.equal(environment.height, 768);
   assert.equal(environment.reducedMotion, false);
+});
+
+test("automatic visual layers follow the selected MORA character profile", () => {
+  const config = updateShellControlConfig(createDefaultShellControlConfig(), { profile: "tactical" });
+  const resolved = resolveShellControlConfig(config, { width: 1280, coarsePointer: false, finePointer: true });
+  assert.equal(resolved.wallpaper, "graphite");
+  assert.equal(resolved.windowChrome, "compact");
+  assert.equal(resolved.icons, "classic");
+  assert.equal(resolved.typography, "standard");
+  assert.equal(resolved.inputMode, "pointer");
+  assert.equal(resolved.dockPosition, "bottom");
+});
+
+test("hybrid mode can lock a custom wallpaper while input mode remains adaptive", () => {
+  const config = updateShellControlConfig(createDefaultShellControlConfig(), {
+    mode: "hybrid",
+    profile: "explorer",
+    selections: { wallpaper: "minimal", inputMode: "touch" },
+    locks: ["wallpaper"]
+  });
+  const resolved = resolveShellControlConfig(config, { width: 390, coarsePointer: true });
+  assert.equal(resolved.wallpaper, "minimal");
+  assert.equal(resolved.inputMode, "touch");
+  assert.equal(resolved.sourceByField.wallpaper, "manual");
+  assert.equal(resolved.sourceByField.inputMode, "automatic");
 });
