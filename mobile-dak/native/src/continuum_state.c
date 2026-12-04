@@ -793,7 +793,7 @@ dak_continuum_result dak_global_state_layout_offsets(
     size_t capacity)
 {
     static const uint32_t offsets[DAK_LAYOUT_OFFSET_COUNT] = {
-        (uint32_t)sizeof(dak_global_state_v1),
+        (uint32_t)offsetof(dak_global_state_v1, struct_size),
         (uint32_t)offsetof(dak_global_state_v1, generation),
         (uint32_t)offsetof(dak_global_state_v1, session_epoch),
         (uint32_t)offsetof(dak_global_state_v1, updated_at_ns),
@@ -804,15 +804,18 @@ dak_continuum_result dak_global_state_layout_offsets(
         (uint32_t)(offsetof(dak_global_state_v1, processor) + offsetof(dak_processor_snapshot_v1, memory_total_bytes)),
         (uint32_t)(offsetof(dak_global_state_v1, processor) + offsetof(dak_processor_snapshot_v1, memory_available_bytes)),
         (uint32_t)(offsetof(dak_global_state_v1, audio) + offsetof(dak_audio_snapshot_v1, status)),
+        (uint32_t)(offsetof(dak_global_state_v1, audio) + offsetof(dak_audio_snapshot_v1, valid_fields)),
         (uint32_t)(offsetof(dak_global_state_v1, audio) + offsetof(dak_audio_snapshot_v1, sample_rate_hz)),
         (uint32_t)(offsetof(dak_global_state_v1, audio) + offsetof(dak_audio_snapshot_v1, channels)),
         (uint32_t)(offsetof(dak_global_state_v1, audio) + offsetof(dak_audio_snapshot_v1, frame_count)),
         (uint32_t)(offsetof(dak_global_state_v1, audio) + offsetof(dak_audio_snapshot_v1, peak)),
         (uint32_t)(offsetof(dak_global_state_v1, audio) + offsetof(dak_audio_snapshot_v1, rms)),
         (uint32_t)(offsetof(dak_global_state_v1, math) + offsetof(dak_math_snapshot_v1, status)),
+        (uint32_t)(offsetof(dak_global_state_v1, math) + offsetof(dak_math_snapshot_v1, valid_fields)),
         (uint32_t)(offsetof(dak_global_state_v1, math) + offsetof(dak_math_snapshot_v1, depth)),
         (uint32_t)(offsetof(dak_global_state_v1, math) + offsetof(dak_math_snapshot_v1, coefficient_count)),
         (uint32_t)(offsetof(dak_global_state_v1, evidence) + offsetof(dak_evidence_snapshot_v1, status)),
+        (uint32_t)(offsetof(dak_global_state_v1, evidence) + offsetof(dak_evidence_snapshot_v1, valid_fields)),
         (uint32_t)(offsetof(dak_global_state_v1, evidence) + offsetof(dak_evidence_snapshot_v1, item_count)),
         (uint32_t)(offsetof(dak_global_state_v1, evidence) + offsetof(dak_evidence_snapshot_v1, inspected_bytes)),
         (uint32_t)(offsetof(dak_global_state_v1, policy) + offsetof(dak_policy_snapshot_v1, status)),
