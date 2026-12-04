@@ -107,6 +107,13 @@
       "depends_on": []
     },
     {
+      "id": "reaper.primitives",
+      "repository": "repo.core.os",
+      "target_role": "any",
+      "activation_stage": "foundation",
+      "depends_on": []
+    },
+    {
       "id": "hardware.poll",
       "repository": "repo.drivers.hw",
       "target_role": "any",
@@ -119,7 +126,8 @@
       "target_role": "desktop",
       "activation_stage": "foundation",
       "depends_on": [
-        "hardware.poll"
+        "hardware.poll",
+        "kernel.cryo"
       ]
     },
     {
@@ -128,7 +136,28 @@
       "target_role": "mobile",
       "activation_stage": "foundation",
       "depends_on": [
-        "hardware.poll"
+        "hardware.poll",
+        "kernel.cryo"
+      ]
+    },
+    {
+      "id": "hardware.sensor",
+      "repository": "repo.drivers.hw",
+      "target_role": "any",
+      "activation_stage": "foundation",
+      "depends_on": [
+        "hardware.poll",
+        "kernel.cryo"
+      ]
+    },
+    {
+      "id": "power.profile",
+      "repository": "repo.drivers.hw",
+      "target_role": "any",
+      "activation_stage": "foundation",
+      "depends_on": [
+        "hardware.poll",
+        "kernel.cryo"
       ]
     },
     {
@@ -157,7 +186,8 @@
       "target_role": "any",
       "activation_stage": "foundation",
       "depends_on": [
-        "hardware.poll"
+        "hardware.poll",
+        "kernel.cryo"
       ]
     },
     {
