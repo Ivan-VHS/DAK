@@ -157,3 +157,12 @@ Every Application Forge scaffold includes `.reaper/application-forge-evidence.js
 With `--workspace-root`, DAK obtains the local Git HEAD, reads only that evidence map, refuses symlinks and unsafe paths, and recomputes each listed artifact's SHA-256 from disk before sending the inventory to Reaper. Any caller-supplied `inventory` is replaced by the scan result. The scanner is bounded to 8192 artifacts/checks, 64 MiB per artifact and 256 MiB total hashed content.
 
 The file hashes are locally verified, but check outcomes remain caller-reported and are not cryptographically attested. A trusted GitHub Actions provenance/attestation verifier is not yet implemented; the analysis must continue to label checks as unattested. If the evidence map is absent, the scanner returns an empty inventory instead of guessing that files imply completed functionality.
+
+
+### Native Mora workspace
+
+Open **Application Forge** from Mora's native application catalog. Choose a JSON request, optionally select an existing workspace to scan, then run the analysis/generation step. The optional output parent is separate from the input workspace. To materialize a scaffold, select the output parent, tick the explicit approval box and confirm the second dialog; DAK creates a new unique child directory and does not overwrite an existing project.
+
+A starter Visual requirements request is available at `examples/application-forge/visual-suite-decompose.json`. It expands the visual source-tool profiles into feature-level requirements. The returned `follow_on_request` can be saved as the next JSON request with `task: "analyze"`, then `plan` and `scaffold` can be run as separate, reviewable stages.
+
+The native panel requires the `dakos` command to be installed and available in `PATH`. It passes fixed arguments to `QProcess`, never invokes a shell, shows the CLI result in the panel and stops the process after 60 seconds. This is a DAK desktop-host feature; it does not add new kernel privileges.
