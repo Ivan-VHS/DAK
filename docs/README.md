@@ -61,6 +61,10 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 - [Architectural restructuring v1](ARCHITECTURAL_RESTRUCTURING_V1.md) — module ownership, allowed dependency direction, staged extraction and parity gates.
 
+## Local interaction and motion resonance
+
+- [CHRONO-SYNAPSE platform integration v1](../mobile-dak/CHRONO_SYNAPSE_PLATFORM_V1.md) — explicit foreground Android accelerometer/gyroscope capture, bounded in-memory retention and desktop/peer integration gates.
+
 ## System services
 
 - [DAK Mesh Sync Service — RMSP v1](DAK_MESH_SYNC_PROTOCOL_V1.md) — authenticated QUIC-based Desktop/Mobile session replication, causal metadata, durable delta delivery, Global Hive peer admission reuse, conflict policy and mobile offline behavior; specified-only.
