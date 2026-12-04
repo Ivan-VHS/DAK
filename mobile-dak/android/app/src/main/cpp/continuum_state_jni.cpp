@@ -1,6 +1,7 @@
 #include <jni.h>
 
 #include <dak/continuum_state.h>
+#include <dak/repository_adapters.h>
 
 #include <cstdint>
 #include <new>
@@ -85,6 +86,20 @@ Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeReleaseView(
         dak_global_state_release_snapshot(store, snapshot) != DAK_CONTINUUM_OK) {
         throw_state_error(env, "DAK_CONTINUUM_VIEW_RELEASE_FAILED");
     }
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_org_ivanvhs_dakanthem_NativeContinuumState_nativeRefreshProcessorSnapshot(
+    JNIEnv *, jobject, jlong handle, jlong timestamp_ns)
+{
+    dak_global_state_store *store = store_from_handle(handle);
+    if (store == nullptr) {
+        return static_cast<jint>(DAK_CONTINUUM_INVALID_ARGUMENT);
+    }
+    const uint64_t timestamp = timestamp_ns > 0
+        ? static_cast<uint64_t>(timestamp_ns)
+        : UINT64_C(0);
+    return static_cast<jint>(dak_continuum_refresh_pytyliki(store, timestamp));
 }
 
 extern "C" JNIEXPORT jintArray JNICALL
