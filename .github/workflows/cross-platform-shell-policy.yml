@@ -1,0 +1,43 @@
+name: DAK cross-platform shell policy
+
+on:
+  pull_request:
+    paths:
+      - "policy/specs/ui/**"
+      - "policy/tests/cross_platform_shell_v1.rpr"
+      - "tests/test_cross_platform_shell_policy.py"
+      - ".github/workflows/cross-platform-shell-policy.yml"
+      - "docs/DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md"
+  push:
+    branches: [main]
+    paths:
+      - "policy/specs/ui/**"
+      - "policy/tests/cross_platform_shell_v1.rpr"
+      - "tests/test_cross_platform_shell_policy.py"
+      - ".github/workflows/cross-platform-shell-policy.yml"
+      - "docs/DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-cross-platform-shell-policy-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    name: Reaper reference-runtime and VM conformance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out DAK and pinned language source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify cross-platform DAK policy
+        run: python -m unittest tests.test_cross_platform_shell_policy -v
