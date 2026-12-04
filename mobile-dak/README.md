@@ -33,7 +33,7 @@ This is a mobile shell UI, not a mobile DAK kernel, Android ROM, bootable image,
 4. Connect only implemented DAK services; surface unavailable capabilities as unavailable, never synthetic live readings.
 5. Add release signing, app packaging, update and rollback policy after the native target is buildable.
 
-**Current status:** Mobile UI/PWA foundation implemented; native package and OS session integration remain unimplemented.
+**Current status:** Mobile UI/PWA foundation and an initial Android foreground motion collector are implemented as partial foundations. Desktop/mobile peer synchronization, full OS session integration, graph rendering and production-signed packages remain unimplemented.
 
 
 DAK ANTHEM is the canonical product name; BLACKLINE is its interface design language. The native Android companion scaffold is under android/. This is not yet a ROM or privileged OS integration.
