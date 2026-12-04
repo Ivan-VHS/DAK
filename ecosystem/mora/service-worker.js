@@ -1,7 +1,10 @@
-const CACHE = "mora-shell-v10-k3-workbench";
+const CACHE = "mora-shell-v11-aether-win03";
 const ASSETS = [
   "./",
   "./index.html",
+  "./aether-win03.html",
+  "./aether-win03.css",
+  "./aether-win03.js",
   "./styles.css",
   "./news-feed.css",
   "./app.js",
