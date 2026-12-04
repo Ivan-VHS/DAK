@@ -43,7 +43,8 @@
         "archive.worker.activate",
         "archive.worker.revoke",
         "archive.replicate.commit",
-        "archive.stage.validate"
+        "archive.stage.validate",
+        "archive.journal.audit"
       ]
     },
     {
