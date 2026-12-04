@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import shutil
 import sys
 import unittest
 from pathlib import Path
@@ -14,6 +15,7 @@ MODULES = (
     ROOT / "policy" / "specs" / "ui" / "desktop_platform_v1.rpr",
     ROOT / "policy" / "specs" / "ui" / "mobile_platform_v1.rpr",
     ROOT / "policy" / "specs" / "ui" / "mora_adaptive_layout_v1.rpr",
+    ROOT / "policy" / "specs" / "ui" / "shell_ux_v1.rpr",
 )
 EXPECTED = "dak-cross-platform-shell=OK\n"
 
@@ -65,6 +67,27 @@ class CrossPlatformShellPolicyTests(unittest.TestCase):
         for source in (*MODULES, FIXTURE):
             with self.subTest(source=source.relative_to(ROOT)):
                 result = self.run_reaper("--check", "--syntax-only", str(source))
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+
+    def test_shell_preview_javascript_syntax(self) -> None:
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("Node.js is not installed; browser asset syntax check skipped.")
+        for source in (
+            ROOT / "desktop" / "shell-ux.js",
+            ROOT / "mobile-dak" / "shell-ux.js",
+        ):
+            with self.subTest(source=source.relative_to(ROOT)):
+                result = subprocess.run(
+                    [node, "--check", str(source)],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    timeout=30,
+                    check=False,
+                )
                 self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_reference_runtime_and_vm_agree(self) -> None:
