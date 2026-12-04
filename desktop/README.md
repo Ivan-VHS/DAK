@@ -1,8 +1,8 @@
-# DuckOS Desktop Shell
+# DAK Desktop Shell
 
 The browser shell contains a built-in application window for **«Вечерний курьер»**.
 The newspaper interface is bundled at newsroom/ and reads only from the local
-DuckOS Newsroom API; it never calls publisher domains directly from the browser.
+DAK Newsroom API; it never calls publisher domains directly from the browser.
 
 ## Start the desktop
 
@@ -36,3 +36,11 @@ headlines.
 The CPU/GPU/RAM/SSD cards on the home screen remain demonstration values. The
 Newsroom is separate: its source status and publication times come from real
 RSS/Atom responses and are not represented as host telemetry.
+
+
+## Shell UX
+
+- Ctrl+K / Cmd+K opens the unified command palette; Ctrl+Space is an alternative.
+- Right-click an app shortcut for contextual actions. Closing an app panel offers a short Undo action.
+- The quick-control strip exposes local appearance, focus, motion, zoom, dock and workspace-preview settings.
+- The mobile service and native kernel APIs are not implied by this browser preview. See docs/DAK_SHELL_UX_STANDARD_V1.md for the 55-item feature ledger and native gates.
