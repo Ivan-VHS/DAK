@@ -4,6 +4,8 @@ import java.io.Closeable
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
+internal data class K3Evaluation(val exactValue: Long, val depth: Int)
+
 internal data class NativeContinuumSnapshot(
     val generation: Long,
     val sessionEpoch: Long,
@@ -110,6 +112,20 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
             handle = 0L
             throw failure
         }
+    }
+
+    fun evaluateK3Integer(canonicalWord: String, timestampNs: Long): K3Evaluation {
+        check(handle != 0L) { "DAK_CONTINUUM_STATE_CLOSED" }
+        require(canonicalWord.isNotEmpty() && canonicalWord.length < 64) {
+            "K3_WORD_LENGTH_OUT_OF_RANGE"
+        }
+        val values = nativeEvaluateK3Integer(handle, canonicalWord, timestampNs)
+            ?: throw IllegalStateException("DAK_CONTINUUM_K3_EVALUATION_FAILED")
+        check(values.size == 2) { "DAK_CONTINUUM_K3_RESULT_ABI_MISMATCH" }
+        return K3Evaluation(
+            exactValue = values[0],
+            depth = values[1].toInt()
+        )
     }
 
     fun refreshProcessorSnapshot(sourceTimestampNs: Long) {
@@ -262,6 +278,7 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
     private external fun nativeReleaseView(handle: Long, buffer: ByteBuffer)
     private external fun nativeLayoutOffsets(): IntArray?
     private external fun nativeRefreshProcessorSnapshot(handle: Long, timestampNs: Long): Int
+    private external fun nativeEvaluateK3Integer(handle: Long, canonicalWord: String, timestampNs: Long): LongArray?
     private external fun nativePublishDeviceContext(
         handle: Long,
         widthPx: Int,
