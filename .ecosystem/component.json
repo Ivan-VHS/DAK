@@ -20,5 +20,7 @@
     "tenant-bound-service-principals",
     "capability-checked-actions",
     "privileged-effect-deny"
-  ]
+  ],
+  "theme_file": "mora/theme.json",
+  "design_system_version": 3
 }
