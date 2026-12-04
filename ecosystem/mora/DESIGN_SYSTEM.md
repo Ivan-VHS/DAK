@@ -1,14 +1,14 @@
-# Mora Design System — Imperial Noir & Glass
+# MORA Unified Design System — Retro-Futuristic Computing
 
 **Canonical source:** DAKOS / Mora · **Schema:** `mora.theme.v1` · **Maintainer:** Ivan-VHS.
 
-Mora is the shared desktop identity for DuckOS and the Ivan-VHS application family. Its visual language is **Imperial Noir & Glass**: architectural black surfaces, white information, semantic duck-gold light and industrial acrylic.
+MORA is the unified visual language for desktop, mobile and tablet shells across the Ivan-VHS ecosystem. Its visual language combines the human clarity of Windows XP, the direct Pocket PC interaction model, engineered industrial surfaces, clean futuristic geometry, exploration-led navigation and calm authority. It is one design system with responsive platform profiles—not a collection of separate visual brands.
 
 ## Identity and semantic palette
 
-Mora uses one fixed DAKOS palette: black structural surfaces, white content and dak yellow for selection, focus and primary action. The desktop keeps a deep, near-black radial workspace with a restrained vertical fold rhythm; folds use tonal black, graphite, white highlights and yellow edge light. The palette is not user-switchable and the shell does not retain alternate Amber, Dark or Light modes.
+MORA has two themes—**MORA Dark** and **MORA Light**—and four optional visual profiles inside the same identity: Classic XP (blue), Tactical (graphite/cyan), Explorer (natural green) and Sovereign (deep crimson). The underlying semantic roles remain stable across profiles: success is green, danger is red, information is blue and warning is amber/gold. Profiles alter the brand accent and material character; they never redefine status meaning.
 
-The shell uses a black canvas (`#050505`) and structural shell (`#070707`). Surfaces are layered charcoal acrylic; depth comes from restrained translucency, thin edge light, overlapping curves and local highlights. Gold `#FFD700` replaces the former `#FFD400` and acts only as the selection, focus and primary-action colour. Copper and amber tones from the source become low-opacity gold reflections, never additional product accent colours.
+MORA Dark uses a near-black graphite canvas with layered acrylic and steel surfaces; MORA Light uses clear sky-blue/white surfaces with restrained blue depth inspired by Windows XP Luna. Depth comes from controlled translucency, thin borders, soft shadows and local highlights. The active profile supplies the primary accent. Metallic gold may remain a restrained material reflection, but it is not a mandatory universal action color.
 
 The composition remains content-first: dark material structure frames the work area, a narrow glint marks the active plane, and cards/windows retain readable text and predictable boundaries. The browser reference may use CSS backdrop filtering; the Qt host adapter uses translucent native widget surfaces and painted highlights. Neither claims a compositor-level blur effect.
 
@@ -37,9 +37,9 @@ Application identity comes from names, glyphs and labels rather than per-app rai
 
 Normal text and controls target WCAG AA contrast (4.5:1); primary body copy targets 7:1 where practical. Meaning is never communicated through hue alone: status and alert states retain explicit labels, icons and text.
 
-`mora/theme.json` is the canonical, versioned token source. It contains exactly one palette, `dak`. Saved legacy theme preferences are normalized to this profile; the shell has no theme-cycling control.
+`mora/theme.json` remains the versioned source for legacy material, shape and motion parameters. The responsive shell's semantic colors are resolved by the MORA Light/Dark and profile cascade in `styles.css`; legacy theme loading must not write those color tokens inline.
 
-mora/theme.json is the canonical token source. Each material defines fill, opacity, blur, grain, specular response and border independently.
+`mora/theme.json` continues to define material fill metadata, opacity, blur, grain, specular response and border independently. The active shell material mode (glass, matte or solid) can constrain blur and transparency without changing the semantic color profile.
 
 - Build depth from layered charcoal planes, a soft radial field and a restrained asymmetrical gold reflection.
 - Translate vertical cloth folds into a few low-contrast, curved structural lines; keep them behind the content layer.
@@ -66,7 +66,7 @@ Nested backdrop-glass depth is capped at two. Text contrast is checked on the co
 
 ## Shell material and control contract
 
-The shell uses neutral graphite for ordinary surfaces and the Duck yellow accent for focus, selection, primary actions and occasional edge light. Yellow-tinted panels are reserved for selected or hovered states; default cards, docks and window chrome remain neutral so application content stays visually dominant.
+The shell uses neutral surfaces for ordinary content and the active MORA profile accent for focus, selection and primary actions. Accent-tinted panels are reserved for selected or hovered states; default cards, docks and window chrome remain quiet so application content stays visually dominant.
 
 Glass surfaces must retain a readable solid fallback when backdrop blur is unavailable. Separate depth through surface tone, a restrained border and shadow rather than increasing saturation. Keep status text neutral; use a gold marker alongside a readable label for active or selected state.
 
@@ -84,7 +84,7 @@ The native Qt host and browser preview share this material contract. The browser
 
 ## Quality gates
 
-`mora/theme.json` is the canonical token source. Native adapters may expose toolkit-specific names but must preserve semantic roles and contrast. The shell may read local theme assets; it must not fetch CSS or theme data from a remote server at runtime. Browser backdrop filters are progressive enhancement; native Qt panels use translucent fills and painted edge lighting rather than claiming compositor blur.
+`mora/theme.json` supplies legacy material/geometry/motion parameters; MORA Light/Dark and profile tokens are shared shell-level semantic tokens. Native adapters may expose toolkit-specific names but must preserve semantic roles and contrast. The shell may read local theme assets; it must not fetch CSS or theme data from a remote server at runtime. Browser backdrop filters are progressive enhancement; native Qt panels use translucent fills and painted edge lighting rather than claiming compositor blur.
 
 The primary Mora desktop surface is a host-native Qt 6 Widgets application. Its application windows are real top-level host windows managed by the host operating system; the shell does not embed Qt WebEngine, WebView, HTML or browser-rendered application windows. The native shell reads the shared local catalogue and never executes manifest-provided command strings.
 
