@@ -60,6 +60,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [DAK native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
 - [DAK Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
 - [DAK design system](../MORA_DESIGN_SYSTEM.md) — versioned interface tokens and visual language.
+- [Visual asset and screenshot audit (2026-12)](VISUAL_ASSET_AUDIT_2026-12.md) — asset inventory, runtime blockers and the evidence-gated capture plan.
 - [Browser reference preview](../mora/index.html) — retained browser prototype, not a native compositor.
 
 ## Learning and family experience
