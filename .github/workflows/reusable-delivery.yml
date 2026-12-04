@@ -96,18 +96,6 @@ jobs:
           for name in VAULT_ADDR DAK_S3_ENDPOINT_1 DAK_S3_BUCKET_1 DAK_S3_PUBLIC_BASE_1 DAK_S3_ENDPOINT_2 DAK_S3_BUCKET_2 DAK_S3_PUBLIC_BASE_2 DAK_S3_ENDPOINT_3 DAK_S3_BUCKET_3 DAK_S3_PUBLIC_BASE_3; do
             [[ -n "${!name:-}" ]] || { echo "Stable publication blocked: missing $name" >&2; exit 1; }
           done
-      - name: Authenticate to Vault with GitHub OIDC
-        if: env.VAULT_ADDR != '' && env.DAK_S3_PUBLIC_BASE_1 != '' && env.DAK_S3_PUBLIC_BASE_2 != '' && env.DAK_S3_PUBLIC_BASE_3 != ''
-        uses: hashicorp/vault-action@v3
-        with:
-          url: ${{ vars.VAULT_ADDR }}
-          method: jwt
-          role: ${{ env.VAULT_ROLE }}
-          jwtGithubAudience: vault
-          exportEnv: true
-          secrets: |
-            secret/data/delivery/${{ inputs.project }} s3_access_key_id | AWS_ACCESS_KEY_ID ;
-            secret/data/delivery/${{ inputs.project }} s3_secret_access_key | AWS_SECRET_ACCESS_KEY
       - name: Publish immutable OCI delivery bundle
         id: registry
         env:
@@ -128,6 +116,18 @@ jobs:
           digest="$(oras manifest fetch --descriptor "$tag" | jq -er '.digest')"
           echo "image=$image" >> "$GITHUB_OUTPUT"
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Authenticate to Vault with GitHub OIDC
+        if: env.VAULT_ADDR != '' && env.DAK_S3_PUBLIC_BASE_1 != '' && env.DAK_S3_PUBLIC_BASE_2 != '' && env.DAK_S3_PUBLIC_BASE_3 != ''
+        uses: hashicorp/vault-action@v3
+        with:
+          url: ${{ vars.VAULT_ADDR }}
+          method: jwt
+          role: ${{ env.VAULT_ROLE }}
+          jwtGithubAudience: vault
+          exportEnv: true
+          secrets: |
+            secret/data/delivery/${{ inputs.project }} s3_access_key_id | AWS_ACCESS_KEY_ID ;
+            secret/data/delivery/${{ inputs.project }} s3_secret_access_key | AWS_SECRET_ACCESS_KEY
       - name: Sign stable OCI artifact with Vault Transit
         if: inputs.channel == 'stable'
         run: cosign sign --yes --key "hashivault://$DAK_VAULT_TRANSIT_KEY" "${{ steps.registry.outputs.image }}@${{ steps.registry.outputs.digest }}"
