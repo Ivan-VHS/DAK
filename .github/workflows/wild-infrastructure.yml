@@ -1,0 +1,41 @@
+name: Wild Infrastructure DAK policy
+
+on:
+  pull_request:
+    paths:
+      - "policy/specs/services/wild_infrastructure*.rpr"
+      - "docs/engineering/next10/wild-infrastructure.md"
+      - ".github/workflows/wild-infrastructure.yml"
+  push:
+    branches: [main, "feat/**", "integration/**"]
+    paths:
+      - "policy/specs/services/wild_infrastructure*.rpr"
+      - "docs/engineering/next10/wild-infrastructure.md"
+      - ".github/workflows/wild-infrastructure.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  service-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 6e86d3466737a317019d53a0c029caa82161a208
+          path: _deps/Reaper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check and execute policy contracts
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check policy/specs/services/wild_infrastructure.rpr
+          python -m reaper --check policy/specs/services/wild_infrastructure_tests.rpr
+          python -m reaper policy/specs/services/wild_infrastructure_tests.rpr | tee wild-dak.txt
+          grep -qx "DAK_WILD_INFRASTRUCTURE_POLICY:PASS" wild-dak.txt
