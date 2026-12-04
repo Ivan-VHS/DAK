@@ -18,9 +18,9 @@
 | 2 | Confirm the declared Portal path is absent and identify its authoritative data sources | Stage 1 | Root tree + graph + workflow agree | Do not invent a separate Portal repository | High | Verified |
 | 3 | Define the first Portal boundary as a static source-linked directory | Stage 2 | README records graph/schema/validator as authorities | Live metrics explicitly out of scope | High | Verified |
 | 4 | Add accessible responsive HTML information architecture for all six repositories | Stage 3 | Each canonical repository has source, profile and CI links | Keep ownership labels aligned to graph | High | In progress |
-| 5 | Add responsive styling with keyboard focus and reduced-motion behavior | Stage 4 | CSS has mobile, focus-visible and reduced-motion rules | No remote scripts, fonts or runtime assets | High | Predicted |
-| 6 | Document status semantics and publishing ownership | Stage 3 | Portal README states static/live evidence distinction | Never imply the page is a live CI dashboard | High | Predicted |
-| 7 | Add regression tests for component existence and canonical repository links | Stages 4–6 | `tests/test_migration_flow.py` checks the rendered surface | Keep tests within existing Python test convention | High | Predicted |
+| 5 | Add responsive styling with keyboard focus and reduced-motion behavior | Stage 4 | CSS has mobile, focus-visible and reduced-motion rules | No remote scripts, fonts or runtime assets | High | In progress |
+| 6 | Document status semantics and publishing ownership | Stage 3 | Portal README states static/live evidence distinction | Never imply the page is a live CI dashboard | High | In progress |
+| 7 | Add regression tests for component existence and canonical repository links | Stages 4–6 | `tests/test_migration_flow.py` checks the rendered surface | Keep tests within existing Python test convention | High | In progress |
 | 8 | Validate graph, package examples and Portal contract | Stage 7 | Existing validator and focused tests pass | Report checks that were actually run | Medium | Predicted |
 | 9 | Review full diff and open a draft PR | Stage 8 | Draft PR targets main; no direct main write | CI / branch rules may reveal further work | High | Predicted |
 | 10 | Reconcile CI and record next work for live evidence aggregation | Stage 9 | PR checks observed; remaining work classified | Pages deploy requires its own environment approval/configuration | Medium | Predicted |
