@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/schemas/dak.digital-necropolis-host-request.v1.schema.json",
+  "title": "DAK Digital Necropolis Typed Host Request v1",
+  "type": "array",
+  "minItems": 6,
+  "maxItems": 6,
+  "prefixItems": [
+    {
+      "const": "dak.archive-service.typed-request.v1"
+    },
+    {
+      "const": 1
+    },
+    {
+      "type": "string",
+      "enum": [
+        "archive.read",
+        "archive.index",
+        "archive.export",
+        "archive.stage",
+        "archive.verify",
+        "archive.seal",
+        "archive.replicate",
+        "archive.restore",
+        "archive.restore.activate",
+        "archive.scrub",
+        "archive.expire",
+        "archive.delete",
+        "archive.quarantine",
+        "archive.retention.manage",
+        "archive.journal.write",
+        "archive.worker.create",
+        "archive.worker.activate",
+        "archive.worker.revoke"
+      ]
+    },
+    {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 32,
+      "items": {}
+    }
+  ],
+  "items": false
+}
