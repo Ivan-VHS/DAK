@@ -10,11 +10,13 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
 MAX_OUTPUT_CHARS = 1_000_000
 MAX_APPLICATION_INPUT_BYTES = 4 * 1024 * 1024
+MAX_APPLICATION_OUTPUT_BYTES = 16 * 1024 * 1024
 COMMAND_TIMEOUT_SECONDS = 30
 SOURCE_SUFFIXES = {".rpr", ".most"}
 APPLICATION_ID_CHARS = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_")
@@ -267,23 +269,46 @@ class ReaperWorkbench:
             raise ReaperIntegrationError(
                 f"application payload exceeds {MAX_APPLICATION_INPUT_BYTES} bytes"
             )
-        response = self._run(
-            ["apps", "run", app_id, "--input", "-"],
-            input_text=encoded,
-        )
-        if not response["ok"]:
-            detail = response["stderr"].strip() or response["stdout"].strip() or "no diagnostic output"
-            raise ReaperIntegrationError(f"Reaper application {app_id} failed: {detail[:2000]}")
-        result = response["result"]
-        if (
-            not isinstance(result, dict)
-            or result.get("schema") != "reaper.application-result.v1"
-            or result.get("app_id") != app_id
-            or result.get("ok") is not True
-            or not isinstance(result.get("result"), dict)
-        ):
-            raise ReaperIntegrationError(f"Reaper application {app_id} returned an invalid result envelope")
-        return result
+
+        # Keep potentially large application results out of the bounded stdout
+        # channel. Reaper's own CLI writes the result atomically to this private
+        # temporary file and prints only a small completion envelope.
+        with tempfile.TemporaryDirectory(prefix="dak-reaper-app-") as temporary:
+            output_path = Path(temporary) / "result.json"
+            response = self._run(
+                ["apps", "run", app_id, "--input", "-", "--output", str(output_path)],
+                input_text=encoded,
+            )
+            if not response["ok"]:
+                detail = response["stderr"].strip() or response["stdout"].strip() or "no diagnostic output"
+                raise ReaperIntegrationError(f"Reaper application {app_id} failed: {detail[:2000]}")
+            completion = response["result"]
+            if (
+                not isinstance(completion, dict)
+                or completion.get("ok") is not True
+                or completion.get("app_id") != app_id
+                or completion.get("written") != str(output_path.resolve())
+            ):
+                raise ReaperIntegrationError(f"Reaper application {app_id} returned an invalid CLI completion envelope")
+            if output_path.is_symlink() or not output_path.is_file():
+                raise ReaperIntegrationError(f"Reaper application {app_id} did not create its result file")
+            if output_path.stat().st_size > MAX_APPLICATION_OUTPUT_BYTES:
+                raise ReaperIntegrationError(
+                    f"Reaper application {app_id} result exceeds {MAX_APPLICATION_OUTPUT_BYTES} bytes"
+                )
+            try:
+                result = json.loads(output_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError) as error:
+                raise ReaperIntegrationError(f"Reaper application {app_id} returned invalid JSON: {error}") from error
+            if (
+                not isinstance(result, dict)
+                or result.get("schema") != "reaper.application-result.v1"
+                or result.get("app_id") != app_id
+                or result.get("ok") is not True
+                or not isinstance(result.get("result"), dict)
+            ):
+                raise ReaperIntegrationError(f"Reaper application {app_id} returned an invalid result envelope")
+            return result
 
     def run_application_forge(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Invoke Application Forge; generated files are returned, never written by this bridge."""
