@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="description" content="AETHER-WIN03 — локальный трекер задач и маршрутных узлов в MORA.">
+  <title>AETHER-WIN03 · MORA</title>
+  <link rel="stylesheet" href="aether-win03.css">
+  <script type="module">
+    import { createAetherWin03Markup, initializeAetherWin03Panel } from "./aether-win03.js";
+
+    const host = document.querySelector("[data-aether-host]");
+    host.innerHTML = createAetherWin03Markup();
+    initializeAetherWin03Panel(host);
+  </script>
+</head>
+<body class="aether-standalone">
+  <main class="aether-standalone-shell">
+    <header class="aether-standalone-bar">
+      <a href="./index.html" aria-label="Вернуться на рабочий стол MORA">← MORA / DESKTOP</a>
+      <span>APP SPACE / AETHER-WIN03</span>
+      <span>LOCAL PROFILE</span>
+    </header>
+    <div data-aether-host></div>
+  </main>
+</body>
+</html>
