@@ -34,7 +34,7 @@ This implementation does not scan, upload, reproduce or preserve human conscious
 | `policy/specs/services/digital_necropolis.rpr` | Service lifecycle policy | Dependency readiness, restart rules, bounded worker admission and activation gate |
 | `policy/specs/nexus/services.rpr` | System service registry | NEXUS service identity and component dependency policy |
 
-The DAK application manifest is `apps/digital-necropolis/manifest.v1.json`; its strict schema is `schemas/dak.digital-necropolis-app.v1.schema.json`. The Reaper UI output is checked against `schemas/dak.digital-necropolis-view-model.v1.schema.json`. Typed native requests use `schemas/dak.digital-necropolis-host-request.v1.schema.json`; replica descriptors use `schemas/dak.digital-necropolis-replica.v1.schema.json`.
+The DAK application manifest is `apps/digital-necropolis/manifest.v1.json`; its strict schema is `schemas/dak.digital-necropolis-app.v1.schema.json`. The Reaper UI output is checked against `schemas/dak.digital-necropolis-view-model.v1.schema.json`. Capsule tuples use `schemas/dak.digital-necropolis-capsule.v1.schema.json`; typed native requests use `schemas/dak.digital-necropolis-host-request.v1.schema.json`; replica descriptors use `schemas/dak.digital-necropolis-replica.v1.schema.json`.
 
 ## 3. Capsule record
 
