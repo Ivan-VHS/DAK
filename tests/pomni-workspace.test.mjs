@@ -39,6 +39,7 @@ test("Pomni storage and transfer remain bounded and local-first", () => {
 });
 
 test("DuckOS launches Pomni in its dedicated application iframe", () => {
+  assert.match(shellHtml, /data-app="Pomni"/, "Pomni must have a visible launcher entry");
   assert.match(shellHtml, /id="pomniFrame"/);
   assert.match(shellHtml, /src="pomni\/index\.html"/);
   assert.match(shell, /const isPomni = name === 'Pomni'/);
