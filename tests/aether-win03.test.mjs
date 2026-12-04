@@ -126,6 +126,7 @@ test("MORA exposes AETHER-WIN03 through both its app registry and direct entry",
 
   assert.ok(index.includes('href="aether-win03.css"'));
   assert.ok(index.includes('href="aether-win03.html"'));
+  assert.ok(index.includes("aether-launch-tile"));
   assert.ok(aetherCss.includes('.app-window[data-window="aether-win03"]'));
   assert.ok(aetherCss.includes('@media (max-width: 640px)'));
   assert.ok(aetherCss.includes("@media (prefers-reduced-motion: reduce)"));
