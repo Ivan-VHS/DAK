@@ -18,7 +18,7 @@ export function createDefaultPreferences() {
       reducedMotion: false,
       reducedTransparency: false,
       density: "comfortable",
-      theme: "dak"
+      theme: "dark"
     },
     focusMode: false,
     powerProfile: "balanced",
@@ -42,7 +42,7 @@ export function normalizePreferences(value) {
       reducedMotion: appearance.reducedMotion === true,
       reducedTransparency: appearance.reducedTransparency === true,
       density: appearance.density === "compact" ? "compact" : defaults.appearance.density,
-      theme: "dak"
+      theme: appearance.theme === "light" ? "light" : "dark"
     },
     focusMode: source.focusMode === true,
     powerProfile: POWER_PROFILES.includes(source.powerProfile)
