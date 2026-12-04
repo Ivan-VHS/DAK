@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">DAK visual evolution, 1993 to 2026</title>
+<desc id="desc">A system map separating the Mora desktop shell and the DAK ANTHEM mobile design profile while showing the shared historical design influences.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0A0E12"/><stop offset="1" stop-color="#18232C"/></linearGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#8BC4D5" stroke-opacity=".06"/></pattern>
+</defs>
+<rect width="1200" height="760" fill="url(#bg)"/><rect width="1200" height="760" fill="url(#grid)"/>
+<text x="64" y="74" fill="#E7EDF1" font-family="Segoe UI,Arial" font-size="34" font-weight="750">DAK / VISUAL SYSTEM MAP</text>
+<text x="66" y="108" fill="#A7B8C4" font-family="ui-monospace,monospace" font-size="13" letter-spacing="2">1993 → 2003 → 2016 → 2026</text>
+<g transform="translate(64 158)" font-family="Segoe UI,Arial">
+ <g><rect width="248" height="150" fill="#151F28" stroke="#526A79"/><rect width="248" height="5" fill="#8BC4D5"/><text x="24" y="44" fill="#8BC4D5" font-family="ui-monospace,monospace" font-size="12">1993 / INSTRUMENT</text><text x="24" y="83" fill="#E7EDF1" font-size="23" font-weight="700">Geometry</text><text x="24" y="116" fill="#A7B8C4" font-size="14">Frames · grids · status rails</text></g>
+ <g transform="translate(264 0)"><rect width="248" height="150" fill="#151F28" stroke="#526A79"/><rect width="248" height="5" fill="#D99028"/><text x="24" y="44" fill="#D99028" font-family="ui-monospace,monospace" font-size="12">2003 / POCKET PC</text><text x="24" y="83" fill="#E7EDF1" font-size="23" font-weight="700">Tactility</text><text x="24" y="116" fill="#A7B8C4" font-size="14">Tabs · command bars · stylus</text></g>
+ <g transform="translate(528 0)"><rect width="248" height="150" fill="#151F28" stroke="#526A79"/><rect width="248" height="5" fill="#63B88C"/><text x="24" y="44" fill="#63B88C" font-family="ui-monospace,monospace" font-size="12">2016 / RESPONSIVE</text><text x="24" y="83" fill="#E7EDF1" font-size="23" font-weight="700">Adaptation</text><text x="24" y="116" fill="#A7B8C4" font-size="14">Reflow · hierarchy · disclosure</text></g>
+ <g transform="translate(792 0)"><rect width="248" height="150" fill="#151F28" stroke="#526A79"/><rect width="248" height="5" fill="#9290FF"/><text x="24" y="44" fill="#B3B0FF" font-family="ui-monospace,monospace" font-size="12">2026 / ADAPTIVE OS</text><text x="24" y="83" fill="#E7EDF1" font-size="23" font-weight="700">Accessibility</text><text x="24" y="116" fill="#A7B8C4" font-size="14">HiDPI · focus · reduced motion</text></g>
+</g>
+<path d="M188 330H1012" stroke="#718B9B" stroke-opacity=".7" stroke-width="2"/><path d="m1000 322 12 8-12 8" fill="none" stroke="#718B9B" stroke-width="2"/>
+<g transform="translate(64 376)" font-family="Segoe UI,Arial">
+ <rect width="514" height="236" fill="#151D24" stroke="#6D6450" stroke-width="1.5"/>
+ <rect x="0" y="0" width="514" height="6" fill="#D99028"/>
+ <text x="28" y="48" fill="#D99028" font-family="ui-monospace,monospace" font-size="12">DESKTOP / CURRENT PRODUCT</text>
+ <text x="28" y="93" fill="#E7EDF1" font-size="28" font-weight="750">DAK · Mora / DuckOS</text>
+ <text x="28" y="128" fill="#A7B8C4" font-size="15">Graphite + gold desktop shell</text>
+ <text x="28" y="161" fill="#A7B8C4" font-size="14">Kernel / policy / host application remain separate.</text>
+ <rect x="28" y="185" width="458" height="32" fill="#2A2114" stroke="#70552B"/><text x="42" y="206" fill="#E9C47D" font-size="12">DESKTOP IDENTITY — NOT THE MOBILE BRAND</text>
+</g>
+<g transform="translate(622 376)" font-family="Segoe UI,Arial">
+ <rect width="514" height="236" fill="#151D24" stroke="#4B7887" stroke-width="1.5"/>
+ <rect x="0" y="0" width="514" height="6" fill="#00B8D4"/>
+ <text x="28" y="48" fill="#69D8EB" font-family="ui-monospace,monospace" font-size="12">MOBILE / DESIGN PROFILE</text>
+ <text x="28" y="93" fill="#E7EDF1" font-size="28" font-weight="750">DAK ANTHEM</text>
+ <text x="28" y="128" fill="#A7B8C4" font-size="15">Pocket PC tactility + modern mobile shell</text>
+ <text x="28" y="161" fill="#A7B8C4" font-size="14">Cyan focus · amber attention · accessible controls.</text>
+ <rect x="28" y="185" width="458" height="32" fill="#122B33" stroke="#326A7B"/><text x="42" y="206" fill="#9FE5F0" font-size="12">MOBILE PROFILE — DESIGN SPECIFICATION ONLY</text>
+</g>
+<text x="1136" y="704" fill="#7C909C" font-family="ui-monospace,monospace" font-size="11" text-anchor="end">ILLUSTRATIVE SYSTEM MAP • NOT A SCREENSHOT</text>
+</svg>
