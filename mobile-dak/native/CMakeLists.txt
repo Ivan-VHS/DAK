@@ -44,7 +44,8 @@ set_target_properties(dak_continuum_state PROPERTIES
 )
 
 if(MSVC)
-    target_compile_options(dak_continuum_state PRIVATE /W4 /sdl)
+    target_compile_options(dak_pytyliki_processor PRIVATE /W4 /sdl)
+    target_compile_options(dak_continuum_state PRIVATE /W4 /sdl /experimental:c11atomics)
 else()
     target_compile_options(dak_continuum_state PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow
