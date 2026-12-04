@@ -16,8 +16,9 @@ from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
+from dak.life_continuity import LifeContinuityService, LifeContinuityError
 from .service import ArchiveError, AuthorizationError, DigitalNecropolisService
 
 MAX_BODY_BYTES = 8 * 1024 * 1024
@@ -43,6 +44,7 @@ def create_server(
     host: str = "127.0.0.1",
     port: int = 8765,
     token: str,
+    lco_service: LifeContinuityService | None = None,
 ) -> ThreadingHTTPServer:
     try:
         address = ipaddress.ip_address(host)
@@ -54,6 +56,9 @@ def create_server(
         raise ApiConfigurationError("port must be an integer in 0..65535")
     if not isinstance(token, str) or len(token) < 32:
         raise ApiConfigurationError("API bearer token must contain at least 32 characters")
+
+    if lco_service is None:
+        lco_service = LifeContinuityService(service.root / "lco")
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "DigitalNecropolisAPI/1"
@@ -94,7 +99,8 @@ def create_server(
             return value
 
         def do_GET(self) -> None:  # noqa: N802 - stdlib handler contract
-            path = urlsplit(self.path).path
+            parsed = urlsplit(self.path)
+            path = parsed.path
             if path == "/health":
                 self._send(200, {"status": "ok", "schema": "digital-necropolis.api.v1"})
                 return
@@ -109,7 +115,24 @@ def create_server(
                 if len(parts) == 4 and parts[:2] == ["v1", "assets"] and parts[3] == "fixity":
                     self._send(200, asdict(service.verify_asset(parts[2])))
                     return
+                if parts == ["v1", "lco", "summary"]:
+                    self._send(200, lco_service.dashboard_summary())
+                    return
+                if parts == ["v1", "lco", "observations"]:
+                    query = parse_qs(parsed.query)
+                    domain = query.get("domain", [None])[0]
+                    limit = int(query.get("limit", ["100"])[0])
+                    self._send(200, {"observations": lco_service.list_observations(domain=domain, limit=limit)})
+                    return
+                if len(parts) == 4 and parts[:3] == ["v1", "lco", "observations"]:
+                    self._send(200, lco_service.get_observation(parts[3]))
+                    return
+                if len(parts) == 4 and parts[:3] == ["v1", "lco", "sasv"]:
+                    self._send(200, lco_service.get_sasv_result(parts[3]))
+                    return
                 self._send(404, {"error": "not_found"})
+            except LifeContinuityError as error:
+                self._send(400, {"error": "lco_error", "detail": str(error)})
             except AuthorizationError as error:
                 self._send(403, {"error": "forbidden", "detail": str(error)})
             except ArchiveError as error:
@@ -130,6 +153,18 @@ def create_server(
                     return
 
                 parts = [part for part in path.split("/") if part]
+                if parts == ["v1", "lco", "observations"]:
+                    result = lco_service.record_observation(body)
+                    self._send(201, result)
+                    return
+                if parts == ["v1", "lco", "sasv"]:
+                    try:
+                        result = lco_service.assess_sasv(**body)
+                    except TypeError as error:
+                        raise ValueError(f"invalid SASV request fields: {error}") from error
+                    self._send(201, result)
+                    return
+
                 if len(parts) == 4 and parts[:2] == ["v1", "estates"] and parts[3] == "assets":
                     allowed = {"label", "media_type", "content_base64", "purpose", "modality",
                                "includes_third_party_data", "provenance", "asset_id"}
@@ -163,11 +198,13 @@ def create_server(
                     self._send(201, record)
                     return
                 self._send(404, {"error": "not_found"})
+            except LifeContinuityError as error:
+                self._send(400, {"error": "lco_error", "detail": str(error)})
             except AuthorizationError as error:
                 self._send(403, {"error": "forbidden", "detail": str(error)})
             except ArchiveError as error:
                 self._send(400, {"error": "archive_error", "detail": str(error)})
-            except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            except (ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError) as error:
                 self._send(400, {"error": "invalid_request", "detail": str(error)})
 
     server = ThreadingHTTPServer((str(address), port), Handler)
