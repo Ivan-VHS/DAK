@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
+  SHELL_CONTROL_FIELDS,
   SHELL_CONTROL_STORAGE_KEY,
   applyResolvedShellConfig,
   createDefaultShellControlConfig,
@@ -184,4 +186,11 @@ test("hybrid mode can lock a custom wallpaper while input mode remains adaptive"
   assert.equal(resolved.inputMode, "touch");
   assert.equal(resolved.sourceByField.wallpaper, "manual");
   assert.equal(resolved.sourceByField.inputMode, "automatic");
+});
+
+test("the JSON Schema and resolver expose the same complete shell-control field set", async () => {
+  const schema = JSON.parse(await readFile(new URL("../schemas/mora-shell-control.v1.schema.json", import.meta.url), "utf8"));
+  assert.deepEqual(schema.properties.selections.required, SHELL_CONTROL_FIELDS);
+  assert.deepEqual(Object.keys(schema.properties.selections.properties), SHELL_CONTROL_FIELDS);
+  assert.deepEqual(schema.properties.locks.items.enum, SHELL_CONTROL_FIELDS);
 });
