@@ -14,8 +14,10 @@ from pathlib import Path
 from typing import Any
 
 MAX_OUTPUT_CHARS = 1_000_000
+MAX_APPLICATION_INPUT_BYTES = 4 * 1024 * 1024
 COMMAND_TIMEOUT_SECONDS = 30
 SOURCE_SUFFIXES = {".rpr", ".most"}
+APPLICATION_ID_CHARS = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_")
 
 
 class ReaperIntegrationError(ValueError):
@@ -145,7 +147,13 @@ class ReaperWorkbench:
             raise ReaperIntegrationError("select an existing .rpr or .most source file")
         return resolved
 
-    def _run(self, arguments: list[str], *, timeout: int = COMMAND_TIMEOUT_SECONDS) -> dict[str, Any]:
+    def _run(
+        self,
+        arguments: list[str],
+        *,
+        timeout: int = COMMAND_TIMEOUT_SECONDS,
+        input_text: str | None = None,
+    ) -> dict[str, Any]:
         root = self._require_repository()
         command = [self.python_executable, "-m", "reaper", *arguments]
         try:
@@ -153,6 +161,7 @@ class ReaperWorkbench:
                 command,
                 cwd=root,
                 capture_output=True,
+                input=input_text,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
@@ -198,6 +207,87 @@ class ReaperWorkbench:
                 "this Reaper checkout predates the integrated static type checker; update the projects/reaper submodule"
             )
         return self._run(["typecheck", str(path), "--json"])
+
+
+    def application_catalog(self) -> dict[str, Any]:
+        """Read the installed first-party app manifest without executing handlers."""
+        root = self._require_repository()
+        manifest_path = root / "reaper" / "apps" / "manifest.json"
+        if manifest_path.is_symlink():
+            raise ReaperIntegrationError("Reaper application manifest must not be a symbolic link")
+        try:
+            if not manifest_path.is_file() or manifest_path.stat().st_size > MAX_APPLICATION_INPUT_BYTES:
+                raise ReaperIntegrationError("Reaper application manifest is missing or exceeds the size limit")
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as error:
+            raise ReaperIntegrationError(f"cannot read Reaper application manifest: {error}") from error
+        if not isinstance(manifest, dict) or manifest.get("schema") != "reaper.application-suite.v1":
+            raise ReaperIntegrationError("Reaper application manifest has an unsupported schema")
+        applications = manifest.get("applications")
+        if not isinstance(applications, list):
+            raise ReaperIntegrationError("Reaper application manifest has no applications array")
+        identifiers: set[str] = set()
+        for item in applications:
+            if not isinstance(item, dict):
+                raise ReaperIntegrationError("Reaper application manifest contains an invalid record")
+            app_id = item.get("id")
+            if (
+                not isinstance(app_id, str)
+                or not app_id
+                or len(app_id) > 64
+                or any(char not in APPLICATION_ID_CHARS for char in app_id)
+                or app_id[0] not in "abcdefghijklmnopqrstuvwxyz"
+                or app_id in identifiers
+            ):
+                raise ReaperIntegrationError("Reaper application manifest contains an invalid or duplicate application id")
+            identifiers.add(app_id)
+        return manifest
+
+    def run_application(self, app_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """Run one registered Reaper JSON application through the bounded CLI bridge."""
+        if (
+            not isinstance(app_id, str)
+            or not app_id
+            or len(app_id) > 64
+            or any(char not in APPLICATION_ID_CHARS for char in app_id)
+            or app_id[0] not in "abcdefghijklmnopqrstuvwxyz"
+        ):
+            raise ReaperIntegrationError("application id has an invalid format")
+        manifest = self.application_catalog()
+        known_ids = {item["id"] for item in manifest["applications"]}
+        if app_id not in known_ids:
+            raise ReaperIntegrationError(f"Reaper application is not installed in this checkout: {app_id}")
+        if not isinstance(payload, dict) or any(not isinstance(key, str) for key in payload):
+            raise ReaperIntegrationError("application payload must be a JSON object with text keys")
+        try:
+            encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ReaperIntegrationError(f"application payload is not valid finite JSON: {error}") from error
+        if len(encoded.encode("utf-8")) > MAX_APPLICATION_INPUT_BYTES:
+            raise ReaperIntegrationError(
+                f"application payload exceeds {MAX_APPLICATION_INPUT_BYTES} bytes"
+            )
+        response = self._run(
+            ["apps", "run", app_id, "--input", "-"],
+            input_text=encoded,
+        )
+        if not response["ok"]:
+            detail = response["stderr"].strip() or response["stdout"].strip() or "no diagnostic output"
+            raise ReaperIntegrationError(f"Reaper application {app_id} failed: {detail[:2000]}")
+        result = response["result"]
+        if (
+            not isinstance(result, dict)
+            or result.get("schema") != "reaper.application-result.v1"
+            or result.get("app_id") != app_id
+            or result.get("ok") is not True
+            or not isinstance(result.get("result"), dict)
+        ):
+            raise ReaperIntegrationError(f"Reaper application {app_id} returned an invalid result envelope")
+        return result
+
+    def run_application_forge(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Invoke Application Forge; generated files are returned, never written by this bridge."""
+        return self.run_application("application_forge", payload)
 
     def open_studio(self) -> subprocess.Popen[str]:
         root = self._require_repository()
