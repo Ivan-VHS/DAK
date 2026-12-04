@@ -9,12 +9,24 @@ on:
       - "docs/SAAS_TENANT_SERVICE_BOUNDARY_V1.md"
       - ".github/workflows/reaper-saas-tenant-context.yml"
       - ".ecosystem/component.json"
+      - "mora/theme.json"
+      - "desktop/styles.css"
+      - "desktop/index.html"
+      - "dak/ui/theme.rpr"
+      - "docs/MORA_FUTURE_DIRTY_SWAG_UPTOWN_BOUNCE_2026.md"
+      - ".ecosystem/component.json"
   pull_request:
     paths:
       - "policy/specs/services/tenant_context.rpr"
       - "policy/tests/tenant_context_tests.rpr"
       - "docs/SAAS_TENANT_SERVICE_BOUNDARY_V1.md"
       - ".github/workflows/reaper-saas-tenant-context.yml"
+      - ".ecosystem/component.json"
+      - "mora/theme.json"
+      - "desktop/styles.css"
+      - "desktop/index.html"
+      - "dak/ui/theme.rpr"
+      - "docs/MORA_FUTURE_DIRTY_SWAG_UPTOWN_BOUNCE_2026.md"
       - ".ecosystem/component.json"
   workflow_dispatch:
 
