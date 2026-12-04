@@ -1,0 +1,62 @@
+/* Ivan-VHS Technical Atlas visual tokens v1.0.0 */
+:root,
+[data-atlas-theme="light"] {
+  color-scheme: light;
+  --atlas-canvas: #F1F5F7;
+  --atlas-surface: #FFFFFF;
+  --atlas-elevated: #E4EDF1;
+  --atlas-ink: #122D3C;
+  --atlas-secondary: #365666;
+  --atlas-muted: #526F7D;
+  --atlas-border: #BFCDD3;
+  --atlas-line-strong: #91A8B3;
+  --atlas-accent: #286783;
+  --atlas-accent-hover: #1F536A;
+  --atlas-on-accent: #FFFFFF;
+  --atlas-focus: #875B24;
+  --atlas-success: #1F704D;
+  --atlas-warning: #835100;
+  --atlas-error: #A23737;
+  --atlas-info: #2E6885;
+  --atlas-grid: rgba(40, 103, 131, .075);
+  --atlas-space-1: 4px;
+  --atlas-space-2: 8px;
+  --atlas-space-3: 12px;
+  --atlas-space-4: 16px;
+  --atlas-space-6: 24px;
+  --atlas-space-8: 32px;
+  --atlas-space-12: 48px;
+  --atlas-radius-control: 3px;
+  --atlas-radius-panel: 4px;
+  --atlas-focus-width: 2px;
+  --atlas-font-ui: "Segoe UI", Inter, "Noto Sans", Arial, sans-serif;
+  --atlas-font-mono: "Cascadia Mono", "IBM Plex Mono", Consolas, monospace;
+}
+[data-atlas-theme="dark"] {
+  color-scheme: dark;
+  --atlas-canvas: #081B29;
+  --atlas-surface: #102B3D;
+  --atlas-elevated: #17384B;
+  --atlas-ink: #EDF4F7;
+  --atlas-secondary: #C6D5DE;
+  --atlas-muted: #A1B6C1;
+  --atlas-border: #3F6172;
+  --atlas-line-strong: #648497;
+  --atlas-accent: #7EB9D1;
+  --atlas-accent-hover: #9ACBE0;
+  --atlas-on-accent: #08202C;
+  --atlas-focus: #F0C27B;
+  --atlas-success: #8AC9A8;
+  --atlas-warning: #F0C27B;
+  --atlas-error: #FF938E;
+  --atlas-info: #8CBEDC;
+  --atlas-grid: rgba(126, 185, 209, .08);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

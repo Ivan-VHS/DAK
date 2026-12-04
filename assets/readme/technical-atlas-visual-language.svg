@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" role="img" aria-labelledby="title desc">
+<title id="title">Ivan-VHS Technical Atlas interface system plate</title>
+<desc id="desc">A blueprint-inspired application workspace showing a numbered navigation rail, a central layered system diagram, technical callouts, a compact state inspector and an evidence table.</desc>
+<defs>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#2D6C86" stroke-opacity=".10" stroke-width="1"/></pattern>
+  <pattern id="micro" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0H0V6" fill="none" stroke="#2D6C86" stroke-opacity=".045" stroke-width=".6"/></pattern>
+  <linearGradient id="ocean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102B3D"/><stop offset="1" stop-color="#081B29"/></linearGradient>
+  <style>
+    .ui{font-family:Inter,'Segoe UI',Arial,sans-serif}.mono{font-family:'Cascadia Mono','IBM Plex Mono',Consolas,monospace}
+    .ink{fill:#122D3C}.muted{fill:#526F7D}.line{stroke:#BFCDD3}.blue{fill:#286783}.blueLine{stroke:#286783}
+    .small{font-size:11px;letter-spacing:1.3px}.tiny{font-size:9px;letter-spacing:1px}.label{font-size:13px;font-weight:700}
+  </style>
+</defs>
+<rect width="1440" height="820" fill="#E8EFF2"/>
+<rect x="22" y="22" width="1396" height="776" fill="#F1F5F7" stroke="#91A8B3"/>
+<rect x="22" y="22" width="1396" height="776" fill="url(#grid)"/>
+<!-- header -->
+<rect x="22" y="22" width="1396" height="64" fill="#FFFFFF" stroke="#BFCDD3"/>
+<path d="M22 86H1418" stroke="#286783" stroke-width="3"/>
+<text x="50" y="53" class="mono ink" font-size="18" font-weight="700" letter-spacing="2">IVAN–VHS / TECHNICAL ATLAS</text>
+<text x="50" y="72" class="mono muted tiny">PRODUCT INTERFACE STANDARD · REV 01</text>
+<text x="1024" y="58" class="mono muted small">WORKSPACE  /  LOCAL SESSION</text>
+<rect x="1320" y="39" width="72" height="28" fill="#E4EDF1" stroke="#BFCDD3"/><text x="1356" y="57" text-anchor="middle" class="mono ink tiny">DARK / LIGHT</text>
+<!-- rail -->
+<rect x="22" y="87" width="224" height="711" fill="#E4EDF1" stroke="#BFCDD3"/>
+<text x="48" y="122" class="mono muted tiny">01 / NAVIGATION</text>
+{#each}
+<g class="ui">
+ <rect x="40" y="142" width="188" height="42" fill="#FFFFFF" stroke="#BFCDD3"/>
+ <rect x="40" y="142" width="3" height="42" fill="#286783"/>
+ <text x="58" y="168" class="mono blue small">01</text><text x="88" y="168" class="ink label">Overview</text>
+ <rect x="40" y="192" width="188" height="42" fill="none" stroke="#BFCDD3"/>
+ <text x="58" y="218" class="mono muted small">02</text><text x="88" y="218" class="ink label">Topology</text>
+ <rect x="40" y="242" width="188" height="42" fill="none" stroke="#BFCDD3"/>
+ <text x="58" y="268" class="mono muted small">03</text><text x="88" y="268" class="ink label">Evidence</text>
+ <rect x="40" y="292" width="188" height="42" fill="none" stroke="#BFCDD3"/>
+ <text x="58" y="318" class="mono muted small">04</text><text x="88" y="318" class="ink label">Settings</text>
+</g>
+<path d="M40 364H228" stroke="#BFCDD3"/>
+<text x="48" y="390" class="mono muted tiny">SYSTEM STATUS</text>
+<text x="48" y="421" class="mono ink small">LOCAL / READ ONLY</text>
+<circle cx="54" cy="446" r="4" fill="#1F704D"/><text x="68" y="450" class="ui muted" font-size="12">Evidence available</text>
+<circle cx="54" cy="472" r="4" fill="#835100"/><text x="68" y="476" class="ui muted" font-size="12">Review required</text>
+<circle cx="54" cy="498" r="4" fill="#A23737"/><text x="68" y="502" class="ui muted" font-size="12">Operation blocked</text>
+<!-- main heading -->
+<text x="276" y="124" class="mono muted tiny">02 / PRIMARY WORKSPACE</text>
+<text x="276" y="160" class="ui ink" font-size="30" font-weight="700">Layered system overview</text>
+<text x="276" y="183" class="ui muted" font-size="13">A dominant work surface, annotated relationships and traceable state.</text>
+<rect x="276" y="205" width="800" height="382" fill="#FFFFFF" stroke="#BFCDD3"/>
+<rect x="276" y="205" width="800" height="382" fill="url(#micro)"/>
+<text x="300" y="233" class="mono muted tiny">PLATE 04 / SYSTEM SECTION</text>
+<text x="1048" y="233" text-anchor="end" class="mono muted tiny">REV 1.0</text>
+<!-- central layered diagram -->
+<g stroke="#286783" stroke-width="1.4" fill="none">
+ <path d="M422 282H930V536H422Z"/>
+ <path d="M422 332H930M422 382H930M422 432H930M422 482H930"/>
+ <path d="M676 282V536"/>
+ <path d="M422 306H930M422 356H930M422 406H930M422 456H930M422 506H930" stroke-opacity=".25" stroke-dasharray="3 4"/>
+</g>
+<g class="ui">
+ <rect x="442" y="293" width="212" height="28" fill="#E4EDF1"/><text x="455" y="312" class="mono blue tiny">LAYER 01</text><text x="532" y="312" class="ink label">Input / discovery</text>
+ <rect x="692" y="343" width="216" height="28" fill="#E4EDF1"/><text x="705" y="362" class="mono blue tiny">LAYER 02</text><text x="782" y="362" class="ink label">Processing</text>
+ <rect x="442" y="393" width="212" height="28" fill="#E4EDF1"/><text x="455" y="412" class="mono blue tiny">LAYER 03</text><text x="532" y="412" class="ink label">Validation</text>
+ <rect x="692" y="443" width="216" height="28" fill="#E4EDF1"/><text x="705" y="462" class="mono blue tiny">LAYER 04</text><text x="782" y="462" class="ink label">Output / archive</text>
+ <rect x="442" y="493" width="466" height="28" fill="#EDF4F7" stroke="#BFCDD3"/><text x="455" y="512" class="mono muted tiny">FOUNDATION / CONTRACTS / REPRODUCIBLE EVIDENCE</text>
+</g>
+<!-- callouts -->
+<g fill="none" stroke="#286783" stroke-width="1">
+ <path d="M930 307H984L1010 283"/><circle cx="930" cy="307" r="3" fill="#286783"/>
+ <path d="M930 407H984L1010 407"/><circle cx="930" cy="407" r="3" fill="#286783"/>
+ <path d="M676 536V559H598"/><circle cx="676" cy="536" r="3" fill="#286783"/>
+</g>
+<g class="mono muted tiny"><text x="1016" y="283">CALLOUT A</text><text x="1016" y="407">CALLOUT B</text><text x="480" y="563">TRACEABLE HAND-OFF</text></g>
+<!-- inspector -->
+<rect x="1094" y="205" width="294" height="382" fill="#FFFFFF" stroke="#BFCDD3"/>
+<text x="1118" y="233" class="mono muted tiny">03 / INSPECTOR</text>
+<text x="1118" y="265" class="ui ink" font-size="19" font-weight="700">Selected layer</text>
+<text x="1118" y="290" class="mono blue small">LAYER 02 · PROCESSING</text>
+<path d="M1118 309H1364" stroke="#BFCDD3"/>
+<g class="ui">
+ <text x="1118" y="338" class="muted" font-size="11">STATE</text><text x="1364" y="338" text-anchor="end" class="ink label">Verified</text>
+ <text x="1118" y="372" class="muted" font-size="11">SOURCE</text><text x="1364" y="372" text-anchor="end" class="ink label">Local runtime</text>
+ <text x="1118" y="406" class="muted" font-size="11">LATENCY</text><text x="1364" y="406" text-anchor="end" class="mono ink label">12.4 ms</text>
+ <text x="1118" y="440" class="muted" font-size="11">REVISION</text><text x="1364" y="440" text-anchor="end" class="mono ink label">AT-01</text>
+</g>
+<path d="M1118 461H1364" stroke="#BFCDD3"/>
+<rect x="1118" y="482" width="246" height="42" fill="#286783"/>
+<text x="1241" y="508" text-anchor="middle" class="ui" fill="#FFFFFF" font-size="13" font-weight="700">Open evidence record</text>
+<text x="1118" y="557" class="mono muted tiny">STATE IS TEXT + COLOR + CONTEXT</text>
+<!-- evidence table -->
+<rect x="276" y="611" width="1112" height="154" fill="#FFFFFF" stroke="#BFCDD3"/>
+<text x="300" y="640" class="mono muted tiny">04 / EVIDENCE REGISTER</text>
+<rect x="300" y="656" width="1064" height="28" fill="#E4EDF1"/>
+<g class="mono muted tiny"><text x="316" y="675">ID</text><text x="450" y="675">SOURCE</text><text x="810" y="675">RESULT</text><text x="1050" y="675">STATUS</text><text x="1335" y="675" text-anchor="end">REVISION</text></g>
+<g class="ui" font-size="12">
+ <path d="M300 714H1364M300 741H1364" stroke="#BFCDD3"/>
+ <text x="316" y="704" class="mono ink">EV-001</text><text x="450" y="704" class="muted">Runtime observation</text><text x="810" y="704" class="ink">Within declared bounds</text><text x="1050" y="704" fill="#1F704D">PASS · VERIFIED</text><text x="1335" y="704" text-anchor="end" class="mono muted">01</text>
+ <text x="316" y="731" class="mono ink">EV-002</text><text x="450" y="731" class="muted">Input metadata</text><text x="810" y="731" class="ink">Manual review required</text><text x="1050" y="731" fill="#835100">REVIEW · OPEN</text><text x="1335" y="731" text-anchor="end" class="mono muted">01</text>
+</g>
+<text x="48" y="778" class="mono muted tiny">IVAN–VHS / TECHNICAL ATLAS / DESIGN PLATE 01</text>
+<text x="1390" y="778" text-anchor="end" class="mono muted tiny">1440 × 820 · CONCEPT DIAGRAM, NOT A RUNTIME SCREENSHOT</text>
+</svg>
