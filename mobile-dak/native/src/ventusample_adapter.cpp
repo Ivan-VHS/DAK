@@ -79,6 +79,9 @@ extern "C" dak_continuum_result dak_ventu_preview_render(
         parameters.variations = 1;
         parameters.seed = request->seed;
         parameters.sampleRate = static_cast<int>(request->sample_rate_hz);
+        parameters.lowPassHz = std::min(
+            18000,
+            static_cast<int>(static_cast<double>(request->sample_rate_hz) * 0.49));
         parameters.microHumanize = false;
         parameters.stochasticEnabled = false;
 
