@@ -108,6 +108,7 @@ class ContinuityArchiveTests(unittest.TestCase):
             ],
         )
         self.assertEqual(manifest["ingest"]["validation_state"], "quarantined")
+        self.assertFalse(manifest["ingest"]["original_preserved"])
         self.assertEqual(manifest["object"]["sha256"], hashlib.sha256(content).hexdigest())
 
     def test_seal_does_not_mark_replica_as_verified(self) -> None:
