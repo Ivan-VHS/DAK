@@ -312,6 +312,24 @@ class LifeContinuityService:
             quality=a["quality"]
             if quality not in {"valid","qualified","invalid","stale","below_detection_limit","not_measured"}:
                 raise LifeContinuityError("invalid assay quality")
+            if "aliquot_id" in a:
+                a["aliquot_id"] = _id(a["aliquot_id"], "assay.aliquot_id")
+            if "reference_control_id" in a:
+                a["reference_control_id"] = _id(a["reference_control_id"], "assay.reference_control_id")
+            if "detection_limit" in a:
+                _finite(a["detection_limit"], "assay.detection_limit")
+            if "uncertainty" in a:
+                u = a["uncertainty"]
+                if not isinstance(u, dict) or set(u) - {"value", "unit", "coverage_factor", "confidence_level"}:
+                    raise LifeContinuityError("assay uncertainty is malformed")
+                if "value" in u: _finite(u["value"], "assay.uncertainty.value", 0)
+                if "coverage_factor" in u: _finite(u["coverage_factor"], "assay.uncertainty.coverage_factor", 0)
+                if "confidence_level" in u:
+                    confidence = _finite(u["confidence_level"], "assay.uncertainty.confidence_level")
+                    if not 0 < confidence < 1: raise LifeContinuityError("assay confidence_level must be between 0 and 1")
+                if "unit" in u: _text(u["unit"], "assay.uncertainty.unit", 64)
+            if "last_calibrated_at" in calibration:
+                calibration["last_calibrated_at"] = _time(calibration["last_calibrated_at"], "calibration.last_calibrated_at")
             normalized.append(a)
         if len(set(ids))!=len(ids): reasons.append("duplicate_assay_id")
         for missing in sorted(req-set(ids)): reasons.append("missing_required_assay:"+missing)
@@ -320,7 +338,17 @@ class LifeContinuityService:
         if synchronization_status!="synchronized": reasons.append("synchronization_not_verified")
         if aliquot_policy not in {"same_aliquot","declared_equivalent_aliquots","incompatible_or_unknown"}:
             raise LifeContinuityError("unsupported aliquot policy")
-        if aliquot_policy=="incompatible_or_unknown": reasons.append("aliquot_policy_incompatible")
+        required_aliquots = [a.get("aliquot_id") for a in normalized if a["assay_id"] in req]
+        if aliquot_policy == "same_aliquot":
+            if len(required_aliquots) != len(req) or any(not item for item in required_aliquots):
+                reasons.append("aliquot_identity_missing")
+            elif len(set(required_aliquots)) != 1:
+                reasons.append("assays_not_from_same_aliquot")
+        elif aliquot_policy == "declared_equivalent_aliquots":
+            # v1 has no validated equivalence-study object; don't silently trust labels.
+            reasons.append("aliquot_equivalence_not_verified")
+        else:
+            reasons.append("aliquot_policy_incompatible")
         allowed=_finite(allowed_skew_ms,"allowed_skew_ms",0)
         uncertainty=_finite(clock_uncertainty_ms,"clock_uncertainty_ms",0)
         observed_skew=_finite(max_observed_skew_ms,"max_observed_skew_ms",0)
