@@ -70,6 +70,15 @@ class CrossPlatformShellPolicyTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
 
 
+    def test_reference_runtime_and_vm_agree(self) -> None:
+        for engine in ("treewalk", "vm"):
+            with self.subTest(engine=engine):
+                result = self.run_reaper("--engine", engine, str(FIXTURE))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, EXPECTED)
+
+
+class ShellPreviewJavaScriptTests(unittest.TestCase):
     def test_shell_preview_javascript_syntax(self) -> None:
         node = shutil.which("node")
         if node is None:
@@ -89,13 +98,6 @@ class CrossPlatformShellPolicyTests(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
-
-    def test_reference_runtime_and_vm_agree(self) -> None:
-        for engine in ("treewalk", "vm"):
-            with self.subTest(engine=engine):
-                result = self.run_reaper("--engine", engine, str(FIXTURE))
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(result.stdout, EXPECTED)
 
 
 if __name__ == "__main__":
