@@ -169,6 +169,24 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+
+    # Test the imported DAK-owned Reaper ABI and system-service implementation.
+    add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
+    target_link_libraries(dak_reaper_dabi64_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-runtime COMMAND dak_reaper_dabi64_tests)
+
+    add_executable(dak_reaper_dabi64_desktop_tests native/reaper/tests/test_dabi64_desktop.c)
+    target_link_libraries(dak_reaper_dabi64_desktop_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-desktop-abi COMMAND dak_reaper_dabi64_desktop_tests)
+
+    add_executable(dak_reaper_dabi64_process_tests native/reaper/tests/test_dabi64_process.c)
+    target_link_libraries(dak_reaper_dabi64_process_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-process-abi COMMAND dak_reaper_dabi64_process_tests)
+
+    add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
+    target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
+    add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
     if(MSVC)
