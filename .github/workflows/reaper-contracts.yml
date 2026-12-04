@@ -51,7 +51,8 @@ jobs:
             "$GITHUB_WORKSPACE/Dak/dak/system/digital_necropolis/workers.rpr" \
             "$GITHUB_WORKSPACE/Dak/dak/system/digital_necropolis/app.rpr" \
             "$GITHUB_WORKSPACE/Dak/policy/specs/ui/digital_necropolis.rpr" \
-            "$GITHUB_WORKSPACE/Dak/policy/specs/services/digital_necropolis.rpr"; do
+            "$GITHUB_WORKSPACE/Dak/policy/specs/services/digital_necropolis.rpr" \
+            "$GITHUB_WORKSPACE/Dak/policy/specs/security/capability_broker.rpr"; do
             python -m reaper --check "$source"
           done
 
