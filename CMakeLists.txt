@@ -195,6 +195,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
         USES_TERMINAL
         COMMENT "Building the Dak x86_64 BIOS/UEFI stage-1 ISO"
     )
+    # Preserve the historical DuckOS target used by downstream CI and scripts.
+    add_custom_target(duckos-boot-iso DEPENDS dakos-boot-iso)
 endif()
 
 
@@ -210,6 +212,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
         USES_TERMINAL
         COMMENT "Building the Dak ecosystem release ISO and testing federated projects"
     )
+    # Compatibility alias; the canonical target is DAKOS-named.
+    add_custom_target(duckos-release-iso DEPENDS dakos-release-iso)
 endif()
 
 option(DAK_BUILD_NATIVE_MORA "Build the host-native Mora desktop shell when Qt 6 Widgets is available" ON)
