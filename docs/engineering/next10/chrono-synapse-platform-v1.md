@@ -9,7 +9,7 @@
 | 5 | Verify target package | Gradle unit tests and debug assemble | No local Android SDK evidence available here | Medium | Planned |
 | 6 | Connect transform bridge | Versioned ABI and bounded snapshot handoff | Existing mobile native ABI must remain compatible | Low | Planned |
 | 7 | Add app-scoped gesture intervals | Compose/touch adapter with no content or raw coordinate retention | Gesture source and UI lifecycle | Low | Planned |
-| 8 | Implement desktop adapter | App-scoped Windows/Linux/macOS support | Global hooks deliberately excluded | Low | Planned |
+| 8 | Implement initial desktop adapter | Qt application-scoped key/wheel/click intervals, explicit checkbox, bounded primitive ring and C++ tests | Qt event-loop coverage and native platform verification | Medium | Added, unverified |
 | 9 | Implement paired local bridge | QUIC authentication, replay protection and revocation | Key lifecycle/security review | Low | Planned |
 | 10 | Integrate graph and release | Native graph, haptics/audio gates, signing and checksums | No release artifacts until acceptance | Low | Planned |
 
