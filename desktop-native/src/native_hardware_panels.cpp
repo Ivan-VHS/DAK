@@ -110,12 +110,14 @@ QWidget* makeComputeMonitor(QWidget* parent)
     layout->addWidget(summary);
     auto* adapters = makeTable({"GPU adapter", "DAK local allocation", "Local budget", "DAK shared allocation", "Shared budget"});
     layout->addWidget(adapters, 1);
+    auto* nvidia = makeTable({"NVIDIA adapter (NVML)", "GPU utilization", "VRAM used / total", "Temperature", "Power", "Graphics clock"});
+    layout->addWidget(nvidia, 1);
     auto* refresh = action("Обновить сейчас");
     layout->addWidget(refresh, 0, Qt::AlignLeft);
     auto* status = new QLabel("Опрос: 1 секунда · DXGI/PDH read-only · clocks, voltage and driver state are not modified");
     status->setStyleSheet("color:#A6A6A6;");
     layout->addWidget(status);
-    auto update = [summary, adapters, status]() {
+    auto update = [summary, adapters, nvidia, status]() {
         const auto sample = sample_compute_devices();
         const auto display = [](double value) {
             return value < 0.0 ? QStringLiteral("Unknown / sensor unavailable")
@@ -144,11 +146,43 @@ QWidget* makeComputeMonitor(QWidget* parent)
             for (int column = 1; column < adapters->columnCount(); ++column)
                 setCell(adapters, 0, column, QStringLiteral("Unknown"));
         }
+        nvidia->setRowCount(static_cast<int>(sample.nvidia_gpus.size()));
+        for (int row = 0; row < static_cast<int>(sample.nvidia_gpus.size()); ++row) {
+            const auto& gpu = sample.nvidia_gpus[static_cast<std::size_t>(row)];
+            setCell(nvidia, row, 0, fromUtf8(gpu.name));
+            setCell(nvidia, row, 1, gpu.utilization_available
+                ? QString("%1% GPU · %2% memory").arg(gpu.gpu_utilization_percent, 0, 'f', 0)
+                    .arg(gpu.memory_utilization_percent, 0, 'f', 0)
+                : QStringLiteral("Unknown"));
+            setCell(nvidia, row, 2, gpu.memory_available
+                ? QString("%1 / %2 MiB").arg(gpu.memory_used_bytes / (1024ULL * 1024ULL))
+                    .arg(gpu.memory_total_bytes / (1024ULL * 1024ULL))
+                : QStringLiteral("Unknown"));
+            setCell(nvidia, row, 3, gpu.temperature_available
+                ? QString("%1 °C").arg(gpu.temperature_celsius, 0, 'f', 0)
+                : QStringLiteral("Unknown"));
+            setCell(nvidia, row, 4, gpu.power_available
+                ? QString("%1 W").arg(gpu.power_watts, 0, 'f', 1)
+                : QStringLiteral("Unknown"));
+            setCell(nvidia, row, 5, gpu.graphics_clock_available
+                ? QString("%1 MHz").arg(gpu.graphics_clock_mhz)
+                : QStringLiteral("Unknown"));
+        }
+        if (sample.nvidia_gpus.empty()) {
+            nvidia->setRowCount(1);
+            setCell(nvidia, 0, 0, sample.nvidia_nvml_available
+                ? QStringLiteral("No NVIDIA GPU reported by NVML")
+                : QStringLiteral("NVML unavailable — DXGI / PDH telemetry remains active"));
+            for (int column = 1; column < nvidia->columnCount(); ++column)
+                setCell(nvidia, 0, column, QStringLiteral("Unknown"));
+        }
         summary->setText(QString("GPU engine peak: %1\nNPU engine peak: %2")
             .arg(display(sample.gpu_engine_percent))
             .arg(display(sample.npu_engine_percent)));
         status->setText(sample.detail.empty()
-            ? QStringLiteral("%1 DXGI adapter(s) · live sensors connected").arg(sample.adapters.size())
+            ? QStringLiteral("%1 DXGI adapter(s) · NVML %2")
+                .arg(sample.adapters.size())
+                .arg(sample.nvidia_nvml_available ? QStringLiteral("available") : QStringLiteral("not installed"))
             : fromUtf8(sample.detail));
     };
     auto* timer = new QTimer(root);
@@ -165,16 +199,20 @@ QWidget* makeDriverManager(QWidget* parent)
     auto* root = new QWidget(parent);
     auto* layout = new QVBoxLayout(root);
     layout->addWidget(headingWidget("Device & driver manager",
-        "Enumerates present audio, Bluetooth, camera and game-controller devices. State changes use Windows SetupAPI, require elevation and a separate confirmation. No driver package install or removal."));
+        "Enumerates present audio, Bluetooth, camera and game-controller devices. Enable/disable, signed INF installation and Windows driver rollback require elevation and separate confirmation. Protected system classes remain excluded."));
     auto* rows = makeTable({"Device", "Class", "Manufacturer", "Driver service", "Version", "State"});
     layout->addWidget(rows, 1);
     auto* controls = new QHBoxLayout;
     auto* refresh = action("Refresh devices");
     auto* enable = action("Enable selected");
     auto* disable = action("Disable selected");
+    auto* install = action("Install / update from INF…");
+    auto* rollback = action("Rollback driver");
     controls->addWidget(refresh);
     controls->addWidget(enable);
     controls->addWidget(disable);
+    controls->addWidget(install);
+    controls->addWidget(rollback);
     controls->addStretch(1);
     layout->addLayout(controls);
     auto* status = new QLabel("Device state is read-only until an explicit action is confirmed.");
@@ -219,6 +257,50 @@ QWidget* makeDriverManager(QWidget* parent)
     QObject::connect(refresh, &QPushButton::clicked, root, populate);
     QObject::connect(enable, &QPushButton::clicked, root, [change]() { change(true); });
     QObject::connect(disable, &QPushButton::clicked, root, [change]() { change(false); });
+    QObject::connect(install, &QPushButton::clicked, root,
+        [root, rows, status, device_ids, populate]() {
+            const int row = rows->currentRow();
+            if (row < 0 || row >= static_cast<int>(device_ids->size())) {
+                status->setText("Select a device first.");
+                return;
+            }
+            const auto path = QFileDialog::getOpenFileName(
+                root, "Choose signed Windows driver INF", QDir::homePath(),
+                "Windows driver package (*.inf)");
+            if (path.isEmpty()) return;
+            const QString instance_id = fromUtf8(
+                (*device_ids)[static_cast<std::size_t>(row)]);
+            const auto answer = QMessageBox::warning(root, "Install device driver",
+                QString("Stage this local INF package, let Windows validate its signature, then install its compatible driver only for the selected device?\\n\\nDevice: %1\\nINF: %2\\n\\nDAK will not force a downgrade or bypass Windows driver-signing policy. The package may remain staged if no compatible driver is found.")
+                    .arg(instance_id, path),
+                QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
+            if (answer != QMessageBox::Yes) return;
+            const auto inf_path = std::filesystem::u8path(toUtf8(path));
+            const auto result = install_driver_package_for_device(
+                toUtf8(instance_id), inf_path, true);
+            if (result.succeeded) populate();
+            status->setText(fromUtf8(result.message) +
+                (result.reboot_required ? " · Restart Windows to complete the operation." : ""));
+        });
+    QObject::connect(rollback, &QPushButton::clicked, root,
+        [root, rows, status, device_ids, populate]() {
+            const int row = rows->currentRow();
+            if (row < 0 || row >= static_cast<int>(device_ids->size())) {
+                status->setText("Select a device first.");
+                return;
+            }
+            const QString instance_id = fromUtf8(
+                (*device_ids)[static_cast<std::size_t>(row)]);
+            const auto answer = QMessageBox::warning(root, "Rollback device driver",
+                QString("Ask Windows to restore the previous driver backup for this device?\\n\\n%1\\n\\nWindows keeps at most one rollback backup, and may require a restart.")
+                    .arg(instance_id),
+                QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
+            if (answer != QMessageBox::Yes) return;
+            const auto result = rollback_driver_for_device(toUtf8(instance_id), true);
+            if (result.succeeded) populate();
+            status->setText(fromUtf8(result.message) +
+                (result.reboot_required ? " · Restart Windows to complete the rollback." : ""));
+        });
     populate();
     return root;
 }
@@ -306,8 +388,13 @@ QWidget* makeAudioRouting(QWidget* parent)
     endpoint_host->setLayout(endpoint_row);
     form->addRow("Output endpoint", endpoint_host);
     layout->addLayout(form);
+    auto* audio_actions = new QHBoxLayout;
     auto* test = action("Route 440 Hz test tone to selected device");
-    layout->addWidget(test, 0, Qt::AlignLeft);
+    auto* wav = action("Play WAV file…");
+    audio_actions->addWidget(test);
+    audio_actions->addWidget(wav);
+    audio_actions->addStretch(1);
+    layout->addLayout(audio_actions);
     auto* detail = new QLabel("The selected route is used only by DAK-owned WASAPI streams.");
     detail->setWordWrap(true);
     detail->setStyleSheet("color:#A6A6A6;");
@@ -341,6 +428,34 @@ QWidget* makeAudioRouting(QWidget* parent)
         const auto result = play_audio_test_tone(toUtf8(endpoints->currentData().toString()), true);
         detail->setText(fromUtf8(result.message));
     });
+    QObject::connect(wav, &QPushButton::clicked, root, [root, endpoints, detail, wav]() {
+        if (endpoints->currentIndex() < 0) {
+            detail->setText("Choose an audio endpoint first.");
+            return;
+        }
+        const auto path = QFileDialog::getOpenFileName(
+            root, "Choose WAV audio", QDir::homePath(), "WAV audio (*.wav)");
+        if (path.isEmpty()) return;
+        const auto answer = QMessageBox::question(root, "Confirm WAV playback",
+            QString("Route up to ten seconds of this WAV file through the selected DAK audio endpoint?\n\n%1").arg(path),
+            QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
+        if (answer != QMessageBox::Yes) return;
+        const auto endpoint_id = toUtf8(endpoints->currentData().toString());
+        const auto wav_path = std::filesystem::u8path(toUtf8(path));
+        wav->setEnabled(false);
+        detail->setText("Preparing bounded WAV PCM and opening the selected WASAPI stream…");
+        auto* watcher = new QFutureWatcher<OperationResult>(root);
+        QObject::connect(watcher, &QFutureWatcher<OperationResult>::finished, root,
+            [watcher, detail, wav]() {
+                const auto result = watcher->result();
+                watcher->deleteLater();
+                wav->setEnabled(true);
+                detail->setText(fromUtf8(result.message));
+            });
+        watcher->setFuture(QtConcurrent::run([endpoint_id, wav_path]() {
+            return route_audio_wav_to_endpoint(endpoint_id, wav_path, true);
+        }));
+    });
     populate();
     return root;
 }
@@ -355,8 +470,10 @@ QWidget* makeInferencePanel(QWidget* parent)
     auto* model_path = new QLineEdit;
     model_path->setPlaceholderText("Path to a trusted .onnx model");
     auto* browse = action("Model…");
+    auto* inspect = action("Inspect signature");
     model_row->addWidget(model_path, 1);
     model_row->addWidget(browse);
+    model_row->addWidget(inspect);
     layout->addLayout(model_row);
     auto* provider_row = new QHBoxLayout;
     auto* provider = new QComboBox;
@@ -401,6 +518,84 @@ QWidget* makeInferencePanel(QWidget* parent)
         const auto path = QFileDialog::getOpenFileName(root, "Choose ONNX model", QDir::homePath(), "ONNX models (*.onnx)");
         if (!path.isEmpty()) model_path->setText(path);
     });
+    QObject::connect(inspect, &QPushButton::clicked, root,
+        [root, model_path, input, inference_status, inspect]() {
+            const auto path = std::filesystem::u8path(toUtf8(model_path->text()));
+            if (path.empty()) {
+                inference_status->setText("Choose an ONNX model first.");
+                return;
+            }
+            inspect->setEnabled(false);
+            inference_status->setText("Reading ONNX input/output signatures…");
+            auto* watcher = new QFutureWatcher<ModelMetadata>(root);
+            QObject::connect(watcher, &QFutureWatcher<ModelMetadata>::finished, root,
+                [watcher, input, inference_status, inspect]() {
+                    const auto metadata = watcher->result();
+                    watcher->deleteLater();
+                    inspect->setEnabled(true);
+                    if (!metadata.succeeded) {
+                        inference_status->setText(fromUtf8(metadata.error));
+                        return;
+                    }
+                    QJsonArray input_descriptors;
+                    QStringList input_summary;
+                    bool used_dynamic_dimensions = false;
+                    if (metadata.inputs.empty()) {
+                        inference_status->setText("The selected ONNX model has no tensor inputs.");
+                        return;
+                    }
+                    for (const auto& tensor : metadata.inputs) {
+                        if (tensor.element_type == "unsupported") {
+                            inference_status->setText("The model has a non-numeric input tensor type; automatic sample generation is unavailable.");
+                            return;
+                        }
+                        QJsonArray shape;
+                        QJsonArray values;
+                        std::uint64_t elements = 1u;
+                        for (const auto dimension : tensor.shape) {
+                            const std::int64_t resolved = dimension > 0 ? dimension : 1;
+                            if (dimension <= 0) used_dynamic_dimensions = true;
+                            if (static_cast<std::uint64_t>(resolved) > 1000000u ||
+                                elements > 1000000u / static_cast<std::uint64_t>(resolved)) {
+                                inference_status->setText(
+                                    "The model has a dynamic or oversized input. Resolve its dimensions and supply input tensors manually.");
+                                return;
+                            }
+                            elements *= static_cast<std::uint64_t>(resolved);
+                            shape.append(static_cast<double>(resolved));
+                        }
+                        for (std::uint64_t index = 0u; index < elements; ++index)
+                            values.append(0.0);
+                        input_descriptors.append(QJsonObject{
+                            {"name", fromUtf8(tensor.name)},
+                            {"type", fromUtf8(tensor.element_type)},
+                            {"shape", shape},
+                            {"values", values}
+                        });
+                        input_summary.append(QString("%1 : %2").arg(
+                            fromUtf8(tensor.name), fromUtf8(tensor.element_type)));
+                    }
+                    input->setPlainText(QString::fromUtf8(
+                        QJsonDocument(QJsonObject{{"inputs", input_descriptors}})
+                            .toJson(QJsonDocument::Indented)));
+                    QStringList output_summary;
+                    for (const auto& tensor : metadata.outputs) {
+                        output_summary.append(QString("%1 : %2").arg(
+                            fromUtf8(tensor.name), fromUtf8(tensor.element_type)));
+                    }
+                    inference_status->setText(
+                        QString("ONNX Runtime %1 · inputs: %2 · outputs: %3%4. Generated zero-valued sample tensors; replace them with application data before inference.")
+                            .arg(fromUtf8(metadata.runtime_version))
+                            .arg(input_summary.join(", "))
+                            .arg(output_summary.join(", "))
+                            .arg(used_dynamic_dimensions
+                                ? QStringLiteral(" · dynamic axes initialized to 1")
+                                : QString{}));
+                });
+            watcher->setFuture(QtConcurrent::run([path]() {
+                return inspect_onnx_model(path);
+            }));
+        });
     QObject::connect(provider_browse, &QPushButton::clicked, root, [root, provider_library]() {
         const auto path = QFileDialog::getOpenFileName(root, "Choose a trusted ONNX Runtime execution provider library", QDir::homePath(),
 #ifdef _WIN32
@@ -430,7 +625,7 @@ QWidget* makeInferencePanel(QWidget* parent)
             tensor.element_type = toUtf8(object.value("type").toString());
             const auto shape = object.value("shape").toArray();
             const auto values = object.value("values").toArray();
-            if (tensor.name.empty() || shape.isEmpty() || values.isEmpty() || values.size() > 1000000) {
+            if (tensor.name.empty() || values.isEmpty() || values.size() > 1000000) {
                 output->setPlainText("Tensor name, shape and a bounded values array are required."); return;
             }
             for (const auto& dim : shape) {
