@@ -28,7 +28,9 @@ The desktop surfaces follow the shared [Ivan-VHS Technical Atlas Visual System v
 
 <p align="center"><img src="assets/readme/technical-atlas-visual-language.svg" alt="Technical Atlas design plate showing a generic layered desktop workbench, callouts, inspector and evidence table; this is a concept diagram, not a screenshot of a running application." width="100%"></p>
 
-The design plate above documents the intended visual language; it is **not** a live application capture. Existing desktop captures remain available: [native desktop](assets/readme/duckos-desktop.webp) · [application window](assets/readme/duckos-app-window.webp) · [launcher](assets/readme/duckos-launcher.webp) · [quick settings](assets/readme/duckos-quick-settings.webp).
+The design plate above documents the intended visual language; it is **not** a live application capture. Existing desktop image assets remain available: [native desktop](assets/readme/duckos-desktop.webp) · [application window](assets/readme/duckos-app-window.webp) · [launcher](assets/readme/duckos-launcher.webp) · [quick settings](assets/readme/duckos-quick-settings.webp).
+
+The browser reference preview has a separate [live screenshot workflow](.github/workflows/readme-screenshots.yml). It captures the rendered page in CI and uploads a reviewable artifact; it does not commit unreviewed images to the repository.
 
 ## Run the desktop shell
 

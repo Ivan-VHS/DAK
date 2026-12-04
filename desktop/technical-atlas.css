@@ -1,7 +1,7 @@
 @import url("../assets/identity/technical-atlas.tokens.css");
 
 /* DAK browser reference shell — Technical Atlas adapter. */
-:root {
+:root, .app-shell {
   --bg: var(--atlas-canvas);
   --bg-deep: var(--atlas-canvas);
   --surface: var(--atlas-surface);
