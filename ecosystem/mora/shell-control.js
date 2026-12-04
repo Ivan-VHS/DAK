@@ -224,7 +224,8 @@ function autoValue(field, environment, profile) {
     case "windowChrome":
       return profile === "classic" ? "classic" : profile === "tactical" ? "compact" : "minimal";
     case "dockPosition":
-      return environment.width < 840 ? "bottom" : "bottom";
+      if (environment.width >= 600 && environment.width < 1200 && !environment.coarsePointer) return "left";
+      return "bottom";
     case "dockSize":
       return environment.coarsePointer ? "large" : "standard";
     case "inputMode":
