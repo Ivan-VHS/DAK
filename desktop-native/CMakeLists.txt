@@ -111,6 +111,18 @@ else()
     target_compile_options(duckos-desktop-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+add_library(dak-file-workbench STATIC
+    src/file_workbench.cpp
+    src/file_workbench.hpp
+)
+target_link_libraries(dak-file-workbench PUBLIC Qt6::Widgets)
+target_include_directories(dak-file-workbench PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(MSVC)
+    target_compile_options(dak-file-workbench PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_executable(duckos-desktop WIN32
     src/main.cpp
     src/desktop_window.cpp
@@ -120,7 +132,7 @@ add_executable(duckos-desktop WIN32
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -141,6 +153,10 @@ if(BUILD_TESTING)
         DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-desktop-catalog COMMAND duckos-desktop-catalog-tests)
+
+    add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
+    target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
+    add_test(NAME native-file-workbench-safety COMMAND dak-file-workbench-tests)
 
     add_executable(duckos-native-hardware-tests tests/test_native_hardware.cpp)
     target_link_libraries(duckos-native-hardware-tests PRIVATE duckos-desktop-core)
