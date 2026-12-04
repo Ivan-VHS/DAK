@@ -4,7 +4,7 @@
 
 DAK is an operating-system engineering project built in layers: firmware handoff, kernel foundations, native host services, policy contracts and reproducible application sources. **MORA** is the shared desktop experience and visual system used by the Ivan-VHS application family. These layers are related, but they are not interchangeable: a desktop preview is not a kernel feature, and a policy contract is not proof of privileged hardware enforcement.
 
-[Open MORA](mora/index.html) · [MORA desktop guide](docs/MORA_DESKTOP.md) · [Release edition](docs/RELEASE_EDITION.md) · [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Roadmap](docs/IMPLEMENTATION_ROADMAP.md)
+[Open MORA](ecosystem/mora/index.html) · [MORA desktop guide](docs/MORA_DESKTOP.md) · [Release edition](docs/RELEASE_EDITION.md) · [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 
 <p align="center"><img src="assets/readme/dak-overview.svg" alt="DAK boot foundation, policy contracts and separate MORA host desktop" width="100%"></p>
 
