@@ -28,7 +28,7 @@
 | 7 | Version the service-worker cache and document the scope/limits | Stages 5–6 | Cache v11 lists the new AETHER entry/CSS/JS; design boundary, app limits and missing-precache caveat are documented | Pre-existing missing precache entries still prevent offline-install verification | Medium | Verified |
 | 8 | Add focused unit and contract tests | Stages 4–7 | Eight Node tests cover state validation, bounds, empty lists, profiles, accessible markup, MORA hooks and standalone assets; a dedicated Node CI job is added | Node test result awaits the CI run | High | In progress |
 | 9 | Run syntax, focused Node tests and browser/MORA smoke checks | Stage 8 | Helper-level sanity check passed for state, limits, markup, CSS and integration hooks; GitHub CI has been triggered | Node CI and browser/MORA smoke are not yet complete; MORA dependency gap remains | Medium | In progress |
-| 10 | Review branch diff, refresh forecast and open a draft review PR | Stage 9 | Verify changed paths and CI, then open a draft PR against main without merging | Current main advanced after branch creation; recheck head and mergeability before PR | High | Predicted |
+| 10 | Review branch diff, refresh forecast and open a draft review PR | Stage 9 | Draft PR [#373](https://github.com/Ivan-VHS/DAK/pull/373) opened against current main; 11 changed files reported; PR is mergeable but remains draft | CI and browser smoke are pending; do not merge until checks and human review | High | In progress |
 
 ## Safety and compatibility invariants
 
