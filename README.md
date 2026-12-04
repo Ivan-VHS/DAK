@@ -21,6 +21,15 @@
 
 The four project sources are pinned by exact Git commits, retain their individual licenses and are included under projects/. The release pipeline builds/tests their host tools and packages those results with the full source and Mora assets. Host binaries are not kernel binaries. The Mora workbench panels provide documentation and build/test guidance; browser code does not execute external commands.
 
+
+## Technical Atlas visual standard
+
+The desktop surfaces follow the shared [Ivan-VHS Technical Atlas Visual System v1](docs/TECHNICAL_ATLAS_VISUAL_SYSTEM_V1.md): blueprint grid, numbered navigation, technical annotations, opaque work panels, explicit state and accessible light/dark tokens. The system is a presentation contract; it does not change kernel, host-process, hardware or application execution boundaries.
+
+<p align="center"><img src="assets/readme/technical-atlas-visual-language.svg" alt="Technical Atlas design plate showing a generic layered desktop workbench, callouts, inspector and evidence table; this is a concept diagram, not a screenshot of a running application." width="100%"></p>
+
+The design plate above documents the intended visual language; it is **not** a live application capture. Existing desktop captures remain available: [native desktop](assets/readme/duckos-desktop.webp) · [application window](assets/readme/duckos-app-window.webp) · [launcher](assets/readme/duckos-launcher.webp) · [quick settings](assets/readme/duckos-quick-settings.webp).
+
 ## Run the desktop shell
 
 ## Mission & scope
