@@ -7,6 +7,11 @@
 #include <QMainWindow>
 #include <QProcess>
 
+#include <optional>
+#include <vector>
+
+class QPushButton;
+
 class QComboBox;
 class QGridLayout;
 class QLabel;
@@ -22,6 +27,12 @@ public:
         QWidget *parent = nullptr);
 
 private:
+    struct DesktopViewState {
+        QString searchText;
+        QString category;
+        friend bool operator==(const DesktopViewState &, const DesktopViewState &) = default;
+    };
+
     void buildUi();
     void rebuildGrid();
     void refreshContinuumContext();
@@ -30,6 +41,16 @@ private:
     void showProcessOutput(const ApplicationInfo &application, QProcess *process);
     void showApplicationInfo(const ApplicationInfo &application);
     QString statusText(const ApplicationInfo &application) const;
+    DesktopViewState currentViewState() const;
+    void commitViewState();
+    void applyViewState(const DesktopViewState &state);
+    void undoViewChange();
+    void redoViewChange();
+    void saveViewSnapshot();
+    void restoreViewSnapshot();
+    void previewIntent();
+    void showPrivacyDeclarations();
+    void refreshViewActions();
 
     ApplicationCatalog catalog_;
     ApplicationLauncher launcher_;
@@ -43,4 +64,13 @@ private:
     QLabel *clock_ = nullptr;
     QLabel *status_ = nullptr;
     QLabel *continuumStatus_ = nullptr;
+    QPushButton *undoViewButton_ = nullptr;
+    QPushButton *redoViewButton_ = nullptr;
+    QPushButton *restoreViewButton_ = nullptr;
+    DesktopViewState lastViewState_;
+    std::vector<DesktopViewState> undoViewStates_;
+    std::vector<DesktopViewState> redoViewStates_;
+    std::optional<DesktopViewState> savedViewSnapshot_;
+    bool applyingViewState_ = false;
+    bool viewStateInitialized_ = false;
 };
