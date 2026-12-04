@@ -35,6 +35,9 @@ int main(int argc, char **argv)
     assert(plan.isValid());
     assert(plan.entries.size() == 2);
     assert(QFileInfo(plan.entries[0].targetPath).fileName() == QStringLiteral("session-take one-final.wav"));
+    const auto unchanged = DakFileWorkbench::buildRenamePlan(root, {first}, QString(), QString());
+    assert(!unchanged.isValid());
+    assert(!unchanged.conflicts.isEmpty());
 
     const QString conflict = QDir(root).filePath(QStringLiteral("session-take one-final.wav"));
     assert(writeFile(conflict, "keep-existing"));
@@ -54,6 +57,13 @@ int main(int argc, char **argv)
     assert(!error.isEmpty());
     assert(QFileInfo::exists(first));
     QFile::remove(first);
+
+    DakFileWorkbench::RenamePlan forged;
+    QFileInfo secondInfo(second);
+    forged.entries.push_back({second, QDir(root).filePath(QStringLiteral("../outside.wav")),
+                              secondInfo.size(), secondInfo.lastModified().toMSecsSinceEpoch()});
+    assert(!DakFileWorkbench::applyRenamePlan(forged, QDir(root).filePath("journal"), &error));
+    assert(QFileInfo::exists(second));
 
     auto valid = DakFileWorkbench::buildRenamePlan(root, {second}, QStringLiteral("renamed-"), QString());
     assert(valid.isValid());
