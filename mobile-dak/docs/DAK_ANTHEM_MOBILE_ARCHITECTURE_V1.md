@@ -15,3 +15,8 @@ Reaper policy results; Pytyliki read-only measurements; OPlague bounded evidence
 
 ## Privacy and release gates
 No telemetry upload by default. Local notes remain session-only until explicit export. Data needs provider, timestamp, units and evidence status; unsupported is not zero. Native release requires pinned Gradle wrapper/dependencies, broker tests, emulator and physical device smoke, accessibility/offline tests, signed APK/AAB, checksum/SBOM/provenance and install/update/rollback/uninstall docs. Kernel/ROM claims require separate bootable target and hardware evidence.
+
+
+## Native desktop-mobile vertical slice
+
+The shared native state implementation, provider scope, build commands and explicit kernel/IPC limitations are documented in [DAK ANTHEM Native Continuum v1](DAK_ANTHEM_NATIVE_CONTINUUM_V1.md). Third-party source and license notices for the bounded K3 port are in [native continuum notices](../native/THIRD_PARTY_NOTICES.md). The machine-readable adapter registry is `contracts/repository-adapters.v1.json`.
