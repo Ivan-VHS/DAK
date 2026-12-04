@@ -12,26 +12,22 @@ except ImportError:
     PySide6 = None
 
 if PySide6 is not None:
-    from PySide6.QtCore import QPoint, QPointF, Qt
-    from PySide6.QtGui import QWheelEvent
-    from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QApplication, QDialog, QLineEdit, QMainWindow, QPlainTextEdit
+    from PySide6.QtCore import QUrl, Qt
+    from PySide6.QtQml import QQmlApplicationEngine
+    from PySide6.QtWidgets import QApplication, QMainWindow
     from duckos.mora.controls import MoraSlider
-    from duckos.mora.qt_ui import MoraWindow
+    from duckos.mora.qt_ui import MoraWindow, load_catalog
+    from duckos.mora.qml_scene import QML_SOURCE
 else:
-    QPoint = None
-    QPointF = None
     Qt = None
-    QWheelEvent = None
-    QTest = None
+    QUrl = None
+    QQmlApplicationEngine = None
     QApplication = None
-    QDialog = None
-    QLineEdit = None
     QMainWindow = None
-    QPlainTextEdit = None
     MoraSlider = None
     MoraWindow = None
-
+    load_catalog = None
+    QML_SOURCE = ""
 
 @unittest.skipUnless(PySide6 is not None, "Install the native-ui extra to run Qt tests")
 class MoraQtDesktopTests(unittest.TestCase):
@@ -42,8 +38,8 @@ class MoraQtDesktopTests(unittest.TestCase):
     def test_main_shell_is_a_native_qt_window(self):
         window = MoraWindow()
         self.assertIsInstance(window, QMainWindow)
-        self.assertGreaterEqual(len(window.apps), 29)
-        self.assertEqual(window.apps_by_id["mora-commons"]["runtime"], "pyside6")
+        self.assertGreaterEqual(len(window.apps), 20)
+        self.assertEqual(set(window.apps_by_id), {item["id"] for item in load_catalog()})
         self.assertEqual(window.windowTitle(), "Mora — DuckOS")
         window.close()
 
@@ -56,15 +52,18 @@ class MoraQtDesktopTests(unittest.TestCase):
         window.close()
 
     def test_qt_quick_scene_compiles_to_a_native_qml_window(self):
-        from PySide6.QtCore import QUrl
-        from PySide6.QtQml import QQmlApplicationEngine
-        from duckos.mora.qml_scene import QML_SOURCE
-
         engine = QQmlApplicationEngine()
         engine.loadData(QML_SOURCE.encode("utf-8"), QUrl("mora-scene.qml"))
         self.assertTrue(engine.rootObjects())
         self.assertIn("ApplicationWindow", QML_SOURCE)
         self.assertNotIn("<html", QML_SOURCE.casefold())
+
+    def test_native_slider_enforces_range_and_is_keyboard_accessible(self):
+        slider = MoraSlider(Qt.Orientation.Horizontal, minimum=0, maximum=10, value=99)
+        self.assertEqual(slider.value(), 10)
+        self.assertTrue(slider.accessibleName())
+        slider.setValue(3)
+        self.assertEqual(slider.value(), 3)
 
     def test_main_source_has_no_browser_engine_or_tk_runtime(self):
         import duckos.mora.qt_ui as module

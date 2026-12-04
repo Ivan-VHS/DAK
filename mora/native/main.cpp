@@ -1,5 +1,7 @@
 #include <QApplication>
 #include <QFile>
+#include <QListWidgetItem>
+#include <QFont>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>

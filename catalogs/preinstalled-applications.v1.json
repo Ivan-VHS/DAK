@@ -163,14 +163,7 @@
         "Local catalog publication is limited to experimental and verified_preview channels",
         "No public store backend, native application installer, kernel service or boot-image integration is provided"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/jora.js",
-        "duckos/jora/engine.py",
-        "duckos/jora/packages.py"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "abriganza",
@@ -215,14 +208,7 @@
         "The Reaper helper calculates reference swing timing markers; it does not play audio, create MIDI or control a DAW",
         "No native DuckOS audio driver, system mixer, low-latency service, device routing or multitrack DAW is claimed"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/app.js",
-        "mora/concrete-thump.js",
-        "mora/concrete-thump-audio.js",
-        "tests/mora-concrete-thump.test.mjs"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "exedotexe",
@@ -238,12 +224,7 @@
         "Inspects a user-selected file in the browser",
         "Not an antivirus, publisher-signature validator or EXE runtime"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "gamecharager",
@@ -291,12 +272,7 @@
         "Stores text references and labels only",
         "Does not duplicate source media or provide cloud media sync"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "orriganize",
@@ -312,12 +288,7 @@
         "Entries remain in the current browser profile",
         "No OS scheduler, account sync or shared collaboration"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "po-2",
@@ -333,12 +304,7 @@
         "User enters stop names manually",
         "No GPS, live maps, navigation or location tracking"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "poi",
@@ -418,12 +384,7 @@
         "Provides a user-operated review checklist only",
         "Does not encrypt, authenticate recipients or enforce OS permissions"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "beelzebub-av",
@@ -453,14 +414,7 @@
         "The Go event bridge binds to loopback only, requires a bearer token and stores normalized metadata/hashes rather than raw credentials, commands, cookies, headers or request bodies.",
         "Honeypot events never initiate filesystem scanning, quarantine, deletion or remediation."
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "apps/beelzebub-av/README.md",
-        "duckos/desktop/beelzebub.py",
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     }
   ],
   "workflows": [
@@ -668,7 +622,7 @@
       "versioned-packaged-json",
       "atomic-per-user-preferences-file"
     ],
-    "scope": "Native Tk user-space application running as a host process. It is not the DuckOS compositor, boot shell, window manager or kernel.",
+    "scope": "Native PySide6 user-space launcher running as a host process. It is not the DuckOS compositor, boot shell, window manager or kernel.",
     "app_boundaries": {
       "cockos": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
       "kavun": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
@@ -689,7 +643,8 @@
       "poi-2": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
       "po-2": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
       "gamecharager": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "exedotexe": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented."
+      "exedotexe": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
+      "beelzebub-av": "Discovery panel only; the separate scanner and its explicit user-authorized workflow own scanning and quarantine."
     }
   }
 }
