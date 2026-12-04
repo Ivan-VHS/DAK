@@ -2,7 +2,7 @@
 
 ## Executable implementation
 
-- [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — SQLite archive, provenance/fixity, loopback API, observation ledger and scoped SASV evaluation.
+- [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — including authenticated cross-repository evidence receipts. — SQLite archive, provenance/fixity, loopback API, observation ledger and scoped SASV evaluation.
 
 
 
