@@ -39,7 +39,7 @@ Mobile may request Desktop to perform indexing or background log analysis when i
 
 ## 3. Common package foundation
 
-The dependency graph includes every referenced prerequisite, including `crypto.blake3`, `storage.snapshot_io`, `hardware.poll` and `display.viewport_stream`. This avoids unresolved dependencies that were implicit in the initial sketch.
+The dependency graph includes every referenced prerequisite, including `crypto.blake3`, `storage.snapshot_io`, `hardware.poll` and `display.viewport_stream`. This avoids unresolved dependencies that were implicit in the initial sketch. `storage.snapshot_io` is deliberately a leaf, bootstrap-capable local storage boundary: it must not depend on `kernel.cryo` or `storage.wal`, otherwise the kernel/WAL startup path would become cyclic.
 
 | Package | Repository | Applies to | Direct dependencies |
 |---|---|---|---|
