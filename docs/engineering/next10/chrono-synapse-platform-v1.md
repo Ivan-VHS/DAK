@@ -15,6 +15,6 @@
 
 ## Known / Inferred / Unknown
 
-- Known: DAK Android host is a companion scaffold with an existing native state bridge. This change adds an opt-in accelerometer/gyroscope collector and UI surface.
+- Known: DAK Android host includes an opt-in foreground accelerometer/gyroscope collector with a bounded in-memory ring. The Qt desktop host includes opt-in event-type timing for key press, wheel and mouse-button press, without reading event payloads.
 - Inferred: a bounded foreground sensor ring is a low-risk first platform slice before native graph integration.
-- Unknown: real device sampling rate, thermal/power behavior, end-to-end latency, native bridge integration and signed release evidence.
+- Unknown: real Android device sampling rate and power behavior, Qt desktop CI/device verification, DAK-to-Pytyliki C17 ABI integration, end-to-end latency, QUIC pairing and signed release evidence.
