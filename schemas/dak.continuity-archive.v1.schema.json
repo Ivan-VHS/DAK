@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/dak.continuity-archive.v1.schema.json",
+  "title": "DAK Continuity Archive v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "archive_id",
+    "object",
+    "ingest",
+    "copies",
+    "policy",
+    "audit_head"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.continuity-archive.v1"
+    },
+    "archive_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "object_id",
+        "content_kind",
+        "size_bytes",
+        "sha256",
+        "format_id"
+      ],
+      "properties": {
+        "object_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "content_kind": {
+          "enum": [
+            "document",
+            "dataset",
+            "source_code",
+            "model_artifact",
+            "media",
+            "configuration",
+            "software_image",
+            "scientific_record",
+            "other"
+          ]
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "format_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "format_version": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "dependencies": {
+          "type": "array",
+          "maxItems": 4096,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
+        "metadata_ref": {
+          "type": "string",
+          "maxLength": 512
+        }
+      }
+    },
+    "ingest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ingested_at_utc",
+        "source_ref",
+        "validation_state",
+        "original_preserved"
+      ],
+      "properties": {
+        "ingested_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "validation_state": {
+          "enum": [
+            "accepted",
+            "quarantined",
+            "rejected",
+            "pending"
+          ]
+        },
+        "original_preserved": {
+          "type": "boolean"
+        },
+        "transformation_events": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    "copies": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "copy_id",
+          "failure_domain",
+          "media_type",
+          "location_ref",
+          "integrity_state",
+          "last_verified_utc"
+        ],
+        "properties": {
+          "copy_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "failure_domain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "media_type": {
+            "enum": [
+              "disk",
+              "ssd",
+              "tape",
+              "optical",
+              "object_store",
+              "offline_cold",
+              "paper",
+              "other"
+            ]
+          },
+          "location_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "integrity_state": {
+            "enum": [
+              "verified",
+              "failed",
+              "not_checked",
+              "unknown"
+            ]
+          },
+          "last_verified_utc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "encryption_key_ref": {
+            "type": "string",
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "access_class",
+        "retention_policy_id",
+        "consent_or_rights_ref",
+        "rpo_seconds",
+        "rto_seconds"
+      ],
+      "properties": {
+        "access_class": {
+          "enum": [
+            "public",
+            "internal",
+            "restricted",
+            "sealed"
+          ]
+        },
+        "retention_policy_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "consent_or_rights_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "rpo_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rto_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deletion_or_withdrawal_policy": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      }
+    },
+    "audit_head": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_sha256",
+        "chain_sha256"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "event_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "chain_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}
