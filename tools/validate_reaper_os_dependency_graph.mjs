@@ -123,6 +123,9 @@ export function validateDependencyGraphDocument(graph, repositoryRegistry) {
       add("required dependency edges are missing for " + id);
     }
   }
+  if (!findPackage("reaper.primitives") || findPackage("reaper.primitives").repository !== "repo.core.os") {
+    add("core repository must provide Reaper language primitives");
+  }
   const plugins = findPackage("ui.plugins");
   if (!plugins || !plugins.depends_on.includes("security.extension_sandbox")) {
     add("community extensions must depend on the extension sandbox");
