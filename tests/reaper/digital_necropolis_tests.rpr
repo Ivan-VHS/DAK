@@ -219,7 +219,7 @@ make scrub_plan := app["prepare_scrub"](seal_plan[2], grants, "user-1", 17, "scr
 assert(scrub_plan[0] == "DISPATCH_TO_DAK_HOST" and scrub_plan[1][4] == "archive.scrub", "read-only scrub carries object generation, size and expected digest")
 make audit_entries := [[1, "archive.stage", payload_digest, "committed"]]
 make journal_audit := app["prepare_journal_audit"](audit_entries, archive_id, grants, "user-1", 18, "journal-audit-001")
-assert(journal_audit[0] == "DISPATCH_TO_DAK_HOST" and journal_audit[1][4] == "archive.verify", "journal audit validates the append-only sequence before host verification")
+assert(journal_audit[0] == "DISPATCH_TO_DAK_HOST" and journal_audit[1][4] == "archive.journal.audit", "journal audit validates the append-only sequence before host verification")
 assert(app["route_action"]("ingest", "cancel", archive_id, grants, "user-1", false, 2, "request-0004", 1, 0)[0] == "LOCAL_UI_ACTION", "cancel remains local to the presentation surface")
 
 emit "DAK_DIGITAL_NECROPOLIS_REAPER:PASS"
