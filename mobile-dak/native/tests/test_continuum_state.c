@@ -258,6 +258,72 @@ static void test_repository_adapters(void)
 }
 
 
+
+static void test_oplague_snapshot_adapter(void)
+{
+    dak_global_state_store *store = dak_global_state_create(53u);
+    dak_global_state_view view = {0};
+    dak_oplage_snapshot_summary_v1 summary;
+    uint8_t expected_digest[DAK_CONTINUUM_DIGEST_BYTES];
+
+    assert(store != NULL);
+    memset(&summary, 0, sizeof(summary));
+    summary.struct_size = (uint32_t)sizeof(summary);
+    summary.schema_version = 1u;
+    summary.read_only_source = 1u;
+    summary.total_devices = 4u;
+    summary.ok_devices = 3u;
+    summary.problem_devices = 1u;
+    summary.other_status_devices = 0u;
+    summary.devices_with_class = 3u;
+    summary.devices_with_identity = 4u;
+    summary.audited_packages = 2u;
+    summary.valid_packages = 1u;
+    summary.inspected_bytes = UINT64_C(1234567);
+    summary.source_timestamp_ns = UINT64_C(11000);
+    for (size_t index = 0u; index < sizeof(summary.snapshot_sha256); ++index) {
+        summary.snapshot_sha256[index] = (uint8_t)(index + 1u);
+        expected_digest[index] = (uint8_t)(index + 1u);
+    }
+
+    assert(dak_continuum_publish_oplage_snapshot(store, &summary) == DAK_CONTINUUM_OK);
+    assert(dak_global_state_acquire(store, &view) == DAK_CONTINUUM_OK);
+    assert(view.snapshot->evidence.status == (uint32_t)DAK_PROVIDER_AVAILABLE);
+    assert(view.snapshot->evidence.valid_fields ==
+        (DAK_EVIDENCE_FIELD_COUNTS | DAK_EVIDENCE_FIELD_DIGEST));
+    assert(view.snapshot->evidence.item_count == 6u);
+    assert(view.snapshot->evidence.inspected_bytes == UINT64_C(1234567));
+    assert(view.snapshot->evidence.source_timestamp_ns == UINT64_C(11000));
+    assert(memcmp(view.snapshot->evidence.digest, expected_digest, sizeof(expected_digest)) == 0);
+    assert(dak_global_state_release(&view) == DAK_CONTINUUM_OK);
+
+    assert(dak_continuum_publish_oplage_snapshot(store, NULL) == DAK_CONTINUUM_INVALID_ARGUMENT);
+
+    summary.read_only_source = 0u;
+    assert(dak_continuum_publish_oplage_snapshot(store, &summary) == DAK_CONTINUUM_INVALID_ARGUMENT);
+    summary.read_only_source = 1u;
+
+    summary.problem_devices = 0u;
+    assert(dak_continuum_publish_oplage_snapshot(store, &summary) == DAK_CONTINUUM_INVALID_ARGUMENT);
+    summary.problem_devices = 1u;
+
+    summary.valid_packages = 3u;
+    assert(dak_continuum_publish_oplage_snapshot(store, &summary) == DAK_CONTINUUM_OUT_OF_RANGE);
+    summary.valid_packages = 1u;
+
+    summary.total_devices = 10001u;
+    assert(dak_continuum_publish_oplage_snapshot(store, &summary) == DAK_CONTINUUM_OUT_OF_RANGE);
+
+    assert(dak_global_state_acquire(store, &view) == DAK_CONTINUUM_OK);
+    /* Rejected summaries must not partially mutate the published state. */
+    assert(view.snapshot->generation == 1u);
+    assert(view.snapshot->evidence.item_count == 6u);
+    assert(dak_global_state_release(&view) == DAK_CONTINUUM_OK);
+
+    dak_global_state_destroy(store);
+}
+
+
 static void test_reaper_i64_expression_adapter(void)
 {
     dak_global_state_store *store = dak_global_state_create(41u);
@@ -327,6 +393,7 @@ int main(void)
     test_direct_view_and_layout_descriptor();
     test_repository_adapters();
     test_reaper_i64_expression_adapter();
+    test_oplague_snapshot_adapter();
     (void)puts("DAK Continuum State v1: all tests passed");
     return 0;
 }
