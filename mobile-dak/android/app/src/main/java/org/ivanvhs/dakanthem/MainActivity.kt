@@ -1,6 +1,17 @@
 package org.ivanvhs.dakanthem
 
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.Configuration
+import android.hardware.display.DisplayManager
+import android.os.BatteryManager
+import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.InputDevice
+import android.hardware.input.InputManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -20,6 +31,7 @@ private val Graphite = Color(0xFF101114)
 private val Panel = Color(0xFF1B1B20)
 private val Signal = Color(0xFFD75B50)
 private val Amber = Color(0xFFD3A45E)
+private val Muted = Color(0xFF9A9DA5)
 
 private data class Module(val title: String, val status: String, val detail: String)
 private val modules = listOf(
@@ -34,35 +46,126 @@ private val modules = listOf(
 )
 
 class MainActivity : ComponentActivity() {
+    private var continuum: NativeContinuumState? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { AnthemHome() }
+        continuum = NativeContinuumState(sessionEpoch = System.currentTimeMillis().coerceAtLeast(1L))
+        publishNativeDeviceContext()
+        setContent { AnthemHome(requireNotNull(continuum).snapshot()) }
+    }
+
+    private fun publishNativeDeviceContext() {
+        val metrics = resources.displayMetrics
+        val displayManager = getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+        val keyboard = resources.configuration.keyboard == Configuration.KEYBOARD_QWERTY
+        val pointer = InputDevice.getDeviceIds().any { id ->
+            val device = InputDevice.getDevice(id)
+            device != null && (device.sources and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE
+        }
+        val externalDisplay = displayManager.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION).isNotEmpty()
+
+        val batteryManager = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        val batteryLevel = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            .takeIf { it in 0..100 }
+        val batteryIntent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val batteryStatus = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val charging = batteryStatus == BatteryManager.BATTERY_STATUS_CHARGING ||
+            batteryStatus == BatteryManager.BATTERY_STATUS_FULL
+
+        val thermal = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val power = getSystemService(Context.POWER_SERVICE) as PowerManager
+            when (power.currentThermalStatus) {
+                PowerManager.THERMAL_STATUS_NONE -> 1
+                PowerManager.THERMAL_STATUS_LIGHT -> 2
+                PowerManager.THERMAL_STATUS_MODERATE -> 3
+                PowerManager.THERMAL_STATUS_SEVERE -> 4
+                PowerManager.THERMAL_STATUS_CRITICAL -> 5
+                PowerManager.THERMAL_STATUS_EMERGENCY -> 6
+                else -> null
+            }
+        } else null
+
+        val reduceMotion = runCatching {
+            Settings.Global.getFloat(
+                contentResolver,
+                Settings.Global.TRANSITION_ANIMATION_SCALE,
+                1f
+            ) == 0f
+        }.getOrDefault(false)
+
+        requireNotNull(continuum).publishDeviceContext(
+            widthPx = metrics.widthPixels.coerceAtLeast(1),
+            heightPx = metrics.heightPixels.coerceAtLeast(1),
+            densityDpi = metrics.densityDpi.coerceAtLeast(40),
+            hardwareKeyboard = keyboard,
+            pointingDevice = pointer,
+            externalDisplay = externalDisplay,
+            batteryPercent = batteryLevel,
+            charging = charging,
+            thermalState = thermal,
+            reducedMotion = reduceMotion
+        )
+    }
+
+    override fun onDestroy() {
+        continuum?.close()
+        continuum = null
+        super.onDestroy()
     }
 }
 
 @Composable
-private fun AnthemHome() {
+private fun AnthemHome(snapshot: NativeContinuumSnapshot) {
     var selected by remember { mutableStateOf<Module?>(null) }
     var note by remember { mutableStateOf("") }
     MaterialTheme(colorScheme = darkColorScheme(primary = Signal, background = Graphite, surface = Panel)) {
         Column(
-            Modifier.fillMaxSize().background(Graphite).windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 20.dp, vertical = 24.dp)
+            Modifier.fillMaxSize().background(Graphite)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 20.dp, vertical = 24.dp)
         ) {
             Text("IVAN-VHS / DAK ANTHEM", color = Signal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(22.dp))
-            Text(selected?.title ?: "MOBILE SHELL", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
-            Text("ANDROID COMPANION · PREVIEW", color = Color.LightGray, fontSize = 10.sp)
             Spacer(Modifier.height(18.dp))
+            Text(selected?.title ?: "MOBILE SHELL", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
+            Text(
+                "NATIVE ANDROID · \${snapshot.layoutLabel()} · ABI v1",
+                color = Muted,
+                fontSize = 10.sp
+            )
+            Spacer(Modifier.height(16.dp))
             Surface(color = Panel, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp)) {
-                    Text("NATIVE HOST / NOT CONNECTED", color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text("Service capabilities remain denied until a trusted host supplies an authenticated grant.", color = Color.LightGray, fontSize = 12.sp)
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(
+                        "GLOBAL STATE · GENERATION \${snapshot.generation}",
+                        color = Amber,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "LAYOUT \${snapshot.gridColumns} COLUMNS · K3 DEPTH \${snapshot.maxExpandedK3Depth}",
+                        color = Color.White,
+                        fontSize = 11.sp
+                    )
+                    Text(
+                        "\${snapshot.renderComplexityPermille / 10}% VISUAL BUDGET · \${snapshot.targetFrameRateHz} FPS TARGET",
+                        color = Signal,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(snapshot.cpuSummary(), color = Muted, fontSize = 10.sp)
+                    Text(snapshot.audioSummary(), color = Muted, fontSize = 10.sp)
+                    Text(
+                        "HOST SERVICES ARE NOT CONNECTED · UNKNOWN IS NOT ZERO",
+                        color = Muted,
+                        fontSize = 9.sp
+                    )
                 }
             }
             Spacer(Modifier.height(16.dp))
             if (selected == null) {
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
+                    columns = GridCells.Fixed(snapshot.gridColumns.coerceIn(2, 4)),
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -100,7 +203,7 @@ private fun AnthemHome() {
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text("DAK ANTHEM / CAPABILITY-SAFE PREVIEW", color = Color.Gray, fontSize = 9.sp)
+            Text("DAK ANTHEM / NATIVE CONTINUUM PREVIEW", color = Muted, fontSize = 9.sp)
         }
     }
 }
