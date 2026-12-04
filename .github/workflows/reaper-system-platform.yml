@@ -23,6 +23,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check out the canonical Reaper runtime for SaaS Common v1
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 6e86d3466737a317019d53a0c029caa82161a208
+          path: _deps/Reaper
+
+
       - name: Check all DAK Reaper source files
         shell: bash
         run: |
@@ -33,6 +41,16 @@ jobs:
 
       - name: Run system platform contracts with the reference engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/system_platform_tests.rpr"
+
+      - name: Validate and execute SaaS Common v1 across all 45 DAK applications
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$GITHUB_WORKSPACE/_deps/Reaper" python -m reaper --check policy/specs/applications/saas_adapters_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/_deps/Reaper" python -m reaper policy/specs/applications/saas_adapters_tests.rpr | tee saas-common-dak-apps.txt
+          grep -qx "DAK_APPLICATIONS_SAAS_COMMON_V1:PASS" saas-common-dak-apps.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/_deps/Reaper" python -m reaper --engine vm policy/specs/applications/saas_adapters_tests.rpr | tee saas-common-dak-apps-vm.txt
+          grep -qx "DAK_APPLICATIONS_SAAS_COMMON_V1:PASS" saas-common-dak-apps-vm.txt
 
       - name: Run system platform contracts with the Reaper VM
         run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/system_platform_tests.rpr"
