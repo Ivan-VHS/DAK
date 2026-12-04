@@ -1,0 +1,71 @@
+name: Reaper OS dependency graph contracts
+
+on:
+  pull_request:
+    paths:
+      - "federation/reaper-os-dependency-graph.v1.json"
+      - "schemas/reaper-os-dependency-graph.v1.schema.json"
+      - "federation/repository-os.v1.json"
+      - "docs/REPOSITORY_OS_V1.md"
+      - "docs/REAPER_OS_DEPENDENCY_GRAPHS_V1.md"
+      - "policy/specs/system/os_dependency_graph.rpr"
+      - "policy/tests/os_dependency_graph_tests.rpr"
+      - "tools/validate_reaper_os_dependency_graph.mjs"
+      - "tests/reaper-os-dependency-graph.test.mjs"
+      - ".github/workflows/os-dependency-graph-contracts.yml"
+  push:
+    branches: [main]
+    paths:
+      - "federation/reaper-os-dependency-graph.v1.json"
+      - "schemas/reaper-os-dependency-graph.v1.schema.json"
+      - "federation/repository-os.v1.json"
+      - "docs/REPOSITORY_OS_V1.md"
+      - "docs/REAPER_OS_DEPENDENCY_GRAPHS_V1.md"
+      - "policy/specs/system/os_dependency_graph.rpr"
+      - "policy/tests/os_dependency_graph_tests.rpr"
+      - "tools/validate_reaper_os_dependency_graph.mjs"
+      - "tests/reaper-os-dependency-graph.test.mjs"
+      - ".github/workflows/os-dependency-graph-contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-graph:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out DAK and pinned Reaper toolchain
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python and Node.js
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate graph manifest, repositories and package DAG
+        run: |
+          node tools/validate_reaper_os_dependency_graph.mjs
+          npm test -- --test-name-pattern="Reaper OS dependency graph"
+
+      - name: Check Reaper graph policy and tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/ecosystem/Reaper
+        run: |
+          python -m reaper --check policy/specs/system/os_dependency_graph.rpr
+          python -m reaper --check policy/tests/os_dependency_graph_tests.rpr
+
+      - name: Run Reaper graph assertions with tree-walk engine
+        env:
+          PYTHONPATH: ${{ github.workspace }}/ecosystem/Reaper
+        run: python -m reaper policy/tests/os_dependency_graph_tests.rpr
+
+      - name: Run Reaper graph assertions with VM engine
+        env:
+          PYTHONPATH: ${{ github.workspace }}/ecosystem/Reaper
+        run: python -m reaper --engine vm policy/tests/os_dependency_graph_tests.rpr

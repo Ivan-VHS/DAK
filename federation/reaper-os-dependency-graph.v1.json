@@ -1,0 +1,401 @@
+{
+  "schema": "dak.reaper-os.dependency-graph.v1",
+  "version": 1,
+  "status": "specified",
+  "platforms": [
+    {
+      "id": "desktop",
+      "role": "compute-and-retention-peer",
+      "resource_profile": "high-capacity-local-compute-and-storage"
+    },
+    {
+      "id": "mobile",
+      "role": "battery-constrained-sensor-and-mutation-peer",
+      "resource_profile": "power-aware-local-compute-and-bounded-storage"
+    }
+  ],
+  "repositories": [
+    {
+      "id": "repo.core.os",
+      "kind": "core",
+      "priority": 1,
+      "status": "specified",
+      "offline_cache_dir": "/var/cache/reaper/core",
+      "cache_policy": "last_known_good",
+      "trust_requirements": [
+        "release-signature",
+        "abi:v1.x",
+        "wal-frame-checksum:blake3"
+      ],
+      "offline_behavior": "Use only the last-known-good signed and integrity-checked core revision; never advance while offline."
+    },
+    {
+      "id": "repo.drivers.hw",
+      "kind": "drivers",
+      "priority": 2,
+      "status": "specified",
+      "offline_cache_dir": "/var/cache/reaper/hw",
+      "cache_policy": "fallback_hal",
+      "trust_requirements": [
+        "target-architecture",
+        "kernel-cryo-abi-compatibility",
+        "signed-hal-adapter"
+      ],
+      "offline_behavior": "Use the qualified fallback HAL profile when a device-specific adapter fails or is unavailable."
+    },
+    {
+      "id": "repo.snapshots.vault",
+      "kind": "snapshots",
+      "priority": 3,
+      "status": "specified",
+      "offline_cache_dir": "/var/lib/reaper_os/snapshots",
+      "cache_policy": "snapshot_replica",
+      "trust_requirements": [
+        "session-capability",
+        "snapshot-integrity",
+        "free-space-preflight",
+        "lsn-vector-clock"
+      ],
+      "offline_behavior": "Use the local snapshot replica; do not claim remote freshness or acknowledgement while the peer is offline."
+    },
+    {
+      "id": "repo.ui.shells",
+      "kind": "ui",
+      "priority": 4,
+      "status": "specified",
+      "offline_cache_dir": "/var/cache/reaper/ui",
+      "cache_policy": "builtin",
+      "trust_requirements": [
+        "ui-shell-abi",
+        "viewport-info-v1",
+        "ui-command-v1"
+      ],
+      "bundled_themes": [
+        "obsidian_low_lux",
+        "slate_glass"
+      ],
+      "offline_behavior": "Render only bundled, locally verified shell components and themes; no network dependency for first paint."
+    },
+    {
+      "id": "repo.community.ext",
+      "kind": "extensions",
+      "priority": 5,
+      "status": "specified",
+      "offline_cache_dir": "/var/cache/reaper/ext",
+      "cache_policy": "sandbox_only",
+      "trust_requirements": [
+        "declared-dependencies",
+        "publisher-trust",
+        "extension-sandbox"
+      ],
+      "offline_behavior": "Keep unavailable or unverified extensions disabled; extension failure must not block core boot."
+    }
+  ],
+  "packages": [
+    {
+      "id": "crypto.blake3",
+      "repository": "repo.core.os",
+      "target_role": "any",
+      "activation_stage": "foundation",
+      "depends_on": []
+    },
+    {
+      "id": "storage.snapshot_io",
+      "repository": "repo.core.os",
+      "target_role": "any",
+      "activation_stage": "foundation",
+      "depends_on": []
+    },
+    {
+      "id": "hardware.poll",
+      "repository": "repo.drivers.hw",
+      "target_role": "any",
+      "activation_stage": "foundation",
+      "depends_on": []
+    },
+    {
+      "id": "hardware.hal.desktop",
+      "repository": "repo.drivers.hw",
+      "target_role": "desktop",
+      "activation_stage": "foundation",
+      "depends_on": [
+        "hardware.poll"
+      ]
+    },
+    {
+      "id": "hardware.hal.mobile",
+      "repository": "repo.drivers.hw",
+      "target_role": "mobile",
+      "activation_stage": "foundation",
+      "depends_on": [
+        "hardware.poll"
+      ]
+    },
+    {
+      "id": "storage.wal",
+      "repository": "repo.core.os",
+      "target_role": "any",
+      "activation_stage": "foundation",
+      "depends_on": [
+        "crypto.blake3",
+        "storage.snapshot_io"
+      ]
+    },
+    {
+      "id": "kernel.cryo",
+      "repository": "repo.core.os",
+      "target_role": "any",
+      "activation_stage": "foundation",
+      "depends_on": [
+        "hardware.poll",
+        "storage.wal"
+      ]
+    },
+    {
+      "id": "transport.quic",
+      "repository": "repo.drivers.hw",
+      "target_role": "any",
+      "activation_stage": "foundation",
+      "depends_on": [
+        "hardware.poll"
+      ]
+    },
+    {
+      "id": "security.extension_sandbox",
+      "repository": "repo.core.os",
+      "target_role": "any",
+      "activation_stage": "foundation",
+      "depends_on": []
+    },
+    {
+      "id": "bus.mesh.rmsp",
+      "repository": "repo.core.os",
+      "target_role": "any",
+      "activation_stage": "sync",
+      "depends_on": [
+        "kernel.cryo",
+        "storage.wal",
+        "transport.quic"
+      ]
+    },
+    {
+      "id": "vault.sync",
+      "repository": "repo.snapshots.vault",
+      "target_role": "any",
+      "activation_stage": "sync",
+      "depends_on": [
+        "bus.mesh.rmsp",
+        "storage.wal"
+      ]
+    },
+    {
+      "id": "display.viewport_stream",
+      "repository": "repo.ui.shells",
+      "target_role": "any",
+      "activation_stage": "ui",
+      "depends_on": [
+        "hardware.poll"
+      ]
+    },
+    {
+      "id": "ui.desktop.shell",
+      "repository": "repo.ui.shells",
+      "target_role": "desktop",
+      "activation_stage": "ui",
+      "depends_on": [
+        "bus.mesh.rmsp",
+        "vault.sync",
+        "display.viewport_stream",
+        "hardware.hal.desktop"
+      ]
+    },
+    {
+      "id": "ui.mobile.shell",
+      "repository": "repo.ui.shells",
+      "target_role": "mobile",
+      "activation_stage": "ui",
+      "depends_on": [
+        "bus.mesh.rmsp",
+        "vault.sync",
+        "display.viewport_stream",
+        "hardware.hal.mobile"
+      ]
+    },
+    {
+      "id": "ui.plugins",
+      "repository": "repo.community.ext",
+      "target_role": "any",
+      "activation_stage": "extensions",
+      "depends_on": [
+        "bus.mesh.rmsp",
+        "security.extension_sandbox"
+      ]
+    }
+  ],
+  "peer_flows": [
+    {
+      "id": "desktop-to-mobile-state",
+      "producer": "desktop",
+      "consumer": "mobile",
+      "data": [
+        "aggregated-indexes",
+        "SnapshotSealed",
+        "large-state-deltas",
+        "accepted-state",
+        "sync-ack"
+      ],
+      "constraints": [
+        "session-capability",
+        "snapshot-integrity-verified",
+        "lsn-and-vector-clock-consistent"
+      ]
+    },
+    {
+      "id": "mobile-to-desktop-mutations",
+      "producer": "mobile",
+      "consumer": "desktop",
+      "data": [
+        "SET",
+        "INC",
+        "DEL",
+        "geo-sensor-events",
+        "sensor-events",
+        "LinkStatus",
+        "lamport_ts",
+        "vector_clock"
+      ],
+      "constraints": [
+        "explicit-data-scope",
+        "sensor-capability",
+        "durable-wal-before-send",
+        "idempotent-replay"
+      ]
+    },
+    {
+      "id": "mobile-to-desktop-offload",
+      "producer": "mobile",
+      "consumer": "desktop",
+      "data": [
+        "indexing-request",
+        "background-log-analysis-request"
+      ],
+      "constraints": [
+        "battery-soc-below-configured-threshold-or-throttled",
+        "link-status-online",
+        "bounded-task-envelope"
+      ]
+    },
+    {
+      "id": "desktop-to-mobile-offload-result",
+      "producer": "desktop",
+      "consumer": "mobile",
+      "data": [
+        "offload-result",
+        "accepted-state",
+        "sync-ack"
+      ],
+      "constraints": [
+        "result-bound-to-request-id",
+        "durable-ack-before-outbox-prune"
+      ]
+    }
+  ],
+  "wal_contract": {
+    "magic": "RWAL",
+    "magic_u32": "0x5257414C",
+    "frame_checksum": "BLAKE3",
+    "required_record_fields": [
+      "local_lsn",
+      "lamport_ts",
+      "session_id",
+      "key",
+      "operation_kind"
+    ],
+    "operations": [
+      "SET",
+      "INC",
+      "DEL"
+    ],
+    "invariants": [
+      "Append and durably commit the WAL record before publishing the mutation to the in-memory index.",
+      "Append and durably commit the WAL record before emitting a network delta.",
+      "LSN is monotonically increasing within the local WAL.",
+      "Replay is idempotent and acknowledges a session/LSN/operation identity.",
+      "An ACK is durably recorded before acknowledged outbox entries are pruned."
+    ]
+  },
+  "offline_sync": {
+    "link_status_values": [
+      "online",
+      "degraded",
+      "offline",
+      "unknown"
+    ],
+    "outbox": "durable-local-wal",
+    "replay_order": "per-session-lsn-and-per-key-causal-order",
+    "ack_identity": [
+      "session_id",
+      "local_lsn",
+      "operation_id"
+    ],
+    "coalescing": {
+      "SET": "A same-key SET may coalesce only under the LWW ordering tuple (lamport_ts, actor_id).",
+      "INC": "Preserve PN-Counter actor components; never replace INC with an untracked scalar sum.",
+      "DEL": "Preserve a tombstone until the replication acknowledgement/vector-clock frontier permits compaction."
+    },
+    "reconnect": "Resume from the last durable ACK; retransmit unacknowledged records idempotently and reconcile accepted states."
+  },
+  "conflict_resolution": {
+    "SET": {
+      "strategy": "LWW",
+      "order": [
+        "lamport_ts",
+        "actor_id"
+      ],
+      "tie_break": "lexicographically-greater-actor-id"
+    },
+    "INC": {
+      "strategy": "PN-Counter",
+      "identity": "actor-or-device-component"
+    },
+    "DEL": {
+      "strategy": "tombstone",
+      "compaction": "after-all-required-peer-acks-and-vector-clock-frontier"
+    },
+    "link_status": "LinkStatus=offline/degraded/unknown is not evidence that a remote mutation was received."
+  },
+  "mobile_power": {
+    "battery_soc_range": [
+      0,
+      100
+    ],
+    "low_battery_threshold_source": "explicit-device-or-user-policy",
+    "no_implicit_threshold": true,
+    "offload_triggers": [
+      "battery_soc-below-configured-threshold",
+      "thermal-or-power-throttle"
+    ],
+    "required_link_status": "online",
+    "unavailable_peer_behavior": "bounded-queue-or-defer; never silently discard durable mutations"
+  },
+  "activation_order": [
+    "foundation",
+    "sync",
+    "ui",
+    "extensions"
+  ],
+  "extension_policy": {
+    "sandbox_required": true,
+    "declared_dependencies_required": true,
+    "may_block_core_boot": false,
+    "auto_execute": false,
+    "unknown_permission": "deny"
+  },
+  "maturity": {
+    "graph_state": "specified",
+    "package_repositories_active": false,
+    "native_mesh_transport": "not-implemented",
+    "durable_repository_backends": "not-implemented",
+    "desktop_mobile_runtime_sync": "not-implemented"
+  }
+}

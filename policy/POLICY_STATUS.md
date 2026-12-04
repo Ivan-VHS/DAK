@@ -13,6 +13,7 @@
 | Bounded IPC policy: system Reaper contracts | `contract-tested` | System contract suites executed by the Reaper workflow | Native IPC transport and kernel enforcement remain separate work |
 | Early memory and virtual-memory policy: `duckos/kernel/memory.rpr` | `planned` | Syntax-checked as part of the Reaper source scan; no claim that the full policy is executed natively | Stage 1 contains only a monotonic early physical-frame allocator; page tables, reclaim and address-space isolation are absent |
 | Page-table and address-space management | `planned` | No native paging acceptance test is registered | Requires page-table construction, permission validation and QEMU mapping/fault evidence |
+| Reaper OS Desktop/Mobile dependency graph: `policy/specs/system/os_dependency_graph.rpr` | `policy-specification` | Dedicated Reaper tree-walk/VM workflow and JSON DAG validation added | Runtime peer sync, native WAL, QUIC, package repositories and HAL enforcement remain unimplemented |
 
 | Five-layer software taxonomy: `duckos/system/software_taxonomy.rpr` | `contract-tested` | Reaper tree-walk and VM assertions in `system_platform_tests.rpr`; JSON Schema validation of `.architecture/software-taxonomy.v1.json` | Reference catalogue only; classification does not implement or enforce the listed subsystems |
 

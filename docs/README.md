@@ -42,6 +42,10 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 [Duck Full System implementation plan](FULL_SYSTEM_IMPLEMENTATION_PLAN.md) defines the ten native OS domains, their dependency order, evidence maturity and ISO release gates. The machine-readable register is [full-system-roadmap.v1.json](../.architecture/full-system-roadmap.v1.json); it is checked by the dedicated CI validator.
 
+## Reaper OS dependency graphs
+
+- [Desktop ↔ Mobile and package-repository dependency graphs v1](REAPER_OS_DEPENDENCY_GRAPHS_V1.md) — runtime peer flows, package DAG, repository-source roles, WAL-before-publication, offline replay, power-aware offload and extension isolation.
+
 ## Repository OS and distribution lifecycle
 
 - [Architectural restructuring v1](ARCHITECTURAL_RESTRUCTURING_V1.md) — module ownership, allowed dependency direction, staged extraction and parity gates.
