@@ -129,6 +129,7 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
         }
     }
 
+    @Synchronized
     fun renderVentuPreview(
         style: Int = 1,
         bpm: Int = 93,
@@ -208,6 +209,13 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
         }
     }
 
+    @Synchronized
+    fun renderVentuPreviewWithSnapshot(): Pair<VentuPreviewInfo, NativeContinuumSnapshot> {
+        val preview = renderVentuPreview()
+        return preview to snapshot()
+    }
+
+    @Synchronized
     fun releaseVentuPreview(preview: VentuPreviewInfo) {
         check(handle != 0L) { "DAK_CONTINUUM_STATE_CLOSED" }
         if (activeVentuPreviews.remove(preview.token) != null) {
@@ -375,6 +383,7 @@ internal class NativeContinuumState(sessionEpoch: Long = 1L) : Closeable {
         }
     }
 
+    @Synchronized
     override fun close() {
         val current = handle
         if (current != 0L) {
