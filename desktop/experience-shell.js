@@ -14,7 +14,7 @@ export const SNAPSHOT_SCHEMA = "dak.semantic-workspace-snapshot.v1";
 const THEMES = new Set(["dark", "light"]);
 const APP_NAMES = new Set([
   "Обзор", "Файлы", "Новости", "Приложения", "Система", "Настройки",
-  "Pytyliki", "Reaper", "OPlague", "VentuSample",
+  "Pytyliki", "Reaper", "OPlague", "VentuSample", "Kaskad", "Cockos", "Kavun", "Ka-bon", "Gloverty", "Po", "Illidia", "Unify",
 ]);
 
 export function normalizeUiState(state = {}) {
@@ -284,7 +284,7 @@ export function privacyFlowDecision({
   explicitConsent = false,
   capabilityGranted = false,
 } = {}) {
-  if (typeof source !== "string" || typeof destination !== "string") return "deny-invalid-flow";
+  if (typeof source !== "string" || typeof destination !== "string" || !source.trim() || !destination.trim()) return "deny-invalid-flow";
   if (localOnly !== true || explicitConsent !== true || capabilityGranted !== true) return "deny-by-default";
   if (destination === "remote-network" || destination === "third-party") return "deny-external-transfer";
   return "allow-declared-local-flow";
