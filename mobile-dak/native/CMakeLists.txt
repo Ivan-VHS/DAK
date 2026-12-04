@@ -27,6 +27,7 @@ add_library(dak_kaskad_k3 STATIC
     third_party/pytyliki-k3/k3.h
 )
 target_include_directories(dak_kaskad_k3 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party/pytyliki-k3")
+set_target_properties(dak_pytyliki_processor dak_kaskad_k3 PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_subdirectory(
     "${DAK_REPOSITORY_ROOT}/projects/reaper"
@@ -42,6 +43,22 @@ add_subdirectory(
 )
 unset(VENTU_BUILD_DESKTOP)
 unset(VENTU_BUILD_TESTS)
+
+foreach(_ventu_target IN ITEMS
+    ventusample_core
+    ventusample_pytyliki_dsp
+    ventusample_occasion_planner
+    ventusample_atomic_quantum
+    ventusample_careguard
+    ventusample_audio_telemetry
+    ventusample_budget_planner
+    ventusample_stochastic_router
+    ventusample_audio_evidence
+)
+    if(TARGET ${_ventu_target})
+        set_target_properties(${_ventu_target} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    endif()
+endforeach()
 
 add_library(dak_continuum_state STATIC
     src/continuum_state.c
@@ -76,6 +93,7 @@ target_link_libraries(dak_ventusample_adapter
     PUBLIC dak_continuum_state ventusample_core
 )
 target_compile_features(dak_ventusample_adapter PUBLIC cxx_std_20)
+set_target_properties(dak_ventusample_adapter PROPERTIES POSITION_INDEPENDENT_CODE ON)
 if(MSVC)
     target_compile_options(dak_ventusample_adapter PRIVATE /W4 /permissive- /EHsc)
 else()
