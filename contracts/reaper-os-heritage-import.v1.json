@@ -529,5 +529,6 @@
     "pinned_commit": "bc6363aabd588c6216140fe0a40c11fc623a9544",
     "pin_date": "2026-11-22",
     "note": "The imported heritage is sourced from Reaper main; the DAK submodule is pinned to an earlier toolchain commit. Compatibility must be established by the new CI workflow or by a separately reviewed pin update."
-  }
+  },
+  "scope_note": "73-file core OS heritage set plus 9 shared processor-control and processor-reliability/RAS artifacts whose OS policy or kernel integration belongs to DAK; generic Reaper compiler infrastructure remains an external pinned toolchain."
 }
