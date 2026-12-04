@@ -5,10 +5,10 @@
   "target_branch": "feat/desktop-mobile-shell-policy-v1",
   "source_repository": "Ivan-VHS/Reaper",
   "source_ref": "main",
-  "source_tree_sha": "e667d652f1f6e60b09d01d01e621ed88f9bed9bb",
+  "source_tree_sha": "3bcafc1f23085f38c6a61d7e815ba8afd1090917",
   "source_commit": "main (tree pinned by SHA)",
   "originals_preserved_in_source_repository": true,
-  "selected_os_heritage_files": 82,
+  "selected_os_heritage_files": 83,
   "additional_build_dependencies": [
     {
       "source_path": "include/reaper/system.h",
@@ -273,14 +273,20 @@
     {
       "source_path": "language/duckos_system_services.v1.json",
       "source_blob_sha": "fa9adfc93bbb46c8e0baec2f9482bec7f802cb0c",
-      "destination_path": "contracts/reaper/dak_system_services.v1.json",
+      "destination_path": "contracts/system-services/dak-host-call-contracts.v1.json",
       "status": "copied_integration_or_qualification_pending"
     },
     {
       "source_path": "language/targets/duckos-kernel.v1.json",
       "source_blob_sha": "96c4ffb41077fa75a8d3843d974aa9c19c499ec6",
-      "destination_path": "contracts/reaper/targets/dak-kernel.v1.json",
+      "destination_path": "contracts/targets/dak-kernel.v1.json",
       "status": "copied_integration_or_qualification_pending"
+    },
+    {
+      "source_path": "schemas/system-target.v1.schema.json",
+      "source_blob_sha": "26d2d99b061cfccceb4ee5792612f44e7a0c0d70",
+      "destination_path": "contracts/targets/dak-system-target.v1.schema.json",
+      "status": "adapted_dak_canonical_schema"
     },
     {
       "source_path": "scripts/duckos_assemble.py",
