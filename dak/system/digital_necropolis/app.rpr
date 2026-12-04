@@ -114,12 +114,12 @@ export craft operation_for_action(action) {
 # Typed plan forwarding preserves operation-specific parameters.
 # A trusted DAK provider must verify the schema, principal, generation,
 # capability ticket and request sequence again before any durable effect.
-export craft forward_typed_plan(plan, operation, archive_id, grants, principal, sequence, request_id) {
+export craft forward_typed_plan(plan, operation, archive_id, grants, principal, confirmed, sequence, request_id) {
     when kind(plan) != "list" or size(plan) < 3 or plan[0] != "PLAN_ONLY" or plan[1] != operation {
         yield ["DENY", "invalid-reaper-provider-plan"]
     }
     when kind(archive_id) != "text" or size(archive_id) == 0 or
-        kind(principal) != "text" or size(principal) == 0 {
+        kind(principal) != "text" or size(principal) == 0 or kind(confirmed) != "boolean" {
         yield ["DENY", "invalid-provider-plan-identity"]
     }
     make required := service["operation_capability"](operation)
@@ -131,7 +131,7 @@ export craft forward_typed_plan(plan, operation, archive_id, grants, principal, 
     }
     make envelope := [
         "dak.archive-service.typed-request.v1", 1, request_id, sequence,
-        operation, archive_id, principal, plan
+        operation, archive_id, principal, confirmed, plan
     ]
     when not service["typed_request_valid"](envelope) {
         yield ["DENY", "typed-host-request-failed-validation"]
@@ -143,12 +143,12 @@ export craft forward_typed_plan(plan, operation, archive_id, grants, principal, 
     yield ["DISPATCH_TO_DAK_HOST", envelope, admission]
 }
 
-export craft prepare_stage(capsule_collection, candidate, grants, principal, sequence, request_id) {
+export craft prepare_stage(capsule_collection, candidate, grants, principal, confirmed, sequence, request_id) {
     make plan := service["stage_request"](capsule_collection, candidate, grants, principal)
     when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
         yield plan
     }
-    yield forward_typed_plan(plan, "archive.stage", candidate[1], grants, principal, sequence, request_id)
+    yield forward_typed_plan(plan, "archive.stage", candidate[1], grants, principal, confirmed, sequence, request_id)
 }
 
 export craft prepare_verify(capsule, provider_result, grants, principal, sequence, request_id) {
@@ -156,7 +156,7 @@ export craft prepare_verify(capsule, provider_result, grants, principal, sequenc
     when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
         yield plan
     }
-    yield forward_typed_plan(plan, "archive.verify", capsule[1], grants, principal, sequence, request_id)
+    yield forward_typed_plan(plan, "archive.verify", capsule[1], grants, principal, false, sequence, request_id)
 }
 
 export craft prepare_transition(capsule, next_state, grants, principal, confirmed, sequence, request_id) {
@@ -168,7 +168,7 @@ export craft prepare_transition(capsule, next_state, grants, principal, confirme
     when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
         yield plan
     }
-    yield forward_typed_plan(plan, operation, capsule[1], grants, principal, sequence, request_id)
+    yield forward_typed_plan(plan, operation, capsule[1], grants, principal, confirmed, sequence, request_id)
 }
 
 export craft prepare_restore(
@@ -182,7 +182,7 @@ export craft prepare_restore(
     when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
         yield plan
     }
-    yield forward_typed_plan(plan, "archive.restore", capsule[1], grants, principal, sequence, request_id)
+    yield forward_typed_plan(plan, "archive.restore", capsule[1], grants, principal, confirmed, sequence, request_id)
 }
 
 export craft prepare_delete(capsule, current_day_utc, grants, principal, confirmed, sequence, request_id) {
@@ -190,33 +190,33 @@ export craft prepare_delete(capsule, current_day_utc, grants, principal, confirm
     when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
         yield plan
     }
-    yield forward_typed_plan(plan, "archive.delete", capsule[1], grants, principal, sequence, request_id)
+    yield forward_typed_plan(plan, "archive.delete", capsule[1], grants, principal, confirmed, sequence, request_id)
 }
 
-export craft prepare_worker(request, parent_capabilities, current_day_utc, grants, principal, sequence, request_id) {
+export craft prepare_worker(request, parent_capabilities, current_day_utc, grants, principal, confirmed, sequence, request_id) {
     make plan := workers["worker_create_plan"](
-        request, parent_capabilities, current_day_utc, grants, principal
+        request, parent_capabilities, current_day_utc, grants, principal, confirmed
     )
     when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
         yield plan
     }
-    yield forward_typed_plan(plan, "archive.worker.create", "workers", grants, principal, sequence, request_id)
+    yield forward_typed_plan(plan, "archive.worker.create", "workers", grants, principal, confirmed, sequence, request_id)
 }
 
-export craft prepare_worker_activate(worker, grants, principal, sequence, request_id) {
-    make plan := workers["worker_activate_decision"](worker, grants, principal)
+export craft prepare_worker_activate(worker, grants, principal, confirmed, sequence, request_id) {
+    make plan := workers["worker_activate_decision"](worker, grants, principal, confirmed)
     when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
         yield plan
     }
-    yield forward_typed_plan(plan, "archive.worker.activate", "workers", grants, principal, sequence, request_id)
+    yield forward_typed_plan(plan, "archive.worker.activate", "workers", grants, principal, confirmed, sequence, request_id)
 }
 
-export craft prepare_worker_revoke(worker, grants, principal, sequence, request_id) {
-    make plan := workers["worker_revoke_decision"](worker, grants, principal)
+export craft prepare_worker_revoke(worker, grants, principal, confirmed, sequence, request_id) {
+    make plan := workers["worker_revoke_decision"](worker, grants, principal, confirmed)
     when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
         yield plan
     }
-    yield forward_typed_plan(plan, "archive.worker.revoke", "workers", grants, principal, sequence, request_id)
+    yield forward_typed_plan(plan, "archive.worker.revoke", "workers", grants, principal, confirmed, sequence, request_id)
 }
 
 # This is the sole UI-to-service path. The native shell must authenticate
