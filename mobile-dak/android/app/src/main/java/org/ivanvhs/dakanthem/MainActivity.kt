@@ -44,7 +44,8 @@ private val modules = listOf(
     Module("FIELD NOTES", "SESSION-LOCAL", "Notes remain in this screen's memory and are cleared when the process is recreated. Export and encrypted persistence require a later consent flow."),
     Module("ARSENAL", "CATALOG ONLY", "This module will list verified, signed and compatible packages. No installation or update action is enabled in this scaffold."),
     Module("SETTINGS", "CAPABILITY CONTROL", "Native host: not connected. No network, location, microphone or device-admin permissions are requested by this shell."),
-    Module("K3 WORKBENCH", "BOUNDED NATIVE ENGINE", "Evaluate canonical K3 integer notation using the deterministic signed-int64 native core. The broader arbitrary-precision mathematical corpus remains in Kaskad.")
+    Module("K3 WORKBENCH", "BOUNDED NATIVE ENGINE", "Evaluate canonical K3 integer notation using the deterministic signed-int64 native core. The broader arbitrary-precision mathematical corpus remains in Kaskad."),
+    Module("REAPER EVALUATOR", "VERIFIED I64 SUBSET", "Evaluate pure signed-i64 arithmetic expressions through Reaper's C17 lexer, parser, typed IR verifier and checked executor. This is not general .rpr program execution.")
 )
 
 class MainActivity : ComponentActivity() {
@@ -57,10 +58,17 @@ class MainActivity : ComponentActivity() {
         requireNotNull(continuum).refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
         val state = requireNotNull(continuum)
         setContent {
-            AnthemHome(state.snapshot()) { word ->
-                val evaluation = state.evaluateK3Integer(word, SystemClock.elapsedRealtimeNanos())
-                evaluation to state.snapshot()
-            }
+            AnthemHome(
+                initialSnapshot = state.snapshot(),
+                onK3Evaluate = { word ->
+                    val evaluation = state.evaluateK3Integer(word, SystemClock.elapsedRealtimeNanos())
+                    evaluation to state.snapshot()
+                },
+                onReaperEvaluate = { expression ->
+                    val value = state.evaluateReaperI64(expression, SystemClock.elapsedRealtimeNanos())
+                    value to state.snapshot()
+                }
+            )
         }
     }
 
@@ -128,7 +136,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AnthemHome(
     initialSnapshot: NativeContinuumSnapshot,
-    onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>
+    onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>,
+    onReaperEvaluate: (String) -> Pair<Long, NativeContinuumSnapshot>
 ) {
     var snapshot by remember { mutableStateOf(initialSnapshot) }
     var selected by remember { mutableStateOf<Module?>(null) }
@@ -136,6 +145,9 @@ private fun AnthemHome(
     var k3Word by remember { mutableStateOf("50k0k") }
     var k3Result by remember { mutableStateOf<String?>(null) }
     var k3Error by remember { mutableStateOf<String?>(null) }
+    var reaperExpression by remember { mutableStateOf("(6 * 7) - 1") }
+    var reaperResult by remember { mutableStateOf<String?>(null) }
+    var reaperError by remember { mutableStateOf<String?>(null) }
     MaterialTheme(colorScheme = darkColorScheme(primary = Signal, background = Graphite, surface = Panel)) {
         Column(
             Modifier.fillMaxSize().background(Graphite)
@@ -255,6 +267,48 @@ private fun AnthemHome(
                         Text("GLOBAL STATE GENERATION ${snapshot.generation}", color = Muted, fontSize = 10.sp)
                     }
                     k3Error?.let { Text(it, color = Signal, fontSize = 11.sp) }
+                }
+                if (selected!!.title == "REAPER EVALUATOR") {
+                    Spacer(Modifier.height(14.dp))
+                    OutlinedTextField(
+                        value = reaperExpression,
+                        onValueChange = {
+                            reaperExpression = it.take(4096)
+                            reaperError = null
+                        },
+                        label = { Text("Pure signed-i64 expression") },
+                        supportingText = { Text("C17 · lexer → parser → typed IR → verified execution · max 4096 UTF-8 bytes") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        onClick = {
+                            try {
+                                val (value, updated) = onReaperEvaluate(reaperExpression)
+                                snapshot = updated
+                                reaperResult = "EXACT RESULT: " + value
+                                reaperError = null
+                            } catch (failure: ArithmeticException) {
+                                reaperResult = null
+                                reaperError = failure.message ?: "ARITHMETIC ERROR"
+                            } catch (failure: IllegalArgumentException) {
+                                reaperResult = null
+                                reaperError = failure.message ?: "UNSUPPORTED OR INVALID EXPRESSION"
+                            } catch (failure: Exception) {
+                                reaperResult = null
+                                reaperError = "NATIVE REAPER EVALUATION FAILED"
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("EVALUATE WITH REAPER C17")
+                    }
+                    reaperResult?.let {
+                        Text(it, color = Amber, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("RESULT RECORDED IN GLOBAL EVENT JOURNAL · GENERATION ${snapshot.generation}", color = Muted, fontSize = 10.sp)
+                    }
+                    reaperError?.let { Text(it, color = Signal, fontSize = 11.sp) }
                 }
                 Spacer(Modifier.weight(1f))
                 Button(onClick = { selected = null }, modifier = Modifier.fillMaxWidth()) {
