@@ -26,6 +26,7 @@
 #include <QRegularExpression>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QProcess>
 #include <QPushButton>
 #include <QSettings>
 #include <QStandardPaths>
@@ -68,6 +69,8 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         showFileInspector(parent, false);
     } else if (action == QStringLiteral("file-verifier")) {
         showFileInspector(parent, true);
+    } else if (action == QStringLiteral("application-forge")) {
+        showApplicationForge(parent);
     } else if (action == QStringLiteral("notes")) {
         showNotes(appId, appName, parent);
     } else if (action == QStringLiteral("local-collection")) {
@@ -442,6 +445,156 @@ void NativeApps::showSystemOverview(QWidget *parent)
     layout->addWidget(text);
     dialog->show();
 }
+
+void NativeApps::showApplicationForge(QWidget *parent)
+{
+    auto *dialog = makeDialog(QStringLiteral("Application Forge"), parent);
+    dialog->resize(940, 720);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *form = new QFormLayout();
+
+    auto makePathRow = [dialog](QLineEdit **field, const QString &placeholder, bool directory) {
+        auto *row = new QWidget(dialog);
+        auto *rowLayout = new QHBoxLayout(row);
+        rowLayout->setContentsMargins(0, 0, 0, 0);
+        auto *lineEdit = new QLineEdit(row);
+        lineEdit->setPlaceholderText(placeholder);
+        *field = lineEdit;
+        auto *browse = new QPushButton(QStringLiteral("Browse…"), row);
+        rowLayout->addWidget(lineEdit, 1);
+        rowLayout->addWidget(browse);
+        QObject::connect(browse, &QPushButton::clicked, row, [dialog, lineEdit, directory] {
+            const QString selected = directory
+                ? QFileDialog::getExistingDirectory(dialog, QStringLiteral("Select directory"))
+                : QFileDialog::getOpenFileName(dialog, QStringLiteral("Select JSON request"), {}, QStringLiteral("JSON files (*.json)"));
+            if (!selected.isEmpty()) lineEdit->setText(selected);
+        });
+        return row;
+    };
+
+    QLineEdit *requestPath = nullptr;
+    QLineEdit *workspaceRoot = nullptr;
+    QLineEdit *outputParent = nullptr;
+    QLineEdit *workspaceName = nullptr;
+    form->addRow(QStringLiteral("Request JSON"), makePathRow(&requestPath, QStringLiteral("Select an Application Forge request"), false));
+    form->addRow(QStringLiteral("Workspace to scan (optional)"), makePathRow(&workspaceRoot, QStringLiteral("Existing Git workspace"), true));
+    form->addRow(QStringLiteral("Output parent (optional)"), makePathRow(&outputParent, QStringLiteral("New workspace will be created here"), true));
+    workspaceName = new QLineEdit(dialog);
+    workspaceName->setPlaceholderText(QStringLiteral("Defaults to project ID"));
+    form->addRow(QStringLiteral("New workspace name"), workspaceName);
+    layout->addLayout(form);
+
+    auto *approval = new QCheckBox(
+        QStringLiteral("I understand that this writes a new generated workspace; do not execute generated code."),
+        dialog);
+    layout->addWidget(approval);
+    auto *run = new QPushButton(QStringLiteral("Analyze / Generate"), dialog);
+    auto *output = new QPlainTextEdit(dialog);
+    output->setReadOnly(true);
+    output->setPlaceholderText(QStringLiteral("Application Forge output and diagnostics appear here."));
+    layout->addWidget(run);
+    layout->addWidget(output, 1);
+
+    auto *process = new QProcess(dialog);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    auto *timeout = new QTimer(dialog);
+    timeout->setSingleShot(true);
+    QObject::connect(timeout, &QTimer::timeout, dialog, [process, output] {
+        if (process->state() != QProcess::NotRunning) {
+            output->appendPlainText(QStringLiteral("\n[DAK] Application Forge exceeded the 60-second desktop limit; stopping the CLI."));
+            process->kill();
+        }
+    });
+    QObject::connect(process, &QProcess::readyRead, dialog, [process, output] {
+        output->appendPlainText(QString::fromUtf8(process->readAll()));
+    });
+    QObject::connect(process,
+        qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+        dialog,
+        [run, timeout, output](int code, QProcess::ExitStatus status) {
+            timeout->stop();
+            run->setEnabled(true);
+            output->appendPlainText(status == QProcess::NormalExit
+                ? QStringLiteral("\n[DAK] Application Forge finished with exit code %1.").arg(code)
+                : QStringLiteral("\n[DAK] Application Forge terminated abnormally."));
+        });
+    QObject::connect(process, &QProcess::errorOccurred, dialog,
+        [run, timeout, output, process](QProcess::ProcessError error) {
+            Q_UNUSED(error);
+            if (process->state() == QProcess::NotRunning) {
+                timeout->stop();
+                run->setEnabled(true);
+                output->appendPlainText(QStringLiteral("\n[DAK] Could not start the dakos CLI: %1").arg(process->errorString()));
+            }
+        });
+
+    QObject::connect(run, &QPushButton::clicked, dialog,
+        [dialog, requestPath, workspaceRoot, outputParent, workspaceName, approval, run, output, process, timeout] {
+            const QString request = requestPath->text().trimmed();
+            if (request.isEmpty() || !QFileInfo(request).isFile()) {
+                QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                    QStringLiteral("Select an existing Application Forge JSON request."));
+                return;
+            }
+            const QString destination = outputParent->text().trimmed();
+            const bool writeRequested = !destination.isEmpty();
+            if (writeRequested) {
+                if (!QFileInfo(destination).isDir() || !approval->isChecked()) {
+                    QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                        QStringLiteral("Choose an existing output parent and tick the explicit write approval."));
+                    return;
+                }
+                if (QMessageBox::question(dialog, QStringLiteral("Confirm generated workspace"),
+                    QStringLiteral("Write the verified scaffold into a new directory under:\n%1\n\nExisting files will not be replaced; generated code will not run. Continue?").arg(destination),
+                    QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+                    return;
+                }
+            }
+
+            QString program = QStandardPaths::findExecutable(QStringLiteral("dakos"));
+            if (program.isEmpty()) {
+                QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                    QStringLiteral("The dakos CLI is not installed or is not available in PATH."));
+                return;
+            }
+            QStringList arguments{
+                QStringLiteral("reaper"), QStringLiteral("forge"),
+                QStringLiteral("--input"), request
+            };
+            const QString scanRoot = workspaceRoot->text().trimmed();
+            if (!scanRoot.isEmpty()) {
+                if (!QFileInfo(scanRoot).isDir()) {
+                    QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                        QStringLiteral("The workspace scan path must be an existing directory."));
+                    return;
+                }
+                arguments << QStringLiteral("--workspace-root") << scanRoot;
+            }
+            if (writeRequested) {
+                arguments << QStringLiteral("--write-to") << destination;
+                const QString name = workspaceName->text().trimmed();
+                if (!name.isEmpty()) arguments << QStringLiteral("--workspace-name") << name;
+                arguments << QStringLiteral("--approve-write");
+            }
+
+            output->clear();
+            output->appendPlainText(QStringLiteral("[DAK] Starting local Application Forge…"));
+            run->setEnabled(false);
+            process->setProgram(program);
+            process->setArguments(arguments);
+            process->setWorkingDirectory(QDir::currentPath());
+            process->start();
+            if (!process->waitForStarted(3000)) {
+                run->setEnabled(true);
+                timeout->stop();
+                output->appendPlainText(QStringLiteral("[DAK] Start failed: %1").arg(process->errorString()));
+                return;
+            }
+            timeout->start(60000);
+        });
+    dialog->show();
+}
+
 
 void NativeApps::showRhythmProfile(QWidget *parent)
 {

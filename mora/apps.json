@@ -398,6 +398,13 @@
       "category": "AI",
       "description": "Run local ONNX models on CPU, optional DirectML, or a user-approved ONNX Runtime plugin execution provider.",
       "maturity": "optional_runtime_native_backend_v1"
+    },
+    {
+      "id": "application-forge",
+      "name": "Application Forge",
+      "category": "Developer Tools",
+      "description": "Offline-first requirement decomposition, source workspace evidence audit, repair planning and approval-gated project scaffold generation through Reaper.",
+      "maturity": "bounded_application_generation_v1"
     }
   ],
   "native_host_services": [
