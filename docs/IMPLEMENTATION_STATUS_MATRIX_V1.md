@@ -19,6 +19,7 @@
 | MORA Continuity | DAK | Read-only browser dashboard for LCO and evidence endpoints | Loopback-only local API, exact CORS origins; not a remote production service |
 | Application Forge | Reaper | Existing requirement/architecture analysis and scaffold generator, plus create-only workspace materializer and fixed build/test presets | Verification runs as current user and is not an OS sandbox |
 | Semantic cross-language compatibility | Reaper | Versioned typed semantic subset, executable reference evaluator, canonical vectors and adapter conformance API | Python reference only; all external language targets remain not verified |
+| CHRONO-SYNAPSE local motion resonance | Reaper + Pytyliki + DAK + VentuSample | Reaper admission policy, bounded Q15 reference transforms, opt-in Android accelerometer/gyroscope collector and prepared-audio boundary | No desktop capture, touch/scroll cadence, QUIC peer bridge, graph renderer, live audio/haptics or signed builds; CI pending |
 
 ## Requires further engineering before production
 
@@ -53,3 +54,15 @@ The six changes are on the feature branch and represented by six **open Draft pu
 - DAK PR #388
 
 This matrix is the acceptance boundary for the current implementation increment. Production readiness requires closing the listed engineering gates, not renaming them as completed features.
+
+
+## CHRONO-SYNAPSE v1 foundation status
+
+The cross-repository foundation is held in four separate draft pull requests and is not merged:
+
+- Reaper #647 — application policy, product contract, packet schema and policy checks.
+- Pytyliki #469 — bounded fixed-point reference transforms and conformance fixtures.
+- DAK #402 — explicit foreground Android motion collection, bounded memory ring and Q15 tests.
+- VentuSample #320 — prepared audio boundary and real-time callback constraints.
+
+The first mobile slice captures only acceleration and angular-velocity magnitudes. Desktop input, app gesture timing, secure peer synchronization, native graph rendering, live sound/haptics and signed release artifacts remain unimplemented. CI results must be green before any PR is marked ready or merged.
