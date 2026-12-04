@@ -36,7 +36,7 @@ export craft service_descriptor_valid(descriptor) {
 
 export craft operation_known(operation) {
     yield operation == "archive.read" or operation == "archive.index" or operation == "archive.export" or operation == "archive.stage" or operation == "archive.verify" or
-        operation == "archive.seal" or operation == "archive.replicate" or
+        operation == "archive.seal" or operation == "archive.replicate" or operation == "archive.replicate.commit" or
         operation == "archive.restore" or operation == "archive.restore.activate" or
         operation == "archive.index" or operation == "archive.scrub" or
         operation == "archive.expire" or operation == "archive.delete" or
@@ -51,7 +51,7 @@ export craft operation_capability(operation) {
     when operation == "archive.stage" { yield "archive.stage" }
     when operation == "archive.verify" or operation == "archive.scrub" { yield "archive.verify" }
     when operation == "archive.seal" { yield "archive.seal" }
-    when operation == "archive.replicate" { yield "archive.replicate" }
+    when operation == "archive.replicate" or operation == "archive.replicate.commit" { yield "archive.replicate" }
     when operation == "archive.restore" or operation == "archive.restore.activate" { yield "archive.restore" }
     when operation == "archive.index" { yield "archive.index" }
     when operation == "archive.expire" { yield "archive.expire" }
@@ -158,7 +158,7 @@ export craft host_request_valid(request) {
 
 export craft explicit_confirmation_required(operation) {
     yield operation == "archive.stage" or operation == "archive.seal" or
-        operation == "archive.replicate" or operation == "archive.restore" or
+        operation == "archive.replicate" or operation == "archive.replicate.commit" or operation == "archive.restore" or
         operation == "archive.restore.activate" or operation == "archive.expire" or operation == "archive.retention.manage" or
         operation == "archive.delete" or operation == "archive.quarantine" or
         operation == "archive.worker.create" or operation == "archive.worker.activate" or operation == "archive.worker.revoke"
@@ -272,6 +272,12 @@ export craft replication_request(
     yield capsules["replication_decision"](
         capsule, replica_id, destination_locator, destination_storage_class,
         grants, principal, confirmed
+    )
+}
+
+export craft replication_commit_request(capsule, replica, provider_result, grants, principal, confirmed) {
+    yield capsules["replication_commit_decision"](
+        capsule, replica, provider_result, grants, principal, confirmed
     )
 }
 
