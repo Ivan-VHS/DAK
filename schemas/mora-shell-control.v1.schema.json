@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duckos.dev/schemas/mora-shell-control.v1.schema.json",
+  "title": "MORA shell control configuration v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "mode",
+    "profile",
+    "selections",
+    "locks",
+    "updatedAt"
+  ],
+  "properties": {
+    "schema": {
+      "const": "mora.shell-control.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "mode": {
+      "enum": [
+        "auto",
+        "hybrid",
+        "manual"
+      ]
+    },
+    "profile": {
+      "enum": [
+        "classic",
+        "tactical",
+        "explorer",
+        "sovereign"
+      ]
+    },
+    "selections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "theme",
+        "layout",
+        "density",
+        "navigation",
+        "windowing",
+        "material",
+        "motion"
+      ],
+      "properties": {
+        "theme": {
+          "enum": [
+            "auto",
+            "light",
+            "dark"
+          ]
+        },
+        "layout": {
+          "enum": [
+            "auto",
+            "mobile",
+            "tablet",
+            "desktop"
+          ]
+        },
+        "density": {
+          "enum": [
+            "auto",
+            "compact",
+            "comfortable",
+            "relaxed"
+          ]
+        },
+        "navigation": {
+          "enum": [
+            "auto",
+            "classic",
+            "rail",
+            "bottom"
+          ]
+        },
+        "windowing": {
+          "enum": [
+            "auto",
+            "single",
+            "tiled",
+            "floating"
+          ]
+        },
+        "material": {
+          "enum": [
+            "auto",
+            "glass",
+            "matte",
+            "solid"
+          ]
+        },
+        "motion": {
+          "enum": [
+            "system",
+            "full",
+            "reduced"
+          ]
+        }
+      }
+    },
+    "locks": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "theme",
+          "layout",
+          "density",
+          "navigation",
+          "windowing",
+          "material",
+          "motion"
+        ]
+      }
+    },
+    "updatedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 40
+    }
+  }
+}
