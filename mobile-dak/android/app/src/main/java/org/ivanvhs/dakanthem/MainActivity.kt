@@ -12,6 +12,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.InputDevice
+import java.util.concurrent.Executors
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
@@ -53,6 +54,9 @@ private val modules = listOf(
 class MainActivity : ComponentActivity() {
     private var continuum: NativeContinuumState? = null
     private var currentSnapshot by mutableStateOf<NativeContinuumSnapshot?>(null)
+    private val ventuRenderExecutor = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "dak-anthem-ventu-render").apply { isDaemon = true }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,9 +78,15 @@ class MainActivity : ComponentActivity() {
                         val value = state.evaluateReaperI64(expression, SystemClock.elapsedRealtimeNanos())
                         value to state.snapshot()
                     },
-                    onVentuRender = {
-                        val preview = state.renderVentuPreview()
-                        preview to state.snapshot()
+                    onVentuRender = { complete ->
+                        ventuRenderExecutor.execute {
+                            val result = runCatching { state.renderVentuPreviewWithSnapshot() }
+                            runOnUiThread {
+                                if (!isFinishing && !isDestroyed) {
+                                    complete(result)
+                                }
+                            }
+                        }
                     }
                 )
             }
@@ -146,6 +156,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        ventuRenderExecutor.shutdown()
         continuum?.close()
         continuum = null
         super.onDestroy()
@@ -157,7 +168,7 @@ private fun AnthemHome(
     initialSnapshot: NativeContinuumSnapshot,
     onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>,
     onReaperEvaluate: (String) -> Pair<Long, NativeContinuumSnapshot>,
-    onVentuRender: () -> Pair<VentuPreviewInfo, NativeContinuumSnapshot>
+    onVentuRender: ((Result<Pair<VentuPreviewInfo, NativeContinuumSnapshot>>) -> Unit) -> Unit
 ) {
     var snapshot by remember { mutableStateOf(initialSnapshot) }
     var selected by remember { mutableStateOf<Module?>(null) }
@@ -170,6 +181,7 @@ private fun AnthemHome(
     var reaperError by remember { mutableStateOf<String?>(null) }
     var ventuPreview by remember { mutableStateOf<VentuPreviewInfo?>(null) }
     var ventuError by remember { mutableStateOf<String?>(null) }
+    var ventuRendering by remember { mutableStateOf(false) }
     MaterialTheme(colorScheme = darkColorScheme(primary = Signal, background = Graphite, surface = Panel)) {
         Column(
             Modifier.fillMaxSize().background(Graphite)
@@ -341,20 +353,26 @@ private fun AnthemHome(
                         fontWeight = FontWeight.Bold
                     )
                     Button(
+                        enabled = !ventuRendering,
                         onClick = {
-                            try {
-                                val (preview, updated) = onVentuRender()
-                                ventuPreview = preview
-                                snapshot = updated
+                            if (!ventuRendering) {
+                                ventuRendering = true
                                 ventuError = null
-                            } catch (failure: Exception) {
-                                ventuPreview = null
-                                ventuError = failure.message ?: "NATIVE VENTUSAMPLE RENDER FAILED"
+                                onVentuRender { result ->
+                                    ventuRendering = false
+                                    result.onSuccess { (preview, updated) ->
+                                        ventuPreview = preview
+                                        snapshot = updated
+                                    }.onFailure { failure ->
+                                        ventuPreview = null
+                                        ventuError = failure.message ?: "NATIVE VENTUSAMPLE RENDER FAILED"
+                                    }
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("GENERATE NATIVE PCM PREVIEW")
+                        Text(if (ventuRendering) "RENDERING OFFLINE PCM…" else "GENERATE NATIVE PCM PREVIEW")
                     }
                     ventuPreview?.let { preview ->
                         Spacer(Modifier.height(12.dp))
