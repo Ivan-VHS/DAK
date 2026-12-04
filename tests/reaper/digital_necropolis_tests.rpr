@@ -6,6 +6,7 @@ import "../../dak/system/digital_necropolis/service.rpr" as service
 import "../../dak/system/digital_necropolis/workers.rpr" as workers
 import "../../dak/system/digital_necropolis/app.rpr" as app
 import "../../policy/specs/ui/digital_necropolis.rpr" as ui
+import "../../policy/specs/security/capability_broker.rpr" as broker
 
 make archive_id := "dn_capsule001"
 make payload_digest := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
@@ -27,6 +28,9 @@ make grants := [
     ["user-1", "archive:workers", "archive.worker.manage"],
     ["user-1", "archive:dn_capsule002", "archive.restore"]
 ]
+assert(broker["grant_set_valid"](grants), "the imported capability broker validates explicit grants")
+assert(broker["authorize"](grants, "user-1", "archive:dn_capsule001", "archive.stage"), "the imported capability broker authorizes declared archive rights")
+assert(not broker["authorize"](grants, "user-1", "archive:dn_capsule001", "archive.execute"), "the imported capability broker denies undeclared archive rights")
 
 make created := capsules["capsule_create"](
     archive_id, 1, "machine-snapshot", "Ivan-VHS/DAK",
