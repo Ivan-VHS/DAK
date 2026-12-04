@@ -368,9 +368,9 @@ class LifeContinuityService:
                 "required_assay_ids":sorted(req)},
             "assays":normalized,
             "verdict":{"status":verdict,"scope":"research_sample_qualification_only",
-                "reason_codes":result_reasons,"criteria_version":criteria_version},
+                "reason_codes":result_reasons,"criteria_version":normalized_criteria_version},
             "provenance":{"recorded_by":recorded,
-                "input_record_ids":sorted(set(input_record_ids or [])),
+                "input_record_ids":sorted(normalized_input_ids),
                 "content_hash":""},
             "non_authorizations":{"clinical_use":False,"human_subject_authorization":False,
                 "cryogenic_equipment_authorization":False,"phase_discovery_claim":False}
