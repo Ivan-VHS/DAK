@@ -2,6 +2,7 @@
 
 #include "processor.h"
 #include "k3.h"
+#include "reaper/ffi.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -93,4 +94,64 @@ dak_continuum_result dak_continuum_evaluate_k3_integer(
         *out_value = value;
     }
     return published;
+}
+
+
+#define DAK_EVENT_REAPER_I64_SUCCESS UINT32_C(0x2001)
+#define DAK_EVENT_REAPER_I64_FAILURE UINT32_C(0x2002)
+
+dak_continuum_result dak_continuum_evaluate_reaper_i64(
+    dak_global_state_store *store,
+    const char *source,
+    uint64_t source_size,
+    uint64_t source_timestamp_ns,
+    int64_t *out_value,
+    int32_t *out_reaper_status,
+    char *diagnostic,
+    size_t diagnostic_capacity)
+{
+    int64_t value = 0;
+    int32_t status;
+    dak_continuum_event_v1 event;
+    dak_continuum_result event_result;
+
+    if (store == NULL || source == NULL || out_value == NULL ||
+        out_reaper_status == NULL ||
+        (diagnostic == NULL && diagnostic_capacity != 0u)) {
+        return DAK_CONTINUUM_INVALID_ARGUMENT;
+    }
+
+    status = reaper_v1_eval_i64(
+        source,
+        source_size,
+        &value,
+        diagnostic,
+        (uint64_t)diagnostic_capacity);
+    *out_reaper_status = status;
+
+    memset(&event, 0, sizeof(event));
+    event.timestamp_ns = source_timestamp_ns;
+    event.source = (uint32_t)DAK_PROVIDER_REAPER;
+    event.provider_status = status == REAPER_ABI_OK
+        ? (uint32_t)DAK_PROVIDER_AVAILABLE
+        : (uint32_t)DAK_PROVIDER_FAILED;
+    event.code = status == REAPER_ABI_OK
+        ? DAK_EVENT_REAPER_I64_SUCCESS
+        : DAK_EVENT_REAPER_I64_FAILURE;
+    event.flags = (uint32_t)status;
+    event.value_i64 = status == REAPER_ABI_OK ? value : 0;
+
+    event_result = dak_global_state_publish_event(store, &event);
+    if (event_result != DAK_CONTINUUM_OK) {
+        return event_result;
+    }
+
+    if (status == REAPER_ABI_OK) {
+        *out_value = value;
+        return DAK_CONTINUUM_OK;
+    }
+    if (status == REAPER_ABI_ARITHMETIC_ERROR || status == REAPER_ABI_LIMIT) {
+        return DAK_CONTINUUM_OUT_OF_RANGE;
+    }
+    return DAK_CONTINUUM_INVALID_ARGUMENT;
 }
