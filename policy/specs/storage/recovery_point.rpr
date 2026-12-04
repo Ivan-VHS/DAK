@@ -66,7 +66,7 @@ export craft descriptor_valid(descriptor) {
     when kind(descriptor) != "list" or size(descriptor) != 10 {
         yield false
     }
-    when kind(descriptor[0]) != "number" or descriptor[0] <= 0 {
+    when kind(descriptor[0]) != "number" or descriptor[0] <= 0 or descriptor[0] % 1 != 0 {
         yield false
     }
     when kind(descriptor[1]) != "number" or descriptor[1] <= 0
@@ -81,13 +81,16 @@ export craft descriptor_valid(descriptor) {
         or descriptor[3] % 1 != 0 {
         yield false
     }
-    when kind(descriptor[4]) != "number" or descriptor[4] < 0 {
+    when kind(descriptor[4]) != "number" or descriptor[4] < 0
+        or descriptor[4] % 1 != 0 {
         yield false
     }
-    when kind(descriptor[5]) != "number" or descriptor[5] <= 0 {
+    when kind(descriptor[5]) != "number" or descriptor[5] <= 0
+        or descriptor[5] % 1 != 0 {
         yield false
     }
-    when kind(descriptor[6]) != "number" or descriptor[6] <= 0 {
+    when kind(descriptor[6]) != "number" or descriptor[6] <= 0
+        or descriptor[6] % 1 != 0 {
         yield false
     }
     when kind(descriptor[7]) != "text" or descriptor[7] == "" {
@@ -201,10 +204,12 @@ export craft restore_decision(
     when not schema_supported {
         yield "migration-required"
     }
-    when target_generation <= 0 {
+    when kind(target_generation) != "number" or target_generation <= 0
+        or target_generation % 1 != 0 {
         yield "deny-invalid-target-generation"
     }
-    when target_architecture == "" or target_architecture != descriptor[7] {
+    when kind(target_architecture) != "text" or target_architecture == ""
+        or target_architecture != descriptor[7] {
         yield "deny-incompatible-architecture"
     }
     when not capability_granted {
