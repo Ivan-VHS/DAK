@@ -46,7 +46,7 @@ private fun AnthemHome() {
     var note by remember { mutableStateOf("") }
     MaterialTheme(colorScheme = darkColorScheme(primary = Signal, background = Graphite, surface = Panel)) {
         Column(
-            Modifier.fillMaxSize().background(Graphite).padding(horizontal = 20.dp, vertical = 24.dp)
+            Modifier.fillMaxSize().background(Graphite).windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 20.dp, vertical = 24.dp)
         ) {
             Text("IVAN-VHS / DAK ANTHEM", color = Signal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(22.dp))
