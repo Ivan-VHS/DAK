@@ -1277,15 +1277,31 @@ function downloadConcreteThumpFile(fileName, source, mimeType) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function restoreWindowFocus(closingWindow) {
+  const remaining = Array.from(windowLayer.querySelectorAll(".app-window"))
+    .filter((item) => item !== closingWindow && !item.classList.contains("is-closing"))
+    .sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex));
+  const nextWindow = remaining[0];
+  const target = nextWindow
+    ? (nextWindow._lastFocusedElement?.isConnected
+        ? nextWindow._lastFocusedElement
+        : nextWindow.querySelector(".window-close, .window-titlebar"))
+    : closingWindow._launchTarget;
+  if (target?.isConnected && typeof target.focus === "function") {
+    target.focus({ preventScroll: true });
+  }
+}
+
 function closeWindow(appWindow) {
   if (!appWindow || appWindow.classList.contains("is-closing")) return;
+  appWindow.setAttribute("aria-hidden", "true");
+  restoreWindowFocus(appWindow);
   if (prefersReducedMotion()) {
     appWindow.remove();
     updateActiveApp();
     return;
   }
   appWindow.classList.add("is-closing");
-  appWindow.setAttribute("aria-hidden", "true");
   const finishClose = (event) => {
     if (event.target !== appWindow || event.animationName !== "duck-window-out") return;
     appWindow.removeEventListener("animationend", finishClose);
@@ -2000,6 +2016,13 @@ document.addEventListener("input", (event) => {
   if (valueLabel) valueLabel.textContent = range.value + "%";
 });
 
+windowLayer.addEventListener("focusin", (event) => {
+  const appWindow = event.target.closest(".app-window");
+  if (appWindow && !appWindow.classList.contains("is-closing")) {
+    appWindow._lastFocusedElement = event.target;
+  }
+});
+
 windowLayer.addEventListener("pointerdown", (event) => {
   const appWindow = event.target.closest(".app-window");
   if (!appWindow) return;
@@ -2032,10 +2055,12 @@ windowLayer.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !bladeDetails.open) {
-    closeTopWindow();
+  if (event.key !== "Escape") return;
+  if (bladeDetails.open) {
+    closeBladeDetails();
+    return;
   }
-  if (event.key === "Escape") closeTopWindow();
+  closeTopWindow();
 });
 
 
@@ -2121,6 +2146,7 @@ document.addEventListener("click", (event) => {
     if (nextDensity !== "comfortable" && nextDensity !== "compact") return;
     preferences.appearance.density = nextDensity;
     persistPreferences();
+    applyPreferences();
     updateWorkspacePanel();
     showToast(nextDensity === "compact" ? "Компактная плотность включена" : "Комфортная плотность включена");
     return;
@@ -2150,6 +2176,7 @@ document.addEventListener("click", (event) => {
       return;
     }
     persistPreferences();
+    applyPreferences();
     updateWorkspacePanel();
     showToast("Настройки рабочего пространства сохранены");
     return;
@@ -2179,6 +2206,7 @@ document.addEventListener("click", (event) => {
       }
       preferences = normalizePreferences(snapshot.preferences);
       persistPreferences();
+      applyPreferences();
       updateSecurityPanel();
       updateWorkspacePanel();
       setRecoveryStatus("Настройки DAK восстановлены из точки от " + new Date(snapshot.createdAt).toLocaleString("ru-RU"));
