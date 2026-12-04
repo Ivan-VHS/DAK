@@ -58,10 +58,11 @@
     document.getElementById('dialogTitle').textContent = isNewsroom ? 'Вечерний курьер' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DuckOS Newsroom · live RSS/Atom'
-      : (isPomni ? 'Pomni · local notes and tasks' :
-      : (coreServiceApps.has(name)
-        ? 'DuckOS Core Services · пользовательский прототип'
-        : 'Приложение DuckOS'));
+      : (isPomni
+        ? 'Pomni · local notes and tasks'
+        : (coreServiceApps.has(name)
+          ? 'DuckOS Core Services · пользовательский прототип'
+          : 'Приложение DuckOS'));
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     if (typeof appDialog.showModal === 'function' && !appDialog.open) appDialog.showModal();
