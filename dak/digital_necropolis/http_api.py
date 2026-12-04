@@ -1,0 +1,175 @@
+"""Loopback-only authenticated JSON API for the Digital Necropolis archive.
+
+The API accepts bounded file uploads and returns metadata/fixity reports. It
+never serves archive bytes, runs personas, or exposes host filesystem paths.
+"""
+from __future__ import annotations
+
+import base64
+import binascii
+import hmac
+import ipaddress
+import json
+import os
+import tempfile
+from dataclasses import asdict
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
+
+from .service import ArchiveError, AuthorizationError, DigitalNecropolisService
+
+MAX_BODY_BYTES = 8 * 1024 * 1024
+MAX_DECODED_UPLOAD_BYTES = 5 * 1024 * 1024
+
+
+class ApiConfigurationError(ValueError):
+    """Unsafe host, token, or API configuration."""
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    value: dict[str, Any] = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError(f"duplicate JSON field: {key}")
+        value[key] = item
+    return value
+
+
+def create_server(
+    service: DigitalNecropolisService,
+    *,
+    host: str = "127.0.0.1",
+    port: int = 8765,
+    token: str,
+) -> ThreadingHTTPServer:
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError as error:
+        raise ApiConfigurationError("host must be an explicit loopback IP address") from error
+    if not address.is_loopback:
+        raise ApiConfigurationError("Digital Necropolis API may bind only to loopback")
+    if isinstance(port, bool) or not isinstance(port, int) or not 0 <= port <= 65535:
+        raise ApiConfigurationError("port must be an integer in 0..65535")
+    if not isinstance(token, str) or len(token) < 32:
+        raise ApiConfigurationError("API bearer token must contain at least 32 characters")
+
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "DigitalNecropolisAPI/1"
+        sys_version = ""
+
+        def log_message(self, fmt: str, *args: Any) -> None:
+            # Avoid writing request tokens or estate identifiers to stdout.
+            return
+
+        def _send(self, status: int, payload: dict[str, Any]) -> None:
+            body = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _authorized(self) -> bool:
+            supplied = self.headers.get("Authorization", "")
+            expected = "Bearer " + token
+            return hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8"))
+
+        def _body(self) -> dict[str, Any]:
+            raw_length = self.headers.get("Content-Length")
+            if raw_length is None or not raw_length.isdecimal():
+                raise ValueError("Content-Length is required")
+            length = int(raw_length)
+            if length <= 0 or length > MAX_BODY_BYTES:
+                raise ValueError("request body is empty or exceeds the configured limit")
+            raw = self.rfile.read(length)
+            if len(raw) != length:
+                raise ValueError("request body was truncated")
+            value = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
+            if not isinstance(value, dict):
+                raise ValueError("JSON body must be an object")
+            return value
+
+        def do_GET(self) -> None:  # noqa: N802 - stdlib handler contract
+            path = urlsplit(self.path).path
+            if path == "/health":
+                self._send(200, {"status": "ok", "schema": "digital-necropolis.api.v1"})
+                return
+            if not self._authorized():
+                self._send(401, {"error": "unauthorized"})
+                return
+            try:
+                parts = [part for part in path.split("/") if part]
+                if len(parts) == 4 and parts[:2] == ["v1", "estates"] and parts[3] == "assets":
+                    self._send(200, {"estate_id": parts[2], "assets": service.list_assets(parts[2])})
+                    return
+                if len(parts) == 4 and parts[:2] == ["v1", "assets"] and parts[3] == "fixity":
+                    self._send(200, asdict(service.verify_asset(parts[2])))
+                    return
+                self._send(404, {"error": "not_found"})
+            except AuthorizationError as error:
+                self._send(403, {"error": "forbidden", "detail": str(error)})
+            except ArchiveError as error:
+                self._send(404, {"error": "archive_error", "detail": str(error)})
+
+        def do_POST(self) -> None:  # noqa: N802 - stdlib handler contract
+            if not self._authorized():
+                self._send(401, {"error": "unauthorized"})
+                return
+            path = urlsplit(self.path).path
+            try:
+                body = self._body()
+                if path == "/v1/estates":
+                    if set(body) != {"estate_id", "directive"}:
+                        raise ValueError("estate request requires exactly estate_id and directive")
+                    service.create_estate(body["estate_id"], body["directive"])
+                    self._send(201, {"created": True, "estate_id": body["estate_id"]})
+                    return
+
+                parts = [part for part in path.split("/") if part]
+                if len(parts) == 4 and parts[:2] == ["v1", "estates"] and parts[3] == "assets":
+                    allowed = {"label", "media_type", "content_base64", "purpose", "modality",
+                               "includes_third_party_data", "provenance", "asset_id"}
+                    if set(body) - allowed or not {"label", "media_type", "content_base64"}.issubset(body):
+                        raise ValueError("asset request has missing or unknown fields")
+                    encoded = body["content_base64"]
+                    if not isinstance(encoded, str) or len(encoded) > ((MAX_DECODED_UPLOAD_BYTES + 2) // 3) * 4:
+                        raise ValueError("base64 upload exceeds the request limit")
+                    try:
+                        content = base64.b64decode(encoded, validate=True)
+                    except (binascii.Error, ValueError) as error:
+                        raise ValueError("content_base64 is invalid") from error
+                    if not content or len(content) > MAX_DECODED_UPLOAD_BYTES:
+                        raise ValueError("decoded upload is empty or too large")
+                    descriptor, name = tempfile.mkstemp(prefix="api-upload-", dir=service.temporary)
+                    temporary = Path(name)
+                    try:
+                        with os.fdopen(descriptor, "wb") as output:
+                            output.write(content)
+                            output.flush()
+                            os.fsync(output.fileno())
+                        record = service.ingest_file(
+                            parts[2], temporary, label=body["label"], media_type=body["media_type"],
+                            purpose=body.get("purpose", "preservation"),
+                            modality=body.get("modality", "file_archive"),
+                            includes_third_party_data=body.get("includes_third_party_data", False),
+                            provenance=body.get("provenance"), asset_id=body.get("asset_id"),
+                        )
+                    finally:
+                        temporary.unlink(missing_ok=True)
+                    self._send(201, record)
+                    return
+                self._send(404, {"error": "not_found"})
+            except AuthorizationError as error:
+                self._send(403, {"error": "forbidden", "detail": str(error)})
+            except ArchiveError as error:
+                self._send(400, {"error": "archive_error", "detail": str(error)})
+            except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as error:
+                self._send(400, {"error": "invalid_request", "detail": str(error)})
+
+    server = ThreadingHTTPServer((str(address), port), Handler)
+    server.daemon_threads = True
+    return server
