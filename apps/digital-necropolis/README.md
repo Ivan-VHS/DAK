@@ -10,6 +10,7 @@ Digital Necropolis manages versioned capsules for approved system and user artif
 - **Reaper presentation:** `policy/specs/ui/digital_necropolis.rpr`
 - **System service policy:** `policy/specs/services/digital_necropolis.rpr`
 - **NEXUS registration:** `policy/specs/nexus/services.rpr` and `catalogs/nexus-system-services.v1.json`
+- **Capsule descriptor:** `schemas/dak.digital-necropolis-capsule.v1.schema.json`
 - **Replica descriptor:** `schemas/dak.digital-necropolis-replica.v1.schema.json`
 - **App manifest:** `manifest.v1.json`
 - **Application schema:** `schemas/dak.digital-necropolis-app.v1.schema.json`
