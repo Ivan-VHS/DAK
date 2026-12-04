@@ -49,9 +49,10 @@ Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code
 
 The authoritative ecosystem language contract is [VHS Language Fabric](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_FABRIC_V1.md); this repository's exact ownership and compatibility inventory is `.vhs/language-profile.v1.json`.
 
-- Reaper is the canonical language for new general product logic, domain policy, applications, workflow orchestration and canonical tests.
-- Pytyliki is the canonical language for bounded native mechanisms, target-specific operations, native host supervision and low-level execution services.
-- DAK routing is strict: Reaper owns application/service policy and user-space orchestration; Pytyliki owns boot, kernel, memory, processor, drivers, devices and other hardware-facing mechanisms. Reaper policy must not bypass Pytyliki or OS capability enforcement.
+- DAK owns the operating system as a product and repository: all DAK-specific OS architecture, source code, policy contracts, tests, documentation, integrations and release evidence belong here, regardless of implementation language.
+- Reaper is a programming language and toolchain. Its repository owns the language specification, compiler, runtime, standard library, IDE/LSP/DAP and general developer tooling only. DAK may and should store OS-specific `.rpr` source in this repository; that source remains owned by DAK. Do not implement or move DAK OS subsystems into the Reaper repository.
+- Pytyliki provides bounded native mechanisms, target-specific operations, processor/host supervision and low-level execution services. DAK owns their operating-system integration and policy.
+- DAK routing is strict: Reaper supplies the language for portable policy and user-space orchestration; Pytyliki supplies qualified native mechanisms; DAK owns the OS architecture, system behavior, subsystem contracts and enforcement integration. Reaper policy must not bypass Pytyliki or DAK capability enforcement.
 - Existing bootstrap and compatibility sources may remain only under the repository's declared migration boundary. Do not add new third-language product logic or retire existing implementations without parity evidence.
 - Imported or newly registered foreign-language code is inspect-only until a versioned adapter, compatible runtime, source-map/diagnostic bridge, conformance suite, sandbox and explicit capability policy are verified.
 - A language catalogue entry, syntax parser, installed compiler or successful metadata validation does not by itself establish executable support.

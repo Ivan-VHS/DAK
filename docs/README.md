@@ -76,9 +76,12 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 ## Federated source projects
 
 [Repository federation](REPOSITORY_FEDERATION.md) documents the four pinned project checkouts, their commit and licence registry, synchronization tool and service boundaries. The machine-readable source registry is [repositories.v1.json](../federation/repositories.v1.json).
+- [Reaper OS source ownership audit v1](REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md) — initial inventory of historical DAK-specific OS artifacts in Reaper and the staged migration boundary.
+
 ## Desktop and application interfaces
 
-- [DAK Desktop](DAK_DESKTOP.md) — native host shell, Reaper session policies and interactive HTML demo.
+- [DAK Desktop](DAK_DESKTOP.md) — native host shell, DAK-owned Reaper-language session policies and interactive HTML demo.
+- [DAK Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md) — DAK-owned desktop/mobile shell contracts, shared MORA adaptation, bounded input/surface/portal rules and reference-runtime verification.
 - [DAK native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
 - [DAK Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
 - [DAK design system](../MORA_DESIGN_SYSTEM.md) — versioned interface tokens and visual language.

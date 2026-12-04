@@ -141,8 +141,108 @@ if(DAK_ENABLE_SANITIZERS)
 endif()
 
 
+
+# DAK-owned copies of Reaper-origin operating-system ABI and service runtime.
+add_library(dak_reaper_system_abi STATIC
+    native/reaper/src/system.c
+    native/reaper/src/dabi64.c
+    native/reaper/src/dabi64_desktop.c
+    native/reaper/src/dabi64_process.c
+)
+target_include_directories(dak_reaper_system_abi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+set_target_properties(dak_reaper_system_abi PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_reaper_system_abi PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_reaper_system_abi PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+add_library(dak_system_runtime STATIC native/reaper/src/system_runtime.c)
+target_include_directories(dak_system_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+set_target_properties(dak_system_runtime PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_system_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+
+
+# The compiler itself remains owned by Reaper. DAK links its pinned toolchain
+# only to build and qualify the DAK-owned target backends copied above.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
+    set(REAPER_BUILD_TESTS OFF CACHE BOOL "Do not duplicate the Reaper test suite inside DAK" FORCE)
+    add_subdirectory(ecosystem/Reaper reaper-toolchain-build EXCLUDE_FROM_ALL)
+
+    add_library(dak_reaper_dabi64_codegen STATIC
+        native/reaper/src/dabi64_program.c
+        native/reaper/src/codegen_dak_dabi64.c
+    )
+    target_include_directories(dak_reaper_dabi64_codegen PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/include
+    )
+    target_link_libraries(dak_reaper_dabi64_codegen PUBLIC dak_reaper_system_abi PRIVATE reaper_core)
+    set_target_properties(dak_reaper_dabi64_codegen PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_reaper_dabi64_codegen PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_reaper_dabi64_codegen PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+endif()
+
+
+
+# DAK-owned processor control plane migrated from Reaper.
+add_library(dak_processor_control STATIC native/processor_control/processor_control.c)
+target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
+set_target_properties(dak_processor_control PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_processor_control PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
+
+    add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
+    target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
+    add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
+
+
+    if(TARGET dak_reaper_dabi64_codegen)
+        add_executable(dak_reaper_dabi64_program_tests native/reaper/tests/test_dabi64_program.c)
+        target_link_libraries(dak_reaper_dabi64_program_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
+        add_test(NAME dak-reaper-dabi64-program-runtime COMMAND dak_reaper_dabi64_program_tests)
+
+        add_executable(dak_reaper_codegen_tests native/reaper/tests/test_dak_codegen.c)
+        target_link_libraries(dak_reaper_codegen_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
+        add_test(NAME dak-reaper-dabi64-codegen COMMAND dak_reaper_codegen_tests)
+    endif()
+
+
+    # Test the imported DAK-owned Reaper ABI and system-service implementation.
+    add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
+    target_link_libraries(dak_reaper_dabi64_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-runtime COMMAND dak_reaper_dabi64_tests)
+
+    add_executable(dak_reaper_dabi64_desktop_tests native/reaper/tests/test_dabi64_desktop.c)
+    target_link_libraries(dak_reaper_dabi64_desktop_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-desktop-abi COMMAND dak_reaper_dabi64_desktop_tests)
+
+    add_executable(dak_reaper_dabi64_process_tests native/reaper/tests/test_dabi64_process.c)
+    target_link_libraries(dak_reaper_dabi64_process_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-process-abi COMMAND dak_reaper_dabi64_process_tests)
+
+    add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
+    target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
+    add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
     if(MSVC)

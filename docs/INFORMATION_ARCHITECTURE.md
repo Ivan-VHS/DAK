@@ -25,6 +25,8 @@ This map is the canonical navigation graph for Dak. It describes the documentati
 
 ## Complete documentation catalog
 
+- [REAPER OS SOURCE OWNERSHIP AUDIT V1](REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md)
+
 Every Markdown page currently under `docs/` is listed below. Nested directories retain their path so the links resolve without guessing. This catalog is navigation, not proof of implementation.
 
 ### A
@@ -45,6 +47,7 @@ Every Markdown page currently under `docs/` is listed below. Nested directories 
 
 DAK may link to specialist repositories, but a link is not evidence of shared source, ABI compatibility, native launchability or feature parity. Cross-repository integration must name the interface, version and verification evidence.
 
+- [DAK CROSS-PLATFORM SHELL POLICY V1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md)
 - [DAK DESKTOP](DAK_DESKTOP.md)
 - [DEFENSIVE SECURITY DOCTRINE](DEFENSIVE_SECURITY_DOCTRINE.md)
 - [DEPLOYMENT](DEPLOYMENT.md)
