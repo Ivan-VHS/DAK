@@ -200,8 +200,8 @@ class UnifiedFlowTests(unittest.TestCase):
             )
             row = next((item for item in rows if contract in item), "")
             self.assertTrue(row, f"Portal ledger is missing {source}->{target} {contract}")
-            self.assertRegex(row, rf"<td>\\s*{re.escape(repository_names[source])}\\s*</td>")
-            self.assertRegex(row, rf"<td>\\s*{re.escape(repository_names[target])}\\s*</td>")
+            self.assertRegex(row, rf"<td>\s*{re.escape(repository_names[source])}\s*</td>")
+            self.assertRegex(row, rf"<td>\s*{re.escape(repository_names[target])}\s*</td>")
             self.assertIn(maturity_labels[edge["maturity"]], row)
 
     def test_pages_workflow_upload_path_matches_portal_component(self):
