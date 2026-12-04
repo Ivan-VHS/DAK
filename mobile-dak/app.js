@@ -20,7 +20,7 @@ document.querySelectorAll("[data-app]").forEach(b=>b.addEventListener("click",()
 document.querySelector("#all-apps").addEventListener("click",()=>screen("apps"));
 document.querySelector("#back").addEventListener("click",()=>screen("apps"));
 document.querySelector("#app-search").addEventListener("input",e=>renderApps(e.target.value));
-document.querySelector("#profile").addEventListener("click",()=>showToast("Mobile DAK · local preview"));
+document.querySelector("#profile").addEventListener("click",()=>showToast("DAK ANTHEM · local preview"));
 document.querySelector("#theme-toggle").addEventListener("click",e=>{const b=e.currentTarget,light=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(light));document.documentElement.dataset.theme=light?"light":"dark";showToast(light?"Light appearance enabled":"Noir appearance enabled")});
 function updateClock(){const now=new Date();document.querySelector("#clock").textContent=now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
 renderApps();updateClock();setInterval(updateClock,30000);
