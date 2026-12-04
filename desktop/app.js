@@ -46,18 +46,22 @@
 
     const details = description || appDetails[name] || 'Локальное приложение DuckOS.';
     const isNewsroom = name === 'Новости';
+    const isPomni = name === 'Pomni';
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
-    genericBody.hidden = isNewsroom;
+    const pomniFrame = document.getElementById('pomniFrame');
+    genericBody.hidden = isNewsroom || isPomni;
     newsroomFrame.hidden = !isNewsroom;
-    appDialog.classList.toggle('newsroom-open', isNewsroom);
+    pomniFrame.hidden = !isPomni;
+    appDialog.classList.toggle('newsroom-open', isNewsroom || isPomni);
 
     document.getElementById('dialogTitle').textContent = isNewsroom ? 'Вечерний курьер' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DuckOS Newsroom · live RSS/Atom'
+      : (isPomni ? 'Pomni · local notes and tasks' :
       : (coreServiceApps.has(name)
         ? 'DuckOS Core Services · пользовательский прототип'
-        : 'Приложение DuckOS');
+        : 'Приложение DuckOS'));
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     if (typeof appDialog.showModal === 'function' && !appDialog.open) appDialog.showModal();
@@ -164,6 +168,7 @@
   appDialog.addEventListener('close', () => {
     appDialog.classList.remove('newsroom-open');
     document.getElementById('newsroomFrame').hidden = true;
+    document.getElementById('pomniFrame').hidden = true;
     document.querySelector('#appDialog .dialog-body').hidden = false;
   });
   appDialog.addEventListener('click', (event) => {
