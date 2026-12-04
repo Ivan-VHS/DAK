@@ -64,7 +64,11 @@ class ReaperWorkbench:
         if configured:
             return cls._validated_repository(configured)
 
-        package_root = Path(__file__).resolve().parents[2]
+        module_path = Path(__file__).resolve()
+        package_root = next(
+            (ancestor for ancestor in module_path.parents if (ancestor / ".gitmodules").is_file()),
+            module_path.parents[4] if len(module_path.parents) > 4 else module_path.parents[2],
+        )
         candidates = (
             # Prefer the managed Reaper ecosystem checkout. The projects/reaper
             # tree is a compatibility snapshot and may lag the live language.
