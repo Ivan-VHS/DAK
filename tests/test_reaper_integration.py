@@ -21,7 +21,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
         apps = package / "apps"
         apps.mkdir()
         (apps / "__init__.py").write_text("", encoding="utf-8")
-        (apps / "manifest.json").write_text('{"schema":"reaper.application-suite.v1","applications":[]}', encoding="utf-8")
+        (apps / "manifest.json").write_text(json.dumps({"schema": "reaper.application-suite.v1", "version": 1, "applications": [{"id": "application_forge"}]}), encoding="utf-8")
         (package / "apps_cli.py").write_text("def main():\n    pass\n", encoding="utf-8")
         (self.root / "pyproject.toml").write_text("[project]\nname='reaper'\n", encoding="utf-8")
         (package / "__main__.py").write_text("from .cli import main\n", encoding="utf-8")
@@ -74,6 +74,53 @@ class ReaperWorkbenchTests(unittest.TestCase):
         self.assertIn("--json", arguments)
         self.assertEqual(run.call_args.kwargs["shell"], False)
         self.assertEqual(run.call_args.kwargs["cwd"], self.root)
+
+    def test_application_catalog_reads_registered_first_party_apps(self):
+        catalog = self.workbench.application_catalog()
+        self.assertEqual(catalog["schema"], "reaper.application-suite.v1")
+        self.assertEqual([item["id"] for item in catalog["applications"]], ["application_forge"])
+
+    def test_application_forge_uses_bounded_stdin_process_bridge(self):
+        request = {
+            "task": "analyze",
+            "project": {"id": "sample", "name": "Sample", "domain": "visual"},
+            "requirements": [{"id": "svg", "title": "SVG export", "description": "Create safe SVG", "acceptance": ["valid output"]}],
+        }
+        response = {
+            "schema": "reaper.application-result.v1",
+            "app_id": "application_forge",
+            "ok": True,
+            "result": {"schema": "reaper.application-forge.analysis.v1", "release_decision": "not-certified"},
+        }
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout=json.dumps(response), stderr=""
+        )
+        with patch("duckos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            result = self.workbench.run_application_forge(request)
+        self.assertEqual(result, response)
+        command = run.call_args.args[0]
+        self.assertEqual(
+            command,
+            ["python-test", "-m", "reaper", "apps", "run", "application_forge", "--input", "-"],
+        )
+        self.assertEqual(json.loads(run.call_args.kwargs["input"]), request)
+        self.assertEqual(run.call_args.kwargs["cwd"], self.root)
+        self.assertEqual(run.call_args.kwargs["timeout"], 30)
+        self.assertFalse(run.call_args.kwargs["shell"])
+
+    def test_application_bridge_rejects_unregistered_or_unsafe_payloads(self):
+        with self.assertRaisesRegex(ReaperIntegrationError, "not installed"):
+            self.workbench.run_application("shell", {"task": "catalog"})
+        with self.assertRaisesRegex(ReaperIntegrationError, "finite JSON"):
+            self.workbench.run_application_forge({"number": float("nan")})
+        with self.assertRaisesRegex(ReaperIntegrationError, "JSON object"):
+            self.workbench.run_application_forge(["not", "an", "object"])
+
+    def test_application_bridge_rejects_invalid_result_envelopes(self):
+        completed = subprocess.CompletedProcess(args=[], returncode=0, stdout='{"ok": true}', stderr="")
+        with patch("duckos.desktop.reaper.subprocess.run", return_value=completed):
+            with self.assertRaisesRegex(ReaperIntegrationError, "invalid result envelope"):
+                self.workbench.run_application_forge({"task": "catalog"})
 
     def test_typecheck_invokes_the_shared_reaper_checker(self):
         response = {"ok": True, "diagnostics": [], "summary": {"errors": 0}}
