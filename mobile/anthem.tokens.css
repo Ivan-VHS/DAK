@@ -123,3 +123,53 @@
 @media (prefers-contrast: more) {
   :root { --anthem-border: var(--anthem-border-strong); --anthem-grid: transparent; }
 }
+
+
+/* MORA semantic aliases — ANTHEM keeps its own mobile identity and palette. */
+@layer tokens {
+  :root, [data-theme="dark"] {
+    --mora-canvas: var(--anthem-screen);
+    --mora-shell: var(--anthem-chassis);
+    --mora-surface: var(--anthem-panel);
+    --mora-elevated: var(--anthem-panel-raised);
+    --mora-text: var(--anthem-text);
+    --mora-secondary: var(--anthem-secondary);
+    --mora-muted: var(--anthem-muted);
+    --mora-brand: var(--anthem-cyan);
+    --mora-brand-hover: var(--anthem-focus);
+    --mora-border: var(--anthem-border);
+    --mora-selection: var(--anthem-blue);
+    --mora-success: var(--anthem-success);
+    --mora-warning: var(--anthem-amber);
+    --mora-danger: var(--anthem-danger);
+    --mora-info: var(--anthem-blue);
+  }
+  [data-theme="light"] {
+    --mora-canvas: var(--anthem-screen);
+    --mora-shell: var(--anthem-chassis);
+    --mora-surface: var(--anthem-panel);
+    --mora-elevated: var(--anthem-panel-raised);
+    --mora-text: var(--anthem-text);
+    --mora-secondary: var(--anthem-secondary);
+    --mora-muted: var(--anthem-muted);
+    --mora-brand: var(--anthem-cyan);
+    --mora-brand-hover: var(--anthem-focus);
+    --mora-border: var(--anthem-border);
+    --mora-selection: var(--anthem-blue);
+    --mora-success: var(--anthem-success);
+    --mora-warning: var(--anthem-amber);
+    --mora-danger: var(--anthem-danger);
+    --mora-info: var(--anthem-blue);
+  }
+}
+@layer components {
+  .anthem-icon-chassis {
+    border: 1px solid var(--anthem-border-strong);
+    border-top-color: var(--anthem-bevel-top);
+    border-bottom-color: var(--anthem-bevel-bottom);
+    background: linear-gradient(155deg, rgba(255,255,255,.12), rgba(0,0,0,.2)), var(--anthem-panel-raised);
+    box-shadow: inset 0 1px rgba(255,255,255,.22), inset 0 -2px rgba(0,0,0,.42), 0 4px 10px rgba(0,0,0,.2);
+  }
+  .anthem-button:hover { border-color: var(--anthem-focus); }
+  .anthem-button:focus-visible { outline: 2px solid var(--anthem-focus); outline-offset: 3px; }
+}
