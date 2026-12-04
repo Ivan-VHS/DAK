@@ -28,7 +28,7 @@ No Reaper file is removed by the DAK migration PR. Any future deprecation or rem
 
 ## Inventory and copied tranche
 
-The the initial focused inventory contained 73 OS-specific artifacts and the processor-control/RAS extension added nine DAK-relevant artifacts, for 83 tracked source artifacts from Reaper main. They cover:
+The the initial focused inventory contained 73 OS-specific artifacts and the processor-control/RAS extension added nine DAK-relevant artifacts, for 95 tracked source artifacts from Reaper main. They cover:
 - DABI64 ABI and process/desktop contracts, system runtime and service catalogue;
 - self-hosted kernel/processor modules and target policy .rpr files;
 - desktop, mobile and MORA cross-platform shell contracts;
@@ -36,7 +36,9 @@ The the initial focused inventory contained 73 OS-specific artifacts and the pro
 - native C interfaces, implementations, code-generation backends and tests;
 - examples and engineering/ABI/boot/service documentation.
 
-All 83 inventory entries have DAK-owned destinations in contracts/reaper-os-heritage-import.v1.json, which records source repository/ref/tree SHA, upstream blob SHA, DAK destination and implementation status per file. Two direct C dependencies (include/reaper/system.h, src/system.c) and the upstream license text were copied as additional supporting files.
+All 95 inventory entries have DAK-owned destinations in contracts/reaper-os-heritage-import.v1.json, which records source repository/ref/tree SHA, upstream blob SHA, DAK destination and implementation status per file. Two direct C dependencies (include/reaper/system.h, src/system.c) and the upstream license text were copied as additional supporting files.
+
+The extended inventory adds DAK-relevant platform/ABI, boot-order, interrupt-vector, kernel-handle, memory-protection, privilege-transition, syscall and driver-ABI `.rpr` framework modules, native ABI self-hosting fixtures and a target-runtime smoke example. These are tracked as copied and awaiting parser/runtime/integration evidence.
 
 ## Implementation status
 
