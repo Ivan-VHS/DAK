@@ -15,6 +15,7 @@ from typing import Any
 
 MAX_OUTPUT_CHARS = 1_000_000
 COMMAND_TIMEOUT_SECONDS = 30
+JORA_TIMEOUT_SECONDS = 120
 SOURCE_SUFFIXES = {".rpr", ".most"}
 
 
@@ -114,6 +115,19 @@ class ReaperWorkbench:
             capabilities.append("static_typecheck")
         if (root / "reaper" / "native_compiler.py").is_file():
             capabilities.append("native_aot_subset")
+        jora_source = root / "reaper" / "jora.py"
+        jora_quality_source = root / "reaper" / "jora_quality.py"
+        try:
+            jora_cli_source = jora_source.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            jora_cli_source = ""
+        if jora_source.is_file() and 'arguments[0] == "jora"' in cli_source:
+            capabilities.append("jora_app_factory")
+            if (
+                jora_quality_source.is_file()
+                and 'in {"audit", "repair"}' in jora_cli_source
+            ):
+                capabilities.append("jora_completeness_engine")
 
         return {
             "schema": "dakos.reaper-workbench.v1",
@@ -198,6 +212,83 @@ class ReaperWorkbench:
                 "this Reaper checkout predates the integrated static type checker; update the projects/reaper submodule"
             )
         return self._run(["typecheck", str(path), "--json"])
+
+    @staticmethod
+    def _project_path(project: str | Path) -> Path:
+        raw = Path(project).expanduser().absolute()
+        cursor = Path(raw.anchor)
+        for part in raw.parts[1:]:
+            cursor = cursor / part
+            if cursor.is_symlink():
+                raise ReaperIntegrationError("Jora project path must not traverse symbolic links")
+        try:
+            resolved = raw.resolve(strict=True)
+        except OSError as error:
+            raise ReaperIntegrationError(f"cannot open Jora project directory: {error}") from error
+        if not resolved.is_dir():
+            raise ReaperIntegrationError("Jora project path must be an existing directory")
+        return resolved
+
+    @staticmethod
+    def _requirements_path(requirements: str | Path | None) -> Path | None:
+        if requirements is None:
+            return None
+        raw = Path(requirements).expanduser().absolute()
+        cursor = Path(raw.anchor)
+        for part in raw.parts[1:]:
+            cursor = cursor / part
+            if cursor.is_symlink():
+                raise ReaperIntegrationError("Jora requirements path must not traverse symbolic links")
+        try:
+            resolved = raw.resolve(strict=True)
+            metadata = resolved.stat()
+        except OSError as error:
+            raise ReaperIntegrationError(f"cannot open Jora requirements file: {error}") from error
+        if not resolved.is_file() or metadata.st_size > 1_048_576:
+            raise ReaperIntegrationError("Jora requirements must be a regular JSON file no larger than 1 MiB")
+        if resolved.suffix.lower() != ".json":
+            raise ReaperIntegrationError("Jora requirements file must use the .json extension")
+        return resolved
+
+    def jora_audit(
+        self,
+        project: str | Path,
+        requirements: str | Path | None = None,
+    ) -> dict[str, Any]:
+        state = self.inspect()
+        if "jora_completeness_engine" not in state["capabilities"]:
+            raise ReaperIntegrationError(
+                "this Reaper checkout does not contain the Jora completeness engine"
+            )
+        project_path = self._project_path(project)
+        requirements_path = self._requirements_path(requirements)
+        arguments = ["jora", "audit", "--project", str(project_path)]
+        if requirements_path is not None:
+            arguments.extend(["--requirements", str(requirements_path)])
+        return self._run(arguments, timeout=JORA_TIMEOUT_SECONDS)
+
+    def jora_repair(
+        self,
+        project: str | Path,
+        requirements: str | Path | None = None,
+        *,
+        apply: bool = False,
+    ) -> dict[str, Any]:
+        if not isinstance(apply, bool):
+            raise ReaperIntegrationError("Jora repair apply flag must be boolean")
+        state = self.inspect()
+        if "jora_completeness_engine" not in state["capabilities"]:
+            raise ReaperIntegrationError(
+                "this Reaper checkout does not contain the Jora completeness engine"
+            )
+        project_path = self._project_path(project)
+        requirements_path = self._requirements_path(requirements)
+        arguments = ["jora", "repair", "--project", str(project_path)]
+        if requirements_path is not None:
+            arguments.extend(["--requirements", str(requirements_path)])
+        if apply:
+            arguments.append("--apply")
+        return self._run(arguments, timeout=JORA_TIMEOUT_SECONDS)
 
     def open_studio(self) -> subprocess.Popen[str]:
         root = self._require_repository()

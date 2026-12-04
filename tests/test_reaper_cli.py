@@ -29,9 +29,18 @@ class ReaperCliTests(unittest.TestCase):
         (self.root / "pyproject.toml").write_text("[project]\nname='reaper'\n", encoding="utf-8")
         (package / "__main__.py").write_text("from .cli import main\n", encoding="utf-8")
         (package / "cli.py").write_text(
-            'if arguments and arguments[0] == "typecheck":\n    pass\nif arguments and arguments[0] == "apps":\n    pass\n',
+            'if arguments and arguments[0] == "typecheck":\n    pass\n'
+            'if arguments and arguments[0] == "apps":\n    pass\n'
+            'if arguments and arguments[0] == "jora":\n    pass\n',
             encoding="utf-8",
         )
+        (package / "jora.py").write_text(
+            'def main(argv=None):\n'
+            '    if argv and argv[0] in {"audit", "repair"}:\n'
+            '        return 0\n',
+            encoding="utf-8",
+        )
+        (package / "jora_quality.py").write_text("QUALITY_ENGINE = True\n", encoding="utf-8")
         (package / "desktop.py").write_text("def main():\n    pass\n", encoding="utf-8")
         (package / "typecheck.py").write_text("def main():\n    pass\n", encoding="utf-8")
         target = self.root / "targets" / "duckos"
@@ -106,6 +115,40 @@ class ReaperCliTests(unittest.TestCase):
         self.assertEqual(payload["fixtures"], 9)
         self.assertTrue(payload["native_program_executed"])
         self.assertFalse(payload["hardware_accessed"])
+
+    def test_reaper_jora_audit_is_forwarded_as_a_bounded_command(self):
+        project = self.root / "generated"
+        project.mkdir()
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout='{"ok":true,"schema":"reaper.jora.quality-report.v1"}', stderr=""
+        )
+        with patch("duckos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            code, output = self.invoke(
+                "reaper", "--root", str(self.root), "jora", "audit",
+                "--project", str(project),
+            )
+        self.assertEqual(code, 0)
+        self.assertTrue(json.loads(output)["ok"])
+        command = run.call_args.args[0]
+        self.assertIn("jora", command)
+        self.assertIn("audit", command)
+        self.assertFalse(run.call_args.kwargs["shell"])
+        self.assertEqual(run.call_args.kwargs["timeout"], 120)
+
+    def test_reaper_jora_repair_requires_explicit_apply(self):
+        project = self.root / "generated"
+        project.mkdir()
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout='{"ok":true,"mode":"dry_run"}', stderr=""
+        )
+        with patch("duckos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            code, output = self.invoke(
+                "reaper", "--root", str(self.root), "jora", "repair",
+                "--project", str(project),
+            )
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(output)["mode"], "dry_run")
+        self.assertNotIn("--apply", run.call_args.args[0])
 
     def test_reaper_studio_command_starts_the_native_app(self):
         process = type("Process", (), {"pid": 4812})()
