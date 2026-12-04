@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v10-k3-workbench";
+const CACHE = "mora-shell-v11-shell-control";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const ASSETS = [
   "./commons-catalog.js",
   "./jora.js",
   "./core.js",
+  "./shell-control.js",
   "./local-store.js",
   "./apps.json",
   "./categories.v1.json",
