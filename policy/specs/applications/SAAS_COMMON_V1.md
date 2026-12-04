@@ -17,3 +17,14 @@ The separate DAK Ecosystem Cloud migration maps persistent rate limits, idempote
 tenant quotas, server-side feature flags, job queue and webhook outbox into the existing
 Supabase tenant/RLS backend. It keeps service-role operations server-side and does not
 perform outbound webhook delivery.
+
+
+## Compatibility note: standalone Beelzebub AV
+
+\`apps/beelzebub-av\` is a separate Java 17+ user-space scanner with a Go loopback bridge;
+it is not part of the 45-entry Reaper application catalogue and does not embed the Reaper
+runtime. The SaaS Common Reaper module is therefore not loaded into its Java/Go process.
+The scanner is local-first and has no tenant, subscription, billing or webhook domain.
+Adding a second language runtime or a parallel Java reimplementation solely to claim
+integration would expand its attack surface and split the canonical source of truth.
+Any later connection should be an explicit, separately reviewed host/IPC adapter.
