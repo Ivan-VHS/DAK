@@ -35,7 +35,7 @@ export craft service_descriptor_valid(descriptor) {
 }
 
 export craft operation_known(operation) {
-    yield operation == "archive.stage" or operation == "archive.verify" or
+    yield operation == "archive.read" or operation == "archive.index" or operation == "archive.export" or operation == "archive.stage" or operation == "archive.verify" or
         operation == "archive.seal" or operation == "archive.replicate" or
         operation == "archive.restore" or operation == "archive.restore.activate" or
         operation == "archive.index" or operation == "archive.scrub" or
@@ -45,6 +45,9 @@ export craft operation_known(operation) {
 }
 
 export craft operation_capability(operation) {
+    when operation == "archive.read" { yield "archive.read" }
+    when operation == "archive.index" { yield "archive.index" }
+    when operation == "archive.export" { yield "archive.export" }
     when operation == "archive.stage" { yield "archive.stage" }
     when operation == "archive.verify" or operation == "archive.scrub" { yield "archive.verify" }
     when operation == "archive.seal" { yield "archive.seal" }
