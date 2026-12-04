@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/schemas/dak.digital-necropolis-replica.v1.schema.json",
+  "title": "DAK Digital Necropolis Replica Descriptor v1",
+  "description": "A destination-bound immutable replica descriptor. It does not prove that the copy has been written or verified.",
+  "type": "array",
+  "minItems": 10,
+  "maxItems": 10,
+  "prefixItems": [
+    {
+      "const": "dak.digital-necropolis.replica.v1"
+    },
+    {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    {
+      "type": "integer",
+      "minimum": 1
+    },
+    {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    {
+      "enum": [
+        "hot",
+        "warm",
+        "cold",
+        "offline"
+      ]
+    },
+    {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967296
+    },
+    {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    {
+      "enum": [
+        "requested",
+        "verified",
+        "degraded",
+        "quarantined"
+      ]
+    }
+  ],
+  "items": false
+}
