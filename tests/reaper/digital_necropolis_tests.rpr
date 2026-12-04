@@ -194,6 +194,14 @@ make typed_restore_activate := app["prepare_restore_activate"](restored[1], veri
 assert(typed_restore_activate[0] == "DISPATCH_TO_DAK_HOST", "restore activation forwards verified payload and target generation")
 make typed_replica := app["prepare_replicate"](seal_plan[2], "dnr_replica001", "objects/replica001", "cold", grants, "user-1", true, 12, "replicate-0001")
 assert(typed_replica[0] == "DISPATCH_TO_DAK_HOST", "replication carries an explicit destination and source identity")
+make replica_descriptor := capsules["replication_decision"](seal_plan[2], "dnr_replica001", "objects/replica001", "cold", grants, "user-1", true)
+assert(replica_descriptor[0] == "PLAN_ONLY", "replica request includes source identity and destination")
+make replica_result := ["dak.archive-service", "dnr_replica001", payload_digest, true, 4096, true]
+assert(capsules["replication_commit_decision"](seal_plan[2], replica_descriptor[2], ["dak.archive-service", "dnr_replica001", payload_digest, false, 4096, true], grants, "user-1", true)[0] == "DENY", "replica digest mismatch is rejected")
+make replica_commit := capsules["replication_commit_decision"](seal_plan[2], replica_descriptor[2], replica_result, grants, "user-1", true)
+assert(replica_commit[0] == "PLAN_ONLY" and replica_commit[2][10] == "replicated" and replica_commit[3][9] == "verified", "replica is marked healthy only after provider verification")
+make typed_replica_commit := app["prepare_replication_commit"](seal_plan[2], replica_descriptor[2], replica_result, grants, "user-1", true, 14, "replica-commit-0001")
+assert(typed_replica_commit[0] == "DISPATCH_TO_DAK_HOST", "replica commit sends provider verification and typed source generation")
 make typed_quarantine := app["prepare_quarantine"](seal_plan[2], "provider digest mismatch", grants, "user-1", true, 13, "quarantine-0001")
 assert(typed_quarantine[0] == "DISPATCH_TO_DAK_HOST", "quarantine requires a reason and forwards a typed plan")
 make typed_delete := app["prepare_delete"](expired_capsule, 25000, grants, "user-1", true, 8, "delete-0001")
@@ -203,8 +211,8 @@ assert(typed_hold[0] == "DISPATCH_TO_DAK_HOST", "legal hold uses a typed provide
 make typed_expire := app["prepare_expire"](seal_plan[2], 25000, grants, "user-1", true, 10, "expire-0001")
 assert(typed_expire[0] == "DISPATCH_TO_DAK_HOST", "expiry uses retention and explicit confirmation policy")
 assert(not service["typed_request_valid"](["untrusted", 1, "archive.stage", archive_id, "user-1", typed_stage[1][5]]), "unversioned host request is rejected")
-assert(app["route_action"]("ingest", "stage", archive_id, grants, "user-1", true, 15, "request-0003", 1, 4096)[0] == "DENY", "mutating UI actions require typed operation payloads")
-assert(app["route_action"]("dashboard", "open-capsules", archive_id, grants, "user-1", false, 14, "request-0005", 1, 0)[0] == "DISPATCH_TO_DAK_HOST", "read-only catalogue navigation uses the bounded generic route")
+assert(app["route_action"]("ingest", "stage", archive_id, grants, "user-1", true, 16, "request-0003", 1, 4096)[0] == "DENY", "mutating UI actions require typed operation payloads")
+assert(app["route_action"]("dashboard", "open-capsules", archive_id, grants, "user-1", false, 15, "request-0005", 1, 0)[0] == "DISPATCH_TO_DAK_HOST", "read-only catalogue navigation uses the bounded generic route")
 assert(app["route_action"]("ingest", "cancel", archive_id, grants, "user-1", false, 2, "request-0004", 1, 0)[0] == "LOCAL_UI_ACTION", "cancel remains local to the presentation surface")
 
 emit "DAK_DIGITAL_NECROPOLIS_REAPER:PASS"
