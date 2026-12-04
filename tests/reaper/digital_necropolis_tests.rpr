@@ -24,7 +24,8 @@ make grants := [
     ["user-1", "archive:dn_capsule001", "archive.quarantine"],
     ["user-1", "archive:dn_capsule001", "archive.retention.manage"],
     ["user-1", "archive:dn_capsule001", "archive.journal.write"],
-    ["user-1", "archive:workers", "archive.worker.manage"]
+    ["user-1", "archive:workers", "archive.worker.manage"],
+    ["user-1", "archive:dn_capsule002", "archive.restore"]
 ]
 
 make created := capsules["capsule_create"](
@@ -108,6 +109,10 @@ assert(restored[1][1] == "dn_capsule002" and restored[1][2] == 2, "restore uses 
 assert(contains(restored[1][15], archive_id), "restore preserves source lineage")
 assert(capsules["restore_decision"](seal_plan[2], "dn_capsule002", "objects/dn_capsule002", 2, grants, "user-1", false)[0] == "DENY", "restore requires confirmation")
 assert(capsules["restore_decision"](seal_plan[2], "dn_capsule002", "objects/dn_capsule002", 2, grants, "user-1", true)[0] == "PLAN_ONLY", "confirmed restore emits host plan")
+assert(capsules["capsule_set_state"](restored[1], "restored")[0] == "DENY", "restore cannot be activated through generic state setter")
+assert(capsules["restore_activation_decision"](restored[1], verification, grants, "user-1", false)[0] == "DENY", "restore activation requires explicit confirmation")
+make activated_restore := capsules["restore_activation_decision"](restored[1], verification, grants, "user-1", true)
+assert(activated_restore[0] == "PLAN_ONLY" and activated_restore[2][10] == "restored", "restore becomes active only after provider verification")
 
 make request := [1, 1, "request-0001", "user-1", "archive.stage", archive_id, 1, 4096, true]
 assert(service["host_request_valid"](request), "versioned host request validates")
@@ -187,6 +192,8 @@ make typed_seal := app["prepare_transition"](verified[2], "sealed", grants, "use
 assert(typed_seal[0] == "DISPATCH_TO_DAK_HOST", "seal uses a typed lifecycle plan")
 make typed_restore := app["prepare_restore"](seal_plan[2], "dn_capsule002", "objects/dn_capsule002", 2, grants, "user-1", true, 7, "restore-0001")
 assert(typed_restore[0] == "DISPATCH_TO_DAK_HOST", "restore forwards destination and new generation")
+make typed_restore_activate := app["prepare_restore_activate"](restored[1], verification, grants, "user-1", true, 12, "restore-activate-0001")
+assert(typed_restore_activate[0] == "DISPATCH_TO_DAK_HOST", "restore activation forwards verified payload and target generation")
 make typed_delete := app["prepare_delete"](expired_capsule, 25000, grants, "user-1", true, 8, "delete-0001")
 assert(typed_delete[0] == "DISPATCH_TO_DAK_HOST", "delete forwards a typed retention-approved request")
 make typed_hold := app["prepare_retention_hold"](capsule, true, grants, "user-1", true, 10, "hold-0001")
@@ -194,7 +201,7 @@ assert(typed_hold[0] == "DISPATCH_TO_DAK_HOST", "legal hold uses a typed provide
 make typed_expire := app["prepare_expire"](seal_plan[2], 25000, grants, "user-1", true, 11, "expire-0001")
 assert(typed_expire[0] == "DISPATCH_TO_DAK_HOST", "expiry uses retention and explicit confirmation policy")
 assert(not service["typed_request_valid"](["untrusted", 1, "archive.stage", archive_id, "user-1", typed_stage[1][5]]), "unversioned host request is rejected")
-assert(app["route_action"]("ingest", "stage", archive_id, grants, "user-1", true, 9, "request-0003", 1, 4096)[0] == "DISPATCH_TO_DAK_HOST", "app entrypoint routes approved UI action to trusted host boundary")
+assert(app["route_action"]("ingest", "stage", archive_id, grants, "user-1", true, 13, "request-0003", 1, 4096)[0] == "DISPATCH_TO_DAK_HOST", "app entrypoint routes approved UI action to trusted host boundary")
 assert(app["route_action"]("ingest", "cancel", archive_id, grants, "user-1", false, 2, "request-0004", 1, 0)[0] == "LOCAL_UI_ACTION", "cancel remains local to the presentation surface")
 
 emit "DAK_DIGITAL_NECROPOLIS_REAPER:PASS"
