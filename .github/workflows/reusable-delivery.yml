@@ -36,10 +36,13 @@ jobs:
       DAK_VAULT_TRANSIT_KEY: ${{ vars.DAK_VAULT_TRANSIT_KEY || format('ivan-vhs-delivery-{0}', inputs.project) }}
       DAK_S3_ENDPOINT_1: ${{ vars.DAK_S3_ENDPOINT_1 }}
       DAK_S3_BUCKET_1: ${{ vars.DAK_S3_BUCKET_1 }}
+      DAK_S3_PUBLIC_BASE_1: ${{ vars.DAK_S3_PUBLIC_BASE_1 }}
       DAK_S3_ENDPOINT_2: ${{ vars.DAK_S3_ENDPOINT_2 }}
       DAK_S3_BUCKET_2: ${{ vars.DAK_S3_BUCKET_2 }}
+      DAK_S3_PUBLIC_BASE_2: ${{ vars.DAK_S3_PUBLIC_BASE_2 }}
       DAK_S3_ENDPOINT_3: ${{ vars.DAK_S3_ENDPOINT_3 }}
       DAK_S3_BUCKET_3: ${{ vars.DAK_S3_BUCKET_3 }}
+      DAK_S3_PUBLIC_BASE_3: ${{ vars.DAK_S3_PUBLIC_BASE_3 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,11 +93,11 @@ jobs:
         if: inputs.channel == 'stable'
         run: |
           set -euo pipefail
-          for name in VAULT_ADDR DAK_S3_ENDPOINT_1 DAK_S3_BUCKET_1 DAK_S3_ENDPOINT_2 DAK_S3_BUCKET_2 DAK_S3_ENDPOINT_3 DAK_S3_BUCKET_3; do
+          for name in VAULT_ADDR DAK_S3_ENDPOINT_1 DAK_S3_BUCKET_1 DAK_S3_PUBLIC_BASE_1 DAK_S3_ENDPOINT_2 DAK_S3_BUCKET_2 DAK_S3_PUBLIC_BASE_2 DAK_S3_ENDPOINT_3 DAK_S3_BUCKET_3 DAK_S3_PUBLIC_BASE_3; do
             [[ -n "${!name:-}" ]] || { echo "Stable publication blocked: missing $name" >&2; exit 1; }
           done
       - name: Authenticate to Vault with GitHub OIDC
-        if: env.VAULT_ADDR != ''
+        if: env.VAULT_ADDR != '' && env.DAK_S3_PUBLIC_BASE_1 != '' && env.DAK_S3_PUBLIC_BASE_2 != '' && env.DAK_S3_PUBLIC_BASE_3 != ''
         uses: hashicorp/vault-action@v3
         with:
           url: ${{ vars.VAULT_ADDR }}
