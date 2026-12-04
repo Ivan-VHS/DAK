@@ -69,11 +69,17 @@ export craft operation_for_action(action) {
     when action == "export" {
         yield "archive.export"
     }
-    when action == "validate-source" or action == "stage" {
+    when action == "stage" {
         yield "archive.stage"
     }
-    when action == "verify" or action == "scrub" {
+    when action == "validate-source" {
+        yield "archive.stage.validate"
+    }
+    when action == "verify" or action == "verify-journal" {
         yield "archive.verify"
+    }
+    when action == "scrub" {
+        yield "archive.scrub"
     }
     when action == "open-integrity" or action == "open-retention" {
         yield "archive.read"
@@ -149,6 +155,30 @@ export craft prepare_stage(capsule_collection, candidate, grants, principal, con
         yield plan
     }
     yield forward_typed_plan(plan, "archive.stage", candidate[1], grants, principal, confirmed, sequence, request_id)
+}
+
+export craft prepare_validate_source(candidate, grants, principal, sequence, request_id) {
+    make plan := service["stage_validation_request"](candidate, grants, principal)
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.stage.validate", candidate[1], grants, principal, false, sequence, request_id)
+}
+
+export craft prepare_scrub(capsule, grants, principal, sequence, request_id) {
+    make plan := service["scrub_request"](capsule, grants, principal)
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.scrub", capsule[1], grants, principal, false, sequence, request_id)
+}
+
+export craft prepare_journal_audit(entries, audit_archive_id, grants, principal, sequence, request_id) {
+    make plan := service["journal_audit_request"](entries)
+    when kind(plan) != "list" or plan[0] != "PLAN_ONLY" {
+        yield plan
+    }
+    yield forward_typed_plan(plan, "archive.verify", audit_archive_id, grants, principal, false, sequence, request_id)
 }
 
 export craft prepare_verify(capsule, provider_result, grants, principal, sequence, request_id) {
@@ -293,7 +323,7 @@ export craft route_action(
         yield ui_decision
     }
     when action == "stage" or action == "validate-source" or
-        action == "verify" or action == "seal" or action == "replicate" or
+        action == "verify" or action == "verify-journal" or action == "scrub" or action == "seal" or action == "replicate" or
         action == "restore" or action == "quarantine" or action == "delete" or
         action == "create-worker" or action == "revoke-worker" or
         action == "review-expiry" or action == "place-legal-hold" or
