@@ -1,0 +1,113 @@
+# DAK ANTHEM Native Continuum v1
+
+**Status:** native vertical slice implemented on \`feat/dak-anthem-integration\`  
+**Product:** DAK ANTHEM (Android companion)  
+**Desktop surface:** Mora native desktop  
+**Shared implementation:** \`mobile-dak/native/\`
+
+## 1. What is implemented
+
+The mobile and desktop clients consume the same versioned C ABI:
+
+- fixed-width \`dak_global_state_v1\` records; the ABI contains no process pointers;
+- separate provider snapshots for processor, audio metadata, K3 math, inspection evidence, policy and device context;
+- explicit provider status and per-field validity masks (\`unknown\` is not encoded as zero);
+- an immutable double-buffered snapshot store with pinned read-only views;
+- a bounded 16-entry event journal with monotonic sequence numbers and dropped-history reporting;
+- K3-driven layout depth and form-factor policy;
+- a derived visual-work budget based on available CPU samples, thermal state and battery state;
+- a runtime ABI layout descriptor so clients do not guess C struct offsets.
+
+The same C11 library is linked into:
+- the native Android JNI library for DAK ANTHEM;
+- the Qt 6/C++20 native desktop shell for Mora.
+
+This is a shared implementation and contract, not two copied layout algorithms.
+
+## 2. Current live providers
+
+### Pytyliki processor snapshot
+
+The C adapter calls the public \`pl_processor_scan\` API from the pinned DAK source copy of Pytyliki. It publishes fields actually reported by that provider:
+
+- logical processor count;
+- physical and available system memory, where the OS provider reports them.
+
+The adapter does **not** run benchmarks in the UI path. It does not currently receive a sampled CPU utilization percentage or a temperature sensor value, so those validity bits stay clear.
+
+### Kaskad K3 integer evaluation
+
+The bounded C11 K3 parser/formatter is sourced from the Pytyliki port of Kaskad's canonical integer semantics. It retains the stated source revision and Apache-2.0 license notice in \`native/third_party/pytyliki-k3/\`.
+
+Supported domain:
+
+- radix 1000 and strict canonical K3 integer notation;
+- signed \`int64\` exact evaluation;
+- strict rejection of noncanonical words;
+- overflow detection;
+- canonical formatting and a derived depth.
+
+This is not arbitrary precision and is not a proof assistant or a replacement for the full Kaskad mathematical corpus. The canonical word must round-trip exactly before the value is published.
+
+## 3. Snapshot ownership and zero-copy boundary
+
+\`dak_global_state_acquire\` pins one immutable native snapshot. JNI exposes that exact snapshot through \`NewDirectByteBuffer\`. Kotlin reads it as a read-only, native-endian view and releases the pin in a \`finally\` block.
+
+This avoids JSON serialization and a second byte-buffer allocation for each read of the shared state record. The UI maps selected scalar fields into an immutable Kotlin data class for Compose.
+
+**Important boundary:** this is process-local shared state inside each client process. The current DAK Stage-1 kernel does not yet provide the user-process address spaces, kernel-backed shared-memory objects, authenticated DABI64 IPC endpoint or capability transport required for kernel-mediated cross-process zero-copy. Mora and DAK ANTHEM each instantiate their own store. No kernel IPC completion is claimed.
+
+Audio samples remain owned by VentuSample. \`dak_audio_snapshot_v1\` carries format, level and opaque generation-bound buffer metadata; it does not copy PCM data into GlobalState or pretend that a live audio stream is already attached.
+
+## 4. Adaptive layout and rendering policy
+
+The device adapter supplies display size, density, keyboard/pointer presence, external-display status, battery, thermal status and reduced-motion preference when available.
+
+The native policy derives a form factor and a bounded K3 expansion depth. Current defaults are:
+
+| Form factor | Grid columns | Expanded K3 depth | Minimum target |
+|---|---:|---:|---:|
+| Phone | 2 | 1 | 48 dp |
+| Tablet | 3 | 2 | 44 dp |
+| Desktop | 4 | 4 | 36 dp |
+
+The renderer budget is a policy hint, not a hardware clock or system power-control API. It cannot change CPU frequency, disable cores, or rewrite application quality itself. CPU utilization is only applied when a provider actually publishes it. Thermal and low-battery restrictions lower the visual complexity/frame-rate budget conservatively.
+
+## 5. Build and test
+
+Native host build:
+
+\`\`\`sh
+cmake -S mobile-dak/native -B build/dak-continuum \\
+  -DCMAKE_BUILD_TYPE=Debug \\
+  -DDAK_CONTINUUM_BUILD_TESTS=ON
+cmake --build build/dak-continuum --parallel
+ctest --test-dir build/dak-continuum --output-on-failure
+\`\`\`
+
+Android build:
+
+\`\`\`sh
+cd mobile-dak/android
+./gradlew :app:assembleDebug
+\`\`\`
+
+The \`DAK ANTHEM Mobile\` workflow runs native CTest, an ASan/UBSan build, Android debug assembly and the existing web-contract validation. A configured or queued workflow is not a passing run; the exact Actions result is authoritative.
+
+Mora desktop build still requires the Qt 6.4+ SDK and host-platform dependencies documented by \`desktop-native/CMakeLists.txt\`.
+
+## 6. Explicitly not complete
+
+The following are not claimed as connected production services by this vertical slice:
+
+- kernel-owned cross-process shared memory, DABI64 IPC and capability enforcement;
+- general Reaper UI-Gen, full native \`.rpr\` compiler parity or arbitrary source execution;
+- live CPU load and sensor temperature sampling;
+- VentuSample PCM/audio-stream bridge, real-time callback, Metal/Vulkan renderer or GPU DSP;
+- OPlague Android content-URI inspection/provider;
+- native package store, signed package installation, update/rollback service;
+- mobile network stack, TCP/IP, Bluetooth/Wi-Fi Direct handoff, NAT;
+- physical driver loading, physical DMA or physical memory-bus controller;
+- RISC-V Android target or complete AArch64/RISC-V DAK kernel boot support.
+
+Adapter contracts are not implementation evidence. New providers must use the public APIs of their owning repositories, preserve provenance and validity status, and add boundary tests before their status changes from unknown/not-connected.
