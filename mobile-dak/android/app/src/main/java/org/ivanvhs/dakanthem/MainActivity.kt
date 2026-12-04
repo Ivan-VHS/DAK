@@ -12,7 +12,6 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.InputDevice
-import android.hardware.input.InputManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
