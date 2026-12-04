@@ -121,6 +121,13 @@ add_executable(duckos-desktop WIN32
     src/native_hardware_panels.hpp
 )
 target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core Qt6::Widgets Qt6::Concurrent)
+
+# Mora is a native user-space launcher, separate from the DuckOS kernel and compositor.
+add_executable(mora-native ../mora/native/main.cpp)
+target_link_libraries(mora-native PRIVATE Qt6::Widgets)
+target_compile_definitions(mora-native PRIVATE
+    DAK_MORA_CATALOG_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../mora/apps.json"
+)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -175,6 +182,9 @@ if(BUILD_TESTING)
     target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
     add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
 
+    add_test(NAME mora-native-catalog-smoke COMMAND mora-native --self-test)
+    set_tests_properties(mora-native-catalog-smoke PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 10)
+
     add_test(NAME native-desktop-smoke
         COMMAND duckos-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
     set_tests_properties(native-desktop-smoke PROPERTIES
@@ -201,4 +211,4 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     endif()
 endif()
 
-install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
+install(TARGETS duckos-desktop mora-native RUNTIME DESTINATION release/bin)
