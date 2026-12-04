@@ -122,7 +122,7 @@ export craft capsule_create(
     yield ["OK", candidate]
 }
 
-export craft capsule_set_state(capsule, next_state) {
+craft capsule_set_state(capsule, next_state) {
     when not capsule_valid(capsule) or not lifecycle_state_valid(next_state) {
         yield ["DENY", "invalid-capsule-or-state"]
     }
@@ -132,8 +132,8 @@ export craft capsule_set_state(capsule, next_state) {
     when next_state == "expired" {
         yield ["DENY", "expiry-requires-retention-review"]
     }
-    when next_state == "restore_pending" or next_state == "restored" {
-        yield ["DENY", "restore-requires-new-generation-and-provider-verification"]
+    when next_state != "verified" and next_state != "sealed" {
+        yield ["DENY", "specialized-lifecycle-operation-required"]
     }
     yield [
         capsule[0], capsule[1], capsule[2], capsule[3], capsule[4],
@@ -214,11 +214,7 @@ export craft lifecycle_transition_valid(current, next) {
 }
 
 export craft operation_for_state(next_state) {
-    when next_state == "verified" { yield "archive.verify" }
     when next_state == "sealed" { yield "archive.seal" }
-    when next_state == "replicated" { yield "archive.replicate" }
-    when next_state == "degraded" { yield "archive.recover" }
-    when next_state == "quarantined" { yield "archive.quarantine" }
     yield ""
 }
 
@@ -297,18 +293,18 @@ export craft quarantine_decision(capsule, reason, grants, principal, confirmed) 
     when not capabilities["authorize"](grants, principal, "archive:" ++ capsule[1], "archive.quarantine") {
         yield ["DENY", "capability-required", "archive.quarantine"]
     }
-    yield ["PLAN_ONLY", "archive.quarantine", capsule_set_state(capsule, "quarantined"), reason]
+    make quarantined_capsule := [
+        capsule[0], capsule[1], capsule[2], capsule[3], capsule[4],
+        capsule[5], capsule[6], capsule[7], capsule[8], capsule[9],
+        "quarantined", capsule[11], capsule[12], capsule[13],
+        capsule[14], capsule[15]
+    ]
+    yield ["PLAN_ONLY", "archive.quarantine", quarantined_capsule, reason]
 }
 
 export craft transition_decision(capsule, next_state, grants, principal, confirmed) {
-    when next_state == "expired" {
-        yield ["DENY", "expiry-requires-retention-review"]
-    }
-    when next_state == "restore_pending" {
-        yield ["DENY", "restore-requires-new-generation"]
-    }
-    when next_state == "restored" {
-        yield ["DENY", "restore-requires-provider-verification"]
+    when next_state != "sealed" {
+        yield ["DENY", "specialized-lifecycle-operation-required"]
     }
     when not capsule_valid(capsule) or not lifecycle_transition_valid(capsule[10], next_state) {
         yield ["DENY", "invalid-transition"]
