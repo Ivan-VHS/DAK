@@ -2,7 +2,7 @@
   "schema": "dakos.repository-federation.v1",
   "version": 1,
   "owner": "Ivan-VHS",
-  "integration_host": "DAKOS",
+  "integration_host": "Dak",
   "checkout_strategy": "git-submodules",
   "projects_root": "projects",
   "repositories": [
