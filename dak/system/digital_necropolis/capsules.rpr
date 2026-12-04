@@ -164,7 +164,7 @@ export craft capsule_collection_valid(capsules) {
         when not capsule_valid(capsule) {
             yield false
         }
-        when capsule_pair_exists(seen, capsule[1], capsule[2]) {
+        when capsule_id_exists(seen, capsule[1]) {
             yield false
         }
         change seen := push(seen, capsule)
