@@ -131,6 +131,6 @@ Those require a native MORA host adapter plus DAK session, compositor, input, di
 
 ## 10. Verification
 
-The pure resolver tests are in `ecosystem/mora/tests/shell-control.test.mjs`. They cover schema normalization, breakpoint boundaries, light/dark system preference, touch-first behavior, manual/hybrid lock semantics, accessibility precedence, persistence failure and presentation attribute application.
+The pure resolver tests are in `tests/mora-shell-control.test.mjs`. They cover schema normalization, breakpoint boundaries, light/dark system preference, touch-first behavior, manual/hybrid lock semantics, accessibility precedence, persistence failure and presentation attribute application.
 
 The browser shell pre-cache manifest includes `shell-control.js`; its cache namespace is bumped so offline installs receive the new resolver.
