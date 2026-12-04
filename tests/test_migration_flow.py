@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -160,6 +161,53 @@ class UnifiedFlowTests(unittest.TestCase):
         self.assertIn("@media (max-width: 680px)", stylesheet)
         self.assertIn(":focus-visible", stylesheet)
         self.assertIn("prefers-reduced-motion", stylesheet)
+
+
+
+    def test_portal_ledger_maturity_is_derived_from_canonical_graph(self):
+        repository_root = GRAPH_PATH.parents[1]
+        page = (repository_root / "portal" / "index.html").read_text(encoding="utf-8")
+        rows = re.findall(r"<tr>(.*?)</tr>", page, flags=re.DOTALL)
+        repository_names = {
+            "kaskad": "Kaskad",
+            "reaper": "Reaper",
+            "pytyliki": "Pytyliki",
+            "dak": "DAK",
+            "oplague": "OPlague",
+            "ventusample": "VentuSample",
+        }
+        maturity_labels = {
+            "documentation-reference-only": "Documentation reference",
+            "implemented-interoperability": "Implemented interoperability",
+            "specified-only": "Specified only",
+            "planned": "Planned",
+            "partial": "Partial",
+        }
+        visible_edges = (
+            ("kaskad", "reaper", "kaskad.reaper.math-evidence.v1"),
+            ("pytyliki", "reaper", "pytyliki.c-abi.v1"),
+            ("pytyliki", "oplague", "pytyliki.c-abi.v1"),
+            ("oplague", "reaper", "oplage.device-snapshot.v1"),
+            ("reaper", "dak", "reaper.dak-system-contract.v1"),
+            ("ventusample", "reaper", "ventusample.pack.v1"),
+            ("pytyliki", "dak", "pytyliki.dak-diagnostic-profile.v1"),
+            ("oplague", "dak", "oplage.dak-device-evidence.v1"),
+        )
+        for source, target, contract in visible_edges:
+            edge = next(
+                item for item in self.graph["edges"]
+                if item["from"] == source and item["to"] == target and item["contract"] == contract
+            )
+            row = next((item for item in rows if contract in item), "")
+            self.assertTrue(row, f"Portal ledger is missing {source}->{target} {contract}")
+            self.assertRegex(row, rf"<td>\\s*{re.escape(repository_names[source])}\\s*</td>")
+            self.assertRegex(row, rf"<td>\\s*{re.escape(repository_names[target])}\\s*</td>")
+            self.assertIn(maturity_labels[edge["maturity"]], row)
+
+    def test_pages_workflow_upload_path_matches_portal_component(self):
+        repository_root = GRAPH_PATH.parents[1]
+        workflow = (repository_root / ".github" / "workflows" / "portal-pages.yml").read_text(encoding="utf-8")
+        self.assertIn("path: portal", workflow)
 
 
 
