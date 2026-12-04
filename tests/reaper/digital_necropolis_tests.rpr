@@ -163,7 +163,7 @@ assert(service["typed_sequence_valid"](0, 1), "first typed request sequence is a
 assert(not service["typed_sequence_valid"](0, 2), "sequence gaps are rejected before durable admission")
 make typed_verify := app["prepare_verify"](capsule, verification, grants, "user-1", 5, "verify-0001")
 assert(typed_verify[0] == "DISPATCH_TO_DAK_HOST", "verification sends provider digest and result contract")
-make typed_seal := app["prepare_transition"](verified[2], "sealed", grants, "user-1", false, 6, "seal-no-consent")[0] == "DENY", "typed seal requires explicit user confirmation")
+assert(app["prepare_transition"](verified[2], "sealed", grants, "user-1", false, 6, "seal-no-consent")[0] == "DENY", "typed seal requires explicit user confirmation")
 make typed_seal := app["prepare_transition"](verified[2], "sealed", grants, "user-1", true, 6, "seal-0001")
 assert(typed_seal[0] == "DISPATCH_TO_DAK_HOST", "seal uses a typed lifecycle plan")
 make typed_restore := app["prepare_restore"](seal_plan[2], "dn_capsule002", "objects/dn_capsule002", 2, grants, "user-1", true, 7, "restore-0001")
