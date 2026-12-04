@@ -141,6 +141,32 @@ if(DAK_ENABLE_SANITIZERS)
 endif()
 
 
+
+# DAK-owned copies of Reaper-origin operating-system ABI and service runtime.
+add_library(dak_reaper_system_abi STATIC
+    native/reaper/src/system.c
+    native/reaper/src/dabi64.c
+    native/reaper/src/dabi64_desktop.c
+    native/reaper/src/dabi64_process.c
+)
+target_include_directories(dak_reaper_system_abi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+set_target_properties(dak_reaper_system_abi PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_reaper_system_abi PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_reaper_system_abi PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+add_library(dak_system_runtime STATIC native/reaper/src/system_runtime.c)
+target_include_directories(dak_system_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+set_target_properties(dak_system_runtime PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_system_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
