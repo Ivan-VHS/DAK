@@ -1,7 +1,7 @@
 # DAK CHRONO-SYNAPSE platform integration v1
 
 **Contract:** dak.chrono-synapse.motion-snapshot.v1  
-**Status:** Android foreground motion-capture slice implemented; desktop and cross-device integration remain pending.
+**Status:** initial Android foreground motion-capture and DAK Qt desktop event-timing slices implemented in source; compiler/device verification and graph/peer integration remain pending.
 
 ## Android implementation
 
@@ -23,7 +23,11 @@ The Android collector does not request location, microphone, contacts, accessibi
 
 ## Desktop boundary
 
-No desktop global keyboard/cursor hooks are introduced. The desktop target requires an app-scoped event adapter, visible consent control and a metadata-only contract. It must never capture typed content or raw pointer paths.
+The native Qt desktop shell includes ChronoSynapseDesktopSession and an explicit checkbox consent control. It installs a Qt event filter on the DAK application object only, while the checkbox is enabled. It records bounded monotonic intervals for QEvent::KeyPress, QEvent::Wheel and QEvent::MouseButtonPress into fixed 128-slot primitive arrays.
+
+The adapter reads only event type and a monotonic elapsed timestamp. It does not inspect key values, text, modifiers, wheel delta, pointer coordinates or event payloads. The filter does not observe other processes or system-wide input. Stop removes the event filter and zeroes every in-memory ring and counter.
+
+A native C++ test sends key and wheel events with synthetic payloads to verify interval counters and stop/clear behavior. Desktop device verification and compiler CI remain pending.
 
 ## Paired device boundary
 
