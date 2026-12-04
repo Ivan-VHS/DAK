@@ -385,7 +385,6 @@ private fun AnthemHome(
                     )
                     Spacer(Modifier.height(10.dp))
                     Button(
-                        enabled = !chronoSnapshot.active,
                         onClick = {
                             val started = onChronoStart()
                             chronoSnapshot = onChronoSnapshot()
