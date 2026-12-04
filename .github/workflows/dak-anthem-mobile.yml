@@ -1,0 +1,70 @@
+name: DAK ANTHEM Mobile
+on:
+  push:
+    branches: [feat/dak-anthem-integration]
+    paths: ["mobile-dak/**", "desktop-native/**", "projects/pytyliki/**", "projects/reaper/**", "projects/ventusample/**", ".github/workflows/dak-anthem-mobile.yml"]
+  pull_request:
+    paths: ["mobile-dak/**", "desktop-native/**", "projects/pytyliki/**", "projects/reaper/**", "projects/ventusample/**", ".github/workflows/dak-anthem-mobile.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: node --test mobile-dak/bridge/anthem-host.test.mjs
+      - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+      - run: grep -q "DAK ANTHEM" mobile-dak/blackline.html
+
+  native-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure C11 continuum core
+        run: cmake -S mobile-dak/native -B build/dak-continuum -DCMAKE_BUILD_TYPE=Debug -DDAK_CONTINUUM_BUILD_TESTS=ON
+      - name: Build native state ABI
+        run: cmake --build build/dak-continuum --parallel 2
+      - name: Run native state contract tests
+        run: ctest --test-dir build/dak-continuum --output-on-failure
+      - name: Compile with undefined-behavior and address sanitizers
+        run: |
+          cmake -S mobile-dak/native -B build/dak-continuum-sanitize -DCMAKE_BUILD_TYPE=Debug -DDAK_CONTINUUM_BUILD_TESTS=ON -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+          cmake --build build/dak-continuum-sanitize --parallel 2
+          ctest --test-dir build/dak-continuum-sanitize --output-on-failure
+  android-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: "8.9"}
+      - run: gradle -p mobile-dak/android :app:testDebugUnitTest
+      - run: gradle -p mobile-dak/android :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dak-anthem-android-debug-apk
+          path: mobile-dak/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  desktop-mora:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt 6 desktop SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build qt6-base-dev
+      - name: Configure native Mora
+        run: cmake -S desktop-native -B build/mora -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+      - name: Build native Mora
+        run: cmake --build build/mora --parallel 2
+      - name: Run Mora native tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build/mora --output-on-failure

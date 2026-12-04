@@ -1,0 +1,60 @@
+name: DAK ANTHEM Signed Release
+on:
+  workflow_dispatch:
+  push:
+    tags: ["dak-anthem-v*"]
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  signed-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: "8.9"}
+      - name: Require protected signing material
+        env:
+          KS_B64: ${{ secrets.DAK_ANTHEM_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.DAK_ANTHEM_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DAK_ANTHEM_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.DAK_ANTHEM_KEY_PASSWORD }}
+        run: |
+          test -n "$KS_B64" && test -n "$KS_PASS" && test -n "$KEY_ALIAS" && test -n "$KEY_PASS" || { echo "Missing protected release signing secrets"; exit 1; }
+          printf '%s' "$KS_B64" | base64 --decode > "$RUNNER_TEMP/dak-anthem-release.jks"
+          echo "DAK_ANTHEM_KEYSTORE_PATH=$RUNNER_TEMP/dak-anthem-release.jks" >> "$GITHUB_ENV"
+          echo "DAK_ANTHEM_STORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+          echo "DAK_ANTHEM_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "DAK_ANTHEM_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+      - run: gradle -p mobile-dak/android :app:testDebugUnitTest :app:bundleRelease :app:assembleRelease
+      - name: Inventory release dependencies
+        run: gradle -p mobile-dak/android :app:dependencies --configuration releaseRuntimeClasspath > release-dependency-tree.txt
+      - name: Generate checksums
+        run: |
+          cd mobile-dak/android/app/build/outputs
+          find apk/release bundle/release -type f -print0 | xargs -0 sha256sum > "$GITHUB_WORKSPACE/SHA256SUMS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dak-anthem-signed-release-${{ github.ref_name }}
+          path: |
+            mobile-dak/android/app/build/outputs/apk/release/*.apk
+            mobile-dak/android/app/build/outputs/bundle/release/*.aab
+            SHA256SUMS
+            release-dependency-tree.txt
+          if-no-files-found: error
+      - name: Attest release outputs
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            mobile-dak/android/app/build/outputs/apk/release/*.apk
+            mobile-dak/android/app/build/outputs/bundle/release/*.aab
+      - name: Publish tagged release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" mobile-dak/android/app/build/outputs/apk/release/*.apk mobile-dak/android/app/build/outputs/bundle/release/*.aab SHA256SUMS release-dependency-tree.txt --generate-notes

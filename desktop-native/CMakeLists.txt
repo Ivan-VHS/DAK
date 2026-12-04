@@ -9,7 +9,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Widgets Concurrent)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Concurrent)
+
+set(DAK_CONTINUUM_BUILD_TESTS OFF CACHE BOOL "Desktop consumes the shared continuum core" FORCE)
+add_subdirectory(
+    "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native"
+    "${CMAKE_CURRENT_BINARY_DIR}/dak-continuum"
+)
 
 add_library(reaper-dabi64-host-abi STATIC
     ../projects/reaper/src/system.c
@@ -35,7 +41,8 @@ add_library(duckos-desktop-core STATIC
     src/native_hardware.cpp
     src/native_hardware.hpp
 )
-target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core reaper-dabi64-host-abi)
+target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
+target_include_directories(duckos-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
 if(WIN32)
     target_link_libraries(duckos-desktop-core PUBLIC
         setupapi cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys

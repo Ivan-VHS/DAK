@@ -1,0 +1,431 @@
+package org.ivanvhs.dakanthem
+
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.Configuration
+import android.hardware.display.DisplayManager
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Bundle
+import android.os.PowerManager
+import android.os.SystemClock
+import android.provider.Settings
+import android.view.InputDevice
+import java.util.concurrent.Executors
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val Graphite = Color(0xFF101114)
+private val Panel = Color(0xFF1B1B20)
+private val Signal = Color(0xFFD75B50)
+private val Amber = Color(0xFFD3A45E)
+private val Muted = Color(0xFF9A9DA5)
+
+private data class Module(val title: String, val status: String, val detail: String)
+private val modules = listOf(
+    Module("COMMAND", "HOST DISCONNECTED", "Command routing is unavailable until the trusted DAK host is installed and grants a scoped capability. No shell is exposed by this preview."),
+    Module("ARCHIVE", "LOCAL SHELL", "Archive navigation is prepared. File access will use Android's user-selected document picker and scoped URI permissions."),
+    Module("SIGNAL", "NO SERVICE", "Radio, network and messaging telemetry are not exposed by this preview. No sensor or radio state is fabricated."),
+    Module("EVIDENCE", "READ-ONLY CONTRACT", "Evidence inspection will accept user-selected sources and preserve origin, timestamp, hash and uncertainty. Driver installation is not supported."),
+    Module("TERMINAL", "EXECUTION DISABLED", "There is no arbitrary command execution, root shell or privileged terminal in the mobile companion."),
+    Module("FIELD NOTES", "SESSION-LOCAL", "Notes remain in this screen's memory and are cleared when the process is recreated. Export and encrypted persistence require a later consent flow."),
+    Module("ARSENAL", "CATALOG ONLY", "This module will list verified, signed and compatible packages. No installation or update action is enabled in this scaffold."),
+    Module("SETTINGS", "CAPABILITY CONTROL", "Native host: not connected. No network, location, microphone or device-admin permissions are requested by this shell."),
+    Module("K3 WORKBENCH", "BOUNDED NATIVE ENGINE", "Evaluate canonical K3 integer notation using the deterministic signed-int64 native core. The broader arbitrary-precision mathematical corpus remains in Kaskad."),
+    Module("REAPER EVALUATOR", "VERIFIED I64 SUBSET", "Evaluate pure signed-i64 arithmetic expressions through Reaper's C17 lexer, parser, typed IR verifier and checked executor. This is not general .rpr program execution."),
+    Module("VENTU PREVIEW", "NATIVE OFFLINE DSP", "Generate a bounded deterministic stereo PCM preview with VentuSample's native C++20 engine. PCM remains in native storage; this workbench draws a downsampled waveform and does not claim a real-time DAW or live audio host.")
+)
+
+class MainActivity : ComponentActivity() {
+    private var continuum: NativeContinuumState? = null
+    private var currentSnapshot by mutableStateOf<NativeContinuumSnapshot?>(null)
+    private val ventuRenderExecutor = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "dak-anthem-ventu-render").apply { isDaemon = true }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        continuum = NativeContinuumState(sessionEpoch = System.currentTimeMillis().coerceAtLeast(1L))
+        publishNativeDeviceContext()
+        requireNotNull(continuum).refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
+        val state = requireNotNull(continuum)
+        currentSnapshot = state.snapshot()
+        setContent {
+            val snapshot = currentSnapshot
+            if (snapshot != null) {
+                AnthemHome(
+                    initialSnapshot = snapshot,
+                    onK3Evaluate = { word ->
+                        val evaluation = state.evaluateK3Integer(word, SystemClock.elapsedRealtimeNanos())
+                        evaluation to state.snapshot()
+                    },
+                    onReaperEvaluate = { expression ->
+                        val value = state.evaluateReaperI64(expression, SystemClock.elapsedRealtimeNanos())
+                        value to state.snapshot()
+                    },
+                    onVentuRender = { complete ->
+                        ventuRenderExecutor.execute {
+                            val result = runCatching { state.renderVentuPreviewWithSnapshot() }
+                            runOnUiThread {
+                                if (!isFinishing && !isDestroyed) {
+                                    complete(result)
+                                }
+                            }
+                        }
+                    }
+                )
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val state = continuum ?: return
+        publishNativeDeviceContext()
+        state.refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
+        currentSnapshot = state.snapshot()
+    }
+
+    private fun publishNativeDeviceContext() {
+        val metrics = resources.displayMetrics
+        val displayManager = getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+        val keyboard = resources.configuration.keyboard == Configuration.KEYBOARD_QWERTY
+        val pointer = InputDevice.getDeviceIds().any { id ->
+            val device = InputDevice.getDevice(id)
+            device != null && (device.sources and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE
+        }
+        val externalDisplay = displayManager.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION).isNotEmpty()
+
+        val batteryManager = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        val batteryLevel = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            .takeIf { it in 0..100 }
+        val batteryIntent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val batteryStatus = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val charging = batteryStatus == BatteryManager.BATTERY_STATUS_CHARGING ||
+            batteryStatus == BatteryManager.BATTERY_STATUS_FULL
+
+        val thermal = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val power = getSystemService(Context.POWER_SERVICE) as PowerManager
+            when (power.currentThermalStatus) {
+                PowerManager.THERMAL_STATUS_NONE -> 1
+                PowerManager.THERMAL_STATUS_LIGHT -> 2
+                PowerManager.THERMAL_STATUS_MODERATE -> 3
+                PowerManager.THERMAL_STATUS_SEVERE -> 4
+                PowerManager.THERMAL_STATUS_CRITICAL -> 5
+                PowerManager.THERMAL_STATUS_EMERGENCY -> 5
+                PowerManager.THERMAL_STATUS_SHUTDOWN -> 6
+                else -> null
+            }
+        } else null
+
+        val reduceMotion = runCatching {
+            Settings.Global.getFloat(
+                contentResolver,
+                Settings.Global.TRANSITION_ANIMATION_SCALE,
+                1f
+            ) == 0f
+        }.getOrDefault(false)
+
+        requireNotNull(continuum).publishDeviceContext(
+            widthPx = metrics.widthPixels.coerceAtLeast(1),
+            heightPx = metrics.heightPixels.coerceAtLeast(1),
+            densityDpi = metrics.densityDpi.coerceAtLeast(40),
+            hardwareKeyboard = keyboard,
+            pointingDevice = pointer,
+            externalDisplay = externalDisplay,
+            batteryPercent = batteryLevel,
+            charging = charging,
+            thermalState = thermal,
+            reducedMotion = reduceMotion
+        )
+    }
+
+    override fun onDestroy() {
+        ventuRenderExecutor.shutdown()
+        continuum?.close()
+        continuum = null
+        super.onDestroy()
+    }
+}
+
+@Composable
+private fun AnthemHome(
+    initialSnapshot: NativeContinuumSnapshot,
+    onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>,
+    onReaperEvaluate: (String) -> Pair<Long, NativeContinuumSnapshot>,
+    onVentuRender: ((Result<Pair<VentuPreviewInfo, NativeContinuumSnapshot>>) -> Unit) -> Unit
+) {
+    var snapshot by remember { mutableStateOf(initialSnapshot) }
+    var selected by remember { mutableStateOf<Module?>(null) }
+    var note by remember { mutableStateOf("") }
+    var k3Word by remember { mutableStateOf("50k0k") }
+    var k3Result by remember { mutableStateOf<String?>(null) }
+    var k3Error by remember { mutableStateOf<String?>(null) }
+    var reaperExpression by remember { mutableStateOf("(6 * 7) - 1") }
+    var reaperResult by remember { mutableStateOf<String?>(null) }
+    var reaperError by remember { mutableStateOf<String?>(null) }
+    var ventuPreview by remember { mutableStateOf<VentuPreviewInfo?>(null) }
+    var ventuError by remember { mutableStateOf<String?>(null) }
+    var ventuRendering by remember { mutableStateOf(false) }
+    MaterialTheme(colorScheme = darkColorScheme(primary = Signal, background = Graphite, surface = Panel)) {
+        Column(
+            Modifier.fillMaxSize().background(Graphite)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 20.dp, vertical = 24.dp)
+        ) {
+            Text("IVAN-VHS / DAK ANTHEM", color = Signal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(18.dp))
+            Text(selected?.title ?: "MOBILE SHELL", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
+            Text(
+                "NATIVE ANDROID · ${snapshot.layoutLabel()} · ABI v1",
+                color = Muted,
+                fontSize = 10.sp
+            )
+            Spacer(Modifier.height(16.dp))
+            Surface(color = Panel, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(
+                        "GLOBAL STATE · GENERATION ${snapshot.generation}",
+                        color = Amber,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "LAYOUT ${snapshot.gridColumns} COLUMNS · K3 DEPTH ${snapshot.maxExpandedK3Depth}",
+                        color = Color.White,
+                        fontSize = 11.sp
+                    )
+                    Text(
+                        "${snapshot.renderComplexityPermille / 10}% VISUAL BUDGET · ${snapshot.targetFrameRateHz} FPS TARGET",
+                        color = Signal,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(snapshot.cpuSummary(), color = Muted, fontSize = 10.sp)
+                    Text(snapshot.audioSummary(), color = Muted, fontSize = 10.sp)
+                    Text(
+                        "HOST SERVICES ARE NOT CONNECTED · UNKNOWN IS NOT ZERO",
+                        color = Muted,
+                        fontSize = 9.sp
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            if (selected == null) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(snapshot.gridColumns.coerceIn(2, 4)),
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(modules) { module ->
+                        Card(
+                            onClick = { selected = module },
+                            colors = CardDefaults.cardColors(containerColor = Panel),
+                            modifier = Modifier.fillMaxWidth().height(92.dp)
+                        ) {
+                            Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.Center) {
+                                Text("＋", color = Signal, fontSize = 18.sp)
+                                Text(module.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(module.status, color = Amber, fontSize = 8.sp)
+                            }
+                        }
+                    }
+                }
+            } else {
+                Text(selected!!.detail, color = Color(0xFFE1DFD9), fontSize = 14.sp, lineHeight = 20.sp)
+                Spacer(Modifier.height(16.dp))
+                if (selected!!.title == "FIELD NOTES") {
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = { note = it.take(4000) },
+                        label = { Text("Temporary session note") },
+                        supportingText = { Text("Not saved to disk · max 4,000 characters") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 4
+                    )
+                }
+                if (selected!!.title == "K3 WORKBENCH") {
+                    Spacer(Modifier.height(14.dp))
+                    OutlinedTextField(
+                        value = k3Word,
+                        onValueChange = {
+                            k3Word = it.take(63)
+                            k3Error = null
+                        },
+                        label = { Text("Canonical K3 integer") },
+                        supportingText = { Text("Radix 1000 · groups separated by k · signed int64") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        onClick = {
+                            try {
+                                val (evaluation, updated) = onK3Evaluate(k3Word)
+                                snapshot = updated
+                                k3Result = "EXACT VALUE: ${evaluation.exactValue} · K3 DEPTH: ${evaluation.depth}"
+                                k3Error = null
+                            } catch (failure: IllegalArgumentException) {
+                                k3Result = null
+                                k3Error = "NON-CANONICAL K3 WORD"
+                            } catch (failure: ArithmeticException) {
+                                k3Result = null
+                                k3Error = "OUTSIDE SIGNED INT64 RANGE"
+                            } catch (failure: Exception) {
+                                k3Result = null
+                                k3Error = "NATIVE K3 EVALUATION FAILED"
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("EVALUATE WITH NATIVE K3")
+                    }
+                    k3Result?.let {
+                        Text(it, color = Amber, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("GLOBAL STATE GENERATION ${snapshot.generation}", color = Muted, fontSize = 10.sp)
+                    }
+                    k3Error?.let { Text(it, color = Signal, fontSize = 11.sp) }
+                }
+                if (selected!!.title == "REAPER EVALUATOR") {
+                    Spacer(Modifier.height(14.dp))
+                    OutlinedTextField(
+                        value = reaperExpression,
+                        onValueChange = {
+                            reaperExpression = it.take(4096)
+                            reaperError = null
+                        },
+                        label = { Text("Pure signed-i64 expression") },
+                        supportingText = { Text("C17 · lexer → parser → typed IR → verified execution · max 4096 UTF-8 bytes") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        onClick = {
+                            try {
+                                val (value, updated) = onReaperEvaluate(reaperExpression)
+                                snapshot = updated
+                                reaperResult = "EXACT RESULT: " + value
+                                reaperError = null
+                            } catch (failure: ArithmeticException) {
+                                reaperResult = null
+                                reaperError = failure.message ?: "ARITHMETIC ERROR"
+                            } catch (failure: IllegalArgumentException) {
+                                reaperResult = null
+                                reaperError = failure.message ?: "UNSUPPORTED OR INVALID EXPRESSION"
+                            } catch (failure: Exception) {
+                                reaperResult = null
+                                reaperError = "NATIVE REAPER EVALUATION FAILED"
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("EVALUATE WITH REAPER C17")
+                    }
+                    reaperResult?.let {
+                        Text(it, color = Amber, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("RESULT RECORDED IN GLOBAL EVENT JOURNAL · GENERATION ${snapshot.generation}", color = Muted, fontSize = 10.sp)
+                    }
+                    reaperError?.let { Text(it, color = Signal, fontSize = 11.sp) }
+                }
+                if (selected!!.title == "VENTU PREVIEW") {
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        "EAST COAST · 93 BPM · 1 BAR · 22.05 KHZ",
+                        color = Amber,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Button(
+                        enabled = !ventuRendering,
+                        onClick = {
+                            if (!ventuRendering) {
+                                ventuRendering = true
+                                ventuError = null
+                                onVentuRender { result ->
+                                    ventuRendering = false
+                                    result.onSuccess { (preview, updated) ->
+                                        ventuPreview = preview
+                                        snapshot = updated
+                                    }.onFailure { failure ->
+                                        ventuPreview = null
+                                        ventuError = failure.message ?: "NATIVE VENTUSAMPLE RENDER FAILED"
+                                    }
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (ventuRendering) "RENDERING OFFLINE PCM…" else "GENERATE NATIVE PCM PREVIEW")
+                    }
+                    ventuPreview?.let { preview ->
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "${preview.durationSeconds} SEC · ${preview.frameCount} FRAMES",
+                            color = Color.White,
+                            fontSize = 11.sp
+                        )
+                        Text(
+                            "PEAK ${preview.peak} · RMS ${preview.rms}",
+                            color = Muted,
+                            fontSize = 10.sp
+                        )
+                        Canvas(
+                            modifier = Modifier.fillMaxWidth()
+                                .height(112.dp)
+                                .background(Panel, MaterialTheme.shapes.small)
+                        ) {
+                            val points = preview.waveform
+                            if (points.size > 1) {
+                                val mid = size.height / 2f
+                                val scale = size.height * 0.44f
+                                val dx = size.width / (points.size - 1).toFloat()
+                                for (index in 0 until points.lastIndex) {
+                                    drawLine(
+                                        color = Signal,
+                                        start = Offset(index * dx, mid - points[index] * scale),
+                                        end = Offset((index + 1) * dx, mid - points[index + 1] * scale),
+                                        strokeWidth = 1.25f
+                                    )
+                                }
+                            }
+                        }
+                        Text(
+                            "PCM REMAINS IN NATIVE VENTUSAMPLE STORAGE · PREVIEW IS OFFLINE",
+                            color = Muted,
+                            fontSize = 9.sp
+                        )
+                        Text(
+                            "GLOBAL AUDIO TOKEN ${preview.token} · STATE GENERATION ${snapshot.generation}",
+                            color = Muted,
+                            fontSize = 9.sp
+                        )
+                    }
+                    ventuError?.let { Text(it, color = Signal, fontSize = 11.sp) }
+                }
+                Spacer(Modifier.weight(1f))
+                Button(onClick = { selected = null }, modifier = Modifier.fillMaxWidth()) {
+                    Text("RETURN TO MODULES")
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Text("DAK ANTHEM / NATIVE CONTINUUM PREVIEW", color = Muted, fontSize = 9.sp)
+        }
+    }
+}

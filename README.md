@@ -244,3 +244,14 @@ The Dak root repository currently has no root-level `LICENSE` file, so this READ
 ## Engineering rule
 
 Describe behavior from source, tests, schemas, build output and CI evidence. A catalogue or roadmap is not proof of implementation. Browser preferences are not kernel enforcement; PE inspection is not process execution; a checksum is not proof of authorship.
+
+## DAK ANTHEM — mobile product
+
+**DAK ANTHEM** is the canonical mobile product name; **BLACKLINE** is its visual design language. The current feature branch contains a PWA shell and native Android companion scaffold, with capability-safe preview states and versioned ecosystem adapter contracts.
+
+- Mobile source: [mobile-dak](mobile-dak/)
+- Native Android scaffold: [mobile-dak/android](mobile-dak/android/)
+- Architecture and integration: [mobile architecture](mobile-dak/docs/DAK_ANTHEM_MOBILE_ARCHITECTURE_V1.md), [ecosystem integration](docs/DAK_ANTHEM_ECOSYSTEM_INTEGRATION_V1.md)
+- Security/release: [threat model](mobile-dak/docs/DAK_ANTHEM_THREAT_MODEL_V1.md), [release gates](mobile-dak/docs/DAK_ANTHEM_RELEASE_GATES.md), [signing setup](mobile-dak/docs/DAK_ANTHEM_SIGNING_SETUP.md)
+- Status: preview scaffold; not yet a signed public APK, connected native service suite, bootable OS image or verified device release.
+
