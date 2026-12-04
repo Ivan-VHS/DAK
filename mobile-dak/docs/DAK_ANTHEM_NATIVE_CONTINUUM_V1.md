@@ -59,14 +59,6 @@ The Android workbench enforces a 4096-byte input limit even though the underlyin
 This is a bounded pure-expression slice. It is not a general `.rpr` runtime, does not perform file/network/process effects and does not imply that the Reaper native compiler is feature-equivalent to the reference runtime.
 
 
-### Reaper signed-i64 expression evaluator
-
-The native adapter links the existing `reaper_ffi` C17 target and calls `reaper_v1_eval_i64`. The supported path lexes and parses one pure arithmetic expression, constructs typed i64 IR, verifies the IR and executes it with checked arithmetic. Successful results are appended to the GlobalState event journal with the Reaper provider identity.
-
-The Android workbench enforces a 4096-byte input limit even though the underlying Reaper ABI accepts up to 1 MiB. Syntax errors, unsupported expression nodes, division by zero and integer overflow are surfaced as errors; the output value is left unchanged on failure.
-
-This is a bounded pure-expression slice. It is not a general `.rpr` runtime, does not perform file/network/process effects and does not imply that the Reaper native compiler is feature-equivalent to the reference runtime.
-
 ## 3. Snapshot ownership and zero-copy boundary
 
 `dak_global_state_acquire` pins one immutable native snapshot. JNI exposes that exact snapshot through `NewDirectByteBuffer`. Kotlin reads it as a read-only, native-endian view and releases the pin in a `finally` block.
