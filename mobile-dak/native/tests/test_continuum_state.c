@@ -1,5 +1,6 @@
 #include <dak/continuum_state.h>
 #include <dak/repository_adapters.h>
+#include "reaper/ffi.h"
 
 #include <assert.h>
 #include <stddef.h>
@@ -256,6 +257,67 @@ static void test_repository_adapters(void)
     dak_global_state_destroy(store);
 }
 
+
+static void test_reaper_i64_expression_adapter(void)
+{
+    dak_global_state_store *store = dak_global_state_create(41u);
+    dak_global_state_view view = {0};
+    const char expression[] = "(6 * 7) - 1";
+    const char overflow[] = "9223372036854775807 + 1";
+    const char invalid[] = "1 +";
+    char diagnostic[256];
+    int64_t value = INT64_C(-123);
+    int32_t reaper_status = -1;
+
+    assert(store != NULL);
+    assert(dak_continuum_evaluate_reaper_i64(
+        store,
+        expression,
+        (uint64_t)(sizeof(expression) - 1u),
+        UINT64_C(8000),
+        &value,
+        &reaper_status,
+        diagnostic,
+        sizeof(diagnostic)) == DAK_CONTINUUM_OK);
+    assert(reaper_status == REAPER_ABI_OK);
+    assert(value == INT64_C(41));
+    assert(diagnostic[0] == '\0');
+
+    assert(dak_global_state_acquire(store, &view) == DAK_CONTINUUM_OK);
+    assert(view.snapshot->last_event_sequence == 1u);
+    assert(view.snapshot->events[0].source == (uint32_t)DAK_PROVIDER_REAPER);
+    assert(view.snapshot->events[0].value_i64 == INT64_C(41));
+    assert(dak_global_state_release(&view) == DAK_CONTINUUM_OK);
+
+    value = INT64_C(-123);
+    assert(dak_continuum_evaluate_reaper_i64(
+        store,
+        overflow,
+        (uint64_t)(sizeof(overflow) - 1u),
+        UINT64_C(9000),
+        &value,
+        &reaper_status,
+        diagnostic,
+        sizeof(diagnostic)) == DAK_CONTINUUM_OUT_OF_RANGE);
+    assert(reaper_status == REAPER_ABI_ARITHMETIC_ERROR);
+    assert(value == INT64_C(-123));
+    assert(strstr(diagnostic, "overflow") != NULL);
+
+    assert(dak_continuum_evaluate_reaper_i64(
+        store,
+        invalid,
+        (uint64_t)(sizeof(invalid) - 1u),
+        UINT64_C(10000),
+        &value,
+        &reaper_status,
+        diagnostic,
+        sizeof(diagnostic)) == DAK_CONTINUUM_INVALID_ARGUMENT);
+    assert(reaper_status == REAPER_ABI_SYNTAX_ERROR);
+    assert(value == INT64_C(-123));
+
+    dak_global_state_destroy(store);
+}
+
 int main(void)
 {
     test_initial_state_and_layout();
@@ -264,6 +326,7 @@ int main(void)
     test_event_ring_reports_dropped_history();
     test_direct_view_and_layout_descriptor();
     test_repository_adapters();
+    test_reaper_i64_expression_adapter();
     (void)puts("DAK Continuum State v1: all tests passed");
     return 0;
 }
