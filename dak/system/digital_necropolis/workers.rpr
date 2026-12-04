@@ -1,3 +1,6 @@
+import "../../../policy/specs/security/capability_broker.rpr" as capabilities
+import "capsules.rpr" as capsule_model
+
 # Digital Necropolis isolated worker profiles v1.
 # Workers are short-lived service tasks, never copied human identities.
 # The kernel/native supervisor enforces execution, revocation and quotas.
@@ -39,7 +42,7 @@ export craft worker_valid(worker) {
         yield false
     }
     when worker[0] != "dak.digital-necropolis.worker.v1" or
-        not safe_text(worker[1], 128) or not worker_purpose_valid(worker[2]) {
+        not capsule_model["safe_text"](worker[1], 128) or not worker_purpose_valid(worker[2]) {
         yield false
     }
     when kind(worker[3]) != "list" or size(worker[3]) == 0 or size(worker[3]) > 4 {
