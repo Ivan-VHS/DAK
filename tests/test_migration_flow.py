@@ -129,5 +129,39 @@ class UnifiedFlowTests(unittest.TestCase):
             _object_without_duplicate_keys([("schema", "a"), ("schema", "b")])
 
 
+    def test_dak_owned_portal_component_has_a_publishable_entry_point(self):
+        repository_root = GRAPH_PATH.parents[1]
+        portal_page = repository_root / "portal" / "index.html"
+        portal_css = repository_root / "portal" / "assets" / "portal.css"
+        self.assertTrue(portal_page.is_file(), "the graph-declared Portal entry point must exist")
+        self.assertTrue(portal_css.is_file(), "the Portal stylesheet must exist")
+        page = portal_page.read_text(encoding="utf-8")
+        for repository in (
+            "Ivan-VHS/Kaskad",
+            "Ivan-VHS/Reaper",
+            "Ivan-VHS/Pytyliki",
+            "Ivan-VHS/DAK",
+            "Ivan-VHS/OPlague",
+            "Ivan-VHS/VentuSample",
+        ):
+            self.assertIn(f"https://github.com/{repository}", page)
+        self.assertIn("federation/unified-flow.v1.json", page)
+
+    def test_portal_is_static_and_does_not_load_executable_peer_code(self):
+        repository_root = GRAPH_PATH.parents[1]
+        page = (repository_root / "portal" / "index.html").read_text(encoding="utf-8")
+        self.assertNotRegex(page.lower(), r"<\\s*script\\b")
+        self.assertIn('href="assets/portal.css"', page)
+        self.assertIn("actions", page.lower())
+
+    def test_portal_styles_include_responsive_and_accessibility_rules(self):
+        repository_root = GRAPH_PATH.parents[1]
+        stylesheet = (repository_root / "portal" / "assets" / "portal.css").read_text(encoding="utf-8")
+        self.assertIn("@media (max-width: 680px)", stylesheet)
+        self.assertIn(":focus-visible", stylesheet)
+        self.assertIn("prefers-reduced-motion", stylesheet)
+
+
+
 if __name__ == "__main__":
     unittest.main()
