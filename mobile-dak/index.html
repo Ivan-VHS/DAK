@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="Mobile DAK — a touch-first DAK shell companion preview.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/dak-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Mobile DAK</title>
+</head>
+<body>
+  <div class="device">
+    <header class="status" aria-label="Device status">
+      <span id="clock">09:41</span><span class="status-right"><span>DAK SESSION</span><span aria-label="Battery">▰ 84%</span></span>
+    </header>
+    <main id="home" class="screen" aria-label="Mobile DAK home">
+      <section class="hero">
+        <div class="eyebrow"><span class="live-dot"></span> MOBILE SHELL / PREVIEW</div>
+        <div class="hero-row"><div><h1>Good morning<span>.</span></h1><p class="muted">Your workspace, distilled.</p></div><button class="avatar" id="profile" aria-label="Open profile">IV</button></div>
+        <div class="system-card">
+          <div class="card-top"><span class="label">DAK · SESSION STATUS</span><span class="pill">HOST PREVIEW</span></div>
+          <div class="system-title">Mora Mobile</div><p>Touch-first shell · local interface</p>
+          <div class="card-foot"><span><i class="signal"></i> UI ready</span><span>Kernel session not connected</span></div>
+        </div>
+      </section>
+      <section class="section-head"><div><span class="eyebrow">YOUR SPACE</span><h2>Quick access</h2></div><button class="text-button" id="all-apps">All apps <span>↗</span></button></section>
+      <div class="app-grid" id="favorites">
+        <button class="app-tile" data-app="files"><span class="app-icon icon-files">▤</span><span>Files</span><small>Workspace</small></button>
+        <button class="app-tile" data-app="control"><span class="app-icon icon-control">◈</span><span>Control</span><small>Settings</small></button>
+        <button class="app-tile" data-app="proof"><span class="app-icon icon-proof">⌁</span><span>Proof</span><small>Diagnostics</small></button>
+        <button class="app-tile" data-app="poi"><span class="app-icon icon-poi">✎</span><span>Poi</span><small>Notes</small></button>
+      </div>
+      <section class="section-head feed-head"><div><span class="eyebrow">AT A GLANCE</span><h2>Workspace</h2></div><span class="subtle">Local demo</span></section>
+      <article class="list-card"><div class="list-symbol">◷</div><div class="list-copy"><strong>Recent activity</strong><span>Nothing new in this preview</span></div><span class="chevron">›</span></article>
+      <article class="list-card"><div class="list-symbol amber">◇</div><div class="list-copy"><strong>System health</strong><span>Live host telemetry unavailable</span></div><span class="chevron">›</span></article>
+    </main>
+    <main id="apps" class="screen hidden" aria-label="Application launcher">
+      <div class="page-title"><span class="eyebrow">DAK APPLICATIONS</span><h1>App library<span>.</span></h1><p class="muted">Launch surfaces available in this shell preview.</p></div>
+      <label class="search"><span>⌕</span><input id="app-search" type="search" placeholder="Find an app" autocomplete="off"><kbd>⌘ K</kbd></label>
+      <div class="app-grid library-grid" id="library"></div>
+      <p class="footnote">Apps open local informational panels. No host process or kernel service is launched.</p>
+    </main>
+    <main id="panel" class="screen hidden" aria-label="Application panel"><button class="back" id="back">← Workspace</button><div id="panel-content"></div></main>
+    <main id="settings" class="screen hidden" aria-label="Settings"><div class="page-title"><span class="eyebrow">PREFERENCES</span><h1>Control<span>.</span></h1><p class="muted">Tune the mobile shell.</p></div>
+      <div class="settings-card"><div><strong>Appearance</strong><span>Imperial Noir · warm signal</span></div><button id="theme-toggle" class="toggle" aria-pressed="false"><span></span></button></div>
+      <div class="settings-card"><div><strong>Reduce motion</strong><span>Respect system preference</span></div><span class="check">✓</span></div>
+      <div class="settings-card"><div><strong>About Mobile DAK</strong><span>Touch shell · PWA foundation</span></div><span class="chevron">›</span></div>
+      <p class="footnote">Interface preferences stay on this device. This preview is not a DAK kernel session.</p>
+    </main>
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button class="nav-item active" data-screen="home"><span>⌂</span><small>Home</small></button>
+      <button class="nav-item" data-screen="apps"><span>▦</span><small>Apps</small></button>
+      <button class="nav-item" data-screen="settings"><span>⚙</span><small>Control</small></button>
+    </nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
