@@ -47,6 +47,7 @@ def create_server(
     token: str,
     lco_service: LifeContinuityService | None = None,
     evidence_gateway: EvidenceGateway | None = None,
+    allowed_origins: tuple[str, ...] = (),
 ) -> ThreadingHTTPServer:
     try:
         address = ipaddress.ip_address(host)
@@ -58,6 +59,19 @@ def create_server(
         raise ApiConfigurationError("port must be an integer in 0..65535")
     if not isinstance(token, str) or len(token) < 32:
         raise ApiConfigurationError("API bearer token must contain at least 32 characters")
+
+    normalized_origins: set[str] = set()
+    if not isinstance(allowed_origins, tuple):
+        raise ApiConfigurationError("allowed_origins must be an immutable tuple of exact local origins")
+    for origin in allowed_origins:
+        parsed_origin = urlsplit(origin)
+        if (parsed_origin.scheme != "http" or parsed_origin.hostname not in {"127.0.0.1", "localhost"}
+            or parsed_origin.username is not None or parsed_origin.password is not None
+            or parsed_origin.path not in {"", "/"} or parsed_origin.query or parsed_origin.fragment):
+            raise ApiConfigurationError("CORS origins must be exact http://127.0.0.1:<port> or http://localhost:<port> origins")
+        if parsed_origin.port is None or not 1 <= parsed_origin.port <= 65535:
+            raise ApiConfigurationError("CORS origin must declare an explicit port")
+        normalized_origins.add(origin.rstrip("/"))
 
     if lco_service is None:
         lco_service = LifeContinuityService(service.root / "lco")
@@ -72,9 +86,19 @@ def create_server(
             # Avoid writing request tokens or estate identifiers to stdout.
             return
 
+        def _cors(self) -> None:
+            origin = self.headers.get("Origin", "").rstrip("/")
+            if origin and origin in normalized_origins:
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+                self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+                self.send_header("Access-Control-Max-Age", "300")
+                self.send_header("Vary", "Origin")
+
         def _send(self, status: int, payload: dict[str, Any]) -> None:
             body = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
             self.send_response(status)
+            self._cors()
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
@@ -101,6 +125,16 @@ def create_server(
             if not isinstance(value, dict):
                 raise ValueError("JSON body must be an object")
             return value
+
+        def do_OPTIONS(self) -> None:  # noqa: N802 - stdlib handler contract
+            origin = self.headers.get("Origin", "").rstrip("/")
+            if origin not in normalized_origins:
+                self._send(403, {"error": "cors_origin_not_allowed"})
+                return
+            self.send_response(204)
+            self._cors()
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         def do_GET(self) -> None:  # noqa: N802 - stdlib handler contract
             parsed = urlsplit(self.path)
