@@ -107,6 +107,55 @@ class ReaperCliTests(unittest.TestCase):
         self.assertTrue(payload["native_program_executed"])
         self.assertFalse(payload["hardware_accessed"])
 
+    def test_reaper_forge_dispatches_a_bounded_application_request(self):
+        manifest = self.root / "reaper" / "apps" / "manifest.json"
+        manifest.write_text(json.dumps({
+            "schema": "reaper.application-suite.v1",
+            "version": 1,
+            "applications": [{"id": "application_forge"}],
+        }), encoding="utf-8")
+        request = {
+            "task": "analyze",
+            "project": {"id": "sample", "name": "Sample", "domain": "visual"},
+            "requirements": [{"id": "svg", "title": "SVG export", "description": "Create safe SVG", "acceptance": ["valid output"]}],
+        }
+        input_path = self.root / "forge-request.json"
+        input_path.write_text(json.dumps(request), encoding="utf-8")
+        response = {
+            "schema": "reaper.application-result.v1",
+            "app_id": "application_forge",
+            "ok": True,
+            "result": {"schema": "reaper.application-forge.analysis.v1", "release_decision": "not-certified"},
+        }
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout=json.dumps(response), stderr=""
+        )
+        with patch("duckos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            code, output = self.invoke(
+                "reaper", "--root", str(self.root), "forge", "--input", str(input_path)
+            )
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(output), response)
+        command = run.call_args.args[0]
+        self.assertEqual(command[2:7], ["reaper", "apps", "run", "application_forge", "--input"])
+        self.assertEqual(command[-1], "-")
+        self.assertEqual(json.loads(run.call_args.kwargs["input"]), request)
+        self.assertEqual(run.call_args.kwargs["cwd"], self.root)
+        self.assertFalse(run.call_args.kwargs["shell"])
+
+    def test_reaper_forge_rejects_symlink_request_before_launch(self):
+        target = self.root / "request.json"
+        target.write_text("{}", encoding="utf-8")
+        link = self.root / "request-link.json"
+        try:
+            link.symlink_to(target)
+        except (OSError, NotImplementedError):
+            self.skipTest("symbolic links are unavailable on this host")
+        with patch("duckos.desktop.reaper.subprocess.run") as run:
+            with self.assertRaisesRegex(SystemExit, "symbolic link"):
+                self.invoke("reaper", "--root", str(self.root), "forge", "--input", str(link))
+        run.assert_not_called()
+
     def test_reaper_studio_command_starts_the_native_app(self):
         process = type("Process", (), {"pid": 4812})()
         with patch("dakos.desktop.reaper.subprocess.Popen", return_value=process):
