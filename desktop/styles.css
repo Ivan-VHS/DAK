@@ -420,3 +420,27 @@ h1 span { color: #78d9ff; text-shadow: 0 0 32px rgba(84, 191, 255, .2); }
   border: 0;
   background: #2b1a0f;
 }
+
+
+/* Instrument geometry + modern OS affordances. DuckOS desktop retains its own navy identity. */
+:root {
+  --frame-line: rgba(151, 204, 238, .22);
+  --signal-amber: #F0B45B;
+  --signal-cyan: #77D4EA;
+  --signal-danger: #F07D78;
+  --signal-success: #60DFA9;
+  --frame-cut: 10px;
+  --control-cut: 4px;
+  --motion-feedback: 120ms;
+  --motion-panel: 200ms;
+  --motion-context: 320ms;
+}
+button, a, input, select, textarea { min-height: 40px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--signal-cyan);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-feedback: 1ms; --motion-panel: 1ms; --motion-context: 1ms; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
