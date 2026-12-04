@@ -72,6 +72,31 @@ class DigitalNecropolisApiTests(unittest.TestCase):
         with self.assertRaises(ApiConfigurationError):
             create_server(self.service,host="127.0.0.1",port=0,token="weak")
 
+    def test_persona_registration_lookup_and_revocation_are_explicit(self):
+        directive={
+            "directive_id":"directive-persona",
+            "permitted_purposes":["preservation","persona_approximation"],
+            "allowed_modalities":["file_archive","derivative_agent"],
+            "allow_persona_approximation":True,
+        }
+        self.request("/v1/estates",method="POST",
+            body={"estate_id":"estate-persona","directive":directive})
+        status,manifest=self.request("/v1/estates/estate-persona/personas",method="POST",
+            body={"persona_id":"persona-api","model_source_ref":"model-opaque-v1",
+                  "capabilities":["archive.read_metadata","response.draft"]})
+        self.assertEqual(status,201)
+        self.assertEqual(manifest["continuity_claim"],"not_claimed")
+        self.assertFalse(manifest["runtime_executed"])
+        self.assertEqual(manifest["network_egress"],"deny")
+        status,registered=self.request("/v1/personas/persona-api")
+        self.assertEqual(status,200)
+        self.assertEqual(registered["registration_status"],"registered")
+        status,revoked=self.request("/v1/personas/persona-api/revoke",method="POST",body={})
+        self.assertEqual(status,200)
+        self.assertTrue(revoked["revoked"])
+        status,manifest=self.request("/v1/personas/persona-api")
+        self.assertEqual(manifest["registration_status"],"revoked")
+
     def test_lco_observation_and_summary_are_served_by_same_backend(self):
         observation={
             "schema_version":"lco-observation.v1","observation_id":"api-observation-1",
