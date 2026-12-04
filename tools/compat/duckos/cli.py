@@ -166,6 +166,15 @@ def main(argv: list[str] | None = None) -> int:
     reaper_check.add_argument("source", type=Path)
     reaper_typecheck = reaper_commands.add_parser("typecheck", help="run the focused Reaper type diagnostics")
     reaper_typecheck.add_argument("source", type=Path)
+    reaper_jora = reaper_commands.add_parser("jora", help="audit and safely repair Jora application packages")
+    reaper_jora_commands = reaper_jora.add_subparsers(dest="jora_command", required=True)
+    jora_audit = reaper_jora_commands.add_parser("audit", help="audit structural and functional completeness")
+    jora_audit.add_argument("--project", type=Path, required=True)
+    jora_audit.add_argument("--requirements", type=Path)
+    jora_repair = reaper_jora_commands.add_parser("repair", help="plan or restore missing generated artifacts")
+    jora_repair.add_argument("--project", type=Path, required=True)
+    jora_repair.add_argument("--requirements", type=Path)
+    jora_repair.add_argument("--apply", action="store_true", help="explicitly create missing generated artifacts")
 
     bridge = commands.add_parser(
         "bridge", help="discover compatibility runtimes and prepare non-executing launch plans"
@@ -316,6 +325,17 @@ def main(argv: list[str] | None = None) -> int:
                 return 0 if result["ok"] else 1
             elif args.reaper_command == "typecheck":
                 result = workbench.typecheck(args.source)
+                _print_result(result)
+                return 0 if result["ok"] else 1
+            elif args.reaper_command == "jora":
+                if args.jora_command == "audit":
+                    result = workbench.jora_audit(args.project, args.requirements)
+                else:
+                    result = workbench.jora_repair(
+                        args.project,
+                        args.requirements,
+                        apply=args.apply,
+                    )
                 _print_result(result)
                 return 0 if result["ok"] else 1
             else:
