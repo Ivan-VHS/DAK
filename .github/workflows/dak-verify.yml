@@ -225,6 +225,7 @@ jobs:
           python -m reaper --engine vm contract_tests.rpr
           python -m reaper --engine vm core_mvp_tests.rpr
           python -m reaper --engine vm system_platform_tests.rpr
+          python -m reaper --engine vm tests/reaper/capsule_migration_tests.rpr
 
       - name: Run GENREFLOW MIDI admission with the Reaper VM
         shell: bash

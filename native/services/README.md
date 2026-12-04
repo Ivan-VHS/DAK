@@ -37,6 +37,10 @@ The default state directory is ~/.local/state/duckos; use the global
 - **Po** searches registered commands. It never interprets text as a shell
   command, and commands marked destructive require an explicit confirmation.
 - **Illidia** atomically stores versioned, SHA-256 checked session snapshots.
+  These are user-session checkpoints only. They do not capture the installed
+  OS, kernel, system files, boot metadata, user documents or application data,
+  and they cannot satisfy the system restore-point requirement for capsule
+  migration. See docs/DAK_RESTORE_POINTS_V1.md.
   Only an allow-list of UI/session settings is accepted; user documents and
   application data are not copied.
 - **Unify** owns the user-space settings file, profile changes, event bus and
