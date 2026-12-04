@@ -250,8 +250,8 @@ export craft stage_decision(capsules, candidate, grants, principal) {
     when candidate[10] != "staged" {
         yield ["DENY", "new-capsule-must-be-staged"]
     }
-    when capsule_pair_exists(capsules, candidate[1], candidate[2]) {
-        yield ["DENY", "duplicate-capsule-generation"]
+    when capsule_id_exists(capsules, candidate[1]) {
+        yield ["DENY", "archive-id-already-exists"]
     }
     when not parent_ids_resolve(capsules, candidate[15]) {
         yield ["DENY", "unknown-parent-capsule"]
