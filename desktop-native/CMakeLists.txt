@@ -154,7 +154,7 @@ if(BUILD_TESTING)
         src/chrono_synapse_desktop.cpp
         src/chrono_synapse_desktop.hpp
     )
-    target_link_libraries(duckos-chrono-synapse-desktop-tests PRIVATE Qt6::Core)
+    target_link_libraries(duckos-chrono-synapse-desktop-tests PRIVATE Qt6::Core Qt6::Gui)
     add_test(NAME native-chrono-synapse-desktop-metadata COMMAND duckos-chrono-synapse-desktop-tests)
 
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
