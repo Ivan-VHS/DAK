@@ -159,3 +159,10 @@ The browser shell pre-cache manifest includes `shell-control.js`; its cache name
 - A complete native DAK ANTHEM mobile launcher/compositor is not present in this repository revision. The responsive MORA browser shell is not presented as a native mobile OS.
 
 The next native integration stage should consume the same `mora.shell-control.v1` contract through platform adapters, not fork the design rules or invent a second configuration schema.
+
+
+## 12. Retro-Future shell material layer
+
+MORA Desktop and DAK ANTHEM consume the shared Retro-Future Luxury UI language defined in `docs/RETRO_FUTURE_LUXURY_UI_STANDARD_V1.md`. The new material pass is deliberately token-based: graphite/titanium structure, narrow edge glints, restrained smoked chrome and tactile selected/pressed states. Classic XP retains the most visible dimensional blue window chrome; Tactical stays graphite/cyan, Explorer keeps its natural green signal, and Sovereign reserves crimson for its restrained accent.
+
+The Control window now exposes the complete fourteen-field registry, not merely the initial seven layout fields. The DAK ANTHEM token adapter adds a Today rail/hero, mobile command bar, softkey controls and module tabs. These are presentation contracts; they do not imply the presence of a native DAK mobile compositor, privileged session switcher or hardware provider.
