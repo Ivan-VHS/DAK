@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="title desc">
+<title id="title">DAK ANTHEM mobile Today screen — design concept</title>
+<desc id="desc">A portrait mobile operating-system concept combining Pocket PC command bars and tactile controls with a contemporary graphite, cyan and amber interface. System metrics are explicitly unavailable and not simulated as live data.</desc>
+<defs>
+ <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#303B43"/><stop offset=".5" stop-color="#11171C"/><stop offset="1" stop-color="#070A0D"/></linearGradient>
+ <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#15222C"/><stop offset="1" stop-color="#0B1218"/></linearGradient>
+ <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#173747"/><stop offset="1" stop-color="#1E2931"/></linearGradient>
+ <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" stroke="#8BC4D5" stroke-opacity=".045" fill="none"/></pattern>
+</defs>
+<rect width="390" height="844" fill="#070A0D"/>
+<rect x="10" y="8" width="370" height="828" rx="28" fill="url(#body)" stroke="#687985" stroke-width="2"/>
+<path d="M24 33q0-12 12-12h318q12 0 12 12v766q0 12-12 12H36q-12 0-12-12Z" fill="#060A0E" stroke="#344452"/>
+<rect x="24" y="33" width="342" height="766" rx="9" fill="url(#screen)"/>
+<rect x="24" y="33" width="342" height="766" rx="9" fill="url(#grid)"/>
+<rect x="146" y="16" width="98" height="5" rx="2.5" fill="#73828B"/><circle cx="260" cy="18.5" r="3" fill="#00B8D4"/>
+<rect x="24" y="33" width="342" height="26" fill="#0A1117"/>
+<g fill="#D8E4E9" font-family="ui-monospace,Consolas,monospace" font-size="10"><text x="39" y="50">09:41</text><text x="282" y="50">LTE ▮▮▮</text><text x="331" y="50">84%</text></g>
+<path d="M337 42h14v8h-14z" fill="none" stroke="#8BC4D5"/><rect x="339" y="44" width="10" height="4" fill="#D99028"/>
+<rect x="24" y="59" width="342" height="37" fill="url(#bar)" stroke="#38596A"/>
+<rect x="31" y="66" width="66" height="23" fill="#1A2A35" stroke="#00B8D4"/>
+<text x="64" y="81" text-anchor="middle" fill="#69D8EB" font-family="ui-monospace,monospace" font-size="10" font-weight="700">ANTHEM</text>
+<text x="111" y="81" fill="#E6F1F5" font-family="Segoe UI,Arial" font-size="11" font-weight="700">TODAY / FIELD TERMINAL</text>
+<text x="352" y="81" fill="#D99028" text-anchor="end" font-family="ui-monospace,monospace" font-size="10">A-07</text>
+<g font-family="Segoe UI,Arial">
+ <text x="40" y="121" fill="#A7B8C4" font-size="9">FRIDAY / 04 DECEMBER 2026</text>
+ <text x="37" y="171" fill="#E6F1F5" font-size="43" font-weight="300" letter-spacing="-2">09:41</text>
+ <text x="40" y="194" fill="#8BC4D5" font-size="11">LOCAL SESSION · DEVICE READY</text>
+</g>
+<rect x="38" y="214" width="314" height="94" fill="#17252F" stroke="#466171"/>
+<rect x="38" y="214" width="4" height="94" fill="#00B8D4"/>
+<text x="55" y="239" fill="#69D8EB" font-family="ui-monospace,monospace" font-size="10" letter-spacing="1">IDENTITY / SECURE WORKSPACE</text>
+<text x="55" y="267" fill="#E6F1F5" font-family="Segoe UI,Arial" font-size="19" font-weight="650">DAK ANTHEM</text>
+<text x="55" y="289" fill="#A7B8C4" font-family="ui-monospace,monospace" font-size="9">PROFILE: LOCAL · PRIVILEGE: STANDARD</text>
+<rect x="38" y="324" width="314" height="105" fill="#172128" stroke="#695338"/>
+<rect x="38" y="324" width="4" height="105" fill="#D99028"/>
+<text x="55" y="349" fill="#D99028" font-family="ui-monospace,monospace" font-size="10" letter-spacing="1">RESOURCE PRESSURE / PROVIDER</text>
+<text x="55" y="376" fill="#E6F1F5" font-family="Segoe UI,Arial" font-size="13" font-weight="650">System metrics unavailable</text>
+<text x="55" y="396" fill="#A7B8C4" font-family="Segoe UI,Arial" font-size="10">Connect a supported OS metrics service.</text>
+<rect x="55" y="408" width="270" height="5" fill="#2B3740"/><rect x="55" y="408" width="0" height="5" fill="#D99028"/>
+<text x="38" y="463" fill="#8BC4D5" font-family="ui-monospace,monospace" font-size="10" letter-spacing="1">QUICK LAUNCH / 2003 TABS × 2026 TOUCH</text>
+<g>
+ <g transform="translate(38 478)"><rect width="96" height="76" fill="#182833" stroke="#3C6272"/><path d="M34 18h28v24H34z" fill="none" stroke="#8BC4D5" stroke-width="2"/><path d="M39 24h18m-18 6h18m-18 6h10" stroke="#8BC4D5"/><text x="48" y="62" fill="#DCE6EC" font-family="Segoe UI,Arial" font-size="10" text-anchor="middle">OMNI</text></g>
+ <g transform="translate(147 478)"><rect width="96" height="76" fill="#182833" stroke="#695338"/><circle cx="48" cy="30" r="15" fill="none" stroke="#D99028" stroke-width="2"/><path d="M48 18v12l9 6" stroke="#D99028" fill="none" stroke-width="2"/><text x="48" y="62" fill="#DCE6EC" font-family="Segoe UI,Arial" font-size="10" text-anchor="middle">TIMELINE</text></g>
+ <g transform="translate(256 478)"><rect width="96" height="76" fill="#182833" stroke="#3C6272"/><path d="M29 21h38v26H29z" fill="none" stroke="#8BC4D5" stroke-width="2"/><path d="M34 27h28M34 33h28M34 39h18" stroke="#8BC4D5"/><text x="48" y="62" fill="#DCE6EC" font-family="Segoe UI,Arial" font-size="10" text-anchor="middle">DOSSIER</text></g>
+</g>
+<rect x="38" y="571" width="314" height="130" fill="#121D25" stroke="#344452"/>
+<rect x="38" y="571" width="314" height="32" fill="#1C2D38"/>
+<text x="55" y="592" fill="#E6F1F5" font-family="ui-monospace,monospace" font-size="10">RECENT ACTIVITY</text>
+<g font-family="Segoe UI,Arial" font-size="11"><text x="55" y="628" fill="#DCE6EC">No new system events</text><text x="55" y="650" fill="#A7B8C4">History service not connected</text><path d="M55 666H334" stroke="#344452"/><text x="55" y="686" fill="#D99028" font-size="10">UNKNOWN ≠ ZERO / NO DATA</text></g>
+<rect x="24" y="716" width="342" height="48" fill="#182630" stroke="#3C5665"/>
+<rect x="34" y="724" width="84" height="31" fill="#203642" stroke="#8BC4D5"/><text x="76" y="744" text-anchor="middle" fill="#8BC4D5" font-family="ui-monospace,monospace" font-size="10">APPS</text>
+<rect x="153" y="724" width="84" height="31" fill="#1B252D" stroke="#536A7A"/><text x="195" y="744" text-anchor="middle" fill="#DCE6EC" font-family="ui-monospace,monospace" font-size="10">PEN</text>
+<rect x="272" y="724" width="84" height="31" fill="#1B252D" stroke="#536A7A"/><text x="314" y="744" text-anchor="middle" fill="#DCE6EC" font-family="ui-monospace,monospace" font-size="10">MENU</text>
+<text x="195" y="786" fill="#718691" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8">DAK ANTHEM / DESIGN CONCEPT 01</text>
+<text x="195" y="817" fill="#718691" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8">NOT A RUNNING OS SCREENSHOT</text>
+</svg>
