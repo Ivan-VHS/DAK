@@ -1,0 +1,604 @@
+{
+  "schema": "ivan-vhs.mora.gui-toolkits.v1",
+  "version": 1,
+  "primary_runtime": "PySide6",
+  "html_runtime": false,
+  "webview": false,
+  "scope": "API-surface metadata only; catalogue entries do not assert that each component is used by the shell or that the target host has the optional PySide6 dependency installed.",
+  "entries": [
+    {
+      "number": 1,
+      "id": "widget",
+      "class": "QWidget",
+      "module": "PySide6.QtWidgets",
+      "category": "core",
+      "role": "base widget and parent-owned view lifecycle",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 2,
+      "id": "main-window",
+      "class": "QMainWindow",
+      "module": "PySide6.QtWidgets",
+      "category": "window",
+      "role": "main window with menu, dock and status areas",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 3,
+      "id": "dialog",
+      "class": "QDialog",
+      "module": "PySide6.QtWidgets",
+      "category": "window",
+      "role": "modal and modeless user interactions",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 4,
+      "id": "frame",
+      "class": "QFrame",
+      "module": "PySide6.QtWidgets",
+      "category": "core",
+      "role": "framed visual container",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 5,
+      "id": "label",
+      "class": "QLabel",
+      "module": "PySide6.QtWidgets",
+      "category": "display",
+      "role": "text and pixmap display",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 6,
+      "id": "line-edit",
+      "class": "QLineEdit",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "single-line text input",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 7,
+      "id": "text-edit",
+      "class": "QTextEdit",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "rich text editing",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 8,
+      "id": "plain-text-edit",
+      "class": "QPlainTextEdit",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "plain text editing and logs",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 9,
+      "id": "push-button",
+      "class": "QPushButton",
+      "module": "PySide6.QtWidgets",
+      "category": "action",
+      "role": "primary and secondary actions",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 10,
+      "id": "tool-button",
+      "class": "QToolButton",
+      "module": "PySide6.QtWidgets",
+      "category": "action",
+      "role": "compact toolbar actions",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 11,
+      "id": "check-box",
+      "class": "QCheckBox",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "independent boolean selection",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 12,
+      "id": "radio-button",
+      "class": "QRadioButton",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "mutually exclusive selection",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 13,
+      "id": "button-group",
+      "class": "QButtonGroup",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "logical grouping for buttons",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 14,
+      "id": "combo-box",
+      "class": "QComboBox",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "bounded selection and editable choices",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 15,
+      "id": "font-combo-box",
+      "class": "QFontComboBox",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "system font selection",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 16,
+      "id": "spin-box",
+      "class": "QSpinBox",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "bounded integer input",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 17,
+      "id": "double-spin-box",
+      "class": "QDoubleSpinBox",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "bounded decimal input",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 18,
+      "id": "time-edit",
+      "class": "QTimeEdit",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "time value editing",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 19,
+      "id": "date-edit",
+      "class": "QDateEdit",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "date value editing",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 20,
+      "id": "date-time-edit",
+      "class": "QDateTimeEdit",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "date and time editing",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 21,
+      "id": "slider",
+      "class": "QSlider",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "continuous or stepped numeric control",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 22,
+      "id": "scroll-bar",
+      "class": "QScrollBar",
+      "module": "PySide6.QtWidgets",
+      "category": "navigation",
+      "role": "scroll position control",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 23,
+      "id": "dial",
+      "class": "QDial",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "rotary numeric control",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 24,
+      "id": "progress-bar",
+      "class": "QProgressBar",
+      "module": "PySide6.QtWidgets",
+      "category": "feedback",
+      "role": "task progress indication",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 25,
+      "id": "l-c-d-number",
+      "class": "QLCDNumber",
+      "module": "PySide6.QtWidgets",
+      "category": "display",
+      "role": "numeric display",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 26,
+      "id": "calendar-widget",
+      "class": "QCalendarWidget",
+      "module": "PySide6.QtWidgets",
+      "category": "input",
+      "role": "calendar selection",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 27,
+      "id": "list-widget",
+      "class": "QListWidget",
+      "module": "PySide6.QtWidgets",
+      "category": "collection",
+      "role": "list of selectable items",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 28,
+      "id": "tree-widget",
+      "class": "QTreeWidget",
+      "module": "PySide6.QtWidgets",
+      "category": "collection",
+      "role": "hierarchical item collection",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 29,
+      "id": "table-widget",
+      "class": "QTableWidget",
+      "module": "PySide6.QtWidgets",
+      "category": "collection",
+      "role": "tabular item collection",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 30,
+      "id": "column-view",
+      "class": "QColumnView",
+      "module": "PySide6.QtWidgets",
+      "category": "collection",
+      "role": "hierarchical multi-column navigation",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 31,
+      "id": "data-widget-mapper",
+      "class": "QDataWidgetMapper",
+      "module": "PySide6.QtWidgets",
+      "category": "data",
+      "role": "map model fields to editor widgets",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 32,
+      "id": "stacked-widget",
+      "class": "QStackedWidget",
+      "module": "PySide6.QtWidgets",
+      "category": "navigation",
+      "role": "single-page view stack",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 33,
+      "id": "tab-widget",
+      "class": "QTabWidget",
+      "module": "PySide6.QtWidgets",
+      "category": "navigation",
+      "role": "tabbed page container",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 34,
+      "id": "tool-box",
+      "class": "QToolBox",
+      "module": "PySide6.QtWidgets",
+      "category": "navigation",
+      "role": "collapsible page collection",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 35,
+      "id": "splitter",
+      "class": "QSplitter",
+      "module": "PySide6.QtWidgets",
+      "category": "layout",
+      "role": "user-adjustable pane sizing",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 36,
+      "id": "scroll-area",
+      "class": "QScrollArea",
+      "module": "PySide6.QtWidgets",
+      "category": "layout",
+      "role": "scrollable content viewport",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 37,
+      "id": "mdi-area",
+      "class": "QMdiArea",
+      "module": "PySide6.QtWidgets",
+      "category": "workspace",
+      "role": "multiple document interface workspace",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 38,
+      "id": "mdi-sub-window",
+      "class": "QMdiSubWindow",
+      "module": "PySide6.QtWidgets",
+      "category": "workspace",
+      "role": "document child window",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 39,
+      "id": "dock-widget",
+      "class": "QDockWidget",
+      "module": "PySide6.QtWidgets",
+      "category": "workspace",
+      "role": "dockable tool panel",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 40,
+      "id": "menu-bar",
+      "class": "QMenuBar",
+      "module": "PySide6.QtWidgets",
+      "category": "navigation",
+      "role": "application menu bar",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 41,
+      "id": "menu",
+      "class": "QMenu",
+      "module": "PySide6.QtWidgets",
+      "category": "navigation",
+      "role": "context and application menus",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 42,
+      "id": "tool-bar",
+      "class": "QToolBar",
+      "module": "PySide6.QtWidgets",
+      "category": "navigation",
+      "role": "action toolbar",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 43,
+      "id": "status-bar",
+      "class": "QStatusBar",
+      "module": "PySide6.QtWidgets",
+      "category": "feedback",
+      "role": "persistent status messages",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 44,
+      "id": "system-tray-icon",
+      "class": "QSystemTrayIcon",
+      "module": "PySide6.QtWidgets",
+      "category": "integration",
+      "role": "desktop notification-area entry",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 45,
+      "id": "file-dialog",
+      "class": "QFileDialog",
+      "module": "PySide6.QtWidgets",
+      "category": "dialog",
+      "role": "file selection dialog",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 46,
+      "id": "color-dialog",
+      "class": "QColorDialog",
+      "module": "PySide6.QtWidgets",
+      "category": "dialog",
+      "role": "color selection dialog",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 47,
+      "id": "font-dialog",
+      "class": "QFontDialog",
+      "module": "PySide6.QtWidgets",
+      "category": "dialog",
+      "role": "font selection dialog",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 48,
+      "id": "input-dialog",
+      "class": "QInputDialog",
+      "module": "PySide6.QtWidgets",
+      "category": "dialog",
+      "role": "simple typed input dialog",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 49,
+      "id": "message-box",
+      "class": "QMessageBox",
+      "module": "PySide6.QtWidgets",
+      "category": "dialog",
+      "role": "message and confirmation dialog",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 50,
+      "id": "wizard",
+      "class": "QWizard",
+      "module": "PySide6.QtWidgets",
+      "category": "dialog",
+      "role": "multi-step guided workflow",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 51,
+      "id": "wizard-page",
+      "class": "QWizardPage",
+      "module": "PySide6.QtWidgets",
+      "category": "dialog",
+      "role": "step page within a wizard",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 52,
+      "id": "dialog-button-box",
+      "class": "QDialogButtonBox",
+      "module": "PySide6.QtWidgets",
+      "category": "dialog",
+      "role": "standardized dialog action buttons",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 53,
+      "id": "group-box",
+      "class": "QGroupBox",
+      "module": "PySide6.QtWidgets",
+      "category": "layout",
+      "role": "visually and semantically grouped controls",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 54,
+      "id": "layout",
+      "class": "QLayout",
+      "module": "PySide6.QtWidgets",
+      "category": "layout",
+      "role": "abstract layout ownership and geometry",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 55,
+      "id": "box-layout",
+      "class": "QBoxLayout",
+      "module": "PySide6.QtWidgets",
+      "category": "layout",
+      "role": "horizontal or vertical layout",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 56,
+      "id": "grid-layout",
+      "class": "QGridLayout",
+      "module": "PySide6.QtWidgets",
+      "category": "layout",
+      "role": "grid-based layout",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 57,
+      "id": "form-layout",
+      "class": "QFormLayout",
+      "module": "PySide6.QtWidgets",
+      "category": "layout",
+      "role": "label and field form layout",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 58,
+      "id": "stacked-layout",
+      "class": "QStackedLayout",
+      "module": "PySide6.QtWidgets",
+      "category": "layout",
+      "role": "single visible child layout",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 59,
+      "id": "spacer-item",
+      "class": "QSpacerItem",
+      "module": "PySide6.QtWidgets",
+      "category": "layout",
+      "role": "expanding or fixed layout spacer",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 60,
+      "id": "size-policy",
+      "class": "QSizePolicy",
+      "module": "PySide6.QtWidgets",
+      "category": "layout",
+      "role": "size negotiation policy",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 61,
+      "id": "graphics-view",
+      "class": "QGraphicsView",
+      "module": "PySide6.QtWidgets",
+      "category": "graphics",
+      "role": "graphics scene viewport",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 62,
+      "id": "graphics-scene",
+      "class": "QGraphicsScene",
+      "module": "PySide6.QtWidgets",
+      "category": "graphics",
+      "role": "2D graphics scene model",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 63,
+      "id": "graphics-widget",
+      "class": "QGraphicsWidget",
+      "module": "PySide6.QtWidgets",
+      "category": "graphics",
+      "role": "widget support within graphics scenes",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 64,
+      "id": "graphics-proxy-widget",
+      "class": "QGraphicsProxyWidget",
+      "module": "PySide6.QtWidgets",
+      "category": "graphics",
+      "role": "embed widgets into graphics scenes",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 65,
+      "id": "undo-stack",
+      "class": "QUndoStack",
+      "module": "PySide6.QtWidgets",
+      "category": "state",
+      "role": "undo and redo command history",
+      "metadata_status": "api-catalogued"
+    },
+    {
+      "number": 66,
+      "id": "undo-view",
+      "class": "QUndoView",
+      "module": "PySide6.QtWidgets",
+      "category": "state",
+      "role": "visual history of undo commands",
+      "metadata_status": "api-catalogued"
+    }
+  ]
+}
