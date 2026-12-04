@@ -1,0 +1,995 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/rmsp.sync.v1.schema.json",
+  "title": "DAK Reaper Mesh Sync Protocol v1 decoded frame envelope",
+  "description": "Strict decoded RMSP v1 frame envelope. Production wire bytes use deterministic CBOR; JSON is diagnostic/interchange only and is never used for wire hashing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "protocol",
+    "header",
+    "operations",
+    "controlPayload"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.rmsp.sync.v1"
+    },
+    "protocol": {
+      "const": "rmsp/1"
+    },
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "sessionId",
+        "sessionEpoch",
+        "senderId",
+        "senderGeneration",
+        "senderReplicaId",
+        "senderRole",
+        "lamportTs",
+        "vectorClock",
+        "firstSeq",
+        "lastSeq",
+        "baseRev",
+        "headRev",
+        "payloadBytes",
+        "operationCount",
+        "payloadDigest"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": 1
+        },
+        "messageType": {
+          "enum": [
+            "HELLO",
+            "STATE_DIGEST",
+            "NO_OP",
+            "DELTA_PUSH",
+            "ACK",
+            "NACK",
+            "SNAPSHOT_REQUEST",
+            "SNAPSHOT_OFFER",
+            "SNAPSHOT_CHUNK",
+            "GOAWAY",
+            "ERROR"
+          ]
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sessionEpoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "senderGeneration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "senderRole": {
+          "enum": [
+            "Desktop",
+            "Mobile"
+          ]
+        },
+        "lamportTs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "vectorClock": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,111}\\.g[1-9][0-9]{0,14}$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "description": "Map of generation-bound replica IDs to the sender's highest contiguous known operation sequence for each replica."
+        },
+        "firstSeq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lastSeq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "baseRev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "headRev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "payloadBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "operationCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "payloadDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "senderReplicaId": {
+          "$ref": "#/$defs/replicaId",
+          "description": "Authenticated registry-bound replica identity, including device generation; must equal the identity bound to the transport principal."
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "opId",
+          "originSeq",
+          "lamportTs",
+          "observedClock",
+          "kind",
+          "key",
+          "payloadBytes",
+          "payloadDigest"
+        ],
+        "properties": {
+          "opId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "originSeq": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "lamportTs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "observedClock": {
+            "type": "object",
+            "maxProperties": 64,
+            "propertyNames": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,111}\\.g[1-9][0-9]{0,14}$"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "Generation-bound causal clock observed before this operation; the sender replica component must equal originSeq minus one."
+          },
+          "kind": {
+            "enum": [
+              "SET",
+              "PATCH",
+              "DELETE",
+              "PN_INC",
+              "CRDT_MERGE",
+              "SEAL_SNAPSHOT"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "payloadBytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 262144
+          },
+          "payloadDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "payload": {}
+        }
+      }
+    },
+    "crc32c": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$"
+    },
+    "controlPayload": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "const": "DELTA_PUSH"
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "header": {
+            "properties": {
+              "operationCount": {
+                "minimum": 1
+              },
+              "firstSeq": {
+                "minimum": 1
+              },
+              "lastSeq": {
+                "minimum": 1
+              }
+            }
+          },
+          "operations": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "not": {
+                  "const": "DELTA_PUSH"
+                }
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "header": {
+            "properties": {
+              "operationCount": {
+                "const": 0
+              },
+              "firstSeq": {
+                "const": 0
+              },
+              "lastSeq": {
+                "const": 0
+              }
+            }
+          },
+          "operations": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "const": "DELTA_PUSH"
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "controlPayload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "const": "HELLO"
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "controlPayload": {
+            "$ref": "#/$defs/helloPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "const": "STATE_DIGEST"
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "controlPayload": {
+            "$ref": "#/$defs/stateDigestPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "const": "ACK"
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "controlPayload": {
+            "$ref": "#/$defs/ackPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "const": "NACK"
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "controlPayload": {
+            "$ref": "#/$defs/nackPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "const": "SNAPSHOT_REQUEST"
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "controlPayload": {
+            "$ref": "#/$defs/snapshotRequestPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "const": "SNAPSHOT_OFFER"
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "controlPayload": {
+            "$ref": "#/$defs/snapshotOfferPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "const": "SNAPSHOT_CHUNK"
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "controlPayload": {
+            "$ref": "#/$defs/snapshotChunkPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "const": "GOAWAY"
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "controlPayload": {
+            "$ref": "#/$defs/goAwayPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "const": "ERROR"
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "controlPayload": {
+            "$ref": "#/$defs/errorPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "header": {
+            "properties": {
+              "messageType": {
+                "const": "NO_OP"
+              }
+            },
+            "required": [
+              "messageType"
+            ]
+          }
+        },
+        "required": [
+          "header"
+        ]
+      },
+      "then": {
+        "properties": {
+          "controlPayload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {}
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "replicaId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,111}\\.g[1-9][0-9]{0,14}$"
+    },
+    "replicaClock": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,111}\\.g[1-9][0-9]{0,14}$"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "description": "Map of generation-bound replica identifiers to their highest contiguous observed sequence; operation-level causal semantics are checked by the policy layer."
+    },
+    "helloPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "features",
+        "schemaVersions",
+        "limits",
+        "stateDigest"
+      ],
+      "properties": {
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "schemaVersions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxFrameBytes",
+            "maxOperations",
+            "maxVectorNodes",
+            "maxOperationBytes",
+            "maxNackRanges"
+          ],
+          "properties": {
+            "maxFrameBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 1048576
+            },
+            "maxOperations": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            },
+            "maxVectorNodes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            "maxOperationBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 262144
+            },
+            "maxNackRanges": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 32
+            }
+          }
+        },
+        "stateDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "stateDigestPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stateDigest",
+        "manifestDigest"
+      ],
+      "properties": {
+        "stateDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "manifestDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "ackPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "committedVectorClock",
+        "watermarks",
+        "journalDigest"
+      ],
+      "properties": {
+        "committedVectorClock": {
+          "$ref": "#/$defs/replicaClock"
+        },
+        "watermarks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "replicaId",
+              "contiguousSeq"
+            ],
+            "properties": {
+              "replicaId": {
+                "$ref": "#/$defs/replicaId"
+              },
+              "contiguousSeq": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        },
+        "journalDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "nackPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "missingRanges"
+      ],
+      "properties": {
+        "reason": {
+          "enum": [
+            "missing-sequence",
+            "unsupported-schema",
+            "digest-mismatch",
+            "unauthorized",
+            "stale-epoch",
+            "quota-exceeded",
+            "repair-required"
+          ]
+        },
+        "missingRanges": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "replicaId",
+              "firstSeq",
+              "lastSeq"
+            ],
+            "properties": {
+              "replicaId": {
+                "$ref": "#/$defs/replicaId"
+              },
+              "firstSeq": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "lastSeq": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      }
+    },
+    "snapshotRequestPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "knownClock",
+        "reason",
+        "acceptedSchemaVersions"
+      ],
+      "properties": {
+        "knownClock": {
+          "$ref": "#/$defs/replicaClock"
+        },
+        "reason": {
+          "enum": [
+            "checkpoint-required",
+            "range-expired",
+            "digest-divergence"
+          ]
+        },
+        "acceptedSchemaVersions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true
+        }
+      }
+    },
+    "snapshotManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshotId",
+        "sessionEpoch",
+        "schemaVersion",
+        "parentDigest",
+        "contentDigest",
+        "capturedClock",
+        "byteLength",
+        "chunkBytes",
+        "chunkCount"
+      ],
+      "properties": {
+        "snapshotId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sessionEpoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "schemaVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "parentDigest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contentDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "capturedClock": {
+          "$ref": "#/$defs/replicaClock"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1099511627776
+        },
+        "chunkBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "chunkCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        }
+      }
+    },
+    "snapshotOfferPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest"
+      ],
+      "properties": {
+        "manifest": {
+          "$ref": "#/$defs/snapshotManifest"
+        }
+      }
+    },
+    "snapshotChunkPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshotId",
+        "chunkIndex",
+        "chunkCount",
+        "chunkDigest",
+        "chunkData"
+      ],
+      "properties": {
+        "snapshotId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "chunkIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048575
+        },
+        "chunkCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "chunkDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "chunkData": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "maxLength": 1048576
+        }
+      }
+    },
+    "goAwayPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "session-closed",
+            "peer-revoked",
+            "policy-revoked",
+            "upgrade-required",
+            "service-shutdown"
+          ]
+        }
+      }
+    },
+    "errorPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "bad-frame",
+            "unsupported-version",
+            "unauthorized",
+            "quota-exceeded",
+            "repair-required",
+            "internal"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
