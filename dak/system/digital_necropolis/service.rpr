@@ -261,6 +261,10 @@ export craft retention_hold_request(capsule, hold, grants, principal, confirmed)
     yield capsules["retention_hold_decision"](capsule, hold, grants, principal, confirmed)
 }
 
+export craft restore_activate_request(capsule, provider_result, grants, principal, confirmed) {
+    yield capsules["restore_activation_decision"](capsule, provider_result, grants, principal, confirmed)
+}
+
 # Bounded host job: [id, qos, deadline, payload_bytes, capability, state].
 export craft submit_provider_job(queue, job) {
     yield dispatch["submit"](queue, 64, job, 65536)
