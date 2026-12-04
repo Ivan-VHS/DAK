@@ -41,7 +41,8 @@
         "archive.journal.write",
         "archive.worker.create",
         "archive.worker.activate",
-        "archive.worker.revoke"
+        "archive.worker.revoke",
+        "archive.replicate.commit"
       ]
     },
     {
