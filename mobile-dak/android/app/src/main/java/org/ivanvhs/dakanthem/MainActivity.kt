@@ -49,6 +49,7 @@ private val modules = listOf(
 
 class MainActivity : ComponentActivity() {
     private var continuum: NativeContinuumState? = null
+    private var currentSnapshot by mutableStateOf<NativeContinuumSnapshot?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,19 +57,31 @@ class MainActivity : ComponentActivity() {
         publishNativeDeviceContext()
         requireNotNull(continuum).refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
         val state = requireNotNull(continuum)
+        currentSnapshot = state.snapshot()
         setContent {
-            AnthemHome(
-                initialSnapshot = state.snapshot(),
-                onK3Evaluate = { word ->
-                    val evaluation = state.evaluateK3Integer(word, SystemClock.elapsedRealtimeNanos())
-                    evaluation to state.snapshot()
-                },
-                onReaperEvaluate = { expression ->
-                    val value = state.evaluateReaperI64(expression, SystemClock.elapsedRealtimeNanos())
-                    value to state.snapshot()
-                }
-            )
+            val snapshot = currentSnapshot
+            if (snapshot != null) {
+                AnthemHome(
+                    initialSnapshot = snapshot,
+                    onK3Evaluate = { word ->
+                        val evaluation = state.evaluateK3Integer(word, SystemClock.elapsedRealtimeNanos())
+                        evaluation to state.snapshot()
+                    },
+                    onReaperEvaluate = { expression ->
+                        val value = state.evaluateReaperI64(expression, SystemClock.elapsedRealtimeNanos())
+                        value to state.snapshot()
+                    }
+                )
+            }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val state = continuum ?: return
+        publishNativeDeviceContext()
+        state.refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
+        currentSnapshot = state.snapshot()
     }
 
     private fun publishNativeDeviceContext() {
