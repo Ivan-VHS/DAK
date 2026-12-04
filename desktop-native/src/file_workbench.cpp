@@ -305,7 +305,11 @@ RenamePlan buildRenamePlan(const QString &directory, const QStringList &sourcePa
                                 source.size(), source.lastModified().toMSecsSinceEpoch()});
     }
 
-    if (!plan.conflicts.isEmpty()) plan.entries.clear();
+    if (!plan.conflicts.isEmpty()) {
+        plan.entries.clear();
+    } else if (plan.entries.isEmpty()) {
+        plan.conflicts.push_back(QStringLiteral("The selected files already have these names; there is nothing to rename."));
+    }
     return plan;
 }
 
@@ -317,11 +321,26 @@ bool applyRenamePlan(const RenamePlan &plan, const QString &journalDirectory, QS
     }
     for (const RenameEntry &entry : plan.entries) {
         const QFileInfo source(entry.sourcePath);
-        if (!source.exists() || !source.isFile() || source.isSymLink()
+        const QFileInfo target(entry.targetPath);
+        const QString sourceParent = QFileInfo(source.absolutePath()).canonicalFilePath();
+        const QString targetParent = QFileInfo(target.absolutePath()).canonicalFilePath();
+        const QString targetName = target.fileName();
+        const bool sameSelectedDirectory = !sourceParent.isEmpty()
+            && sourceParent == targetParent
+            && source.absolutePath() == target.absolutePath();
+        const bool safeTargetName = !targetName.isEmpty()
+            && targetName != QStringLiteral(".")
+            && targetName != QStringLiteral("..")
+            && !targetName.contains(QLatin1Char('/'))
+            && !targetName.contains(QLatin1Char('\\'));
+        if (!QDir::isAbsolutePath(entry.sourcePath)
+            || !QDir::isAbsolutePath(entry.targetPath)
+            || !sameSelectedDirectory || !safeTargetName
+            || !source.exists() || !source.isFile() || source.isSymLink()
             || source.size() != entry.expectedSize
             || source.lastModified().toMSecsSinceEpoch() != entry.expectedModifiedMs
             || QFileInfo::exists(entry.targetPath)) {
-            if (error) *error = QStringLiteral("File state changed after preview; rebuild the plan: %1")
+            if (error) *error = QStringLiteral("Rename plan is invalid or file state changed after preview: %1")
                 .arg(source.fileName());
             return false;
         }
