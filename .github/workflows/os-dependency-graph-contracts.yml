@@ -51,7 +51,7 @@ jobs:
       - name: Validate graph manifest, repositories and package DAG
         run: |
           node tools/validate_reaper_os_dependency_graph.mjs
-          npm test -- --test-name-pattern="Reaper OS dependency graph"
+          npm test
 
       - name: Check Reaper graph policy and tests
         env:
