@@ -6,7 +6,22 @@
       "id": "reaper.policy",
       "repository": "Ivan-VHS/Reaper",
       "capability": "reaper.policy.evaluate",
-      "status": "contract-only"
+      "status": "bounded-native-i64-expression-adapter-implemented",
+      "implementation": "mobile-dak/native/src/repository_adapters.c",
+      "api": "reaper_v1_eval_i64",
+      "scope": [
+        "pure signed-i64 arithmetic expression parsing",
+        "lexer and expression parser",
+        "typed integer IR construction and verification",
+        "checked execution with overflow and division-by-zero errors",
+        "result event recorded in the GlobalState journal"
+      ],
+      "not_provided": [
+        "general .rpr program execution",
+        "file, network, shell or process effects",
+        "full native compiler/backend parity",
+        "Reaper UI-Gen"
+      ]
     },
     {
       "id": "pytyliki.processor",
