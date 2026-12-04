@@ -303,6 +303,10 @@ export craft replica_verification_valid(capsule, replica, result) {
 }
 
 export craft replication_commit_decision(capsule, replica, result, grants, principal, confirmed) {
+    when not capsule_valid(capsule) or
+        (capsule[10] != "sealed" and capsule[10] != "replicated") {
+        yield ["DENY", "source-capsule-not-replicable"]
+    }
     when not replica_verification_valid(capsule, replica, result) {
         yield ["DENY", "replica-provider-verification-failed"]
     }
