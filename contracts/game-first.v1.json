@@ -47,6 +47,14 @@
       "schema": "schemas/dak.slot-release.v1.schema.json",
       "status": "draft",
       "owner": "DAK"
+    },
+    {
+      "id": "dak.game-engine-command.v1",
+      "schema": "schemas/dak.game-engine-command.v1.schema.json",
+      "status": "draft",
+      "owner": "DAK",
+      "consumer": "Reaper policy",
+      "runtime": "DAK user-space game engine core"
     }
   ],
   "api_boundaries": {
@@ -80,6 +88,7 @@
     "Pytyliki hardware facts -> DAK snapshot; policy never writes hardware facts",
     "OPlague driver evidence -> DAK compatibility admission; no direct driver installation",
     "Kaskad mathematical contracts -> DAK stream adapters; no duplicate numeric authority",
-    "DAK user-space -> dak-svc-api -> services; no direct kernel memory access"
+    "DAK user-space -> dak-svc-api -> services; no direct kernel memory access",
+    "Reaper-validated game command -> DAK bounded deterministic user-space engine; hardware and device submissions still require Pytyliki capability validation."
   ]
 }
