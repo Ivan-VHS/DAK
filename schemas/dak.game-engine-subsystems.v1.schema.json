@@ -86,7 +86,7 @@
           "const": "dak-ecs-registry-archetype-query-v1-standalone"
         },
         "scene_graph": {
-          "const": "contract-pending"
+          "const": "dak-scene-2d-hierarchy-transform-camera-v1"
         },
         "physics": {
           "const": "pytyliki-physics2d-aabb-broadphase-v1"
