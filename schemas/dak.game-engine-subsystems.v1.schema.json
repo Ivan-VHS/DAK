@@ -116,7 +116,7 @@
           "const": "reaper-policy-only-no-sandbox-runtime"
         },
         "editor": {
-          "const": "contract-pending"
+          "const": "dak-editor-selection-inspection-undo-redo-v1"
         }
       }
     }
