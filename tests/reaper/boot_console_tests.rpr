@@ -1,5 +1,5 @@
 # DAK boot-console Reaper policy conformance.
-import "dak/kernel/boot_console.rpr" as boot_console
+import "../../dak/kernel/boot_console.rpr" as boot_console
 
 assert(boot_console["vga_width"]() == 80, "console width is 80 cells")
 assert(boot_console["vga_height"]() == 25, "console height is 25 cells")
