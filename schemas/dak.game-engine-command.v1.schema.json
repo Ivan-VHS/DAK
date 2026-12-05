@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/dak.game-engine-command.v1.schema.json",
+  "title": "DAK Game Engine command v1",
+  "description": "A bounded data-only command from Reaper game policy to the DAK user-space game runtime. It carries no pointers, host paths or implicit device capabilities.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "world_generation",
+    "sequence",
+    "tick_index",
+    "operation",
+    "entity",
+    "payload"
+  ],
+  "properties": {
+    "schema": { "const": "dak.game-engine-command.v1" },
+    "version": { "const": 1 },
+    "world_generation": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "sequence": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "tick_index": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "operation": {
+      "enum": [
+        "entity.create",
+        "entity.destroy",
+        "transform.set",
+        "velocity.set",
+        "sprite.set",
+        "audio.emit"
+      ]
+    },
+    "entity": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/entity" }
+      ]
+    },
+    "payload": { "type": "object" }
+  },
+  "$defs": {
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "generation"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0, "maximum": 1048575 },
+        "generation": { "type": "integer", "minimum": 1, "maximum": 4294967295 }
+      }
+    },
+    "emptyPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "maxProperties": 0
+    },
+    "q16": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "transformPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x_q16", "y_q16", "rotation_turns_q16", "scale_x_q16", "scale_y_q16"],
+      "properties": {
+        "x_q16": { "$ref": "#/$defs/q16" },
+        "y_q16": { "$ref": "#/$defs/q16" },
+        "rotation_turns_q16": { "$ref": "#/$defs/q16" },
+        "scale_x_q16": { "$ref": "#/$defs/q16" },
+        "scale_y_q16": { "$ref": "#/$defs/q16" }
+      }
+    },
+    "velocityPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x_units_per_second_q16", "y_units_per_second_q16"],
+      "properties": {
+        "x_units_per_second_q16": { "$ref": "#/$defs/q16" },
+        "y_units_per_second_q16": { "$ref": "#/$defs/q16" }
+      }
+    },
+    "spritePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "tint_argb", "layer"],
+      "properties": {
+        "asset_id": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "tint_argb": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "layer": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 }
+      }
+    },
+    "audioPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "volume_permille", "pan_permille", "loop"],
+      "properties": {
+        "asset_id": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "volume_permille": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "pan_permille": { "type": "integer", "minimum": -1000, "maximum": 1000 },
+        "loop": { "type": "boolean" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "operation": { "const": "entity.create" } }, "required": ["operation"] },
+      "then": { "properties": { "entity": { "type": "null" }, "payload": { "$ref": "#/$defs/emptyPayload" } } }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "entity.destroy" } }, "required": ["operation"] },
+      "then": { "properties": { "entity": { "$ref": "#/$defs/entity" }, "payload": { "$ref": "#/$defs/emptyPayload" } } }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "transform.set" } }, "required": ["operation"] },
+      "then": { "properties": { "entity": { "$ref": "#/$defs/entity" }, "payload": { "$ref": "#/$defs/transformPayload" } } }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "velocity.set" } }, "required": ["operation"] },
+      "then": { "properties": { "entity": { "$ref": "#/$defs/entity" }, "payload": { "$ref": "#/$defs/velocityPayload" } } }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "sprite.set" } }, "required": ["operation"] },
+      "then": { "properties": { "entity": { "$ref": "#/$defs/entity" }, "payload": { "$ref": "#/$defs/spritePayload" } } }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "audio.emit" } }, "required": ["operation"] },
+      "then": { "properties": { "entity": { "$ref": "#/$defs/entity" }, "payload": { "$ref": "#/$defs/audioPayload" } } }
+    }
+  ]
+}
