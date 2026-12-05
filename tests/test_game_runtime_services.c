@@ -187,7 +187,90 @@ static void test_replay_sequence_capacity_and_callback_failure(void) {
     assert(report.validated_records == 1u && report.applied_records == 0u);
 }
 
+
+static void test_ecs_registry_archetypes_and_stable_queries(void) {
+    typedef struct { int32_t x; int32_t y; } Position;
+    typedef struct { uint32_t value; } Health;
+    DakGameEcs ecs;
+    DakGameEcsComponentType components[4];
+    DakGameEcsEntitySlot entity_slots[8];
+    DakGameEcsArchetype archetypes[8];
+    uint32_t archetype_rows[64];
+    _Alignas(8) unsigned char position_storage[8u * sizeof(Position)];
+    _Alignas(8) unsigned char health_storage[8u * sizeof(Health)];
+    uint32_t position_id = UINT32_MAX;
+    uint32_t health_id = UINT32_MAX;
+    DakGameEcsEntity first;
+    DakGameEcsEntity second;
+    DakGameEcsEntity replacement;
+    DakGameEcsEntity result[4];
+    DakGameEcsEntity untouched[2] = {{77u, 77u}, {88u, 88u}};
+    size_t required = 0u;
+    Position value = {12, -4};
+    Position output = {0, 0};
+    Health health = {100u};
+    memset(&ecs, 0, sizeof(ecs));
+
+    assert(dak_game_ecs_init(&ecs, components, 4u, entity_slots, 8u,
+                             archetypes, 8u, archetype_rows, 64u) ==
+           DAK_GAME_ECS_OK);
+    assert(dak_game_ecs_register_component(&ecs, sizeof(Position), _Alignof(Position),
+                                           position_storage, sizeof(position_storage),
+                                           &position_id) == DAK_GAME_ECS_OK);
+    assert(dak_game_ecs_register_component(&ecs, sizeof(Health), _Alignof(Health),
+                                           health_storage, sizeof(health_storage),
+                                           &health_id) == DAK_GAME_ECS_OK);
+    assert(position_id == 0u && health_id == 1u);
+
+    assert(dak_game_ecs_entity_create(&ecs, &first) == DAK_GAME_ECS_OK);
+    assert(dak_game_ecs_entity_create(&ecs, &second) == DAK_GAME_ECS_OK);
+    assert(dak_game_ecs_component_add(&ecs, first, position_id) == DAK_GAME_ECS_OK);
+    assert(dak_game_ecs_component_add(&ecs, first, health_id) == DAK_GAME_ECS_OK);
+    assert(dak_game_ecs_component_add(&ecs, first, position_id) ==
+           DAK_GAME_ECS_COMPONENT_PRESENT);
+    assert(dak_game_ecs_component_add(&ecs, second, position_id) == DAK_GAME_ECS_OK);
+    assert(dak_game_ecs_archetype_count(&ecs) == 3u);
+
+    assert(dak_game_ecs_component_write(&ecs, first, position_id,
+                                        &value, sizeof(value)) == DAK_GAME_ECS_OK);
+    assert(dak_game_ecs_component_write(&ecs, first, health_id,
+                                        &health, sizeof(health)) == DAK_GAME_ECS_OK);
+    assert(dak_game_ecs_component_read(&ecs, first, position_id,
+                                       &output, sizeof(output)) == DAK_GAME_ECS_OK);
+    assert(output.x == 12 && output.y == -4);
+
+    assert(dak_game_ecs_query(&ecs, UINT32_C(1) << position_id, 0u,
+                              result, 4u, &required) == DAK_GAME_ECS_OK);
+    assert(required == 2u);
+    assert(result[0].index == first.index && result[1].index == second.index);
+
+    assert(dak_game_ecs_query(&ecs, UINT32_C(1) << position_id,
+                              UINT32_C(1) << health_id,
+                              result, 4u, &required) == DAK_GAME_ECS_OK);
+    assert(required == 1u && result[0].index == second.index);
+
+    assert(dak_game_ecs_query(&ecs, UINT32_C(1) << position_id, 0u,
+                              untouched, 1u, &required) ==
+           DAK_GAME_ECS_BUFFER_TOO_SMALL);
+    assert(required == 2u);
+    assert(untouched[0].index == 77u && untouched[1].index == 88u);
+
+    assert(dak_game_ecs_component_remove(&ecs, first, health_id) == DAK_GAME_ECS_OK);
+    assert(dak_game_ecs_query(&ecs, UINT32_C(1) << position_id,
+                              UINT32_C(1) << health_id,
+                              result, 4u, &required) == DAK_GAME_ECS_OK);
+    assert(required == 2u);
+
+    assert(dak_game_ecs_entity_destroy(&ecs, first) == DAK_GAME_ECS_OK);
+    assert(dak_game_ecs_component_read(&ecs, first, position_id,
+                                       &output, sizeof(output)) == DAK_GAME_ECS_STALE_HANDLE);
+    assert(dak_game_ecs_entity_create(&ecs, &replacement) == DAK_GAME_ECS_OK);
+    assert(replacement.index == first.index);
+    assert(replacement.generation == first.generation + 1u);
+}
+
 int main(void) {
+    test_ecs_registry_archetypes_and_stable_queries();
     test_render_graph_compiles_deterministically();
     test_render_graph_rejects_cycles_and_partial_writes();
     test_render_graph_rejects_unknown_and_duplicate_dependencies();
