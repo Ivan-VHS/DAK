@@ -318,7 +318,7 @@ DakGameSceneStatus dak_game_camera2d_compute(
     DakGameCameraView2D *view_out
 ) {
     const DakGameSceneNode *node;
-    const int64_t horizontal_span;
+    int64_t horizontal_span;
     if (view_out == NULL) return DAK_GAME_SCENE_INVALID_ARGUMENT;
     memset(view_out, 0, sizeof(*view_out));
     if (camera == NULL || camera->viewport_width == 0u ||
