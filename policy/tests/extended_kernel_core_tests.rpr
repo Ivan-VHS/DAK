@@ -25,7 +25,8 @@ make elf_segments := [
 make user_base := 65536
 make user_limit := 1073741824
 assert(elf["elf64_image_valid"](elf_header, elf_segments, 16777216, user_base, user_limit), "valid static ELF64 image passes descriptor validation")
-assert(core["elf64_exec_admission"](elf_header, elf_segments, 16777216, user_base, user_limit) == ["admit-policy-only", "static-elf64-et-exec", 2], "ELF admission is explicitly policy-only")
+make elf_admission := core["elf64_exec_admission"](elf_header, elf_segments, 16777216, user_base, user_limit)
+assert(elf_admission == ["admit-policy-only", "static-elf64-et-exec", 4194304, 2], "ELF admission carries the validated entry address")
 make bad_ident := [0, 69, 76, 70, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 make bad_magic_header := [bad_ident, 2, 62, 1, 4194304, 64, 56, 2, 12288, 64]
 assert(not elf["elf64_image_valid"](bad_magic_header, elf_segments, 16777216, user_base, user_limit), "bad ELF magic is rejected")
@@ -52,13 +53,17 @@ make oversized_header := [elf_ident, 2, 62, 1, 4194304, 64, 56, 2, 12288, 64]
 assert(not elf["elf64_header_valid"](oversized_header, 8192, user_base, user_limit), "file size over policy limit is rejected")
 
 # Userspace descriptor: no ring transition is performed by these checks.
-make exec_context := [7, 1, 3, 1, 4194304, 805306368, 16384, user_base, user_limit, 64, 2, "created", ["process.exec", "fs.read"]]
+make exec_context := [7, 1, 3, 1, 4194304, 805306368, 16384, user_base, user_limit, 64, 2, "rw", "created", ["process.exec", "fs.read"]]
 assert(user_exec["process_exec_descriptor_valid"](exec_context, 4096, 4096, 1048576, 4096, 64), "bounded user process descriptor is valid")
-assert(core["userspace_exec_admission"](exec_context, true, 4096, 4096, 1048576, 4096, 64) == ["admit-policy-only", 7, 1], "userspace launch admission is explicitly policy-only")
-assert(core["userspace_exec_admission"](exec_context, false, 4096, 4096, 1048576, 4096, 64) == ["deny", "image-not-admitted"], "process creation cannot bypass image admission")
-make no_exec_capability := [7, 1, 3, 1, 4194304, 805306368, 16384, user_base, user_limit, 64, 2, "created", ["fs.read"]]
+assert(core["userspace_exec_admission"](exec_context, elf_admission, 4096, 4096, 1048576, 4096, 64) == ["admit-policy-only", 7, 1, 4194304], "userspace launch is bound to the admitted ELF entry")
+assert(core["userspace_exec_admission"](exec_context, ["deny", "image-not-admitted"], 4096, 4096, 1048576, 4096, 64) == ["deny", "image-not-admitted"], "process creation cannot bypass image admission")
+make no_exec_capability := [7, 1, 3, 1, 4194304, 805306368, 16384, user_base, user_limit, 64, 2, "rw", "created", ["fs.read"]]
 assert(not user_exec["process_exec_descriptor_valid"](no_exec_capability, 4096, 4096, 1048576, 4096, 64), "process.exec capability is required")
-make basic_exec_context := [7, 1, 3, 1, 4194304, 805306368, 16384, user_base, user_limit, 64, 2, "created", ["process.exec"]]
+make executable_stack_context := [7, 1, 3, 1, 4194304, 805306368, 16384, user_base, user_limit, 64, 2, "rx", "created", ["process.exec"]]
+assert(not user_exec["process_exec_descriptor_valid"](executable_stack_context, 4096, 4096, 1048576, 4096, 64), "executable user stack is rejected")
+make mismatched_entry_context := [7, 1, 3, 1, 4198400, 805306368, 16384, user_base, user_limit, 64, 2, "rw", "created", ["process.exec"]]
+assert(core["userspace_exec_admission"](mismatched_entry_context, elf_admission, 4096, 4096, 1048576, 4096, 64) == ["deny", "entry-point-does-not-match-admitted-image"], "process entry must match the admitted image entry")
+make basic_exec_context := [7, 1, 3, 1, 4194304, 805306368, 16384, user_base, user_limit, 64, 2, "rw", "created", ["process.exec"]]
 assert(user_exec["process_exec_descriptor_valid"](basic_exec_context, 4096, 4096, 1048576, 4096, 64), "bounded stack metadata is admitted")
 assert(core["syscall_buffer_admission"](65536, 128, "in", user_base, user_limit, 4096, 16), "aligned bounded syscall input buffer is valid")
 assert(not core["syscall_buffer_admission"](65536, 5000, "out", user_base, user_limit, 4096, 16), "oversized syscall buffer is rejected")
