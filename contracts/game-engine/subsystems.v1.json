@@ -24,6 +24,6 @@
     "networking": "dak-lockstep-peer-input-and-rollback-ring-v1",
     "replay": "dak-append-only-memory-journal-v1",
     "scripting": "reaper-policy-only-no-sandbox-runtime",
-    "editor": "contract-pending"
+    "editor": "dak-editor-selection-inspection-undo-redo-v1"
   }
 }
