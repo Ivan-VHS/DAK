@@ -8,8 +8,8 @@
 #include <stdint.h>
 #include <string.h>
 
-#define TEST_WIDTH 480u
-#define TEST_HEIGHT 200u
+#define TEST_WIDTH 481u
+#define TEST_HEIGHT 201u
 #define TEST_PITCH_PIXELS 512u
 
 static void test_render_vga_cells_to_argb32(void)
@@ -24,7 +24,8 @@ static void test_render_vga_cells_to_argb32(void)
         TEST_PITCH_PIXELS * 4u) == DAK_FRAMEBUFFER_CONSOLE_OK);
     assert(pixels[0u] == UINT32_C(0xff000000));
     assert(pixels[1u] == UINT32_C(0xff55ff55));
-    assert(pixels[TEST_WIDTH] == UINT32_C(0x5a5a5a5a));
+    assert(pixels[TEST_WIDTH - 1u] == UINT32_C(0xff000000));
+    assert(pixels[(size_t)(TEST_HEIGHT - 1u) * TEST_PITCH_PIXELS] == UINT32_C(0xff000000));
     assert(pixels[TEST_PITCH_PIXELS - 1u] == UINT32_C(0x5a5a5a5a));
     assert(pixels[(size_t)TEST_PITCH_PIXELS * TEST_HEIGHT - 1u] == UINT32_C(0x5a5a5a5a));
 }
