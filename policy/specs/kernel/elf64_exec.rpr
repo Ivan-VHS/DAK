@@ -149,5 +149,5 @@ export craft elf64_image_decision(header, segments, maximum_file_bytes, user_bas
     when not elf64_entry_is_executable(header[4], segments) {
         yield ["deny", "entry-not-covered-by-executable-load-segment"]
     }
-    yield ["admit-policy-only", "static-elf64-et-exec", size(segments)]
+    yield ["admit-policy-only", "static-elf64-et-exec", header[4], size(segments)]
 }
