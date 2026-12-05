@@ -85,7 +85,7 @@ run_mode() {
     local qemu_status=0
     # BIOS firmware may legitimately trigger page faults while probing hardware;
     # kernel-originated exceptions are identified by the kernel's serial dispatcher.
-    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DUCKOS_BOOT_ERROR|DUCKOS_EXCEPTION'
+    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DAK_BOOT_ERROR|DAK_EXCEPTION'
     local qemu_failure_pattern='TRIPLE[[:space:]_-]*FAULT'
     local -a qemu_args=(
         "$QEMU_BIN"
