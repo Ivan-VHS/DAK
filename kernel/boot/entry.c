@@ -289,9 +289,8 @@ static void populate_boot_console(const dakos_boot_info_v1 *info) {
         boot_console_write_number(sample_cell, 16u);
         (void)boot_console_write("\n");
     }
-    (void)dak_text_console_next_cursor(
-        &cursor_row, &cursor_column,
-        DAK_TEXT_CONSOLE_COLUMNS, DAK_TEXT_CONSOLE_ROWS);
+    (void)dak_text_console_get_cursor(
+        &boot_text_console, &cursor_row, &cursor_column);
     (void)boot_console_write("CURSOR POS ROW=");
     boot_console_write_number(cursor_row, 10u);
     (void)boot_console_write(" COL=");
