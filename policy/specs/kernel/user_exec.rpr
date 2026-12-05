@@ -1,0 +1,57 @@
+# DAK userspace execution admission policy.
+# These checks validate descriptors only; they do not create a page table, change privilege level or enter user code.
+#
+# Process execution tuple:
+# [pid, generation, parent_pid, parent_generation, entry, stack_base, stack_bytes,
+#  user_base, user_limit, argv_bytes, argv_count, state, capabilities].
+
+export craft user_range_valid(address, byte_count, user_base, user_limit) {
+    when kind(address) != "number" or kind(byte_count) != "number" { yield false }
+    when address % 1 != 0 or byte_count % 1 != 0 { yield false }
+    when user_base < 0 or user_limit <= user_base { yield false }
+    when address < user_base or address >= user_limit or byte_count < 0 { yield false }
+    yield byte_count <= user_limit - address
+}
+
+export craft mapping_permissions_valid(permissions) {
+    yield permissions == "r" or permissions == "rw" or permissions == "rx"
+}
+
+export craft user_stack_valid(stack_base, stack_bytes, user_base, user_limit, page_size, minimum_bytes, maximum_bytes) {
+    when page_size <= 0 or page_size % 1 != 0 { yield false }
+    when stack_bytes < minimum_bytes or stack_bytes > maximum_bytes { yield false }
+    when stack_base % page_size != 0 or stack_bytes % page_size != 0 { yield false }
+    when not user_range_valid(stack_base, stack_bytes, user_base, user_limit) { yield false }
+    yield true
+}
+
+export craft syscall_buffer_valid(address, byte_count, direction, user_base, user_limit, transfer_limit, required_alignment) {
+    when direction != "in" and direction != "out" and direction != "inout" { yield false }
+    when transfer_limit <= 0 or byte_count > transfer_limit or byte_count < 0 { yield false }
+    when required_alignment <= 0 or required_alignment % 1 != 0 { yield false }
+    when address % required_alignment != 0 { yield false }
+    yield user_range_valid(address, byte_count, user_base, user_limit)
+}
+
+export craft process_exec_descriptor_valid(context, page_size, minimum_stack_bytes, maximum_stack_bytes, maximum_argv_bytes, maximum_argv_count) {
+    when kind(context) != "list" or size(context) != 13 { yield false }
+    when context[0] <= 0 or context[1] <= 0 { yield false }
+    when context[2] < 0 or context[3] < 0 { yield false }
+    when context[4] < 0 or context[4] % 1 != 0 { yield false }
+    when context[8] <= context[7] { yield false }
+    when not user_range_valid(context[4], 1, context[7], context[8]) { yield false }
+    when not user_stack_valid(context[5], context[6], context[7], context[8], page_size, minimum_stack_bytes, maximum_stack_bytes) { yield false }
+    when context[9] < 0 or context[9] > maximum_argv_bytes { yield false }
+    when context[10] < 0 or context[10] > maximum_argv_count { yield false }
+    when context[11] != "created" and context[11] != "staged" { yield false }
+    when kind(context[12]) != "list" or not contains(context[12], "process.exec") { yield false }
+    yield true
+}
+
+export craft process_exec_decision(context, image_admitted, page_size, minimum_stack_bytes, maximum_stack_bytes, maximum_argv_bytes, maximum_argv_count) {
+    when not image_admitted { yield ["deny", "image-not-admitted"] }
+    when not process_exec_descriptor_valid(context, page_size, minimum_stack_bytes, maximum_stack_bytes, maximum_argv_bytes, maximum_argv_count) {
+        yield ["deny", "invalid-process-exec-descriptor"]
+    }
+    yield ["admit-policy-only", context[0], context[1]]
+}
