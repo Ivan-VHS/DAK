@@ -154,7 +154,7 @@ static void test_looping_and_invalid_keyframe_order(void) {
     };
     const DakGameAnimationKeyframe ordered[2] = {
         {0u, 0u, {0, 0, DAK_GAME_ANIMATION_Q16_ONE, DAK_GAME_ANIMATION_Q16_ONE}},
-        {0u, 4u, {4 * DAK_GAME_ANIMATION_Q16_ONE, 0,
+        {0u, 3u, {3 * DAK_GAME_ANIMATION_Q16_ONE, 0,
                   DAK_GAME_ANIMATION_Q16_ONE, DAK_GAME_ANIMATION_Q16_ONE}}
     };
     const DakGameAnimationKeyframe reversed[2] = {ordered[1], ordered[0]};
