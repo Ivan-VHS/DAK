@@ -1,6 +1,12 @@
 # DAK Game Runtime Services v1 — Render Graph, Assets and Replay
 
-These host/user-space C17 modules extend the game runtime without creating device or kernel authority. The current service library contains an ECS registry, render-graph planner, asset-lifecycle registry and replay journal.
+These host/user-space C17 modules extend the game runtime without creating device or kernel authority. The current service library contains an ECS registry, scene graph, render-graph planner, asset-lifecycle registry and replay journal.
+
+## 2D scene graph and orthographic camera
+
+`dak_game_scene` provides caller-owned generation-safe nodes with optional parent handles. Local and world transforms use Q16.16 translation and positive scale. A bounded topological recomputation calculates candidate world transforms in scratch storage and publishes them only after every active node succeeds. Reparenting rejects cycles; destroying a node with children is rejected; transform overflow rolls back the mutation. The camera contract derives a 2D orthographic viewport from vertical world span and pixel aspect ratio while exposing the camera node's world transform.
+
+Rotation, 3D matrices, camera layering, editor bindings and automatic attachment to the original world are not included. The hierarchy is a separate C17 service at this stage.
 
 ## ECS registry and archetype membership
 
