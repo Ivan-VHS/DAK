@@ -48,7 +48,8 @@ DakGameReplayStatus dak_game_replay_journal_init(
     DakGameReplayRecord *records,
     size_t capacity
 ) {
-    if (journal == NULL || records == NULL || capacity == 0u) {
+    if (journal == NULL || records == NULL || capacity == 0u ||
+        capacity > SIZE_MAX / sizeof(*records)) {
         return DAK_GAME_REPLAY_INVALID_ARGUMENT;
     }
     memset(records, 0, capacity * sizeof(*records));
@@ -117,7 +118,8 @@ DakGameReplayStatus dak_game_replay_validate(
     memset(report_out, 0, sizeof(*report_out));
     for (index = 0u; index < journal->count; ++index) {
         const DakGameReplayRecord *record = &journal->records[index];
-        if (record->sequence != previous_sequence + 1u) {
+        if (previous_sequence == UINT64_MAX ||
+            record->sequence != previous_sequence + 1u) {
             return DAK_GAME_REPLAY_SEQUENCE_ERROR;
         }
         if (index != 0u && record->tick_index < previous_tick) {
