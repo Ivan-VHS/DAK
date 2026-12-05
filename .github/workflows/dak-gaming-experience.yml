@@ -47,7 +47,7 @@ jobs:
       - name: Install pinned JSON Schema validator
         run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
       - name: Validate exact feature count and gaming profile schema
-        run: python -m unittest tests.test_gaming_experience_133 -v
+        run: python -m unittest discover -s tests -p "test_gaming_experience_133.py" -v
       - name: Check Reaper Gaming Experience policy
         env:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
