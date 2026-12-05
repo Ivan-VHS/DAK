@@ -42,7 +42,7 @@ Add DAK-owned, executable Reaper policy contracts for the gaps exposed by the su
 | 6 | Reuse and reconcile network policies | Existing IPv4/TCP/UDP/DNS and stack policy | Explicit coverage table and known serial-number/transport gaps | TCP wrap-aware arithmetic and NIC/socket backend remain unimplemented | High | Verified |
 | 7 | Reuse framebuffer/compositor contracts | Existing graphics policy and CPU compositor | Descriptor constraints and ownership / overlap gates mapped | No GPU driver or kernel display service inferred from compositor unit tests | High | Verified |
 | 8 | Add one DAK-owned integration contract and focused positive/negative Reaper suite | Stages 3–7 | One test imports all policies; rejects malformed/oversized/overlapping/W+X inputs | Import resolution may be root-relative; follow established repo imports | Medium | In progress |
-| 9 | Run reference + VM policy checks and native DAK regression checks | Stage 8 | Exact commands and observed results; CI evidence where local runtime is unavailable | Runtime/submodule may not be available in the working environment; report blocked honestly | Medium | Ready |
+| 9 | Run reference + VM policy checks and native DAK regression checks | Stage 8 | Exact commands and observed results; CI evidence where local runtime is unavailable | Runtime/submodule may not be available in the working environment; report blocked honestly | Medium | In progress |
 | 10 | Final diff review, maturity documentation, PR and refreshed horizon | Stages 1–9 | Clean scoped diff, no ABI changes, all statuses truthful, PR link | Do not merge or claim hardware behavior without evidence | High | Predicted |
 
 ## Execution notes
@@ -61,3 +61,8 @@ Add DAK-owned, executable Reaper policy contracts for the gaps exposed by the su
 - `docs/DAK_EXTENDED_KERNEL_REAPER_INTEGRATION_V1.md` and an update to `docs/DAK_KERNEL_ARCHITECTURE_V2.md` describe scope and native gaps.
 
 **Not yet verified:** no local Reaper interpreter was available in this execution. The CI commands are wired but must pass before any test or runtime claim is promoted to Verified.
+
+
+### CI state at last inspection
+
+The latest PR head was `1a3ea246799df973e675bf7096afc139f444ee7b` (14 commits ahead of `main`, 0 behind). GitHub Actions had created `DAK Reaper OS heritage` (run `47473506456`), `Reaper contract tests` (`47473506284`) and `Reaper system platform contracts` (`47473506386`), all still `queued`. This is not a pass result. Local execution was not available in the current work environment.
