@@ -19,7 +19,7 @@ This document maps the requested runtime subsystems to actual repository ownersh
 
 | Subsystem | Implemented evidence | Remaining implementation gate |
 |---|---|---|
-| ECS | DAK v1 has generation-safe entities and fixed Transform/Velocity/Sprite slots | Runtime component registry, archetype storage/migration, typed queries, query invalidation rules and component lifetime registry |
+| ECS | DAK core keeps the original generation-safe Transform/Velocity/Sprite world; a separate C17 module adds a 32-type registry, per-component caller-owned SoA columns, archetype signatures/membership and stable required/excluded queries | Integrate the new registry behind the world API, add deferred structural command buffers, query caching/invalidation and full component lifecycle hooks |
 | Scene Graph | Not yet in runtime | Parent-child graph, cycle rejection, local/world transform propagation, stable camera handles, camera projection/viewport contract |
 | Physics | Pytyliki AABB broad-phase candidate generator, Q16.16 bounds, stable pair ordering and caller-owned buffers | Narrow phase/contact manifolds, fixed-step rigid bodies, deterministic solver, constraints/joints, CCD and reference fixtures |
 | Rendering | DAK copies render-intent snapshots and compiles a bounded render-pass dependency DAG into deterministic topological order | Resource barriers, materials, shaders, texture residency, swapchain/presentation contract, qualified Vulkan user-space backend |
