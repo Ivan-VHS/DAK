@@ -1,6 +1,12 @@
 # DAK Game Runtime Services v1 — Render Graph, Assets and Replay
 
-These host/user-space C17 modules extend the game runtime without creating device or kernel authority.
+These host/user-space C17 modules extend the game runtime without creating device or kernel authority. The current service library contains an ECS registry, render-graph planner, asset-lifecycle registry and replay journal.
+
+## ECS registry and archetype membership
+
+\`dak_game_ecs\` provides a 32-entry component registry, up to 64 archetype signatures and a bounded 4096-entity table. Each component type receives a caller-owned, aligned, tightly packed SoA column indexed by entity slot. Archetypes own caller-supplied membership rows; structural add/remove operations migrate membership without moving component column bytes. Handles carry entity generations. Required/excluded-mask queries pre-count results, return entities in ascending slot order and leave output unchanged on insufficient capacity.
+
+The ECS module is a standalone service and is not yet the storage implementation inside the original \`DakGameWorld\`. Component values are plain byte records: no allocation, destructor dispatch, entity relationship system or thread-safe structural mutation is provided.
 
 ## Render graph
 
