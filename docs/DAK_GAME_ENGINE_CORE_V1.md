@@ -3,7 +3,7 @@
 **Contract:** dak.game-engine-core/v1  
 **Command contract:** dak.game-engine-command.v1  
 **Owner:** DAK  
-**Language policy:** Reaper  
+**Language policy:** Reaper ([Game Engine policy PR #656](https://github.com/Ivan-VHS/Reaper/pull/656))  
 **Native implementation:** C17 host/user-space library  
 **Status:** partial implementation submitted; CTest, sanitizer and Reaper CI evidence pending  
 **Issue:** [DAK #408](https://github.com/Ivan-VHS/DAK/issues/408)
