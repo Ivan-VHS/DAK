@@ -21,7 +21,7 @@
     "animation": "contract-pending",
     "audio": "ventusample-spatial-audio-offline-v1",
     "input": "dak-controller-profile-hotplug-routing-v1",
-    "networking": "contract-pending",
+    "networking": "dak-lockstep-peer-input-and-rollback-ring-v1",
     "replay": "dak-append-only-memory-journal-v1",
     "scripting": "reaper-policy-only-no-sandbox-runtime",
     "editor": "contract-pending"
