@@ -285,14 +285,16 @@ static void populate_boot_console(const dakos_boot_info_v1 *info) {
     }
     if (dak_text_console_format_cell((uint8_t)'A', 10u, 0u, &sample_cell) ==
         DAK_TEXT_CONSOLE_OK) {
-        (void)boot_console_write("SAMPLE CELL=0x0A41\n");
+        (void)boot_console_write("SAMPLE CELL=0x0");
+        boot_console_write_number(sample_cell, 16u);
+        (void)boot_console_write("\n");
     }
     (void)dak_text_console_next_cursor(
         &cursor_row, &cursor_column,
         DAK_TEXT_CONSOLE_COLUMNS, DAK_TEXT_CONSOLE_ROWS);
-    (void)boot_console_write("CURSOR POS=");
+    (void)boot_console_write("CURSOR POS ROW=");
     boot_console_write_number(cursor_row, 10u);
-    (void)boot_console_write(",");
+    (void)boot_console_write(" COL=");
     boot_console_write_number(cursor_column, 10u);
     (void)boot_console_write("\n");
     (void)boot_console_write("DAK BOOT OK STAGE 1\n");
