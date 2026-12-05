@@ -1,0 +1,66 @@
+name: DAK Gaming Experience 133 contracts
+
+on:
+  pull_request:
+    paths:
+      - "docs/DAK_GAMING_EXPERIENCE_133.md"
+      - "policy/specs/gaming/**"
+      - "policy/tests/gaming_experience_v1.rpr"
+      - "schemas/dak.gaming-profile.v1.schema.json"
+      - "contracts/dak.gaming-profile.v1.json"
+      - "tests/test_gaming_experience_133.py"
+      - "desktop-native/src/native_apps.cpp"
+      - "desktop-native/src/native_apps.hpp"
+      - "desktop-native/src/application_catalog.cpp"
+      - ".github/workflows/dak-gaming-experience.yml"
+  push:
+    branches: ["**"]
+    paths:
+      - "docs/DAK_GAMING_EXPERIENCE_133.md"
+      - "policy/specs/gaming/**"
+      - "policy/tests/gaming_experience_v1.rpr"
+      - "schemas/dak.gaming-profile.v1.schema.json"
+      - "contracts/dak.gaming-profile.v1.json"
+      - "tests/test_gaming_experience_133.py"
+      - "desktop-native/src/native_apps.cpp"
+      - "desktop-native/src/native_apps.hpp"
+      - "desktop-native/src/application_catalog.cpp"
+      - ".github/workflows/dak-gaming-experience.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policy-and-schema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out DAK and Reaper
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Validate exact feature count and gaming profile schema
+        run: python -m unittest tests.test_gaming_experience_133 -v
+      - name: Check Reaper Gaming Experience policy
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check policy/specs/gaming/experience_v1.rpr
+          python -m reaper --check policy/tests/gaming_experience_v1.rpr
+      - name: Run gaming policy with reference runtime and VM
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          python -m reaper policy/tests/gaming_experience_v1.rpr | tee gaming-policy.txt
+          grep -qx "DAK_GAMING_EXPERIENCE_V1:PASS" gaming-policy.txt
+          python -m reaper --engine vm policy/tests/gaming_experience_v1.rpr | tee gaming-policy-vm.txt
+          grep -qx "DAK_GAMING_EXPERIENCE_V1:PASS" gaming-policy-vm.txt
