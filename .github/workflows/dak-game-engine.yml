@@ -8,7 +8,10 @@ on:
       - "tests/test_game_engine.c"
       - "tests/test_game_engine_contract.py"
       - "schemas/dak.game-engine-command.v1.schema.json"
+      - "schemas/dak.game-engine-subsystems.v1.schema.json"
       - "contracts/game-engine/**"
+      - "docs/DAK_GAME_ENGINE_NEXT_LEVEL_V1.md"
+      - "tests/test_game_engine_subsystems.py"
       - "policy/specs/gaming/engine_commands.rpr"
       - "policy/tests/game_engine_commands_v1.rpr"
       - "CMakeLists.txt"
@@ -21,7 +24,10 @@ on:
       - "tests/test_game_engine.c"
       - "tests/test_game_engine_contract.py"
       - "schemas/dak.game-engine-command.v1.schema.json"
+      - "schemas/dak.game-engine-subsystems.v1.schema.json"
       - "contracts/game-engine/**"
+      - "docs/DAK_GAME_ENGINE_NEXT_LEVEL_V1.md"
+      - "tests/test_game_engine_subsystems.py"
       - "policy/specs/gaming/engine_commands.rpr"
       - "policy/tests/game_engine_commands_v1.rpr"
       - "CMakeLists.txt"
@@ -48,7 +54,7 @@ jobs:
       - name: Install pinned JSON Schema validator
         run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
       - name: Validate DAK command schema and fixtures
-        run: python -m unittest tests.test_game_engine_contract -v
+        run: python -m unittest tests.test_game_engine_contract tests.test_game_engine_subsystems -v
       - name: Check Reaper command policy and conformance source
         env:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
