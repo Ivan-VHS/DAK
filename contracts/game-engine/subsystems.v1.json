@@ -14,7 +14,7 @@
   },
   "subsystems": {
     "ecs": "dak-ecs-registry-archetype-query-v1-standalone",
-    "scene_graph": "contract-pending",
+    "scene_graph": "dak-scene-2d-hierarchy-transform-camera-v1",
     "physics": "pytyliki-physics2d-aabb-broadphase-v1",
     "rendering": "dak-render-graph-plan-only",
     "assets": "dak-generation-safe-asset-lifecycle-v1",
