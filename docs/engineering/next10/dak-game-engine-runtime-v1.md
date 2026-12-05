@@ -2,7 +2,8 @@
 
 **Issue:** [DAK #408](https://github.com/Ivan-VHS/DAK/issues/408)  
 **Branch:** feature/dak-game-engine-runtime-v1  
-**Reaper contract work:** [Reaper #652](https://github.com/Ivan-VHS/Reaper/pull/652)  
+**Reaper Game Forge foundation:** [Reaper #652](https://github.com/Ivan-VHS/Reaper/pull/652) (merged)  
+**Reaper Game Engine policy:** [Reaper #656](https://github.com/Ivan-VHS/Reaper/pull/656) (draft)  
 **Goal:** establish an executable DAK-owned game-world substrate and Reaper-to-DAK command contract without claiming that the whole OS game runtime is complete.
 
 ## Known / Inferred / Unknown
