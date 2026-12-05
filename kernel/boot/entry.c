@@ -268,7 +268,7 @@ static void populate_boot_console(const dakos_boot_info_v1 *info) {
     (void)boot_console_write("DAK KERNEL BOOT\n");
     (void)boot_console_write("PROTOCOL LIMINE\n");
     (void)boot_console_write("BOOT INFO V1 VALIDATED\n");
-    boot_console_write_field("FIRMWARE=", info->flags, 10u);
+    boot_console_write_field("FIRMWARE TYPE=", info->flags, 10u);
     boot_console_write_field("MEMORY REGIONS=", info->memory_region_count, 10u);
     boot_console_write_field("KERNEL PHYS=0x", info->kernel_phys_base, 16u);
     boot_console_write_field("KERNEL BYTES=", info->kernel_size, 10u);
