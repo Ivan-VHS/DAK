@@ -69,3 +69,13 @@ For every requested substantial task, immediately execute the first ready foreca
 ## Quality, clarity and system integrity
 
 Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) across boot, kernel, memory, IPC, drivers, system images, services and MORA UI. Preserve ABI and boot contracts, validate hostile boundaries and resource limits, and test visual clarity against named display profiles. Keep host-side checks read-only by default. Treat the proposed diagnostic operation names as candidates until supported by a real subsystem contract and regression tests.
+
+## AutoForge OS and kernel hardening
+
+Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the DAK section only; DAK remains the owner of all OS-specific architecture and enforcement.
+
+- Use lifecycle, checked-arithmetic and transactional-state rules for kernel resources, boot data, IPC, capabilities, storage, packages and drivers.
+- Keep freestanding kernel, host tooling and user-space services separate. Host artifacts, browser previews and policy declarations are not kernel evidence.
+- Keep device and privileged operations capability-gated, bounded, auditable and read-only in ordinary tests. Require recovery plans for writes.
+- Extend existing boot, ABI, kernel and target workflows rather than adding a duplicate generic quality workflow.
+- State the exact firmware, architecture, image and test path behind every boot or hardware claim.
