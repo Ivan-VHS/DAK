@@ -83,7 +83,7 @@
       ],
       "properties": {
         "ecs": {
-          "const": "dak-core-v1-2d-slots"
+          "const": "dak-ecs-registry-archetype-query-v1-standalone"
         },
         "scene_graph": {
           "const": "contract-pending"
