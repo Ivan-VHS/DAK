@@ -262,6 +262,10 @@ DakGameAssetStatus dak_game_asset_reload_commit(
         slot->staged_byte_size == 0u || slot->staged_content_hash == 0u) {
         return DAK_GAME_ASSET_INVALID_STATE;
     }
+    /* Do not invalidate provider resources while clients still hold leases. */
+    if (slot->reference_count != 0u) {
+        return DAK_GAME_ASSET_BACKPRESSURE;
+    }
     slot->version = slot->staged_version;
     slot->byte_size = slot->staged_byte_size;
     slot->content_hash = slot->staged_content_hash;
