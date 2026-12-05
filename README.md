@@ -45,6 +45,7 @@ DAK is the operating-system project and owns all OS-specific architecture, sourc
 
 - The x86_64 Stage 1 path validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB frame, emits DAK_BOOT_OK stage=1 and halts. QEMU BIOS and UEFI checks pass.
 - DAK maintains its system-policy and Core Subsystem MVP contracts in this repository, with Reaper used as the source language and reference/VM execution tool. Native kernel enforcement remains separately gated.
+- DAK now has a partial C17 Game Engine Core in host/user-space: bounded generation-safe 2D world state, fixed-point fixed-step simulation, sequenced input/events, render snapshots and audio intent. It is not yet a full graphics/audio/physics/network engine or a kernel game runtime; see [Game Engine Core v1](docs/DAK_GAME_ENGINE_CORE_V1.md).
 - DAK now has a native C11 Capability Ledger v1: generation-bound resource grants, attenuating delegation, escrowed quotas, replay-safe reservations, subtree revocation and epoch invalidation. It has its own strict CMake/CTest and sanitizer workflow; process/syscall/driver integration remains pending.
 - DAK has a Qt 6 Widgets host-native desktop application with host-managed windows and a local app catalogue. It is not launched by the Stage 1 kernel.
 - The native `desktop-native/` target adds Windows DXGI/PDH GPU telemetry, bounded SetupAPI device controls, XInput/DirectInput controllers, WASAPI audio routing and optional ONNX CPU/DirectML/vendor-provider inference. These adapters execute in the host application, not in the Stage 1 kernel.
