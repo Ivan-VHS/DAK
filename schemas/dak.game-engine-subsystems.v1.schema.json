@@ -104,7 +104,7 @@
           "const": "ventusample-spatial-audio-offline-v1"
         },
         "input": {
-          "const": "bounded-event-queue-v1"
+          "const": "dak-controller-profile-hotplug-routing-v1"
         },
         "networking": {
           "const": "contract-pending"
