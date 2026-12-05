@@ -4,18 +4,40 @@
   "title": "DAK Game Engine Subsystems v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "runtime", "maturity", "limits", "safety", "subsystems"],
+  "required": [
+    "schema",
+    "runtime",
+    "maturity",
+    "limits",
+    "safety",
+    "subsystems"
+  ],
   "properties": {
-    "schema": { "const": "ivan-vhs.game-engine-subsystems.v1" },
-    "runtime": { "const": "DAK" },
-    "maturity": { "enum": ["partial_vertical_slices"] },
+    "schema": {
+      "const": "ivan-vhs.game-engine-subsystems.v1"
+    },
+    "runtime": {
+      "const": "DAK"
+    },
+    "maturity": {
+      "enum": [
+        "partial_vertical_slices"
+      ]
+    },
     "limits": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["physics2d_max_bodies", "spatial_audio_max_voices"],
+      "required": [
+        "physics2d_max_bodies",
+        "spatial_audio_max_voices"
+      ],
       "properties": {
-        "physics2d_max_bodies": { "const": 256 },
-        "spatial_audio_max_voices": { "const": 128 }
+        "physics2d_max_bodies": {
+          "const": 256
+        },
+        "spatial_audio_max_voices": {
+          "const": 128
+        }
       }
     },
     "safety": {
@@ -28,32 +50,74 @@
         "no_unverified_hardware_backend"
       ],
       "properties": {
-        "read_only_manifest_audit": { "const": true },
-        "no_device_mutation": { "const": true },
-        "offline_audio_only": { "const": true },
-        "no_unverified_hardware_backend": { "const": true }
+        "read_only_manifest_audit": {
+          "const": true
+        },
+        "no_device_mutation": {
+          "const": true
+        },
+        "offline_audio_only": {
+          "const": true
+        },
+        "no_unverified_hardware_backend": {
+          "const": true
+        }
       }
     },
     "subsystems": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "ecs", "scene_graph", "physics", "rendering", "assets", "animation",
-        "audio", "input", "networking", "replay", "scripting", "editor"
+        "ecs",
+        "scene_graph",
+        "physics",
+        "rendering",
+        "assets",
+        "animation",
+        "audio",
+        "input",
+        "networking",
+        "replay",
+        "scripting",
+        "editor"
       ],
       "properties": {
-        "ecs": { "const": "dak-core-v1-2d-slots" },
-        "scene_graph": { "const": "contract-pending" },
-        "physics": { "const": "pytyliki-physics2d-aabb-broadphase-v1" },
-        "rendering": { "const": "dak-render-intent-only" },
-        "assets": { "const": "opaque-asset-identifiers" },
-        "animation": { "const": "contract-pending" },
-        "audio": { "const": "ventusample-spatial-audio-offline-v1" },
-        "input": { "const": "bounded-event-queue-v1" },
-        "networking": { "const": "contract-pending" },
-        "replay": { "const": "state-digest-only" },
-        "scripting": { "const": "reaper-policy-only-no-sandbox-runtime" },
-        "editor": { "const": "contract-pending" }
+        "ecs": {
+          "const": "dak-core-v1-2d-slots"
+        },
+        "scene_graph": {
+          "const": "contract-pending"
+        },
+        "physics": {
+          "const": "pytyliki-physics2d-aabb-broadphase-v1"
+        },
+        "rendering": {
+          "const": "dak-render-graph-plan-only"
+        },
+        "assets": {
+          "const": "dak-generation-safe-asset-lifecycle-v1"
+        },
+        "animation": {
+          "const": "contract-pending"
+        },
+        "audio": {
+          "const": "ventusample-spatial-audio-offline-v1"
+        },
+        "input": {
+          "const": "bounded-event-queue-v1"
+        },
+        "networking": {
+          "const": "contract-pending"
+        },
+        "replay": {
+          "const": "dak-append-only-memory-journal-v1"
+        },
+        "scripting": {
+          "const": "reaper-policy-only-no-sandbox-runtime"
+        },
+        "editor": {
+          "const": "contract-pending"
+        }
       }
     }
   }
