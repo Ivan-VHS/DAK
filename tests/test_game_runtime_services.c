@@ -122,6 +122,11 @@ static void test_asset_hot_reload_is_staged_and_atomic(void) {
     assert(dak_game_asset_inspect(&registry, handle, &info) == DAK_GAME_ASSET_OK);
     assert(info.version == 1u && info.byte_size == 100u);
     assert(info.reload_state == DAK_GAME_ASSET_RELOAD_STAGED);
+    assert(dak_game_asset_acquire(&registry, handle) == DAK_GAME_ASSET_OK);
+    assert(dak_game_asset_reload_commit(&registry, handle) == DAK_GAME_ASSET_BACKPRESSURE);
+    assert(dak_game_asset_inspect(&registry, handle, &info) == DAK_GAME_ASSET_OK);
+    assert(info.version == 1u && info.byte_size == 100u);
+    assert(dak_game_asset_release_reference(&registry, handle) == DAK_GAME_ASSET_OK);
     assert(dak_game_asset_reload_commit(&registry, handle) == DAK_GAME_ASSET_OK);
     assert(dak_game_asset_inspect(&registry, handle, &info) == DAK_GAME_ASSET_OK);
     assert(info.version == 3u && info.byte_size == 200u && info.content_hash == 2000u);
