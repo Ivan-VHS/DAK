@@ -25,7 +25,7 @@ assert(not game["game_engine_command_valid"](["dak.game-engine-command.v1", 41, 
 
 assert(not game["game_engine_command_stream_valid"]([create, transform], 41, 2, 0), "replayed sequence is rejected")
 assert(not game["game_engine_command_stream_valid"]([transform, create], 41, 0, 0), "decreasing sequence is rejected")
-assert(not game["game_engine_command_stream_valid"]([create, ["dak.game-engine-command.v1", 41, 2, 0, "entity.destroy", [3, 2], []]], 41, 0, 0), "tick regression is rejected")
+assert(not game["game_engine_command_stream_valid"]([create, ["dak.game-engine-command.v1", 41, 2, 0, "entity.destroy", [3, 2], []]], 41, 0, 1), "tick regression is rejected")
 assert(game["game_engine_world_generation_advance"](41, 42), "session generation advances")
 assert(not game["game_engine_world_generation_advance"](41, 41), "reused generation is rejected")
 assert(game["game_engine_profile_valid"](60, 4, 8, 250000000), "bounded engine profile is valid")
