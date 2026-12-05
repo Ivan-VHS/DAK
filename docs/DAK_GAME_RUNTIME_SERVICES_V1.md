@@ -1,6 +1,12 @@
 # DAK Game Runtime Services v1 — Render Graph, Assets and Replay
 
-These host/user-space C17 modules extend the game runtime without creating device or kernel authority. The current service library contains an ECS registry, scene graph, render-graph planner, asset-lifecycle registry and replay journal.
+These host/user-space C17 modules extend the game runtime without creating device or kernel authority. The current service library contains an ECS registry, scene graph, input router, render-graph planner, asset-lifecycle registry and replay journal.
+
+## Controller routing and hotplug lifecycle
+
+`dak_game_input_router` receives explicit provider attach/detach and input events. A generation-qualified device handle binds a provider device to a controller profile. Profile mappings translate button/axis codes into action IDs; Q15 axis deadzones are remapped with bounded arithmetic. Routing pre-counts all matching mappings and queue capacity before publishing any event, so fan-out either succeeds completely or returns backpressure without consuming sequence numbers. Per-device provider timestamps may not regress. The consumer drains the caller-owned bounded event queue through an explicit pop API.
+
+This is a provider-neutral routing layer. It does not discover controllers, poll HID, call OS APIs, send vibration/rumble reports or claim actual hardware hotplug. Platform-specific providers must translate their own event notifications into the attach/detach/route API.
 
 ## 2D scene graph and orthographic camera
 
