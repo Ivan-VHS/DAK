@@ -134,6 +134,7 @@ const char *dak_game_status_name(DakGameStatus status) {
         case DAK_GAME_STALE_HANDLE: return "stale entity handle";
         case DAK_GAME_QUEUE_FULL: return "bounded queue is full";
         case DAK_GAME_QUEUE_EMPTY: return "bounded queue is empty";
+        case DAK_GAME_STALE_SEQUENCE: return "stale input sequence or timestamp";
         case DAK_GAME_CLOCK_JUMP: return "elapsed time exceeds configured frame bound";
         case DAK_GAME_BACKPRESSURE: return "simulation backlog requires backpressure";
         case DAK_GAME_NUMERIC_OVERFLOW: return "fixed-point simulation overflow";
@@ -395,7 +396,7 @@ DakGameStatus dak_game_input_push(DakGameWorld *world, const DakGameInputEvent *
     if (world->input_count >= world->input_capacity) return DAK_GAME_QUEUE_FULL;
     if (event->sequence <= world->last_input_sequence ||
         event->captured_monotonic_ns < world->last_input_timestamp_ns) {
-        return DAK_GAME_STALE_HANDLE;
+        return DAK_GAME_STALE_SEQUENCE;
     }
 
     position = (world->input_head + world->input_count) % world->input_capacity;
