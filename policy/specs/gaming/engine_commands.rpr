@@ -18,6 +18,7 @@ export craft game_engine_entity_valid(entity) {
 }
 
 export craft game_engine_command_valid(command, expected_world_generation) {
+    when not game_engine_integer_between(expected_world_generation, 1, GAME_ENGINE_MAX_WORLD_GENERATION) { yield false }
     when kind(command) != "list" or size(command) != 7 { yield false }
     when command[0] != GAME_ENGINE_COMMAND_SCHEMA { yield false }
     when not game_engine_integer_between(command[1], 1, GAME_ENGINE_MAX_WORLD_GENERATION) { yield false }
