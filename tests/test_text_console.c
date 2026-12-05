@@ -97,6 +97,10 @@ static void test_invalid_state_and_bounds(void)
     assert(dak_text_console_get_cell(&console, DAK_TEXT_CONSOLE_ROWS, 0u, &cell) == DAK_TEXT_CONSOLE_INVALID_ARGUMENT);
     assert(dak_text_console_set_color(&console, 0u, 16u) == DAK_TEXT_CONSOLE_INVALID_COLOR);
     assert(dak_text_console_clear(&console) == DAK_TEXT_CONSOLE_OK);
+
+    console.cursor_row = DAK_TEXT_CONSOLE_ROWS;
+    assert(dak_text_console_write(&console, "X", 1u) == DAK_TEXT_CONSOLE_INVALID_STATE);
+    assert(dak_text_console_get_cursor(&console, &row, &column) == DAK_TEXT_CONSOLE_INVALID_STATE);
 }
 
 int main(void)
