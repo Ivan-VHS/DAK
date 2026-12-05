@@ -290,7 +290,8 @@ DakGameNetworkStatus dak_game_rollback_init(
     size_t required;
     if (store == NULL || frames == NULL || storage == NULL ||
         frame_capacity == 0u || frame_capacity > DAK_GAME_NETWORK_MAX_WINDOW ||
-        frame_stride == 0u || frame_capacity > SIZE_MAX / frame_stride) {
+        frame_stride == 0u || frame_stride > UINT32_MAX ||
+        frame_capacity > SIZE_MAX / frame_stride) {
         return DAK_GAME_NETWORK_INVALID_ARGUMENT;
     }
     required = frame_capacity * frame_stride;
@@ -318,7 +319,9 @@ DakGameNetworkStatus dak_game_rollback_capture(
         store->storage == NULL || state == NULL || state_size == 0u) {
         return DAK_GAME_NETWORK_INVALID_ARGUMENT;
     }
-    if (state_size > store->frame_stride) return DAK_GAME_NETWORK_CAPACITY_EXCEEDED;
+    if (state_size > store->frame_stride || state_size > UINT32_MAX) {
+        return DAK_GAME_NETWORK_CAPACITY_EXCEEDED;
+    }
     index = (size_t)(tick % (uint64_t)store->frame_capacity);
     frame = &store->frames[index];
     memset(store->storage + index * store->frame_stride, 0, store->frame_stride);
@@ -341,7 +344,8 @@ DakGameNetworkStatus dak_game_rollback_restore(
     const DakGameRollbackFrame *frame;
     const uint8_t *stored;
     if (store == NULL || store->initialized != 1u || store->frames == NULL ||
-        store->storage == NULL || required_size_out == NULL ||
+        store->storage == NULL || store->frame_capacity == 0u ||
+        store->frame_stride == 0u || required_size_out == NULL ||
         (state_out == NULL && state_capacity != 0u)) {
         return DAK_GAME_NETWORK_INVALID_ARGUMENT;
     }
