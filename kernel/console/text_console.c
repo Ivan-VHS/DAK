@@ -6,7 +6,10 @@
 static int console_is_ready(const dak_text_console *console)
 {
     return console != NULL &&
-           console->initialized == DAK_TEXT_CONSOLE_INITIALIZED;
+           console->initialized == DAK_TEXT_CONSOLE_INITIALIZED &&
+           console->cursor_row < DAK_TEXT_CONSOLE_ROWS &&
+           console->cursor_column < DAK_TEXT_CONSOLE_COLUMNS &&
+           console->foreground <= 15u && console->background <= 15u;
 }
 
 static uint16_t blank_cell(const dak_text_console *console)
