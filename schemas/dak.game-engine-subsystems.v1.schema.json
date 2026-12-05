@@ -98,7 +98,7 @@
           "const": "dak-generation-safe-asset-lifecycle-v1"
         },
         "animation": {
-          "const": "contract-pending"
+          "const": "dak-2d-skeletal-keyframe-state-graph-crossfade-v1"
         },
         "audio": {
           "const": "ventusample-spatial-audio-offline-v1"
