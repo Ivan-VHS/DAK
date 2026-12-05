@@ -1,6 +1,12 @@
 # DAK Game Runtime Services v1 — Render Graph, Assets and Replay
 
-These host/user-space C17 modules extend the game runtime without creating device or kernel authority. The current service library contains an ECS registry, scene graph, input router, render-graph planner, asset-lifecycle registry and replay journal.
+These host/user-space C17 modules extend the game runtime without creating device or kernel authority. The current service library contains an ECS registry, scene graph, input router, lockstep/rollback coordinator, render-graph planner, asset-lifecycle registry and replay journal.
+
+## Lockstep peer ingress and rollback snapshot ring
+
+`dak_game_network` is the provider-neutral session coordinator. Peer handles carry generations; peer IDs must be unique. Each active peer may submit one bounded input record per tick through a reliable/ordered adapter contract with contiguous sequence numbers and non-regressing ticks. Tick windows and per-peer ring slots are bounded. A tick is ready only when all active peers have provided input; collection is sorted by ascending peer ID and publishes no partial output when peers are missing or the destination is too small.
+
+`DakGameRollbackStore` is a caller-owned fixed-stride ring for world-state byte snapshots. Capture/restore are bounded, snapshots are keyed by tick and checked with a non-cryptographic FNV-1a checksum. This is an in-memory primitive only. Transport, cryptographic packet security, authority migration, prediction, delta replication, durable snapshots and an adapter that restores the actual DAK world remain separate work. The reliable/ordered ingress requirement must be provided by the selected transport.
 
 ## Controller routing and hotplug lifecycle
 
