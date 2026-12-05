@@ -224,6 +224,8 @@ add_library(dak_game_runtime_services STATIC
     src/game_assets.c
     src/game_replay.c
     src/game_ecs.c
+    src/game_scene.c
+    include/dak/game/scene.h
     include/dak/game/render_graph.h
     include/dak/game/assets.h
     include/dak/game/replay.h
@@ -293,6 +295,24 @@ if(BUILD_TESTING)
         target_link_options(dak_game_runtime_services_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-game-runtime-services COMMAND dak_game_runtime_services_tests)
+
+    add_executable(dak_game_scene_tests tests/test_game_scene.c)
+    target_link_libraries(dak_game_scene_tests PRIVATE dak_game_runtime_services)
+    set_target_properties(dak_game_scene_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_scene_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_scene_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_scene_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_scene_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-game-scene COMMAND dak_game_scene_tests)
 
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
