@@ -249,6 +249,19 @@
         "mora/apps.json"
       ],
       "native_backend": "not-a-kernel-session"
+    },
+    {
+      "id": "deterministic-game-engine-core",
+      "owner": "DAK",
+      "target": "src/game_engine.c",
+      "maturity": "bootstrap-partial",
+      "current_sources": [
+        "include/dak/game/engine.h",
+        "src/game_engine.c",
+        "tests/test_game_engine.c"
+      ],
+      "native_backend": "host-c17-partial",
+      "notes": "Bounded host/user-space 2D ECS substrate with fixed-point simulation, input/event queues and render/audio intents; not a kernel game runtime or GPU/audio device backend."
     }
   ],
   "delivery_gates": [
