@@ -13,9 +13,6 @@ on:
       - "tests/qemu/run-stage1-smoke.sh"
       - "tests/test_idt.c"
       - "tests/test_gdt.c"
-      - "tests/test_text_console.c"
-      - "tests/test_framebuffer_console.c"
-      - "tests/qemu/run-stage1-smoke.sh"
       - "CMakeLists.txt"
       - "CMakePresets.json"
       - ".github/workflows/boot-image.yml"
@@ -27,7 +24,13 @@ on:
       - "foundation/**"
       - "tests/test_boot_info.c"
       - "tests/test_frame_allocator.c"
+      - "tests/test_text_console.c"
+      - "tests/test_framebuffer_console.c"
+      - "tests/qemu/run-stage1-smoke.sh"
+      - "tests/test_idt.c"
+      - "tests/test_gdt.c"
       - "CMakeLists.txt"
+      - "CMakePresets.json"
       - ".github/workflows/boot-image.yml"
   workflow_dispatch:
 
