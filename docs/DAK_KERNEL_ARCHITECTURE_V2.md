@@ -173,3 +173,16 @@ Recovery uses monotonically increasing object/service epochs. Recovery does not 
 7. Move graphics, input and audio into kernel-supervised services, then launch the Mora session through the DAK process model.
 
 Each step requires native tests and a matching emulator/hardware evidence path. Policy-only success never changes an implementation status from SPEC to DONE.
+
+## Reaper extended-kernel admission policies (2026-12-05)
+
+DAK now has an incremental Reaper policy slice for the VFS / ELF64 / userspace / network / framebuffer concerns raised in the extended-kernel proposal. The implementation and explicit limitations are recorded in [DAK Extended Kernel Reaper Integration v1](DAK_EXTENDED_KERNEL_REAPER_INTEGRATION_V1.md).
+
+New DAK-owned files:
+
+- `policy/specs/kernel/elf64_exec.rpr` — bounded static x86_64 ELF64 `ET_EXEC` descriptor validation; `ET_DYN`, interpreters, dynamic tables and relocations remain rejected.
+- `policy/specs/kernel/user_exec.rpr` — process-exec descriptor, user-range, `rw` stack and syscall-buffer admission policy; does not enter Ring 3 or modify page tables.
+- `policy/specs/kernel/extended_core.rpr` — composes these rules with the existing VFS, IPv4, TCP, UDP, DNS, endpoint and framebuffer policies.
+- `policy/tests/extended_kernel_core_tests.rpr` — positive, negative and boundary policy fixtures.
+
+The Reaper policy suite is checked and executed in both reference and VM lanes by `.github/workflows/reaper-os-heritage.yml`. These tests establish policy behavior only. They do not change the kernel maturity register for user processes, DABI64 syscall enforcement, VFS/block drivers, native network stack, device broker or GPU/display service.
