@@ -40,6 +40,7 @@ static int clip_valid(const DakGameAnimationClip *clip,
                       uint32_t joint_count) {
     size_t index;
     if (clip->clip_id == 0u || clip->duration_ticks == 0u ||
+        clip->duration_ticks > (UINT64_MAX >> 16u) ||
         clip->looping > 1u || clip->reserved != 0u ||
         clip->keyframe_count > DAK_GAME_ANIMATION_MAX_KEYFRAMES ||
         (clip->keyframe_count != 0u && clip->keyframes == NULL)) {
