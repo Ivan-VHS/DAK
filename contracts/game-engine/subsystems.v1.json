@@ -20,7 +20,7 @@
     "assets": "dak-generation-safe-asset-lifecycle-v1",
     "animation": "contract-pending",
     "audio": "ventusample-spatial-audio-offline-v1",
-    "input": "bounded-event-queue-v1",
+    "input": "dak-controller-profile-hotplug-routing-v1",
     "networking": "contract-pending",
     "replay": "dak-append-only-memory-journal-v1",
     "scripting": "reaper-policy-only-no-sandbox-runtime",
