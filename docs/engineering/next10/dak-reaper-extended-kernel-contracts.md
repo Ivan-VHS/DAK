@@ -35,14 +35,14 @@ Add DAK-owned, executable Reaper policy contracts for the gaps exposed by the su
 | # | Stage / outcome | Dependency and reason | Acceptance evidence | Risk / contingency | Confidence | Status |
 |---:|---|---|---|---|---|---|
 | 1 | Audit exact ownership, grammar, native source and current maturity | Required before writing | Source paths, current Reaper grammar and DAK maturity register inspected | Stale docs may conflict; prefer executable source and current contracts | High | Verified |
-| 2 | Freeze v1 policy tuples and limits for ELF64 + user-exec admission | Stage 1; define an inspect-only boundary before code | Tuple schemas, arithmetic rules, W^X and unsupported-format policy documented | Avoid inventing an ABI; use passed target limits and reject ET_DYN | High | Ready |
-| 3 | Implement a pure Reaper ELF64 admission module | Stage 2; new gap in existing policy set | Header, program-table, PT_LOAD, range, alignment, overlap and executable-entry validators | Grammar lacks typed records/bitwise ops; use bounded canonical list tuples and modulo arithmetic | Medium | Predicted |
-| 4 | Implement process-exec / userspace boundary policy | Depends on stage 3 and existing VM/process policies | User-range, stack, syscall-buffer and capability admission cases | Must not imply Ring 3 or actual context switching | Medium | Predicted |
-| 5 | Reuse and reconcile VFS contracts | Existing `policy/specs/storage/vfs.rpr` plus `kernel/vfs.rpr` | Cross-reference current path/mount rules; identify native RAM-VFS limit; no duplicate API | Existing native VFS may be legacy / not in Stage 1 image | High | Predicted |
-| 6 | Reuse and reconcile network policies | Existing IPv4/TCP/UDP/DNS and stack policy | Explicit coverage table and known serial-number/transport gaps | TCP wrap-aware arithmetic and NIC/socket backend remain unimplemented | High | Predicted |
-| 7 | Reuse framebuffer/compositor contracts | Existing graphics policy and CPU compositor | Descriptor constraints and ownership / overlap gates mapped | No GPU driver or kernel display service inferred from compositor unit tests | High | Predicted |
-| 8 | Add one DAK-owned integration contract and focused positive/negative Reaper suite | Stages 3–7 | One test imports all policies; rejects malformed/oversized/overlapping/W+X inputs | Import resolution may be root-relative; follow established repo imports | Medium | Predicted |
-| 9 | Run reference + VM policy checks and native DAK regression checks | Stage 8 | Exact commands and observed results; CI evidence where local runtime is unavailable | Runtime/submodule may not be available in the working environment; report blocked honestly | Medium | Predicted |
+| 2 | Freeze v1 policy tuples and limits for ELF64 + user-exec admission | Stage 1; define an inspect-only boundary before code | Tuple schemas, arithmetic rules, W^X and unsupported-format policy documented | Avoid inventing an ABI; use passed target limits and reject ET_DYN | High | Verified |
+| 3 | Implement a pure Reaper ELF64 admission module | Stage 2; new gap in existing policy set | Header, program-table, PT_LOAD, range, alignment, overlap and executable-entry validators | Grammar lacks typed records/bitwise ops; use bounded canonical list tuples and modulo arithmetic | Medium | In progress |
+| 4 | Implement process-exec / userspace boundary policy | Depends on stage 3 and existing VM/process policies | User-range, stack, syscall-buffer and capability admission cases | Must not imply Ring 3 or actual context switching | Medium | In progress |
+| 5 | Reuse and reconcile VFS contracts | Existing `policy/specs/storage/vfs.rpr` plus `kernel/vfs.rpr` | Cross-reference current path/mount rules; identify native RAM-VFS limit; no duplicate API | Existing native VFS may be legacy / not in Stage 1 image | High | Verified |
+| 6 | Reuse and reconcile network policies | Existing IPv4/TCP/UDP/DNS and stack policy | Explicit coverage table and known serial-number/transport gaps | TCP wrap-aware arithmetic and NIC/socket backend remain unimplemented | High | Verified |
+| 7 | Reuse framebuffer/compositor contracts | Existing graphics policy and CPU compositor | Descriptor constraints and ownership / overlap gates mapped | No GPU driver or kernel display service inferred from compositor unit tests | High | Verified |
+| 8 | Add one DAK-owned integration contract and focused positive/negative Reaper suite | Stages 3–7 | One test imports all policies; rejects malformed/oversized/overlapping/W+X inputs | Import resolution may be root-relative; follow established repo imports | Medium | In progress |
+| 9 | Run reference + VM policy checks and native DAK regression checks | Stage 8 | Exact commands and observed results; CI evidence where local runtime is unavailable | Runtime/submodule may not be available in the working environment; report blocked honestly | Medium | Ready |
 | 10 | Final diff review, maturity documentation, PR and refreshed horizon | Stages 1–9 | Clean scoped diff, no ABI changes, all statuses truthful, PR link | Do not merge or claim hardware behavior without evidence | High | Predicted |
 
 ## Execution notes
@@ -50,3 +50,14 @@ Add DAK-owned, executable Reaper policy contracts for the gaps exposed by the su
 - This is an execution forecast, not completion evidence. Update statuses and this horizon after each milestone.
 - No source is allowed to perform physical mapping, disk writes, network transmission, device I/O or privilege transitions merely because a policy decision returns allow.
 - The supplied proposal is treated as an input design, not authoritative code. Its unimplemented comments and incompatible syntax are not promoted to shipped functionality.
+
+## Implemented in the current branch (not yet test-verified)
+
+- `policy/specs/kernel/elf64_exec.rpr`: static ELF64 ET_EXEC validation with a policy token that carries the validated entry address.
+- `policy/specs/kernel/user_exec.rpr`: process descriptor validation; the stack permission is required to be `rw`, and process entry must equal the admitted ELF entry.
+- `policy/specs/kernel/extended_core.rpr`: composition with the existing VFS, network and framebuffer policy modules.
+- `policy/tests/extended_kernel_core_tests.rpr`: positive/negative/boundary cases for these contracts.
+- `.github/workflows/reaper-os-heritage.yml`: added `--check`, reference-engine and VM execution steps.
+- `docs/DAK_EXTENDED_KERNEL_REAPER_INTEGRATION_V1.md` and an update to `docs/DAK_KERNEL_ARCHITECTURE_V2.md` describe scope and native gaps.
+
+**Not yet verified:** no local Reaper interpreter was available in this execution. The CI commands are wired but must pass before any test or runtime claim is promoted to Verified.
