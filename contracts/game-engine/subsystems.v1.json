@@ -13,7 +13,7 @@
     "no_unverified_hardware_backend": true
   },
   "subsystems": {
-    "ecs": "dak-core-v1-2d-slots",
+    "ecs": "dak-ecs-registry-archetype-query-v1-standalone",
     "scene_graph": "contract-pending",
     "physics": "pytyliki-physics2d-aabb-broadphase-v1",
     "rendering": "dak-render-graph-plan-only",
