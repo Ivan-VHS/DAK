@@ -70,7 +70,9 @@ static uint8_t glyph_row(uint8_t character, uint8_t row)
     case (uint8_t)'[': return (row == 0u || row == 6u) ? 14u : 8u;
     case (uint8_t)']': return (row == 0u || row == 6u) ? 14u : 2u;
     case (uint8_t)' ': return 0u;
-    default: return 31u;
+    default:
+        return row == 0u ? 14u : row == 1u ? 17u : row == 2u ? 1u :
+               row == 3u ? 2u : row == 4u ? 4u : row == 6u ? 4u : 0u;
     }
 }
 
@@ -104,7 +106,8 @@ dak_framebuffer_console_status dak_framebuffer_console_render_argb32(
     uint32_t row;
 
     if (console == NULL || pixels == NULL ||
-        console->initialized != UINT32_C(0x44434f4e)) {
+        console->initialized != UINT32_C(0x44434f4e) ||
+        console->foreground > 15u || console->background > 15u) {
         return DAK_FRAMEBUFFER_CONSOLE_INVALID_ARGUMENT;
     }
     if (width < DAK_FB_CONSOLE_MIN_WIDTH || width > DAK_FB_CONSOLE_MAX_WIDTH ||
@@ -126,6 +129,10 @@ dak_framebuffer_console_status dak_framebuffer_console_render_argb32(
     scale = cell_width / 6u;
     if (cell_height / 8u < scale) scale = cell_height / 8u;
     if (scale == 0u) return DAK_FRAMEBUFFER_CONSOLE_INVALID_GEOMETRY;
+
+    /* Clear the full viewport, including dimensions not divisible by the cell grid. */
+    fill_rect(pixels, width, height, pitch_pixels, 0u, 0u, width, height,
+              vga_palette[console->background]);
 
     for (row = 0u; row < DAK_TEXT_CONSOLE_ROWS; ++row) {
         uint32_t column;
