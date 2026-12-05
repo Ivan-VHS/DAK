@@ -16,13 +16,13 @@
     "ecs": "dak-core-v1-2d-slots",
     "scene_graph": "contract-pending",
     "physics": "pytyliki-physics2d-aabb-broadphase-v1",
-    "rendering": "dak-render-intent-only",
-    "assets": "opaque-asset-identifiers",
+    "rendering": "dak-render-graph-plan-only",
+    "assets": "dak-generation-safe-asset-lifecycle-v1",
     "animation": "contract-pending",
     "audio": "ventusample-spatial-audio-offline-v1",
     "input": "bounded-event-queue-v1",
     "networking": "contract-pending",
-    "replay": "state-digest-only",
+    "replay": "dak-append-only-memory-journal-v1",
     "scripting": "reaper-policy-only-no-sandbox-runtime",
     "editor": "contract-pending"
   }
