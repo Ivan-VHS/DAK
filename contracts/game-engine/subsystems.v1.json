@@ -18,7 +18,7 @@
     "physics": "pytyliki-physics2d-aabb-broadphase-v1",
     "rendering": "dak-render-graph-plan-only",
     "assets": "dak-generation-safe-asset-lifecycle-v1",
-    "animation": "contract-pending",
+    "animation": "dak-2d-skeletal-keyframe-state-graph-crossfade-v1",
     "audio": "ventusample-spatial-audio-offline-v1",
     "input": "dak-controller-profile-hotplug-routing-v1",
     "networking": "dak-lockstep-peer-input-and-rollback-ring-v1",
