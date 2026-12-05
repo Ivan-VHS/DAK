@@ -23,8 +23,8 @@ export craft elf64_exec_admission(header, program_headers, maximum_file_bytes, u
     yield elf["elf64_image_decision"](header, program_headers, maximum_file_bytes, user_base, user_limit)
 }
 
-export craft userspace_exec_admission(context, image_admitted, page_size, minimum_stack_bytes, maximum_stack_bytes, maximum_argv_bytes, maximum_argv_count) {
-    yield user_exec["process_exec_decision"](context, image_admitted, page_size, minimum_stack_bytes, maximum_stack_bytes, maximum_argv_bytes, maximum_argv_count)
+export craft userspace_exec_admission(context, image_decision, page_size, minimum_stack_bytes, maximum_stack_bytes, maximum_argv_bytes, maximum_argv_count) {
+    yield user_exec["process_exec_decision"](context, image_decision, page_size, minimum_stack_bytes, maximum_stack_bytes, maximum_argv_bytes, maximum_argv_count)
 }
 
 export craft syscall_buffer_admission(address, byte_count, direction, user_base, user_limit, transfer_limit, required_alignment) {
