@@ -5,7 +5,7 @@
 - [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
 
 - [DAK Game Engine — Next-Level Subsystem Map v1](DAK_GAME_ENGINE_NEXT_LEVEL_V1.md)
-- [DAK Game Runtime Services v1](DAK_GAME_RUNTIME_SERVICES_V1.md) — bounded C17 render-pass graph planning, generation-safe asset lifecycle and replay journal. — ownership, implementation maturity and acceptance gates for ECS, scene graph, physics, rendering, assets, animation, audio, input, networking, replay, scripting and editor.
+- [DAK Game Runtime Services v1](DAK_GAME_RUNTIME_SERVICES_V1.md) — bounded C17 scene hierarchy/camera, ECS registry, render-pass graph planning, generation-safe asset lifecycle and replay journal. — ownership, implementation maturity and acceptance gates for ECS, scene graph, physics, rendering, assets, animation, audio, input, networking, replay, scripting and editor.
 
 - [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — including authenticated cross-repository evidence receipts. — SQLite archive, provenance/fixity, loopback API, observation ledger and scoped SASV evaluation.
 
