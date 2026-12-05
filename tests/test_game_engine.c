@@ -272,7 +272,7 @@ static void test_input_queue_is_bounded_and_monotonic(void) {
     assert(dak_game_input_pop(&fixture.world, &output) == DAK_GAME_QUEUE_EMPTY);
 
     input = make_input(1U, 101U);
-    assert(dak_game_input_push(&fixture.world, &input) == DAK_GAME_STALE_HANDLE);
+    assert(dak_game_input_push(&fixture.world, &input) == DAK_GAME_STALE_SEQUENCE);
     input = make_input(2U, 99U);
     assert(dak_game_input_push(&fixture.world, &input) == DAK_GAME_STALE_HANDLE);
     input = make_input(2U, 101U);
