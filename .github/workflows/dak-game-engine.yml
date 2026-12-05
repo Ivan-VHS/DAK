@@ -8,6 +8,8 @@ on:
       - "src/game_render_graph.c"
       - "src/game_assets.c"
       - "src/game_replay.c"
+      - "src/game_ecs.c"
+      - "include/dak/game/ecs.h"
       - "tests/test_game_engine.c"
       - "tests/test_game_runtime_services.c"
       - "include/dak/game/render_graph.h"
