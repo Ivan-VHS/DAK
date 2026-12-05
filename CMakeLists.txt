@@ -15,6 +15,23 @@ add_library(dak_boot_info STATIC
 )
 target_include_directories(dak_boot_info PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
 
+add_library(dak_text_console STATIC
+    kernel/console/text_console.c
+    kernel/console/text_console.h
+)
+target_include_directories(dak_text_console PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/console
+)
+
+add_library(dak_framebuffer_console STATIC
+    kernel/console/framebuffer_console.c
+    kernel/console/framebuffer_console.h
+)
+target_include_directories(dak_framebuffer_console PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/console
+)
+target_link_libraries(dak_framebuffer_console PUBLIC dak_text_console)
+
 add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
@@ -84,6 +101,8 @@ target_link_libraries(dak_boot_contract INTERFACE
 
 foreach(target
     dak_boot_info
+    dak_text_console
+    dak_framebuffer_console
     dak_kernel_invariants
     dak_frame_allocator
     dak_idt
@@ -281,6 +300,20 @@ if(BUILD_TESTING)
     add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+
+    add_executable(dak_text_console_tests tests/test_text_console.c)
+    target_link_libraries(dak_text_console_tests PRIVATE dak_text_console)
+    add_executable(dak_framebuffer_console_tests tests/test_framebuffer_console.c)
+    target_link_libraries(dak_framebuffer_console_tests PRIVATE dak_framebuffer_console)
+    if(MSVC)
+        target_compile_options(dak_text_console_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_framebuffer_console_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_text_console_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+        target_compile_options(dak_framebuffer_console_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME dak-boot-text-console COMMAND dak_text_console_tests)
+    add_test(NAME dak-boot-framebuffer-console COMMAND dak_framebuffer_console_tests)
 
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
