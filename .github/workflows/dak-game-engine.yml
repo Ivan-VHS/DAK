@@ -5,7 +5,15 @@ on:
     paths:
       - "include/dak/game/**"
       - "src/game_engine.c"
+      - "src/game_render_graph.c"
+      - "src/game_assets.c"
+      - "src/game_replay.c"
       - "tests/test_game_engine.c"
+      - "tests/test_game_runtime_services.c"
+      - "include/dak/game/render_graph.h"
+      - "include/dak/game/assets.h"
+      - "include/dak/game/replay.h"
+      - "docs/DAK_GAME_RUNTIME_SERVICES_V1.md"
       - "tests/test_game_engine_contract.py"
       - "schemas/dak.game-engine-command.v1.schema.json"
       - "schemas/dak.game-engine-subsystems.v1.schema.json"
@@ -21,7 +29,15 @@ on:
     paths:
       - "include/dak/game/**"
       - "src/game_engine.c"
+      - "src/game_render_graph.c"
+      - "src/game_assets.c"
+      - "src/game_replay.c"
       - "tests/test_game_engine.c"
+      - "tests/test_game_runtime_services.c"
+      - "include/dak/game/render_graph.h"
+      - "include/dak/game/assets.h"
+      - "include/dak/game/replay.h"
+      - "docs/DAK_GAME_RUNTIME_SERVICES_V1.md"
       - "tests/test_game_engine_contract.py"
       - "schemas/dak.game-engine-command.v1.schema.json"
       - "schemas/dak.game-engine-subsystems.v1.schema.json"
@@ -89,6 +105,6 @@ jobs:
       - name: Configure C17 engine with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
       - name: Build game engine contract tests
-        run: cmake --build build --target dak_game_engine_tests --parallel
+        run: cmake --build build --target dak_game_engine_tests dak_game_runtime_services_tests --parallel
       - name: Run game engine contract tests
-        run: ctest --test-dir build --output-on-failure -R dak-game-engine-core
+        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-runtime-services"
