@@ -128,7 +128,7 @@ static void test_failed_transform_mutations_leave_world_unchanged(void) {
     assert(world.scale_x_q16 == DAK_GAME_SCENE_MAX_SCALE_Q16);
 
     assert(dak_game_scene_node_set_local(&graph, root, &identity) == DAK_GAME_SCENE_OK);
-    assert(dak_game_scene_node_create(&graph, &root, &identity, &rejected) ==
+    assert(dak_game_scene_node_create(&graph, &root, &huge_scale, &rejected) ==
            DAK_GAME_SCENE_OK);
     assert(dak_game_scene_node_set_local(&graph, root, &huge_scale) ==
            DAK_GAME_SCENE_NUMERIC_OVERFLOW);
