@@ -107,7 +107,7 @@
           "const": "dak-controller-profile-hotplug-routing-v1"
         },
         "networking": {
-          "const": "contract-pending"
+          "const": "dak-lockstep-peer-input-and-rollback-ring-v1"
         },
         "replay": {
           "const": "dak-append-only-memory-journal-v1"
