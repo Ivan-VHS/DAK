@@ -138,6 +138,13 @@ run_mode() {
         fi
 
         if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
+            if ! grep -Fq "boot_console=80x25" "$serial_log"; then
+                stop_qemu "$QEMU_PID"
+                QEMU_PID=""
+                echo "FAIL [$mode]: kernel did not confirm the 80x25 boot console" >&2
+                print_logs "$serial_log" "$qemu_log" "$stderr_log"
+                return 1
+            fi
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
             echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
@@ -155,7 +162,12 @@ run_mode() {
                 return 1
             fi
             if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-                echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
+                if ! grep -Fq "boot_console=80x25" "$serial_log"; then
+                    echo "FAIL [$mode]: kernel did not confirm the 80x25 boot console" >&2
+                    print_logs "$serial_log" "$qemu_log" "$stderr_log"
+                    return 1
+                fi
+                echo "PASS [$mode]: found success marker '$SUCCESS_MARKER' and boot console"
                 return 0
             fi
 
