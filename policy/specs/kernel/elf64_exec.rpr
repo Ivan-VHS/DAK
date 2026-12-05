@@ -46,7 +46,8 @@ export craft elf64_header_valid(header, maximum_file_bytes, user_base, user_limi
         when kind(field) != "number" or field % 1 != 0 { yield false }
     }
     when not elf64_integer_in_range(maximum_file_bytes, 1, 2147483647) { yield false }
-    when not elf64_integer_in_range(user_limit, 1, 2147483647) or user_base < 0 or user_base % 1 != 0 { yield false }
+    when kind(user_base) != "number" or user_base % 1 != 0 or user_base < 0 { yield false }
+    when not elf64_integer_in_range(user_limit, 1, 2147483647) { yield false }
     when user_limit <= user_base { yield false }
     when header[1] != 2 { yield false } # ET_EXEC only; ET_DYN requires relocation support.
     when header[2] != 62 or header[3] != 1 { yield false } # EM_X86_64 and current ELF version.
