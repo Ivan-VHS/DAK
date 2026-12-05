@@ -5,6 +5,7 @@ import "../specs/ui/cross_platform_contract_v1.rpr" as common
 import "../specs/ui/desktop_platform_v1.rpr" as desktop
 import "../specs/ui/mobile_platform_v1.rpr" as mobile
 import "../specs/ui/mora_adaptive_layout_v1.rpr" as mora
+import "../specs/ui/shell_ux_v1.rpr" as ux
 import "../specs/ui/window_manager.rpr" as windows
 import "../specs/ui/session.rpr" as sessions
 
@@ -141,5 +142,47 @@ assert(mora["mora_safe_area_valid"](390, 844, [24, 0, 32, 0]),
     "valid mobile safe area rejected")
 assert(not mora["mora_safe_area_valid"](390, 844, [500, 0, 500, 0]),
     "invalid mobile safe area accepted")
+
+
+# Shared UX validation: commands, reversible actions and scenario profiles.
+assert(ux["command_query_valid"]("Open settings"), "valid command query rejected")
+assert(not ux["command_query_valid"](""), "empty command query accepted")
+make undo_record := ["undo-1", 42, "window.close", 100, 300, true, "pending"]
+assert(ux["undo_record_valid"](undo_record, 200), "valid undo record rejected")
+assert(not ux["undo_record_valid"](undo_record, 301), "expired undo record accepted")
+make profile := ["profile-1", "code", 1, 4, "display-0", "comfortable"]
+assert(ux["workspace_profile_valid"](profile), "valid workspace profile rejected")
+assert(not ux["workspace_profile_valid"](["profile-2", "unknown", 1, 4, "display-0", "comfortable"]),
+    "unknown workspace scenario accepted")
+
+# Display geometry and preview zones remain bounded before the compositor acts.
+assert(ux["display_geometry_valid"]([10, 10, 800, 600, 1, 1920, 1080]),
+    "valid display geometry rejected")
+assert(not ux["display_geometry_valid"]([1900, 10, 800, 600, 1, 1920, 1080]),
+    "offscreen display geometry accepted")
+assert(ux["snap_preview_decision"]("left", 1920, 1080, 4) == "preview-zone-policy-only",
+    "valid snap preview was not admitted")
+assert(ux["snap_preview_decision"]("unknown", 1920, 1080, 4) == "deny-unknown-edge",
+    "unknown snap zone accepted")
+assert(ux["window_group_valid"](["group-1", 42, [1, 2], 2]),
+    "valid owner window group rejected")
+assert(not ux["window_group_valid"](["group-1", 99, [1, 2], 3]),
+    "inconsistent window group count accepted")
+
+# Offline-first state is durable locally and may sync only via a trusted host.
+make queued_operation := ["op-1", 1, 7, "note.update", 0, "queued"]
+assert(ux["offline_operation_valid"](queued_operation), "valid offline operation rejected")
+assert(not ux["offline_operation_valid"](["op-2", 1, 0, "note.update", 0, "queued"]),
+    "non-monotonic operation sequence accepted")
+assert(ux["preferences_valid"](["MORA Dark", 100, false, false, false, false, false, 0]),
+    "valid UX preferences rejected")
+assert(ux["notification_preferences_valid"]([true, 200, false, 10, true]),
+    "valid notification preferences rejected")
+assert(ux["sync_decision"](false, false, "queued") == "retain-local-queue",
+    "offline operation escaped local queue")
+assert(ux["sync_decision"](true, true, "queued") == "transport-may-attempt-idempotent-sync",
+    "trusted queue transport was not admitted")
+assert(ux["sync_decision"](true, true, "conflict") == "require-conflict-resolution",
+    "conflicting operation bypassed resolution")
 
 emit "dak-cross-platform-shell=OK"
