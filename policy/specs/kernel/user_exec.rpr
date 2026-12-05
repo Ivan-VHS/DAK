@@ -11,6 +11,7 @@ export craft user_range_valid(address, byte_count, user_base, user_limit) {
         when value % 1 != 0 { yield false }
     }
     when user_base < 0 or user_limit <= user_base { yield false }
+    when user_base % 4096 != 0 or user_limit % 4096 != 0 { yield false }
     when address < user_base or address >= user_limit or byte_count < 0 { yield false }
     yield byte_count <= user_limit - address
 }
