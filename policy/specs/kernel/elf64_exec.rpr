@@ -42,6 +42,12 @@ craft elf64_power_of_two_bounded(value, maximum) {
 export craft elf64_header_valid(header, maximum_file_bytes, user_base, user_limit) {
     when kind(header) != "list" or size(header) != 10 { yield false }
     when not elf64_ident_valid(header[0]) { yield false }
+    each field in [header[1], header[2], header[3], header[4], header[5], header[6], header[7], header[8], header[9]] {
+        when kind(field) != "number" or field % 1 != 0 { yield false }
+    }
+    when not elf64_integer_in_range(maximum_file_bytes, 1, 2147483647) { yield false }
+    when not elf64_integer_in_range(user_limit, 1, 2147483647) or user_base < 0 or user_base % 1 != 0 { yield false }
+    when user_limit <= user_base { yield false }
     when header[1] != 2 { yield false } # ET_EXEC only; ET_DYN requires relocation support.
     when header[2] != 62 or header[3] != 1 { yield false } # EM_X86_64 and current ELF version.
     when header[9] != 64 or header[6] != 56 { yield false }
@@ -49,12 +55,15 @@ export craft elf64_header_valid(header, maximum_file_bytes, user_base, user_limi
     when not elf64_integer_in_range(header[8], 1, maximum_file_bytes) { yield false }
     when not elf64_integer_in_range(user_base, 0, user_limit) or user_limit <= user_base { yield false }
     when not elf64_integer_in_range(header[4], user_base, user_limit - 1) { yield false }
-    when header[5] < header[9] { yield false }
+    when header[5] < header[9] or header[5] % 8 != 0 { yield false }
     yield elf64_range_fits(header[5], header[6] * header[7], header[8])
 }
 
 export craft elf64_load_segment_valid(segment, file_size, user_base, user_limit) {
     when kind(segment) != "list" or size(segment) != 7 { yield false }
+    each field in segment {
+        when kind(field) != "number" or field % 1 != 0 { yield false }
+    }
     when segment[0] != 1 { yield false } # PT_LOAD
     when not elf64_integer_in_range(segment[1], 4, 7) or segment[1] == 7 { yield false }
     # PF_R is mandatory; PF_W + PF_X is forbidden.
@@ -103,6 +112,8 @@ export craft elf64_load_page_ranges_overlap(left, right) {
 }
 
 export craft elf64_program_headers_valid(header, segments, user_base, user_limit) {
+    when kind(header) != "list" or size(header) != 10 { yield false }
+    when not elf64_integer_in_range(header[7], 1, 64) { yield false }
     when kind(segments) != "list" or size(segments) != header[7] { yield false }
     when size(segments) == 0 or size(segments) > 64 { yield false }
     vary load_count := 0
