@@ -1,0 +1,29 @@
+{
+  "schema": "ivan-vhs.game-engine-subsystems.v1",
+  "runtime": "DAK",
+  "maturity": "partial_vertical_slices",
+  "limits": {
+    "physics2d_max_bodies": 256,
+    "spatial_audio_max_voices": 128
+  },
+  "safety": {
+    "read_only_manifest_audit": true,
+    "no_device_mutation": true,
+    "offline_audio_only": true,
+    "no_unverified_hardware_backend": true
+  },
+  "subsystems": {
+    "ecs": "dak-core-v1-2d-slots",
+    "scene_graph": "contract-pending",
+    "physics": "pytyliki-physics2d-aabb-broadphase-v1",
+    "rendering": "dak-render-intent-only",
+    "assets": "opaque-asset-identifiers",
+    "animation": "contract-pending",
+    "audio": "ventusample-spatial-audio-offline-v1",
+    "input": "bounded-event-queue-v1",
+    "networking": "contract-pending",
+    "replay": "state-digest-only",
+    "scripting": "reaper-policy-only-no-sandbox-runtime",
+    "editor": "contract-pending"
+  }
+}
