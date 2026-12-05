@@ -1,0 +1,19 @@
+{
+  "schema": "dak.game-engine-command.v1",
+  "version": 1,
+  "world_generation": 41,
+  "sequence": 7,
+  "tick_index": 120,
+  "operation": "transform.set",
+  "entity": {
+    "index": 3,
+    "generation": 2
+  },
+  "payload": {
+    "x_q16": 65536,
+    "y_q16": 131072,
+    "rotation_turns_q16": 0,
+    "scale_x_q16": 65536,
+    "scale_y_q16": 65536
+  }
+}
