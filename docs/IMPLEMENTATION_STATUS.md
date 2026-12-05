@@ -1,4 +1,16 @@
-# Dak implementation status
+# DAK implementation status
+
+## DAK Gaming Experience 133 — 2026-12-05
+
+- [x] Added the exactly numbered 133-function gaming catalogue, architecture boundaries, maturity tags and phased acceptance plan in [DAK Gaming Experience 133](DAK_GAMING_EXPERIENCE_133.md).
+- [x] Added the DAK gaming-profile v1 JSON Schema and a safe default profile; telemetry and overlay are disabled and provider-driven system effects are schema-forbidden.
+- [x] Added pure Reaper contracts for profile bounds, FPS/frame-time, telemetry provenance, thermal recommendations, background-work admission, compatibility disclosure, controller/audio/capture profiles, update admission and bounded recovery.
+- [x] Added Reaper policy tests for the tree-walk and VM CI lanes plus a Python test for the 133-item catalogue and profile schema.
+- [x] Added a native MORA Gaming Center panel behind the Mora Boost entry. It saves current-user preferences only and explicitly reports that hardware/kernel effects are unavailable.
+- [ ] Confirm the new gaming policy/schema workflow and native Qt build/smoke tests pass on this branch before merge.
+- [ ] Implement the missing DAK process/session, graphics, input, audio, package, update, verified-boot and recovery providers before promoting their GATE items.
+
+**Maturity:** P0 contracts and a bounded host-native preference surface are submitted for validation. This is not a 133-function native gaming OS release; all system effects remain gated by their real providers.
 
 ## Reaper Mesh Sync Protocol v1 — 2026-12-05
 
