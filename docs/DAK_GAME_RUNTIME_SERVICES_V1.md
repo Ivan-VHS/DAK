@@ -1,6 +1,12 @@
 # DAK Game Runtime Services v1 — Render Graph, Assets and Replay
 
-These host/user-space C17 modules extend the game runtime without creating device or kernel authority. The current service library contains an ECS registry, scene graph, input router, lockstep/rollback coordinator, render-graph planner, asset-lifecycle registry, replay journal and editor model.
+These host/user-space C17 modules extend the game runtime without creating device or kernel authority. The current service library contains an ECS registry, scene graph, 2D skeletal animation graph, input router, lockstep/rollback coordinator, render-graph planner, asset-lifecycle registry, replay journal and editor model.
+
+## 2D skeletal animation graph
+
+`dak_game_animation` accepts a caller-owned rig (up to 64 joints), keyframe clips (up to 16 clips and 8192 keyframes per clip), state mappings and action-triggered transitions. Rig parents must precede their children; clip keys are validated and sorted by joint/tick. Sampling uses caller-provided scratch poses and Q16.16 integer interpolation. Clips may loop or clamp at the end. Transitions cross-fade local poses for a bounded duration; evaluation composes model-space transforms in rig order and publishes the output only after all validation and numeric checks succeed.
+
+This first slice animates 2D translation and positive scale only. It has no rotation/quaternions, 3D skeletons, blend trees/layers, retargeting, root motion, event tracks, skinning or GPU upload. The graph is a standalone runtime service, not yet a Mora timeline or an integrated `DakGameWorld` component.
 
 ## Editor model, selection, inspection and history
 
