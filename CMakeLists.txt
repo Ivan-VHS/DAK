@@ -228,6 +228,8 @@ add_library(dak_game_runtime_services STATIC
     src/game_input_router.c
     src/game_network.c
     src/game_editor.c
+    src/game_animation.c
+    include/dak/game/animation.h
     include/dak/game/scene.h
     include/dak/game/editor.h
     include/dak/game/network.h
@@ -373,6 +375,24 @@ if(BUILD_TESTING)
         target_link_options(dak_game_editor_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-game-editor-model COMMAND dak_game_editor_tests)
+
+    add_executable(dak_game_animation_tests tests/test_game_animation.c)
+    target_link_libraries(dak_game_animation_tests PRIVATE dak_game_runtime_services)
+    set_target_properties(dak_game_animation_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_animation_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_animation_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_animation_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_animation_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-game-animation COMMAND dak_game_animation_tests)
 
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
