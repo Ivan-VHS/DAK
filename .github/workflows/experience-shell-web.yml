@@ -1,0 +1,38 @@
+name: DAK Experience Shell web conformance
+
+on:
+  pull_request:
+    paths:
+      - "desktop/experience-shell.js"
+      - "desktop/app.js"
+      - "desktop/index.html"
+      - "desktop/styles.css"
+      - "tests/experience-shell.test.mjs"
+      - ".github/workflows/experience-shell-web.yml"
+  push:
+    branches: ["main", "feat/**"]
+    paths:
+      - "desktop/experience-shell.js"
+      - "desktop/app.js"
+      - "desktop/index.html"
+      - "desktop/styles.css"
+      - "tests/experience-shell.test.mjs"
+      - ".github/workflows/experience-shell-web.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  node-tests:
+    name: Node.js experience-shell tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run DAK web conformance tests
+        run: npm test

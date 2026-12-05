@@ -444,3 +444,66 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   :root { --motion-feedback: 1ms; --motion-panel: 1ms; --motion-context: 1ms; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* DAK Experience Shell: temporary context surfaces and review-first intents. */
+.history-button:disabled { opacity: .32; cursor: not-allowed; filter: saturate(.2); }
+.shell-utility { color: var(--cyan); }
+.ephemeral-surface {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px;
+  padding: 14px; border: 1px solid var(--line-bright); border-radius: 16px;
+  background: linear-gradient(135deg, rgba(32, 89, 127, .28), rgba(18, 35, 54, .42));
+  box-shadow: inset 0 1px rgba(255,255,255,.06);
+}
+.ephemeral-surface[hidden] { display: none; }
+.ephemeral-surface > strong { flex-basis: 100%; color: var(--muted); font-size: 11px; letter-spacing: .12em; }
+.ephemeral-surface button, .secondary-button {
+  min-height: 38px; padding: 8px 12px; border: 1px solid var(--line-bright);
+  border-radius: 11px; color: var(--text); background: rgba(43, 103, 143, .2); cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+.ephemeral-surface button:hover, .secondary-button:hover { background: rgba(69, 151, 199, .28); transform: translateY(-1px); }
+.intent-dialog, .privacy-dialog {
+  width: min(560px, calc(100vw - 28px)); max-width: 560px; padding: 22px;
+  border: 1px solid var(--line-bright); border-radius: 22px; color: var(--text);
+  background: linear-gradient(145deg, rgba(13, 31, 49, .97), rgba(5, 15, 27, .98));
+  box-shadow: var(--shadow); backdrop-filter: blur(28px) saturate(135%);
+}
+.intent-dialog::backdrop, .privacy-dialog::backdrop { background: rgba(2, 8, 15, .66); backdrop-filter: blur(5px); }
+.intent-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.intent-header > div { display: flex; flex-direction: column; gap: 4px; }
+.intent-header strong { font-size: 17px; }
+.intent-header small { color: var(--muted); font-size: 12px; }
+.intent-header .dialog-close { margin-left: auto; }
+.intent-label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+#intentInput {
+  width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid var(--line-bright);
+  border-radius: 12px; color: var(--text); background: rgba(2, 12, 22, .72);
+}
+.intent-preview { margin-top: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(56, 109, 145, .12); }
+.intent-preview strong { display: block; color: #dff5ff; font-size: 15px; }
+.intent-preview p { margin: 8px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.intent-preview small { color: var(--cyan); font-size: 10px; letter-spacing: .06em; }
+.intent-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+.intent-actions .primary-button { min-height: 42px; }
+.intent-actions button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.privacy-flow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 14px;
+  border: 1px solid var(--line-bright); border-radius: 14px; background: rgba(57, 130, 165, .12); font-size: 12px;
+}
+.privacy-flow b { color: var(--cyan); }
+.privacy-flow em { padding: 3px 7px; border: 1px solid rgba(96, 223, 169, .35); border-radius: 7px; color: var(--green); font-size: 10px; font-style: normal; }
+.privacy-dialog p, .privacy-dialog li { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.privacy-dialog ul { padding-left: 18px; margin-bottom: 20px; }
+[data-eco-mode="true"] .ambient, [data-eco-mode="true"] .hero-orb, [data-eco-mode="true"] .orb-ring { animation: none !important; }
+[data-eco-mode="true"] .app-shell, [data-eco-mode="true"] .intent-dialog, [data-eco-mode="true"] .privacy-dialog { backdrop-filter: none; }
+@supports not (backdrop-filter: blur(1px)) { .app-shell, .intent-dialog, .privacy-dialog { background: #101f30; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .app-shell, .intent-dialog, .privacy-dialog { backdrop-filter: none; }
+}
+@media (max-width: 720px) {
+  .shell-utility { display: none; }
+  .intent-actions { flex-direction: column-reverse; }
+  .intent-actions button { width: 100%; justify-content: center; }
+}

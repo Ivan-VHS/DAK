@@ -16,6 +16,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QInputDialog>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollArea>
@@ -74,7 +75,7 @@ void DesktopWindow::buildUi()
     top->addWidget(clock_);
     layout->addLayout(top);
 
-    auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DuckOS"), root);
+    auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
     headline->setStyleSheet(QStringLiteral("font-size:60px; font-weight:800; color:#f5f5f5;"));
     auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
     subtitle->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
@@ -91,6 +92,30 @@ void DesktopWindow::buildUi()
     toolbar->addWidget(search_, 1);
     toolbar->addWidget(category_);
     layout->addLayout(toolbar);
+
+    auto *contextActions = new QHBoxLayout;
+    undoViewButton_ = new QPushButton(QStringLiteral("↶  Отменить вид"), root);
+    redoViewButton_ = new QPushButton(QStringLiteral("↷  Повторить вид"), root);
+    auto *saveViewButton = new QPushButton(QStringLiteral("Снимок вида"), root);
+    restoreViewButton_ = new QPushButton(QStringLiteral("Вернуть снимок"), root);
+    auto *intentButton = new QPushButton(QStringLiteral("Намерение…"), root);
+    auto *privacyButton = new QPushButton(QStringLiteral("Потоки данных"), root);
+    contextActions->addWidget(undoViewButton_);
+    contextActions->addWidget(redoViewButton_);
+    contextActions->addWidget(saveViewButton);
+    contextActions->addWidget(restoreViewButton_);
+    contextActions->addWidget(intentButton);
+    contextActions->addWidget(privacyButton);
+    contextActions->addStretch();
+    layout->addLayout(contextActions);
+
+    connect(undoViewButton_, &QPushButton::clicked, this, [this] { undoViewChange(); });
+    connect(redoViewButton_, &QPushButton::clicked, this, [this] { redoViewChange(); });
+    connect(saveViewButton, &QPushButton::clicked, this, [this] { saveViewSnapshot(); });
+    connect(restoreViewButton_, &QPushButton::clicked, this, [this] { restoreViewSnapshot(); });
+    connect(intentButton, &QPushButton::clicked, this, [this] { previewIntent(); });
+    connect(privacyButton, &QPushButton::clicked, this, [this] { showPrivacyDeclarations(); });
+    refreshViewActions();
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
@@ -131,7 +156,11 @@ void DesktopWindow::buildUi()
 
     setCentralWidget(root);
     connect(search_, &QLineEdit::textChanged, this, &DesktopWindow::rebuildGrid);
-    connect(category_, &QComboBox::currentTextChanged, this, &DesktopWindow::rebuildGrid);
+    connect(search_, &QLineEdit::editingFinished, this, [this] { commitViewState(); });
+    connect(category_, &QComboBox::currentTextChanged, this, [this] {
+        commitViewState();
+        rebuildGrid();
+    });
 
     auto *fullscreen = new QShortcut(QKeySequence(Qt::Key_F11), this);
     connect(fullscreen, &QShortcut::activated, this, [this] {
@@ -149,6 +178,9 @@ void DesktopWindow::buildUi()
     clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm:ss")));
     refreshContinuumContext();
     rebuildGrid();
+    lastViewState_ = currentViewState();
+    viewStateInitialized_ = true;
+    refreshViewActions();
 }
 
 
@@ -263,6 +295,155 @@ void DesktopWindow::refreshContinuumContext()
     if (gridChanged && grid_ != nullptr) rebuildGrid();
 }
 
+
+DesktopWindow::DesktopViewState DesktopWindow::currentViewState() const
+{
+    return {
+        search_ != nullptr ? search_->text() : QString(),
+        category_ != nullptr ? category_->currentText() : QString()
+    };
+}
+
+void DesktopWindow::refreshViewActions()
+{
+    if (undoViewButton_ != nullptr) undoViewButton_->setEnabled(!undoViewStates_.empty());
+    if (redoViewButton_ != nullptr) redoViewButton_->setEnabled(!redoViewStates_.empty());
+    if (restoreViewButton_ != nullptr) restoreViewButton_->setEnabled(savedViewSnapshot_.has_value());
+}
+
+void DesktopWindow::commitViewState()
+{
+    if (!viewStateInitialized_ || applyingViewState_) return;
+    const DesktopViewState current = currentViewState();
+    if (current == lastViewState_) return;
+    constexpr std::size_t historyLimit = 64u;
+    if (undoViewStates_.size() >= historyLimit) undoViewStates_.erase(undoViewStates_.begin());
+    undoViewStates_.push_back(lastViewState_);
+    redoViewStates_.clear();
+    lastViewState_ = current;
+    refreshViewActions();
+}
+
+void DesktopWindow::applyViewState(const DesktopViewState &state)
+{
+    if (search_ == nullptr || category_ == nullptr) return;
+    applyingViewState_ = true;
+    search_->setText(state.searchText);
+    const int categoryIndex = category_->findText(state.category, Qt::MatchFixedString);
+    if (categoryIndex >= 0) category_->setCurrentIndex(categoryIndex);
+    applyingViewState_ = false;
+    lastViewState_ = currentViewState();
+    rebuildGrid();
+    refreshViewActions();
+}
+
+void DesktopWindow::undoViewChange()
+{
+    commitViewState();
+    if (undoViewStates_.empty()) return;
+    constexpr std::size_t historyLimit = 64u;
+    if (redoViewStates_.size() >= historyLimit) redoViewStates_.erase(redoViewStates_.begin());
+    redoViewStates_.push_back(currentViewState());
+    const DesktopViewState previous = undoViewStates_.back();
+    undoViewStates_.pop_back();
+    applyViewState(previous);
+}
+
+void DesktopWindow::redoViewChange()
+{
+    commitViewState();
+    if (redoViewStates_.empty()) return;
+    constexpr std::size_t historyLimit = 64u;
+    if (undoViewStates_.size() >= historyLimit) undoViewStates_.erase(undoViewStates_.begin());
+    undoViewStates_.push_back(currentViewState());
+    const DesktopViewState next = redoViewStates_.back();
+    redoViewStates_.pop_back();
+    applyViewState(next);
+}
+
+void DesktopWindow::saveViewSnapshot()
+{
+    commitViewState();
+    savedViewSnapshot_ = currentViewState();
+    refreshViewActions();
+    QMessageBox::information(
+        this,
+        QStringLiteral("DAK · Снимок представления"),
+        QStringLiteral("Сохранены поисковый запрос и выбранная категория.\n"
+                       "Системные настройки, файлы и данные других приложений не включены.\n"
+                       "Снимок действует в текущем процессе оболочки."));
+}
+
+void DesktopWindow::restoreViewSnapshot()
+{
+    if (!savedViewSnapshot_) return;
+    commitViewState();
+    constexpr std::size_t historyLimit = 64u;
+    if (undoViewStates_.size() >= historyLimit) undoViewStates_.erase(undoViewStates_.begin());
+    undoViewStates_.push_back(currentViewState());
+    redoViewStates_.clear();
+    applyViewState(*savedViewSnapshot_);
+}
+
+void DesktopWindow::previewIntent()
+{
+    const QStringList choices{
+        QStringLiteral("Показать все приложения"),
+        QStringLiteral("Показать системные приложения"),
+        QStringLiteral("Показать инструменты разработчика"),
+        QStringLiteral("Показать мультимедиа")
+    };
+    bool accepted = false;
+    const QString selected = QInputDialog::getItem(
+        this,
+        QStringLiteral("DAK · План намерения"),
+        QStringLiteral("Выберите поддерживаемое намерение:"),
+        choices,
+        0,
+        false,
+        &accepted);
+    if (!accepted || selected.isEmpty()) return;
+
+    QString targetCategory = QStringLiteral("Все приложения");
+    if (selected == QStringLiteral("Показать системные приложения"))
+        targetCategory = QStringLiteral("System");
+    else if (selected == QStringLiteral("Показать инструменты разработчика"))
+        targetCategory = QStringLiteral("Developer Tools");
+    else if (selected == QStringLiteral("Показать мультимедиа"))
+        targetCategory = QStringLiteral("Multimedia");
+
+    const QString preview = QStringLiteral(
+        "План: очистить поисковую строку и установить категорию «%1».\n"
+        "Будет изменён только вид каталога приложений. Запуск процессов и системные операции не выполняются.\n\n"
+        "Применить этот план?")
+        .arg(targetCategory);
+    if (QMessageBox::question(
+            this,
+            QStringLiteral("Предпросмотр действия"),
+            preview,
+            QMessageBox::Yes | QMessageBox::No,
+            QMessageBox::No) != QMessageBox::Yes) return;
+
+    commitViewState();
+    applyViewState({QString(), targetCategory});
+    if (status_ != nullptr)
+        status_->setText(QStringLiteral("Применён подтверждённый план: %1").arg(selected));
+}
+
+void DesktopWindow::showPrivacyDeclarations()
+{
+    QMessageBox::information(
+        this,
+        QStringLiteral("DAK · Потоки данных"),
+        QStringLiteral(
+            "Заявленные потоки этого desktop host:\n"
+            "• Каталог приложений → локальные карточки интерфейса.\n"
+            "• Запуск процесса → только после явного нажатия пользователем.\n"
+            "• Микрофон, камера и буфер обмена этим окном не читаются.\n"
+            "• Сетевой аудит и системный мониторинг пакетов не подключены.\n\n"
+            "Это декларация возможностей текущего host, а не live-аудит всех процессов ОС."));
+}
+
 void DesktopWindow::rebuildGrid()
 {
     while (QLayoutItem *item = grid_->takeAt(0)) {
@@ -335,7 +516,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
     QString error;
     QProcess *process = launcher_.start(application, &error);
     if (!process) {
-        QMessageBox::warning(this, QStringLiteral("DuckOS · %1").arg(application.name), error);
+        QMessageBox::warning(this, QStringLiteral("DAK · %1").arg(application.name), error);
         return;
     }
 
@@ -351,7 +532,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
         });
         connect(process, &QProcess::errorOccurred, this, [this, process, name = application.name](QProcess::ProcessError) {
             if (process->state() == QProcess::NotRunning)
-                QMessageBox::warning(this, QStringLiteral("DuckOS"), QStringLiteral("%1: %2").arg(name, process->errorString()));
+                QMessageBox::warning(this, QStringLiteral("DAK"), QStringLiteral("%1: %2").arg(name, process->errorString()));
         });
     } else {
         showProcessOutput(application, process);
