@@ -30,7 +30,7 @@ This document maps the requested runtime subsystems to actual repository ownersh
 | Networking | Standalone C17 lockstep coordinator validates peer generations, ordered input sequence/tick windows, bounded per-peer frames and all-peer readiness; deterministic peer-ID collection; in-memory rollback ring captures/restores state bytes with checksum validation | Transport, packet authentication/encryption, authority/host migration, prediction, delta replication, rollback-to-world adapter and target network tests |
 | Replay | DAK has a bounded in-memory event journal with contiguous sequence, monotonic ticks, canonical record checksum and full-journal prevalidation before callbacks | Durable journal/WAL adapter, checkpoints, world snapshots, rollback restore, divergence report and crash-recovery evidence |
 | Scripting | Reaper has pure command/policy validators; OPL audits metadata only | Separate sandboxed gameplay runtime, explicit capability set, memory/instruction budgets, deterministic host-call ABI and denial tests |
-| Editor | Not yet in game runtime | Mora scene/asset tools, selection/undo model, inspector, play-in-editor boundary and runtime diagnostics bridge |
+| Editor | Standalone DAK C17 editor-facing model: generation-safe scene selection, read-only scene/asset inspection, ECS debug query adapter and bounded transform undo/redo history | Mora GUI panels, drag/gizmo interaction, hierarchy tree, asset browser/import pipeline, debugger breakpoints/watchpoints, play-in-editor lifecycle and persistent editor documents |
 
 ## Integration sequence
 
