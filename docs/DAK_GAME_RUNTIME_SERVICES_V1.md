@@ -1,6 +1,12 @@
 # DAK Game Runtime Services v1 — Render Graph, Assets and Replay
 
-These host/user-space C17 modules extend the game runtime without creating device or kernel authority. The current service library contains an ECS registry, scene graph, input router, lockstep/rollback coordinator, render-graph planner, asset-lifecycle registry and replay journal.
+These host/user-space C17 modules extend the game runtime without creating device or kernel authority. The current service library contains an ECS registry, scene graph, input router, lockstep/rollback coordinator, render-graph planner, asset-lifecycle registry, replay journal and editor model.
+
+## Editor model, selection, inspection and history
+
+`dak_game_editor` provides a UI-neutral model over existing runtime APIs. Selection validates all generation-qualified scene handles before replacing the current selection and rejects duplicates. Scene and asset inspectors return read-only snapshots. ECS debug queries reuse the bounded ECS query contract. Transform edits are applied through `dak_game_scene_node_set_local`; a caller-owned bounded history records before/after transforms and supports undo/redo, including branch truncation after a new edit. Full history returns backpressure before changing scene state.
+
+This is not a GUI. It does not render widgets, implement gizmos, persist documents, import assets, pause/resume a game session, or provide breakpoints/watchpoints. Those interactions belong in Mora and must call this model/runtime through explicit commands.
 
 ## Lockstep peer ingress and rollback snapshot ring
 
