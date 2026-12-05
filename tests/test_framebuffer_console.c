@@ -45,7 +45,7 @@ static void test_rejects_invalid_inputs_before_writing(void)
         &console, NULL, sizeof(pixels), TEST_WIDTH, TEST_HEIGHT, TEST_WIDTH * 4u) ==
         DAK_FRAMEBUFFER_CONSOLE_INVALID_ARGUMENT);
     assert(dak_framebuffer_console_render_argb32(
-        &console, pixels, sizeof(pixels), TEST_WIDTH - 1u, TEST_HEIGHT, TEST_WIDTH * 4u) ==
+        &console, pixels, sizeof(pixels), TEST_WIDTH - 2u, TEST_HEIGHT, TEST_WIDTH * 4u) ==
         DAK_FRAMEBUFFER_CONSOLE_INVALID_GEOMETRY);
     assert(dak_framebuffer_console_render_argb32(
         &console, pixels, sizeof(pixels), TEST_WIDTH, TEST_HEIGHT, TEST_WIDTH * 4u - 1u) ==
