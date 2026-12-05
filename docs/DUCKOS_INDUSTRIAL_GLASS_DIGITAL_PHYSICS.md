@@ -1,10 +1,10 @@
-# DuckOS Industrial Glass & Digital Physics
+# DAK Industrial Glass & Digital Physics
 
-**Normative design contract:** DuckOS / Mora · **Runtime tokens:** `mora/theme.json` v3 · **Identity:** Black / White / #FFD700.
+**Normative design contract:** DAK / Mora · **Runtime tokens:** `mora/theme.json` v3 · **Identity:** Black / White / #FFD700.
 
 This document turns the two 66-rule families into testable invariants. The goal is Digital Physics: movement has weight, surfaces have depth, and the operating system remains precise rather than theatrical.
 
-## A. DuckOS Motion Language — 66 rules
+## A. DAK Motion Language — 66 rules
 
 ### Elasticity and weight (1–12)
 1. **Elastic press:** deform the hit-surface container by 5–8%; never distort text or glyphs.
@@ -84,7 +84,7 @@ This document turns the two 66-rule families into testable invariants. The goal 
 65. **Solid geometry:** icons preserve perspective, proportion and crispness.
 66. **Appeal:** visual finish is clarity, contrast, spacing and restraint.
 
-## B. DuckOS Industrial Glass — 66 rules
+## B. DAK Industrial Glass — 66 rules
 
 ### Material and light (1–12)
 1. **Layered blur:** background, content and modal have independent blur values.
@@ -156,7 +156,7 @@ This document turns the two 66-rule families into testable invariants. The goal 
 59. **Reduced Transparency:** obey system and user preference immediately.
 60. **Frame budget:** 60 FPS floor target; preserve higher refresh rates where available and measure GPU/memory/frame pacing.
 
-### DuckOS identity (61–66)
+### DAK identity (61–66)
 61. **Gold as light:** #FFD700 is semantic light/reflection, not generic fill.
 62. **Black base:** glass keeps ≥80% dark base opacity.
 63. **White hierarchy:** white at 100/72/42% for primary/secondary/tertiary text.

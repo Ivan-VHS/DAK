@@ -1,7 +1,7 @@
-# RFS-01 in Duck OS
+# RFS-01 in DAK
 
-Duck OS consumes RFS-01 through a Reaper-native policy module. Reaper owns the
-language grammar, phase semantics, typed IR, and canonical runtime; Duck does
+DAK consumes RFS-01 through a Reaper-native policy module. Reaper owns the
+language grammar, phase semantics, typed IR, and canonical runtime; DAK does
 not fork the language or reinterpret its operators.
 
 ## Source and contract
@@ -13,7 +13,7 @@ not fork the language or reinterpret its operators.
 
 ## Record layouts
 
-The adapter consumes positional records and returns fresh proposed records. It validates exact list shape, field types, finite numeric values, and resource limits. Reaper's `size()` counts text characters, so the Duck adapter uses conservative worst-case UTF-8 bounds: at most 15 characters for identifiers/origins, 31 for core seeds, and 1,024 for signal payloads. This keeps a four-byte-per-code-point UTF-8 encoding within the matching 63/127/4,096-byte ABI capacities, at the cost of accepting fewer ASCII characters than the canonical byte limits. Pytyliki independently enforces the exact byte limits.
+The adapter consumes positional records and returns fresh proposed records. It validates exact list shape, field types, finite numeric values, and resource limits. Reaper's `size()` counts text characters, so the DAK adapter uses conservative worst-case UTF-8 bounds: at most 15 characters for identifiers/origins, 31 for core seeds, and 1,024 for signal payloads. This keeps a four-byte-per-code-point UTF-8 encoding within the matching 63/127/4,096-byte ABI capacities, at the cost of accepting fewer ASCII characters than the canonical byte limits. Pytyliki independently enforces the exact byte limits.
 
 | Record | Fields |
 |---|---|
@@ -57,5 +57,5 @@ python -m reaper rfs01-duckos-smoke.rpr
 ```
 
 The smoke file imports the adapter using an explicit repository-relative
-source path. The C11 Duck OS foundation build remains independent of the
+source path. The C11 DAK foundation build remains independent of the
 optional Reaper source validation step.
