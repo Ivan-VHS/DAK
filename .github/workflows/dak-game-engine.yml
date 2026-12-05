@@ -10,12 +10,18 @@ on:
       - "src/game_replay.c"
       - "src/game_ecs.c"
       - "src/game_scene.c"
+      - "src/game_input_router.c"
       - "include/dak/game/ecs.h"
+      - "include/dak/game/input_router.h"
+      - "tests/test_game_input_router.c"
       - "include/dak/game/scene.h"
       - "tests/test_game_scene.c"
       - "src/game_ecs.c"
       - "src/game_scene.c"
+      - "src/game_input_router.c"
       - "include/dak/game/ecs.h"
+      - "include/dak/game/input_router.h"
+      - "tests/test_game_input_router.c"
       - "include/dak/game/scene.h"
       - "tests/test_game_scene.c"
       - "tests/test_game_engine.c"
@@ -45,7 +51,10 @@ on:
       - "src/game_replay.c"
       - "src/game_ecs.c"
       - "src/game_scene.c"
+      - "src/game_input_router.c"
       - "include/dak/game/ecs.h"
+      - "include/dak/game/input_router.h"
+      - "tests/test_game_input_router.c"
       - "include/dak/game/scene.h"
       - "tests/test_game_scene.c"
       - "tests/test_game_engine.c"
@@ -122,6 +131,6 @@ jobs:
       - name: Configure C17 engine with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
       - name: Build game engine contract tests
-        run: cmake --build build --target dak_game_engine_tests dak_game_runtime_services_tests dak_game_scene_tests --parallel
+        run: cmake --build build --target dak_game_engine_tests dak_game_runtime_services_tests dak_game_scene_tests dak_game_input_router_tests --parallel
       - name: Run game engine contract tests
-        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-runtime-services|dak-game-scene"
+        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-runtime-services|dak-game-scene|dak-game-input-router"
