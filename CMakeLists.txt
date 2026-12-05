@@ -223,9 +223,11 @@ add_library(dak_game_runtime_services STATIC
     src/game_render_graph.c
     src/game_assets.c
     src/game_replay.c
+    src/game_ecs.c
     include/dak/game/render_graph.h
     include/dak/game/assets.h
     include/dak/game/replay.h
+    include/dak/game/ecs.h
 )
 target_include_directories(dak_game_runtime_services PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set_target_properties(dak_game_runtime_services PROPERTIES
