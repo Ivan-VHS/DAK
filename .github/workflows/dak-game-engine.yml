@@ -13,6 +13,9 @@ on:
       - "src/game_input_router.c"
       - "src/game_network.c"
       - "src/game_editor.c"
+      - "src/game_animation.c"
+      - "include/dak/game/animation.h"
+      - "tests/test_game_animation.c"
       - "include/dak/game/ecs.h"
       - "include/dak/game/editor.h"
       - "tests/test_game_editor.c"
@@ -27,6 +30,9 @@ on:
       - "src/game_input_router.c"
       - "src/game_network.c"
       - "src/game_editor.c"
+      - "src/game_animation.c"
+      - "include/dak/game/animation.h"
+      - "tests/test_game_animation.c"
       - "include/dak/game/ecs.h"
       - "include/dak/game/editor.h"
       - "tests/test_game_editor.c"
@@ -66,6 +72,9 @@ on:
       - "src/game_input_router.c"
       - "src/game_network.c"
       - "src/game_editor.c"
+      - "src/game_animation.c"
+      - "include/dak/game/animation.h"
+      - "tests/test_game_animation.c"
       - "include/dak/game/ecs.h"
       - "include/dak/game/editor.h"
       - "tests/test_game_editor.c"
@@ -149,6 +158,6 @@ jobs:
       - name: Configure C17 engine with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
       - name: Build game engine contract tests
-        run: cmake --build build --target dak_game_engine_tests dak_game_runtime_services_tests dak_game_scene_tests dak_game_input_router_tests dak_game_network_tests dak_game_editor_tests --parallel
+        run: cmake --build build --target dak_game_engine_tests dak_game_runtime_services_tests dak_game_scene_tests dak_game_input_router_tests dak_game_network_tests dak_game_editor_tests dak_game_animation_tests --parallel
       - name: Run game engine contract tests
-        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-runtime-services|dak-game-scene|dak-game-input-router|dak-game-network|dak-game-editor-model"
+        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-runtime-services|dak-game-scene|dak-game-input-router|dak-game-network|dak-game-editor-model|dak-game-animation"
