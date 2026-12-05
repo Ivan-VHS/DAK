@@ -58,8 +58,8 @@ assert(core["userspace_exec_admission"](exec_context, true, 4096, 4096, 1048576,
 assert(core["userspace_exec_admission"](exec_context, false, 4096, 4096, 1048576, 4096, 64) == ["deny", "image-not-admitted"], "process creation cannot bypass image admission")
 make no_exec_capability := [7, 1, 3, 1, 4194304, 805306368, 16384, user_base, user_limit, 64, 2, "created", ["fs.read"]]
 assert(not user_exec["process_exec_descriptor_valid"](no_exec_capability, 4096, 4096, 1048576, 4096, 64), "process.exec capability is required")
-make executable_stack := [7, 1, 3, 1, 4194304, 805306368, 16384, user_base, user_limit, 64, 2, "created", ["process.exec"]]
-assert(user_exec["process_exec_descriptor_valid"](executable_stack, 4096, 4096, 1048576, 4096, 64), "stack metadata is admitted without executable permission")
+make basic_exec_context := [7, 1, 3, 1, 4194304, 805306368, 16384, user_base, user_limit, 64, 2, "created", ["process.exec"]]
+assert(user_exec["process_exec_descriptor_valid"](basic_exec_context, 4096, 4096, 1048576, 4096, 64), "bounded stack metadata is admitted")
 assert(core["syscall_buffer_admission"](65536, 128, "in", user_base, user_limit, 4096, 16), "aligned bounded syscall input buffer is valid")
 assert(not core["syscall_buffer_admission"](65536, 5000, "out", user_base, user_limit, 4096, 16), "oversized syscall buffer is rejected")
 assert(not core["syscall_buffer_admission"](65537, 128, "inout", user_base, user_limit, 4096, 16), "misaligned syscall buffer is rejected")
