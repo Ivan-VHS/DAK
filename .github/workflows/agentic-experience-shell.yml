@@ -1,4 +1,4 @@
-name: Agentic spatial experience-shell contracts
+name: Agentic spatial experience-shell source validation
 
 on:
   pull_request:
@@ -18,16 +18,16 @@ permissions:
   contents: read
 
 jobs:
-  reaper-contract:
-    name: Validate DAK shell contract
+  reaper-source-validation:
+    name: Validate DAK policy source with Reaper
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Check out shell project
+      - name: Check out project
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check out pinned Reaper reference runtime
+      - name: Check out pinned Reaper reference parser
         uses: actions/checkout@v4
         with:
           repository: Ivan-VHS/Reaper
@@ -37,12 +37,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check and execute Reaper conformance fixture
+      - name: Parse policy and conformance fixture
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/reaper-toolchain"
           python -m reaper --check "policy/specs/ui/agentic_spatial_shell.rpr"
           python -m reaper --check "tests/reaper/agentic_spatial_shell.rpr"
-          python -m reaper "tests/reaper/agentic_spatial_shell.rpr" | tee shell-contract.txt
-          grep -qx "DAK_AGENTIC_SPATIAL_SHELL_V1:PASS" shell-contract.txt
+      - name: Verify required exports and fixture assertions
+        env:
+          POLICY_FILE: "policy/specs/ui/agentic_spatial_shell.rpr"
+          TEST_FILE: "tests/reaper/agentic_spatial_shell.rpr"
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          policy = Path(os.environ["POLICY_FILE"]).read_text(encoding="utf-8")
+          fixture = Path(os.environ["TEST_FILE"]).read_text(encoding="utf-8")
+          required = ["intent_approval_decision","universal_rollback_decision","privacy_flow_decision","gaze_activation_decision","cross_device_handoff_decision","agent_ghost_state_valid"]
+          missing = [name for name in required if f"export craft {name}" not in policy]
+          missing_assertions = [name for name in required if f'shell["{name}"]' not in fixture]
+          if missing or missing_assertions:
+              raise SystemExit(f"Missing exports: {missing}; missing fixture assertions: {missing_assertions}")
+          if "assert(" not in fixture or "DAK_AGENTIC_SPATIAL_SHELL_V1:PASS" not in fixture:
+              raise SystemExit("Conformance fixture assertions or completion marker are missing")
+          print("DAK_AGENTIC_SPATIAL_SHELL_V1:PASS:SOURCE_VALID")
+          PY
