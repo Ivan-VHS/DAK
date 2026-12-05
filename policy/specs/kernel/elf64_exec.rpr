@@ -49,7 +49,8 @@ export craft elf64_header_valid(header, maximum_file_bytes, user_base, user_limi
         when field % 1 != 0 { yield false }
     }
     when not elf64_integer_in_range(maximum_file_bytes, 1, 2147483647) { yield false }
-    when kind(user_base) != "number" or user_base % 1 != 0 or user_base < 0 { yield false }
+    when kind(user_base) != "number" { yield false }
+    when user_base % 1 != 0 or user_base < 0 { yield false }
     when not elf64_integer_in_range(user_limit, 1, 2147483647) { yield false }
     when user_limit <= user_base { yield false }
     when header[1] != 2 { yield false } # ET_EXEC only; ET_DYN requires relocation support.
@@ -64,6 +65,10 @@ export craft elf64_header_valid(header, maximum_file_bytes, user_base, user_limi
 }
 
 export craft elf64_load_segment_valid(segment, file_size, user_base, user_limit) {
+    when not elf64_integer_in_range(file_size, 1, 2147483647) { yield false }
+    when not elf64_integer_in_range(user_base, 0, 2147483647) { yield false }
+    when not elf64_integer_in_range(user_limit, 1, 2147483647) { yield false }
+    when user_limit <= user_base { yield false }
     when kind(segment) != "list" { yield false }
     when size(segment) != 7 { yield false }
     each field in segment {
@@ -119,6 +124,10 @@ export craft elf64_load_page_ranges_overlap(left, right) {
 export craft elf64_program_headers_valid(header, segments, user_base, user_limit) {
     when kind(header) != "list" or size(header) != 10 { yield false }
     when not elf64_integer_in_range(header[7], 1, 64) { yield false }
+    when not elf64_integer_in_range(header[8], 1, 2147483647) { yield false }
+    when not elf64_integer_in_range(user_base, 0, 2147483647) { yield false }
+    when not elf64_integer_in_range(user_limit, 1, 2147483647) { yield false }
+    when user_limit <= user_base { yield false }
     when kind(segments) != "list" { yield false }
     when size(segments) != header[7] { yield false }
     when size(segments) == 0 or size(segments) > 64 { yield false }
