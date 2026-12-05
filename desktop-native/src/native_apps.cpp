@@ -29,6 +29,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSettings>
+#include <QSpinBox>
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QTimer>
@@ -55,7 +56,9 @@ QDialog *makeDialog(const QString &title, QWidget *parent)
 
 void NativeApps::open(const QString &action, const QString &appId, const QString &appName, QWidget *parent)
 {
-    if (action == QStringLiteral("system-overview") || action == QStringLiteral("security-status")
+    if (action == QStringLiteral("gaming-center")) {
+        showGamingCenter(parent);
+    } else if (action == QStringLiteral("system-overview") || action == QStringLiteral("security-status")
         || action == QStringLiteral("release-status") || action == QStringLiteral("performance-status")
         || action == QStringLiteral("app-catalog")) {
         showSystemOverview(parent);
@@ -458,6 +461,109 @@ void NativeApps::showRhythmProfile(QWidget *parent)
         settings.setValue(QStringLiteral("rhythm/swing"), swing->value());
         QMessageBox::information(dialog, QStringLiteral("Concrete Thump"), QStringLiteral("Профиль сохранён локально. Audio engine ещё не подключён."));
     });
+    layout->addWidget(save);
+    dialog->show();
+}
+
+
+void NativeApps::showGamingCenter(QWidget *parent)
+{
+    QSettings stored(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Native Desktop"));
+    auto *dialog = makeDialog(QStringLiteral("Mora Boost · DAK Gaming Center"), parent);
+    dialog->resize(760, 620);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *intro = new QLabel(
+        QStringLiteral("Игровые профили DAK — локальные предпочтения пользователя. "
+                       "Сейчас они сохраняются в профиле MORA и не меняют настройки ядра или оборудования."),
+        dialog);
+    intro->setWordWrap(true);
+    intro->setStyleSheet(QStringLiteral("color:#b7b7b7; padding:8px;"));
+    layout->addWidget(intro);
+
+    auto *form = new QFormLayout;
+    auto *mode = new QComboBox(dialog);
+    mode->addItem(QStringLiteral("Balanced"), QStringLiteral("balanced"));
+    mode->addItem(QStringLiteral("Performance"), QStringLiteral("performance"));
+    mode->addItem(QStringLiteral("Quiet"), QStringLiteral("quiet"));
+    mode->addItem(QStringLiteral("Handheld"), QStringLiteral("handheld"));
+    const QString savedMode = stored.value(QStringLiteral("gaming/mode"), QStringLiteral("balanced")).toString();
+    const int modeIndex = mode->findData(savedMode);
+    mode->setCurrentIndex(modeIndex >= 0 ? modeIndex : 0);
+
+    auto *fpsCap = new QSpinBox(dialog);
+    fpsCap->setRange(0, 1000);
+    fpsCap->setSpecialValueText(QStringLiteral("Без ограничения"));
+    fpsCap->setSuffix(QStringLiteral(" FPS"));
+    fpsCap->setValue(stored.value(QStringLiteral("gaming/fps-cap"), 120).toInt());
+
+    auto *refresh = new QSpinBox(dialog);
+    refresh->setRange(30, 1000);
+    refresh->setSuffix(QStringLiteral(" Hz"));
+    refresh->setValue(stored.value(QStringLiteral("gaming/display-refresh"), 144).toInt());
+
+    auto *renderScale = new QSpinBox(dialog);
+    renderScale->setRange(50, 200);
+    renderScale->setSuffix(QStringLiteral(" %"));
+    renderScale->setValue(stored.value(QStringLiteral("gaming/render-scale-percent"), 100).toInt());
+
+    auto *backgroundBudget = new QSpinBox(dialog);
+    backgroundBudget->setRange(0, 100);
+    backgroundBudget->setSuffix(QStringLiteral(" %"));
+    backgroundBudget->setValue(stored.value(QStringLiteral("gaming/background-budget-percent"), 25).toInt());
+
+    auto *overlay = new QCheckBox(QStringLiteral("Разрешить игровой overlay (предпочтение)"), dialog);
+    overlay->setChecked(stored.value(QStringLiteral("gaming/overlay-enabled"), false).toBool());
+    auto *telemetry = new QCheckBox(QStringLiteral("Разрешить локальную игровую телеметрию"), dialog);
+    telemetry->setChecked(stored.value(QStringLiteral("gaming/telemetry-opt-in"), false).toBool());
+    auto *restore = new QCheckBox(QStringLiteral("Восстанавливать профильные настройки после игровой сессии"), dialog);
+    restore->setChecked(stored.value(QStringLiteral("gaming/restore-on-exit"), true).toBool());
+
+    form->addRow(QStringLiteral("Режим"), mode);
+    form->addRow(QStringLiteral("Ограничение кадров"), fpsCap);
+    form->addRow(QStringLiteral("Целевая частота дисплея"), refresh);
+    form->addRow(QStringLiteral("Масштаб рендеринга"), renderScale);
+    form->addRow(QStringLiteral("Бюджет фоновых задач"), backgroundBudget);
+    form->addRow(QString(), overlay);
+    form->addRow(QString(), telemetry);
+    form->addRow(QString(), restore);
+    layout->addLayout(form);
+
+    auto *boundary = new QLabel(
+        QStringLiteral("Пока не подключены DAK-native провайдеры, эти поля не управляют "
+                       "FPS limiter, scheduler, GPU selection, драйверами, TDP, частотами, "
+                       "напряжением, вентиляторами, VRR/HDR, аудиоустройствами или другими процессами. "
+                       "Телеметрия выключена по умолчанию; неизвестные значения не подменяются нулём."),
+        dialog);
+    boundary->setWordWrap(true);
+    boundary->setStyleSheet(QStringLiteral("color:#e0bd62; padding:8px; border:1px solid #49402a;"));
+    layout->addWidget(boundary);
+
+    auto *save = new QPushButton(QStringLiteral("Сохранить локальный профиль"), dialog);
+    QObject::connect(save, &QPushButton::clicked, dialog,
+        [mode, fpsCap, refresh, renderScale, backgroundBudget, overlay, telemetry, restore, dialog] {
+            if (fpsCap->value() > 0 && fpsCap->value() > refresh->value()) {
+                QMessageBox::warning(dialog, QStringLiteral("DAK Gaming Center"),
+                    QStringLiteral("Ограничение FPS не может превышать выбранную частоту дисплея."));
+                return;
+            }
+            QSettings output(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Native Desktop"));
+            output.setValue(QStringLiteral("gaming/mode"), mode->currentData().toString());
+            output.setValue(QStringLiteral("gaming/fps-cap"), fpsCap->value());
+            output.setValue(QStringLiteral("gaming/display-refresh"), refresh->value());
+            output.setValue(QStringLiteral("gaming/render-scale-percent"), renderScale->value());
+            output.setValue(QStringLiteral("gaming/background-budget-percent"), backgroundBudget->value());
+            output.setValue(QStringLiteral("gaming/overlay-enabled"), overlay->isChecked());
+            output.setValue(QStringLiteral("gaming/telemetry-opt-in"), telemetry->isChecked());
+            output.setValue(QStringLiteral("gaming/restore-on-exit"), restore->isChecked());
+            output.sync();
+            if (output.status() != QSettings::NoError) {
+                QMessageBox::warning(dialog, QStringLiteral("DAK Gaming Center"),
+                    QStringLiteral("Не удалось сохранить настройки в локальном профиле пользователя."));
+                return;
+            }
+            QMessageBox::information(dialog, QStringLiteral("DAK Gaming Center"),
+                QStringLiteral("Предпочтения сохранены локально. Аппаратные и системные параметры не изменялись."));
+        });
     layout->addWidget(save);
     dialog->show();
 }
