@@ -302,8 +302,9 @@ static void populate_boot_console(const dakos_boot_info_v1 *info) {
 
 static void boot_console_dump_serial(void) {
     uint32_t row;
-    if (dak_text_console_get_cell(&boot_text_console, 0u, 0u,
-                                  &(uint16_t){0u}) != DAK_TEXT_CONSOLE_OK) {
+    uint16_t first_cell = 0u;
+    if (dak_text_console_get_cell(
+            &boot_text_console, 0u, 0u, &first_cell) != DAK_TEXT_CONSOLE_OK) {
         return;
     }
     for (row = 0u; row < DAK_TEXT_CONSOLE_ROWS; ++row) {
@@ -701,11 +702,15 @@ static void boot_failure(const char *reason) {
     (void)boot_console_write(reason);
     (void)boot_console_write("\n");
     if (boot_surface_initialized != 0) {
-        (void)dak_framebuffer_console_render_argb32(
-            &boot_text_console, boot_surface_pixels, sizeof(boot_surface_pixels),
-            boot_surface_width, boot_surface_height, BOOT_SURFACE_MAX_WIDTH * 4u);
-        draw_rect(0u, 0u, boot_surface_width, 12u, 180u, 30u, 30u);
-        if (!present_boot_surface()) boot_surface_initialized = 0;
+        if (dak_framebuffer_console_render_argb32(
+                &boot_text_console, boot_surface_pixels, sizeof(boot_surface_pixels),
+                boot_surface_width, boot_surface_height, BOOT_SURFACE_MAX_WIDTH * 4u) !=
+            DAK_FRAMEBUFFER_CONSOLE_OK) {
+            boot_surface_initialized = 0;
+        } else {
+            draw_rect(0u, 0u, boot_surface_width, 12u, 180u, 30u, 30u);
+            if (!present_boot_surface()) boot_surface_initialized = 0;
+        }
     }
     if (boot_surface_initialized == 0) boot_console_dump_serial();
     halt_forever();
