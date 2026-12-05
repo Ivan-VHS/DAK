@@ -22,13 +22,13 @@ This document maps the requested runtime subsystems to actual repository ownersh
 | ECS | DAK v1 has generation-safe entities and fixed Transform/Velocity/Sprite slots | Runtime component registry, archetype storage/migration, typed queries, query invalidation rules and component lifetime registry |
 | Scene Graph | Not yet in runtime | Parent-child graph, cycle rejection, local/world transform propagation, stable camera handles, camera projection/viewport contract |
 | Physics | Pytyliki AABB broad-phase candidate generator, Q16.16 bounds, stable pair ordering and caller-owned buffers | Narrow phase/contact manifolds, fixed-step rigid bodies, deterministic solver, constraints/joints, CCD and reference fixtures |
-| Rendering | DAK copies render-intent snapshots in stable entity order | Render graph DAG, resource barriers, materials, shaders, texture residency, swapchain/presentation contract, qualified Vulkan user-space backend |
-| Assets | DAK Sprite currently carries opaque asset ID | Generation-safe resource handles, metadata manifest, loader, streaming/cancellation/backpressure, reference counts and hot-reload transaction |
+| Rendering | DAK copies render-intent snapshots and compiles a bounded render-pass dependency DAG into deterministic topological order | Resource barriers, materials, shaders, texture residency, swapchain/presentation contract, qualified Vulkan user-space backend |
+| Assets | DAK has generation-safe asset handles, bounded metadata slots, async provider request tokens, reference counts and staged atomic hot-reload metadata swap | File/package loader, byte storage, decompression, streaming transport/cancellation, GPU residency and provider lifetime integration |
 | Animation | Not yet in runtime | Typed skeleton/clip data, animation graph nodes, deterministic time source, blend/retarget contract and pose evaluation |
 | Audio | DAK emits cue intent; Ventu offline spatial mixer provides mono-to-stereo equal-power pan and distance attenuation | Device stream provider, realtime scheduling, DSP graph bridge, spatial effects, underrun/backpressure policy and audio-thread qualification |
 | Input | DAK has bounded sequenced input queue and timestamps | Device/provider ingress, controller profile mapping, hotplug lifecycle and platform-specific HID evidence |
 | Networking | Not yet in game runtime | Session authority, schema-versioned replication, lockstep input ordering, packet budgets, rollback windows and transport adapter |
-| Replay | DAK state digest is a non-cryptographic deterministic fingerprint | Complete event journal, command/state checkpoints, deterministic restore, divergence report and recovery test vectors |
+| Replay | DAK has a bounded in-memory event journal with contiguous sequence, monotonic ticks, canonical record checksum and full-journal prevalidation before callbacks | Durable journal/WAL adapter, checkpoints, world snapshots, rollback restore, divergence report and crash-recovery evidence |
 | Scripting | Reaper has pure command/policy validators; OPL audits metadata only | Separate sandboxed gameplay runtime, explicit capability set, memory/instruction budgets, deterministic host-call ABI and denial tests |
 | Editor | Not yet in game runtime | Mora scene/asset tools, selection/undo model, inspector, play-in-editor boundary and runtime diagnostics bridge |
 
