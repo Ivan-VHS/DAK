@@ -61,7 +61,7 @@ export craft rights_subset(parent_rights, child_rights) {
 # Grant tuple:
 # [resource_type, object_id, object_generation, rights,
 #  range_begin, range_end, byte_quota, operation_quota, expires_at]
-export craft grant_valid(grant, now) {
+export craft grant_shape_valid(grant) {
     when size(grant) != 9 {
         yield false
     }
@@ -74,15 +74,25 @@ export craft grant_valid(grant, now) {
     when grant[4] < 0 or grant[5] <= grant[4] or grant[6] < 0 {
         yield false
     }
-    when grant[7] <= 0 or grant[8] <= now {
+    when grant[7] <= 0 or grant[8] <= 0 {
+        yield false
+    }
+    yield true
+}
+
+export craft grant_valid(grant, now) {
+    when not grant_shape_valid(grant) or grant[8] <= now {
         yield false
     }
     yield true
 }
 
 export craft delegation_decision(parent, child, parent_bytes, parent_operations, now) {
-    when not grant_valid(parent, now) or not grant_valid(child, now) {
+    when not grant_shape_valid(parent) or not grant_shape_valid(child) {
         yield "deny-invalid-grant"
+    }
+    when now >= parent[8] or now >= child[8] {
+        yield "deny-expired"
     }
     when child[0] != parent[0] or child[1] != parent[1] or child[2] != parent[2] {
         yield "deny-resource-mismatch"
@@ -118,7 +128,7 @@ export craft reservation_decision(
     bytes_remaining,
     operations_remaining
 ) {
-    when not grant_valid(grant, now) {
+    when not grant_shape_valid(grant) {
         yield "deny-invalid-grant"
     }
     when not owner_matches {
