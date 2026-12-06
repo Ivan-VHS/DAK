@@ -1,4 +1,4 @@
-#include "reaper/codegen.h"
+#include "dak/reaper/codegen_dak_dabi64.h"
 #include "dak/reaper/dak_abi.h"
 
 #include <inttypes.h>
@@ -6,7 +6,7 @@
 #include <stdio.h>
 
 static int dak_codegen_fail(
-    ReaperCodegenError *error,
+    DakDabi64CodegenError *error,
     size_t node_index,
     const char *message
 ) {
@@ -54,7 +54,7 @@ int reaper_codegen_dak_dabi64_v1(
         return dak_codegen_fail(error, 0U, "IR module and output stream are required");
     }
     if (module->length == 0U ||
-        module->length > REAPER_CODEGEN_X86_64_MAX_NODES) {
+        module->length > DAK_DABI64_CODEGEN_MAX_NODES) {
         return dak_codegen_fail(error, 0U, "IR length is outside DABI64 backend limits");
     }
 
