@@ -83,7 +83,9 @@ dak_aur_status dak_aur_admit(const dak_aur_manifest *manifest,
                              const dak_aur_ops *ops) {
     dak_aur_status status;
     if (policy == NULL || !valid_ops(ops) ||
-        !bounded_string(policy->architecture, DAK_AUR_ARCH_MAX)) {
+        policy->architecture == NULL ||
+        policy->architecture[0] == '\\0' ||
+        strlen(policy->architecture) >= DAK_AUR_ARCH_MAX) {
         return DAK_AUR_INVALID_ARGUMENT;
     }
     status = dak_aur_validate_manifest(manifest);
