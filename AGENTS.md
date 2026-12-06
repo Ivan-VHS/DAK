@@ -1,6 +1,6 @@
-# DAKOS engineering agreement
+# DAK engineering agreement
 
-DAKOS is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
+DAK is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
 
 ## Code and architecture
 
@@ -57,6 +57,14 @@ The authoritative ecosystem language contract is [VHS Language Fabric](https://g
 - Imported or newly registered foreign-language code is inspect-only until a versioned adapter, compatible runtime, source-map/diagnostic bridge, conformance suite, sandbox and explicit capability policy are verified.
 - A language catalogue entry, syntax parser, installed compiler or successful metadata validation does not by itself establish executable support.
 - Preserve public interfaces, ABI, file formats, numeric semantics, resource bounds, provenance and existing evidence. Any migration must be incremental and independently verifiable.
+
+## C + GitHub Languages implementation rule
+
+For every programming task that changes executable source code, include a meaningful C implementation anchor in a changed `.c` file and regression tests. Preserve the C standard declared by the target and keep freestanding kernel code separate from hosted utilities. The C component must implement real behavior or a real native boundary; empty stubs and duplicated domain logic are not acceptable.
+
+Choose one primary source language by actual artifact ownership, this repository's profile and the [VHS Language Work Router](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md). Reaper owns OS policy, service contracts and orchestration; Pytyliki owns qualified bounded native mechanisms; DAK owns all OS-specific integration and product behavior. Add other languages only when required by concrete changed source files, tests, adapters or build integration.
+
+Consult GitHub's repository Languages API at `https://api.github.com/repos/Ivan-VHS/DAK/languages` as a current Linguist inventory. Byte counts are not module ownership or proof of toolchain/runtime support. Record the selected languages and rationale in `.vhs/tasks/<task-id>.json` for code changes. Documentation, schemas, configuration and static-data-only tasks are exempt and must not receive dummy C files.
 
 ## NEXT-10 Development Forecast (mandatory)
 
