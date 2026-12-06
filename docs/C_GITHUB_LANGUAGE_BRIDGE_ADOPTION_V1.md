@@ -42,4 +42,6 @@ A code task is not complete solely because its language plan validates. Run the 
 
 ## Enforcement status
 
-This document adopts the shared normative rule for DAK contributors and assistant-driven coding tasks. The dedicated executable C/GitHub Languages gate currently resides in the Reaper implementation branch; DAK CI enforcement must be enabled only when that validator is imported or consumed through a reviewed, pinned integration. This document does not claim that an unenforced workflow is already active.
+DAK's `.github/workflows/c-github-language-gate.yml` invokes the shared Reaper composite action pinned to an immutable commit SHA. On each pull request targeting `main`, it checks out the DAK diff, compiles the C17 validator, runs its native regression suite, obtains DAK's GitHub Languages API inventory and validates the changed source languages against one task manifest. Documentation/schema/configuration/static-data-only changes are exempt from the C source requirement.
+
+The action currently points at commit `5012fc4c9ec5524d7dc53ca404e0b85d754f0d9b` from the companion Reaper PR. Keep the SHA immutable; update it only through a reviewed change after the shared action is updated and its own checks pass. The DAK workflow is therefore wired to a concrete implementation, not a copied validator or an assumed local executable.
