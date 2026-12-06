@@ -126,6 +126,8 @@ dak_aur_status dak_aur_confirm_boot(const dak_aur_ops *ops,
 dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
                                            dak_aur_record *record,
                                            dak_aur_slot running_slot);
+/* Retry ROLLBACK_PENDING, or recover a PENDING record once the previous
+ * slot is confirmed as the currently running slot. */
 dak_aur_status dak_aur_retry_rollback(const dak_aur_ops *ops,
                                       dak_aur_record *record,
                                       dak_aur_slot running_slot);

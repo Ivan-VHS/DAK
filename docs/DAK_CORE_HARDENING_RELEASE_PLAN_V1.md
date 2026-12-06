@@ -1,7 +1,7 @@
 # DAK Core Hardening & Release Plan v1
 
 **Status:** Engineering plan; not a published release.  
-**Repository:** \`Ivan-VHS/DAK\`  
+**Repository:** `Ivan-VHS/DAK`  
 **Release track:** source and bootable-image candidate, x86_64 BIOS/UEFI.  
 **Implementation baseline:** C-first; only C and verified Ivan-VHS ecosystem languages may be introduced for new product logic.
 
@@ -24,7 +24,7 @@ The DAK repository already includes:
 
 The Stage 1 path, host-side tools, policy contracts and native privileged providers have different maturity levels. They must not be described as one complete OS capability. A contract or policy plan is not proof that a privileged provider is implemented.
 
-The last observed \`ivhs-ecosystem-release.yml\` run on the audited \`main\` commit concluded with failure. The available GitHub run metadata did not expose the job-level cause. Therefore:
+The last observed `ivhs-ecosystem-release.yml` run on the audited `main` commit concluded with failure. The available GitHub run metadata did not expose the job-level cause. Therefore:
 1. do not publish a stable release from that baseline;
 2. land hardening through a reviewable pull request;
 3. inspect and resolve the actual failing CI step;

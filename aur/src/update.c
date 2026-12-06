@@ -211,9 +211,19 @@ dak_aur_status dak_aur_retry_rollback(const dak_aur_ops *ops,
                                       dak_aur_record *record,
                                       dak_aur_slot running_slot) {
     if (!valid_ops(ops) || !valid_recovery_record(record) ||
-        record->phase != DAK_AUR_PHASE_ROLLBACK_PENDING ||
         (running_slot != record->candidate_slot &&
          running_slot != record->previous_slot)) {
+        return DAK_AUR_INVALID_STATE;
+    }
+    if (record->phase == DAK_AUR_PHASE_BOOT_PENDING) {
+        /* A pending candidate may be abandoned only after the old slot is live. */
+        if (running_slot != record->previous_slot) {
+            return DAK_AUR_INVALID_STATE;
+        }
+        if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLBACK_PENDING)) {
+            return DAK_AUR_PERSIST_FAILED;
+        }
+    } else if (record->phase != DAK_AUR_PHASE_ROLLBACK_PENDING) {
         return DAK_AUR_INVALID_STATE;
     }
     /* The platform callback must be idempotent across a crash/retry boundary. */

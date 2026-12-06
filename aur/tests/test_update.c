@@ -243,6 +243,34 @@ static void test_persistence_failure_restores_memory_state(void) {
     assert(r.phase == DAK_AUR_PHASE_ROLLED_BACK);
 }
 
+
+static void test_abort_journal_failure_recovers_previous_slot(void) {
+    test_context ctx = {0};
+    ctx.signature_ok = true;
+    ctx.write_ok = true;
+    ctx.slot_ok = true;
+    ctx.persist_ok = true;
+    ctx.arm_ok = false;
+    ctx.restore_ok = true;
+
+    dak_aur_manifest m = manifest();
+    dak_aur_policy p = policy();
+    dak_aur_ops o = ops(&ctx);
+    dak_aur_record r;
+
+    /* PREPARED and PENDING commit; ABORTED fails after boot control restored A. */
+    ctx.fail_persist_at = 3u;
+    assert(dak_aur_stage_and_arm(&m, &p, &o, 61u, &r) ==
+           DAK_AUR_PERSIST_FAILED);
+    assert(r.phase == DAK_AUR_PHASE_BOOT_PENDING);
+    assert(ctx.restores == 1u);
+
+    ctx.fail_persist_at = 0u;
+    assert(dak_aur_retry_rollback(&o, &r, DAK_AUR_SLOT_A) == DAK_AUR_OK);
+    assert(r.phase == DAK_AUR_PHASE_ROLLED_BACK);
+    assert(ctx.restores == 2u);
+}
+
 static void test_rollback_journal_retry(void) {
     test_context ctx = {0};
     ctx.signature_ok = true;
@@ -275,6 +303,7 @@ int main(void) {
     test_success_and_admission();
     test_arm_failure_and_recovery_retry();
     test_persistence_failure_restores_memory_state();
+    test_abort_journal_failure_recovers_previous_slot();
     test_rollback_journal_retry();
 
     puts("DAK AUR update contract tests passed");
