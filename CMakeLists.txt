@@ -175,7 +175,6 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
     add_subdirectory(ecosystem/Reaper reaper-toolchain-build EXCLUDE_FROM_ALL)
 
     add_library(dak_reaper_dabi64_codegen STATIC
-        native/reaper/src/dabi64_program.c
         native/reaper/src/codegen_dak_dabi64.c
     )
     target_include_directories(dak_reaper_dabi64_codegen PUBLIC
@@ -259,10 +258,6 @@ if(BUILD_TESTING)
 
 
     if(TARGET dak_reaper_dabi64_codegen)
-        add_executable(dak_reaper_dabi64_program_tests native/reaper/tests/test_dabi64_program.c)
-        target_link_libraries(dak_reaper_dabi64_program_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
-        add_test(NAME dak-reaper-dabi64-program-runtime COMMAND dak_reaper_dabi64_program_tests)
-
         add_executable(dak_reaper_codegen_tests native/reaper/tests/test_dak_codegen.c)
         target_link_libraries(dak_reaper_codegen_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
         add_test(NAME dak-reaper-dabi64-codegen COMMAND dak_reaper_codegen_tests)
