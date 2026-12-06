@@ -12,7 +12,7 @@
 - DAK already has a C11 AUR update transaction library and CTest target under `aur/`.
 - The updater persists PREPARED and BOOT_PENDING before arming the candidate slot.
 - The existing callback contract requires durable persistence but does not explicitly define idempotence for boot-control callbacks.
-- The last observed ecosystem release workflow on the base commit concluded with failure.
+- The last observed ecosystem release workflow on the base commit concluded with failure. The PR run then exposed a separate pre-existing native-test compile blocker: the DABI64 desktop test referenced DAK_SYSTEM_WINDOW_CREATE, while the canonical enum is DAK_SYSTEM_DESKTOP_WINDOW_CREATE.
 
 ### Inferred
 - An error returned by the journal callback must not leave a newer transaction phase or attempt count visible in memory.
@@ -33,8 +33,8 @@
 | 4 | Add focused regression tests | Required to prove the failure cases | CTest covers bounded policy strings, malformed records, failed writes and retryable rollback | Test callback may not model durable storage; document its atomic failure semantics | High | Implemented; awaiting execution |
 | 5 | Add release hardening plan and changelog evidence | Keep implemented changes separate from roadmap | Forecast, release plan and changelog committed on the feature branch | Release claims may exceed evidence; use explicit maturity labels | High | Verified in PR |
 | 6 | Run the AUR C11 CMake/CTest target and sanitizers | Validate the smallest affected surface | AUR tests pass on supported GCC/Clang configurations | Local toolchain unavailable; use required CI evidence and report limitation | Medium | Predicted |
-| 7 | Run repository contract, kernel and boot verification workflows | AUR patch must not regress existing DAK paths | Required GitHub Actions checks green | Existing baseline release run failed; diagnose before promotion | Medium | Predicted |
-| 8 | Review complete diff and PR feedback | Catch ABI, contract and documentation drift | Independent review and no unresolved critical comments | Rework or split the patch if scope expands | High | Predicted |
+| 7 | Run repository contract, kernel and boot verification workflows | AUR patch must not regress existing DAK paths | Required GitHub Actions checks green | Existing A-07 regex heuristic findings remain outside the immediate AUR change; review before promotion | Medium | In progress |
+| 8 | Review complete diff and PR feedback | Catch ABI, contract and documentation drift | Corrected desktop operation identifier; independent review still required | Rework or split the patch if scope expands | High | In progress |
 | 9 | Build source/ISO candidate and verify checksums plus QEMU BIOS/UEFI paths | Release artifact must match the reviewed commit | Reproducible artifact, SHA-256 manifest, boot evidence | Host/toolchain-specific failures; keep preview status | Medium | Predicted |
 | 10 | Publish a signed release candidate only after all gates | Publication depends on clean CI and artifact evidence | Tag, notes, verified assets and provenance all point to the same commit | Missing hardware/signing evidence; defer publication rather than bypass gates | Medium | Predicted |
 

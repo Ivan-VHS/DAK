@@ -18,6 +18,7 @@ The format follows Keep a Changelog. Versions follow Semantic Versioning when a 
 ### Fixed
 - Prevented an uncommitted phase or boot-attempt value from being exposed after persistence failure.
 - Allowed a persisted rollback-pending update to be retried without incrementing boot attempts again.
+- Corrected the DABI64 desktop ABI test to use the canonical DAK_SYSTEM_DESKTOP_WINDOW_CREATE operation.
 
 ### Security
 - Preserved fail-closed behavior for malformed update policies and invalid recovery records.

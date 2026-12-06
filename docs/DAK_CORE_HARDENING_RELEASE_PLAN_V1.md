@@ -57,14 +57,15 @@ The tracks cover all architectural levels. They are not a claim that all subsyst
 
 ## 4. Immediate implemented scope
 
-The first change set is deliberately narrow and addresses the existing AUR C11 transaction:
+The first change set is deliberately narrow and addresses the existing AUR C11 transaction plus one proven build-contract mismatch:
 - bound-check the architecture policy before comparing it;
 - restore the in-memory phase when durable phase persistence fails;
 - restore the in-memory boot-attempt counter when persistence fails;
 - validate persisted transaction identifiers, sequence, slot pairing and attempt bounds;
 - expose a dedicated rollback-retry operation for interrupted recovery;
 - require idempotent restore/mark-good platform callbacks;
-- add regression tests for malformed state and journal/boot-control failure paths.
+- add regression tests for malformed state and journal/boot-control failure paths;
+- correct the existing DABI64 desktop test's stale operation constant to match the canonical Reaper system-operation enum.
 
 No disk, firmware, boot-slot or device operation is executed by this planning document. The C library continues to call narrow platform callbacks; the real provider must independently enforce trusted signatures, durable WAL and boot-control semantics.
 
