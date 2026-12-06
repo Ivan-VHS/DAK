@@ -229,6 +229,10 @@ else()
 endif()
 
 include(CTest)
+
+# Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
+add_subdirectory(aur)
+
 if(BUILD_TESTING)
 
     add_executable(dak_game_engine_tests tests/test_game_engine.c)
