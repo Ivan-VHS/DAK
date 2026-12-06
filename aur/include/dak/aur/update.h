@@ -88,9 +88,11 @@ typedef struct dak_aur_policy {
     dak_aur_slot active_slot;
 } dak_aur_policy;
 
-/* These callbacks are narrow platform seams. Implementations must be backed by
- * DAK's trusted signature, durable-WAL, slot-write and boot-control services.
- * persist_record must return only after its record is durable. */
+/* Platform callbacks are narrow seams. persist_record must be atomic and
+ * return true only after durable commit; on false the previous durable record
+ * remains authoritative. restore_boot_slot and mark_slot_good must be
+ * idempotent: a crash can occur after the boot-control effect but before its
+ * corresponding journal transition is durably recorded. */
 typedef struct dak_aur_ops {
     bool (*verify_manifest)(const dak_aur_manifest *manifest, void *context);
     bool (*write_inactive_slot)(dak_aur_slot slot,
@@ -124,6 +126,9 @@ dak_aur_status dak_aur_confirm_boot(const dak_aur_ops *ops,
 dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
                                            dak_aur_record *record,
                                            dak_aur_slot running_slot);
+dak_aur_status dak_aur_retry_rollback(const dak_aur_ops *ops,
+                                      dak_aur_record *record,
+                                      dak_aur_slot running_slot);
 
 #ifdef __cplusplus
 }

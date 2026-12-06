@@ -7,13 +7,17 @@ The format follows Keep a Changelog. Versions follow Semantic Versioning when a 
 ## [Unreleased]
 
 ### Added
-- No release entries yet.
+- Added an explicit, retryable AUR rollback-recovery operation for interrupted boot-control recovery.
+- Added regression coverage for unterminated architecture policies, corrupt recovery records, failed journal writes, and rollback retries.
 
 ### Changed
-- No release entries yet.
+- Made AUR phase and boot-attempt mutations transactional in memory: failed durable writes restore the prior in-memory state.
+- Required idempotent boot-slot restore and slot-confirmation callbacks across crash/retry boundaries.
+- Hardened architecture-policy bounds checking and recovery-record validation.
 
 ### Fixed
-- No release entries yet.
+- Prevented an uncommitted phase or boot-attempt value from being exposed after persistence failure.
+- Allowed a persisted rollback-pending update to be retried without incrementing boot attempts again.
 
 ### Security
-- No release entries yet.
+- Preserved fail-closed behavior for malformed update policies and invalid recovery records.
