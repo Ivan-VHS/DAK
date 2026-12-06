@@ -46,8 +46,8 @@
       "status": "partial",
       "assessment": "Deployment plans and versioned manifests use explicit validation and tests; system-wide idempotent servicing is not claimed.",
       "evidence": [
-        "duckos/deployment.py",
-        "duckos/manifest.py",
+        "tools/compat/duckos/deployment.py",
+        "tools/compat/duckos/manifest.py",
         "docs/DEPLOYMENT.md"
       ],
       "verification": [
@@ -64,8 +64,8 @@
       "status": "not_assessed",
       "assessment": "IPC and zero-copy bus source files exist, but the repository has not established an executing native kernel transport or a production network stack.",
       "evidence": [
-        "duckos/kernel/ipc.rpr",
-        "duckos/kernel/zero_copy_bus.rpr"
+        "policy/specs/kernel/ipc.rpr",
+        "policy/specs/kernel/zero_copy_bus.rpr"
       ],
       "verification": [],
       "limitations": [
@@ -78,7 +78,7 @@
       "status": "not_assessed",
       "assessment": "A scheduler source module is present, but bounded runtime scheduling, queue backpressure and contention behavior have not been verified as a running kernel subsystem.",
       "evidence": [
-        "duckos/kernel/scheduler.rpr"
+        "policy/specs/kernel/scheduler.rpr"
       ],
       "verification": [],
       "limitations": [
@@ -110,8 +110,8 @@
       "status": "partial",
       "assessment": "Versioned manifests, deterministic bundles and deployment plans have validation coverage; persistent system-state transactions and boot rollback are not claimed.",
       "evidence": [
-        "duckos/manifest.py",
-        "duckos/deployment.py",
+        "tools/compat/duckos/manifest.py",
+        "tools/compat/duckos/deployment.py",
         "docs/DEPLOYMENT.md"
       ],
       "verification": [
@@ -128,7 +128,7 @@
       "status": "partial",
       "assessment": "Bundle verification and non-destructive deployment planning are covered by tests; graceful lifecycle and A/B boot recovery are still incomplete.",
       "evidence": [
-        "duckos/deployment.py",
+        "tools/compat/duckos/deployment.py",
         "docs/DEPLOYMENT.md"
       ],
       "verification": [
@@ -144,8 +144,8 @@
       "status": "partial",
       "assessment": "Mora capability preferences and native trust/capability source contracts exist; kernel-enforced per-process authorization and a complete secret service are not established.",
       "evidence": [
-        "duckos/security/capabilities.rpr",
-        "duckos/security/trust.rpr",
+        "policy/specs/security/capabilities.rpr",
+        "policy/specs/security/trust.rpr",
         "docs/MORA_INTEGRATION.md"
       ],
       "verification": [
@@ -161,8 +161,8 @@
       "status": "partial",
       "assessment": "Read-only hardware inventory and diagnostic reporting are implemented; end-to-end kernel tracing and service latency telemetry are not established.",
       "evidence": [
-        "duckos/hardware_inventory.py",
-        "duckos/system/telemetry.rpr"
+        "tools/compat/duckos/hardware_inventory.py",
+        "policy/specs/system/telemetry.rpr"
       ],
       "verification": [
         "tests/test_hardware_inventory.py"
@@ -188,7 +188,7 @@
       "status": "partial",
       "assessment": "The module ABI and commit-pinned repository federation provide explicit extension and source-integration boundaries.",
       "evidence": [
-        "duckos/module_abi.py",
+        "tools/compat/duckos/module_abi.py",
         "docs/REPOSITORY_FEDERATION.md"
       ],
       "verification": [
