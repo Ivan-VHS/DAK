@@ -1,7 +1,7 @@
 # DAK Capability Ledger v1 policy parity tests.
 # The C ledger remains authoritative for state mutation and quota escrow.
 
-import "../specs/security/capability_ledger.rpr" as ledger
+import "policy/specs/security/capability_ledger.rpr" as ledger
 
 make parent := ["event_stream", 42, 9, ["read", "write", "delegate"], 0, 4096, 4096, 32, 1000]
 make child := ["event_stream", 42, 9, ["write"], 256, 1024, 256, 8, 900]
