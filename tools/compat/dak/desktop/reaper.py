@@ -88,7 +88,7 @@ class ReaperWorkbench:
         root = self.repository_root
         if root is None:
             return {
-                "schema": "dakos.reaper-workbench.v1",
+                "schema": "dak.reaper-workbench.v1",
                 "available": False,
                 "status": "not_found",
                 "repository": None,
@@ -116,7 +116,7 @@ class ReaperWorkbench:
             capabilities.append("native_aot_subset")
 
         return {
-            "schema": "dakos.reaper-workbench.v1",
+            "schema": "dak.reaper-workbench.v1",
             "available": True,
             "status": "ready",
             "repository": str(root),
