@@ -30,7 +30,7 @@ The `dak_anthem_core` C11 library implements additional architecture contracts f
 - fixed-capacity capability spaces with generation handles, rights attenuation and revocation;
 - bounded display damage tracking;
 - read-only PMIC/power-policy evaluation;
-- bounded Russian/canonical `::` pipeline parsing and execution.
+- bounded Russian/canonical `::` pipeline parsing and execution;\n- fixed page pool, bounded hybrid scheduler, atomic SPSC IPC ring and scoped arena.
 
 These are portable policy/contracts, not the privileged platform adapter. AOSP services, HAL providers, persistent storage, SELinux domains and hardware effects require target integration.
 
