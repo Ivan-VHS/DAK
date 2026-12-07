@@ -57,7 +57,7 @@ static void emits_dak_abi_note_and_call_contract(void) {
 
 static void rejects_non_i64_and_invalid_ir(void) {
     const ReaperIrNode nodes[] = {
-        { REAPER_IR_OP_CONST_I64, REAPER_IR_TYPE_I64,
+        { REAPER_IR_OP_CONST_I64, REAPER_IR_TYPE_BOOL,
           REAPER_IR_NO_VALUE, REAPER_IR_NO_VALUE, 7, 1, 1 },
         { REAPER_IR_OP_RETURN, REAPER_IR_TYPE_UNIT, 0,
           REAPER_IR_NO_VALUE, 0, 1, 2 }
@@ -66,7 +66,8 @@ static void rejects_non_i64_and_invalid_ir(void) {
     DakDabi64CodegenError error;
     FILE *output = tmpfile();
     assert(output != NULL);
-    assert(reaper_codegen_dak_dabi64_v1(&module, output, &error));
+    assert(!reaper_codegen_dak_dabi64_v1(&module, output, &error));
+    assert(error.message[0] != '\\0');
     fclose(output);
 }
 
