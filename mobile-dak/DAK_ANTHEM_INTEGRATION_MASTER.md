@@ -14,7 +14,7 @@ This document consolidates the mobile-OS decisions and artifacts already present
 - DAK owns the operating system, mobile platform integration, kernel/boot/hardware/security, native services, shell, packaging and release evidence.
 - **Reaper** is the programming language/toolchain. It is not the OS name or OS repository owner. Reaper-authored OS policy and source inside DAK remain DAK-owned.
 - Keep original project sources and their licenses intact. Integrate through pinned source, copied artifacts where appropriate, versioned contracts and explicit provenance; do not delete or destructively rewrite upstream originals.
-- DAK ANTHEM is the mobile product surface in the wider DAK ecosystem. Mora remains the desktop shell; shared services/contracts may be consumed by both without forcing the desktop UI onto phones.
+- DAK ANTHEM is the single canonical mobile OS product in the wider DAK ecosystem. \`mobile-os/\` owns native platform and firmware integration; \`mobile-dak/\` is its unified touch shell, PWA reference and Android application surface—not a competing product. Mora remains the desktop shell; shared services/contracts may be consumed by both without forcing the desktop UI onto phones.
 
 ## 2. Consolidated artifact map
 
@@ -54,7 +54,7 @@ Use a layered architecture with explicit seams:
 3. **Versioned contracts:** mobile session, input, lifecycle, capability, permission, persistence, notification and telemetry schemas.
 4. **Native adapters:** Android platform APIs and authenticated DAK host/session transport.
 5. **DAK services/kernel:** actual process, memory, filesystem, network, graphics, power, security, recovery and device implementations.
-6. **Build/release:** reproducible toolchain, dependency verification, signing, SBOM, provenance, checksums, update and rollback.
+6. **Native OS/platform:** \`mobile-os/\` owns portable C11/C17 contracts and the selected AOSP/GKI/vendor integration path; architecture-specific startup and device services require real target evidence.\n7. **Build/release:** reproducible toolchain, dependency verification, signing, SBOM, provenance, checksums, update and rollback.
 
 HTML/CSS/Vanilla JS is a standalone preview only. It cannot be represented as kernel, privileged OS, native hardware access, ROM, firmware or device-control implementation. Browser telemetry must say SIMULATED or UNAVAILABLE; never show fabricated live CPU, RAM, battery, radio, thermal or security readings.
 
@@ -66,7 +66,7 @@ The delivery tracks are deliberately distinct:
 
 - **Track A — installable shell preview:** PWA served over HTTPS/localhost and addable to a phone home screen. This is the current baseline, not a native OS.
 - **Track B — native Android application:** build a reproducible Android package (APK for device smoke testing; signed AAB/APK for release) with Gradle wrapper, dependency locking/verification, CI, emulator and physical-device tests. The current roadmap proposes Qt Android first; validate this choice against the existing `mobile-dak/android/` scaffold before locking the toolchain. Do not claim build success until artifacts and test logs exist.
-- **Track C — DAK mobile OS / firmware:** a separate, hardware-specific effort requiring declared target device(s), platform/SoC ownership, Android fork or compatible base decision, device tree, kernel/HAL, bootloader/recovery, verified boot, drivers, licensing, OTA and physical validation. A native app is not a ROM and does not satisfy this track.
+- **Track C — DAK ANTHEM native OS / firmware:** implemented in the canonical \`mobile-os/\` workstream, but still hardware-specific. It requires declared target device(s), platform/SoC ownership, Android fork or compatible base decision, device tree, kernel/HAL, bootloader/recovery, verified boot, drivers, licensing, OTA and physical validation. A native app or host-tested policy core is not a bootable ROM.
 
 ## 6. Roadmap and gates
 
@@ -114,3 +114,4 @@ Connect recovery and update screens only to a native backend that performs valid
 ## Current honest status
 
 The repository contains a DAK ANTHEM visual system, reusable design assets, a dependency-free PWA shell, UX documentation and an Android scaffold. The PWA is an exercisable interface prototype. Native package reproducibility, authenticated service integration, physical-device coverage and a bootable DAK mobile firmware are separate gates and must not be reported as completed without evidence.
+\n\n## 8. Native C11/C17 implementation linkage\n\nThe standalone native implementation is tracked in [DAK Mobile OS foundation PR #440](https://github.com/Ivan-VHS/DAK/pull/440). It adds the portable policy library plus the uploaded ANTHEM architecture's boot-info validator, fixed-capacity capability-space contracts, bounded damage tracker, read-only power policy and bounded `::` pipeline core under `mobile-os/native/`. Keep the PR and this integration master synchronized; merge only after repository CI and contract gates pass. The native slice does not assert device boot, privileged service completion or hardware driver availability.\n
