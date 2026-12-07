@@ -43,6 +43,10 @@ static void test_context_hysteresis(void)
     input.monotonic_ms += 1000u;
     input.active_sources |= UINT32_C(1) << 20;
     assert(dak_mobile_context_update(&state, &input, &quiet) == DAK_MOBILE_OUT_OF_RANGE);
+    state.initialized = 2u;
+    input.active_sources = 0u;
+    input.monotonic_ms += 1000u;
+    assert(dak_mobile_context_update(&state, &input, &quiet) == DAK_MOBILE_OUT_OF_RANGE);
 }
 
 static void test_outbox_cancel_and_send_boundary(void)
@@ -63,6 +67,8 @@ static void test_outbox_cancel_and_send_boundary(void)
     assert(dak_mobile_outbox_complete(&item, 1u) == DAK_MOBILE_OK);
     assert(item.state == (uint32_t)DAK_OUTBOX_SENT);
     assert(dak_mobile_outbox_enqueue(&item, 44u, UINT64_MAX - 1u, 5000u) == DAK_MOBILE_OUT_OF_RANGE);
+    item.state = 99u;
+    assert(dak_mobile_outbox_enqueue(&item, 45u, 20000u, 5000u) == DAK_MOBILE_OUT_OF_RANGE);
 }
 
 static void test_power_budgets(void)
@@ -148,6 +154,8 @@ static void test_focus_calls(void)
     assert(dak_mobile_focus_evaluate_call(&state, 1u, 1u, 456u, 182000u, &decision) == DAK_MOBILE_OK);
     assert(decision == (uint32_t)DAK_CALL_ALLOW);
     assert(dak_mobile_focus_evaluate_call(&state, 1u, 0u, 789u, 181999u, &decision) == DAK_MOBILE_STATE_CONFLICT);
+    state.has_last_call = 2u;
+    assert(dak_mobile_focus_evaluate_call(&state, 1u, 0u, 789u, 183000u, &decision) == DAK_MOBILE_STATE_CONFLICT);
 }
 
 static void test_local_vision_and_color(void)
