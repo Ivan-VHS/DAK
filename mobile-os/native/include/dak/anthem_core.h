@@ -16,7 +16,7 @@ extern "C" {
 #define ANTHEM_PIPE_MAX_STAGES 32u
 #define ANTHEM_PIPE_MAX_LEN 2048u
 
-typedef enum anthem_status { ANTHEM_OK=0, ANTHEM_ERR_NULL, ANTHEM_ERR_INVALID_ARG, ANTHEM_ERR_OUT_OF_BOUNDS, ANTHEM_ERR_OVERFLOW, ANTHEM_ERR_LIMIT_EXCEEDED, ANTHEM_ERR_SYNTAX, ANTHEM_ERR_DENIED, ANTHEM_ERR_OCCUPIED, ANTHEM_ERR_STATE } anthem_status_t;
+typedef enum anthem_status { ANTHEM_OK=0, ANTHEM_ERR_NULL, ANTHEM_ERR_INVALID_ARG, ANTHEM_ERR_OUT_OF_BOUNDS, ANTHEM_ERR_OVERFLOW, ANTHEM_ERR_LIMIT_EXCEEDED, ANTHEM_ERR_SYNTAX, ANTHEM_ERR_DENIED, ANTHEM_ERR_OCCUPIED, ANTHEM_ERR_STATE, ANTHEM_ERR_CAPACITY, ANTHEM_ERR_NOT_READY } anthem_status_t;
 typedef enum anthem_mem_kind { ANTHEM_MEM_AVAILABLE=1, ANTHEM_MEM_RESERVED, ANTHEM_MEM_MMIO, ANTHEM_MEM_FRAMEBUFFER, ANTHEM_MEM_KERNEL, ANTHEM_MEM_INITRD } anthem_mem_kind_t;
 typedef struct anthem_mem_entry { uint64_t phys_base, byte_length; uint32_t kind, cache_flags; } anthem_mem_entry_t;
 typedef struct anthem_boot_device { uint64_t mmio_phys_base, mmio_byte_length; uint32_t irq_id, dev_type; } anthem_boot_device_t;
