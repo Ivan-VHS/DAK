@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "kavun-vision-search-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/kavun-vision-search-v1",
+  "goal": "Add a privacy-preserving similar-image search core and viewer interaction contract to Kavun.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Native provider-independent search policy, candidate validation and stable ranking.",
+      "rationale": "The change is a DAK-owned native service boundary with bounded external input validation; C11 matches the target and adds no new product language."
+    },
+    {
+      "language": "JSON",
+      "role": "Mora application catalogue metadata.",
+      "rationale": "Static registry data only."
+    },
+    {
+      "language": "Markdown",
+      "role": "Feature contract and NEXT-10 execution record.",
+      "rationale": "Architecture and task documentation only."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "JavaScript",
+    "TypeScript",
+    "Python",
+    "C++",
+    "Rust",
+    "Go",
+    "Java",
+    "C#"
+  ],
+  "changed_artifacts": [
+    "include/dak/kavun/vision_search.h",
+    "native/kavun/vision_search.c",
+    "native/kavun/tests/test_vision_search.c",
+    "CMakeLists.txt",
+    "mora/apps.json",
+    "docs/KAVUN_VISION_SEARCH_V1.md",
+    "docs/engineering/next10/kavun-vision-search.md"
+  ],
+  "verification": {
+    "standalone_c11_compile": "passed with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
+    "standalone_contract_tests": "passed",
+    "full_repository_cmake_build": "not run; the execution container could not resolve github.com to clone the complete repository",
+    "live_provider_and_viewer": "not implemented; no production Kavun photo viewer or selected provider adapter is present in the repository"
+  }
+}
