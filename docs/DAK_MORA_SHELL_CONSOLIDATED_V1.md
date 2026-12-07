@@ -165,7 +165,7 @@ MORA Commons remains the single discovery surface. The shell rail contains a cur
 - Proof — bounded file hashing/provenance entry; a hash alone is not a signature or publisher identity.
 - Continuity — local read-only observability dashboard with its declared loopback boundary.
 - Mora Boost — gaming workbench entry; saved preferences are not live GPU/driver tuning.
-- Duck Desktop legacy catalogue entry — migrate the visible product label to the DAK/MORA naming standard without deleting its compatibility ID prematurely.
+- Legacy Desktop catalogue entry — migrate the visible product label to the DAK/MORA naming standard without deleting its compatibility ID prematurely.
 - Mora Commons — application discovery, search, category filtering and favourites.
 
 ### MORA Commons foundational applications
