@@ -18,7 +18,7 @@ import shutil
 import subprocess
 from typing import Any
 
-SCHEMA = "dakos.hardware-inventory.v1"
+SCHEMA = "dak.hardware-inventory.v1"
 MAX_DEVICES = 10_000
 MAX_OUTPUT_BYTES = 16 * 1024 * 1024
 _HEX_ID = re.compile(r"^(?:0x)?[0-9a-f]{4}$", re.IGNORECASE)
@@ -269,7 +269,7 @@ def collect_host_inventory(
         "schema": SCHEMA,
         "captured_utc": captured_utc,
         "source": {
-            "provider": "dakos-host-inventory",
+            "provider": "dak-host-inventory",
             "mode": "read_only",
             "platform": system_name,
             "architecture": machine,
