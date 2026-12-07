@@ -17,7 +17,7 @@
   <a href="docs/CORE_MVP_V1.md">Core subsystem MVP</a> · <a href="docs/DAK_SYSTEM_SERVICES_V1.md">System services v1</a>
 </p>
 
-<p align="center"><img src="assets/readme/dakos-overview.svg" alt="DAK system architecture overview" width="100%"></p>
+<p align="center"><img src="assets/readme/dak-overview.svg" alt="DAK system architecture overview" width="100%"></p>
 
 **AETHER-PULSE:** opt-in desktop/mobile performance coordination is architecture- and policy-specified in [AETHER-PULSE v1](docs/AETHER_PULSE_ARCHITECTURE_V1.md). It is not a shipped system daemon; native platform collectors and release artifacts remain unimplemented.
 
@@ -109,7 +109,7 @@ The four repositories below are pinned by exact Git commits in `federation/repos
 
 | Project | Role in the ecosystem | Native foundation |
 |---|---|---|
-| [Reaper](https://github.com/Ivan-VHS/Reaper) | Programming language, compiler, runtime and developer toolchain only | C17 native track plus reference runtime; no DAK OS source ownership |
+| [Reaper](https://github.com/Ivan-VHS/Reaper) | Programming language, compiler, runtime and developer toolchain only | C17 native track plus reference runtime; no DAK source ownership |
 | [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | Processor inspection, bounded analysis and profiling | C11 core, CLI and Windows desktop |
 | [OPlague](https://github.com/Ivan-VHS/OPlague) | Read-only device/driver evidence and compatibility workbench | Local user-space inspection tools |
 | [VentuSample](https://github.com/Ivan-VHS/VentuSample) | Procedural samples and offline audio processing | C++20 core and optional Qt 6 desktop |
@@ -246,7 +246,7 @@ Do not redistribute bundled or third-party materials outside the applicable lice
 
 The federated workbenches remain independently licensed. Their declared license identifiers and pinned source revisions are recorded in [the repository federation manifest](federation/repositories.v1.json). Preserve each upstream repository's `LICENSE` file and applicable notices with its source; federation does not relicense or transfer ownership of those components.
 
-The Dak root repository currently has no root-level `LICENSE` file, so this README does not claim a single project-wide license for Dak-owned files or for the federated source. A root-project license remains an explicit governance decision and should be published before a common license grant is claimed.
+The DAK root repository currently has no root-level `LICENSE` file, so this README does not claim a single project-wide license for DAK-owned files or for the federated source. A root-project license remains an explicit governance decision and should be published before a common license grant is claimed.
 
 ## Engineering rule
 
