@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 static int parse_sector_request(const char *request, dak_app_sector_v1 *sector,
                                 uint64_t *image_bytes)
