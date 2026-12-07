@@ -17,6 +17,7 @@ add_subdirectory(
 
 add_library(dak_anthem_native SHARED
     continuum_state_jni.cpp
+    mobile_capability_jni.cpp
 )
 target_include_directories(dak_anthem_native PRIVATE
     "${DAK_MOBILE_ROOT}/native/include"
