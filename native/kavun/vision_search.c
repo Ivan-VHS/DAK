@@ -49,7 +49,7 @@ static bool https_url_valid(const char *value)
     }
 
     for (const unsigned char *cursor = (const unsigned char *)value; *cursor != '\0'; ++cursor) {
-        if (*cursor <= 0x20U || *cursor == 0x7fU || *cursor == '\\\\') {
+        if ((unsigned char)*cursor <= 0x20U || (unsigned char)*cursor == 0x7fU || (unsigned char)*cursor == 0x5cU) {
             return false;
         }
     }
