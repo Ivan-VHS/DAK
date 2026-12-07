@@ -484,7 +484,7 @@ class DesktopWindow:
 
         threading.Thread(
             target=worker,
-            name="dakos-reaper-check",
+            name="dak-reaper-check",
             daemon=True,
         ).start()
 
