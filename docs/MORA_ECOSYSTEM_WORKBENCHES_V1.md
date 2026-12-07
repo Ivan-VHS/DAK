@@ -40,3 +40,7 @@ The visual reference is a design target for the new panels, not evidence that ev
 ## Validation
 
 Validate every new descriptor against [mora-workbench.v1.schema.json](../schemas/mora-workbench.v1.schema.json). Keep each integration at `specified` until the host panel, adapter behavior, accessibility states and data boundaries have repeatable tests.
+
+## Reciprocal capability mesh
+
+All seven external workbench descriptors now point to their owner-maintained peer profile in the [eight-repository mesh](IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md). The mesh defines reciprocal exchange contracts; it does not activate remote content loading or external process execution. Keep each link at `not_verified` until its producer/consumer adapters and pair-level tests are present.
