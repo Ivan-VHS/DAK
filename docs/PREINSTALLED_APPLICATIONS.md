@@ -69,6 +69,7 @@ Initial capability scope:
 - Fast, non-destructive retouching.
 - Story albums that combine selected media into a browsable event narrative.
 - Search by visible image content, subject and scene.
+- Optional **Поиск фото** mode: consent-based visual web search with a compact floating thumbnail card beside and slightly overlapping the viewed photo. The native UI and network adapter remain separate implementation gates until verified.
 
 Boundaries and design rules:
 
