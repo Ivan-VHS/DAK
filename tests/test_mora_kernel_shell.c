@@ -89,6 +89,10 @@ static int test_rejection_is_atomic(void)
         pixels, 64u, 640u, 480u, 639u) == DAK_MORA_KERNEL_RENDER_INVALID_DIMENSIONS,
         "short stride is rejected");
     ok &= expect(dak_mora_kernel_shell_render(
+        pixels, 64u, 640u, 480u, DAK_MORA_KERNEL_MAX_STRIDE_PIXELS + 1u) ==
+        DAK_MORA_KERNEL_RENDER_INVALID_DIMENSIONS,
+        "unbounded stride is rejected");
+    ok &= expect(dak_mora_kernel_shell_render(
         NULL, 64u, 640u, 480u, 640u) == DAK_MORA_KERNEL_RENDER_INVALID_ARGUMENT,
         "null destination is rejected");
 
