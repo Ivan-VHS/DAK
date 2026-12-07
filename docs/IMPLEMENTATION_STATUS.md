@@ -1,5 +1,17 @@
 # DAK implementation status
 
+## Kavun Visual Web Search v1 — 2026-12-07
+
+- [x] Added a versioned C11 API for consent-gated Web Detection request construction and bounded response parsing.
+- [x] Added a 4 MiB prepared-image limit, eight-result cap, HTTPS-only result validation, duplicate elimination and visual-match-first ordering.
+- [x] Added CTest coverage for consent, request encoding, capacity reporting, ABI and format rejection, result ordering, URL filtering, Unicode labels and malformed/no-result responses.
+- [x] Registered the C11 library and its tests in the root CMake build.
+- [ ] Obtain a passing DAK CMake/CTest and repository-quality run for this branch.
+- [ ] Implement Kavun's native photo viewer and the floating visual-match card.
+- [ ] Connect an asynchronous HTTPS adapter, DAK credential-vault access and a hardened remote-thumbnail loader.
+
+**Maturity:** partial host-side contract. No user-visible photo-search overlay, live network request or credential integration is shipped by this change.
+
 ## DAK Gaming Experience 133 — 2026-12-05
 
 - [x] Added the exactly numbered 133-function gaming catalogue, architecture boundaries, maturity tags and phased acceptance plan in [DAK Gaming Experience 133](DAK_GAMING_EXPERIENCE_133.md).
