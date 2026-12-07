@@ -57,6 +57,23 @@ target_include_directories(dak_event_journal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 
+# Host-testable visual contract for the shared Mora semantic palette.
+add_library(dak_mora_theme_contract STATIC
+    foundation/mora_theme_contract.c
+    foundation/mora_theme_contract.h
+)
+target_include_directories(dak_mora_theme_contract PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_mora_theme_contract PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(UNIX)
+    target_link_libraries(dak_mora_theme_contract PUBLIC m)
+endif()
+
 # Keep the established umbrella names as interface-only compatibility aliases.
 add_library(dak_interrupt_tables INTERFACE)
 target_include_directories(dak_interrupt_tables INTERFACE
@@ -80,6 +97,7 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
+    dak_mora_theme_contract
 )
 
 foreach(target
@@ -234,6 +252,20 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
+    target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
+    set_target_properties(dak_mora_theme_contract_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_mora_theme_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_mora_theme_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-mora-theme-contract COMMAND dak_mora_theme_contract_tests)
 
     add_executable(dak_game_engine_tests tests/test_game_engine.c)
     target_link_libraries(dak_game_engine_tests PRIVATE dak_game_engine)
