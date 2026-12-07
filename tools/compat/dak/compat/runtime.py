@@ -13,7 +13,7 @@ from typing import Any
 from .pe import inspect_pe_file
 from .prefix import read_prefix
 
-SCHEMA = "dakos.windows-compat-report.v1"
+SCHEMA = "dak.windows-compat-report.v1"
 
 _NATIVE_REQUIREMENTS = [
     "pe-image-loader",
@@ -116,7 +116,7 @@ def plan_launch(binary: str | Path, prefix_path: str | Path | None = None) -> di
         if not compatible_prefix:
             blockers.append("The selected prefix architecture does not match the executable.")
     return {
-        "schema": "dakos.windows-launch-plan.v1",
+        "schema": "dak.windows-launch-plan.v1",
         "binary": str(Path(binary).expanduser()),
         "prefix": report["prefix"]["path"] if report["prefix"] else None,
         "status": "blocked_native_runtime_unavailable",
@@ -129,7 +129,7 @@ def plan_launch(binary: str | Path, prefix_path: str | Path | None = None) -> di
 
 def compatibility_status() -> dict[str, Any]:
     return {
-        "schema": "dakos.windows-compat-status.v1",
+        "schema": "dak.windows-compat-status.v1",
         "implemented": [
             "bounded PE32/PE32+ header and section inspection",
             "static import-DLL inventory",
