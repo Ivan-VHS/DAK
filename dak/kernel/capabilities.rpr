@@ -9,20 +9,21 @@ export craft grant_valid(grant, now) {
     when size(grant) != 9 {
         yield false
     }
-    when grant[0] < 1 or grant[0] > 16 or
-         grant[1] <= 0 or grant[2] <= 0 or
-         size(grant[3]) == 0 {
+    when not is_integer_in(grant[0], 1, 16) or
+         not is_integer_in(grant[1], 1, 9223372036854775807) or
+         not is_integer_in(grant[2], 1, 9223372036854775807) or
+         not rights_valid(grant[3]) {
         yield false
     }
-    when grant[4] < 0 or grant[5] <= grant[4] or
-         grant[6] < 0 or grant[7] <= 0 or
+    when not is_integer_in(grant[4], 0, 9223372036854775807) or
+         not is_integer_in(grant[5], 1, 9223372036854775807) or
+         grant[5] <= grant[4] or
+         not is_integer_in(grant[6], 0, 9223372036854775807) or
+         not is_integer_in(grant[7], 1, 9223372036854775807) or
+         not is_integer_in(grant[8], 1, 9223372036854775807) or
+         not is_integer_in(now, 0, 9223372036854775807) or
          grant[8] <= now {
         yield false
-    }
-    each right in grant[3] {
-        when right == "" {
-            yield false
-        }
     }
     yield true
 }
@@ -79,11 +80,32 @@ export craft grant_attenuates(parent, child, now) {
 #  object_generation, required_rights[], range_begin, range_bytes,
 #  sequence, now].
 export craft admission_decision(state, request) {
-    when size(state) != 7 or size(request) != 10 {
+    when kind(state) != "list" or kind(request) != "list" or
+         size(state) != 7 or size(request) != 10 {
         yield "deny-invalid-shape"
+    }
+    when not is_integer_in(state[0], 1, 9223372036854775807) or
+         not is_integer_in(state[1], 1, 9223372036854775807) or
+         not is_integer_in(state[3], 0, 9223372036854775807) or
+         not is_integer_in(state[4], 0, 9223372036854775807) or
+         not is_integer_in(state[5], 0, 9223372036854775807) or
+         not is_nonempty_text(state[6]) {
+        yield "deny-invalid-state"
     }
     when state[6] != "active" {
         yield "deny-inactive-capability"
+    }
+    when not is_integer_in(request[0], 1, 9223372036854775807) or
+         not is_integer_in(request[1], 1, 9223372036854775807) or
+         not is_integer_in(request[2], 1, 16) or
+         not is_integer_in(request[3], 1, 9223372036854775807) or
+         not is_integer_in(request[4], 1, 9223372036854775807) or
+         not rights_valid(request[5]) or
+         not is_integer_in(request[6], 0, 9223372036854775807) or
+         not is_integer_in(request[7], 0, 9223372036854775807) or
+         not is_integer_in(request[8], 0, 9223372036854775807) or
+         not is_integer_in(request[9], 0, 9223372036854775807) {
+        yield "deny-invalid-request"
     }
     when state[0] != request[0] or state[1] != request[1] {
         yield "deny-wrong-principal-generation"
@@ -109,6 +131,9 @@ export craft admission_decision(state, request) {
     }
     when request[8] != state[5] {
         yield "deny-replay-or-sequence-gap"
+    }
+    when state[3] > grant[6] or state[4] > grant[7] {
+        yield "deny-invalid-accounting-state"
     }
     when state[4] <= 0 or request[7] > state[3] {
         yield "deny-quota"
