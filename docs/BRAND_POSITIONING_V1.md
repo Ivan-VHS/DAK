@@ -14,7 +14,7 @@
 
 **Promise:** Make each operating-system layer understandable, bounded and independently checkable.
 
-The canonical public operating-system name is **DAK**. Use **DAK** consistently in product-facing descriptions, release artifacts, source layout, CI, architecture documents and project administration. Do not use Duck, DuckOS or any alternate spelling.
+The canonical public operating-system name is **DAK**. Use **DAK** consistently in product-facing descriptions, release artifacts, source layout, CI, architecture documents and project administration. Do not introduce alternate spellings or legacy aliases.
 
 ## Priority audiences
 
