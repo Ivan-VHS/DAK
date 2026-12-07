@@ -96,3 +96,39 @@ if(DAK_MOBILE_POLICY_BUILD_TESTS)
     endif()
     add_test(NAME dak-anthem-core-contracts COMMAND dak_anthem_core_tests)
 endif()
+
+# Bounded no-hidden-heap primitives: fixed page pool, scheduler, SPSC IPC, arena.
+add_library(dak_anthem_runtime STATIC
+    src/anthem_runtime.c
+    include/dak/anthem_runtime.h
+)
+target_include_directories(dak_anthem_runtime PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_link_libraries(dak_anthem_runtime PUBLIC dak_anthem_core)
+set_target_properties(dak_anthem_runtime PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+if(MSVC)
+    target_compile_options(dak_anthem_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_anthem_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
+if(DAK_MOBILE_POLICY_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_anthem_runtime PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_anthem_runtime INTERFACE -fsanitize=address,undefined)
+endif()
+if(DAK_MOBILE_POLICY_BUILD_TESTS)
+    add_executable(dak_anthem_runtime_tests tests/test_anthem_runtime.c)
+    target_link_libraries(dak_anthem_runtime_tests PRIVATE dak_anthem_runtime)
+    set_target_properties(dak_anthem_runtime_tests PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(dak_anthem_runtime_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_anthem_runtime_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    if(DAK_MOBILE_POLICY_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_anthem_runtime_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_anthem_runtime_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-anthem-runtime-contracts COMMAND dak_anthem_runtime_tests)
+endif()
