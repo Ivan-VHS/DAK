@@ -221,7 +221,7 @@ add_library(dak_kavun_photo_search STATIC
     include/dak/kavun/photo_search.h
 )
 target_include_directories(dak_kavun_photo_search PUBLIC
-    \${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 set_target_properties(dak_kavun_photo_search PROPERTIES
     C_STANDARD 11
