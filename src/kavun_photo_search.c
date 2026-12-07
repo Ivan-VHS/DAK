@@ -379,30 +379,76 @@ static int json_array_first(DakJsonSlice array, DakJsonSlice *item_out, int *has
 
 static int url_is_safe_https(const char *url)
 {
-    const char *host;
+    const char *authority;
+    const char *authority_end;
     const char *host_end;
     size_t host_length;
+    size_t authority_length;
     size_t index;
 
     if (url == NULL || strncmp(url, "https://", 8U) != 0) return 0;
-    host = url + 8;
-    host_end = host;
-    while (*host_end != '\0' && *host_end != '/' && *host_end != '?'
-           && *host_end != '#' && *host_end != ':') {
-        ++host_end;
+    authority = url + 8;
+    authority_end = authority;
+    while (*authority_end != '\0' && *authority_end != '/'
+           && *authority_end != '?' && *authority_end != '#') {
+        ++authority_end;
     }
-    host_length = (size_t)(host_end - host);
+    authority_length = (size_t)(authority_end - authority);
+    host_end = authority;
+    while (host_end < authority_end && *host_end != ':') ++host_end;
+    host_length = (size_t)(host_end - authority);
+
     if (host_length == 0U || host_length >= 256U) return 0;
-    if (strchr(host, '@') != NULL || strchr(host, '\\') != NULL) return 0;
+    if (memchr(authority, '@', authority_length) != NULL
+        || memchr(authority, '\\', authority_length) != NULL
+        || authority[0] == '[') {
+        return 0;
+    }
+    if (host_length < 3U || memchr(authority, '.', host_length) == NULL) return 0;
 
-    for (index = 0U; index < host_length; ++index) {
-        const unsigned char value = (unsigned char)host[index];
-        if (value <= 0x20U || value >= 0x7fU) return 0;
+    if (host_end < authority_end) {
+        const char *port = host_end + 1;
+        unsigned port_value = 0U;
+        size_t port_digits = (size_t)(authority_end - port);
+        if (port_digits == 0U || port_digits > 5U) return 0;
+        for (index = 0U; index < port_digits; ++index) {
+            if (port[index] < '0' || port[index] > '9') return 0;
+            port_value = port_value * 10U + (unsigned)(port[index] - '0');
+        }
+        if (port_value == 0U || port_value > 65535U) return 0;
     }
 
-    if ((host_length == 9U && strncmp(host, "localhost", 9U) == 0)
-        || (host_length > 6U && strncmp(host + host_length - 6U, ".local", 6U) == 0)) {
+    for (index = 0U; url[index] != '\0'; ++index) {
+        const unsigned char value = (unsigned char)url[index];
+        if (value <= 0x20U || value >= 0x7fU || value == (unsigned char)'\\') {
+            return 0;
+        }
+    }
+
+    if ((host_length == 9U && strncmp(authority, "localhost", 9U) == 0)
+        || (host_length > 10U
+            && strncmp(authority + host_length - 10U, ".localhost", 10U) == 0)
+        || (host_length > 6U
+            && strncmp(authority + host_length - 6U, ".local", 6U) == 0)
+        || strncmp(authority, "127.", 4U) == 0
+        || strncmp(authority, "10.", 3U) == 0
+        || strncmp(authority, "192.168.", 8U) == 0
+        || strncmp(authority, "169.254.", 8U) == 0
+        || strncmp(authority, "0.", 2U) == 0) {
         return 0;
+    }
+
+    if (strncmp(authority, "172.", 4U) == 0 && host_length > 4U) {
+        const char *octet = authority + 4;
+        unsigned value = 0U;
+        while (octet < authority + host_length && *octet >= '0' && *octet <= '9') {
+            value = value * 10U + (unsigned)(*octet - '0');
+            ++octet;
+        }
+        if (octet < authority + host_length && *octet == '.'
+            && value >= 16U && value <= 31U) {
+            return 0;
+        }
     }
 
     return 1;
@@ -639,8 +685,9 @@ DakKavunPhotoSearchStatus dak_kavun_photo_search_parse_response(
     if (!json_object_member(root, "responses", &responses, &found)) {
         return DAK_KAVUN_PHOTO_SEARCH_MALFORMED_RESPONSE;
     }
-    if (!found || !json_array_first(responses, &first_response, &has_first)) {
-        return DAK_KAVUN_PHOTO_SEARCH_NO_RESULTS;
+    if (!found) return DAK_KAVUN_PHOTO_SEARCH_NO_RESULTS;
+    if (!json_array_first(responses, &first_response, &has_first)) {
+        return DAK_KAVUN_PHOTO_SEARCH_MALFORMED_RESPONSE;
     }
     if (!has_first || *first_response.begin != '{') {
         return DAK_KAVUN_PHOTO_SEARCH_NO_RESULTS;
