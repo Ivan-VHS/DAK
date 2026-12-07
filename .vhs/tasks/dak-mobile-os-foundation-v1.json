@@ -50,7 +50,7 @@
   ],
   "verification": {
     "strict_c11_host_build": "passed with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
-    "native_regression_tests": "passed; 1 CTest target covering 13 policy domains",
+    "native_regression_tests": "passed; CTest covers all 13 policy domains plus corrupted-state edges; GCC ASan/UBSan build and CTest passed",
     "json_contract_parse": "pending repository validation",
     "device_build_and_boot": "not run; no reference phone/codename selected",
     "privileged_platform_adapters": "not implemented in this foundation task; require device/API-specific source audit",
