@@ -12,7 +12,7 @@ import struct
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "dakos.pe-inspection.v1"
+SCHEMA = "dak.pe-inspection.v1"
 MAX_FILE_BYTES = 256 * 1024 * 1024
 MAX_SECTIONS = 96
 MAX_IMPORTS = 4096
