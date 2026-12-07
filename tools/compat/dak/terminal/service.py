@@ -26,8 +26,8 @@ from ..hardware_inventory import collect_host_inventory
 from ..module_abi import resolve_load_order
 
 
-CONFIG_SCHEMA = "dakos.terminal-config.v1"
-RESULT_SCHEMA = "dakos.terminal-result.v1"
+CONFIG_SCHEMA = "dak.terminal-config.v1"
+RESULT_SCHEMA = "dak.terminal-result.v1"
 MAX_COMMAND_LENGTH = 4096
 MAX_ARGUMENTS = 64
 MAX_CONFIG_BYTES = 64 * 1024
@@ -186,7 +186,7 @@ class TerminalService:
         extra_commands: Iterable[CommandSpec] = (),
     ) -> None:
         self.state_dir = Path(state_dir) if state_dir is not None else (
-            Path.home() / ".config" / "dakos" / "terminal"
+            Path.home() / ".config" / "dak" / "terminal"
         )
         self.config_path = self.state_dir / "config.json"
         self.history_path = self.state_dir / "history.json"
@@ -296,7 +296,7 @@ class TerminalService:
     def _load_config(self) -> dict[str, Any]:
         default = {
             "schema": CONFIG_SCHEMA,
-            "prompt": "dakos",
+            "prompt": "dak",
             "history_limit": 500,
             "aliases": {},
         }
@@ -485,15 +485,15 @@ class TerminalService:
     def _version(self, arguments: list[str]) -> Any:
         self._require_no_arguments("version", arguments)
         try:
-            installed = package_version("dakos-build-tools")
+            installed = package_version("dak-build-tools")
         except PackageNotFoundError:
             installed = "source-checkout"
-        return {"project": "DAK", "tools_package": "dakos-build-tools", "version": installed}
+        return {"project": "DAK", "tools_package": "dak-build-tools", "version": installed}
 
     def _status(self, arguments: list[str]) -> Any:
         self._require_no_arguments("status", arguments)
         return {
-            "schema": "dakos.terminal-status.v1",
+            "schema": "dak.terminal-status.v1",
             "runtime_state": "ready",
             "maturity_status": "partial",
             "command_count": len(self.registry.commands()),
@@ -538,7 +538,7 @@ class TerminalService:
     def _startup_list(self, arguments: list[str]) -> Any:
         self._require_no_arguments("desktop startup list", arguments)
         return {
-            "schema": "dakos.startup-list.v1",
+            "schema": "dak.startup-list.v1",
             "scope": "current_user",
             "entries": DesktopService().startup.list_entries(),
             "machine_wide_entries_included": False,
@@ -584,7 +584,7 @@ class TerminalService:
         if not isinstance(items, list):
             raise TerminalInputError("module input must be a list or an object with a modules list")
         return {
-            "schema": "dakos.module-order.v1",
+            "schema": "dak.module-order.v1",
             "load_order": resolve_load_order(items),
             "modules_loaded": False,
         }
@@ -592,7 +592,7 @@ class TerminalService:
     def _doctor(self, arguments: list[str]) -> Any:
         self._require_no_arguments("doctor", arguments)
         return {
-            "schema": "dakos.terminal-doctor.v1",
+            "schema": "dak.terminal-doctor.v1",
             "python": platform.python_version(),
             "platform": platform.system().lower(),
             "state_directory": "available" if self.state_dir.exists() else "not_created",
