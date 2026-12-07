@@ -36,7 +36,7 @@ From an existing Dak clone:
 ```sh
 git submodule update --init projects/reaper
 python -m pip install -e .
-duckos reaper status
+dak reaper status
 ```
 
 The Dak package installs the `dakos` command. The Reaper submodule is an independent Python project and keeps its own editable install and dependency contract.
@@ -72,20 +72,20 @@ dakos reaper typecheck ./examples/program.rpr
 
 - `check` invokes the static parser/type-check path; it does not execute the selected program.
 - `typecheck` invokes the focused type diagnostics when the pinned checkout supports them.
-- `build` asks Reaper's experimental AOT subset to produce a host executable. It does not run that executable, and it does not claim to generate a DuckOS kernel image.
+- `build` asks Reaper's experimental AOT subset to produce a host executable. It does not run that executable, and it does not claim to generate a DAK kernel image.
 - `target-check` runs the fixed, repository-owned boot-contract conformance program in the Reaper reference runtime and AOT backend, then checks both outputs against the expected fixture stream. It never accepts an arbitrary source path.
 
 The native Duck Desktop Reaper panel continues to use the same process boundary. The browser Mora shell does not launch host processes.
 
 ## Reaper boot-info v1 target
 
-The Reaper repository contains `targets/duckos/boot_contract_v1.rpr`. It models split-u64 range arithmetic, individual memory-region validation, ordering, framebuffer extent calculation and the current C handoff status codes for a two-region conformance matrix.
+The Reaper repository contains `targets/dak/boot_contract_v1.rpr`. It models split-u64 range arithmetic, individual memory-region validation, ordering, framebuffer extent calculation and the current C handoff status codes for a two-region conformance matrix.
 
-The DuckOS native CMake test adds a small C fixture runner linked to `duckos_boot_contract`. CTest compares the exact status stream from:
+The DAK native CMake test adds a small C fixture runner linked to `dak_boot_contract`. CTest compares the exact status stream from:
 
 1. the Reaper reference runtime;
 2. Reaper's experimental native AOT executable;
-3. the current DuckOS C implementation.
+3. the current DAK C implementation.
 
 Run the complete native contract check after initializing the Reaper submodule:
 
@@ -99,7 +99,7 @@ Or run the bridge directly after building the conformance harness:
 ```sh
 python tools/check_reaper_boot_contract.py \
   --reaper-root projects/reaper \
-  --c-harness build/duckos_boot_info_conformance
+  --c-harness build/dak_boot_info_conformance
 ```
 
 ## Process and trust boundaries
@@ -115,7 +115,7 @@ python tools/check_reaper_boot_contract.py \
 
 This is a native user-space integration surface, not a claim that the Dak kernel has already implemented process isolation, a privileged application broker or a hardware compositor.
 
-The current Reaper AOT backend emits hosted C17 for a limited scalar language subset. It does not yet emit freestanding object files, define a bootloader calling convention, link a kernel image, provide records or general collections, implement complete unsigned integer types, or cover arbitrary memory-map arrays in the source-level fixture validator. The Reaper model currently covers two memory regions; DuckOS C remains authoritative for maps of up to 256 entries.
+The current Reaper AOT backend emits hosted C17 for a limited scalar language subset. It does not yet emit freestanding object files, define a bootloader calling convention, link a kernel image, provide records or general collections, implement complete unsigned integer types, or cover arbitrary memory-map arrays in the source-level fixture validator. The Reaper model currently covers two memory regions; DAK C remains authoritative for maps of up to 256 entries.
 
 Run the focused tests:
 
@@ -128,6 +128,6 @@ The tests use temporary fake Reaper checkouts and mocked subprocess boundaries. 
 
 ## Reaper System Runtime policy module
 
-DuckOS now has an additive Reaper policy module at [`duckos/services/system_runtime.rpr`](../duckos/services/system_runtime.rpr). It maps the proposed system-service operation IDs 111–130 to stable capability names and validates bounded request envelopes, lifecycle transitions, restart delays, log records and device-event descriptors. Firmware, package and container helpers are admission decisions only.
+DAK now has an additive Reaper policy module at [`dak/services/system_runtime.rpr`](../dak/services/system_runtime.rpr). It maps the proposed system-service operation IDs 111–130 to stable capability names and validates bounded request envelopes, lifecycle transitions, restart delays, log records and device-event descriptors. Firmware, package and container helpers are admission decisions only.
 
-The module does not issue syscalls, map physical memory, load firmware, install packages, spawn containers or implement a privileged provider. Those effects remain owned by the DuckOS kernel, HAL and dedicated user-mode services. The operation registry and Reaper source policy are not a substitute for the separate System Runtime ABI and end-to-end implementation gates. Contract assertions are included in `contract_tests.rpr` and run through the existing Reaper tree-walk and VM contract workflow.
+The module does not issue syscalls, map physical memory, load firmware, install packages, spawn containers or implement a privileged provider. Those effects remain owned by the DAK kernel, HAL and dedicated user-mode services. The operation registry and Reaper source policy are not a substitute for the separate System Runtime ABI and end-to-end implementation gates. Contract assertions are included in `contract_tests.rpr` and run through the existing Reaper tree-walk and VM contract workflow.
