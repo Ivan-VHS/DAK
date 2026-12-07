@@ -46,6 +46,10 @@ dak_mobile_status dak_mobile_context_update(
     if (state == NULL || input == NULL || quiet_enabled_out == NULL) {
         return DAK_MOBILE_INVALID_ARGUMENT;
     }
+    if (state->initialized > 1u || state->quiet_enabled > 1u ||
+        state->candidate_quiet > 1u) {
+        return DAK_MOBILE_OUT_OF_RANGE;
+    }
     if ((input->observed_sources & ~DAK_CONTEXT_ALL_SOURCES) != 0u ||
         (input->active_sources & ~input->observed_sources) != 0u ||
         input->monotonic_ms == 0u ||
@@ -102,6 +106,9 @@ dak_mobile_status dak_mobile_outbox_enqueue(
     if (undo_window_ms < DAK_MOBILE_OUTBOX_MIN_UNDO_MS ||
         undo_window_ms > DAK_MOBILE_OUTBOX_MAX_UNDO_MS ||
         UINT64_MAX - now_ms < undo_window_ms) {
+        return DAK_MOBILE_OUT_OF_RANGE;
+    }
+    if (item->state > (uint32_t)DAK_OUTBOX_CANCELLED) {
         return DAK_MOBILE_OUT_OF_RANGE;
     }
     if (item->state == (uint32_t)DAK_OUTBOX_QUEUED ||
