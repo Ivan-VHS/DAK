@@ -76,8 +76,7 @@ Java_org_ivanvhs_dakanthem_NativeCapabilitySession_nativeAuthorize(
     dak_mobile_cap_status status;
     if (capability == nullptr || epoch < 0 || now < 0 || payload_bytes < 0 ||
         !decode_handle(handle, &slot) ||
-        static_cast<uint64_t>(payload_bytes) >
-            static_cast<uint64_t>(DAK_MOBILE_CAP_MAX_PAYLOAD_BYTES) + 1u) {
+        static_cast<uint64_t>(payload_bytes) > static_cast<uint64_t>(SIZE_MAX)) {
         return static_cast<jint>(DAK_MOBILE_CAP_INVALID_ARGUMENT);
     }
     id = env->GetStringUTFChars(capability, nullptr);
