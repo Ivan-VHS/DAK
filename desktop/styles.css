@@ -444,3 +444,60 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   :root { --motion-feedback: 1ms; --motion-panel: 1ms; --motion-context: 1ms; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Editorial shell refinement — warm, matte surfaces; DAK signal ratios remain intact. */
+:root {
+  --bg: #211913;
+  --bg-deep: #17110D;
+  --surface: rgba(45, 33, 27, .94);
+  --surface-strong: rgba(34, 25, 20, .97);
+  --surface-soft: rgba(92, 69, 57, .34);
+  --line: rgba(216, 192, 160, .16);
+  --line-bright: rgba(216, 192, 160, .34);
+  --text: #FFF3E2;
+  --muted: #C4A98A;
+  --muted-soft: #A68E78;
+  --cyan: #FFD400;
+  --blue: #D58B3D;
+  --violet: #B89BA7;
+  --green: #6EDAA3;
+  --amber: #FFD400;
+  --shadow: 0 24px 80px rgba(0, 0, 0, .38);
+}
+body {
+  font-size: 15px;
+  background:
+    radial-gradient(ellipse at 54% 18%, rgba(138, 98, 66, .22), transparent 40%),
+    radial-gradient(ellipse at 88% 56%, rgba(122, 62, 71, .12), transparent 34%),
+    linear-gradient(135deg, #17110D 0%, #211913 48%, #2D211B 100%);
+}
+.app-shell {
+  border-color: rgba(216, 192, 160, .22);
+  background: linear-gradient(150deg, rgba(45, 33, 27, .96), rgba(23, 17, 13, .98));
+}
+.topbar, .sidebar {
+  background: rgba(33, 25, 19, .94);
+}
+.surface, .metric-card {
+  border-color: var(--line);
+  background: linear-gradient(145deg, rgba(70, 51, 39, .88), rgba(45, 33, 27, .94));
+}
+.app-dialog, .command-dialog, .ux-sheet {
+  border-color: rgba(216, 192, 160, .28);
+  background: rgba(33, 25, 19, .98);
+}
+.dock {
+  border-color: rgba(216, 192, 160, .24);
+  background: rgba(33, 25, 19, .92);
+}
+.search-trigger, .icon-button, .quiet-button, .more-button {
+  color: #E7D2B8;
+}
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline-color: #FFD400;
+}
+@media (max-width: 820px) {
+  .topbar { background: rgba(33, 25, 19, .97); }
+}
