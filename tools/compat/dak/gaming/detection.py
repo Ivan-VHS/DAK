@@ -15,8 +15,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-PROFILE_SCHEMA = "dakos.game-profile-catalog.v1"
-DETECTION_SCHEMA = "dakos.game-process-detection.v1"
+PROFILE_SCHEMA = "dak.game-profile-catalog.v1"
+DETECTION_SCHEMA = "dak.game-process-detection.v1"
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 MAX_PROFILE_BYTES = 256 * 1024
 MAX_PROFILES = 512
