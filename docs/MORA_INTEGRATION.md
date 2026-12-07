@@ -197,3 +197,14 @@ The release edition adds four first-party workbench panels to the Mora system-ap
 - **VentuSample** — C++20 audio/DSP workbench, with Qt 6 desktop when built.
 
 Each panel links to its local source README and lists reproducible build/test commands. These are host user-space applications. Mora does not invoke their commands, load binaries or grant them device access. See [the release edition](RELEASE_EDITION.md) and [the workbench manifest](../federation/mora-workbenches.v1.json).
+## Additional repository workbench contracts
+
+The external registry adds three upstream-owned, panel-only integration contracts:
+
+- **Kaskad** — a read-only research atlas for canonical definitions, claims, proofs, counterexamples and computational evidence. It does not edit mathematical source records.
+- **Ynifed** — a decision-context archive panel for snapshots, alternatives, temporal relationships and audit evidence. Mutations require explicit user actions routed through Ynifed-owned validation.
+- **MEMENTO** — an RIFT attention workspace reusing its explicit-time, local Capsule, complete-history and stale-safe undo contracts.
+
+These entries have no executable entry point. They are not enabled in the native process launcher and do not cause remote code loading. Their upstream repositories remain the source of truth. See the [Mora ecosystem workbench map](MORA_ECOSYSTEM_WORKBENCHES_V1.md), [external registry](../federation/mora-external-workbenches.v1.json) and [descriptor schema](../schemas/mora-workbench.v1.schema.json).
+
+Their visual target is the warm boutique/editorial reference: linen/ivory surfaces, espresso/cocoa/taupe structure, sand/champagne materials, restrained burgundy/clay accents, soft diffuse lighting and matte finishes. The target is recorded but not yet renderer-verified.
