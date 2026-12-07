@@ -20,9 +20,13 @@ export craft grant_valid(grant, now) {
          grant[5] <= grant[4] or
          not is_integer_in(grant[6], 0, 9223372036854775807) or
          not is_integer_in(grant[7], 1, 9223372036854775807) or
-         not is_integer_in(grant[8], 1, 9223372036854775807) or
-         not is_integer_in(now, 0, 9223372036854775807) or
-         grant[8] <= now {
+         not is_integer_in(grant[8], 1, 9223372036854775807) {
+        yield false
+    }
+    when not is_integer_in(now, 0, 9223372036854775807) {
+        yield false
+    }
+    when grant[8] <= now {
         yield false
     }
     yield true
