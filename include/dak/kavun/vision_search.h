@@ -25,6 +25,7 @@ typedef struct dak_kavun_search_preferences {
     bool automatic_on_open;
     bool network_allowed;
     bool derived_preview_upload_allowed;
+    /* Set only after the adapter has resized and stripped EXIF/GPS metadata. */
     bool sanitized_preview_available;
     bool local_description_available;
 } dak_kavun_search_preferences;
@@ -48,7 +49,7 @@ typedef struct dak_kavun_search_candidate {
  *
  * The output is initialized to a disabled plan before evaluation. A true
  * return value means the arguments were valid, not that a provider is ready.
- * The original photograph is never included in the upload plan.
+ * The original photograph is never included in the upload plan. The core trusts the caller's sanitized-preview readiness assertion; it does not inspect image bytes or EXIF metadata.
  */
 bool dak_kavun_search_build_plan(
     const dak_kavun_search_preferences *preferences,
