@@ -18,13 +18,13 @@ macos-native = ["pyobjc-framework-Cocoa>=10; platform_system == 'Darwin'"]
 native-ffi = ["cffi>=1.16"]
 
 [project.scripts]
-dak = "dakos.cli:main"
+dak = "tools.compat.dak.cli:main"
 dak-digital-necropolis = "dak.digital_necropolis.cli:main"
 dak-lco = "dak.life_continuity.cli:main"
 dak-evidence-submit = "dak.ecosystem.client:main"
 
 [tool.setuptools.packages.find]
-include = ["dak*", "dakos*"]
+include = ["dak*", "tools", "tools.compat", "tools.compat.dak*"]
 
 [tool.setuptools.package-data]
-"dakos.gaming" = ["game-performance-rules.v1.json"]
+"tools.compat.dak.gaming" = ["game-performance-rules.v1.json"]
