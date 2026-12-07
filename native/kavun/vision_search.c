@@ -48,14 +48,23 @@ static bool https_url_valid(const char *value)
         return false;
     }
 
+    for (const unsigned char *cursor = (const unsigned char *)value; *cursor != '\0'; ++cursor) {
+        if (*cursor <= 0x20U || *cursor == 0x7fU || *cursor == '\\\\') {
+            return false;
+        }
+    }
+
     for (const char *cursor = host; cursor < host_end; ++cursor) {
-        if (*cursor == '@' || *cursor == '\\' || *cursor == ' ') {
+        if (*cursor == '@') {
             return false;
         }
     }
 
     length = (size_t)(host_end - host);
-    return length <= 253U;
+    if (length == 0U || length > 253U || host[0] == '.' || host[0] == '-') {
+        return false;
+    }
+    return host[length - 1U] != '.' && host[length - 1U] != '-';
 }
 
 static bool provider_id_valid(const char *value)
@@ -98,7 +107,7 @@ bool dak_kavun_search_build_plan(
         return true;
     }
 
-    if (preferences->derived_preview_upload_allowed) {
+    if (preferences->derived_preview_upload_allowed && preferences->sanitized_preview_available) {
         plan->mode = DAK_KAVUN_SEARCH_REVERSE_IMAGE;
         plan->upload_derived_preview = true;
         return true;
