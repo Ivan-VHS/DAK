@@ -27,7 +27,7 @@
 | 7 | Register Kavun's feature contract and maturity accurately | Makes the capability discoverable without claiming a finished UI | Mora catalogue parses and points Kavun to the feature contract, native target and explicit partial maturity | Schema assumptions; preserve existing catalogue structure | Medium | Verified |
 | 8 | Implement the actual viewer overlay and provider adapter | Required for real on-screen Internet results | Native/host viewer displays a real provider result and handles loading, no-match, error and open-source actions | Blocked by absent production viewer and unselected provider; do not substitute fabricated results | Low | Blocked |
 | 9 | Run security and integration review | Confirms network consent, file privacy and link handling | Core is fail-closed; only HTTPS bounded URLs pass; original upload remains false; preview sanitization is explicitly a future adapter obligation, not verified by this core | Provider policies, image-byte scrubbing and remote content remain external trust boundaries | Medium | In progress |
-| 10 | Build, run relevant tests and report exact maturity | Closes the task with reproducible evidence | Standalone C11 compile/test passed; inspect branch diff and request CI via a PR; full repository CMake/CTest remains unrun | Full UI/provider acceptance remains blocked until stage 8 is unblocked | High | In progress |
+| 10 | Build, run relevant tests and report exact maturity | Closes the task with reproducible evidence | Standalone C11 compile/test and isolated CMake configure/build/CTest passed; full repository CMake/CTest remains unrun; branch is ready for review | Full UI/provider acceptance remains blocked until stage 8 is unblocked | High | In progress |
 
 ## Acceptance invariants
 
@@ -51,3 +51,10 @@
 - **Not tested:** full repository CMake configure/build/CTest; the execution container could not resolve `github.com` to clone the full tree.
 - **Not implemented:** actual photo-viewer overlay, provider network transport, caption/vision model and EXIF/GPS byte-level scrubber. The repository currently contains only a demo Kavun panel and a native app catalogue, so stage 8 remains blocked.
 - **Correction to the privacy claim:** `sanitized_preview_available` is a trusted caller assertion. The future adapter must demonstrate actual image resizing and EXIF/GPS removal before any upload implementation is accepted.
+
+
+### Additional verification — 2026-12-07
+
+- Recompiled the local C11 source and test with `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`: passed.
+- Configured, built and ran CTest in an isolated minimal CMake fixture using the same C source, public header and regression test: 1/1 passed.
+- This fixture verifies the dedicated target pattern, not the full repository's configure/build.
