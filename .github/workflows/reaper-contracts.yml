@@ -33,6 +33,9 @@ jobs:
             PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper --check "$source"
           done < <(find "$GITHUB_WORKSPACE/Dak/dakos" -type f -name '*.rpr' -print0)
 
+      - name: Check DAK boot-console Reaper policy module
+        run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/Dak/dak/kernel/boot_console.rpr"
+
       - name: Execute DABI64, capability and bounded IPC contracts
         run: |
           set -euo pipefail
@@ -40,6 +43,14 @@ jobs:
           python -m reaper "$GITHUB_WORKSPACE/Dak/dakos/kernel/dabi64.rpr"
           python -m reaper "$GITHUB_WORKSPACE/Dak/dakos/security/capability_broker.rpr"
           python -m reaper "$GITHUB_WORKSPACE/Dak/dakos/services/ipc_contract.rpr"
+
+      - name: Execute DAK boot-console policy tests with reference runtime and VM
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          python -m reaper "$GITHUB_WORKSPACE/Dak/tests/reaper/boot_console_tests.rpr"
+          python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper/boot_console_tests.rpr"
       - name: Check Digital Necropolis Reaper source modules
         shell: bash
         run: |
