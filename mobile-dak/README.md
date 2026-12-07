@@ -1,5 +1,8 @@
 # DAK ANTHEM
 
+> **Unified project index:** [DAK ANTHEM Mobile Integration Master](DAK_ANTHEM_INTEGRATION_MASTER.md) consolidates the prior mobile concepts, architecture, source ownership, UI, install/build tracks and roadmap. This README remains the runnable-shell entry point.
+
+
 DAK ANTHEM is the first touch-first, installable shell surface in the DAK repository. It is intentionally shipped as a dependency-free PWA foundation so the UX can be exercised on real phone browsers while the native mobile host and kernel session integration are designed and implemented.
 
 ## Run
