@@ -80,6 +80,21 @@ jobs:
           printf '%s\\n' "$vm_output"
           grep -Fqx "DAK_REAPER_CAPABILITY_LEDGER:PASS" <<< "$vm_output"
 
+      - name: Run DAK ANTHEM mobile runtime policy vectors on tree-walk and VM
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/ecosystem/Reaper"
+          source="$GITHUB_WORKSPACE/Dak/policy/tests/anthem_runtime_contracts_tests.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/Dak/policy/specs/mobile/anthem_runtime_contracts.rpr"
+          python -m reaper --check "$source"
+          output="$(python -m reaper "$source")"
+          printf '%s\\n' "$output"
+          grep -Fqx "DAK_ANTHEM_RUNTIME_CONTRACTS:PASS" <<< "$output"
+          vm_output="$(python -m reaper --engine vm "$source")"
+          printf '%s\\n' "$vm_output"
+          grep -Fqx "DAK_ANTHEM_RUNTIME_CONTRACTS:PASS" <<< "$vm_output"
+
       - name: Run system contract suite with tree-walk engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/ecosystem/Reaper" python -m reaper "$GITHUB_WORKSPACE/Dak/policy/tests/contract_tests.rpr"
 
