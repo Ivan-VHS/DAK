@@ -735,3 +735,58 @@ select:focus-visible, textarea:focus-visible {
   .ambient-one, .ambient-two { display: none; }
   .app-shell, .app-shell * { scroll-behavior: auto !important; }
 }
+
+
+/* Specific light-mode selectors override the legacy blue preview rules above. */
+.app-shell[data-theme="light"] {
+  color-scheme: light;
+  --text: #2D211B;
+  --muted: #6E5A4E;
+  --line: rgba(92,69,57,.18);
+  --line-bright: rgba(97,45,34,.34);
+  border-color: rgba(92,69,57,.22);
+  color: #2D211B;
+  background: linear-gradient(145deg,#FBF8F1,#F4EFE7 58%,#E5E7DD);
+}
+.app-shell[data-theme="light"] .topbar { background: #2D211B; color: #F5EFE6; }
+.app-shell[data-theme="light"] .sidebar { background: #E1DAC8; border-right-color: rgba(92,69,57,.16); }
+.app-shell[data-theme="light"] h1,
+.app-shell[data-theme="light"] h2,
+.app-shell[data-theme="light"] h3,
+.app-shell[data-theme="light"] .metric-number,
+.app-shell[data-theme="light"] .panel-heading h3,
+.app-shell[data-theme="light"] .file-meta strong,
+.app-shell[data-theme="light"] .notification-row strong { color: #2D211B; }
+.app-shell[data-theme="light"] .welcome-copy p,
+.app-shell[data-theme="light"] .file-meta small,
+.app-shell[data-theme="light"] .notification-row small,
+.app-shell[data-theme="light"] .metric-label { color: #5C4539; }
+.app-shell[data-theme="light"] .nav-item,
+.app-shell[data-theme="light"] .project-item { color: #5C4539; }
+.app-shell[data-theme="light"] .nav-item.active {
+  border-color: rgba(97,45,34,.18);
+  color: #2D211B;
+  background: #E8D4C8;
+  box-shadow: inset 2px 0 #612D22;
+}
+.app-shell[data-theme="light"] .metric-card,
+.app-shell[data-theme="light"] .surface {
+  border-color: rgba(92,69,57,.16);
+  color: #2D211B;
+  background: #FBF8F1;
+}
+.app-shell[data-theme="light"] .dock {
+  border-color: rgba(92,69,57,.22);
+  background: rgba(244,239,231,.94);
+}
+.app-shell[data-theme="light"] .dock-app { color: #5C4539; }
+.app-shell[data-theme="light"] .dock-app:hover,
+.app-shell[data-theme="light"] .dock-app.active { color: #612D22; background: #E8D4C8; }
+.app-shell[data-theme="light"] .app-dialog,
+.app-shell[data-theme="light"] .command-dialog { color: #2D211B; background: #FBF8F1; }
+.app-shell[data-theme="light"] .dialog-head,
+.app-shell[data-theme="light"] .command-head { color: #612D22; background: #E1DAC8; }
+.app-shell[data-theme="light"] .command-head input { color: #2D211B; }
+.app-shell[data-theme="light"] .command-results strong { color: #2D211B; }
+.app-shell[data-theme="light"] .command-results small,
+.app-shell[data-theme="light"] .dialog-body p { color: #6E5A4E; }
