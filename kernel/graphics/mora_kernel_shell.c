@@ -9,13 +9,11 @@
 #define COLOR_SAND         UINT32_C(0xffd8c8b5)
 #define COLOR_ESPRESSO     UINT32_C(0xff2d211b)
 #define COLOR_COCOA        UINT32_C(0xff5c4539)
-#define COLOR_TAUPE        UINT32_C(0xff9a806d)
 #define COLOR_CLAY         UINT32_C(0xffa65e4c)
 #define COLOR_BURGUNDY     UINT32_C(0xff713d3b)
 #define COLOR_CHAMPAGNE    UINT32_C(0xffd2b17b)
 #define COLOR_INK          UINT32_C(0xff382b24)
 #define COLOR_MUTED        UINT32_C(0xff806d60)
-#define COLOR_WHITE        UINT32_C(0xffffffff)
 
 static const uint8_t alphabet[26][7] = {
     {14,17,17,31,17,17,17}, {30,17,17,30,17,17,30},
@@ -356,7 +354,8 @@ dak_mora_kernel_render_status dak_mora_kernel_shell_render(
         width > DAK_MORA_KERNEL_MAX_WIDTH ||
         height < DAK_MORA_KERNEL_MIN_HEIGHT ||
         height > DAK_MORA_KERNEL_MAX_HEIGHT ||
-        stride_pixels < width) {
+        stride_pixels < width ||
+        stride_pixels > DAK_MORA_KERNEL_MAX_STRIDE_PIXELS) {
         return DAK_MORA_KERNEL_RENDER_INVALID_DIMENSIONS;
     }
 
