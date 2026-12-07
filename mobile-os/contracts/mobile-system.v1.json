@@ -1,0 +1,133 @@
+{
+  "schema": "dak.mobile-system.v1",
+  "version": "1.0.0",
+  "product": "DAK Mobile OS",
+  "scope": "standalone_smartphone_operating_system",
+  "platformBaseline": {
+    "firstPort": "aosp_linux_gki_treble",
+    "vendorBoundary": "versioned_hal_and_vintf_contracts",
+    "alternativeTrack": "mainline_linux_wayland_after_device_driver_qualification",
+    "referenceDevice": "not_selected"
+  },
+  "ownership": {
+    "osProduct": "DAK",
+    "policyAndOrchestration": "Reaper_when_runtime_is_qualified",
+    "hardwareMechanisms": "Pytyliki",
+    "portablePolicyAnchor": "C11",
+    "mobileCompanion": "mobile-dak_DAK_ANTHEM_separate_product"
+  },
+  "security": {
+    "verifiedBoot": "required_for_device_release",
+    "selinux": "enforcing",
+    "seccomp": "required_for_untrusted_processes",
+    "processIsolation": [
+      "uid",
+      "namespaces",
+      "cgroups"
+    ],
+    "storageEncryption": "platform_fbe_and_hardware_backed_keys",
+    "sandboxDefault": "deny",
+    "telemetryUploadDefault": false
+  },
+  "features": [
+    {
+      "id": "context_quiet",
+      "service": "dak-contextd",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "two_independent_evidence_classes;180000-300000ms_hysteresis"
+    },
+    {
+      "id": "outbox_undo",
+      "service": "dak-outboxd",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "5000-10000ms;cannot_cancel_after_transport_claim"
+    },
+    {
+      "id": "power_budget",
+      "service": "dak-powerd",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "critical_notifications_sync_indexing;time_and_byte_budgets"
+    },
+    {
+      "id": "ghost_collections",
+      "service": "dak-collectionsd",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "stable_file_collection_links;no_original_copy_or_delete"
+    },
+    {
+      "id": "one_hand",
+      "service": "dak-onehandd",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "grip_confidence_at_least_750_permille;1250_permille_touch_scale_hint"
+    },
+    {
+      "id": "privacy_audit",
+      "service": "dak-privacyd",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "aggregate_daily_counts;no_sensitive_payloads"
+    },
+    {
+      "id": "focus_capsule",
+      "service": "dak-focusd",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "allowlist_and_same_caller_repeat_within_180000ms"
+    },
+    {
+      "id": "local_vision",
+      "service": "dak-visiond",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "local_only;verified_model;maximum_document_16MiB"
+    },
+    {
+      "id": "adaptive_color",
+      "service": "dak-colord",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "bounded_warmth_luminance_and_contrast_hints"
+    },
+    {
+      "id": "sandbox",
+      "service": "dak-sandboxd",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "fail_closed;intersection_of_request_policy_and_user_grant"
+    },
+    {
+      "id": "app_hibernation",
+      "service": "dak-hibernatord",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "14_days;state_saved;no_exempt_or_critical_activity"
+    },
+    {
+      "id": "subscription_ledger",
+      "service": "dak-ledgerd",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "user_confirmed_records;reminder_within_48_hours"
+    },
+    {
+      "id": "simplicity_mode",
+      "service": "dak-simplicityd",
+      "policyStatus": "implemented_in_portable_c11_core",
+      "platformStatus": "not_integrated",
+      "contract": "manual_or_schedule;4_to_6_apps;hide_badges;large_text"
+    }
+  ],
+  "releaseGates": [
+    "reference_device_selected",
+    "kernel_vendor_hal_bringup_verified",
+    "selinux_enforcing_for_dak_services",
+    "avb_signed_and_rollback_protected",
+    "a_b_update_and_recovery_tested",
+    "cts_vts_and_physical_device_smoke_passed"
+  ]
+}
