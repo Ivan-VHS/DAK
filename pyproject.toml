@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dak-build-tools"
 version = "0.2.0"
-description = "Dak image, driver ABI and Windows-compatibility inspection tools."
+description = "DAK image, driver ABI and Windows-compatibility inspection tools."
 requires-python = ">=3.10"
 
 [project.optional-dependencies]
