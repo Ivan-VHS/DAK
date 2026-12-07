@@ -22,8 +22,8 @@ from urllib.parse import quote, urlsplit
 from .image_layout import plan_image
 from .manifest import ManifestError, validate_manifest
 
-RELEASE_SCHEMA = "dakos.release.v1"
-DEPLOYMENT_SCHEMA = "dakos.deployment-plan.v1"
+RELEASE_SCHEMA = "dak.release.v1"
+DEPLOYMENT_SCHEMA = "dak.deployment-plan.v1"
 MAX_METADATA_BYTES = 1024 * 1024
 MAX_JSON_INTEGER_DIGITS = 1024
 MAX_JSON_NESTING_DEPTH = 128
@@ -271,8 +271,8 @@ def build_release_bundle(
 
     clean_manifest = json.loads(_json_bytes(manifest).decode("utf-8"))
     manifest_data = _json_bytes(clean_manifest)
-    work = Path(tempfile.mkdtemp(prefix=".dakos-release-", dir=output.parent))
-    stage = work / "dakos-release"
+    work = Path(tempfile.mkdtemp(prefix=".dak-release-", dir=output.parent))
+    stage = work / "dak-release"
     stage.mkdir()
     try:
         payload_root = stage / "payload"
@@ -343,7 +343,7 @@ def build_release_bundle(
     with output.open("rb") as stream:
         size, digest = _hash_stream(stream)
     return {
-        "schema": "dakos.release-build-result.v1",
+        "schema": "dak.release-build-result.v1",
         "valid": True,
         "archive": str(output.resolve()),
         "archive_size_bytes": size,
@@ -379,7 +379,7 @@ def verify_release_bundle(
                 parts = path.parts
                 if not name or name.startswith("/") or "\\" in name or str(path) != name:
                     raise DeploymentError("release archive contains a non-canonical path")
-                if not parts or parts[0] != "dakos-release" or any(part in {"", ".", ".."} for part in parts):
+                if not parts or parts[0] != "dak-release" or any(part in {"", ".", ".."} for part in parts):
                     raise DeploymentError(f"unsafe path in release archive: {member.name}")
                 if member.issym() or member.islnk() or not (member.isfile() or member.isdir()):
                     raise DeploymentError("release archive contains a link or unsupported entry")
@@ -392,8 +392,8 @@ def verify_release_bundle(
                     files[name] = member
 
             required = {
-                "dakos-release/manifest.json", "dakos-release/release.json",
-                "dakos-release/SHA256SUMS", "dakos-release/README.txt",
+                "dak-release/manifest.json", "dak-release/release.json",
+                "dak-release/SHA256SUMS", "dak-release/README.txt",
             }
             if not required <= files.keys():
                 raise DeploymentError("release archive is missing required metadata")
@@ -409,13 +409,13 @@ def verify_release_bundle(
                     return stream.read(limit + 1)
 
             manifest = _load_strict_json(
-                read_member("dakos-release/manifest.json"), "release manifest"
+                read_member("dak-release/manifest.json"), "release manifest"
             )
             release = _load_strict_json(
-                read_member("dakos-release/release.json"), "release metadata"
+                read_member("dak-release/release.json"), "release metadata"
             )
             try:
-                checksum_text = read_member("dakos-release/SHA256SUMS").decode("utf-8")
+                checksum_text = read_member("dak-release/SHA256SUMS").decode("utf-8")
             except UnicodeDecodeError as error:
                 raise DeploymentError("release checksums are not valid UTF-8") from error
             if not isinstance(release, dict) or release.get("schema") != RELEASE_SCHEMA:
@@ -430,7 +430,7 @@ def verify_release_bundle(
 
             for component in checked["components"]:
                 relative = _safe_path(component["path"])
-                name = f"dakos-release/payload/{relative}"
+                name = f"dak-release/payload/{relative}"
                 info = files.get(name)
                 if info is None or info.size != component["size_bytes"]:
                     raise DeploymentError(f"missing or incorrectly sized component: {relative}")
@@ -453,13 +453,13 @@ def verify_release_bundle(
                     raise DeploymentError(f"duplicate checksum path: {relative}")
                 sums[relative] = digest
             expected = {
-                name.removeprefix("dakos-release/")
-                for name in files if name != "dakos-release/SHA256SUMS"
+                name.removeprefix("dak-release/")
+                for name in files if name != "dak-release/SHA256SUMS"
             }
             if set(sums) != expected:
                 raise DeploymentError("SHA256SUMS does not cover exactly the release files")
             for relative, expected_hash in sums.items():
-                stream = archive.extractfile(files[f"dakos-release/{relative}"])
+                stream = archive.extractfile(files[f"dak-release/{relative}"])
                 if stream is None:
                     raise DeploymentError(f"cannot read checksummed file: {relative}")
                 with stream:
@@ -467,16 +467,16 @@ def verify_release_bundle(
                 if actual_hash != expected_hash:
                     raise DeploymentError(f"SHA-256 mismatch: {relative}")
 
-            signature_name = "dakos-release/release.json.sig"
+            signature_name = "dak-release/release.json.sig"
             has_signature = signature_name in files
             signature_verified = False
             if public_key is not None:
                 if not has_signature:
                     raise DeploymentError("a public key was supplied but the bundle has no signature")
-                with tempfile.TemporaryDirectory(prefix="dakos-verify-") as temporary:
+                with tempfile.TemporaryDirectory(prefix="dak-verify-") as temporary:
                     base = Path(temporary)
                     release_file, signature_file = base / "release.json", base / "release.json.sig"
-                    _write_new(release_file, read_member("dakos-release/release.json"))
+                    _write_new(release_file, read_member("dak-release/release.json"))
                     _write_new(signature_file, read_member(signature_name))
                     _verify_signature(release_file, signature_file, public_key)
                 signature_verified = True
@@ -486,7 +486,7 @@ def verify_release_bundle(
                 raise DeploymentError("release metadata does not match the system manifest")
 
             return {
-                "schema": "dakos.release-verification.v1",
+                "schema": "dak.release-verification.v1",
                 "valid": True,
                 "name": manifest["name"],
                 "version": manifest["version"],
