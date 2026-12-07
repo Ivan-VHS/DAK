@@ -150,9 +150,9 @@ npm test
 
 The reproducible release build expects Linux x86_64, Git/submodules, GCC/G++, CMake, Python 3, Node.js/npm, Qt 6 Widgets, xorriso, curl, tar, QEMU and OVMF. Then:
 
-    git clone --recurse-submodules https://github.com/Ivan-VHS/DuckOS.git
-    cd DuckOS
-    bash boot/build-release-iso.sh --work-dir build/release --output dist/DuckOS-Release-x86_64.iso
+    git clone --recurse-submodules https://github.com/Ivan-VHS/DAK.git
+    cd DAK
+    bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Release-x86_64.iso
 
 The build validates repository pins, tests Mora, builds/tests the Reaper and Pytyliki native tools, builds/tests VentuSample, verifies OPlague source and unit tests, packages source/licences/host tools, checks the payload SHA-256 inventory, and builds a hybrid BIOS/UEFI ISO. GitHub Actions runs the same pipeline and QEMU boot checks. See Release edition in docs/RELEASE_EDITION.md.
 
@@ -160,7 +160,7 @@ The ISO is content-sized. It is not artificially padded to 4 GiB: empty padding 
 
 ## Boot status — important boundary
 
-Stage 1 has passed QEMU BIOS and UEFI boot verification. The kernel validates the firmware handoff, initializes one 4 KiB physical frame, prints DUCKOS_BOOT_OK stage=1 and halts. It does not yet start processes, a service manager, filesystem, user mode or the Mora compositor. The bundled Mora shell runs separately in the host browser from the ISO payload; it is not launched by the current kernel.
+Stage 1 has passed QEMU BIOS and UEFI boot verification. The kernel validates the firmware handoff, initializes one 4 KiB physical frame, prints DAK_BOOT_OK stage=1 and halts. It does not yet start processes, a service manager, filesystem, user mode or the Mora compositor. The bundled Mora shell runs separately in the host browser from the ISO payload; it is not launched by the current kernel.
 
 This release is therefore a bootable kernel foundation plus an offline ecosystem payload, not yet a complete installable desktop operating system. No physical hardware qualification or Secure Boot claim is made.
 
