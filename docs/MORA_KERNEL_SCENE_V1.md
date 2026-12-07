@@ -22,7 +22,7 @@ The visual language uses linen, paper, espresso, cocoa, sand, champagne and rest
 ## Kernel constraints
 
 - Freestanding C11; no Qt, browser engine, WebView, dynamic allocation, host APIs or runtime font fetch.
-- Bounded ARGB8888 caller-owned buffer, maximum 1280×720, explicit stride and capacity validation.
+- Bounded ARGB8888 caller-owned buffer, maximum 1280×720, stride bounded to 2048 pixels, explicit capacity validation, and centered presentation on larger scanout modes.
 - No writes to row padding; invalid requests fail before the first destination write.
 - Integer-only drawing primitives and a built-in 5×7 glyph set.
 - The kernel scene uses status copy that matches the current maturity boundary. It reports input and user-session services as pending and does not fabricate hardware telemetry.
