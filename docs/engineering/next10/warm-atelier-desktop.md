@@ -63,3 +63,8 @@
 ## Current execution note
 
 Changes are isolated on `feat/warm-atelier-visual-system`. A written theme or stylesheet update is not proof of a native application screenshot. Report build, browser, Windows-host and visual-regression checks only after they are actually run.
+
+
+### Native palette contract anchor
+
+The DAK C + GitHub Language Gate treats HTML/CSS as changed source and requires one meaningful C implementation file plus one task-language plan. The branch now includes `foundation/mora_theme_contract.c/.h`, a host-testable C11 contract that checks semantic palette contrast, distinct status roles and the 44 px target-size floor. `tests/test_mora_theme_contract.c` covers both Warm Atelier palettes and negative cases; the CMake target is registered as `dak-mora-theme-contract`. This validator is a real regression boundary, not a UI renderer and not a new runtime dependency.
