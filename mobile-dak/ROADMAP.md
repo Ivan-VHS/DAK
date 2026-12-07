@@ -10,7 +10,7 @@ Gradle wrapper and checksum; dependency locking/verification; CI tests/build; AP
 Navigation/back stack, deep links, adaptive phone/tablet layouts, accessible semantics, lifecycle/process restoration, error and offline states, settings persistence with user consent.
 
 ## M3 · host security
-**Foundation implemented in this branch:** native C11 fixed-capacity capability allowlist, epoch checks, expiry, call quotas, 16 KiB payload bound, revocation and a 32-event audit ring with host tests. The primitive is linked into the Android native target. Still required before claiming a connected trusted host: authenticated app/host identity, user-consent UX, JNI/Kotlin request dispatch, serialized access, session lifecycle/revocation wiring and end-to-end broker tests. No arbitrary shell.
+**Foundation implemented in this branch:** native C11 fixed-capacity capability allowlist, epoch checks, expiry, call quotas, 16 KiB payload bound, revocation and a 32-event audit ring with host tests. The primitive is linked into the Android native target and a serialized Kotlin/JNI session facade is present. Still required before claiming a connected trusted host: authenticated app/host identity, user-consent UX, binding the facade to actual request dispatch, lifecycle/revocation integration and end-to-end broker tests. No arbitrary shell.
 
 ## M4 · repository services
 Integrate each adapter against actual public APIs after read-before-write source audit. Peer CI contract tests; no private cross-repo imports; end-to-end tests with provenance and failure behavior.
