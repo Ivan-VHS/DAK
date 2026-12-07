@@ -1,0 +1,14 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "warm-atelier-visual-shell-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "css",
+  "selected_languages": [
+    "c",
+    "css",
+    "html"
+  ],
+  "rationale": "CSS and HTML own the Mora preview; C11 owns a tested native palette contract for contrast, semantic status roles and target sizing."
+}
