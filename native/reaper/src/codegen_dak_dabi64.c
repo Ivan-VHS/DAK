@@ -44,7 +44,7 @@ static int emit_note(FILE *output) {
 int reaper_codegen_dak_dabi64_v1(
     const ReaperIrModule *module,
     FILE *output,
-    ReaperCodegenError *error
+    DakDabi64CodegenError *error
 ) {
     if (error != NULL) {
         error->node_index = 0U;
