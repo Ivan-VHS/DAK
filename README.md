@@ -261,4 +261,8 @@ Describe behavior from source, tests, schemas, build output and CI evidence. A c
 - Architecture and integration: [mobile architecture](mobile-dak/docs/DAK_ANTHEM_MOBILE_ARCHITECTURE_V1.md), [ecosystem integration](docs/DAK_ANTHEM_ECOSYSTEM_INTEGRATION_V1.md)
 - Security/release: [threat model](mobile-dak/docs/DAK_ANTHEM_THREAT_MODEL_V1.md), [release gates](mobile-dak/docs/DAK_ANTHEM_RELEASE_GATES.md), [signing setup](mobile-dak/docs/DAK_ANTHEM_SIGNING_SETUP.md)
 - Status: preview scaffold; not yet a signed public APK, connected native service suite, bootable OS image or verified device release.
+## Mora across the Ivan-VHS repositories
 
+DAK hosts Mora. The cross-repository registry now covers the four existing native workbench contracts plus panel-only contracts for Kaskad, Ynifed and MEMENTO. The three new entries are specified integration surfaces, not activated native launchers. Kaskad Research Atlas is distinct from the Kaskad K3 calculator panel associated with Pytyliki.
+
+See the [Mora ecosystem workbench map](docs/MORA_ECOSYSTEM_WORKBENCHES_V1.md), [external workbench registry](federation/mora-external-workbenches.v1.json) and [shared descriptor schema](schemas/mora-workbench.v1.schema.json).
