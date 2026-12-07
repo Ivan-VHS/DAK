@@ -25,6 +25,7 @@ typedef struct dak_kavun_search_preferences {
     bool automatic_on_open;
     bool network_allowed;
     bool derived_preview_upload_allowed;
+    bool sanitized_preview_available;
     bool local_description_available;
 } dak_kavun_search_preferences;
 
@@ -43,7 +44,7 @@ typedef struct dak_kavun_search_candidate {
 } dak_kavun_search_candidate;
 
 /*
- * Resolve the query mode from explicit user preferences.
+ * Resolve the query mode from explicit user preferences and local preview readiness.
  *
  * The output is initialized to a disabled plan before evaluation. A true
  * return value means the arguments were valid, not that a provider is ready.
