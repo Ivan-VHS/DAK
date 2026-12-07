@@ -25,6 +25,7 @@ find_library(ANDROID_LOG_LIBRARY log REQUIRED)
 target_link_libraries(dak_anthem_native PRIVATE
     dak_continuum_state
     dak_ventusample_adapter
+    dak_mobile_capability
     ${ANDROID_LOG_LIBRARY}
 )
 target_compile_options(dak_anthem_native PRIVATE
