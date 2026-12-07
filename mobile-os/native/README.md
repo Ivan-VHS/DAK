@@ -22,6 +22,6 @@ The same build now exposes `dak_anthem_core`, a bounded, host-portable implement
 - `anthem_evaluate_power_readonly`: validated PMIC snapshots and bounded thermal/power policy without hardware writes;
 - `anthem_pipeline_run`: bounded UTF-8/Russian or canonical `::` stages, at most 2 KiB and 32 operations, checked integer arithmetic and error offsets.
 
-Run both suites with the same CMake commands. The new test target is `dak-anthem-core-contracts`; sanitizer mode covers both native libraries when using GCC/Clang.
+Run both suites with the same CMake commands. The test targets are `dak-anthem-core-contracts` and `dak-anthem-runtime-contracts`; sanitizer mode covers all three native libraries when using GCC/Clang.
 
-**Integration status:** these are verified host-side contracts, not a bootable kernel. Architecture-specific EL1/EL2 entry, page tables/MMU, GIC, context switching, real PMIC/MMIO, display and vendor drivers remain behind hardware/board integration gates. No unsupported device capability is reported as implemented.
+**Integration status:** these are verified host-side contracts, not a bootable kernel. Architecture-specific EL1/EL2 entry, page tables/MMU, GIC, context switching, physical-memory discovery, IRQ wiring, capability enforcement at syscall boundaries, real PMIC/MMIO, display and vendor drivers remain behind hardware/board integration gates. The SPSC IPC ring is a transport primitive, not a complete kernel endpoint/security implementation. No unsupported device capability is reported as implemented.
