@@ -9,7 +9,7 @@ from . import filesystem, system
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="dak",
+        prog="dak-tools",
         description="DAK — компактные пользовательские системные инструменты.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
