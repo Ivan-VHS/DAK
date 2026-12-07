@@ -913,6 +913,7 @@ void _start(void) {
     if (boot_surface_initialized != 0) {
         if (boot_mora_scene_rendered != 0) {
             serial_write("mora=kernel-scene framebuffer=software-compositor input=pending session=pending\n");
+            serial_write("boot_console=80x25 logical=ready framebuffer_scene=mora\n");
         } else {
             serial_write("boot_console=80x25 backend=framebuffer present=ok\n");
         }
