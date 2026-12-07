@@ -343,9 +343,9 @@ dak_privacy_status dak_unauthorized_access_alert(
         event.monotonic_ticks = monotonic_ticks;
         event.subsystem = DAK_PRIVACY_SUBSYSTEM_ID;
         event.code = (uint16_t)finding->rule_id;
-        event.severity = finding->severity == DAK_PRIVACY_CRITICAL
+        event.severity = (uint8_t)(finding->severity == DAK_PRIVACY_CRITICAL
             ? DAK_EVENT_CRITICAL
-            : DAK_EVENT_WARNING;
+            : DAK_EVENT_WARNING);
         memcpy(event.message, "privacy audit finding", sizeof "privacy audit finding");
 
         if (dak_event_journal_append(journal, &event, NULL) != DAK_EVENT_JOURNAL_OK) {
