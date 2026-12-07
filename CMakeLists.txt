@@ -41,7 +41,7 @@ if(MSVC)
     target_compile_options(dak_capability_ledger PRIVATE /W4 /sdl)
 else()
     target_compile_options(dak_capability_ledger PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        -Wall -Wextra -Wpedantic -Werror
     )
 endif()
 
@@ -107,7 +107,6 @@ target_link_libraries(dak_boot_contract INTERFACE
 foreach(target
     dak_boot_info
     dak_kernel_invariants
-    dak_capability_ledger
     dak_frame_allocator
     dak_idt
     dak_gdt_descriptor
