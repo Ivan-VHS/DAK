@@ -6,7 +6,7 @@
 
 static void test_search_requires_explicit_opt_in(void)
 {
-    dak_kavun_search_preferences preferences = { false, true, true, true };
+    dak_kavun_search_preferences preferences = { false, true, true, true, true };
     dak_kavun_search_plan plan = { DAK_KAVUN_SEARCH_REVERSE_IMAGE, true, true };
 
     assert(dak_kavun_search_build_plan(&preferences, &plan));
@@ -24,7 +24,7 @@ static void test_search_requires_explicit_opt_in(void)
 
 static void test_text_mode_never_uploads_photo(void)
 {
-    dak_kavun_search_preferences preferences = { true, true, false, true };
+    dak_kavun_search_preferences preferences = { true, true, false, false, true };
     dak_kavun_search_plan plan = { DAK_KAVUN_SEARCH_DISABLED, false, false };
 
     assert(dak_kavun_search_build_plan(&preferences, &plan));
@@ -35,7 +35,7 @@ static void test_text_mode_never_uploads_photo(void)
 
 static void test_reverse_image_uses_derived_preview_only(void)
 {
-    dak_kavun_search_preferences preferences = { true, true, true, false };
+    dak_kavun_search_preferences preferences = { true, true, true, true, false };
     dak_kavun_search_plan plan = { DAK_KAVUN_SEARCH_DISABLED, false, false };
 
     assert(dak_kavun_search_build_plan(&preferences, &plan));
@@ -44,9 +44,25 @@ static void test_reverse_image_uses_derived_preview_only(void)
     assert(!plan.upload_original_photo);
 }
 
+static void test_upload_waits_for_a_sanitized_preview(void)
+{
+    dak_kavun_search_preferences preferences = { true, true, true, false, true };
+    dak_kavun_search_plan plan = { DAK_KAVUN_SEARCH_DISABLED, false, false };
+
+    assert(dak_kavun_search_build_plan(&preferences, &plan));
+    assert(plan.mode == DAK_KAVUN_SEARCH_TEXT_QUERY);
+    assert(!plan.upload_derived_preview);
+    assert(!plan.upload_original_photo);
+
+    preferences.local_description_available = false;
+    assert(dak_kavun_search_build_plan(&preferences, &plan));
+    assert(plan.mode == DAK_KAVUN_SEARCH_DISABLED);
+    assert(!plan.upload_derived_preview);
+}
+ 
 static void test_missing_description_disables_text_fallback(void)
 {
-    dak_kavun_search_preferences preferences = { true, true, false, false };
+    dak_kavun_search_preferences preferences = { true, true, false, false, false };
     dak_kavun_search_plan plan = { DAK_KAVUN_SEARCH_REVERSE_IMAGE, true, true };
 
     assert(dak_kavun_search_build_plan(&preferences, &plan));
@@ -119,6 +135,7 @@ int main(void)
     test_search_requires_explicit_opt_in();
     test_text_mode_never_uploads_photo();
     test_reverse_image_uses_derived_preview_only();
+    test_upload_waits_for_a_sanitized_preview();
     test_missing_description_disables_text_fallback();
     test_candidate_validation_rejects_untrusted_fields();
     test_candidate_ranking_is_descending_and_stable();
