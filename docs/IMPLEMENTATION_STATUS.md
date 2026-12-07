@@ -3,8 +3,8 @@
 ## MORA native kernel scene v1 — 2026-12-07
 
 - [x] Added a freestanding C11 MORA renderer under `kernel/graphics`; no Qt, WebView, browser engine, heap allocation or host GUI API is used by the renderer.
-- [x] Added a bounded ARGB8888 render contract with 640×480 minimum, 1280×720 maximum, explicit stride/capacity validation, address-overflow checks and untouched row padding.
-- [x] Added a warm linen/espresso desktop composition: persistent top bar, navigation rail, central workspace, compact Orbit context panel and dock.
+- [x] Added a bounded ARGB8888 render contract with 640×480 minimum, 1280×720 maximum, 2048-pixel stride cap, explicit capacity validation, address-overflow checks and untouched row padding.
+- [x] Added a warm linen/espresso desktop composition: persistent top bar, navigation rail, central workspace, compact Orbit context panel and dock; centered on wider scanout modes.
 - [x] Wired the renderer into the Stage 1 framebuffer surface initialized by the boot-console integration branch. The existing text console remains available as a framebuffer fallback for smaller modes and as a serial diagnostic fallback.
 - [x] Added the renderer to the freestanding ISO object graph and the root CMake/CTest graph.
 - [x] Added host contract tests for full/compact layouts, palette output, stride padding, invalid geometry, short buffers and failure atomicity.
