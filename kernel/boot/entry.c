@@ -10,6 +10,7 @@
 #include "../graphics/framebuffer_compositor.h"
 #include "../console/text_console.h"
 #include "../console/framebuffer_console.h"
+#include "../graphics/mora_kernel_shell.h"
 #include "../arch/x86_64/gdt.h"
 #include "../arch/x86_64/paging.h"
 #include "../../foundation/rule_epoch.h"
@@ -96,6 +97,7 @@ static duckos_framebuffer_compositor boot_compositor;
 static uint32_t boot_surface_width;
 static uint32_t boot_surface_height;
 static int boot_surface_initialized;
+static int boot_mora_scene_rendered;
 static duckos_framebuffer_surface boot_surfaces[1];
 static dak_text_console boot_text_console;
 
@@ -380,7 +382,7 @@ static int initialize_boot_console_surface(void) {
 
     if (duckos_framebuffer_compositor_init(
             &boot_compositor, &target, boot_surfaces, 1u,
-            UINT32_C(0xff000000)) != DUCKOS_FRAMEBUFFER_OK) {
+            UINT32_C(0xfff2eee6)) != DUCKOS_FRAMEBUFFER_OK) {
         boot_surface_width = 0u;
         boot_surface_height = 0u;
         return 0;
@@ -396,7 +398,28 @@ static int initialize_boot_console_surface(void) {
 }
 
 static void draw_boot_screen(void) {
-    if (dak_framebuffer_console_render_argb32(
+    if (boot_surface_width >= DAK_MORA_KERNEL_MIN_WIDTH &&
+        boot_surface_height >= DAK_MORA_KERNEL_MIN_HEIGHT) {
+        const dak_mora_kernel_render_status mora_status =
+            dak_mora_kernel_shell_render(
+                boot_surface_pixels,
+                sizeof(boot_surface_pixels) / sizeof(boot_surface_pixels[0]),
+                boot_surface_width,
+                boot_surface_height,
+                BOOT_SURFACE_MAX_WIDTH
+            );
+        if (mora_status == DAK_MORA_KERNEL_RENDER_OK) {
+            boot_mora_scene_rendered = 1;
+        } else {
+            serial_write("MORA kernel renderer rejected framebuffer: ");
+            serial_write(dak_mora_kernel_render_status_name(mora_status));
+            serial_write("\n");
+        }
+    }
+
+    /* Keep the existing text console as the smaller-mode and diagnostic fallback. */
+    if (boot_mora_scene_rendered == 0 &&
+        dak_framebuffer_console_render_argb32(
             &boot_text_console, boot_surface_pixels,
             sizeof(boot_surface_pixels), boot_surface_width,
             boot_surface_height, BOOT_SURFACE_MAX_WIDTH * 4u) !=
@@ -405,9 +428,11 @@ static void draw_boot_screen(void) {
         boot_surface_initialized = 0;
         return;
     }
+
     if (!present_boot_surface()) {
         serial_write("framebuffer compositor present failed; serial console remains active\n");
         boot_surface_initialized = 0;
+        boot_mora_scene_rendered = 0;
     }
 }
 
@@ -886,7 +911,11 @@ void _start(void) {
     }
 
     if (boot_surface_initialized != 0) {
-        serial_write("boot_console=80x25 backend=framebuffer present=ok\n");
+        if (boot_mora_scene_rendered != 0) {
+            serial_write("mora=kernel-scene framebuffer=software-compositor input=pending session=pending\n");
+        } else {
+            serial_write("boot_console=80x25 backend=framebuffer present=ok\n");
+        }
     } else {
         serial_write("framebuffer=unavailable-or-unsupported; serial console remains active\n");
         boot_console_dump_serial();
