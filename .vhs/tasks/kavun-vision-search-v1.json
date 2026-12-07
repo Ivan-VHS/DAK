@@ -43,8 +43,10 @@
   ],
   "verification": {
     "standalone_c11_compile": "passed with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
-    "standalone_contract_tests": "passed",
+    "standalone_contract_tests": "passed; Kavun Vision Search contracts passed",
+    "minimal_cmake_fixture": "passed; configure, build and CTest all succeeded using the same C11 source/test and dedicated target structure",
     "full_repository_cmake_build": "not run; the execution container could not resolve github.com to clone the complete repository",
-    "live_provider_and_viewer": "not implemented; no production Kavun photo viewer or selected provider adapter is present in the repository"
+    "live_provider_and_viewer": "not implemented; no production Kavun photo viewer or selected provider adapter is present in the repository",
+    "preview_metadata_scrubbing": "contract only; a future provider adapter must actually resize and strip EXIF/GPS before upload; the C policy core trusts its sanitized_preview_available readiness assertion"
   }
 }
