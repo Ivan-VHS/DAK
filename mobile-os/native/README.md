@@ -11,3 +11,17 @@ Platform services must:
 6. record decision evidence without collecting sensitive payloads.
 
 See the root [DAK Mobile OS README](../README.md) for build commands. The CMake target uses strict warnings as errors and host regression tests.
+
+## ANTHEM low-level C11 contract slice
+
+The same build now exposes `dak_anthem_core`, a bounded, host-portable implementation derived from the supplied DAK ANTHEM C11/C17 architecture specification:
+
+- `anthem_boot_info_validate`: version, CPU/count limits, aligned non-overlapping physical regions, initrd/framebuffer containment, and overflow-safe device ranges;
+- `anthem_cspace_*`: fixed 64-slot capability spaces, generation-bearing handles, rights checks, attenuating derivation and revocation;
+- `anthem_damage_*`: clipped/merged damage rectangles with a 32-region ceiling and deterministic full-redraw fallback;
+- `anthem_evaluate_power_readonly`: validated PMIC snapshots and bounded thermal/power policy without hardware writes;
+- `anthem_pipeline_run`: bounded UTF-8/Russian or canonical `::` stages, at most 2 KiB and 32 operations, checked integer arithmetic and error offsets.
+
+Run both suites with the same CMake commands. The new test target is `dak-anthem-core-contracts`; sanitizer mode covers both native libraries when using GCC/Clang.
+
+**Integration status:** these are verified host-side contracts, not a bootable kernel. Architecture-specific EL1/EL2 entry, page tables/MMU, GIC, context switching, real PMIC/MMIO, display and vendor drivers remain behind hardware/board integration gates. No unsupported device capability is reported as implemented.
