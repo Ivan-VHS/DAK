@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=DAK Mora
+Comment=DAK native X11 desktop and Mora shell
+Exec=dak-session
+TryExec=dak-session
+Type=Application
+DesktopNames=DAK
