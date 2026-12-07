@@ -25,6 +25,7 @@ const appDefinitions = {
   po: { name: "Po", subtitle: "Компас", color: DUCK_ACCENT, glyph: "⌖" },
   illidia: { name: "Illidia", subtitle: "Игры", color: DUCK_ACCENT, glyph: "⌘" },
   unify: { name: "Unify", subtitle: "Устройства", color: DUCK_ACCENT, glyph: "∞" },
+  news: { name: "Вечерний курьер", subtitle: "Новости из RSS/Atom", color: DUCK_ACCENT, glyph: "▤" },
   sestem: { name: "Sestem", subtitle: "Статус системы", color: DUCK_ACCENT, glyph: "♟" },
   setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DUCK_ACCENT, glyph: "✳" },
   orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DUCK_ACCENT, glyph: "▦" },
@@ -817,6 +818,13 @@ function federatedProjectPanel(projectId) {
 
 function panelMarkup(appId) {
   switch (appId) {
+    case "news":
+      return '<p class="window-kicker">ВЕЧЕРНИЙ КУРЬЕР · RSS / ATOM</p>' +
+        '<h2 class="window-heading">Новости Украины и мира</h2>' +
+        '<p class="window-copy">Локальная служба агрегирует только настроенные публичные HTTPS RSS/Atom-источники. Прочитанное и избранное хранятся в профиле браузера; полные материалы остаются у издателей.</p>' +
+        '<div class="newsroom-embed" style="min-height:680px;overflow:hidden;border:1px solid var(--mora-border);border-radius:12px;background:#2e1c10">' +
+        '<iframe title="Вечерний курьер — новостная лента" src="../../desktop/newsroom/index.html" loading="lazy" style="display:block;width:100%;height:680px;border:0"></iframe></div>' +
+        '<p class="window-copy">Служба ленты работает отдельно на 127.0.0.1:8765. Если она не запущена, окно покажет инструкцию подключения и не подставит вымышленные новости. См. docs/NEWSROOM.md.</p>';
     case "cockos":
       return '<p class="window-kicker">АУДИОЦЕНТР · ДЕМО</p>' +
         '<h2 class="window-heading">Звук под контролем</h2>' +
