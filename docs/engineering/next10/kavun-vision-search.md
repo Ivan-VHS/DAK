@@ -19,15 +19,15 @@
 | # | Stage / outcome | Reason and dependency | Evidence / acceptance gate | Risk and contingency | Confidence | Status |
 |---:|---|---|---|---|---|---|
 | 1 | Inspect Kavun, Mora, C build/test conventions and task rules | Required before defining ownership or writing | Repository tree, Kavun panel, CMake test pattern and `AGENTS.md` inspected | Search index is unavailable; use direct repository fetches | High | Verified |
-| 2 | Specify viewer overlay, search states and privacy boundary | Locks observable behavior before the API | Feature contract documents overlay placement, loading/empty/error states, local-first search, consent and metadata stripping | Live search provider is not known; keep provider API abstract | High | Ready |
-| 3 | Implement provider-independent C search planner | Provides an enforceable fail-closed native boundary | C API selects disabled/text/reverse-image mode from explicit preferences; original file is never marked for upload | No network transport is part of this stage | High | Predicted |
-| 4 | Validate and rank external candidates | Prevents unsafe links and unstable preview selection | Bounded HTTPS-only URL/title/provider validation and stable descending score order | This is validation, not proof that a provider result is truthful | Medium | Predicted |
-| 5 | Add focused C regression tests | Every policy branch and hostile boundary needs executable evidence | Tests cover no consent, text-only, derived-thumbnail upload, URL rejection, limits and stable ranking | Compiler or platform differences; keep tests freestanding C | High | Predicted |
-| 6 | Integrate the C library and tests into CMake | Makes the feature core buildable in the repository | Dedicated library and CTest entry; normal warning flags | Existing CMake baseline may expose unrelated failures | High | Predicted |
-| 7 | Register Kavun's feature contract and maturity accurately | Makes the capability discoverable without claiming a finished UI | Catalogue points to the spec; service scope says provider transport/UI are not connected | Schema assumptions; preserve existing catalogue structure | Medium | Predicted |
+| 2 | Specify viewer overlay, search states and privacy boundary | Locks observable behavior before the API | Feature contract documents overlay placement, loading/empty/error states, local-first search, consent and metadata stripping | Live search provider is not known; keep provider API abstract | High | Verified |
+| 3 | Implement provider-independent C search planner | Provides an enforceable fail-closed native boundary | C API selects disabled/text/reverse-image mode from explicit preferences; original file is never marked for upload; sanitized-preview readiness is required | No network transport is part of this stage | High | Verified |
+| 4 | Validate and rank external candidates | Prevents unsafe links and unstable preview selection | Bounded HTTPS-only URL/title/provider validation and stable descending score order; malformed host, user-info, control characters and overlong fields rejected | This is validation, not proof that a provider result is truthful | Medium | Verified |
+| 5 | Add focused C regression tests | Every policy branch and hostile boundary needs executable evidence | Standalone C11 compile passed with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror; contract tests passed for consent, sanitized-preview readiness, URL rejection, bounds and stable ranking | Full repository build remains unverified | High | Verified |
+| 6 | Integrate the C library and tests into CMake | Makes the feature core buildable in the repository | Dedicated C11 library, compiler warnings, optional sanitizers and CTest entry are present in branch CMakeLists.txt | Full configure/build of the repository was not possible because the container could not resolve github.com | High | In progress |
+| 7 | Register Kavun's feature contract and maturity accurately | Makes the capability discoverable without claiming a finished UI | Mora catalogue parses and points Kavun to the feature contract, native target and explicit partial maturity | Schema assumptions; preserve existing catalogue structure | Medium | Verified |
 | 8 | Implement the actual viewer overlay and provider adapter | Required for real on-screen Internet results | Native/host viewer displays a real provider result and handles loading, no-match, error and open-source actions | Blocked by absent production viewer and unselected provider; do not substitute fabricated results | Low | Blocked |
-| 9 | Run security and integration review | Confirms network consent, file privacy and link handling | Review checks upload is off by default, derived preview is stripped of EXIF/GPS, only HTTPS candidate links pass | Provider policies and remote content remain external trust boundaries | Medium | Predicted |
-| 10 | Build, run relevant tests and report exact maturity | Closes the task with reproducible evidence | CMake/CTest results, catalogue contract test and final diff review | Full UI/provider acceptance remains blocked until stage 8 is unblocked | High | Predicted |
+| 9 | Run security and integration review | Confirms network consent, file privacy and link handling | Core is fail-closed; only HTTPS bounded URLs pass; original upload remains false; preview sanitization is explicitly a future adapter obligation, not verified by this core | Provider policies, image-byte scrubbing and remote content remain external trust boundaries | Medium | In progress |
+| 10 | Build, run relevant tests and report exact maturity | Closes the task with reproducible evidence | Standalone C11 compile/test passed; inspect branch diff and request CI via a PR; full repository CMake/CTest remains unrun | Full UI/provider acceptance remains blocked until stage 8 is unblocked | High | In progress |
 
 ## Acceptance invariants
 
@@ -41,3 +41,13 @@
 8. UI must distinguish loading, match, no-match, offline/disabled and provider-error states.
 9. Selecting/opening an external result is user initiated; source attribution remains visible.
 10. This task must not claim full online search or completed native UI while the provider and viewer integration are absent.
+
+
+## Milestone evidence — 2026-12-07
+
+- **Implemented:** C11 request planner, explicit automatic/network/preview consent gates, never-upload-original invariant, readiness gate for sanitized derived previews, HTTPS-only bounded candidate validation and stable candidate ranking.
+- **Integrated:** dedicated CMake library/test target with warning flags and optional ASan/UBSan; Kavun catalogue metadata points to the contract and accurately marks provider/viewer integration as pending.
+- **Tested:** the C11 core/test logic compiled under GCC with `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`; the contract tests passed.
+- **Not tested:** full repository CMake configure/build/CTest; the execution container could not resolve `github.com` to clone the full tree.
+- **Not implemented:** actual photo-viewer overlay, provider network transport, caption/vision model and EXIF/GPS byte-level scrubber. The repository currently contains only a demo Kavun panel and a native app catalogue, so stage 8 remains blocked.
+- **Correction to the privacy claim:** `sanitized_preview_available` is a trusted caller assertion. The future adapter must demonstrate actual image resizing and EXIF/GPS removal before any upload implementation is accepted.
