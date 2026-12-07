@@ -1,5 +1,18 @@
 # DAK implementation status
 
+## MORA native kernel scene v1 — 2026-12-07
+
+- [x] Added a freestanding C11 MORA renderer under `kernel/graphics`; no Qt, WebView, browser engine, heap allocation or host GUI API is used by the renderer.
+- [x] Added a bounded ARGB8888 render contract with 640×480 minimum, 1280×720 maximum, explicit stride/capacity validation, address-overflow checks and untouched row padding.
+- [x] Added a warm linen/espresso desktop composition: persistent top bar, navigation rail, central workspace, compact Orbit context panel and dock.
+- [x] Wired the renderer into the Stage 1 framebuffer surface initialized by the boot-console integration branch. The existing text console remains available as a framebuffer fallback for smaller modes and as a serial diagnostic fallback.
+- [x] Added the renderer to the freestanding ISO object graph and the root CMake/CTest graph.
+- [x] Added host contract tests for full/compact layouts, palette output, stride padding, invalid geometry, short buffers and failure atomicity.
+- [ ] Confirm the new renderer and updated BIOS/UEFI Stage 1 image pass strict-C, CMake/CTest and QEMU CI on this branch before calling the slice verified.
+- [ ] Continue from boot presentation to owned page-backed surfaces, user address spaces, process generations, DABI64 window/surface capabilities, input routing, scheduler-driven presentation and a real user-mode MORA session.
+
+**Maturity:** native kernel-rendered MORA boot scene. This does not yet provide an interactive desktop, process-backed windows, pointer/keyboard input, application launch, user workspaces, GPU acceleration or a persistent user session. Stage 1 still halts after boot diagnostics.
+
 ## DAK Gaming Experience 133 — 2026-12-05
 
 - [x] Added the exactly numbered 133-function gaming catalogue, architecture boundaries, maturity tags and phased acceptance plan in [DAK Gaming Experience 133](DAK_GAMING_EXPERIENCE_133.md).
