@@ -219,6 +219,20 @@ endif()
 
 
 
+# DAK ANTHEM bounded mobile-runtime primitives (host-testable; not boot-linked).
+add_library(dak_anthem_runtime STATIC native/anthem/src/anthem_runtime.c)
+target_include_directories(dak_anthem_runtime PUBLIC native/anthem/include)
+set_target_properties(dak_anthem_runtime PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_anthem_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_anthem_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 # DAK-owned deterministic game engine core (host/user-space library; no device privileges).
 add_library(dak_game_engine STATIC
     src/game_engine.c
@@ -256,6 +270,15 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+    add_executable(dak_anthem_runtime_tests native/anthem/tests/test_anthem_runtime.c)
+    target_link_libraries(dak_anthem_runtime_tests PRIVATE dak_anthem_runtime)
+    set_target_properties(dak_anthem_runtime_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    add_test(NAME dak_anthem_runtime_tests COMMAND dak_anthem_runtime_tests)
+
 
     add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
     target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
