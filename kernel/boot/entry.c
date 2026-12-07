@@ -374,8 +374,8 @@ static int initialize_boot_console_surface(void) {
     surface.width = boot_surface_width;
     surface.height = boot_surface_height;
     surface.pitch_bytes = BOOT_SURFACE_MAX_WIDTH * 4u;
-    surface.x = 0;
-    surface.y = 0;
+    surface.x = (int32_t)((fb->width - boot_surface_width) / 2u);
+    surface.y = (int32_t)((fb->height - boot_surface_height) / 2u);
     surface.z = 0;
     surface.opacity = 255u;
     surface.visible = 1u;
