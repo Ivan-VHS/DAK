@@ -10,7 +10,7 @@
 
 ## 🧸 Kids’ Corner
 
-**What is this?** This page is a map of DAK/DAK technical documents. It points to system parts, services, boot evidence and project rules.
+**What is this?** This page is a map of DAK technical documents. It points to system parts, services, boot evidence and project rules.
 
 **How do I use it?** Choose one topic and open its page. Read the status and safety limits before following any build or boot instructions.
 
@@ -125,7 +125,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 [Native Reaper integration](REAPER_INTEGRATION.md) documents the pinned Reaper toolchain, DAK CLI and native desktop workbench, bounded execution/AOT operations, and stdio LSP/DAP hand-off.
 
-[Reaper System Runtime policy module](../dak/services/system_runtime.rpr) defines capability mapping, request-envelope admission, lifecycle and retry policy, bounded log/device-event descriptors, and policy gates for firmware, packages and containers. It does not issue syscalls or replace kernel/HAL providers.
+The Reaper-side DAK system-service contracts are documented in [DAK_SYSTEM_SERVICES.md](https://github.com/Ivan-VHS/Reaper/blob/main/docs/DAK_SYSTEM_SERVICES.md) and registered in [dak_system_services.v1.json](https://github.com/Ivan-VHS/Reaper/blob/main/language/dak_system_services.v1.json). They define versioned service boundaries and acceptance criteria; they do not issue syscalls or replace kernel/HAL providers.
 
 ## Desktop optimization
 
