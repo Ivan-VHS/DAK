@@ -32,6 +32,19 @@ target_include_directories(dak_framebuffer_console PUBLIC
 )
 target_link_libraries(dak_framebuffer_console PUBLIC dak_text_console)
 
+add_library(dak_mora_kernel_shell STATIC
+    kernel/graphics/mora_kernel_shell.c
+    kernel/graphics/mora_kernel_shell.h
+)
+target_include_directories(dak_mora_kernel_shell PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/graphics
+)
+set_target_properties(dak_mora_kernel_shell PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
@@ -103,6 +116,7 @@ foreach(target
     dak_boot_info
     dak_text_console
     dak_framebuffer_console
+    dak_mora_kernel_shell
     dak_kernel_invariants
     dak_frame_allocator
     dak_idt
@@ -141,6 +155,7 @@ if(DAK_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         foreach(target
             dak_boot_info
+            dak_mora_kernel_shell
             dak_kernel_invariants
             dak_frame_allocator
             dak_idt
@@ -275,6 +290,23 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-boot-text-console COMMAND dak_text_console_tests)
     add_test(NAME dak-boot-framebuffer-console COMMAND dak_framebuffer_console_tests)
+
+    add_executable(dak_mora_kernel_shell_tests tests/test_mora_kernel_shell.c)
+    target_link_libraries(dak_mora_kernel_shell_tests PRIVATE dak_mora_kernel_shell)
+    if(MSVC)
+        target_compile_options(dak_mora_kernel_shell_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_mora_kernel_shell_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_mora_kernel_shell_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_mora_kernel_shell_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(NAME dak-mora-kernel-shell-contracts COMMAND dak_mora_kernel_shell_tests)
 
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
