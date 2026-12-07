@@ -50,7 +50,7 @@ The feature is local-first and fails closed.
 - Network search is disabled by default and requires a separate user setting.
 - Text-only search may use a locally generated caption or user-provided tags. It requires network permission but does not upload the photo.
 - Reverse-image search requires a second, explicit permission to transmit a derived preview.
-- The derived preview is resized locally, has EXIF and GPS metadata stripped, and is sent only to the selected provider. The original file and its original bytes are never sent by the Kavun core.
+- The derived preview must be resized locally, have EXIF and GPS metadata stripped, and be sent only to the selected provider. The original file and its original bytes are never sent by the Kavun core. The current C policy core does not parse image metadata; the viewer/provider adapter must only set `sanitized_preview_available` after it has performed and verified this preparation.
 - The UI must disclose the provider before the first upload and make the permission revocable.
 - Search can be cancelled. Temporary preview data must be discarded after the request or cancellation unless the user explicitly saves it.
 - Provider results are untrusted remote content: do not execute scripts, open embedded documents, or auto-navigate to a source page.
@@ -69,7 +69,7 @@ The core performs two jobs:
 1. Resolve the permitted query mode from explicit user preferences.
 2. Validate and stably rank bounded candidate metadata returned by a future provider adapter.
 
-It does not perform network I/O, generate image captions, run a vision model, or claim that an Internet provider is connected.
+It does not perform network I/O, generate image captions, run a vision model, parse EXIF, or claim that an Internet provider is connected. The sanitized-preview readiness flag is an adapter contract, not a byte-level metadata audit.
 
 ### Query-mode decision
 
@@ -82,7 +82,7 @@ It does not perform network I/O, generate image captions, run a vision model, or
 | On | On | On | Preview not ready, description available | Text query only until the sanitized preview is ready |
 | On | On | Off | Missing | Disabled |
 
-The plan always keeps the original photograph local. Reverse-image mode is not selected until a sanitized derived preview is ready. No fallback may silently upgrade a text query to an image upload.
+The plan always keeps the original photograph local. Reverse-image mode is not selected until the trusted adapter reports a sanitized derived preview as ready; the future adapter must prove that its thumbnail/metadata-scrubbing path is real before upload integration is accepted. No fallback may silently upgrade a text query to an image upload.
 
 ### Candidate contract
 
