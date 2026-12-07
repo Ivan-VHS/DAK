@@ -75,7 +75,7 @@ dakos reaper typecheck ./examples/program.rpr
 - `build` asks Reaper's experimental AOT subset to produce a host executable. It does not run that executable, and it does not claim to generate a DAK kernel image.
 - `target-check` runs the fixed, repository-owned boot-contract conformance program in the Reaper reference runtime and AOT backend, then checks both outputs against the expected fixture stream. It never accepts an arbitrary source path.
 
-The native Duck Desktop Reaper panel continues to use the same process boundary. The browser Mora shell does not launch host processes.
+The native DAK Desktop Reaper panel continues to use the same process boundary. The browser Mora shell does not launch host processes.
 
 ## Reaper boot-info v1 target
 
