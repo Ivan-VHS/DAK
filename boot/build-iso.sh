@@ -119,6 +119,7 @@ compile_kernel_c() {
 # aligned with the CMake-owned kernel target and never substitute host libraries.
 compile_kernel_c kernel/boot/entry.c dakos-entry.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
+compile_kernel_c kernel/graphics/mora_kernel_shell.c mora-kernel-shell.o
 compile_kernel_c kernel/console/text_console.c text-console.o
 compile_kernel_c kernel/console/framebuffer_console.c framebuffer-console.o
 compile_kernel_c foundation/boot_info.c boot-info.o
@@ -142,6 +143,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
     "$WORK_DIR/objects/dakos-entry.o" \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
+    "$WORK_DIR/objects/mora-kernel-shell.o" \
     "$WORK_DIR/objects/text-console.o" \
     "$WORK_DIR/objects/framebuffer-console.o" \
     "$WORK_DIR/objects/boot-info.o" \
