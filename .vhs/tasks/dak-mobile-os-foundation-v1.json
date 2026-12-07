@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "dak-mobile-os-foundation-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/dak-mobile-os-standalone-v1",
+  "goal": "Establish DAK Mobile OS as a standalone smartphone operating-system product, separate from DAK ANTHEM, with a validated architecture and a tested portable C11 policy core covering all 13 requested mobile features.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Portable bounded mobile feature policy engine and regression tests.",
+      "rationale": "The native policy boundary must be independent of Android headers and testable on a host; C11 is consistent with existing DAK native targets."
+    },
+    {
+      "language": "JSON",
+      "role": "Versioned machine-readable mobile system contract and task manifest.",
+      "rationale": "Static contract metadata only."
+    },
+    {
+      "language": "Markdown",
+      "role": "Product architecture, feature contracts, device porting, security, roadmap and NEXT-10 evidence.",
+      "rationale": "Documentation and engineering decision records only."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "Java",
+    "Kotlin",
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "Rust",
+    "Go",
+    "C++"
+  ],
+  "changed_artifacts": [
+    "mobile-os/README.md",
+    "mobile-os/docs/ARCHITECTURE.md",
+    "mobile-os/docs/FEATURES.md",
+    "mobile-os/docs/DEVICE_PORTING.md",
+    "mobile-os/docs/SECURITY.md",
+    "mobile-os/docs/ROADMAP.md",
+    "mobile-os/contracts/mobile-system.v1.json",
+    "mobile-os/native/CMakeLists.txt",
+    "mobile-os/native/README.md",
+    "mobile-os/native/include/dak/mobile_policy.h",
+    "mobile-os/native/src/mobile_policy.c",
+    "mobile-os/native/tests/test_mobile_policy.c",
+    "docs/engineering/next10/dak-mobile-os-foundation-v1.md",
+    ".vhs/tasks/dak-mobile-os-foundation-v1.json"
+  ],
+  "verification": {
+    "strict_c11_host_build": "passed with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
+    "native_regression_tests": "passed; 1 CTest target covering 13 policy domains",
+    "json_contract_parse": "pending repository validation",
+    "device_build_and_boot": "not run; no reference phone/codename selected",
+    "privileged_platform_adapters": "not implemented in this foundation task; require device/API-specific source audit",
+    "avb_signed_a_b_ota": "not run; release keys and hardware-specific partition contract unavailable"
+  },
+  "limitations": [
+    "The policy core does not call Android APIs or perform hardware effects.",
+    "Outbox cannot undo a message after transport ownership has been transferred.",
+    "Complete privacy audit requires instrumenting protected platform service entry points.",
+    "Sandbox security depends on real kernel/platform isolation, not the policy calculation alone.",
+    "No bootable ROM or physical-device support is claimed."
+  ]
+}
