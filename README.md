@@ -266,3 +266,7 @@ Describe behavior from source, tests, schemas, build output and CI evidence. A c
 DAK hosts Mora. The cross-repository registry now covers the four existing native workbench contracts plus panel-only contracts for Kaskad, Ynifed and MEMENTO. The three new entries are specified integration surfaces, not activated native launchers. Kaskad Research Atlas is distinct from the Kaskad K3 calculator panel associated with Pytyliki.
 
 See the [Mora ecosystem workbench map](docs/MORA_ECOSYSTEM_WORKBENCHES_V1.md), [external workbench registry](federation/mora-external-workbenches.v1.json) and [shared descriptor schema](schemas/mora-workbench.v1.schema.json).
+
+## Mora window interaction profile
+
+The cross-project adaptation of the supplied window-management prototype is documented in [Mora Window Interaction Profile v1](docs/MORA_WINDOW_INTERACTION_PROFILE_V1.md) and the [DAK shell profile](mora/window-profile.v1.json). DAK owns desktop windows, focus routing and the dock; applications publish task-specific surfaces and do not duplicate shell chrome. The profile is declarative and does not by itself claim a newly activated renderer.
