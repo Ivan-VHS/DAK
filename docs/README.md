@@ -82,12 +82,13 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Desktop and application interfaces
 
+- [MORA unified shell specification](DAK_MORA_SHELL_CONSOLIDATED_V1.md) — consolidated desktop composition, warm visual system, catalogue, 55 UX requirements, implementation boundaries and release gates.
 - [DAK Desktop](DAK_DESKTOP.md) — native host shell, DAK-owned Reaper-language session policies and interactive HTML demo.
 - [DAK Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md) — DAK-owned desktop/mobile shell contracts, shared MORA adaptation, bounded input/surface/portal rules and reference-runtime verification.
 - [DAK native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
 - [DAK Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
-- [DAK design system](../MORA_DESIGN_SYSTEM.md) — versioned interface tokens and visual language.
-- [Browser reference preview](../mora/index.html) — retained browser prototype, not a native compositor.
+- [Mora Amber reference](MORA_AMBER_DESIGN_SYSTEM.md) — earlier warm material language; the consolidated MORA specification defines the current visual target.
+- [Browser reference preview](../desktop/index.html) — retained browser prototype, not a native compositor.
 
 ## Learning and family experience
 
