@@ -181,7 +181,7 @@ static void draw_dock_item(
     draw_text(pixels, width, height, stride, x + 16u, y + 7u,
               x + 38u, glyph, 2u, COLOR_PAPER);
     draw_text(pixels, width, height, stride, x - 3u, y + 44u,
-              x + 48u, label, 1u, COLOR_INK);
+              x + 48u, label, 1u, COLOR_CHAMPAGNE);
 }
 
 static void draw_mora_scene(
@@ -302,7 +302,7 @@ static void draw_mora_scene(
         draw_text(pixels, width, height, stride, orbit_x + 24u, 144u,
                   width - 22u, "CONTEXT", 1u, COLOR_MUTED);
         draw_text(pixels, width, height, stride, orbit_x + 24u, 165u,
-                  width - 22u, "HOME WORKSPACE", 1u, COLOR_ESPRESSO);
+                  width - 22u, "HOME PREVIEW", 1u, COLOR_ESPRESSO);
 
         draw_card(pixels, width, height, stride, orbit_x + 12u, 210u,
                   orbit_width - 24u, 66u, COLOR_LINEN, COLOR_CLAY);
