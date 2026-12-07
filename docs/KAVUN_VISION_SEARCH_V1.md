@@ -77,11 +77,12 @@ It does not perform network I/O, generate image captions, run a vision model, or
 |---|---|---|---|---|
 | Off | Any | Any | Any | Disabled |
 | On | Off | Any | Any | Disabled |
-| On | On | On | Any | Reverse-image request using a derived preview |
+| On | On | On | Prepared sanitized preview | Reverse-image request using a derived preview |
 | On | On | Off | Available | Text query only |
+| On | On | On | Preview not ready, description available | Text query only until the sanitized preview is ready |
 | On | On | Off | Missing | Disabled |
 
-The plan always keeps the original photograph local. No fallback may silently upgrade a text query to an image upload.
+The plan always keeps the original photograph local. Reverse-image mode is not selected until a sanitized derived preview is ready. No fallback may silently upgrade a text query to an image upload.
 
 ### Candidate contract
 
