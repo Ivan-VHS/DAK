@@ -11,9 +11,9 @@ cat > "$BASE" <<'EOF'
 timeout: 4
 default_entry: 1
 
-/DuckOS Native x86_64
+/DAK Native x86_64
     protocol: limine
-    path: boot():/boot/duckos.elf
+    path: boot():/boot/dak.elf
 EOF
 cp "$BASE" "$WORK/expected.conf"
 
@@ -70,4 +70,4 @@ if bash "$RENDER" --output "$WORK/link.conf" --efi-entry "rEFInd"; then
     exit 1
 fi
 
-echo "DuckOS Limine external-entry renderer tests passed."
+echo "DAK Limine external-entry renderer tests passed."
