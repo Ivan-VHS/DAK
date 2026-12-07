@@ -269,6 +269,29 @@ else()
     target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# Kavun similar-image search policy and remote-candidate validation core.
+add_library(dak_kavun_vision_search STATIC
+    native/kavun/vision_search.c
+    include/dak/kavun/vision_search.h
+)
+target_include_directories(dak_kavun_vision_search PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_kavun_vision_search PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kavun_vision_search PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kavun_vision_search PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kavun_vision_search PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
+endif()
+
 include(CTest)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
@@ -329,6 +352,25 @@ if(BUILD_TESTING)
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
     add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
+
+
+    add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
+    target_link_libraries(dak_kavun_vision_search_tests PRIVATE dak_kavun_vision_search)
+    set_target_properties(dak_kavun_vision_search_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kavun_vision_search_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kavun-vision-search-contracts COMMAND dak_kavun_vision_search_tests)
 
 
     if(TARGET dak_reaper_dabi64_codegen)

@@ -16,7 +16,15 @@
       "id": "kavun",
       "name": "Kavun",
       "category": "photos",
-      "panel": "mora/app.js#kavun"
+      "panel": "mora/app.js#kavun",
+      "vision_search": {
+        "contract": "docs/KAVUN_VISION_SEARCH_V1.md",
+        "native_core": "dak_kavun_vision_search",
+        "maturity": "native_policy_core_v1_provider_and_viewer_pending",
+        "network_default": "disabled",
+        "original_photo_upload": false,
+        "derived_preview_upload": "explicit_opt_in"
+      }
     },
     {
       "id": "kabon",
