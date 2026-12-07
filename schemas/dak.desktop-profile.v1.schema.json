@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/dak.desktop-profile.v1.schema.json",
+  "title": "DAK desktop profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "profiles"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.desktop-profiles.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 20,
+      "items": {
+        "$ref": "#/$defs/profile"
+      }
+    }
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "display_name",
+        "inspiration",
+        "layout",
+        "launcher",
+        "window_policy",
+        "workspace_policy",
+        "motion",
+        "density",
+        "required_services"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 48
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "inspiration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "layout": {
+          "enum": [
+            "classic-panels",
+            "overview",
+            "panel-dock",
+            "control-center",
+            "touch-shell",
+            "tiling"
+          ]
+        },
+        "launcher": {
+          "enum": [
+            "menu",
+            "search",
+            "dash",
+            "fullscreen",
+            "tile-grid"
+          ]
+        },
+        "window_policy": {
+          "enum": [
+            "floating",
+            "tiling",
+            "dynamic"
+          ]
+        },
+        "workspace_policy": {
+          "enum": [
+            "single",
+            "static",
+            "virtual",
+            "dynamic"
+          ]
+        },
+        "motion": {
+          "enum": [
+            "full",
+            "reduced",
+            "none"
+          ]
+        },
+        "density": {
+          "enum": [
+            "compact",
+            "normal",
+            "comfortable"
+          ]
+        },
+        "required_services": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "dak-session",
+              "dak-display",
+              "dak-compositor",
+              "dak-window",
+              "dak-input",
+              "dak-shell",
+              "dak-settings",
+              "dak-portal",
+              "dak-theme"
+            ]
+          }
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 240
+        }
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from dakos.desktop.reaper import ReaperIntegrationError, ReaperWorkbench
+from tools.compat.dak.desktop.reaper import ReaperIntegrationError, ReaperWorkbench
 
 
 class ReaperWorkbenchTests(unittest.TestCase):
@@ -34,7 +34,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
         (package / "desktop.py").write_text("def main():\n    pass\n", encoding="utf-8")
         (package / "typecheck.py").write_text("def main():\n    pass\n", encoding="utf-8")
         (package / "native_compiler.py").write_text("COMPILER = True\n", encoding="utf-8")
-        target = self.root / "targets" / "duckos"
+        target = self.root / "targets" / "dak"
         target.mkdir(parents=True)
         (target / "boot_contract_v1.rpr").write_text("emit 0\n", encoding="utf-8")
         self.source = self.root / "example.rpr"
@@ -65,7 +65,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps(response, ensure_ascii=False), stderr="",
         )
-        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.check(self.source)
         self.assertTrue(result["ok"])
         self.assertEqual(result["result"], response)
@@ -81,7 +81,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps(response, ensure_ascii=False), stderr="",
         )
-        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.typecheck(self.source)
         self.assertTrue(result["ok"])
         self.assertEqual(run.call_args.args[0][2:4], ["reaper", "typecheck"])
@@ -92,7 +92,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps({"syntaxes": [{"name": "brainfuck"}]}), stderr="",
         )
-        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.syntax_registry()
         self.assertEqual(result["result"]["syntaxes"][0]["name"], "brainfuck")
         self.assertEqual(run.call_args.args[0][2:], ["reaper", "syntax", "--list", "--json"])
@@ -105,7 +105,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps({"valid": True, "execution_performed": False}), stderr="",
         )
-        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.check_syntax(source, syntax="python")
         self.assertTrue(result["ok"])
         command = run.call_args.args[0]
@@ -122,13 +122,13 @@ class ReaperWorkbenchTests(unittest.TestCase):
             args=[], returncode=0,
             stdout=json.dumps({"block_count": 1, "steps": 2}), stderr="",
         )
-        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.run", return_value=completed) as run:
             result = self.workbench.run_syntax(source, polyglot=True, max_steps=500)
         self.assertEqual(result["result"]["block_count"], 1)
         self.assertIn("--polyglot", run.call_args.args[0])
         self.assertIn("500", run.call_args.args[0])
 
-    def test_duckos_target_check_compares_reference_and_native_output(self):
+    def test_dak_target_check_compares_reference_and_native_output(self):
         expected = "0\\n0\\n-2\\n-3\\n-4\\n-5\\n-6\\n-6\\n-7\\n"
 
         def fake_run(command, **kwargs):
@@ -142,8 +142,8 @@ class ReaperWorkbenchTests(unittest.TestCase):
                 return subprocess.CompletedProcess(command, 0, expected, "")
             return subprocess.CompletedProcess(command, 0, expected, "")
 
-        with patch("duckos.desktop.reaper.subprocess.run", side_effect=fake_run) as run:
-            result = self.workbench.check_duckos_target()
+        with patch("tools.compat.dak.desktop.reaper.subprocess.run", side_effect=fake_run) as run:
+            result = self.workbench.check_dak_target()
         self.assertTrue(result["valid"])
         self.assertEqual(result["fixtures"], 9)
         self.assertEqual(result["reference_runtime"], "pass")
@@ -154,14 +154,14 @@ class ReaperWorkbenchTests(unittest.TestCase):
         self.assertTrue(all(call.kwargs["shell"] is False for call in run.call_args_list))
         self.assertTrue(any("--syntax-only" in call.args[0] for call in run.call_args_list))
 
-    def test_duckos_target_check_rejects_a_missing_target(self):
-        (self.root / "targets" / "duckos" / "boot_contract_v1.rpr").unlink()
+    def test_dak_target_check_rejects_a_missing_target(self):
+        (self.root / "targets" / "dak" / "boot_contract_v1.rpr").unlink()
         with self.assertRaisesRegex(ReaperIntegrationError, "does not contain"):
-            self.workbench.check_duckos_target()
+            self.workbench.check_dak_target()
 
     def test_studio_launch_uses_a_separate_process(self):
         fake_process = object()
-        with patch("dakos.desktop.reaper.subprocess.Popen", return_value=fake_process) as launch:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.Popen", return_value=fake_process) as launch:
             result = self.workbench.open_studio()
         self.assertIs(result, fake_process)
         self.assertEqual(launch.call_args.args[0], ["python-test", "-m", "reaper.desktop"])
@@ -198,7 +198,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
 
     def test_timeout_is_reported_as_an_integration_error(self):
         with patch(
-            "dakos.desktop.reaper.subprocess.run",
+            "tools.compat.dak.desktop.reaper.subprocess.run",
             side_effect=subprocess.TimeoutExpired(cmd=["python"], timeout=1),
         ):
             with self.assertRaisesRegex(ReaperIntegrationError, "time limit"):
@@ -215,7 +215,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             stdout=completed.stdout or "",
             stderr=completed.stderr or "",
         )
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.Popen", return_value=process) as run:
             result = self.workbench.run(self.source, limits={"steps": 500, "heap_bytes": 1024})
         self.assertTrue(result["ok"])
         command = run.call_args.args[0]
@@ -241,7 +241,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             stdout=completed.stdout or "",
             stderr=completed.stderr or "",
         )
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.Popen", return_value=process) as run:
             result = self.workbench.module_graph(self.source)
         self.assertTrue(result["ok"])
         self.assertEqual(result["result"], {"modules": []})
@@ -259,7 +259,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             stdout=completed.stdout or "",
             stderr=completed.stderr or "",
         )
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.Popen", return_value=process) as run:
             result = self.workbench.native_build(self.source, destination, optimization="s")
         self.assertTrue(result["ok"])
         command = run.call_args.args[0]
@@ -280,7 +280,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             stdout=completed.stdout or "",
             stderr=completed.stderr or "",
         )
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.Popen", return_value=process) as run:
             result = self.workbench.emit_c(self.source, destination)
         self.assertTrue(result["ok"])
         self.assertIn("--emit-c", run.call_args.args[0])
@@ -300,7 +300,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
             stdout=completed.stdout or "",
             stderr=completed.stderr or "",
         )
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.Popen", return_value=process) as run:
             result = self.workbench.toolchain_inventory(search_path="/usr/bin")
         self.assertTrue(result["ok"])
         command = run.call_args.args[0]
@@ -312,7 +312,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
         (self.root / "reaper" / "lsp.py").write_text("def serve():\\n    pass\\n", encoding="utf-8")
         (self.root / "reaper" / "dap.py").write_text("def serve():\\n    pass\\n", encoding="utf-8")
         with patch(
-            "duckos.desktop.reaper.subprocess.run",
+            "tools.compat.dak.desktop.reaper.subprocess.run",
             return_value=subprocess.CompletedProcess(args=[], returncode=7),
         ) as run:
             code = self.workbench.serve_protocol("lsp")
@@ -340,12 +340,12 @@ class ReaperWorkbenchTests(unittest.TestCase):
     def test_output_capture_is_bounded_before_text_decoding(self):
         large_output = "x" * (MAX_OUTPUT_BYTES + 4096)
         process = FakeProcess(stdout=large_output)
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process):
+        with patch("tools.compat.dak.desktop.reaper.subprocess.Popen", return_value=process):
             result = self.workbench.check(self.source)
         self.assertTrue(result["truncated"])
         self.assertEqual(len(result["stdout"].encode("utf-8")), MAX_OUTPUT_BYTES)
 
-    def test_capability_status_matches_the_versioned_duckos_contract(self):
+    def test_capability_status_matches_the_versioned_dak_contract(self):
         schema_path = Path(__file__).resolve().parents[1] / "schemas" / "reaper-workbench.v1.schema.json"
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         report = self.workbench.inspect()

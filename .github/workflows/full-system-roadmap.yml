@@ -1,4 +1,4 @@
-name: DuckOS Full System roadmap
+name: DAK Full System roadmap
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ on:
       - ".github/workflows/full-system-roadmap.yml"
       - "foundation/**"
       - "kernel/**"
-      - "duckos/**"
+      - "dak/**"
       - "mora/**"
       - "tests/**"
   push:
@@ -21,7 +21,7 @@ on:
       - ".github/workflows/full-system-roadmap.yml"
       - "foundation/**"
       - "kernel/**"
-      - "duckos/**"
+      - "dak/**"
       - "mora/**"
       - "tests/**"
   workflow_dispatch:

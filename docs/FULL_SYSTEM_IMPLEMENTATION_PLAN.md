@@ -1,12 +1,12 @@
-# Duck Full System — implementation architecture and release gates
+# DAK Full System — implementation architecture and release gates
 
-**Target:** a fully native, installable DuckOS for x86_64 Intel/AMD systems, with Elbrus kept as a separately qualified compatibility target.  
-**Baseline:** DuckOS main after the x86_64 exception-IDT merge on 2026-11-25.  
+**Target:** a fully native, installable DAK for x86_64 Intel/AMD systems, with Elbrus kept as a separately qualified compatibility target.  
+**Baseline:** DAK main after the x86_64 exception-IDT merge on 2026-11-25.  
 **Status:** architecture and implementation contract; this document does not mark the planned kernel facilities as implemented.
 
 ## Mission and evidence rule
 
-Duck Full System means the machine boots into a usable native operating-system session: the kernel owns address spaces and scheduling, starts an isolated user process, mounts persistent storage, starts Reaper services, enumerates supported devices, and launches the native Duck Desktop. Installer, update, recovery and Secure Boot claims require their own end-to-end evidence.
+DAK Full System means the machine boots into a usable native operating-system session: the kernel owns address spaces and scheduling, starts an isolated user process, mounts persistent storage, starts Reaper services, enumerates supported devices, and launches the native DAK Desktop. Installer, update, recovery and Secure Boot claims require their own end-to-end evidence.
 
 A file, JSON schema, policy module, application catalogue, host-side test or UI mockup is not proof of a native OS capability. Every capability moves through the evidence ladder:
 
@@ -20,7 +20,7 @@ The machine-readable register is [.architecture/full-system-roadmap.v1.json](../
 
 ## Architecture invariants
 
-- **Native language:** Reaper is the system language and owns system policy, services and user-space implementation. C11 and assembly remain a narrow, auditable x86_64 firmware/interrupt entry boundary until the Reaper freestanding backend can replace each bridge with equivalent tested code. No Python implementation or Python test runner is introduced for Duck kernel/runtime work.
+- **Native language:** Reaper is the system language and owns system policy, services and user-space implementation. C11 and assembly remain a narrow, auditable x86_64 firmware/interrupt entry boundary until the Reaper freestanding backend can replace each bridge with equivalent tested code. No Python implementation or Python test runner is introduced for DAK kernel/runtime work.
 - **Primary platform:** one vendor-neutral x86_64 implementation for current Intel and AMD CPUs. Preserve an Elbrus architecture port and its contracts; qualify it separately rather than weakening the primary path.
 - **Privilege:** kernel-only mapping, interrupt, scheduler, device and storage authority. User services receive explicit DABI64 capabilities; no ambient device or filesystem access.
 - **Local-first:** boot and core desktop work offline. Network is opt-in per service, telemetry stays local by default, and update/package metadata is signed and verifiable.
@@ -32,7 +32,7 @@ The machine-readable register is [.architecture/full-system-roadmap.v1.json](../
 
 ### 1. Physical and virtual memory
 
-**Current maturity: native partial.** DuckOS validates the Limine memory map and Boot Info v1 and has a monotonic 4 KiB physical-frame allocator used to allocate and clear one early frame. This is not a reusable memory manager or virtual-memory implementation.
+**Current maturity: native partial.** DAK validates the Limine memory map and Boot Info v1 and has a monotonic 4 KiB physical-frame allocator used to allocate and clear one early frame. This is not a reusable memory manager or virtual-memory implementation.
 
 **Required implementation**
 - Reusable physical-frame allocator with allocation/free, coalescing, reserved-range exclusion, metadata bounds and exhaustion handling; buddy allocator is the baseline candidate.
@@ -97,7 +97,7 @@ The machine-readable register is [.architecture/full-system-roadmap.v1.json](../
 
 ### 6. Reaper Runtime and native system services
 
-**Current maturity: host/policy only.** Reaper language, reference execution and partial native tooling exist in the federated project. Reaper policy files and host ABI proposals do not yet form a freestanding DuckOS runtime or privileged syscall layer.
+**Current maturity: host/policy only.** Reaper language, reference execution and partial native tooling exist in the federated project. Reaper policy files and host ABI proposals do not yet form a freestanding DAK runtime or privileged syscall layer.
 
 **Required implementation**
 - Reaper freestanding target profile, canonical typed IR, source maps and deterministic diagnostics; fixed-width integer, memory, borrowing/region and no-allocation guarantees required by kernel code.
@@ -108,7 +108,7 @@ The machine-readable register is [.architecture/full-system-roadmap.v1.json](../
 
 **Acceptance gate:** compile a Reaper kernel service without a hosted runtime, verify ELF and relocation metadata, launch it as an isolated user process, exercise allowed/denied system operations, restart it after a controlled crash and reproduce the same build/test result from pinned sources.
 
-### 7. Native Duck Desktop, compositor and window system
+### 7. Native DAK Desktop, compositor and window system
 
 **Current maturity: host only.** Mora is a separate browser-hosted desktop shell. Native UI and Reaper desktop policy work do not make it a kernel-launched compositor.
 
@@ -134,14 +134,14 @@ The machine-readable register is [.architecture/full-system-roadmap.v1.json](../
 
 **Acceptance gate:** virtual GPU/audio/network devices are tested under load and disconnect/reconnect; malformed device input cannot corrupt kernel state; audio underruns, network loss and GPU reset are observable and recoverable. Physical Intel/AMD support is listed per device and firmware revision.
 
-### 9. Jora Store, DuckBridge, BAV and system applications
+### 9. Jora Store, DAKBridge, BAV and system applications
 
-**Current maturity: host only.** Jora/catalogue, DuckBridge inspection/planning and BAV declarative/security policy work exist at host or specification level. They are not an in-kernel package store, executable compatibility runtime or endpoint protection system.
+**Current maturity: host only.** Jora/catalogue, DAKBridge inspection/planning and BAV declarative/security policy work exist at host or specification level. They are not an in-kernel package store, executable compatibility runtime or endpoint protection system.
 
 **Required implementation**
 - Jora packages use signed manifests, provenance, dependency constraints, architecture/ABI compatibility, content hashes, offline cache and atomic install/upgrade/remove transactions.
 - Package execution is a separate step from package inspection. No package post-install script runs with ambient privilege; lifecycle hooks run with explicit capabilities and rollback.
-- DuckBridge remains a compatibility broker: static PE/ELF inspection first, then isolated Wine/Proton/QEMU-style backends only when the native process, graphics, audio, input and filesystem boundaries are ready. No promise to run every Windows executable.
+- DAKBridge remains a compatibility broker: static PE/ELF inspection first, then isolated Wine/Proton/QEMU-style backends only when the native process, graphics, audio, input and filesystem boundaries are ready. No promise to run every Windows executable.
 - BAV scanner runs as a restricted user-space worker with bounded parsers, signed rule bundles, local quarantine and audit. Kernel enforcement requires real file/process hooks and capability revocation; context classification is never a malware verdict.
 - System apps and store UI are native Reaper/user-space clients of the package and security services.
 
@@ -149,7 +149,7 @@ The machine-readable register is [.architecture/full-system-roadmap.v1.json](../
 
 ### 10. Installer, Secure Boot, updates, recovery and rollback
 
-**Current maturity: host only.** DuckOS has release/deployment plans and archive/signature helpers. The current ISO is not a disk installer, Secure Boot chain or A/B update system.
+**Current maturity: host only.** DAK has release/deployment plans and archive/signature helpers. The current ISO is not a disk installer, Secure Boot chain or A/B update system.
 
 **Required implementation**
 - UEFI installer with explicit disk selection, clear destructive-operation preview, confirmation, partition validation, cancellation and post-write verification. Never auto-format or infer the target disk.
@@ -172,7 +172,7 @@ These domains are not ten independent parallel features. The critical path is:
 
 **Wave D — usable machine:** (8) minimum input/display/storage/network/audio/power services, then (7) native compositor and desktop session. The first graphical release can use the framebuffer backend; GPU acceleration is not a boot prerequisite.
 
-**Wave E — product and trustworthy release:** (9) Jora/DuckBridge/BAV system integration, then (10) installer, signed boot chain, A/B updates and recovery. Release engineering must never make security depend on a browser shell or host-only tool.
+**Wave E — product and trustworthy release:** (9) Jora/DAKBridge/BAV system integration, then (10) installer, signed boot chain, A/B updates and recovery. Release engineering must never make security depend on a browser shell or host-only tool.
 
 ## ISO release gates
 
@@ -181,7 +181,7 @@ These domains are not ten independent parallel features. The critical path is:
 | Developer Preview (current family) | BIOS/UEFI QEMU boot, early handoff, one-frame allocator, exception IDT, offline source/tools payload | Experimental boot foundation and host ecosystem bundle |
 | Kernel Alpha | reusable allocator, page tables, GDT/TSS/IST, APIC/timer, SMP scheduling, fault tests | Native kernel services demonstrated in QEMU |
 | System Alpha | Ring 3, DABI64, Reaper service manager, VFS and persistent profile, device registry | Multi-process OS session with persistent storage |
-| Desktop Alpha | native compositor, input, display, native Reaper apps, minimum GPU/audio/network/power services | Interactive native Duck Desktop |
+| Desktop Alpha | native compositor, input, display, native Reaper apps, minimum GPU/audio/network/power services | Interactive native DAK Desktop |
 | Installer Preview | disk installer, A/B layout, recovery and interrupted-update tests | Installable preview with tested rollback |
 | Release Candidate | Secure Boot, signed updates/modules, SBOM/provenance, physical qualification matrix | Only the exact devices, firmware and capabilities tested |
 
@@ -189,13 +189,13 @@ No release is padded with empty data. ISO size follows actual bootable kernel, f
 
 ## Cross-repository ownership
 
-| Repository | Owns | DuckOS integration boundary |
+| Repository | Owns | DAK integration boundary |
 |---|---|---|
 | Reaper | language, native compiler, typed IR, DABI64 and system-runtime contracts | kernel/service source language and versioned ABI |
 | Pytyliki | processor/system profiling and bounded measurements | read-only benchmark and evidence service |
 | OPlague | read-only device/driver inspection, signatures, SBOM metadata | inventory and package-evidence service; never automatic driver mutation |
 | VentuSample | offline audio/DSP engine | library and render-job boundary first; real-time audio only after service qualification |
-| DuckOS | boot, kernel, memory, process, filesystem, driver manager, compositor, installer and release | integration owner and platform security boundary |
+| DAK | boot, kernel, memory, process, filesystem, driver manager, compositor, installer and release | integration owner and platform security boundary |
 
 Submodule revisions move only in dedicated PRs after upstream compatibility tests. Any cross-repository ABI change includes owner, version, compatibility policy, tests and a migration note.
 

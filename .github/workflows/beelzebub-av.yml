@@ -7,8 +7,8 @@ on:
       - "security/beelzebub-av-source.parts/**"
       - "security/BEELZEBUB-AV-SOURCE.md"
       - "scripts/unpack-beelzebub-av-source.sh"
-      - "duckos/cli.py"
-      - "duckos/desktop/**"
+      - "dak/cli.py"
+      - "dak/desktop/**"
       - "tests/test_beelzebub_*.py"
       - ".github/workflows/beelzebub-av.yml"
   push:
@@ -17,8 +17,8 @@ on:
       - "security/beelzebub-av-source.parts/**"
       - "security/BEELZEBUB-AV-SOURCE.md"
       - "scripts/unpack-beelzebub-av-source.sh"
-      - "duckos/cli.py"
-      - "duckos/desktop/**"
+      - "dak/cli.py"
+      - "dak/desktop/**"
       - "tests/test_beelzebub_*.py"
       - ".github/workflows/beelzebub-av.yml"
   workflow_dispatch:
@@ -61,8 +61,8 @@ jobs:
         working-directory: security/beelzebub-av
         run: java -jar target/beelzebub-av-0.1.0-SNAPSHOT.jar version
 
-  duckos-bridge:
-    name: DuckOS process bridge tests
+  dak-bridge:
+    name: DAK process bridge tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -73,13 +73,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate bridge syntax
-        run: python -m compileall -q duckos/security duckos/desktop tests
-      - name: Run DuckOS bridge and CLI regression tests
+        run: python -m compileall -q dak/security dak/desktop tests
+      - name: Run DAK bridge and CLI regression tests
         run: python -W error::ResourceWarning -m unittest discover -s tests -p 'test_beelzebub_*.py' -v
-      - name: Publish DuckOS Java adapter source for integration review
+      - name: Publish DAK Java adapter source for integration review
         uses: actions/upload-artifact@v4
         with:
-          name: beelzebub-duckos-adapter-source
-          path: duckos/security/beelzebub.py
+          name: beelzebub-dak-adapter-source
+          path: dak/security/beelzebub.py
           if-no-files-found: error
           retention-days: 3

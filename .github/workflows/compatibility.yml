@@ -1,10 +1,10 @@
-name: DuckOS compatibility checks
+name: DAK compatibility checks
 
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feat/duckos-windows-compatibility-v2"]
+    branches: [main, "feat/dak-windows-compatibility-v2"]
 
 permissions:
   contents: read
@@ -23,9 +23,9 @@ jobs:
       - name: Run Python test suite
         run: python -m unittest discover -s tests -v
       - name: Compile backend modules
-        run: python -m compileall -q duckos
+        run: python -m compileall -q dak
       - name: Smoke-test compatibility CLI
-        run: python -m duckos.cli compatibility status && python -m duckos.cli compatibility prefixes
+        run: python -m dak.cli compatibility status && python -m dak.cli compatibility prefixes
 
   mora:
     name: Mora browser and syntax contracts

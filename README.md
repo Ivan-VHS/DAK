@@ -17,7 +17,7 @@
   <a href="docs/CORE_MVP_V1.md">Core subsystem MVP</a> · <a href="docs/DAK_SYSTEM_SERVICES_V1.md">System services v1</a>
 </p>
 
-<p align="center"><img src="assets/readme/dakos-overview.svg" alt="DAK system architecture overview" width="100%"></p>
+<p align="center"><img src="assets/readme/dak-overview.svg" alt="DAK system architecture overview" width="100%"></p>
 
 **AETHER-PULSE:** opt-in desktop/mobile performance coordination is architecture- and policy-specified in [AETHER-PULSE v1](docs/AETHER_PULSE_ARCHITECTURE_V1.md). It is not a shipped system daemon; native platform collectors and release artifacts remain unimplemented.
 
@@ -109,7 +109,7 @@ The four repositories below are pinned by exact Git commits in `federation/repos
 
 | Project | Role in the ecosystem | Native foundation |
 |---|---|---|
-| [Reaper](https://github.com/Ivan-VHS/Reaper) | Programming language, compiler, runtime and developer toolchain only | C17 native track plus reference runtime; no DAK OS source ownership |
+| [Reaper](https://github.com/Ivan-VHS/Reaper) | Programming language, compiler, runtime and developer toolchain only | C17 native track plus reference runtime; no DAK source ownership |
 | [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | Processor inspection, bounded analysis and profiling | C11 core, CLI and Windows desktop |
 | [OPlague](https://github.com/Ivan-VHS/OPlague) | Read-only device/driver evidence and compatibility workbench | Local user-space inspection tools |
 | [VentuSample](https://github.com/Ivan-VHS/VentuSample) | Procedural samples and offline audio processing | C++20 core and optional Qt 6 desktop |
@@ -150,9 +150,9 @@ npm test
 
 The reproducible release build expects Linux x86_64, Git/submodules, GCC/G++, CMake, Python 3, Node.js/npm, Qt 6 Widgets, xorriso, curl, tar, QEMU and OVMF. Then:
 
-    git clone --recurse-submodules https://github.com/Ivan-VHS/DuckOS.git
-    cd DuckOS
-    bash boot/build-release-iso.sh --work-dir build/release --output dist/DuckOS-Release-x86_64.iso
+    git clone --recurse-submodules https://github.com/Ivan-VHS/DAK.git
+    cd DAK
+    bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Release-x86_64.iso
 
 The build validates repository pins, tests Mora, builds/tests the Reaper and Pytyliki native tools, builds/tests VentuSample, verifies OPlague source and unit tests, packages source/licences/host tools, checks the payload SHA-256 inventory, and builds a hybrid BIOS/UEFI ISO. GitHub Actions runs the same pipeline and QEMU boot checks. See Release edition in docs/RELEASE_EDITION.md.
 
@@ -160,7 +160,7 @@ The ISO is content-sized. It is not artificially padded to 4 GiB: empty padding 
 
 ## Boot status — important boundary
 
-Stage 1 has passed QEMU BIOS and UEFI boot verification. The kernel validates the firmware handoff, initializes one 4 KiB physical frame, prints DUCKOS_BOOT_OK stage=1 and halts. It does not yet start processes, a service manager, filesystem, user mode or the Mora compositor. The bundled Mora shell runs separately in the host browser from the ISO payload; it is not launched by the current kernel.
+Stage 1 has passed QEMU BIOS and UEFI boot verification. The kernel validates the firmware handoff, initializes one 4 KiB physical frame, prints DAK_BOOT_OK stage=1 and halts. It does not yet start processes, a service manager, filesystem, user mode or the Mora compositor. The bundled Mora shell runs separately in the host browser from the ISO payload; it is not launched by the current kernel.
 
 This release is therefore a bootable kernel foundation plus an offline ecosystem payload, not yet a complete installable desktop operating system. No physical hardware qualification or Secure Boot claim is made.
 
@@ -246,7 +246,7 @@ Do not redistribute bundled or third-party materials outside the applicable lice
 
 The federated workbenches remain independently licensed. Their declared license identifiers and pinned source revisions are recorded in [the repository federation manifest](federation/repositories.v1.json). Preserve each upstream repository's `LICENSE` file and applicable notices with its source; federation does not relicense or transfer ownership of those components.
 
-The Dak root repository currently has no root-level `LICENSE` file, so this README does not claim a single project-wide license for Dak-owned files or for the federated source. A root-project license remains an explicit governance decision and should be published before a common license grant is claimed.
+The DAK root repository currently has no root-level `LICENSE` file, so this README does not claim a single project-wide license for DAK-owned files or for the federated source. A root-project license remains an explicit governance decision and should be published before a common license grant is claimed.
 
 ## Engineering rule
 
