@@ -14,7 +14,8 @@ const fa_item fa_project_items[] = {
     {"newsroom", "Вечерний курьер", "Information", FA_STATUS_HOST_ONLY, FA_ROUTE_GUI, "desktop/newsroom + native/services", "The local feed service is Python and the browser front end is not C."},
     {"sentinel", "Sentinel capability preferences", "Security", FA_STATUS_PARTIAL, FA_ROUTE_GUI, "Mora Sentinel panel", "Stored preferences are not OS-enforced process permissions."},
     {"restore", "Mora Restore checkpoints", "Recovery", FA_STATUS_PARTIAL, FA_ROUTE_GUI, "Mora local recovery panel", "Browser settings snapshots are not atomic OS image updates."},
-    {"native-function-access", "C function access registry", "Developer tools", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "native/function_access", "This C catalog exposes status and routes; it does not replace missing backend adapters."},
+    {"app-sector-validate", "Validate DAK application-sector contract", "Desktop ABI", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "foundation/app_sector.c", "Request: app_id|sector_id|kind|offset|length|alignment|permissions|generation|image_bytes. Validates one bounded descriptor; does not write an image."},
+    {"native-function-access", "C function access registry", "Developer tools", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "native/function_access", "Native C actions are connected only where a backend is implemented; kernel IPC and OS app launch remain separate services."}
 };
 
 const size_t fa_project_item_count = sizeof(fa_project_items) / sizeof(fa_project_items[0]);
