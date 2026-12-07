@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 
 static void test_search_requires_explicit_opt_in(void)
 {
@@ -87,6 +88,10 @@ static void test_candidate_validation_rejects_untrusted_fields(void)
     assert(!dak_kavun_search_candidate_valid(&candidate));
     candidate.image_url = "https://user@cdn.example.test/image.jpg";
     assert(!dak_kavun_search_candidate_valid(&candidate));
+    candidate.image_url = "https://.cdn.example.test/image.jpg";
+    assert(!dak_kavun_search_candidate_valid(&candidate));
+    candidate.image_url = "https://cdn.example.test/bad path.jpg";
+    assert(!dak_kavun_search_candidate_valid(&candidate));
     candidate.image_url = "https://cdn.example.test/image.jpg";
     candidate.source_url = "javascript:alert(1)";
     assert(!dak_kavun_search_candidate_valid(&candidate));
@@ -96,6 +101,15 @@ static void test_candidate_validation_rejects_untrusted_fields(void)
     candidate.provider_id = "provider-1";
     candidate.similarity_permille = 1001U;
     assert(!dak_kavun_search_candidate_valid(&candidate));
+    candidate.similarity_permille = 940U;
+    {
+        char oversized_title[DAK_KAVUN_SEARCH_MAX_TITLE + 2U];
+        memset(oversized_title, 'x', sizeof(oversized_title));
+        oversized_title[sizeof(oversized_title) - 1U] = '\0';
+        candidate.title = oversized_title;
+        assert(!dak_kavun_search_candidate_valid(&candidate));
+    }
+    assert(!dak_kavun_search_candidate_valid(NULL));
 }
 
 static void test_candidate_ranking_is_descending_and_stable(void)
