@@ -630,9 +630,9 @@ DakKavunPhotoSearchStatus dak_kavun_photo_search_build_request(
         size_t input_index = 0U;
         while (input_index < input->image_size) {
             const size_t remaining = input->image_size - input_index;
-            const uint32_t a = input->image_bytes[input_index++];
-            const uint32_t b = remaining > 1U ? input->image_bytes[input_index++] : 0U;
-            const uint32_t c = remaining > 2U ? input->image_bytes[input_index++] : 0U;
+            const uint32_t a = (uint32_t)input->image_bytes[input_index++];
+            const uint32_t b = remaining > 1U ? (uint32_t)input->image_bytes[input_index++] : 0U;
+            const uint32_t c = remaining > 2U ? (uint32_t)input->image_bytes[input_index++] : 0U;
 
             output[position++] = alphabet[(a >> 2U) & 0x3fU];
             output[position++] = alphabet[((a & 0x03U) << 4U) | (b >> 4U)];
@@ -663,15 +663,16 @@ DakKavunPhotoSearchStatus dak_kavun_photo_search_parse_response(
     int found = 0;
     int has_first = 0;
 
-    if (response_out == NULL || response_json == NULL || response_size == 0U) {
+    if (response_out == NULL) return DAK_KAVUN_PHOTO_SEARCH_INVALID_ARGUMENT;
+
+    memset(response_out, 0, sizeof(*response_out));
+    response_out->struct_size = (uint32_t)sizeof(*response_out);
+    if (response_json == NULL || response_size == 0U) {
         return DAK_KAVUN_PHOTO_SEARCH_INVALID_ARGUMENT;
     }
     if (response_size > DAK_KAVUN_PHOTO_SEARCH_MAX_RESPONSE_BYTES) {
         return DAK_KAVUN_PHOTO_SEARCH_MALFORMED_RESPONSE;
     }
-
-    memset(response_out, 0, sizeof(*response_out));
-    response_out->struct_size = (uint32_t)sizeof(*response_out);
 
     root.begin = response_json;
     root.end = response_json + response_size;
