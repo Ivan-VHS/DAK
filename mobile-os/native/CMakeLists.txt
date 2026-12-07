@@ -59,3 +59,40 @@ if(DAK_MOBILE_POLICY_BUILD_TESTS)
     endif()
     add_test(NAME dak-mobile-policy-contracts COMMAND dak_mobile_policy_tests)
 endif()
+
+# Portable C11 implementation of the uploaded ANTHEM kernel/service contracts.
+add_library(dak_anthem_core STATIC
+    src/anthem_core.c
+    include/dak/anthem_core.h
+)
+target_include_directories(dak_anthem_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+set_target_properties(dak_anthem_core PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+if(MSVC)
+    target_compile_options(dak_anthem_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_anthem_core PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+if(DAK_MOBILE_POLICY_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_anthem_core PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_anthem_core INTERFACE -fsanitize=address,undefined)
+endif()
+if(DAK_MOBILE_POLICY_BUILD_TESTS)
+    add_executable(dak_anthem_core_tests tests/test_anthem_core.c)
+    target_link_libraries(dak_anthem_core_tests PRIVATE dak_anthem_core)
+    set_target_properties(dak_anthem_core_tests PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(dak_anthem_core_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_anthem_core_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    if(DAK_MOBILE_POLICY_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_anthem_core_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_anthem_core_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-anthem-core-contracts COMMAND dak_anthem_core_tests)
+endif()
