@@ -90,7 +90,7 @@ chmod --reference="$OUTPUT" "$temporary"
 for name in "${EFI_ENTRIES[@]}"; do
     cat >> "$temporary" <<EOF
 
-# DuckOS external UEFI firmware entry
+# DAK external UEFI firmware entry
 /UEFI: $name
     if_fw_type: UEFI
     protocol: efi_boot_entry
@@ -103,7 +103,7 @@ for target in "${BIOS_TARGETS[@]}"; do
     partition="${target#*:}"
     cat >> "$temporary" <<EOF
 
-# DuckOS external BIOS chainload target
+# DAK external BIOS chainload target
 /BIOS: drive $drive partition $partition
     if_fw_type: BIOS
     protocol: bios
