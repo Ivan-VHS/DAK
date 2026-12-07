@@ -1,0 +1,80 @@
+{
+  "schema": "mora.window-profile.v1",
+  "version": 1,
+  "id": "dak",
+  "project": "Ivan-VHS/DAK",
+  "surface_mode": "desktop_shell",
+  "windowing": {
+    "owner": "mora_shell",
+    "window_title": "Mora · DAK",
+    "placement": "workspace_managed",
+    "multiple_instances": true,
+    "floating_panels": true,
+    "focus": "single_active_surface",
+    "drag": "shell_titlebar_only",
+    "constrain_to_work_area": true,
+    "close": "application_lifecycle",
+    "minimize": "taskbar_restore",
+    "restore": "restore_last_context"
+  },
+  "composition": {
+    "header_context": [
+      "Mora start and workspace",
+      "global search",
+      "notifications",
+      "quick settings",
+      "session and clock"
+    ],
+    "navigation": [
+      "left application rail",
+      "favourites",
+      "recent apps",
+      "categories"
+    ],
+    "primary_view": "central workspace with managed application windows and task context",
+    "context_panel": "right Orbit rail for current context, next task and provider-backed system summary",
+    "footer_actions": [
+      "open selected app",
+      "switch workspace",
+      "minimize or restore window",
+      "close active window"
+    ],
+    "filter_chips": [
+      "all apps",
+      "system",
+      "developer tools",
+      "productivity",
+      "multimedia",
+      "games"
+    ],
+    "floating_preview": "bounded contextual preview that never blocks active-window controls",
+    "dock_actions": [
+      "pinned apps",
+      "active windows",
+      "minimized windows",
+      "workspace overview"
+    ]
+  },
+  "appearance": {
+    "theme_source": "MORA_THEME_MODE",
+    "inherits_shell_tokens": true,
+    "material_style": "warm_matte",
+    "canvas_reference": "#E6DFD3",
+    "text_reference": "#2B2B2B",
+    "accent_reference": "#A83232",
+    "glass_policy": "subtle_overlays_only"
+  },
+  "policy": {
+    "local_only": true,
+    "no_hidden_polling": true,
+    "no_auto_execution": true,
+    "privileged_operations": false,
+    "confirmation": "required_for_external_launch",
+    "writes": "application_owned",
+    "data_owner": "DAK Mora shell, window/session policy and native desktop services"
+  },
+  "maturity": {
+    "status": "specified",
+    "verification_status": "not_run"
+  }
+}
