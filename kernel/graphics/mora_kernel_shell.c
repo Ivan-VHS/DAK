@@ -129,7 +129,7 @@ static void draw_text(
                 if ((bits & (uint8_t)(1u << (4u - column))) != 0u) {
                     const uint32_t px = x + (uint32_t)column * scale;
                     const uint32_t py = y + (uint32_t)row * scale;
-                    fill_rect(pixels, width, height, stride,
+                    fill_rect(pixels, clip_right, height, stride,
                               px, py, scale, scale, color);
                 }
             }
