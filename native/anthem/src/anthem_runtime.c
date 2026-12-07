@@ -57,9 +57,9 @@ dak_anthem_status dak_anthem_arena_alloc(dak_anthem_arena *arena,
     aligned = arena->offset + padding;
     if (size > arena->capacity - aligned) return DAK_ANTHEM_ENOMEM;
     if (arena->base > UINTPTR_MAX - aligned) return DAK_ANTHEM_EBOUNDS;
+    if (arena->allocations == SIZE_MAX) return DAK_ANTHEM_ELIMIT;
     *out = arena->base + aligned;
     arena->offset = aligned + size;
-    if (arena->allocations == SIZE_MAX) return DAK_ANTHEM_ELIMIT;
     arena->allocations++;
     return DAK_ANTHEM_OK;
 }
