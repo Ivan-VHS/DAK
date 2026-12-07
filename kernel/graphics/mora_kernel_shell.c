@@ -167,7 +167,7 @@ static void draw_nav_item(
     draw_text(pixels, width, height, stride, x + 19u, y + 6u,
               x + 43u, glyph, 2u, ink);
     draw_text(pixels, width, height, stride, x + 4u, y + 29u,
-              x + 46u, label, 1u, selected ? COLOR_WHITE : COLOR_MUTED);
+              x + 46u, label, 1u, selected ? COLOR_PAPER : COLOR_MUTED);
 }
 
 static void draw_dock_item(
