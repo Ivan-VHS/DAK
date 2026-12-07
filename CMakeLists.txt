@@ -403,3 +403,6 @@ if(DAK_BUILD_NATIVE_MORA)
         message(STATUS "No C++ compiler was found; the optional native Mora target is skipped.")
     endif()
 endif()
+
+# C11 access catalogue and registry consistency test.
+add_subdirectory(native/function_access)
