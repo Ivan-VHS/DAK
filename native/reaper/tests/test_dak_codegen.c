@@ -1,4 +1,4 @@
-#include "reaper/codegen.h"
+#include "dak/reaper/codegen_dak_dabi64.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -30,7 +30,7 @@ static void emits_dak_abi_note_and_call_contract(void) {
           REAPER_IR_NO_VALUE, 0, 1, 1 }
     };
     const ReaperIrModule module = { nodes, 4U };
-    ReaperCodegenError error;
+    DakDabi64CodegenError error;
     FILE *first = tmpfile();
     FILE *second = tmpfile();
     assert(first != NULL && second != NULL);
@@ -57,21 +57,22 @@ static void emits_dak_abi_note_and_call_contract(void) {
 
 static void rejects_non_i64_and_invalid_ir(void) {
     const ReaperIrNode nodes[] = {
-        { REAPER_IR_OP_CONST_I64, REAPER_IR_TYPE_I64,
+        { REAPER_IR_OP_CONST_I64, REAPER_IR_TYPE_BOOL,
           REAPER_IR_NO_VALUE, REAPER_IR_NO_VALUE, 7, 1, 1 },
         { REAPER_IR_OP_RETURN, REAPER_IR_TYPE_UNIT, 0,
           REAPER_IR_NO_VALUE, 0, 1, 2 }
     };
     const ReaperIrModule module = { nodes, 2U };
-    ReaperCodegenError error;
+    DakDabi64CodegenError error;
     FILE *output = tmpfile();
     assert(output != NULL);
-    assert(reaper_codegen_dak_dabi64_v1(&module, output, &error));
+    assert(!reaper_codegen_dak_dabi64_v1(&module, output, &error));
+    assert(error.message[0] != '\\0');
     fclose(output);
 }
 
 static void requires_module_and_output(void) {
-    ReaperCodegenError error;
+    DakDabi64CodegenError error;
     assert(!reaper_codegen_dak_dabi64_v1(NULL, NULL, &error));
     assert(strstr(error.message, "required") != NULL);
 }

@@ -23,6 +23,28 @@ target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
+# DAK-owned capability authority ledger. It is part of the native core test
+# graph, but is not linked into Stage 1 until process/syscall ownership exists.
+add_library(dak_capability_ledger STATIC
+    kernel/core/capability_ledger.c
+    kernel/core/capability_ledger.h
+)
+target_include_directories(dak_capability_ledger PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+set_target_properties(dak_capability_ledger PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_capability_ledger PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_capability_ledger PRIVATE
+        -Wall -Wextra -Wpedantic -Werror
+    )
+endif()
+
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
     foundation/frame_allocator.h
@@ -123,6 +145,7 @@ if(DAK_ENABLE_SANITIZERS)
         foreach(target
             dak_boot_info
             dak_kernel_invariants
+            dak_capability_ledger
             dak_frame_allocator
             dak_idt
             dak_gdt_descriptor
@@ -175,7 +198,6 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
     add_subdirectory(ecosystem/Reaper reaper-toolchain-build EXCLUDE_FROM_ALL)
 
     add_library(dak_reaper_dabi64_codegen STATIC
-        native/reaper/src/dabi64_program.c
         native/reaper/src/codegen_dak_dabi64.c
     )
     target_include_directories(dak_reaper_dabi64_codegen PUBLIC
@@ -235,6 +257,30 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
+    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
+    target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
+    set_target_properties(dak_capability_ledger_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_capability_ledger_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_capability_ledger_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_capability_ledger_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(NAME dak-kernel-capability-ledger COMMAND dak_capability_ledger_tests)
+
     add_executable(dak_game_engine_tests tests/test_game_engine.c)
     target_link_libraries(dak_game_engine_tests PRIVATE dak_game_engine)
     set_target_properties(dak_game_engine_tests PROPERTIES
@@ -259,10 +305,6 @@ if(BUILD_TESTING)
 
 
     if(TARGET dak_reaper_dabi64_codegen)
-        add_executable(dak_reaper_dabi64_program_tests native/reaper/tests/test_dabi64_program.c)
-        target_link_libraries(dak_reaper_dabi64_program_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
-        add_test(NAME dak-reaper-dabi64-program-runtime COMMAND dak_reaper_dabi64_program_tests)
-
         add_executable(dak_reaper_codegen_tests native/reaper/tests/test_dak_codegen.c)
         target_link_libraries(dak_reaper_codegen_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
         add_test(NAME dak-reaper-dabi64-codegen COMMAND dak_reaper_codegen_tests)

@@ -160,6 +160,13 @@ def _tracked_paths(root: Path, excluded: set[str], max_files: int) -> list[Path]
     for rel in relative_paths:
         if any(part in excluded for part in rel.parts) or rel.as_posix().startswith(".git/"):
             continue
+        candidate = root / rel
+        # Git records a submodule as a gitlink path, which is a directory in
+        # the worktree. Only regular tracked paths enter the file scanner.
+        # Symlinks remain in the result so the scanner can report them without
+        # following their targets.
+        if not candidate.is_symlink() and candidate.is_dir():
+            continue
         selected.append(rel)
         if len(selected) > max_files:
             raise PolicyError(f"workspace exceeds configured {max_files}-file scan limit")
