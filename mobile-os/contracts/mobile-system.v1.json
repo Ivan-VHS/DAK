@@ -1,7 +1,7 @@
 {
   "schema": "dak.mobile-system.v1",
   "version": "1.0.0",
-  "product": "DAK Mobile OS",
+  "product": "DAK ANTHEM",
   "scope": "standalone_smartphone_operating_system",
   "platformBaseline": {
     "firstPort": "aosp_linux_gki_treble",
@@ -10,11 +10,13 @@
     "referenceDevice": "not_selected"
   },
   "ownership": {
-    "osProduct": "DAK",
+    "osProduct": "DAK ANTHEM",
     "policyAndOrchestration": "Reaper_when_runtime_is_qualified",
     "hardwareMechanisms": "Pytyliki",
     "portablePolicyAnchor": "C11",
-    "mobileCompanion": "mobile-dak_DAK_ANTHEM_separate_product"
+    "mobileCompanion": "mobile-dak_DAK_ANTHEM_touch_shell_and_android_surface_integrated_with_native_mobile_os",
+    "nativeOperatingSystem": "mobile-os_native_kernel_platform_and_device_port",
+    "mobileExperience": "mobile-dak_shell_companion_and_application_surface"
   },
   "security": {
     "verifiedBoot": "required_for_device_release",
