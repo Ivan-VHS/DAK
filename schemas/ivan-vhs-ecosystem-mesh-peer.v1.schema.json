@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+  "title": "Ivan-VHS Ecosystem Mesh Peer v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "project",
+    "exports",
+    "imports_from_peers",
+    "peer_links",
+    "global_guardrails",
+    "verification"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "ivan-vhs.ecosystem-mesh-peer.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "repository",
+        "role",
+        "ownership"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "dak",
+            "reaper",
+            "pytyliki",
+            "oplague",
+            "ventusample",
+            "kaskad",
+            "ynifed",
+            "memento"
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^Ivan-VHS/[A-Za-z0-9._-]+$"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ownership": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "exports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "reference"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.-]+$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "imports_from_peers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "peer",
+          "capability",
+          "channel",
+          "status"
+        ],
+        "properties": {
+          "peer": {
+            "enum": [
+              "dak",
+              "reaper",
+              "pytyliki",
+              "oplague",
+              "ventusample",
+              "kaskad",
+              "ynifed",
+              "memento"
+            ]
+          },
+          "capability": {
+            "type": "string",
+            "minLength": 1
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "const": "specified_not_runtime_certified"
+          }
+        }
+      }
+    },
+    "peer_links": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "peer",
+          "this_to_peer",
+          "peer_to_this",
+          "channel",
+          "status",
+          "guardrails"
+        ],
+        "properties": {
+          "peer": {
+            "enum": [
+              "dak",
+              "reaper",
+              "pytyliki",
+              "oplague",
+              "ventusample",
+              "kaskad",
+              "ynifed",
+              "memento"
+            ]
+          },
+          "this_to_peer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "peer_to_this": {
+            "type": "string",
+            "minLength": 1
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "const": "specified_not_runtime_certified"
+          },
+          "guardrails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "global_guardrails": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_status",
+        "runtime_status",
+        "required_before_runtime_claim"
+      ],
+      "properties": {
+        "contract_status": {
+          "const": "specified"
+        },
+        "runtime_status": {
+          "const": "not_verified"
+        },
+        "required_before_runtime_claim": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
