@@ -5,6 +5,7 @@ IMAGE_PATH="${1:?Usage: run-stage1-smoke.sh <ISO-or-raw-image> [output-directory
 OUT_DIR="${2:-build/qemu-smoke}"
 TIMEOUT_SEC="${TIMEOUT_SEC:-30}"
 SUCCESS_MARKER="${SUCCESS_MARKER:-DAK_STAGE1_SMOKE_OK}"
+MORA_SCENE_MARKER="${MORA_SCENE_MARKER:-mora=kernel-scene framebuffer=software-compositor}"
 QEMU_BIN="${QEMU_BIN:-qemu-system-x86_64}"
 OVMF_CODE_PATH="${OVMF_CODE_PATH:-}"
 OVMF_VARS_PATH="${OVMF_VARS_PATH:-}"
@@ -43,6 +44,7 @@ trap cleanup EXIT
 command -v "$QEMU_BIN" >/dev/null 2>&1 || fail "QEMU executable not found: $QEMU_BIN"
 [[ "$TIMEOUT_SEC" =~ ^[1-9][0-9]*$ ]] || fail "TIMEOUT_SEC must be a positive integer"
 [[ -n "$SUCCESS_MARKER" ]] || fail "SUCCESS_MARKER must not be empty"
+[[ -n "$MORA_SCENE_MARKER" ]] || fail "MORA_SCENE_MARKER must not be empty"
 
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd -- "$OUT_DIR" && pwd)"
@@ -145,6 +147,13 @@ run_mode() {
                 print_logs "$serial_log" "$qemu_log" "$stderr_log"
                 return 1
             fi
+            if ! grep -Fq -- "$MORA_SCENE_MARKER" "$serial_log"; then
+                stop_qemu "$QEMU_PID"
+                QEMU_PID=""
+                echo "FAIL [$mode]: native MORA kernel scene was not rendered" >&2
+                print_logs "$serial_log" "$qemu_log" "$stderr_log"
+                return 1
+            fi
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
             echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
@@ -167,7 +176,12 @@ run_mode() {
                     print_logs "$serial_log" "$qemu_log" "$stderr_log"
                     return 1
                 fi
-                echo "PASS [$mode]: found success marker '$SUCCESS_MARKER' and boot console"
+                if ! grep -Fq -- "$MORA_SCENE_MARKER" "$serial_log"; then
+                    echo "FAIL [$mode]: native MORA kernel scene was not rendered" >&2
+                    print_logs "$serial_log" "$qemu_log" "$stderr_log"
+                    return 1
+                fi
+                echo "PASS [$mode]: found success marker '$SUCCESS_MARKER', boot console and native MORA scene"
                 return 0
             fi
 
