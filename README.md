@@ -266,3 +266,7 @@ Describe behavior from source, tests, schemas, build output and CI evidence. A c
 DAK hosts Mora. The cross-repository registry now covers the four existing native workbench contracts plus panel-only contracts for Kaskad, Ynifed and MEMENTO. The three new entries are specified integration surfaces, not activated native launchers. Kaskad Research Atlas is distinct from the Kaskad K3 calculator panel associated with Pytyliki.
 
 See the [Mora ecosystem workbench map](docs/MORA_ECOSYSTEM_WORKBENCHES_V1.md), [external workbench registry](federation/mora-external-workbenches.v1.json) and [shared descriptor schema](schemas/mora-workbench.v1.schema.json).
+
+## Ecosystem mesh
+
+This repository participates in the reciprocal [Ivan-VHS eight-repository mesh](docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md). The local peer profile defines its exports, imports and boundaries; runtime integration is claimed only after pair-level verification.
