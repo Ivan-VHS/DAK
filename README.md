@@ -20,14 +20,6 @@ DAK is an experimental x86_64 operating-system project that combines an early Li
 
 The images below are Chromium captures of the actual checked-in browser interfaces. They show host/browser UI only; they are not screenshots of a running DAK kernel.
 
-<p align="center">
-  <img src="assets/screenshots/dak-desktop.png" alt="DAK MORA browser desktop shell rendered from the repository desktop interface" width="100%">
-</p>
-
-<p align="center">
-  <img src="assets/screenshots/dak-mobile.png" alt="DAK ANTHEM touch-first mobile PWA rendered at a phone viewport" width="390">
-</p>
-
 ## Run the browser desktop shell
 
 **Requirements:** Python 3.
