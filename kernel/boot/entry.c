@@ -663,6 +663,7 @@ void _start(void) {
     if (!initialize_early_memory(info.memory_region_count)) {
         boot_failure("bootstrap physical frame allocation failed");
     }
+    serial_write("DAK_STAGE_OK stage=1 handoff=v1 frame_allocator=initialized\n");
     if (!initialize_kernel_integrity_core()) {
         boot_failure("native kernel-integrity core initialization failed");
     }
@@ -684,6 +685,7 @@ void _start(void) {
         boot_failure("live page-table map/protect/unmap smoke test failed");
     }
 
+    serial_write("DAK_STAGE_OK stage=2 paging=owned-cr3 section_permissions=verified vm=map-protect-unmap\n");
     serial_write("paging=owned-cr3 root=");
     serial_hex(kernel_page_tables.root_physical);
     serial_write(" nx=");
@@ -729,6 +731,6 @@ void _start(void) {
         serial_write("framebuffer=unavailable; serial console remains active\n");
     }
 
-    serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only\n");
+    serial_write("DAK_BOOT_OK stage=2 handoff=v1 memory=bootstrap paging=owned-cr3 frames=verified reaper_policy=reference-only\n");
     halt_forever();
 }

@@ -7,9 +7,9 @@ source "$ROOT/boot/limine-toolchain.lock"
 WORK_DIR="/tmp/dakos-boot-build"
 TMP_ROOT="$(printenv TMPDIR || true)"
 if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/dakos-boot-build"; fi
-OUTPUT="$ROOT/dist/Dak-Stage1-x86_64.iso"
+OUTPUT="$ROOT/dist/Dak-Stage2-x86_64.iso"
 PAYLOAD_DIR=""
-VOLUME_ID="DAK_STAGE1"
+VOLUME_ID="DAK_STAGE2"
 
 while (($#)); do
     case "$1" in
@@ -43,7 +43,7 @@ for tool in cmake ninja readelf curl tar sha256sum xorriso find make; do require
 target="$(gcc -dumpmachine)"
 case "$target" in
     x86_64-*|amd64-*) ;;
-    *) echo "Dak stage-1 targets x86_64; compiler target is: $target" >&2; exit 1 ;;
+    *) echo "Dak Stage 2 VM targets x86_64; compiler target is: $target" >&2; exit 1 ;;
 esac
 
 [[ "$VOLUME_ID" =~ ^[A-Z0-9_]{1,32}$ ]] || { echo "volume id must use 1-32 uppercase letters, digits or underscores" >&2; exit 2; }

@@ -1,4 +1,4 @@
-name: Dak bootable Stage 1 ISO
+name: Dak bootable Stage 2 ISO
 
 on:
   pull_request:
@@ -8,6 +8,7 @@ on:
       - "foundation/**"
       - "tests/test_boot_info.c"
       - "tests/test_frame_allocator.c"
+      - "tests/test_page_table.c"
       - "tests/test_idt.c"
       - "tests/test_gdt.c"
       - "CMakeLists.txt"
@@ -21,6 +22,7 @@ on:
       - "foundation/**"
       - "tests/test_boot_info.c"
       - "tests/test_frame_allocator.c"
+      - "tests/test_page_table.c"
       - "CMakeLists.txt"
       - ".github/workflows/boot-image.yml"
   workflow_dispatch:
@@ -47,7 +49,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential binutils curl xorriso qemu-system-x86 ovmf
 
-      - name: Build host boot contract tests
+      - name: Build host boot and page-table contract tests
         run: |
           cmake -S . -B build/host -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
           cmake --build build/host --parallel 2
@@ -57,7 +59,7 @@ jobs:
         run: |
           bash boot/build-iso.sh \
             --work-dir build/dakos-boot \
-            --output build/Dak-Stage1-x86_64.iso
+            --output build/Dak-Stage2-x86_64.iso
 
       - name: Locate OVMF firmware
         run: |
@@ -78,7 +80,7 @@ jobs:
       - name: Verify BIOS and UEFI boot in QEMU
         run: |
           bash boot/test-qemu.sh \
-            --iso build/Dak-Stage1-x86_64.iso \
+            --iso build/Dak-Stage2-x86_64.iso \
             --output-dir build/qemu \
             --ovmf-code "$OVMF_CODE_PATH" \
             --ovmf-vars "$OVMF_VARS_PATH"
@@ -92,7 +94,7 @@ jobs:
             printf 'qemu='
             qemu-system-x86_64 --version | head -n 1
             printf 'iso='
-            sha256sum build/DAK-Stage1-x86_64.iso
+            sha256sum build/Dak-Stage2-x86_64.iso
             printf 'ovmf_code='
             sha256sum "$OVMF_CODE_PATH"
             printf 'ovmf_vars='
@@ -102,10 +104,10 @@ jobs:
       - name: Publish bootable ISO and checksum
         uses: actions/upload-artifact@v4
         with:
-          name: Dak-Stage1-x86_64-ISO
+          name: Dak-Stage2-x86_64-ISO
           path: |
-            build/Dak-Stage1-x86_64.iso
-            build/Dak-Stage1-x86_64.iso.sha256
+            build/Dak-Stage2-x86_64.iso
+            build/Dak-Stage2-x86_64.iso.sha256
             build/qemu/*.log
             build/qemu/build-evidence.txt
           if-no-files-found: error

@@ -427,9 +427,11 @@ duckos_page_table_status duckos_page_table_translate(
     uint64_t *physical_address,
     uint64_t *effective_flags
 ) {
-    if (space == NULL || space->root_physical == 0u ||
-        physical_address == NULL || !duckos_page_table_is_canonical(virtual_address)) {
+    if (space == NULL || space->root_physical == 0u || physical_address == NULL) {
         return DUCKOS_PAGE_TABLE_INVALID_ARGUMENT;
+    }
+    if (!duckos_page_table_is_canonical(virtual_address)) {
+        return DUCKOS_PAGE_TABLE_INVALID_ADDRESS;
     }
 
     uint64_t current_physical = space->root_physical;

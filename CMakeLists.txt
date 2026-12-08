@@ -35,6 +35,19 @@ target_link_libraries(dak_frame_allocator PRIVATE
     dak_kernel_invariants
 )
 
+add_library(dak_page_table STATIC
+    foundation/page_table.c
+    foundation/page_table.h
+)
+target_include_directories(dak_page_table PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_page_table PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 add_library(dak_idt STATIC
     foundation/idt.c
     foundation/idt.h
@@ -94,6 +107,7 @@ target_include_directories(dak_boot_contract INTERFACE
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
     dak_frame_allocator
+    dak_page_table
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
@@ -104,6 +118,7 @@ foreach(target
     dak_boot_info
     dak_kernel_invariants
     dak_frame_allocator
+    dak_page_table
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
@@ -142,6 +157,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_boot_info
             dak_kernel_invariants
             dak_frame_allocator
+            dak_page_table
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
@@ -419,6 +435,24 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dakos-frame-allocator COMMAND dakos_frame_allocator_tests)
 
+    add_executable(dakos_page_table_tests tests/test_page_table.c)
+    target_link_libraries(dakos_page_table_tests PRIVATE dak_page_table)
+    set_target_properties(dakos_page_table_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dakos_page_table_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dakos_page_table_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dakos_page_table_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dakos_page_table_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dakos-page-table-contract COMMAND dakos_page_table_tests)
+
     add_executable(dakos_idt_tests tests/test_idt.c)
     target_link_libraries(dakos_idt_tests PRIVATE dak_idt)
     target_include_directories(dakos_idt_tests PRIVATE
@@ -445,13 +479,13 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
     add_custom_target(dakos-boot-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/dakos-boot"
-            --output "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
+            --output "${CMAKE_BINARY_DIR}/Dak-Stage2-x86_64.iso"
         BYPRODUCTS
-            "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
-            "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso.sha256"
+            "${CMAKE_BINARY_DIR}/Dak-Stage2-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/Dak-Stage2-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the Dak x86_64 BIOS/UEFI stage-1 ISO"
+        COMMENT "Building the Dak x86_64 BIOS/UEFI Stage 2 VM ISO"
     )
     # Preserve historic target names while the canonical owner is dakos-boot-iso.
     add_custom_target(dak-boot-iso DEPENDS dakos-boot-iso)
