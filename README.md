@@ -1,7 +1,7 @@
 # DAK — Operating System Project
 <p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan=VHS engineering portfolio — DAK" width="100%"></p>
 
-[ Ivan=VHS brand standard ](https://github.com/Ivan-VHS/Reaper/blob/brand/ivan-vhs-identity-2026-12-08/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
+[Ivan=VHS brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
 
 **A new operating system, built from first principles—and one verifiable layer at a time.**
 
