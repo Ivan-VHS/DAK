@@ -76,7 +76,7 @@ run_bios() {
         cat "$log" >&2 || true
         return 1
     fi
-    if ! grep -Fq "DAK_BOOT_OK stage=1" "$log"; then
+    if ! grep -Fq "DAK_STAGE_OK stage=1" "$log"; then
         echo "BIOS QEMU did not reach the Dak boot handoff:" >&2
         cat "$log" >&2 || true
         return 1
@@ -113,7 +113,7 @@ run_uefi() {
         cat "$log" >&2 || true
         return 1
     fi
-    if ! grep -Fq "DAK_BOOT_OK stage=1" "$log"; then
+    if ! grep -Fq "DAK_STAGE_OK stage=1" "$log"; then
         echo "UEFI QEMU did not reach the Dak boot handoff:" >&2
         cat "$log" >&2 || true
         return 1

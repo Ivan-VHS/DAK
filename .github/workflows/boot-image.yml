@@ -94,7 +94,7 @@ jobs:
             printf 'qemu='
             qemu-system-x86_64 --version | head -n 1
             printf 'iso='
-            sha256sum build/DAK-Stage1-x86_64.iso
+            sha256sum build/Dak-Stage2-x86_64.iso
             printf 'ovmf_code='
             sha256sum "$OVMF_CODE_PATH"
             printf 'ovmf_vars='
