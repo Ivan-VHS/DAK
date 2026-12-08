@@ -43,3 +43,8 @@ DAK ANTHEM is the canonical product name; BLACKLINE is its interface design lang
 The touch shell includes a searchable command palette, quick controls, local notification history, timed focus, one-hand and accessibility preferences, app long-press actions, edge-back navigation, and validated settings export/import. These preferences are local to the PWA. A queued change is labelled local-only and is not sent to a server when connectivity returns; an authenticated native DAK transport is a separate integration gate.
 
 The full 55-item desktop/mobile acceptance ledger is in docs/DAK_SHELL_UX_STANDARD_V1.md. Some features (window-manager effects, media preview providers, system notifications, radios, secure user switching and native power scheduling) still require native DAK services.
+
+
+## Separate Linux mobile OS bring-up track
+
+The Linux-based DAK ANTHEM OS is being developed as a separate, hardware-gated track under [os/](os/README.md). It does not turn this PWA or the Android companion into a ROM. The first host-testable C11 AnthemBus protocol and Linux Unix-socket boundary are implemented and tested; the bus daemon, PID 1, arm64 Linux kernel/device profile, hardware bridge, compositor, package runtime, verified image and physical installation are not yet implemented. See the [Linux OS architecture and current gates](os/ARCHITECTURE.md).
