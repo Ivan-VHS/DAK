@@ -361,6 +361,10 @@ def scan_repository(root: Path, policy_path: Path, base_ref: str | None = None) 
             if file_path.is_symlink():
                 add("M-09", name, None, "tracked symbolic link requires path-boundary review")
                 continue
+            # Git submodules/gitlinks can appear in ls-files as directory entries.
+            # They are commit boundaries, not file payloads; never try to read them.
+            if file_path.is_dir():
+                continue
             resolved = file_path.resolve(strict=True)
             if not resolved.is_relative_to(root):
                 add("M-09", name, None, "path resolves outside repository root")
