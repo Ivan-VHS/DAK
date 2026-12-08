@@ -127,3 +127,8 @@ Process management, a complete scheduler, syscall execution, virtual memory and 
 ## Contributing and license
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing boot contracts, native ownership, desktop boundaries or release evidence. DAK is distributed under the license in [LICENSE](LICENSE); third-party components retain their own notices.
+
+
+## Native boot evidence inspector
+
+[`native-boot-evidence/`](native-boot-evidence/README.md) adds a host-side C11/Swift 6 reader for captured serial logs. It recognizes only the exact implemented `DAK_BOOT_OK stage=1` marker and flags duplicates or malformed stage claims. It is not linked into the freestanding kernel and does not infer later boot success. Run `swift test --package-path native-boot-evidence`.
