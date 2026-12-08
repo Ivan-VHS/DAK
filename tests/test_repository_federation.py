@@ -27,7 +27,7 @@ class RepositoryFederationTests(unittest.TestCase):
 
     def test_duplicate_repository_path_is_rejected(self):
         altered = copy.deepcopy(self.manifest)
-        altered["repositories"][1]["path"] = "projects/pytyliki"
+        altered["repositories"][1]["path"] = "ecosystem/Pytyliki"
         self.assertTrue(any("path" in error or "duplicate" in error for error in validate_manifest(altered)))
 
     def test_wrong_commit_pin_is_rejected(self):
@@ -53,20 +53,24 @@ class RepositoryFederationTests(unittest.TestCase):
 
     def test_gitlink_commit_pins_match_the_federation_registry(self):
         for item in self.manifest["repositories"]:
-            result = subprocess.run(
-                ["git", "ls-tree", "HEAD", item["path"]],
-                cwd=ROOT,
-                check=True,
-                capture_output=True,
-                text=True,
-            )
-            fields = result.stdout.split()
-            self.assertEqual(fields[:2], ["160000", "commit"], item["id"])
-            self.assertEqual(fields[2], item["pinned_commit"], item["id"])
+            for path, expected_sha in (
+                (item["path"], item["pinned_commit"]),
+                (item["mirror_path"], item["mirror_pinned_commit"]),
+            ):
+                result = subprocess.run(
+                    ["git", "ls-tree", "HEAD", path],
+                    cwd=ROOT,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                fields = result.stdout.split()
+                self.assertEqual(fields[:2], ["160000", "commit"], f"{item['id']}:{path}")
+                self.assertEqual(fields[2], expected_sha, f"{item['id']}:{path}")
 
     def test_gitmodules_is_one_to_one_with_the_registry(self):
         config = parse_gitmodules((ROOT / ".gitmodules").read_text(encoding="utf-8"))
-        expected = {item["path"]: item["url"] for item in self.manifest["repositories"]}
+        expected = {path: item["url"] for item in self.manifest["repositories"] for path in (item["path"], item["mirror_path"])}
         self.assertEqual({key: item["url"] for key, item in config.items()}, expected)
 
     def test_gitmodules_rejects_unexpected_section(self):
@@ -83,7 +87,7 @@ class RepositoryFederationTests(unittest.TestCase):
     def test_reaper_is_registered_as_a_native_user_space_workbench(self):
         reaper = next(x for x in self.manifest["repositories"] if x["id"] == "reaper")
         self.assertEqual(reaper["integration_status"], "native-workbench")
-        self.assertIn("native Dak Desktop workbench", reaper["integration_mode"])
+        self.assertIn("native DAK Desktop workbench", reaper["integration_mode"])
         self.assertFalse(reaper["auto_build"])
         self.assertFalse(reaper["auto_execute"])
 
