@@ -37,7 +37,9 @@
     ".github/workflows/dak-anthem-mobile.yml",
     "mobile-dak/os/contracts/service-manifest.v1.schema.json",
     "mobile-dak/os/policy/service_manifest.rpr",
-    "mobile-dak/os/tests/service_manifest_tests.rpr"
+    "mobile-dak/os/tests/service_manifest_tests.rpr",
+    "mobile-dak/docs/DEVICE_VERIFICATION_REPORT.md",
+    "mobile-dak/android/device-smoke.sh"
   ],
   "implementation_scope": {
     "implemented": [
@@ -74,8 +76,13 @@
     "android_ndk": "not run",
     "aarch64_cross_build": "not run",
     "qemu_arm64_boot": "not run",
-    "physical_device": "blocked: exact target unspecified",
-    "reaper_policy": "committed; CI tree-walk and VM execution configured; result not yet observed"
+    "physical_device": "not run: no ADB binary, Android SDK or attached physical device in task environment",
+    "reaper_policy": "import path fix committed; tree-walk/VM rerun queued, result not observed",
+    "android_gradle": "previous job stopped before Gradle at obsolete setup-android v3 tools package; workflow updated to setup-android v4; rerun queued, no APK build result observed",
+    "device_smoke_script": "added; shell syntax checked; not executed because no ADB/device or APK",
+    "native_core": "GitHub Actions native-core job passed on commit a5bb141271a71cb9c66dd550ce7194988d3bff41: CTest 2/2 and ASan/UBSan CTest 2/2",
+    "web_bridge": "GitHub Actions web-contract job passed on commit f99921e1e353446c7d0d03eed6d6dcecf1900587: Node tests 9/9",
+    "anthem_bus": "GitHub Actions linux-os-core job built C11 protocol core and CTest 1/1 passed on commit f99921e1e353446c7d0d03eed6d6dcecf1900587"
   },
   "blockers": [
     "No exact phone model/codename, SoC, board revision or bootloader/recovery state selected",
