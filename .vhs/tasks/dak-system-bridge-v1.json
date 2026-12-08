@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "dak-system-bridge-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/dak-system-bridge-v1-20261208",
+  "goal": "Extend DAK's existing bounded DABI64 endpoint into a generic, capability-gated Shell/Kernel system bridge with request, response and event routing while preserving ABI v1.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Native bounded endpoint extension and System Bridge coordinator, using the existing Capability Ledger.",
+      "rationale": "C is DAK's native implementation anchor; the endpoint, bridge and capability ledger are fixed-capacity kernel-facing mechanisms."
+    },
+    {
+      "language": "Reaper",
+      "role": "System IPC policy contract for endpoint identity, message admission, backpressure and response correlation.",
+      "rationale": "Reaper owns DAK OS policy and system contracts; it mirrors decisions but does not allocate buffers or send messages."
+    },
+    {
+      "language": "CMake",
+      "role": "Build target and CTest integration.",
+      "rationale": "The repository's existing native build and test system owns these targets."
+    },
+    {
+      "language": "Markdown",
+      "role": "ABI boundary, integration plan and NEXT-10 record.",
+      "rationale": "Documentation only."
+    },
+    {
+      "language": "JSON",
+      "role": "Task manifest.",
+      "rationale": "Repository task metadata only."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "Python",
+    "C++",
+    "Rust",
+    "Go",
+    "Java",
+    "JavaScript",
+    "TypeScript"
+  ],
+  "changed_artifacts": [
+    "foundation/desktop_ipc.h",
+    "foundation/desktop_ipc.c",
+    "kernel/core/system_bridge.h",
+    "kernel/core/system_bridge.c",
+    "tests/test_desktop_ipc.c",
+    "tests/test_system_bridge.c",
+    "policy/specs/services/ipc_contract.rpr",
+    "CMakeLists.txt",
+    "docs/DAK_SYSTEM_BRIDGE_V1.md",
+    "docs/DABI64_DESKTOP_IPC.md",
+    "docs/engineering/next10/dak-system-bridge-v1.md",
+    "docs/superpowers/plans/2026-12-08-dak-system-bridge-v1.md",
+    ".vhs/tasks/dak-system-bridge-v1.json"
+  ],
+  "verification": {
+    "native_cmake_ctest": "registered; execution pending CI",
+    "reaper_ipc_policy": "assertions added to owning contract; execution pending pinned Reaper CI",
+    "full_repository_cmake_build": "not run locally; GitHub could not be cloned from the execution environment",
+    "qemu_hardware_syscall_integration": "not run; this increment does not connect a live syscall dispatcher or scheduler"
+  }
+}
