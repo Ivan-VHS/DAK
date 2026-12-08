@@ -57,7 +57,7 @@ QWidget* headingWidget(const QString& title, const QString& description)
     layout->setSpacing(4);
     auto* title_label = new QLabel(title);
     QFont font = title_label->font();
-    font.setPointSize(34);
+    font.setPointSize(85);
     font.setWeight(QFont::DemiBold);
     title_label->setFont(font);
     layout->addWidget(title_label);
