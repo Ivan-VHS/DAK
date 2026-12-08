@@ -68,6 +68,16 @@ On Linux, `dak_anthem_bus_get_peer_identity()` obtains PID, UID and GID through 
 - Larger media/frame/audio payloads need a future explicit, generation-bound handle or kernel-backed buffer transport with a separately reviewed ownership and lifetime contract.
 - No arbitrary shell, dynamic library loading, package installation, firmware write or driver operation is exposed by AnthemBus v1.
 
+### 2.2 Service manifest and lifecycle policy
+
+A versioned JSON contract is defined in [`contracts/service-manifest.v1.schema.json`](contracts/service-manifest.v1.schema.json); its DAK-owned Reaper policy is [`policy/service_manifest.rpr`](policy/service_manifest.rpr). The manifest descriptor is:
+
+`[id, executable_path, enabled, importance, restart_limit, restart_window_ms, shutdown_timeout_ms, readiness_timeout_ms, memory_limit_bytes, queue_capacity, dependency_ids]`.
+
+The current policy rejects malformed descriptors, duplicate IDs, unknown/self/duplicate dependencies, more than 64 services, more than 16 dependencies per service or more than 256 dependency edges. It checks finite restart limits (0–10), restart windows (1–300 seconds), bounded shutdown/readiness deadlines (1–30 seconds), memory limits (1 MiB–1 GiB) and queue capacity (1–256). It reuses the existing Reaper kernel dependency-graph validator and existing init/supervisor decision contracts.
+
+The policy emits a dependency-first startup order and pure decisions for start, restart, readiness and shutdown. It does **not** create processes, interpret executable strings through a shell, mount filesystems, set cgroups, grant capabilities or kill tasks. The JSON schema is the external manifest shape; the Reaper contract is the second semantic gate. Native supervisor implementation remains a later stage.
+
 ## 4. Security and resource principles
 
 These are design requirements, not claims that the controls are already active:
@@ -136,10 +146,10 @@ A release requires reproducible images, signed metadata, verified-boot root of t
 
 ## 8. Current implementation record
 
-**Implemented:** C11 frame codec, strict envelope validation, capability-grant evaluation, Linux peer-credential extraction, `SOCK_SEQPACKET` send/receive and host regression tests.
+**Implemented:** C11 frame codec, strict envelope validation, capability-grant evaluation, Linux peer-credential extraction, `SOCK_SEQPACKET` send/receive and host regression tests; versioned service-manifest schema plus Reaper service graph/lifecycle policy and Reaper conformance tests are committed, awaiting the branch CI result.
 
 **Verified locally:** GCC 14.2 C11 Debug build; CTest 1/1 passed; AddressSanitizer + UndefinedBehaviorSanitizer build; CTest 1/1 passed.
 
-**Not verified:** Android NDK build of this new OS core, AArch64 cross-build, service daemon, PID 1 behavior, QEMU arm64 boot, hardware/driver integration, system image, A/B update or physical installation.
+**Not verified:** Reaper source/test execution for the newly added manifest policy until CI reports; Android NDK build of this new OS core, AArch64 cross-build, service daemon, PID 1 behavior, QEMU arm64 boot, hardware/driver integration, system image, A/B update or physical installation.
 
 **External blocker:** no phone model/SoC/board revision or boot/recovery contract has been selected. The generic image/flash scripts in the incoming note are not present in this repository and were not run.
