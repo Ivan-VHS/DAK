@@ -1,6 +1,6 @@
 #  Dak — операційна система з пріоритетом Reaper
 
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan=VHS — DAK" width="100%"></p>
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — DAK" width="100%"></p>
 
 **Нова операційна система з перших принципів — шар за шаром, із перевірюваною інженерією.**
 
