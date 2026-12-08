@@ -23,7 +23,9 @@ The portfolio is a **federation of distinct product and research brands**, not o
 | **Pytyliki** | Pytyliki | Native processor-systems workstation and bounded local diagnostics | Preserve the exact spelling **Pytyliki** |
 | **OPlague** | OPlague | Read-only device and driver-evidence workbench | Preserve **OPlague**; never imply driver installation or remediation |
 | **VentuSample** | VentuSample | Offline procedural audio and sample-pack workstation | Preserve the exact compound spelling **VentuSample** |
-| **Kaskad** | Kaskad | Mathematical research corpus, formal records and computational evidence | Describe it as a research corpus; do not market conjectures as established results |\n| **MEMENTO** | MEMENTO | Local-first attention workspace and RIFT contract archive | Present deterministic local workflows and their explicit data boundaries |\n| **Ynifed** | Ynifed | Decision-context archive and engineering rationale ledger | Distinguish recorded rationale from proof of correctness or automatic governance |
+| **Kaskad** | Kaskad | Mathematical research corpus, formal records and computational evidence | Describe it as a research corpus; do not market conjectures as established results |
+| **MEMENTO** | MEMENTO | Local-first attention workspace and RIFT contract archive | Present deterministic local workflows and their explicit data boundaries |
+| **Ynifed** | Ynifed | Decision-context archive and engineering rationale ledger | Distinguish recorded rationale from proof of correctness or automatic governance |
 
 Use “from Ivan=VHS” as an optional publisher/maintainer endorsement where it helps users understand provenance. Do not present Ivan=VHS as a registered company, certification body or institutional publisher unless that status is independently established. Do not prepend Ivan=VHS to every product name.
 
@@ -165,7 +167,9 @@ Use **not_assessed** when evidence is absent. Use a dated baseline before interp
 | Pytyliki | Native processor-systems workstation | Make local machine inspection bounded and reproducible | Measurements are workload- and machine-specific |
 | OPlague | Read-only device and driver-evidence workbench | Put evidence before device-changing action | Inspection is not driver installation or compatibility certification |
 | VentuSample | Offline procedural audio and sample-pack workstation | Give creators repeatable control over sample generation and export | Offline rendering and source-rights limitations remain explicit |
-| Kaskad | Mathematical research and evidence corpus | Trace claims from definitions to proof boundaries | Public visibility is not mathematical validity or scientific acceptance |\n| MEMENTO | Local-first attention workspace | Keep typed reminders and context recoverable | Local reminders are not external notifications unless explicitly integrated |\n| Ynifed | Decision-context archive | Preserve why a technical decision was made | An audit trail is not proof that a decision was correct |
+| Kaskad | Mathematical research and evidence corpus | Trace claims from definitions to proof boundaries | Public visibility is not mathematical validity or scientific acceptance |
+| MEMENTO | Local-first attention workspace | Keep typed reminders and context recoverable | Local reminders are not external notifications unless explicitly integrated |
+| Ynifed | Decision-context archive | Preserve why a technical decision was made | An audit trail is not proof that a decision was correct |
 
 ## 10. Definition of done
 
