@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
       - run: node --test mobile-dak/bridge/anthem-host.test.mjs
-      - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+      - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json','mobile-dak/os/contracts/service-manifest.v1.schema.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - run: grep -q "DAK ANTHEM" mobile-dak/blackline.html
 
   native-core:
@@ -44,6 +44,15 @@ jobs:
         run: cmake --build build/anthem-os --parallel 2
       - name: Run protocol, grant and Unix-socket tests
         run: ctest --test-dir build/anthem-os --output-on-failure
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Check and execute Reaper service manifest policy
+        env:
+          PYTHONPATH: projects/reaper
+        run: |
+          python -m reaper --check mobile-dak/os/policy/service_manifest.rpr
+          python -m reaper mobile-dak/os/tests/service_manifest_tests.rpr
+          python -m reaper --engine vm mobile-dak/os/tests/service_manifest_tests.rpr
       - name: Configure ASan and UBSan build
         run: cmake -S mobile-dak/os -B build/anthem-os-sanitize -DCMAKE_BUILD_TYPE=Debug -DDAK_ANTHEM_OS_BUILD_TESTS=ON -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -O1 -g" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
       - name: Build and run sanitizers
