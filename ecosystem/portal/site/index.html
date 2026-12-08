@@ -9,7 +9,6 @@
   <meta property="og:description" content="Five focused projects. One connected engineering ecosystem.">
   <meta property="og:type" content="website">
   <title>Ivan-VHS — Systems Ecosystem</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080909'/%3E%3Cpath d='M12 15h40v9H37v25H27V24H12z' fill='%23ffd700'/%3E%3C/svg%3E">
   <style>
     :root {
       color-scheme: dark;
@@ -685,7 +684,7 @@
 
       const projects = [
         {
-          id: "dakos", number: "01", name: "DAKOS", category: "foundation", image: "https://raw.githubusercontent.com/Ivan-VHS/DAKOS/main/assets/readme/dakos-overview.svg",
+          id: "dakos", number: "01", name: "DAKOS", category: "foundation",
           repo: "https://github.com/Ivan-VHS/DAKOS", docs: "https://github.com/Ivan-VHS/DAKOS/blob/main/docs/IMPLEMENTATION_STATUS.md",
           tags: ["x86_64", "Stage 1 kernel", "Mora", "Reaper-first"],
           en: { role: "Operating system", desc: "A Reaper-first OS project with a local-first desktop shell, federated host tools and an experimental x86_64 Stage 1 boot path.", status: "Stage 1 · QEMU verified" },
@@ -694,7 +693,7 @@
           zh: { role: "操作系统", desc: "以 Reaper 为核心的操作系统项目，包含本地优先桌面环境、联邦主机工具和实验性的 x86_64 Stage 1 启动路径。", status: "Stage 1 · 已通过 QEMU 验证" }
         },
         {
-          id: "reaper", number: "02", name: "Reaper", category: "language", image: "https://raw.githubusercontent.com/Ivan-VHS/Reaper/main/assets/readme/dashboard.svg",
+          id: "reaper", number: "02", name: "Reaper", category: "language",
           repo: "https://github.com/Ivan-VHS/Reaper", docs: "https://github.com/Ivan-VHS/Reaper/tree/main/docs",
           tags: [".rpr", "Compiler tooling", "LSP / DAP", "C17 track"],
           en: { role: "Systems language", desc: "A systems-programming language and local workbench for compiler tooling, embedded software and hardware-adjacent programs.", status: "Reference runtime · native track partial" },
@@ -703,7 +702,7 @@
           zh: { role: "系统编程语言", desc: "面向编译器工具、嵌入式软件和硬件相关程序的系统编程语言与本地开发工作台。", status: "参考运行时 · 原生方向部分实现" }
         },
         {
-          id: "pytyliki", number: "03", name: "Pytyliki", category: "systems", image: "https://raw.githubusercontent.com/Ivan-VHS/Pytyliki/main/assets/readme/dashboard.svg",
+          id: "pytyliki", number: "03", name: "Pytyliki", category: "systems",
           repo: "https://github.com/Ivan-VHS/Pytyliki", docs: "https://github.com/Ivan-VHS/Pytyliki/tree/main/docs",
           tags: ["C11", "Win32", "CPU topology", "Profiling"],
           en: { role: "Processor workstation", desc: "A local processor-systems workstation for topology and memory inspection, bounded measurements, profile analysis and reports.", status: "C11 core · Windows desktop" },
@@ -712,7 +711,7 @@
           zh: { role: "处理器工作台", desc: "本地处理器系统工作台，用于拓扑和内存检测、受限测量、性能分析和报告。", status: "C11 核心 · Windows 桌面端" }
         },
         {
-          id: "oplague", number: "04", name: "OPlague", category: "systems", image: "https://raw.githubusercontent.com/Ivan-VHS/OPlague/main/assets/readme/dashboard.svg",
+          id: "oplague", number: "04", name: "OPlague", category: "systems",
           repo: "https://github.com/Ivan-VHS/OPlague", docs: "https://github.com/Ivan-VHS/OPlague/tree/main/docs",
           tags: ["Device inventory", "Driver evidence", "Telemetry", "Local"],
           en: { role: "Device & driver workbench", desc: "A local workbench for device and driver inspection, package analysis, compatibility evidence and gaming-performance diagnostics.", status: "Read-only inspection by default" },
@@ -721,7 +720,7 @@
           zh: { role: "设备与驱动工作台", desc: "用于设备和驱动检查、软件包分析、兼容性证据以及游戏性能诊断的本地工作台。", status: "默认只读检查" }
         },
         {
-          id: "ventusample", number: "05", name: "VentuSample", category: "creative", image: "https://raw.githubusercontent.com/Ivan-VHS/VentuSample/main/assets/readme/dashboard.svg",
+          id: "ventusample", number: "05", name: "VentuSample", category: "creative",
           repo: "https://github.com/Ivan-VHS/VentuSample", docs: "https://github.com/Ivan-VHS/VentuSample/tree/main/docs",
           tags: ["C++20", "Qt 6", "Offline DSP", "MIDI"],
           en: { role: "Procedural audio workstation", desc: "A native sample workstation for procedural sound generation, offline DSP, MIDI tools, sample conversion and file export.", status: "Offline audio · C++20 / Qt 6" },
@@ -730,7 +729,7 @@
           zh: { role: "程序化音频工作台", desc: "用于程序化声音生成、离线 DSP、MIDI 工具、采样转换和文件导出的原生音频工作站。", status: "离线音频 · C++20 / Qt 6" }
         },
         {
-          id: "kaskad", number: "06", name: "Kaskad", category: "research", image: "https://raw.githubusercontent.com/Ivan-VHS/Kaskad/main/assets/kaskad-mathematical-universe.svg",
+          id: "kaskad", number: "06", name: "Kaskad", category: "research",
           repo: "https://github.com/Ivan-VHS/Kaskad", docs: "https://github.com/Ivan-VHS/Kaskad/tree/main/docs",
           tags: ["Vyunenko Theory", "Mathematical proofs", "Radix 1000", "Reference vectors"],
           en: { role: "Mathematical research", desc: "The mathematical source of truth for definitions, proof records, assumptions and reference vectors. Product repositories consume evidence references without acquiring a Kaskad runtime dependency.", status: "Canonical mathematical source" },
@@ -757,7 +756,7 @@
         const item = project[language] || project.en;
         const tags = project.tags.map(function (tag) { return '<span class="tag">' + safeText(tag) + '</span>'; }).join("");
         return '<article class="project-card" data-id="' + safeText(project.id) + '" data-category="' + safeText(project.category) + '">' +
-          '<div class="project-visual"><img src="' + safeText(project.image) + '" alt="" loading="lazy" decoding="async">' +
+          '<div class="project-visual">' +
           '<span class="project-index">' + safeText(project.number) + ' / 06</span><div class="project-visual-name"><strong>' + safeText(project.name) + '</strong><span>' + safeText(item.role) + '</span></div></div>' +
           '<div class="project-body"><div class="project-meta"><span class="project-role">' + safeText(item.role) + '</span><span class="status">' + safeText(item.status) + '</span></div>' +
           '<h3>' + safeText(project.name) + '</h3><p class="project-desc">' + safeText(item.desc) + '</p><div class="project-tags">' + tags + '</div>' +
