@@ -1,5 +1,7 @@
 #  Dak — Reaper 优先的操作系统项目
 
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — DAK" width="100%"></p>
+
 **从第一性原理构建新操作系统——逐层推进，每一层都可验证。**
 
 DAK 是一个以 Reaper 为核心的操作系统工程项目，探索如何将内核、策略语言、桌面环境与本地优先工具设计为同一架构中彼此协作的部分。
