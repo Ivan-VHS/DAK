@@ -8,15 +8,54 @@
   state.notifications=Array.isArray(state.notifications)?state.notifications.slice(-80):[];
   state.queue=Array.isArray(state.queue)?state.queue.slice(-256):[];
   state.pinnedApps=Array.isArray(state.pinnedApps)?state.pinnedApps.slice(0,32):clone(defaults.pinnedApps);
-  let toastTimer=0,focusTimer=0,previousScreen="home";
+  let toastTimer=0,focusTimer=0,previousScreen="home",sheetReturnFocus=null;
   const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}};
   const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
   function toast(title,detail,undo){const box=$("#toast");if(!box)return;box.replaceChildren();box.append(el("span","",detail?title+" · "+detail:title));if(undo){const b=el("button","ux-undo","Отменить");b.type="button";b.onclick=()=>{undo();box.classList.remove("show");toast("Действие отменено");};box.append(b);}box.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.classList.remove("show"),4200);}
   function enqueue(kind,payload){state.queue.push({id:"dak-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),kind,payload,attempts:0,status:"local-only",createdAt:new Date().toISOString()});state.queue=state.queue.slice(-256);persist();updateQueue();}
   function updateQueue(){let badge=$(".ux-queue");if(!badge){badge=el("span","ux-queue");$(".status-right")?.append(badge);}if(badge)badge.textContent=state.queue.length?"LOCAL "+state.queue.length:"LOCAL";}
-  function apply(){const r=document.documentElement;r.dataset.theme=state.theme;r.dataset.reduceMotion=String(state.reduceMotion);r.dataset.highContrast=String(state.highContrast);r.dataset.oneHand=String(state.oneHand);r.dataset.powerSaver=String(state.powerSaver);r.style.setProperty("--ux-font-scale",String(state.fontScale));$("#theme-toggle")?.setAttribute("aria-pressed",String(state.theme==="light"));clearTimeout(focusTimer);if(state.focusUntil>Date.now()){focusTimer=setTimeout(()=>{state.focusUntil=0;persist();renderTools();toast("Фокус завершён","Уведомления снова доступны");},Math.min(state.focusUntil-Date.now(),2147483000));}else state.focusUntil=0;updateQueue();persist();}
-  function sheet(title,content,focus){closeSheet();const overlay=el("div","ux-overlay"),panel=el("section","ux-sheet");panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");const head=el("header","ux-sheet-head"),label=el("div");label.append(el("small","","DAK ANTHEM / SHELL"),el("h2","",title));const close=el("button","ux-close","×");close.type="button";close.setAttribute("aria-label","Закрыть");head.append(label,close);const body=el("div","ux-sheet-body");body.append(content);panel.append(head,body);overlay.append(panel);document.body.append(overlay);close.onclick=closeSheet;overlay.onclick=e=>{if(e.target===overlay)closeSheet();};if(focus)setTimeout(()=>focus.focus(),20);}
-  function closeSheet(){$(".ux-overlay")?.remove();}
+  function apply(){const r=document.documentElement;r.dataset.theme=state.theme;r.dataset.reduceMotion=String(state.reduceMotion);r.dataset.highContrast=String(state.highContrast);r.dataset.oneHand=String(state.oneHand);r.dataset.powerSaver=String(state.powerSaver);r.style.setProperty("--ux-font-scale",String(state.fontScale));$("#theme-toggle")?.setAttribute("aria-pressed",String(state.theme==="light"));$("#motion-toggle")?.setAttribute("aria-pressed",String(state.reduceMotion));clearTimeout(focusTimer);if(state.focusUntil>Date.now()){focusTimer=setTimeout(()=>{state.focusUntil=0;persist();renderTools();toast("Фокус завершён","Уведомления снова доступны");},Math.min(state.focusUntil-Date.now(),2147483000));}else state.focusUntil=0;updateQueue();persist();}
+  function sheet(title,content,focus){
+    closeSheet();
+    sheetReturnFocus=document.activeElement;
+    const overlay=el("div","ux-overlay"),panel=el("section","ux-sheet");
+    const head=el("header","ux-sheet-head"),label=el("div"),heading=el("h2","",title);
+    heading.id="dak-anthem-dialog-title";
+    label.append(el("small","","DAK ANTHEM / SHELL"),heading);
+    panel.setAttribute("role","dialog");
+    panel.setAttribute("aria-modal","true");
+    panel.setAttribute("aria-labelledby",heading.id);
+    panel.tabIndex=-1;
+    const close=el("button","ux-close","×");
+    close.type="button";
+    close.setAttribute("aria-label","Закрыть окно");
+    head.append(label,close);
+    const body=el("div","ux-sheet-body");
+    body.append(content);
+    panel.append(head,body);
+    overlay.append(panel);
+    document.body.append(overlay);
+    close.onclick=closeSheet;
+    overlay.onclick=e=>{if(e.target===overlay)closeSheet();};
+    overlay.addEventListener("keydown",event=>{
+      if(event.key!=="Tab")return;
+      const nodes=Array.from(panel.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'));
+      if(!nodes.length){event.preventDefault();panel.focus();return;}
+      const first=nodes[0],last=nodes[nodes.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    });
+    const initial=focus||panel.querySelector("input,button")||panel;
+    initial.focus({preventScroll:true});
+  }
+  function closeSheet(){
+    const overlay=$(".ux-overlay");
+    if(!overlay)return;
+    overlay.remove();
+    const target=sheetReturnFocus;
+    sheetReturnFocus=null;
+    if(target&&target.isConnected&&typeof target.focus==="function")target.focus({preventScroll:true});
+  }
   function action(label,run,cls){const b=el("button",cls||"ux-action",label);b.type="button";b.onclick=run;return b;}
   function go(id){const n=$('.nav-item[data-screen="'+id+'"]');if(n)n.click();}
   function pref(key,value){const old=state[key];state[key]=value;enqueue("preference.set",{key,value});apply();renderTools();toast("Настройка сохранена","Локально на устройстве",()=>{state[key]=old;enqueue("preference.undo",{key,value:old});apply();renderTools();});}
@@ -32,5 +71,19 @@
   document.addEventListener("click",e=>{const tile=e.target.closest(".app-tile[data-app]");if(tile){state.notifications.push({title:"Открыто приложение",detail:tile.dataset.app,group:"APP / "+tile.dataset.app,at:Date.now()});state.notifications=state.notifications.slice(-80);persist();}},true);
   document.addEventListener("offline",()=>toast("Нет сети","Данные остаются локальными"));
   document.addEventListener("online",()=>toast("Сеть восстановлена","Локальная очередь сохранена; host transport не подключён"));
+  window.DAKAnthemShellUX=Object.freeze({
+    setPreference(key,value){
+      if(key==="theme"&&["dark","light"].includes(value)){pref(key,value);return true;}
+      if(["reduceMotion","highContrast","oneHand","powerSaver"].includes(key)&&typeof value==="boolean"){pref(key,value);return true;}
+      if(key==="fontScale"&&Number.isFinite(value)&&value>=.8&&value<=1.4){pref(key,value);return true;}
+      return false;
+    },
+    getState(){
+      return Object.freeze({
+        theme:state.theme,reduceMotion:state.reduceMotion,highContrast:state.highContrast,
+        oneHand:state.oneHand,powerSaver:state.powerSaver,fontScale:state.fontScale
+      });
+    }
+  });
   install();renderTools();apply();
 })();
