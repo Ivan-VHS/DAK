@@ -49,6 +49,7 @@
     "tests/test_desktop_ipc.c",
     "tests/test_system_bridge.c",
     "policy/specs/services/ipc_contract.rpr",
+    "policy/tests/system_bridge_tests.rpr",
     "CMakeLists.txt",
     "docs/DAK_SYSTEM_BRIDGE_V1.md",
     "docs/DABI64_DESKTOP_IPC.md",
@@ -58,7 +59,7 @@
   ],
   "verification": {
     "native_cmake_ctest": "registered; execution pending CI",
-    "reaper_ipc_policy": "assertions added to owning contract; execution pending pinned Reaper CI",
+    "reaper_ipc_policy": "policy specification and executable *_tests.rpr suite added; execution pending pinned Reaper CI",
     "full_repository_cmake_build": "not run locally; GitHub could not be cloned from the execution environment",
     "qemu_hardware_syscall_integration": "not run; this increment does not connect a live syscall dispatcher or scheduler"
   }

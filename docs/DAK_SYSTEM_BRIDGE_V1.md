@@ -105,4 +105,4 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ~~~
 
-Also run the repository's Reaper policy checks for policy/specs/services/ipc_contract.rpr using the pinned Reaper checkout. CI must be used to record results for the submitted commit. The current container could not clone GitHub, so no full-repository build result is claimed here.
+Run policy/tests/system_bridge_tests.rpr with the pinned Reaper reference runtime and VM; the suite imports and exercises policy/specs/services/ipc_contract.rpr. Also run the repository's standard Reaper policy checks. CI must be used to record results for the submitted commit. The current container could not clone GitHub, so no full-repository build result is claimed here.
