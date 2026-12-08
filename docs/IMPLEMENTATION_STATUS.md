@@ -1,3 +1,16 @@
+## D2 — x86_64 owned page tables and virtual-memory bootstrap — 2026-12-08
+
+- [x] Freestanding boot path clones Limine's four-level hierarchy into DAK-owned page-table frames and switches CR3.
+- [x] Enable EFER.NXE when supported and set CR0.WP; enforce read-only/NX requests and writable/NX data sections.
+- [x] Verify text, rodata and data permissions, plus a live map/translate/unmap/release probe before emitting the boot success marker.
+- [x] Add the exact page-table implementation to the host CMake/CTest graph, with strict C11 warnings and optional ASan/UBSan coverage.
+- [x] Add tests for 4 KiB mappings, 2 MiB/1 GiB splitting, address canonicality, W^X policy, clone ownership and cleanup after allocation failure.
+- [ ] Obtain passing host CTest and BIOS/UEFI QEMU Stage 2 runs on this commit before promoting D2 beyond partial.
+- [ ] Add guard-region allocator APIs, demand paging, page-fault recovery, per-process address spaces, copy-on-write and SMP TLB shootdown.
+- [ ] Separate ordinary RAM from MMIO/DMA mappings and define IOMMU ownership before device DMA is enabled.
+
+**Maturity:** partial native D2 bootstrap. This is not a complete virtual-memory subsystem or userspace address-space implementation.
+
 # DAK implementation status
 
 ## Kavun Visual Web Search v1 — 2026-12-07
