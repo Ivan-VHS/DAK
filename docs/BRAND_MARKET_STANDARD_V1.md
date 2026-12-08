@@ -1,18 +1,18 @@
-# Ivan=VHS Brand, Naming and Market Communication Standard v1
+# Ivan-VHS Brand, Naming and Market Communication Standard v1
 
 **Status:** operational standard for the eight-repository portfolio  
 **Scope:** DAK operating system, Reaper, Pytyliki, OPlague, VentuSample, Kaskad, MEMENTO and Ynifed  
-**Canonical owner label:** Ivan=VHS  
+**Canonical owner label:** Ivan-VHS  
 **Version:** 1.0.0  
 **Date:** 2026-12-02
 
 ## 1. Purpose and limits
 
-This standard coordinates product naming, verbal and visual identity, positioning, audience research, product communication, promotion and evidence-based measurement across the Ivan=VHS repository portfolio.
+This standard coordinates product naming, verbal and visual identity, positioning, audience research, product communication, promotion and evidence-based measurement across the Ivan-VHS repository portfolio.
 
 It is a governance and execution standard. It does not establish that a product has market fit, public recognition, customer demand, revenue, a registered trademark, independent scientific acceptance or commercial success. Those are separate outcomes and require their own evidence.
 
-The portfolio is a **federation of distinct product and research brands**, not one large product with interchangeable modules. The Ivan=VHS label identifies common authorship and stewardship; it must not erase each project's own name, audience, product boundary or license.
+The portfolio is a **federation of distinct product and research brands**, not one large product with interchangeable modules. The Ivan-VHS label identifies common authorship and stewardship; it must not erase each project's own name, audience, product boundary or license.
 
 ## 2. Portfolio brand architecture
 
@@ -27,20 +27,20 @@ The portfolio is a **federation of distinct product and research brands**, not o
 | **MEMENTO** | MEMENTO | Local-first attention workspace and RIFT contract system | Preserve MEMENTO's distinct name, user-controlled local-first boundary and record contracts |
 | **Ynifed** | Ynifed | Decision-context archive and temporal decision history | Preserve Ynifed's identity as a decision archive, not a general-purpose programming language |
 
-Use “from Ivan=VHS” as an optional publisher/maintainer endorsement where it helps users understand provenance. Do not present Ivan=VHS as a registered company, certification body or institutional publisher unless that status is independently established. Do not prepend Ivan=VHS to every product name.
+Use “from Ivan-VHS” as an optional publisher/maintainer endorsement where it helps users understand provenance. Do not present Ivan-VHS as a registered company, certification body or institutional publisher unless that status is independently established. Do not prepend Ivan-VHS to every product name.
 
 Cross-promotion is permitted only when it explains a real relationship. A repository reference, possible integration or roadmap item is not proof of a shipped integration, shared support commitment or compatibility.
 
 
-## 2.1. Ivan=VHS visual identity
+## 2.1. Ivan-VHS visual identity
 
-**Canonical parent wordmark:** `Ivan=VHS` (the equals sign is part of the mark). The parent identity identifies common authorship and stewardship; it does not replace any product name or product-specific identity.
+**Canonical parent wordmark:** `Ivan-VHS` (the equals sign is part of the mark). The parent identity identifies common authorship and stewardship; it does not replace any product name or product-specific identity.
 
 - **Core palette:** signal yellow `#FFD400`, near-black `#090A0C`, warm white `#F5F2E9`, and muted grey `#A6A6A6`.
 - **Composition:** restrained engineering-grid geometry, clear typographic hierarchy, high-contrast labels and product-specific symbols.
 - **Typography:** Segoe UI / Arial for interface and display text; readable monospace for code, identifiers and diagnostics.
 - **Application:** use each repository's `assets/ivan-vhs-brand.svg` as the shared portfolio lockup. Keep the product wordmark and descriptor visible; the parent mark is an endorsement, not a product rename.
-- **Naming:** write the parent mark exactly `Ivan=VHS` in visible copy and authored artwork. Keep `Ivan-VHS` unchanged inside GitHub owner names, repository URLs, clone URLs and immutable source provenance.
+- **Naming:** write the parent mark exactly `Ivan-VHS` in visible copy and authored artwork. Keep `Ivan-VHS` unchanged inside GitHub owner names, repository URLs, clone URLs and immutable source provenance.
 - **Product boundaries:** DAK, Reaper, Pytyliki, OPlague, VentuSample, Kaskad, MEMENTO and Ynifed retain their own names, use-cases, licences and status claims.
 
 ## 3. Terminology: keep the outcomes distinct
