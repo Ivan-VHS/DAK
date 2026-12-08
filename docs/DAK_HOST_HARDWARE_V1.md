@@ -9,8 +9,8 @@
 
 | Service | Native provider | Implemented behavior | Boundary |
 |---|---|---|---|
-| Compute telemetry | DXGI + PDH on Windows | DXGI per-process local/shared video-memory usage and OS budget, GPU-engine utilization, optional NPU-engine utilization | NPU reads are reported as unavailable when the driver/OS does not publish the counter; unavailable is never treated as 0% |
-| Driver/device control | SetupAPI + Configuration Manager | Present device inventory for audio, Bluetooth, imaging and recognized controller classes; enable/disable the selected device in the current hardware profile | Requires an elevated token and explicit confirmation. It does not install, update, or remove driver packages. Keyboard, display, storage, system and network classes are excluded |
+| Compute telemetry | DXGI + PDH + optional NVIDIA NVML on Windows | DXGI per-process local/shared video-memory usage and OS budget; PDH GPU/NPU engine counters; dynamically loaded NVML GPU/memory utilization, temperature, power draw, graphics/memory clocks and total VRAM when supported | NVIDIA telemetry is read-only and loaded from the installed driver (System32 or NVIDIA NVSMI directory); GeForce sensor support varies by driver/GPU. Missing NVML or unsupported sensors remain Unknown, never 0 |
+| Driver/device control | SetupAPI + Configuration Manager | Present device inventory for external USB audio, external USB cameras and recognized game controllers; enable/disable eligible peripherals in the current hardware profile | Requires an elevated token and explicit confirmation. It does not install, update, or remove driver packages. Keyboard, display, storage, system and network classes are excluded |
 | Gamepads | XInput + DirectInput 8 | Up to four XInput slots plus DirectInput game controllers with a two-second hotplug refresh; live buttons, axes and triggers | Vibration is supported for XInput only. DirectInput devices are read-only in v1 |
 | Audio route | MMDevice + WASAPI | Enumerates active render endpoints and sends a caller-provided interleaved float PCM block to one selected endpoint; includes a 440 Hz route test | Applies only to DAK-owned streams. Does not silently change the Windows default device or reroute unrelated applications |
 | AI inference | ONNX Runtime C++ | Local ONNX model load, bounded typed input tensors, tensor outputs, CPU inference | Optional dependency; build with `DAK_ENABLE_ONNXRUNTIME=ON` and provide the ONNX Runtime SDK/library |
@@ -50,7 +50,8 @@ If ONNX Runtime is not linked, the inference panel remains available and reports
 6. PCM blocks are bounded to ten seconds, eight channels and 8–192 kHz; non-finite samples are rejected.
 7. ONNX models are bounded to 512 MiB; input tensors are bounded to one million elements, dimensions must be static positive integers, tensor types must match model signatures, and integer conversions reject truncation/overflow.
 8. Vendor EP libraries are executable native modules. They are user-selected, explicitly confirmed and never fetched or executed by shell command.
-9. Missing GPU/NPU performance counters are shown as unknown, not as zero.
+9. Missing GPU/NPU performance counters and vendor sensors are shown as unknown, not as zero.
+10. NVML is loaded dynamically from the installed NVIDIA driver when available. DAK only calls NVML query functions; it never calls control APIs that can change clocks, power limits, fan policy, ECC mode or persistence.
 
 ## Verification
 
@@ -75,7 +76,7 @@ The next kernel gates are:
 Until those gates pass, the Qt desktop remains a host application, and its hardware actions remain host-OS operations.
 ## Inference runtime requirements
 
-The native inference adapter uses ONNX Runtime C++ and supports CPU inference whenever the SDK is linked. DirectML is an optional Windows provider; ONNX Runtime documents it as sustained engineering and recommends WinML for new Windows applications. Plugin execution providers require ONNX Runtime 1.24 or newer and a separately installed, trusted vendor provider library. NPU availability is therefore device/provider-dependent and is never inferred from the presence of an NPU device alone.
+The native inference adapter uses ONNX Runtime C++ and supports CPU inference whenever the SDK is linked. DirectML is an optional Windows provider; current ONNX Runtime documentation describes DirectML as being in sustained engineering and recommends WinML for new Windows applications. Plugin execution providers require ONNX Runtime 1.24 or newer and a separately installed, trusted vendor provider library. NPU availability is therefore device/provider-dependent and is never inferred from the presence of an NPU device alone.
 
 CMake accepts an ONNX Runtime SDK/package through `ONNXRUNTIME_ROOT`, copies the runtime library through `ONNXRUNTIME_DLL`, and can copy provider DLL dependencies from `ONNXRUNTIME_PROVIDER_DIR`. The runtime is disabled by default for minimal builds; CI's Windows matrix enables CPU + DirectML + plugin-EP compilation using Microsoft's DirectML NuGet package.
 ## Capability mapping
