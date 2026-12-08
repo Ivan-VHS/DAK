@@ -7,13 +7,5 @@
   "display": "standalone",
   "background_color": "#080808",
   "theme_color": "#FFD400",
-  "description": "Единый рабочий стол и системная оболочка DAK.",
-  "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "description": "Единый рабочий стол и системная оболочка DAK."
 }
