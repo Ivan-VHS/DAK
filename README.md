@@ -121,6 +121,7 @@ Process management, a complete scheduler, syscall execution, virtual memory and 
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Native platform notes](native/README.md)
 - [MORA desktop](docs/DAK_DESKTOP.md)
+- [NOO LAN offline mode](docs/DAK_NOO_LAN_MODE_V1.md)
 - [Mobile shell](mobile-dak/README.md)
 - [Release edition](docs/RELEASE_EDITION.md)
 
