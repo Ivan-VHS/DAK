@@ -910,3 +910,74 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font:30px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 .continuity-panel button:disabled { opacity:.55; cursor:progress; }
+
+
+/* Seamvault — sealed commitments and deterministic causal ledger. */
+.seamvault-panel { min-width: 0; }
+.seamvault-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 16px 0;
+}
+.seamvault-stat {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(255,215,0,.25);
+  border-radius: 12px;
+  background: rgba(255,215,0,.055);
+}
+.seamvault-stat span { display:block; color:rgba(255,255,255,.58); font-size:13px; }
+.seamvault-stat strong { display:block; margin-top:5px; color:#FFD700; font-size:24px; font-variant-numeric:tabular-nums; }
+.seamvault-layout {
+  display: grid;
+  grid-template-columns: minmax(220px,.85fr) minmax(0,1.35fr);
+  gap: 16px;
+  align-items: start;
+}
+.seamvault-create,.seamvault-graph {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px;
+  background: rgba(255,255,255,.035);
+}
+.seamvault-create h3,.seamvault-graph h3 { margin:0 0 12px; color:#FFD700; font-size:17px; }
+.seamvault-create label { display:grid; gap:6px; margin:10px 0; color:rgba(255,255,255,.76); font-size:14px; }
+.seamvault-create input,.seamvault-create select,.seamvault-evidence-form input {
+  width:100%; min-width:0; padding:10px 11px; border:1px solid rgba(255,255,255,.16);
+  border-radius:9px; background:#111; color:#fff; font:inherit;
+}
+.seamvault-fields { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.seamvault-create select { min-height:76px; }
+.seamvault-create button,.seamvault-evidence-form button { margin-top:5px; }
+.seamvault-pacts { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
+.seamvault-node {
+  min-width:0; padding:12px; border:1px solid rgba(255,255,255,.12);
+  border-radius:11px; background:rgba(0,0,0,.28);
+}
+.seamvault-node-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.seamvault-node-heading strong { min-width:0; overflow-wrap:anywhere; color:#fff; font-size:15px; }
+.seamvault-state { flex:none; padding:3px 6px; border-radius:5px; background:rgba(255,255,255,.09); color:#d5d5d5; font-size:10px; letter-spacing:.04em; }
+.seamvault-state-fulfilled { background:rgba(255,215,0,.15); color:#FFD700; }
+.seamvault-state-void { color:#ff9f9f; }
+.seamvault-node-meta,.seamvault-node-dependencies,.seamvault-evidence,.seamvault-expired {
+  margin:7px 0 0; color:rgba(255,255,255,.58); font-size:12px; line-height:1.45; overflow-wrap:anywhere;
+}
+.seamvault-evidence-form { display:flex; gap:8px; margin-top:10px; }
+.seamvault-evidence-form input { flex:1; }
+.seamvault-evidence-form button { flex:none; margin:0; }
+.seamvault-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; }
+.seamvault-toolbar .file-picker { margin:0; }
+.seamvault-status { min-height:20px; margin:10px 0 4px; color:#FFD700; font-size:13px; }
+.seamvault-integrity { font-size:12px; }
+.seamvault-empty { padding:14px; color:rgba(255,255,255,.55); border:1px dashed rgba(255,255,255,.17); border-radius:10px; }
+@media (max-width: 760px) {
+  .seamvault-layout { grid-template-columns:minmax(0,1fr); }
+  .seamvault-summary { gap:6px; }
+  .seamvault-stat { padding:9px; }
+  .seamvault-stat strong { font-size:20px; }
+  .seamvault-evidence-form { flex-direction:column; }
+  .seamvault-evidence-form button { width:100%; }
+  .seamvault-toolbar > button,.seamvault-toolbar .file-picker { flex:1 1 100%; justify-content:center; }
+}

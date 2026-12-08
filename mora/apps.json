@@ -229,6 +229,12 @@
       "category": "application_catalogue",
       "panel": "mora/app.js#mora-commons",
       "maturity": "implemented_local_catalog"
+    },
+    {
+      "id": "seamvault",
+      "name": "Seamvault",
+      "category": "productivity",
+      "panel": "mora/app.js#seamvault"
     }
   ],
   "widgets": [
