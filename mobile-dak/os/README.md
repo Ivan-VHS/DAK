@@ -11,10 +11,11 @@ The intended system is an arm64 Linux user-space and device integration stack wi
 - Exact UID/capability/session/expiry grant checks; no wildcard grants.
 - Linux `SO_PEERCRED` peer identity retrieval and one-frame-per-packet `AF_UNIX`/`SOCK_SEQPACKET` send/receive helpers.
 - Host regression tests, including malformed packets, authorization boundaries, socket transport and peer credentials.
+- A versioned JSON service-manifest schema and Reaper policy for bounded descriptors, dependency validation/topological startup planning, readiness, start, restart and shutdown decisions. This is policy-only and does not spawn processes.
 
 ## Not implemented yet
 
-There is no `anthem-bus` server/daemon, PID 1 service manager (`anthem-init`), Linux kernel tree/configuration, arm64 boot image, device tree, hardware bridge, native compositor, `anthem-guard`, `anthem-power`, `anthem-context`, `anthem-update` integration, `.anthem` installer, signed system image or physical-phone installer. The C library is a tested protocol/transport primitive; it does not create a production IPC service by itself.
+There is no `anthem-bus` server/daemon, PID 1 service manager (`anthem-init`), Linux kernel tree/configuration, arm64 boot image, device tree, hardware bridge, native compositor, production `anthem-guard`, `anthem-power`, `anthem-context`, `anthem-update` daemons, `.anthem` installer, signed system image or physical-phone installer. The service manifest is only a Reaper planning/validation contract. The C library is a tested protocol/transport primitive; it does not create a production IPC service by itself.
 
 ## Build and test the current host-testable core
 
@@ -28,7 +29,7 @@ cmake --build build/anthem-os --parallel
 ctest --test-dir build/anthem-os --output-on-failure
 ```
 
-The same suite is sanitizer-tested in CI. It is a host test of the protocol and Unix-socket boundary, not a QEMU arm64 boot test.
+The same suite is sanitizer-tested in CI. The mobile workflow also checks the service-manifest Reaper source and runs its policy tests with both the tree-walk and VM engines. These checks validate host-side contracts only; they are not a daemon integration or QEMU arm64 boot test.
 
 ## Device and installation gate
 
