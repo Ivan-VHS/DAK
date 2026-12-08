@@ -1,6 +1,6 @@
 # DAK ANTHEM service manifest policy conformance.
 # Tree-walk and VM execution must remain side-effect free.
-import "mobile-dak/os/policy/service_manifest.rpr" as anthem
+import "../policy/service_manifest.rpr" as anthem
 
 make bus := [
     "anthem-bus", "/usr/libexec/anthem-bus", "enabled", "required",
