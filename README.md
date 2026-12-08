@@ -8,6 +8,14 @@
   <img src="assets/readme/dak-overview.svg" alt="DAK architecture overview: Stage 1 boot, Reaper policy contracts and the separate Mora host shell" width="100%">
 </p>
 
+## Visual previews
+
+<p align="center"><img src="assets/readme/screenshots/ecosystem-overview.svg" alt="Ivan-VHS ecosystem overview with eight specialized workbenches and larger typography" width="100%"></p>
+
+<p align="center"><img src="assets/readme/screenshots/workbench-preview.svg" alt="DAK System Control Center and MORA desktop vector design preview" width="100%"></p>
+
+<sub>These images are visual design previews. They illustrate intended layouts and do not certify that every depicted component or capability is implemented or shipped.</sub>
+
 <p align="center">
   <a href="docs/IMPLEMENTATION_STATUS.md">Mora native shell status</a> · <a href="docs/DAK_GAMING_EXPERIENCE_133.md">Gaming Experience 133</a> · <a href="mora/index.html">Browser preview</a> ·
   <a href="docs/RELEASE_EDITION.md">Release edition</a> ·
