@@ -229,6 +229,24 @@
       "category": "application_catalogue",
       "panel": "mora/app.js#mora-commons",
       "maturity": "implemented_local_catalog"
+    },
+    {
+      "id": "jora",
+      "name": "Jora",
+      "category": "development",
+      "panel": "mora/app.js#jora",
+      "domain": "application-synthesis",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "beelzebub-av",
+      "name": "Beelzebub AV",
+      "category": "security",
+      "panel": "mora/app.js#beelzebub-av",
+      "domain": "file-security",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     }
   ],
   "widgets": [
