@@ -4,14 +4,51 @@
   const KEY="dak.desktop.shell-ux.v1", defaults={version:1,theme:"dark",reducedMotion:false,highContrast:false,dockAutoHide:false,zoom:1,focusUntil:0,profile:"general",pinned:[]};
   const $=q=>(document.querySelector(q)), $$=q=>Array.from(document.querySelectorAll(q));
   let state;try{const v=JSON.parse(localStorage.getItem(KEY)||"null");state=v&&v.version===1?Object.assign({},defaults,v):Object.assign({},defaults);}catch(_){state=Object.assign({},defaults);}
-  let lastApp=null,previousApp=null,lastClosed=null,toastTimer=0,focusTimer=0;
+  let lastApp=null,previousApp=null,lastClosed=null,toastTimer=0,focusTimer=0,sheetReturnFocus=null;
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}};
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   function notify(text,undo){if(!toast)return;toast.replaceChildren();toast.append(el("span","",text));if(undo){const b=el("button","ux-undo","Отменить");b.onclick=()=>{undo();toast.classList.remove("visible");notify("Действие отменено");};toast.append(b);}toast.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("visible"),4200);}
   function apply(){shell.dataset.theme=state.theme;shell.dataset.reducedMotion=String(state.reducedMotion);shell.dataset.highContrast=String(state.highContrast);shell.dataset.autoHideDock=String(state.dockAutoHide);shell.style.setProperty("--ux-shell-zoom",String(state.zoom));clearTimeout(focusTimer);if(state.focusUntil>Date.now()){focusTimer=setTimeout(()=>{state.focusUntil=0;save();notify("Режим фокуса завершён");},Math.min(state.focusUntil-Date.now(),2147483000));}else state.focusUntil=0;save();}
   function button(label,run,cls){const b=el("button",cls||"ux-action",label);b.type="button";b.onclick=run;return b;}
-  function sheet(title,body){closeSheet();const overlay=el("div","ux-overlay"),panel=el("section","ux-sheet"),head=el("header","ux-sheet-head"),wrap=el("div");wrap.append(el("small","","DAK / MORA SHELL"),el("h2","",title));const close=button("×",closeSheet,"ux-close");head.append(wrap,close);const content=el("div","ux-sheet-body");content.append(body);panel.append(head,content);overlay.append(panel);document.body.append(overlay);overlay.onclick=e=>{if(e.target===overlay)closeSheet();};}
-  function closeSheet(){$(".ux-overlay")?.remove();}
+  function sheet(title,body){
+    closeSheet();
+    sheetReturnFocus=document.activeElement;
+    const overlay=el("div","ux-overlay"),panel=el("section","ux-sheet"),head=el("header","ux-sheet-head"),wrap=el("div");
+    const heading=el("h2","",title);
+    heading.id="dak-shell-sheet-title";
+    wrap.append(el("small","","DAK / MORA SHELL"),heading);
+    panel.setAttribute("role","dialog");
+    panel.setAttribute("aria-modal","true");
+    panel.setAttribute("aria-labelledby",heading.id);
+    panel.tabIndex=-1;
+    const close=button("×",closeSheet,"ux-close");
+    close.setAttribute("aria-label","Закрыть окно");
+    head.append(wrap,close);
+    const content=el("div","ux-sheet-body");
+    content.append(body);
+    panel.append(head,content);
+    overlay.append(panel);
+    document.body.append(overlay);
+    overlay.addEventListener("keydown",event=>{
+      if(event.key!=="Tab")return;
+      const nodes=Array.from(panel.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'));
+      if(!nodes.length){event.preventDefault();panel.focus();return;}
+      const first=nodes[0],last=nodes[nodes.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    });
+    overlay.onclick=e=>{if(e.target===overlay)closeSheet();};
+    const initial=panel.querySelector("input,button")||panel;
+    initial.focus({preventScroll:true});
+  }
+  function closeSheet(){
+    const overlay=$(".ux-overlay");
+    if(!overlay)return;
+    overlay.remove();
+    const target=sheetReturnFocus;
+    sheetReturnFocus=null;
+    if(target&&target.isConnected&&typeof target.focus==="function")target.focus({preventScroll:true});
+  }
   function setPref(key,value){const old=state[key];state[key]=value;apply();renderTools();notify("Настройка сохранена",()=>{state[key]=old;apply();renderTools();});}
   function focus(minutes){state.focusUntil=Date.now()+minutes*60000;apply();renderTools();notify("Фокус включён на "+minutes+" минут");}
   const appNames=()=>$$("[data-app]").map(n=>({name:n.dataset.app,description:n.dataset.description||"",run:()=>n.click()})).filter((v,i,a)=>v.name&&a.findIndex(x=>x.name===v.name)===i);
