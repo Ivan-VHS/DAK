@@ -41,10 +41,10 @@ jobs:
       - name: Capture desktop browser shell
         run: |
           mkdir -p assets/screenshots
-          npx --yes playwright@1.51.1 screenshot --browser chromium --viewport-size="1440,960" --full-page http://127.0.0.1:4173/desktop/ assets/screenshots/dak-desktop.png
+          npx --yes playwright@1.51.1 screenshot --browser chromium --viewport-size="1440,960" http://127.0.0.1:4173/desktop/ assets/screenshots/dak-desktop.png
       - name: Capture mobile PWA shell
         run: |
-          npx --yes playwright@1.51.1 screenshot --browser chromium --viewport-size="390,844" --full-page http://127.0.0.1:4173/mobile-dak/ assets/screenshots/dak-mobile.png
+          npx --yes playwright@1.51.1 screenshot --browser chromium --viewport-size="390,844" http://127.0.0.1:4173/mobile-dak/ assets/screenshots/dak-mobile.png
       - name: Commit fresh captures to the pull request
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
@@ -55,6 +55,8 @@ jobs:
           git add assets/screenshots/dak-desktop.png assets/screenshots/dak-mobile.png
           if ! git diff --cached --quiet; then
             git commit -m "docs(readme): refresh DAK browser screenshots"
+            git fetch origin "${TARGET_BRANCH}"
+            git rebase "origin/${TARGET_BRANCH}"
             git push origin "HEAD:${TARGET_BRANCH}"
           fi
       - uses: actions/upload-artifact@v4
