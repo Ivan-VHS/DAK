@@ -1,18 +1,18 @@
-# Ivan=VHS Brand, Naming and Market Communication Standard v1
+# Ivan-VHS Brand, Naming and Market Communication Standard v1
 
 **Status:** operational standard for the eight-repository portfolio  
 **Scope:** DAK, Reaper, Pytyliki, OPlague, VentuSample, Kaskad, MEMENTO and Ynifed  
-**Canonical parent-brand wordmark:** Ivan=VHS  
+**Canonical parent-brand wordmark:** Ivan-VHS  
 **Version:** 1.1.0  
 **Date:** 2026-12-08
 
 ## 1. Purpose and limits
 
-This standard coordinates product naming, verbal and visual identity, positioning, audience research, product communication, promotion and evidence-based measurement across the Ivan=VHS repository portfolio.
+This standard coordinates product naming, verbal and visual identity, positioning, audience research, product communication, promotion and evidence-based measurement across the Ivan-VHS repository portfolio.
 
 It is a governance and execution standard. It does not establish that a product has market fit, public recognition, customer demand, revenue, a registered trademark, independent scientific acceptance or commercial success. Those are separate outcomes and require their own evidence.
 
-The portfolio is a **federation of distinct product and research brands**, not one large product with interchangeable modules. The Ivan=VHS label identifies common authorship and stewardship; it must not erase each project's own name, audience, product boundary or license.
+The portfolio is a **federation of distinct product and research brands**, not one large product with interchangeable modules. The Ivan-VHS label identifies common authorship and stewardship; it must not erase each project's own name, audience, product boundary or license.
 
 ## 2. Portfolio brand architecture
 
@@ -27,7 +27,7 @@ The portfolio is a **federation of distinct product and research brands**, not o
 | **MEMENTO** | MEMENTO | Local-first attention workspace and RIFT contract archive | Present deterministic local workflows and their explicit data boundaries |
 | **Ynifed** | Ynifed | Decision-context archive and engineering rationale ledger | Distinguish recorded rationale from proof of correctness or automatic governance |
 
-Use “from Ivan=VHS” as an optional publisher/maintainer endorsement where it helps users understand provenance. Do not present Ivan=VHS as a registered company, certification body or institutional publisher unless that status is independently established. Do not prepend Ivan=VHS to every product name.
+Use “from Ivan-VHS” as an optional publisher/maintainer endorsement where it helps users understand provenance. Do not present Ivan-VHS as a registered company, certification body or institutional publisher unless that status is independently established. Do not prepend Ivan-VHS to every product name.
 
 Cross-promotion is permitted only when it explains a real relationship. A repository reference, possible integration or roadmap item is not proof of a shipped integration, shared support commitment or compatibility.
 
