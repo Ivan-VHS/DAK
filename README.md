@@ -1,6 +1,6 @@
 # DAK — Operating System Project
 
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan=VHS — DAK" width="100%"></p>
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — DAK" width="100%"></p>
 
 **A new operating system, built from first principles—and one verifiable layer at a time.**
 
