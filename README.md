@@ -53,6 +53,10 @@ DAK is the operating-system project and owns all OS-specific architecture, sourc
 
 ## DAK Desktop
 
+### Mora System Control Center — interface preview
+
+<p align="center"><img src="assets/readme/screenshots/dak-mora-workbench.jpg" alt="DAK Mora System Control Center workbench preview; a visual interface concept, not kernel execution evidence" width="100%"></p>
+
 - The Qt 6 host-native shell opens separate top-level windows managed by the host OS; it is not the DAK kernel compositor.
 - DAK-owned desktop policies, written in Reaper, validate window actions, geometry, density profiles and versioned session snapshots.
 - The [interactive HTML demo](desktop/demo/index.html) runs locally; resource and device values are illustrative demo data.
