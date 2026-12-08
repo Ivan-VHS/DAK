@@ -1,6 +1,6 @@
 # Ivan=VHS Brand, Naming and Market Communication Standard v1
 
-**Status:** operational standard for the six-repository portfolio  
+**Status:** operational standard for the eight-repository portfolio  
 **Scope:** DAK operating system, Reaper, Pytyliki, OPlague, VentuSample, Kaskad, MEMENTO and Ynifed  
 **Canonical owner label:** Ivan=VHS  
 **Version:** 1.0.0  
@@ -24,6 +24,8 @@ The portfolio is a **federation of distinct product and research brands**, not o
 | **OPlague** | OPlague | Read-only device and driver-evidence workbench | Preserve **OPlague**; never imply driver installation or remediation |
 | **VentuSample** | VentuSample | Offline procedural audio and sample-pack workstation | Preserve the exact compound spelling **VentuSample** |
 | **Kaskad** | Kaskad | Mathematical research corpus, formal records and computational evidence | Describe it as a research corpus; do not market conjectures as established results |
+| **MEMENTO** | MEMENTO | Local-first attention workspace and RIFT contract system | Preserve MEMENTO's distinct name, user-controlled local-first boundary and record contracts |
+| **Ynifed** | Ynifed | Decision-context archive and temporal decision history | Preserve Ynifed's identity as a decision archive, not a general-purpose programming language |
 
 Use “from Ivan=VHS” as an optional publisher/maintainer endorsement where it helps users understand provenance. Do not present Ivan=VHS as a registered company, certification body or institutional publisher unless that status is independently established. Do not prepend Ivan=VHS to every product name.
 
