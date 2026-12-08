@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="news-feed.css">
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js"></script>\n  <script type="module" src="noo-lan.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#app-grid">Перейти к приложениям</a>
@@ -72,7 +72,7 @@
       <div class="brand"><span class="brand-mark">m</span><span>DAK</span></div>
       <div class="active-app" id="active-app" data-i18n="desktop">Рабочий стол</div>
       <div class="system-status" aria-label="Состояние системы" data-i18n-aria="systemStatus">
-        <span class="status-item"><span class="status-dot wifi-dot"></span> Wi-Fi</span>
+        <button class="status-control noo-lan-control" id="noo-lan-toggle" type="button" aria-pressed="false" aria-label="Переключить режим NOO LAN" data-noo-lan-state="inactive"><span class="noo-lan-mark" aria-hidden="true"></span><span>NOO LAN</span><span id="noo-lan-state" role="status" aria-live="polite">ВЫКЛ</span></button>\n        <span class="status-item"><span class="status-dot wifi-dot"></span> Wi-Fi</span>
         <span class="status-item battery"><span class="battery-shape"><i></i></span> 86%</span>
         <button class="status-control" data-app="workspace" aria-label="Открыть параметры системы" data-i18n="system">Система</button>
         <span class="status-control theme-control" role="img" aria-label="Единая палитра DAK: чёрный, белый и жёлтый" title="Чёрный · белый · жёлтый">DAK</span>

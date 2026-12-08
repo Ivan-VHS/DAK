@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dak.ivan-vhs.local/schemas/noo-lan-profile.v1.schema.json",
+  "title": "DAK NOO LAN profile v1",
+  "description": "Declarative offline-mode policy. It is configuration data, not a network enforcement provider.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "enabled",
+    "mode",
+    "wan",
+    "lan",
+    "local",
+    "cloud",
+    "offline_assets",
+    "security"
+  ],
+  "properties": {
+    "schema": { "const": "dak.noo-lan-profile.v1" },
+    "version": { "const": 1 },
+    "enabled": { "type": "boolean", "default": false },
+    "mode": {
+      "type": "string",
+      "enum": ["noo_lan", "noo_lan_mesh", "air_gap"]
+    },
+    "wan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ipv4", "ipv6", "dns", "doh", "dot", "quic", "proxy", "vpn_tunnel"],
+      "properties": {
+        "ipv4": { "const": "deny" },
+        "ipv6": { "const": "deny" },
+        "dns": { "const": "deny_external" },
+        "doh": { "const": "deny_external" },
+        "dot": { "const": "deny_external" },
+        "quic": { "const": "deny_external" },
+        "proxy": { "const": "deny_external" },
+        "vpn_tunnel": { "const": "deny_external" }
+      }
+    },
+    "lan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "discovery", "allowed_peers"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "discovery": { "type": "string", "enum": ["disabled", "explicit_user_request"] },
+        "allowed_peers": {
+          "type": "array",
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["peer_id", "key_fingerprint", "capabilities"],
+            "properties": {
+              "peer_id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,96}$" },
+              "key_fingerprint": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "capabilities": {
+                "type": "array",
+                "maxItems": 32,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "enum": ["sync.read", "sync.write", "media.stream", "print.submit", "package.mirror", "backup.write", "clock.read"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "local": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["loopback", "services"],
+      "properties": {
+        "loopback": { "const": true },
+        "services": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["files", "apps", "search", "developer_tools", "audio", "media", "backup", "recovery", "local_ai", "printing", "clock", "knowledge"]
+          }
+        }
+      }
+    },
+    "cloud": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outbound", "fallback", "telemetry", "outbox"],
+      "properties": {
+        "outbound": { "const": "deny" },
+        "fallback": { "const": false },
+        "telemetry": { "const": false },
+        "outbox": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled", "encrypted", "max_bytes"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "encrypted": { "const": true },
+            "max_bytes": { "type": "integer", "minimum": 1048576, "maximum": 1073741824 }
+          }
+        }
+      }
+    },
+    "offline_assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signed_packages_only", "anti_rollback", "allow_verified_usb_import", "model_cache"],
+      "properties": {
+        "signed_packages_only": { "const": true },
+        "anti_rollback": { "const": true },
+        "allow_verified_usb_import": { "type": "boolean" },
+        "model_cache": { "const": "local_only" }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default_deny", "unknown_destination", "audit_decisions", "require_authenticated_peers"],
+      "properties": {
+        "default_deny": { "const": true },
+        "unknown_destination": { "const": "deny" },
+        "audit_decisions": { "type": "boolean" },
+        "require_authenticated_peers": { "const": true }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "mode": { "const": "noo_lan" } }, "required": ["mode"] },
+      "then": {
+        "properties": {
+          "lan": {
+            "properties": {
+              "enabled": { "const": false },
+              "discovery": { "const": "disabled" },
+              "allowed_peers": { "maxItems": 0 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "mode": { "const": "noo_lan_mesh" } }, "required": ["mode"] },
+      "then": {
+        "properties": {
+          "lan": { "properties": { "enabled": { "const": true } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "mode": { "const": "air_gap" } }, "required": ["mode"] },
+      "then": {
+        "properties": {
+          "lan": {
+            "properties": {
+              "enabled": { "const": false },
+              "discovery": { "const": "disabled" },
+              "allowed_peers": { "maxItems": 0 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
