@@ -1,0 +1,82 @@
+{
+  "schema": "vhs.task-manifest.v1",
+  "version": "1.0.0",
+  "task_id": "dak-anthem-linux-os-foundation-20261208",
+  "repository": "Ivan-VHS/DAK",
+  "base": {
+    "ref": "main",
+    "sha": "341fce330b8a74b48ddf6d2276dff9ac2c2d733e"
+  },
+  "branch": "feat/dak-anthem-linux-os-foundation-20261208",
+  "objective": "Integrate a separately gated Linux-based DAK ANTHEM OS foundation into the existing DAK repository without overstating Android companion or hardware readiness.",
+  "languages": {
+    "primary": "C11",
+    "rationale": "AnthemBus wire framing, bounded packet validation, exact capability-grant checks and Linux AF_UNIX/SOCK_SEQPACKET boundary are executable native OS mechanisms owned by DAK.",
+    "supporting": [
+      "CMake",
+      "Markdown",
+      "JSON",
+      "YAML"
+    ],
+    "github_linguist_inventory": {
+      "endpoint": "https://api.github.com/repos/Ivan-VHS/DAK/languages",
+      "status": "unavailable-through-connected-github-fetch",
+      "counts_asserted": false
+    }
+  },
+  "delivered": [
+    "mobile-dak/os/CMakeLists.txt",
+    "mobile-dak/os/include/dak_anthem_bus.h",
+    "mobile-dak/os/src/anthem_bus.c",
+    "mobile-dak/os/tests/test_anthem_bus.c",
+    "mobile-dak/os/README.md",
+    "mobile-dak/os/ARCHITECTURE.md",
+    "mobile-dak/os/docs/NEXT10.md",
+    "mobile-dak/README.md",
+    "mobile-dak/ROADMAP.md",
+    ".github/workflows/dak-anthem-mobile.yml"
+  ],
+  "implementation_scope": {
+    "implemented": [
+      "AnthemBus v1 40-byte network-byte-order frame header",
+      "16 KiB bounded payload framing and exact packet-length validation",
+      "ABI, flags, request ID, session epoch, capability ID and reserved-field validation",
+      "Exact UID/capability/session-epoch/expiry grant evaluation with bounded grant count",
+      "Linux SO_PEERCRED identity retrieval",
+      "Linux AF_UNIX SOCK_SEQPACKET send/receive helpers",
+      "Malformed-input, grant, socket transport and peer credential regression tests",
+      "Mobile CI job for Debug and ASan/UBSan configure/build/test"
+    ],
+    "not_implemented": [
+      "anthem-bus daemon/listener/dispatch",
+      "anthem-init/PID 1 service manager",
+      "Linux arm64 kernel and device tree for a phone",
+      "Hardware bridge/HAL, compositor and native Linux shell",
+      "anthem-guard, anthem-power, anthem-context and anthem-update production services",
+      ".anthem package runtime/signature verifier/sandbox",
+      "A/B system image and verified boot integration",
+      "QEMU arm64 phone boot or physical phone installation"
+    ]
+  },
+  "verification": {
+    "compiler": "GCC 14.2",
+    "standard": "C11",
+    "debug_ctest": "passed: 1/1",
+    "asan_ubsan_ctest": "passed: 1/1",
+    "github_actions": "configured; not yet observed passing",
+    "android_ndk": "not run",
+    "aarch64_cross_build": "not run",
+    "qemu_arm64_boot": "not run",
+    "physical_device": "blocked: exact target unspecified"
+  },
+  "blockers": [
+    "No exact phone model/codename, SoC, board revision or bootloader/recovery state selected",
+    "No target-specific kernel/device-tree/vendor firmware and licence matrix available",
+    "No universal flash/image scripts exist at the paths shown in the supplied architecture guide"
+  ],
+  "safety": {
+    "no_flash_operations_performed": true,
+    "no_host_system_mutations_performed": true,
+    "no_release_or_merge_performed": true
+  }
+}
