@@ -1,0 +1,65 @@
+name: README browser screenshots
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/readme-screenshots.yml"
+      - "README.md"
+      - "desktop/**"
+      - "mobile-dak/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture-browser-shells:
+    name: Render desktop and mobile browser shells
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium
+        run: npx --yes playwright@1.51.1 install --with-deps chromium
+      - name: Serve checked-in browser interfaces
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 --directory . > /tmp/dak-http.log 2>&1 &
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:4173/desktop/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/dak-http.log
+          exit 1
+      - name: Capture desktop browser shell
+        run: |
+          mkdir -p assets/screenshots
+          npx --yes playwright@1.51.1 screenshot --browser chromium --viewport-size="1440,960" --full-page http://127.0.0.1:4173/desktop/ assets/screenshots/dak-desktop.png
+      - name: Capture mobile PWA shell
+        run: |
+          npx --yes playwright@1.51.1 screenshot --browser chromium --viewport-size="390,844" --full-page http://127.0.0.1:4173/mobile-dak/ assets/screenshots/dak-mobile.png
+      - name: Commit fresh captures to the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/screenshots/dak-desktop.png assets/screenshots/dak-mobile.png
+          if ! git diff --cached --quiet; then
+            git commit -m "docs(readme): refresh DAK browser screenshots"
+            git push origin "HEAD:${TARGET_BRANCH}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dak-browser-shell-screenshots
+          path: assets/screenshots/dak-*.png
+          if-no-files-found: error
+          retention-days: 30
