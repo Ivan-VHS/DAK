@@ -1,26 +1,48 @@
-const CACHE = "mora-shell-v11-continuity-dashboard";
+import {
+  decidePwaRequest,
+  normalizeNooLanProfile
+} from "./noo-lan-policy.js";
+
+const CACHE = "mora-shell-v12-noo-lan";
+const POLICY_CACHE = "mora-noo-lan-policy-v1";
+const POLICY_URL = new URL("./__noo_lan_policy_v1__", self.location.href).href;
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
-  "./news-feed.css",
   "./app.js",
-  "./i18n.js",
-  "./i18n.v1.json",
   "./commons-catalog.js",
-  "./jora.js",
-  "./core.js",
   "./continuity-panel.js",
+  "./core.js",
   "./local-store.js",
   "./apps.json",
-  "./categories.v1.json",
   "./system-policy.json",
-  "./theme.json",
-  "./glass-noise.svg",
   "./manifest.webmanifest",
-  "./icon.svg"
+  "./icon.svg",
+  "./noo-lan.js",
+  "./noo-lan-policy.js"
 ];
 const SCOPE_PATH = new URL("./", self.location.href).pathname;
+
+function offlineMiss(message, status = 503) {
+  return new Response(message, {
+    status,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
+async function readNooLanProfile() {
+  try {
+    const cache = await caches.open(POLICY_CACHE);
+    const response = await cache.match(POLICY_URL);
+    return normalizeNooLanProfile(response ? await response.json() : null);
+  } catch {
+    return normalizeNooLanProfile(null);
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
@@ -39,36 +61,100 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
-self.addEventListener("fetch", (event) => {
-  const request = event.request;
-  const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin ||
-      !url.pathname.startsWith(SCOPE_PATH)) return;
+self.addEventListener("message", (event) => {
+  if (!event.data || event.data.type !== "DAK_NOO_LAN_SET_V1") return;
 
-  if (request.mode === "navigate") {
-    event.respondWith((async () => {
+  event.waitUntil((async () => {
+    const profile = normalizeNooLanProfile(event.data.profile);
+    const cache = await caches.open(POLICY_CACHE);
+    await cache.put(POLICY_URL, new Response(JSON.stringify(profile), {
+      headers: { "Content-Type": "application/json; charset=utf-8" }
+    }));
+    const reply = {
+      ok: true,
+      enabled: profile.enabled,
+      scope: "mora-pwa-only"
+    };
+    for (const port of event.ports || []) {
+      port.postMessage(reply);
+    }
+  })());
+});
+
+async function handleOfflineRequest(request) {
+  const cached = request.method === "GET" ? await caches.match(request) : null;
+  const decision = decidePwaRequest(
+    { enabled: true },
+    request,
+    self.location.origin,
+    SCOPE_PATH,
+    Boolean(cached)
+  );
+
+  switch (decision.action) {
+    case "cache":
+      return cached;
+    case "fallback":
+      return (await caches.match("./index.html")) ||
+        offlineMiss("MORA offline shell is not present in the local cache.");
+    case "block":
+      return offlineMiss("Blocked by DAK NOO LAN PWA policy: " + decision.reason, 451);
+    case "miss":
+      return offlineMiss("Not available in the MORA offline cache: " + decision.reason);
+    default:
+      return offlineMiss("Unexpected NOO LAN policy result.");
+  }
+}
+
+self.addEventListener("fetch", (event) => {
+  event.respondWith((async () => {
+    const request = event.request;
+    const profile = await readNooLanProfile();
+
+    if (profile.enabled) {
+      try {
+        return await handleOfflineRequest(request);
+      } catch {
+        return offlineMiss("NOO LAN could not read the local cache.");
+      }
+    }
+
+    const url = new URL(request.url);
+    if (request.method !== "GET" || url.origin !== self.location.origin ||
+        !url.pathname.startsWith(SCOPE_PATH)) {
+      return fetch(request);
+    }
+
+    if (request.mode === "navigate") {
       try {
         return await fetch(request);
       } catch {
         return (await caches.match("./index.html")) ||
-          new Response("Mora is not available offline.", {
-            status: 503,
-            headers: { "Content-Type": "text/plain; charset=utf-8" }
-          });
+          offlineMiss("MORA is not available offline.");
       }
-    })());
-    return;
-  }
+    }
 
-  event.respondWith((async () => {
     const cached = await caches.match(request);
-    const update = fetch(request).then((response) => {
+    if (cached) {
+      void fetch(request).then(async (response) => {
+        if (response.ok && response.type === "basic") {
+          const cache = await caches.open(CACHE);
+          await cache.put(request, response.clone());
+        }
+      }).catch(() => {});
+      return cached;
+    }
+
+    try {
+      const response = await fetch(request);
       if (response.ok && response.type === "basic") {
         const copy = response.clone();
-        caches.open(CACHE).then((cache) => cache.put(request, copy));
+        const cache = await caches.open(CACHE);
+        await cache.put(request, copy);
       }
       return response;
-    });
-    return cached || update;
+    } catch {
+      return offlineMiss("MORA asset is not available offline.");
+    }
   })());
 });

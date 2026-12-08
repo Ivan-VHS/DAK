@@ -1,0 +1,57 @@
+{
+  "schema": "dak.noo-lan-profile.v1",
+  "version": 1,
+  "enabled": false,
+  "mode": "noo_lan",
+  "wan": {
+    "ipv4": "deny",
+    "ipv6": "deny",
+    "dns": "deny_external",
+    "doh": "deny_external",
+    "dot": "deny_external",
+    "quic": "deny_external",
+    "proxy": "deny_external",
+    "vpn_tunnel": "deny_external"
+  },
+  "lan": {
+    "enabled": false,
+    "discovery": "disabled",
+    "allowed_peers": []
+  },
+  "local": {
+    "loopback": true,
+    "services": [
+      "files",
+      "apps",
+      "search",
+      "developer_tools",
+      "audio",
+      "media",
+      "backup",
+      "recovery",
+      "local_ai"
+    ]
+  },
+  "cloud": {
+    "outbound": "deny",
+    "fallback": false,
+    "telemetry": false,
+    "outbox": {
+      "enabled": true,
+      "encrypted": true,
+      "max_bytes": 67108864
+    }
+  },
+  "offline_assets": {
+    "signed_packages_only": true,
+    "anti_rollback": true,
+    "allow_verified_usb_import": true,
+    "model_cache": "local_only"
+  },
+  "security": {
+    "default_deny": true,
+    "unknown_destination": "deny",
+    "audit_decisions": true,
+    "require_authenticated_peers": true
+  }
+}

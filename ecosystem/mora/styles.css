@@ -910,3 +910,32 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font:30px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 .continuity-panel button:disabled { opacity:.55; cursor:progress; }
+
+
+/* NOO LAN status control: this badge reports the MORA PWA guard, not kernel isolation. */
+.noo-lan-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  border-color: rgba(255, 212, 0, .42);
+}
+.noo-lan-mark {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #A6A6A6;
+}
+.noo-lan-control[data-noo-lan-state="active"] .noo-lan-mark {
+  background: #FFD700;
+  box-shadow: 0 0 10px rgba(255, 215, 0, .75);
+}
+.noo-lan-control:disabled {
+  cursor: progress;
+  opacity: .72;
+}
+#noo-lan-state {
+  color: var(--mora-text);
+  font-size: .88em;
+}

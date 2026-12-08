@@ -1,109 +1,129 @@
-# DAK — x86_64 operating system, kernel and MORA desktop
+# DAK — experimental x86_64 operating-system foundation and MORA shell
 
-> An independently built operating-system foundation with a verifiable x86_64 boot path, host-native MORA desktop and explicit boundaries between working code and planned system services.
+DAK is an experimental x86_64 operating-system project that combines an early Limine-based kernel boot path, native system contracts, a host-native MORA desktop and a touch-first mobile web shell. The kernel, host desktop and browser/PWA interfaces are separate execution surfaces; building a shell does not demonstrate kernel or device-service support.
 
 [![DAK CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
 
-DAK is an x86_64 operating-system project for developers exploring kernel foundations, native desktop integration, system policy and a local-first workstation shell. It keeps the bootable kernel path separate from host applications so that a successful desktop build is never presented as proof of kernel functionality.
+## Project surfaces
 
-<p align="center"><img src="assets/readme/screenshots/workbench-preview.svg" alt="DAK System Control Center and MORA desktop interface concept in the Ivan-VHS black, white and yellow visual system" width="100%"></p>
+| Surface | Current purpose | Implementation boundary |
+|---|---|---|
+| x86_64 boot and kernel | Limine handoff, boot information validation, early frame allocation, serial diagnostics and framebuffer output | Experimental early boot path; it does not start a complete user session |
+| Native platform contracts | Boot metadata, memory and kernel invariants, interrupt descriptors, event journal and security foundations | Individually tested contracts do not imply a complete kernel service |
+| MORA native desktop | Host-native Qt 6 desktop shell and application workbench | Runs as a host application, not as the DAK kernel compositor |
+| Browser desktop | Local browser reference shell with app panels and shell interactions | Does not boot the kernel or execute privileged host operations |
+| Mobile shell | Installable, touch-first PWA foundation under `mobile-dak/` | Browser shell only; not a native mobile OS or Android ROM |
+| Reaper system policy | Versioned policy contracts for startup, memory, scheduling, IPC and services | Reference-runtime policy is not a native scheduler or privileged kernel implementation |
 
-<sub>Interface concept, not a live desktop capture. The panels describe intended product surfaces and do not certify that every displayed service or capability is shipped.</sub>
+## Desktop and mobile previews
 
-## Quick Start
+The images below are Chromium captures of the actual checked-in browser interfaces. They show host/browser UI only; they are not screenshots of a running DAK kernel.
 
-**Requirements:** Python 3, Node.js 18+ for repository tests, and a modern browser.
+<p align="center">
+  <img src="assets/screenshots/dak-desktop.png" alt="DAK MORA browser desktop shell rendered from the repository desktop interface" width="100%">
+</p>
 
-Run the checked-in MORA browser shell from the repository root:
+<p align="center">
+  <img src="assets/screenshots/dak-mobile.png" alt="DAK ANTHEM touch-first mobile PWA rendered at a phone viewport" width="390">
+</p>
 
-~~~sh
-python -m http.server 8765 --bind 127.0.0.1
-~~~
+## Run the browser desktop shell
 
-Open http://127.0.0.1:8765/ in your browser. Stop the local server with Ctrl+C.
+**Requirements:** Python 3.
 
-Run the repository's JavaScript test suite:
+From the repository root:
 
-~~~sh
+```sh
+python -m http.server 4173 --bind 127.0.0.1
+```
+
+Open [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Stop the server with `Ctrl+C`.
+
+The shell includes the application catalogue, panels, local appearance and motion settings, and a command palette. The «Вечерний курьер» newsroom reads from the local DAK Newsroom API; it does not call publisher domains directly from the browser.
+
+### Optional local newsroom service
+
+In a second terminal, from the repository root:
+
+```sh
+PYTHONPATH=native/services python -m duckos_services news serve
+```
+
+The service binds to `127.0.0.1:8765`, reads public RSS/Atom feeds and keeps a local cache. The browser shell can be opened without this service; it must not substitute invented headlines for unavailable feed data.
+
+## Install the mobile PWA shell
+
+Serve the repository root:
+
+```sh
+python -m http.server 8000
+```
+
+Open `http://<your-host>:8000/mobile-dak/` on a phone or desktop browser. HTTPS or localhost is required for service-worker installation. Use the browser's **Add to Home Screen** action to install the shell.
+
+The PWA provides touch-sized navigation, app search, local appearance preferences, reduced motion, a web app manifest and an offline static-asset cache. Its cards do not execute host processes, and it does not collect private user data or telemetry.
+
+## Build and test
+
+### JavaScript shell tests
+
+**Requirements:** Node.js 18 or newer.
+
+```sh
 npm test
-~~~
+```
 
-The browser shell is a host-side reference interface. It does not boot the kernel, execute external commands or provide privileged hardware access.
+### Native kernel and service tests
 
-## Key Features
+**Requirements:** Clang and LLD (`clang` and `ld.lld`), Python 3 and Make.
 
-- **x86_64 Stage 1 boot foundation:** Limine handoff validation, Boot Info v1 checks, early 4 KiB frame allocation and a serial boot marker.
-- **Kernel architecture:** owned interrupt tables, GDT/TSS bootstrap structures, exception stacks and separately tested low-level contracts.
-- **MORA desktop:** a host-native Qt 6 application and browser reference shell, with explicit ownership between host windows and kernel services.
-- **Reaper policy modules:** deterministic system-policy contracts for startup, memory, scheduling, IPC and service boundaries.
-- **Native capability ledger:** generation-bound grants, quota reservation, delegation attenuation and revocation contracts.
-- **Release engineering:** pinned ecosystem sources, checksums, host-tool builds and QEMU BIOS/UEFI boot verification.
+```sh
+make -C native kernel initramfs test
+```
 
-## Usage and Development
+The kernel target builds the experimental freestanding x86_64 image. The initramfs target creates a deterministic newc CPIO archive. The test target runs the native security-foundation checks and Python tests.
 
-Build the native MORA host target when the Qt 6 toolchain is available:
+### Host-native Qt desktop
 
-~~~sh
-cmake -S . -B build/mora-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=ON
-cmake --build build/mora-native --target dak_mora_native --parallel
-~~~
+**Requirements:** CMake 3.21 or newer, a C++20 compiler and Qt 6.4 or newer with Core, Gui, Widgets and Concurrent.
 
-Run the repository's Node.js checks:
+```sh
+cmake -S desktop-native -B build/desktop -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/desktop --parallel
+ctest --test-dir build/desktop --output-on-failure
+```
 
-~~~sh
-npm test
-~~~
+## Boot and kernel status
 
-For a kernel or release-image task, start with [the implementation status](docs/IMPLEMENTATION_STATUS.md), [kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) and [release edition](docs/RELEASE_EDITION.md). The release pipeline is a source-and-tools preview, not a complete installable desktop operating system.
+The experimental boot path validates Limine handoff data, initializes early boot structures, reports boot metadata, performs the currently implemented early memory work and halts. It does not start a complete desktop session or application stack.
 
-## Architecture and Guarantees
+Process management, a complete scheduler, syscall execution, virtual memory and page-table lifecycle, VFS and filesystem drivers, device enumeration, native networking, full driver loading and a complete graphics stack are not implied by the host shell or the early boot image. Consult the implementation status before treating any subsystem as available.
 
-The boot path and the desktop shell are separate execution domains:
+## Repository map
 
-~~~text
-Firmware → Limine → x86_64 Stage 1 → Boot Info validation
-                                      → early frame allocation
-                                      → DAK_BOOT_OK → halt
-
-Host OS → MORA desktop → local workbench panels
-                      → documentation and build guidance
-~~~
-
-**Current kernel boundary:** Stage 1 validates the firmware handoff, allocates and clears an early frame, emits DAK_BOOT_OK stage=1 and halts. It does not start a user session, MORA, Reaper, services or applications.
-
-**Current desktop boundary:** native MORA windows are managed by the host operating system. The browser shell is a local reference interface. Neither should be described as the DAK kernel compositor.
-
-## Verification Status
-
-The badges above track the latest workflow status on main. At the latest checked run on 2026-12-08, DAK CI and CodeQL were failing; inspect the linked logs before treating a build, kernel layer or security scan as verified:
-
-- [Latest DAK CI run](https://github.com/Ivan-VHS/DAK/actions/runs/47994504346)
-- [Latest CodeQL run](https://github.com/Ivan-VHS/DAK/actions/runs/47994504487)
-
-Do not infer kernel readiness from host tests, reference-runtime policy tests or a successful browser preview.
-
-## Roadmap
-
-- [x] Limine x86_64 Stage 1 handoff and early frame allocation.
-- [x] Host-native MORA desktop foundation and browser reference shell.
-- [x] Versioned system-policy contracts and native capability-ledger foundation.
-- [ ] Passing, reproducible mainline CI and native build verification.
-- [ ] Process model, scheduler, syscall boundary, virtual memory and filesystem.
-- [ ] Kernel-owned device, graphics, audio, package, service and recovery providers.
-- [ ] A complete installable system image with hardware qualification.
+| Path | Responsibility |
+|---|---|
+| `kernel/` | Early kernel implementation and build |
+| `foundation/` | Boot information, low-level descriptors and shared contracts |
+| `native/` | Native kernel, initramfs, compositor and platform utilities |
+| `desktop/` | Browser reference desktop and newsroom |
+| `desktop-native/` | Qt host-native desktop |
+| `mobile-dak/` | Mobile PWA and native integration scaffolding |
+| `projects/` | Integrated peer project sources |
+| `docs/` | Architecture, implementation status, policy and release documentation |
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md)
-- [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Roadmap](docs/IMPLEMENTATION_ROADMAP.md)
-- [MORA desktop](docs/DAK_DESKTOP.md) · [Release edition](docs/RELEASE_EDITION.md)
-- [System services](docs/DAK_SYSTEM_SERVICES_V1.md) · [Source ownership](docs/OS_SOURCE_OWNERSHIP_V1.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
+- [Native platform notes](native/README.md)
+- [MORA desktop](docs/DAK_DESKTOP.md)
+- [Mobile shell](mobile-dak/README.md)
+- [Release edition](docs/RELEASE_EDITION.md)
 
-## Contributing
+## Contributing and license
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing kernel contracts, boot code, desktop ownership or release evidence. Changes must include focused tests and must preserve the distinction between host-side behavior and kernel enforcement. Report vulnerabilities through [SECURITY.md](SECURITY.md).
-
-## License
-
-DAK is distributed under the license in [LICENSE](LICENSE). Third-party components retain their own license and attribution notices.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing boot contracts, native ownership, desktop boundaries or release evidence. DAK is distributed under the license in [LICENSE](LICENSE); third-party components retain their own notices.
