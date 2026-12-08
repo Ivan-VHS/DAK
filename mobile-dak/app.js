@@ -51,7 +51,11 @@
       screen.setAttribute("aria-hidden", String(!active));
     });
 
-    navItems.forEach((item) => {
+    document.querySelectorAll("#favorites .app-tile[data-app]").forEach((tile) => {
+    tile.addEventListener("click", () => openApp(tile.dataset.app));
+  });
+
+  navItems.forEach((item) => {
       const active = item.dataset.screen === id;
       item.classList.toggle("active", active);
       if (active) item.setAttribute("aria-current", "page");
