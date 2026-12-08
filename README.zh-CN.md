@@ -1,6 +1,6 @@
 #  Dak — Reaper 优先的操作系统项目
 
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan=VHS — DAK" width="100%"></p>
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — DAK" width="100%"></p>
 
 **从第一性原理构建新操作系统——逐层推进，每一层都可验证。**
 
