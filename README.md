@@ -10,9 +10,9 @@
 
 ## Visual previews
 
-<p align="center"><img src="assets/readme/screenshots/ivan-vhs-ecosystem-overview.jpg" alt="Ivan-VHS ecosystem overview: eight specialized project workbenches" width="100%"></p>
+<p align="center"><img src="assets/readme/screenshots/ecosystem-overview.svg" alt="Ivan-VHS ecosystem overview with eight specialized workbenches and larger typography" width="100%"></p>
 
-<p align="center"><img src="assets/readme/screenshots/dak-system-control.jpg" alt="DAK System Control Center and MORA desktop design concept" width="100%"></p>
+<p align="center"><img src="assets/readme/screenshots/workbench-preview.svg" alt="DAK System Control Center and MORA desktop vector design preview" width="100%"></p>
 
 <sub>These images are visual design previews. They illustrate intended layouts and do not certify that every depicted component or capability is implemented or shipped.</sub>
 
