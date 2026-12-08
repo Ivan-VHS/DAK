@@ -38,6 +38,7 @@ const appDefinitions = {
   "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DAK_ACCENT, glyph: "➤" },
   gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DAK_ACCENT, glyph: "▣" },
   exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DAK_ACCENT, glyph: "E" },
+  jora: { name: "Jora", subtitle: "Синтез приложений", color: DAK_ACCENT, glyph: "J" },
   "beelzebub-av": { name: "Beelzebub AV", subtitle: "Проверка и защита файлов", color: DAK_ACCENT, glyph: "◇" },
   "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
   security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
