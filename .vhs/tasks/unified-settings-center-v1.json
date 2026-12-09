@@ -3,11 +3,11 @@
   "task_id": "unified-settings-center-v1",
   "repository": "Ivan-VHS/DAK",
   "task_kind": "code",
-  "primary_workstream": "operating-system-settings-integration",
+  "primary_workstream": "domain-integration-engineering",
   "primary_language": "javascript",
   "selected_languages": [
     "c",
-    "cpp",
+    "cpp20",
     "css",
     "html",
     "javascript",
