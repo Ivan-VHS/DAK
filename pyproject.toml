@@ -28,3 +28,20 @@ include = ["dak*", "dakos*"]
 
 [tool.setuptools.package-data]
 "dakos.gaming" = ["game-performance-rules.v1.json"]
+
+# Install the DAK-owned endpoint scanner source beside the Python console
+# adapter. Its compiled JAR is built later in a per-user cache, never in this
+# read-only application data directory.
+[tool.setuptools.data-files]
+"share/duckos/apps/beelzebub-av" = [
+  "apps/beelzebub-av/README.md",
+]
+"share/duckos/apps/beelzebub-av/src/main/java/ai/duckos/beelzebub" = [
+  "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/BeelzebubAV.java",
+  "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/Main.java",
+  "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/ScannerEngine.java",
+  "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/Support.java",
+]
+"share/duckos/apps/beelzebub-av/src/main/resources" = [
+  "apps/beelzebub-av/src/main/resources/signatures.sha256",
+]
