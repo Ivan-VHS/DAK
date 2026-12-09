@@ -376,7 +376,7 @@ final class QuarantineService {
         }
         Properties properties = readProperties(metadata);
         if (!id.equals(properties.getProperty("id"))
-                || !"BAVQ1-AES-256-GCM".equals(properties.getProperty("format"))) {
+                || !FORMAT.equals(properties.getProperty("format"))) {
             throw new IOException("Quarantine metadata is invalid or unsupported");
         }
         String expectedHash = properties.getProperty("sha256", "");
