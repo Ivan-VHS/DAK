@@ -19,3 +19,15 @@ The export folder must be empty and the path absolute. Run elevated for a full D
 Linux snapshot collection reads sysfs/procfs/DMI/EFI where available. It does not invoke a package manager, load/unload modules or write firmware. macOS currently receives only a platform-level report.
 
 Reports are local JSON files. Do not upload them publicly without reviewing them; hardware identifiers and machine details can be sensitive.
+
+
+## Neuro code improvement
+
+The optional developer-side AI reviewer is separate from the hardware agent. Build the DAK C11 admission library first, then configure `DAK_NEURO_ENDPOINT`, `DAK_NEURO_MODEL` and `DAK_NEURO_API_KEY` before running:
+
+```powershell
+python agent/neuro_improve.py propose --root . --base-ref origin/main --output build/neuro/neuro-proposal.json
+python agent/neuro_improve.py apply --root . --proposal build/neuro/neuro-proposal.json --confirm-sha256 <exact-patch-sha256>
+```
+
+Review findings and the patch before applying. The tool cannot execute model-generated commands or make changes in protected kernel, boot, ABI, driver or CI areas.
