@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "perf_policy.h"
+
 #define DUCKOS_PROCESSOR_MAX_CPUS 64U
 #define DUCKOS_SCHEDULER_MAX_THREADS 256U
 
@@ -25,6 +27,15 @@ typedef enum {
     DUCKOS_THREAD_SLEEPING,
     DUCKOS_THREAD_ZOMBIE
 } duckos_thread_state;
+
+typedef enum {
+    DUCKOS_SCHED_WORKLOAD_COMPUTE = DAKOS_SCHED_WORKLOAD_COMPUTE,
+    DUCKOS_SCHED_WORKLOAD_INTERACTIVE = DAKOS_SCHED_WORKLOAD_INTERACTIVE,
+    DUCKOS_SCHED_WORKLOAD_REALTIME = DAKOS_SCHED_WORKLOAD_REALTIME,
+    DUCKOS_SCHED_WORKLOAD_STORAGE = DAKOS_SCHED_WORKLOAD_STORAGE,
+    DUCKOS_SCHED_WORKLOAD_BACKGROUND = DAKOS_SCHED_WORKLOAD_BACKGROUND,
+    DUCKOS_SCHED_WORKLOAD_COUNT = DAKOS_SCHED_WORKLOAD_COUNT
+} duckos_sched_workload;
 
 typedef enum {
     DUCKOS_SCHED_OK = 0,
@@ -74,6 +85,11 @@ typedef struct {
     uint32_t cpu_id;
     uintptr_t saved_stack_pointer;
     duckos_thread_state state;
+    uint64_t virtual_runtime_units;
+    uint64_t ready_since_tick;
+    uint64_t last_start_tick;
+    int32_t nice_value;
+    uint8_t workload_class;
 } duckos_sched_thread;
 
 typedef uint64_t (*duckos_irq_save_fn)(void *context);
@@ -99,11 +115,23 @@ typedef struct {
     uint32_t cpu_count;
     uint32_t generation;
     size_t thread_count;
+    dakos_perf_policy perf_policy;
+    uint64_t scheduler_ticks;
+    uint64_t min_vruntime_units;
 } duckos_scheduler;
 
 duckos_sched_status duckos_scheduler_init(
     duckos_scheduler *scheduler, uint32_t cpu_count,
     uint32_t generation, const duckos_sched_platform *platform
+);
+
+duckos_sched_status duckos_scheduler_set_tuning_mode(
+    duckos_scheduler *scheduler, dakos_perf_mode mode
+);
+
+duckos_sched_status duckos_scheduler_set_thread_workload(
+    duckos_scheduler *scheduler, uint64_t tid,
+    duckos_sched_workload workload, int32_t nice_value
 );
 
 duckos_sched_status duckos_scheduler_bootstrap_cpu(
