@@ -218,6 +218,18 @@ static void test_memory_map_order_overlap_and_count(void) {
            DAK_BOOT_INFO_INVALID_MEMORY_MAP);
 }
 
+static void test_reserved_mapped_memory_type_is_accepted(void) {
+    dakos_boot_info_v1 info = valid_info();
+    const dakos_memory_region regions[] = {
+        {0x1000u, 0x9f000u, DAK_MEMORY_USABLE, 0u},
+        {0x100000u, 0x700000u, DAK_MEMORY_RESERVED, 0u},
+        {0xe0000000u, 0x10000u, DAK_MEMORY_MMIO, 0u},
+        {0xf0000000u, 0x1000u, DAK_MEMORY_RESERVED_MAPPED, 0u},
+    };
+    info.memory_region_count = 4u;
+    assert(dakos_boot_info_validate(&info, regions, 4u) == DAK_BOOT_INFO_OK);
+}
+
 static void test_version_and_arguments_fail_closed(void) {
     dakos_boot_info_v1 info = valid_info();
 
@@ -261,6 +273,7 @@ int main(void) {
     test_reserved_and_mmio_ownership();
     test_framebuffer_contract();
     test_memory_map_order_overlap_and_count();
+    test_reserved_mapped_memory_type_is_accepted();
     test_reserved_fields_fail_closed();
     test_version_and_arguments_fail_closed();
     test_v1_prefix_accepts_appended_compatible_extension();
