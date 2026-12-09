@@ -27,7 +27,10 @@ static int config_valid(const DakResourceConfig *c)
         valid_bps(c->memory_psi_some_bps) && valid_bps(c->memory_psi_full_bps) &&
         valid_bps(c->cpu_warn_bps) && valid_bps(c->cpu_critical_bps) &&
         valid_bps(c->cpu_psi_some_bps) && valid_bps(c->io_psi_some_bps) &&
-        valid_bps(c->io_psi_full_bps) && c->cpu_warn_bps < c->cpu_critical_bps &&
+        valid_bps(c->io_psi_full_bps) &&
+        c->memory_psi_full_bps <= c->memory_psi_some_bps &&
+        c->io_psi_full_bps <= c->io_psi_some_bps &&
+        c->cpu_warn_bps < c->cpu_critical_bps &&
         c->battery_critical_percent < c->battery_warn_percent &&
         c->battery_warn_percent <= 100U;
 }
@@ -73,12 +76,14 @@ static int sample_valid(const DakResourceSample *s)
         ((s->metrics_present & DAK_METRIC_MEMORY_CAPACITY) == 0U ||
          s->memory_available_bytes > s->memory_total_bytes)) return 0;
     if ((s->metrics_present & DAK_METRIC_MEMORY_PSI) != 0U &&
-        (!valid_bps(s->memory_psi_some_bps) || !valid_bps(s->memory_psi_full_bps))) return 0;
+        (!valid_bps(s->memory_psi_some_bps) || !valid_bps(s->memory_psi_full_bps) ||
+         s->memory_psi_full_bps > s->memory_psi_some_bps)) return 0;
     if ((s->metrics_present & DAK_METRIC_CPU) != 0U &&
         (s->online_cpu_count == 0U || !valid_bps(s->cpu_utilization_bps) ||
          !valid_bps(s->cpu_psi_some_bps))) return 0;
     if ((s->metrics_present & DAK_METRIC_IO_PSI) != 0U &&
-        (!valid_bps(s->io_psi_some_bps) || !valid_bps(s->io_psi_full_bps))) return 0;
+        (!valid_bps(s->io_psi_some_bps) || !valid_bps(s->io_psi_full_bps) ||
+         s->io_psi_full_bps > s->io_psi_some_bps)) return 0;
     if ((s->metrics_present & DAK_METRIC_THERMAL) != 0U &&
         s->thermal_limit_millicelsius <= 0) return 0;
     if ((s->metrics_present & DAK_METRIC_BATTERY) != 0U &&
