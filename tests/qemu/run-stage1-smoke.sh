@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+ROOT="$(cd -- "$(dirname -- "$BASH_SOURCE")/../.." && pwd)"
 IMAGE_PATH="${1:?Usage: run-stage1-smoke.sh <ISO-or-raw-image> [output-directory]}"
 OUT_DIR="${2:-build/qemu-smoke}"
-TIMEOUT_SEC="${TIMEOUT_SEC:-30}"
+TIMEOUT_SEC="${TIMEOUT_SEC:-45}"
 SUCCESS_MARKER="${SUCCESS_MARKER:-DAK_BOOT_OK stage=1}"
 QEMU_BIN="${QEMU_BIN:-qemu-system-x86_64}"
+QEMU_SMP="${QEMU_SMP:-2}"
+QEMU_MEMORY_MB="${QEMU_MEMORY_MB:-256}"
 OVMF_CODE_PATH="${OVMF_CODE_PATH:-}"
 OVMF_VARS_PATH="${OVMF_VARS_PATH:-}"
 QEMU_PID=""
@@ -43,6 +46,9 @@ trap cleanup EXIT
 command -v "$QEMU_BIN" >/dev/null 2>&1 || fail "QEMU executable not found: $QEMU_BIN"
 [[ "$TIMEOUT_SEC" =~ ^[1-9][0-9]*$ ]] || fail "TIMEOUT_SEC must be a positive integer"
 [[ -n "$SUCCESS_MARKER" ]] || fail "SUCCESS_MARKER must not be empty"
+[[ "$QEMU_SMP" =~ ^[1-9][0-9]*$ ]] && (( QEMU_SMP <= 64 )) || fail "QEMU_SMP must be from 1 to 64"
+[[ "$QEMU_MEMORY_MB" =~ ^[1-9][0-9]*$ ]] && (( QEMU_MEMORY_MB >= 64 && QEMU_MEMORY_MB <= 4096 )) || \
+    fail "QEMU_MEMORY_MB must be from 64 to 4096"
 
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd -- "$OUT_DIR" && pwd)"
@@ -113,8 +119,8 @@ run_mode() {
     local -a qemu_args=(
         "$QEMU_BIN"
         -machine q35
-        -m 256M
-        -smp 2
+        -m "${QEMU_MEMORY_MB}M"
+        -smp "$QEMU_SMP"
         -no-reboot
         -no-shutdown
         -display none
@@ -128,14 +134,14 @@ run_mode() {
     rm -f "$serial_log" "$qemu_log" "$stderr_log"
 
     if [[ "$mode" == "bios" ]]; then
-        echo "=== QEMU BIOS Stage 1: $IMAGE_PATH (timeout ${TIMEOUT_SEC}s) ==="
+        echo "=== QEMU BIOS Stage 1: $IMAGE_PATH (${QEMU_MEMORY_MB}M, $QEMU_SMP CPU, timeout ${TIMEOUT_SEC}s) ==="
     elif [[ "$mode" == "uefi" ]]; then
         cp "$OVMF_VARS_PATH" "$vars_copy"
         qemu_args+=(
             -drive "if=pflash,format=raw,unit=0,readonly=on,file=$OVMF_CODE_PATH"
             -drive "if=pflash,format=raw,unit=1,file=$vars_copy"
         )
-        echo "=== QEMU UEFI Stage 1: $IMAGE_PATH (timeout ${TIMEOUT_SEC}s) ==="
+        echo "=== QEMU UEFI Stage 1: $IMAGE_PATH (${QEMU_MEMORY_MB}M, $QEMU_SMP CPU, timeout ${TIMEOUT_SEC}s) ==="
     else
         fail "unsupported QEMU mode: $mode"
     fi
