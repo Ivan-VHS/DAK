@@ -419,6 +419,17 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dakos-frame-allocator COMMAND dakos_frame_allocator_tests)
 
+    add_executable(dakos_kernel_heap_math_tests tests/test_kernel_heap_math.c)
+    target_include_directories(dakos_kernel_heap_math_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    )
+    if(MSVC)
+        target_compile_options(dakos_kernel_heap_math_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dakos_kernel_heap_math_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME dakos-kernel-heap-math COMMAND dakos_kernel_heap_math_tests)
+
     add_executable(dakos_idt_tests tests/test_idt.c)
     target_link_libraries(dakos_idt_tests PRIVATE dak_idt)
     target_include_directories(dakos_idt_tests PRIVATE
