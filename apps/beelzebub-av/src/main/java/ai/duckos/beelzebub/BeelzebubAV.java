@@ -16,7 +16,7 @@ final class BeelzebubAV {
     private static final Color BLACK = new Color(8,8,8), PANEL = new Color(21,21,21),
             RAISED = new Color(36,36,36), YELLOW = new Color(255,212,0),
             WHITE = Color.WHITE, MUTED = new Color(166,166,166), BORDER = new Color(58,58,58);
-    private final JFrame frame = new JFrame("Beelzebub AV · DuckOS");
+    private final JFrame frame = new JFrame("BAV · DAK Security");
     private final CardLayout pageLayout = new CardLayout();
     private final JPanel pages = new JPanel(pageLayout);
     private final JLabel state = label("READY · Защита по запросу", 12, YELLOW);
@@ -82,7 +82,7 @@ final class BeelzebubAV {
         brand.setBorder(BorderFactory.createEmptyBorder(24,18,28,18));
         brand.add(new Mark(),BorderLayout.WEST);
         JPanel brandText = new JPanel(new GridLayout(2,1)); brandText.setOpaque(false);
-        brandText.add(label("BEELZEBUB",16,WHITE)); brandText.add(label("DUCKOS SECURITY",9,MUTED));
+        brandText.add(label("BAV",16,WHITE)); brandText.add(label("DAK SECURITY",9,MUTED));
         brand.add(brandText,BorderLayout.CENTER); sidebar.add(brand);
         nav(sidebar,"OVERVIEW","overview"); nav(sidebar,"SCANNER","scanner");
         nav(sidebar,"LIVE GUARD","guard"); nav(sidebar,"QUARANTINE","quarantine"); nav(sidebar,"SIGNATURES","signatures");
