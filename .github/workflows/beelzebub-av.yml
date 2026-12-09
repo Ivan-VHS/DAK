@@ -46,7 +46,7 @@ jobs:
           path: security/beelzebub-av/
           if-no-files-found: error
           retention-days: 3
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
