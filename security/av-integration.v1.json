@@ -31,7 +31,8 @@
     "process_execution_control": "not-implemented",
     "network_memory_scanning": "not-implemented",
     "kernel_enforcement": "authorization-contract-only",
-    "self_protection": "not-implemented"
+    "self_protection": "not-implemented",
+    "trusted_source_authentication": "upstream-adapter-not-implemented"
   },
   "component_registry": [
     {
@@ -86,7 +87,7 @@
     "Pytyliki supplies bounded native mechanisms; OPlague contributes read-only evidence; VentuSample retains its repository/domain guard."
   ],
   "safety_invariants": [
-    "A source-supplied trust label is never accepted as proof; DAK's trusted source adapter assigns trust after producer authentication.",
+    "The C11 event engine checks the declared source_trust enum but does not authenticate the caller; a native adapter must authenticate producer identity before any downstream action, and that adapter is not implemented in this increment.",
     "A malicious-content flag is valid only for file.modify events and requires a non-empty indicator identifier.",
     "A critical malware match produces a BLOCK recommendation with advisory_only set; it does not itself block, quarantine or terminate.",
     "Untrusted, incomplete, unsupported or timed-out scans must never be reported as CLEAN.",
