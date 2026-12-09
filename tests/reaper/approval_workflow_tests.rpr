@@ -94,10 +94,15 @@ make reject_request := [
     "DRAFT",100,10000,[],[],[],"",0,0,0,[]
 ]
 make reject_submitted := approval["submit"](reject_request,rules,200)
-make rejected := approval["record_decision"](
+make first_rejection := approval["record_decision"](
     reject_submitted[1],rules,"manager-1","REJECT",210,"policy violation","",false,0
 )
-assert(rejected[0] == "REJECTED", "mandatory rejection terminates the request")
+assert(first_rejection[0] == "PENDING", "ANY stage continues while another approver may approve")
+assert(first_rejection[5] == ["manager-2"], "rejected actor is removed from pending approvers")
+make rejected := approval["record_decision"](
+    first_rejection[1],rules,"manager-2","REJECT",220,"second approver also rejects","",false,0
+)
+assert(rejected[0] == "REJECTED", "stage is rejected once its quorum becomes impossible")
 
 make cancel_request := [
     "dak.approval-request.v1","INV-CAN","employee-19",
