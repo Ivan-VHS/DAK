@@ -119,6 +119,9 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 
 ## Engineering documentation
 
+- [Documentation index](docs/README.md) — system, kernel, service and integration catalog.
+- [Documentation control](docs/DOCUMENTATION_CONTROL.md) — publication, evidence and naming rules.
+- [Compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
