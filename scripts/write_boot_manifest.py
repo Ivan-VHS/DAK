@@ -21,6 +21,31 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def validate_serial_log(path: Path) -> None:
+    success_marker = "DAK_BOOT_OK stage=1"
+    forbidden = (
+        "DAK_BOOT_ERROR",
+        "DAK_EXCEPTION",
+        "KERNEL PANIC",
+        "PANIC",
+        "TRIPLE FAULT",
+        "UNHANDLED EXCEPTION",
+    )
+    found_success = False
+    with path.open("r", encoding="utf-8", errors="replace") as stream:
+        for line_number, line in enumerate(stream, start=1):
+            if success_marker in line:
+                found_success = True
+            folded = line.casefold()
+            for pattern in forbidden:
+                if pattern.casefold() in folded:
+                    raise ValueError(
+                        f"{path}: forbidden boot marker {pattern!r} on line {line_number}"
+                    )
+    if not found_success:
+        raise ValueError(f"{path}: required marker {success_marker!r} was not found")
+
+
 def relative_name(path: Path) -> str:
     try:
         return path.resolve().relative_to(Path.cwd().resolve()).as_posix()
@@ -70,6 +95,7 @@ def build_manifest(
     for log in logs:
         if not log.is_file():
             raise FileNotFoundError(f"QEMU evidence log does not exist: {log}")
+        validate_serial_log(log)
     logged_modes = {
         mode for mode in boot_modes
         if any(
