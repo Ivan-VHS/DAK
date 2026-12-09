@@ -38,8 +38,8 @@
   "verification": {
     "tdd_red": "passed; initial compile failed because the new power-policy interface did not exist",
     "strict_c17_compile": "passed with GCC and Clang using -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
-    "standalone_policy_tests": "passed under GCC and Clang; AETHER-2X power policy contracts passed",
-    "minimal_cmake_fixture": "passed; minimal Release configure/build/CTest fixture completed with 1/1 test passing; local shim represented the existing processor profile adapter because full checkout was unavailable",
+    "standalone_policy_tests": "passed under GCC and Clang; AETHER-2X power policy contracts passed, including sample replay rejection and decision-expiry checks",
+    "minimal_cmake_fixture": "passed; minimal Release configure/build/CTest fixture completed with 1/1 test passing; fixture used a local shim for the existing processor profile adapter; GCC ASan/UBSan run passed",
     "full_repository_cmake_ctest": "not run; container could not resolve github.com for a complete checkout",
     "hardware_adapters_and_power_measurements": "not implemented or verified; platform-specific telemetry and power adapters remain future work"
   }
