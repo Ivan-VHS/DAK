@@ -1,4 +1,4 @@
-html { font-size: clamp(100%, calc(100% * var(--ui-font-scale, 1)), 160%); -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+html { font-size: clamp(100%, var(--ui-font-size, 100%), 160%); -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 :root {
   color-scheme: dark;
   --page: #090d13;
