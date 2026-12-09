@@ -411,12 +411,38 @@ static dak_firmware_status parse_smbios(
     return parse_smbios2(sources, sources->smbios_entry_32, inventory);
 }
 
+static int firmware_memory_map_valid(
+    const dak_firmware_sources *sources) {
+    uint64_t previous_end = 0U;
+    if (sources == NULL || sources->memory_regions == NULL ||
+        sources->memory_region_count == 0U ||
+        sources->memory_region_count > DAK_BOOT_MAX_MEMORY_REGIONS) return 0;
+    for (size_t i = 0U; i < sources->memory_region_count; ++i) {
+        const dakos_memory_region *region = &sources->memory_regions[i];
+        uint64_t end;
+        if (region->flags != 0U ||
+            region->type < (uint32_t)DAK_MEMORY_USABLE ||
+            region->type > (uint32_t)DAK_MEMORY_RESERVED_MAPPED ||
+            !range_end_u64(region->base, region->length, &end) ||
+            (i != 0U && region->base < previous_end)) return 0;
+        previous_end = end;
+    }
+    return 1;
+}
+
 dak_firmware_status dak_firmware_discover(
     const dak_firmware_sources *sources,
     dak_firmware_inventory *inventory) {
-    if (sources == NULL || inventory == NULL ||
-        (sources->memory_region_count != 0U && sources->memory_regions == NULL) ||
-        sources->memory_region_count > DAK_BOOT_MAX_MEMORY_REGIONS) {
+    if (sources == NULL || inventory == NULL) {
+        return DAK_FIRMWARE_INVALID_ARGUMENT;
+    }
+    if (sources->memory_region_count != 0U &&
+        !firmware_memory_map_valid(sources)) {
+        return DAK_FIRMWARE_INVALID_ARGUMENT;
+    }
+    if ((sources->rsdp != NULL || sources->smbios_entry_32 != NULL ||
+         sources->smbios_entry_64 != NULL) &&
+        sources->memory_region_count == 0U) {
         return DAK_FIRMWARE_INVALID_ARGUMENT;
     }
     unsigned char *bytes = (unsigned char *)inventory;
