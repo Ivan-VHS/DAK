@@ -41,11 +41,17 @@ final class AppPaths {
 
 final class SignatureCatalog {
     private static final Pattern HASH = Pattern.compile("^[0-9a-fA-F]{64}$");
+    private static final Pattern HEX = Pattern.compile("^[0-9a-fA-F]+$");
     private static final long MAX_FEED_BYTES = 32L * 1024 * 1024;
     private static final int MAX_INDICATORS = 250_000;
-    private static final int MAX_LINE_CHARS = 512;
-    record Indicator(String sha256, String label, String severity) {}
+    private static final int MAX_PATTERN_COUNT = 10_000;
+    private static final int MAX_PATTERN_BYTES = 128;
+    private static final int MAX_LINE_CHARS = 1024;
+
+    record Indicator(String sha256, String label, String severity) { }
     private final Map<String, Indicator> indicators = new LinkedHashMap<>();
+    private final Map<String, BytePatternMatcher.PatternEntry> patterns = new LinkedHashMap<>();
+    private BytePatternMatcher patternMatcher = new BytePatternMatcher(List.of());
 
     SignatureCatalog() throws IOException {
         try (InputStream in = getClass().getResourceAsStream("/signatures.sha256")) {
@@ -58,67 +64,163 @@ final class SignatureCatalog {
             if (Files.size(local) > MAX_FEED_BYTES) throw new IOException("Локальная база индикаторов превышает 32 МиБ.");
             try (BufferedReader reader = Files.newBufferedReader(local, StandardCharsets.UTF_8)) { read(reader); }
         }
+        rebuildPatternMatcher();
     }
 
     private void read(BufferedReader reader) throws IOException {
-        String line; long total = 0;
+        String line;
+        long total = 0L;
         while ((line = reader.readLine()) != null) {
             total += line.length() + 1L;
-            if (total > MAX_FEED_BYTES || line.length() > MAX_LINE_CHARS)
+            if (total > MAX_FEED_BYTES || line.length() > MAX_LINE_CHARS) {
                 throw new IOException("Локальная база индикаторов превышает допустимый размер.");
-            String[] parts = line.strip().split("\\|", 3);
-            if (parts.length != 3 || !HASH.matcher(parts[0]).matches()) continue;
+            }
+            String value = line.strip();
+            if (value.isEmpty() || value.startsWith("#")) continue;
+            String[] parts = value.split("\\|", 3);
+            if (parts.length != 3) continue;
             String severity = parts[1].toUpperCase(Locale.ROOT);
             if (!severity.equals("HIGH") && !severity.equals("CRITICAL")) continue;
-            String hash = parts[0].toLowerCase(Locale.ROOT);
-            if (!indicators.containsKey(hash) && indicators.size() >= MAX_INDICATORS)
-                throw new IOException("В базе превышен лимит в 250 000 индикаторов.");
-            indicators.put(hash, new Indicator(hash, parts[2].strip(), severity));
+            String label = parts[2].strip();
+            if (label.isEmpty()) continue;
+
+            if (HASH.matcher(parts[0]).matches()) {
+                String hash = parts[0].toLowerCase(Locale.ROOT);
+                if (!indicators.containsKey(hash) && indicators.size() >= MAX_INDICATORS) {
+                    throw new IOException("В базе превышен лимит в 250 000 SHA-256 индикаторов.");
+                }
+                indicators.put(hash, new Indicator(hash, label, severity));
+            } else if (parts[0].startsWith("hex:")) {
+                BytePatternMatcher.PatternEntry pattern = parsePattern(parts[0], severity, label);
+                patterns.put(pattern.hex(), pattern);
+                if (patterns.size() > MAX_PATTERN_COUNT) {
+                    throw new IOException("В базе превышен лимит в 10 000 байтовых сигнатур.");
+                }
+            }
         }
     }
+
+    private static BytePatternMatcher.PatternEntry parsePattern(String token, String severity, String label)
+            throws IOException {
+        String hex = token.substring("hex:".length()).strip();
+        if (hex.length() < 4 || (hex.length() & 1) != 0
+                || hex.length() > MAX_PATTERN_BYTES * 2 || !HEX.matcher(hex).matches()) {
+            throw new IOException("Некорректная hex-сигнатура: требуется 2–128 байт без разделителей.");
+        }
+        try {
+            return new BytePatternMatcher.PatternEntry(hex.toLowerCase(Locale.ROOT),
+                    HexFormat.of().parseHex(hex), label, severity);
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException("Некорректная hex-сигнатура.", invalid);
+        }
+    }
+
+    private void rebuildPatternMatcher() throws IOException {
+        try {
+            patternMatcher = new BytePatternMatcher(patterns.values());
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException("Байтовая база не помещается в ограниченный автомат BAV.", invalid);
+        }
+    }
+
     Indicator find(String hash) { return indicators.get(hash.toLowerCase(Locale.ROOT)); }
-    int size() { return indicators.size(); }
+    BytePatternMatcher.Scanner newPatternScanner() { return patternMatcher.newScanner(); }
+    int size() { return indicators.size() + patterns.size(); }
 
     synchronized int importFile(Path source) throws IOException {
-        if (source == null || Files.isSymbolicLink(source) || !Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS))
+        if (source == null || Files.isSymbolicLink(source)
+                || !Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Выберите обычный файл базы индикаторов, не символическую ссылку.");
+        }
         if (Files.size(source) > MAX_FEED_BYTES) throw new IOException("Файл базы индикаторов превышает 32 МиБ.");
-        Map<String, Indicator> imported = new LinkedHashMap<>();
+
+        Map<String, Indicator> importedHashes = new LinkedHashMap<>();
+        Map<String, BytePatternMatcher.PatternEntry> importedPatterns = new LinkedHashMap<>();
         try (BufferedReader reader = Files.newBufferedReader(source, StandardCharsets.UTF_8)) {
-            String line; int n = 0; long total = 0;
+            String line;
+            int lineNumber = 0;
+            long total = 0L;
             while ((line = reader.readLine()) != null) {
-                n++; total += line.length() + 1L;
-                if (total > MAX_FEED_BYTES || line.length() > MAX_LINE_CHARS) throw new IOException("Строка или размер базы индикаторов превышает лимит.");
+                lineNumber++;
+                total += line.length() + 1L;
+                if (total > MAX_FEED_BYTES || line.length() > MAX_LINE_CHARS) {
+                    throw new IOException("Строка или размер базы индикаторов превышает лимит.");
+                }
                 String value = line.strip();
                 if (value.isEmpty() || value.startsWith("#")) continue;
                 String[] parts = value.split("\\|", 3);
-                if (parts.length != 3 || !HASH.matcher(parts[0]).matches())
-                    throw new IOException("Некорректная строка " + n + ". Формат: SHA256|HIGH|label");
+                if (parts.length != 3) {
+                    throw new IOException("Некорректная строка " + lineNumber
+                            + ". Формат: SHA256|HIGH|label или hex:HEX_BYTES|HIGH|label");
+                }
                 String severity = parts[1].toUpperCase(Locale.ROOT);
-                if (!severity.equals("HIGH") && !severity.equals("CRITICAL"))
-                    throw new IOException("Недопустимый уровень в строке " + n + ": HIGH или CRITICAL.");
-                String hash = parts[0].toLowerCase(Locale.ROOT);
-                imported.put(hash, new Indicator(hash, parts[2].strip(), severity));
-                if (imported.size() > MAX_INDICATORS) throw new IOException("В импортируемой базе больше 250 000 индикаторов.");
+                if (!severity.equals("HIGH") && !severity.equals("CRITICAL")) {
+                    throw new IOException("Недопустимый уровень в строке " + lineNumber + ": HIGH или CRITICAL.");
+                }
+                String label = parts[2].strip();
+                if (label.isEmpty()) throw new IOException("Пустая метка в строке " + lineNumber + ".");
+                if (HASH.matcher(parts[0]).matches()) {
+                    String hash = parts[0].toLowerCase(Locale.ROOT);
+                    importedHashes.put(hash, new Indicator(hash, label, severity));
+                } else if (parts[0].startsWith("hex:")) {
+                    BytePatternMatcher.PatternEntry pattern = parsePattern(parts[0], severity, label);
+                    importedPatterns.put(pattern.hex(), pattern);
+                } else {
+                    throw new IOException("Некорректный индикатор в строке " + lineNumber
+                            + ": ожидается SHA-256 или hex:HEX_BYTES.");
+                }
+                if (importedHashes.size() + importedPatterns.size() > MAX_INDICATORS) {
+                    throw new IOException("В импортируемой базе превышен общий лимит индикаторов.");
+                }
+                if (importedPatterns.size() > MAX_PATTERN_COUNT) {
+                    throw new IOException("В импортируемой базе больше 10 000 байтовых сигнатур.");
+                }
             }
         }
-        if (imported.isEmpty()) throw new IOException("В файле нет корректных SHA-256 индикаторов.");
+        if (importedHashes.isEmpty() && importedPatterns.isEmpty()) {
+            throw new IOException("В файле нет корректных SHA-256 или байтовых индикаторов.");
+        }
+
+        Map<String, Indicator> mergedHashes = new LinkedHashMap<>(indicators);
+        Map<String, BytePatternMatcher.PatternEntry> mergedPatterns = new LinkedHashMap<>(patterns);
+        mergedHashes.putAll(importedHashes);
+        mergedPatterns.putAll(importedPatterns);
+        if (mergedHashes.size() + mergedPatterns.size() > MAX_INDICATORS) {
+            throw new IOException("Объединённая база превышает 250 000 индикаторов.");
+        }
+        if (mergedPatterns.size() > MAX_PATTERN_COUNT) {
+            throw new IOException("Объединённая база превышает 10 000 байтовых сигнатур.");
+        }
+        BytePatternMatcher rebuilt;
+        try {
+            rebuilt = new BytePatternMatcher(mergedPatterns.values());
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException("Байтовая база не помещается в ограниченный автомат BAV.", invalid);
+        }
+
         Files.createDirectories(AppPaths.dataDirectory());
         Path destination = AppPaths.localSignatures();
         if (Files.isSymbolicLink(destination)) throw new IOException("Локальная база не должна быть символической ссылкой.");
-        Map<String, Indicator> merged = new LinkedHashMap<>(indicators);
-        long newHashes = imported.keySet().stream().filter(hash -> !merged.containsKey(hash)).count();
-        if (merged.size() + newHashes > MAX_INDICATORS) throw new IOException("Объединённая база превышает 250 000 индикаторов.");
-        merged.putAll(imported);
         Path temporary = Files.createTempFile(AppPaths.dataDirectory(), "signatures-", ".tmp");
-        StringBuilder body = new StringBuilder("# DuckOS Beelzebub AV local SHA-256 indicators v1\n");
-        merged.values().forEach(item -> body.append(item.sha256()).append('|').append(item.severity()).append('|')
+        StringBuilder body = new StringBuilder("# DAK BAV local signature feed v1; unsigned user import\n");
+        mergedHashes.values().forEach(item -> body.append(item.sha256()).append('|').append(item.severity()).append('|')
                 .append(item.label().replace('\n', ' ')).append('\n'));
+        mergedPatterns.values().forEach(item -> body.append("hex:").append(item.hex()).append('|')
+                .append(item.severity()).append('|').append(item.label().replace('\n', ' ')).append('\n'));
         Files.writeString(temporary, body, StandardCharsets.UTF_8);
-        try { Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
-        catch (IOException noAtomicMove) { Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING); }
-        indicators.clear(); indicators.putAll(merged);
-        return imported.size();
+        try {
+            Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (AtomicMoveNotSupportedException unsupported) {
+            Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+        indicators.clear();
+        indicators.putAll(mergedHashes);
+        patterns.clear();
+        patterns.putAll(mergedPatterns);
+        patternMatcher = rebuilt;
+        return importedHashes.size() + importedPatterns.size();
     }
 }
 
