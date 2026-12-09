@@ -135,7 +135,7 @@ final class ScannerEngine {
                             timedOut[0] = true;
                             return FileVisitResult.TERMINATE;
                         } catch (IOException | SecurityException failure) {
-                            counts[3 - 1]++;
+                            counts[2]++;
                         }
 
                         if (progress != null) {
