@@ -1,9 +1,9 @@
-# DuckOS predictive security architecture
+# DAK predictive security architecture
 
 **Status:** compiled C11 event/risk/authorization foundation, Python user-space evidence/snapshot services and Reaper OS policy contracts are implemented; live native sensors and enforcement remain gated.  
-**Scope:** DuckOS operating-system security services, not a detached antivirus application.
+**Scope:** DAK operating-system security services, coordinated with but distinct from the Beelzebub AV user-space application.
 
-**Runtime alignment:** this repository currently exposes a Python user-space CLI/service and Reaper policy contracts; it contains no Java/JVM runtime or Java build module. No unsupported Java sidecar was introduced. A Java implementation can only be integrated after the OS defines a supported JVM lifecycle and cross-language contract; the present implementation keeps Reaper as the shared policy plane and uses the existing DuckOS runtime.
+**Runtime alignment:** DAK OS services continue to use the Reaper policy plane and existing native/Python user-space security contracts; no Java/JVM daemon is part of the privileged OS service layer. BAV is a separate, unprivileged Java 17 desktop/CLI application with its own lifecycle. Its Java scanner and context classifier do not replace the OS service ABI, Reaper policy contracts or native enforcement boundary.
 
 ## Architecture
 
