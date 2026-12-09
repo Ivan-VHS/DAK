@@ -122,7 +122,7 @@ static void test_directives_and_guardrails(void) {
     assert(dak_affect_language_directives(&profile, &directives, &error) == DAK_AFFECT_OK);
     assert(directives.register_level == DAK_AFFECT_REGISTER_PLAIN);
     assert(directives.sentence_shape == DAK_AFFECT_SENTENCE_BALANCED);
-    assert(directives.expression_level == DAK_AFFECT_EXPRESSION_RESTRAINED);
+    assert(directives.expression_level == DAK_AFFECT_EXPRESSION_WARM);
     assert(directives.deescalate == 1U);
     assert((directives.constraints & DAK_AFFECT_REQUIRED_CONSTRAINTS) == DAK_AFFECT_REQUIRED_CONSTRAINTS);
 
