@@ -16,6 +16,7 @@ on:
     branches: [main, "feat/**", "integration/**", "feature/**"]
     paths:
       - "security/beelzebub-av-source.parts/**"
+      - "apps/beelzebub-av/**"
       - "security/BEELZEBUB-AV-SOURCE.md"
       - "scripts/unpack-beelzebub-av-source.sh"
       - "duckos/cli.py"
