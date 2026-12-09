@@ -18,6 +18,7 @@ import java.io.BufferedReader;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.time.Duration;
 
 final class BeelzebubAV {
     private static final Color BLACK = new Color(8,8,8), PANEL = new Color(21,21,21),
@@ -39,6 +40,20 @@ final class BeelzebubAV {
     private final JList<QuarantineService.Entry> quarantineList = new JList<>(quarantineModel);
     private JTextArea intelOutput;
     private JTextArea contextOutput;
+    private JTextArea multiEngineOutput;
+    private JLabel multiEngineStatus;
+    private JTextField multiTargetField;
+    private JTextField hashDbField;
+    private JTextField hashSignatureField;
+    private JTextField hashPublicKeyField;
+    private JTextField yaraBinaryField;
+    private JTextField yaraRulesField;
+    private JTextField encryptedQuarantineField;
+    private JTextField quarantineKeyField;
+    private JTextField auditLogField;
+    private JTextField clamdPortField;
+    private JCheckBox encryptedQuarantineEnabled;
+    private boolean multiEngineRunning;
     private final ContextClassifier contextClassifier;
     private final ExecutorService workers = Executors.newFixedThreadPool(2, task -> {
         Thread thread = new Thread(task, "beelzebub-av-worker"); thread.setDaemon(true); return thread;
@@ -102,11 +117,11 @@ final class BeelzebubAV {
         nav(sidebar,"OVERVIEW","overview"); nav(sidebar,"SCANNER","scanner");
         nav(sidebar,"LIVE GUARD","guard"); nav(sidebar,"QUARANTINE","quarantine"); nav(sidebar,"SIGNATURES","signatures");
         nav(sidebar,"DEFENDER MAP","defender"); nav(sidebar,"CONTEXT REVIEW","context");
-        nav(sidebar,"HONEYPOT INTEL","intel");
+        nav(sidebar,"MULTI-ENGINE","multi-engine"); nav(sidebar,"HONEYPOT INTEL","intel");
         sidebar.add(Box.createVerticalGlue());
         JPanel footer = new JPanel(new GridLayout(2,1,0,6)); footer.setOpaque(false);
         footer.setBorder(BorderFactory.createEmptyBorder(18,18,22,18));
-        footer.add(label("JAVA 17+ · LOCAL ENGINE",9,MUTED)); footer.add(label("MORA BLACK / WHITE / DUCK YELLOW",8,YELLOW)); sidebar.add(footer);
+        footer.add(label("JAVA 21 · LOCAL MULTI-ENGINE",9,MUTED)); footer.add(label("MORA BLACK / WHITE / YELLOW",8,YELLOW)); sidebar.add(footer);
 
         JPanel header = new JPanel(new BorderLayout()); header.setBackground(BLACK);
         header.setBorder(BorderFactory.createEmptyBorder(20,26,16,26));
@@ -116,7 +131,8 @@ final class BeelzebubAV {
         header.add(heading,BorderLayout.WEST); header.add(state,BorderLayout.EAST);
         pages.add(overview(),"overview"); pages.add(scanner(),"scanner"); pages.add(guard(),"guard");
         pages.add(quarantinePage(),"quarantine"); pages.add(signaturesPage(),"signatures");
-        pages.add(defenderPage(),"defender"); pages.add(contextPage(),"context"); pages.add(intelPage(),"intel");
+        pages.add(defenderPage(),"defender"); pages.add(contextPage(),"context");
+        pages.add(multiEnginePage(),"multi-engine"); pages.add(intelPage(),"intel");
         root.add(sidebar,BorderLayout.WEST); root.add(header,BorderLayout.NORTH); root.add(pages,BorderLayout.CENTER);
         frame.setContentPane(root);
     }
@@ -267,6 +283,310 @@ final class BeelzebubAV {
         panel.add(label(maturity, 10, WHITE));
         panel.add(label("<html><div style='width:300px'>" + description + "</div></html>", 11, MUTED));
         return panel;
+    }
+
+    private JPanel multiEnginePage() {
+        JPanel panel = content();
+        panel.setLayout(new BorderLayout(0, 12));
+        panel.add(section("MULTI-ENGINE SCAN",
+                "ClamAV INSTREAM + подписанная Ed25519 SHA-256 база + опциональный YARA-X · локальные инструменты"),
+                BorderLayout.NORTH);
+
+        JPanel fields = new JPanel(new GridBagLayout());
+        fields.setOpaque(false);
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.insets = new Insets(4, 0, 4, 8);
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        constraints.weightx = 0;
+
+        multiTargetField = new JTextField();
+        hashDbField = new JTextField();
+        hashSignatureField = new JTextField();
+        hashPublicKeyField = new JTextField();
+        yaraBinaryField = new JTextField();
+        yaraRulesField = new JTextField();
+        encryptedQuarantineField = new JTextField();
+        quarantineKeyField = new JTextField();
+        auditLogField = new JTextField();
+        clamdPortField = new JTextField("3310");
+        encryptedQuarantineEnabled = new JCheckBox("Создать зашифрованную копию при MALICIOUS (исходный файл не удаляется)");
+        encryptedQuarantineEnabled.setOpaque(false);
+        encryptedQuarantineEnabled.setForeground(WHITE);
+        encryptedQuarantineEnabled.setFocusPainted(false);
+        encryptedQuarantineEnabled.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+
+        int row = 0;
+        addMultiPathRow(fields, constraints, row++, "Файл или папка", multiTargetField, false, "Выбрать цель");
+        addMultiPathRow(fields, constraints, row++, "SHA-256 database", hashDbField, false, "DB");
+        addMultiPathRow(fields, constraints, row++, "Detached Ed25519 signature", hashSignatureField, false, "SIG");
+        addMultiPathRow(fields, constraints, row++, "Trusted Ed25519 public key", hashPublicKeyField, false, "KEY");
+        addMultiPathRow(fields, constraints, row++, "YARA-X executable (optional)", yaraBinaryField, false, "BIN");
+        addMultiPathRow(fields, constraints, row++, "YARA-X local rules (optional)", yaraRulesField, true, "RULES");
+        addMultiPathRow(fields, constraints, row++, "Encrypted quarantine directory", encryptedQuarantineField, true, "DIR");
+        addMultiPathRow(fields, constraints, row++, "AES-256-GCM key file", quarantineKeyField, false, "KEY");
+        addMultiPathRow(fields, constraints, row++, "Hash-chain audit log (optional)", auditLogField, false, "LOG");
+
+        constraints.gridx = 0;
+        constraints.gridy = row;
+        constraints.gridwidth = 1;
+        constraints.weightx = 0;
+        fields.add(label("ClamAV TCP port", 11, MUTED), constraints);
+        constraints.gridx = 1;
+        constraints.weightx = 1;
+        clamdPortField.setColumns(8);
+        fields.add(clamdPortField, constraints);
+        JButton generateKey = button("Generate AES-256 key", false);
+        generateKey.addActionListener(event -> generateAdvancedKey());
+        constraints.gridx = 2;
+        constraints.weightx = 0;
+        fields.add(generateKey, constraints);
+        row++;
+
+        constraints.gridx = 0;
+        constraints.gridy = row++;
+        constraints.gridwidth = 3;
+        fields.add(encryptedQuarantineEnabled, constraints);
+
+        JPanel top = new JPanel(new BorderLayout(0, 10));
+        top.setOpaque(false);
+        top.add(fields, BorderLayout.CENTER);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        actions.setOpaque(false);
+        JButton run = button("Run advanced scan", true);
+        run.addActionListener(event -> runMultiEngineScan());
+        JButton verifyAudit = button("Verify audit chain", false);
+        verifyAudit.addActionListener(event -> verifyAdvancedAudit());
+        actions.add(run);
+        actions.add(verifyAudit);
+        top.add(actions, BorderLayout.SOUTH);
+
+        multiEngineStatus = label("INDETERMINATE until signed hash database and required ClamAV engine are available.", 11, YELLOW);
+        multiEngineOutput = new JTextArea();
+        multiEngineOutput.setEditable(false);
+        multiEngineOutput.setLineWrap(true);
+        multiEngineOutput.setWrapStyleWord(true);
+        multiEngineOutput.setBackground(PANEL);
+        multiEngineOutput.setForeground(WHITE);
+        multiEngineOutput.setCaretColor(YELLOW);
+        multiEngineOutput.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        multiEngineOutput.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JPanel result = new JPanel(new BorderLayout(0, 8));
+        result.setOpaque(false);
+        result.add(multiEngineStatus, BorderLayout.NORTH);
+        result.add(new JScrollPane(multiEngineOutput), BorderLayout.CENTER);
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, top, result);
+        split.setResizeWeight(0.63);
+        split.setBorder(BorderFactory.createEmptyBorder());
+        split.setOpaque(false);
+        panel.add(split, BorderLayout.CENTER);
+        panel.add(label("CLEAN возможен только при валидной подписанной базе и успешном ClamAV. Ошибка/недоступность обязательного движка = INDETERMINATE.", 10, YELLOW),
+                BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private void addMultiPathRow(JPanel panel, GridBagConstraints constraints, int row,
+                                 String title, JTextField field, boolean directory, String pickerLabel) {
+        constraints.gridy = row;
+        constraints.gridx = 0;
+        constraints.gridwidth = 1;
+        constraints.weightx = 0;
+        panel.add(label(title, 11, MUTED), constraints);
+        constraints.gridx = 1;
+        constraints.weightx = 1;
+        field.setColumns(24);
+        panel.add(field, constraints);
+        JButton pick = button(pickerLabel, false);
+        pick.addActionListener(event -> chooseMultiPath(field, directory));
+        constraints.gridx = 2;
+        constraints.weightx = 0;
+        panel.add(pick, constraints);
+    }
+
+    private void chooseMultiPath(JTextField field, boolean directory) {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setFileSelectionMode(directory ? JFileChooser.DIRECTORIES_ONLY : JFileChooser.FILES_ONLY);
+        if (chooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
+            field.setText(chooser.getSelectedFile().toPath().toAbsolutePath().normalize().toString());
+        }
+    }
+
+    private java.util.List<String> advancedCommand(String command, String... arguments) throws Exception {
+        Path javaHome = Path.of(System.getProperty("java.home"));
+        String javaName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")
+                ? "java.exe" : "java";
+        Path javaExecutable = javaHome.resolve("bin").resolve(javaName).toAbsolutePath().normalize();
+        Path application = Path.of(BeelzebubAV.class.getProtectionDomain()
+                .getCodeSource().getLocation().toURI()).toAbsolutePath().normalize();
+        java.util.List<String> values = new ArrayList<>();
+        values.add(javaExecutable.toString());
+        values.add("-cp");
+        values.add(application.toString());
+        values.add("dev.ivanvhs.beelzebub.Main");
+        values.add(command);
+        values.addAll(Arrays.asList(arguments));
+        return values;
+    }
+
+    private void runAdvancedProcess(java.util.List<String> command, Duration timeout,
+                                    java.util.function.Consumer<String> completion,
+                                    String failurePrefix) {
+        Path workingDirectory = Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath().normalize();
+        new SwingWorker<dev.ivanvhs.beelzebub.engine.BoundedProcessRunner.Result, Void>() {
+            @Override
+            protected dev.ivanvhs.beelzebub.engine.BoundedProcessRunner.Result doInBackground()
+                    throws Exception {
+                return new dev.ivanvhs.beelzebub.engine.BoundedProcessRunner(2 * 1024 * 1024)
+                        .run(command, workingDirectory, timeout);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    var result = get();
+                    completion.accept("exit=" + result.exitCode() + "\n" + result.stdout()
+                            + (result.stderr().isBlank() ? "" : "\nSTDERR:\n" + result.stderr()));
+                } catch (Exception error) {
+                    completion.accept(failurePrefix + ": " + safeMessage(error));
+                }
+            }
+        }.execute();
+    }
+
+    private void generateAdvancedKey() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Save owner-only AES-256-GCM quarantine key");
+        chooser.setSelectedFile(new java.io.File("beelzebub-quarantine.key"));
+        if (chooser.showSaveDialog(frame) != JFileChooser.APPROVE_OPTION) return;
+        Path key = chooser.getSelectedFile().toPath().toAbsolutePath().normalize();
+        if (Files.exists(key, LinkOption.NOFOLLOW_LINKS)) {
+            JOptionPane.showMessageDialog(frame, "Файл уже существует. Перезапись запрещена.",
+                    "BAV key generation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            runAdvancedProcess(advancedCommand("keygen", "--output", key.toString()),
+                    Duration.ofSeconds(20), output -> {
+                        multiEngineOutput.setText(output);
+                        if (output.startsWith("exit=0")) quarantineKeyField.setText(key.toString());
+                    }, "KEYGEN FAILED");
+        } catch (Exception error) {
+            multiEngineOutput.setText("KEYGEN FAILED: " + error.getMessage());
+        }
+    }
+
+    private void runMultiEngineScan() {
+        if (multiEngineRunning) return;
+        String target = multiTargetField.getText().trim();
+        if (target.isEmpty()) {
+            JOptionPane.showMessageDialog(frame, "Выберите файл или папку.", "BAV", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String db = hashDbField.getText().trim();
+        String signature = hashSignatureField.getText().trim();
+        String publicKey = hashPublicKeyField.getText().trim();
+        if ((db.isEmpty() || signature.isEmpty() || publicKey.isEmpty())
+                && !(db.isEmpty() && signature.isEmpty() && publicKey.isEmpty())) {
+            JOptionPane.showMessageDialog(frame, "DB, signature и public key указываются вместе.",
+                    "BAV", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String yaraBinary = yaraBinaryField.getText().trim();
+        String yaraRules = yaraRulesField.getText().trim();
+        if (yaraBinary.isEmpty() != yaraRules.isEmpty()) {
+            JOptionPane.showMessageDialog(frame, "Для YARA-X нужны и executable, и локальные rules.",
+                    "BAV", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        boolean encryptedQuarantine = encryptedQuarantineEnabled.isSelected();
+        String quarantineDirectory = encryptedQuarantineField.getText().trim();
+        String quarantineKey = quarantineKeyField.getText().trim();
+        if (encryptedQuarantine && (quarantineDirectory.isEmpty() || quarantineKey.isEmpty())) {
+            JOptionPane.showMessageDialog(frame, "Для encrypted quarantine выберите каталог и AES key.",
+                    "BAV", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        final int clamPort;
+        try {
+            clamPort = Integer.parseInt(clamdPortField.getText().trim());
+            if (clamPort < 1 || clamPort > 65535) throw new NumberFormatException();
+        } catch (NumberFormatException invalid) {
+            JOptionPane.showMessageDialog(frame, "ClamAV port должен быть числом 1–65535.",
+                    "BAV", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        java.util.List<String> arguments = new ArrayList<>();
+        arguments.add(target);
+        if (!db.isEmpty()) {
+            arguments.add("--hashdb"); arguments.add(db);
+            arguments.add("--signature"); arguments.add(signature);
+            arguments.add("--public-key"); arguments.add(publicKey);
+        }
+        arguments.add("--clam-port"); arguments.add(Integer.toString(clamPort));
+        if (!yaraBinary.isEmpty()) {
+            arguments.add("--yara-bin"); arguments.add(yaraBinary);
+            arguments.add("--yara-rules"); arguments.add(yaraRules);
+        }
+        if (encryptedQuarantine) {
+            arguments.add("--quarantine");
+            arguments.add("--quarantine-dir"); arguments.add(quarantineDirectory);
+            arguments.add("--quarantine-key"); arguments.add(quarantineKey);
+        }
+        String audit = auditLogField.getText().trim();
+        if (!audit.isEmpty()) {
+            arguments.add("--audit"); arguments.add(audit);
+        }
+        arguments.add("--json");
+
+        try {
+            multiEngineRunning = true;
+            multiEngineStatus.setText("RUNNING · локальная multi-engine проверка");
+            multiEngineOutput.setText("Running ClamAV INSTREAM + signed SHA-256 database"
+                    + (yaraBinary.isEmpty() ? "" : " + YARA-X")
+                    + "\nTarget: " + target);
+            java.util.List<String> command = advancedCommand("scan",
+                    arguments.toArray(String[]::new).length == 0 ? new String[0] : arguments.toArray(String[]::new));
+            runAdvancedProcess(command, Duration.ofMinutes(5), output -> {
+                multiEngineOutput.setText(output);
+                if (output.startsWith("exit=0")) multiEngineStatus.setText("CLEAN · все обязательные engines завершились успешно");
+                else if (output.startsWith("exit=2")) multiEngineStatus.setText("MALICIOUS · есть engine finding");
+                else if (output.startsWith("exit=3")) multiEngineStatus.setText("INDETERMINATE · недостаточно достоверных данных");
+                else multiEngineStatus.setText("ERROR · CLI invocation или runtime failure");
+                multiEngineRunning = false;
+            }, "SCAN FAILED");
+        } catch (Exception error) {
+            multiEngineRunning = false;
+            multiEngineStatus.setText("INDETERMINATE · запуск не подтверждён");
+            multiEngineOutput.setText("SCAN FAILED: " + error.getMessage());
+        }
+    }
+
+    private void verifyAdvancedAudit() {
+        String audit = auditLogField.getText().trim();
+        java.util.List<String> command;
+        try {
+            command = audit.isEmpty()
+                    ? advancedCommand("audit-verify")
+                    : advancedCommand("audit-verify", "--audit", audit);
+            multiEngineStatus.setText("VERIFYING · hash-chain audit");
+            runAdvancedProcess(command, Duration.ofSeconds(30), output -> {
+                multiEngineOutput.setText(output);
+                multiEngineStatus.setText(output.startsWith("exit=0")
+                        ? "AUDIT VALID · hash chain verified" : "AUDIT INVALID / INDETERMINATE");
+            }, "AUDIT VERIFY FAILED");
+        } catch (Exception error) {
+            multiEngineStatus.setText("AUDIT INVALID / INDETERMINATE");
+            multiEngineOutput.setText("AUDIT VERIFY FAILED: " + error.getMessage());
+        }
+    }
+
+    private static String safeMessage(Exception error) {
+        String value = error.getMessage();
+        if (value == null || value.isBlank()) return error.getClass().getSimpleName();
+        value = value.replaceAll("[\\r\\n\\t]", " ");
+        return value.substring(0, Math.min(220, value.length()));
     }
 
     private JPanel contextPage() {
