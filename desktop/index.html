@@ -248,6 +248,65 @@
   <dialog class="app-dialog" id="appDialog" aria-labelledby="dialogTitle">
     <div class="dialog-top"><span class="dialog-mark">🦆</span><div><strong id="dialogTitle">DAK</strong><small id="dialogSubtitle">Приложение</small></div><button class="dialog-close" id="dialogClose" aria-label="Закрыть">×</button></div>
     <div class="dialog-body"><div class="dialog-illustration">◈</div><h2 id="dialogHeading">Рабочее пространство</h2><p id="dialogDescription">Локальный запуск приложения.</p><div class="dialog-note">Эта сборка показывает оболочку и точки интеграции. Запуск нативного приложения выполняется установленной системой, а не браузерным preview.</div><button class="primary-button dialog-ok" id="dialogOk">Понятно <b>✓</b></button></div>
+    <section class="file-workbench" id="fileWorkbench" aria-label="Файловый менеджер DAK" hidden>
+      <nav class="fm-menu-bar" aria-label="Меню файлового менеджера">
+        <details class="fm-menu">
+          <summary>Файл</summary>
+          <div class="fm-menu-panel" role="menu">
+            <button type="button" data-fm-action="choose-folder">Открыть папку…</button>
+            <button type="button" data-fm-action="refresh">Обновить список</button>
+            <span class="fm-menu-separator"></span>
+            <button type="button" data-fm-action="close">Закрыть файловый менеджер</button>
+          </div>
+        </details>
+        <details class="fm-menu">
+          <summary>Изменить</summary>
+          <div class="fm-menu-panel" role="menu">
+            <button type="button" data-fm-action="copy-name">Копировать имя</button>
+            <button type="button" data-fm-action="copy-path">Копировать путь</button>
+            <button type="button" data-fm-action="clear-selection">Снять выделение</button>
+          </div>
+        </details>
+        <details class="fm-menu">
+          <summary>Вид и навигация</summary>
+          <div class="fm-menu-panel" role="menu">
+            <button type="button" data-fm-action="view-list">Табличный список</button>
+            <button type="button" data-fm-action="view-grid">Плитка</button>
+            <button type="button" data-fm-action="sort-name">Сортировать по имени</button>
+            <button type="button" data-fm-action="sort-size">Сортировать по размеру</button>
+          </div>
+        </details>
+        <details class="fm-menu">
+          <summary>Диагностика и анализ</summary>
+          <div class="fm-menu-panel" role="menu">
+            <button type="button" data-fm-action="details">Сведения о выбранном файле</button>
+            <button type="button" data-fm-action="hash">Вычислить SHA-256</button>
+          </div>
+        </details>
+        <details class="fm-menu">
+          <summary>Справка и система</summary>
+          <div class="fm-menu-panel" role="menu">
+            <button type="button" data-fm-action="about">О файловом менеджере</button>
+          </div>
+        </details>
+      </nav>
+      <input id="fileFolderInput" class="fm-file-input" type="file" webkitdirectory multiple aria-label="Выбрать локальную папку">
+      <div class="fm-toolbar">
+        <div class="fm-location"><span class="fm-location-mark">▤</span><div><strong id="fileCurrentPath">Локальная папка не выбрана</strong><small id="fileStatus">Откройте папку для просмотра её содержимого</small></div></div>
+        <label class="fm-search"><span>⌕</span><input id="fileSearch" type="search" placeholder="Найти файл…" autocomplete="off" aria-label="Поиск файлов"></label>
+        <button type="button" class="fm-open-folder" data-fm-action="choose-folder">Открыть папку</button>
+      </div>
+      <div class="fm-content">
+        <div class="fm-browser">
+          <div class="fm-list-head"><span>Имя</span><span>Тип</span><span>Размер</span><span>Изменён</span></div>
+          <div class="fm-file-list" id="fileList" role="listbox" aria-label="Файлы выбранной папки">
+            <div class="fm-empty"><span>▤</span><strong>Папка не выбрана</strong><small>Файловый менеджер читает только те файлы, которые пользователь явно выбрал в этом окне.</small><button type="button" data-fm-action="choose-folder">Выбрать папку</button></div>
+          </div>
+        </div>
+        <aside class="fm-inspector" id="fileInspector" aria-live="polite"><span class="fm-inspector-icon">◈</span><strong>Сведения о файле</strong><p>Выберите элемент списка, чтобы увидеть его тип, размер и время изменения.</p></aside>
+      </div>
+      <footer class="fm-footer"><span>LOCAL PREVIEW · ТОЛЬКО ЧТЕНИЕ</span><span>Файлы не запускаются и не изменяются</span></footer>
+    </section>
     <div class="newsroom-frame" id="newsroomFrame" hidden><iframe src="newsroom/index.html" title="Вечерний курьер — новостная лента DAK" loading="lazy"></iframe></div>
   </dialog>
 
