@@ -1,4 +1,4 @@
-# DAK documentation
+# Duck documentation
 
 ## Executable implementation
 
@@ -10,7 +10,7 @@
 
 ## 🧸 Kids’ Corner
 
-**What is this?** This page is a map of DAK technical documents. It points to system parts, services, boot evidence and project rules.
+**What is this?** This page maps the technical documentation maintained in the DAK repository for Duck. It links system components, services, boot evidence and engineering rules.
 
 **How do I use it?** Choose one topic and open its page. Read the status and safety limits before following any build or boot instructions.
 
@@ -21,9 +21,9 @@
 
 > **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-25 (UTC)
 
-Start with the [project README](../README.md) for the current Stage 1 boot evidence, native DAK host application and release boundary. Read [the repository layout](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md), [GitHub governance requirements](GITHUB_GOVERNANCE.md), [pinned dependencies](../DEPENDENCIES.md) and [security policy](../SECURITY.md) before changing repository infrastructure. The [documentation map](INFORMATION_ARCHITECTURE.md) links the full catalogue.
+Start with the [project README](../README.md) for the current Stage 1 boot evidence, native Duck host application and release boundary. Read [the repository layout](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md), [GitHub governance requirements](GITHUB_GOVERNANCE.md), [pinned dependencies](../DEPENDENCIES.md) and [security policy](../SECURITY.md) before changing repository infrastructure. The [documentation map](INFORMATION_ARCHITECTURE.md) links the full catalogue.
 
-- [DAK brand positioning](BRAND_POSITIONING_V1.md) — product naming, public category and kernel/host communication boundaries.
+- [Duck brand positioning](BRAND_POSITIONING_V1.md) — product naming, public category and kernel/host communication boundaries.
 - [Ivan-VHS Brand, Naming and Market Communication Standard v1](BRAND_MARKET_STANDARD_V1.md) — portfolio naming, terminology, identity, promotion and recognition measurement across six repositories.
 
 ## Life Continuity Observatory (LCO)
@@ -48,7 +48,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Current maturity boundary
 
-[DAK Full System implementation plan](FULL_SYSTEM_IMPLEMENTATION_PLAN.md) defines the ten native OS domains, their dependency order, evidence maturity and ISO release gates. The machine-readable register is [full-system-roadmap.v1.json](../.architecture/full-system-roadmap.v1.json); it is checked by the dedicated CI validator.
+[Duck full-system implementation plan](FULL_SYSTEM_IMPLEMENTATION_PLAN.md) defines the ten native OS domains, their dependency order, evidence maturity and ISO release gates. The machine-readable register is [full-system-roadmap.v1.json](../.architecture/full-system-roadmap.v1.json); it is checked by the dedicated CI validator.
 
 ## Repository OS and distribution lifecycle
 
@@ -57,30 +57,30 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 ## System services
 
 - [AETHER-PULSE v1 — opt-in desktop/mobile performance coordination](AETHER_PULSE_ARCHITECTURE_V1.md) — explicit consent, local aggregate metrics, bounded profile recommendations and RMSP-based bilateral sync; architecture/policy only, no release binaries.
-- [DAK Mesh Sync Service — RMSP v1](DAK_MESH_SYNC_PROTOCOL_V1.md) — authenticated QUIC-based Desktop/Mobile session replication, causal metadata, durable delta delivery, Global Hive peer admission reuse, conflict policy and mobile offline behavior; specified-only.
+- [Duck Mesh Sync Service — RMSP v1](DAK_MESH_SYNC_PROTOCOL_V1.md) — authenticated QUIC-based Desktop/Mobile session replication, causal metadata, durable delta delivery, Global Hive peer admission reuse, conflict policy and mobile offline behavior; specified-only.
 
-[NEXUS System Components and Internal Services v1](NEXUS_SYSTEM_SERVICES_V1.md) is retained as a historical design artifact under its original filename. Its name is not DAK product identity or a new runtime namespace. New product contracts use DAK naming. Its machine-readable registry is **../catalogs/nexus-system-services.v1.json** and its schema is **../schemas/nexus-system-services.v1.schema.json**.
+[NEXUS System Components and Internal Services v1](NEXUS_SYSTEM_SERVICES_V1.md) is retained as a historical design artifact under its original filename. Its name is not Duck product identity or a new runtime namespace. The operating-system product is named Duck; existing DAK-prefixed paths and machine identifiers remain compatibility names until a versioned migration is approved. Its machine-readable registry is **../catalogs/nexus-system-services.v1.json** and its schema is **../schemas/nexus-system-services.v1.schema.json**.
 
 ## Gaming and frame-time architecture
 
-- [DAK Game Engine Core v1](DAK_GAME_ENGINE_CORE_V1.md) — executable C17 bounded 2D world/ECS substrate, fixed-step simulation, event/input queues, render/audio intent and Reaper command contract; partial user-space implementation, not the complete Game Runtime.
-- [DAK Gaming System Architecture v1](DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md) — Reaper session policy, task-class precedence, frame-time budgets, quiet mode, consent/rollback gates and native implementation boundaries.
-- [DAK Game-First Backend Architecture v1](DAK_GAME_FIRST_BACKEND_V1.md) — Hyper-Game P/E scheduling policy, frame/VRAM admission, SignalVault, VWE attestation, versioned contracts and native enforcement gates.
+- [Duck Game Engine Core v1](DAK_GAME_ENGINE_CORE_V1.md) — executable C17 bounded 2D world/ECS substrate, fixed-step simulation, event/input queues, render/audio intent and Reaper command contract; partial user-space implementation, not the complete Game Runtime.
+- [Duck Gaming System Architecture v1](DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md) — Reaper session policy, task-class precedence, frame-time budgets, quiet mode, consent/rollback gates and native implementation boundaries.
+- [Duck game-first backend architecture v1](DAK_GAME_FIRST_BACKEND_V1.md) — Hyper-Game P/E scheduling policy, frame/VRAM admission, SignalVault, VWE attestation, versioned contracts and native enforcement gates.
 - [Gaming Performance Policy — 66 rules](GAMING_POLICY_66.md) — canonical detection, CPU, memory, graphics, I/O and power/reliability catalogue.
 
 ## Federated source projects
 
 [Repository federation](REPOSITORY_FEDERATION.md) documents the four pinned project checkouts, their commit and licence registry, synchronization tool and service boundaries. The machine-readable source registry is [repositories.v1.json](../federation/repositories.v1.json).
-- [Reaper OS source ownership audit v1](REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md) — initial inventory of historical DAK-specific OS artifacts in Reaper and the staged migration boundary.
+- [Reaper OS source ownership audit v1](REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md) — initial inventory of historical OS-specific artifacts in Reaper and the staged migration boundary.
 
 ## Desktop and application interfaces
 
 - [Kavun Visual Web Search v1](KAVUN_VISUAL_WEB_SEARCH_V1.md) — consent-based reverse visual search, floating result-card behavior, Google Web Detection adapter contract and C11 core status.
 - [MORA unified shell specification](DAK_MORA_SHELL_CONSOLIDATED_V1.md) — consolidated desktop composition, warm visual system, catalogue, 55 UX requirements, implementation boundaries and release gates.
-- [DAK Desktop](DAK_DESKTOP.md) — native host shell, DAK-owned Reaper-language session policies and interactive HTML demo.
-- [DAK Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md) — DAK-owned desktop/mobile shell contracts, shared MORA adaptation, bounded input/surface/portal rules and reference-runtime verification.
-- [DAK native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
-- [DAK Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
+- [Duck Desktop](DAK_DESKTOP.md) — native host shell, Duck-owned Reaper-language session policies and interactive HTML demo.
+- [Duck Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md) — DAK-owned desktop/mobile shell contracts, shared MORA adaptation, bounded input/surface/portal rules and reference-runtime verification.
+- [Duck native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
+- [Duck Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
 - [Mora Amber reference](MORA_AMBER_DESIGN_SYSTEM.md) — earlier warm material language; the consolidated MORA specification defines the current visual target.
 - [Browser reference preview](../desktop/index.html) — retained browser prototype, not a native compositor.
 
@@ -98,7 +98,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Implementation status](IMPLEMENTATION_STATUS.md) — delivered, partial and pending subsystems.
 - [ChronoScroll message history v1](CHRONOSCROLL_HISTORY_CONTRACT_V1.md) — keyset pagination, earlier-page merge, deduplication and retry/loading policy; persistence and UI remain separate.
 - [Core subsystem MVP](CORE_MVP_V1.md) — Reaper reference contracts and native-enforcement boundary.
-- [DAK Atomic Core v1](DAK_ATOMIC_CORE_V1.md) — уплотнённый Reaper-контур правил, паспортов, моделей, предикторов, пяти секторов и обязательного цикла.
+- [Duck Atomic Core v1](DAK_ATOMIC_CORE_V1.md) — уплотнённый Reaper-контур правил, паспортов, моделей, предикторов, пяти секторов и обязательного цикла.
 - [x86_64 exception handling](X86_64_EXCEPTION_HANDLING.md) — current exception/interrupt progress and remaining work.
 
 ## Ecosystem and security
@@ -106,13 +106,13 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Ecosystem integration](ECOSYSTEM_INTEGRATION.md) — peer repositories, source pins and adapters.
 - [Kaskad K3 host tool](KASKAD_K3_HOST_TOOL.md) — bounded native CLI included in the DAK release, with exact source and license pins.
 - [Reaper neural-service admission policy v1](REAPER_NEURAL_SERVICE_POLICY_V1.md) — bounded user-space workload admission, explicit effects and the kernel-enforcement boundary.
-- [Reaper Backend Binding v1](REAPER_BACKEND_BINDING_V1.md) — DAK IPC, service-supervisor, VFS/storage ownership and privileged native-adapter boundary.
+- [Reaper Backend Binding v1](REAPER_BACKEND_BINDING_V1.md) — Duck IPC, service-supervisor, VFS/storage ownership and privileged native-adapter boundary.
 - [Repository federation](REPOSITORY_FEDERATION.md) — repository-level integration record.
 - [Ecosystem branch consolidation](ECOSYSTEM_BRANCH_CONSOLIDATION_V1.md) — five-repository inventory, PR dependency order, main rulesets and controlled merge procedure.
 - [BAV security bundle](BAV_SECURITY_BUNDLE_V1.md) — declarative format and planned security services; schema validation is not scanning or signature verification.
 - [Windows compatibility](WINDOWS_COMPATIBILITY.md) and [DAKBridge](DAKBRIDGE.md) — offline inspection and dry-run plans, not target-process execution.
 
-[DAK Extended Terminal](EXTENDED_TERMINAL.md) documents the separate allowlisted user-space command environment, command registry, local configuration, bounded history, extension contract and security boundaries.
+[Duck Extended Terminal](EXTENDED_TERMINAL.md) documents the separate allowlisted user-space command environment, command registry, local configuration, bounded history, extension contract and security boundaries.
 
 ## Native workbench
 
@@ -122,11 +122,11 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Desktop optimization
 
-- [DAK Reaper + Pytyliki source inventory](REAPER_PYTYLIKI_SOURCE_INVENTORY.md) — OS/application ownership, executable-source baseline and native migration gates.
+- [Duck Reaper + Pytyliki source inventory](REAPER_PYTYLIKI_SOURCE_INVENTORY.md) — OS/application ownership, executable-source baseline and native migration gates.
 
 ## Build and verification
 
-[Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) defines the seven default DAK application roles, their initial capability scope, boundaries and proposed cross-app workflows. The versioned inventory is available as [JSON](../catalogs/preinstalled-applications.v1.json) and validated against its [JSON Schema](../schemas/preinstalled-applications.v1.schema.json).
+[Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) defines the seven default Duck application roles, their initial capability scope, boundaries and proposed cross-app workflows. The versioned inventory is available as [JSON](../catalogs/preinstalled-applications.v1.json) and validated against its [JSON Schema](../schemas/preinstalled-applications.v1.schema.json).
 
 ## Planning and evidence
 
@@ -139,7 +139,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 Describe behavior from source, build configuration, schemas, tests and CI. Mark future work as planned; never present a host prototype or a policy contract as native kernel enforcement.
 
-[DAK interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) defines motor, visual, cognitive, keyboard, window, accessibility, error-recovery, latency, privacy and measurement requirements for Mora and native applications.
+[Duck interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) defines motor, visual, cognitive, keyboard, window, accessibility, error-recovery, latency, privacy and measurement requirements for Mora and native applications.
 
 ## Security architecture
 
