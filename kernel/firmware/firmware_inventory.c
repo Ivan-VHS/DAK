@@ -100,18 +100,6 @@ static const uint8_t *map_physical_range(
     return (const uint8_t *)(uintptr_t)virtual_address;
 }
 
-static dak_firmware_status validate_mapped_pointer(
-    const dak_firmware_sources *sources, const void *pointer,
-    uint64_t length, int smbios, const uint8_t **mapped) {
-    uint64_t physical;
-    if (mapped == NULL || pointer == NULL ||
-        !pointer_to_physical(sources, pointer, &physical)) return DAK_FIRMWARE_BAD_POINTER;
-    if (!mapped_range_allowed(sources, physical, length, smbios))
-        return DAK_FIRMWARE_OUT_OF_RANGE;
-    *mapped = (const uint8_t *)pointer;
-    return DAK_FIRMWARE_OK;
-}
-
 static dak_firmware_status validate_sdt(
     const dak_firmware_sources *sources, uint64_t physical,
     const char expected_signature[4], const uint8_t **table,
