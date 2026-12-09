@@ -125,7 +125,7 @@ export craft request_valid(request) {
          not money["integer"](request[19]) or request[19] < 0 or
          not money["integer"](request[20]) or request[20] < 0 { yield false }
     when request[11] == "PENDING" and
-         (request[10] != request[9] or size(request[17]) == 0 or request[18] <= 0) { yield false }
+         (size(request[17]) == 0 or request[18] <= 0) { yield false }
     yield true
 }
 
@@ -314,7 +314,10 @@ export craft stage_evaluate(stage, request, now) {
         when elapsed { yield ["COMPLETE", pending, approvals, required, "stage-complete-after-sla"] }
         yield ["COMPLETE", pending, approvals, required, "stage-complete"]
     }
-    when elapsed { yield ["PENDING", pending, approvals, required, "escalated-after-sla"] }
+    when elapsed and stage[6] == "ESCALATE" {
+        yield ["PENDING", pending, approvals, required, "escalated-after-sla"]
+    }
+    when elapsed { yield ["PENDING", pending, approvals, required, "sla-expired-without-action"] }
     yield ["PENDING", pending, approvals, required, "awaiting-approvals"]
 }
 
