@@ -86,7 +86,7 @@ final class BeelzebubAV {
         brand.add(brandText,BorderLayout.CENTER); sidebar.add(brand);
         nav(sidebar,"OVERVIEW","overview"); nav(sidebar,"SCANNER","scanner");
         nav(sidebar,"LIVE GUARD","guard"); nav(sidebar,"QUARANTINE","quarantine"); nav(sidebar,"SIGNATURES","signatures");
-        nav(sidebar,"HONEYPOT INTEL","intel");
+        nav(sidebar,"DEFENDER MAP","defender"); nav(sidebar,"HONEYPOT INTEL","intel");
         sidebar.add(Box.createVerticalGlue());
         JPanel footer = new JPanel(new GridLayout(2,1,0,6)); footer.setOpaque(false);
         footer.setBorder(BorderFactory.createEmptyBorder(18,18,22,18));
@@ -99,7 +99,8 @@ final class BeelzebubAV {
         heading.add(label("Endpoint protection · локальное сканирование",12,MUTED));
         header.add(heading,BorderLayout.WEST); header.add(state,BorderLayout.EAST);
         pages.add(overview(),"overview"); pages.add(scanner(),"scanner"); pages.add(guard(),"guard");
-        pages.add(quarantinePage(),"quarantine"); pages.add(signaturesPage(),"signatures"); pages.add(intelPage(),"intel");
+        pages.add(quarantinePage(),"quarantine"); pages.add(signaturesPage(),"signatures");
+        pages.add(defenderPage(),"defender"); pages.add(intelPage(),"intel");
         root.add(sidebar,BorderLayout.WEST); root.add(header,BorderLayout.NORTH); root.add(pages,BorderLayout.CENTER);
         frame.setContentPane(root);
     }
@@ -197,6 +198,55 @@ final class BeelzebubAV {
         JButton refresh=button("Обновить список",false); refresh.addActionListener(e->refreshQuarantine()); actions.add(refresh);
         JButton restore=button("Восстановить выбранное",true); restore.addActionListener(e->restoreSelected()); actions.add(restore);
         panel.add(actions,BorderLayout.SOUTH); return panel;
+    }
+
+    private JPanel defenderPage() {
+        JPanel panel = content();
+        panel.setLayout(new BorderLayout(0, 12));
+        panel.add(section("BAV DEFENDER",
+                "Единая карта модулей · каждый поток сохраняет собственный смысл и уровень доверия"),
+                BorderLayout.NORTH);
+
+        JPanel modules = new JPanel(new GridLayout(0, 2, 12, 12));
+        modules.setOpaque(false);
+        modules.add(defenderCard("FILE SCANNER", "IMPLEMENTED · USER SPACE",
+                "Java 17 · SHA-256 · EICAR · script heuristics · bounded ZIP inspection. Unknown formats stay incomplete."));
+        modules.add(defenderCard("LIVE GUARD", "PARTIAL · SELECTED DIRECTORIES",
+                "Java WatchService monitors folders selected by the operator. It is not a system-wide filesystem filter."));
+        modules.add(defenderCard("QUARANTINE / RECOVERY", "IMPLEMENTED · USER APPROVAL",
+                "Reversible local quarantine, private storage, hash verification and restore collision protection. No auto-delete."));
+        modules.add(defenderCard("SIGNATURE INTELLIGENCE", "PARTIAL · LOCAL UNSIGNED FEED",
+                "Built-in corpus is empty. Imported SHA-256 indicators are not publisher-authenticated or auto-updated."));
+        modules.add(defenderCard("HONEYPOT TELEMETRY", "OPTIONAL · DECOY EVIDENCE",
+                "Go bridge stores redacted local events. A honeypot event is not proof of an infected host file and never triggers quarantine."));
+        modules.add(defenderCard("BEELZEBUL · 66 RULES", "REPOSITORY ASSURANCE",
+                "Read-only source-tree and CI audit. Its findings are not endpoint malware verdicts."));
+        modules.add(defenderCard("RED SPARROW CONTEXT", "POLICY SPECIFIED · REVIEW ONLY",
+                "Sensitive-domain vocabulary can request manual review. Topic matches never create a malware verdict or block action."));
+        modules.add(defenderCard("NATIVE SECURITY GATE", "C11 · AUTHORIZATION CONTRACT",
+                "Default-deny file-quarantine permission requires verified malicious evidence and user approval. No kernel broker is wired."));
+        modules.add(defenderCard("SIGNED .BAV BUNDLES", "SCHEMA SPECIFIED",
+                "Ed25519 bundle schema exists. Signature verification, trusted publisher store and anti-rollback activation remain unimplemented."));
+        modules.add(defenderCard("SYSTEM-WIDE PREVENTION", "NOT IMPLEMENTED",
+                "No kernel minifilter, process blocking, memory scan, boot scan or system-wide network enforcement is claimed."));
+
+        JScrollPane scroll = new JScrollPane(modules);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getViewport().setBackground(BLACK);
+        scroll.setBackground(BLACK);
+        panel.add(scroll, BorderLayout.CENTER);
+        panel.add(label("BAV показывает раздельные каналы evidence, coverage и enforcement. Недоступный или непроверенный модуль не отображается как защищающий систему.", 11, YELLOW),
+                BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private JPanel defenderCard(String title, String maturity, String description) {
+        JPanel panel = card();
+        panel.setLayout(new GridLayout(3, 1, 0, 7));
+        panel.add(label(title, 11, YELLOW));
+        panel.add(label(maturity, 10, WHITE));
+        panel.add(label("<html><div style='width:300px'>" + description + "</div></html>", 11, MUTED));
+        return panel;
     }
 
     private JPanel intelPage() {
@@ -330,10 +380,19 @@ final class BeelzebubAV {
                 }));
                 SwingUtilities.invokeLater(()->{
                     scanning=false; progress.setIndeterminate(false); detections.setText(Long.toString(result.threatsFound()));
-                    state.setText(result.threatsFound()==0?"CLEAN · Совпадений не найдено":"ALERT · Нужна проверка");
-                    progressText.setText("Готово · "+result.filesScanned()+" файлов · "+result.threatsFound()+" находок · "+result.duration().toSeconds()+" сек.");
+                    if(!result.coverageComplete()) {
+                        state.setText("INCOMPLETE · Покрытие неполное");
+                    } else {
+                        state.setText(result.threatsFound()==0?"CLEAN · Совпадений не найдено":"ALERT · Нужна проверка");
+                    }
+                    progressText.setText((result.coverageComplete()?"Готово":"Неполная проверка")
+                            +" · "+result.filesScanned()+" файлов · "+result.threatsFound()+" находок · "
+                            +result.duration().toSeconds()+" сек.");
                     result.findings().forEach(f->{findingModel.addElement(f);append(f.severity()+" · "+f.name()+" · "+f.path()+" · "+f.reason());});
-                    if(result.cancelled()) append("SCAN · Остановлено пользователем");
+                    if(result.cancelled()) append("SCAN · Остановлено пользователем · результат неполный");
+                    if(result.timedOut()) append("SCAN · Исчерпан лимит времени · результат неполный");
+                    if(result.budgetExceeded()) append("SCAN · Исчерпан лимит ресурсов · результат неполный");
+                    if(result.skipped()>0) append("SCAN · Пропущено/не поддерживается: "+result.skipped());
                     if(result.failures()>0) append("SCAN · Ошибок чтения: "+result.failures());
                 });
             }catch(Exception error){
