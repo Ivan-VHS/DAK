@@ -286,6 +286,7 @@ final class QuarantineService {
     private static final byte[] MAGIC = {'B', 'A', 'V', 'Q', '2'};
     private static final String FORMAT = "BAVQ2-AES-256-GCM-CHUNKED";
     private static final long MAX_QUARANTINE_BYTES = 1024L * 1024L * 1024L;
+    private static final int MAX_QUARANTINE_CHUNKS = 65_536;
     private static final int IV_BYTES = 12;
     private static final int TAG_BITS = 128;
     private static final int BUFFER_BYTES = 64 * 1024;
@@ -449,6 +450,7 @@ final class QuarantineService {
                 if (count == 0) continue;
                 size = Math.addExact(size, count);
                 if (size > MAX_QUARANTINE_BYTES) throw new IOException("Quarantine size limit exceeded");
+                if (chunkIndex >= MAX_QUARANTINE_CHUNKS) throw new IOException("Quarantine chunk-count limit exceeded");
                 buffer.flip();
                 byte[] plain = new byte[buffer.remaining()];
                 buffer.get(plain);
@@ -470,7 +472,6 @@ final class QuarantineService {
                 writeFully(output, length);
                 writeFully(output, ByteBuffer.wrap(iv));
                 writeFully(output, ByteBuffer.wrap(encrypted));
-                if (chunkIndex == Integer.MAX_VALUE) throw new IOException("Quarantine chunk counter exhausted");
                 chunkIndex++;
                 buffer.clear();
             }
@@ -523,6 +524,9 @@ final class QuarantineService {
                 }
                 if (plainLength < 1 || plainLength > BUFFER_BYTES) {
                     throw new IOException("Invalid quarantine chunk length");
+                }
+                if (chunkIndex >= MAX_QUARANTINE_CHUNKS) {
+                    throw new IOException("Quarantine chunk-count limit exceeded");
                 }
                 long recordBytes = (long) IV_BYTES + plainLength + TAG_BITS / 8;
                 if (recordBytes > input.size() - input.position()) {
