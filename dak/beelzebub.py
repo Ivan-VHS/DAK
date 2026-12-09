@@ -12,7 +12,6 @@ import subprocess
 import sys
 import sysconfig
 import tempfile
-import time
 from pathlib import Path
 from typing import Any
 
@@ -276,21 +275,34 @@ class BeelzebubWorkbench:
     def _validate_report(report: Any) -> dict[str, Any]:
         if not isinstance(report, dict) or report.get("schema") != "beelzebub.scan-report.v1":
             raise BeelzebubError("Java scanner returned an unsupported scan-report schema")
-        scan = report.get("scan")
+        # v1 is intentionally flat: Main.java writes scan counters at the root.
+        # Accept an optional nested form for future compatible emitters, but do
+        # not accept a report whose metrics are missing or silently defaulted.
+        scan = report.get("scan", report)
         findings = report.get("findings")
         if not isinstance(scan, dict) or not isinstance(findings, list) or len(findings) > MAX_REPORT_FINDINGS:
             raise BeelzebubError("Java scanner returned malformed or oversized report collections")
         for field in ("files_scanned", "bytes_scanned", "skipped", "failures", "duration_ms"):
             value = scan.get(field)
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                raise BeelzebubError(f"Java scanner report has invalid scan.{field}")
+                raise BeelzebubError(f"Java scanner report has invalid {field}")
         if not isinstance(scan.get("cancelled"), bool):
-            raise BeelzebubError("Java scanner report has invalid scan.cancelled")
+            raise BeelzebubError("Java scanner report has invalid cancelled status")
+        if scan["files_scanned"] > 100_000 or scan["bytes_scanned"] > (1 << 50):
+            raise BeelzebubError("Java scanner report exceeds the configured resource bounds")
+        if scan["cancelled"] or scan["skipped"] or scan["failures"]:
+            raise BeelzebubError("Java scanner report is incomplete; partial results cannot be exported as complete evidence")
         for finding in findings:
             if not isinstance(finding, dict):
                 raise BeelzebubError("Java scanner returned a malformed finding")
             if finding.get("severity") not in ALLOWED_SEVERITIES:
                 raise BeelzebubError("Java scanner returned an unknown finding severity")
+            rule_id = finding.get("rule_id")
+            if rule_id is not None and (
+                not isinstance(rule_id, str) or not rule_id.startswith("BAV-E-") or
+                len(rule_id) != 9 or not rule_id[6:].isdigit()
+            ):
+                raise BeelzebubError("Java scanner returned an invalid BAV rule identifier")
             if not isinstance(finding.get("path"), str) or not finding["path"]:
                 raise BeelzebubError("Java scanner finding is missing its path")
             if not isinstance(finding.get("reason"), str) or not isinstance(finding.get("name"), str):
