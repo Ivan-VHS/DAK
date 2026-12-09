@@ -22,6 +22,7 @@ The kernel needs Clang/LLD. The Windows compatibility tool needs CMake 3.20+ and
 | initramfs | Builder implemented | Deterministic newc CPIO generator and an early init script; kernel does not yet unpack it or launch PID 1 |
 | Wayland compositor | Preview bring-up | wlroots backend, renderer, output frame path, compositor and xdg-shell globals; input seat/focus and desktop policy remain unfinished |
 | Package manager | Local prototype | SHA-256 verified, traversal-safe, staged package store with list/verify/remove |
+| DAK-KV | Host user-space service | RESP2 subset, typed in-memory values, TTL, bounded eviction, CRC32 WAL and atomic snapshots; not a kernel service |
 | Driver ABI | Contract only | Versioned C header; security admission policy exists in Reaper branch, but no kernel module loader or device model exists yet |
 | GPU acceleration | Host integration only | wlroots/Mesa EGL-GLES renderer path; no GPU driver or DRM subsystem in the DuckOS kernel |
 | AI sandbox | Linux host wrapper | Bubblewrap namespaces, network isolation, reduced filesystem view and resource limits; not a kernel security boundary |
