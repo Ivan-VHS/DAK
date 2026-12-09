@@ -109,7 +109,7 @@ duckos_security_status duckos_security_event_validate(const duckos_security_even
         !string_ok(e->image_name, sizeof(e->image_name), 0))
         return DUCKOS_SECURITY_INVALID_EVENT;
     if ((e->flags & DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH) != 0u &&
-        (e->kind != (uint32_t)DUCKOS_SECURITY_FILE_MODIFY || e->indicator[0] == '\\0'))
+        (e->kind != (uint32_t)DUCKOS_SECURITY_FILE_MODIFY || e->indicator[0] == '\0'))
         return DUCKOS_SECURITY_INVALID_EVENT;
     return DUCKOS_SECURITY_OK;
 }
