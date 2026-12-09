@@ -70,6 +70,10 @@ final class ScannerEngine {
         if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Выберите существующую папку.");
         }
+        Path quarantine = AppPaths.quarantine().toAbsolutePath().normalize();
+        if (root.startsWith(quarantine)) {
+            throw new IOException("Каталог BAV quarantine исключён из обычного сканирования.");
+        }
 
         Instant started = Instant.now();
         ScanBudget budget = new ScanBudget(cancelled);
@@ -77,8 +81,6 @@ final class ScannerEngine {
         long[] counts = new long[3]; // files scanned, skipped, failures
         boolean[] timedOut = {false};
         boolean[] budgetExceeded = {false};
-        Path quarantine = AppPaths.quarantine().toAbsolutePath().normalize();
-
         Files.walkFileTree(root, EnumSet.noneOf(java.nio.file.FileVisitOption.class), MAX_DEPTH,
                 new SimpleFileVisitor<>() {
                     @Override
@@ -86,8 +88,12 @@ final class ScannerEngine {
                         if (cancelled.get()) {
                             return FileVisitResult.TERMINATE;
                         }
-                        if (Files.isSymbolicLink(directory)
-                                || directory.toAbsolutePath().normalize().equals(quarantine)) {
+                        if (Files.isSymbolicLink(directory)) {
+                            counts[1]++;
+                            return FileVisitResult.SKIP_SUBTREE;
+                        }
+                        if (directory.toAbsolutePath().normalize().equals(quarantine)) {
+                            counts[1]++;
                             return FileVisitResult.SKIP_SUBTREE;
                         }
                         return FileVisitResult.CONTINUE;
