@@ -3,6 +3,7 @@
 #endif
 
 #include "duckos/firmware.h"
+#include "cpu.h"
 
 #include <assert.h>
 #include <stdint.h>
@@ -276,6 +277,16 @@ static void test_smbios32_entrypoint_and_checksum(void) {
     assert(inventory.smbios.status == DAK_FIRMWARE_BAD_CHECKSUM);
 }
 
+static void test_read_only_cpuid_inventory(void) {
+    duckos_x86_64_cpu_info cpu;
+    assert(duckos_x86_64_cpu_probe(&cpu) == 1);
+    assert(cpu.vendor[0] != '\\0');
+    assert(cpu.vendor[12] == '\\0');
+    assert(cpu.max_basic_leaf >= 1U);
+    assert(cpu.family != 0U);
+    assert(cpu.logical_processors_per_package != 0U);
+}
+
 static void test_absent_and_invalid_inputs(void) {
     dak_firmware_sources sources;
     dak_firmware_inventory inventory;
@@ -293,6 +304,7 @@ int main(void) {
     test_acpi_checksum_and_region_rejection();
     test_malformed_madt_subtable_is_rejected();
     test_smbios32_entrypoint_and_checksum();
+    test_read_only_cpuid_inventory();
     test_absent_and_invalid_inputs();
     puts("DAK firmware inventory tests passed");
     return 0;
