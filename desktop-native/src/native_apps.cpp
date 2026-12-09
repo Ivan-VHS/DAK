@@ -2,6 +2,7 @@
 #include "native_apps.hpp"
 #include "native_hardware_panels.hpp"
 #include "file_workbench.hpp"
+#include "desktop_preferences.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -23,6 +24,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonParseError>
+#include <QJsonObject>
 #include <QSaveFile>
 #include <QRegularExpression>
 #include <QMessageBox>
