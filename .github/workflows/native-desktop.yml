@@ -88,16 +88,16 @@ jobs:
         run: |
           cmake -S projects/ventusample -B build/ventusample -A x64 -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=OFF -DREAPER_SOURCE_DIR="$PWD/projects/reaper"
           cmake --build build/ventusample --config Release --target VentuSample --parallel 2
-      - name: Build DuckOS native desktop
+      - name: Build DAK native desktop
         shell: pwsh
         run: |
           cmake -S desktop-native -B build/desktop -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DBUILD_TESTING=ON
           cmake --build build/desktop --config Release --parallel 2
           build/desktop/Release/duckos-desktop.exe --validate-catalog --root "$PWD"
-      - name: Assemble portable DuckOS native desktop tree
+      - name: Assemble portable DAK native desktop tree
         shell: pwsh
         run: |
-          $package = Join-Path $PWD "dist\DuckOS"
+          $package = Join-Path $PWD "dist\DAK"
           $bin = Join-Path $package "release\bin"
           New-Item -ItemType Directory -Force -Path $bin, "$package\projects", "$package\mora", "$package\catalogs", "$package\federation", "$package\scripts" | Out-Null
           Copy-Item "build\desktop\Release\duckos-desktop.exe" "$bin\duckos-desktop.exe"
@@ -119,14 +119,14 @@ jobs:
           $catalogText = $catalogReport -join "`n"
           Write-Output $catalogText
           if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches." }
-          "DuckOS Native Desktop. Run scripts\run-duck-desktop.ps1. Python 3 with Tcl/Tk is required for OPlague." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
+          "DAK Native Desktop. Run scripts\run-duck-desktop.ps1. Python 3 with Tcl/Tk is required for OPlague." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Compress-Archive -Path "$package\*" -DestinationPath "dist\DAK-Native-Desktop-Windows-x64.zip" -Force
       - name: Publish portable Windows desktop bundle
         uses: actions/upload-artifact@v4
         with:
           name: DAK-Native-Desktop-Windows-x64
-          path: dist/DuckOS-Native-Desktop-Windows-x64.zip
+          path: dist/DAK-Native-Desktop-Windows-x64.zip
           if-no-files-found: error
           retention-days: 90
 
