@@ -1,4 +1,4 @@
-html{font-size:clamp(16px,calc(16px * var(--ux-font-scale,1)),25.6px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{font-size:clamp(100%,calc(100% * var(--ux-font-scale,1)),160%);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ux-mobile-tools{margin:18px 18px calc(92px + env(safe-area-inset-bottom));padding:15px;border:1px solid #41434a;border-radius:18px;background:var(--panel,#1b1d22)}
 .ux-tools-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.ux-eyebrow{color:#aaa;font-size:0.75rem;letter-spacing:0.33em;font-weight:800}
 .ux-quiet,.ux-command-trigger{border:1px solid #585b63;border-radius:10px;background:#292c34;color:inherit;padding:8px 10px}
