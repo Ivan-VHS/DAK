@@ -196,8 +196,8 @@ void DesktopWindow::refreshContinuumContext()
 
     const uint64_t sourceTimestampNs =
         static_cast<uint64_t>(QDateTime::currentMSecsSinceEpoch()) * UINT64_C(1000000);
-    (void)dak_continuum_refresh_pytyliki(continuumStore_, sourceTimestampNs);
-
+    // The desktop target has no Pytyliki-to-Continuum provider yet. Keep processor
+    // fields UNKNOWN rather than publishing fabricated CPU or memory measurements.
     dak_device_context_v1 context{};
     context.struct_size = static_cast<uint32_t>(sizeof(context));
     context.status = static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE);
@@ -213,8 +213,7 @@ void DesktopWindow::refreshContinuumContext()
     context.hardware_keyboard = hardwareKeyboard ? 1u : 0u;
     context.pointing_device = pointingDevice ? 1u : 0u;
     context.external_display = QGuiApplication::screens().size() > 1 ? 1u : 0u;
-    context.source_timestamp_ns =
-        static_cast<uint64_t>(QDateTime::currentMSecsSinceEpoch()) * UINT64_C(1000000);
+    context.source_timestamp_ns = sourceTimestampNs;
 
     const dak_continuum_result published =
         dak_global_state_publish_device(continuumStore_, &context);
