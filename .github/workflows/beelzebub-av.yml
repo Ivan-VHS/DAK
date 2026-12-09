@@ -130,23 +130,18 @@ jobs:
       - name: Run native authorization regression tests
         run: /tmp/dak-security-foundation-tests
 
-  legacy-security-adapter-syntax:
-    name: Legacy Python security adapter syntax check
+  security-source-bundle:
+    name: Verify pinned Beelzebub Java source bundle
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Reconstruct and verify the source bundle
         run: ./scripts/unpack-beelzebub-av-source.sh
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Validate the present Python adapter source
-        run: python -m compileall -q duckos/security
-      - name: Publish adapter source for review
-        uses: actions/upload-artifact@v4
-        with:
-          name: beelzebub-duckos-adapter-source
-          path: duckos/security/beelzebub.py
-          if-no-files-found: error
-          retention-days: 3
+      - name: Confirm the advanced scanner entry point and security modules
+        run: |
+          test -f security/beelzebub-av/pom.xml
+          test -f security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/Main.java
+          test -f security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/engine/AntivirusScanner.java
+          test -f security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/hash/SignedHashDatabase.java
+          test -f security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/quarantine/QuarantineStore.java
