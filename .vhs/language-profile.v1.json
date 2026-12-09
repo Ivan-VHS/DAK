@@ -34,7 +34,8 @@
     "Retain bootstrap and compatibility implementations until verified Reaper/Pytyliki parity and an explicit retirement gate.",
     "Do not turn language import into permission to execute a program or mutate the host.",
     "Preserve boot, storage, driver, syscall, ABI and on-disk contracts.",
-    "Unknown language adapters remain inspect-only."
+    "Unknown language adapters remain inspect-only.",
+    "C# is approved only as an explicitly versioned host interop adapter for Approval Workflow v1; it does not become a general DAK policy or kernel language."
   ],
   "implementation_anchor_policy": {
     "rule": "Every task that changes executable source includes a meaningful C implementation file and regression coverage.",
@@ -52,5 +53,49 @@
   "github_language_inventory": {
     "endpoint": "https://api.github.com/repos/Ivan-VHS/DAK/languages",
     "semantics": "GitHub Linguist byte counts for the default branch; inventory only, not ownership or executable-support evidence."
+  },
+  "interop_adapters": {
+    "approval_workflow_v1": {
+      "canonical_policy_language": "reaper",
+      "scope": "DAK user-space approval workflow and shared fixed-point money arithmetic only",
+      "native_money": {
+        "language": "c11",
+        "abi": "dak.approval-money.v1",
+        "status": "implemented_source_with_native_tests",
+        "responsibilities": [
+          "minor-unit validation",
+          "scale conversion",
+          "currency-safe compare/add",
+          "half-to-even rounding",
+          "checked rational multiplication"
+        ]
+      },
+      "cpp_adapter": {
+        "language": "cpp17",
+        "status": "implemented_source_with_native_tests",
+        "responsibility": "RAII-style immutable Money value wrapper over the C11 ABI; no duplicate money arithmetic"
+      },
+      "dotnet_adapter": {
+        "language": "csharp",
+        "target_framework": "net8.0",
+        "status": "implemented_source_ci_pending",
+        "responsibility": "P/Invoke wrapper over the same C11 ABI; money arithmetic only, no duplicate workflow policy",
+        "library_loading": "explicit absolute path via DAK_APPROVAL_MONEY_LIBRARY",
+        "execution_boundary": "host-only; not a kernel or driver interface"
+      },
+      "external_contract": {
+        "format": "JSON Schema Draft 2020-12",
+        "schema": "schemas/approval-workflow.v1.schema.json",
+        "shared_money_vectors": "tests/fixtures/approval-money-v1.json",
+        "shared_rule_fixture": "tests/fixtures/approval-workflow-v1.json"
+      },
+      "maturity_boundary": [
+        "Reaper owns the reference approval workflow state machine and routing policy.",
+        "C11 is the single native source of truth for cross-language monetary arithmetic.",
+        "C++17 and C# adapters expose only the money ABI; they do not reimplement approval selection or state transitions.",
+        "The Reaper workflow is a reference policy contract. Durable audit persistence, identity-provider integration, atomic business side effects, production FX-rate sourcing and a direct .NET-to-Reaper workflow transport are not implemented by this task.",
+        "Imported C# source remains scoped to this versioned host adapter and does not expand general DAK language ownership."
+      ]
+    }
   }
 }
