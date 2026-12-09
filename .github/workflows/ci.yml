@@ -132,12 +132,36 @@ jobs:
             cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDAK_ENABLE_SANITIZERS=ON -DDAK_BUILD_NATIVE_DESKTOP=OFF
             cmake --build build --parallel 2
             ctest --test-dir build --output-on-failure
+            python tools/validate_approval_money.py --library build/approval/bin/libdak_approval_money.so
           elif find src include -type f -name '*.c' -print -quit 2>/dev/null | grep -q . || find src include -type f -name '*.cc' -print -quit 2>/dev/null | grep -q . || find src include -type f -name '*.cpp' -print -quit 2>/dev/null | grep -q .; then
             echo "::error::Native source exists but no CMakeLists.txt build contract is defined."
             exit 1
           else
             echo "::notice::No native C/C++ source tree or build target exists in this Dak repository revision; native compilation is not applicable yet."
           fi
+
+  approval-dotnet:
+    name: Approval money .NET 8 interop conformance
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build the canonical native C11 money ABI
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=OFF -DBUILD_TESTING=OFF
+          cmake --build build --target dak_approval_money --parallel 2
+      - name: Run C# adapter against shared conformance vectors
+        env:
+          DAK_APPROVAL_MONEY_LIBRARY: ${{ github.workspace }}/build/approval/bin/libdak_approval_money.so
+        run: >
+          dotnet run --project bindings/csharp/Dak.Approval.Conformance/Dak.Approval.Conformance.csproj
+          --configuration Release --
+          tests/fixtures/approval-money-v1.json
 
   reaper-boot-contract:
     name: Reaper / DuckOS boot-contract parity
