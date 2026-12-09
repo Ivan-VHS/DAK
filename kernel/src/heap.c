@@ -99,9 +99,11 @@ void *duckos_kmalloc(size_t size) {
         return (uint8_t *)header + sizeof *header;
     }
 
-    uint64_t bytes = (uint64_t)size + sizeof(DuckOsAllocHeader);
+    uint64_t bytes;
     uint64_t pages;
-    if (!dakos_heap_pages_for_bytes(
+    if (!dakos_heap_allocation_bytes(
+            (uint64_t)size, sizeof(DuckOsAllocHeader), &bytes) ||
+        !dakos_heap_pages_for_bytes(
             bytes, LARGE_PAGE_SIZE, UINT32_MAX, &pages)) return NULL;
 
     uint64_t irq_flags = duckos_irq_save();
