@@ -54,7 +54,7 @@ make budget_request := [
 make budget_result := approval["submit"](budget_request,rules,200)
 assert(budget_result[0] == "REJECTED", "cumulative period budget prevents over-commit")
 
-make payload_changed := finance_approval[1]
+make payload_changed := manager_approval[1]
 make changed_request := [
     payload_changed[0],payload_changed[1],payload_changed[2],
     payload_changed[3] + 100,payload_changed[4],payload_changed[5],
