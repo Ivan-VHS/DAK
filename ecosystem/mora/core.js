@@ -107,7 +107,7 @@ const APP_ALIASES = [
   { id: "security", pattern: /sentinel|безопасност/i },
   { id: "updates", pattern: /restore|обновлен|восстановлен/i },
   { id: "runtime", pattern: /bridge|совместим|runtime|\.exe/i },
-  { id: "settings", pattern: /settings|настройк|параметр(ы|ов)?s+систем/i },
+  { id: "settings", pattern: /settings|настройк|параметр(ы|ов)?\s+систем/i },
   { id: "workspace", pattern: /control|рабочая среда|быстрые параметры/i },
   { id: "provenance", pattern: /proof|подлин|происхожд|провер.*файл/i },
   { id: "mora-boost", pattern: /mora\s*boost|игров(ая|ую)\s+лаборатор|game\s*boost/i },
