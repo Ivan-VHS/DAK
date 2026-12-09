@@ -128,7 +128,7 @@ DakAffectStatus dak_affect_profile_validate(
     if (profile->abi_version != DAK_AFFECT_ABI_VERSION) {
         return fail(error, DAK_AFFECT_UNSUPPORTED_VERSION, "unsupported affect profile ABI");
     }
-    if (profile->struct_size < sizeof *profile) {
+    if (profile->struct_size < (uint16_t)sizeof *profile) {
         return fail(error, DAK_AFFECT_INVALID_SIZE, "affect profile structure is too small");
     }
     if (profile->valence < -DAK_AFFECT_SCALE || profile->valence > DAK_AFFECT_SCALE ||
@@ -161,7 +161,7 @@ DakAffectStatus dak_affect_modifier_validate(
     if (modifier->abi_version != DAK_AFFECT_ABI_VERSION) {
         return fail(error, DAK_AFFECT_UNSUPPORTED_VERSION, "unsupported affect modifier ABI");
     }
-    if (modifier->struct_size < sizeof *modifier) {
+    if (modifier->struct_size < (uint16_t)sizeof *modifier) {
         return fail(error, DAK_AFFECT_INVALID_SIZE, "affect modifier structure is too small");
     }
     if (modifier->valence < -DAK_AFFECT_SCALE || modifier->valence > DAK_AFFECT_SCALE ||
