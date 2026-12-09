@@ -373,7 +373,9 @@ final class QuarantineService {
         if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Целевой объект уже существует; перезапись запрещена.");
         }
-        moveAtomically(source, destination);
+        // Do not request ATOMIC_MOVE here: providers may replace an existing target
+        // during an atomic move. The default move semantics preserve no-clobber.
+        Files.move(source, destination);
     }
 
     private static void requireDirectory(Path directory, String message) throws IOException {
