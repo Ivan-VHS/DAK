@@ -2,7 +2,9 @@
 # Values are [minor_units, scale, currency]. No float/double inputs are accepted.
 
 export craft integer(value) {
-    yield kind(value) == "number" and value % 1 == 0
+    when kind(value) != "number" { yield false }
+    make rendered := lower(text(value))
+    yield not contains(rendered, ".") and not contains(rendered, "e")
 }
 
 export craft valid_i64(value) {
