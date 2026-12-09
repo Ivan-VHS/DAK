@@ -112,3 +112,13 @@ test("network endpoints and time values are validated before persistence", () =>
   invalidSchedule.profiles.work["applications.activeHours"] = "25:99–28:00";
   assert.equal(validateSettingsDocument(invalidSchedule), false);
 });
+
+test("workload profiles start with distinct, scenario-specific preference baselines", () => {
+  const document = createDefaultSettingsDocument();
+  assert.equal(document.profiles.audio["system.realtime"], true);
+  assert.equal(document.profiles.games["power.thermal"], "Производительность");
+  assert.equal(document.profiles.travel["power.profile"], "saver");
+  assert.equal(document.profiles.development["system.logLevel"], "Отладка");
+  assert.equal(document.profiles.presentation["personalization.focusMode"], true);
+  assert.equal(document.profiles.work["power.profile"], "balanced");
+});
