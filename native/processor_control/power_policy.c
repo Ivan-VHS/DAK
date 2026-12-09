@@ -68,6 +68,10 @@ DakProcessorStatus dak_power_policy_state_init(
         return DAK_PROCESSOR_INVALID_ARGUMENT;
     memset(state, 0, sizeof(*state));
     state->profile = initial_profile;
+    state->preferred_profile =
+        initial_profile == DAK_PROCESSOR_POWER_THERMAL_GUARD
+            ? DAK_PROCESSOR_POWER_BALANCED
+            : initial_profile;
     state->last_transition_at_ms = now_ms;
     state->last_sample_at_ms = 0U;
     state->initialized = 1U;
@@ -173,6 +177,8 @@ DakProcessorStatus dak_power_policy_evaluate(
 
     if (state->initialized != 1U || state->has_sample > 1U ||
         !power_profile_valid(state->profile) ||
+        !power_profile_valid(state->preferred_profile) ||
+        state->preferred_profile == DAK_PROCESSOR_POWER_THERMAL_GUARD ||
         !bytes_are_zero(state->reserved, sizeof(state->reserved)) ||
         state->last_transition_at_ms > now_ms ||
         (state->has_sample != 0U && state->last_sample_at_ms > now_ms)) {
@@ -209,7 +215,7 @@ DakProcessorStatus dak_power_policy_evaluate(
           (!battery_valid ||
            sample->battery_percent < config->efficiency_exit_battery_percent)));
 
-    DakProcessorPowerProfile desired = DAK_PROCESSOR_POWER_BALANCED;
+    DakProcessorPowerProfile desired = state->preferred_profile;
     if (thermal_enter || thermal_stays_active) {
         desired = DAK_PROCESSOR_POWER_THERMAL_GUARD;
     } else if (critical_battery) {
