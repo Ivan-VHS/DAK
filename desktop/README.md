@@ -4,6 +4,26 @@ The browser shell contains a built-in application window for **«Вечерни�
 The newspaper interface is bundled at newsroom/ and reads only from the local
 DAK Newsroom API; it never calls publisher domains directly from the browser.
 
+## Native desktop target
+
+This `desktop/` directory is a browser preview, not the native desktop
+application and not a WebView wrapper. The product desktop is the Qt 6 Widgets
+application in `desktop-native/`; it creates native windows and controls and
+does not embed a browser.
+
+Build the native desktop from the repository root:
+
+```sh
+cmake -S desktop-native -B build/desktop-native -DCMAKE_BUILD_TYPE=Release
+cmake --build build/desktop-native --config Release
+```
+
+The native target requires CMake 3.21+ and Qt 6.4+. Keep this browser preview
+clearly labelled as a preview; do not package it as the native shell or infer
+host hardware telemetry from its demonstration cards. Native UI styling follows
+the shared [audio-derived tonal UI contract](https://github.com/Ivan-VHS/Reaper/blob/main/docs/UI_UX_2026_CONVERGENCE.md).
+
+
 ## Start the desktop
 
 From the repository root:
