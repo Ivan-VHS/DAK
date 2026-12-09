@@ -1,3 +1,18 @@
+# DAK-KV RESP2 storage service v1 — 2026-12-09
+
+- [x] Added a host user-space RESP2 daemon under the existing native services package; default endpoint is loopback 127.0.0.1:6379.
+- [x] Implemented String, Hash, List, Set and ZSet value types with a bounded command surface, lazy/active TTL expiration and sampled maxmemory eviction policies.
+- [x] Added CRC32-framed write-ahead logging, snapshot checksums, atomic snapshot replacement and recovery that truncates incomplete/corrupt WAL tails.
+- [x] Added bounded RESP request/response sizes, connection count and idle timeout; non-loopback binding requires a shared password from an environment variable.
+- [x] Registered kv serve, kv status, and kv save in the native service CLI and exposed DAK-KV metadata through the Unify service registry.
+- [x] Added focused tests for data types, TTL, memory limits, WAL recovery, snapshots and RESP2 framing.
+- [ ] Run make -C native services-test and the complete native/root CI lanes on this branch; source addition is not passing test evidence.
+- [ ] Add native TLS/mTLS, per-user ACLs, RESP3, Streams/consumer groups, replication backlog, quorum failover and split-brain fencing.
+- [ ] Replace the Python reference runtime with a qualified C11 shared-nothing/sharded event-loop backend before making low-latency or high-throughput claims.
+- [ ] Connect process supervision and authenticated IPC after the DAK process, syscall and service lifecycle providers are implemented.
+
+**Maturity:** integrated host user-space service, not a kernel service and not a complete Redis/Valkey replacement. Replication, cluster management, Lua, Pub/Sub delivery guarantees and the omitted commands are not claimed.
+
 # DAK implementation status
 
 ## Kavun Visual Web Search v1 — 2026-12-07
