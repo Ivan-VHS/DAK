@@ -66,6 +66,7 @@ class ShellTypographyTests(unittest.TestCase):
         desktop = (ROOT / "desktop/shell-ux.js").read_text(encoding="utf-8")
         mobile = (ROOT / "mobile-dak/shell-ux.js").read_text(encoding="utf-8")
         self.assertIn("Math.max(1,Math.min(1.6,state.zoom))", desktop)
+        self.assertIn("Math.max(1,Math.min(1.6,state.fontScale))", mobile)
         self.assertIn("p.zoom<1||p.zoom>1.6", desktop)
         self.assertIn("Math.max(1,Math.min(1.6,state.fontScale))", mobile)
         self.assertIn('range.min="100";range.max="160";', mobile)
@@ -89,6 +90,7 @@ class ShellTypographyTests(unittest.TestCase):
         self.assertNotIn("font-size: 8pt", host)
         self.assertIn("pointSizeF() < 10.5", host)
         self.assertIn("pointSizeF() < 10.5", mora)
+        self.assertNotIn("font-size: 8pt", host)
 
     def test_theme_has_one_canonical_shape_block(self) -> None:
         path = ROOT / "tools/desktop-host/data/theme.json"
