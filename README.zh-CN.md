@@ -42,7 +42,7 @@ PYTHONPATH=native/services python -m duckos_services news serve
 python -m http.server 8000
 ~~~
 
-在手机或电脑浏览器中打开 http://<your-host>:8000/mobile-dak/。安装 service worker 需要 HTTPS 或 localhost。使用浏览器的 Add to Home Screen 操作安装 PWA shell。
+在手机或电脑浏览器中打开 http://localhost:8000/mobile-dak/。安装 service worker 需要 HTTPS 或 localhost。使用浏览器的 Add to Home Screen 操作安装 PWA shell。
 
 PWA 提供触控导航、应用搜索、本地外观设置、reduced-motion、web app manifest 和静态资源离线缓存。它不会执行主机进程。
 
