@@ -138,6 +138,7 @@ static void test_battery_hysteresis_and_performance_override(void) {
     DakPowerDecision decision;
     DakPowerTelemetry sample = base_telemetry(10000U);
     dak_power_policy_config_default(&config);
+    config.minimum_dwell_ms = 0U;
     assert(dak_power_policy_state_init(
         &state, DAK_PROCESSOR_POWER_BALANCED, 0U
     ) == DAK_PROCESSOR_OK);
@@ -160,9 +161,16 @@ static void test_battery_hysteresis_and_performance_override(void) {
 
     sample.captured_at_ms = 14000U;
     sample.battery_percent = 35U;
-    sample.performance_override = 1U;
     assert(dak_power_policy_evaluate(
         &config, &sample, 14000U, &state, &decision
+    ) == DAK_PROCESSOR_OK);
+    assert(decision.profile == DAK_PROCESSOR_POWER_BALANCED);
+
+    sample.captured_at_ms = 15000U;
+    sample.battery_percent = 36U;
+    sample.performance_override = 1U;
+    assert(dak_power_policy_evaluate(
+        &config, &sample, 15000U, &state, &decision
     ) == DAK_PROCESSOR_OK);
     assert(decision.profile == DAK_PROCESSOR_POWER_PERFORMANCE);
     assert((decision.reason_flags & DAK_POWER_REASON_USER_OVERRIDE) != 0U);
