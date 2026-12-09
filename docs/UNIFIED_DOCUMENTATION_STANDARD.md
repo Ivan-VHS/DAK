@@ -1,7 +1,7 @@
 # Ivan-VHS Unified Documentation and Semantics Standard
 
 **Document ID:** `IVAN-VHS-DOCS-STD-001`  
-**Version:** 1.1  
+**Version:** 1.2  
 **Scope:** all Ivan-VHS repositories, their documentation, machine-readable project contracts and cross-project integrations  
 **Normative language:** MUST, SHOULD and MAY are used in their ordinary standards-writing sense.
 
@@ -248,6 +248,60 @@ The procedure requires provenance, epistemic classification, axiomatic and assum
 A document may be shortened only when meaning and verifiability are preserved. Tests do not prove general mathematical claims; finite verification is limited to the enumerated domain; schemas establish structure, not implementation; simulations and models are not direct observations. Unique results, proofs, counterexamples, negative findings and caveats MUST NOT be removed as redundant.
 
 The procedure is domain-sensitive: Kaskad applies mathematical proof discipline; other repositories apply the relevant parts to formal semantics, hardware, kernel, security, DSP, measurements, performance and compatibility claims. Every excluded or not-applicable area must be recorded. Full completion requires a reconciled inventory and a revision-specific evidence report; a sampled review MUST be labelled sampled.
+
+## 10. Density-preserving documentation compaction
+
+**Goal:** increase useful information per line without changing behavior, contracts, evidence strength or reader decisions. Shorter is not automatically better; retain a document when further compression would reduce precision.
+
+### 10.1 Preserve the complete information set
+
+Before editing, record the document's functional inventory. Preserve:
+
+- exact commands, flags, identifiers, paths, environment variables, schema keys, error codes and version numbers;
+- inputs, outputs, defaults, side effects, ordering and state transitions;
+- prerequisites, applicability conditions, platform/toolchain requirements and compatibility limits;
+- resource bounds, timeouts, permissions, trust assumptions and safety warnings;
+- failure modes, diagnostics, recovery steps, rollback procedures and data-loss risks;
+- evidence links, provenance, citations, license notices and links to canonical contracts;
+- theorem assumptions, domains, quantifiers, definitions, proof dependencies, counterexamples and unresolved conditions in research documents.
+
+Do not paraphrase machine identifiers or infer missing values. When prose conflicts with source, tests, schemas or build configuration, record the mismatch and correct the lower-authority source of description only after checking the evidence.
+
+### 10.2 Remove only non-functional repetition
+
+Remove filler, generic introductions, repeated summaries, duplicated navigation entries and explanations that add no information beyond a nearby command or code sample. Merge repeated warnings only when scope and consequence are identical. Keep distinct exceptions, contexts and failure consequences separate.
+
+Do not delete unique rationale required to understand a design decision, negative findings, historical migration evidence, independent review, authorship, third-party attribution or legally required notices. Do not collapse separate maturity, runtime, verification and integration states into one vague status.
+
+### 10.3 Use dense, scannable structures
+
+Prefer a compact table when readers compare options, fields, limits, states or error classes. Use ordered steps for operations whose sequence matters; use bullets for independent requirements. Put shared prerequisites once above the applicable steps.
+
+For examples, keep one complete runnable baseline and state each variant's exact delta. Never omit a negative, boundary or recovery example when it defines a supported contract or safety limit.
+
+### 10.4 Progressive disclosure and canonical ownership
+
+Keep the primary path focused on purpose, prerequisites, common commands, key contracts, limits and common recovery. Move exhaustive field catalogs, rare cases and deep diagnostics to a named reference page or appendix, with a direct contextual link. Keep one canonical definition of each contract; other pages summarize it and link to the owner.
+
+Every moved detail MUST remain reachable. Update the source and destination links in the same change. Do not replace a working example, schema or full specification with a summary.
+
+### 10.5 Safe editing and acceptance
+
+For every edited document:
+
+1. Inventory facts, requirements, identifiers, conditions, warnings, examples, errors, rollback steps and links before editing.
+2. Remove only proven duplication or non-functional wording.
+3. Reformat comparisons and sequences without changing their meaning or order.
+4. Compare the revised document against the inventory item by item.
+5. Validate local links, heading anchors, code fences, tables, command names and paths.
+6. Check that a reader without author context can perform the task and recover from the documented failures.
+
+A compaction change is accepted only when every inventory item is preserved or has an explicit, working canonical destination. If equivalence cannot be established, keep the original wording and record the unresolved issue.
+
+### 10.6 Audit scope and reporting
+
+A documentation audit MUST record repository, branch, commit, inventory method, file scope, excluded paths, checks run, findings, edits and unresolved items. Distinguish `complete` from `sampled`; never describe a sampled review as a full-repository correction. Do not report links, commands, builds or tests as verified unless they were actually checked.
+
 
 ---
 
