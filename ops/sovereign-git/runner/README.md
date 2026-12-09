@@ -30,21 +30,21 @@ one worker for the repository scope:
 ~~~sh
 export FORGEJO_RUNNER_NAME=pytyliki-one-job-01
 export FORGEJO_RUNNER_SCOPE=Ivan-VHS/Pytyliki
-export FORGEJO_RUNNER_SECRET='GENERATED_40_CHARACTER_SECRET'
-./runner/register-ephemeral.sh
+export FORGEJO_RUNNER_SECRET="$(openssl rand -hex 20)"
+bash runner/register-ephemeral.sh
 ~~~
 
 Use a unique name and secret per worker. The registration command returns the
 runner identity information needed in the worker's private configuration.
 Populate a copy of config.example.yaml on the worker, set the actual Forgejo
 URL, UUID, token and the internally mirrored job image digest, then chmod 600
-the config file.
+the config file. Use the same 40-character secret as the runner config token, and protect the UUID/token pair as credentials.
 
 Run the worker for one job:
 
 ~~~sh
 export FORGEJO_RUNNER_CONFIG="$HOME/.config/forgejo-runner/config.yml"
-./runner/run-one-job.sh
+bash runner/run-one-job.sh
 ~~~
 
 The one-job command exits after a job is completed or its registration expires.
