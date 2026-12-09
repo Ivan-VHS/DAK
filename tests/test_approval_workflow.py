@@ -9,11 +9,16 @@ REAPER_PACKAGE = REPOSITORY_ROOT / "projects" / "reaper"
 if str(REAPER_PACKAGE) not in sys.path:
     sys.path.insert(0, str(REAPER_PACKAGE))
 
-from reaper.runtime import Interpreter  # noqa: E402
-
-
 class ApprovalWorkflowReaperTests(unittest.TestCase):
+    @unittest.skipUnless(
+        (REAPER_PACKAGE / "reaper" / "runtime.py").is_file(),
+        "the pinned Reaper submodule is not initialized in this job",
+    )
     def test_reference_engine_and_vm_conformance(self) -> None:
+        if str(REAPER_PACKAGE) not in sys.path:
+            sys.path.insert(0, str(REAPER_PACKAGE))
+        from reaper.runtime import Interpreter
+
         source_path = REPOSITORY_ROOT / "tests" / "reaper" / "approval_workflow_tests.rpr"
         source = source_path.read_text(encoding="utf-8")
         # The test module imports repository-owned services relative to this
