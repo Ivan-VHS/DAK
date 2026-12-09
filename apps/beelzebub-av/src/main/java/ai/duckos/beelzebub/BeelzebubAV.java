@@ -241,8 +241,12 @@ final class BeelzebubAV {
 
         JPanel modules = new JPanel(new GridLayout(0, 2, 12, 12));
         modules.setOpaque(false);
-        modules.add(defenderCard("FILE SCANNER", "IMPLEMENTED · USER SPACE",
-                "Java 17 · SHA-256 · EICAR · script heuristics · bounded ZIP inspection. Unknown formats stay incomplete."));
+        modules.add(defenderCard("QUICK FILE SCAN", "LOCAL · LIMITED RULESET",
+                "SHA-256 local list, EICAR, conservative script heuristics and bounded one-level ZIP. No signed-vendor clean verdict."));
+        modules.add(defenderCard("MULTI-ENGINE SCAN", "JAVA 21 · FAIL-CLOSED",
+                "ClamAV INSTREAM + Ed25519-signed SHA-256 feed with anti-rollback; optional YARA-X. Missing required evidence means INDETERMINATE."));
+        modules.add(defenderCard("ENCRYPTED QUARANTINE / AUDIT", "AES-256-GCM · HASH CHAIN",
+                "Advanced engine writes an authenticated encrypted copy, keeps original intact and verifies append-only audit-chain integrity."));
         modules.add(defenderCard("LIVE GUARD", "PARTIAL · SELECTED DIRECTORIES",
                 "Java WatchService monitors folders selected by the operator. It is not a system-wide filesystem filter."));
         modules.add(defenderCard("QUARANTINE / RECOVERY", "IMPLEMENTED · USER APPROVAL",
@@ -837,11 +841,11 @@ final class BeelzebubAV {
                     if(!result.coverageComplete()) {
                         state.setText("INCOMPLETE · Покрытие неполное");
                     } else {
-                        state.setText(result.threatsFound()==0?"CLEAN · Совпадений не найдено":"ALERT · Нужна проверка");
+                        state.setText(result.threatsFound()==0?"NO LOCAL MATCHES · LIMITED RULESET":"LOCAL FINDING · Требуется проверка");
                     }
                     progressText.setText((result.coverageComplete()?"Готово":"Неполная проверка")
                             +" · "+result.filesScanned()+" файлов · "+result.threatsFound()+" находок · "
-                            +result.duration().toSeconds()+" сек.");
+                            +result.duration().toSeconds()+" сек. · это не vendor-grade verdict");
                     result.findings().forEach(f->{findingModel.addElement(f);append(f.severity()+" · "+f.name()+" · "+f.path()+" · "+f.reason());});
                     if(result.cancelled()) append("SCAN · Остановлено пользователем · результат неполный");
                     if(result.timedOut()) append("SCAN · Исчерпан лимит времени · результат неполный");
