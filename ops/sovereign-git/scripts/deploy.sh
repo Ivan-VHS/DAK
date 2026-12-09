@@ -11,5 +11,8 @@ docker compose version >/dev/null
 mkdir -p state/postgres state/forgejo state/caddy/data state/caddy/config
 chmod 700 state state/postgres state/forgejo state/caddy state/caddy/data state/caddy/config
 
+# The Forgejo rootless image runs as UID/GID 1000 inside the container.
+chown -R 1000:1000 state/forgejo
+
 docker compose --env-file .env config --quiet
 docker compose --env-file .env up -d
