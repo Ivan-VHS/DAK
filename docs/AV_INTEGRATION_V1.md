@@ -33,7 +33,7 @@ The existing normalized event contract remains 'duckos.security-events.v1'. A tr
 
 The flag has deliberately narrow semantics:
 
-1. The event producer must be authenticated by the OS adapter. A user-supplied 'source_trust' value is not trusted.
+1. The adapter must authenticate the producer before submission. The C11 engine itself only checks the declared 'source_trust' enum; this PR does not authenticate the caller or cryptographically bind it to the adapter. A caller able to write the event structure could forge that field. The native adapter/capability gate is not implemented here, so this signal remains advisory and must not authorize enforcement.
 2. The flag is accepted only on 'file.modify' events and requires a non-empty 'indicator'.
 3. The C11 engine sets 'DUCKOS_SECURITY_IND_KNOWN_MALWARE', raises the risk score to at least 80 and returns 'CRITICAL / BLOCK'.
 4. The result remains 'advisory_only = 1'. No file deletion, quarantine, process termination or execution block is performed by this event engine.
@@ -50,6 +50,7 @@ This makes the verdict consumable by the common event/policy plane without grant
 | Quarantine and restore | Available with explicit user approval | User-space service; collision and integrity checks |
 | Selected-directory watcher | Best effort | Notifications only; not an execution/file-open block |
 | Behavioral event scoring | Available in C11/Python policy foundation | Advisory; no automatic response |
+| Trusted AV producer authentication | Not implemented | The native caller/capability gate must authenticate the producer; the C event trust enum alone is not proof |
 | Signed detection bundle | Specified | Ed25519/RFC 8785 verifier, trusted key store and anti-rollback activation are not delivered here |
 | On-access blocking | Not implemented | Requires native filesystem sensor and broker |
 | Process execution prevention | Not implemented | Requires a process-exec sensor and OS enforcement |
