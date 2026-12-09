@@ -189,18 +189,25 @@ final class ScannerEngine {
         }
 
         if (inspected.archiveType() == ArchiveType.ZIP) {
-            inspectArchive(normalized, before.size(), budget, findings);
+            inspectArchive(normalized, before, budget, findings);
         } else if (inspected.archiveType() == ArchiveType.UNSUPPORTED
                 || hasUnsupportedArchiveExtension(normalized.getFileName().toString())) {
             throw new ScanIncompleteException("Формат архива не поддерживается этим профилем BAV.");
         }
     }
 
-    private void inspectArchive(Path archivePath, long compressedBytes, ScanBudget budget,
-                                List<ScanResult.Finding> findings) throws IOException {
+    private void inspectArchive(Path archivePath, BasicFileAttributes expected,
+                                ScanBudget budget, List<ScanResult.Finding> findings)
+            throws IOException {
         budget.beginArchive();
         BasicFileAttributes before = Files.readAttributes(
                 archivePath, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if ((expected.fileKey() != null && !Objects.equals(expected.fileKey(), before.fileKey()))
+                || expected.size() != before.size()
+                || !expected.lastModifiedTime().equals(before.lastModifiedTime())) {
+            throw new IOException("ZIP-файл был заменён между этапами сканирования.");
+        }
+        long compressedBytes = before.size();
         long expandedBytes = 0;
         int entries = 0;
 
@@ -254,7 +261,19 @@ final class ScannerEngine {
             }
         }
 
+        if (entries == 0 && hasZipLocalHeader(archivePath)) {
+            throw new ScanIncompleteException("ZIP содержит локальный заголовок без читаемых записей.");
+        }
         verifyStableFile(archivePath, before);
+    }
+
+    private static boolean hasZipLocalHeader(Path archivePath) throws IOException {
+        byte[] header = new byte[4];
+        try (InputStream input = openNoFollow(archivePath)) {
+            int read = input.read(header);
+            return read == 4 && header[0] == 'P' && header[1] == 'K'
+                    && header[2] == 3 && header[3] == 4;
+        }
     }
 
     private StreamInspection inspectStream(InputStream input, Path source, String entryName,
