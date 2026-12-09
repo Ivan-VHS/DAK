@@ -263,6 +263,20 @@ function isPlainObject(value) {
   return proto === Object.prototype || proto === null;
 }
 
+function validIpAddress(value) {
+  const parts = value.split(".");
+  if (parts.length === 4 && parts.every((part) => /^\\d{1,3}$/u.test(part))) {
+    return parts.every((part) => Number(part) >= 0 && Number(part) <= 255 &&
+      (part === "0" || !part.startsWith("0")));
+  }
+  if (!value.includes(":") || !/^[0-9a-f:]+$/iu.test(value) ||
+      (value.match(/::/gu) || []).length > 1) return false;
+  const compressed = value.includes("::");
+  const groups = value.split(":").filter(Boolean);
+  return compressed ? groups.length < 8 && groups.every((group) => group.length <= 4)
+    : groups.length === 8 && groups.every((group) => group.length <= 4);
+}
+
 function validSettingValue(setting, value) {
   if (setting.readOnly) return value === setting.default;
   if (setting.type === "toggle") return typeof value === "boolean";
@@ -271,9 +285,29 @@ function validSettingValue(setting, value) {
       (value - setting.min) % setting.step === 0;
   }
   if (setting.type === "select") return setting.options.includes(value);
-  if (setting.type === "text") return typeof value === "string" &&
-    value.length <= (setting.maxLength || 512) &&
-    !/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/u.test(value);
+  if (setting.type === "text") {
+    if (typeof value !== "string" || value.length > (setting.maxLength || 512) ||
+        /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/u.test(value)) return false;
+    if (setting.id === "network.dnsPrimary" || setting.id === "network.dnsSecondary") {
+      return value === "" || validIpAddress(value);
+    }
+    if (setting.id === "network.doh") {
+      if (!value) return true;
+      try { return new URL(value).protocol === "https:"; } catch { return false; }
+    }
+    if (setting.id === "network.proxy") {
+      if (!value) return true;
+      try { return ["http:", "https:", "socks5:"].includes(new URL(value).protocol); } catch { return false; }
+    }
+    if (setting.id === "applications.activeHours") {
+      return /^(?:[01]\\d|2[0-3]):[0-5]\\d[–-](?:[01]\\d|2[0-3]):[0-5]\\d$/u.test(value);
+    }
+    if (setting.id === "applications.timezone") {
+      try { new Intl.DateTimeFormat("en-US", { timeZone: value }).format(0); return true; }
+      catch { return false; }
+    }
+    return true;
+  }
   return false;
 }
 
@@ -495,6 +529,10 @@ function settingsWarnings(values) {
   }
   if (values["display.hdr"] === true && values["accessibility.highContrast"] === true) {
     warnings.push("HDR и высококонтрастная схема могут конфликтовать по гамме и цветопередаче; проверьте результат после подключения display service.");
+  }
+  if (values["network.dnsMode"] === "Пользовательский" &&
+      !values["network.dnsPrimary"] && !values["network.dnsSecondary"]) {
+    warnings.push("Выбран пользовательский DNS, но адреса resolver не заполнены.");
   }
   if (values["network.doh"] && values["network.dnsMode"] !== "Пользовательский") {
     warnings.push("DoH URL указан, но выбран автоматический DNS. В текущем профиле этот адрес не будет считаться активным resolver.");
