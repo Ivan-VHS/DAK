@@ -207,6 +207,7 @@ int main(void) {
     test_priority_and_metrics();
     test_invalid_and_missing_metrics();
     test_owned_worker_scope();
+    test_latest_decision_only();
     test_transaction_and_idle_guards();
     puts("DAK kernel power manager tests passed");
     return 0;
