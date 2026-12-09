@@ -1,0 +1,42 @@
+# AETHER-2X Power Core — NEXT-10 Forecast
+
+**Task:** aether2x-power-core-v1  
+**Repository:** Ivan-VHS/DAK  
+**Branch:** feat/aether2x-power-policy-v1  
+**Updated:** 2026-12-09
+
+| # | Stage / outcome | Dependency and evidence gate | Risk / contingency | Confidence | Status |
+|---:|---|---|---|---|---|
+| 1 | Identify DAK ownership and current branch contracts | Repository metadata, AGENTS.md, CMake, processor-control API and kernel maturity docs inspected | Use exact default-branch SHA | High | Verified |
+| 2 | Select safe AETHER-2X implementation slice | Design selects pure C17 policy + existing capability-gated processor adapter | Keep non-portable register actions out | High | Verified |
+| 3 | Define telemetry, thresholds, hysteresis and output contract | Header and design define bounded metrics, sample age, profiles and budgets | Missing sensor sources remain unavailable | High | Verified |
+| 4 | Implement deterministic C17 policy core | Strict compile and cases for malformed data, dwell, hysteresis and adapter gate | No live OS adapter; do not claim hardware effect | High | Verified |
+| 5 | Register source and tests in root CMake | dak_processor_control compiles the new source; dedicated CTest target builds and runs | Use a minimal fixture when full checkout is unavailable | High | In progress |
+| 6 | Add maturity, language and subsystem records | Status docs, subsystem guide and task manifest exist and agree | Avoid overstating kernel enforcement | High | Ready |
+| 7 | Verify standalone and minimal CMake builds | Strict C17 compile/test and CMake configure/build/CTest pass | Toolchain availability may vary | Medium | Predicted |
+| 8 | Run complete DAK build and CTest | Requires a full checkout and pinned submodules | Container cannot resolve GitHub DNS; distinguish from code failure | Medium | Blocked |
+| 9 | Add a platform telemetry provider and real power adapter | Supported OS API, explicit permission, device capability, topology generation and rollback tests | Hardware/vendor variation; start read-only | Low | Predicted |
+| 10 | Connect policy to live kernel scheduling and benchmark devices | Kernel scheduler/service lifecycle and hardware matrix first; collect power and latency traces | Current Stage-1 kernel lacks live power manager/full scheduler path | Low | Predicted |
+
+## Known / Inferred / Unknown
+
+**Known**
+- DAK has a C17 dak_processor_control library and DakProcessorPlatformOps with DAK_PROCESSOR_CAP_POWER_CONTROL.
+- Existing profile application validates capability and delegates to the platform callback.
+- The current early kernel documents power management and scheduler enforcement as unfinished.
+- AETHER-PULSE uses opt-in read-only aggregate metrics, a 5 s default sample cadence and unavailable semantics for missing values.
+
+**Inferred**
+- A deterministic policy core is a useful first native subsystem because it can be tested without inventing hardware register access.
+- The emitted worker budget can later be consumed by a live scheduler/service.
+
+**Unknown**
+- Which target devices expose trusted temperature, battery and OS pressure telemetry.
+- Which vendor/firmware adapters can safely apply power profiles.
+- Whether actual energy savings and latency satisfy an SLA on any device; no hardware benchmark has run.
+
+## Evidence log
+
+- RED: initial compile failed because dak/power_policy.h did not yet exist.
+- GREEN: strict standalone C17 compile completed and printed “AETHER-2X power policy contracts passed”.
+- Full repository CMake/CTest has not run; the container cannot resolve github.com.
