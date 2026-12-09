@@ -117,8 +117,14 @@ final class ScannerEngine {
                     break;
                 }
             }
+            String reason = selected.message();
+            if (!pe.complete()) reason += "; PE inspection coverage is incomplete";
             return new ScanResult.Finding(file, hash, "PE heuristic: " + selected.ruleId(),
-                    selected.severity().toUpperCase(Locale.ROOT), selected.message(), size);
+                    selected.severity().toUpperCase(Locale.ROOT), reason, size);
+        }
+        if (!pe.complete()) {
+            return new ScanResult.Finding(file, hash, "PE inspection incomplete", "SUSPICIOUS",
+                    "PE section analysis reached a configured resource budget; manual review is required", size);
         }
         return null;
     }
