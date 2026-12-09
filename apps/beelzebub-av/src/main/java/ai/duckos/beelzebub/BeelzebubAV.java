@@ -546,8 +546,7 @@ final class BeelzebubAV {
             multiEngineOutput.setText("Running ClamAV INSTREAM + signed SHA-256 database"
                     + (yaraBinary.isEmpty() ? "" : " + YARA-X")
                     + "\nTarget: " + target);
-            java.util.List<String> command = advancedCommand("scan",
-                    arguments.toArray(String[]::new).length == 0 ? new String[0] : arguments.toArray(String[]::new));
+            java.util.List<String> command = advancedCommand("scan", arguments.toArray(String[]::new));
             runAdvancedProcess(command, Duration.ofMinutes(5), output -> {
                 multiEngineOutput.setText(output);
                 if (output.startsWith("exit=0")) multiEngineStatus.setText("CLEAN · все обязательные engines завершились успешно");
