@@ -401,6 +401,32 @@ class KeyValueStore:
                 stream.flush()
                 os.fsync(stream.fileno())
 
+    def _compact_wal_locked(self, snapshot_sequence: int) -> None:
+        if not self.wal_path.exists():
+            return
+        raw = self.wal_path.read_bytes()
+        cursor = 0
+        retained: list[bytes] = []
+        while cursor + 8 <= len(raw):
+            length = struct.unpack(">I", raw[cursor:cursor + 4])[0]
+            end = cursor + 4 + length + 4
+            if length < 2 or length > MAX_BULK_BYTES * 4 or end > len(raw):
+                break
+            payload = raw[cursor + 4:cursor + 4 + length]
+            checksum = struct.unpack(">I", raw[cursor + 4 + length:end])[0]
+            if checksum != zlib.crc32(payload):
+                break
+            try:
+                sequence = int(json.loads(payload)["seq"])
+            except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+                break
+            if sequence > snapshot_sequence:
+                retained.append(raw[cursor:end])
+            cursor = end
+        _atomic_write(self.wal_path, b"".join(retained))
+        if cursor != len(raw):
+            self._last_recovery_truncated = True
+
     def save_snapshot(self) -> dict[str, Any]:
         with self._lock:
             sequence = self._sequence
@@ -421,8 +447,9 @@ class KeyValueStore:
         try:
             _atomic_write(self.snapshot_path, document)
             with self._lock:
+                self._compact_wal_locked(sequence)
                 self._last_save_error = None
-        except OSError as error:
+        except (OSError, ServiceError) as error:
             with self._lock:
                 self._last_save_error = str(error)
             raise ServiceError(f"snapshot write failed: {error}") from error
