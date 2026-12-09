@@ -1,9 +1,15 @@
 package ai.duckos.beelzebub;
 
 import java.io.*;
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.security.*;
 import java.time.*;
 import java.util.*;
@@ -122,93 +128,351 @@ record ScanResult(Path target, long filesScanned, long bytesScanned, long skippe
 }
 
 final class QuarantineService {
-    record Entry(String id, String name, String originalPath, String sha256, long size) {}
+    private static final byte[] MAGIC = {'B', 'A', 'V', 'Q', '1'};
+    private static final int IV_BYTES = 12;
+    private static final int TAG_BITS = 128;
+    private static final int BUFFER_BYTES = 64 * 1024;
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    record Entry(String id, String name, String originalPath, String sha256, long size) { }
+    private final SecretKeySpec key;
+
     QuarantineService() throws IOException {
         Files.createDirectories(AppPaths.dataDirectory());
-        if (Files.isSymbolicLink(AppPaths.dataDirectory()) || !Files.isDirectory(AppPaths.dataDirectory(), LinkOption.NOFOLLOW_LINKS))
-            throw new IOException("Каталог данных BAV должен быть обычной директорией.");
-        try { Files.setPosixFilePermissions(AppPaths.dataDirectory(), PosixFilePermissions.fromString("rwx------")); }
-        catch (UnsupportedOperationException ignored) {}
+        verifyPrivateDirectory(AppPaths.dataDirectory());
         Files.createDirectories(AppPaths.quarantine());
-        if (Files.isSymbolicLink(AppPaths.quarantine()) || !Files.isDirectory(AppPaths.quarantine(), LinkOption.NOFOLLOW_LINKS))
-            throw new IOException("Каталог карантина должен быть обычной директорией.");
-        try { Files.setPosixFilePermissions(AppPaths.quarantine(), PosixFilePermissions.fromString("rwx------")); }
-        catch (UnsupportedOperationException ignored) {}
+        verifyPrivateDirectory(AppPaths.quarantine());
+        key = loadKey();
     }
 
     synchronized Entry quarantine(Path selected) throws IOException {
-        if (selected == null || Files.isSymbolicLink(selected) || !Files.isRegularFile(selected, LinkOption.NOFOLLOW_LINKS))
-            throw new IOException("В карантин можно переместить только обычный файл, не ссылку.");
-        Path file = selected.toAbsolutePath().normalize();
-        if (file.startsWith(AppPaths.quarantine().toAbsolutePath().normalize())) throw new IOException("Файл уже в карантине.");
-        String hash = sha256(file), id = UUID.randomUUID().toString();
-        Path stored = AppPaths.quarantine().resolve(id + ".blob");
-        Path metadata = AppPaths.quarantine().resolve(id + ".properties");
-        try { Files.move(file, stored, StandardCopyOption.ATOMIC_MOVE); }
-        catch (IOException noAtomicMove) { Files.move(file, stored); }
-        Properties p = new Properties();
-        p.setProperty("id", id); p.setProperty("name", file.getFileName().toString());
-        p.setProperty("original", file.toString()); p.setProperty("sha256", hash);
-        try (OutputStream out = Files.newOutputStream(metadata)) { p.store(out, "Beelzebub AV quarantine metadata"); }
-        return new Entry(id, file.getFileName().toString(), file.toString(), hash, Files.size(stored));
+        if (selected == null || Files.isSymbolicLink(selected)
+                || !Files.isRegularFile(selected, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Only a regular non-symlink file can be quarantined");
+        }
+        Path source = selected.toAbsolutePath().normalize();
+        Path qRoot = AppPaths.quarantine().toAbsolutePath().normalize();
+        if (source.startsWith(qRoot)) throw new IOException("File is already in quarantine");
+        BasicFileAttributes before = Files.readAttributes(source, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+
+        String id = UUID.randomUUID().toString();
+        Path blob = qRoot.resolve(id + ".blob");
+        Path metadata = qRoot.resolve(id + ".properties");
+        Path encryptedTemp = qRoot.resolve("." + id + ".blob.tmp");
+        Path metadataTemp = qRoot.resolve("." + id + ".properties.tmp");
+        boolean committed = false;
+        try {
+            DigestAndSize result = encrypt(source, encryptedTemp, id, before);
+            Properties properties = new Properties();
+            properties.setProperty("id", id);
+            properties.setProperty("name", source.getFileName().toString());
+            properties.setProperty("original", source.toString());
+            properties.setProperty("sha256", result.sha256());
+            properties.setProperty("size", Long.toString(result.size()));
+            properties.setProperty("format", "BAVQ1-AES-256-GCM");
+            writeProperties(metadataTemp, properties);
+            moveNew(encryptedTemp, blob);
+            try {
+                moveNew(metadataTemp, metadata);
+            } catch (IOException metadataFailure) {
+                Files.deleteIfExists(blob);
+                throw metadataFailure;
+            }
+            verifyStable(source, before);
+            if (!result.sha256().equalsIgnoreCase(sha256(source))) {
+                throw new IOException("Source content changed before quarantine commit");
+            }
+            Files.delete(source);
+            committed = true;
+            return new Entry(id, source.getFileName().toString(), source.toString(), result.sha256(), result.size());
+        } finally {
+            Files.deleteIfExists(encryptedTemp);
+            Files.deleteIfExists(metadataTemp);
+            if (!committed) {
+                Files.deleteIfExists(blob);
+                Files.deleteIfExists(metadata);
+            }
+        }
     }
 
     synchronized List<Entry> list() throws IOException {
-        List<Entry> result = new ArrayList<>();
+        List<Entry> entries = new ArrayList<>();
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(AppPaths.quarantine(), "*.properties")) {
             for (Path metadata : stream) {
                 if (Files.isSymbolicLink(metadata) || !Files.isRegularFile(metadata, LinkOption.NOFOLLOW_LINKS)) continue;
-                Properties p = new Properties();
-                try (InputStream in = Files.newInputStream(metadata)) { p.load(in); }
-                String id = p.getProperty("id", "");
-                if (!id.matches("[0-9a-fA-F-]{36}")) continue;
+                Properties properties = readProperties(metadata);
+                String id = properties.getProperty("id", "");
+                if (!isUuid(id)) continue;
                 Path blob = AppPaths.quarantine().resolve(id + ".blob");
                 if (Files.isSymbolicLink(blob) || !Files.isRegularFile(blob, LinkOption.NOFOLLOW_LINKS)) continue;
-                result.add(new Entry(id, p.getProperty("name", "Unknown"), p.getProperty("original", ""),
-                        p.getProperty("sha256", ""), Files.size(blob)));
+                if (!"BAVQ1-AES-256-GCM".equals(properties.getProperty("format"))) continue;
+                long size;
+                try { size = Long.parseLong(properties.getProperty("size", "-1")); }
+                catch (NumberFormatException invalid) { continue; }
+                if (size < 0) continue;
+                entries.add(new Entry(id, properties.getProperty("name", "Unknown"),
+                        properties.getProperty("original", ""), properties.getProperty("sha256", ""), size));
             }
         }
-        result.sort(Comparator.comparing(Entry::name, String.CASE_INSENSITIVE_ORDER));
-        return result;
+        entries.sort(Comparator.comparing(Entry::name, String.CASE_INSENSITIVE_ORDER));
+        return List.copyOf(entries);
     }
 
     synchronized Path restore(String id) throws IOException {
-        if (id == null || !id.matches("[0-9a-fA-F-]{36}")) throw new IOException("Некорректный идентификатор.");
-        Path metadata = AppPaths.quarantine().resolve(id + ".properties");
-        Path blob = AppPaths.quarantine().resolve(id + ".blob");
+        if (!isUuid(id)) throw new IOException("Invalid quarantine identifier");
+        Path root = AppPaths.quarantine().toAbsolutePath().normalize();
+        Path metadata = root.resolve(id + ".properties");
+        Path blob = root.resolve(id + ".blob");
         if (Files.isSymbolicLink(metadata) || Files.isSymbolicLink(blob)
                 || !Files.isRegularFile(metadata, LinkOption.NOFOLLOW_LINKS)
-                || !Files.isRegularFile(blob, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Объект карантина не найден.");
-        Properties p = new Properties();
-        try (InputStream in = Files.newInputStream(metadata)) { p.load(in); }
-        Path destination = Path.of(p.getProperty("original", "")).toAbsolutePath().normalize();
-        if (destination.getParent() == null || destination.getFileName() == null) throw new IOException("Некорректный исходный путь.");
-        Path current = destination.getParent().getRoot();
-        for (Path part : destination.getParent()) {
-            current = current == null ? part : current.resolve(part);
-            if (Files.exists(current, LinkOption.NOFOLLOW_LINKS) && Files.isSymbolicLink(current))
-                throw new IOException("Восстановление остановлено: родитель содержит символическую ссылку.");
+                || !Files.isRegularFile(blob, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Quarantine entry not found");
         }
+        Properties properties = readProperties(metadata);
+        if (!id.equals(properties.getProperty("id"))
+                || !"BAVQ1-AES-256-GCM".equals(properties.getProperty("format"))) {
+            throw new IOException("Quarantine metadata is invalid or unsupported");
+        }
+        String expectedHash = properties.getProperty("sha256", "");
+        if (!expectedHash.matches("[0-9a-f]{64}")) throw new IOException("Quarantine metadata hash is invalid");
+        Path destination = Path.of(properties.getProperty("original", "")).toAbsolutePath().normalize();
+        if (destination.getParent() == null || destination.getFileName() == null
+                || destination.startsWith(root)) throw new IOException("Invalid restore destination");
+        validateParent(destination.getParent());
         Files.createDirectories(destination.getParent());
-        if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Исходный путь занят. Перезапись запрещена.");
-        if (!p.getProperty("sha256", "").equalsIgnoreCase(sha256(blob)))
-            throw new IOException("Хеш карантинного объекта не совпадает с метаданными.");
-        try { Files.move(blob, destination, StandardCopyOption.ATOMIC_MOVE); }
-        catch (IOException noAtomicMove) { Files.move(blob, destination); }
-        Files.delete(metadata);
-        return destination;
+        validateParent(destination.getParent());
+        if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Restore destination already exists; overwrite is forbidden");
+        }
+
+        Path temporary = Files.createTempFile(destination.getParent(), ".bav-restore-", ".tmp");
+        boolean restored = false;
+        try {
+            decrypt(blob, temporary, id);
+            String actualHash = sha256(temporary);
+            if (!expectedHash.equalsIgnoreCase(actualHash)) {
+                throw new IOException("Quarantine authentication or digest verification failed");
+            }
+            if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException("Restore destination appeared during restore; overwrite is forbidden");
+            }
+            try {
+                Files.move(temporary, destination);
+            } catch (FileAlreadyExistsException collision) {
+                throw new IOException("Restore destination already exists; overwrite is forbidden", collision);
+            }
+            if (!expectedHash.equalsIgnoreCase(sha256(destination))) {
+                Files.deleteIfExists(destination);
+                throw new IOException("Restored file failed post-move digest verification");
+            }
+            restored = true;
+            Files.delete(blob);
+            Files.delete(metadata);
+            return destination;
+        } finally {
+            Files.deleteIfExists(temporary);
+            if (!restored) {
+                // Keep the authenticated quarantine object available for another restore attempt.
+            }
+        }
+    }
+
+    private DigestAndSize encrypt(Path source, Path target, String id, BasicFileAttributes before) throws IOException {
+        byte[] iv = new byte[IV_BYTES];
+        RANDOM.nextBytes(iv);
+        MessageDigest digest = digest();
+        long size = 0L;
+        try {
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, iv));
+            cipher.updateAAD(id.getBytes(StandardCharsets.US_ASCII));
+            try (FileChannel input = FileChannel.open(source, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS);
+                 FileChannel output = FileChannel.open(target, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+                writeFully(output, ByteBuffer.wrap(MAGIC));
+                writeFully(output, ByteBuffer.wrap(iv));
+                ByteBuffer buffer = ByteBuffer.allocate(BUFFER_BYTES);
+                while (true) {
+                    int count = input.read(buffer);
+                    if (count < 0) break;
+                    if (count == 0) continue;
+                    size = Math.addExact(size, count);
+                    buffer.flip();
+                    byte[] plain = new byte[buffer.remaining()];
+                    buffer.get(plain);
+                    digest.update(plain);
+                    byte[] encrypted = cipher.update(plain);
+                    if (encrypted != null && encrypted.length > 0) writeFully(output, ByteBuffer.wrap(encrypted));
+                    buffer.clear();
+                }
+                byte[] tail = cipher.doFinal();
+                if (tail.length > 0) writeFully(output, ByteBuffer.wrap(tail));
+                output.force(true);
+            }
+            verifyStable(source, before);
+            return new DigestAndSize(HexFormat.of().formatHex(digest.digest()), size);
+        } catch (GeneralSecurityException | ArithmeticException failure) {
+            Files.deleteIfExists(target);
+            throw new IOException("AES-GCM quarantine encryption failed", failure);
+        } catch (IOException failure) {
+            Files.deleteIfExists(target);
+            throw failure;
+        }
+    }
+
+    private void decrypt(Path source, Path target, String id) throws IOException {
+        try {
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            try (FileChannel input = FileChannel.open(source, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS);
+                 FileChannel output = FileChannel.open(target, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING)) {
+                if (input.size() < MAGIC.length + IV_BYTES + TAG_BITS / 8) {
+                    throw new IOException("Encrypted quarantine blob is truncated");
+                }
+                ByteBuffer header = ByteBuffer.allocate(MAGIC.length + IV_BYTES);
+                readFully(input, header);
+                header.flip();
+                byte[] magic = new byte[MAGIC.length];
+                header.get(magic);
+                if (!MessageDigest.isEqual(MAGIC, magic)) throw new IOException("Unknown quarantine blob format");
+                byte[] iv = new byte[IV_BYTES];
+                header.get(iv);
+                cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, iv));
+                cipher.updateAAD(id.getBytes(StandardCharsets.US_ASCII));
+                ByteBuffer buffer = ByteBuffer.allocate(BUFFER_BYTES);
+                while (true) {
+                    int count = input.read(buffer);
+                    if (count < 0) break;
+                    if (count == 0) continue;
+                    buffer.flip();
+                    byte[] encrypted = new byte[buffer.remaining()];
+                    buffer.get(encrypted);
+                    byte[] plain = cipher.update(encrypted);
+                    if (plain != null && plain.length > 0) writeFully(output, ByteBuffer.wrap(plain));
+                    buffer.clear();
+                }
+                byte[] tail = cipher.doFinal();
+                if (tail.length > 0) writeFully(output, ByteBuffer.wrap(tail));
+                output.force(true);
+            }
+        } catch (GeneralSecurityException failure) {
+            Files.deleteIfExists(target);
+            throw new IOException("Quarantine authentication failed", failure);
+        } catch (IOException failure) {
+            Files.deleteIfExists(target);
+            throw failure;
+        }
+    }
+
+    private SecretKeySpec loadKey() throws IOException {
+        Path path = AppPaths.dataDirectory().resolve("quarantine.key");
+        if (Files.isSymbolicLink(path)) throw new IOException("Quarantine key must not be a symbolic link");
+        if (Files.exists(path, LinkOption.NOFOLLOW_LINKS)) {
+            if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) || Files.size(path) != 32) {
+                throw new IOException("Quarantine key file is invalid; refusing to replace it automatically");
+            }
+            restrictFile(path);
+            return new SecretKeySpec(Files.readAllBytes(path), "AES");
+        }
+        byte[] generated = new byte[32];
+        RANDOM.nextBytes(generated);
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+            writeFully(channel, ByteBuffer.wrap(generated));
+            channel.force(true);
+        } catch (FileAlreadyExistsException race) {
+            return loadKey();
+        } catch (IOException failure) {
+            Files.deleteIfExists(path);
+            throw failure;
+        }
+        restrictFile(path);
+        return new SecretKeySpec(generated, "AES");
+    }
+
+    private static void verifyPrivateDirectory(Path path) throws IOException {
+        if (Files.isSymbolicLink(path) || !Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("BAV data and quarantine directories must be real directories");
+        }
+        try { Files.setPosixFilePermissions(path, PosixFilePermissions.fromString("rwx------")); }
+        catch (UnsupportedOperationException ignored) { }
+    }
+
+    private static void restrictFile(Path path) throws IOException {
+        try { Files.setPosixFilePermissions(path, PosixFilePermissions.fromString("rw-------")); }
+        catch (UnsupportedOperationException ignored) { }
+    }
+
+    private static void writeProperties(Path path, Properties properties) throws IOException {
+        try (FileChannel channel = FileChannel.open(path, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            properties.store(bytes, "BAV encrypted quarantine metadata");
+            writeFully(channel, ByteBuffer.wrap(bytes.toByteArray()));
+            channel.force(true);
+        }
+        restrictFile(path);
+    }
+
+    private static Properties readProperties(Path path) throws IOException {
+        Properties properties = new Properties();
+        try (InputStream input = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS)) {
+            properties.load(input);
+        }
+        return properties;
+    }
+
+    private static void validateParent(Path parent) throws IOException {
+        Path current = parent.getRoot();
+        for (Path component : parent) {
+            current = current == null ? component : current.resolve(component);
+            if (Files.exists(current, LinkOption.NOFOLLOW_LINKS) && Files.isSymbolicLink(current)) {
+                throw new IOException("Restore refused because a parent path contains a symbolic link");
+            }
+        }
+    }
+
+    private static void moveNew(Path source, Path target) throws IOException {
+        try { Files.move(source, target, StandardCopyOption.ATOMIC_MOVE); }
+        catch (AtomicMoveNotSupportedException unsupported) { Files.move(source, target); }
+    }
+
+    private static void verifyStable(Path path, BasicFileAttributes before) throws IOException {
+        BasicFileAttributes after = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (after.isSymbolicLink() || !after.isRegularFile() || after.size() != before.size()
+                || !after.lastModifiedTime().equals(before.lastModifiedTime())
+                || (before.fileKey() != null && !before.fileKey().equals(after.fileKey()))) {
+            throw new IOException("Source file changed during quarantine operation");
+        }
+    }
+
+    private static void writeFully(FileChannel channel, ByteBuffer buffer) throws IOException {
+        while (buffer.hasRemaining()) channel.write(buffer);
+    }
+
+    private static void readFully(FileChannel channel, ByteBuffer buffer) throws IOException {
+        while (buffer.hasRemaining()) {
+            int count = channel.read(buffer);
+            if (count < 0) throw new IOException("Unexpected end of encrypted quarantine blob");
+        }
+    }
+
+    private static MessageDigest digest() {
+        try { return MessageDigest.getInstance("SHA-256"); }
+        catch (NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
     }
 
     static String sha256(Path file) throws IOException {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            try (InputStream in = Files.newInputStream(file)) {
-                byte[] buffer = new byte[65536]; int read;
-                while ((read = in.read(buffer)) != -1) digest.update(buffer, 0, read);
-            }
-            return HexFormat.of().formatHex(digest.digest());
-        } catch (NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
+        MessageDigest digest = digest();
+        try (InputStream input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
+            byte[] buffer = new byte[BUFFER_BYTES];
+            int count;
+            while ((count = input.read(buffer)) >= 0) if (count > 0) digest.update(buffer, 0, count);
+        }
+        return HexFormat.of().formatHex(digest.digest());
     }
+
+    private static boolean isUuid(String value) {
+        return value != null && value.matches("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+    }
+
+    private record DigestAndSize(String sha256, long size) { }
 }
 
 final class ScanWatcher implements AutoCloseable {
