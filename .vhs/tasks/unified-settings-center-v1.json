@@ -1,0 +1,18 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "unified-settings-center-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "javascript",
+  "selected_languages": [
+    "c",
+    "cpp20",
+    "css",
+    "html",
+    "javascript",
+    "json",
+    "markdown"
+  ],
+  "rationale": "JavaScript owns the canonical browser Settings Center and bounded profile UX; C++17/Qt6 supplies the native Mora dialog and QSettings persistence; C11 defines a host-testable scope-precedence contract. HTML/CSS/JSON/Markdown integrate the shell, registry, policy, tests and documentation without implying privileged host or hardware writes."
+}
