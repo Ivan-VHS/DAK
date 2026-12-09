@@ -33,7 +33,7 @@ QString cardStyle()
         "QFrame#appCard:hover { border:1px solid #FFE600; background:#1F1F1F; }"
         "QLabel#appName { color:#FFFFFF; font-size:15px; font-weight:700; }"
         "QLabel#appState { color:#D4D4D4; font-size:11px; }"
-        "QPushButton#launchButton { background:#FFE600; color:#080808; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
+        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
 }
 }
 
