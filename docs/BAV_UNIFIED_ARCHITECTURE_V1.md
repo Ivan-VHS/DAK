@@ -22,9 +22,10 @@ The product MUST remain local-first, offline-first for file scanning, privacy-pr
 | Live Guard | `Support.java` / `ScanWatcher` | WatchService on explicitly selected directories | Asynchronous file finding | Partial observation; not an OS-wide filter |
 | Honeypot Event Bridge | `apps/beelzebub-av/bridge` | Local authenticated event ingestion, normalisation and redacted persistence | Honeypot telemetry | Optional bridge; decoy events are not confirmed host infection |
 | Beelzebul Repository Audit | `tools/beelzebul.py`, `security/beelzebul.v1.json` | Read-only 66-rule repository/source/CI assurance | Repository audit report | Separate implemented specialist; not endpoint file scanning |
-| Red Sparrow Context Review | `security/bav/defender-doctrine.v1.json` | Sensitive-domain context labels and human-review routing | Context-only review tags | Policy specified; classifier runtime not verified |
-| Native Event Correlator | `foundation/security.c`, `foundation/security.h` | Bounded event ring, correlation, risk recommendations and causal evidence | Advisory event evaluation | Implemented C11 core |
+| Red Sparrow Context Review | `security/bav/defender-doctrine.v1.json`, `security/defense-context.v1.tsv`, `apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/context/ContextClassifier.java` | Bounded Unicode-normalized whole-phrase context tagging for explicitly selected text | Context-only review tags | Java 17 runtime and bundled taxonomy implemented; semantic intent assessment remains human-led |
+| Native Event Correlator | `foundation/security.c`, `foundation/security.h` | Bounded 128-event ring, file-change/entropy, LOLBin and credential signals, causal ancestry and risk recommendations | Advisory event evaluation | Implemented C11 core; live kernel sensors and enforcement remain gated |
 | Native Capability Gate | `duckos_security_authorize` | Default-deny capability/approval predicate; includes dedicated file-quarantine action | Authorization decision | Implemented decision contract; it is not a kernel enforcement broker |
+| DAK AppGuard / Sandbox Policies | `policy/specs/security/*.rpr`, `dak/security/predictive_guard.rpr`, `kernel/security.rpr` | Capability subsets, trust transitions, MAC, desktop/plugin admission and conservative predictive preflight | Policy decisions | Reaper contracts specified; privileged app broker and OS sandbox enforcement are not wired to BAV |
 | Signed BAV Bundles | `schemas/bav-security-bundle.v1.schema.json` | Declarative detection-rule distribution contract | Versioned signed bundle | Schema specified; cryptographic verifier/trust store not implemented |
 
 ## 3. Result separation and promotion rules
@@ -35,8 +36,9 @@ A BAV screen may show the following channels together, but it MUST preserve thei
 2. **Coverage state** — complete, incomplete, cancelled, timed out, budget exhausted, skipped or read failure. Incomplete coverage is never a clean verdict.
 3. **Host behaviour** — trusted native event-source observations and bounded correlations. Honeypot telemetry remains tagged as decoy-originated evidence.
 4. **Repository assurance** — Beelzebul's 66 rules report source-tree quality/security findings. It does not establish whether a host file is malware.
-5. **Context review** — Red Sparrow domain terms may request human review. A topic match, country, nationality, quote or benign contextual discussion cannot create a malware verdict, block an execution request or trigger quarantine.
-6. **Action state** — recommendation, authorised request, broker acceptance and actual enforcement are distinct states. A recommendation must never be displayed as “blocked” or “isolated”.
+5. **Context review** — Red Sparrow's Java 17 whole-phrase classifier adds descriptive tags to explicitly selected text. A topic match, country, nationality, quote or benign contextual discussion cannot create a malware verdict, block an execution request or trigger quarantine.
+6. **AppGuard state** — manifest admission, requested capability subset and sandbox readiness are policy checks. A result such as `sandbox-eligible` or `admit-policy-only` is not proof that a process is actually sandboxed.
+7. **Action state** — recommendation, authorised request, broker acceptance and actual enforcement are distinct states. A recommendation must never be displayed as “blocked” or “isolated”.
 
 No automatic cross-promotion is permitted between these channels. In particular, a honeypot event, repository audit warning or Red Sparrow context tag cannot independently create a malicious file verdict.
 
@@ -82,12 +84,12 @@ The current branch does not establish:
 - a production signed-bundle verifier, trust store, revocation service or anti-rollback store;
 - a privileged kernel containment broker.
 
-These remain separate engineering stages with their own platform-specific contracts, test evidence and user-consent boundaries.
+These remain separate engineering stages with their own platform-specific contracts, test evidence and user-consent boundaries. DAK AppGuard/Reaper policies and the generic Bubblewrap helper are not yet a privileged broker integrated with BAV; they remain explicit policy/launch components, not whole-host AV protection.
 
 ## 8. Verification gates
 
 Every executable change is covered by:
-- Java 17 compilation and BAV self-tests;
+- Java 17 compilation, file-scanner/quarantine tests and the packaged ContextClassifier self-test;
 - C11 native security-gate tests (including negative authorization cases);
 - Go bridge unit tests;
 - schema validation and the existing Beelzebul/Red Sparrow suites where applicable;
