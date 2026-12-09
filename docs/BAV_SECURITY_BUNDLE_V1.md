@@ -18,7 +18,7 @@ This document specifies the package contract and service boundaries. It does not
 |---|---|---|
 | .bav bundle format v1 | specified | JSON contract and schema only |
 | Bundle signature verification | planned | Requires a native verifier and pinned trust store |
-| Offline file hashing and static inspection | partial implementation | \`apps/beelzebub-av\` provides bounded directory scanning, streaming SHA-256, EICAR and local-hash matching; signed-bundle-driven rules are not active |
+| Offline file hashing and static inspection | partial implementation | \`apps/beelzebub-av\` provides bounded directory scanning, streaming SHA-256, EICAR, local hash matching and exact 2–128-byte patterns through a bounded Aho–Corasick matcher; local feeds remain unsigned and signed-bundle-driven rules are not active |
 | Heuristic analysis | partial implementation | Conservative script indicators and bounded PE structure/section-entropy checks; heuristic signals remain review-only |
 | User-space scan worker | partial implementation | Java 17 CLI/Swing scanner and best-effort WatchService for selected directories; not a separately isolated worker |
 | Quarantine and restore | implemented with limits | AES-256-GCM authenticated storage, local key, digest verification and collision-safe restore; not protection against same-user compromise |
