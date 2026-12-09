@@ -8,10 +8,15 @@ BAV is the canonical Java 17+ user-space file-scanning component for DAK with a 
 ./build.sh
 java -jar build/beelzebub-av.jar
 java -jar build/beelzebub-av.jar --scan "$HOME/Downloads"
+java -jar build/beelzebub-av.jar --import-signatures ./trusted-feed.txt
+java -jar build/beelzebub-av.jar --quarantine ./suspicious-file.bin
+java -jar build/beelzebub-av.jar --quarantine-list
+java -jar build/beelzebub-av.jar --restore <quarantine-uuid>
+java -jar build/beelzebub-av.jar --help
 ./test.sh
 ~~~
 
-DuckOS integration:
+DAK integration:
 
 ~~~sh
 dak bav status
