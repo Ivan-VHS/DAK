@@ -187,7 +187,6 @@ final class QuarantineService {
 
             moveWithoutReplacement(metadataTemporary, metadata);
             metadataPublished = true;
-            secureFile(metadata);
 
             return new Entry(id, file.getFileName().toString(), file.toString(), hash,
                     Files.size(stored));
@@ -300,6 +299,18 @@ final class QuarantineService {
         }
 
         moveWithoutReplacement(blob, destination);
+        try {
+            if (!expectedHash.equals(sha256(destination))) {
+                throw new IOException("Восстановленный файл не прошёл повторную проверку целостности.");
+            }
+        } catch (IOException verificationFailure) {
+            try {
+                moveWithoutReplacement(destination, blob);
+            } catch (IOException rollbackFailure) {
+                verificationFailure.addSuppressed(rollbackFailure);
+            }
+            throw verificationFailure;
+        }
         Files.delete(metadata);
         return destination;
     }
@@ -359,14 +370,6 @@ final class QuarantineService {
             channel.force(true);
         }
         secureFile(path);
-    }
-
-    private static void moveAtomically(Path source, Path destination) throws IOException {
-        try {
-            Files.move(source, destination, StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException unsupported) {
-            Files.move(source, destination);
-        }
     }
 
     private static void moveWithoutReplacement(Path source, Path destination) throws IOException {
