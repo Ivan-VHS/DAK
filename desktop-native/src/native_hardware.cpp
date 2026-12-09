@@ -20,6 +20,7 @@
 #include <shellapi.h>
 #include <dinput.h>
 #include <pdh.h>
+#include <pdhmsg.h>
 #include <dxgi1_4.h>
 #include <xinput.h>
 #include <mmdeviceapi.h>
