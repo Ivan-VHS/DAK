@@ -56,7 +56,39 @@ public final class BytePatternSelfTest {
                 throw new AssertionError("failed import damaged the active byte signature catalogue");
             }
 
-            System.out.println("BAV byte-pattern self-test: PASS (exact match, 64 KiB boundary, negative, invalid-feed rollback)");
+            Path brokenData = temporary.resolve("broken-data");
+            Files.createDirectories(brokenData);
+            Files.writeString(brokenData.resolve("signatures.local"), "this-is-not-a-valid-signature\\n");
+            System.setProperty("dak.bav.data", brokenData.toString());
+            try {
+                new SignatureCatalog();
+                throw new AssertionError("malformed persisted local feed was silently ignored");
+            } catch (java.io.IOException expected) {
+                // A corrupt local feed must stop a scan rather than produce a false clear result.
+            } finally {
+                System.setProperty("dak.bav.data", temporary.resolve("data").toString());
+            }
+
+            Path linkedData = temporary.resolve("linked-data");
+            Files.createDirectories(linkedData);
+            Path externalFeed = temporary.resolve("external-feed.txt");
+            Files.writeString(externalFeed, "hex:42415621|HIGH|external marker\\n");
+            try {
+                Files.createSymbolicLink(linkedData.resolve("signatures.local"), externalFeed);
+                System.setProperty("dak.bav.data", linkedData.toString());
+                try {
+                    new SignatureCatalog();
+                    throw new AssertionError("symbolic-link signature feed was accepted");
+                } catch (java.io.IOException expected) {
+                    // Signature storage must not be redirected through a symlink.
+                }
+            } catch (UnsupportedOperationException | java.nio.file.FileSystemException ignored) {
+                // Some test hosts do not permit symbolic-link creation.
+            } finally {
+                System.setProperty("dak.bav.data", temporary.resolve("data").toString());
+            }
+
+            System.out.println("BAV byte-pattern self-test: PASS (boundary matching, negative, invalid import, corrupt-feed fail-closed, symlink rejection)");
         } finally {
             if (previousDak == null) System.clearProperty("dak.bav.data");
             else System.setProperty("dak.bav.data", previousDak);
