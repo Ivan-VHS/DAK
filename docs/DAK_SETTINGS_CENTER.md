@@ -50,3 +50,8 @@ No browser control silently changes host networking, firewall, display modes, au
 - JavaScript settings tests: `node --test tests/settings_center.test.mjs`
 - Native scope contract: `cmake -S . -B build/settings-center -DBUILD_TESTING=ON`, `cmake --build build/settings-center --target dak_settings_contract_tests`, `ctest --test-dir build/settings-center --output-on-failure -R dak-settings-scope-contract`
 - Full project checks remain platform/dependency dependent; browser reference and C contract tests do not prove kernel boot, privileged operation or hardware integration.
+
+
+## Portable profile interchange
+
+Both Mora frontends exchange a portable single-profile JSON document with schema `dak.settings-center.profile.v1`. Browser Mora also exports its complete versioned workspace document (`dak.settings-center.v1`); native Qt can import that full export by selecting its active profile and retaining the settings it understands. Native-only exports can be merged into a browser profile; unknown fields are skipped, while invalid known values are rejected. Enum values for power mode, locale and density are migrated between the two UI representations.
