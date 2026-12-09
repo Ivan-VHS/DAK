@@ -38,7 +38,8 @@ int dak_shell_layout_resolve(int width, int height, dak_shell_layout *resolved)
     layout.panel_height = panel_top - layout.panel_y;
     layout.panel_width = (layout.content_width - layout.panel_gap) / 2;
 
-    if (layout.hero_y < layout.cards_y + layout.card_height + 8 ||
+    if (layout.hero_y < 0 || layout.cards_y < layout.panel_y ||
+        layout.hero_y - (layout.cards_y + layout.card_height) < 8 ||
         layout.panel_height < 52 || layout.panel_width < 64) {
         return 0;
     }
