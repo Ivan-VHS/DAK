@@ -106,6 +106,8 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/graphics"
     -I "$ROOT/third_party/limine-protocol"
+    -I "$ROOT/native/processor_control/include"
+    -I "$ROOT/kernel/processor"
 )
 
 compile_kernel_c() {
@@ -129,6 +131,9 @@ compile_kernel_c foundation/predictive_guard.c predictive-guard.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
+compile_kernel_c native/processor_control/processor_control.c processor-control.o
+compile_kernel_c native/processor_control/power_runtime.c processor-power-runtime.o
+compile_kernel_c kernel/processor/x86_64_power_discovery.c x86-power-discovery.o
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
@@ -150,6 +155,9 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/gdt.o" \
     "$WORK_DIR/objects/paging.o" \
+    "$WORK_DIR/objects/processor-control.o" \
+    "$WORK_DIR/objects/processor-power-runtime.o" \
+    "$WORK_DIR/objects/x86-power-discovery.o" \
     "$WORK_DIR/objects/exceptions.o" \
     "$WORK_DIR/objects/segments.o" \
     -o "$WORK_DIR/dakos.elf"
