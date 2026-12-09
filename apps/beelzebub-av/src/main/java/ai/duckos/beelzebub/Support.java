@@ -105,8 +105,7 @@ final class SignatureCatalog {
             if (!severity.equals("HIGH") && !severity.equals("CRITICAL")) {
                 throw new IOException("Недопустимый уровень индикатора: HIGH или CRITICAL.");
             }
-            String label = parts[2].strip();
-            if (label.isEmpty()) throw new IOException("Пустая метка индикатора.");
+            String label = validateLabel(parts[2]);
 
             if (HASH.matcher(parts[0]).matches()) {
                 String hash = parts[0].toLowerCase(Locale.ROOT);
@@ -124,6 +123,16 @@ final class SignatureCatalog {
                 throw new IOException("Неизвестный формат сигнатуры в локальной базе.");
             }
         }
+    }
+
+    private static String validateLabel(String value) throws IOException {
+        String label = value.strip();
+        if (label.isEmpty() || label.length() > 160
+                || label.codePoints().anyMatch(codePoint -> Character.isISOControl(codePoint)
+                || Character.getType(codePoint) == Character.FORMAT)) {
+            throw new IOException("Signature label must be 1–160 printable characters without control/format codes.");
+        }
+        return label;
     }
 
     private static BytePatternMatcher.PatternEntry parsePattern(String token, String severity, String label)
@@ -185,8 +194,7 @@ final class SignatureCatalog {
                 if (!severity.equals("HIGH") && !severity.equals("CRITICAL")) {
                     throw new IOException("Недопустимый уровень в строке " + lineNumber + ": HIGH или CRITICAL.");
                 }
-                String label = parts[2].strip();
-                if (label.isEmpty()) throw new IOException("Пустая метка в строке " + lineNumber + ".");
+                String label = validateLabel(parts[2]);
                 if (HASH.matcher(parts[0]).matches()) {
                     String hash = parts[0].toLowerCase(Locale.ROOT);
                     importedHashes.put(hash, new Indicator(hash, label, severity));
