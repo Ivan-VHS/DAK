@@ -1,5 +1,7 @@
 # DAK
 
+![Ivan-VHS](assets/ivan-vhs-brand.svg)
+
 **An experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
 
 DAK develops a bootable kernel foundation, native platform contracts and the MORA desktop experience as distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
