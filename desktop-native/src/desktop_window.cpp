@@ -330,13 +330,14 @@ void DesktopWindow::applyTheme()
         "QMainWindow, QWidget { background:%1; color:%2; }"
         "QLineEdit, QComboBox, QPlainTextEdit { background:%3; color:%2; border:1px solid %4; border-radius:8px; padding:8px; }"
         "QPushButton { background:%3; color:%2; border:1px solid %4; border-radius:8px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:%5; }"
+        "QPushButton:hover { border-color:%7; }"
         "QScrollArea { border:0; background:transparent; }"
-        "QComboBox:focus, QLineEdit:focus { border:2px solid %5; }"
+        "QComboBox:focus, QLineEdit:focus { border:2px solid %7; }"
         "QLabel#mutedText { color:%6; } QLabel#accentText { color:%5; }")
         .arg(QString::fromLatin1(p.page), QString::fromLatin1(p.text),
              QString::fromLatin1(p.surface), QString::fromLatin1(p.border),
-             QString::fromLatin1(p.cta), QString::fromLatin1(p.muted)));
+             QString::fromLatin1(p.cta), QString::fromLatin1(p.muted),
+             QString::fromLatin1(p.hover)));
     QSettings settings;
     settings.setValue(QStringLiteral("ui/natural-triad"), theme_->currentData().toString());
     setProperty("naturalTriad", theme_->currentData().toString());
