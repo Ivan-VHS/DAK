@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "dak-github-build-emulation",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feature/aether-2x-kernel-power",
+  "goal": "Make DAK's pinned x86_64 Stage 1 build, BIOS/UEFI QEMU smoke checks, log assertions, build manifest, artifacts and tagged release use one reproducible pipeline.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Bounded host-side serial-log assertion core and CLI, with regression tests.",
+      "rationale": "DAK's C + GitHub language rule requires a meaningful native implementation anchor for executable-source changes."
+    },
+    {
+      "language": "Bash",
+      "role": "Reuse and unify the existing pinned ISO builder and BIOS/UEFI QEMU runner.",
+      "rationale": "The existing DAK boot tooling owns the canonical local and CI build/emulation path."
+    },
+    {
+      "language": "Python",
+      "role": "Generate build manifest/checksums and test manifest validation.",
+      "rationale": "Uses the standard library for deterministic host-side evidence without adding dependencies."
+    },
+    {
+      "language": "CMake",
+      "role": "Build and test the C11 assertion tool as part of DAK's native host contracts.",
+      "rationale": "Extends the existing CMake/CTest graph."
+    },
+    {
+      "language": "GitHub Actions YAML",
+      "role": "Stage 1 CI, nightly QEMU matrix, artifact retention and tag-gated Release publication.",
+      "rationale": "Integrates with existing DAK workflows instead of duplicating image builders."
+    }
+  ],
+  "changed_artifacts": [
+    "tools/boot/boot_log_assert.h",
+    "tools/boot/boot_log_assert.c",
+    "tools/boot/boot_log_assert_main.c",
+    "tests/test_boot_log_assert.c",
+    "scripts/write_boot_manifest.py",
+    "tests/test_boot_manifest.py",
+    "tests/qemu/run-stage1-smoke.sh",
+    "boot/test-qemu.sh",
+    "CMakeLists.txt",
+    ".github/workflows/boot-image.yml",
+    ".github/workflows/dak-verify.yml",
+    ".github/workflows/release-iso.yml",
+    ".github/workflows/nightly-matrix.yml",
+    "docs/engineering/next10/dak-github-build-emulation-pipeline.md",
+    ".vhs/tasks/dak-github-build-emulation.json"
+  ],
+  "verification": {
+    "strict_c11_serial_assert_tests": "passed locally with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
+    "python_manifest_tests": "4 tests passed locally",
+    "shell_syntax": "passed locally for shared QEMU runner and wrapper",
+    "cmake_ctest": "pending GitHub Actions on committed branch",
+    "stage1_iso_build": "pending GitHub Actions",
+    "qemu_bios_uefi": "pending GitHub Actions",
+    "nightly_vcpu_matrix": "scheduled; first run pending",
+    "tag_release_publication": "not executed; requires a version tag"
+  },
+  "scope_boundaries": {
+    "qualified_architecture": ["x86_64"],
+    "qualified_boot_modes": ["bios", "uefi"],
+    "qemu_execution": "bounded TCG-compatible headless guest boot; no KVM dependency",
+    "not_claimed": [
+      "aarch64 or riscv64 boot",
+      "SMP scheduler or AP startup qualification",
+      "guest debug-exit ABI",
+      "raw disk or initramfs packaging",
+      "physical hardware validation"
+    ]
+  }
+}
