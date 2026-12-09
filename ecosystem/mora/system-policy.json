@@ -2,14 +2,15 @@
   "schema": "dakos.mora.system.v1",
   "product": "DAK",
   "desktop": "Mora",
-  "version": 2,
+  "version": 3,
   "principles": [
     "The shell never executes arbitrary commands or manifest-provided shell strings.",
     "Intent actions are limited to a reviewed local allowlist and require explicit approval.",
     "Unconfigured capabilities default to denied in the shell preference profile.",
     "File inspection and hashing run locally; uploads are not performed by the shell.",
     "A UI control is not evidence that a kernel, driver, updater, model or runtime is connected.",
-    "BAV context tags describe subject matter only and never establish a malware verdict or authorize quarantine."
+    "BAV context tags describe subject matter only and never establish a malware verdict or authorize quarantine.",
+    "Settings metadata carries scope, source and maturity. Policy-managed values are read-only; machine-scope preferences never imply that a host or kernel mutation occurred."
   ],
   "capabilities": {
     "desktop": {
@@ -115,6 +116,10 @@
     "cross_repository_evidence": {
       "maturity": "partial",
       "scope": "SQLite receipt gateway accepts bounded producer-asserted envelopes for the six Ivan-VHS repositories and records artifact/commit hashes; signatures, CI OIDC attestations and independent artifact re-fetch are not yet verified"
+    },
+    "settings_center": {
+      "maturity": "partial",
+      "scope": "Mora Settings Center exposes 13 domains, searchable profile values, bounded local persistence, draft/apply/reset, JSON import/export and snapshot history. Only explicitly mapped shell preferences are applied to the Mora browser shell. Machine, driver, firmware, kernel, network and host-OS settings remain desired profile values until a privileged native provider, policy arbitration and target-specific tests exist."
     }
   },
   "not_in_scope_as_implemented_features": [
