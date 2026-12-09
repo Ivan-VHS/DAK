@@ -31,17 +31,17 @@ COMPOSE=(docker compose --env-file "$ENV_FILE" -f "$ROOT/compose.yaml")
 app_stopped=0
 restart_app() {
   if [[ "$app_stopped" -eq 1 ]]; then
-    "${COMPOSE[@]}" start forgejo >/dev/null || true
+    "${COMPOSE[@]}" start caddy forgejo >/dev/null || true
   fi
 }
 trap restart_app EXIT
 
-"${COMPOSE[@]}" stop forgejo
+"${COMPOSE[@]}" stop forgejo caddy
 app_stopped=1
 "${COMPOSE[@]}" exec -T db pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > "$BACKUP_DIR/forgejo-db.dump"
-tar --numeric-owner -czf "$BACKUP_DIR/forgejo-data.tar.gz" -C "$ROOT/state" forgejo
+tar --numeric-owner -czf "$BACKUP_DIR/forgejo-data.tar.gz" -C "$ROOT/state" forgejo caddy
 {
-  printf 'format=ivhs-forgejo-backup-v1\n'
+  printf 'format=ivhs-forgejo-backup-v2\n'
   printf 'repository=Ivan-VHS/DAK\n'
   printf 'created_utc=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 } > "$BACKUP_DIR/backup-info.txt"
@@ -50,7 +50,7 @@ tar --numeric-owner -czf "$BACKUP_DIR/forgejo-data.tar.gz" -C "$ROOT/state" forg
   sha256sum forgejo-db.dump forgejo-data.tar.gz backup-info.txt > SHA256SUMS
 )
 chmod 600 "$BACKUP_DIR"/*
-"${COMPOSE[@]}" start forgejo
+"${COMPOSE[@]}" start caddy forgejo
 app_stopped=0
 trap - EXIT
 printf 'backup created: %s\n' "$BACKUP_DIR"
