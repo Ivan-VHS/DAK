@@ -109,7 +109,8 @@
         "process_execution_control",
         "network_memory_scanning",
         "kernel_enforcement",
-        "self_protection"
+        "self_protection",
+        "trusted_source_authentication"
       ],
       "properties": {
         "on_demand_file_scan": {
@@ -147,6 +148,9 @@
         },
         "self_protection": {
           "const": "not-implemented"
+        },
+        "trusted_source_authentication": {
+          "const": "upstream-adapter-not-implemented"
         }
       }
     },
