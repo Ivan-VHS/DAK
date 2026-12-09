@@ -164,3 +164,8 @@ Reaper policy contracts
 ```
 
 The Reaper policy modules are policy-only. The `verified` trust state must come from an authenticated cryptographic provider; policy code cannot turn an untrusted string or digest into publisher trust. Native providers must re-check identity, capabilities and state at the privilege boundary. No disk or device mutation is implied by these contracts. See [DAK System Services v1](DAK_SYSTEM_SERVICES_V1.md).
+
+
+## Approval Workflow v1 — host-side polyglot boundary
+
+The approval workflow is a user-space Reaper reference policy. Reaper owns rule selection, request state transitions, stages, quorum, delegation/SLA decisions and audit event generation. A separate C11 host library provides fixed-point money validation and operations through `dak.approval-money.v1`. C++17 and .NET 8 are scoped host adapters over that ABI; they do not duplicate the workflow policy. The feature does not execute payments or other external side effects, and it does not add a kernel service. See [Approval Workflow Polyglot v1](APPROVAL_WORKFLOW_POLYGLOT_V1.md) for the exact maturity and host integration boundaries.
