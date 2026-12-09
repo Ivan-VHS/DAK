@@ -70,11 +70,13 @@ final class ScannerEngine {
         catch (NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
         byte[] buffer = new byte[65536], tail = new byte[EICAR.length - 1];
         int tailLength = 0; boolean eicar = false;
+        BytePatternMatcher.Scanner patternScanner = signatures.newPatternScanner();
         ByteArrayOutputStream sample = new ByteArrayOutputStream(65536);
         try (InputStream in = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
             int read;
             while ((read = in.read(buffer)) != -1) {
                 digest.update(buffer, 0, read);
+                patternScanner.feed(buffer, 0, read);
                 if (!eicar) {
                     byte[] combined = new byte[tailLength + read];
                     System.arraycopy(tail, 0, combined, 0, tailLength);
@@ -92,6 +94,10 @@ final class ScannerEngine {
         SignatureCatalog.Indicator known = signatures.find(hash);
         if (known != null) return new ScanResult.Finding(file, hash, known.label(), known.severity(), "Совпадение SHA-256 с локальной базой", size);
         if (eicar) return new ScanResult.Finding(file, hash, "EICAR test file", "HIGH", "Обнаружена стандартная тестовая строка EICAR", size);
+        BytePatternMatcher.Match pattern = patternScanner.match();
+        if (pattern != null) return new ScanResult.Finding(file, hash,
+                "Byte-pattern signature: " + pattern.label(), pattern.severity(),
+                "Точное совпадение локальной байтовой сигнатуры", size);
         String name = file.getFileName().toString(); int dot = name.lastIndexOf('.');
         String ext = dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
         if (SCRIPT_EXT.contains(ext)) {
