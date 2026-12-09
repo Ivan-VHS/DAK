@@ -162,7 +162,8 @@ static void initialize_resource_governor(uint64_t usable_memory_bytes)
     sample.known_subsystems =
         DAK_SUBSYSTEM_STORAGE | DAK_SUBSYSTEM_NETWORK | DAK_SUBSYSTEM_GPU |
         DAK_SUBSYSTEM_SWAP | DAK_SUBSYSTEM_RTC | DAK_SUBSYSTEM_MONOTONIC_CLOCK |
-        DAK_SUBSYSTEM_SERVICE_SUPERVISOR | DAK_SUBSYSTEM_HARDWARE_VIRTUALIZATION;
+        DAK_SUBSYSTEM_SERVICE_SUPERVISOR;
+    /* Leave virtualization unknown until CPUID and a qualified adapter probe it. */
 
     sample.known_subsystems |= DAK_SUBSYSTEM_DISPLAY;
     if (framebuffer_request.response != NULL) {
