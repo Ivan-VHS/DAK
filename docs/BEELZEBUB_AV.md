@@ -25,10 +25,10 @@ Mora browser shell
                  └─ Loopback Go Event Bridge → redacted NDJSON → Honeypot Intel view
 
 Java application
-  ├─ ScannerEngine: bounded recursive walk, streaming SHA-256, EICAR, script heuristics
-  ├─ SignatureCatalog: bundled + user-imported local SHA-256 indicators
+  ├─ ScannerEngine: bounded recursive walk, streaming SHA-256, EICAR, ZIP entry inspection, script heuristics
+  ├─ SignatureCatalog: bundled + user-imported local SHA-256 indicators (local imports are unsigned)
   ├─ ScanWatcher: selected-directory WatchService
-  ├─ QuarantineService: explicit move, hash-verified restore, collision refusal
+  ├─ QuarantineService: explicit reversible move, hash-verified restore, collision refusal
   ├─ Go Event Bridge: local authenticated receiver, normalized event records, hash-only evidence
   └─ Swing UI: overview, scanner, live guard, quarantine, signatures, Honeypot Intel
 ~~~
@@ -71,7 +71,9 @@ schemas/beelzebub.scan-report.v1.schema.json describes the JSON emitted by --sca
 2. Exact hash indicators are matched against the bundled resource and a local user-imported feed. The default resource is deliberately empty; no vendor malware corpus is bundled and feeds are not downloaded automatically.
 3. The standard EICAR test string is recognized across scanner buffer boundaries.
 4. Script heuristics examine a bounded sample and require multiple suspicious tokens. These are informational heuristics, not a malware verdict.
-5. Directory walks do not follow symbolic links and apply limits on depth, file count and per-file size.
+5. Directory walks do not follow symbolic links and apply limits on depth, file count, per-file size, total bytes and elapsed time.
+6. ZIP members are streamed without extraction. Entry count, entry size, aggregate expansion and expansion ratio are bounded; nested archives are explicitly marked incomplete.
+7. Scan reports distinguish complete coverage from cancellation, timeout, read failures, skipped content and budget exhaustion. CLI exit code 2 means incomplete coverage; it never means clean.
 6. Live Guard observes only user-selected trees via WatchService. It is not an OS filesystem filter.
 7. Quarantine requires an explicit user action. Restore verifies the quarantined SHA-256 and refuses to overwrite an existing path.
 
@@ -85,7 +87,7 @@ The optional Go Event Bridge receives event JSON from a local Beelzebub honeypot
 
 The upstream Go runtime requires a small explicit event-forwarder patch because its public plugin API does not currently expose a tracer-event sink. The patch set and application guide are stored under `apps/beelzebub-av/upstream/beelzebub-v3/`; it preserves the existing stdout, RabbitMQ or Cloud sink and adds a separate bounded local BAV forwarder. It targets upstream commit `3f20be5355c7d6f144329e39c478cdd7ff98184c` and should be applied/revalidated against the chosen Beelzebub checkout. The integration is intended for a local binary or a container sharing the host network namespace; Docker bridge networking does not automatically reach the host loopback listener.
 
-The scanner is intended for a directory selected by the operator. WatchService may coalesce or miss events, and recursive registration is subject to host OS limits. No claim of complete system coverage or threat-free status is made. Java JDK installation is a prerequisite; DuckOS does not silently install a runtime.
+The scanner is intended for a directory selected by the operator. ZIP files are inspected one level deep only; nested archives and unsupported/compressed formats are not silently treated as fully inspected. WatchService may coalesce or miss events, and recursive registration is subject to host OS limits. No claim of complete system coverage or threat-free status is made. Java JDK installation is a prerequisite; DuckOS does not silently install a runtime.
 
 ## Local data
 
