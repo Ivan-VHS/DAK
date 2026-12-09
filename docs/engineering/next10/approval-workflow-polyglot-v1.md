@@ -8,7 +8,7 @@ Adapt DAK's existing languages to an approval workflow without duplicating polic
 
 - **Known:** DAK mandates Reaper for policy/orchestration, Pytyliki for bounded native mechanisms and C implementation anchors for executable changes.
 - **Known:** Root CMake has C11 targets and optional C++ host code; CI runs CMake/CTest and Reaper reference/VM tests.
-- **Known:** Reaper supports explicit-path native C ABI loading through \`ffi_open\` and \`ffi_bind\`; the current .rpr policy remains a pure reference implementation.
+- **Known:** Reaper supports explicit-path native C ABI loading through `ffi_open` and `ffi_bind`; the current .rpr policy remains a pure reference implementation.
 - **Inferred:** C++17 and .NET 8 are useful interop consumers of the exact same money C ABI, not separate approval engines.
 - **Unknown:** Whether the .NET 8 hosted runner can build and execute the adapter on all supported target platforms; CI is required evidence.
 - **Unknown:** Which production identity provider, audit store, FX-rate provider and business-side-effect adapter will consume the workflow.
