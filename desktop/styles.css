@@ -21,7 +21,7 @@
 
 * { box-sizing: border-box; }
 html {
-  font-size: clamp(100%, calc(100% * var(--ux-font-scale, 1)), 160%);
+  font-size: clamp(100%, var(--ux-font-size, 100%), 160%);
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   min-width: 320px; min-height: 100%; background: var(--bg-deep); }
 body {font-size: 1rem;
