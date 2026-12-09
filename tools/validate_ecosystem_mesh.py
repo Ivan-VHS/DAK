@@ -8,7 +8,6 @@ import re
 import sys
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping
-from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 MESH_PATH = "federation/ivan-vhs-ecosystem-mesh.v1.json"
@@ -72,14 +71,14 @@ LOCAL_LINK_EVIDENCE = {
     "projects/oplague/docs/GPU_TELEMETRY_BRIDGE_V1.md",
     "projects/ventusample/docs/NEXUS_AUDIO_PROFILE_V1.md",
 }
-GITHUB_URL = re.compile(r"^https://github\\.com/Ivan-VHS/[A-Za-z0-9_.-]+/blob/main/.+$")
+GITHUB_URL = re.compile(r"^https://github\.com/Ivan-VHS/[A-Za-z0-9_.-]+/blob/main/.+$")
 
 
 def _safe_local_file(root: Path, value: Any) -> str | None:
     if not isinstance(value, str) or not value:
         return "local evidence path must be non-empty text"
     parsed = PurePosixPath(value)
-    if parsed.is_absolute() or "\\\\" in value or any(part in ("", ".", "..") for part in parsed.parts):
+    if parsed.is_absolute() or "\\" in value or any(part in ("", ".", "..") for part in value.split("/")):
         return f"unsafe local evidence path: {value}"
     absolute = (root / Path(*parsed.parts)).resolve()
     base = root.resolve()
@@ -118,7 +117,7 @@ def validate_mesh(data: Any, root: Path = ROOT) -> list[str]:
         errors.append("mesh policy must be an object")
     else:
         for field, expected in required_policy.items():
-            if policy.get(field) is not expected:
+            if policy.get(field) != expected:
                 errors.append(f"policy {field} must be {expected!r}")
 
     raw_repositories = data.get("repositories")
