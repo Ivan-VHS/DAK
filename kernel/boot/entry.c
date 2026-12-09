@@ -574,6 +574,7 @@ static int append_boot_event(uint16_t code, uint8_t severity, const char *messag
     if (boot_audit_ready == 0 || message == NULL || boot_audit_tick == UINT64_MAX)
         return 0;
 
+    /* Boot-local ordering only; no wall clock or calibrated timer is assumed. */
     event.monotonic_ticks = boot_audit_tick;
     event.subsystem = DAK_BOOT_AUDIT_SUBSYSTEM;
     event.code = code;
@@ -632,7 +633,7 @@ static int initialize_boot_security(void) {
         "capability ledger initialized");
 }
 
-static void initialize_kernel_integrity_core_or_fail(void) {
+static void initialize_kernel_integrity_core(void) {
     /* No model is active at cold boot; install remains denied until verified publication. */
     dak_rule_registry_init(&active_rule_models);
     dak_predictor_init(&install_predictor);
@@ -772,7 +773,7 @@ void _start(void) {
         boot_failure("bootstrap physical frame allocation failed");
     }
     record_boot_milestone(DAK_BOOT_EVENT_MEMORY_READY, "early frame allocator ready");
-    initialize_kernel_integrity_core_or_fail();
+    initialize_kernel_integrity_core();
     record_boot_milestone(
         DAK_BOOT_EVENT_INTEGRITY_READY,
         "kernel integrity policy core initialized");
