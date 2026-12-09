@@ -360,8 +360,11 @@ final class BeelzebubAV {
         run.addActionListener(event -> runMultiEngineScan());
         JButton verifyAudit = button("Verify audit chain", false);
         verifyAudit.addActionListener(event -> verifyAdvancedAudit());
+        JButton restore = button("Restore encrypted item", false);
+        restore.addActionListener(event -> restoreAdvancedQuarantine());
         actions.add(run);
         actions.add(verifyAudit);
+        actions.add(restore);
         top.add(actions, BorderLayout.SOUTH);
 
         multiEngineStatus = label("INDETERMINATE until signed hash database and required ClamAV engine are available.", 11, YELLOW);
@@ -582,6 +585,56 @@ final class BeelzebubAV {
         } catch (Exception error) {
             multiEngineStatus.setText("AUDIT INVALID / INDETERMINATE");
             multiEngineOutput.setText("AUDIT VERIFY FAILED: " + error.getMessage());
+        }
+    }
+
+    private void restoreAdvancedQuarantine() {
+        String id = JOptionPane.showInputDialog(frame,
+                "ID зашифрованного объекта карантина:", "BAV encrypted restore",
+                JOptionPane.QUESTION_MESSAGE);
+        if (id == null || id.isBlank()) return;
+
+        JFileChooser containerChooser = new JFileChooser();
+        containerChooser.setDialogTitle("Выбрать AES-256-GCM quarantine container");
+        if (containerChooser.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) return;
+        Path container = containerChooser.getSelectedFile().toPath().toAbsolutePath().normalize();
+
+        JFileChooser keyChooser = new JFileChooser();
+        keyChooser.setDialogTitle("Выбрать owner-managed AES-256 key");
+        if (!quarantineKeyField.getText().isBlank()) {
+            Path suggested = Path.of(quarantineKeyField.getText().trim());
+            if (Files.exists(suggested, LinkOption.NOFOLLOW_LINKS)) keyChooser.setSelectedFile(suggested.toFile());
+        }
+        if (keyChooser.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) return;
+        Path key = keyChooser.getSelectedFile().toPath().toAbsolutePath().normalize();
+
+        JFileChooser destinationChooser = new JFileChooser();
+        destinationChooser.setDialogTitle("Выбрать путь восстановления (перезапись запрещена)");
+        destinationChooser.setSelectedFile(new java.io.File(container.getFileName().toString() + ".restored"));
+        if (destinationChooser.showSaveDialog(frame) != JFileChooser.APPROVE_OPTION) return;
+        Path destination = destinationChooser.getSelectedFile().toPath().toAbsolutePath().normalize();
+        if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
+            JOptionPane.showMessageDialog(frame, "Файл уже существует. Перезапись запрещена.",
+                    "BAV encrypted restore", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        try {
+            java.util.List<String> command = advancedCommand("restore",
+                    "--id", id.trim(),
+                    "--container", container.toString(),
+                    "--destination", destination.toString(),
+                    "--key", key.toString());
+            multiEngineStatus.setText("RESTORING · encrypted quarantine object");
+            runAdvancedProcess(command, Duration.ofMinutes(2), output -> {
+                multiEngineOutput.setText(output);
+                multiEngineStatus.setText(output.startsWith("exit=0")
+                        ? "RESTORED · authenticated AES-GCM validation passed"
+                        : "RESTORE FAILED · destination was not declared restored");
+            }, "RESTORE FAILED");
+        } catch (Exception error) {
+            multiEngineStatus.setText("RESTORE FAILED");
+            multiEngineOutput.setText("RESTORE FAILED: " + error.getMessage());
         }
     }
 
