@@ -27,6 +27,7 @@
       "additionalProperties": false,
       "required": [
         "os_security",
+        "threat_detection_policy",
         "policy_orchestration",
         "native_mechanisms",
         "read_only_inspection",
@@ -47,6 +48,9 @@
         },
         "product_domain": {
           "const": "Ivan-VHS/VentuSample"
+        },
+        "threat_detection_policy": {
+          "const": "Ivan-VHS/DAK"
         }
       }
     },
@@ -188,7 +192,8 @@
               "policy-owner",
               "mechanism-owner",
               "read-only",
-              "repo-only"
+              "repo-only",
+              "orchestrator"
             ]
           },
           "path": {
