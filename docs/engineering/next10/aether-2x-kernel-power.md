@@ -15,7 +15,7 @@ Integrate a safe, testable OS-level power foundation into DAK while preserving t
 | 5 | Initialize safely during Stage 1 boot | No adapter registered, auto-apply disabled, explicit serial status | No power changes during boot / High | Implemented; QEMU pending |
 | 6 | Add pure Reaper policy and fixtures | No privileged calls; deny/allow boundaries and configured timer ceilings tested | Interpreter compatibility / Medium | Implemented; Reaper CI pending |
 | 7 | Publish subsystem ownership and limits | Clear policy/backend distinction, no unsupported capability claims | Documentation drift / High | Verified |
-| 8 | Add firmware topology and read-only provider inventory | Limine RSDP/SMBIOS pointers validated against typed mapped ranges; ACPI checksums, XSDT/RSDT, MADT APIC/x2APIC records, IOAPIC count, FADT flags, SMBIOS 2.x/3.x validation and CPUID probe covered by fixtures | Firmware diversity and CI evidence / Medium | Implemented; CTest/QEMU pending |
+| 8 | Add firmware topology and read-only provider inventory | Limine RSDP/SMBIOS pointers validated against typed mapped ranges; ACPI checksums, XSDT-to-RSDT fallback, duplicate MADT APIC-ID rejection, APIC/x2APIC records, IOAPIC count, FADT flags, SMBIOS 2.x/3.x and truncated-record bounds covered by fixtures | Firmware diversity and CI evidence / Medium | Implemented; CTest/QEMU pending |
 | 9 | Add scheduler idle entry and platform backend | HLT admission requires LAPIC-ready, local timer armed, wake-IPI ready, IF-clear entry and final scheduler/wake revalidation; QEMU and SMP tests required | APIC/timer/IPI and scheduler call site not yet implemented / Low | Partially implemented: gated HLT backend added; runtime registration blocked |
 | 10 | Qualify frequency/thermal/I/O adapters and benchmark | Vendor-supported interfaces, versioned capability grants, rollback, fault injection and repeatable energy tests on physical targets | No adapter/hardware matrix available / Low | Blocked: contract only; no hardware writes or benchmark claims |
 
@@ -34,7 +34,7 @@ Integrate a safe, testable OS-level power foundation into DAK while preserving t
 - Pull request: [#477](https://github.com/Ivan-VHS/DAK/pull/477)
 - Added firmware inventory: `kernel/firmware/firmware_inventory.c`, `kernel/include/duckos/firmware.h`.
 - Added gated idle path: `kernel/arch/x86_64/power_idle.c`, `kernel/arch/x86_64/power_idle.h`.
-- Added regression fixtures: `tests/test_firmware_inventory.c`, `tests/test_power_idle.c`, plus updates to `tests/test_boot_info.c`.
+- Added regression fixtures: `tests/test_firmware_inventory.c`, `tests/test_power_idle.c`, plus updates to `tests/test_boot_info.c`. Firmware fixtures now include invalid-XSDT fallback to a valid RSDT, duplicate enabled APIC-ID rejection and truncated SMBIOS-record boundary handling.
 - Latest branch checks must be read before calling the CMake, Reaper, ISO or QEMU gates passed. Actions are currently not recorded as complete in this execution record.
 - No physical hardware adapter, undervolting operation, deep C-state implementation or battery benchmark is claimed complete.
 
