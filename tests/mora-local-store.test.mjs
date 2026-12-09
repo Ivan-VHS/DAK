@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createLocalDocumentStore } from "../mora/local-store.js";
+import { createLocalDocumentStore } from "../ecosystem/mora/local-store.js";
 
 class MemoryStorage {
   constructor() {
@@ -55,4 +55,37 @@ test("new local documents are written only under DAK storage keys", async () => 
   assert.equal(result.ok, true);
   assert.ok(storage.getItem("dak.mora.localdoc.v1:mora.notes.v1"));
   assert.equal(storage.getItem("duckos.mora.localdoc.v1:mora.notes.v1"), null);
+});
+
+test("transitional DAKOS recovery identifiers migrate to the canonical DAK key", async () => {
+  const storage = new MemoryStorage();
+  const previousRecord = {
+    id: "dakos.mora.recovery.v1",
+    data: { focusMode: false, powerProfile: "balanced" },
+    updatedAt: "2026-12-01T12:00:00.000Z"
+  };
+  storage.setItem(
+    "dakos.mora.localdoc.v1:dakos.mora.recovery.v1",
+    JSON.stringify(previousRecord)
+  );
+
+  const store = createLocalDocumentStore({ indexedDB: null, storage });
+  assert.deepEqual(await store.get("dak.mora.recovery.v1"), previousRecord.data);
+  const migrated = JSON.parse(storage.getItem("dak.mora.localdoc.v1:dak.mora.recovery.v1"));
+  assert.equal(migrated.id, "dak.mora.recovery.v1");
+  assert.deepEqual(migrated.data, previousRecord.data);
+});
+
+test("a missing document returns null without requiring IndexedDB or legacy globals", async () => {
+  const store = createLocalDocumentStore({ indexedDB: null, storage: new MemoryStorage() });
+  assert.equal(await store.get("mora.missing.v1"), null);
+  assert.equal(await store.remove("mora.missing.v1"), true);
+});
+
+test("canonical DAK identifiers use canonical DAK storage keys", async () => {
+  const storage = new MemoryStorage();
+  const store = createLocalDocumentStore({ indexedDB: null, storage });
+  await store.put("dak.mora.recovery.v1", { version: 1 });
+  assert.ok(storage.getItem("dak.mora.localdoc.v1:dak.mora.recovery.v1"));
+  assert.equal(storage.getItem("dakos.mora.localdoc.v1:dak.mora.recovery.v1"), null);
 });
