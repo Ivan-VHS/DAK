@@ -145,7 +145,8 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/frame-allocator.o" \
     "$WORK_DIR/objects/page-table.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
-    "$WORK_DIR/objects/power-manager.o" \\\n    "$WORK_DIR/objects/idt.o" \
+    "$WORK_DIR/objects/power-manager.o" \
+    "$WORK_DIR/objects/idt.o" \
     "$WORK_DIR/objects/gdt-descriptor.o" \
     "$WORK_DIR/objects/rule-epoch.o" \
     "$WORK_DIR/objects/predictive-guard.o" \
