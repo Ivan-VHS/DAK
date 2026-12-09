@@ -18,6 +18,9 @@ int main()
     assert((Money{1255, 3, "GBP"}.rescale_to(2).minor_units() == 126));
     assert((Money{-1255, 3, "GBP"}.rescale_to(2).minor_units() == -126));
     assert((Money{3, 0, "USD"}.apply_ratio(1, 2).minor_units() == 2));
+    assert((Money{INT64_C(9223372036854775806), 0, "USD"}
+        .apply_ratio(INT64_C(9223372036854775806), INT64_C(9223372036854775807))
+        .minor_units() == INT64_C(9223372036854775805)));
 
     bool mismatch_seen = false;
     try {
