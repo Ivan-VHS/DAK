@@ -20,6 +20,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSettings>
 #include <QScrollArea>
 #include <QShortcut>
 #include <QTextCursor>
@@ -28,20 +29,37 @@
 #include <QWidget>
 
 namespace {
-QString cardStyle()
+QString configuredAccent()
+{
+    QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+    const QString stored = settings.value(QStringLiteral("appearance/accent"), QStringLiteral("#ffd400")).toString();
+    static const QStringList allowed{
+        QStringLiteral("#ffd400"),
+        QStringLiteral("#e7bd26"),
+        QStringLiteral("#f3f3f3")
+    };
+    for (const QString &candidate : allowed) {
+        if (stored.compare(candidate, Qt::CaseInsensitive) == 0) return candidate;
+    }
+    return QStringLiteral("#ffd400");
+}
+
+QString cardStyle(const QString &accent)
 {
     return QStringLiteral(
         "QFrame#appCard { background:#111111; border:1px solid #383838; border-radius:12px; }"
-        "QFrame#appCard:hover { border:1px solid #ffd400; background:#181818; }"
+        "QFrame#appCard:hover { border:1px solid %1; background:#181818; }"
         "QLabel#appName { color:#f3f3f3; font-size:15px; font-weight:700; }"
         "QLabel#appState { color:#b7b7b7; font-size:11px; }"
-        "QPushButton#launchButton { background:#ffd400; color:#080808; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
+        "QPushButton#launchButton { background:%1; color:#080808; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }")
+        .arg(accent);
 }
 }
 
 DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store *continuumStore, QWidget *parent)
     : QMainWindow(parent), catalog_(std::move(catalog)), launcher_(catalog_.rootPath(), this), continuumStore_(continuumStore)
 {
+    accentColor_ = configuredAccent();
     setWindowTitle(QStringLiteral("Mora · DAK Native Desktop"));
     resize(1440, 900);
     setMinimumSize(960, 640);
@@ -63,7 +81,7 @@ void DesktopWindow::buildUi()
 
     auto *top = new QHBoxLayout;
     auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
-    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:#ffd400;"));
+    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:%1;").arg(accentColor_));
     continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
     continuumStatus_->setStyleSheet(QStringLiteral("font-size:11px; color:#b7b7b7;"));
     clock_ = new QLabel(root);
@@ -99,7 +117,7 @@ void DesktopWindow::buildUi()
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
-    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:#ffd400;"));
+    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:%1;").arg(accentColor_));
     status_ = new QLabel(root);
     status_->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
     catalogHeading->addWidget(catalogLabel);
@@ -378,7 +396,7 @@ void DesktopWindow::rebuildGrid()
 
         auto *card = new QFrame(gridHost_);
         card->setObjectName(QStringLiteral("appCard"));
-        card->setStyleSheet(cardStyle());
+        card->setStyleSheet(cardStyle(accentColor_));
         auto *cardLayout = new QVBoxLayout(card);
         cardLayout->setContentsMargins(14, 12, 14, 12);
         auto *name = new QLabel(application.name, card);
