@@ -293,6 +293,33 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kernel_power INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Read-only ACPI/SMBIOS firmware inventory and x86_64 CPUID capability probe.
+add_library(dak_kernel_firmware STATIC
+    kernel/firmware/firmware_inventory.c
+    kernel/arch/x86_64/cpu.c
+    kernel/include/duckos/firmware.h
+    kernel/arch/x86_64/cpu.h
+)
+target_include_directories(dak_kernel_firmware PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+)
+set_target_properties(dak_kernel_firmware PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_firmware PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_firmware PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kernel_firmware PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kernel_firmware INTERFACE -fsanitize=address,undefined)
+endif()
+
 # Kavun similar-image search policy and remote-candidate validation core.
 add_library(dak_kavun_vision_search STATIC
     native/kavun/vision_search.c
@@ -394,6 +421,24 @@ if(BUILD_TESTING)
         target_link_options(dak_kernel_power_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-kernel-power-manager COMMAND dak_kernel_power_tests)
+
+    add_executable(dak_kernel_firmware_tests tests/test_firmware_inventory.c)
+    target_link_libraries(dak_kernel_firmware_tests PRIVATE dak_kernel_firmware)
+    set_target_properties(dak_kernel_firmware_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kernel_firmware_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_firmware_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kernel_firmware_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kernel_firmware_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kernel-firmware-inventory COMMAND dak_kernel_firmware_tests)
 
     add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
     target_link_libraries(dak_kavun_vision_search_tests PRIVATE dak_kavun_vision_search)
