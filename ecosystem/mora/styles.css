@@ -930,10 +930,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .settings-scope-legend { display:flex; flex-wrap:wrap; gap:10px 16px; color:var(--mora-muted); font-size:9px; }
 .settings-scope-legend span { display:flex; align-items:center; gap:6px; }
 .settings-scope-legend i { width:7px; height:7px; display:inline-block; border-radius:50%; background:var(--mora-brand); }
-.settings-scope-legend i[data-scope="policy"] { background:#D8AE3E; }
-.settings-scope-legend i[data-scope="system"] { background:#9A9A9A; }
-.settings-scope-legend i[data-scope="user"] { background:#F1F2EE; }
-.settings-scope-legend i[data-scope="profile"] { background:#777; }
+.settings-scope-legend i[data-scope="policy"] { background:var(--mora-brand); }
+.settings-scope-legend i[data-scope="system"] { background:var(--mora-muted); }
+.settings-scope-legend i[data-scope="user"] { background:var(--mora-text); }
+.settings-scope-legend i[data-scope="profile"] { background:var(--mora-secondary); }
 .settings-layout { display:grid; grid-template-columns:minmax(160px, .78fr) minmax(0, 2.2fr); gap:14px; align-items:start; }
 .settings-navigation { display:grid; gap:4px; position:sticky; top:0; max-height:460px; overflow:auto; }
 .settings-nav-item { display:grid; grid-template-columns:25px minmax(0,1fr) auto; align-items:center; gap:7px;
