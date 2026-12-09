@@ -60,6 +60,7 @@
         "required": [
           "path",
           "sha256",
+          "rule_id",
           "name",
           "severity",
           "reason",
@@ -73,6 +74,10 @@
           "sha256": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
+          },
+          "rule_id": {
+            "type": "string",
+            "pattern": "^BAV-E-[0-9]{3}$"
           },
           "name": {
             "type": "string",
