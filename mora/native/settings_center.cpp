@@ -490,13 +490,51 @@ struct SettingsCenterDialog::Impl {
         QObject::connect(apply, &QPushButton::clicked, dialog, [this]() { applyDraft(); });
     }
 
+    QVariant profileDefaultValue(const QString &profile, const QString &id,
+                                  const QVariant &fallback) const
+    {
+        if (profile == QStringLiteral("development")) {
+            if (id == QStringLiteral("power.profile")) return QStringLiteral("Максимальная производительность");
+            if (id == QStringLiteral("system.foregroundWeight")) return 85;
+            if (id == QStringLiteral("system.logLevel")) return QStringLiteral("Отладка");
+            if (id == QStringLiteral("applications.startupDelay")) return 5;
+        } else if (profile == QStringLiteral("audio")) {
+            if (id == QStringLiteral("power.profile")) return QStringLiteral("Максимальная производительность");
+            if (id == QStringLiteral("system.realtime")) return true;
+            if (id == QStringLiteral("system.foregroundWeight")) return 90;
+            if (id == QStringLiteral("system.backgroundLimit")) return 30;
+            if (id == QStringLiteral("sound.sampleRate")) return QStringLiteral("96000 Hz");
+            if (id == QStringLiteral("sound.bitDepth")) return QStringLiteral("24-bit");
+        } else if (profile == QStringLiteral("games")) {
+            if (id == QStringLiteral("power.profile")) return QStringLiteral("Максимальная производительность");
+            if (id == QStringLiteral("power.thermal")) return QStringLiteral("Производительность");
+            if (id == QStringLiteral("system.foregroundWeight")) return 90;
+            if (id == QStringLiteral("system.backgroundLimit")) return 35;
+        } else if (profile == QStringLiteral("travel")) {
+            if (id == QStringLiteral("power.profile")) return QStringLiteral("Экономия энергии");
+            if (id == QStringLiteral("power.saverThreshold")) return 30;
+            if (id == QStringLiteral("power.chargeLimit")) return 80;
+            if (id == QStringLiteral("power.screenBattery")) return 3;
+            if (id == QStringLiteral("power.sleepBattery")) return 10;
+            if (id == QStringLiteral("network.vpnAutoconnect")) return true;
+        } else if (profile == QStringLiteral("presentation")) {
+            if (id == QStringLiteral("personalization.focusMode")) return true;
+            if (id == QStringLiteral("personalization.reducedMotion")) return true;
+            if (id == QStringLiteral("personalization.notifications")) return QStringLiteral("Только важные");
+            if (id == QStringLiteral("personalization.quietSchedule")) return QStringLiteral("По расписанию профиля");
+            if (id == QStringLiteral("accounts.workspace")) return QStringLiteral("Презентация");
+        }
+        return fallback;
+    }
+
     void loadProfile()
     {
         savedValues.clear();
         draftValues.clear();
         for (const DomainSpec &domainSpec : domains) {
             for (const SettingSpec &spec : domainSpec.settings) {
-                QVariant value = settings.value(valueKey(activeProfile, spec.id), spec.defaultValue);
+                const QVariant profileDefault = profileDefaultValue(activeProfile, spec.id, spec.defaultValue);
+                QVariant value = settings.value(valueKey(activeProfile, spec.id), profileDefault);
                 if (!validateValue(spec, value)) value = spec.defaultValue;
                 if (spec.policyLocked) value = spec.defaultValue;
                 savedValues.insert(spec.id, value);
