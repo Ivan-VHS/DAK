@@ -15,6 +15,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFileSystemModel>
+#include <QFont>
 #include <QFormLayout>
 #include <QLabel>
 #include <QListWidget>
@@ -83,7 +84,12 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         auto *layout = new QVBoxLayout(dialog);
         auto *time = new QLabel(dialog);
         time->setAlignment(Qt::AlignCenter);
-        time->setStyleSheet(QStringLiteral("font-size:210px;font-weight:700;color:#ffd400;"));
+        time->setWordWrap(true);
+        QFont clockFont = time->font();
+        clockFont.setPixelSize(64);
+        clockFont.setWeight(QFont::Bold);
+        time->setFont(clockFont);
+        time->setStyleSheet(QStringLiteral("color:#ffd400;"));
         layout->addWidget(time);
         auto *timer = new QTimer(dialog);
         QObject::connect(timer, &QTimer::timeout, dialog, [time] {
@@ -394,7 +400,12 @@ void NativeApps::showCalculator(QWidget *parent)
     auto *operation = new QComboBox(dialog);
     operation->addItems({QStringLiteral("+"), QStringLiteral("−"), QStringLiteral("×"), QStringLiteral("÷")});
     auto *result = new QLabel(QStringLiteral("0"), dialog);
-    result->setStyleSheet(QStringLiteral("font-size:130px;font-weight:700;color:#ffd400;"));
+    QFont resultFont = result->font();
+    resultFont.setPixelSize(48);
+    resultFont.setWeight(QFont::Bold);
+    result->setFont(resultFont);
+    result->setWordWrap(true);
+    result->setStyleSheet(QStringLiteral("color:#ffd400;"));
     form->addRow(QStringLiteral("Первое число"), left);
     form->addRow(QStringLiteral("Действие"), operation);
     form->addRow(QStringLiteral("Второе число"), right);
