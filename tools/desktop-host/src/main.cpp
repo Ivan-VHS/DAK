@@ -1905,7 +1905,7 @@ private:
             QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; background: transparent; }
             QLabel[role="muted"] { color: #A6A6A6; }
             QLabel[role="warning"] { color: #D69E36; font-weight: 700; }
-            QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
+            QLabel[role="eyebrow"] { color: #FFD700; font-size: 9pt; font-weight: 700; letter-spacing: 1px; }
             QLabel[role="title"] { color: #FFFFFF; font-size: 25pt; font-weight: 650; }
             QLabel[role="subtitle"] { color: #E5E5E5; }
             QFrame#panel { background: rgba(21,21,21,238); border: 1px solid #343434; border-radius: 16px; }
