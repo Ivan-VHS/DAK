@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "unified-settings-center-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "operating-system-settings-integration",
+  "primary_language": "javascript",
+  "selected_languages": ["c", "css", "html", "javascript", "json", "markdown"],
+  "rationale": "JavaScript owns the canonical Mora browser Settings Center and its bounded profile UX; HTML/CSS integrate the discoverable, responsive shell surface; C11 owns a host-testable settings-scope precedence and value-validation contract, without pretending to apply privileged hardware or kernel settings."
+}
