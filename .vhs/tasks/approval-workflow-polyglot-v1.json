@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "approval-workflow-polyglot-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/approval-workflow-polyglot-v1",
+  "goal": "Implement a Reaper-owned approval workflow with one C11 fixed-point money ABI and scoped C++17 / .NET 8 adapters validated by shared JSON contracts.",
+  "implementation_languages": [
+    {
+      "language": "Reaper",
+      "role": "Canonical workflow policy: rule selection, stage evaluation, budgets, request states, SLA, delegation and audit event generation.",
+      "rationale": "DAK's repository language profile assigns all new OS/application policy and service orchestration to Reaper."
+    },
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Portable money ABI for fixed-point validation, scale conversion, compare/add, half-even rounding and checked rational multiplication.",
+      "rationale": "Provides the required native implementation anchor and one shared arithmetic boundary consumed by C++ and C#."
+    },
+    {
+      "language": "C++",
+      "standard": "C++17",
+      "role": "Immutable RAII-style Money wrapper over the C ABI.",
+      "rationale": "Scoped consumer adapter only; no duplicated business policy or monetary arithmetic."
+    },
+    {
+      "language": "C#",
+      "standard": ".NET 8",
+      "role": "P/Invoke MoneyAmount wrapper and shared-vector conformance runner.",
+      "rationale": "Scoped host interoperability adapter only; not a new DAK policy/kernel language. Uses an explicit absolute native library path."
+    },
+    {
+      "language": "JSON Schema",
+      "role": "Versioned external rules/request/decision/delegation/audit contract.",
+      "rationale": "Enables language-agnostic host validation and mapping to Reaper runtime values."
+    },
+    {
+      "language": "Python",
+      "standard": "3.10+",
+      "role": "C ABI conformance runner and schema regression tests.",
+      "rationale": "Uses existing DAK host tooling and test infrastructure; no production approval policy is added in Python."
+    },
+    {
+      "language": "CMake",
+      "role": "Root native target, C++ adapter and CTest integration.",
+      "rationale": "Keeps native language integration in the existing build graph."
+    },
+    {
+      "language": "YAML",
+      "role": "Existing CI workflow extension for C ABI and .NET 8 conformance.",
+      "rationale": "Extends current repository CI instead of duplicating a quality workflow."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "Rust",
+    "Go",
+    "Java",
+    "JavaScript",
+    "TypeScript",
+    "Python workflow engine"
+  ],
+  "changed_artifacts": [
+    "include/dak/approval/money.h",
+    "native/approval/money.c",
+    "native/approval/tests/test_money.c",
+    "bindings/cpp/include/dak/approval/money.hpp",
+    "bindings/cpp/src/money.cpp",
+    "tests/cpp/test_approval_money.cpp",
+    "bindings/csharp/Dak.Approval.Interop/Dak.Approval.Interop.csproj",
+    "bindings/csharp/Dak.Approval.Interop/MoneyAmount.cs",
+    "bindings/csharp/Dak.Approval.Conformance/Dak.Approval.Conformance.csproj",
+    "bindings/csharp/Dak.Approval.Conformance/Program.cs",
+    "services/approval/money.rpr",
+    "services/approval/approval_workflow.rpr",
+    "tests/reaper/approval_workflow_tests.rpr",
+    "tests/test_approval_workflow.py",
+    "schemas/approval-workflow.v1.schema.json",
+    "tests/fixtures/approval-money-v1.json",
+    "tests/fixtures/approval-workflow-v1.json",
+    "tools/validate_approval_money.py",
+    "tests/test_approval_contracts.py",
+    "CMakeLists.txt",
+    ".github/workflows/ci.yml",
+    ".vhs/language-profile.v1.json",
+    "README.md",
+    "docs/ARCHITECTURE.md",
+    "docs/APPROVAL_WORKFLOW_POLYGLOT_V1.md",
+    "docs/engineering/next10/approval-workflow-polyglot-v1.md",
+    ".vhs/tasks/approval-workflow-polyglot-v1.json"
+  ],
+  "verification": {
+    "c11_arithmetic": "strict C11 local compile and standard fixed-point cases passed; portable 128-by-64 ratio helper passed 20,003 randomized exact comparisons",
+    "cpp_adapter": "previous standalone C++17 adapter compile/test passed; integrated root CMake/CTest still pending",
+    "reaper_workflow": "tree-walk and VM tests added; repository CI must execute them against the pinned Reaper source",
+    "dotnet8": "adapter and shared-vector runner added; local SDK unavailable; .NET CI job is the verification gate",
+    "full_root_build": "not run in this integration workspace; pending GitHub CI",
+    "full_python_suite": "not run in this integration workspace; pending GitHub CI",
+    "durable_audit_identity_fx_payment": "intentionally not implemented; documented as host-owned production integration gaps"
+  }
+}
