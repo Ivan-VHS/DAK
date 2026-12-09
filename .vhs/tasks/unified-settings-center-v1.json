@@ -5,6 +5,14 @@
   "task_kind": "code",
   "primary_workstream": "operating-system-settings-integration",
   "primary_language": "javascript",
-  "selected_languages": ["c", "css", "html", "javascript", "json", "markdown"],
-  "rationale": "JavaScript owns the canonical Mora browser Settings Center and its bounded profile UX; HTML/CSS integrate the discoverable, responsive shell surface; C11 owns a host-testable settings-scope precedence and value-validation contract, without pretending to apply privileged hardware or kernel settings."
+  "selected_languages": [
+    "c",
+    "cpp",
+    "css",
+    "html",
+    "javascript",
+    "json",
+    "markdown"
+  ],
+  "rationale": "JavaScript owns the canonical browser Settings Center and bounded profile UX; C++17/Qt6 supplies the native Mora dialog and QSettings persistence; C11 defines a host-testable scope-precedence contract. HTML/CSS/JSON/Markdown integrate the shell, registry, policy, tests and documentation without implying privileged host or hardware writes."
 }
