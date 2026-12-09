@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "neuro-code-improvement-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/neuro-code-improvement-v1",
+  "goal": "Integrate a bounded, model-backed code improvement assistant into DAK with auditable findings, validated patch proposals and explicit application consent.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Native source-path, file-type and resource-budget admission gate.",
+      "rationale": "A meaningful C anchor is required for executable changes; C11 provides an allocation-free portable boundary testable independently from the model provider."
+    },
+    {
+      "language": "Python",
+      "standard": "3.10+",
+      "role": "Host-side Git/HTTPS orchestration adapter and regression tests.",
+      "rationale": "Python is already an allowed bootstrap/compatibility tooling language in the DAK profile; usage is constrained to developer tooling and does not implement OS policy or privileged services."
+    },
+    {
+      "language": "CMake",
+      "role": "Native shared-library and CTest integration.",
+      "rationale": "Root CMake already owns native contract targets and tests."
+    },
+    {
+      "language": "YAML",
+      "role": "Trusted main-branch GitHub Actions automation.",
+      "rationale": "Runs repeatable opt-in analysis without exposing provider secrets to untrusted pull-request code."
+    },
+    {
+      "language": "JSON",
+      "role": "Versioned proposal and task metadata.",
+      "rationale": "Machine-readable review results and task tracking; no executable JSON logic."
+    },
+    {
+      "language": "Markdown",
+      "role": "Feature, privacy, operation and NEXT-10 documentation.",
+      "rationale": "Documents user-visible behavior, constraints and verifiable evidence."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "C++",
+    "JavaScript",
+    "TypeScript",
+    "Rust",
+    "Go",
+    "Java",
+    "C#"
+  ],
+  "changed_artifacts": [
+    "include/dak/neuro/policy.h",
+    "src/neuro_policy.c",
+    "tests/test_neuro_policy.c",
+    "agent/neuro_improve.py",
+    "tests/test_neuro_improve.py",
+    "CMakeLists.txt",
+    ".github/workflows/neuro-code-improvement.yml",
+    "README.md",
+    "agent/README.md",
+    "docs/NEURO_CODE_IMPROVEMENT_V1.md",
+    "docs/engineering/next10/neuro-code-improvement.md",
+    ".vhs/tasks/neuro-code-improvement-v1.json"
+  ],
+  "verification": {
+    "strict_c11_shared_library_compile": "passed with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
+    "native_c_policy_contract_tests": "passed; safe/review-only/reject paths, traversal, path shape, source allowlist, generated/dependency exclusion, budget boundaries, input flags and invalid API calls",
+    "python_unit_tests": "passed; native bridge, secret redaction, provider endpoint security, patch validation, protected/traversal rejection, apply hash and HEAD checks",
+    "full_repository_cmake_and_ctest": "not run in the integration workspace; validate through repository CI",
+    "full_python_suite": "not run in the integration workspace; validate through repository CI",
+    "live_model_provider": "not run; endpoint/model/API key must be configured by repository owner",
+    "autonomous_patch_or_merge": "intentionally not implemented; proposals require exact hash confirmation and normal review/tests"
+  }
+}
