@@ -3,7 +3,7 @@
 **Product identity:** BAV (Beelzebub AntiVirus)  
 **Integration owner:** DAK user space and DAK native security boundary  
 **Status:** integrated foundation / partial endpoint-protection product  
-**Canonical scanner:** `apps/beelzebub-av` (Java 17+)  
+**Canonical scanner:** `apps/beelzebub-av` (unified Java 21 application + checksum-pinned advanced core)  
 **Native policy anchor:** `foundation/security.c` + `foundation/security.h` (C11)
 
 ## 1. Product boundary
@@ -16,9 +16,14 @@ The product MUST remain local-first, offline-first for file scanning, privacy-pr
 
 | Component | Canonical source | Responsibility | Result channel | Current maturity |
 |---|---|---|---|---|
-| File Scanner | `apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/ScannerEngine.java` | Recursive selected-path scanning, SHA-256, EICAR, bounded script heuristics, one-level ZIP member inspection | File findings + coverage state | Implemented foundation; partial format coverage |
+| Quick File Scanner | `apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/ScannerEngine.java` | Recursive selected-path scanning, local SHA-256, EICAR, bounded script heuristics, one-level ZIP member inspection | Limited local findings + coverage state | Implemented foundation; not a vendor-grade clean verdict |
+| Advanced Multi-Engine | `security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/engine/AntivirusScanner.java` | Same immutable snapshot scanned by Ed25519-verified SHA-256 intelligence, ClamAV INSTREAM and optional YARA-X | CLEAN / MALICIOUS / INDETERMINATE | Implemented core, consolidated at build time; ClamAV and trusted local feed required for CLEAN |
+| Signed Intelligence / Rollback | `security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/hash/` | Detached Ed25519 verification, expiry/minimum-version validation and local monotonic version ledger | Authenticated hash evidence | Implemented; publisher key/feed provisioning remains operator-managed |
+| Secure Snapshot / Process Isolation | `security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/fs/`, `engine/BoundedProcessRunner.java` | No-follow file capture, stable identity checks, bounded work directory, fixed argv and subprocess time/output limits | Snapshot provenance + bounded engine process | Implemented user-space controls; not a kernel sandbox |
 | Signature Catalogue | `Support.java`, `src/main/resources/signatures.sha256` | Built-in and manually imported SHA-256 indicators | Exact-hash evidence | Implemented; bundled catalogue is intentionally empty and local imports are unsigned |
-| Quarantine & Recovery | `Support.java` / `QuarantineService` | Explicit reversible isolation, private storage, metadata, hash checks, restore without overwrite | Quarantine transaction record | Implemented user-space workflow; native broker not wired |
+| Quick Quarantine & Recovery | `Support.java` / `QuarantineService` | Explicit reversible local move, metadata, hash checks, restore without overwrite | Quarantine transaction record | Implemented user-space workflow; native broker not wired |
+| Encrypted Quarantine | `security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/quarantine/` | AES-256-GCM authenticated encrypted copy, user-owned key and integrity-checked restore | Encrypted quarantine object | Implemented; does not delete original file and key custody remains operator responsibility |
+| Audit Chain | `security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/audit/` | Append-only local hash-chain records and strict audit verification | Integrity verification result | Implemented local tamper-evidence; no remote anchor or privilege-resistant storage |
 | Live Guard | `Support.java` / `ScanWatcher` | WatchService on explicitly selected directories | Asynchronous file finding | Partial observation; not an OS-wide filter |
 | Honeypot Event Bridge | `apps/beelzebub-av/bridge` | Local authenticated event ingestion, normalisation and redacted persistence | Honeypot telemetry | Optional bridge; decoy events are not confirmed host infection |
 | Beelzebul Repository Audit | `tools/beelzebul.py`, `security/beelzebul.v1.json` | Read-only 66-rule repository/source/CI assurance | Repository audit report | Separate implemented specialist; not endpoint file scanning |
@@ -26,7 +31,7 @@ The product MUST remain local-first, offline-first for file scanning, privacy-pr
 | Native Event Correlator | `foundation/security.c`, `foundation/security.h` | Bounded 128-event ring, file-change/entropy, LOLBin and credential signals, causal ancestry and risk recommendations | Advisory event evaluation | Implemented C11 core; live kernel sensors and enforcement remain gated |
 | Native Capability Gate | `duckos_security_authorize` | Default-deny capability/approval predicate; includes dedicated file-quarantine action | Authorization decision | Implemented decision contract; it is not a kernel enforcement broker |
 | DAK AppGuard / Sandbox Policies | `policy/specs/security/*.rpr`, `dak/security/predictive_guard.rpr`, `kernel/security.rpr` | Capability subsets, trust transitions, MAC, desktop/plugin admission and conservative predictive preflight | Policy decisions | Reaper contracts specified; privileged app broker and OS sandbox enforcement are not wired to BAV |
-| Signed BAV Bundles | `schemas/bav-security-bundle.v1.schema.json` | Declarative detection-rule distribution contract | Versioned signed bundle | Schema specified; cryptographic verifier/trust store not implemented |
+| Signed BAV Bundles | `schemas/bav-security-bundle.v1.schema.json` | Declarative detection-rule distribution contract | Versioned signed bundle | Schema specified; separate from the advanced engine's signed hash-feed verifier |
 
 ## 3. Result separation and promotion rules
 
@@ -44,19 +49,13 @@ No automatic cross-promotion is permitted between these channels. In particular,
 
 ## 4. File scanning and resource budgets
 
-The current Java worker performs bounded streaming inspection and does not execute scanned files. The scanner includes SHA-256 matching, EICAR recognition across read-buffer boundaries, conservative multi-token script heuristics and one-level ZIP member streaming without extraction to disk.
+The Quick Scanner performs bounded streaming inspection and does not execute scanned files. Its empty/unsigned local list and heuristics cannot establish a vendor-grade clean result. The Advanced Multi-Engine profile snapshots the input once and asks each configured detector to inspect the same captured bytes. The scanner includes SHA-256 matching, EICAR recognition across read-buffer boundaries, conservative multi-token script heuristics and one-level ZIP member streaming without extraction to disk.
 
 The current profile imposes explicit limits on per-file bytes, total bytes, elapsed time, directory depth, file count, archive count, ZIP entry count, per-entry expansion, total expanded bytes and expansion ratio. Nested archives and unsupported compressed/container formats are reported as incomplete. ZIP extraction is not performed.
 
 Before and after inspection, the scanner checks file identity, size and modification time. It opens files without following symbolic links where the host provider supports `NOFOLLOW_LINKS`. An unsupported provider or a file mutation must fail visibly rather than be reported clean.
 
-CLI contract:
-
-- Exit code `0`: complete scan, no findings.
-- Exit code `1`: complete scan, findings present.
-- Exit code `2`: incomplete coverage, including cancellation, timeout, read failures, skipped/unsupported content or exhausted budgets.
-
-A consumer must inspect the report's `coverage_complete`, `timed_out` and `budget_exceeded` values; it must not infer success from an empty findings array.
+Quick CLI contract: `0` means complete traversal with no matches in its limited local ruleset, not a malware-free verdict; `1` means local findings; `2` means incomplete coverage. The Advanced CLI uses `0` for CLEAN only when signed hash intelligence and required ClamAV both complete without a match, `2` for MALICIOUS, `3` for INDETERMINATE, and `64` for invalid usage/configuration. A consumer must inspect the report's coverage and engine statuses.
 
 ## 5. Quarantine and restoration
 
@@ -66,9 +65,9 @@ The C11 gate now defines `DUCKOS_SECURITY_OP_FILE_QUARANTINE` and `DUCKOS_SECURI
 
 ## 6. Threat-intelligence trust
 
-The checked-in SHA-256 list is empty by design; no vendor malware corpus is bundled. Manual local indicator feeds are unsigned. They are local operator-supplied matching data, not authenticated publisher intelligence.
+The Quick Scanner's checked-in SHA-256 list is empty by design; its manual imports are unsigned and not authenticated publisher intelligence. The Advanced Multi-Engine core verifies a detached Ed25519-signed SHA-256 feed, enforces expiry and minimum version, and tracks a local high-water mark to reject rollback. The operator must provision a trusted public key and signed feed; no vendor corpus/key is bundled.
 
-The `.bav` v1 schema describes Ed25519-signed declarative bundles and anti-rollback metadata, but schema validation is not signature verification. No bundle is trusted until a separately implemented verifier validates canonical payload, signer against a locally provisioned trust store, expiry, revocation, target compatibility and monotonic sequence. A bundle cannot add its own trusted key or execute embedded code.
+The `.bav` v1 schema remains a separate declarative rule-bundle contract; schema validation is not signature verification. The advanced SHA-256 feed verifier does not automatically implement `.bav` bundle activation or revocation.
 
 ## 7. Explicitly not implemented
 
@@ -89,7 +88,7 @@ These remain separate engineering stages with their own platform-specific contra
 ## 8. Verification gates
 
 Every executable change is covered by:
-- Java 17 compilation, file-scanner/quarantine tests and the packaged ContextClassifier self-test;
+- Java 21 unified JAR compilation, the core 32-assertion security regression harness, file-scanner/quarantine tests and the packaged ContextClassifier self-test;
 - C11 native security-gate tests (including negative authorization cases);
 - Go bridge unit tests;
 - schema validation and the existing Beelzebul/Red Sparrow suites where applicable;
