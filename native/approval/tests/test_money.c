@@ -41,6 +41,11 @@ int main(void)
     assert(dak_approval_money_apply_ratio(1, 1, 2, &value) == DAK_APPROVAL_OK && value == 0);
     assert(dak_approval_money_apply_ratio(3, 1, 2, &value) == DAK_APPROVAL_OK && value == 2);
     assert(dak_approval_money_apply_ratio(-3, 1, 2, &value) == DAK_APPROVAL_OK && value == -2);
+    assert(dak_approval_money_apply_ratio(
+        INT64_C(9223372036854775806),
+        INT64_C(9223372036854775806),
+        INT64_C(9223372036854775807),
+        &value) == DAK_APPROVAL_OK && value == INT64_C(9223372036854775805));
     assert(dak_approval_money_apply_ratio(100, 1, 0, &value) == DAK_APPROVAL_INVALID_ARGUMENT);
     assert(dak_approval_money_apply_ratio(INT64_MAX, INT64_MAX, 1, &value) == DAK_APPROVAL_OVERFLOW);
 
