@@ -56,3 +56,10 @@ The desktop and mobile preview may show sample values only when clearly labelled
 - Desktop layout remains usable with a narrow content pane; mobile layout remains usable with 320 px width and safe-area insets.
 - CSS remains self-contained: system font stacks are preferred over remote font imports.
 - Existing app IDs, data attributes, command-palette hooks, PWA caching and local preference contracts are unchanged.
+
+
+## Native MORA desktop
+
+The native Qt desktop follows the same MORA tokens as the browser preview: near-black canvas, quiet raised surfaces, white text and signal-yellow focus / primary actions. The application catalog keeps its adaptive column count and launch semantics. Search and category filtering are visually grouped; the dock is a separate surface; card states retain their true meanings (\`NATIVE\`, \`READY\`, \`NOT PORTED\`). Continuum telemetry remains exactly as supplied by the state provider, and unavailable processor readings remain unavailable rather than being represented as synthetic metrics.
+
+The native shell uses the Qt widget toolkit directly. This refinement changes object names, QSS, spacing, focus feedback and surface composition only; it does not alter the window lifecycle, process launcher, catalog source, shared state ABI, or kernel/compositor responsibilities.
