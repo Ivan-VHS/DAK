@@ -78,6 +78,19 @@ class BootManifestTests(unittest.TestCase):
                 ovmf_vars=None, logs=[self.root / "missing.log"],
             )
 
+    def test_rejects_log_without_real_boot_success_marker(self):
+        self.bios_log.write_text("DAK_BOOT begin\\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "DAK_BOOT_OK stage=1"):
+            self.make_manifest()
+
+    def test_rejects_log_with_kernel_exception(self):
+        self.uefi_log.write_text(
+            "DAK_BOOT_OK stage=1\\nDAK_EXCEPTION vector=14\\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(ValueError, "DAK_EXCEPTION"):
+            self.make_manifest()
+
     def test_writes_manifest_and_sha256_file(self):
         manifest = self.make_manifest()
         output = self.root / "evidence/build-manifest.json"
