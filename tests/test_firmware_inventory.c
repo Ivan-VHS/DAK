@@ -245,7 +245,7 @@ static void test_smbios32_entrypoint_and_checksum(void) {
     entry[7U] = 8U;
     memcpy(entry + 16U, "_DMI_", 5U);
     put_u16(entry + 22U, 12U);
-    put_u32(entry + 24U, UINT32_C(0x10040));
+    put_u32(entry + 24U, UINT32_C(0x100c0));
     put_u16(entry + 28U, 2U);
     entry[30U] = 0x28U;
     set_checksum(entry + 16U, 15U, 5U);
