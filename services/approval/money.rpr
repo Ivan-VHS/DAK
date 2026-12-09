@@ -10,7 +10,7 @@ export craft valid_scale(scale) {
 }
 
 export craft valid_currency(currency) {
-    yield kind(currency) == "text" and size(currency) == 3
+    yield kind(currency) == "text" and size(currency) == 3 and upper(currency) == currency
 }
 
 export craft valid_money(value) {
