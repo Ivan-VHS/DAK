@@ -288,6 +288,7 @@ class KeyValueStore:
         for key, entry in updates.items():
             projected += self._entry_size(key, entry) - self._entry_size(key, self._data.get(key))
 
+        evicted = 0
         while self.maxmemory and projected > self.maxmemory:
             victim = self._choose_victim_locked(set(updates))
             if victim is None:
@@ -295,9 +296,10 @@ class KeyValueStore:
             previous = self._data[victim]
             updates[victim] = None
             projected -= self._entry_size(victim, previous)
-            self._evicted_keys += 1
+            evicted += 1
 
         self._append_wal_locked(updates)
+        self._evicted_keys += evicted
 
     def _choose_victim_locked(self, protected: set[bytes]) -> bytes | None:
         policy = self.eviction_policy
@@ -401,24 +403,30 @@ class KeyValueStore:
 
     def save_snapshot(self) -> dict[str, Any]:
         with self._lock:
-            body = {
-                "version": 1,
-                "sequence": self._sequence,
-                "created_at": utc_now(),
-                "entries": [
-                    {"key": _b64(key), "entry": _encode_entry(entry)}
-                    for key, entry in sorted(self._data.items())
-                ],
-            }
-            payload = canonical_json(body)
-            document = canonical_json({"body": body, "crc32": zlib.crc32(payload)}) + b"\n"
-            try:
-                _atomic_write(self.snapshot_path, document)
+            sequence = self._sequence
+            entries = [
+                (key, copy.deepcopy(entry)) for key, entry in self._data.items()
+            ]
+        body = {
+            "version": 1,
+            "sequence": sequence,
+            "created_at": utc_now(),
+            "entries": [
+                {"key": _b64(key), "entry": _encode_entry(entry)}
+                for key, entry in sorted(entries, key=lambda item: item[0])
+            ],
+        }
+        payload = canonical_json(body)
+        document = canonical_json({"body": body, "crc32": zlib.crc32(payload)}) + b"\n"
+        try:
+            _atomic_write(self.snapshot_path, document)
+            with self._lock:
                 self._last_save_error = None
-            except OSError as error:
+        except OSError as error:
+            with self._lock:
                 self._last_save_error = str(error)
-                raise ServiceError(f"snapshot write failed: {error}") from error
-            return {"status": "saved", "sequence": self._sequence, "keys": len(self._data)}
+            raise ServiceError(f"snapshot write failed: {error}") from error
+        return {"status": "saved", "sequence": sequence, "keys": len(entries)}
 
     def save_snapshot_background(self) -> dict[str, str]:
         with self._lock:
