@@ -5,6 +5,7 @@
 #include "duckos/firmware.h"
 #include "../arch/x86_64/cpu.h"
 #include "duckos/power.h"
+#include "duckos/resources.h"
 #include "idt.h"
 #include "frame_allocator.h"
 #include "invariants.h"
@@ -103,6 +104,7 @@ static dak_rule_registry active_rule_models;
 static dak_predictor install_predictor;
 static dak_firmware_inventory firmware_inventory;
 static duckos_power_manager power_manager;
+static duckos_resource_manager resource_manager;
 
 #define BOOT_SURFACE_MAX_WIDTH 1280u
 #define BOOT_SURFACE_MAX_HEIGHT 720u
@@ -745,6 +747,61 @@ void _start(void) {
     if (!initialize_early_memory(info.memory_region_count)) {
         boot_failure("bootstrap physical frame allocation failed");
     }
+
+    duckos_resource_config resource_config;
+    duckos_resource_sample resource_sample = {0};
+    duckos_resource_decision resource_decision;
+    duckos_resource_config_default(&resource_config);
+    if (duckos_resource_manager_init(&resource_manager, &resource_config, NULL) !=
+        DUCKOS_RESOURCE_OK) {
+        boot_failure("kernel resource policy initialization failed");
+    }
+
+    resource_sample.sequence = 1U;
+    resource_sample.valid_metrics = DUCKOS_RESOURCE_METRIC_MEMORY;
+    resource_sample.memory_total_pages = early_frame_allocator.total_pages;
+    resource_sample.memory_free_pages = early_frame_allocator.free_pages;
+    resource_sample.memory_reserved_pages = early_frame_allocator.reserved_pages;
+    resource_sample.known_subsystems =
+        DUCKOS_RESOURCE_SUBSYSTEM_DISPLAY |
+        DUCKOS_RESOURCE_SUBSYSTEM_GPU_ACCEL |
+        DUCKOS_RESOURCE_SUBSYSTEM_SWAP |
+        DUCKOS_RESOURCE_SUBSYSTEM_NETWORK |
+        DUCKOS_RESOURCE_SUBSYSTEM_BLOCK_IO |
+        DUCKOS_RESOURCE_SUBSYSTEM_SERVICE_MANAGER;
+    if (active_framebuffer != NULL) {
+        resource_sample.available_subsystems |= DUCKOS_RESOURCE_SUBSYSTEM_DISPLAY;
+    }
+    if (firmware_inventory.acpi.status == DAK_FIRMWARE_OK ||
+        firmware_inventory.acpi.status == DAK_FIRMWARE_NOT_PRESENT) {
+        resource_sample.known_subsystems |= DUCKOS_RESOURCE_SUBSYSTEM_ACPI;
+        if (firmware_inventory.acpi.present != 0U) {
+            resource_sample.available_subsystems |= DUCKOS_RESOURCE_SUBSYSTEM_ACPI;
+        }
+    }
+    if (firmware_inventory.smbios.status == DAK_FIRMWARE_OK ||
+        firmware_inventory.smbios.status == DAK_FIRMWARE_NOT_PRESENT) {
+        resource_sample.known_subsystems |= DUCKOS_RESOURCE_SUBSYSTEM_SMBIOS;
+        if (firmware_inventory.smbios.present != 0U) {
+            resource_sample.available_subsystems |= DUCKOS_RESOURCE_SUBSYSTEM_SMBIOS;
+        }
+    }
+    if (duckos_resource_evaluate(
+            &resource_manager, &resource_sample, &resource_decision) != DUCKOS_RESOURCE_OK) {
+        boot_failure("kernel resource policy rejected boot telemetry");
+    }
+    serial_write("[resources] pressure=");
+    serial_write(duckos_resource_pressure_name(resource_decision.pressure));
+    serial_write(" memory_valid=");
+    serial_decimal(resource_decision.memory_pressure_valid);
+    serial_write(" memory_permille=");
+    serial_decimal(resource_decision.memory_pressure_permille);
+    serial_write(" actions=");
+    serial_hex(resource_decision.action_flags);
+    serial_write(" degraded=");
+    serial_hex(resource_decision.degraded_flags);
+    serial_write(" backend=none mode=observe-only\n");
+
     if (!initialize_kernel_integrity_core()) {
         boot_failure("native kernel-integrity core initialization failed");
     }

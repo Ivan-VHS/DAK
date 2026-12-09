@@ -48,3 +48,8 @@ The Stage 1 link now includes the manager and boot initializes it without touchi
 8. Add battery telemetry providers for target laptops and validate missing/stale data behavior.
 9. Run controlled power benchmarks on declared hardware/firmware/OS workloads; report distributions and confidence intervals.
 10. Consider predictive scheduling only after deterministic baselines and user-consent/privacy review.
+
+
+## Adjacent kernel resource policy
+
+The resource-pressure and subsystem-degradation manager is implemented separately in `kernel/resource/resource_manager.c` with its ABI in `kernel/include/duckos/resources.h`. It consumes frame allocator counters and emits bounded decisions in observe-only mode. It does not claim to implement reclaim, swap, scheduler quotas, filesystem writeback, network transport or hardware power control. See `docs/DAK_KERNEL_RESOURCE_AUTOMATIONS_V1.md` for its exact integration boundary.

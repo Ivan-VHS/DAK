@@ -123,6 +123,7 @@ compile_kernel_c foundation/boot_info.c boot-info.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
 compile_kernel_c kernel/power/power_manager.c power-manager.o
 compile_kernel_c kernel/arch/x86_64/power_idle.c power-idle.o
+compile_kernel_c kernel/resource/resource_manager.c resource-manager.o
 compile_kernel_c kernel/firmware/firmware_inventory.c firmware-inventory.o
 compile_kernel_c kernel/arch/x86_64/cpu.c cpu.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
@@ -150,6 +151,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/kernel-invariants.o" \
     "$WORK_DIR/objects/power-manager.o" \
     "$WORK_DIR/objects/power-idle.o" \
+    "$WORK_DIR/objects/resource-manager.o" \
     "$WORK_DIR/objects/firmware-inventory.o" \
     "$WORK_DIR/objects/cpu.o" \
     "$WORK_DIR/objects/idt.o" \

@@ -296,6 +296,30 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kernel_power INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Bounded resource-pressure and missing-subsystem policy. This target only
+# evaluates telemetry and emits decisions; adapters are separately qualified.
+add_library(dak_kernel_resources STATIC
+    kernel/resource/resource_manager.c
+    kernel/include/duckos/resources.h
+)
+target_include_directories(dak_kernel_resources PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
+)
+set_target_properties(dak_kernel_resources PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_resources PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_resources PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kernel_resources PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kernel_resources INTERFACE -fsanitize=address,undefined)
+endif()
+
 # Read-only ACPI/SMBIOS firmware inventory and x86_64 CPUID capability probe.
 add_library(dak_kernel_firmware STATIC
     kernel/firmware/firmware_inventory.c
@@ -442,6 +466,24 @@ if(BUILD_TESTING)
         target_link_options(dak_kernel_power_idle_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-kernel-power-idle-admission COMMAND dak_kernel_power_idle_tests)
+
+    add_executable(dak_kernel_resources_tests tests/test_resource_manager.c)
+    target_link_libraries(dak_kernel_resources_tests PRIVATE dak_kernel_resources)
+    set_target_properties(dak_kernel_resources_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kernel_resources_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_resources_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kernel_resources_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kernel_resources_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kernel-resource-manager COMMAND dak_kernel_resources_tests)
 
     add_executable(dak_kernel_firmware_tests tests/test_firmware_inventory.c)
     target_link_libraries(dak_kernel_firmware_tests PRIVATE dak_kernel_firmware)
