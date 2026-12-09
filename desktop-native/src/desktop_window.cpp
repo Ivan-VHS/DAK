@@ -15,6 +15,8 @@
 #include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
+#include <QDialogButtonBox>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -90,6 +92,9 @@ void DesktopWindow::buildUi()
                          QStringLiteral("Tools"), QStringLiteral("Applications"), QStringLiteral("Utilities")});
     toolbar->addWidget(search_, 1);
     toolbar->addWidget(category_);
+    auto *commands = new QPushButton(QStringLiteral("Команды  Ctrl+K"), root);
+    connect(commands, &QPushButton::clicked, this, &DesktopWindow::showCommandPalette);
+    toolbar->addWidget(commands);
     layout->addLayout(toolbar);
 
     auto *catalogHeading = new QHBoxLayout;
@@ -144,11 +149,11 @@ void DesktopWindow::buildUi()
         search_->selectAll();
     };
     auto *commandPalette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
-    connect(commandPalette, &QShortcut::activated, this, focusSearch);
+    connect(commandPalette, &QShortcut::activated, this, &DesktopWindow::showCommandPalette);
     auto *commandPaletteSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space), this);
     connect(commandPaletteSpace, &QShortcut::activated, this, focusSearch);
     auto *commandPaletteMeta = new QShortcut(QKeySequence(Qt::META | Qt::Key_K), this);
-    connect(commandPaletteMeta, &QShortcut::activated, this, focusSearch);
+    connect(commandPaletteMeta, &QShortcut::activated, this, &DesktopWindow::showCommandPalette);
 
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
@@ -270,6 +275,89 @@ void DesktopWindow::refreshContinuumContext()
 
     (void)dak_global_state_release(&view);
     if (gridChanged && grid_ != nullptr) rebuildGrid();
+}
+
+
+void DesktopWindow::showCommandPalette()
+{
+    QDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("DAK · Command Palette"));
+    dialog.setMinimumSize(620, 480);
+    dialog.setModal(true);
+
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *search = new QLineEdit(&dialog);
+    search->setPlaceholderText(QStringLiteral("Приложение, функция или категория…"));
+    auto *results = new QListWidget(&dialog);
+    results->setSelectionMode(QAbstractItemView::SingleSelection);
+    auto *hint = new QLabel(&dialog);
+    hint->setWordWrap(true);
+    auto *buttons = new QDialogButtonBox(
+        QDialogButtonBox::Open | QDialogButtonBox::Close, &dialog);
+
+    layout->addWidget(search);
+    layout->addWidget(results, 1);
+    layout->addWidget(hint);
+    layout->addWidget(buttons);
+
+    const auto refresh = [this, search, results, hint] {
+        const QString query = search->text().trimmed().toCaseFolded();
+        results->clear();
+
+        for (const ApplicationInfo &application : catalog_.applications()) {
+            const QString searchable = application.name + QLatin1Char(' ')
+                + application.id + QLatin1Char(' ') + application.category
+                + QLatin1Char(' ') + application.description;
+            if (!query.isEmpty() && !searchable.toCaseFolded().contains(query)) {
+                continue;
+            }
+
+            const QString availability = !application.nativeAction.isEmpty()
+                ? QStringLiteral("NATIVE")
+                : application.launchable
+                    ? QStringLiteral("READY")
+                    : QStringLiteral("NOT PORTED");
+            auto *item = new QListWidgetItem(
+                QStringLiteral("%1    [%2]    %3")
+                    .arg(application.name, availability, application.category),
+                results);
+            item->setData(Qt::UserRole, application.id);
+            item->setToolTip(application.description);
+        }
+
+        if (results->count() > 0) {
+            results->setCurrentRow(0);
+            hint->setText(QStringLiteral(
+                "Enter или «Открыть» запускает только встроенное нативное действие "
+                "или фиксированную запись из каталога. NOT PORTED остаётся информационной записью."));
+        } else {
+            hint->setText(QStringLiteral("Совпадений нет. Проверьте запрос или откройте полный каталог."));
+        }
+    };
+
+    const auto acceptSelection = [&dialog, results] {
+        if (results->currentItem() != nullptr) {
+            dialog.accept();
+        }
+    };
+
+    connect(search, &QLineEdit::textChanged, &dialog, refresh);
+    connect(search, &QLineEdit::returnPressed, &dialog, acceptSelection);
+    connect(results, &QListWidget::itemActivated, &dialog,
+        [&dialog](QListWidgetItem *) { dialog.accept(); });
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, acceptSelection);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+
+    refresh();
+    search->setFocus(Qt::OtherFocusReason);
+    if (dialog.exec() != QDialog::Accepted || results->currentItem() == nullptr) {
+        return;
+    }
+
+    const QString selectedId = results->currentItem()->data(Qt::UserRole).toString();
+    if (!selectedId.isEmpty()) {
+        openApplication(selectedId);
+    }
 }
 
 void DesktopWindow::rebuildGrid()
