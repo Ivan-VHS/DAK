@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "shell": {
     "id": "ivan-vhs.duckos.mora",
     "name": "Mora",
@@ -247,6 +247,15 @@
       "native_process_launch": "not-implemented"
     },
     {
+      "id": "settings",
+      "name": "Настройки",
+      "category": "system",
+      "panel": "mora/native/settings_center.cpp#SettingsCenterDialog",
+      "maturity": "partial_native_profile_store",
+      "execution_surface": "native-qt-dialog",
+      "native_process_launch": "not-applicable"
+    },
+    {
       "id": "provenance",
       "name": "Proof",
       "category": "provenance",
@@ -398,6 +407,11 @@
       "id": "lco-digital-necropolis-api",
       "maturity": "implemented_local_loopback_v1",
       "scope": "authenticated read-only observations and evidence listing; explicit local CORS origins; no remote ingress or device actuation"
+    },
+    {
+      "id": "settings-center",
+      "maturity": "partial_native_local_profile",
+      "scope": "13-domain Qt settings dialog, QSettings persistence, local import/export and snapshots; C11 scope resolution; no privileged host/kernel/driver/hardware writes"
     }
   ],
   "ecosystem_workbenches": [
