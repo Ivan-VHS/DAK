@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/approval-workflow.v1.schema.json",
+  "title": "DAK Approval Workflow v1",
+  "description": "Canonical external request, rule, decision, delegation and audit contract. Monetary values are signed integer minor units plus explicit decimal scale and ISO-style uppercase currency code.",
+  "oneOf": [
+    { "$ref": "#/$defs/ruleSet" },
+    { "$ref": "#/$defs/request" }
+  ],
+  "$defs": {
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "minorAmount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "scale": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12
+    },
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount_minor", "scale", "currency"],
+      "properties": {
+        "amount_minor": { "$ref": "#/$defs/minorAmount" },
+        "scale": { "$ref": "#/$defs/scale" },
+        "currency": { "$ref": "#/$defs/currency" }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage_id", "mode", "quorum", "approvers", "sla_seconds", "escalation_approvers", "timeout_action"],
+      "properties": {
+        "stage_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "mode": { "enum": ["ALL", "ANY", "QUORUM"] },
+        "quorum": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "approvers": {
+          "type": "array", "minItems": 1, "maxItems": 16,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "uniqueItems": true
+        },
+        "sla_seconds": { "type": "integer", "minimum": 0, "maximum": 2592000 },
+        "escalation_approvers": {
+          "type": "array", "maxItems": 16,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "uniqueItems": true
+        },
+        "timeout_action": { "enum": ["NONE", "REJECT", "ESCALATE"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "const": "QUORUM" } }, "required": ["mode"] },
+          "then": { "properties": { "quorum": { "minimum": 1 } } }
+        },
+        {
+          "if": { "properties": { "timeout_action": { "const": "ESCALATE" } }, "required": ["timeout_action"] },
+          "then": { "properties": { "escalation_approvers": { "minItems": 1 } } }
+        }
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_id", "version", "priority", "currency", "scale", "min_amount_minor", "max_amount_minor", "department", "category", "risk_level", "stages"],
+      "properties": {
+        "rule_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "version": { "type": "integer", "minimum": 1 },
+        "priority": { "type": "integer" },
+        "currency": { "$ref": "#/$defs/currency" },
+        "scale": { "$ref": "#/$defs/scale" },
+        "min_amount_minor": { "$ref": "#/$defs/minorAmount" },
+        "max_amount_minor": {
+          "oneOf": [
+            { "$ref": "#/$defs/minorAmount" },
+            { "type": "null" }
+          ]
+        },
+        "department": { "type": ["string", "null"], "maxLength": 64 },
+        "category": { "type": ["string", "null"], "maxLength": 64 },
+        "risk_level": { "type": ["string", "null"], "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL", null] },
+        "stages": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/stage" } }
+      }
+    },
+    "ruleSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "version", "rules"],
+      "properties": {
+        "schema": { "const": "dak.approval-rules.v1" },
+        "version": { "const": 1 },
+        "rules": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/rule" } }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor_id", "action", "timestamp_unix", "comment", "payload_hash", "delegated_to"],
+      "properties": {
+        "actor_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "action": { "enum": ["APPROVE", "REJECT", "REQUEST_CHANGES", "DELEGATE"] },
+        "timestamp_unix": { "type": "integer", "minimum": 0 },
+        "comment": { "type": "string", "maxLength": 1024 },
+        "payload_hash": { "$ref": "#/$defs/sha256" },
+        "delegated_to": { "type": ["string", "null"], "maxLength": 64 }
+      }
+    },
+    "delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from_actor", "to_actor", "expires_at", "payload_hash"],
+      "properties": {
+        "from_actor": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "to_actor": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "expires_at": { "type": "integer", "minimum": 1 },
+        "payload_hash": { "$ref": "#/$defs/sha256" }
+      },
+      "not": { "properties": { "from_actor": { "const": { "$data": "1/to_actor" } } } }
+    },
+    "budget": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["spent_minor", "limit_minor", "scale", "currency", "period_key"],
+      "properties": {
+        "spent_minor": { "$ref": "#/$defs/minorAmount" },
+        "limit_minor": { "$ref": "#/$defs/minorAmount" },
+        "scale": { "$ref": "#/$defs/scale" },
+        "currency": { "$ref": "#/$defs/currency" },
+        "period_key": { "type": "string", "minLength": 1, "maxLength": 32 }
+      }
+    },
+    "auditEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "event_type", "timestamp_unix", "actor_id", "amount_minor", "scale", "currency", "payload_hash", "rule_id", "rule_version", "reason"],
+      "properties": {
+        "sequence": { "type": "integer", "minimum": 1 },
+        "event_type": { "enum": ["SUBMITTED", "APPROVE", "REJECT", "REQUEST_CHANGES", "DELEGATE", "EXPIRED", "CANCELLED", "BUDGET_EXCEEDED", "PAYLOAD_CHANGED", "APPROVED"] },
+        "timestamp_unix": { "type": "integer", "minimum": 0 },
+        "actor_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "amount_minor": { "$ref": "#/$defs/minorAmount" },
+        "scale": { "$ref": "#/$defs/scale" },
+        "currency": { "$ref": "#/$defs/currency" },
+        "payload_hash": { "$ref": "#/$defs/sha256" },
+        "rule_id": { "type": "string", "maxLength": 64 },
+        "rule_version": { "type": "integer", "minimum": 0 },
+        "reason": { "type": "string", "maxLength": 1024 }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "request_id", "requester_id", "amount", "department", "category", "risk_level", "payload_hash", "approved_payload_hash", "status", "created_at", "expires_at", "period_budget", "decisions", "delegations", "matched_rule_id", "matched_rule_version", "active_stage_index", "stage_started_at", "audit"],
+      "properties": {
+        "schema": { "const": "dak.approval-request.v1" },
+        "request_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "requester_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "amount": { "$ref": "#/$defs/money" },
+        "department": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 64 },
+        "risk_level": { "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "payload_hash": { "$ref": "#/$defs/sha256" },
+        "approved_payload_hash": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "string", "maxLength": 0 }] },
+        "status": { "enum": ["DRAFT", "PENDING", "APPROVED", "REJECTED", "CANCELLED", "EXPIRED"] },
+        "created_at": { "type": "integer", "minimum": 0 },
+        "expires_at": { "type": "integer", "minimum": 1 },
+        "period_budget": { "$ref": "#/$defs/budget" },
+        "decisions": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/decision" } },
+        "delegations": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/delegation" } },
+        "matched_rule_id": { "type": "string", "maxLength": 64 },
+        "matched_rule_version": { "type": "integer", "minimum": 0 },
+        "active_stage_index": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "stage_started_at": { "type": "integer", "minimum": 0 },
+        "audit": { "type": "array", "items": { "$ref": "#/$defs/auditEvent" } }
+      }
+    }
+  }
+}
