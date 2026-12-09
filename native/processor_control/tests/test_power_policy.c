@@ -206,6 +206,8 @@ static void test_apply_uses_only_capability_gated_adapter(void) {
     decision.profile = DAK_PROCESSOR_POWER_EFFICIENCY;
     decision.background_budget_permille = 400U;
     decision.maintenance_interval_ms = 60000U;
+    decision.max_sample_age_ms = 15000U;
+    decision.sample_timestamp_ms = 1000U;
     FakePowerAdapter fake = {0};
     fake.result = DAK_PROCESSOR_OK;
     DakProcessorPlatformOps ops;
@@ -214,20 +216,20 @@ static void test_apply_uses_only_capability_gated_adapter(void) {
     ops.capabilities = DAK_PROCESSOR_CAP_POWER_CONTROL;
     ops.set_power_profile = fake_set_power_profile;
 
-    assert(dak_power_policy_apply(&ops, 2U, 7U, &decision) == DAK_PROCESSOR_OK);
+    assert(dak_power_policy_apply(&ops, 2U, 7U, 2000U, &decision) == DAK_PROCESSOR_OK);
     assert(fake.calls == 1U);
     assert(fake.cpu_id == 2U);
     assert(fake.profile == DAK_PROCESSOR_POWER_EFFICIENCY);
     assert(fake.generation == 7U);
     ops.capabilities = 0U;
     assert(dak_power_policy_apply(
-        &ops, 2U, 7U, &decision
+        &ops, 2U, 7U, 2000U, &decision
     ) == DAK_PROCESSOR_ACCESS_DENIED);
     assert(fake.calls == 1U);
     ops.capabilities = DAK_PROCESSOR_CAP_POWER_CONTROL;
     fake.result = DAK_PROCESSOR_ADAPTER_FAILURE;
     assert(dak_power_policy_apply(
-        &ops, 2U, 7U, &decision
+        &ops, 2U, 7U, 2000U, &decision
     ) == DAK_PROCESSOR_ADAPTER_FAILURE);
     assert(fake.calls == 2U);
 }
@@ -302,19 +304,82 @@ static void test_rejects_invalid_config_state_and_apply_decision(void) {
     decision.profile = DAK_PROCESSOR_POWER_BALANCED;
     decision.background_budget_permille = 1001U;
     decision.maintenance_interval_ms = 1000U;
-    assert(dak_power_policy_apply(NULL, 0U, 1U, &decision) ==
+    decision.max_sample_age_ms = 1000U;
+    decision.sample_timestamp_ms = 1000U;
+    assert(dak_power_policy_apply(NULL, 0U, 1U, 1000U, &decision) ==
            DAK_PROCESSOR_INVALID_ARGUMENT);
+}
+
+static void test_replayed_samples_are_rejected_without_state_change(void) {
+    DakPowerPolicyConfig config;
+    DakPowerPolicyState state;
+    DakPowerDecision decision;
+    DakPowerTelemetry sample = base_telemetry(5000U);
+    dak_power_policy_config_default(&config);
+    assert(dak_power_policy_state_init(
+        &state, DAK_PROCESSOR_POWER_BALANCED, 0U
+    ) == DAK_PROCESSOR_OK);
+    assert(dak_power_policy_evaluate(
+        &config, &sample, 5000U, &state, &decision
+    ) == DAK_PROCESSOR_OK);
+    assert(state.has_sample == 1U);
+    assert(state.last_sample_at_ms == 5000U);
+
+    DakPowerDecision untouched;
+    memset(&untouched, 0xa5, sizeof(untouched));
+    decision = untouched;
+    assert(dak_power_policy_evaluate(
+        &config, &sample, 6000U, &state, &decision
+    ) == DAK_PROCESSOR_INVALID_EVIDENCE);
+    assert(state.last_sample_at_ms == 5000U);
+    assert(memcmp(&decision, &untouched, sizeof(decision)) == 0);
+
+    sample.captured_at_ms = 4999U;
+    assert(dak_power_policy_evaluate(
+        &config, &sample, 6000U, &state, &decision
+    ) == DAK_PROCESSOR_INVALID_EVIDENCE);
+    assert(state.last_sample_at_ms == 5000U);
+}
+
+static void test_apply_rejects_stale_and_future_decisions(void) {
+    DakPowerDecision decision;
+    memset(&decision, 0, sizeof(decision));
+    decision.profile = DAK_PROCESSOR_POWER_BALANCED;
+    decision.background_budget_permille = 750U;
+    decision.maintenance_interval_ms = 15000U;
+    decision.max_sample_age_ms = 1000U;
+    decision.sample_timestamp_ms = 5000U;
+
+    FakePowerAdapter fake = {0};
+    fake.result = DAK_PROCESSOR_OK;
+    DakProcessorPlatformOps ops;
+    memset(&ops, 0, sizeof(ops));
+    ops.context = &fake;
+    ops.capabilities = DAK_PROCESSOR_CAP_POWER_CONTROL;
+    ops.set_power_profile = fake_set_power_profile;
+
+    assert(dak_power_policy_apply(&ops, 1U, 2U, 6001U, &decision) ==
+           DAK_PROCESSOR_INVALID_EVIDENCE);
+    assert(fake.calls == 0U);
+    assert(dak_power_policy_apply(&ops, 1U, 2U, 4999U, &decision) ==
+           DAK_PROCESSOR_INVALID_EVIDENCE);
+    assert(fake.calls == 0U);
+    assert(dak_power_policy_apply(&ops, 1U, 2U, 5500U, &decision) ==
+           DAK_PROCESSOR_OK);
+    assert(fake.calls == 1U);
 }
 
 int main(void) {
     test_default_config_and_missing_metrics();
     test_rejects_stale_future_and_malformed_telemetry();
+    test_replayed_samples_are_rejected_without_state_change();
     test_thermal_guard_hysteresis_and_missing_sensor_fail_safe();
     test_battery_hysteresis_and_performance_override();
     test_resource_pressure_caps_background_budget();
     test_dwell_and_urgent_override_precedence();
     test_rejects_invalid_config_state_and_apply_decision();
     test_apply_uses_only_capability_gated_adapter();
+    test_apply_rejects_stale_and_future_decisions();
     puts("AETHER-2X power policy contracts passed");
     return 0;
 }
