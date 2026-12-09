@@ -33,7 +33,7 @@ branches and tags to the internal host. It never prunes destination refs. Run a
 dry-run first:
 
 ```sh
-export IVHS_CHECKOUT_MIRROR_URL="ssh://git@$FORGEJO_DOMAIN:$FORGEJO_SSH_PORT/actions/checkout.git"
+export IVHS_CHECKOUT_MIRROR_URL="ssh://git@git.internal.example:2222/actions/checkout.git" # replace host and port with values from .env
 bash scripts/mirror-checkout-action.sh
 ```
 
