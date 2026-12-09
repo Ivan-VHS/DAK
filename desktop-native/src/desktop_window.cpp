@@ -33,6 +33,8 @@ QString cardStyle()
         "QFrame#appCard:hover { border:1px solid #665600; background:#1A1C20; }"
         "QLabel#appName { color:#F5F5F5; font-size:14px; font-weight:700; }"
         "QLabel#appState { color:#D8DADF; font-size:10px; }"
+        "QLabel#appState[availability=\"ready\"] { color:#66C58A; }"
+        "QLabel#appState[availability=\"planned\"] { color:#D8DADF; }"
         "QLabel#appDescription { color:#B8BBC1; font-size:11px; }"
         "QPushButton#launchButton { background:#FFD700; color:#050505; border:0; border-radius:8px; padding:8px 14px; font-weight:700; min-height:20px; }"
         "QPushButton#launchButton:hover { background:#FFE36A; }"
@@ -346,6 +348,8 @@ void DesktopWindow::rebuildGrid()
             (!application.nativeAction.isEmpty() || application.launchable)
                 ? QStringLiteral("ready")
                 : QStringLiteral("planned"));
+        state->style()->unpolish(state);
+        state->style()->polish(state);
         auto *description = new QLabel(application.description, card);
         description->setObjectName(QStringLiteral("appDescription"));
         description->setWordWrap(true);
