@@ -16,8 +16,8 @@ class BootManifestTests(unittest.TestCase):
         self.vars = self.root / "OVMF_VARS.fd"
         self.code.write_bytes(b"code")
         self.vars.write_bytes(b"vars")
-        self.bios_log = self.root / "serial-bios.log"
-        self.uefi_log = self.root / "serial-uefi.log"
+        self.bios_log = self.root / "stage1-bios.serial.log"
+        self.uefi_log = self.root / "stage1-uefi.serial.log"
         self.bios_log.write_text("DAK_BOOT_OK stage=1 bios\n", encoding="utf-8")
         self.uefi_log.write_text("DAK_BOOT_OK stage=1 uefi\n", encoding="utf-8")
 
