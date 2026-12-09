@@ -555,7 +555,11 @@ OperationResult set_driver_device_enabled(const std::string& instance_id,
                                          bool enabled,
                                          bool operator_confirmed)
 {
+#ifdef _WIN32
     const int admin = is_elevated_admin() ? 1 : 0;
+#else
+    const int admin = 0;
+#endif
     const dak_device_change_denial admission = dak_device_change_check(
         1, instance_id.empty() ? 0 : 1, admin, operator_confirmed ? 1 : 0);
     if (admission == DAK_DEVICE_CHANGE_DENY_INVALID_ARGUMENT)
