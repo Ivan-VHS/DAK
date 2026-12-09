@@ -53,7 +53,7 @@ public final class Main {
         ScanResult result = new ScannerEngine(new SignatureCatalog())
                 .scan(target, new AtomicBoolean(), null);
         System.out.println(json(result));
-        if (result.failures() > 0 || result.cancelled()) return 2;
+        if (result.failures() > 0 || result.cancelled() || result.skipped() > 0) return 2;
         return result.threatsFound() > 0 ? 1 : 0;
     }
 
