@@ -1,4 +1,5 @@
 import { initializeContinuityPanel, continuityPanelMarkup } from "./continuity-panel.js";
+import { initializeSettingsCenter } from "./settings-center.js";
 import { initializeMoraCategories } from "./category-shell.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
@@ -44,7 +45,8 @@ const appDefinitions = {
   security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: DAK_ACCENT, glyph: "⌘" },
+  workspace: { name: "Control", subtitle: "Быстрые параметры среды", color: DAK_ACCENT, glyph: "⌘" },
+  settings: { name: "Настройки", subtitle: "13 системных доменов", color: DAK_ACCENT, glyph: "⚙" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
   continuity: { name: "Continuity", subtitle: "LCO · Архив · Evidence", color: DAK_ACCENT, glyph: "◉" },
   "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
@@ -83,7 +85,7 @@ const BLADE_CHANNELS = Object.freeze({
   tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe"] },
   system: {
     label: "Система",
-    appIds: ["sestem", "setupup", "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons"]
+    appIds: ["sestem", "setupup", "mora-ai", "security", "updates", "runtime", "settings", "workspace", "provenance", "desktop", "mora-commons"]
   }
 });
 
@@ -939,6 +941,8 @@ function panelMarkup(appId) {
         '<div class="system-notice"><span class="notice-dot"></span><span>dakos bridge plan ./game.exe --purpose game --compat-data PATH — подготовка структуры команды Proton без её выполнения</span></div></div>' +
         '<div class="system-notice warning"><span class="notice-dot"></span><span>Реальный запуск EXE пока заблокирован: в DAK ещё нет NT process manager, Win32 API runtime и DirectX/Vulkan backend. Автозагрузка DLL, драйверов и обход античитов не выполняются.</span></div>' +
         '<p class="window-copy">Создание профиля пока формирует только изолированную структуру и manifest. Это фундамент совместимости, а не готовая замена Wine.</p>';
+    case "settings":
+      return '<div class="settings-loading" role="status">Загружается центр системных настроек…</div>';
     case "workspace":
       return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">' + (currentLocale === "zh-CN" ? "DAK 工作空间" : "Рабочая среда DAK") + '</h2>' +
         '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "界面语言" : "Язык интерфейса") + '</strong><span>' + (currentLocale === "zh-CN" ? "独立的简体中文（普通话）或俄语界面配置。" : "Отдельная настройка русского или упрощённого китайского интерфейса.") + '</span>' +
@@ -1103,6 +1107,44 @@ function openApp(appId) {
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
   if (appId === "continuity") initializeContinuityPanel(appWindow);
+  if (appId === "settings") {
+    initializeSettingsCenter(appWindow, {
+      getApplied: () => ({
+        powerProfile: preferences.powerProfile,
+        focusMode: preferences.focusMode,
+        reducedMotion: preferences.appearance.reducedMotion,
+        reducedTransparency: preferences.appearance.reducedTransparency,
+        density: preferences.appearance.density,
+        locale: currentLocale,
+        "permission:camera": preferences.permissions.camera,
+        "permission:microphone": preferences.permissions.microphone,
+        "permission:location": preferences.permissions.location,
+        "permission:files": preferences.permissions.files,
+        "permission:network": preferences.permissions.network,
+        "permission:clipboard": preferences.permissions.clipboard
+      }),
+      onApply: async (changes) => {
+        if (["saver", "balanced", "performance"].includes(changes.powerProfile)) {
+          preferences.powerProfile = changes.powerProfile;
+        }
+        if (changes.focusMode !== undefined) preferences.focusMode = changes.focusMode === true;
+        if (changes.reducedMotion !== undefined) preferences.appearance.reducedMotion = changes.reducedMotion === true;
+        if (changes.reducedTransparency !== undefined) preferences.appearance.reducedTransparency = changes.reducedTransparency === true;
+        if (["comfortable", "compact"].includes(changes.density)) preferences.appearance.density = changes.density;
+        for (const capability of ["camera", "microphone", "location", "files", "network", "clipboard"]) {
+          const key = "permission:" + capability;
+          if (changes[key] !== undefined) preferences.permissions[capability] = changes[key] === true;
+        }
+        persistPreferences();
+        updateSecurityPanel();
+        updateWorkspacePanel();
+        if (changes.locale !== undefined && changes.locale !== currentLocale) {
+          const changed = await setLocale(changes.locale);
+          if (!changed) throw new Error("Не удалось применить язык интерфейса.");
+        }
+      }
+    });
+  }
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
