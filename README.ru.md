@@ -1,80 +1,104 @@
-#  DAK — операционная система с приоритетом Reaper
+# DAK
 
-**Новая операционная система с нуля — слой за слоем, с проверяемой инженерией.**
+**Экспериментальная основа операционной системы x86_64 с отдельными desktop- и mobile-интерфейсами.**
 
-DAK — проект операционной системы с Reaper в центре архитектуры. Он исследует, каким может стать целостное системное основание, если ядро, язык политик, рабочий стол и локальные инструменты развиваются как связанные части одной системы.
+DAK развивается как несколько самостоятельных инженерных слоёв: загрузочная основа ядра, нативные системные контракты, host-native MORA desktop, браузерная оболочка и мобильный PWA. Наличие оболочки не означает, что ядро уже предоставляет полноценную пользовательскую сессию.
 
-Проект объединяет загрузочную основу x86_64, эталонные контракты политик на Reaper и нативное desktop-приложение. Главный принцип — инженерная прозрачность: у каждого слоя есть ясная ответственность, каждая граница обозначена, а прототип никогда не выдаётся за готовую подсистему.
+[![CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
 
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+## Слои системы
 
-<p align="center"><img src="assets/readme/dakos-overview.svg" alt="DAK system architecture overview" width="100%"></p>
+| Слой | Текущая область | Граница |
+|---|---|---|
+| x86_64 boot path | Limine handoff, Boot Info validation, раннее выделение кадров и serial diagnostics | Экспериментальная ранняя загрузка, без полноценной user session |
+| Native contracts | Boot metadata, memory invariants, descriptor tables, event journal и C API | Проверенные библиотеки не равны готовым kernel services |
+| MORA host desktop | Нативная Qt 6 desktop/workbench | Работает под host OS, а не как compositor ядра DAK |
+| Browser desktop | Локальная web-оболочка и панели приложений | Не загружает ядро и не выполняет привилегированные операции |
+| Mobile shell | Touch-first PWA в mobile-dak/ | PWA, не native mobile OS и не Android ROM |
+| Reaper policy | Версионированные reference contracts системных политик | Reference runtime не является native kernel enforcement |
 
-[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Статус политик](policy/POLICY_STATUS.md) · [Зонирование репозитория](docs/REPOSITORY_ZONING.md) · [32 software types](docs/DAK_SOFTWARE_TAXONOMY_V1.md)
+## Запуск браузерного desktop
 
-## Одна архитектура. Честное разделение стадий.
+Требуется Python 3. В корне репозитория:
 
-DAK — экспериментальная системная основа, а не готовая операционная система для повседневной работы. Текущий этап ядра ещё не предоставляет изоляцию процессов, планировщик, syscall ABI, файловую систему, загрузку драйверов, сеть или постоянную пользовательскую сессию. Desktop-приложение и браузерное демо существуют отдельно от загружаемого ядра. Это осознанный подход: архитектура растёт через проверяемые слои, а не через обещания, опережающие реализацию.
-
-## Сборка нативного рабочего стола
-
-**Требования:** CMake, инструментарий C++, Qt 6 Widgets и зависимости, перечисленные в документации сборки.
-
-- Путь x86_64 Stage 1 проверяет передачу управления от Limine и Boot Info v1, выделяет ранний кадр 4 KiB, выводит DAK_BOOT_OK stage=1 и останавливается. QEMU-проверки BIOS и UEFI проходят.
-- Reaper предоставляет эталонное направление policy-контрактов, включая 40 контрактов Core Subsystem MVP. Нативное enforcement ядром ещё не реализовано.
-- У DAK есть нативное хост-приложение Qt 6 Widgets с окнами под управлением хостовой ОС и локальным каталогом приложений. Stage 1 kernel его не запускает.
-- desktop/demo/index.html сохранён как браузерное reference preview. Это не нативный compositor и не desktop ядра.
-
-**DAK пока не является повседневной операционной системой.** Host desktop, браузерная демоверсия и спецификации политик не должны выдаваться за возможности ядра. Актуальные свидетельства и незавершённая работа перечислены в [журнале реализации](docs/IMPLEMENTATION_STATUS.md).
-
-## Сборка и проверка Stage 1
-
-В Linux x86-64 установите CMake 3.21+, C11 toolchain, Make, binutils, curl, tar, xorriso и sha256sum. Preset исключает зависимости Qt desktop из сборки ядра.
-
-```sh
-cmake --preset dak-stage1
-cmake --build --preset dak-stage1-host --parallel 2
-ctest --preset dak-stage1-tests
-cmake --build --preset dak-stage1-iso --parallel 2
-```
-
-Для проверки загрузки BIOS и UEFI установите QEMU и OVMF:
-
-```sh
-boot/test-qemu.sh \
-  --iso build/dak-stage1/DAK-Stage1-x86_64.iso \
-  --ovmf-code /path/to/OVMF_CODE.fd \
-  --ovmf-vars /path/to/OVMF_VARS.fd
-```
-
-Средство QEMU проверяет serial-маркеры BIOS и UEFI через OVMF. Без аргументов OVMF выполняется только BIOS-проверка. Детали см. в [руководстве по загрузке](docs/BOOTABLE_IMAGE.md). Статусы контрактов приведены в [реестре политик](policy/POLICY_STATUS.md).
-
-## Сборка host desktop
-
-Требуются CMake и C++ toolchain. Qt 6 Widgets необязателен: если компонент недоступен, CMake выводит сообщение `STATUS` и не регистрирует цель `dak_desktop_native`.
-
-```sh
-cmake -S . -B build/dak-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_DESKTOP=ON
-cmake --build build/dak-native --target dak_desktop_native --parallel
-ctest --test-dir build/dak-native --output-on-failure
+~~~sh
+python -m http.server 4173 --bind 127.0.0.1
 ~~~
 
-Desktop-цель необязательна и пропускается, если Qt 6 Widgets недоступен.
+Откройте [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Остановка сервера — Ctrl+C.
 
-## Исследуйте DAK
+Дополнительный локальный newsroom service запускается отдельно:
 
-[Документация системы](docs/README.md) · [DAK Desktop](docs/DAK_DESKTOP.md) · [Архитектура](docs/) · [Загрузочная основа](boot/README.md) · [Карта исходных компонентов](federation/repositories.v1.json)
+~~~sh
+PYTHONPATH=native/services python -m duckos_services news serve
+~~~
 
-[Браузерный эталон](desktop/demo/index.html) запускается локально. Он иллюстрирует концепции интерфейса, но не является композитором ядра.
+Он использует RSS/Atom feeds и локальный cache. Без сервиса desktop остаётся доступен и не должен подменять отсутствующие новости выдуманными записями.
 
-## Принцип DAK
+## Запуск мобильного PWA
 
-Сначала фундамент, потом эффектная оболочка. Политики отдельно от их исполнения. Desktop хоста отдельно от ядра. Каждая возможность должна подтверждаться явным контрактом и воспроизводимой проверкой.
+~~~sh
+python -m http.server 8000
+~~~
 
-**Можно запускать пользовательские приложения и драйверы?** В текущей стадии ядра — нет. Модель процессов, syscall, файловая система и службы драйверов остаются незавершённой работой.
+Откройте http://localhost:8000/mobile-dak/ на телефоне или компьютере. Для установки service worker требуется HTTPS или localhost. Используйте действие браузера Add to Home Screen.
 
-## Участие
+PWA содержит сенсорную навигацию, поиск приложений, локальные настройки внешнего вида, reduced-motion, web app manifest и offline cache статических ресурсов. Он не запускает процессы хоста.
 
-Перед изменениями прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Сообщения о безопасности направляйте через [SECURITY.md](SECURITY.md). Сборочные зависимости и требования к host описаны в [DEPENDENCIES.md](DEPENDENCIES.md).
+## Сборка и тестирование
 
-**Статус лицензии:** корневая лицензия проекта ещё не выбрана. Не считайте репозиторий разрешённым для внешнего распространения. См. [подробный статус](docs/LICENSING_STATUS.md).
+Browser shell (Node.js 18+):
+
+~~~sh
+npm test
+~~~
+
+Экспериментальные native kernel и service targets (Clang, LLD, Python 3, Make):
+
+~~~sh
+make -C native kernel initramfs test
+~~~
+
+Root native contract libraries (CMake 3.21+ и C11 compiler):
+
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+~~~
+
+Host-native Qt desktop собирается отдельно от ядра. Требования Qt и платформенные детали приведены в desktop build documentation.
+
+## Статус ядра
+
+Ранний boot path проверяет boot information, инициализирует ранние структуры, выполняет реализованную часть работы с памятью, выводит диагностику и останавливается. Он пока не запускает полноценную user-space session.
+
+Process isolation, полноценный scheduler, syscall execution, полный lifecycle virtual memory и page tables, VFS, filesystem drivers, device enumeration, native networking, general driver loading и полный graphics stack не должны считаться реализованными kernel-возможностями без соответствующих тестов и записи в implementation status.
+
+## Карта репозитория
+
+| Путь | Назначение |
+|---|---|
+| kernel/ | Исходники раннего ядра и boot path |
+| foundation/ | Boot metadata и низкоуровневые контракты |
+| native/ | Native kernel, initramfs, services и utilities |
+| desktop/ | Браузерный reference desktop |
+| desktop-native/ | Host-native Qt desktop |
+| mobile-dak/ | Mobile PWA и integration scaffolding |
+| projects/ | Интегрированные исходники проектов |
+| docs/ | Архитектура, статус реализации и release records |
+
+## Документация и лицензирование
+
+- [Архитектура](docs/ARCHITECTURE.md)
+- [Архитектура ядра](docs/DAK_KERNEL_ARCHITECTURE_V2.md)
+- [Статус реализации](docs/IMPLEMENTATION_STATUS.md)
+- [План реализации](docs/IMPLEMENTATION_ROADMAP.md)
+- [Руководство по boot image](docs/BOOTABLE_IMAGE.md)
+- [MORA desktop](docs/DAK_DESKTOP.md)
+- [Mobile shell](mobile-dak/README.md)
+- [Native platform](native/README.md)
+- [Участие](CONTRIBUTING.md) · [Безопасность](SECURITY.md)
+
+Статус лицензирования DAK и notices сторонних компонентов приведены в [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Не предполагайте, что все встроенные компоненты имеют одинаковые условия распространения.

@@ -1,129 +1,126 @@
-# DAK — experimental x86_64 operating-system foundation and MORA shell
+# DAK
 
-DAK is an experimental x86_64 operating-system project that combines an early Limine-based kernel boot path, native system contracts, a host-native MORA desktop and a touch-first mobile web shell. The kernel, host desktop and browser/PWA interfaces are separate execution surfaces; building a shell does not demonstrate kernel or device-service support.
+**An experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
 
-[![DAK CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
+DAK develops a bootable kernel foundation, native platform contracts and the MORA desktop experience as distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
+
+[![CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
 
-## Project surfaces
+## System surfaces
 
-| Surface | Current purpose | Implementation boundary |
+| Layer | Current scope | Boundary |
 |---|---|---|
-| x86_64 boot and kernel | Limine handoff, boot information validation, early frame allocation, serial diagnostics and framebuffer output | Experimental early boot path; it does not start a complete user session |
-| Native platform contracts | Boot metadata, memory and kernel invariants, interrupt descriptors, event journal and security foundations | Individually tested contracts do not imply a complete kernel service |
-| MORA native desktop | Host-native Qt 6 desktop shell and application workbench | Runs as a host application, not as the DAK kernel compositor |
-| Browser desktop | Local browser reference shell with app panels and shell interactions | Does not boot the kernel or execute privileged host operations |
-| Mobile shell | Installable, touch-first PWA foundation under `mobile-dak/` | Browser shell only; not a native mobile OS or Android ROM |
-| Reaper system policy | Versioned policy contracts for startup, memory, scheduling, IPC and services | Reference-runtime policy is not a native scheduler or privileged kernel implementation |
+| x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation and serial diagnostics | Experimental early boot; no complete user session |
+| Native contracts | Boot metadata, memory invariants, descriptor tables, event journal and related C APIs | Tested libraries are not a complete kernel service |
+| MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
+| Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
+| Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
+| Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
 
-## Desktop and mobile previews
+## Architecture
 
-The images below are Chromium captures of the actual checked-in browser interfaces. They show host/browser UI only; they are not screenshots of a running DAK kernel.
+~~~text
+                        DAK
+                         |
+          +--------------+---------------+
+          |              |               |
+          v              v               v
+     x86_64 boot     native contracts   host surfaces
+          |              |            /      |      \\
+          v              v           v       v       v
+      early kernel   tested C APIs  MORA   browser   mobile PWA
+                                      desktop shell
+~~~
 
-<p align="center">
-  <img src="assets/screenshots/dak-desktop.png" alt="DAK MORA browser desktop shell rendered from the repository desktop interface" width="100%">
-</p>
+The kernel and host interfaces have separate build and execution lifecycles. Do not infer kernel capability from a browser preview, desktop application or policy specification.
 
-<p align="center">
-  <img src="assets/screenshots/dak-mobile.png" alt="DAK ANTHEM touch-first mobile PWA rendered at a phone viewport" width="390">
-</p>
+## Run the browser desktop
 
-## Run the browser desktop shell
+**Requirement:** Python 3.
 
-**Requirements:** Python 3.
-
-From the repository root:
-
-```sh
+~~~sh
 python -m http.server 4173 --bind 127.0.0.1
-```
+~~~
 
-Open [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Stop the server with `Ctrl+C`.
+Open [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Stop the server with Ctrl+C.
 
-The shell includes the application catalogue, panels, local appearance and motion settings, and a command palette. The «Вечерний курьер» newsroom reads from the local DAK Newsroom API; it does not call publisher domains directly from the browser.
+The browser shell includes the application catalogue, panels, appearance settings and command palette. The optional local newsroom service can be started separately:
 
-### Optional local newsroom service
-
-In a second terminal, from the repository root:
-
-```sh
+~~~sh
 PYTHONPATH=native/services python -m duckos_services news serve
-```
+~~~
 
-The service binds to `127.0.0.1:8765`, reads public RSS/Atom feeds and keeps a local cache. The browser shell can be opened without this service; it must not substitute invented headlines for unavailable feed data.
+The service binds to 127.0.0.1:8765, reads RSS/Atom feeds and maintains a local cache. Without it, the shell remains usable without fabricating headlines.
 
-## Install the mobile PWA shell
+## Run the mobile PWA
 
 Serve the repository root:
 
-```sh
+~~~sh
 python -m http.server 8000
-```
+~~~
 
-Open `http://<your-host>:8000/mobile-dak/` on a phone or desktop browser. HTTPS or localhost is required for service-worker installation. Use the browser's **Add to Home Screen** action to install the shell.
+Open http://localhost:8000/mobile-dak/ in a browser. Service-worker installation requires HTTPS or localhost. Use the browser's Add to Home Screen action to install the PWA shell.
 
-The PWA provides touch-sized navigation, app search, local appearance preferences, reduced motion, a web app manifest and an offline static-asset cache. Its cards do not execute host processes, and it does not collect private user data or telemetry.
+The PWA includes touch-sized navigation, app search, local appearance preferences, reduced-motion support, a web app manifest and an offline static-asset cache. It does not execute host processes.
 
 ## Build and test
 
-### JavaScript shell tests
+Browser shell tests (Node.js 18 or newer):
 
-**Requirements:** Node.js 18 or newer.
-
-```sh
+~~~sh
 npm test
-```
+~~~
 
-### Native kernel and service tests
+Native kernel and service targets (Clang, LLD, Python 3 and Make):
 
-**Requirements:** Clang and LLD (`clang` and `ld.lld`), Python 3 and Make.
-
-```sh
+~~~sh
 make -C native kernel initramfs test
-```
+~~~
 
-The kernel target builds the experimental freestanding x86_64 image. The initramfs target creates a deterministic newc CPIO archive. The test target runs the native security-foundation checks and Python tests.
+These targets build the experimental freestanding image, create the initramfs archive and run the available native and Python checks. They do not provide a complete installable operating system.
 
-### Host-native Qt desktop
+Root native contract libraries (CMake 3.21+ and a C11 compiler):
 
-**Requirements:** CMake 3.21 or newer, a C++20 compiler and Qt 6.4 or newer with Core, Gui, Widgets and Concurrent.
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+~~~
 
-```sh
-cmake -S desktop-native -B build/desktop -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/desktop --parallel
-ctest --test-dir build/desktop --output-on-failure
-```
+The Qt desktop is a host application and is built separately from the kernel. Consult the current desktop build guide for Qt modules and platform-specific setup.
 
-## Boot and kernel status
+## Kernel status
 
-The experimental boot path validates Limine handoff data, initializes early boot structures, reports boot metadata, performs the currently implemented early memory work and halts. It does not start a complete desktop session or application stack.
+The early boot path validates boot information, initializes early structures, performs the currently implemented memory work, emits diagnostics and stops. It does not yet provide a complete user-space session.
 
-Process management, a complete scheduler, syscall execution, virtual memory and page-table lifecycle, VFS and filesystem drivers, device enumeration, native networking, full driver loading and a complete graphics stack are not implied by the host shell or the early boot image. Consult the implementation status before treating any subsystem as available.
+Do not treat process isolation, a complete scheduler, syscall execution, full virtual-memory and page-table lifecycle, VFS and filesystem drivers, device enumeration, native networking, general driver loading or a complete graphics stack as completed kernel capabilities unless implementation status and tests explicitly say so.
 
 ## Repository map
 
 | Path | Responsibility |
 |---|---|
-| `kernel/` | Early kernel implementation and build |
-| `foundation/` | Boot information, low-level descriptors and shared contracts |
-| `native/` | Native kernel, initramfs, compositor and platform utilities |
-| `desktop/` | Browser reference desktop and newsroom |
-| `desktop-native/` | Qt host-native desktop |
-| `mobile-dak/` | Mobile PWA and native integration scaffolding |
-| `projects/` | Integrated peer project sources |
-| `docs/` | Architecture, implementation status, policy and release documentation |
+| kernel/ | Early kernel source and boot path |
+| foundation/ | Boot metadata and low-level contracts |
+| native/ | Native kernel, initramfs, platform services and utilities |
+| desktop/ | Browser reference desktop |
+| desktop-native/ | Host-native Qt desktop |
+| mobile-dak/ | Mobile PWA and integration scaffolding |
+| projects/ | Integrated project sources |
+| docs/ | Architecture, implementation status and release records |
 
-## Documentation
+## Engineering documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
-- [Native platform notes](native/README.md)
+- [Bootable image guide](docs/BOOTABLE_IMAGE.md)
 - [MORA desktop](docs/DAK_DESKTOP.md)
 - [Mobile shell](mobile-dak/README.md)
-- [Release edition](docs/RELEASE_EDITION.md)
+- [Native platform notes](native/README.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
 
-## Contributing and license
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing boot contracts, native ownership, desktop boundaries or release evidence. DAK is distributed under the license in [LICENSE](LICENSE); third-party components retain their own notices.
+DAK's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
