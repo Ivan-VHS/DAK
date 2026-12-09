@@ -375,12 +375,65 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
+
+# Bounded host-side C11 serial-log assertions shared by local QEMU and CI.
+add_library(dak_boot_log_assert_core STATIC
+    tools/boot/boot_log_assert.c
+    tools/boot/boot_log_assert.h
+)
+target_include_directories(dak_boot_log_assert_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools/boot
+)
+set_target_properties(dak_boot_log_assert_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_boot_log_assert_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_boot_log_assert_core PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
+add_executable(dak_boot_log_assert tools/boot/boot_log_assert_main.c)
+target_link_libraries(dak_boot_log_assert PRIVATE dak_boot_log_assert_core)
+set_target_properties(dak_boot_log_assert PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_boot_log_assert PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_boot_log_assert PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 include(CTest)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_boot_log_assert_tests tests/test_boot_log_assert.c)
+    target_link_libraries(dak_boot_log_assert_tests PRIVATE dak_boot_log_assert_core)
+    set_target_properties(dak_boot_log_assert_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_boot_log_assert_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_boot_log_assert_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-boot-log-assert-contracts COMMAND dak_boot_log_assert_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
