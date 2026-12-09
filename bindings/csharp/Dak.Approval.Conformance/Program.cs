@@ -28,6 +28,23 @@ foreach (JsonElement vector in vectors.EnumerateArray())
             Check(id, actual, vector.GetProperty("expected_minor").GetInt64());
             break;
         }
+        case "rescale-error":
+        {
+            var value = new MoneyAmount(
+                vector.GetProperty("amount_minor").GetInt64(),
+                vector.GetProperty("from_scale").GetInt32(),
+                vector.GetProperty("currency").GetString()!);
+            try
+            {
+                _ = value.RescaleTo(vector.GetProperty("to_scale").GetInt32());
+                throw new InvalidOperationException($"{id}: expected native failure but the operation succeeded");
+            }
+            catch (ApprovalMoneyException error)
+            {
+                Check(id, (int)error.Status, vector.GetProperty("expected_status").GetInt32());
+            }
+            break;
+        }
         case "add":
         {
             var left = new MoneyAmount(
@@ -54,6 +71,27 @@ foreach (JsonElement vector in vectors.EnumerateArray())
                 vector.GetProperty("right_scale").GetInt32(),
                 vector.GetProperty("right_currency").GetString()!);
             Check(id, left.CompareTo(right), vector.GetProperty("expected_ordering").GetInt32());
+            break;
+        }
+        case "compare-error":
+        {
+            var left = new MoneyAmount(
+                vector.GetProperty("left_minor").GetInt64(),
+                vector.GetProperty("left_scale").GetInt32(),
+                vector.GetProperty("left_currency").GetString()!);
+            var right = new MoneyAmount(
+                vector.GetProperty("right_minor").GetInt64(),
+                vector.GetProperty("right_scale").GetInt32(),
+                vector.GetProperty("right_currency").GetString()!);
+            try
+            {
+                _ = left.CompareTo(right);
+                throw new InvalidOperationException($"{id}: expected native failure but the operation succeeded");
+            }
+            catch (ApprovalMoneyException error)
+            {
+                Check(id, (int)error.Status, vector.GetProperty("expected_status").GetInt32());
+            }
             break;
         }
         case "ratio":
