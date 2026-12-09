@@ -49,14 +49,23 @@ PY
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 SAFETY_DIR="$BACKUP_DIR.pre-restore-$STAMP"
-./scripts/backup.sh "$SAFETY_DIR"
+bash "$ROOT/scripts/backup.sh" "$SAFETY_DIR"
 
 COMPOSE=(docker compose --env-file "$ENV_FILE" -f "$ROOT/compose.yaml")
 "${COMPOSE[@]}" stop forgejo
 
-RESTORE_TMP="$(mktemp -d "$ROOT/state/restore.XXXXXX")"
-cleanup() { rm -rf -- "$RESTORE_TMP"; }
+RESTORE_TMP=""
+app_stopped=1
+cleanup() {
+  if [[ -n "$RESTORE_TMP" && -d "$RESTORE_TMP" ]]; then
+    rm -rf -- "$RESTORE_TMP"
+  fi
+  if [[ "$app_stopped" -eq 1 ]]; then
+    "${COMPOSE[@]}" start forgejo >/dev/null || true
+  fi
+}
 trap cleanup EXIT
+RESTORE_TMP="$(mktemp -d "$ROOT/state/restore.XXXXXX")"
 tar -xzf "$BACKUP_DIR/forgejo-data.tar.gz" -C "$RESTORE_TMP"
 [[ -d "$RESTORE_TMP/forgejo" ]] || { echo "archive does not contain forgejo data directory" >&2; exit 2; }
 
@@ -68,7 +77,9 @@ if [[ -e "$ROOT/state/forgejo" ]]; then
   mv "$ROOT/state/forgejo" "$ROOT/state/forgejo.pre-restore.$STAMP"
 fi
 mv "$RESTORE_TMP/forgejo" "$ROOT/state/forgejo"
+chown -R 1000:1000 "$ROOT/state/forgejo"
 "${COMPOSE[@]}" start forgejo
+app_stopped=0
 trap - EXIT
 cleanup
 printf 'restore completed from %s; safety backup: %s\n' "$BACKUP_DIR" "$SAFETY_DIR"
