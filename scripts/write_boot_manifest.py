@@ -72,7 +72,10 @@ def build_manifest(
             raise FileNotFoundError(f"QEMU evidence log does not exist: {log}")
     logged_modes = {
         mode for mode in boot_modes
-        if any(f"serial-{mode}" in log.name for log in logs)
+        if any(
+            f"serial-{mode}" in log.name or f"stage1-{mode}.serial" in log.name
+            for log in logs
+        )
     }
     missing_log_modes = sorted(set(boot_modes) - logged_modes)
     if missing_log_modes:
