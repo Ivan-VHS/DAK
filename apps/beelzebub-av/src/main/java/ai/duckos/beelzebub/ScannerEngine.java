@@ -119,6 +119,9 @@ final class ScannerEngine {
                         } catch (ScanTimedOutException timeout) {
                             timedOut[0] = true;
                             return FileVisitResult.TERMINATE;
+                        } catch (IOException failure) {
+                            counts[2]++;
+                            return FileVisitResult.TERMINATE;
                         }
 
                         if (counts[0] >= MAX_FILES) {
