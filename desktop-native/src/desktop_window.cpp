@@ -67,8 +67,8 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
         "QMainWindow, QWidget { background:#070707; color:#f3f3f3; }"
         "QLineEdit, QComboBox, QPlainTextEdit { background:#151515; color:#f3f3f3; border:1px solid #454545; border-radius:8px; padding:8px; }"
         "QPushButton { background:#242424; color:#f3f3f3; border:1px solid #444444; border-radius:8px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:#ffd400; }"
-        "QScrollArea { border:0; }"));
+        "QPushButton:hover { border-color:%1; }"
+        "QScrollArea { border:0; }").arg(accentColor_));
     buildUi();
 }
 
