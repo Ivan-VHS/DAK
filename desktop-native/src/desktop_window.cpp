@@ -75,7 +75,7 @@ void DesktopWindow::buildUi()
     layout->addLayout(top);
 
     auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
-    headline->setStyleSheet(QStringLiteral("font-size:30px; font-weight:800; color:#f5f5f5;"));
+    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; color:#f5f5f5;"));
     auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
     subtitle->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
     layout->addWidget(headline);
