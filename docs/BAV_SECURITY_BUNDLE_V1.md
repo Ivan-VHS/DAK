@@ -2,7 +2,7 @@
 
 **Document ID:** DAK-BAV-SEC-001  
 **Version:** 1.0  
-**Status:** Bundle contract specified; Java user-space scanner partially implemented; signed verification and privileged enforcement not implemented  
+**Status:** .bav declarative bundle contract specified; Java 21 user-space Quick and Advanced scanners implemented; detached Ed25519 SHA-256 feed verification implemented; .bav bundle activation verifier and privileged OS enforcement remain unimplemented  
 **Scope:** Beelzebub AV (BAV) for DAK  
 **Canonical bundle extension:** .bav  
 **Machine-readable contract:** ../schemas/bav-security-bundle.v1.schema.json  
@@ -18,14 +18,16 @@ This document specifies the .bav package contract and service boundaries. It doe
 |---|---|---|
 | .bav bundle format v1 | specified | JSON contract and schema only |
 | Bundle signature verification | planned | Requires a native verifier and pinned trust store |
-| Quick static inspection | implemented foundation | Java 21 user-space scanner; local SHA-256, EICAR and bounded static checks; no vendor-grade clean verdict |\n| Advanced multi-engine inspection | implemented core | One immutable snapshot, signed SHA-256 feed verification, ClamAV INSTREAM, optional YARA-X and explicit CLEAN/MALICIOUS/INDETERMINATE |
+| Quick static inspection | implemented foundation | Java 21 user-space scanner; local SHA-256, EICAR and bounded static checks; no vendor-grade clean verdict |
+| Advanced multi-engine inspection | implemented core | One immutable snapshot, signed SHA-256 feed verification, ClamAV INSTREAM, optional YARA-X and explicit CLEAN/MALICIOUS/INDETERMINATE |
 | Heuristic analysis | partial | Conservative multi-token script heuristics; findings are SUSPICIOUS, not confirmed malware |
 | User-space scan worker | implemented | Unified Java 21 CLI/Swing JAR with bounded Quick Scanner and advanced Multi-Engine child process; no OS-level process sandbox |
-| Quick quarantine and restore | implemented user-space workflow | Explicit operator action, private storage, integrity checks and collision refusal; native broker not wired |\n| Encrypted quarantine | implemented core | AES-256-GCM authenticated encrypted copy with user-managed key; original remains in place |\n| Hash-chain audit | implemented core | Local SHA-256 event chain and verifier; no remote trust anchor |
+| Quick quarantine and restore | implemented user-space workflow | Explicit operator action, private storage, integrity checks and collision refusal; native broker not wired |
+| Encrypted quarantine | implemented core | AES-256-GCM authenticated encrypted copy with user-managed key; original remains in place |\n| Hash-chain audit | implemented core | Local SHA-256 event chain and verifier; no remote trust anchor |
 | On-access observation | partial | WatchService monitors selected directories only; not a kernel filter and may miss events |
 | Execution/install blocking | planned | Native capability decision contracts exist; privileged broker and OS enforcement do not |
 | BAV Swing workbench | implemented foundation | Quick Scanner, Live Guard, Quarantine, Signatures, Defender Map, Context Review, Multi-Engine and Honeypot Intel; UI is not the security boundary |
-| Context classifier | implemented foundation | Bounded Java 17 whole-phrase classifier and packaged taxonomy; descriptive tags only, no malware verdict |
+| Context classifier | implemented foundation | Bounded Java 21 whole-phrase classifier and packaged taxonomy; descriptive tags only, no malware verdict |
 | AppGuard / sandbox admission | specified | Reaper capability, trust, MAC and desktop/plugin admission policies; no privileged broker is wired |
 | Behavioral host-risk engine | implemented advisory core | C11 bounded event/risk evaluator and Reaper predictive guard; live native sensors and enforcement remain gated |
 
