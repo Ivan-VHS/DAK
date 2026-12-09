@@ -83,6 +83,12 @@ class ShellTypographyTests(unittest.TestCase):
         self.assertNotIn("setPointSize(85)", panels)
         self.assertNotIn("font-size:210px", apps)
         self.assertNotIn("font-size:130px", apps)
+        host = (ROOT / "tools/desktop-host/src/main.cpp").read_text(encoding="utf-8")
+        mora = (ROOT / "mora/native/main.cpp").read_text(encoding="utf-8")
+        self.assertIn("font-size: 9pt", host)
+        self.assertNotIn("font-size: 8pt", host)
+        self.assertIn("pointSizeF() < 10.5", host)
+        self.assertIn("pointSizeF() < 10.5", mora)
 
     def test_theme_has_one_canonical_shape_block(self) -> None:
         path = ROOT / "tools/desktop-host/data/theme.json"
