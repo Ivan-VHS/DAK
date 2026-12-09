@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/av-integration.v1.schema.json",
+  "title": "DAK unified antivirus integration contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "owners",
+    "interfaces",
+    "capability_state",
+    "component_registry",
+    "data_flow",
+    "safety_invariants"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dakos.av-integration.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "owners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os_security",
+        "policy_orchestration",
+        "native_mechanisms",
+        "read_only_inspection",
+        "product_domain"
+      ],
+      "properties": {
+        "os_security": {
+          "const": "Ivan-VHS/DAK"
+        },
+        "policy_orchestration": {
+          "const": "Ivan-VHS/Reaper"
+        },
+        "native_mechanisms": {
+          "const": "Ivan-VHS/Pytyliki"
+        },
+        "read_only_inspection": {
+          "const": "Ivan-VHS/OPlague"
+        },
+        "product_domain": {
+          "const": "Ivan-VHS/VentuSample"
+        }
+      }
+    },
+    "interfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_batch_schema",
+        "native_abi_version",
+        "malware_match_flag",
+        "malware_indicator_field",
+        "signed_bundle_schema",
+        "repository_policy_schema",
+        "repository_policy_rule_count",
+        "shared_scanner_version"
+      ],
+      "properties": {
+        "event_batch_schema": {
+          "const": "duckos.security-events.v1"
+        },
+        "native_abi_version": {
+          "const": 1
+        },
+        "malware_match_flag": {
+          "const": "DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH"
+        },
+        "malware_indicator_field": {
+          "const": "indicator"
+        },
+        "signed_bundle_schema": {
+          "const": "dakos.bav.security-bundle.v1"
+        },
+        "repository_policy_schema": {
+          "const": "beelzebul.security.v1"
+        },
+        "repository_policy_rule_count": {
+          "const": 66
+        },
+        "shared_scanner_version": {
+          "const": "1.1.0"
+        }
+      }
+    },
+    "capability_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on_demand_file_scan",
+        "sha256_detection",
+        "local_signature_import",
+        "quarantine_restore",
+        "best_effort_watch",
+        "signed_bundle_updates",
+        "behavioral_event_scoring",
+        "on_access_blocking",
+        "process_execution_control",
+        "network_memory_scanning",
+        "kernel_enforcement",
+        "self_protection"
+      ],
+      "properties": {
+        "on_demand_file_scan": {
+          "const": "available-user-space"
+        },
+        "sha256_detection": {
+          "const": "available-user-space"
+        },
+        "local_signature_import": {
+          "const": "available-unsigned-manual-import"
+        },
+        "quarantine_restore": {
+          "const": "available-explicit-user-approval"
+        },
+        "best_effort_watch": {
+          "const": "available-user-space-nonblocking"
+        },
+        "signed_bundle_updates": {
+          "const": "specified-not-implemented"
+        },
+        "behavioral_event_scoring": {
+          "const": "advisory-only"
+        },
+        "on_access_blocking": {
+          "const": "not-implemented"
+        },
+        "process_execution_control": {
+          "const": "not-implemented"
+        },
+        "network_memory_scanning": {
+          "const": "not-implemented"
+        },
+        "kernel_enforcement": {
+          "const": "authorization-contract-only"
+        },
+        "self_protection": {
+          "const": "not-implemented"
+        }
+      }
+    },
+    "component_registry": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "repository",
+          "role",
+          "status",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "repository": {
+            "enum": [
+              "Ivan-VHS/DAK",
+              "Ivan-VHS/Reaper",
+              "Ivan-VHS/Pytyliki",
+              "Ivan-VHS/OPlague",
+              "Ivan-VHS/VentuSample"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "status": {
+            "enum": [
+              "partial",
+              "advisory",
+              "policy-owner",
+              "mechanism-owner",
+              "read-only",
+              "repo-only"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "data_flow": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "safety_invariants": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    }
+  }
+}
