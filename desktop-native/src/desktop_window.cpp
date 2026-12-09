@@ -33,15 +33,15 @@ struct ShellPalette {
     const char *page, *surface, *text, *muted, *border, *cta, *onCta, *hover;
 };
 constexpr std::array<ShellPalette, 9> kShellPalettes{{
-    {"#0A0B0E","#212225","#FFFFFF","#B6B6B7","#4C4D4F","#FFB800","#000000","#EBA900"},
-    {"#0D1B2A","#222F3E","#FFFFFF","#B6BBBF","#485461","#FF6B35","#000000","#FF7745"},
-    {"#11221B","#283730","#FFFFFF","#B8BDBB","#515D56","#F2A900","#000000","#F3B014"},
-    {"#F8FAFC","#E1E3E7","#000000","#4A4B4C","#B7BAC1","#0066FF","#FFFFFF","#1472FF"},
-    {"#FAF6F0","#E4E0DB","#000000","#4B4A48","#BEBAB6","#D94E34","#000000","#DC5C44"},
-    {"#EEF4F2","#D8DFDE","#000000","#474949","#B2BABB","#FF4F5E","#000000","#FF5D6B"},
-    {"#06121E","#1C2933","#FFFFFF","#B4B8BC","#455159","#00E5A8","#000000","#00D39B"},
-    {"#1B1026","#31273A","#FFFFFF","#BBB7BE","#59505F","#F5B700","#000000","#E1A800"},
-    {"#0C0F0D","#232624","#FFFFFF","#B6B7B6","#4C4F4D","#A3E635","#000000","#96D431"}
+    {"#0A0B0E","#212225","#FFFFFF","#B6B6B7","#2F3033","#FFB800","#000000","#EBA900"},
+    {"#0D1B2A","#222F3E","#FFFFFF","#B6BBBF","#2F3B49","#FF6B35","#000000","#FF7745"},
+    {"#11221B","#283730","#FFFFFF","#B8BDBB","#36443D","#F2A900","#000000","#F3B014"},
+    {"#F8FAFC","#E1E3E7","#000000","#4A4B4C","#D3D6DA","#0066FF","#FFFFFF","#1472FF"},
+    {"#FAF6F0","#E4E0DB","#000000","#4B4A48","#D8D4CF","#D94E34","#000000","#DC5C44"},
+    {"#EEF4F2","#D8DFDE","#000000","#474949","#CBD3D3","#FF4F5E","#000000","#FF5D6B"},
+    {"#06121E","#1C2933","#FFFFFF","#B4B8BC","#2A3640","#00E5A8","#000000","#00D39B"},
+    {"#1B1026","#31273A","#FFFFFF","#BBB7BE","#3F3547","#F5B700","#000000","#E1A800"},
+    {"#0C0F0D","#232624","#FFFFFF","#B6B7B6","#313432","#A3E635","#000000","#96D431"}
 }};
 const ShellPalette &shellPalette(int index) {
     const int safe = std::clamp(index, 0, static_cast<int>(kShellPalettes.size()) - 1);
