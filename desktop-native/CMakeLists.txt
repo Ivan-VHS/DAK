@@ -45,7 +45,7 @@ target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi6
 target_include_directories(duckos-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
 if(WIN32)
     target_link_libraries(duckos-desktop-core PUBLIC
-        setupapi cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
+        setupapi cfgmgr32 newdev advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
     )
 endif()
 
@@ -80,9 +80,6 @@ if(DAK_ENABLE_ONNXRUNTIME)
     if(DAK_ENABLE_ONNXRUNTIME_DML)
         if(NOT WIN32)
             message(FATAL_ERROR "DAK_ENABLE_ONNXRUNTIME_DML is Windows-only.")
-        endif()
-        if(NOT EXISTS "${ONNXRUNTIME_INCLUDE_DIR}/onnxruntime/core/providers/dml/dml_provider_factory.h")
-            message(FATAL_ERROR "The ONNX Runtime SDK does not contain the DirectML provider factory header.")
         endif()
         target_compile_definitions(duckos-desktop-core PUBLIC DAK_HAS_ONNXRUNTIME_DML=1)
     endif()
