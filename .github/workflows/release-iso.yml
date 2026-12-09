@@ -87,6 +87,9 @@ jobs:
       - name: Test Mora shell contracts
         run: npm test
 
+      - name: Test deterministic boot manifest validation
+        run: python3 -m unittest tests/test_boot_manifest.py -v
+
       - name: Build native projects, run tests and package the ISO
         run: |
           bash boot/build-release-iso.sh \
@@ -155,6 +158,7 @@ jobs:
           node tools/test_mora_browser.mjs
 
       - name: Publish release ISO, checksums and boot evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Dak-Ecosystem-Release-x86_64
@@ -167,7 +171,7 @@ jobs:
             build/release/qemu/build-manifest.json
             build/release/qemu/SHA256SUMS.txt
             build/release/mora-http.log
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 90
       - name: Publish tagged DAK release
         if: startsWith(github.ref, 'refs/tags/v') && success()
