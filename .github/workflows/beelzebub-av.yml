@@ -11,6 +11,17 @@ on:
       - "duckos/desktop/**"
       - "tests/test_beelzebub_*.py"
       - ".github/workflows/beelzebub-av.yml"
+      - "apps/beelzebub-av/**"
+      - "foundation/security.c"
+      - "foundation/security.h"
+      - "native/tests/test_security_foundation.c"
+      - "CMakeLists.txt"
+      - "schemas/beelzebub.scan-report.v1.schema.json"
+      - "docs/BAV_UNIFIED_ARCHITECTURE_V1.md"
+      - "docs/BAV_SECURITY_BUNDLE_V1.md"
+      - "docs/BAV_DEFENDER_DOCTRINE.md"
+      - "docs/BEELZEBUB_AV.md"
+      - ".vhs/tasks/bav-unified-defender-v1.json"
   push:
     branches: [main, "feat/**", "integration/**", "feature/**"]
     paths:
@@ -21,6 +32,17 @@ on:
       - "duckos/desktop/**"
       - "tests/test_beelzebub_*.py"
       - ".github/workflows/beelzebub-av.yml"
+      - "apps/beelzebub-av/**"
+      - "foundation/security.c"
+      - "foundation/security.h"
+      - "native/tests/test_security_foundation.c"
+      - "CMakeLists.txt"
+      - "schemas/beelzebub.scan-report.v1.schema.json"
+      - "docs/BAV_UNIFIED_ARCHITECTURE_V1.md"
+      - "docs/BAV_SECURITY_BUNDLE_V1.md"
+      - "docs/BAV_DEFENDER_DOCTRINE.md"
+      - "docs/BEELZEBUB_AV.md"
+      - ".vhs/tasks/bav-unified-defender-v1.json"
   workflow_dispatch:
 
 permissions:
@@ -60,6 +82,45 @@ jobs:
       - name: Verify CLI entry point
         working-directory: security/beelzebub-av
         run: java -jar target/beelzebub-av-0.1.0-SNAPSHOT.jar version
+
+  user-space-java-scanner:
+    name: Java 17 user-space scanner and quarantine tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Compile and run Beelzebub AV regression suite
+        working-directory: apps/beelzebub-av
+        run: ./test.sh
+
+  go-event-bridge:
+    name: Go honeypot event bridge tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache-dependency-path: apps/beelzebub-av/bridge/go.sum
+      - name: Run bridge unit and server tests
+        working-directory: apps/beelzebub-av/bridge
+        run: go test ./...
+
+  native-security-gate:
+    name: C11 native security and quarantine authorization tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile with strict C11 warnings
+        run: cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Ifoundation foundation/security.c native/tests/test_security_foundation.c -o /tmp/dak-security-foundation-tests
+      - name: Run native authorization regression tests
+        run: /tmp/dak-security-foundation-tests
 
   duckos-bridge:
     name: DuckOS process bridge tests
