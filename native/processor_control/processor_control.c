@@ -1,7 +1,26 @@
 #include "dak/processor_control.h"
 
-#include <limits.h>
-#include <string.h>
+
+static int digest_equal(
+    const uint8_t left[DAK_PROCESSOR_DIGEST_BYTES],
+    const uint8_t right[DAK_PROCESSOR_DIGEST_BYTES]
+) {
+    uint8_t difference = 0U;
+    for (size_t i = 0U; i < DAK_PROCESSOR_DIGEST_BYTES; ++i)
+        difference = (uint8_t)(difference | (uint8_t)(left[i] ^ right[i]));
+    return difference == 0U;
+}
+
+static void zero_bytes(void *destination, size_t size) {
+    uint8_t *bytes = (uint8_t *)destination;
+    for (size_t i = 0U; i < size; ++i) bytes[i] = 0U;
+}
+
+static void copy_bytes(void *destination, const void *source, size_t size) {
+    uint8_t *output = (uint8_t *)destination;
+    const uint8_t *input = (const uint8_t *)source;
+    for (size_t i = 0U; i < size; ++i) output[i] = input[i];
+}
 
 static int digest_present(const uint8_t digest[DAK_PROCESSOR_DIGEST_BYTES]) {
     uint8_t aggregate = 0U;
@@ -193,8 +212,7 @@ DakProcessorStatus dak_processor_live_update_validate(
         evidence->coverage_basis_points > 10000U ||
         !digest_present(evidence->artifact_digest))
         return DAK_PROCESSOR_INVALID_EVIDENCE;
-    if (memcmp(candidate->source_digest, evidence->artifact_digest,
-               DAK_PROCESSOR_DIGEST_BYTES) != 0)
+    if (!digest_equal(candidate->source_digest, evidence->artifact_digest))
         return DAK_PROCESSOR_INVALID_EVIDENCE;
     if (!safe_point || !quiescent)
         return DAK_PROCESSOR_NOT_QUIESCENT;
@@ -316,7 +334,7 @@ DakProcessorStatus dak_processor_stage_patch(
     ticket->token = 0U;
     ticket->generation = 0U;
     ticket->abi_major = 0U;
-    memset(ticket->digest, 0, sizeof(ticket->digest));
+    zero_bytes(ticket->digest, sizeof(ticket->digest));
 
     DakProcessorStatus status = dak_processor_live_update_validate(
         active, candidate, evidence, 1, abi_compatible,
@@ -346,7 +364,7 @@ DakProcessorStatus dak_processor_stage_patch(
     ticket->token = adapter_ticket;
     ticket->generation = candidate->generation;
     ticket->abi_major = candidate->abi_major;
-    memcpy(ticket->digest, candidate->source_digest, sizeof(ticket->digest));
+    copy_bytes(ticket->digest, candidate->source_digest, sizeof(ticket->digest));
     return DAK_PROCESSOR_OK;
 }
 
