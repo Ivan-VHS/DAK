@@ -105,3 +105,7 @@ The existing Stage 1 boot path validates Limine handoff data, early memory and b
 - QEMU BIOS/UEFI boot, then SMP emulator qualification; physical target matrix before release.
 
 No capability is marked implemented solely because the Reaper policy accepts its descriptor or because a native object file links.
+
+### AETHER-2X power policy foundation
+
+The bounded, freestanding C11 policy manager is implemented in `kernel/power/power_manager.c` with its kernel ABI in `kernel/include/duckos/power.h`. It is compiled into the Stage 1 image and initialized in the BSP boot path in observe-only mode. No platform power adapter is registered, and automatic application is disabled. This provides profile evaluation, scoped DAK-owned timer/worker policy, idle admission and capability checks; it does not imply a working APIC timer, SMP idle dispatch, MSR/P-state, thermal, voltage or device-power driver. See `docs/AETHER_2X_DAK_POWER_INTEGRATION_V1.md` for the exact implementation boundary and qualification gates.
