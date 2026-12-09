@@ -1,6 +1,7 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
 
+#include <algorithm>
 #include <QApplication>
 #include <QComboBox>
 #include <QDateTime>
@@ -87,11 +88,14 @@ void DesktopWindow::buildUi()
 
     auto *top = new QHBoxLayout;
     auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
+    brand->setObjectName(QStringLiteral("accentText"));
     brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800;"));
     continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
+    continuumStatus_->setObjectName(QStringLiteral("mutedText"));
     continuumStatus_->setStyleSheet(QStringLiteral("font-size:11px;"));
     clock_ = new QLabel(root);
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    clock_->setObjectName(QStringLiteral("mutedText"));
     clock_->setStyleSheet(QStringLiteral("font-size:13px;"));
     top->addWidget(brand);
     top->addStretch();
@@ -117,9 +121,9 @@ void DesktopWindow::buildUi()
     layout->addLayout(top);
 
     auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
-    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; color:#f5f5f5;"));
+    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800;"));
     auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
-    subtitle->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
+    subtitle->setObjectName(QStringLiteral("mutedText"));
     layout->addWidget(headline);
     layout->addWidget(subtitle);
 
@@ -136,9 +140,10 @@ void DesktopWindow::buildUi()
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
-    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:#ffd400;"));
+    catalogLabel->setObjectName(QStringLiteral("accentText"));
+    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px;"));
     status_ = new QLabel(root);
-    status_->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
+    status_->setObjectName(QStringLiteral("mutedText"));
     catalogHeading->addWidget(catalogLabel);
     catalogHeading->addStretch();
     catalogHeading->addWidget(status_);
@@ -327,10 +332,11 @@ void DesktopWindow::applyTheme()
         "QPushButton { background:%3; color:%2; border:1px solid %4; border-radius:8px; padding:8px 12px; }"
         "QPushButton:hover { border-color:%5; }"
         "QScrollArea { border:0; background:transparent; }"
-        "QComboBox:focus, QLineEdit:focus { border:2px solid %5; }")
+        "QComboBox:focus, QLineEdit:focus { border:2px solid %5; }"
+        "QLabel#mutedText { color:%6; } QLabel#accentText { color:%5; }")
         .arg(QString::fromLatin1(p.page), QString::fromLatin1(p.text),
              QString::fromLatin1(p.surface), QString::fromLatin1(p.border),
-             QString::fromLatin1(p.cta)));
+             QString::fromLatin1(p.cta), QString::fromLatin1(p.muted)));
     QSettings settings;
     settings.setValue(QStringLiteral("ui/natural-triad"), theme_->currentData().toString());
     setProperty("naturalTriad", theme_->currentData().toString());
