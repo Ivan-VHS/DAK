@@ -48,7 +48,7 @@ jobs:
             release-dependency-tree.txt
           if-no-files-found: error
       - name: Attest release outputs
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             mobile-dak/android/app/build/outputs/apk/release/*.apk

@@ -134,7 +134,7 @@ jobs:
       - name: Sign preview and research OCI artifact with keyless Sigstore
         if: inputs.channel != 'stable'
         run: cosign sign --yes "${{ steps.registry.outputs.image }}@${{ steps.registry.outputs.digest }}"
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: delivery-output/release-bundle.tar.gz
       - name: Replicate to S3-compatible mirrors and publish update feed
