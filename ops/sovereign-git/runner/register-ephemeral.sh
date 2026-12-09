@@ -7,8 +7,8 @@ cd "$ROOT"
 : "${FORGEJO_RUNNER_SCOPE:?set the narrowest repository or organization scope}"
 : "${FORGEJO_RUNNER_SECRET:?set the generated 40-character runner registration secret}"
 
-if [[ "${#FORGEJO_RUNNER_SECRET}" -ne 40 ]]; then
-  echo "FORGEJO_RUNNER_SECRET must be exactly 40 characters" >&2
+if [[ ! "$FORGEJO_RUNNER_SECRET" =~ ^[0-9a-fA-F]{40}$ ]]; then
+  echo "FORGEJO_RUNNER_SECRET must be exactly 40 hexadecimal characters" >&2
   exit 2
 fi
 
