@@ -5,7 +5,18 @@
   const toast = document.getElementById('toast');
   const commandInput = document.getElementById('commandInput');
   const commandResults = document.getElementById('commandResults');
+  const fileWorkbench = document.getElementById('fileWorkbench');
+  const fileFolderInput = document.getElementById('fileFolderInput');
+  const fileList = document.getElementById('fileList');
+  const fileInspector = document.getElementById('fileInspector');
+  const fileSearch = document.getElementById('fileSearch');
+  const fileCurrentPath = document.getElementById('fileCurrentPath');
+  const fileStatus = document.getElementById('fileStatus');
   let toastTimer;
+  let localFiles = [];
+  let selectedLocalFile = null;
+  let fileSort = 'name';
+  let fileView = 'list';
 
   const appDetails = {
     'Обзор': 'Сводка рабочего пространства DAK.',
@@ -46,20 +57,28 @@
 
     const details = description || appDetails[name] || 'Локальное приложение DAK.';
     const isNewsroom = name === 'Новости';
+    const isFileManager = name === 'Файлы';
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
-    genericBody.hidden = isNewsroom;
+    genericBody.hidden = isNewsroom || isFileManager;
     newsroomFrame.hidden = !isNewsroom;
+    fileWorkbench.hidden = !isFileManager;
     appDialog.classList.toggle('newsroom-open', isNewsroom);
+    appDialog.classList.toggle('file-workbench-open', isFileManager);
 
-    document.getElementById('dialogTitle').textContent = isNewsroom ? 'Вечерний курьер' : name;
+    document.getElementById('dialogTitle').textContent = isNewsroom
+      ? 'Вечерний курьер'
+      : isFileManager ? 'DAK Files' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DAK Newsroom · live RSS/Atom'
-      : (coreServiceApps.has(name)
-        ? 'DAK Core Services · пользовательский прототип'
-        : 'Приложение DAK');
+      : isFileManager
+        ? 'Файловый менеджер · локальный просмотр'
+        : (coreServiceApps.has(name)
+          ? 'DAK Core Services · пользовательский прототип'
+          : 'Приложение DAK');
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
+    if (isFileManager) renderLocalFiles();
     if (typeof appDialog.showModal === 'function' && !appDialog.open) appDialog.showModal();
 
     document.querySelectorAll('.nav-item').forEach((item) => {
@@ -68,6 +87,218 @@
     document.querySelectorAll('.dock-app').forEach((item) => {
       item.classList.toggle('selected', item.dataset.app === name);
     });
+  }
+
+  function relativeFilePath(file) {
+    return file.webkitRelativePath || file.name;
+  }
+
+  function formatFileSize(bytes) {
+    if (bytes < 1024) return bytes + ' Б';
+    const units = ['КиБ', 'МиБ', 'ГиБ'];
+    let value = bytes / 1024;
+    let unit = units[0];
+    for (let index = 1; value >= 1024 && index < units.length; index += 1) {
+      value /= 1024;
+      unit = units[index];
+    }
+    return value.toFixed(value >= 10 ? 1 : 2) + ' ' + unit;
+  }
+
+  function renderFileInspector(file) {
+    fileInspector.replaceChildren();
+    if (!file) {
+      const icon = document.createElement('span');
+      icon.className = 'fm-inspector-icon';
+      icon.textContent = '◈';
+      const title = document.createElement('strong');
+      title.textContent = 'Сведения о файле';
+      const note = document.createElement('p');
+      note.textContent = 'Выберите элемент списка, чтобы увидеть его тип, размер и время изменения.';
+      fileInspector.append(icon, title, note);
+      return;
+    }
+    const icon = document.createElement('span');
+    icon.className = 'fm-inspector-icon';
+    icon.textContent = '▤';
+    const title = document.createElement('strong');
+    title.textContent = file.name;
+    const rows = [
+      ['Путь', relativeFilePath(file)],
+      ['Тип', file.type || 'Не определён'],
+      ['Размер', formatFileSize(file.size)],
+      ['Изменён', new Date(file.lastModified).toLocaleString('ru-RU')],
+    ];
+    fileInspector.append(icon, title);
+    rows.forEach(([label, value]) => {
+      const item = document.createElement('div');
+      item.className = 'fm-detail-row';
+      const key = document.createElement('small');
+      key.textContent = label;
+      const valueNode = document.createElement('span');
+      valueNode.textContent = value;
+      item.append(key, valueNode);
+      fileInspector.append(item);
+    });
+    if (file.sha256) {
+      const digest = document.createElement('div');
+      digest.className = 'fm-hash';
+      digest.textContent = 'SHA-256 · ' + file.sha256;
+      fileInspector.append(digest);
+    }
+  }
+
+  function renderLocalFiles() {
+    if (!fileList) return;
+    const query = (fileSearch?.value || '').trim().toLocaleLowerCase();
+    const files = localFiles.filter((file) => relativeFilePath(file).toLocaleLowerCase().includes(query));
+    files.sort((left, right) => {
+      if (fileSort === 'size') return right.size - left.size || left.name.localeCompare(right.name, 'ru');
+      if (fileSort === 'modified') return right.lastModified - left.lastModified;
+      return relativeFilePath(left).localeCompare(relativeFilePath(right), 'ru');
+    });
+    fileList.replaceChildren();
+    fileList.classList.toggle('grid', fileView === 'grid');
+
+    if (!files.length) {
+      const empty = document.createElement('div');
+      empty.className = 'fm-empty';
+      const icon = document.createElement('span');
+      icon.textContent = localFiles.length ? '⌕' : '▤';
+      const title = document.createElement('strong');
+      title.textContent = localFiles.length ? 'Ничего не найдено' : 'Папка не выбрана';
+      const note = document.createElement('small');
+      note.textContent = localFiles.length
+        ? 'Измените поисковый запрос.'
+        : 'Откройте локальную папку. Доступ ограничен выбранными вами файлами.';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.fmAction = 'choose-folder';
+      button.textContent = 'Выбрать папку';
+      empty.append(icon, title, note, button);
+      fileList.append(empty);
+    } else {
+      files.forEach((file) => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'fm-file-row';
+        row.setAttribute('role', 'option');
+        row.setAttribute('aria-selected', String(file === selectedLocalFile));
+        row.classList.toggle('selected', file === selectedLocalFile);
+        const name = document.createElement('span');
+        name.className = 'fm-file-name';
+        name.textContent = relativeFilePath(file);
+        const type = document.createElement('span');
+        type.textContent = file.type || (file.name.includes('.') ? file.name.split('.').pop().toUpperCase() : 'Файл');
+        const size = document.createElement('span');
+        size.textContent = formatFileSize(file.size);
+        const modified = document.createElement('span');
+        modified.textContent = new Date(file.lastModified).toLocaleDateString('ru-RU');
+        row.append(name, type, size, modified);
+        row.addEventListener('click', () => {
+          selectedLocalFile = file;
+          renderLocalFiles();
+          renderFileInspector(file);
+        });
+        fileList.append(row);
+      });
+    }
+
+    const count = localFiles.length;
+    const visible = files.length;
+    fileStatus.textContent = count
+      ? visible + ' из ' + count + ' файлов · только чтение'
+      : 'Откройте папку для просмотра её содержимого';
+    renderFileInspector(selectedLocalFile);
+  }
+
+  async function hashSelectedLocalFile() {
+    if (!selectedLocalFile) {
+      showToast('Сначала выберите файл.');
+      return;
+    }
+    if (selectedLocalFile.size > 64 * 1024 * 1024) {
+      showToast('Для preview SHA-256 ограничен файлами до 64 МиБ.');
+      return;
+    }
+    if (!window.crypto?.subtle) {
+      showToast('SHA-256 недоступен в текущем контексте браузера.');
+      return;
+    }
+    try {
+      showToast('Вычисляется SHA-256…');
+      const bytes = await selectedLocalFile.arrayBuffer();
+      const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+      selectedLocalFile.sha256 = Array.from(new Uint8Array(digest))
+        .map((byte) => byte.toString(16).padStart(2, '0'))
+        .join('');
+      renderFileInspector(selectedLocalFile);
+      showToast('SHA-256 рассчитан.');
+    } catch (error) {
+      showToast('Не удалось вычислить SHA-256: ' + error.message);
+    }
+  }
+
+  function copyLocalFileValue(value) {
+    if (!value) {
+      showToast('Сначала выберите файл.');
+      return;
+    }
+    if (!navigator.clipboard?.writeText) {
+      showToast('Буфер обмена недоступен: используйте HTTPS или локальный контекст.');
+      return;
+    }
+    navigator.clipboard.writeText(value)
+      .then(() => showToast('Скопировано в буфер обмена.'))
+      .catch(() => showToast('Браузер запретил доступ к буферу обмена.'));
+  }
+
+  function installFileWorkbench() {
+    if (!fileWorkbench) return;
+    fileFolderInput?.addEventListener('change', () => {
+      localFiles = Array.from(fileFolderInput.files || []);
+      selectedLocalFile = null;
+      const folderName = localFiles[0]?.webkitRelativePath?.split('/')[0];
+      fileCurrentPath.textContent = folderName || (localFiles.length ? 'Выбранные файлы' : 'Локальная папка не выбрана');
+      renderLocalFiles();
+      showToast(localFiles.length
+        ? 'Загружен список файлов. Исходные файлы не изменяются.'
+        : 'В выбранной папке файлов не найдено.');
+    });
+    fileSearch?.addEventListener('input', renderLocalFiles);
+    fileWorkbench.addEventListener('click', (event) => {
+      const action = event.target.closest('[data-fm-action]')?.dataset.fmAction;
+      if (!action) return;
+      fileWorkbench.querySelectorAll('.fm-menu[open]').forEach((menu) => menu.removeAttribute('open'));
+      if (action === 'choose-folder') fileFolderInput?.click();
+      else if (action === 'refresh') renderLocalFiles();
+      else if (action === 'close') appDialog.close();
+      else if (action === 'copy-name') copyLocalFileValue(selectedLocalFile?.name);
+      else if (action === 'copy-path') copyLocalFileValue(selectedLocalFile ? relativeFilePath(selectedLocalFile) : '');
+      else if (action === 'clear-selection') {
+        selectedLocalFile = null;
+        renderLocalFiles();
+      } else if (action === 'view-list') {
+        fileView = 'list';
+        renderLocalFiles();
+      } else if (action === 'view-grid') {
+        fileView = 'grid';
+        renderLocalFiles();
+      } else if (action === 'sort-name') {
+        fileSort = 'name';
+        renderLocalFiles();
+      } else if (action === 'sort-size') {
+        fileSort = 'size';
+        renderLocalFiles();
+      } else if (action === 'details') {
+        if (!selectedLocalFile) showToast('Сначала выберите файл.');
+        else renderFileInspector(selectedLocalFile);
+      } else if (action === 'hash') hashSelectedLocalFile();
+      else if (action === 'about') {
+        showToast('DAK Files · локальный просмотр выбранной папки, без записи и запуска файлов.');
+      }
+    });
+    renderLocalFiles();
   }
 
   function openSearch() {
@@ -166,8 +397,9 @@
   document.getElementById('dialogClose').addEventListener('click', () => appDialog.close());
   document.getElementById('dialogOk').addEventListener('click', () => appDialog.close());
   appDialog.addEventListener('close', () => {
-    appDialog.classList.remove('newsroom-open');
+    appDialog.classList.remove('newsroom-open', 'file-workbench-open');
     document.getElementById('newsroomFrame').hidden = true;
+    fileWorkbench.hidden = true;
     document.querySelector('#appDialog .dialog-body').hidden = false;
   });
   appDialog.addEventListener('click', (event) => {
@@ -198,4 +430,5 @@
   updateClock();
   window.setInterval(updateClock, 15000);
   filterCommands('');
+  installFileWorkbench();
 })();
