@@ -38,6 +38,7 @@ include = ["dak*", "dakos*"]
 ]
 "share/duckos/apps/beelzebub-av/src/main/java/ai/duckos/beelzebub" = [
   "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/BeelzebubAV.java",
+  "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/AdvancedProbes.java",
   "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/Main.java",
   "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/ScannerEngine.java",
   "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/Support.java",
