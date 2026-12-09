@@ -66,7 +66,7 @@
   ],
   "verification": {
     "power_manager_native_tests": "added; committed-source CTest pending",
-    "firmware_inventory_tests": "added; cover RSDP/XSDT/MADT/FADT, SMBIOS 2.x/3.x, checksums, bounds, invalid maps and read-only CPUID; committed-source CTest pending",
+    "firmware_inventory_tests": "added; cover RSDP v1/v2, XSDT-to-RSDT fallback, MADT APIC/x2APIC entries and duplicate enabled IDs, FADT flags, SMBIOS 2.x/3.x and truncated records, checksum/bounds/map rejection, read-only CPUID; committed-source CTest pending",
     "idle_admission_tests": "added; no privileged HLT executed in hosted tests; committed-source CTest pending",
     "boot_info_reserved_mapped_test": "added; CTest pending",
     "strict_freestanding_build": "pending GitHub Actions",
