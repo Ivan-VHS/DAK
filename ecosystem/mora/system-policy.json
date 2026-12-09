@@ -119,7 +119,7 @@
     },
     "settings_center": {
       "maturity": "partial",
-      "scope": "Mora Settings Center exposes 13 domains, searchable profile values, bounded local persistence, draft/apply/reset, JSON import/export and snapshot history. Only explicitly mapped shell preferences are applied to the Mora browser shell. Machine, driver, firmware, kernel, network and host-OS settings remain desired profile values until a privileged native provider, policy arbitration and target-specific tests exist."
+      "scope": "Native Qt Mora and browser Mora provide 13 settings domains, searchable parameters, bounded per-user profiles, draft/apply/reset, JSON import/export and snapshot history. The C11 contract resolves Policy > System > User/Session > App/Profile. Browser Mora applies only explicitly mapped shell preferences; native Qt stores local DAK profiles through QSettings. Neither UI currently performs privileged host OS, kernel, driver, firmware, network, display, audio, storage or hardware writes; these require an authenticated native provider and target-specific verification."
     }
   },
   "not_in_scope_as_implemented_features": [
