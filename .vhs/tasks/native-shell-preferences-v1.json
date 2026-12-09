@@ -11,5 +11,5 @@
     "json",
     "markdown"
   ],
-  "rationale": "Port existing DAK shell interactions into the Qt native desktop. C11 owns a versioned, validated settings contract and regression tests; C++20 renders the native SetupUP import/export workflow and searchable command palette; JSON is bounded interchange data."
+  "rationale": "Port DAK shell settings and command interactions into the Qt native desktop. C11 owns the versioned validated preferences contract and regression tests; C++20 implements native SetupUP import/export, persisted accent/reduced-motion application and a searchable allowlisted command palette; JSON is bounded interchange data."
 }
