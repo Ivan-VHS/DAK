@@ -20,6 +20,34 @@ actions/checkout repository into the internal Forgejo namespace
 actions/checkout before enabling the repository workflows under
 .forgejo/workflows/.
 
+### Mirror the pinned checkout action
+
+Create an `actions` organization (or owner namespace) and an empty
+`actions/checkout` repository in Forgejo. Add the worker/operator SSH public
+key to an account allowed to push to that repository, and verify the host key
+before using it.
+
+The mirror script fetches the upstream checkout repository during provisioning,
+checks that the commit pinned by the repository workflows exists, and pushes
+branches and tags to the internal host. It never prunes destination refs. Run a
+dry-run first:
+
+```sh
+export IVHS_CHECKOUT_MIRROR_URL="ssh://git@$FORGEJO_DOMAIN:$FORGEJO_SSH_PORT/actions/checkout.git"
+bash scripts/mirror-checkout-action.sh
+```
+
+Then apply the non-destructive branch/tag update explicitly:
+
+```sh
+bash scripts/mirror-checkout-action.sh --apply --confirm-action actions/checkout
+```
+
+The script re-clones the destination and verifies the pinned
+`11bd71901bbe5b1630ceea73d27597364c9af683` commit after the write. The
+provisioning host needs upstream Git access for the initial mirror; Forgejo
+Actions jobs resolve the action from the internal Forgejo host.
+
 ## Prepare images and secrets
 
 1. Copy .env.example to .env.
