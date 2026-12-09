@@ -158,8 +158,47 @@ static void test_sequence_and_authorization(void) {
     r.action = 999;
     assert(!duckos_security_authorize(&r));
 }
+
+static void test_trusted_file_malware_verdict(void) {
+    duckos_security_engine engine;
+    duckos_security_evaluation_v1 result;
+    duckos_security_engine_init(&engine);
+
+    duckos_security_event_v1 file = event_make(
+        1, 1000, "av-file-1", "host-av", "trusted-av", "pid-av",
+        DUCKOS_SECURITY_FILE_MODIFY
+    );
+    file.flags = DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH;
+    (void)snprintf(file.indicator, sizeof(file.indicator), "%s", "BAV-TEST-001");
+
+    assert(duckos_security_event_validate(&file) == DUCKOS_SECURITY_OK);
+    assert(duckos_security_ingest(&engine, &file, &result) == DUCKOS_SECURITY_OK);
+    assert((result.indicators & DUCKOS_SECURITY_IND_KNOWN_MALWARE) != 0u);
+    assert(result.risk_score == 80u);
+    assert(result.risk_level == DUCKOS_SECURITY_RISK_CRITICAL);
+    assert(result.recommendation == DUCKOS_SECURITY_ACTION_BLOCK);
+    assert(result.advisory_only == 1u);
+    assert(result.snapshot_recommended == 1u);
+
+    duckos_security_event_v1 invalid_kind = event_make(
+        2, 2000, "av-process-1", "host-av", "trusted-av", "pid-av",
+        DUCKOS_SECURITY_PROCESS_START
+    );
+    invalid_kind.flags = DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH;
+    (void)snprintf(invalid_kind.indicator, sizeof(invalid_kind.indicator), "%s", "BAV-TEST-001");
+    assert(duckos_security_event_validate(&invalid_kind) == DUCKOS_SECURITY_INVALID_EVENT);
+
+    duckos_security_event_v1 missing_indicator = event_make(
+        2, 2000, "av-file-2", "host-av", "trusted-av", "pid-av",
+        DUCKOS_SECURITY_FILE_MODIFY
+    );
+    missing_indicator.flags = DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH;
+    assert(duckos_security_event_validate(&missing_indicator) == DUCKOS_SECURITY_INVALID_EVENT);
+}
+
 int main(void) {
     test_trust_and_validation();
+    test_trusted_file_malware_verdict();
     test_file_burst_and_causal_chain();
     test_credential_lolbin_and_mesh_cluster();
     test_sequence_and_authorization();
