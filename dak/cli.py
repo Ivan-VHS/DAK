@@ -96,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
                 exit_code = 0
             else:
                 raise BeelzebubError("unsupported Beelzebub command")
-            sys.stdout.write(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\\n")
+            sys.stdout.write(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n")
             return exit_code
         except (BeelzebubError, OSError, ValueError) as error:
             print(f"dak beelzebub: {error}", file=sys.stderr)
