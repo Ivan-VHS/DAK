@@ -386,7 +386,7 @@ export function resolveSettingsScopes(candidates) {
   if (!Array.isArray(candidates) || candidates.length > 4) return null;
   const seen = new Set();
   for (const candidate of candidates) {
-    if (!isPlainObject(candidate) || !(candidate.scope in SCOPE_PRIORITY) || seen.has(candidate.scope)) return null;
+    if (!isPlainObject(candidate) || !Object.hasOwn(SCOPE_PRIORITY, candidate.scope) || seen.has(candidate.scope)) return null;
     seen.add(candidate.scope);
     if (candidate.present === true && candidate.valid !== true) return null;
   }
@@ -730,23 +730,15 @@ export function initializeSettingsCenter(appWindow, options = {}) {
       feedback("Снимок относится к другому профилю или отсутствует.", true);
       return;
     }
-    state.document.profiles[state.document.activeProfile] = clone(snapshot.values);
     state.draft = clone(snapshot.values);
-    state.savedValues = clone(snapshot.values);
-    record("profile.rollback");
-    if (!store.save(state.document)) {
-      feedback("Не удалось сохранить восстановленный профиль.", true);
-      return;
-    }
-    state.draft = clone(currentProfile());
-    state.savedValues = clone(currentProfile());
     refresh();
-    feedback("Профиль восстановлен. Применение поддерживаемых параметров Mora выполните кнопкой «Применить» после проверки.");
+    feedback("Предпросмотр восстановления готов. Проверьте параметры и нажмите «Применить»; до этого профиль не изменён.");
   }
 
   function switchProfile(profileId) {
     if (!Object.hasOwn(state.document.profiles, profileId)) return;
     if (JSON.stringify(state.draft) !== JSON.stringify(state.savedValues) &&
+        typeof globalThis.confirm === "function" &&
         !globalThis.confirm("Отменить несохранённые изменения и переключить профиль?")) {
       refresh();
       return;
