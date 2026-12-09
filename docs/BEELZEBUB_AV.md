@@ -1,41 +1,64 @@
-# Beelzebub AV · DuckOS native security application
+# BAV / Beelzebub AntiVirus — DAK security application
 
-**Product:** Beelzebub AV  
-**Runtime:** Java 17+ / Swing  
-**Integration owner:** DuckOS user space  
-**Status:** partial, implemented file-scanner foundation  
-**Visual identity:** Mora black / white / duck yellow
+**Runtime:** Java 17+ / Swing and CLI  
+**Integration:** DAK user space, optional Go honeypot event bridge, C11 authorization core  
+**Status:** integrated user-space foundation; endpoint coverage remains partial  
+**Visual language:** DAK Mora black / white / yellow
 
-## Architecture
+## Product boundary
+
+BAV is the single operator-facing product for local file inspection, archive inspection, quarantine/recovery, selected-directory observation, context review and local honeypot telemetry. Components share one workbench and product architecture, but retain separate result channels and trust levels.
+
+BAV is not the similarly named Go honeypot/deception runtime. The Go component is only an optional event bridge. Nor is BAV the operating system's privileged security broker: the Java app is unprivileged user space, and C11/Reaper decisions do not imply a running kernel filter or enforcement daemon.
+
+## Workbench pages
+
+- **Overview** — scanner state, counts, activity and selected target.
+- **Scanner** — operator-selected directory scan, progress, findings and explicit quarantine action.
+- **Live Guard** — start/stop WatchService observation on the selected directory.
+- **Quarantine** — list quarantined objects and restore only after hash verification, with no overwrite of an existing destination.
+- **Signatures** — import a local SHA-256 feed; imports are not authenticated publisher intelligence.
+- **Defender Map** — shows each integrated component and its actual maturity.
+- **Context Review** — explicitly selected local text/source files get descriptive context tags from the packaged dictionary. It is not a malware scanner.
+- **Honeypot Intel** — displays locally persisted, normalized decoy telemetry; events do not trigger file quarantine.
+
+## Integrated implementation map
 
 ~~~text
-Mora browser shell
-  └─ Beelzebub AV panel (status + documented native entry points)
-       ├─ Duck Desktop native tab
-       │    └─ BeelzebubWorkbench
-       │         └─ fixed argv, shell=False, bounded build/scan timeout
-       │              └─ Java 17+ process
-       └─ duckos beelzebub CLI
-            ├─ status
-            ├─ gui
-            ├─ scan <directory>
-            └─ ingest
-                 ├─ JSON report: beelzebub.scan-report.v1
-            └─ ingest
-                 └─ Loopback Go Event Bridge → redacted NDJSON → Honeypot Intel view
-
-Java application
-  ├─ ScannerEngine: bounded recursive walk, streaming SHA-256, EICAR, ZIP entry inspection, script heuristics
-  ├─ SignatureCatalog: bundled + user-imported local SHA-256 indicators (local imports are unsigned)
-  ├─ ScanWatcher: selected-directory WatchService
-  ├─ QuarantineService: explicit reversible move, hash-verified restore, collision refusal
-  ├─ Go Event Bridge: local authenticated receiver, normalized event records, hash-only evidence
-  └─ Swing UI: overview, scanner, live guard, quarantine, signatures, Honeypot Intel
+BAV / Beelzebub AntiVirus
+├── Java 17 user-space application
+│   ├── ScannerEngine
+│   │   ├── bounded recursive file walk
+│   │   ├── streaming SHA-256 + local indicator matching
+│   │   ├── EICAR test-string detection
+│   │   ├── conservative script heuristics
+│   │   └── one-level ZIP entry inspection without extraction
+│   ├── QuarantineService
+│   │   ├── explicit user approval
+│   │   ├── private storage + bounded metadata
+│   │   ├── digest verification + rollback attempt
+│   │   └── restore collision and tamper checks
+│   ├── ScanWatcher
+│   │   └── selected-directory WatchService
+│   ├── ContextClassifier
+│   │   └── local UTF-8 taxonomy, NFKC + whole-phrase matching
+│   └── Swing workbench / CLI / JSON report
+├── Go Event Bridge (optional)
+│   └── authenticated loopback event ingestion + redacted NDJSON
+├── Beelzebul (separate specialist)
+│   └── 66-rule read-only repository/source/CI assurance
+├── Red Sparrow context policy
+│   └── category tags only; human interpretation, no malware verdict
+├── Reaper / DAK AppGuard policy contracts
+│   └── capabilities, trust, MAC, desktop/plugin admission, predictive guard
+└── C11 security foundation
+    ├── bounded event ring + advisory correlations
+    └── default-deny file-quarantine authorization predicate
 ~~~
 
-The application is a separate process. DuckOS Python never embeds the JVM or Java classes. The optional Go bridge is built and launched as a second unprivileged local process; it does not share the Java scanner's file/quarantine authority. The browser shell cannot read host files or start programs; it only documents the native entry points and shares the Mora palette. No arbitrary manifest command or shell string is evaluated.
-
 ## Build and use
+
+From the repository root:
 
 ~~~sh
 cd apps/beelzebub-av
@@ -44,58 +67,74 @@ java -jar build/beelzebub-av.jar
 ./test.sh
 ~~~
 
-After installing the DuckOS Python package, use:
+The application is a separate Java process. It does not embed a JVM into the DAK Python CLI. The optional Go bridge runs as a second unprivileged local process and has no authority over Java quarantine.
 
-~~~sh
-duckos beelzebub status
-duckos beelzebub gui
-duckos beelzebub scan "$HOME/Downloads"
-duckos beelzebub ingest
-~~~
+The existing native entry points and adapter are retained. Their Python/command boundaries remain independent of the Java implementation.
 
-The --root option is available before the subcommand when developing from a non-standard DuckOS checkout:
+## Scan report and result semantics
 
-~~~sh
-duckos beelzebub --root /path/to/DuckOS status
-~~~
+The report follows schemas/beelzebub.scan-report.v1.schema.json and includes target, file/byte counts, findings, skipped content, read failures, cancellation, timeout, budget exhaustion and coverage_complete.
 
-The Python wheel installs the Java source and resource files under the DuckOS data directory (`share/duckos/apps/beelzebub-av`); the workbench discovers both the system and per-user installation locations. The native workbench builds the app on demand using a JDK 17+ (`java`, `javac`, `jar`). Java source targets release 17. The build has no third-party runtime dependencies. Generated JAR/classes are written to the user's cache (`$XDG_CACHE_HOME/duckos/beelzebub-av`, default `~/.cache/duckos/beelzebub-av`; Windows uses `%LOCALAPPDATA%/DuckOS/Cache/BeelzebubAV`), not to the read-only application directory.
+CLI exit status is:
 
-## Scan report contract
+- 0 — completed scan with no findings;
+- 1 — completed scan with findings;
+- 2 — incomplete scan or incomplete coverage.
 
-schemas/beelzebub.scan-report.v1.schema.json describes the JSON emitted by --scan. The report includes the target, counts, byte totals, skipped files, read failures, cancellation state, elapsed time and per-file findings. The Python adapter adds engine and process_exit_code.
+An empty findings array with coverage_complete=false is never a clean verdict.
 
-## Implemented detection primitives
+The current scanner inspects ordinary files and ZIP entries one level deep. It uses explicit limits for per-file and total bytes, elapsed time, depth, files, archives, ZIP entry count, per-entry expanded bytes, total expanded bytes and expansion ratio. Nested archives and unsupported compressed/container formats are incomplete. ZIP members are never extracted to disk.
 
-1. SHA-256 is calculated while streaming file bytes; files are not loaded wholly into memory.
-2. Exact hash indicators are matched against the bundled resource and a local user-imported feed. The default resource is deliberately empty; no vendor malware corpus is bundled and feeds are not downloaded automatically.
-3. The standard EICAR test string is recognized across scanner buffer boundaries.
-4. Script heuristics examine a bounded sample and require multiple suspicious tokens. These are informational heuristics, not a malware verdict.
-5. Directory walks do not follow symbolic links and apply limits on depth, file count, per-file size, total bytes and elapsed time.
-6. ZIP members are streamed without extraction. Entry count, entry size, aggregate expansion and expansion ratio are bounded; nested archives are explicitly marked incomplete.
-7. Scan reports distinguish complete coverage from cancellation, timeout, read failures, skipped content and budget exhaustion. CLI exit code 2 means incomplete coverage; it never means clean.
-6. Live Guard observes only user-selected trees via WatchService. It is not an OS filesystem filter.
-7. Quarantine requires an explicit user action. Restore verifies the quarantined SHA-256 and refuses to overwrite an existing path.
+BAV excludes its own quarantine store from ordinary scans. If that store is encountered inside a larger selected tree, the omission affects coverage status; selecting the quarantine store itself is rejected.
 
-## Security and maturity boundaries
+## Separate evidence channels
 
-This is an implemented user-space scanner foundation, not a complete endpoint-protection platform or kernel antivirus. It cannot intercept every filesystem write, terminate or block processes, scan process memory, inspect network traffic, scan boot sectors, enforce system-wide policy, or provide guaranteed real-time prevention. It does not automatically delete, disinfect, or upload suspicious files. Local imported feeds are not cryptographically authenticated by this initial implementation.
+| Channel | Meaning | May independently quarantine? |
+|---|---|---|
+| SHA-256 exact match | Exact local indicator match | No; operator must review and explicitly approve |
+| EICAR | Standard antivirus test string | No automatic action |
+| Script heuristic | Conservative suspicious-token heuristic; labelled SUSPICIOUS | No |
+| Context Review | Descriptive taxonomy match in selected text | Never |
+| Honeypot event | Activity against a decoy service | Never |
+| Beelzebul report | Repository/source/CI assurance finding | Never |
+| C11 host-risk signal | Advisory event/risk evaluation | Not without independent malicious evidence and a real broker |
+| Native authorization decision | Capability predicate says a specific request meets its contract | It is not enforcement |
 
-### Go Beelzebub deception integration
+Context tags, honeypot signals and repository assurance cannot be promoted to malware verdicts. A topic match does not infer intent. An advisory recommendation does not mean a file or process was blocked.
 
-The optional Go Event Bridge receives event JSON from a local Beelzebub honeypot runtime at `http://127.0.0.1:9777/v1/events`. Start it with `duckos beelzebub ingest` or from the Duck Desktop Beelzebub tab. It creates a 256-bit bearer token in `ingest.token`; configure the upstream Go runtime to use that token and loopback endpoint. The receiver only binds to loopback, rejects unauthenticated or oversized requests, and writes normalized NDJSON into the same BAV data directory. Only hashes and selected metadata are persisted; credentials, raw commands, cookies, request headers and request bodies are discarded. Honeypot telemetry is behavioural evidence from a decoy, not a confirmed infection, and never triggers file quarantine.
+## Quarantine transaction
 
-The upstream Go runtime requires a small explicit event-forwarder patch because its public plugin API does not currently expose a tracer-event sink. The patch set and application guide are stored under `apps/beelzebub-av/upstream/beelzebub-v3/`; it preserves the existing stdout, RabbitMQ or Cloud sink and adds a separate bounded local BAV forwarder. It targets upstream commit `3f20be5355c7d6f144329e39c478cdd7ff98184c` and should be applied/revalidated against the chosen Beelzebub checkout. The integration is intended for a local binary or a container sharing the host network namespace; Docker bridge networking does not automatically reach the host loopback listener.
+Quarantine is an explicit reversible move, not automatic deletion or disinfection. The Java service validates ordinary-file/no-symlink inputs, writes bounded versioned metadata, moves the object into the local quarantine store, verifies the stored digest and attempts to restore the source if publication fails. Restore validates ID, metadata, digest and destination path, refuses symlink parents and existing destinations, rechecks the restored digest and retains recoverable state if verification fails.
 
-The scanner is intended for a directory selected by the operator. ZIP files are inspected one level deep only; nested archives and unsupported/compressed formats are not silently treated as fully inspected. WatchService may coalesce or miss events, and recursive registration is subject to host OS limits. No claim of complete system coverage or threat-free status is made. Java JDK installation is a prerequisite; DuckOS does not silently install a runtime.
+The C11 security gate defines a separate file-quarantine operation and capability. It requires fresh evidence, valid policy, verified content, an authorized target, a malicious verdict and explicit human approval. This is an authorization predicate only; Java quarantine is not yet wired to a privileged DAK broker.
 
-## Local data
+## Local data and honeypot telemetry
 
-- Windows: %LOCALAPPDATA%/DuckOS/BeelzebubAV
-- Linux/macOS: $XDG_DATA_HOME/duckos/beelzebub-av, default ~/.local/share/duckos/beelzebub-av
+The Java app uses the local DAK Beelzebub AV data directory for signatures, quarantine and events. On POSIX, the quarantine directory and files receive owner-only permissions where supported.
 
-The folder contains the local signature list and quarantine objects/metadata. Quarantine permissions are restricted to the current user on POSIX filesystems where supported.
+The optional Go Event Bridge listens on loopback, authenticates event senders and stores a restricted, normalized event model. Raw commands, passwords, cookies, request headers and request bodies are not persisted. Honeypot telemetry is evidence about activity directed at a decoy, not proof of an infected host file. It never triggers quarantine.
 
-## Tests
+The upstream Beelzebub Go runtime currently requires the explicit event-forwarder patch in apps/beelzebub-av/upstream/beelzebub-v3/; this patch must be applied and revalidated against the intended upstream checkout. The bridge is not described as active unless the Go runtime is separately configured and started.
 
-./test.sh compiles with javac --release 17 and executes the Java self-test. It checks EICAR matching, local hash-feed import, the heuristic label, symlink rejection, quarantine/restore and collision safety. Python integration tests cover the native process adapter's path and command boundaries. CI runs the Java test suite and Python suite independently.
+## Maturity and unimplemented protection
+
+The following are not implemented as an active BAV endpoint-protection boundary:
+
+- system-wide filesystem interception or a kernel minifilter;
+- process execution blocking/termination or process-memory scanning;
+- network packet inspection or system-wide network isolation;
+- boot, UEFI, firmware or kernel rootkit scanning;
+- automatic disinfection, silent deletion or automatic signature updates;
+- a maintained vendor malware corpus or authenticated publisher feed;
+- production .bav Ed25519 verifier, trusted publisher store, revocation and anti-rollback activation;
+- a privileged BAV broker wiring Java actions to kernel enforcement;
+- active kernel sensors delivering trusted events to the C11 evaluator;
+- process sandbox enforcement based on the DAK AppGuard/Reaper policy contracts.
+
+The bundled SHA-256 list is intentionally empty. User-imported feeds are unsigned. The .bav schema alone is not a cryptographic verifier. Reaper policy results such as admission or sandbox eligibility are policy decisions, not proof of OS-enforced isolation.
+
+## Verification
+
+apps/beelzebub-av/test.sh builds Java 17 sources, runs file scanner and quarantine regression cases, compiles the ContextClassifier tests and checks all context categories, whole-phrase boundaries, bounds and the packaged taxonomy. The GitHub Actions workflow separately runs Java 17, Go bridge and strict C11 authorization tests.
+
+A passing suite proves only the exercised fixtures and contracts. It is not a guarantee of malware-free status or complete host protection.
