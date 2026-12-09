@@ -1,0 +1,50 @@
+# DAK unified Settings Center
+
+**Status:** integrated in the canonical Mora shell as a profile-aware settings workspace.  
+**Entry point:** open **Настройки** from the system catalogue or the top system bar. **Control** remains the compact workspace/power shortcut.
+
+## Coverage
+
+The Settings Center is organized around the 13 domains from the supplied DAK settings specification:
+
+1. System and performance
+2. Power, energy and thermal behavior
+3. Displays and graphics
+4. Sound, multimedia and cameras
+5. Input and peripherals
+6. Network and remote access
+7. Storage and backups
+8. Accounts and workspaces
+9. Security and identity
+10. Privacy and permissions
+11. Personalization and notifications
+12. Accessibility
+13. Applications, updates and languages
+
+Each parameter has a stable ID, description, input type, default, scope, impact note and maturity/source label. Search matches names, IDs, descriptions, keywords, scope labels and units. Workload profiles are stored independently (Home, Work, Development, Audio, Games, Travel, Presentation).
+
+## Scope precedence
+
+The native C11 settings contract in `foundation/settings_contract.h` defines the precedence:
+
+`Policy / Managed > System / Machine > User / Session > App / Profile`.
+
+A present-but-invalid higher-priority candidate fails closed rather than silently falling back to a lower scope. Duplicate scopes and unknown scope values are rejected.
+
+## Persistence and safety
+
+The browser Mora Settings Center stores its versioned document under `dak.settings-center.v1` in the current browser profile, with a 256 KiB document cap, 12-profile cap, 20-snapshot cap and 100-event cap. Changes are drafted first; Apply validates and persists them. Cancel, per-domain reset, profile reset, JSON import/export and a profile snapshot history are provided. Rollback is a preview until the user applies it.
+
+The documented host/OS setting is not necessarily applied:
+- **Works in Mora** means the value is connected to the existing shell preference model (power-profile UI, focus mode, density, reduced motion/transparency, locale, and Mora-scoped permission preferences).
+- **Saves in profile** means the value is stored as a desired user/workload preference, not enacted on the host.
+- **Needs native service** means a privileged native provider, policy arbiter, permission flow and target-specific tests are required before changes can be applied.
+- **Policy** means the value is fixed and read-only.
+
+No browser control silently changes host networking, firewall, display modes, audio devices, storage layout, encryption, account credentials, kernel scheduler, firmware, hardware power limits or system services. The Mora browser shell cannot represent those privileged operations as completed.
+
+## Verification
+
+- JavaScript settings tests: `node --test tests/settings_center.test.mjs`
+- Native scope contract: `cmake -S . -B build/settings-center -DBUILD_TESTING=ON`, `cmake --build build/settings-center --target dak_settings_contract_tests`, `ctest --test-dir build/settings-center --output-on-failure -R dak-settings-scope-contract`
+- Full project checks remain platform/dependency dependent; browser reference and C contract tests do not prove kernel boot, privileged operation or hardware integration.
