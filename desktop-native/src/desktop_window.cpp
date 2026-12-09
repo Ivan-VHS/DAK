@@ -49,6 +49,8 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
         "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; }"
         "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; min-height:44px; padding:8px 12px; }"
         "QPushButton:hover { border-color:#FFE600; }"
+        "QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus { border:2px solid #FFE600; }"
+        "QPushButton:focus { outline:2px solid #FFE600; outline-offset:2px; }"
         "QScrollArea { border:0; }"));
     buildUi();
 }
