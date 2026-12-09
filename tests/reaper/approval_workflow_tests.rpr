@@ -9,6 +9,12 @@ assert(tie_down == ["OK", 124], "positive half-to-even rounds to even down")
 assert(tie_up == ["OK", 126], "positive half-to-even rounds to even up")
 assert(negative_tie == ["OK", -126], "negative half-to-even preserves sign")
 assert(money["compare"]([1234,2,"USD"],[12340,3,"USD"]) == ["OK",0])
+assert(money["valid_currency"]("USD"), "uppercase currency codes are accepted")
+assert(not money["valid_currency"]("usd"), "lowercase currency codes are rejected")
+assert(money["rescale_minor"](9223372036854775807,0,1)[0] == "ERR", "rescale overflow is rejected")
+assert(money["apply_ratio"](
+    9223372036854775806,9223372036854775806,9223372036854775807
+) == ["OK",9223372036854775805], "large rational operands keep exact int64 result")
 assert(money["add"]([1234,2,"EUR"],[5660,3,"EUR"]) == ["OK",[18000,3,"EUR"]])
 assert(money["compare"]([100,2,"USD"],[100,2,"EUR"])[0] == "ERR")
 
