@@ -59,9 +59,11 @@ bash scripts/bootstrap-admin.sh
 python3 scripts/healthcheck.py --ca /path/to/caddy-root-ca.crt
 ~~~
 
-Caddy creates an internal CA. Export and distribute only its public root
-certificate to trusted client devices through a separate authenticated channel;
-never copy the CA private key. The initial binds listen on loopback. For LAN/VPN
+Caddy creates an internal CA. Its public root certificate is stored at
+`state/caddy/data/caddy/pki/authorities/local/root.crt`. Export and distribute
+only that public certificate to trusted client devices through a separate
+authenticated channel; never copy the CA private key. The Caddy data directory
+contains the CA private key and must be protected as a credential store. The initial binds listen on loopback. For LAN/VPN
 use, update the bind addresses and firewall rules deliberately, then verify DNS,
 TLS trust and SSH reachability from a client.
 
@@ -97,13 +99,15 @@ bash scripts/backup.sh ./backups/forgejo-$(date -u +%Y%m%dT%H%M%SZ)
 bash scripts/restore.sh ./backups/EXISTING_BACKUP --confirm-overwrite
 ~~~
 
-Backup pauses Forgejo while it takes a PostgreSQL dump and archives the Forgejo
-data directory, then writes SHA-256 checksums. Restore verifies the checksums,
-creates a pre-restore safety backup, and requires an explicit overwrite flag.
-Store backups on a separate encrypted medium and perform restore drills against
-a disposable instance. The Git bundle tool in each repository backs up Git refs
-and objects; this host backup additionally captures service data and database
-state.
+Backup pauses Forgejo and Caddy while it takes a PostgreSQL dump and archives
+both the Forgejo data directory and the persistent Caddy data/configuration.
+This preserves the internal CA identity across restore. Restore validates the
+archive paths and SHA-256 checksums, creates a pre-restore safety backup,
+restores the database and both state trees, and attempts rollback to the safety
+snapshot if the restore fails. Use backup format v2, store backups on a separate
+encrypted medium, and perform restore drills against a disposable instance.
+The Git bundle tool in each repository backs up Git refs and objects; this host
+backup additionally captures service state, TLS authority and database data.
 
 ## Network and runner boundaries
 
