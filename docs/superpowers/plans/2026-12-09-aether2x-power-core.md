@@ -26,6 +26,7 @@
 - An expired or future-dated decision must never reach the platform callback.
 - Missing thermal data while Thermal Guard is active must retain the guard.
 - Values around entry/exit thresholds must show hysteresis.
+- The initialized non-thermal profile preference must survive temporary battery-saver changes and be restored when conditions clear.
 - Unknown metric bits, reserved fields and out-of-range values must fail closed.
 - Missing platform capability or a failing callback must not be reported as success.
 
@@ -38,7 +39,7 @@ Files:
 
 Interfaces:
 - Consumes existing processor profile/status/platform adapter contracts.
-- Produces DakPowerPolicyConfig, DakPowerTelemetry, replay-protected DakPowerPolicyState, freshness-bound DakPowerDecision, evaluator and apply functions.
+- Produces DakPowerPolicyConfig, DakPowerTelemetry, replay-protected DakPowerPolicyState with baseline preference, freshness-bound DakPowerDecision, evaluator and apply functions.
 
 - [x] Write failing tests for defaults, missing telemetry, invalid/stale/replayed samples, hysteresis, worker budget, dwell, priority, decision expiry and capability gating.
 - [x] Run tests before implementation and observe the missing-interface failure.
