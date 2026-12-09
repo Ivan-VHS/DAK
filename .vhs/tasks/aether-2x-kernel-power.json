@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "aether-2x-kernel-power",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feature/aether-2x-kernel-power",
+  "goal": "Integrate a safe AETHER-2X power policy foundation into the DAK kernel, boot image and policy contracts.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Freestanding kernel power policy manager, ABI and regression tests.",
+      "rationale": "The existing DAK kernel and host-test targets use C11; the implementation is allocation-free and has no hosted-library dependency."
+    },
+    {
+      "language": "Reaper",
+      "role": "Pure declarative power policy contract and deterministic policy tests.",
+      "rationale": "DAK owns system policy and Reaper is the repository-authorized language for OS policy; the module does not access devices or perform privileged actions."
+    },
+    {
+      "language": "Bash",
+      "role": "Existing freestanding boot image build graph updated to compile and link the C11 kernel module.",
+      "rationale": "The repository already owns boot/build-iso.sh as the explicit reproducible kernel object graph."
+    },
+    {
+      "language": "CMake",
+      "role": "Build target and host regression test registration.",
+      "rationale": "The root CMake project is the existing native contract and test entry point."
+    },
+    {
+      "language": "Markdown",
+      "role": "Integration boundary, safety rationale and NEXT-10 evidence log.",
+      "rationale": "Required architecture and verification documentation."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "Rust",
+    "C++",
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "PowerShell"
+  ],
+  "changed_artifacts": [
+    "kernel/include/duckos/power.h",
+    "kernel/power/power_manager.c",
+    "tests/test_power_manager.c",
+    "policy/specs/kernel/power_management.rpr",
+    "policy/tests/power_management_tests.rpr",
+    "CMakeLists.txt",
+    "boot/build-iso.sh",
+    "kernel/boot/entry.c",
+    "docs/AETHER_2X_DAK_POWER_INTEGRATION_V1.md",
+    "docs/engineering/next10/aether-2x-kernel-power.md"
+  ],
+  "verification": {
+    "native_c11_compile": "pending",
+    "native_regression_tests": "pending",
+    "cmake_build_and_ctest": "pending",
+    "freestanding_boot_image": "pending",
+    "qemu_bios_uefi": "pending",
+    "reaper_policy_tests": "pending",
+    "physical_hardware": "not implemented; no qualified platform adapter exists",
+    "energy_benchmark": "not run; no measured battery-life claim"
+  }
+}
