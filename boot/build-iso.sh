@@ -103,6 +103,7 @@ KERNEL_C_FLAGS=(
     -mgeneral-regs-only
     -I "$ROOT/foundation"
     -I "$ROOT/kernel/core"
+    -I "$ROOT/kernel/include"
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/graphics"
     -I "$ROOT/third_party/limine-protocol"
@@ -120,6 +121,7 @@ compile_kernel_c kernel/boot/entry.c dakos-entry.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c foundation/boot_info.c boot-info.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
+compile_kernel_c kernel/power/power_manager.c power-manager.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
 compile_kernel_c foundation/page_table.c page-table.o
 compile_kernel_c foundation/idt.c idt.o
