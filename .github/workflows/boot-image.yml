@@ -78,6 +78,11 @@ jobs:
             --work-dir build/dakos-boot \
             --output build/Dak-Stage1-x86_64.iso
 
+      - name: Verify the generated ISO checksum
+        run: |
+          cd build
+          sha256sum --check Dak-Stage1-x86_64.iso.sha256
+
       - name: Locate matching OVMF firmware pair
         shell: bash
         run: |
