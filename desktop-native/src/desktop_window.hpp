@@ -37,6 +37,7 @@ private:
     dak_global_state_store *continuumStore_ = nullptr;
     uint32_t gridColumns_ = 4u;
     QString layoutLabel_ = QStringLiteral("DESKTOP");
+    QString accentColor_ = QStringLiteral("#ffd400");
     QLineEdit *search_ = nullptr;
     QComboBox *category_ = nullptr;
     QGridLayout *grid_ = nullptr;
