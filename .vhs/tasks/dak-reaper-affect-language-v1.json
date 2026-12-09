@@ -1,0 +1,24 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "dak-reaper-affect-language-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "reaper-language-policy-and-native-host-contract",
+  "primary_language": "reaper",
+  "selected_languages": ["reaper", "c", "cmake"],
+  "rationale": "DAK owns this OS-specific expressive-policy module and its native host boundary. Reaper policy source uses the pinned language's existing module/list/function/pipeline syntax; C17 implements bounded deterministic transforms and ABI validation. CMake registers the native library and tests.",
+  "reaper_compiler_changes": false,
+  "native_implementation_anchor": "native/reaper/src/affect.c",
+  "native_test": "native/reaper/tests/test_affect.c",
+  "policy_module": "policy/specs/ui/affect_language.rpr",
+  "policy_tests": "policy/tests/affect_language_tests.rpr",
+  "security_invariants": [
+    "explicit_profile_selection_only",
+    "no_automatic_user_affect_inference",
+    "no_sensitive_trait_or_diagnosis_inference",
+    "no_system_emotion_claims",
+    "no_privileged_effects",
+    "bounded_fixed_point_channels",
+    "fail_closed_validation"
+  ]
+}
