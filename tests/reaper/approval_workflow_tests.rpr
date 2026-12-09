@@ -98,4 +98,44 @@ make cancel_request := [
 ]
 make cancelled := approval["cancel"](cancel_request,"employee-19",150)
 assert(cancelled[0] == "CANCELLED", "requester can cancel a draft")
+
+make delegation_request := [
+    "dak.approval-request.v1","INV-DEL","employee-19",
+    1000,2,"EUR","OPS","TRAVEL","LOW",
+    "abababababababababababababababababababababababababababababababab","",
+    "DRAFT",100,10000,[],[],[],"",0,0,0,[]
+]
+make delegation_submitted := approval["submit"](delegation_request,rules,200)
+make delegation_created := approval["record_decision"](
+    delegation_submitted[1],rules,"manager-1","DELEGATE",210,
+    "delegate approval","delegate-1",true,500
+)
+assert(delegation_created[0] == "PENDING", "authorized delegation keeps the stage pending")
+assert(approval["list_contains"](delegation_created[5],"delegate-1"), "active delegate is surfaced as pending")
+make delegate_approved := approval["record_decision"](
+    delegation_created[1],rules,"delegate-1","APPROVE",220,
+    "delegated approval accepted","",false,0
+)
+assert(delegate_approved[0] == "APPROVED", "active delegate decision counts for the original approver")
+
+make escalated_stage := ["ESCALATED_MANAGER","ANY",1,["manager-sla"],10,["manager-escalation"],"ESCALATE"]
+make escalated_rule := ["OPEX_ESCALATE",1,30,"EUR",2,0,9223372036854775807,"","","",[escalated_stage]]
+make escalated_rules := [escalated_rule]
+make escalated_request := [
+    "dak.approval-request.v1","INV-SLA","employee-19",
+    1000,2,"EUR","OPS","TRAVEL","LOW",
+    "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd","",
+    "DRAFT",100,10000,[],[],[],"",0,0,0,[]
+]
+make escalated_submitted := approval["submit"](escalated_request,escalated_rules,200)
+make escalated_pending := approval["evaluate"](escalated_submitted[1],escalated_rules,210)
+assert(escalated_pending[0] == "PENDING", "SLA escalation leaves the approval stage pending")
+assert(escalated_pending[5] == ["manager-sla","manager-escalation"], "escalation actor is added after SLA")
+assert(escalated_pending[8] == "escalated-after-sla", "SLA outcome is explicit")
+make escalation_approved := approval["record_decision"](
+    escalated_pending[1],escalated_rules,"manager-escalation","APPROVE",211,
+    "escalation approved","",false,0
+)
+assert(escalation_approved[0] == "APPROVED", "escalation approver may satisfy ANY stage")
+
 emit "DAK Approval Workflow Reaper contracts passed."
