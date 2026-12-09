@@ -222,11 +222,10 @@ static dak_firmware_status parse_acpi(
     const uint8_t *root;
     uint64_t rsdp_physical;
     uint64_t root_physical;
-    uint32_t rsdp_length = ACPI_RSDP_V1_BYTES;
     uint32_t root_length;
     uint32_t entry_size;
     uint8_t revision;
-    const int has_xsdt;
+    int has_xsdt;
 
     if (sources->rsdp == NULL) return DAK_FIRMWARE_NOT_PRESENT;
     if (!pointer_to_physical(sources, sources->rsdp, &rsdp_physical))
@@ -241,12 +240,12 @@ static dak_firmware_status parse_acpi(
         const uint8_t *extended;
         rsdp = map_physical_range(sources, rsdp_physical, ACPI_RSDP_V2_BYTES, 0);
         if (rsdp == NULL) return DAK_FIRMWARE_OUT_OF_RANGE;
-        rsdp_length = read_u32(rsdp + 20U);
-        if (rsdp_length < ACPI_RSDP_V2_BYTES || rsdp_length > ACPI_MAX_RSDP_BYTES)
+        const uint32_t extended_length = read_u32(rsdp + 20U);
+        if (extended_length < ACPI_RSDP_V2_BYTES || extended_length > ACPI_MAX_RSDP_BYTES)
             return DAK_FIRMWARE_BAD_LENGTH;
         extended = map_physical_range(sources, rsdp_physical, rsdp_length, 0);
         if (extended == NULL) return DAK_FIRMWARE_OUT_OF_RANGE;
-        if (checksum8(extended, (size_t)rsdp_length) != 0U)
+        if (checksum8(extended, (size_t)extended_length) != 0U)
             return DAK_FIRMWARE_BAD_CHECKSUM;
         rsdp = extended;
     }
