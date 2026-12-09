@@ -11,8 +11,8 @@ public final class QuarantineSelfTest {
 
     public static void main(String[] args) throws Exception {
         Path temporary = Files.createTempDirectory("bav-quarantine-self-test-");
-        String previous = System.getProperty("duckos.beelzebub.data");
-        System.setProperty("duckos.beelzebub.data", temporary.resolve("data").toString());
+        String previous = System.getProperty("dak.bav.data");
+        System.setProperty("dak.bav.data", temporary.resolve("data").toString());
         try {
             String payload = "BAV quarantine reversible payload — do not store this in plaintext";
             Path source = temporary.resolve("payload.txt");
@@ -24,8 +24,8 @@ public final class QuarantineSelfTest {
             Path blob = AppPaths.quarantine().resolve(entry.id() + ".blob");
             byte[] encrypted = Files.readAllBytes(blob);
             if (encrypted.length < 33 || encrypted[0] != 'B' || encrypted[1] != 'A'
-                    || new String(encrypted, StandardCharsets.UTF_8).contains(payload)) {
-                throw new AssertionError("quarantine blob is not encrypted BAVQ1 data");
+                    || new String(encrypted, StandardCharsets.UTF_8).contains(payload) || encrypted[4] != '2') {
+                throw new AssertionError("quarantine blob is not encrypted chunked BAVQ2 data");
             }
             if (service.list().stream().noneMatch(item -> item.id().equals(entry.id()))) {
                 throw new AssertionError("encrypted quarantine entry is missing from the ledger");
@@ -33,6 +33,22 @@ public final class QuarantineSelfTest {
             Path restored = service.restore(entry.id());
             if (!Files.readString(restored).equals(payload)) throw new AssertionError("restored content mismatch");
             if (Files.exists(blob)) throw new AssertionError("encrypted blob remained after restore");
+
+            byte[] largePayload = new byte[256 * 1024 + 37];
+            int randomState = 0x2468ace1;
+            for (int i = 0; i < largePayload.length; i++) {
+                randomState ^= randomState << 13;
+                randomState ^= randomState >>> 17;
+                randomState ^= randomState << 5;
+                largePayload[i] = (byte) randomState;
+            }
+            Path largeSource = temporary.resolve("multi-chunk.bin");
+            Files.write(largeSource, largePayload);
+            QuarantineService.Entry largeEntry = service.quarantine(largeSource);
+            Path largeRestore = service.restore(largeEntry.id());
+            if (!java.util.Arrays.equals(largePayload, Files.readAllBytes(largeRestore))) {
+                throw new AssertionError("multi-chunk authenticated quarantine restore mismatch");
+            }
 
             Path collision = temporary.resolve("collision.txt");
             Files.writeString(collision, "safe existing contents");
@@ -52,7 +68,7 @@ public final class QuarantineSelfTest {
             QuarantineService.Entry tamperEntry = service.quarantine(tamperSource);
             Path tamperBlob = AppPaths.quarantine().resolve(tamperEntry.id() + ".blob");
             byte[] damaged = Files.readAllBytes(tamperBlob);
-            damaged[damaged.length - 1] ^= 0x01;
+            damaged[damaged.length - 5] ^= 0x01;
             Files.write(tamperBlob, damaged);
             try {
                 service.restore(tamperEntry.id());
@@ -77,10 +93,10 @@ public final class QuarantineSelfTest {
                 if (!Files.exists(pathBlob)) throw new AssertionError("path-binding failure destroyed quarantine evidence");
             }
 
-            System.out.println("BAV quarantine self-test: PASS (AES-256-GCM, path binding, integrity, restore, collision, tamper rejection)");
+            System.out.println("BAV quarantine self-test: PASS (chunked AES-256-GCM, multi-chunk restore, path binding, integrity, collision and tamper rejection)");
         } finally {
-            if (previous == null) System.clearProperty("duckos.beelzebub.data");
-            else System.setProperty("duckos.beelzebub.data", previous);
+            if (previous == null) System.clearProperty("dak.bav.data");
+            else System.setProperty("dak.bav.data", previous);
             try (var paths = Files.walk(temporary)) {
                 paths.sorted(Comparator.reverseOrder()).forEach(path -> {
                     try { Files.deleteIfExists(path); }
