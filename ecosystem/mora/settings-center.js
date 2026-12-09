@@ -775,7 +775,7 @@ export function initializeSettingsCenter(appWindow, options = {}) {
     const data = JSON.stringify(state.document, null, 2);
     const blob = new Blob([data], { type: "application/json" });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    const link = globalThis.document.createElement("a");
     link.href = url;
     link.download = "dak-settings-" + state.document.activeProfile + ".json";
     link.click();
