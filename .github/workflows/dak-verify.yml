@@ -204,16 +204,16 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
         run: |
           set -euo pipefail
-          python -m reaper duckos/kernel/dabi64.rpr
-          python -m reaper duckos/security/capability_broker.rpr
-          python -m reaper duckos/ai/neural_service.rpr | tee neural-service.txt
+          python -m reaper policy/specs/kernel/dabi64.rpr
+          python -m reaper policy/specs/security/capability_broker.rpr
+          python -m reaper ecosystem/neural/policy/neural_service.rpr | tee neural-service.txt
           grep -Fqx "DAK_REAPER_NEURAL_SERVICE:PASS" neural-service.txt
-          python -m reaper duckos/services/ipc_contract.rpr
-          python -m reaper duckos/kernel/boot_info_contract.rpr
-          python -m reaper contract_tests.rpr
-          python -m reaper --check core_mvp_tests.rpr
-          python -m reaper core_mvp_tests.rpr
-          python -m reaper duckos/education/early_math_contract.rpr
+          python -m reaper policy/specs/services/ipc_contract.rpr
+          python -m reaper policy/specs/kernel/boot_info_contract.rpr
+          python -m reaper policy/tests/contract_tests.rpr
+          python -m reaper --check policy/tests/core_mvp_tests.rpr
+          python -m reaper policy/tests/core_mvp_tests.rpr
+          python -m reaper policy/specs/education/early_math_contract.rpr
 
       - name: Run contract suites with the Reaper VM
         shell: bash
@@ -221,10 +221,10 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
         run: |
           set -euo pipefail
-          python -m reaper --engine vm duckos/kernel/boot_info_contract.rpr
-          python -m reaper --engine vm contract_tests.rpr
-          python -m reaper --engine vm core_mvp_tests.rpr
-          python -m reaper --engine vm system_platform_tests.rpr
+          python -m reaper --engine vm policy/specs/kernel/boot_info_contract.rpr
+          python -m reaper --engine vm policy/tests/contract_tests.rpr
+          python -m reaper --engine vm policy/tests/core_mvp_tests.rpr
+          python -m reaper --engine vm policy/tests/system_platform_tests.rpr
 
       - name: Run Tier 13 Reaper policy suites with the VM
         shell: bash
@@ -249,7 +249,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
         run: |
           set -euo pipefail
-          python -m reaper --engine vm duckos/audio/genreflow_tests.rpr | tee genreflow-vm.txt
+          python -m reaper --engine vm policy/specs/audio/genreflow_tests.rpr | tee genreflow-vm.txt
           grep -Fqx "DAK_GENREFLOW_MIDI_ADMISSION:PASS" genreflow-vm.txt
 
   qemu-stage1-smoke:
