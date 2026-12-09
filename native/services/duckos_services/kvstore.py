@@ -1038,7 +1038,12 @@ class _KVRequestHandler(socketserver.StreamRequestHandler):
                         return
                     command = arguments[0].upper()
                     if command == b"AUTH":
-                        supplied = arguments[-1] if len(arguments) in {2, 3} else b""
+                        if len(arguments) == 2:
+                            supplied = arguments[1]
+                        elif len(arguments) == 3 and arguments[1].lower() == b"default":
+                            supplied = arguments[2]
+                        else:
+                            supplied = b""
                         if server.password is None:
                             response = _error_resp(ServiceError("AUTH is not configured"))
                         elif hmac.compare_digest(supplied, server.password):
