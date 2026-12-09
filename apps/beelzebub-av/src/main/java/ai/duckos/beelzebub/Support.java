@@ -60,9 +60,15 @@ final class SignatureCatalog {
             }
         }
         Path local = AppPaths.localSignatures();
-        if (Files.isRegularFile(local, LinkOption.NOFOLLOW_LINKS) && !Files.isSymbolicLink(local)) {
+        if (Files.exists(local, LinkOption.NOFOLLOW_LINKS)) {
+            if (Files.isSymbolicLink(local) || !Files.isRegularFile(local, LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException("Локальная база индикаторов должна быть обычным файлом без символических ссылок.");
+            }
             if (Files.size(local) > MAX_FEED_BYTES) throw new IOException("Локальная база индикаторов превышает 32 МиБ.");
-            try (BufferedReader reader = Files.newBufferedReader(local, StandardCharsets.UTF_8)) { read(reader); }
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                    Files.newInputStream(local, LinkOption.NOFOLLOW_LINKS), StandardCharsets.UTF_8))) {
+                read(reader);
+            }
         }
         if (indicators.size() + patterns.size() > MAX_INDICATORS) {
             throw new IOException("Combined signature catalogue exceeds 250,000 indicators.");
@@ -137,15 +143,17 @@ final class SignatureCatalog {
     int size() { return indicators.size() + patterns.size(); }
 
     synchronized int importFile(Path source) throws IOException {
-        if (source == null || Files.isSymbolicLink(source)
-                || !Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
+        if (source == null) throw new IOException("Выберите файл базы индикаторов.");
+        BasicFileAttributes sourceBefore = Files.readAttributes(source, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!sourceBefore.isRegularFile() || sourceBefore.isSymbolicLink()) {
             throw new IOException("Выберите обычный файл базы индикаторов, не символическую ссылку.");
         }
-        if (Files.size(source) > MAX_FEED_BYTES) throw new IOException("Файл базы индикаторов превышает 32 МиБ.");
+        if (sourceBefore.size() > MAX_FEED_BYTES) throw new IOException("Файл базы индикаторов превышает 32 МиБ.");
 
         Map<String, Indicator> importedHashes = new LinkedHashMap<>();
         Map<String, BytePatternMatcher.PatternEntry> importedPatterns = new LinkedHashMap<>();
-        try (BufferedReader reader = Files.newBufferedReader(source, StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                Files.newInputStream(source, LinkOption.NOFOLLOW_LINKS), StandardCharsets.UTF_8))) {
             String line;
             int lineNumber = 0;
             long total = 0L;
@@ -186,6 +194,13 @@ final class SignatureCatalog {
                 }
             }
         }
+        BasicFileAttributes sourceAfter = Files.readAttributes(source, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!sourceAfter.isRegularFile() || sourceAfter.isSymbolicLink()
+                || sourceAfter.size() != sourceBefore.size()
+                || !sourceAfter.lastModifiedTime().equals(sourceBefore.lastModifiedTime())
+                || (sourceBefore.fileKey() != null && !sourceBefore.fileKey().equals(sourceAfter.fileKey()))) {
+            throw new IOException("Файл базы индикаторов изменился во время импорта.");
+        }
         if (importedHashes.isEmpty() && importedPatterns.isEmpty()) {
             throw new IOException("В файле нет корректных SHA-256 или байтовых индикаторов.");
         }
@@ -207,22 +222,39 @@ final class SignatureCatalog {
             throw new IOException("Байтовая база не помещается в ограниченный автомат BAV.", invalid);
         }
 
-        Files.createDirectories(AppPaths.dataDirectory());
+        Path dataDirectory = AppPaths.dataDirectory();
+        Files.createDirectories(dataDirectory);
+        if (Files.isSymbolicLink(dataDirectory) || !Files.isDirectory(dataDirectory, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("BAV data directory must be a real directory, not a symbolic link.");
+        }
+        try {
+            Files.setPosixFilePermissions(dataDirectory, PosixFilePermissions.fromString("rwx------"));
+        } catch (UnsupportedOperationException ignored) {
+            // Windows ACLs or another non-POSIX permission model are managed by the host.
+        }
         Path destination = AppPaths.localSignatures();
         if (Files.isSymbolicLink(destination)) throw new IOException("Локальная база не должна быть символической ссылкой.");
-        Path temporary = Files.createTempFile(AppPaths.dataDirectory(), "signatures-", ".tmp");
-        StringBuilder body = new StringBuilder("# DAK BAV local signature feed v1; unsigned user import\n");
-        mergedHashes.values().forEach(item -> body.append(item.sha256()).append('|').append(item.severity()).append('|')
-                .append(item.label().replace('\n', ' ')).append('\n'));
-        mergedPatterns.values().forEach(item -> body.append("hex:").append(item.hex()).append('|')
-                .append(item.severity()).append('|').append(item.label().replace('\n', ' ')).append('\n'));
-        Files.writeString(temporary, body, StandardCharsets.UTF_8);
+        Path temporary = null;
         try {
-            Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } catch (AtomicMoveNotSupportedException unsupported) {
-            Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
+            temporary = Files.createTempFile(dataDirectory, "signatures-", ".tmp");
+            StringBuilder body = new StringBuilder("# DAK BAV local signature feed v1; unsigned user import\n");
+            mergedHashes.values().forEach(item -> body.append(item.sha256()).append('|').append(item.severity()).append('|')
+                    .append(item.label().replace('\n', ' ')).append('\n'));
+            mergedPatterns.values().forEach(item -> body.append("hex:").append(item.hex()).append('|')
+                    .append(item.severity()).append('|').append(item.label().replace('\n', ' ')).append('\n'));
+            Files.writeString(temporary, body, StandardCharsets.UTF_8);
+            try {
+                Files.setPosixFilePermissions(temporary, PosixFilePermissions.fromString("rw-------"));
+            } catch (UnsupportedOperationException ignored) {
+                // The data directory remains private where POSIX permissions are supported.
+            }
+            try {
+                Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
+            }
         } finally {
-            Files.deleteIfExists(temporary);
+            if (temporary != null) Files.deleteIfExists(temporary);
         }
         indicators.clear();
         indicators.putAll(mergedHashes);
