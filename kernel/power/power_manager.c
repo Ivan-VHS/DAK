@@ -272,7 +272,8 @@ duckos_power_status duckos_power_apply(
         (user_confirmed != 0 && user_confirmed != 1))
         return DUCKOS_POWER_INVALID_ARGUMENT;
     if (!decision_valid(manager, decision)) return DUCKOS_POWER_INVALID_ARGUMENT;
-    if (decision->sequence <= manager->last_applied_sequence)
+    if (decision->sequence <= manager->last_applied_sequence ||
+        decision->sequence + 1U != manager->next_decision_sequence)
         return DUCKOS_POWER_STALE_SAMPLE;
     if (manager->config.automatic_apply_enabled == 0U && user_confirmed == 0)
         return DUCKOS_POWER_ACCESS_DENIED;
