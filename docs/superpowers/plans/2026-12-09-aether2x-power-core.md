@@ -59,7 +59,7 @@ Files:
 
 ## Task 3: Verification and delivery
 
-- [ ] Run strict C17 test build and test executable.
-- [ ] Run minimal CMake configure/build/CTest fixture.
-- [ ] Run complete repository checks only where the environment can access the full checkout; report any network/tooling blocker precisely.
-- [ ] Review changed paths and open a draft PR; do not merge or claim physical hardware qualification.
+- [x] Run strict GCC and Clang C17 test builds and test executables.
+- [x] Run minimal Release CMake configure/build/CTest fixture (1/1 passed).
+- [x] Attempt repository access; full checkout unavailable because the container cannot resolve github.com, so full repository CMake/CTest remains unverified.
+- [ ] Review the GitHub branch diff and open a draft PR; do not merge or claim physical hardware qualification.
