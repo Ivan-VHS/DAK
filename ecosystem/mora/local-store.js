@@ -1,7 +1,15 @@
-const DB_NAME = "dakos.mora.local.v1";
+const DB_NAME = "dak.mora.local.v1";
 const DB_VERSION = 1;
 const STORE_NAME = "documents";
-const FALLBACK_PREFIX = "dakos.mora.localdoc.v1:";
+const FALLBACK_PREFIX = "dak.mora.localdoc.v1:";
+const LEGACY_DB_NAMES = ["dakos.mora.local.v1", "duckos.mora.local.v1"];
+const LEGACY_FALLBACK_PREFIXES = [
+  "dakos.mora.localdoc.v1:",
+  "duckos.mora.localdoc.v1:"
+];
+const LEGACY_ID_ALIASES = new Map([
+  ["dak.mora.recovery.v1", ["dakos.mora.recovery.v1", "duckos.mora.recovery.v1"]]
+]);
 const MAX_DOCUMENT_BYTES = 256 * 1024;
 const ID_PATTERN = /^[a-zA-Z0-9:._-]{1,96}$/;
 
@@ -67,14 +75,15 @@ export function createLocalDocumentStore(options = {}) {
     return pending;
   }
 
-  async function legacyDatabaseExists() {
-    if (!indexedDBApi) return false;
-    if (typeof indexedDBApi.databases !== "function") return true;
+  async function existingLegacyDatabaseNames() {
+    if (!indexedDBApi) return [];
+    if (typeof indexedDBApi.databases !== "function") return LEGACY_DB_NAMES;
     try {
       const databases = await indexedDBApi.databases();
-      return databases.some((database) => database.name === LEGACY_DB_NAME);
+      const names = new Set(databases.map((database) => database.name));
+      return LEGACY_DB_NAMES.filter((name) => names.has(name));
     } catch {
-      return true;
+      return LEGACY_DB_NAMES;
     }
   }
 
@@ -132,33 +141,48 @@ export function createLocalDocumentStore(options = {}) {
   }
 
   function migrateFallbackRecord(record, id) {
-    if (!storage || !record) return;
+    if (!storage || !record) return false;
     const migrated = { ...record, id };
-    try { storage.setItem(fallbackKey(id), JSON.stringify(migrated)); } catch { /* Keep the legacy copy intact. */ }
+    try {
+      storage.setItem(fallbackKey(id), JSON.stringify(migrated));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function legacyIdsFor(id) {
+    return LEGACY_ID_ALIASES.get(id) || [id];
   }
 
   async function get(id) {
     id = validateId(id);
-    const legacyId = LEGACY_ID_ALIASES.get(id) || id;
-
     let record = await readDatabase(DB_NAME, id);
     if (record && Object.hasOwn(record, "data")) return record.data;
 
-    if (await legacyDatabaseExists()) {
-      record = await readDatabase(LEGACY_DB_NAME, legacyId);
-      if (record && Object.hasOwn(record, "data")) {
-        await writeDatabase(DB_NAME, { ...record, id });
-        return record.data;
+    const legacyIds = legacyIdsFor(id);
+    const legacyDatabaseNames = await existingLegacyDatabaseNames();
+    for (const databaseName of legacyDatabaseNames) {
+      for (const legacyId of legacyIds) {
+        record = await readDatabase(databaseName, legacyId);
+        if (record && Object.hasOwn(record, "data")) {
+          await writeDatabase(DB_NAME, { ...record, id });
+          return record.data;
+        }
       }
     }
 
     record = fallbackRead(id);
     if (record && Object.hasOwn(record, "data")) return record.data;
 
-    record = fallbackRead(legacyId, LEGACY_FALLBACK_PREFIX);
-    if (record && Object.hasOwn(record, "data")) {
-      migrateFallbackRecord(record, id);
-      return record.data;
+    for (const legacyPrefix of LEGACY_FALLBACK_PREFIXES) {
+      for (const legacyId of legacyIds) {
+        record = fallbackRead(legacyId, legacyPrefix);
+        if (record && Object.hasOwn(record, "data")) {
+          migrateFallbackRecord(record, id);
+          return record.data;
+        }
+      }
     }
 
     return null;
@@ -177,17 +201,26 @@ export function createLocalDocumentStore(options = {}) {
 
   async function remove(id) {
     id = validateId(id);
-    const legacyId = LEGACY_ID_ALIASES.get(id) || id;
     let removed = await deleteDatabaseRecord(DB_NAME, id);
-    if (await legacyDatabaseExists()) {
-      removed = (await deleteDatabaseRecord(LEGACY_DB_NAME, legacyId)) || removed;
+    const legacyIds = legacyIdsFor(id);
+    const legacyDatabaseNames = await existingLegacyDatabaseNames();
+    for (const databaseName of legacyDatabaseNames) {
+      for (const legacyId of legacyIds) {
+        removed = (await deleteDatabaseRecord(databaseName, legacyId)) || removed;
+      }
     }
     if (storage) {
       try {
         storage.removeItem(fallbackKey(id));
-        storage.removeItem(fallbackKey(legacyId, LEGACY_FALLBACK_PREFIX));
+        for (const legacyPrefix of LEGACY_FALLBACK_PREFIXES) {
+          for (const legacyId of legacyIds) {
+            storage.removeItem(fallbackKey(legacyId, legacyPrefix));
+          }
+        }
         removed = true;
-      } catch { /* No write access. */ }
+      } catch {
+        /* IndexedDB removal still counts when localStorage is unavailable. */
+      }
     }
     return removed;
   }
