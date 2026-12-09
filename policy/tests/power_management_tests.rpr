@@ -12,6 +12,7 @@ assert(power["choose_profile"](500, -1, -1, false, false, false, 850, 100, 850) 
 
 assert(power["timer_slack_ms"]("performance", false, 250) == 0, "performance has no timer slack")
 assert(power["timer_slack_ms"]("balanced", true, 250) == 0, "deadline bypasses timer coalescing")
+assert(power["timer_slack_ms"]("balanced", false, 1) == 1, "balanced timer slack respects configured ceiling")
 assert(power["timer_slack_ms"]("eco", false, 10) == 10, "timer slack respects configured ceiling")
 assert(power["timer_slack_ms"]("ultra_survival", false, 250) == 100, "survival slack is bounded")
 assert(power["timer_slack_ms"]("invalid", false, 250) == -1, "unknown profile rejected")
