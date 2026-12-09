@@ -10,7 +10,6 @@
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
-#include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -257,6 +256,32 @@ QString scopeTitle(const QString &scope)
     return QStringLiteral("Приложение / профиль");
 }
 
+bool validIpAddress(const QString &value)
+{
+    static const QRegularExpression ipv4(
+        QStringLiteral("^(?:[0-9]{1,3}\\.){3}[0-9]{1,3}$"));
+    if (ipv4.match(value).hasMatch()) {
+        const QStringList octets = value.split(QLatin1Char('.'));
+        for (const QString &octet : octets) {
+            if (octet.size() > 1 && octet.startsWith(QLatin1Char('0'))) return false;
+            bool ok = false;
+            const int number = octet.toInt(&ok);
+            if (!ok || number < 0 || number > 255) return false;
+        }
+        return true;
+    }
+
+    static const QRegularExpression ipv6Chars(QStringLiteral("^[0-9A-Fa-f:]+$"));
+    if (!value.contains(QLatin1Char(':')) || !ipv6Chars.match(value).hasMatch() ||
+        value.count(QStringLiteral("::")) > 1) return false;
+    const bool compressed = value.contains(QStringLiteral("::"));
+    const QStringList groups = value.split(QLatin1Char(':'), Qt::SkipEmptyParts);
+    if (compressed ? groups.size() >= 8 : groups.size() != 8) return false;
+    return std::all_of(groups.cbegin(), groups.cend(), [](const QString &group) {
+        return !group.isEmpty() && group.size() <= 4;
+    });
+}
+
 bool validateValue(const SettingSpec &spec, const QVariant &value)
 {
     switch (spec.kind) {
@@ -276,8 +301,7 @@ bool validateValue(const SettingSpec &spec, const QVariant &value)
         if (spec.id == QStringLiteral("network.dnsPrimary") ||
             spec.id == QStringLiteral("network.dnsSecondary")) {
             if (value.toString().isEmpty()) return true;
-            QHostAddress address;
-            return address.setAddress(value.toString());
+            return validIpAddress(value.toString());
         }
         if (spec.id == QStringLiteral("network.doh")) {
             if (value.toString().isEmpty()) return true;
