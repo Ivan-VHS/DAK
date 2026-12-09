@@ -53,7 +53,7 @@ export craft stage_valid(stage) {
     when stage[1] != "ALL" and stage[1] != "ANY" and stage[1] != "QUORUM" { yield false }
     when not money[ "integer" ](stage[2]) or stage[2] < 1 { yield false }
     when not approvers_valid(stage[3]) { yield false }
-    when not money["integer"](stage[4]) or stage[4] < 0 or stage[4] > 2592000 { yield false }
+    when not money["valid_i64"](stage[4]) or stage[4] < 0 or stage[4] > 2592000 { yield false }
     when kind(stage[5]) != "list" or size(stage[5]) > 16 { yield false }
     each extra in stage[5] {
         when not nonempty_text(extra, 64) or list_contains(stage[3], extra) { yield false }
@@ -67,10 +67,10 @@ export craft stage_valid(stage) {
 export craft rule_valid(rule) {
     when kind(rule) != "list" or size(rule) != 11 { yield false }
     when not nonempty_text(rule[0], 64) { yield false }
-    when not money["integer"](rule[1]) or rule[1] <= 0 { yield false }
-    when not money["integer"](rule[2]) { yield false }
+    when not money["valid_i64"](rule[1]) or rule[1] <= 0 { yield false }
+    when not money["valid_i64"](rule[2]) { yield false }
     when not money["valid_currency"](rule[3]) or not money["valid_scale"](rule[4]) { yield false }
-    when not money["integer"](rule[5]) or not money["integer"](rule[6]) or rule[5] < 0 or rule[6] < rule[5] { yield false }
+    when not money["valid_i64"](rule[5]) or not money["valid_i64"](rule[6]) or rule[5] < 0 or rule[6] < rule[5] { yield false }
     when (kind(rule[7]) != "text") or (kind(rule[8]) != "text") or (kind(rule[9]) != "text") { yield false }
     when kind(rule[10]) != "list" or size(rule[10]) == 0 or size(rule[10]) > 8 { yield false }
     each stage in rule[10] {
@@ -84,7 +84,7 @@ export craft decision_valid(decision) {
     when not nonempty_text(decision[0], 64) { yield false }
     when decision[1] != "APPROVE" and decision[1] != "REJECT" and
          decision[1] != "REQUEST_CHANGES" and decision[1] != "DELEGATE" { yield false }
-    when not money["integer"](decision[2]) or decision[2] < 0 { yield false }
+    when not money["valid_i64"](decision[2]) or decision[2] < 0 { yield false }
     when kind(decision[3]) != "text" or size(decision[3]) > 1024 { yield false }
     when kind(decision[4]) != "text" or size(decision[4]) != 64 { yield false }
     when kind(decision[5]) != "text" or size(decision[5]) > 64 { yield false }
@@ -95,18 +95,18 @@ export craft request_valid(request) {
     when kind(request) != "list" or size(request) != 22 { yield false }
     when request[0] != "dak.approval-request.v1" { yield false }
     when not nonempty_text(request[1], 64) or not nonempty_text(request[2], 64) { yield false }
-    when not money["integer"](request[3]) or request[3] < 0 or not money["valid_scale"](request[4]) { yield false }
+    when not money["valid_i64"](request[3]) or request[3] < 0 or not money["valid_scale"](request[4]) { yield false }
     when not money["valid_currency"](request[5]) { yield false }
     when kind(request[6]) != "text" or kind(request[7]) != "text" or kind(request[8]) != "text" { yield false }
     when kind(request[9]) != "text" or size(request[9]) != 64 { yield false }
     when kind(request[10]) != "text" or (size(request[10]) != 0 and size(request[10]) != 64) { yield false }
     when request[11] != "DRAFT" and request[11] != "PENDING" and request[11] != "APPROVED" and
          request[11] != "REJECTED" and request[11] != "CANCELLED" and request[11] != "EXPIRED" { yield false }
-    when not money["integer"](request[12]) or not money["integer"](request[13]) or request[13] <= request[12] { yield false }
+    when not money["valid_i64"](request[12]) or not money["valid_i64"](request[13]) or request[13] <= request[12] { yield false }
     when kind(request[14]) != "list" or (size(request[14]) != 0 and size(request[14]) != 5) { yield false }
     when size(request[14]) == 5 {
-        when not money["integer"](request[14][0]) or request[14][0] < 0 or
-             not money["integer"](request[14][1]) or request[14][1] < 0 or
+        when not money["valid_i64"](request[14][0]) or request[14][0] < 0 or
+             not money["valid_i64"](request[14][1]) or request[14][1] < 0 or
              not money["valid_scale"](request[14][2]) or
              not money["valid_currency"](request[14][3]) or
              not nonempty_text(request[14][4], 32) { yield false }
@@ -120,14 +120,14 @@ export craft request_valid(request) {
     each delegation in request[16] {
         when kind(delegation) != "list" or size(delegation) != 4 or
              not nonempty_text(delegation[0], 64) or not nonempty_text(delegation[1], 64) or
-             delegation[0] == delegation[1] or not money["integer"](delegation[2]) or
+             delegation[0] == delegation[1] or not money["valid_i64"](delegation[2]) or
              kind(delegation[3]) != "text" or size(delegation[3]) != 64 { yield false }
     }
     when kind(request[17]) != "text" or not money["integer"](request[18]) or
-         not money["integer"](request[19]) or request[19] < 0 or
-         not money["integer"](request[20]) or request[20] < 0 { yield false }
+         not money["valid_i64"](request[19]) or request[19] < 0 or
+         not money["valid_i64"](request[20]) or request[20] < 0 { yield false }
     when request[11] == "PENDING" and
-         (size(request[17]) == 0 or request[18] <= 0) { yield false }
+         (size(request[17]) == 0 or not money["valid_i64"](request[18]) or request[18] <= 0) { yield false }
     yield true
 }
 
@@ -208,7 +208,7 @@ export craft budget_check(request) {
 export craft submit(request, rules, now) {
     when not request_valid(request) { yield ["ERR", request, "invalid-request"] }
     when request[11] != "DRAFT" { yield ["ERR", request, "only-draft-requests-can-be-submitted"] }
-    when not money["integer"](now) or now < request[12] or now >= request[13] {
+    when not money["valid_i64"](now) or now < request[12] or now >= request[13] {
         yield ["ERR", request, "invalid-submission-time"]
     }
     make budget := budget_check(request)
@@ -325,7 +325,7 @@ export craft stage_evaluate(stage, request, now) {
 
 export craft evaluate(request, rules, now) {
     when not request_valid(request) { yield ["ERR", request, "", 0, 0, [], 0, 0, "invalid-request"] }
-    when not money["integer"](now) or now < 0 { yield ["ERR", request, "", 0, 0, [], 0, 0, "invalid-clock"] }
+    when not money["valid_i64"](now) or now < 0 { yield ["ERR", request, "", 0, 0, [], 0, 0, "invalid-clock"] }
     when request[11] == "DRAFT" or request[11] == "CANCELLED" or
          request[11] == "REJECTED" or request[11] == "APPROVED" or request[11] == "EXPIRED" {
         yield [request[11], request, request[17], request[18], request[19], [], 0, 0, "terminal-or-draft-state"]
@@ -418,7 +418,7 @@ export craft record_decision(request, rules, actor, action, now, comment,
     }
     when action == "DELEGATE" {
         when not delegation_authorized or not nonempty_text(delegate_to, 64) or delegate_to == actor or
-             not money["integer"](delegation_expires_at) or delegation_expires_at <= now or
+             not money["valid_i64"](delegation_expires_at) or delegation_expires_at <= now or
              delegation_expires_at > current[1][13] {
             yield ["DENY", current[1], "delegation-not-authorized-or-invalid"]
         }
