@@ -10,6 +10,8 @@
 #include <QMessageBox>
 #include <QVBoxLayout>
 #include <QWidget>
+#include <QPushButton>
+#include "settings_center.h"
 
 #ifndef DAK_MORA_CATALOG_PATH
 #define DAK_MORA_CATALOG_PATH "mora/apps.json"
@@ -64,8 +66,16 @@ int main(int argc, char *argv[])
         return 2;
     }
 
+    bool hasSettingsCenter = false;
+    for (const QJsonValue &value : apps) {
+        if (value.toObject().value(QStringLiteral("id")).toString() == QStringLiteral("settings")) {
+            hasSettingsCenter = true;
+            break;
+        }
+    }
+
     if (application.arguments().contains(QStringLiteral("--self-test"))) {
-        return apps.isEmpty() ? 3 : 0;
+        return !apps.isEmpty() && hasSettingsCenter ? 0 : 3;
     }
 
     QMainWindow window;
@@ -102,9 +112,26 @@ int main(int argc, char *argv[])
         }
     });
 
+    auto *openButton = new QPushButton(QStringLiteral("Открыть выбранное"), central);
+    const auto openSelected = [&window, list]() {
+        QListWidgetItem *item = list->currentItem();
+        if (item == nullptr) return;
+        if (item->data(Qt::UserRole).toString() == QStringLiteral("settings")) {
+            SettingsCenterDialog dialog(&window);
+            dialog.exec();
+            return;
+        }
+        QMessageBox::information(&window, QStringLiteral("Mora"),
+            QStringLiteral("Для этого приложения ещё не подключена native launch surface."));
+    };
+    QObject::connect(openButton, &QPushButton::clicked, &window, openSelected);
+    QObject::connect(list, &QListWidget::itemActivated, &window,
+        [&openSelected](QListWidgetItem *) { openSelected(); });
+
     layout->addWidget(title);
     layout->addWidget(search);
     layout->addWidget(list, 1);
+    layout->addWidget(openButton);
     window.setCentralWidget(central);
     window.show();
     return application.exec();
