@@ -237,8 +237,12 @@ final class BeelzebubAV {
                 "Go bridge stores redacted local events. A honeypot event is not proof of an infected host file and never triggers quarantine."));
         modules.add(defenderCard("BEELZEBUL · 66 RULES", "REPOSITORY ASSURANCE",
                 "Read-only source-tree and CI audit. Its findings are not endpoint malware verdicts."));
-        modules.add(defenderCard("RED SPARROW CONTEXT", "POLICY SPECIFIED · REVIEW ONLY",
-                "Sensitive-domain vocabulary can request manual review. Topic matches never create a malware verdict or block action."));
+        modules.add(defenderCard("RED SPARROW CONTEXT", "IMPLEMENTED · TAGS ONLY",
+                "Java 17 NFKC whole-phrase classifier on selected text. Context labels never become malware verdicts or block actions."));
+        modules.add(defenderCard("HOST BEHAVIOUR / CORRELATION", "C11 · ADVISORY SIGNALS",
+                "Bounded event ring, file/entropy, LOLBin and credential signals plus causal ancestry. Live kernel sensors are not active."));
+        modules.add(defenderCard("DAK APPGUARD / SANDBOX", "REAPER POLICY CONTRACTS",
+                "Capability subsets, trust, MAC and desktop/plugin admission. Policies are specified; privileged enforcement is not wired."));
         modules.add(defenderCard("NATIVE SECURITY GATE", "C11 · AUTHORIZATION CONTRACT",
                 "Default-deny file-quarantine permission requires verified malicious evidence and user approval. No kernel broker is wired."));
         modules.add(defenderCard("SIGNED .BAV BUNDLES", "SCHEMA SPECIFIED",
