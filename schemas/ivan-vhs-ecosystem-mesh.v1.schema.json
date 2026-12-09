@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh.v1.schema.json",
+  "title": "Ivan-VHS Eight Repository Ecosystem Mesh v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "status",
+    "authority",
+    "policy",
+    "projects",
+    "peer_links",
+    "shared_contracts",
+    "end_to_end_flows",
+    "implementation_gates",
+    "non_goals"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "ivan-vhs.ecosystem-mesh.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "status": {
+      "const": "integration_baseline"
+    },
+    "authority": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "topology",
+        "repositories_remain_independent",
+        "source_of_truth",
+        "automatic_peer_code_execution",
+        "kernel_loads_peer_code",
+        "audio_implementation_owner",
+        "mathematical_authority"
+      ],
+      "properties": {
+        "topology": {
+          "const": "complete_peer_mesh_with_explicitly_scoped_handoffs"
+        },
+        "repositories_remain_independent": {
+          "const": true
+        },
+        "source_of_truth": {
+          "const": "owning_repository"
+        },
+        "transports": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pin_exact_commits_before_reproducible_build": {
+          "const": true
+        },
+        "floating_branch_consumption": {
+          "const": false
+        },
+        "automatic_peer_code_execution": {
+          "const": false
+        },
+        "kernel_loads_peer_code": {
+          "const": false
+        },
+        "cross_repository_writes": {
+          "type": "string"
+        },
+        "background_polling": {
+          "const": false
+        },
+        "implicit_network_access": {
+          "const": false
+        },
+        "hardware_or_driver_mutation": {
+          "const": false
+        },
+        "audio_implementation_owner": {
+          "const": "VentuSample only"
+        },
+        "mathematical_authority": {
+          "const": "Kaskad"
+        },
+        "scientific_evidence_rule": {
+          "type": "string"
+        },
+        "partial_failure": {
+          "type": "string"
+        }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "repository",
+          "role",
+          "ownership",
+          "exports",
+          "consumes",
+          "integration_boundary"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "dak",
+              "reaper",
+              "pytyliki",
+              "oplague",
+              "ventusample",
+              "kaskad",
+              "ynifed",
+              "memento"
+            ]
+          },
+          "repository": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "ownership": {
+            "type": "string"
+          },
+          "exports": {
+            "type": "array"
+          },
+          "consumes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "dak",
+                "reaper",
+                "pytyliki",
+                "oplague",
+                "ventusample",
+                "kaskad",
+                "ynifed",
+                "memento"
+              ]
+            }
+          },
+          "integration_boundary": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "peer_links": {
+      "type": "array",
+      "minItems": 28,
+      "maxItems": 28,
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "from_to",
+          "to_from",
+          "channel",
+          "guardrail",
+          "status"
+        ],
+        "properties": {
+          "from": {
+            "enum": [
+              "dak",
+              "reaper",
+              "pytyliki",
+              "oplague",
+              "ventusample",
+              "kaskad",
+              "ynifed",
+              "memento"
+            ]
+          },
+          "to": {
+            "enum": [
+              "dak",
+              "reaper",
+              "pytyliki",
+              "oplague",
+              "ventusample",
+              "kaskad",
+              "ynifed",
+              "memento"
+            ]
+          },
+          "from_to": {
+            "type": "string"
+          },
+          "to_from": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "guardrail": {
+            "type": "string"
+          },
+          "status": {
+            "const": "specified_not_runtime_certified"
+          }
+        }
+      }
+    },
+    "shared_contracts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "owner",
+          "authority",
+          "purpose",
+          "reference"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "owner": {
+            "enum": [
+              "dak",
+              "reaper",
+              "pytyliki",
+              "oplague",
+              "ventusample",
+              "kaskad",
+              "ynifed",
+              "memento"
+            ]
+          },
+          "authority": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "end_to_end_flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "steps",
+          "result"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "result": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "implementation_gates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "non_goals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
