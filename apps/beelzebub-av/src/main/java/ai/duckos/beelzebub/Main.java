@@ -79,6 +79,17 @@ public final class Main {
             if (archiveFinding == null || !archiveFinding.reason().contains("payload/eicar.com"))
                 throw new AssertionError("ZIP entry inspection failed");
 
+            Path unsupported = temp.resolve("payload.rar");
+            Files.write(unsupported, new byte[] {'R', 'a', 'r', '!', 0x1a, 7, 0});
+            boolean unsupportedIsIncomplete = false;
+            try {
+                engine.scanFile(unsupported);
+            } catch (java.io.IOException expected) {
+                unsupportedIsIncomplete = expected.getMessage().contains("не поддерживается");
+            }
+            if (!unsupportedIsIncomplete)
+                throw new AssertionError("Unsupported archive was not marked incomplete");
+
             Path archiveRoot = Files.createDirectory(temp.resolve("archive-root"));
             Files.copy(archive, archiveRoot.resolve("eicar.zip"));
             Path nested = archiveRoot.resolve("nested.zip");
@@ -112,7 +123,16 @@ public final class Main {
             var collisionEntry = service.quarantine(collision); Files.writeString(collision, "do-not-overwrite");
             try { service.restore(collisionEntry.id()); throw new AssertionError("Restore overwrote existing file"); }
             catch (java.io.IOException expected) {}
-            System.out.println("Beelzebub AV self-test: PASS (EICAR, SHA-256, script heuristics, symlink policy, quarantine, restore collision)");
+
+            Path tamper = temp.resolve("tamper.txt"); Files.writeString(tamper, "original-payload");
+            var tamperEntry = service.quarantine(tamper);
+            Path storedTamper = AppPaths.quarantine().resolve(tamperEntry.id() + ".blob");
+            Files.writeString(storedTamper, "modified-payload", StandardOpenOption.TRUNCATE_EXISTING);
+            try { service.restore(tamperEntry.id()); throw new AssertionError("Restore accepted a modified quarantine object"); }
+            catch (java.io.IOException expected) {}
+            if (Files.exists(tamper)) throw new AssertionError("Tampered quarantine object was restored");
+
+            System.out.println("Beelzebub AV self-test: PASS (EICAR buffer/ZIP, SHA-256, script heuristics, archive limits, symlink policy, quarantine integrity and restore collision)");
         } finally {
             if (previousData == null) System.clearProperty("duckos.beelzebub.data");
             else System.setProperty("duckos.beelzebub.data", previousData);
