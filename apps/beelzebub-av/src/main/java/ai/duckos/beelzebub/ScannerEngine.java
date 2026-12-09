@@ -85,7 +85,15 @@ final class ScannerEngine {
                 new SimpleFileVisitor<>() {
                     @Override
                     public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) {
-                        if (cancelled.get()) {
+                        try {
+                            budget.check();
+                        } catch (ScanCancelledException stopped) {
+                            return FileVisitResult.TERMINATE;
+                        } catch (ScanTimedOutException timeout) {
+                            timedOut[0] = true;
+                            return FileVisitResult.TERMINATE;
+                        } catch (IOException failure) {
+                            counts[2]++;
                             return FileVisitResult.TERMINATE;
                         }
                         if (Files.isSymbolicLink(directory)) {
