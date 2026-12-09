@@ -6,7 +6,8 @@
     "policy_orchestration": "Ivan-VHS/Reaper",
     "native_mechanisms": "Ivan-VHS/Pytyliki",
     "read_only_inspection": "Ivan-VHS/OPlague",
-    "product_domain": "Ivan-VHS/VentuSample"
+    "product_domain": "Ivan-VHS/VentuSample",
+    "threat_detection_policy": "Ivan-VHS/DAK"
   },
   "interfaces": {
     "event_batch_schema": "duckos.security-events.v1",
@@ -50,8 +51,8 @@
     {
       "id": "reaper-policy-plane",
       "repository": "Ivan-VHS/Reaper",
-      "role": "Canonical cross-project policy, AV report contracts and workflow orchestration.",
-      "status": "policy-owner",
+      "role": "Repository-source scan report contracts and workflow orchestration only; no endpoint malware-signature or runtime verdict authority. Red Sparrow text-context review is a separate non-malware channel.",
+      "status": "orchestrator",
       "path": "reaper/security/"
     },
     {
