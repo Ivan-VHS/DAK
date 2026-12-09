@@ -71,14 +71,13 @@ fi
 git -C "$TMP_DIR/checkout.git" push "$IVHS_CHECKOUT_MIRROR_URL" "${PUSH_ARGS[@]}"
 git -C "$TMP_DIR/checkout.git" push "$IVHS_CHECKOUT_MIRROR_URL" "${TAG_ARGS[@]}"
 
-VERIFY_DIR="$TMP_DIR/verify.git"
-git clone --mirror "$IVHS_CHECKOUT_MIRROR_URL" "$VERIFY_DIR"
-git -C "$VERIFY_DIR" cat-file -e "${EXPECTED_COMMIT}^{commit}" || {
-  echo "the pinned checkout commit is not reachable on the internal mirror" >&2
-  exit 2
-}
-
 if [[ "$APPLY" -eq 1 ]]; then
+  VERIFY_DIR="$TMP_DIR/verify.git"
+  git clone --mirror "$IVHS_CHECKOUT_MIRROR_URL" "$VERIFY_DIR"
+  git -C "$VERIFY_DIR" cat-file -e "${EXPECTED_COMMIT}^{commit}" || {
+    echo "the pinned checkout commit is not reachable on the internal mirror" >&2
+    exit 2
+  }
   echo "actions/checkout mirror updated and pinned commit verified"
 else
   echo "dry-run complete; no destination refs were changed"
