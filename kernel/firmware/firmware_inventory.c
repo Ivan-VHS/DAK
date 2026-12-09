@@ -124,25 +124,23 @@ static dak_firmware_status validate_sdt(
     return DAK_FIRMWARE_OK;
 }
 
-static void add_madt_cpu(
+static int add_madt_cpu(
     dak_firmware_acpi_inventory *inventory, uint32_t apic_id,
     uint32_t uid, uint32_t flags, dak_firmware_cpu_source source) {
-    if ((flags & UINT32_C(3)) == 0U) return;
+    if ((flags & UINT32_C(3)) == 0U) return 1;
     for (uint32_t i = 0U; i < inventory->cpu_count; ++i) {
-        if (inventory->cpus[i].apic_id == apic_id) {
-            inventory->cpus[i].flags |= flags;
-            return;
-        }
+        if (inventory->cpus[i].apic_id == apic_id) return 0;
     }
     if (inventory->cpu_count >= DAK_FIRMWARE_MAX_CPUS) {
         inventory->cpu_list_truncated = 1U;
-        return;
+        return 1;
     }
     dak_firmware_cpu *cpu = &inventory->cpus[inventory->cpu_count++];
     cpu->apic_id = apic_id;
     cpu->acpi_uid = uid;
     cpu->flags = flags;
     cpu->source = (uint8_t)source;
+    return 1;
 }
 
 static dak_firmware_status parse_madt(
@@ -167,7 +165,9 @@ static dak_firmware_status parse_madt(
             ++inventory->madt_processor_entries;
             const uint32_t flags = read_u32(entry + 4U);
             if ((flags & 1U) != 0U) ++inventory->madt_enabled_processors;
-            add_madt_cpu(inventory, entry[3], entry[2], flags, DAK_FIRMWARE_CPU_APIC);
+            if (add_madt_cpu(
+                    inventory, entry[3], entry[2], flags, DAK_FIRMWARE_CPU_APIC) == 0)
+                return DAK_FIRMWARE_MALFORMED;
         } else if (type == 1U) {
             if (entry_length < 12U) return DAK_FIRMWARE_BAD_LENGTH;
             ++inventory->madt_io_apic_count;
@@ -179,9 +179,10 @@ static dak_firmware_status parse_madt(
             ++inventory->madt_processor_entries;
             const uint32_t flags = read_u32(entry + 8U);
             if ((flags & 1U) != 0U) ++inventory->madt_enabled_processors;
-            add_madt_cpu(inventory, read_u32(entry + 4U),
-                         read_u32(entry + 12U), flags,
-                         DAK_FIRMWARE_CPU_X2APIC);
+            if (add_madt_cpu(inventory, read_u32(entry + 4U),
+                             read_u32(entry + 12U), flags,
+                             DAK_FIRMWARE_CPU_X2APIC) == 0)
+                return DAK_FIRMWARE_MALFORMED;
         }
         offset += (uint32_t)entry_length;
     }
@@ -231,7 +232,7 @@ static dak_firmware_status parse_acpi(
         const uint32_t extended_length = read_u32(rsdp + 20U);
         if (extended_length < ACPI_RSDP_V2_BYTES || extended_length > ACPI_MAX_RSDP_BYTES)
             return DAK_FIRMWARE_BAD_LENGTH;
-        extended = map_physical_range(sources, rsdp_physical, rsdp_length, 0);
+        extended = map_physical_range(sources, rsdp_physical, extended_length, 0);
         if (extended == NULL) return DAK_FIRMWARE_OUT_OF_RANGE;
         if (checksum8(extended, (size_t)extended_length) != 0U)
             return DAK_FIRMWARE_BAD_CHECKSUM;
@@ -240,13 +241,28 @@ static dak_firmware_status parse_acpi(
 
     inventory->present = 1U;
     inventory->rsdp_revision = revision;
+    const uint64_t rsdt_physical = (uint64_t)read_u32(rsdp + 16U);
     has_xsdt = revision >= 2U && read_u64(rsdp + 24U) != 0U;
     inventory->xsdt_used = (uint8_t)has_xsdt;
-    root_physical = has_xsdt != 0 ? read_u64(rsdp + 24U) : (uint64_t)read_u32(rsdp + 16U);
+    root_physical = has_xsdt != 0 ? read_u64(rsdp + 24U) : rsdt_physical;
+    if (root_physical == 0U && rsdt_physical != 0U) {
+        has_xsdt = 0;
+        root_physical = rsdt_physical;
+        inventory->xsdt_used = 0U;
+    }
     if (root_physical == 0U) return DAK_FIRMWARE_NOT_PRESENT;
 
-    const dak_firmware_status root_status = validate_sdt(
+    dak_firmware_status root_status = validate_sdt(
         sources, root_physical, has_xsdt != 0 ? "XSDT" : "RSDT", &root, &root_length);
+    if (root_status != DAK_FIRMWARE_OK && has_xsdt != 0 && rsdt_physical != 0U) {
+        root_physical = rsdt_physical;
+        root_status = validate_sdt(
+            sources, root_physical, "RSDT", &root, &root_length);
+        if (root_status == DAK_FIRMWARE_OK) {
+            has_xsdt = 0;
+            inventory->xsdt_used = 0U;
+        }
+    }
     if (root_status != DAK_FIRMWARE_OK) return root_status;
     entry_size = has_xsdt != 0 ? 8U : 4U;
     if ((root_length - ACPI_SDT_HEADER_BYTES) % entry_size != 0U)
@@ -290,13 +306,17 @@ static dak_firmware_status validate_smbios_table(
     if (table == NULL) return DAK_FIRMWARE_OUT_OF_RANGE;
     while (offset < table_limit && count < DAK_FIRMWARE_SMBIOS_MAX_RECORDS) {
         const uint8_t *record = table + offset;
-        const uint8_t type = record[0];
-        const uint8_t formatted_length = record[1];
-        uint32_t strings_end = offset + (uint32_t)formatted_length;
+        uint8_t type;
+        uint8_t formatted_length;
+        uint32_t strings_end;
         uint32_t terminator = 0U;
-        if (table_limit - offset < 4U || formatted_length < 4U ||
+        if (table_limit - offset < 4U) return DAK_FIRMWARE_MALFORMED;
+        type = record[0];
+        formatted_length = record[1];
+        if (formatted_length < 4U ||
             (uint32_t)formatted_length > table_limit - offset)
             return DAK_FIRMWARE_MALFORMED;
+        strings_end = offset + (uint32_t)formatted_length;
         while (strings_end + 1U < table_limit) {
             if (table[strings_end] == 0U && table[strings_end + 1U] == 0U) {
                 terminator = strings_end + 2U;
