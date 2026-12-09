@@ -2,7 +2,7 @@
 
 **Document ID:** DAK-BAV-SEC-001  
 **Version:** 1.0  
-**Status:** Specified; scanner and enforcement are planned  
+**Status:** Bundle contract specified; Java user-space scanner partially implemented; signed verification and privileged enforcement not implemented  
 **Scope:** Beelzebub AV (BAV) for Dak  
 **Canonical bundle extension:** .bav  
 **Machine-readable contract:** ../schemas/bav-security-bundle.v1.schema.json  
@@ -10,23 +10,23 @@
 
 ## 1. Purpose and maturity boundary
 
-BAV is the planned local-first security suite for malware inspection, policy decisions, quarantine, recovery and signed detection-content updates in Dak.
+BAV is the local-first security product for malware inspection, policy decisions, quarantine, recovery and controlled detection-content updates in DAK. The current Java 17 application provides a user-space file-scanner foundation; signed detection-content verification and privileged enforcement remain planned.
 
-This document specifies the package contract and service boundaries. It does not claim that Dak currently contains a malware scanner, on-access filesystem filter, kernel execution blocker, quarantine engine, signature updater or cryptographic trust-store implementation.
+This document specifies the .bav package contract and service boundaries. It does not claim a kernel on-access filter, kernel execution blocker, signed bundle verifier, publisher trust store, signature updater or system-wide enforcement broker.
 
 | Capability | Maturity | Boundary |
 |---|---|---|
 | .bav bundle format v1 | specified | JSON contract and schema only |
 | Bundle signature verification | planned | Requires a native verifier and pinned trust store |
-| Offline file hashing and static inspection | planned | No scanner implementation is introduced by this contract |
-| Heuristic analysis | planned | Must be separately versioned, bounded and explainable |
-| User-space scan worker | planned | Requires a supported Reaper execution target and service supervisor |
-| Quarantine and restore | planned | Requires persistent storage, atomic operations and access controls |
-| On-access protection | planned | Requires filesystem event integration and kernel-enforced capabilities |
-| Execution/install blocking | planned | Requires a trusted native policy broker; Mora UI cannot enforce it |
-| Mora BAV panel | planned | Presentation and user approval only; no privileged enforcement |
+| Offline file hashing and static inspection | implemented foundation | Java 17 user-space scanner; SHA-256, EICAR and bounded static checks; incomplete formats are explicit |
+| Heuristic analysis | partial | Conservative multi-token script heuristics; findings are SUSPICIOUS, not confirmed malware |
+| User-space scan worker | partial / implemented | Java 17 CLI and Swing worker; bounded one-level ZIP inspection; no production process sandbox yet |
+| Quarantine and restore | implemented user-space workflow | Explicit operator action, private storage, integrity checks and collision refusal; native broker not wired |
+| On-access observation | partial | WatchService monitors selected directories only; not a kernel filter and may miss events |
+| Execution/install blocking | planned | Native capability decision contracts exist; privileged broker and OS enforcement do not |
+| BAV Swing workbench | implemented foundation | Scanner, live guard, quarantine, signatures and honeypot-intel views; UI is not the security boundary |
 
-The canonical maturity vocabulary in the unified documentation standard applies. Schema validation proves structural validity only; it does not prove a signature, malware verdict or enforcement.
+The canonical maturity vocabulary in the unified documentation standard applies. Schema validation proves structural validity only; it does not prove a signature, malware verdict or enforcement. The native C11 security core also exposes a default-deny FILE_QUARANTINE authorization predicate requiring verified malicious evidence and human approval; this predicate is not itself a privileged broker.
 
 ## 2. Product principles
 
