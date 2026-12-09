@@ -77,7 +77,7 @@ The PWA includes touch-sized navigation, app search, local appearance preference
 DAK includes a Reaper-owned user-space approval policy with a shared C11 fixed-point money ABI and scoped C++17 / .NET 8 consumers. Monetary values use integer minor units, explicit scale and currency; the C# and C++ adapters call the same native implementation instead of duplicating calculations.
 
 See [DAK Approval Workflow Polyglot v1](docs/APPROVAL_WORKFLOW_POLYGLOT_V1.md) for architecture, JSON contracts, security boundaries, build instructions and the current integration limits.
- 
+
 ## Build and test
 
 Browser shell tests (Node.js 18 or newer):
