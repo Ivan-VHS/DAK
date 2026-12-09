@@ -185,7 +185,7 @@ final class QuarantineService {
                 throw new IOException("Содержимое изменилось при перемещении в карантин.");
             }
 
-            moveAtomically(metadataTemporary, metadata);
+            moveWithoutReplacement(metadataTemporary, metadata);
             metadataPublished = true;
             secureFile(metadata);
 
@@ -195,7 +195,7 @@ final class QuarantineService {
             if (sourceMoved && !metadataPublished
                     && !Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
                 try {
-                    moveAtomically(stored, file);
+                    moveWithoutReplacement(stored, file);
                 } catch (IOException rollbackFailure) {
                     failure.addSuppressed(rollbackFailure);
                 }
