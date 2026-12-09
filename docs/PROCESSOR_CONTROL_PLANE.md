@@ -88,7 +88,7 @@ The intended live-update pipeline is immutable build â†’ static/type/IR checks â
 
 ## Current implementation boundary
 
-The existing Stage 1 boot path validates Limine handoff data, early memory and bootstrap GDT/TSS/exception gates. The boot entry initializes one scheduler descriptor for BSP 0, runs a read-only CPUID probe, including MCE/MCA feature availability, and initializes the processor power runtime. Power discovery records frequency and thermal feature flags without granting write authority; automatic policy is enabled but cannot change hardware before a real adapter is qualified. The boot entry still does not dispatch a task or start application processors. There is no production SMP execution, timer-driven preemptive scheduling, FPU/XSAVE context preservation, APIC/IPI route, kernel PMU driver, qualified power actuator, hardware debug engine or live kernel patch implementation.
+The existing Stage 1 boot path validates Limine handoff data, early memory and bootstrap GDT/TSS/exception gates. The boot entry initializes one scheduler descriptor for BSP 0, runs a read-only CPUID probe, including MCE/MCA feature availability, and initializes the processor power runtime. Power discovery decodes Intel thermal/power feature bits and AMD advanced power-management bits without granting write authority; automatic policy is enabled but cannot change hardware before a real adapter is qualified. The boot entry still does not dispatch a task or start application processors. There is no production SMP execution, timer-driven preemptive scheduling, FPU/XSAVE context preservation, APIC/IPI route, kernel PMU driver, qualified power actuator, hardware debug engine or live kernel patch implementation.
 
 ## Acceptance gates
 
