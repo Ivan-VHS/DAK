@@ -80,7 +80,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Kavun Visual Web Search v1](KAVUN_VISUAL_WEB_SEARCH_V1.md) — consent-based reverse visual search, floating result-card behavior, Google Web Detection adapter contract and C11 core status.
 - [MORA unified shell specification](DAK_MORA_SHELL_CONSOLIDATED_V1.md) — consolidated desktop composition, warm visual system, catalogue, 55 UX requirements, implementation boundaries and release gates.
 - [Duck Desktop](DAK_DESKTOP.md) — native host shell, Duck-owned Reaper-language session policies and interactive HTML demo.
-- [Duck Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md) — DAK-owned desktop/mobile shell contracts, shared MORA adaptation, bounded input/surface/portal rules and reference-runtime verification.
+- [Duck Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md) — Duck-owned desktop/mobile shell contracts, shared MORA adaptation, bounded input/surface/portal rules and reference-runtime verification.
 - [Duck native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
 - [Duck Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
 - [Mora Amber reference](MORA_AMBER_DESIGN_SYSTEM.md) — earlier warm material language; the consolidated MORA specification defines the current visual target.
@@ -106,7 +106,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 ## Ecosystem and security
 
 - [Ecosystem integration](ECOSYSTEM_INTEGRATION.md) — peer repositories, source pins and adapters.
-- [Kaskad K3 host tool](KASKAD_K3_HOST_TOOL.md) — bounded native CLI included in the DAK release, with exact source and license pins.
+- [Kaskad K3 host tool](KASKAD_K3_HOST_TOOL.md) — bounded native CLI included in the Duck release, with exact source and license pins.
 - [Reaper neural-service admission policy v1](REAPER_NEURAL_SERVICE_POLICY_V1.md) — bounded user-space workload admission, explicit effects and the kernel-enforcement boundary.
 - [Reaper Backend Binding v1](REAPER_BACKEND_BINDING_V1.md) — Duck IPC, service-supervisor, VFS/storage ownership and privileged native-adapter boundary.
 - [Repository federation](REPOSITORY_FEDERATION.md) — repository-level integration record.
@@ -118,7 +118,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Native workbench
 
-[Native Reaper integration](REAPER_INTEGRATION.md) documents the pinned Reaper toolchain, DAK CLI and native desktop workbench, bounded execution/AOT operations, and stdio LSP/DAP hand-off.
+[Native Reaper integration](REAPER_INTEGRATION.md) documents the pinned Reaper toolchain, Duck host CLI and native desktop workbench, bounded execution/AOT operations, and stdio LSP/DAP hand-off.
 
 [Reaper System Runtime policy module](reaper-heritage/SYSTEM_RUNTIME.md) defines capability mapping, request-envelope admission, lifecycle and retry policy, bounded log/device-event descriptors, and policy gates for firmware, packages and containers. It does not issue syscalls or replace kernel/HAL providers.
 
