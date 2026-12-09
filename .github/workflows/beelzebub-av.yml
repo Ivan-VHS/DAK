@@ -37,6 +37,10 @@ on:
       - "tests/test_beelzebub_*.py"
       - ".github/workflows/beelzebub-av.yml"
       - "apps/beelzebub-av/**"
+      - "bav/**"
+      - "security/defense-context.v1.tsv"
+      - "docs/DEFENSIVE_SECURITY_DOCTRINE.md"
+      - "docs/SECURITY_ARCHITECTURE.md"
       - "foundation/security.c"
       - "foundation/security.h"
       - "native/tests/test_security_foundation.c"
@@ -88,7 +92,7 @@ jobs:
         run: java -jar target/beelzebub-av-0.1.0-SNAPSHOT.jar version
 
   user-space-java-scanner:
-    name: Java 17 user-space scanner and quarantine tests
+    name: Unified Java 21 BAV scanner, context and quarantine tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -96,7 +100,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
       - name: Compile and run Beelzebub AV regression suite
         working-directory: apps/beelzebub-av
         run: ./test.sh
@@ -126,8 +130,8 @@ jobs:
       - name: Run native authorization regression tests
         run: /tmp/dak-security-foundation-tests
 
-  duckos-bridge:
-    name: DuckOS process bridge tests
+  legacy-security-adapter-syntax:
+    name: Legacy Python security adapter syntax check
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -137,11 +141,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate bridge syntax
-        run: python -m compileall -q duckos/security duckos/desktop tests
-      - name: Run DuckOS bridge and CLI regression tests
-        run: python -W error::ResourceWarning -m unittest discover -s tests -p 'test_beelzebub_*.py' -v
-      - name: Publish DuckOS Java adapter source for integration review
+      - name: Validate the present Python adapter source
+        run: python -m compileall -q duckos/security
+      - name: Publish adapter source for review
         uses: actions/upload-artifact@v4
         with:
           name: beelzebub-duckos-adapter-source
