@@ -5,6 +5,10 @@ export craft integer(value) {
     yield kind(value) == "number" and value % 1 == 0
 }
 
+export craft valid_i64(value) {
+    yield integer(value) and value >= -9223372036854775808 and value <= 9223372036854775807
+}
+
 export craft valid_scale(scale) {
     yield integer(scale) and scale >= 0 and scale <= 12
 }
@@ -15,7 +19,7 @@ export craft valid_currency(currency) {
 
 export craft valid_money(value) {
     when kind(value) != "list" or size(value) != 3 { yield false }
-    yield integer(value[0]) and valid_scale(value[1]) and valid_currency(value[2])
+    yield valid_i64(value[0]) and valid_scale(value[1]) and valid_currency(value[2])
 }
 
 export craft power10(scale) {
@@ -30,7 +34,7 @@ export craft power10(scale) {
 }
 
 export craft rescale_minor(amount_minor, from_scale, to_scale) {
-    when not integer(amount_minor) { yield ["ERR", "amount-must-be-integer"] }
+    when not valid_i64(amount_minor) { yield ["ERR", "amount-outside-int64"] }
     when not valid_scale(from_scale) or not valid_scale(to_scale) { yield ["ERR", "invalid-scale"] }
     when from_scale == to_scale { yield ["OK", amount_minor] }
 
@@ -101,8 +105,8 @@ export craft add(left, right) {
 }
 
 export craft apply_ratio(amount_minor, numerator, denominator) {
-    when not integer(amount_minor) or not integer(numerator) or not integer(denominator) {
-        yield ["ERR", "ratio-values-must-be-integers"]
+    when not valid_i64(amount_minor) or not valid_i64(numerator) or not valid_i64(denominator) {
+        yield ["ERR", "ratio-values-outside-int64"]
     }
     when numerator < 0 or denominator <= 0 { yield ["ERR", "invalid-ratio"] }
     make magnitude := amount_minor
