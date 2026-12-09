@@ -69,7 +69,9 @@ DakProcessorStatus dak_power_policy_state_init(
     memset(state, 0, sizeof(*state));
     state->profile = initial_profile;
     state->last_transition_at_ms = now_ms;
+    state->last_sample_at_ms = 0U;
     state->initialized = 1U;
+    state->has_sample = 0U;
     return DAK_PROCESSOR_OK;
 }
 
@@ -169,10 +171,16 @@ DakProcessorStatus dak_power_policy_evaluate(
     status = telemetry_validate(config, sample, now_ms);
     if (status != DAK_PROCESSOR_OK) return status;
 
-    if (state->initialized != 1U || !power_profile_valid(state->profile) ||
+    if (state->initialized != 1U || state->has_sample > 1U ||
+        !power_profile_valid(state->profile) ||
         !bytes_are_zero(state->reserved, sizeof(state->reserved)) ||
-        state->last_transition_at_ms > now_ms) {
+        state->last_transition_at_ms > now_ms ||
+        (state->has_sample != 0U && state->last_sample_at_ms > now_ms)) {
         return DAK_PROCESSOR_INVALID_STATE;
+    }
+    if (state->has_sample != 0U &&
+        sample->captured_at_ms <= state->last_sample_at_ms) {
+        return DAK_PROCESSOR_INVALID_EVIDENCE;
     }
 
     const int thermal_valid =
@@ -233,11 +241,14 @@ DakProcessorStatus dak_power_policy_evaluate(
         next_state.profile = selected;
         next_state.last_transition_at_ms = now_ms;
     }
+    next_state.last_sample_at_ms = sample->captured_at_ms;
+    next_state.has_sample = 1U;
 
     DakPowerDecision next_decision;
     memset(&next_decision, 0, sizeof(next_decision));
     next_decision.profile = selected;
     next_decision.observed_metrics = sample->valid_metrics;
+    next_decision.max_sample_age_ms = config->max_sample_age_ms;
     next_decision.sample_timestamp_ms = sample->captured_at_ms;
     profile_budget(selected, &next_decision.background_budget_permille,
                    &next_decision.maintenance_interval_ms);
@@ -277,6 +288,7 @@ DakProcessorStatus dak_power_policy_apply(
     const DakProcessorPlatformOps *ops,
     uint32_t cpu_id,
     uint32_t topology_generation,
+    uint64_t now_ms,
     const DakPowerDecision *decision
 ) {
     if (decision == NULL || !power_profile_valid(decision->profile) ||
@@ -285,6 +297,13 @@ DakProcessorStatus dak_power_policy_apply(
         (decision->reason_flags & ~(uint32_t)DAK_POWER_REASONS_KNOWN) != 0U ||
         (decision->observed_metrics & ~(uint32_t)DAK_POWER_METRICS_KNOWN) != 0U) {
         return DAK_PROCESSOR_INVALID_ARGUMENT;
+    }
+    if (decision->max_sample_age_ms == 0U ||
+        decision->max_sample_age_ms > DAK_POWER_POLICY_MAX_SAMPLE_AGE_MS ||
+        decision->sample_timestamp_ms > now_ms ||
+        now_ms - decision->sample_timestamp_ms >
+            (uint64_t)decision->max_sample_age_ms) {
+        return DAK_PROCESSOR_INVALID_EVIDENCE;
     }
     return dak_processor_apply_power_profile(
         ops, cpu_id, decision->profile, topology_generation
