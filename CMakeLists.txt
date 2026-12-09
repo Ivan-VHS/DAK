@@ -57,6 +57,29 @@ target_include_directories(dak_event_journal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 
+# Versioned host/native ingress contract for federated BAV evidence.
+add_library(dak_bav_evidence STATIC
+    native/security/bav_evidence.c
+    include/dak/security/bav_evidence.h
+)
+target_include_directories(dak_bav_evidence PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_bav_evidence PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_bav_evidence PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_bav_evidence PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_bav_evidence PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_bav_evidence INTERFACE -fsanitize=address,undefined)
+endif()
+
 # Host-testable visual contract for the shared Mora semantic palette.
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
@@ -107,6 +130,7 @@ foreach(target
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
+    dak_bav_evidence
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -145,6 +169,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
+            dak_bav_evidence
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -400,6 +425,24 @@ if(BUILD_TESTING)
     add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+
+    add_executable(dak_bav_evidence_tests native/security/tests/test_bav_evidence.c)
+    target_link_libraries(dak_bav_evidence_tests PRIVATE dak_bav_evidence)
+    set_target_properties(dak_bav_evidence_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_bav_evidence_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_bav_evidence_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_bav_evidence_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_bav_evidence_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-bav-evidence-contracts COMMAND dak_bav_evidence_tests)
 
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
