@@ -38,6 +38,8 @@ private:
     QString layoutLabel_ = QStringLiteral("DESKTOP");
     QLineEdit *search_ = nullptr;
     QComboBox *category_ = nullptr;
+    QComboBox *theme_ = nullptr;
+    void applyTheme();
     QGridLayout *grid_ = nullptr;
     QWidget *gridHost_ = nullptr;
     QLabel *clock_ = nullptr;

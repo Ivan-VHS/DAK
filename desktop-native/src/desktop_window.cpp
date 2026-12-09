@@ -1,6 +1,7 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
 
+#include <algorithm>
 #include <QApplication>
 #include <QComboBox>
 #include <QDateTime>
@@ -18,6 +19,8 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSettings>
+#include <array>
 #include <QScrollArea>
 #include <QShortcut>
 #include <QTextCursor>
@@ -26,14 +29,38 @@
 #include <QWidget>
 
 namespace {
-QString cardStyle()
-{
+struct ShellPalette {
+    const char *page, *surface, *text, *muted, *border, *cta, *onCta, *hover;
+};
+constexpr std::array<ShellPalette, 9> kShellPalettes{{
+    {"#0A0B0E","#212225","#FFFFFF","#B6B6B7","#2F3033","#FFB800","#000000","#EBA900"},
+    {"#0D1B2A","#222F3E","#FFFFFF","#B6BBBF","#2F3B49","#FF6B35","#000000","#FF7745"},
+    {"#11221B","#283730","#FFFFFF","#B8BDBB","#36443D","#F2A900","#000000","#F3B014"},
+    {"#F8FAFC","#E1E3E7","#000000","#4A4B4C","#D3D6DA","#0066FF","#FFFFFF","#1472FF"},
+    {"#FAF6F0","#E4E0DB","#000000","#4B4A48","#D8D4CF","#D94E34","#000000","#DC5C44"},
+    {"#EEF4F2","#D8DFDE","#000000","#474949","#CBD3D3","#FF4F5E","#000000","#FF5D6B"},
+    {"#06121E","#1C2933","#FFFFFF","#B4B8BC","#2A3640","#00E5A8","#000000","#00D39B"},
+    {"#1B1026","#31273A","#FFFFFF","#BBB7BE","#3F3547","#F5B700","#000000","#E1A800"},
+    {"#0C0F0D","#232624","#FFFFFF","#B6B7B6","#313432","#A3E635","#000000","#96D431"}
+}};
+const ShellPalette &shellPalette(int index) {
+    const int safe = std::clamp(index, 0, static_cast<int>(kShellPalettes.size()) - 1);
+    return kShellPalettes[static_cast<std::size_t>(safe)];
+}
+QString cardStyle(int index) {
+    const auto &p = shellPalette(index);
     return QStringLiteral(
-        "QFrame#appCard { background:#111111; border:1px solid #383838; border-radius:12px; }"
-        "QFrame#appCard:hover { border:1px solid #ffd400; background:#181818; }"
-        "QLabel#appName { color:#f3f3f3; font-size:15px; font-weight:700; }"
-        "QLabel#appState { color:#b7b7b7; font-size:11px; }"
-        "QPushButton#launchButton { background:#ffd400; color:#080808; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
+        "QFrame#appCard { background:%1; border:1px solid %2; border-radius:12px; }"
+        "QFrame#appCard:hover { border:1px solid %3; background:%4; }"
+        "QLabel#appName { color:%5; font-size:15px; font-weight:700; }"
+        "QLabel#appState { color:%6; font-size:11px; }"
+        "QLabel#appDescription { color:%6; }"
+        "QPushButton#launchButton { background:%3; color:%7; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }"
+        "QPushButton#launchButton:hover { background:%8; }")
+        .arg(QString::fromLatin1(p.surface), QString::fromLatin1(p.border),
+             QString::fromLatin1(p.cta), QString::fromLatin1(p.page),
+             QString::fromLatin1(p.text), QString::fromLatin1(p.muted),
+             QString::fromLatin1(p.onCta), QString::fromLatin1(p.hover));
 }
 }
 
@@ -43,13 +70,13 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
     setWindowTitle(QStringLiteral("Mora · DAK Native Desktop"));
     resize(1440, 900);
     setMinimumSize(960, 640);
-    setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#070707; color:#f3f3f3; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:#151515; color:#f3f3f3; border:1px solid #454545; border-radius:8px; padding:8px; }"
-        "QPushButton { background:#242424; color:#f3f3f3; border:1px solid #444444; border-radius:8px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:#ffd400; }"
-        "QScrollArea { border:0; }"));
     buildUi();
+    QSettings settings;
+    const QString savedTheme = settings.value(QStringLiteral("ui/natural-triad"),
+        QStringLiteral("triad-1-volcanic-amber")).toString();
+    const int savedIndex = theme_->findData(savedTheme);
+    theme_->setCurrentIndex(savedIndex >= 0 ? savedIndex : 0);
+    applyTheme();
 }
 
 void DesktopWindow::buildUi()
@@ -61,23 +88,42 @@ void DesktopWindow::buildUi()
 
     auto *top = new QHBoxLayout;
     auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
-    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:#ffd400;"));
+    brand->setObjectName(QStringLiteral("accentText"));
+    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800;"));
     continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
-    continuumStatus_->setStyleSheet(QStringLiteral("font-size:11px; color:#b7b7b7;"));
+    continuumStatus_->setObjectName(QStringLiteral("mutedText"));
+    continuumStatus_->setStyleSheet(QStringLiteral("font-size:11px;"));
     clock_ = new QLabel(root);
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    clock_->setStyleSheet(QStringLiteral("font-size:13px; color:#dddddd;"));
+    clock_->setObjectName(QStringLiteral("mutedText"));
+    clock_->setStyleSheet(QStringLiteral("font-size:13px;"));
     top->addWidget(brand);
     top->addStretch();
     top->addWidget(continuumStatus_);
     top->addSpacing(18);
     top->addWidget(clock_);
+    theme_ = new QComboBox(root);
+    const QStringList themeLabels{
+        QStringLiteral("01 · Вулкан / янтарь"), QStringLiteral("02 · Фьорд / медь"),
+        QStringLiteral("03 · Хвоя / шафран"), QStringLiteral("04 · Ледник / кобальт"),
+        QStringLiteral("05 · Дюна / терракота"), QStringLiteral("06 · Эвкалипт / коралл"),
+        QStringLiteral("07 · Океан / биолюминесценция"), QStringLiteral("08 · Инжир / нектар"),
+        QStringLiteral("09 · Базальт / мох")
+    };
+    const QStringList themeIds{
+        "triad-1-volcanic-amber","triad-2-fjord-copper","triad-3-pine-saffron",
+        "triad-4-alpine-cobalt","triad-5-dune-terracotta","triad-6-eucalyptus-coral",
+        "triad-7-ocean-bioluminescence","triad-8-fig-nectar","triad-9-basalt-moss"
+    };
+    for (int index = 0; index < themeLabels.size(); ++index)
+        theme_->addItem(themeLabels[index], themeIds[index]);
+    top->addWidget(theme_);
     layout->addLayout(top);
 
     auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
-    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; color:#f5f5f5;"));
+    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800;"));
     auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
-    subtitle->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
+    subtitle->setObjectName(QStringLiteral("mutedText"));
     layout->addWidget(headline);
     layout->addWidget(subtitle);
 
@@ -94,9 +140,10 @@ void DesktopWindow::buildUi()
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
-    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:#ffd400;"));
+    catalogLabel->setObjectName(QStringLiteral("accentText"));
+    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px;"));
     status_ = new QLabel(root);
-    status_->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
+    status_->setObjectName(QStringLiteral("mutedText"));
     catalogHeading->addWidget(catalogLabel);
     catalogHeading->addStretch();
     catalogHeading->addWidget(status_);
@@ -132,6 +179,10 @@ void DesktopWindow::buildUi()
     setCentralWidget(root);
     connect(search_, &QLineEdit::textChanged, this, &DesktopWindow::rebuildGrid);
     connect(category_, &QComboBox::currentTextChanged, this, &DesktopWindow::rebuildGrid);
+    connect(theme_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int) {
+        applyTheme();
+        rebuildGrid();
+    });
 
     auto *fullscreen = new QShortcut(QKeySequence(Qt::Key_F11), this);
     connect(fullscreen, &QShortcut::activated, this, [this] {
@@ -272,6 +323,26 @@ void DesktopWindow::refreshContinuumContext()
     if (gridChanged && grid_ != nullptr) rebuildGrid();
 }
 
+void DesktopWindow::applyTheme()
+{
+    const auto &p = shellPalette(theme_ ? theme_->currentIndex() : 0);
+    setStyleSheet(QStringLiteral(
+        "QMainWindow, QWidget { background:%1; color:%2; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:%3; color:%2; border:1px solid %4; border-radius:8px; padding:8px; }"
+        "QPushButton { background:%3; color:%2; border:1px solid %4; border-radius:8px; padding:8px 12px; }"
+        "QPushButton:hover { border-color:%7; }"
+        "QScrollArea { border:0; background:transparent; }"
+        "QComboBox:focus, QLineEdit:focus { border:2px solid %7; }"
+        "QLabel#mutedText { color:%6; } QLabel#accentText { color:%5; }")
+        .arg(QString::fromLatin1(p.page), QString::fromLatin1(p.text),
+             QString::fromLatin1(p.surface), QString::fromLatin1(p.border),
+             QString::fromLatin1(p.cta), QString::fromLatin1(p.muted),
+             QString::fromLatin1(p.hover)));
+    QSettings settings;
+    settings.setValue(QStringLiteral("ui/natural-triad"), theme_->currentData().toString());
+    setProperty("naturalTriad", theme_->currentData().toString());
+}
+
 void DesktopWindow::rebuildGrid()
 {
     while (QLayoutItem *item = grid_->takeAt(0)) {
@@ -290,7 +361,7 @@ void DesktopWindow::rebuildGrid()
 
         auto *card = new QFrame(gridHost_);
         card->setObjectName(QStringLiteral("appCard"));
-        card->setStyleSheet(cardStyle());
+        card->setStyleSheet(cardStyle(theme_->currentIndex()));
         auto *cardLayout = new QVBoxLayout(card);
         cardLayout->setContentsMargins(14, 12, 14, 12);
         auto *name = new QLabel(application.name, card);
@@ -299,7 +370,7 @@ void DesktopWindow::rebuildGrid()
         state->setObjectName(QStringLiteral("appState"));
         state->setWordWrap(true);
         auto *description = new QLabel(application.description, card);
-        description->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
+        description->setObjectName(QStringLiteral("appDescription"));
         description->setWordWrap(true);
         description->setMaximumHeight(42);
         auto *button = new QPushButton(application.launchable ? QStringLiteral("Открыть") : QStringLiteral("Подробнее"), card);
