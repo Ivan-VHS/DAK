@@ -265,7 +265,7 @@ function isPlainObject(value) {
 
 function validIpAddress(value) {
   const parts = value.split(".");
-  if (parts.length === 4 && parts.every((part) => /^\\d{1,3}$/u.test(part))) {
+  if (parts.length === 4 && parts.every((part) => /^\d{1,3}$/u.test(part))) {
     return parts.every((part) => Number(part) >= 0 && Number(part) <= 255 &&
       (part === "0" || !part.startsWith("0")));
   }
@@ -287,7 +287,7 @@ function validSettingValue(setting, value) {
   if (setting.type === "select") return setting.options.includes(value);
   if (setting.type === "text") {
     if (typeof value !== "string" || value.length > (setting.maxLength || 512) ||
-        /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/u.test(value)) return false;
+        /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/u.test(value)) return false;
     if (setting.id === "network.dnsPrimary" || setting.id === "network.dnsSecondary") {
       return value === "" || validIpAddress(value);
     }
@@ -300,7 +300,7 @@ function validSettingValue(setting, value) {
       try { return ["http:", "https:", "socks5:"].includes(new URL(value).protocol); } catch { return false; }
     }
     if (setting.id === "applications.activeHours") {
-      return /^(?:[01]\\d|2[0-3]):[0-5]\\d[–-](?:[01]\\d|2[0-3]):[0-5]\\d$/u.test(value);
+      return /^(?:[01]\d|2[0-3]):[0-5]\d[–-](?:[01]\d|2[0-3]):[0-5]\d$/u.test(value);
     }
     if (setting.id === "applications.timezone") {
       try { new Intl.DateTimeFormat("en-US", { timeZone: value }).format(0); return true; }
