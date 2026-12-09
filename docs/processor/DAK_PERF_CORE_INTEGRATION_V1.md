@@ -16,7 +16,9 @@ Selection order remains:
 5. stable round-robin by thread ID for exact ties.
 
 The workload boost therefore applies only within a matching
-priority/deadline class. In low-latency mode interactive and real-time
+priority/deadline class. New workload classification is applied through the
+explicit setter while a thread is still in CREATED state; appended accounting
+fields are scheduler-owned and legacy callers need not initialize them. In low-latency mode interactive and real-time
 workloads receive 3x baseline weight; in throughput mode compute workloads
 receive 3x baseline weight. Nice values use the same 40-entry relative weight
 table as the v3 performance core. Waiting-time aging is bounded to 2x.

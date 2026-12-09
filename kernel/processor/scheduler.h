@@ -85,6 +85,7 @@ typedef struct {
     uint32_t cpu_id;
     uintptr_t saved_stack_pointer;
     duckos_thread_state state;
+    /* Scheduler-owned trailing policy/accounting state. */
     uint64_t virtual_runtime_units;
     uint64_t ready_since_tick;
     uint64_t last_start_tick;

@@ -401,10 +401,7 @@ duckos_sched_status duckos_scheduler_register_thread(
         thread->stack_bytes < 16384U || thread->stack_bytes > 16777216U ||
         thread->affinity_mask == 0U ||
         (thread->affinity_mask & ~valid_cpu_mask(scheduler->cpu_count)) != 0U ||
-        thread->state != DUCKOS_THREAD_CREATED ||
-        thread->workload_class >= DUCKOS_SCHED_WORKLOAD_COUNT ||
-        thread->nice_value < DAKOS_PERF_NICE_MIN ||
-        thread->nice_value > DAKOS_PERF_NICE_MAX)
+        thread->state != DUCKOS_THREAD_CREATED)
         return DUCKOS_SCHED_INVALID_ARGUMENT;
 
     duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
@@ -428,9 +425,22 @@ duckos_sched_status duckos_scheduler_register_thread(
         scheduler_unlock(scheduler, lock_state);
         return DUCKOS_SCHED_CPU_NOT_ONLINE;
     }
-    duckos_sched_thread registered = *thread;
-    if (registered.virtual_runtime_units < scheduler->min_vruntime_units)
-        registered.virtual_runtime_units = scheduler->min_vruntime_units;
+    duckos_sched_thread registered;
+    /* Copy only caller-owned fields from the pre-policy descriptor. Legacy
+     * callers need not initialize the scheduler-owned trailing accounting. */
+    registered.tid = thread->tid;
+    registered.pid = thread->pid;
+    registered.deadline_ns = thread->deadline_ns;
+    registered.affinity_mask = thread->affinity_mask;
+    registered.stack_bytes = thread->stack_bytes;
+    registered.quantum_ticks = thread->quantum_ticks;
+    registered.priority = thread->priority;
+    registered.cpu_id = thread->cpu_id;
+    registered.saved_stack_pointer = thread->saved_stack_pointer;
+    registered.state = thread->state;
+    registered.workload_class = DUCKOS_SCHED_WORKLOAD_COMPUTE;
+    registered.nice_value = 0;
+    registered.virtual_runtime_units = scheduler->min_vruntime_units;
     registered.ready_since_tick = scheduler->scheduler_ticks;
     registered.last_start_tick = scheduler->scheduler_ticks;
     scheduler->threads[scheduler->thread_count++] = registered;

@@ -290,6 +290,10 @@ else()
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     )
 endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kernel_scheduler PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kernel_scheduler INTERFACE -fsanitize=address,undefined)
+endif()
 
 # Kavun similar-image search policy and remote-candidate validation core.
 add_library(dak_kavun_vision_search STATIC
@@ -390,6 +394,10 @@ if(BUILD_TESTING)
         )
     endif()
     add_test(NAME dak-processor-scheduler COMMAND dak_processor_scheduler_tests)
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_processor_scheduler_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_processor_scheduler_tests PRIVATE -fsanitize=address,undefined)
+    endif()
 
     add_executable(dak_processor_perf_policy_tests tests/test_processor_perf_policy.c)
     target_link_libraries(dak_processor_perf_policy_tests PRIVATE dak_kernel_scheduler)
@@ -406,6 +414,10 @@ if(BUILD_TESTING)
         )
     endif()
     add_test(NAME dak-processor-perf-policy COMMAND dak_processor_perf_policy_tests)
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_processor_perf_policy_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_processor_perf_policy_tests PRIVATE -fsanitize=address,undefined)
+    endif()
 
 
     add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)

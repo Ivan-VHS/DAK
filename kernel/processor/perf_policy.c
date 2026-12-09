@@ -1,6 +1,7 @@
 #include "perf_policy.h"
 
 #include <limits.h>
+#include <stddef.h>
 
 #define DAKOS_PERF_Q8_ONE 256u
 #define DAKOS_PERF_MAX_WEIGHT 1000000u
