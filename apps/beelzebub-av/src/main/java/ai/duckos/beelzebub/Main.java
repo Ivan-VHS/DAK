@@ -118,8 +118,19 @@ public final class Main {
             Path feed = temp.resolve("feed.txt"); Files.writeString(feed, hash + "|HIGH|Self-test indicator\n");
             SignatureCatalog imported = new SignatureCatalog(); imported.importFile(feed);
             if (!new ScannerEngine(imported).scanFile(known).name().equals("Self-test indicator")) throw new AssertionError("Signature import failed");
-            try { Files.createSymbolicLink(temp.resolve("link"), test); if (engine.scanFile(temp.resolve("link")) != null) throw new AssertionError("Symlink was scanned"); }
-            catch (UnsupportedOperationException | FileSystemException ignored) {}
+            try {
+                Path link = temp.resolve("link");
+                Files.createSymbolicLink(link, test);
+                boolean rejected = false;
+                try {
+                    engine.scanFile(link);
+                } catch (IOException expected) {
+                    rejected = true;
+                }
+                if (!rejected) throw new AssertionError("Symlink was not rejected");
+            } catch (UnsupportedOperationException | FileSystemException unavailable) {
+                // The host filesystem may not permit creating symlinks for an unprivileged test.
+            }
             Path original = temp.resolve("restore-me.txt"); Files.writeString(original, "quarantine-test");
             QuarantineService service = new QuarantineService(); var entry = service.quarantine(original);
             if (Files.exists(original)) throw new AssertionError("Quarantine did not move file");
