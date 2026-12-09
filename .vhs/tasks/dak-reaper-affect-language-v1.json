@@ -5,7 +5,11 @@
   "task_kind": "code",
   "primary_workstream": "reaper-language-policy-and-native-host-contract",
   "primary_language": "reaper",
-  "selected_languages": ["reaper", "c", "cmake"],
+  "selected_languages": [
+    "reaper",
+    "c",
+    "cmake"
+  ],
   "rationale": "DAK owns this OS-specific expressive-policy module and its native host boundary. Reaper policy source uses the pinned language's existing module/list/function/pipeline syntax; C17 implements bounded deterministic transforms and ABI validation. CMake registers the native library and tests.",
   "reaper_compiler_changes": false,
   "native_implementation_anchor": "native/reaper/src/affect.c",
@@ -20,5 +24,11 @@
     "no_privileged_effects",
     "bounded_fixed_point_channels",
     "fail_closed_validation"
-  ]
+  ],
+  "pull_request": {
+    "number": 490,
+    "url": "https://github.com/Ivan-VHS/DAK/pull/490",
+    "state": "open",
+    "merged": false
+  }
 }
