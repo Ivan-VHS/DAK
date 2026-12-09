@@ -103,5 +103,5 @@ test("the Mora desktop remains self-contained, responsive and DAK branded", () =
   assert.equal(policy.desktop, "Mora");
   assert.equal(manifest.name, "Mora — DAK Desktop");
   assert.equal(manifest.theme_color, "#FFD400");
-  assert.ok(js.includes('document.documentElement.dataset.theme = "duck"'));
+  assert.ok(js.includes('document.documentElement.dataset.theme = "dak"'));
 });
