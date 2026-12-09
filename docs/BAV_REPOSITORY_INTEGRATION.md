@@ -47,7 +47,7 @@ The DAK Java 17 application is the single endpoint file-scanning implementation.
 - bounded PE/COFF header and section-table validation;
 - executable-section entropy inspection and packer-section indicators;
 - best-effort Java WatchService monitoring for explicitly selected directories;
-- AES-256-GCM quarantine, a random local key in the private BAV data directory, authenticated restore identity, digest checks, tamper rejection and collision-safe restoration.
+- chunked AES-256-GCM quarantine (64 KiB independently authenticated records with a bounded record count), a random local key in the private BAV data directory, restore-path binding, digest checks, tamper rejection and collision-safe restoration.
 
 PE packing and high entropy are heuristic signals only. They are reported for review, not as proof of malware. Quarantine is user-approved and reversible; BAV does not silently delete files.
 
