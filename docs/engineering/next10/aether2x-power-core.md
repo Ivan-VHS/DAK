@@ -11,9 +11,9 @@
 | 2 | Select safe AETHER-2X implementation slice | Design selects pure C17 policy + existing capability-gated processor adapter | Keep non-portable register actions out | High | Verified |
 | 3 | Define telemetry, thresholds, hysteresis and output contract | Header and design define bounded metrics, sample age, profiles and budgets | Missing sensor sources remain unavailable | High | Verified |
 | 4 | Implement deterministic C17 policy core | Strict compile and cases for malformed data, dwell, hysteresis and adapter gate | No live OS adapter; do not claim hardware effect | High | Verified |
-| 5 | Register source and tests in root CMake | dak_processor_control compiles the new source; dedicated CTest target builds and runs | Use a minimal fixture when full checkout is unavailable | High | In progress |
-| 6 | Add maturity, language and subsystem records | Status docs, subsystem guide and task manifest exist and agree | Avoid overstating kernel enforcement | High | Ready |
-| 7 | Verify standalone and minimal CMake builds | Strict C17 compile/test and CMake configure/build/CTest pass | Toolchain availability may vary | Medium | Predicted |
+| 5 | Register source and tests in root CMake | dak_processor_control compiles the new source; dedicated CTest target configured | Use a minimal fixture when full checkout is unavailable | High | Verified |
+| 6 | Add maturity, language and subsystem records | Status docs, subsystem guide and task manifest added | Avoid overstating kernel enforcement | High | Verified |
+| 7 | Verify standalone and minimal CMake builds | GCC and Clang strict C17 tests passed; Release CMake/CTest fixture passed 1/1 | Fixture uses a local adapter shim because full checkout is unavailable | High | Verified |
 | 8 | Run complete DAK build and CTest | Requires a full checkout and pinned submodules | Container cannot resolve GitHub DNS; distinguish from code failure | Medium | Blocked |
 | 9 | Add a platform telemetry provider and real power adapter | Supported OS API, explicit permission, device capability, topology generation and rollback tests | Hardware/vendor variation; start read-only | Low | Predicted |
 | 10 | Connect policy to live kernel scheduling and benchmark devices | Kernel scheduler/service lifecycle and hardware matrix first; collect power and latency traces | Current Stage-1 kernel lacks live power manager/full scheduler path | Low | Predicted |
@@ -38,5 +38,6 @@
 ## Evidence log
 
 - RED: initial compile failed because dak/power_policy.h did not yet exist.
-- GREEN: strict standalone C17 compile completed and printed “AETHER-2X power policy contracts passed”.
+- GREEN: strict GCC and Clang C17 builds completed and printed “AETHER-2X power policy contracts passed”.
+- GREEN: minimal Release CMake build and CTest passed (1/1); the fixture uses a local shim for the existing processor-profile callback.
 - Full repository CMake/CTest has not run; the container cannot resolve github.com.
