@@ -26,6 +26,25 @@ def build_parser() -> argparse.ArgumentParser:
     layout.add_argument("--alignment-bytes", type=int, default=1024 * 1024)
     layout.add_argument("--first-usable-byte", type=int, default=1024 * 1024)
     layout.add_argument("--output", type=Path, help="optional JSON output path")
+
+    bav = commands.add_parser(
+        "beelzebub",
+        help="inspect, build and run the local Beelzebub endpoint scanner",
+    )
+    bav.add_argument("--app-dir", type=Path, help="explicit checked-in Beelzebub application directory")
+    bav.add_argument("--cache-dir", type=Path, help="user-space directory for the built scanner JAR")
+    bav_commands = bav.add_subparsers(dest="bav_command", required=True)
+    bav_commands.add_parser("status", help="report scanner availability and enforcement boundaries")
+    bav_build = bav_commands.add_parser("build", help="compile the checked-in Java 17+ scanner")
+    bav_build.add_argument("--timeout", type=int, default=180)
+    bav_scan = bav_commands.add_parser("scan", help="scan one explicitly selected directory")
+    bav_scan.add_argument("target", type=Path)
+    bav_scan.add_argument("--timeout", type=int, default=600)
+    bav_scan.add_argument("--report", type=Path, help="write the JSON report to this path")
+    bav_scan.add_argument("--no-build", action="store_true", help="refuse to compile if the scanner JAR is missing or stale")
+    bav_self_test = bav_commands.add_parser("self-test", help="run the EICAR and scanner conformance checks")
+    bav_self_test.add_argument("--timeout", type=int, default=60)
+    bav_commands.add_parser("gui", help="open the Beelzebub AV user-space window")
     return parser
 
 
@@ -46,6 +65,43 @@ def _load_components(path: Path) -> list[dict[str, Any]]:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "beelzebub":
+        from dak.beelzebub import BeelzebubError, BeelzebubWorkbench
+
+        try:
+            workbench = BeelzebubWorkbench(args.app_dir, cache_dir=args.cache_dir)
+            if args.bav_command == "status":
+                result = workbench.inspect()
+                exit_code = 0
+            elif args.bav_command == "build":
+                artifact = workbench.build(timeout=args.timeout)
+                result = {
+                    "schema": "dak.beelzebub.build.v1",
+                    "built": True,
+                    "artifact": str(artifact),
+                }
+                exit_code = 0
+            elif args.bav_command == "scan":
+                exit_code, result = workbench.scan(
+                    args.target,
+                    timeout=args.timeout,
+                    report_path=args.report,
+                    build=not args.no_build,
+                )
+            elif args.bav_command == "self-test":
+                result = workbench.self_test(timeout=args.timeout)
+                exit_code = 0
+            elif args.bav_command == "gui":
+                result = workbench.launch_gui()
+                exit_code = 0
+            else:
+                raise BeelzebubError("unsupported Beelzebub command")
+            sys.stdout.write(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\\n")
+            return exit_code
+        except (BeelzebubError, OSError, ValueError) as error:
+            print(f"dak beelzebub: {error}", file=sys.stderr)
+            return 2
+
     try:
         components = _load_components(args.components)
         result = plan_image(
