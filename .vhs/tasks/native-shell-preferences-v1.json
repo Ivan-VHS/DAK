@@ -1,0 +1,15 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-shell-preferences-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "c++",
+  "selected_languages": [
+    "c",
+    "c++",
+    "json",
+    "markdown"
+  ],
+  "rationale": "Port the existing DAK desktop appearance/accessibility preference interchange into the Qt native settings surface. C11 owns a validated versioned preferences contract consumed by the C++ UI; JSON is bounded interchange data."
+}
