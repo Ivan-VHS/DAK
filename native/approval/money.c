@@ -39,14 +39,75 @@ static uint64_t magnitude_i64(int64_t value)
     return (uint64_t)(-(value + 1)) + UINT64_C(1);
 }
 
-static uint64_t greatest_common_divisor(uint64_t left, uint64_t right)
+static void multiply_u64(
+    uint64_t left,
+    uint64_t right,
+    uint64_t *out_high,
+    uint64_t *out_low)
 {
-    while (right != 0u) {
-        const uint64_t remainder = left % right;
-        left = right;
-        right = remainder;
+    const uint64_t left_low = left & UINT64_C(0xffffffff);
+    const uint64_t left_high = left >> 32u;
+    const uint64_t right_low = right & UINT64_C(0xffffffff);
+    const uint64_t right_high = right >> 32u;
+    const uint64_t low_product = left_low * right_low;
+    const uint64_t cross_left = left_low * right_high;
+    const uint64_t cross_right = left_high * right_low;
+    const uint64_t high_product = left_high * right_high;
+    const uint64_t middle = (low_product >> 32u) +
+        (cross_left & UINT64_C(0xffffffff)) +
+        (cross_right & UINT64_C(0xffffffff));
+
+    *out_low = (middle << 32u) | (low_product & UINT64_C(0xffffffff));
+    *out_high = high_product + (cross_left >> 32u) +
+        (cross_right >> 32u) + (middle >> 32u);
+}
+
+/* Exact 128-by-64 division without compiler-specific integer extensions. */
+static int divide_u128_u64(
+    uint64_t numerator_high,
+    uint64_t numerator_low,
+    uint64_t denominator,
+    uint64_t *out_quotient,
+    uint64_t *out_remainder)
+{
+    uint64_t quotient = 0u;
+    uint64_t remainder = 0u;
+    int quotient_overflow = 0;
+    int bit;
+
+    if (denominator == 0u || out_quotient == NULL || out_remainder == NULL) {
+        return 0;
     }
-    return left;
+
+    for (bit = 127; bit >= 0; --bit) {
+        const unsigned input_bit = bit >= 64
+            ? (unsigned)((numerator_high >> (unsigned)(bit - 64)) & UINT64_C(1))
+            : (unsigned)((numerator_low >> (unsigned)bit) & UINT64_C(1));
+        const uint64_t half = denominator / UINT64_C(2);
+        const int subtract = remainder > half ||
+            (remainder == half &&
+             (((denominator & UINT64_C(1)) == 0u) || input_bit != 0u));
+
+        if (subtract) {
+            /* remainder is at least ceil(denominator / 2), so this is exact. */
+            remainder = remainder - (denominator - remainder) + (uint64_t)input_bit;
+            if (bit >= 64) {
+                quotient_overflow = 1;
+            } else {
+                quotient |= UINT64_C(1) << (unsigned)bit;
+            }
+        } else {
+            /* This branch guarantees 2 * remainder + input_bit < denominator. */
+            remainder = remainder * UINT64_C(2) + (uint64_t)input_bit;
+        }
+    }
+
+    if (quotient_overflow != 0) {
+        return 0;
+    }
+    *out_quotient = quotient;
+    *out_remainder = remainder;
+    return 1;
 }
 
 uint32_t dak_approval_abi_version(void)
@@ -166,37 +227,27 @@ int32_t dak_approval_money_add(
 int32_t dak_approval_money_apply_ratio(
     int64_t amount_minor, int64_t numerator, int64_t denominator, int64_t *out_minor)
 {
-    uint64_t magnitude;
-    uint64_t factor;
-    uint64_t divisor;
-    uint64_t common;
-    uint64_t product;
+    uint64_t product_high;
+    uint64_t product_low;
     uint64_t quotient;
     uint64_t remainder;
+    const uint64_t magnitude = magnitude_i64(amount_minor);
+    const uint64_t factor = numerator >= 0 ? (uint64_t)numerator : 0u;
+    const uint64_t divisor = denominator > 0 ? (uint64_t)denominator : 0u;
     const int negative = amount_minor < 0;
 
     if (out_minor == NULL) return DAK_APPROVAL_INVALID_ARGUMENT;
     if (numerator < 0 || denominator <= 0) return DAK_APPROVAL_INVALID_ARGUMENT;
-
-    magnitude = magnitude_i64(amount_minor);
-    factor = (uint64_t)numerator;
-    divisor = (uint64_t)denominator;
     if (magnitude == 0u || factor == 0u) {
         *out_minor = 0;
         return DAK_APPROVAL_OK;
     }
 
-    common = greatest_common_divisor(magnitude, divisor);
-    magnitude /= common;
-    divisor /= common;
-    common = greatest_common_divisor(factor, divisor);
-    factor /= common;
-    divisor /= common;
+    multiply_u64(magnitude, factor, &product_high, &product_low);
+    if (!divide_u128_u64(product_high, product_low, divisor, &quotient, &remainder)) {
+        return DAK_APPROVAL_OVERFLOW;
+    }
 
-    if (factor != 0u && magnitude > UINT64_MAX / factor) return DAK_APPROVAL_OVERFLOW;
-    product = magnitude * factor;
-    quotient = product / divisor;
-    remainder = product % divisor;
     if (remainder > divisor - remainder ||
         (remainder == divisor - remainder && (quotient & UINT64_C(1)) != 0u)) {
         if (quotient == UINT64_MAX) return DAK_APPROVAL_OVERFLOW;
