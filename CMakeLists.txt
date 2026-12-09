@@ -474,6 +474,8 @@ if(BUILD_TESTING)
         endif()
         add_test(NAME dak-kernel-power-idle-admission COMMAND dak_kernel_power_idle_tests)
 
+    endif()
+
         add_executable(dak_kernel_resources_tests tests/test_resource_manager.c)
         target_link_libraries(dak_kernel_resources_tests PRIVATE dak_kernel_resources)
         set_target_properties(dak_kernel_resources_tests PROPERTIES
@@ -508,7 +510,6 @@ if(BUILD_TESTING)
             target_compile_options(dak_kernel_firmware_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
             target_link_options(dak_kernel_firmware_tests PRIVATE -fsanitize=address,undefined)
         endif()
-    endif()
 
     add_test(NAME dak-kernel-firmware-inventory COMMAND dak_kernel_firmware_tests)
 
