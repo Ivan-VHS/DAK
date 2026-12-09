@@ -63,14 +63,12 @@ final class ScannerEngine {
     ScanResult.Finding scanFile(Path file) throws IOException {
         if (file == null) return null;
         BasicFileAttributes before;
-        try {
-            before = Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        } catch (NoSuchFileException missing) {
-            return null;
-        }
-        if (!before.isRegularFile() || before.isSymbolicLink()) return null;
+        before = Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!before.isRegularFile() || before.isSymbolicLink())
+            throw new IOException("Цель сканирования должна быть обычным файлом без символических ссылок.");
         long size = before.size();
-        if (size > MAX_FILE_BYTES) return null;
+        if (size > MAX_FILE_BYTES)
+            throw new IOException("Файл превышает допустимый лимит размера сканирования.");
 
         MessageDigest digest;
         try { digest = MessageDigest.getInstance("SHA-256"); }
