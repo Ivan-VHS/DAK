@@ -151,7 +151,7 @@ class KeyValueStore:
     """Thread-safe in-memory store; mutations are WAL-committed before publish."""
 
     POLICIES = {
-        "noeviction", "allkeys-lru", "volatile-lru", "allkeys-lfu",
+        "noeviction", "allkeys-lru", "volatile-lru", "allkeys-lfu", "volatile-lfu",
         "volatile-ttl", "allkeys-random", "volatile-random",
     }
 
@@ -178,6 +178,10 @@ class KeyValueStore:
         self.durability = durability
         self._lock = threading.RLock()
         self._data: dict[bytes, Entry] = {}
+        self._key_index: list[bytes] = []
+        self._key_positions: dict[bytes, int] = {}
+        self._ttl_index: list[bytes] = []
+        self._ttl_positions: dict[bytes, int] = {}
         self._used_memory = 0
         self._sequence = 0
         self._commands = 0
@@ -207,13 +211,35 @@ class KeyValueStore:
             return size + sum(64 + len(member) for member in entry.data)
         return size
 
+    @staticmethod
+    def _index_add(index: list[bytes], positions: dict[bytes, int], key: bytes) -> None:
+        if key not in positions:
+            positions[key] = len(index)
+            index.append(key)
+
+    @staticmethod
+    def _index_remove(index: list[bytes], positions: dict[bytes, int], key: bytes) -> None:
+        position = positions.pop(key, None)
+        if position is None:
+            return
+        last = index.pop()
+        if position < len(index):
+            index[position] = last
+            positions[last] = position
+
     def _apply_locked(self, key: bytes, entry: Entry | None) -> None:
         old = self._data.get(key)
         self._used_memory -= self._entry_size(key, old)
+        if old is not None and old.expires_at_ms is not None:
+            self._index_remove(self._ttl_index, self._ttl_positions, key)
         if entry is None:
             self._data.pop(key, None)
+            self._index_remove(self._key_index, self._key_positions, key)
         else:
+            self._index_add(self._key_index, self._key_positions, key)
             self._data[key] = entry
+            if entry.expires_at_ms is not None:
+                self._index_add(self._ttl_index, self._ttl_positions, key)
             self._used_memory += self._entry_size(key, entry)
 
     def _append_wal_locked(self, updates: dict[bytes, Entry | None]) -> None:
@@ -277,14 +303,28 @@ class KeyValueStore:
         policy = self.eviction_policy
         if policy == "noeviction":
             return None
-        candidates = [
-            (key, entry) for key, entry in self._data.items()
-            if key not in protected and
-            (not policy.startswith("volatile-") or entry.expires_at_ms is not None)
-        ]
-        if not candidates:
+        index = self._ttl_index if policy.startswith("volatile-") else self._key_index
+        if not index:
             return None
-        sample = random.sample(candidates, min(8, len(candidates)))
+        sample: list[tuple[bytes, Entry]] = []
+        wanted = min(8, len(index))
+        attempts = 0
+        maximum_attempts = min(max(wanted * 8, 16), 64)
+        while len(sample) < wanted and attempts < maximum_attempts:
+            key = index[random.randrange(len(index))]
+            attempts += 1
+            if key in protected or any(existing == key for existing, _ in sample):
+                continue
+            entry = self._data.get(key)
+            if entry is not None:
+                sample.append((key, entry))
+        if not sample and len(index) <= 128:
+            sample = [
+                (key, self._data[key]) for key in index
+                if key not in protected and key in self._data
+            ]
+        if not sample:
+            return None
         if policy.endswith("-lru"):
             return min(sample, key=lambda item: item[1].last_access_ms)[0]
         if policy.endswith("-lfu"):
@@ -451,13 +491,15 @@ class KeyValueStore:
             return 0
         now = int(time.time() * 1000)
         with self._lock:
-            timed = [key for key, entry in self._data.items() if entry.expires_at_ms is not None]
-            if not timed:
+            if not self._ttl_index:
                 return 0
-            sample = random.sample(timed, min(limit, len(timed)))
+            sample_size = min(limit, len(self._ttl_index))
+            positions = random.sample(range(len(self._ttl_index)), sample_size)
             expired = {
-                key: None for key in sample
-                if self._data[key].expires_at_ms is not None and self._data[key].expires_at_ms <= now
+                self._ttl_index[position]: None
+                for position in positions
+                if self._data[self._ttl_index[position]].expires_at_ms is not None
+                and self._data[self._ttl_index[position]].expires_at_ms <= now
             }
             if expired:
                 self._commit_locked(expired)
