@@ -133,16 +133,18 @@
     },
     {
       "id": "bav.context.classifier",
-      "repository": "Ivan-VHS/Reaper",
+      "repository": "Ivan-VHS/DAK",
       "paths": [
-        "security/defense-context.v1.tsv",
-        "bav/java/duckos/bav/context/ContextClassifier.java"
+        "bav/java/duckos/bav/context/ContextClassifier.java",
+        "bav/java/duckos/bav/context/ContextClassifierSelfTest.java",
+        "security/defense-context.v1.tsv"
       ],
-      "scope": "descriptive metadata tags",
+      "scope": "descriptive metadata tags from the separate context taxonomy",
       "status": "limited_metadata_only",
       "limitations": [
         "context tags never raise malware confidence",
-        "context tags never cause block, quarantine or capability revocation"
+        "context tags never cause block, quarantine or capability revocation",
+        "the context classifier is not part of the file-malware scan pipeline"
       ]
     }
   ],
