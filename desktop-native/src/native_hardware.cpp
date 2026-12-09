@@ -555,22 +555,15 @@ OperationResult set_driver_device_enabled(const std::string& instance_id,
                                          bool enabled,
                                          bool operator_confirmed)
 {
+    if (instance_id.empty()) return {false, "A device instance ID is required."};
+    if (!operator_confirmed) return {false, "The device state change was not confirmed."};
 #ifdef _WIN32
-    const int admin = is_elevated_admin() ? 1 : 0;
-#else
-    const int admin = 0;
-#endif
     const dak_device_change_denial admission = dak_device_change_check(
-        1, instance_id.empty() ? 0 : 1, admin, operator_confirmed ? 1 : 0);
-    if (admission == DAK_DEVICE_CHANGE_DENY_INVALID_ARGUMENT)
-        return {false, "The device change request contains invalid policy inputs."};
-    if (admission == DAK_DEVICE_CHANGE_DENY_INVALID_ID)
-        return {false, "A device instance ID is required."};
+        1, 1, is_elevated_admin() ? 1 : 0, 1);
     if (admission == DAK_DEVICE_CHANGE_DENY_NOT_ELEVATED)
         return {false, "Changing device state requires an elevated administrator session."};
-    if (admission == DAK_DEVICE_CHANGE_DENY_NOT_CONFIRMED)
-        return {false, "The device state change was not confirmed."};
-#ifdef _WIN32
+    if (admission != DAK_DEVICE_CHANGE_ALLOW)
+        return {false, "The device change request was rejected by the admission policy."};
     auto wanted = wide(instance_id);
     HDEVINFO set = SetupDiGetClassDevsW(nullptr, nullptr, nullptr, DIGCF_PRESENT | DIGCF_ALLCLASSES);
     if (set == INVALID_HANDLE_VALUE) return {false, "Windows Device Manager enumeration failed."};
