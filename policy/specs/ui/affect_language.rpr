@@ -16,7 +16,7 @@ export craft profile_valid(profile) {
         yield false
     }
     each value in profile {
-        when kind(value) != "number" {
+        when kind(value) != "number" or value != value // 1 {
             yield false
         }
     }
@@ -84,7 +84,7 @@ export craft modifier_valid(modifier) {
         yield false
     }
     each value in modifier {
-        when kind(value) != "number" or value < -1000 or value > 1000 {
+        when kind(value) != "number" or value != value // 1 or value < -1000 or value > 1000 {
             yield false
         }
     }
@@ -121,7 +121,7 @@ export craft blend_profiles(left, right, right_weight) {
     when not profile_valid(left) or not profile_valid(right) {
         yield []
     }
-    when kind(right_weight) != "number" or right_weight < 0 or right_weight > 1000 {
+    when kind(right_weight) != "number" or right_weight != right_weight // 1 or right_weight < 0 or right_weight > 1000 {
         yield []
     }
     yield [
