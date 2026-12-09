@@ -12,6 +12,8 @@
 
 **What is this?** This page maps the technical documentation maintained in the DAK repository for Duck. It links system components, services, boot evidence and engineering rules.
 
+> **Naming:** the operating-system product is **Duck**; this repository is named **DAK**. See the [Duck naming canon](../federation/DAK_NAMING_CANON.md) for the distinction between user-facing names and compatibility identifiers.
+
 **How do I use it?** Choose one topic and open its page. Read the status and safety limits before following any build or boot instructions.
 
 **Remember:** A design or roadmap describes a plan; it does not prove that the feature is already working on a real computer.
