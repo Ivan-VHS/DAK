@@ -25,6 +25,10 @@ The release package contains the native Qt host desktop, its configured launcher
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
 | Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
 
+## Applications and shell command decks
+
+The current product/application surfaces and their evidence boundaries are indexed in [apps/README.md](apps/README.md). Each app/shell folder has a three-region Folder Command Deck specification; these contracts distinguish native capabilities, browser previews, design-only concepts and host adapters that remain pending.
+
 ## Architecture
 
 ~~~text
