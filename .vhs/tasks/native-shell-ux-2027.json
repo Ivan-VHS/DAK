@@ -7,7 +7,7 @@
   "primary_language": "c",
   "selected_languages": [
     "c",
-    "c++"
+    "cpp20"
   ],
-  "rationale": "A tested C11 empty-state resolver is linked into the existing Qt Mora shell; no OS/backend capability is fabricated."
+  "rationale": "A tested C11 empty-state resolver is linked into the existing Qt/C++20 Mora shell; no OS/backend capability is fabricated."
 }
