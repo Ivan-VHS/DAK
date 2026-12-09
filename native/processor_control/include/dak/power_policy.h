@@ -70,6 +70,7 @@ typedef struct {
 
 typedef struct {
     DakProcessorPowerProfile profile;
+    DakProcessorPowerProfile preferred_profile;
     uint64_t last_transition_at_ms;
     uint64_t last_sample_at_ms;
     uint8_t initialized;
