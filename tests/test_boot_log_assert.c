@@ -1,3 +1,7 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+
 #include "boot_log_assert.h"
 
 #include <assert.h>
