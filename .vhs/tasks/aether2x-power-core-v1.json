@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "aether2x-power-core-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/aether2x-power-policy-v1",
+  "goal": "Add a bounded C17 AETHER-2X power-policy core using validated telemetry and the existing capability-gated processor profile adapter.",
+  "primary_workstream": "hardware-native-engineering",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C17",
+      "role": "Native telemetry validation, deterministic power-profile selection and capability-gated adapter integration.",
+      "rationale": "The source extends the existing C17 DAK processor-control subsystem and preserves its ABI and platform adapter boundary."
+    },
+    {
+      "language": "Markdown",
+      "role": "Design, implementation-status, subsystem and NEXT-10 records.",
+      "rationale": "Documentation only."
+    },
+    {
+      "language": "JSON",
+      "role": "Task language and delivery metadata.",
+      "rationale": "Static metadata only."
+    }
+  ],
+  "changed_artifacts": [
+    "native/processor_control/include/dak/power_policy.h",
+    "native/processor_control/power_policy.c",
+    "native/processor_control/tests/test_power_policy.c",
+    "CMakeLists.txt",
+    "docs/superpowers/specs/2026-12-09-aether2x-power-core-design.md",
+    "docs/superpowers/plans/2026-12-09-aether2x-power-core.md",
+    "docs/DAK_AETHER2X_POWER_SUBSYSTEM_V1.md",
+    "docs/engineering/next10/aether2x-power-core.md",
+    "docs/IMPLEMENTATION_STATUS.md",
+    ".vhs/tasks/aether2x-power-core-v1.json"
+  ],
+  "verification": {
+    "tdd_red": "passed; initial compile failed because the new power-policy interface did not exist",
+    "strict_c17_compile": "passed with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
+    "standalone_policy_tests": "passed; AETHER-2X power policy contracts passed",
+    "minimal_cmake_fixture": "pending",
+    "full_repository_cmake_ctest": "not run; container could not resolve github.com for a complete checkout",
+    "hardware_adapters_and_power_measurements": "not implemented or verified; platform-specific telemetry and power adapters remain future work"
+  }
+}
