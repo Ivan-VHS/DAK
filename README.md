@@ -7,6 +7,12 @@ DAK develops a bootable kernel foundation, native platform contracts and the MOR
 [![CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
 
+## Visual overview
+
+![DAK desktop shell preview](assets/screenshots/dak-desktop.png)
+
+![DAK mobile shell preview](assets/screenshots/dak-mobile.png)
+
 ## Desktop application downloads
 
 [**DAK Native Desktop — Windows x64 releases**](https://github.com/Ivan-VHS/DAK/releases)
