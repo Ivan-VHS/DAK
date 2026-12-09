@@ -39,7 +39,8 @@ static int memory_type_is_ram(uint32_t type) {
     return type == (uint32_t)DAK_MEMORY_USABLE ||
         type == (uint32_t)DAK_MEMORY_RESERVED ||
         type == (uint32_t)DAK_MEMORY_ACPI_RECLAIMABLE ||
-        type == (uint32_t)DAK_MEMORY_ACPI_NVS;
+        type == (uint32_t)DAK_MEMORY_ACPI_NVS ||
+        type == (uint32_t)DAK_MEMORY_RESERVED_MAPPED;
 }
 
 static int insert_free_range(
@@ -341,7 +342,7 @@ dakos_frame_allocator_status dakos_frame_allocator_init(
         uint64_t pages;
 
         if (region->type < (uint32_t)DAK_MEMORY_USABLE ||
-            region->type > (uint32_t)DAK_MEMORY_BAD ||
+            region->type > (uint32_t)DAK_MEMORY_RESERVED_MAPPED ||
             !region_end(region, &end) ||
             (index != 0u && region->base < previous_end)) {
             return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
