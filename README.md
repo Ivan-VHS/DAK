@@ -7,6 +7,13 @@ DAK develops a bootable kernel foundation, native platform contracts and the MOR
 [![CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
 
+## Desktop application downloads
+
+[**DAK Native Desktop — Windows x64 releases**](https://github.com/Ivan-VHS/DAK/releases)
+
+The release package contains the native Qt host desktop, its configured launcher tree and bundled Qt runtime dependencies. It runs under the host operating system; it is not a DAK kernel desktop session. Version tags (v*) build and attach DAK-Native-Desktop-Windows-x64.zip.
+
+
 ## System surfaces
 
 | Layer | Current scope | Boundary |
