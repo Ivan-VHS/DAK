@@ -377,6 +377,40 @@ static void test_apply_rejects_stale_and_future_decisions(void) {
     assert(fake.calls == 1U);
 }
 
+static void test_initial_quiet_preference_survives_battery_saver(void) {
+    DakPowerPolicyConfig config;
+    DakPowerPolicyState state;
+    DakPowerDecision decision;
+    DakPowerTelemetry sample = base_telemetry(10000U);
+    dak_power_policy_config_default(&config);
+    config.minimum_dwell_ms = 0U;
+    assert(dak_power_policy_state_init(
+        &state, DAK_PROCESSOR_POWER_QUIET, 0U
+    ) == DAK_PROCESSOR_OK);
+
+    assert(dak_power_policy_evaluate(
+        &config, &sample, 10000U, &state, &decision
+    ) == DAK_PROCESSOR_OK);
+    assert(decision.profile == DAK_PROCESSOR_POWER_QUIET);
+
+    sample.captured_at_ms = 12000U;
+    sample.power_source = DAK_POWER_SOURCE_BATTERY;
+    sample.valid_metrics = DAK_POWER_METRIC_BATTERY_PERCENT;
+    sample.battery_percent = 15U;
+    assert(dak_power_policy_evaluate(
+        &config, &sample, 12000U, &state, &decision
+    ) == DAK_PROCESSOR_OK);
+    assert(decision.profile == DAK_PROCESSOR_POWER_EFFICIENCY);
+
+    sample.captured_at_ms = 14000U;
+    sample.power_source = DAK_POWER_SOURCE_AC;
+    sample.valid_metrics = 0U;
+    assert(dak_power_policy_evaluate(
+        &config, &sample, 14000U, &state, &decision
+    ) == DAK_PROCESSOR_OK);
+    assert(decision.profile == DAK_PROCESSOR_POWER_QUIET);
+}
+
 int main(void) {
     test_default_config_and_missing_metrics();
     test_rejects_stale_future_and_malformed_telemetry();
@@ -388,6 +422,7 @@ int main(void) {
     test_rejects_invalid_config_state_and_apply_decision();
     test_apply_uses_only_capability_gated_adapter();
     test_apply_rejects_stale_and_future_decisions();
+    test_initial_quiet_preference_survives_battery_saver();
     puts("AETHER-2X power policy contracts passed");
     return 0;
 }
