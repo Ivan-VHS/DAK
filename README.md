@@ -1,17 +1,18 @@
-# DAK
+# Duck
 
 **An experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
 
-DAK develops a bootable kernel foundation, native platform contracts and the MORA desktop experience as distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
+Duck is developed in the Ivan-VHS/DAK repository as a bootable kernel foundation, native platform contracts and the MORA desktop experience in distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
 
 [![CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
+[![Native desktop](https://github.com/Ivan-VHS/DAK/actions/workflows/native-desktop.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/native-desktop.yml)
 
-## Desktop application downloads
+## Native desktop build
 
-[**DAK Native Desktop — Windows x64 releases**](https://github.com/Ivan-VHS/DAK/releases)
+[**Native desktop build workflow**](.github/workflows/native-desktop.yml) · [GitHub Releases](https://github.com/Ivan-VHS/DAK/releases)
 
-The release package contains the native Qt host desktop, its configured launcher tree and bundled Qt runtime dependencies. It runs under the host operating system; it is not a DAK kernel desktop session. Version tags (v*) build and attach DAK-Native-Desktop-Windows-x64.zip.
+The native Qt host desktop runs under an existing host operating system; it is not a Duck kernel desktop session. The `native-desktop.yml` workflow builds and tests the native desktop and publishes `DAK-Native-Desktop-Windows-x64.zip` to a GitHub Release only for `v*` tags. The currently published Releases contain a source preview and a separate 4 GiB bootable ISO preview; no Windows native-desktop bundle is listed as of 2026-12-09.
 
 
 ## System surfaces
@@ -20,7 +21,7 @@ The release package contains the native Qt host desktop, its configured launcher
 |---|---|---|
 | x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
 | Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
-| MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
+| MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the Duck kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
 | Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
@@ -28,7 +29,7 @@ The release package contains the native Qt host desktop, its configured launcher
 ## Architecture
 
 ~~~text
-                        DAK
+                        Duck
                          |
           +--------------+---------------+
           |              |               |
@@ -134,7 +135,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 
-DAK's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
+The repository's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
 
 ## Shared visual system
 

@@ -1,8 +1,15 @@
 # Documentation control
 
-**Scope:** Dak repository documentation, Markdown entry points, machine-readable contracts and cross-links.
+**Scope:** documentation in the DAK repository for the Duck operating-system product, its technical contracts and cross-links.
 
 This document defines the local publication gate. The canonical shared vocabulary and the broader README rules live in [Unified Documentation and Semantics Standard](UNIFIED_DOCUMENTATION_STANDARD.md).
+
+## Product and repository identity
+
+- **Product name:** `Duck` — use this exact name in user-facing prose, headings and navigation when referring to the operating system.
+- **Repository name:** `DAK` — use it for the GitHub repository, source checkout, repository URL and contribution workflow.
+- **Compatibility identifiers:** preserve existing `DAK`, `dak` and `dakos` names in paths, symbols, schemas, package IDs, ABI fields, build targets and serialized records until a separately versioned migration has updated every consumer.
+- Do not use `DAK` or `DAKOS` as the user-facing operating-system name. Do not rename machine-facing identifiers as a side effect of an editorial correction.
 
 ## Publication gates
 
@@ -14,7 +21,7 @@ This document defines the local publication gate. The canonical shared vocabular
 | Navigation depth | Important pages stay within three to four clicks of the root README. | Root entry → documentation index → topic hub → detail page. |
 | No orphan pages | Important pages have at least two contextual incoming links. | Root/index or cluster hub plus a relevant neighbouring specification. |
 | Descriptive links | Link text identifies its destination and purpose. | No vague “here” anchors or keyword stuffing. |
-| Canonical paths | Use relative links inside Dak and canonical HTTPS links across repositories. | No machine-specific paths or duplicate local copies. |
+| Canonical paths | Use relative links inside the DAK repository and canonical HTTPS links across repositories. | No machine-specific paths or duplicate local copies. |
 | Consistent terminology | README, topic hubs, schemas, code and tests agree on names and status. | Update dependent pages in the same change. |
 | Lifecycle maintenance | Update indexes when adding, renaming or removing documents. | Broken-link and stale-reference review. |
 | Accessibility | Keep heading order, link labels and navigation understandable on narrow screens and with assistive technology. | Keyboard and text-only review. |
@@ -82,7 +89,7 @@ This document defines the local publication gate. The canonical shared vocabular
 49. Update README with CLI, configuration, API, contract or build changes in the same change.
 50. Test all onboarding commands from a clean environment.
 
-See the [Dak documentation index](README.md) and [project overview](clusters/project-overview.md) for current navigation.
+See the [Duck documentation index](README.md) and [project overview](clusters/project-overview.md) for current navigation.
 
 ## Compression without semantic loss
 
@@ -98,4 +105,4 @@ For every documentation change:
 
 ### Repository-specific details that must not be compressed away
 
-Preserve boot-stage evidence, kernel/host separation, privilege and capability gates, package formats, rollback and recovery procedures, exact target/platform limits and the DAK naming canon.
+Preserve boot-stage evidence, kernel/host separation, privilege and capability gates, package formats, rollback and recovery procedures, exact target/platform limits and the Duck product-name rule.
