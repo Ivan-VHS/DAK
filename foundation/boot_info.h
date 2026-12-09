@@ -17,7 +17,8 @@ typedef enum dakos_memory_type {
     DAK_MEMORY_ACPI_RECLAIMABLE = 3u,
     DAK_MEMORY_ACPI_NVS = 4u,
     DAK_MEMORY_MMIO = 5u,
-    DAK_MEMORY_BAD = 6u
+    DAK_MEMORY_BAD = 6u,
+    DAK_MEMORY_RESERVED_MAPPED = 7u
 } dakos_memory_type;
 
 typedef struct dakos_memory_region {

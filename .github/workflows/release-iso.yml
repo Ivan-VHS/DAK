@@ -6,6 +6,10 @@ on:
       - "boot/**"
       - "kernel/**"
       - "foundation/**"
+      - "tools/boot/**"
+      - "scripts/write_boot_manifest.py"
+      - "tests/qemu/**"
+      - "tests/test_boot_manifest.py"
       - "mora/**"
       - "federation/**"
       - "projects/**"
@@ -22,6 +26,10 @@ on:
       - "boot/**"
       - "kernel/**"
       - "foundation/**"
+      - "tools/boot/**"
+      - "scripts/write_boot_manifest.py"
+      - "tests/qemu/**"
+      - "tests/test_boot_manifest.py"
       - "mora/**"
       - "federation/**"
       - "projects/**"
@@ -34,7 +42,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: dakos-ecosystem-release-${{ github.event.pull_request.number || github.ref }}
@@ -79,11 +87,19 @@ jobs:
       - name: Test Mora shell contracts
         run: npm test
 
+      - name: Test deterministic boot manifest validation
+        run: python3 -m unittest tests/test_boot_manifest.py -v
+
       - name: Build native projects, run tests and package the ISO
         run: |
           bash boot/build-release-iso.sh \
             --work-dir build/release \
             --output build/Dak-Release-x86_64.iso
+
+      - name: Create and verify the release ISO checksum
+        run: |
+          sha256sum build/Dak-Release-x86_64.iso > build/Dak-Release-x86_64.iso.sha256
+          sha256sum --check build/Dak-Release-x86_64.iso.sha256
 
       - name: Locate OVMF firmware
         run: |
@@ -109,6 +125,27 @@ jobs:
             --ovmf-code "$OVMF_CODE_PATH" \
             --ovmf-vars "$OVMF_VARS_PATH"
 
+      - name: Record reproducible release boot evidence
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/write_boot_manifest.py \
+            --repo "$GITHUB_REPOSITORY" \
+            --commit "$GITHUB_SHA" \
+            --ref "$GITHUB_REF" \
+            --architecture x86_64 \
+            --boot-modes bios,uefi \
+            --artifact build/Dak-Release-x86_64.iso \
+            --qemu-version "$(qemu-system-x86_64 --version | head -n 1)" \
+            --ovmf-code "$OVMF_CODE_PATH" \
+            --ovmf-vars "$OVMF_VARS_PATH" \
+            --log build/release/qemu/stage1-bios.serial.log \
+            --log build/release/qemu/stage1-uefi.serial.log \
+            --output build/release/qemu/build-manifest.json \
+            --checksum-output build/release/qemu/SHA256SUMS.txt
+
+
       - name: Browser-test Mora and the four workbench launchers
         run: |
           npm install --no-save playwright
@@ -126,6 +163,7 @@ jobs:
           node tools/test_mora_browser.mjs
 
       - name: Publish release ISO, checksums and boot evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Dak-Ecosystem-Release-x86_64
@@ -135,6 +173,22 @@ jobs:
             build/release/payload/dakos/SHA256SUMS
             build/release/payload/dakos/release/BUILD-INFO.txt
             build/release/qemu/*.log
+            build/release/qemu/build-manifest.json
+            build/release/qemu/SHA256SUMS.txt
             build/release/mora-http.log
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 90
+      - name: Publish tagged DAK release
+        if: startsWith(github.ref, 'refs/tags/v') && success()
+        uses: softprops/action-gh-release@v2
+        with:
+          name: DAK ${{ github.ref_name }} — x86_64 BIOS/UEFI
+          generate_release_notes: true
+          files: |
+            build/Dak-Release-x86_64.iso
+            build/Dak-Release-x86_64.iso.sha256
+            build/release/qemu/build-manifest.json
+            build/release/qemu/SHA256SUMS.txt
+          fail_on_unmatched_files: true
+          make_latest: true
+

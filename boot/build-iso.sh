@@ -103,6 +103,7 @@ KERNEL_C_FLAGS=(
     -mgeneral-regs-only
     -I "$ROOT/foundation"
     -I "$ROOT/kernel/core"
+    -I "$ROOT/kernel/include"
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/graphics"
     -I "$ROOT/third_party/limine-protocol"
@@ -120,6 +121,11 @@ compile_kernel_c kernel/boot/entry.c dakos-entry.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c foundation/boot_info.c boot-info.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
+compile_kernel_c kernel/power/power_manager.c power-manager.o
+compile_kernel_c kernel/arch/x86_64/power_idle.c power-idle.o
+compile_kernel_c kernel/resource/resource_manager.c resource-manager.o
+compile_kernel_c kernel/firmware/firmware_inventory.c firmware-inventory.o
+compile_kernel_c kernel/arch/x86_64/cpu.c cpu.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
 compile_kernel_c foundation/page_table.c page-table.o
 compile_kernel_c foundation/idt.c idt.o
@@ -143,6 +149,11 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/frame-allocator.o" \
     "$WORK_DIR/objects/page-table.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
+    "$WORK_DIR/objects/power-manager.o" \
+    "$WORK_DIR/objects/power-idle.o" \
+    "$WORK_DIR/objects/resource-manager.o" \
+    "$WORK_DIR/objects/firmware-inventory.o" \
+    "$WORK_DIR/objects/cpu.o" \
     "$WORK_DIR/objects/idt.o" \
     "$WORK_DIR/objects/gdt-descriptor.o" \
     "$WORK_DIR/objects/rule-epoch.o" \

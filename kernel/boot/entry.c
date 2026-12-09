@@ -2,6 +2,10 @@
 #include <stdint.h>
 
 #include "boot_info.h"
+#include "duckos/firmware.h"
+#include "../arch/x86_64/cpu.h"
+#include "duckos/power.h"
+#include "duckos/resources.h"
 #include "idt.h"
 #include "frame_allocator.h"
 #include "invariants.h"
@@ -46,6 +50,18 @@ static volatile struct limine_firmware_type_request firmware_request = {
 };
 
 __attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_rsdp_request rsdp_request = {
+    .id = LIMINE_RSDP_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_smbios_request smbios_request = {
+    .id = LIMINE_SMBIOS_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
 static volatile struct limine_hhdm_request hhdm_request = {
     .id = LIMINE_HHDM_REQUEST_ID,
     .revision = 0
@@ -86,6 +102,9 @@ static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
 static dak_rule_registry active_rule_models;
 static dak_predictor install_predictor;
+static dak_firmware_inventory firmware_inventory;
+static duckos_power_manager power_manager;
+static duckos_resource_manager resource_manager;
 
 #define BOOT_SURFACE_MAX_WIDTH 1280u
 #define BOOT_SURFACE_MAX_HEIGHT 720u
@@ -279,8 +298,10 @@ static int memory_type_from_limine(uint64_t source, uint32_t *destination) {
         case LIMINE_MEMMAP_RESERVED:
         case LIMINE_MEMMAP_BOOTLOADER_RECLAIMABLE:
         case LIMINE_MEMMAP_EXECUTABLE_AND_MODULES:
-        case LIMINE_MEMMAP_RESERVED_MAPPED:
             *destination = DAK_MEMORY_RESERVED;
+            return 1;
+        case LIMINE_MEMMAP_RESERVED_MAPPED:
+            *destination = DAK_MEMORY_RESERVED_MAPPED;
             return 1;
         case LIMINE_MEMMAP_ACPI_RECLAIMABLE:
             *destination = DAK_MEMORY_ACPI_RECLAIMABLE;
@@ -618,6 +639,12 @@ void _start(void) __attribute__((noreturn));
 void _start(void) {
     __asm__ volatile ("cli");
     serial_init();
+    duckos_power_config power_config;
+    duckos_power_config_default(&power_config);
+    if (duckos_power_manager_init(&power_manager, &power_config, NULL) != DUCKOS_POWER_OK) {
+        boot_failure("AETHER-2X power policy initialization failed");
+    }
+    serial_write("[power] AETHER-2X policy=ready backend=none apply=disabled\n");
     if (!dakos_x86_gdt_init()) {
         boot_failure("could not install owned x86_64 GDT/TSS");
     }
@@ -660,9 +687,121 @@ void _start(void) {
         boot_failure("boot handoff validation rejected firmware state");
     }
 
+    /* Limine Base Revision 6 supplies HHDM virtual RSDP/SMBIOS pointers.
+       The inventory parser validates every child physical range against
+       ACPI-reclaimable/NVS/reserved-mapped memory before dereferencing it. */
+    const struct limine_hhdm_response *hhdm = hhdm_request.response;
+    const struct limine_rsdp_response *rsdp = rsdp_request.response;
+    const struct limine_smbios_response *smbios = smbios_request.response;
+    const dak_firmware_sources firmware_sources = {
+        .rsdp = rsdp != NULL ? rsdp->address : NULL,
+        .smbios_entry_32 = smbios != NULL ? smbios->entry_32 : NULL,
+        .smbios_entry_64 = smbios != NULL ? smbios->entry_64 : NULL,
+        .hhdm_offset = hhdm != NULL ? hhdm->offset : 0U,
+        .memory_regions = boot_regions,
+        .memory_region_count = (size_t)info.memory_region_count
+    };
+    const dak_firmware_status firmware_status =
+        dak_firmware_discover(&firmware_sources, &firmware_inventory);
+    serial_write("[firmware] inventory=");
+    serial_write(dak_firmware_status_name(firmware_status));
+    serial_write(" acpi=");
+    serial_write(dak_firmware_status_name(firmware_inventory.acpi.status));
+    serial_write(" smbios=");
+    serial_write(dak_firmware_status_name(firmware_inventory.smbios.status));
+    serial_write("\n");
+    if (firmware_inventory.acpi.present != 0U) {
+        serial_write("[firmware] ACPI tables=");
+        serial_decimal(firmware_inventory.acpi.acpi_table_count);
+        serial_write(" MADT enabled-CPU=");
+        serial_decimal(firmware_inventory.acpi.madt_enabled_processors);
+        serial_write(" IOAPIC=");
+        serial_decimal(firmware_inventory.acpi.madt_io_apic_count);
+        serial_write("\n");
+    }
+    if (firmware_inventory.smbios.present != 0U) {
+        serial_write("[firmware] SMBIOS version=");
+        serial_decimal(firmware_inventory.smbios.major_version);
+        serial_putc('.');
+        serial_decimal(firmware_inventory.smbios.minor_version);
+        serial_write(" structures=");
+        serial_decimal(firmware_inventory.smbios.structure_count);
+        serial_write("\n");
+    }
+
+    duckos_x86_64_cpu_info cpu_profile;
+    if (duckos_x86_64_cpu_probe(&cpu_profile)) {
+        serial_write("[cpu] vendor=");
+        serial_write(cpu_profile.vendor);
+        serial_write(" family=");
+        serial_decimal(cpu_profile.family);
+        serial_write(" model=");
+        serial_decimal(cpu_profile.model);
+        serial_write(" logical/package=");
+        serial_decimal(cpu_profile.logical_processors_per_package);
+        serial_write("\n");
+    } else {
+        serial_write("[cpu] CPUID inventory unavailable\n");
+    }
+
     if (!initialize_early_memory(info.memory_region_count)) {
         boot_failure("bootstrap physical frame allocation failed");
     }
+
+    duckos_resource_config resource_config;
+    duckos_resource_sample resource_sample = {0};
+    duckos_resource_decision resource_decision;
+    duckos_resource_config_default(&resource_config);
+    if (duckos_resource_manager_init(&resource_manager, &resource_config, NULL) !=
+        DUCKOS_RESOURCE_OK) {
+        boot_failure("kernel resource policy initialization failed");
+    }
+
+    resource_sample.sequence = 1U;
+    resource_sample.valid_metrics = DUCKOS_RESOURCE_METRIC_MEMORY;
+    resource_sample.memory_total_pages = early_frame_allocator.total_pages;
+    resource_sample.memory_free_pages = early_frame_allocator.free_pages;
+    resource_sample.memory_reserved_pages = early_frame_allocator.reserved_pages;
+    resource_sample.known_subsystems =
+        DUCKOS_RESOURCE_SUBSYSTEM_DISPLAY |
+        DUCKOS_RESOURCE_SUBSYSTEM_GPU_ACCEL |
+        DUCKOS_RESOURCE_SUBSYSTEM_SWAP |
+        DUCKOS_RESOURCE_SUBSYSTEM_NETWORK |
+        DUCKOS_RESOURCE_SUBSYSTEM_BLOCK_IO |
+        DUCKOS_RESOURCE_SUBSYSTEM_SERVICE_MANAGER;
+    if (active_framebuffer != NULL) {
+        resource_sample.available_subsystems |= DUCKOS_RESOURCE_SUBSYSTEM_DISPLAY;
+    }
+    if (firmware_inventory.acpi.status == DAK_FIRMWARE_OK ||
+        firmware_inventory.acpi.status == DAK_FIRMWARE_NOT_PRESENT) {
+        resource_sample.known_subsystems |= DUCKOS_RESOURCE_SUBSYSTEM_ACPI;
+        if (firmware_inventory.acpi.present != 0U) {
+            resource_sample.available_subsystems |= DUCKOS_RESOURCE_SUBSYSTEM_ACPI;
+        }
+    }
+    if (firmware_inventory.smbios.status == DAK_FIRMWARE_OK ||
+        firmware_inventory.smbios.status == DAK_FIRMWARE_NOT_PRESENT) {
+        resource_sample.known_subsystems |= DUCKOS_RESOURCE_SUBSYSTEM_SMBIOS;
+        if (firmware_inventory.smbios.present != 0U) {
+            resource_sample.available_subsystems |= DUCKOS_RESOURCE_SUBSYSTEM_SMBIOS;
+        }
+    }
+    if (duckos_resource_evaluate(
+            &resource_manager, &resource_sample, &resource_decision) != DUCKOS_RESOURCE_OK) {
+        boot_failure("kernel resource policy rejected boot telemetry");
+    }
+    serial_write("[resources] pressure=");
+    serial_write(duckos_resource_pressure_name(resource_decision.pressure));
+    serial_write(" memory_valid=");
+    serial_decimal(resource_decision.memory_pressure_valid);
+    serial_write(" memory_permille=");
+    serial_decimal(resource_decision.memory_pressure_permille);
+    serial_write(" actions=");
+    serial_hex(resource_decision.action_flags);
+    serial_write(" degraded=");
+    serial_hex(resource_decision.degraded_flags);
+    serial_write(" backend=none mode=observe-only\n");
+
     if (!initialize_kernel_integrity_core()) {
         boot_failure("native kernel-integrity core initialization failed");
     }

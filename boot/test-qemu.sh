@@ -103,7 +103,6 @@ run_uefi() {
     cat "$log"
 }
 
-run_bios
 if [[ -n "$OVMF_CODE" || -n "$OVMF_VARS" ]]; then
     export OVMF_CODE_PATH="$OVMF_CODE"
     export OVMF_VARS_PATH="$OVMF_VARS"

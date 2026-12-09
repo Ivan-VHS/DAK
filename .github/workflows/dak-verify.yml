@@ -13,6 +13,8 @@ on:
       - "**/*.json"
       - "**/*.rpr"
       - "tests/**"
+      - "tools/boot/**"
+      - "scripts/write_boot_manifest.py"
       - "projects/reaper"
       - "projects/reaper/**"
       - ".github/workflows/**"
@@ -61,6 +63,7 @@ jobs:
           python tools/validate_system_capability_profile.py --self-test
           python -m unittest discover -s tests -p 'test_deployment_schema.py' -v
           python -m unittest discover -s tests -p 'test_manifest.py' -v
+          python3 -m unittest tests/test_boot_manifest.py -v
 
       - name: Set up Node.js for repository contract validators
         uses: actions/setup-node@v4
@@ -280,7 +283,7 @@ jobs:
           cmake -S . -B build/dak-stage1 -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DBUILD_TESTING=ON \
-            -DDAK_BUILD_NATIVE_DESKTOP=OFF
+            -DDAK_BUILD_NATIVE_MORA=OFF
 
       - name: Build native contracts and run CTest
         run: |
@@ -297,17 +300,21 @@ jobs:
       - name: Verify the Stage 1 ISO checksum
         run: |
           cd build/dak-stage1
-          sha256sum --check DuckOS-Stage1-x86_64.iso.sha256
+          sha256sum --check Dak-Stage1-x86_64.iso.sha256
 
       - name: Run BIOS and UEFI QEMU smoke tests
         env:
-          TIMEOUT_SEC: "30"
-          SUCCESS_MARKER: "DAK_STAGE1_SMOKE_OK"
+          TIMEOUT_SEC: "45"
+          SUCCESS_MARKER: "DAK_BOOT_OK stage=1"
+          DAK_BOOT_LOG_ASSERT: ${{ github.workspace }}/build/dak-stage1/dak_boot_log_assert
+          QEMU_SMP: "2"
+          QEMU_MEMORY_MB: "256"
         run: |
           chmod +x tests/qemu/run-stage1-smoke.sh
-          ./tests/qemu/run-stage1-smoke.sh \
-            "build/dak-stage1/DuckOS-Stage1-x86_64.iso" \
-            "build/qemu-smoke"
+          bash boot/test-qemu.sh \
+            --iso "build/dak-stage1/Dak-Stage1-x86_64.iso" \
+            --output-dir "build/qemu-smoke" \
+            --timeout-seconds 45
 
       - name: Upload QEMU and CTest diagnostics on failure
         if: failure()
@@ -317,8 +324,8 @@ jobs:
           path: |
             build/qemu-smoke/*.log
             build/dak-stage1/ctest-results.xml
-            build/dak-stage1/DuckOS-Stage1-x86_64.iso
-            build/dak-stage1/DuckOS-Stage1-x86_64.iso.sha256
+            build/dak-stage1/Dak-Stage1-x86_64.iso
+            build/dak-stage1/Dak-Stage1-x86_64.iso.sha256
           if-no-files-found: ignore
           retention-days: 14
 
@@ -330,7 +337,7 @@ jobs:
           path: |
             build/qemu-smoke/*.log
             build/dak-stage1/ctest-results.xml
-            build/dak-stage1/DuckOS-Stage1-x86_64.iso
-            build/dak-stage1/DuckOS-Stage1-x86_64.iso.sha256
+            build/dak-stage1/Dak-Stage1-x86_64.iso
+            build/dak-stage1/Dak-Stage1-x86_64.iso.sha256
           if-no-files-found: error
           retention-days: 30

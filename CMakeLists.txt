@@ -269,6 +269,89 @@ else()
     target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# Freestanding-compatible AETHER-2X power policy core. Hardware writes are
+# unavailable until a qualified, capability-bearing platform adapter is registered.
+add_library(dak_kernel_power STATIC
+    kernel/power/power_manager.c
+    kernel/include/duckos/power.h
+)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" AND
+   CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+    target_sources(dak_kernel_power PRIVATE
+        kernel/arch/x86_64/power_idle.c
+        kernel/arch/x86_64/power_idle.h
+    )
+endif()
+target_include_directories(dak_kernel_power PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+)
+set_target_properties(dak_kernel_power PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_power PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_power PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kernel_power PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kernel_power INTERFACE -fsanitize=address,undefined)
+endif()
+
+# Bounded resource-pressure and missing-subsystem policy. This target only
+# evaluates telemetry and emits decisions; adapters are separately qualified.
+add_library(dak_kernel_resources STATIC
+    kernel/resource/resource_manager.c
+    kernel/include/duckos/resources.h
+)
+target_include_directories(dak_kernel_resources PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
+)
+set_target_properties(dak_kernel_resources PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_resources PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_resources PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kernel_resources PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kernel_resources INTERFACE -fsanitize=address,undefined)
+endif()
+
+# Read-only ACPI/SMBIOS firmware inventory and x86_64 CPUID capability probe.
+add_library(dak_kernel_firmware STATIC
+    kernel/firmware/firmware_inventory.c
+    kernel/arch/x86_64/cpu.c
+    kernel/include/duckos/firmware.h
+    kernel/arch/x86_64/cpu.h
+)
+target_include_directories(dak_kernel_firmware PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+)
+set_target_properties(dak_kernel_firmware PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_firmware PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_firmware PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kernel_firmware PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kernel_firmware INTERFACE -fsanitize=address,undefined)
+endif()
+
 # Kavun similar-image search policy and remote-candidate validation core.
 add_library(dak_kavun_vision_search STATIC
     native/kavun/vision_search.c
@@ -292,12 +375,65 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
+
+# Bounded host-side C11 serial-log assertions shared by local QEMU and CI.
+add_library(dak_boot_log_assert_core STATIC
+    tools/boot/boot_log_assert.c
+    tools/boot/boot_log_assert.h
+)
+target_include_directories(dak_boot_log_assert_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools/boot
+)
+set_target_properties(dak_boot_log_assert_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_boot_log_assert_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_boot_log_assert_core PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
+add_executable(dak_boot_log_assert tools/boot/boot_log_assert_main.c)
+target_link_libraries(dak_boot_log_assert PRIVATE dak_boot_log_assert_core)
+set_target_properties(dak_boot_log_assert PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_boot_log_assert PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_boot_log_assert PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 include(CTest)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_boot_log_assert_tests tests/test_boot_log_assert.c)
+    target_link_libraries(dak_boot_log_assert_tests PRIVATE dak_boot_log_assert_core)
+    set_target_properties(dak_boot_log_assert_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_boot_log_assert_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_boot_log_assert_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-boot-log-assert-contracts COMMAND dak_boot_log_assert_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
@@ -353,6 +489,82 @@ if(BUILD_TESTING)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
     add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
 
+    add_executable(dak_kernel_power_tests tests/test_power_manager.c)
+    target_link_libraries(dak_kernel_power_tests PRIVATE dak_kernel_power)
+    set_target_properties(dak_kernel_power_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kernel_power_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_power_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kernel_power_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kernel_power_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kernel-power-manager COMMAND dak_kernel_power_tests)
+
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" AND
+       CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+        add_executable(dak_kernel_power_idle_tests tests/test_power_idle.c)
+        target_link_libraries(dak_kernel_power_idle_tests PRIVATE dak_kernel_power)
+        set_target_properties(dak_kernel_power_idle_tests PROPERTIES
+            C_STANDARD 11
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(dak_kernel_power_idle_tests PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(dak_kernel_power_idle_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        endif()
+        if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(dak_kernel_power_idle_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+            target_link_options(dak_kernel_power_idle_tests PRIVATE -fsanitize=address,undefined)
+        endif()
+        add_test(NAME dak-kernel-power-idle-admission COMMAND dak_kernel_power_idle_tests)
+
+    endif()
+
+        add_executable(dak_kernel_resources_tests tests/test_resource_manager.c)
+        target_link_libraries(dak_kernel_resources_tests PRIVATE dak_kernel_resources)
+        set_target_properties(dak_kernel_resources_tests PROPERTIES
+            C_STANDARD 11
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(dak_kernel_resources_tests PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(dak_kernel_resources_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        endif()
+        if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(dak_kernel_resources_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+            target_link_options(dak_kernel_resources_tests PRIVATE -fsanitize=address,undefined)
+        endif()
+        add_test(NAME dak-kernel-resource-manager COMMAND dak_kernel_resources_tests)
+
+        add_executable(dak_kernel_firmware_tests tests/test_firmware_inventory.c)
+        target_link_libraries(dak_kernel_firmware_tests PRIVATE dak_kernel_firmware)
+        set_target_properties(dak_kernel_firmware_tests PROPERTIES
+            C_STANDARD 11
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(dak_kernel_firmware_tests PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(dak_kernel_firmware_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        endif()
+        if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(dak_kernel_firmware_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+            target_link_options(dak_kernel_firmware_tests PRIVATE -fsanitize=address,undefined)
+        endif()
+
+    add_test(NAME dak-kernel-firmware-inventory COMMAND dak_kernel_firmware_tests)
 
     add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
     target_link_libraries(dak_kavun_vision_search_tests PRIVATE dak_kavun_vision_search)
