@@ -2,6 +2,7 @@
 #include <stdint.h>
 
 #include "boot_info.h"
+#include "duckos/power.h"
 #include "idt.h"
 #include "frame_allocator.h"
 #include "invariants.h"
@@ -86,6 +87,7 @@ static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
 static dak_rule_registry active_rule_models;
 static dak_predictor install_predictor;
+static duckos_power_manager power_manager;
 
 #define BOOT_SURFACE_MAX_WIDTH 1280u
 #define BOOT_SURFACE_MAX_HEIGHT 720u
@@ -618,6 +620,12 @@ void _start(void) __attribute__((noreturn));
 void _start(void) {
     __asm__ volatile ("cli");
     serial_init();
+    duckos_power_config power_config;
+    duckos_power_config_default(&power_config);
+    if (duckos_power_manager_init(&power_manager, &power_config, NULL) != DUCKOS_POWER_OK) {
+        boot_failure("AETHER-2X power policy initialization failed");
+    }
+    serial_write("[power] AETHER-2X policy=ready backend=none apply=disabled\\n");
     if (!dakos_x86_gdt_init()) {
         boot_failure("could not install owned x86_64 GDT/TSS");
     }
