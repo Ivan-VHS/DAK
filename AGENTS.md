@@ -1,6 +1,6 @@
-# DAK engineering agreement
+# Duck engineering agreement
 
-DAK is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
+Duck is built in small, verifiable layers in the DAK repository. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
 
 ## Code and architecture
 
@@ -49,10 +49,10 @@ Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code
 
 The authoritative ecosystem language contract is [VHS Language Fabric](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_FABRIC_V1.md); this repository's exact ownership and compatibility inventory is `.vhs/language-profile.v1.json`.
 
-- DAK owns the operating system as a product and repository: all DAK-specific OS architecture, source code, policy contracts, tests, documentation, integrations and release evidence belong here, regardless of implementation language.
-- Reaper is a programming language and toolchain. Its repository owns the language specification, compiler, runtime, standard library, IDE/LSP/DAP and general developer tooling only. DAK may and should store OS-specific `.rpr` source in this repository; that source remains owned by DAK. Do not implement or move DAK OS subsystems into the Reaper repository.
+- Duck is the operating-system product. The DAK repository owns its OS-specific architecture, source code, policy contracts, tests, documentation, integrations and release evidence, regardless of implementation language.
+- Reaper is a programming language and toolchain. Its repository owns the language specification, compiler, runtime, standard library, IDE/LSP/DAP and general developer tooling only. DAK may and should store OS-specific `.rpr` source in this repository; that source remains owned by DAK. Do not implement or move Duck operating-system subsystems into the Reaper repository.
 - Pytyliki provides bounded native mechanisms, target-specific operations, processor/host supervision and low-level execution services. DAK owns their operating-system integration and policy.
-- DAK routing is strict: Reaper supplies the language for portable policy and user-space orchestration; Pytyliki supplies qualified native mechanisms; DAK owns the OS architecture, system behavior, subsystem contracts and enforcement integration. Reaper policy must not bypass Pytyliki or DAK capability enforcement.
+- Duck engineering ownership is strict: Reaper supplies the language for portable policy and user-space orchestration; Pytyliki supplies qualified native mechanisms; Duck owns the OS architecture, system behavior, subsystem contracts and enforcement integration. Reaper policy must not bypass Pytyliki or DAK capability enforcement.
 - Existing bootstrap and compatibility sources may remain only under the repository's declared migration boundary. Do not add new third-language product logic or retire existing implementations without parity evidence.
 - Imported or newly registered foreign-language code is inspect-only until a versioned adapter, compatible runtime, source-map/diagnostic bridge, conformance suite, sandbox and explicit capability policy are verified.
 - A language catalogue entry, syntax parser, installed compiler or successful metadata validation does not by itself establish executable support.
@@ -80,7 +80,7 @@ Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) acr
 
 ## AutoForge OS and kernel hardening
 
-Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the DAK section only; DAK remains the owner of all OS-specific architecture and enforcement.
+Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the DAK section only; Duck remains the owner of all OS-specific architecture and enforcement.
 
 - Use lifecycle, checked-arithmetic and transactional-state rules for kernel resources, boot data, IPC, capabilities, storage, packages and drivers.
 - Keep freestanding kernel, host tooling and user-space services separate. Host artifacts, browser previews and policy declarations are not kernel evidence.
