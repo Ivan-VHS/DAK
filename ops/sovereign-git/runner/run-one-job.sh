@@ -8,4 +8,4 @@ if [[ "$(stat -c '%a' "$FORGEJO_RUNNER_CONFIG")" != "600" ]]; then
   exit 2
 fi
 command -v forgejo-runner >/dev/null 2>&1 || { echo "forgejo-runner binary is required" >&2; exit 2; }
-exec forgejo-runner --config "$FORGEJO_RUNNER_CONFIG" one-job
+exec forgejo-runner one-job -c "$FORGEJO_RUNNER_CONFIG"
