@@ -5,3 +5,4 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 java -jar "$ROOT/build/beelzebub-av.jar" --self-test
 java -cp "$ROOT/build/beelzebub-av.jar" ai.duckos.beelzebub.PeInspectorSelfTest
 java -cp "$ROOT/build/beelzebub-av.jar" ai.duckos.beelzebub.QuarantineSelfTest
+java -cp "$ROOT/build/beelzebub-av.jar" ai.duckos.beelzebub.BytePatternSelfTest
