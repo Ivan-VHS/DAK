@@ -10,7 +10,7 @@
 
 ## 1. Purpose and maturity boundary
 
-BAV is the local-first security product for malware inspection, policy decisions, quarantine, recovery and controlled detection-content updates in DAK. The current Java 17 application provides a user-space file-scanner foundation; signed detection-content verification and privileged enforcement remain planned.
+BAV is the local-first security product for malware inspection, policy decisions, quarantine, recovery and controlled detection-content updates in DAK. The unified Java 21 application includes a limited Quick Scanner and a separate advanced multi-engine scanner with Ed25519-signed SHA-256 feed verification, anti-rollback state, ClamAV INSTREAM and optional YARA-X. Privileged OS enforcement remains unimplemented.
 
 This document specifies the .bav package contract and service boundaries. It does not claim a kernel on-access filter, kernel execution blocker, signed bundle verifier, publisher trust store, signature updater or system-wide enforcement broker.
 
@@ -18,13 +18,13 @@ This document specifies the .bav package contract and service boundaries. It doe
 |---|---|---|
 | .bav bundle format v1 | specified | JSON contract and schema only |
 | Bundle signature verification | planned | Requires a native verifier and pinned trust store |
-| Offline file hashing and static inspection | implemented foundation | Java 17 user-space scanner; SHA-256, EICAR and bounded static checks; incomplete formats are explicit |
+| Quick static inspection | implemented foundation | Java 21 user-space scanner; local SHA-256, EICAR and bounded static checks; no vendor-grade clean verdict |\n| Advanced multi-engine inspection | implemented core | One immutable snapshot, signed SHA-256 feed verification, ClamAV INSTREAM, optional YARA-X and explicit CLEAN/MALICIOUS/INDETERMINATE |
 | Heuristic analysis | partial | Conservative multi-token script heuristics; findings are SUSPICIOUS, not confirmed malware |
-| User-space scan worker | partial / implemented | Java 17 CLI and Swing worker; bounded one-level ZIP inspection; no production process sandbox yet |
-| Quarantine and restore | implemented user-space workflow | Explicit operator action, private storage, integrity checks and collision refusal; native broker not wired |
+| User-space scan worker | implemented | Unified Java 21 CLI/Swing JAR with bounded Quick Scanner and advanced Multi-Engine child process; no OS-level process sandbox |
+| Quick quarantine and restore | implemented user-space workflow | Explicit operator action, private storage, integrity checks and collision refusal; native broker not wired |\n| Encrypted quarantine | implemented core | AES-256-GCM authenticated encrypted copy with user-managed key; original remains in place |\n| Hash-chain audit | implemented core | Local SHA-256 event chain and verifier; no remote trust anchor |
 | On-access observation | partial | WatchService monitors selected directories only; not a kernel filter and may miss events |
 | Execution/install blocking | planned | Native capability decision contracts exist; privileged broker and OS enforcement do not |
-| BAV Swing workbench | implemented foundation | Scanner, live guard, quarantine, signatures, Defender Map, Context Review and honeypot-intel views; UI is not the security boundary |
+| BAV Swing workbench | implemented foundation | Quick Scanner, Live Guard, Quarantine, Signatures, Defender Map, Context Review, Multi-Engine and Honeypot Intel; UI is not the security boundary |
 | Context classifier | implemented foundation | Bounded Java 17 whole-phrase classifier and packaged taxonomy; descriptive tags only, no malware verdict |
 | AppGuard / sandbox admission | specified | Reaper capability, trust, MAC and desktop/plugin admission policies; no privileged broker is wired |
 | Behavioral host-risk engine | implemented advisory core | C11 bounded event/risk evaluator and Reaper predictive guard; live native sensors and enforcement remain gated |
@@ -63,7 +63,7 @@ Primary threats include:
 7. A compromised update source or publisher key attempting to distribute malicious or obsolete rules.
 8. An unavailable scanner being misrepresented as a successful clean scan.
 
-The trust chain MUST begin with a locally provisioned DAK trust root or a key explicitly approved by the device owner. A bundle MUST NOT be allowed to introduce or replace its own trusted signing key. Trust-store updates and key revocation require their own authenticated, versioned contract and approval policy.
+The `.bav` declarative bundle trust chain MUST begin with a locally provisioned DAK trust root or a key explicitly approved by the device owner. Separately, the advanced scanner verifies a detached Ed25519 signature over its SHA-256 database and maintains a local monotonic version ledger. It validates the operator-provisioned key/feed, expiry and minimum version, but does not implement `.bav` bundle activation or automatic revocation. A bundle MUST NOT be allowed to introduce or replace its own trusted signing key. Trust-store updates and key revocation require their own authenticated, versioned contract and approval policy.
 
 ### 3.1 Explicit non-goals
 
@@ -92,7 +92,7 @@ The Reaper repository already contains a Beelzebul 66-rule **repository scanner*
 
 Reaper also defines `dakos.bav.defense-context.v1` and `security/defense-context.v1.tsv`, a 60-term descriptive vocabulary grouped into WMD/CBRN, Chinese military-platform and air-defence context. A match means only that content discusses a listed subject. It MUST NOT raise malware confidence, create a malicious verdict, block execution/builds, trigger quarantine or revoke capabilities. Keep these context tags separate from malware evidence and the detection-rule engine.
 
-DAK includes a bounded Java 17 `ContextClassifier` and self-test, now consolidated into the Beelzebub AV application source and loaded from a packaged copy of the versioned TSV catalogue. It performs Unicode NFKC normalization and whole-phrase matching on a manually selected text file. It emits category/term tags only; it does not infer intent, classify malware or authorize response actions. CI checks that the packaged catalogue matches the canonical `security/defense-context.v1.tsv`.
+DAK includes a bounded Java 21 `ContextClassifier` and self-test, now consolidated into the Beelzebub AV application source and loaded from a packaged copy of the versioned TSV catalogue. It performs Unicode NFKC normalization and whole-phrase matching on a manually selected text file. It emits category/term tags only; it does not infer intent, classify malware or authorize response actions. CI checks that the packaged catalogue matches the canonical `security/defense-context.v1.tsv`.
 
 DAK may later ingest Beelzebul reports and context tags only through explicit versioned, bounded schemas. Do not import Reaper Python modules into a native DAK service or use a context-tag result as a privileged decision.
 
