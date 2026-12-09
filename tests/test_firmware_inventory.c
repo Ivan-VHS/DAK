@@ -232,6 +232,85 @@ static void test_malformed_madt_subtable_is_rejected(void) {
     assert(inventory.acpi.status == DAK_FIRMWARE_MALFORMED);
 }
 
+
+static void test_xsdt_falls_back_to_valid_rsdt(void) {
+    dak_firmware_inventory inventory;
+    dakos_memory_region region;
+    dak_firmware_sources sources;
+    uint8_t *rsdp;
+    uint8_t *xsdt;
+    uint8_t *rsdt;
+    const uint64_t physical_base = UINT64_C(0x100000);
+    const uint64_t hhdm_offset =
+        (uint64_t)(uintptr_t)fixture.acpi - physical_base;
+
+    build_acpi_fixture();
+    rsdp = fixture.acpi;
+    xsdt = fixture.acpi + 128U;
+    rsdt = fixture.acpi + 640U;
+    set_sdt(rsdt, "RSDT", 40U);
+    put_u32(rsdt + 36U, (uint32_t)(physical_base + 256U));
+    finish_sdt(rsdt, 40U);
+
+    put_u32(rsdp + 16U, (uint32_t)(physical_base + 640U));
+    put_u64(rsdp + 24U, physical_base + 128U);
+    xsdt[9U] ^= 1U;
+    set_checksum(rsdp, 20U, 8U);
+    set_checksum(rsdp, 36U, 32U);
+
+    region.base = physical_base;
+    region.length = sizeof(fixture.acpi);
+    region.type = DAK_MEMORY_ACPI_RECLAIMABLE;
+    region.flags = 0U;
+    sources.rsdp = rsdp;
+    sources.smbios_entry_32 = NULL;
+    sources.smbios_entry_64 = NULL;
+    sources.hhdm_offset = hhdm_offset;
+    sources.memory_regions = &region;
+    sources.memory_region_count = 1U;
+
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.status == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.present == 1U);
+    assert(inventory.acpi.xsdt_used == 0U);
+    assert(inventory.acpi.madt_present == 1U);
+    assert(inventory.acpi.cpu_count == 2U);
+}
+
+static void test_duplicate_madt_apic_id_is_rejected(void) {
+    dakos_memory_region regions[2];
+    dak_firmware_sources sources;
+    dak_firmware_inventory inventory;
+    build_acpi_fixture();
+    build_smbios3_fixture();
+    sources = fixture_sources(regions);
+
+    put_u32(fixture.acpi + 256U + 56U, 0U);
+    finish_sdt(fixture.acpi + 256U, 92U);
+    finish_sdt(fixture.acpi + 128U, 52U);
+
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.status == DAK_FIRMWARE_MALFORMED);
+}
+
+static void test_smbios_truncated_record_header_is_rejected(void) {
+    dakos_memory_region regions[2];
+    dak_firmware_sources sources;
+    dak_firmware_inventory inventory;
+    uint8_t *entry;
+
+    build_acpi_fixture();
+    build_smbios3_fixture();
+    sources = fixture_sources(regions);
+    entry = fixture.smbios;
+    put_u32(entry + 12U, 7U);
+    set_checksum(entry, 24U, 5U);
+    fixture.smbios[64U + 6U] = 127U;
+
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.smbios.status == DAK_FIRMWARE_MALFORMED);
+}
+
 static void test_smbios32_entrypoint_and_checksum(void) {
     dak_firmware_sources sources;
     dak_firmware_inventory inventory;
@@ -302,8 +381,8 @@ static void test_smbios3_bad_table_terminator_is_rejected(void) {
 static void test_read_only_cpuid_inventory(void) {
     duckos_x86_64_cpu_info cpu;
     assert(duckos_x86_64_cpu_probe(&cpu) == 1);
-    assert(cpu.vendor[0] != '\\0');
-    assert(cpu.vendor[12] == '\\0');
+    assert(cpu.vendor[0] != '\0');
+    assert(cpu.vendor[12] == '\0');
     assert(cpu.max_basic_leaf >= 1U);
     assert(cpu.family != 0U);
     assert(cpu.logical_processors_per_package != 0U);
@@ -325,6 +404,9 @@ int main(void) {
     test_acpi_madt_fadt_and_smbios3();
     test_acpi_checksum_and_region_rejection();
     test_malformed_madt_subtable_is_rejected();
+    test_xsdt_falls_back_to_valid_rsdt();
+    test_duplicate_madt_apic_id_is_rejected();
+    test_smbios_truncated_record_header_is_rejected();
     test_smbios32_entrypoint_and_checksum();
     test_smbios3_bad_table_terminator_is_rejected();
     test_read_only_cpuid_inventory();
