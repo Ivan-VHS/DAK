@@ -1,5 +1,4 @@
 {
-  "schema_version": "1.0.0",
   "task_id": "approval-workflow-polyglot-v1",
   "repository": "Ivan-VHS/DAK",
   "branch": "feat/approval-workflow-polyglot-v1",
@@ -95,5 +94,17 @@
     "full_root_build": "not run in this integration workspace; pending GitHub CI",
     "full_python_suite": "not run in this integration workspace; pending GitHub CI",
     "durable_audit_identity_fx_payment": "intentionally not implemented; documented as host-owned production integration gaps"
-  }
+  },
+  "schema": "vhs.task-language-plan.v1",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "reaper",
+  "selected_languages": [
+    "c",
+    "cpp20",
+    "csharp",
+    "python",
+    "reaper"
+  ],
+  "rationale": "DAK approval routing, rules and lifecycle belong to Reaper; C11 anchors the shared fixed-point money ABI; C++17 and C#/.NET 8 are scoped host interop consumers of that ABI; Python provides cross-language conformance tooling and regression tests."
 }
