@@ -49,7 +49,10 @@ export craft timer_slack_ms(profile, deadline_pending, configured_max_ms) {
         when configured_max_ms < 100 { yield configured_max_ms }
         yield 100
     }
-    when profile == "balanced" { yield 2 }
+    when profile == "balanced" {
+        when configured_max_ms < 2 { yield configured_max_ms }
+        yield 2
+    }
     yield -1
 }
 
