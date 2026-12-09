@@ -167,13 +167,13 @@ static void test_sequence_and_authorization(void) {
     assert(!duckos_security_authorize(&r));
     r.flags |= DUCKOS_SECURITY_AUTH_VERDICT_MALICIOUS;
     assert(duckos_security_authorize(&r));
-    r.flags &= ~DUCKOS_SECURITY_AUTH_HUMAN_APPROVED;
+    r.flags &= ~(uint32_t)DUCKOS_SECURITY_AUTH_HUMAN_APPROVED;
     assert(!duckos_security_authorize(&r));
     r.flags |= DUCKOS_SECURITY_AUTH_HUMAN_APPROVED;
-    r.flags &= ~DUCKOS_SECURITY_AUTH_CONTENT_VERIFIED;
+    r.flags &= ~(uint32_t)DUCKOS_SECURITY_AUTH_CONTENT_VERIFIED;
     assert(!duckos_security_authorize(&r));
     r.flags |= DUCKOS_SECURITY_AUTH_CONTENT_VERIFIED;
-    r.flags &= ~DUCKOS_SECURITY_AUTH_VERDICT_MALICIOUS;
+    r.flags &= ~(uint32_t)DUCKOS_SECURITY_AUTH_VERDICT_MALICIOUS;
     assert(!duckos_security_authorize(&r));
     r.flags |= DUCKOS_SECURITY_AUTH_VERDICT_MALICIOUS;
     r.granted_capabilities = 0u;
