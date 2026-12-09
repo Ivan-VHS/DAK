@@ -625,7 +625,7 @@ void _start(void) {
     if (duckos_power_manager_init(&power_manager, &power_config, NULL) != DUCKOS_POWER_OK) {
         boot_failure("AETHER-2X power policy initialization failed");
     }
-    serial_write("[power] AETHER-2X policy=ready backend=none apply=disabled\\n");
+    serial_write("[power] AETHER-2X policy=ready backend=none apply=disabled\n");
     if (!dakos_x86_gdt_init()) {
         boot_failure("could not install owned x86_64 GDT/TSS");
     }
