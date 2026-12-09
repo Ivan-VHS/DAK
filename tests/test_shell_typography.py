@@ -28,7 +28,7 @@ VIEWPORT_DOCUMENTS = (
 FONT_SIZE = re.compile(
     r"(?:font-size\s*:\s*|font\s*:\s*"
     r"(?:(?:normal|italic|oblique|bold|bolder|lighter|\d{3,4})\s+)*)"
-    r"(\d+(?:\.\d*)?|\.\d+)(px|rem)\\b",
+    r"(\d+(?:\.\d*)?|\.\d+)(px|rem)\b",
     re.IGNORECASE,
 )
 
