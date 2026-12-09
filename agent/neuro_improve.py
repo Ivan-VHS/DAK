@@ -421,6 +421,17 @@ def validate_patch(patch: str, root: Path, gate: NativeGate) -> list[str]:
     for path in paths:
         if Path(path).suffix.lower() not in ALLOWED_SUFFIXES:
             raise RuntimeError(f"patch touches a non-source path: {path}")
+        entry = tree_entry(root, path)
+        if entry is None or entry[0] == "120000" or entry[1] != "blob":
+            raise RuntimeError(f"patch target is not an existing regular file in HEAD: {path}")
+        size_result = run_git(root, ["cat-file", "-s", f"HEAD:{path}"])
+        try:
+            target_size = int(size_result.stdout.strip())
+        except ValueError as exc:
+            raise RuntimeError(f"git returned an invalid target size for {path}") from exc
+        decision = gate.check(path, target_size, len(paths), 0)
+        if decision.decision != 1:
+            raise RuntimeError(f"patch target failed native admission: {path}: {decision.reason}")
 
     checked = run_git(root, ["apply", "--check", "--recount", "-"], input_text=patch, check=False)
     if checked.returncode != 0:
