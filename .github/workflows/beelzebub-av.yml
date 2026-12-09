@@ -106,7 +106,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.23"
-          cache-dependency-path: apps/beelzebub-av/bridge/go.sum
+          cache-dependency-path: apps/beelzebub-av/bridge/go.mod
       - name: Run bridge unit and server tests
         working-directory: apps/beelzebub-av/bridge
         run: go test ./...
