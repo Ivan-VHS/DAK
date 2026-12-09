@@ -72,3 +72,6 @@ The next kernel milestones are page tables and memory manager, exception/interru
 SetupUP now exports and imports the native appearance/accessibility settings using the versioned `dak.native.preferences.v1` JSON contract. Imports are limited to 64 KiB, parsed as an object, checked for the supported contract/version and validated by the C11 preferences core before the dialog controls change. Import only stages values in the form; the user must still select Save. Export uses QSaveFile so an interrupted write does not replace the destination with a partial file.
 
 This slice ports the existing accent and reduced-motion settings only. It does not claim that the browser-only command palette, pinned-app actions, newsroom, Mora app services or mobile shell have all been ported.
+
+
+The native desktop also exposes a searchable command palette on Ctrl+K and from the toolbar. It searches the same native application catalog as the desktop grid and dispatches only through `openApplication`; unavailable historical entries remain informational and cannot execute a browser action or arbitrary command.
