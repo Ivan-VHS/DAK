@@ -86,9 +86,9 @@ DakProcessorStatus dak_x86_64_power_discover(
         x86_cpuid(UINT32_C(0x80000000), 0U,
                   &max_extended_leaf, &ebx, &ecx, &edx);
         if (max_extended_leaf >= UINT32_C(0x80000007)) {
-            uint32_t power_edx = 0U;
+            uint32_t eax = 0U;
             x86_cpuid(UINT32_C(0x80000007), 0U,
-                      &ebx, &ecx, &power_edx, &edx);
+                      &eax, &ebx, &ecx, &edx);
             /* AMD Fn8000_0007 reports advanced power-management features in EDX. */
             if ((edx & (UINT32_C(1) << 0U)) != 0U)
                 thermal_features |= DAK_POWER_FEATURE_DIGITAL_THERMAL_SENSOR;
