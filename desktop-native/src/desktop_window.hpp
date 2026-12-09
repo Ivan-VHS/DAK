@@ -24,6 +24,7 @@ public:
 private:
     void buildUi();
     void rebuildGrid();
+    void showCommandPalette();
     void refreshContinuumContext();
     void openApplication(const QString &id);
     void launchProcess(const ApplicationInfo &application);
