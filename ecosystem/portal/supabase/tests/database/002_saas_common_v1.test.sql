@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(33);
 
 select extensions.has_table('public', 'ecosystem_rate_limit_buckets', 'rate-limit bucket table exists');
 select extensions.has_table('public', 'ecosystem_idempotency_keys', 'idempotency table exists');
@@ -36,10 +36,13 @@ insert into public.ecosystem_feature_flags (
 
 insert into public.ecosystem_tenant_quotas (
   organization_id, project_key, metric, hard_limit, period_start, period_end
-) values (
-  '30000000-0000-4000-8000-000000000030', 'reaper', 'api.calls', 3,
-  now() - interval '1 hour', now() + interval '1 hour'
-);
+) values
+  ('30000000-0000-4000-8000-000000000030', 'reaper', 'api.calls', 3,
+   now() - interval '1 hour', now() + interval '1 hour'),
+  ('30000000-0000-4000-8000-000000000030', 'reaper', 'api.overflow', 5,
+   now() - interval '1 hour', now() + interval '1 hour'),
+  ('30000000-0000-4000-8000-000000000030', 'reaper', 'api.max', 9223372036854775807,
+   now() - interval '1 hour', now() + interval '1 hour');
 
 insert into public.ecosystem_webhook_subscriptions (
   id, organization_id, project_key, event_name, endpoint_url, secret_reference
@@ -99,6 +102,38 @@ select extensions.is(
 select extensions.is(
   (public.consume_ecosystem_quota('30000000-0000-4000-8000-000000000030', 'reaper', 'api.calls', 2)->>'allowed')::boolean,
   false, 'quota denies usage above hard limit'
+);
+
+reset role;
+insert into public.ecosystem_usage_counters (
+  organization_id, project_key, metric, period_start, used_units
+)
+select q.organization_id, q.project_key, q.metric, q.period_start,
+       case q.metric
+         when 'api.overflow' then 9223372036854775805::bigint
+         when 'api.max' then 9223372036854775804::bigint
+       end
+from public.ecosystem_tenant_quotas q
+where q.organization_id = '30000000-0000-4000-8000-000000000030'
+  and q.project_key = 'reaper'
+  and q.metric in ('api.overflow', 'api.max');
+set local role authenticated;
+
+select extensions.is(
+  (public.consume_ecosystem_quota('30000000-0000-4000-8000-000000000030', 'reaper', 'api.overflow', 3)->>'allowed')::boolean,
+  false, 'quota rejects additions that exceed the signed BIGINT counter range'
+);
+select extensions.is(
+  (public.consume_ecosystem_quota('30000000-0000-4000-8000-000000000030', 'reaper', 'api.overflow', 3)->>'overage')::numeric,
+  9223372036854775803::numeric, 'quota reports exact numeric overage without BIGINT overflow'
+);
+select extensions.is(
+  (public.consume_ecosystem_quota('30000000-0000-4000-8000-000000000030', 'reaper', 'api.max', 3)->>'allowed')::boolean,
+  true, 'quota accepts an exact BIGINT_MAX boundary total'
+);
+select extensions.is(
+  (public.consume_ecosystem_quota('30000000-0000-4000-8000-000000000030', 'reaper', 'api.max', 1)->>'remaining')::bigint,
+  0::bigint, 'quota leaves zero remaining at the maximum representable total'
 );
 select extensions.is(
   public.ecosystem_feature_enabled('30000000-0000-4000-8000-000000000030', 'reaper', 'common-v1'),
