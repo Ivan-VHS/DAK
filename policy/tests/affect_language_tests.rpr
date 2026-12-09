@@ -18,6 +18,7 @@ assert(affect["profile_valid"](deescalating), "deescalating profile is valid")
 assert(not affect["style_valid"]("unknown"), "unknown style is rejected")
 assert(not affect["profile_valid"]([0, 1]), "short profile is rejected")
 assert(not affect["profile_valid"]([0, 0, 0, 0, 0, 0, 0, 0, 0, 1001]), "channel overflow is rejected")
+assert(not affect["profile_valid"]([0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0]), "fractional fixed-point channel is rejected")
 
 make modifier := [0, 0, 0, 200, 100, 0, -50, 0, 100, 0]
 assert(affect["modifier_valid"](modifier), "bounded modifier is valid")
@@ -27,6 +28,7 @@ assert(changed[3] == 550 and changed[4] == 350, "modifier updates the selected c
 assert(changed[6] == 400 and changed[8] == 350, "modifier updates formality and deescalation")
 assert(changed[0] == neutral[0], "unmodified channel is preserved")
 assert(not affect["modifier_valid"]([0, 0, 0, 0, 0, 0, 0, 0, 0, 1001]), "oversized modifier is rejected")
+assert(not affect["modifier_valid"]([0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5]), "fractional modifier is rejected")
 assert(size(affect["apply_modifier"](neutral, [0])) == 0, "malformed modifier has no result")
 
 make saturated := supportive :: affect["apply_modifier"]([1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000])
@@ -37,6 +39,7 @@ make midpoint := affect["blend_profiles"](calm, formal, 500)
 assert(affect["profile_valid"](midpoint), "blended profile remains valid")
 assert(midpoint[0] == 50 and midpoint[1] == 175, "blend uses deterministic rounded interpolation")
 assert(size(affect["blend_profiles"](calm, formal, 1001)) == 0, "out-of-range blend is rejected")
+assert(size(affect["blend_profiles"](calm, formal, 10.5)) == 0, "fractional blend weight is rejected")
 
 make calm_directives := affect["language_directives"](calm)
 make formal_directives := affect["language_directives"](formal)
