@@ -4,7 +4,8 @@
 export craft integer(value) {
     when kind(value) != "number" { yield false }
     make rendered := lower(text(value))
-    yield not contains(rendered, ".") and not contains(rendered, "e")
+    yield not contains(rendered, ".") and not contains(rendered, "e") and
+          not contains(rendered, "nan") and not contains(rendered, "inf")
 }
 
 export craft valid_i64(value) {
