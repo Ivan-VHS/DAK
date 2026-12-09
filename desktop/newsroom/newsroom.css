@@ -151,9 +151,9 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .kicker { margin-bottom: 3px; color: var(--stamp); font-style: italic; font-size: 0.75rem; }
 .story h2 {
   margin: 0 0 6px; font-family: "Playfair Display", Georgia, serif;
-  font-size: 0.75rem; line-height: 1.13; font-weight: 700;
+  font-size: clamp(16px, 2vw, 22px); line-height: 1.13; font-weight: 700;
 }
-.story.lead h2 { font-size: clamp(0.75rem, 0.74vw, 0.75rem); font-weight: 900; line-height: 1.03; }
+.story.lead h2 { font-size: clamp(28px, 5vw, 44px); font-weight: 900; line-height: 1.03; }
 .deck { margin: 0 0 6px; color: var(--ink-soft); font-size: 0.75rem; line-height: 1.35; font-style: italic; }
 .byline { color: var(--ink-soft); font-size: 0.75rem; }
 .photo {
@@ -211,7 +211,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   position: absolute; top: 12px; right: 10px; z-index: 3; padding: 4px 10px; cursor: pointer;
   border: 1px solid var(--ink); border-radius: 3px; color: var(--ink); background: #d9cca6;
 }
-.clipping h2 { margin: 4px 0 8px; font: 900 clamp(0.75rem,1vw,0.75rem)/1.06 "Playfair Display",Georgia,serif; }
+.clipping h2 { margin: 4px 0 8px; font: 900 clamp(20px,2.5vw,30px)/1.06 "Playfair Display",Georgia,serif; }
 .article-summary { margin: 18px 0 10px; color: #383022; font-size: 0.75rem; line-height: 1.6; }
 .publisher-note { padding-top: 10px; margin-top: 14px; border-top: 1px solid rgba(50,40,20,.28); color: #61533d; font-size: 0.75rem; line-height: 1.45; }
 .original-link { display: inline-block; margin-top: 16px; padding: 9px 13px; color: #f4e9d2; background: #6f301c; text-decoration: none; font-weight: 700; }
