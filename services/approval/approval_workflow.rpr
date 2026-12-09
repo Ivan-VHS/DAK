@@ -291,9 +291,6 @@ export craft stage_evaluate(stage, request, now) {
     vary pending := []
     each actor in actors {
         make decision := effective_decision(request, actor, now)
-        when decision[0] and decision[1] == "REJECT" {
-            yield ["REJECTED", [], approvals, required, "rejected-by-" ++ decision[2]]
-        }
         when decision[0] and decision[1] == "REQUEST_CHANGES" {
             yield ["REQUEST_CHANGES", [], approvals, required, "changes-requested-by-" ++ decision[2]]
         }
@@ -311,6 +308,9 @@ export craft stage_evaluate(stage, request, now) {
                 change pending := push(pending, actor)
             }
         }
+    }
+    when approvals + size(pending) < required {
+        yield ["REJECTED", pending, approvals, required, "quorum-impossible"]
     }
     when approvals >= required {
         when elapsed { yield ["COMPLETE", pending, approvals, required, "stage-complete-after-sla"] }
