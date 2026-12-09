@@ -1,0 +1,21 @@
+{
+  "schema": "dak.approval-money.v1",
+  "abi_version": 1,
+  "rounding": "half-to-even",
+  "max_scale": 12,
+  "vectors": [
+    {"id":"half-even-positive-down","operation":"rescale","amount_minor":1245,"from_scale":3,"to_scale":2,"currency":"USD","expected_minor":124},
+    {"id":"half-even-positive-up","operation":"rescale","amount_minor":1255,"from_scale":3,"to_scale":2,"currency":"USD","expected_minor":126},
+    {"id":"half-even-negative-down","operation":"rescale","amount_minor":-1245,"from_scale":3,"to_scale":2,"currency":"USD","expected_minor":-124},
+    {"id":"half-even-negative-up","operation":"rescale","amount_minor":-1255,"from_scale":3,"to_scale":2,"currency":"USD","expected_minor":-126},
+    {"id":"rescale-overflow","operation":"rescale-error","amount_minor":9223372036854775807,"from_scale":0,"to_scale":1,"currency":"USD","expected_status":5},
+    {"id":"add-common-scale","operation":"add","left_minor":1234,"left_scale":2,"left_currency":"EUR","right_minor":5660,"right_scale":3,"right_currency":"EUR","expected_minor":18000,"expected_scale":3},
+    {"id":"compare-equal","operation":"compare","left_minor":1234,"left_scale":2,"left_currency":"USD","right_minor":12340,"right_scale":3,"right_currency":"USD","expected_ordering":0},
+    {"id":"compare-less","operation":"compare","left_minor":1234,"left_scale":2,"left_currency":"USD","right_minor":12341,"right_scale":3,"right_currency":"USD","expected_ordering":-1},
+    {"id":"compare-currency-mismatch","operation":"compare-error","left_minor":1234,"left_scale":2,"left_currency":"USD","right_minor":1234,"right_scale":2,"right_currency":"EUR","expected_status":4},
+    {"id":"ratio-exact","operation":"ratio","amount_minor":1000,"numerator":3,"denominator":2,"expected_minor":1500},
+    {"id":"ratio-half-even-zero","operation":"ratio","amount_minor":1,"numerator":1,"denominator":2,"expected_minor":0},
+    {"id":"ratio-half-even-two","operation":"ratio","amount_minor":3,"numerator":1,"denominator":2,"expected_minor":2},
+    {"id":"ratio-negative-half-even","operation":"ratio","amount_minor":-3,"numerator":1,"denominator":2,"expected_minor":-2}
+  ]
+}
