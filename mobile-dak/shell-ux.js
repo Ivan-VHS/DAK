@@ -5,6 +5,7 @@
   const $=(q,r)=> (r||document).querySelector(q), $$=(q,r)=>Array.from((r||document).querySelectorAll(q));
   const clone=o=>JSON.parse(JSON.stringify(o));
   let state; try { const saved=JSON.parse(localStorage.getItem(KEY)||"null"); state=saved&&saved.version===1?Object.assign(clone(defaults),saved):clone(defaults); } catch(_){state=clone(defaults);}
+  state.fontScale=Number.isFinite(state.fontScale)?Math.max(1,Math.min(1.6,state.fontScale)):1;
   state.notifications=Array.isArray(state.notifications)?state.notifications.slice(-80):[];
   state.queue=Array.isArray(state.queue)?state.queue.slice(-256):[];
   state.pinnedApps=Array.isArray(state.pinnedApps)?state.pinnedApps.slice(0,32):clone(defaults.pinnedApps);
