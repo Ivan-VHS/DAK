@@ -81,7 +81,10 @@ class KeyValueStoreTests(unittest.TestCase):
 
     def test_snapshot_then_wal_tail_recovers(self) -> None:
         self.command(b"SET", b"before", b"snapshot")
+        wal_path = self.directory / "dak-kv.wal"
+        self.assertGreater(wal_path.stat().st_size, 0)
         self.store.save_snapshot()
+        self.assertEqual(wal_path.stat().st_size, 0)
         self.command(b"SET", b"after", b"snapshot")
         self.store.close()
 
