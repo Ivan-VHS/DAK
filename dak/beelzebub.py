@@ -298,7 +298,7 @@ class BeelzebubWorkbench:
             if finding.get("severity") not in ALLOWED_SEVERITIES:
                 raise BeelzebubError("Java scanner returned an unknown finding severity")
             rule_id = finding.get("rule_id")
-            if rule_id is not None and (
+            if (
                 not isinstance(rule_id, str) or not rule_id.startswith("BAV-E-") or
                 len(rule_id) != 9 or not rule_id[6:].isdigit()
             ):
