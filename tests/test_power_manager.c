@@ -142,6 +142,30 @@ static void test_owned_worker_scope(void) {
     assert(decision.worker_budget_ns <= decision.worker_period_ns);
 }
 
+static void test_latest_decision_only(void) {
+    fake_platform fake;
+    duckos_power_config config;
+    duckos_power_platform_ops ops;
+    duckos_power_manager manager;
+    duckos_power_telemetry first = sample(1U);
+    duckos_power_telemetry second = sample(2U);
+    duckos_power_activity activity = {0U, 0U};
+    duckos_power_decision old_decision;
+    duckos_power_decision latest_decision;
+    memset(&fake, 0, sizeof(fake));
+    duckos_power_config_default(&config);
+    config.automatic_apply_enabled = 1U;
+    ops.context = &fake;
+    ops.capabilities = DUCKOS_POWER_CAP_POLICY_APPLY;
+    ops.apply_policy = fake_apply;
+    ops.enter_idle = NULL;
+    assert(duckos_power_manager_init(&manager, &config, &ops) == DUCKOS_POWER_OK);
+    assert(duckos_power_evaluate(&manager, &first, &activity, &old_decision) == DUCKOS_POWER_OK);
+    assert(duckos_power_evaluate(&manager, &second, &activity, &latest_decision) == DUCKOS_POWER_OK);
+    assert(duckos_power_apply(&manager, &old_decision, 0) == DUCKOS_POWER_STALE_SAMPLE);
+    assert(duckos_power_apply(&manager, &latest_decision, 0) == DUCKOS_POWER_OK);
+}
+
 static void test_transaction_and_idle_guards(void) {
     fake_platform fake;
     duckos_power_config config;
