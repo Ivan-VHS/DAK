@@ -83,7 +83,7 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         auto *layout = new QVBoxLayout(dialog);
         auto *time = new QLabel(dialog);
         time->setAlignment(Qt::AlignCenter);
-        time->setStyleSheet(QStringLiteral("font-size:84px;font-weight:700;color:#ffd400;"));
+        time->setStyleSheet(QStringLiteral("font-size:210px;font-weight:700;color:#ffd400;"));
         layout->addWidget(time);
         auto *timer = new QTimer(dialog);
         QObject::connect(timer, &QTimer::timeout, dialog, [time] {
@@ -394,7 +394,7 @@ void NativeApps::showCalculator(QWidget *parent)
     auto *operation = new QComboBox(dialog);
     operation->addItems({QStringLiteral("+"), QStringLiteral("−"), QStringLiteral("×"), QStringLiteral("÷")});
     auto *result = new QLabel(QStringLiteral("0"), dialog);
-    result->setStyleSheet(QStringLiteral("font-size:52px;font-weight:700;color:#ffd400;"));
+    result->setStyleSheet(QStringLiteral("font-size:130px;font-weight:700;color:#ffd400;"));
     form->addRow(QStringLiteral("Первое число"), left);
     form->addRow(QStringLiteral("Действие"), operation);
     form->addRow(QStringLiteral("Второе число"), right);

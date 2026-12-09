@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>DAK Hardware Performance Suite</title>
+  <style>
+    :root{font-family:system-ui,sans-serif;color:#f2f2f2;background:#090909}
+    body{max-width:1100px;margin:0 auto;padding:32px 20px;line-height:1.5}
+    h1,h2{color:#f5d90a} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+    article{border:1px solid #555;border-radius:12px;padding:18px;background:#151515}
+    code{color:#f5d90a} .mode{display:inline-block;border:1px solid #777;border-radius:999px;padding:2px 9px;font-size:.8rem}
+    .note{color:#bbb} a{color:#f5d90a}
+  </style>
+</head>
+<body>
+  <header><p class="note">DAK · READ-ONLY FIRST · VERSIONED HARDWARE CATALOG</p>
+    <h1>Hardware Performance Suite</h1>
+    <p>This catalogue describes planned and partial application surfaces. A listing is not evidence of a finished driver, device write path or privileged capability.</p>
+  </header>
+  <main class="grid">
+    <article id="device-atlas"><h2>Device Atlas</h2><p>PCI, USB, ACPI, CPU, RAM, GPU, накопители и реальные Hardware IDs.</p><p class="mode">read-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="driver-capture"><h2>Driver Capture</h2><p>Экспорт Windows Driver Store, SHA-256-манифест и журнал происхождения пакетов.</p><p class="mode">export-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="driver-scout"><h2>Driver Scout</h2><p>Поиск доступных драйверов через Windows Update и точечные запросы по Hardware ID.</p><p class="mode">network-read</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="driver-lab"><h2>Driver Lab</h2><p>Разбор INF, архитектуры, целевых ОС, Hardware IDs, каталога подписи и хешей.</p><p class="mode">read-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="driver-graph"><h2>Driver Graph</h2><p>Точное сопоставление устройств и драйверов без угадывания по названию.</p><p class="mode">read-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="driver-restore"><h2>Driver Restore</h2><p>Просмотр резервных пакетов, проверка целостности и подготовка проверенного отката.</p><p class="mode">explicit-apply</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="firmware-atlas"><h2>Firmware Atlas</h2><p>Инвентаризация BIOS/UEFI, платы и доступных firmware-версий.</p><p class="mode">read-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="uefi-guard"><h2>UEFI Guard</h2><p>Secure Boot, TPM, режим загрузки и сигналы риска прошивки.</p><p class="mode">read-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="pcie-scope"><h2>PCIe Scope</h2><p>PCIe ID, класс, драйвер, доступная скорость/ширина линии и Resizable BAR.</p><p class="mode">read-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="gpu-deck"><h2>GPU Deck</h2><p>GPU, версия драйвера, доступные температуры/частоты и графический API.</p><p class="mode">read-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="cpu-lab"><h2>CPU Lab</h2><p>Модель CPU, потоки, частоты, governor и поддерживаемые аппаратные счётчики.</p><p class="mode">read-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="memory-lens"><h2>Memory Lens</h2><p>Объём RAM, доступная память, commit/pressure и безопасные рекомендации.</p><p class="mode">read-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="storage-pulse"><h2>Storage Pulse</h2><p>NVMe/SATA-устройства, доступная SMART/NVMe-информация и пропускная способность.</p><p class="mode">read-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="thermal-core"><h2>Thermal Core</h2><p>Температуры, powercap, признаки thermal/power throttling и вентиляторы при наличии датчиков.</p><p class="mode">read-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+    <article id="gameframe"><h2>GameFrame</h2><p>Профили игр, измерение frame time/FPS, сравнение прогонов и безопасные игровые настройки.</p><p class="mode">profile-only</p><p class="note">Maturity: specified · Prototype: partial</p></article>
+  </main>
+  <footer><p class="note">Unavailable measurements remain unknown. System-changing actions require explicit confirmation and separate reviewed native interfaces.</p></footer>
+</body>
+</html>
