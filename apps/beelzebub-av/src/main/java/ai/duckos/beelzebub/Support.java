@@ -337,7 +337,7 @@ final class QuarantineService {
                 byte[] iv = new byte[IV_BYTES];
                 header.get(iv);
                 cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, iv));
-                cipher.updateAAD(id.getBytes(StandardCharsets.US_ASCII));
+                cipher.updateAAD(aad(id, boundPath));
                 ByteBuffer buffer = ByteBuffer.allocate(BUFFER_BYTES);
                 while (true) {
                     int count = input.read(buffer);
