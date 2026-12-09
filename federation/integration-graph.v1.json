@@ -131,7 +131,7 @@
       "consumer": "reaper",
       "contract": "ventusample.pack.v1",
       "version": 1,
-      "status": "implemented_interop",
+      "status": "specified_only",
       "transport": "offline-json-manifest",
       "artifacts": [
         "projects/ventusample/schemas/ventusample.pack.v1.schema.json",
