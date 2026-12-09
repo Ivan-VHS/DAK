@@ -1,7 +1,15 @@
 #include "dak/processor_control.h"
 
-#include <limits.h>
-#include <string.h>
+
+static int digest_equal(
+    const uint8_t left[DAK_PROCESSOR_DIGEST_BYTES],
+    const uint8_t right[DAK_PROCESSOR_DIGEST_BYTES]
+) {
+    uint8_t difference = 0U;
+    for (size_t i = 0U; i < DAK_PROCESSOR_DIGEST_BYTES; ++i)
+        difference = (uint8_t)(difference | (uint8_t)(left[i] ^ right[i]));
+    return difference == 0U;
+}
 
 static int digest_present(const uint8_t digest[DAK_PROCESSOR_DIGEST_BYTES]) {
     uint8_t aggregate = 0U;
@@ -193,8 +201,7 @@ DakProcessorStatus dak_processor_live_update_validate(
         evidence->coverage_basis_points > 10000U ||
         !digest_present(evidence->artifact_digest))
         return DAK_PROCESSOR_INVALID_EVIDENCE;
-    if (memcmp(candidate->source_digest, evidence->artifact_digest,
-               DAK_PROCESSOR_DIGEST_BYTES) != 0)
+    if (!digest_equal(candidate->source_digest, evidence->artifact_digest))
         return DAK_PROCESSOR_INVALID_EVIDENCE;
     if (!safe_point || !quiescent)
         return DAK_PROCESSOR_NOT_QUIESCENT;
