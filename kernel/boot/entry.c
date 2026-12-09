@@ -296,8 +296,10 @@ static int memory_type_from_limine(uint64_t source, uint32_t *destination) {
         case LIMINE_MEMMAP_RESERVED:
         case LIMINE_MEMMAP_BOOTLOADER_RECLAIMABLE:
         case LIMINE_MEMMAP_EXECUTABLE_AND_MODULES:
-        case LIMINE_MEMMAP_RESERVED_MAPPED:
             *destination = DAK_MEMORY_RESERVED;
+            return 1;
+        case LIMINE_MEMMAP_RESERVED_MAPPED:
+            *destination = DAK_MEMORY_RESERVED_MAPPED;
             return 1;
         case LIMINE_MEMMAP_ACPI_RECLAIMABLE:
             *destination = DAK_MEMORY_ACPI_RECLAIMABLE;
