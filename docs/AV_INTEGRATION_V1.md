@@ -46,6 +46,7 @@ This makes the verdict consumable by the common event/policy plane without grant
 |---|---|---|
 | On-demand file scan | Available in user space | Local scanner; no kernel mediation |
 | SHA-256 indicators | Available | Built-in/local list; local imports are unsigned |
+| Path-race handling | Available in the user-space scanner | Opens with `NOFOLLOW_LINKS`, enforces the streaming byte cap and rejects detected size/mtime/file-identity changes as scan failures |
 | Script heuristics | Available, conservative | Suspicious verdicts require review |
 | Quarantine and restore | Available with explicit user approval | User-space service; collision and integrity checks |
 | Selected-directory watcher | Best effort | Notifications only; not an execution/file-open block |
