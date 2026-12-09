@@ -1,12 +1,19 @@
 package ai.duckos.beelzebub;
 
+import ai.duckos.beelzebub.context.ContextClassifier;
+
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.ByteBuffer;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.BufferedReader;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -31,6 +38,8 @@ final class BeelzebubAV {
     private final DefaultListModel<QuarantineService.Entry> quarantineModel = new DefaultListModel<>();
     private final JList<QuarantineService.Entry> quarantineList = new JList<>(quarantineModel);
     private JTextArea intelOutput;
+    private JTextArea contextOutput;
+    private final ContextClassifier contextClassifier;
     private final ExecutorService workers = Executors.newFixedThreadPool(2, task -> {
         Thread thread = new Thread(task, "beelzebub-av-worker"); thread.setDaemon(true); return thread;
     });
@@ -50,6 +59,12 @@ final class BeelzebubAV {
     }
 
     private BeelzebubAV() throws Exception {
+        try (InputStream catalog = BeelzebubAV.class.getResourceAsStream("/defense-context.v1.tsv")) {
+            if (catalog == null) {
+                throw new IllegalStateException("BAV context catalog is missing from the application package.");
+            }
+            contextClassifier = ContextClassifier.load(catalog);
+        }
         signatures = new SignatureCatalog();
         engine = new ScannerEngine(signatures);
         quarantine = new QuarantineService();
@@ -86,7 +101,8 @@ final class BeelzebubAV {
         brand.add(brandText,BorderLayout.CENTER); sidebar.add(brand);
         nav(sidebar,"OVERVIEW","overview"); nav(sidebar,"SCANNER","scanner");
         nav(sidebar,"LIVE GUARD","guard"); nav(sidebar,"QUARANTINE","quarantine"); nav(sidebar,"SIGNATURES","signatures");
-        nav(sidebar,"DEFENDER MAP","defender"); nav(sidebar,"HONEYPOT INTEL","intel");
+        nav(sidebar,"DEFENDER MAP","defender"); nav(sidebar,"CONTEXT REVIEW","context");
+        nav(sidebar,"HONEYPOT INTEL","intel");
         sidebar.add(Box.createVerticalGlue());
         JPanel footer = new JPanel(new GridLayout(2,1,0,6)); footer.setOpaque(false);
         footer.setBorder(BorderFactory.createEmptyBorder(18,18,22,18));
@@ -100,7 +116,7 @@ final class BeelzebubAV {
         header.add(heading,BorderLayout.WEST); header.add(state,BorderLayout.EAST);
         pages.add(overview(),"overview"); pages.add(scanner(),"scanner"); pages.add(guard(),"guard");
         pages.add(quarantinePage(),"quarantine"); pages.add(signaturesPage(),"signatures");
-        pages.add(defenderPage(),"defender"); pages.add(intelPage(),"intel");
+        pages.add(defenderPage(),"defender"); pages.add(contextPage(),"context"); pages.add(intelPage(),"intel");
         root.add(sidebar,BorderLayout.WEST); root.add(header,BorderLayout.NORTH); root.add(pages,BorderLayout.CENTER);
         frame.setContentPane(root);
     }
@@ -247,6 +263,121 @@ final class BeelzebubAV {
         panel.add(label(maturity, 10, WHITE));
         panel.add(label("<html><div style='width:300px'>" + description + "</div></html>", 11, MUTED));
         return panel;
+    }
+
+    private JPanel contextPage() {
+        JPanel panel = content();
+        panel.setLayout(new BorderLayout(0, 12));
+
+        JPanel header = new JPanel(new BorderLayout(12, 0));
+        header.setOpaque(false);
+        header.add(section("CONTEXT REVIEW",
+                "Локальные текстовые материалы · Red Sparrow taxonomy · только описательные метки"),
+                BorderLayout.CENTER);
+        JButton inspect = button("Проверить текстовый файл", true);
+        inspect.addActionListener(event -> inspectContextFile());
+        header.add(inspect, BorderLayout.EAST);
+        panel.add(header, BorderLayout.NORTH);
+
+        contextOutput = new JTextArea();
+        contextOutput.setEditable(false);
+        contextOutput.setLineWrap(true);
+        contextOutput.setWrapStyleWord(true);
+        contextOutput.setBackground(PANEL);
+        contextOutput.setForeground(WHITE);
+        contextOutput.setCaretColor(YELLOW);
+        contextOutput.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        contextOutput.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+        contextOutput.setText("Выберите текстовый файл для локальной контекстной классификации.\n"
+                + "Файлы не отправляются по сети и не исполняются. Совпадение не означает заражение.");
+        panel.add(new JScrollPane(contextOutput), BorderLayout.CENTER);
+        panel.add(label("Контекстные теги не влияют на malware verdict, блокировку, карантин или capabilities.", 11, YELLOW),
+                BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private void inspectContextFile() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        chooser.setFileFilter(new FileNameExtensionFilter(
+                "Локальные текстовые и исходные файлы", "txt", "md", "csv", "tsv",
+                "json", "xml", "log", "rpr", "py", "java", "c", "h", "yaml", "yml"));
+        if (chooser.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        Path file = chooser.getSelectedFile().toPath().toAbsolutePath().normalize();
+        try {
+            if (Files.isSymbolicLink(file)
+                    || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+                throw new java.io.IOException("Разрешён только обычный локальный файл без symlink.");
+            }
+
+            java.nio.file.attribute.BasicFileAttributes before = Files.readAttributes(
+                    file, java.nio.file.attribute.BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+            final int maxBytes = 4 * 1024 * 1024;
+            if (before.size() > maxBytes) {
+                throw new java.io.IOException("Файл превышает лимит 4 МиБ для Context Review.");
+            }
+
+            byte[] bytes;
+            try (InputStream input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS);
+                 ByteArrayOutputStream output = new ByteArrayOutputStream((int) before.size())) {
+                byte[] buffer = new byte[8192];
+                int read;
+                int total = 0;
+                while ((read = input.read(buffer)) != -1) {
+                    if (read > maxBytes - total) {
+                        throw new java.io.IOException("Файл превысил лимит чтения Context Review.");
+                    }
+                    output.write(buffer, 0, read);
+                    total += read;
+                }
+                bytes = output.toByteArray();
+            }
+
+            java.nio.file.attribute.BasicFileAttributes after = Files.readAttributes(
+                    file, java.nio.file.attribute.BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+            if (!after.isRegularFile()
+                    || (before.fileKey() != null && !Objects.equals(before.fileKey(), after.fileKey()))
+                    || before.size() != after.size()
+                    || !before.lastModifiedTime().equals(after.lastModifiedTime())) {
+                throw new java.io.IOException("Файл изменился во время Context Review; результат отменён.");
+            }
+
+            String text = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes))
+                    .toString();
+            ContextClassifier.ContextReport report = contextClassifier.classify(text);
+            StringBuilder display = new StringBuilder();
+            display.append("BAV CONTEXT REVIEW\n");
+            display.append("Источник: ").append(file).append("\n");
+            display.append("Символов: ").append(report.charactersScanned()).append("\n\n");
+
+            if (!report.hasSensitiveContext()) {
+                display.append("NO CONTEXT TAGS\n");
+                display.append("Это означает только отсутствие совпадений в локальном словаре. ");
+                display.append("Это не заключение о безопасности файла.\n");
+            } else {
+                display.append("MANUAL REVIEW TAGS · НЕ MALWARE VERDICT\n");
+                for (Map.Entry<ContextClassifier.Category, List<String>> entry
+                        : report.matches().entrySet()) {
+                    display.append("\n[").append(entry.getKey().id()).append("]\n");
+                    for (String term : entry.getValue()) {
+                        display.append("  · ").append(term).append("\n");
+                    }
+                }
+            }
+            display.append("\nЛокальная обработка. Текст не исполнялся, не изменялся и не отправлялся в сеть. ");
+            display.append("Контекстные метки не запускают карантин и не влияют на malware verdict.");
+            contextOutput.setText(display.toString());
+            contextOutput.setCaretPosition(0);
+        } catch (Exception error) {
+            contextOutput.setText("CONTEXT REVIEW ERROR\n" + error.getMessage()
+                    + "\nРезультат не является ни clean, ни malware verdict.");
+        }
     }
 
     private JPanel intelPage() {
