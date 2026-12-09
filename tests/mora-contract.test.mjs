@@ -49,7 +49,7 @@ test("Mora Settings Center is cached for offline use and its provider boundary i
   assert.ok(serviceWorker.includes('"./settings-center.js"'));
   assert.ok(policy.capabilities.settings_center);
   assert.equal(policy.capabilities.settings_center.maturity, "partial");
-  assert.match(policy.capabilities.settings_center.scope, /no privileged host\/kernel\/driver\/hardware writes/u);
+  assert.match(policy.capabilities.settings_center.scope, /privileged host OS, kernel, driver, firmware/u);
   assert.ok(js.includes("powerProfile: preferences.powerProfile"));
   assert.ok(js.includes("preferences.permissions[capability]"));
 });
