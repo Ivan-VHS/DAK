@@ -6,7 +6,7 @@
 
 ## Known / Inferred / Unknown
 
-- **Known:** DAK contains a Java user-space scanner, a separate C11 event/risk/authorization foundation, and a read-only 66-rule repository scanner. Its C event engine currently returns advisory recommendations.
+- **Known:** DAK contains a Java user-space scanner, a separate C11 event/risk/authorization foundation, and a read-only 66-rule repository scanner. The Java file reader now uses `NOFOLLOW_LINKS`, caps actual streamed bytes and rejects detected file mutation; the C event engine returns advisory recommendations.
 - **Known:** Pytyliki, Reaper, OPlague and VentuSample contain a common Beelzebul repository scanner; Pytyliki carries additional GitHub workflow permission analysis and regression tests.
 - **Known:** OPlague is read-only and VentuSample is an offline audio/product repository. Neither owns OS enforcement.
 - **Inferred:** an authenticated AV verdict can be added to the existing 'file.modify' event contract without changing the C struct layout or making an enforcement claim.
@@ -21,7 +21,7 @@
 | 3 | Register the shared AV integration contract and schema | Schema validates DAK threat-policy ownership, repository roles, event mapping, maturity state and safety invariants | Avoid claiming unavailable capabilities | High | Implemented; CI pending |
 | 4 | Synchronize common Beelzebul scanner and conformance tests | Same source/test/federation hashes on the four peer repositories; run local tests and branch-aware federation CI | Keep repository-specific workflows outside byte-parity contract | High | Implemented; CI pending |
 | 5 | Implement signed bundle trust and anti-rollback | Pinned owner-provisioned Ed25519 trust root, canonicalization tests, sequence high-water store | Reject unknown/revoked/expired keys and lower sequences | Medium | Predicted |
-| 6 | Harden scan result cache and file identity | Cache key includes verified content identity, engine version and bundle version; TOCTOU tests pass | Invalidate on uncertain identity; never trust path/mtime alone | Medium | Predicted |
+| 6 | Complete scan-result cache and content identity | Partial guard implemented: no-follow open, streamed-byte cap and before/after metadata/file-key checks. Remaining cache must key by verified content hash, engine version and signed bundle version, with invalidation tests | Invalidate on uncertain identity; never trust path/mtime alone | Medium | In progress |
 | 7 | Complete quarantine passport and transactional restore | Original metadata, SHA-256, policy/rule IDs, atomic move, collision and interruption tests | Preserve source on failed quarantine; never silently delete | Medium | Predicted |
 | 8 | Build bounded native file and process sensors | Create/close-write/rename/execute events, sequence/gap tests and backpressure metrics on supported targets | WatchService remains best-effort; no driver shortcut | Low | Predicted |
 | 9 | Connect policy broker and capability-enforced response | Verified broker enforces deny/quarantine/restore only under per-action capabilities and required approval | Missing broker must leave state advisory/degraded | Low | Predicted |
