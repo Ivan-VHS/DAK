@@ -309,12 +309,43 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Host-testable settings source precedence and bounded scalar validation.
+add_library(dak_settings_contract STATIC
+    foundation/settings_contract.c
+    foundation/settings_contract.h
+)
+target_include_directories(dak_settings_contract PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+set_target_properties(dak_settings_contract PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_settings_contract PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_settings_contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 include(CTest)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_settings_contract_tests tests/test_settings_contract.c)
+    target_link_libraries(dak_settings_contract_tests PRIVATE dak_settings_contract)
+    set_target_properties(dak_settings_contract_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_settings_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_settings_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-settings-scope-contract COMMAND dak_settings_contract_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
