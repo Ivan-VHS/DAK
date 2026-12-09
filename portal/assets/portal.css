@@ -1,3 +1,4 @@
+html { font-size: clamp(16px, calc(16px * var(--ui-font-scale, 1)), 22.4px); -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 :root {
   color-scheme: dark;
   --page: #090d13;
@@ -148,7 +149,7 @@ code {
   padding-block: 25px 30px; border-block: 1px solid rgba(117, 143, 164, .17);
 }
 .principles > div { position: relative; padding-left: 39px; }
-.principle-index { position: absolute; left: 0; top: 1px; color: var(--gold); font: NaNrem ui-monospace, monospace; }
+.principle-index { position: absolute; left: 0; top: 1px; color: var(--gold); font: 0.75rem ui-monospace, monospace; }
 .principles strong { font-size: 0.75rem; font-weight: 700; }
 .principles p { margin: 6px 0 0; color: var(--subtle); font-size: 0.75rem; }
 
@@ -171,7 +172,7 @@ code {
   border: 1px solid rgba(113, 213, 208, .35); color: var(--cyan); background: rgba(113, 213, 208, .06);
   font-size: 0.8125rem; font-weight: 800;
 }
-.repo-number { color: var(--subtle); font: NaNrem ui-monospace, monospace; }
+.repo-number { color: var(--subtle); font: 0.75rem ui-monospace, monospace; }
 .repo-role { margin-bottom: 7px; color: var(--subtle); font-size: 0.75rem; font-weight: 750; letter-spacing: 0.35em; }
 .repo-card h3 { margin-bottom: 8px; font-size: 0.75rem; letter-spacing: -0.06em; }
 .repo-description { min-height: 69px; margin-bottom: 17px; color: var(--muted); font-size: 0.75rem; line-height: 1.65; }
@@ -203,7 +204,7 @@ code {
 .release-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--line); }
 .release-steps li { position: relative; min-height: 225px; padding: 23px 17px 18px; border-right: 1px solid var(--line); }
 .release-steps li:last-child { border-right: 0; }
-.step-index { display: block; margin-bottom: 30px; color: var(--gold); font: NaNrem ui-monospace, monospace; }
+.step-index { display: block; margin-bottom: 30px; color: var(--gold); font: 0.75rem ui-monospace, monospace; }
 .release-steps h3 { margin-bottom: 8px; font-size: 1rem; }
 .release-steps p { margin-bottom: 22px; color: var(--muted); font-size: 0.75rem; line-height: 1.65; }
 .step-state { color: var(--subtle); font-size: 0.75rem; font-weight: 750; letter-spacing: 0.38em; }
@@ -230,7 +231,7 @@ code {
 .evidence-links a { display: flex; align-items: center; gap: 17px; padding: 13px 0; border-bottom: 1px solid var(--line); color: #dce6ee; font-size: 0.75rem; }
 .evidence-links a:first-child { border-top: 1px solid var(--line); }
 .evidence-links a:hover { color: var(--cyan); }
-.evidence-links span { color: var(--gold); font: NaNrem ui-monospace, monospace; }
+.evidence-links span { color: var(--gold); font: 0.75rem ui-monospace, monospace; }
 
 .site-footer {
   display: flex; align-items: center; justify-content: space-between; gap: 22px;
