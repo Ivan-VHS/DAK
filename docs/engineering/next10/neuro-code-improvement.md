@@ -39,6 +39,6 @@ Provide a model-backed, host-side code improvement loop that analyzes committed 
 
 - Standalone C11 shared-library build with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror: PASS.
 - Standalone C11 native policy tests: PASS (DAK neuro policy contracts passed).
-- Python neuro-improve unit tests: PASS (6 tests).
+- Python neuro-improve unit tests: PASS (7 tests).
 - Root CMake/CTest, full repository Python suite and GitHub Actions execution: NOT RUN in the integration workspace; validate through repository CI after pushing the branch.
 - Live provider request and model quality: NOT RUN; no endpoint, model or API key was supplied.
