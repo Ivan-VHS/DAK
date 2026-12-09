@@ -120,6 +120,11 @@ static void test_validation_clock_and_event_ring(void)
     assert(dak_resource_governor_evaluate(&g, &s, &d) == DAK_RESOURCE_INVALID_SAMPLE);
     assert(g.sequence == 1U);
     init_sample(&s);
+    s.metrics_present = DAK_METRIC_MEMORY_PSI;
+    s.memory_psi_some_bps = 100U;
+    s.memory_psi_full_bps = 200U;
+    assert(dak_resource_governor_evaluate(&g, &s, &d) == DAK_RESOURCE_INVALID_SAMPLE);
+    init_sample(&s);
     for (uint32_t i = 0U; i < 20U; ++i) {
         s.observed_at_ns = (uint64_t)i + 200U;
         assert(dak_resource_governor_evaluate(&g, &s, &d) == DAK_RESOURCE_OK);
