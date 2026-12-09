@@ -12,8 +12,8 @@ One approval policy implementation is maintained in Reaper. The other languages 
 |---|---|---|---|
 | Workflow policy | Reaper | Rule selection, stages, quorum, budgets, request states, delegation decisions, SLA decisions and audit events | Reference runtime / VM, user-space only |
 | Money ABI | C11 | Integer minor-unit validation, scale conversion, currency-safe comparison/addition, checked rational rounding | Shared host library; no kernel dependency |
-| Native consumer | C++17 | Immutable RAII-style \`Money\` value wrapper | Calls the C11 ABI; contains no separate arithmetic |
-| Managed consumer | C# / .NET 8 | \`MoneyAmount\` and P/Invoke wrapper | Calls the same C11 ABI; no duplicate workflow policy |
+| Native consumer | C++17 | Immutable RAII-style `Money` value wrapper | Calls the C11 ABI; contains no separate arithmetic |
+| Managed consumer | C# / .NET 8 | `MoneyAmount` and P/Invoke wrapper | Calls the same C11 ABI; no duplicate workflow policy |
 | Contract | JSON Schema Draft 2020-12 + JSON vectors | Versioned external request/rule contract and conformance cases | Host serialization boundary |
 
 The C++ and C# adapters are intentionally scoped to money values. Approval decisions remain Reaper-owned. The repository does not claim that the complete Reaper workflow engine has been ported to .NET or C++.
@@ -22,56 +22,56 @@ The C++ and C# adapters are intentionally scoped to money values. Approval decis
 
 The canonical value is:
 
-\`[amount_minor: int64, scale: int32, currency: ISO-style uppercase 3-letter code]\`
+`[amount_minor: int64, scale: int32, currency: ISO-style uppercase 3-letter code]`
 
 Examples:
 
-- \`[123456, 2, "USD"]\` represents 1234.56 USD.
-- \`[123456, 3, "KWD"]\` represents 123.456 KWD.
+- `[123456, 2, "USD"]` represents 1234.56 USD.
+- `[123456, 3, "KWD"]` represents 123.456 KWD.
 
-Binary floating-point (\`float\` / \`double\`) is not used for amount values, comparison or threshold evaluation. The shared ABI currently accepts scale 0 through 12 and checks currency identity before adding or comparing values.
+Binary floating-point (`float` / `double`) is not used for amount values, comparison or threshold evaluation. The shared ABI currently accepts scale 0 through 12 and checks currency identity before adding or comparing values.
 
-Scale reduction uses round-half-to-even. The rational adjustment operation accepts a non-negative integer numerator and positive integer denominator, computes an exact integer result using portable C11 arithmetic, and returns OVERFLOW when the rounded result cannot fit \`int64\`. This is arithmetic only: it does not retrieve FX rates, tax rates or their provenance.
+Scale reduction uses round-half-to-even. The rational adjustment operation accepts a non-negative integer numerator and positive integer denominator, computes an exact integer result using portable C11 arithmetic, and returns OVERFLOW when the rounded result cannot fit `int64`. This is arithmetic only: it does not retrieve FX rates, tax rates or their provenance.
 
 ### C ABI
 
-Header: \`include/dak/approval/money.h\`  
-Implementation: \`native/approval/money.c\`
+Header: `include/dak/approval/money.h`  
+Implementation: `native/approval/money.c`
 
 Exported operations:
 
-- \`dak_approval_money_validate\`
-- \`dak_approval_money_rescale\`
-- \`dak_approval_money_compare\`
-- \`dak_approval_money_add\`
-- \`dak_approval_money_apply_ratio\`
-- \`dak_approval_abi_version\`
+- `dak_approval_money_validate`
+- `dak_approval_money_rescale`
+- `dak_approval_money_compare`
+- `dak_approval_money_add`
+- `dak_approval_money_apply_ratio`
+- `dak_approval_abi_version`
 
 The ABI is version 1. Stable status codes distinguish invalid arguments, currency mismatch, unsupported scale and overflow.
 
 ### C++ and .NET
 
-C++ source lives in \`bindings/cpp/\` and links to \`dak_approval_money\`. The wrapper owns a string currency value and converts native status codes to \`MoneyError\`.
+C++ source lives in `bindings/cpp/` and links to `dak_approval_money`. The wrapper owns a string currency value and converts native status codes to `MoneyError`.
 
-The .NET 8 adapter lives in \`bindings/csharp/Dak.Approval.Interop/\`. It requires \`DAK_APPROVAL_MONEY_LIBRARY\` to point to an absolute path of the trusted shared library. The adapter checks the native ABI version before using the functions. It does not search PATH or load a library by ambient name.
+The .NET 8 adapter lives in `bindings/csharp/Dak.Approval.Interop/`. It requires `DAK_APPROVAL_MONEY_LIBRARY` to point to an absolute path of the trusted shared library. The adapter checks the native ABI version before using the functions. It does not search PATH or load a library by ambient name.
 
-The .NET conformance runner consumes the same \`tests/fixtures/approval-money-v1.json\` vectors as the C11 and C++ test path. The repository CI builds the native library and runs the .NET 8 runner. A local .NET execution is not claimed unless that job succeeds.
+The .NET conformance runner consumes the same `tests/fixtures/approval-money-v1.json` vectors as the C11 and C++ test path. The repository CI builds the native library and runs the .NET 8 runner. A local .NET execution is not claimed unless that job succeeds.
 
 ## 3. Rule and request contract
 
-External JSON shape is defined by \`schemas/approval-workflow.v1.schema.json\`. Canonical rule fixture: \`tests/fixtures/approval-workflow-v1.json\`.
+External JSON shape is defined by `schemas/approval-workflow.v1.schema.json`. Canonical rule fixture: `tests/fixtures/approval-workflow-v1.json`.
 
 A rule contains:
 
-- \`rule_id\`, \`version\`, \`priority\`;
+- `rule_id`, `version`, `priority`;
 - currency and scale;
 - inclusive minimum and maximum minor-unit thresholds;
 - optional department, category and risk filters;
 - ordered approval stages.
 
-Rules are selected by exact currency/context and inclusive amount range. Highest priority wins; version breaks a priority tie. Unbounded maximum is represented as JSON \`null\` and maps to \`INT64_MAX\` in the current Reaper value tuple.
+Rules are selected by exact currency/context and inclusive amount range. Highest priority wins; version breaks a priority tie. Unbounded maximum is represented as JSON `null` and maps to `INT64_MAX` in the current Reaper value tuple.
 
-Stage modes are \`ALL\`, \`ANY\` and \`QUORUM\`. SLA behavior is explicit: \`NONE\` continues waiting, \`REJECT\` terminates the request, and \`ESCALATE\` adds the configured escalation actors to the active stage after the SLA. A quorum is not silently changed when escalation occurs.
+Stage modes are `ALL`, `ANY` and `QUORUM`. SLA behavior is explicit: `NONE` continues waiting, `REJECT` terminates the request, and `ESCALATE` adds the configured escalation actors to the active stage after the SLA. A quorum is not silently changed when escalation occurs.
 
 ### Reaper value mapping
 
@@ -89,20 +89,20 @@ The JSON Schema is the external wire contract; a production JSON serializer/tran
 
 Request statuses:
 
-- \`DRAFT\` — request may be edited.
-- \`PENDING\` — a frozen rule version and payload hash are being evaluated.
-- \`APPROVED\` — every configured stage has satisfied its approval condition.
-- \`REJECTED\` — a mandatory rejection, configured SLA rejection or budget-overrun decision terminated the request.
-- \`CANCELLED\` — requester withdrew an eligible draft/pending request.
-- \`EXPIRED\` — request TTL elapsed.
+- `DRAFT` — request may be edited.
+- `PENDING` — a frozen rule version and payload hash are being evaluated.
+- `APPROVED` — every configured stage has satisfied its approval condition.
+- `REJECTED` — a mandatory rejection, configured SLA rejection or budget-overrun decision terminated the request.
+- `CANCELLED` — requester withdrew an eligible draft/pending request.
+- `EXPIRED` — request TTL elapsed.
 
-The Reaper contract also returns \`NO_RULE_MATCHED\`, \`RULE_VERSION_UNAVAILABLE\`, \`REQUEST_CHANGES\` and \`DENY\` outcomes as evaluation/command results; these are not extra stored request statuses.
+The Reaper contract also returns `NO_RULE_MATCHED`, `RULE_VERSION_UNAVAILABLE`, `REQUEST_CHANGES` and `DENY` outcomes as evaluation/command results; these are not extra stored request statuses.
 
 A decision records actor, action, timestamp, comment, payload hash and optional delegate. Delegations are bounded to an actor, request payload and expiry. The caller must supply the result of its own authorization check before a delegation is recorded; DAK does not introduce an identity provider in this change.
 
 ## 5. Payload integrity and audit
 
-Submission freezes \`matched_rule_id\` and \`matched_rule_version\`. A pending request keeps the hash it was submitted with. If the caller reports a changed payload hash, the Reaper policy returns the request to \`DRAFT\`, clears prior approvals/delegations and appends a \`PAYLOAD_CHANGED\` event.
+Submission freezes `matched_rule_id` and `matched_rule_version`. A pending request keeps the hash it was submitted with. If the caller reports a changed payload hash, the Reaper policy returns the request to `DRAFT`, clears prior approvals/delegations and appends a `PAYLOAD_CHANGED` event.
 
 The host is responsible for computing SHA-256 over a canonical payload representation. The Reaper reference policy validates the hash's shape and equality; it does not compute or cryptographically verify SHA-256 itself.
 
@@ -112,7 +112,7 @@ The Reaper module returns an ordered audit-event list with sequence, event type,
 
 A period budget compares the projected amount against a currency/scale-matched cumulative limit. The workflow policy returns state and decisions only.
 
-It does not execute a payment, purchase, release or permission change. Any consuming system must verify \`APPROVED\`, the unchanged payload hash and the frozen rule revision in the same atomic transaction as its side effect, with an idempotency key or equivalent race protection.
+It does not execute a payment, purchase, release or permission change. Any consuming system must verify `APPROVED`, the unchanged payload hash and the frozen rule revision in the same atomic transaction as its side effect, with an idempotency key or equivalent race protection.
 
 ## 7. Build and verify
 
@@ -124,7 +124,7 @@ python tools/validate_approval_money.py --library build/approval/bin/libdak_appr
 python -m unittest discover -s tests -p 'test_approval*.py' -v
 ~~~
 
-On Windows the shared library is emitted to \`build/approval/bin/dak_approval_money.dll\`; on Linux it is \`build/approval/bin/libdak_approval_money.so\`.
+On Windows the shared library is emitted to `build/approval/bin/dak_approval_money.dll`; on Linux it is `build/approval/bin/libdak_approval_money.so`.
 
 For .NET 8:
 
