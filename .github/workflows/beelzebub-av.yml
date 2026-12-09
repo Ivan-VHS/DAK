@@ -10,6 +10,15 @@ on:
       - "duckos/cli.py"
       - "duckos/desktop/**"
       - "tests/test_beelzebub_*.py"
+      - "apps/beelzebub-av/**"
+      - "dak/beelzebub.py"
+      - "dak/cli.py"
+      - "pyproject.toml"
+      - "schemas/beelzebub.scan-report.v1.schema.json"
+      - "include/dak/security/**"
+      - "native/security/**"
+      - "CMakeLists.txt"
+      - "tests/test_dak_beelzebub.py"
       - ".github/workflows/beelzebub-av.yml"
   push:
     branches: [main, "feat/**", "integration/**", "feature/**"]
@@ -31,6 +40,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  checked-in-java-application:
+    name: DAK Beelzebub Java 17 app and CLI integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and run Beelzebub Java regression suite
+        run: ./apps/beelzebub-av/test.sh
+      - name: Test the DAK host adapter and report contract
+        run: python -m unittest discover -s tests -p 'test_dak_beelzebub.py' -v
+      - name: Install and smoke-test the real DAK console command
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . --no-deps
+          dak beelzebub status
+          dak beelzebub self-test
+
+  native-bav-evidence-contract:
+    name: Native C11 BAV evidence ABI regression tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure the host-testable native BAV contract
+        run: cmake -S . -B build -DBUILD_TESTING=ON -DDAK_ENABLE_SANITIZERS=ON -DDAK_BUILD_NATIVE_MORA=OFF
+      - name: Build the C11 evidence validator and tests
+        run: cmake --build build --target dak_bav_evidence_tests --parallel 2
+      - name: Run native evidence boundary tests
+        run: ctest --test-dir build --output-on-failure -R dak-bav-evidence-contracts
+
   java-core:
     name: Java 21 core and security regression tests
     runs-on: ubuntu-24.04
