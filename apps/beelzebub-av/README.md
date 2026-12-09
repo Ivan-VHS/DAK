@@ -1,6 +1,6 @@
 # BAV / Beelzebub AntiVirus
 
-BAV is DAK's local-first user-space security application. The canonical implementation is a standalone Java 17+ scanner and Swing workbench. It brings file inspection, bounded archive analysis, reversible quarantine, selected-folder observation, context review and local honeypot telemetry into one product surface while preserving separate evidence channels.
+BAV is DAK's local-first user-space security application. The canonical implementation is a unified Java 21+ scanner and Swing workbench. The build verifies and reconstructs the checksum-pinned advanced engine bundle, then compiles it together with the BAV application sources into one JAR. It brings file inspection, bounded archive analysis, reversible quarantine, selected-folder observation, context review and local honeypot telemetry into one product surface while preserving separate evidence channels.
 
 The Java application is not the similarly named Go honeypot runtime. The Go component is an optional event bridge and is not the file scanner.
 
@@ -10,33 +10,46 @@ The Java application is not the similarly named Go honeypot runtime. The Go comp
 ./build.sh
 java -jar build/beelzebub-av.jar
 java -jar build/beelzebub-av.jar --scan "$HOME/Downloads"
+java -jar build/beelzebub-av.jar advanced version
+java -jar build/beelzebub-av.jar advanced scan "$HOME/Downloads" --clam-port 3310 --json
 ./test.sh
 ```
 
-The build uses the JDK 17 toolchain only; no third-party Java runtime libraries are required. The Swing workbench uses the DAK Mora visual language. Available pages are Overview, Scanner, Live Guard, Quarantine, Signatures, Defender Map, Context Review and Honeypot Intel.
+The build targets JDK 21 and uses no third-party Java runtime libraries in the scan hot path. The Swing workbench uses the DAK Mora visual language. Available pages are Overview, Quick Scanner, Live Guard, Quarantine, Signatures, Defender Map, Context Review, Multi-Engine and Honeypot Intel.
 
 ## Integrated components
 
-- **File Scanner:** recursive on-demand scanning of an operator-selected directory; streaming SHA-256; EICAR test-string detection; conservative multi-token script heuristics.
-- **Archive Inspector:** one-level ZIP entry streaming without extraction to disk. Entry count, expanded bytes, per-entry size and expansion ratio are bounded. Nested archives, unsupported archive formats and resource exhaustion are reported as incomplete.
-- **Signature Catalogue:** exact SHA-256 matching against local indicators. The built-in corpus is intentionally empty. Local imported feeds are unsigned and are not authenticated publisher intelligence.
-- **Quarantine / Recovery:** explicit user-approved isolation, private storage where supported, versioned bounded metadata, SHA-256 validation, rollback attempt and restore without overwriting existing files. It does not delete or disinfect.
+- **Quick File Scanner:** recursive on-demand scan with local SHA-256 list, EICAR test-string detection and conservative script heuristics. This local/unsigned profile may report no local matches, but it never claims vendor-grade `CLEAN` status.
+- **Quick Archive Inspector:** one-level ZIP entry streaming without extraction to disk. Entry count, expanded bytes, per-entry size and expansion ratio are bounded. Nested archives, unsupported archive formats and resource exhaustion are reported as incomplete.
+- **Advanced Multi-Engine:** scans one immutable private snapshot with ClamAV INSTREAM and the signed SHA-256 database; optional YARA-X inspects the same snapshot. A missing/expired/rolled-back feed, unavailable ClamAV, timeout or malformed engine output produces `INDETERMINATE`, never `CLEAN`. ClamAV must be reachable on loopback (default TCP port 3310). YARA-X and its ruleset are operator-installed local files; there is no auto-download.
+- **Quick Signature Catalogue:** exact SHA-256 matching against manually imported local indicators. The built-in quick-list corpus is intentionally empty; these imports are unsigned and are not authenticated publisher intelligence.
+- **Signed Threat Intelligence:** the advanced core verifies a detached Ed25519 signature over the SHA-256 database, checks expiry and version bounds, and maintains a local anti-rollback high-water mark. The operator must provision a trusted public key and signed feed; no key or third-party feed is bundled.
+- **Quick Quarantine / Recovery:** explicit user-approved reversible move, private storage where supported, bounded metadata and digest checks. It does not delete or disinfect.
+- **Encrypted Quarantine:** optional AES-256-GCM authenticated container; the original source is never deleted. Generate a local key with `java -jar build/beelzebub-av.jar advanced keygen --output /secure/path/bav.key`; protect that key separately or encrypted quarantine cannot be restored.
 - **Live Guard:** Java WatchService observation for explicitly selected directories. It is not a kernel filter and may miss transient events or changes outside watched trees.
 - **Context Review:** bounded Java 17 NFKC whole-phrase classifier, loaded from the packaged `defense-context.v1.tsv`. It works on an explicitly selected text/source file and emits descriptive category/term tags only. It does not infer intent or create malware verdicts.
 - **Honeypot Intel:** optional local Go event bridge with authenticated loopback ingestion and redacted event persistence. Honeypot events are decoy telemetry, not proof of host compromise, and never trigger quarantine.
 - **Beelzebul 66-rule audit:** repository/source assurance remains a separate read-only specialist; it is not relabelled as endpoint malware detection.
 - **DAK AppGuard / Reaper policies:** capability, trust, MAC, desktop/plugin admission and predictive-guard contracts are represented in the Defender Map. They are policy definitions; no privileged app sandbox or BAV broker is wired.
 - **Native security core:** C11 bounded event/risk evaluation and a default-deny file-quarantine authorization predicate are present. The predicate requires fresh evidence, valid policy, verified content, authorised target, explicit human approval and a malicious verdict. It is an authorization contract, not a kernel enforcement service.
+- **Audit:** append-only local SHA-256 hash-chain events and `advanced audit-verify` detect record changes/reordering. Local hash chaining is not remote tamper-proofing; a privileged attacker able to replace the complete local state can reset it.
 
 ## Scan coverage contract
 
 The scanner applies explicit limits for file bytes, total bytes, elapsed time, recursion depth, file count, archive count, ZIP entry count and archive expansion.
 
-CLI exit codes:
+Quick Scanner CLI exit codes:
 
-- `0`: complete scan with no findings.
-- `1`: complete scan with one or more findings.
+- `0`: complete traversal with no matches in the limited local ruleset (not a vendor-grade clean verdict).
+- `1`: one or more local findings.
 - `2`: incomplete coverage, including skipped or unsupported content, cancellation, timeout, read failures or exhausted budgets.
+
+Advanced Multi-Engine exit codes:
+
+- `0`: `CLEAN` only when the signed database is valid and every required configured engine completes without a match.
+- `2`: `MALICIOUS` when any engine finds a threat.
+- `3`: `INDETERMINATE` for missing/invalid signed intelligence, unavailable required ClamAV, malformed output, timeout, or audit failure.
+- `64`: invalid invocation or configuration.
 
 JSON reports expose `timed_out`, `budget_exceeded` and `coverage_complete`. A missing finding is not evidence of a clean scan when coverage is incomplete. BAV's quarantine directory is excluded from ordinary scanning and is not silently counted as inspected content.
 
@@ -50,10 +63,10 @@ File scanning and Context Review run locally. The app does not automatically upl
 
 BAV is a user-space scanner foundation, not a complete endpoint-protection platform. It does not currently provide a kernel minifilter, system-wide file interception, process execution blocking, process termination, process-memory scanning, network packet inspection, boot/UEFI/firmware scanning, kernel rootkit detection or system-wide network isolation.
 
-The checked-in SHA-256 catalogue contains no third-party malware corpus. Imported feeds are unsigned. The `.bav` schema describes a signed bundle format, but a production signature verifier, trusted publisher store, revocation and anti-rollback activation are not implemented. The native C11 event/risk evaluator has no live kernel sensor or privileged broker connected to the Java application. Do not interpret policy recommendations as actions already enforced by the operating system.
+The quick-scan SHA-256 catalogue contains no third-party malware corpus, and quick imports are unsigned. The advanced engine's Ed25519 verifier and local anti-rollback ledger validate an operator-provisioned feed; this does not provision a trusted publisher or provide revocation service automatically. The `.bav` schema remains a separate declarative bundle contract. The native C11 event/risk evaluator has no live kernel sensor or privileged broker connected to the Java application. Do not interpret policy recommendations as actions already enforced by the operating system.
 
 ## Verification
 
-Run `./test.sh` with JDK 17 or newer. It compiles the application and runs the Java self-test for EICAR (including a ZIP member), unsupported and nested archive coverage, SHA-256 feed import, script heuristics, symlink rejection, quarantine integrity, restore collision and tampering. It then compiles and runs the ContextClassifier self-test for all taxonomy categories, ordinary-text non-matches, whole-phrase boundaries, size limits and packaged catalogue loading. The script also compares the packaged taxonomy with the canonical repository copy when both are present.
+Run `./test.sh` with JDK 21 or newer. It compiles the application and runs the Java self-test for EICAR (including a ZIP member), unsupported and nested archive coverage, SHA-256 feed import, script heuristics, symlink rejection, quarantine integrity, restore collision and tampering. It then compiles and runs the ContextClassifier self-test for all taxonomy categories, ordinary-text non-matches, whole-phrase boundaries, size limits and packaged catalogue loading. The script also compares the packaged taxonomy with the canonical repository copy when both are present.
 
-The CI workflow separately runs Java 17, Go bridge and strict C11 authorization tests. A CI pass proves only the exercised tests; it does not prove complete host protection.
+The CI workflow separately runs Java 21 integrated application/source-bundle tests, Go bridge tests and strict C11 authorization tests. A CI pass proves only the exercised tests; it does not prove complete host protection.
