@@ -6,8 +6,6 @@
 
 - [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — including authenticated cross-repository evidence receipts. — SQLite archive, provenance/fixity, loopback API, observation ledger and scoped SASV evaluation.
 
-
-
 ## 🧸 Kids’ Corner
 
 **What is this?** This page is a map of DAK technical documents. It points to system parts, services, boot evidence and project rules.
@@ -17,7 +15,6 @@
 **Remember:** A design or roadmap describes a plan; it does not prove that the feature is already working on a real computer.
 
 **Little dictionary:** architecture = the system’s plan; boot = the computer starting; evidence = a record of what was actually tested.
-
 
 > **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-25 (UTC)
 
@@ -151,7 +148,6 @@ Describe current behavior from the source, build configuration and tests. Mark d
 
 This index is a documentation entry point. It does not itself assert that any particular subsystem is implemented or absent.
 
-
 ## Documentation quality
 
 - [Documentation compression and integrity standard](DOCUMENTATION_COMPRESSION_STANDARD.md) — Preserves commands, contracts, limits, warnings, diagnostics, rollback steps and evidence while removing repetition; required for documentation edits.
@@ -171,6 +167,4 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 ## Native implementation planning
 
-- [Native implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged gates from the host-tested boot handoff through firmware bring-up, memory, scheduling, process isolation, IPC, drivers, storage, native desktop and image qualification.
-- [Implementation status](IMPLEMENTATION_STATUS.md) — current delivered/partial boundaries with source and test evidence.
 - [Cross-repository implementation-gap audit](IMPLEMENTATION_GAP_AUDIT_2026-11-25.md) — first-pass inventory of all five repositories, open PR queue, confirmed implementation gaps and evidence requirements; remaining full PR/Markdown review is tracked in the document.
