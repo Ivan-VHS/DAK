@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-
 :root {
   color-scheme: dark;
   --bg: #050505;
@@ -638,4 +636,697 @@ select:focus-visible, textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .ambient-one, .ambient-two { display: none; }
   .app-shell, .app-shell * { scroll-behavior: auto !important; }
+}
+
+
+
+/* MORA / DAK visual refinement — 2026
+   Keep the desktop shell quiet, legible and task-first.
+   Yellow is the product accent; health and error states retain their own semantics. */
+:root {
+  --bg: #050505;
+  --bg-deep: #050505;
+  --surface: #111315;
+  --surface-strong: #1A1C20;
+  --surface-soft: #151719;
+  --line: #34373D;
+  --line-bright: rgba(255, 215, 0, .42);
+  --text: #F5F5F5;
+  --muted: #D8DADF;
+  --muted-soft: #A6A9AF;
+  --cyan: #FFD700;
+  --blue: #FFD700;
+  --violet: #D8DADF;
+  --amber: #FFD700;
+  --green: #66C58A;
+  --shadow: 0 18px 48px rgba(0, 0, 0, .38);
+  font-family: "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif;
+}
+
+body {
+  background: #050505;
+  font-family: "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif;
+}
+
+.ambient,
+.ambient-one,
+.ambient-two {
+  display: none;
+}
+
+.app-shell {
+  border-color: #34373D;
+  border-radius: 16px;
+  background: #090A0C;
+  box-shadow: 0 20px 64px rgba(0, 0, 0, .42);
+  backdrop-filter: none;
+}
+
+.topbar {
+  background: #090A0C;
+  border-bottom-color: #292D33;
+}
+
+.sidebar {
+  background: #08090A;
+  border-right-color: #292D33;
+}
+
+.workspace {
+  background: #050505;
+}
+
+.brand-mark {
+  border-color: #665600;
+  border-radius: 9px;
+  color: #FFD700;
+  background: #1A1C20;
+  box-shadow: none;
+}
+
+.brand-channel {
+  border-color: #34373D;
+  color: #D8DADF;
+  background: #111315;
+  letter-spacing: 1.5px;
+}
+
+.top-context strong,
+.user-label strong {
+  color: #F5F5F5;
+}
+
+.icon-button,
+.user-chip,
+.search-trigger {
+  color: #D8DADF;
+}
+
+.icon-button:hover,
+.user-chip:hover {
+  border-color: #665600;
+  background: #151719;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #FFD700;
+  outline-offset: 3px;
+}
+
+.sidebar-heading,
+.nav-key,
+.project-item small,
+.external-mark,
+.sidebar-footer small {
+  color: #A6A9AF;
+}
+
+.nav-item,
+.project-item {
+  min-height: 42px;
+  border-radius: 9px;
+  color: #D8DADF;
+}
+
+.nav-item:hover,
+.project-item:hover {
+  border-color: #34373D;
+  color: #FFFFFF;
+  background: #151719;
+}
+
+.nav-item.active {
+  border-color: rgba(255, 215, 0, .28);
+  color: #FFFFFF;
+  background: #292300;
+  box-shadow: inset 2px 0 #FFD700;
+}
+
+.nav-icon,
+.nav-count {
+  color: #FFD700;
+}
+
+.nav-count {
+  border-color: #34373D;
+  background: #111315;
+}
+
+.project-glyph,
+.pytyliki,
+.reaper,
+.oplague,
+.ventu {
+  border-color: #34373D;
+  color: #FFD700;
+  background: #1A1C20;
+  box-shadow: none;
+}
+
+.project-item strong,
+.sidebar-footer strong {
+  color: #F5F5F5;
+}
+
+.system-avatar {
+  border-color: #34373D;
+  color: #FFD700;
+  background: #1A1C20;
+}
+
+.online-indicator {
+  background: #66C58A;
+  box-shadow: none;
+}
+
+.eyebrow,
+.section-kicker,
+.orb-caption,
+.command-head,
+.command-label,
+.live-tag {
+  color: #FFD700;
+}
+
+.eyebrow-line {
+  background: #FFD700;
+  box-shadow: none;
+}
+
+h1,
+h2,
+h3,
+.metric-number,
+.panel-heading h3,
+.file-meta strong,
+.notification-row strong,
+.network-values strong {
+  color: #F5F5F5;
+}
+
+h1 {
+  letter-spacing: -1.8px;
+}
+
+h1 span {
+  color: #FFD700;
+  text-shadow: none;
+}
+
+.welcome-copy p,
+.file-meta small,
+.notification-row small,
+.metric-bottom small,
+.panel-heading small,
+.network-footer,
+.network-values small {
+  color: #B8BBC1;
+}
+
+.primary-button {
+  min-height: 42px;
+  border: 1px solid #FFD700;
+  border-radius: 9px;
+  color: #050505;
+  background: #FFD700;
+  box-shadow: none;
+}
+
+.primary-button:hover {
+  color: #050505;
+  background: #FFE36A;
+  transform: translateY(-1px);
+}
+
+.primary-button b {
+  color: #050505;
+  background: rgba(0, 0, 0, .08);
+}
+
+.text-button,
+.metric-icon,
+.file-icon,
+.notification-icon,
+.orb-caption {
+  color: #FFD700;
+}
+
+.text-button:hover {
+  color: #FFE36A;
+}
+
+.hero-orb {
+  min-height: 210px;
+}
+
+.hero-orb::before {
+  display: none;
+}
+
+.orb-ring,
+.ring-front,
+.ring-back {
+  border-color: rgba(255, 215, 0, .28);
+  box-shadow: none;
+}
+
+.orb-core {
+  border-color: #665600;
+  background: #111315;
+  box-shadow: inset 0 0 0 7px #1A1C20;
+}
+
+.orb-core::after {
+  border-color: rgba(255, 215, 0, .18);
+}
+
+.orb-glint {
+  display: none;
+}
+
+.hero-duck {
+  filter: saturate(.42) drop-shadow(0 5px 7px rgba(0, 0, 0, .35));
+}
+
+.orb-label {
+  color: #B8BBC1;
+}
+
+.orb-label .label-pulse {
+  background: #66C58A;
+  box-shadow: none;
+}
+
+.metric-card,
+.surface {
+  border: 1px solid #34373D;
+  border-radius: 11px;
+  color: #F5F5F5;
+  background: #111315;
+  box-shadow: none;
+}
+
+.metric-card:hover,
+.surface:hover {
+  border-color: #665600;
+}
+
+.metric-top {
+  color: #D8DADF;
+}
+
+.metric-icon {
+  border-color: #665600;
+  color: #FFD700;
+  background: #292300;
+}
+
+.metric-icon.green,
+.metric-positive,
+.status-success {
+  color: #66C58A;
+}
+
+.metric-icon.green {
+  border-color: rgba(102, 197, 138, .32);
+  background: rgba(102, 197, 138, .09);
+}
+
+.metric-icon.blue,
+.metric-icon.violet,
+.metric-icon.amber {
+  color: #FFD700;
+  border-color: #665600;
+  background: #292300;
+}
+
+.metric-number {
+  letter-spacing: -1px;
+}
+
+.mini-track {
+  background: #292D33;
+}
+
+.mini-track i,
+.violet-track i,
+.amber-track i {
+  background: #FFD700;
+  box-shadow: none;
+}
+
+.green-track i {
+  background: #66C58A;
+  box-shadow: none;
+}
+
+.status-warning {
+  color: #FFD700;
+}
+
+.status-danger,
+.status-error {
+  color: #FF8179;
+}
+
+.panel-icon,
+.quick-symbol,
+.file-type,
+.dialog-mark,
+.command-results button > span {
+  border-color: #34373D;
+  color: #FFD700;
+  background: #1A1C20;
+  box-shadow: none;
+}
+
+.folder-blue,
+.folder-purple,
+.folder-cyan {
+  color: #FFD700;
+  background: #1A1C20;
+}
+
+.file-row:hover {
+  border-color: #34373D;
+  background: #151719;
+}
+
+.file-meta strong,
+.quick-control strong {
+  color: #F5F5F5;
+}
+
+.file-meta small,
+.quick-control small,
+.file-size {
+  color: #A6A9AF;
+}
+
+.panel-footnote {
+  border-top-color: #292D33;
+  color: #A6A9AF;
+}
+
+.tiny-dot {
+  background: #66C58A;
+}
+
+.live-tag {
+  border-color: #665600;
+  color: #FFD700;
+  background: #1A1C20;
+}
+
+.network-values strong span,
+.network-footer span:last-child {
+  color: #D8DADF;
+}
+
+.quick-control {
+  border-color: #34373D;
+  border-radius: 9px;
+  background: #0D0F11;
+}
+
+.quick-control:hover,
+.quick-control.selected {
+  border-color: #665600;
+  background: #1A1C20;
+}
+
+.quick-control i {
+  background: #34373D;
+}
+
+.quick-control.selected i {
+  background: #FFD700;
+  box-shadow: none;
+}
+
+.quick-control.selected i::after {
+  background: #050505;
+}
+
+.brightness-row,
+.brightness-row output {
+  color: #D8DADF;
+}
+
+.brightness-row input {
+  accent-color: #FFD700;
+}
+
+.dock {
+  border-color: #34373D;
+  border-radius: 13px;
+  background: #090A0C;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .4);
+  backdrop-filter: none;
+}
+
+.dock-app {
+  border-radius: 9px;
+  color: #D8DADF;
+  background: #1A1C20;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+
+.dock-app:hover {
+  transform: translateY(-2px);
+  border-color: #665600;
+  color: #FFD700;
+  box-shadow: none;
+}
+
+.dock-app.selected {
+  border-color: #665600;
+  color: #FFD700;
+  background: #292300;
+  box-shadow: none;
+}
+
+.dock-separator {
+  background: #34373D;
+}
+
+.workspace-footer {
+  color: #A6A9AF;
+}
+
+.workspace-footer b {
+  color: #F5F5F5;
+}
+
+.app-dialog,
+.command-dialog {
+  border-color: #34373D;
+  border-radius: 13px;
+  color: #F5F5F5;
+  background: #111315;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, .52);
+  backdrop-filter: none;
+}
+
+.app-dialog::backdrop,
+.command-dialog::backdrop {
+  background: rgba(0, 0, 0, .68);
+  backdrop-filter: none;
+}
+
+.dialog-top,
+.command-head {
+  border-bottom-color: #34373D;
+  background: #090A0C;
+}
+
+.dialog-top strong,
+.dialog-body h2,
+.command-results strong {
+  color: #F5F5F5;
+}
+
+.dialog-top small,
+.dialog-body p,
+.dialog-note,
+.command-results small {
+  color: #B8BBC1;
+}
+
+.dialog-close {
+  border-color: #34373D;
+  color: #D8DADF;
+  background: #1A1C20;
+}
+
+.dialog-body {
+  padding: 22px 24px;
+}
+
+.dialog-illustration {
+  border-color: #665600;
+  color: #FFD700;
+  background: #1A1C20;
+  box-shadow: none;
+}
+
+.dialog-note {
+  border-color: #34373D;
+  background: #151719;
+}
+
+.command-head input {
+  color: #FFFFFF;
+}
+
+.command-head input::placeholder {
+  color: #A6A9AF;
+}
+
+.command-label {
+  color: #FFD700;
+}
+
+.command-results button {
+  min-height: 42px;
+  border-radius: 8px;
+}
+
+.command-results button:hover,
+.command-results button:focus-visible {
+  border-color: #665600;
+  background: #1A1C20;
+}
+
+.toast {
+  border-color: #555B64;
+  border-radius: 9px;
+  color: #F5F5F5;
+  background: #090A0C;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .42);
+}
+
+button,
+.nav-item,
+.project-item,
+.quick-control,
+.dock-app {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell[data-theme="light"] {
+  color-scheme: light;
+  --text: #171717;
+  --muted: #4A4A4A;
+  --line: #D4D4D4;
+  --line-bright: rgba(166, 106, 0, .42);
+  background: #F4F3EE;
+  color: #171717;
+}
+
+.app-shell[data-theme="light"] .topbar,
+.app-shell[data-theme="light"] .sidebar {
+  border-color: #D4D4D4;
+  background: #FCFCF8;
+}
+
+.app-shell[data-theme="light"] .workspace {
+  background: #F4F3EE;
+  color: #171717;
+}
+
+.app-shell[data-theme="light"] .metric-card,
+.app-shell[data-theme="light"] .surface,
+.app-shell[data-theme="light"] .app-dialog,
+.app-shell[data-theme="light"] .command-dialog {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #FFFFFF;
+}
+
+.app-shell[data-theme="light"] h1,
+.app-shell[data-theme="light"] h2,
+.app-shell[data-theme="light"] h3,
+.app-shell[data-theme="light"] .metric-number,
+.app-shell[data-theme="light"] .panel-heading h3,
+.app-shell[data-theme="light"] .file-meta strong,
+.app-shell[data-theme="light"] .notification-row strong,
+.app-shell[data-theme="light"] .network-values strong {
+  color: #171717;
+}
+
+.app-shell[data-theme="light"] .welcome-copy p,
+.app-shell[data-theme="light"] .file-meta small,
+.app-shell[data-theme="light"] .notification-row small,
+.app-shell[data-theme="light"] .metric-bottom small,
+.app-shell[data-theme="light"] .panel-heading small,
+.app-shell[data-theme="light"] .network-values small {
+  color: #4A4A4A;
+}
+
+.app-shell[data-theme="light"] .nav-item,
+.app-shell[data-theme="light"] .project-item,
+.app-shell[data-theme="light"] .icon-button {
+  color: #333333;
+}
+
+.app-shell[data-theme="light"] .nav-item.active {
+  border-color: #D6B94B;
+  color: #171717;
+  background: #FFF4BE;
+  box-shadow: inset 2px 0 #B58A00;
+}
+
+.app-shell[data-theme="light"] .dock {
+  border-color: #D4D4D4;
+  background: #FCFCF8;
+}
+
+.app-shell[data-theme="light"] .dock-app {
+  color: #333333;
+  background: #EFEDE5;
+}
+
+.app-shell[data-theme="light"] .dock-app.selected {
+  color: #171717;
+  background: #FFF0A6;
+}
+
+.app-shell[data-theme="light"] .command-head,
+.app-shell[data-theme="light"] .dialog-top {
+  background: #F4F3EE;
+}
+
+.app-shell[data-theme="light"] .dialog-body p,
+.app-shell[data-theme="light"] .dialog-note,
+.app-shell[data-theme="light"] .command-results small {
+  color: #4A4A4A;
+}
+
+@media (max-width: 820px) {
+  .dock {
+    left: calc(66px + (100vw - 66px) / 2);
+    bottom: 15px;
+    transform: translateX(-50%);
+  }
+  .dock-app {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-duck,
+  .orb-ring,
+  .orb-core,
+  .dock-app,
+  .primary-button {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
 }

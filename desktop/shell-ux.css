@@ -31,3 +31,94 @@
 #shell[data-theme="dark"] .ux-action:hover, #shell[data-theme="dark"] .ux-action:focus-visible { border-color: rgba(208,154,133,.4); background: #5C4539; }
 #shell[data-theme="dark"] .ux-empty { color: #BFA690; }
 #shell[data-theme="dark"] .ux-undo { color: #E1DAC8; }
+
+
+
+/* MORA shell UX surfaces — keep command palette aligned with the shell tokens. */
+#shell .ux-desktop-tools {
+  border-color: #34373D;
+  border-radius: 11px;
+  background: #111315;
+}
+#shell .ux-tools-head { color: #D8DADF; }
+#shell .ux-quiet {
+  border-color: #665600;
+  border-radius: 8px;
+  color: #FFD700;
+  background: #1A1C20;
+}
+#shell .ux-tool {
+  border-color: #34373D;
+  border-radius: 9px;
+  color: #F5F5F5;
+  background: #0D0F11;
+}
+#shell .ux-tool:hover,
+#shell .ux-tool:focus-visible,
+#shell .ux-action:hover,
+#shell .ux-action:focus-visible {
+  border-color: #665600;
+  background: #1A1C20;
+}
+#shell .ux-tool small,
+#shell .ux-muted { color: #B8BBC1; }
+#shell .ux-overlay { background: rgba(0, 0, 0, .7); }
+#shell .ux-sheet {
+  border-color: #34373D;
+  border-radius: 13px;
+  color: #F5F5F5;
+  background: #111315;
+  box-shadow: 0 22px 60px rgba(0,0,0,.52);
+}
+#shell .ux-sheet-head small { color: #FFD700; }
+#shell .ux-sheet-head h2 { color: #F5F5F5; }
+#shell .ux-close {
+  border-color: #555B64;
+  color: #F5F5F5;
+  background: #1A1C20;
+}
+#shell .ux-search {
+  border-color: #555B64;
+  border-radius: 10px;
+  color: #F5F5F5;
+  background: #050505;
+}
+#shell .ux-search::placeholder { color: #A6A9AF; }
+#shell .ux-action {
+  border-color: #34373D;
+  border-radius: 9px;
+  color: #F5F5F5;
+  background: #1A1C20;
+}
+#shell .ux-empty { color: #B8BBC1; }
+#shell .ux-undo { color: #FFD700; }
+
+#shell[data-theme="light"] .ux-desktop-tools,
+#shell[data-theme="light"] .ux-sheet {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #FFFFFF;
+}
+#shell[data-theme="light"] .ux-tools-head,
+#shell[data-theme="light"] .ux-tool small,
+#shell[data-theme="light"] .ux-muted,
+#shell[data-theme="light"] .ux-empty {
+  color: #4A4A4A;
+}
+#shell[data-theme="light"] .ux-quiet,
+#shell[data-theme="light"] .ux-action,
+#shell[data-theme="light"] .ux-tool,
+#shell[data-theme="light"] .ux-close {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #F4F3EE;
+}
+#shell[data-theme="light"] .ux-sheet-head small,
+#shell[data-theme="light"] .ux-undo { color: #806200; }
+#shell[data-theme="light"] .ux-sheet-head h2 { color: #171717; }
+#shell[data-theme="light"] .ux-search {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #FCFCF8;
+}
+#shell[data-theme="light"] .ux-search::placeholder { color: #4A4A4A; }

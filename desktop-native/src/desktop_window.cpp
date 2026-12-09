@@ -19,6 +19,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QStyle>
 #include <QShortcut>
 #include <QTextCursor>
 #include <QTimer>
@@ -29,11 +30,16 @@ namespace {
 QString cardStyle()
 {
     return QStringLiteral(
-        "QFrame#appCard { background:#141414; border:1px solid #4A4A4A; border-radius:12px; }"
-        "QFrame#appCard:hover { border:1px solid #FFE600; background:#1F1F1F; }"
-        "QLabel#appName { color:#FFFFFF; font-size:15px; font-weight:700; }"
-        "QLabel#appState { color:#D4D4D4; font-size:11px; }"
-        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
+        "QFrame#appCard { background:#111315; border:1px solid #34373D; border-radius:12px; }"
+        "QFrame#appCard:hover { border:1px solid #665600; background:#1A1C20; }"
+        "QLabel#appName { color:#F5F5F5; font-size:14px; font-weight:700; }"
+        "QLabel#appState { color:#D8DADF; font-size:10px; }"
+        "QLabel#appState[availability=\"ready\"] { color:#66C58A; }"
+        "QLabel#appState[availability=\"planned\"] { color:#D8DADF; }"
+        "QLabel#appDescription { color:#B8BBC1; font-size:11px; }"
+        "QPushButton#launchButton { background:#FFD700; color:#050505; border:0; border-radius:8px; padding:8px 14px; font-weight:700; min-height:20px; }"
+        "QPushButton#launchButton:hover { background:#FFE36A; }"
+        "QPushButton#launchButton:focus { border:2px solid #FFFFFF; }");
 }
 }
 
@@ -44,29 +50,55 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
     resize(1440, 900);
     setMinimumSize(960, 640);
     setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; }"
-        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:#FFE600; }"
-        "QScrollArea { border:0; }"));
+        "QMainWindow { background:#050505; }"
+        "QWidget#desktopRoot { background:#050505; color:#F5F5F5; }"
+        "QLabel { color:#F5F5F5; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:#111315; color:#F5F5F5; border:1px solid #34373D; border-radius:9px; padding:8px 11px; min-height:22px; selection-background-color:#FFD700; selection-color:#050505; }"
+        "QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus { border:1px solid #FFD700; }"
+        "QComboBox::drop-down { border:0; width:26px; }"
+        "QComboBox QAbstractItemView { background:#111315; color:#F5F5F5; border:1px solid #34373D; selection-background-color:#332A00; selection-color:#FFFFFF; outline:0; }"
+        "QPushButton { background:#1A1C20; color:#F5F5F5; border:1px solid #34373D; border-radius:9px; padding:8px 12px; min-height:22px; }"
+        "QPushButton:hover { border-color:#665600; background:#222427; }"
+        "QPushButton:pressed { background:#332A00; }"
+        "QPushButton:focus { border:2px solid #FFD700; }"
+        "QScrollArea { border:0; background:transparent; }"
+        "QWidget#appGridHost { background:#050505; }"
+        "QFrame#brandRule { background:#FFD700; border:0; }"
+        "QFrame#dockSurface { background:#111315; border:1px solid #34373D; border-radius:12px; }"
+        "QPushButton#dockButton { background:#1A1C20; border:1px solid #34373D; border-radius:9px; padding:8px 15px; min-height:24px; }"
+        "QPushButton#dockButton:hover { border-color:#665600; color:#FFD700; background:#222427; }"
+        "QLabel#brandLabel { color:#FFD700; font-size:15px; font-weight:800; letter-spacing:1px; }"
+        "QLabel#statusPill { color:#D8DADF; background:#1A1C20; border:1px solid #34373D; border-radius:8px; padding:6px 9px; font-size:10px; font-weight:700; }"
+        "QLabel#desktopClock { color:#D8DADF; font-size:11px; }"
+        "QLabel#pageTitle { color:#F5F5F5; font-size:22px; font-weight:700; }"
+        "QLabel#pageSubtitle { color:#B8BBC1; font-size:11px; }"
+        "QLabel#sectionTitle { color:#FFD700; font-size:10px; font-weight:800; letter-spacing:2px; }"
+        "QLabel#catalogStatus { color:#B8BBC1; font-size:10px; }"));
     buildUi();
 }
 
 void DesktopWindow::buildUi()
 {
     auto *root = new QWidget(this);
+    root->setObjectName(QStringLiteral("desktopRoot"));
     auto *layout = new QVBoxLayout(root);
-    layout->setContentsMargins(24, 20, 24, 18);
-    layout->setSpacing(14);
+    layout->setContentsMargins(28, 22, 28, 20);
+    layout->setSpacing(15);
+
+    auto *brandRule = new QFrame(root);
+    brandRule->setObjectName(QStringLiteral("brandRule"));
+    brandRule->setFixedHeight(3);
+    layout->addWidget(brandRule);
 
     auto *top = new QHBoxLayout;
+    top->setSpacing(14);
     auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
-    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:#FFE600;"));
+    brand->setObjectName(QStringLiteral("brandLabel"));
     continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
-    continuumStatus_->setStyleSheet(QStringLiteral("font-size:11px; color:#D4D4D4;"));
+    continuumStatus_->setObjectName(QStringLiteral("statusPill"));
     clock_ = new QLabel(root);
+    clock_->setObjectName(QStringLiteral("desktopClock"));
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    clock_->setStyleSheet(QStringLiteral("font-size:13px; color:#F5EED6;"));
     top->addWidget(brand);
     top->addStretch();
     top->addWidget(continuumStatus_);
@@ -74,17 +106,23 @@ void DesktopWindow::buildUi()
     top->addWidget(clock_);
     layout->addLayout(top);
 
-    auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
-    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; color:#F5EED6;"));
-    auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
-    subtitle->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
+    auto *headline = new QLabel(QStringLiteral("Рабочая среда DAK"), root);
+    headline->setObjectName(QStringLiteral("pageTitle"));
+    auto *subtitle = new QLabel(QStringLiteral("Нативные приложения · рабочие пространства · системные инструменты"), root);
+    subtitle->setObjectName(QStringLiteral("pageSubtitle"));
     layout->addWidget(headline);
     layout->addWidget(subtitle);
 
     auto *toolbar = new QHBoxLayout;
     search_ = new QLineEdit(root);
-    search_->setPlaceholderText(QStringLiteral("Найти приложение…"));
+    search_->setObjectName(QStringLiteral("applicationSearch"));
+    search_->setClearButtonEnabled(true);
+    search_->setMinimumHeight(42);
+    search_->setPlaceholderText(QStringLiteral("Найти приложение или команду…"));
     category_ = new QComboBox(root);
+    category_->setObjectName(QStringLiteral("applicationCategory"));
+    category_->setMinimumWidth(190);
+    category_->setMinimumHeight(42);
     category_->addItems({QStringLiteral("Все приложения"), QStringLiteral("System"), QStringLiteral("Developer Tools"),
                          QStringLiteral("Productivity"), QStringLiteral("Multimedia"), QStringLiteral("Games"),
                          QStringLiteral("Tools"), QStringLiteral("Applications"), QStringLiteral("Utilities")});
@@ -94,27 +132,35 @@ void DesktopWindow::buildUi()
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
-    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:#FFE600;"));
+    catalogLabel->setObjectName(QStringLiteral("sectionTitle"));
     status_ = new QLabel(root);
-    status_->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
+    status_->setObjectName(QStringLiteral("catalogStatus"));
     catalogHeading->addWidget(catalogLabel);
     catalogHeading->addStretch();
     catalogHeading->addWidget(status_);
     layout->addLayout(catalogHeading);
 
     auto *scroll = new QScrollArea(root);
+    scroll->setObjectName(QStringLiteral("appScroll"));
+    scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidgetResizable(true);
     gridHost_ = new QWidget(scroll);
+    gridHost_->setObjectName(QStringLiteral("appGridHost"));
     grid_ = new QGridLayout(gridHost_);
-    grid_->setContentsMargins(2, 2, 8, 8);
-    grid_->setHorizontalSpacing(12);
-    grid_->setVerticalSpacing(12);
+    grid_->setContentsMargins(2, 3, 8, 10);
+    grid_->setHorizontalSpacing(14);
+    grid_->setVerticalSpacing(14);
     scroll->setWidget(gridHost_);
     layout->addWidget(scroll, 1);
 
-    auto *dock = new QHBoxLayout;
-    const auto addDockButton = [dock, root](const QString &title, const QString &id) {
-        auto *button = new QPushButton(title, root);
+    auto *dockSurface = new QFrame(root);
+    dockSurface->setObjectName(QStringLiteral("dockSurface"));
+    auto *dock = new QHBoxLayout(dockSurface);
+    dock->setContentsMargins(10, 8, 10, 8);
+    dock->setSpacing(8);
+    const auto addDockButton = [dock, dockSurface, root](const QString &title, const QString &id) {
+        auto *button = new QPushButton(title, dockSurface);
+        button->setObjectName(QStringLiteral("dockButton"));
         QObject::connect(button, &QPushButton::clicked, root, [root, id] {
             auto *window = qobject_cast<DesktopWindow *>(root->window());
             if (window) window->openApplication(id);
@@ -127,7 +173,7 @@ void DesktopWindow::buildUi()
     addDockButton(QStringLiteral("Settings"), QStringLiteral("setupup"));
     addDockButton(QStringLiteral("Sestem"), QStringLiteral("sestem"));
     dock->addStretch();
-    layout->addLayout(dock);
+    layout->addWidget(dockSurface);
 
     setCentralWidget(root);
     connect(search_, &QLineEdit::textChanged, this, &DesktopWindow::rebuildGrid);
@@ -298,8 +344,15 @@ void DesktopWindow::rebuildGrid()
         auto *state = new QLabel(statusText(application), card);
         state->setObjectName(QStringLiteral("appState"));
         state->setWordWrap(true);
+        state->setProperty(
+            "availability",
+            (!application.nativeAction.isEmpty() || application.launchable)
+                ? QStringLiteral("ready")
+                : QStringLiteral("planned"));
+        state->style()->unpolish(state);
+        state->style()->polish(state);
         auto *description = new QLabel(application.description, card);
-        description->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
+        description->setObjectName(QStringLiteral("appDescription"));
         description->setWordWrap(true);
         description->setMaximumHeight(42);
         auto *button = new QPushButton(application.launchable ? QStringLiteral("Открыть") : QStringLiteral("Подробнее"), card);
