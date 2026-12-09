@@ -12,6 +12,8 @@
 #include "../arch/x86_64/paging.h"
 #include "../../foundation/rule_epoch.h"
 #include "../../foundation/predictive_guard.h"
+#include "dak/power_runtime.h"
+#include "x86_64_power_discovery.h"
 
 #define SERIAL_PORT 0x3f8u
 #define MAX_BOOT_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
@@ -86,6 +88,7 @@ static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
 static dak_rule_registry active_rule_models;
 static dak_predictor install_predictor;
+static DakProcessorPowerRuntime processor_power_runtime;
 
 #define BOOT_SURFACE_MAX_WIDTH 1280u
 #define BOOT_SURFACE_MAX_HEIGHT 720u
@@ -550,6 +553,16 @@ static int initialize_kernel_integrity_core(void) {
     return 1;
 }
 
+static int initialize_processor_power_runtime(void) {
+    if (dak_processor_power_runtime_init(
+            &processor_power_runtime, 1U, 1U
+        ) != DAK_PROCESSOR_OK) {
+        return 0;
+    }
+    return dak_x86_64_power_discover(&processor_power_runtime) ==
+           DAK_PROCESSOR_OK;
+}
+
 static void boot_failure(const char *reason) __attribute__((noreturn));
 static void boot_failure(const char *reason) {
     serial_write("DAK_BOOT_ERROR ");
@@ -666,6 +679,16 @@ void _start(void) {
     if (!initialize_kernel_integrity_core()) {
         boot_failure("native kernel-integrity core initialization failed");
     }
+    if (!initialize_processor_power_runtime()) {
+        boot_failure("processor power runtime discovery failed");
+    }
+    const DakProcessorStatus power_apply_status =
+        dak_processor_power_apply(&processor_power_runtime);
+    serial_write("processor-power=connected auto_apply=enabled profile=balanced adapters=");
+    serial_decimal((uint64_t)processor_power_runtime.adapter_count);
+    serial_write(" frequency=discovered thermal=discovered writes=qualification-gated apply=");
+    serial_write(dak_processor_status_name(power_apply_status));
+    serial_write("\n");
 
     if (!duckos_x86_paging_takeover(
             &kernel_page_tables,
@@ -729,6 +752,6 @@ void _start(void) {
         serial_write("framebuffer=unavailable; serial console remains active\n");
     }
 
-    serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only\n");
+    serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 processor_power=connected auto_apply=enabled reaper_policy=reference-only\n");
     halt_forever();
 }
