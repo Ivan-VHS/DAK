@@ -2,9 +2,9 @@
 # Native page tables, CPU atomics, crypto verification and context switches remain kernel adapters.
 
 import "../../kernel/memory.rpr" as memory
-import "../../kernel/vm.rpr" as vm
+import "../../policy/specs/kernel/vm.rpr" as vm
 import "../../kernel/process.rpr" as process
-import "../../kernel/atomic.rpr" as atomics
+import "../../policy/specs/kernel/atomic.rpr" as atomics
 import "../../kernel/scheduler.rpr" as scheduler
 
 export craft identity() {
