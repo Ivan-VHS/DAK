@@ -319,6 +319,43 @@ export function createDefaultSettingsDocument() {
   const defaults = defaultValues();
   const profiles = {};
   for (const profile of PROFILE_PRESETS) profiles[profile.id] = clone(defaults);
+
+  Object.assign(profiles.development, {
+    "power.profile": "performance",
+    "system.foregroundWeight": 85,
+    "system.logLevel": "Отладка",
+    "applications.startupDelay": 5
+  });
+  Object.assign(profiles.audio, {
+    "power.profile": "performance",
+    "system.realtime": true,
+    "system.foregroundWeight": 90,
+    "system.backgroundLimit": 30,
+    "sound.sampleRate": "96000 Hz",
+    "sound.bitDepth": "24-bit"
+  });
+  Object.assign(profiles.games, {
+    "power.profile": "performance",
+    "power.thermal": "Производительность",
+    "system.foregroundWeight": 90,
+    "system.backgroundLimit": 35,
+    "personalization.windowMotion": "Быстро"
+  });
+  Object.assign(profiles.travel, {
+    "power.profile": "saver",
+    "power.saverThreshold": 30,
+    "power.chargeLimit": 80,
+    "power.screenBattery": 3,
+    "power.sleepBattery": 10,
+    "network.vpnAutoconnect": true
+  });
+  Object.assign(profiles.presentation, {
+    "personalization.focusMode": true,
+    "personalization.reducedMotion": true,
+    "personalization.notifications": "Только важные",
+    "personalization.quietSchedule": "По расписанию профиля",
+    "accounts.workspace": "Презентация"
+  });
   return {
     schema: SETTINGS_SCHEMA,
     version: 1,
