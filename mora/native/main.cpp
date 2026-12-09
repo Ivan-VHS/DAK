@@ -54,6 +54,9 @@ QJsonArray loadApplications(QString *error)
 int main(int argc, char *argv[])
 {
     QApplication application(argc, argv);
+    QFont interfaceFont = application.font();
+    if (interfaceFont.pointSizeF() < 10.5) interfaceFont.setPointSizeF(10.5);
+    application.setFont(interfaceFont);
     QString error;
     const QJsonArray apps = loadApplications(&error);
     if (!error.isEmpty()) {
