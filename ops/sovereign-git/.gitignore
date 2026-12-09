@@ -1,0 +1,10 @@
+.env
+/state/
+/backups/
+/root-ca.crt
+/runner/.runner
+/runner/config.yml
+/runner/data/
+*.dump
+*.bundle
+*.sha256
