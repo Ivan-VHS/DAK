@@ -22,8 +22,9 @@ test("Mora application catalogue registers the complete Settings Center", () => 
   assert.ok(catalogIds.includes("settings"));
   assert.equal(new Set(catalogIds).size, catalogIds.length);
   const entry = registry.built_in_apps.find((app) => app.id === "settings");
-  assert.equal(entry.execution_surface, "native-qt-dialog");
-  assert.match(entry.panel, /SettingsCenterDialog/u);
+  assert.equal(entry.execution_surface, "mora-panel");
+  assert.match(entry.panel, /^mora\/app\\.js#settings$/u);
+  assert.equal(entry.domain, "system-settings");
   const service = registry.system_services.find((item) => item.id === "settings-center");
   assert.ok(service);
   assert.match(service.maturity, /partial/u);
