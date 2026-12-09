@@ -1,20 +1,21 @@
 # BAV / Beelzebub AntiVirus — DAK security application
 
-**Runtime:** Java 17+ / Swing and CLI  
+**Runtime:** unified Java 21+ / Swing and CLI  
 **Integration:** DAK user space, optional Go honeypot event bridge, C11 authorization core  
 **Status:** integrated user-space foundation; endpoint coverage remains partial  
 **Visual language:** DAK Mora black / white / yellow
 
 ## Product boundary
 
-BAV is the single operator-facing product for local file inspection, archive inspection, quarantine/recovery, selected-directory observation, context review and local honeypot telemetry. Components share one workbench and product architecture, but retain separate result channels and trust levels.
+BAV is the single operator-facing product for local and advanced multi-engine file inspection, archive inspection, quick/encrypted quarantine, selected-directory observation, context review, signed local hash intelligence, audit verification and optional honeypot telemetry. Components share one workbench and product architecture, but retain separate result channels and trust levels.
 
 BAV is not the similarly named Go honeypot/deception runtime. The Go component is only an optional event bridge. Nor is BAV the operating system's privileged security broker: the Java app is unprivileged user space, and C11/Reaper decisions do not imply a running kernel filter or enforcement daemon.
 
 ## Workbench pages
 
 - **Overview** — scanner state, counts, activity and selected target.
-- **Scanner** — operator-selected directory scan, progress, findings and explicit quarantine action.
+- **Quick Scanner** — operator-selected directory scan with limited local SHA-256/EICAR/script heuristics.
+- **Multi-Engine** — ClamAV INSTREAM, detached Ed25519-signed SHA-256 database with anti-rollback, optional YARA-X, encrypted quarantine and audit verification.
 - **Live Guard** — start/stop WatchService observation on the selected directory.
 - **Quarantine** — list quarantined objects and restore only after hash verification, with no overwrite of an existing destination.
 - **Signatures** — import a local SHA-256 feed; imports are not authenticated publisher intelligence.
@@ -26,7 +27,7 @@ BAV is not the similarly named Go honeypot/deception runtime. The Go component i
 
 ~~~text
 BAV / Beelzebub AntiVirus
-├── Java 17 user-space application
+├── One Java 21 user-space application JAR
 │   ├── ScannerEngine
 │   │   ├── bounded recursive file walk
 │   │   ├── streaming SHA-256 + local indicator matching
@@ -64,10 +65,12 @@ From the repository root:
 cd apps/beelzebub-av
 ./build.sh
 java -jar build/beelzebub-av.jar
+java -jar build/beelzebub-av.jar advanced version
+java -jar build/beelzebub-av.jar advanced scan TARGET --clam-port 3310 --json
 ./test.sh
 ~~~
 
-The application is a separate Java process. It does not embed a JVM into the DAK Python CLI. The optional Go bridge runs as a second unprivileged local process and has no authority over Java quarantine.
+The build reconstructs the checksum-pinned advanced Java core from security/beelzebub-av-source.parts and compiles it together with BAV into one Java 21 JAR. The application is a separate unprivileged process; it does not embed a JVM into the DAK Python CLI. The optional Go bridge runs as a second unprivileged local process and has no authority over Java quarantine.
 
 The existing native entry points and adapter are retained. Their Python/command boundaries remain independent of the Java implementation.
 
@@ -75,11 +78,9 @@ The existing native entry points and adapter are retained. Their Python/command 
 
 The report follows schemas/beelzebub.scan-report.v1.schema.json and includes target, file/byte counts, findings, skipped content, read failures, cancellation, timeout, budget exhaustion and coverage_complete.
 
-CLI exit status is:
+Quick Scanner: 0 means complete traversal with no matches in its limited unsigned local ruleset (not a vendor-grade clean verdict); 1 means local findings; 2 means incomplete coverage.
 
-- 0 — completed scan with no findings;
-- 1 — completed scan with findings;
-- 2 — incomplete scan or incomplete coverage.
+Advanced Multi-Engine: 0 means CLEAN only when the signed database is valid and required ClamAV (plus any configured YARA-X) completes without a match; 2 means MALICIOUS; 3 means INDETERMINATE (missing/invalid/expired/rolled-back database, unavailable engine, malformed output, timeout or audit failure); 64 means invalid invocation/configuration.
 
 An empty findings array with coverage_complete=false is never a clean verdict.
 
@@ -91,7 +92,10 @@ BAV excludes its own quarantine store from ordinary scans. If that store is enco
 
 | Channel | Meaning | May independently quarantine? |
 |---|---|---|
-| SHA-256 exact match | Exact local indicator match | No; operator must review and explicitly approve |
+| Signed SHA-256 feed | Exact match against operator-provisioned Ed25519-authenticated database | No; explicit response approval is still required |
+| Quick SHA-256 / EICAR | Limited local indicator or test-string evidence | No automatic action |
+| ClamAV INSTREAM | Local engine verdict over stable snapshot | No automatic action |
+| YARA-X | Local rule match over stable snapshot | No automatic action |
 | EICAR | Standard antivirus test string | No automatic action |
 | Script heuristic | Conservative suspicious-token heuristic; labelled SUSPICIOUS | No |
 | Context Review | Descriptive taxonomy match in selected text | Never |
@@ -125,16 +129,16 @@ The following are not implemented as an active BAV endpoint-protection boundary:
 - network packet inspection or system-wide network isolation;
 - boot, UEFI, firmware or kernel rootkit scanning;
 - automatic disinfection, silent deletion or automatic signature updates;
-- a maintained vendor malware corpus or authenticated publisher feed;
-- production .bav Ed25519 verifier, trusted publisher store, revocation and anti-rollback activation;
+- a bundled vendor malware corpus, default trusted publisher key or automatically provisioned signed feed;
+- .bav declarative bundle activation verifier, publisher trust store and revocation service (separate from the implemented signed SHA-256 feed verifier);
 - a privileged BAV broker wiring Java actions to kernel enforcement;
 - active kernel sensors delivering trusted events to the C11 evaluator;
 - process sandbox enforcement based on the DAK AppGuard/Reaper policy contracts.
 
-The bundled SHA-256 list is intentionally empty. User-imported feeds are unsigned. The .bav schema alone is not a cryptographic verifier. Reaper policy results such as admission or sandbox eligibility are policy decisions, not proof of OS-enforced isolation.
+The Quick Scanner's bundled SHA-256 list is intentionally empty and manual imports are unsigned. The advanced engine verifies an operator-provisioned detached Ed25519-signed hash database and rejects stale/rolled-back versions; no publisher key or feed is included. The .bav schema alone is not a cryptographic verifier. Reaper policy results such as admission or sandbox eligibility are policy decisions, not proof of OS-enforced isolation.
 
 ## Verification
 
-apps/beelzebub-av/test.sh builds Java 17 sources, runs file scanner and quarantine regression cases, compiles the ContextClassifier tests and checks all context categories, whole-phrase boundaries, bounds and the packaged taxonomy. The GitHub Actions workflow separately runs Java 17, Go bridge and strict C11 authorization tests.
+apps/beelzebub-av/test.sh reconstructs the pinned source bundle, builds the unified Java 21 JAR, runs file scanner and quarantine regression cases, compiles the ContextClassifier tests and checks all context categories, whole-phrase boundaries, bounds and the packaged taxonomy. The GitHub Actions workflow separately runs Java 21 unified-app/core tests, Go bridge tests and strict C11 authorization tests.
 
 A passing suite proves only the exercised fixtures and contracts. It is not a guarantee of malware-free status or complete host protection.
