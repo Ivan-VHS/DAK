@@ -46,11 +46,11 @@ Defaults:
 - Resource-pressure threshold: 850 permille.
 - Normal profile dwell: 10,000 ms; urgent thermal, critical-battery and explicit user-override changes bypass dwell.
 
-Missing metrics are represented only by an unset valid bit. Battery percentage is considered only when the power source is explicitly BATTERY.
+Missing metrics are represented only by an unset valid bit. Battery percentage is considered only when the power source is explicitly BATTERY. Once accepted, a sample timestamp is recorded and duplicate or out-of-order samples are rejected.
 
 ## Output contract
 
-Existing profiles are reused: Balanced, Performance, Efficiency, Quiet and Thermal Guard. The policy emits a background-work budget in permille and a maintenance interval. These are advisory inputs for a future scheduler/service adapter; they do not themselves suspend processes or guarantee power savings.
+Existing profiles are reused: Balanced, Performance, Efficiency, Quiet and Thermal Guard. The policy emits a background-work budget in permille and a maintenance interval. The decision carries its sample timestamp and configured maximum age; application rechecks freshness against the caller's monotonic clock. These are advisory inputs for a future scheduler/service adapter; they do not themselves suspend processes or guarantee power savings.
 
 | Profile | Background budget | Maintenance cadence |
 |---|---:|---:|
@@ -67,7 +67,8 @@ High CPU/memory/thermal/I/O pressure caps background budget at 300‰ and increa
 
 - The evaluator has no device side effects and performs no dynamic allocation.
 - State and output are committed only after inputs and state pass validation.
-- Stale/future samples or unknown metric bits are rejected with DAK_PROCESSOR_INVALID_EVIDENCE.
+- Stale/future, replayed or out-of-order samples and unknown metric bits are rejected with DAK_PROCESSOR_INVALID_EVIDENCE.
+- A decision that expires or is future-dated before adapter application is rejected before the platform callback.
 - Invalid or uninitialized policy state is rejected with DAK_PROCESSOR_INVALID_STATE.
 - Missing thermal data does not clear an active thermal guard.
 - Hardware application forwards only through the existing capability-gated processor profile path. Missing capability or callback means no change.
