@@ -1,0 +1,42 @@
+name: Ecosystem mesh contract
+
+on:
+  pull_request:
+    paths:
+      - 'federation/ivan-vhs-ecosystem-mesh.v1.json'
+      - 'schemas/ivan-vhs-ecosystem-mesh.v1.schema.json'
+      - 'tools/validate_ecosystem_mesh.py'
+      - 'tests/test_ecosystem_mesh.py'
+      - 'federation/integration-graph.v1.json'
+      - 'federation/unified-flow.v1.json'
+      - 'projects/**'
+      - '.github/workflows/ecosystem-mesh-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'federation/ivan-vhs-ecosystem-mesh.v1.json'
+      - 'schemas/ivan-vhs-ecosystem-mesh.v1.schema.json'
+      - 'tools/validate_ecosystem_mesh.py'
+      - 'tests/test_ecosystem_mesh.py'
+      - 'federation/integration-graph.v1.json'
+      - 'federation/unified-flow.v1.json'
+      - 'projects/**'
+      - '.github/workflows/ecosystem-mesh-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate eight-repository mesh
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate mesh and source-pin consistency
+        run: python tools/validate_ecosystem_mesh.py --json
+      - name: Run mesh regression tests
+        run: python -m unittest tests.test_ecosystem_mesh -v

@@ -127,6 +127,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 - [MORA desktop](docs/DAK_DESKTOP.md)
 - [Mobile shell](mobile-dak/README.md)
 - [Native platform notes](native/README.md)
+- [Eight-repository ecosystem mesh](docs/ECOSYSTEM_MESH_V1.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 
