@@ -64,6 +64,9 @@ final class SignatureCatalog {
             if (Files.size(local) > MAX_FEED_BYTES) throw new IOException("Локальная база индикаторов превышает 32 МиБ.");
             try (BufferedReader reader = Files.newBufferedReader(local, StandardCharsets.UTF_8)) { read(reader); }
         }
+        if (indicators.size() + patterns.size() > MAX_INDICATORS) {
+            throw new IOException("Combined signature catalogue exceeds 250,000 indicators.");
+        }
         rebuildPatternMatcher();
     }
 
@@ -78,11 +81,15 @@ final class SignatureCatalog {
             String value = line.strip();
             if (value.isEmpty() || value.startsWith("#")) continue;
             String[] parts = value.split("\\|", 3);
-            if (parts.length != 3) continue;
+            if (parts.length != 3) {
+                throw new IOException("Некорректная строка базы индикаторов: ожидается FORMAT|HIGH|label.");
+            }
             String severity = parts[1].toUpperCase(Locale.ROOT);
-            if (!severity.equals("HIGH") && !severity.equals("CRITICAL")) continue;
+            if (!severity.equals("HIGH") && !severity.equals("CRITICAL")) {
+                throw new IOException("Недопустимый уровень индикатора: HIGH или CRITICAL.");
+            }
             String label = parts[2].strip();
-            if (label.isEmpty()) continue;
+            if (label.isEmpty()) throw new IOException("Пустая метка индикатора.");
 
             if (HASH.matcher(parts[0]).matches()) {
                 String hash = parts[0].toLowerCase(Locale.ROOT);
@@ -96,6 +103,8 @@ final class SignatureCatalog {
                 if (patterns.size() > MAX_PATTERN_COUNT) {
                     throw new IOException("В базе превышен лимит в 10 000 байтовых сигнатур.");
                 }
+            } else {
+                throw new IOException("Неизвестный формат сигнатуры в локальной базе.");
             }
         }
     }
