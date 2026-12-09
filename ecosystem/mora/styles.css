@@ -988,3 +988,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .settings-nav-item small { display:none; }
   .settings-items { max-height:none; }
 }
+
+.settings-dependencies { display:grid; gap:5px; margin-bottom:9px; padding:10px 11px; border:1px solid rgba(216,174,62,.36); border-radius:10px; background:rgba(216,174,62,.07); }
+.settings-dependencies strong { color:var(--mora-brand); font-size:10px; }
+.settings-dependencies p { margin:0; color:var(--mora-secondary); font-size:9px; line-height:1.5; }
