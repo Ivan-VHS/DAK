@@ -162,7 +162,7 @@ final class QuarantineService {
         Path metadataTemp = qRoot.resolve("." + id + ".properties.tmp");
         boolean committed = false;
         try {
-            DigestAndSize result = encrypt(source, encryptedTemp, id, before);
+            DigestAndSize result = encrypt(source, encryptedTemp, id, source.toString(), before);
             Properties properties = new Properties();
             properties.setProperty("id", id);
             properties.setProperty("name", source.getFileName().toString());
@@ -248,7 +248,7 @@ final class QuarantineService {
         Path temporary = Files.createTempFile(destination.getParent(), ".bav-restore-", ".tmp");
         boolean restored = false;
         try {
-            decrypt(blob, temporary, id);
+            decrypt(blob, temporary, id, destination.toString());
             String actualHash = sha256(temporary);
             if (!expectedHash.equalsIgnoreCase(actualHash)) {
                 throw new IOException("Quarantine authentication or digest verification failed");
@@ -277,7 +277,7 @@ final class QuarantineService {
         }
     }
 
-    private DigestAndSize encrypt(Path source, Path target, String id, BasicFileAttributes before) throws IOException {
+    private DigestAndSize encrypt(Path source, Path target, String id, String boundPath, BasicFileAttributes before) throws IOException {
         byte[] iv = new byte[IV_BYTES];
         RANDOM.nextBytes(iv);
         MessageDigest digest = digest();
@@ -285,7 +285,7 @@ final class QuarantineService {
         try {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, iv));
-            cipher.updateAAD(id.getBytes(StandardCharsets.US_ASCII));
+            cipher.updateAAD(aad(id, boundPath));
             try (FileChannel input = FileChannel.open(source, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS);
                  FileChannel output = FileChannel.open(target, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
                 writeFully(output, ByteBuffer.wrap(MAGIC));
@@ -319,7 +319,7 @@ final class QuarantineService {
         }
     }
 
-    private void decrypt(Path source, Path target, String id) throws IOException {
+    private void decrypt(Path source, Path target, String id, String boundPath) throws IOException {
         try {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             try (FileChannel input = FileChannel.open(source, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS);
@@ -385,6 +385,10 @@ final class QuarantineService {
         }
         restrictFile(path);
         return new SecretKeySpec(generated, "AES");
+    }
+
+    private static byte[] aad(String id, String boundPath) {
+        return (id + "\\n" + boundPath).getBytes(StandardCharsets.UTF_8);
     }
 
     private static void verifyPrivateDirectory(Path path) throws IOException {
