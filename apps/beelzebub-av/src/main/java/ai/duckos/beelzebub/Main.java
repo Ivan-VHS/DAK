@@ -127,7 +127,7 @@ public final class Main {
             Path tamper = temp.resolve("tamper.txt"); Files.writeString(tamper, "original-payload");
             var tamperEntry = service.quarantine(tamper);
             Path storedTamper = AppPaths.quarantine().resolve(tamperEntry.id() + ".blob");
-            Files.writeString(storedTamper, "modified-payload", StandardOpenOption.TRUNCATE_EXISTING);
+            Files.writeString(storedTamper, "modified-payload", StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING);
             try { service.restore(tamperEntry.id()); throw new AssertionError("Restore accepted a modified quarantine object"); }
             catch (java.io.IOException expected) {}
             if (Files.exists(tamper)) throw new AssertionError("Tampered quarantine object was restored");
