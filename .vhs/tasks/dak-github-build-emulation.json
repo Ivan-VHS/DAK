@@ -51,7 +51,7 @@
   ],
   "verification": {
     "strict_c11_serial_assert_tests": "passed locally with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
-    "python_manifest_tests": "4 tests passed locally",
+    "python_manifest_tests": "6 tests passed locally; rejects missing DAK_BOOT_OK and exception markers",
     "shell_syntax": "passed locally for shared QEMU runner and wrapper",
     "fake_qemu_orchestration": "BIOS/UEFI success markers accepted; simulated DAK_EXCEPTION rejected; not a real guest boot",
     "cmake_ctest": "pending GitHub Actions on committed branch",
