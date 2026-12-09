@@ -1,0 +1,61 @@
+{
+  "schema": "dak.approval-rules.v1",
+  "version": 1,
+  "rules": [
+    {
+      "rule_id": "OPEX_SMALL",
+      "version": 1,
+      "priority": 10,
+      "currency": "EUR",
+      "scale": 2,
+      "min_amount_minor": 0,
+      "max_amount_minor": 50000,
+      "department": null,
+      "category": null,
+      "risk_level": null,
+      "stages": [
+        {
+          "stage_id": "MANAGER",
+          "mode": "ANY",
+          "quorum": 1,
+          "approvers": ["manager-1", "manager-2"],
+          "sla_seconds": 86400,
+          "escalation_approvers": [],
+          "timeout_action": "NONE"
+        }
+      ]
+    },
+    {
+      "rule_id": "OPEX_LARGE",
+      "version": 3,
+      "priority": 20,
+      "currency": "EUR",
+      "scale": 2,
+      "min_amount_minor": 50001,
+      "max_amount_minor": null,
+      "department": "OPS",
+      "category": null,
+      "risk_level": null,
+      "stages": [
+        {
+          "stage_id": "MANAGER",
+          "mode": "ANY",
+          "quorum": 1,
+          "approvers": ["manager-1", "manager-2"],
+          "sla_seconds": 86400,
+          "escalation_approvers": [],
+          "timeout_action": "NONE"
+        },
+        {
+          "stage_id": "FINANCE",
+          "mode": "ALL",
+          "quorum": 1,
+          "approvers": ["finance-1"],
+          "sla_seconds": 172800,
+          "escalation_approvers": [],
+          "timeout_action": "NONE"
+        }
+      ]
+    }
+  ]
+}
