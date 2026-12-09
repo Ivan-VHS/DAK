@@ -1,0 +1,15 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-shell-preferences-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "c++",
+  "selected_languages": [
+    "c",
+    "c++",
+    "json",
+    "markdown"
+  ],
+  "rationale": "Port DAK shell settings and command interactions into the Qt native desktop. C11 owns the versioned validated preferences contract and regression tests; C++20 implements native SetupUP import/export, persisted accent/reduced-motion application and a searchable allowlisted command palette; JSON is bounded interchange data."
+}

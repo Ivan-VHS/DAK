@@ -11,6 +11,7 @@
 #include <QMessageBox>
 #include <QTimer>
 #include <QTextStream>
+#include <QSettings>
 
 #ifndef DUCKOS_SOURCE_ROOT
 #define DUCKOS_SOURCE_ROOT "."
@@ -43,6 +44,13 @@ int main(int argc, char *argv[])
     QFont interfaceFont = app.font();
     interfaceFont.setPointSize(10);
     app.setFont(interfaceFont);
+    QSettings desktopSettings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+    const bool reducedMotion = desktopSettings.value(
+        QStringLiteral("appearance/reduced-motion"), false).toBool();
+    QApplication::setEffectEnabled(Qt::UI_AnimateMenu, !reducedMotion);
+    QApplication::setEffectEnabled(Qt::UI_AnimateCombo, !reducedMotion);
+    QApplication::setEffectEnabled(Qt::UI_AnimateTooltip, !reducedMotion);
+    QApplication::setEffectEnabled(Qt::UI_FadeTooltip, !reducedMotion);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QApplication::setApplicationName(QStringLiteral("Mora Native Desktop"));
     QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Native Desktop"));
