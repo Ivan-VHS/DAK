@@ -24,47 +24,92 @@ static void x86_cpuid(uint32_t leaf, uint32_t subleaf,
 #define DAK_X86_CPUID_AVAILABLE 1
 #endif
 
+static int vendor_matches(
+    const char vendor[13],
+    const char expected[13]
+) {
+    for (size_t i = 0U; i < 13U; ++i) {
+        if (vendor[i] != expected[i]) return 0;
+    }
+    return 1;
+}
+
 DakProcessorStatus dak_x86_64_power_discover(
     DakProcessorPowerRuntime *runtime
 ) {
     if (runtime == NULL) return DAK_PROCESSOR_INVALID_ARGUMENT;
 
 #if defined(DAK_X86_CPUID_AVAILABLE)
-    uint32_t max_leaf = 0U;
-    uint32_t b = 0U;
-    uint32_t c = 0U;
-    uint32_t d = 0U;
-    x86_cpuid(0U, 0U, &max_leaf, &b, &c, &d);
+    uint32_t max_basic_leaf = 0U;
+    uint32_t ebx = 0U;
+    uint32_t ecx = 0U;
+    uint32_t edx = 0U;
+    x86_cpuid(0U, 0U, &max_basic_leaf, &ebx, &ecx, &edx);
 
-    uint32_t features = 0U;
-    if (max_leaf >= 6U) {
-        uint32_t leaf6_eax = 0U;
-        x86_cpuid(6U, 0U, &leaf6_eax, &b, &c, &d);
-        if ((leaf6_eax & (UINT32_C(1) << 0U)) != 0U)
-            features |= DAK_POWER_FEATURE_DIGITAL_THERMAL_SENSOR;
-        if ((leaf6_eax & (UINT32_C(1) << 1U)) != 0U)
-            features |= DAK_POWER_FEATURE_TURBO_BOOST;
-        if ((leaf6_eax & (UINT32_C(1) << 7U)) != 0U)
-            features |= DAK_POWER_FEATURE_HWP;
-        if ((leaf6_eax & (UINT32_C(1) << 8U)) != 0U)
-            features |= DAK_POWER_FEATURE_HWP_NOTIFICATION;
-        if ((leaf6_eax & (UINT32_C(1) << 9U)) != 0U)
-            features |= DAK_POWER_FEATURE_HWP_ACTIVITY_WINDOW;
-        if ((leaf6_eax & (UINT32_C(1) << 10U)) != 0U)
-            features |= DAK_POWER_FEATURE_HWP_ENERGY_PREFERENCE;
-        if ((leaf6_eax & (UINT32_C(1) << 11U)) != 0U)
-            features |= DAK_POWER_FEATURE_HWP_PACKAGE_REQUEST;
+    char vendor[13];
+    for (uint32_t i = 0U; i < 4U; ++i) {
+        vendor[i] = (char)((ebx >> (i * 8U)) & 0xffU);
+        vendor[4U + i] = (char)((edx >> (i * 8U)) & 0xffU);
+        vendor[8U + i] = (char)((ecx >> (i * 8U)) & 0xffU);
+    }
+    vendor[12] = '\0';
+
+    uint32_t frequency_features = 0U;
+    uint32_t thermal_features = 0U;
+
+    if (vendor_matches(vendor, "GenuineIntel")) {
+        if (max_basic_leaf >= 6U) {
+            uint32_t leaf6_eax = 0U;
+            x86_cpuid(6U, 0U, &leaf6_eax, &ebx, &ecx, &edx);
+
+            if ((leaf6_eax & (UINT32_C(1) << 0U)) != 0U)
+                thermal_features |= DAK_POWER_FEATURE_DIGITAL_THERMAL_SENSOR;
+            if ((leaf6_eax & (UINT32_C(1) << 1U)) != 0U)
+                thermal_features |= DAK_POWER_FEATURE_TURBO_BOOST;
+            if ((leaf6_eax & (UINT32_C(1) << 6U)) != 0U)
+                thermal_features |= DAK_POWER_FEATURE_PACKAGE_THERMAL_MANAGEMENT;
+            if ((leaf6_eax & (UINT32_C(1) << 7U)) != 0U) {
+                frequency_features |= DAK_POWER_FEATURE_HWP;
+                thermal_features |= DAK_POWER_FEATURE_HWP;
+            }
+            if ((leaf6_eax & (UINT32_C(1) << 8U)) != 0U)
+                frequency_features |= DAK_POWER_FEATURE_HWP_NOTIFICATION;
+            if ((leaf6_eax & (UINT32_C(1) << 9U)) != 0U)
+                frequency_features |= DAK_POWER_FEATURE_HWP_ACTIVITY_WINDOW;
+            if ((leaf6_eax & (UINT32_C(1) << 10U)) != 0U)
+                frequency_features |= DAK_POWER_FEATURE_HWP_ENERGY_PREFERENCE;
+            if ((leaf6_eax & (UINT32_C(1) << 11U)) != 0U)
+                frequency_features |= DAK_POWER_FEATURE_HWP_PACKAGE_REQUEST;
+        }
+    } else if (vendor_matches(vendor, "AuthenticAMD")) {
+        uint32_t max_extended_leaf = 0U;
+        x86_cpuid(UINT32_C(0x80000000), 0U,
+                  &max_extended_leaf, &ebx, &ecx, &edx);
+        if (max_extended_leaf >= UINT32_C(0x80000007)) {
+            uint32_t power_edx = 0U;
+            x86_cpuid(UINT32_C(0x80000007), 0U,
+                      &ebx, &ecx, &power_edx, &edx);
+            /* AMD Fn8000_0007 reports advanced power-management features in EDX. */
+            if ((edx & (UINT32_C(1) << 0U)) != 0U)
+                thermal_features |= DAK_POWER_FEATURE_DIGITAL_THERMAL_SENSOR;
+            if ((edx & (UINT32_C(1) << 3U)) != 0U)
+                thermal_features |= DAK_POWER_FEATURE_THERMAL_TRIP;
+            if ((edx & (UINT32_C(1) << 4U)) != 0U)
+                thermal_features |= DAK_POWER_FEATURE_AMD_HARDWARE_THERMAL;
+            if ((edx & (UINT32_C(1) << 5U)) != 0U)
+                thermal_features |= DAK_POWER_FEATURE_AMD_SOFTWARE_THERMAL;
+            if ((edx & (UINT32_C(1) << 7U)) != 0U)
+                frequency_features |= DAK_POWER_FEATURE_AMD_HARDWARE_PSTATE;
+            if ((edx & (UINT32_C(1) << 9U)) != 0U)
+                frequency_features |= DAK_POWER_FEATURE_AMD_CORE_PERFORMANCE_BOOST;
+        }
     }
 
     DakProcessorStatus status = dak_processor_power_register_discovered(
         runtime,
         DAK_POWER_ADAPTER_ID_X86_64_FREQUENCY,
         DAK_POWER_ADAPTER_FREQUENCY,
-        features & (DAK_POWER_FEATURE_HWP |
-                    DAK_POWER_FEATURE_HWP_NOTIFICATION |
-                    DAK_POWER_FEATURE_HWP_ACTIVITY_WINDOW |
-                    DAK_POWER_FEATURE_HWP_ENERGY_PREFERENCE |
-                    DAK_POWER_FEATURE_HWP_PACKAGE_REQUEST)
+        frequency_features
     );
     if (status != DAK_PROCESSOR_OK) return status;
 
@@ -72,10 +117,7 @@ DakProcessorStatus dak_x86_64_power_discover(
         runtime,
         DAK_POWER_ADAPTER_ID_X86_64_THERMAL,
         DAK_POWER_ADAPTER_THERMAL,
-        features & (DAK_POWER_FEATURE_DIGITAL_THERMAL_SENSOR |
-                    DAK_POWER_FEATURE_TURBO_BOOST |
-                    DAK_POWER_FEATURE_HWP |
-                    DAK_POWER_FEATURE_HWP_ENERGY_PREFERENCE)
+        thermal_features
     );
 #else
     (void)runtime;
