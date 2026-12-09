@@ -28,6 +28,10 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QApplication>
+#include <QAction>
+#include <QClipboard>
+#include <QMenu>
+#include <QMenuBar>
 #include <QUuid>
 #include <QMap>
 
@@ -564,6 +568,73 @@ void show(QWidget *parent)
             return;
         }
         showRenamePreview(directory->text(), paths, dialog, refreshTable);
+    });
+
+    auto *menuBar = new QMenuBar(dialog);
+    layout->setMenuBar(menuBar);
+
+    auto *fileMenu = menuBar->addMenu(QStringLiteral("Файл"));
+    auto *chooseFolderAction = fileMenu->addAction(QStringLiteral("Выбрать папку…"));
+    chooseFolderAction->setShortcut(QKeySequence::Open);
+    auto *refreshAction = fileMenu->addAction(QStringLiteral("Обновить список"));
+    refreshAction->setShortcut(QKeySequence::Refresh);
+    fileMenu->addSeparator();
+    auto *closeAction = fileMenu->addAction(QStringLiteral("Закрыть"));
+
+    auto *editMenu = menuBar->addMenu(QStringLiteral("Изменить"));
+    auto *copyPathsAction = editMenu->addAction(QStringLiteral("Копировать пути выбранных файлов"));
+    copyPathsAction->setShortcut(QKeySequence::Copy);
+    auto *selectAllAction = editMenu->addAction(QStringLiteral("Выделить всё"));
+    selectAllAction->setShortcut(QKeySequence::SelectAll);
+
+    auto *viewMenu = menuBar->addMenu(QStringLiteral("Вид и навигация"));
+    auto *focusPathAction = viewMenu->addAction(QStringLiteral("Перейти к пути папки"));
+    auto *viewRefreshAction = viewMenu->addAction(QStringLiteral("Перечитать содержимое папки"));
+
+    auto *processMenu = menuBar->addMenu(QStringLiteral("Процесс и выполнение"));
+    auto *inspectAction = processMenu->addAction(QStringLiteral("Проверить и вычислить SHA-256"));
+    auto *duplicatesAction = processMenu->addAction(QStringLiteral("Найти точные дубликаты"));
+    auto *renameAction = processMenu->addAction(QStringLiteral("Пакетное переименование…"));
+
+    auto *analysisMenu = menuBar->addMenu(QStringLiteral("Диагностика и анализ"));
+    auto *inventoryAction = analysisMenu->addAction(QStringLiteral("Сводка текущей папки"));
+    auto *hashAction = analysisMenu->addAction(QStringLiteral("Хеш выбранного файла"));
+
+    auto *helpMenu = menuBar->addMenu(QStringLiteral("Справка и система"));
+    auto *aboutAction = helpMenu->addAction(QStringLiteral("О файловом рабочем месте"));
+
+    QObject::connect(chooseFolderAction, &QAction::triggered, choose, &QPushButton::click);
+    QObject::connect(refreshAction, &QAction::triggered, refresh, &QPushButton::click);
+    QObject::connect(closeAction, &QAction::triggered, dialog, &QDialog::close);
+    QObject::connect(copyPathsAction, &QAction::triggered, dialog, [=] {
+        const QStringList paths = selectedPaths(table);
+        if (paths.isEmpty()) {
+            QMessageBox::information(dialog, QStringLiteral("Копирование путей"),
+                QStringLiteral("Сначала выберите один или несколько файлов."));
+            return;
+        }
+        QApplication::clipboard()->setText(paths.join(QLatin1Char('\n')));
+    });
+    QObject::connect(selectAllAction, &QAction::triggered, table, &QTableWidget::selectAll);
+    QObject::connect(focusPathAction, &QAction::triggered, directory, [=] {
+        directory->setFocus();
+        directory->selectAll();
+    });
+    QObject::connect(viewRefreshAction, &QAction::triggered, dialog, refreshTable);
+    QObject::connect(inspectAction, &QAction::triggered, inspect, &QPushButton::click);
+    QObject::connect(duplicatesAction, &QAction::triggered, duplicates, &QPushButton::click);
+    QObject::connect(renameAction, &QAction::triggered, rename, &QPushButton::click);
+    QObject::connect(hashAction, &QAction::triggered, inspect, &QPushButton::click);
+    QObject::connect(inventoryAction, &QAction::triggered, dialog, [=] {
+        QMessageBox::information(dialog, QStringLiteral("Сводка папки"),
+            QStringLiteral("Папка: %1\nЭлементов в списке: %2\nВыбрано: %3\n\nСодержимое перечислено локально; файлы не запускаются и не изменяются.")
+                .arg(QDir::cleanPath(directory->text()))
+                .arg(table->rowCount())
+                .arg(selectedPaths(table).size()));
+    });
+    QObject::connect(aboutAction, &QAction::triggered, dialog, [=] {
+        QMessageBox::about(dialog, QStringLiteral("DAK Files"),
+            QStringLiteral("Локальное файловое рабочее место: просмотр, SHA-256, поиск точных дубликатов и безопасный предварительный просмотр переименования."));
     });
 
     refreshTable();
