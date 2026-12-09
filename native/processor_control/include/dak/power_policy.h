@@ -71,8 +71,10 @@ typedef struct {
 typedef struct {
     DakProcessorPowerProfile profile;
     uint64_t last_transition_at_ms;
+    uint64_t last_sample_at_ms;
     uint8_t initialized;
-    uint8_t reserved[7];
+    uint8_t has_sample;
+    uint8_t reserved[6];
 } DakPowerPolicyState;
 
 typedef struct {
@@ -81,6 +83,7 @@ typedef struct {
     uint32_t maintenance_interval_ms;
     uint32_t reason_flags;
     uint32_t observed_metrics;
+    uint32_t max_sample_age_ms;
     uint64_t sample_timestamp_ms;
 } DakPowerDecision;
 
@@ -108,6 +111,7 @@ DakProcessorStatus dak_power_policy_apply(
     const DakProcessorPlatformOps *ops,
     uint32_t cpu_id,
     uint32_t topology_generation,
+    uint64_t now_ms,
     const DakPowerDecision *decision
 );
 
