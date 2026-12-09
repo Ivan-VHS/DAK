@@ -184,6 +184,27 @@ else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# DAK-owned Reaper Affect System: bounded expressive profiles and host-side transforms.
+add_library(dak_reaper_affect STATIC
+    native/reaper/src/affect.c
+    native/reaper/include/dak/reaper/affect.h
+)
+target_include_directories(dak_reaper_affect PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+set_target_properties(dak_reaper_affect PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_reaper_affect PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_reaper_affect PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_reaper_affect PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_reaper_affect INTERFACE -fsanitize=address,undefined)
+endif()
+
 
 
 # The compiler itself remains owned by Reaper. DAK links its pinned toolchain
@@ -400,6 +421,24 @@ if(BUILD_TESTING)
     add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+
+    add_executable(dak_reaper_affect_tests native/reaper/tests/test_affect.c)
+    target_link_libraries(dak_reaper_affect_tests PRIVATE dak_reaper_affect)
+    set_target_properties(dak_reaper_affect_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_reaper_affect_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_reaper_affect_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_reaper_affect_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_reaper_affect_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-reaper-affect-contracts COMMAND dak_reaper_affect_tests)
 
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)

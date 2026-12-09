@@ -23,15 +23,15 @@ jobs:
       - name: Build migrated DAK ABI and system-runtime targets
         run: >
           cmake --build build --parallel
-          --target dak_reaper_system_abi dak_system_runtime
-          dak_reaper_dabi64_codegen dak_reaper_dabi64_tests
+          --target dak_reaper_system_abi dak_system_runtime dak_reaper_affect
+          dak_reaper_affect_tests dak_reaper_dabi64_codegen dak_reaper_dabi64_tests
           dak_reaper_dabi64_desktop_tests dak_reaper_dabi64_process_tests
           dak_system_runtime_tests dak_reaper_dabi64_program_tests
           dak_reaper_codegen_tests dak_processor_control_tests
       - name: Run migrated contract and runtime tests
         run: >
           ctest --test-dir build --output-on-failure
-          -R "dak-reaper-dabi64|dak-system-runtime|dak-processor-control"
+          -R "dak-reaper-dabi64|dak-system-runtime|dak-reaper-affect|dak-processor-control"
 
   reaper-language-source:
     runs-on: ubuntu-latest
@@ -69,3 +69,7 @@ jobs:
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/tests/extended_kernel_core_tests.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper policy/tests/extended_kernel_core_tests.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm policy/tests/extended_kernel_core_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/specs/ui/affect_language.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/tests/affect_language_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper policy/tests/affect_language_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm policy/tests/affect_language_tests.rpr
