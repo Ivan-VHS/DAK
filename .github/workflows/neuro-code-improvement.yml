@@ -1,0 +1,71 @@
+name: DAK Neuro Code Improvement
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: Base commit/ref to compare with HEAD (defaults to HEAD^)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-neuro-improve-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  propose:
+    name: Generate bounded review proposal
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build the native admission gate
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=OFF -DBUILD_TESTING=OFF
+          cmake --build build --target dak_neuro_policy --parallel 2
+
+      - name: Analyze changed source files with the configured model
+        env:
+          DAK_NEURO_ENDPOINT: ${{ vars.DAK_NEURO_ENDPOINT || 'https://api.openai.com/v1/chat/completions' }}
+          DAK_NEURO_MODEL: ${{ vars.DAK_NEURO_MODEL }}
+          DAK_NEURO_API_KEY: ${{ secrets.DAK_NEURO_API_KEY }}
+          EVENT_BEFORE: ${{ github.event.before }}
+          MANUAL_BASE_REF: ${{ inputs.base_ref }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${DAK_NEURO_API_KEY:-}" ]]; then
+            echo "DAK Neuro Improve skipped: configure DAK_NEURO_API_KEY to enable provider calls." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          BASE_REF="${MANUAL_BASE_REF:-${EVENT_BEFORE:-}}"
+          if [[ -z "$BASE_REF" || "$BASE_REF" =~ ^0+$ ]]; then
+            BASE_REF="HEAD^"
+          fi
+          python agent/neuro_improve.py propose \
+            --root . \
+            --tool-root . \
+            --base-ref "$BASE_REF" \
+            --output build/neuro/neuro-proposal.json
+          echo "Proposal generated; download the artifact and review it. No source files were modified." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the review proposal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dak-neuro-proposal-${{ github.run_number }}
+          path: build/neuro/neuro-proposal.json
+          if-no-files-found: ignore
+          retention-days: 14
