@@ -188,8 +188,11 @@ final class ScannerEngine {
             findings.add(inspected.finding());
         }
 
-        if (inspected.zipMagic()) {
+        if (inspected.archiveType() == ArchiveType.ZIP) {
             inspectArchive(normalized, before.size(), budget, findings);
+        } else if (inspected.archiveType() == ArchiveType.UNSUPPORTED
+                || hasUnsupportedArchiveExtension(normalized.getFileName().toString())) {
+            throw new ScanIncompleteException("Формат архива не поддерживается этим профилем BAV.");
         }
     }
 
@@ -242,7 +245,7 @@ final class ScannerEngine {
                 if (expandedBytes > ratioLimit) {
                     throw new ScanIncompleteException("ZIP превышает допустимый коэффициент распаковки.");
                 }
-                if (item.zipMagic() || nestedArchiveName(entryName)) {
+                if (item.archiveType() != ArchiveType.NONE || nestedArchiveName(entryName)) {
                     throw new ScanIncompleteException(
                             "Вложенный архив обнаружен, но рекурсивная распаковка отключена.");
                 }
@@ -259,7 +262,7 @@ final class ScannerEngine {
         MessageDigest digest = newDigest();
         byte[] buffer = new byte[65536];
         byte[] tail = new byte[EICAR.length - 1];
-        byte[] head = new byte[4];
+        byte[] head = new byte[8];
         int headLength = 0;
         int tailLength = 0;
         boolean eicar = false;
@@ -301,7 +304,7 @@ final class ScannerEngine {
 
         String hash = HexFormat.of().formatHex(digest.digest());
         ScanResult.Finding finding = classify(source, entryName, hash, totalRead, eicar, sample);
-        return new StreamInspection(finding, totalRead, isZipMagic(head, headLength));
+        return new StreamInspection(finding, totalRead, detectArchiveType(head, headLength));
     }
 
     private ScanResult.Finding classify(Path source, String entryName, String hash, long size,
@@ -367,7 +370,15 @@ final class ScannerEngine {
 
     private static boolean nestedArchiveName(String name) {
         String lower = name.toLowerCase(Locale.ROOT);
-        return lower.endsWith(".zip") || lower.endsWith(".jar") || lower.endsWith(".apk");
+        return lower.endsWith(".zip") || lower.endsWith(".jar") || lower.endsWith(".apk")
+                || hasUnsupportedArchiveExtension(lower);
+    }
+
+    private static boolean hasUnsupportedArchiveExtension(String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".gz") || lower.endsWith(".tgz") || lower.endsWith(".bz2")
+                || lower.endsWith(".xz") || lower.endsWith(".7z") || lower.endsWith(".rar")
+                || lower.endsWith(".zst") || lower.endsWith(".cab") || lower.endsWith(".tar");
     }
 
     private static String safeEntryName(String name) {
@@ -375,13 +386,28 @@ final class ScannerEngine {
         return normalized.length() > 256 ? normalized.substring(0, 256) : normalized;
     }
 
-    private static boolean isZipMagic(byte[] head, int length) {
-        if (length < 4 || head[0] != 'P' || head[1] != 'K') {
-            return false;
-        }
-        return (head[2] == 3 && head[3] == 4)
+    private static ArchiveType detectArchiveType(byte[] head, int length) {
+        if (length >= 4 && head[0] == 'P' && head[1] == 'K'
+                && ((head[2] == 3 && head[3] == 4)
                 || (head[2] == 5 && head[3] == 6)
-                || (head[2] == 7 && head[3] == 8);
+                || (head[2] == 7 && head[3] == 8))) {
+            return ArchiveType.ZIP;
+        }
+        if ((length >= 2 && (head[0] & 0xff) == 0x1f && (head[1] & 0xff) == 0x8b)
+                || (length >= 6 && head[0] == 'R' && head[1] == 'a' && head[2] == 'r'
+                    && head[3] == '!' && (head[4] & 0xff) == 0x1a && head[5] == 7)
+                || (length >= 6 && (head[0] & 0xff) == 0xfd && head[1] == '7'
+                    && head[2] == 'z' && head[3] == 'X' && head[4] == 'Z' && head[5] == 0)
+                || (length >= 6 && head[0] == 'B' && head[1] == 'Z' && head[2] == 'h')
+                || (length >= 4 && (head[0] & 0xff) == 0x37 && head[1] == '7'
+                    && (head[2] & 0xff) == 0xbc && (head[3] & 0xff) == 0xaf)
+                || (length >= 4 && head[0] == 'M' && head[1] == 'S'
+                    && head[2] == 'C' && head[3] == 'F')
+                || (length >= 4 && (head[0] & 0xff) == 0x28 && (head[1] & 0xff) == 0xb5
+                    && (head[2] & 0xff) == 0x2f && (head[3] & 0xff) == 0xfd)) {
+            return ArchiveType.UNSUPPORTED;
+        }
+        return ArchiveType.NONE;
     }
 
     private static boolean contains(byte[] data, byte[] pattern) {
@@ -397,7 +423,13 @@ final class ScannerEngine {
         return false;
     }
 
-    private record StreamInspection(ScanResult.Finding finding, long bytesRead, boolean zipMagic) {
+    private enum ArchiveType {
+        NONE,
+        ZIP,
+        UNSUPPORTED
+    }
+
+    private record StreamInspection(ScanResult.Finding finding, long bytesRead, ArchiveType archiveType) {
     }
 
     private static final class ScanBudget {
