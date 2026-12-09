@@ -28,6 +28,8 @@
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QVariant>
+#include <QHash>
+#include <QStringList>
 #include <QWidget>
 
 #include <algorithm>
