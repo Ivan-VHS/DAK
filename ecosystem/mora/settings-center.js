@@ -1,5 +1,6 @@
 export const SETTINGS_STORAGE_KEY = "dak.settings-center.v1";
 export const SETTINGS_SCHEMA = "dak.settings-center.v1";
+export const SETTINGS_PROFILE_SCHEMA = "dak.settings-center.profile.v1";
 export const SETTINGS_MAX_BYTES = 256 * 1024;
 
 export const SETTINGS_DOMAINS = Object.freeze([
@@ -277,6 +278,23 @@ function validIpAddress(value) {
     : groups.length === 8 && groups.every((group) => group.length <= 4);
 }
 
+function migratePortableValue(id, value) {
+  if (id === "power.profile") {
+    return ({
+      "Экономия энергии": "saver",
+      "Сбалансированный": "balanced",
+      "Максимальная производительность": "performance"
+    })[value] || value;
+  }
+  if (id === "personalization.locale") {
+    return ({ "Русский": "ru-RU", "简体中文": "zh-CN" })[value] || value;
+  }
+  if (id === "personalization.density") {
+    return ({ "Комфортная": "comfortable", "Компактная": "compact" })[value] || value;
+  }
+  return value;
+}
+
 function validSettingValue(setting, value) {
   if (setting.readOnly) return value === setting.default;
   if (setting.type === "toggle") return typeof value === "boolean";
@@ -500,9 +518,38 @@ export function createSettingsCenterStore(storage) {
     }
     let parsed;
     try { parsed = JSON.parse(text); } catch { throw new TypeError("Файл не является корректным JSON."); }
-    if (!validateSettingsDocument(parsed)) throw new TypeError("Версия, профиль или значения настроек не прошли проверку.");
-    if (!save(parsed)) throw new Error("Не удалось сохранить импортированный профиль.");
-    return clone(parsed);
+
+    let nextDocument;
+    if (validateSettingsDocument(parsed)) {
+      nextDocument = clone(parsed);
+    } else if (isPlainObject(parsed) && parsed.schema === SETTINGS_PROFILE_SCHEMA &&
+        parsed.version === 1 && typeof parsed.profile === "string" &&
+        /^[a-z0-9][a-z0-9_-]{0,31}$/u.test(parsed.profile) && isPlainObject(parsed.values)) {
+      nextDocument = load();
+      if (!Object.hasOwn(nextDocument.profiles, parsed.profile)) {
+        if (Object.keys(nextDocument.profiles).length >= MAX_PROFILES) {
+          throw new RangeError("Достигнут лимит профилей настроек.");
+        }
+        nextDocument.profiles[parsed.profile] = defaultValues();
+      }
+      const target = nextDocument.profiles[parsed.profile];
+      for (const [id, rawValue] of Object.entries(parsed.values)) {
+        const setting = SETTINGS_BY_ID.get(id);
+        if (!setting) continue;
+        const value = migratePortableValue(id, rawValue);
+        if (!validSettingValue(setting, value)) {
+          throw new TypeError("Значение " + id + " не прошло проверку.");
+        }
+        target[id] = clone(value);
+      }
+      nextDocument.activeProfile = parsed.profile;
+    } else {
+      throw new TypeError("Версия, профиль или значения настроек не прошли проверку.");
+    }
+
+    if (!validateSettingsDocument(nextDocument)) throw new TypeError("Импортированный профиль не прошёл проверку.");
+    if (!save(nextDocument)) throw new Error("Не удалось сохранить импортированный профиль.");
+    return clone(nextDocument);
   }
 
   return Object.freeze({ load, save, importDocument });
