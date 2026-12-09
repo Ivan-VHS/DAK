@@ -17,9 +17,9 @@
 | # | Stage / outcome | Dependency and acceptance gate | Risk / contingency | Confidence | Status |
 |---|---|---|---|---|---|
 | 1 | Inspect repository owners, scanner implementations and native event ABI | Read DAK, Reaper, Pytyliki, OPlague and VentuSample source/AGENTS/workstream maps | Hidden generated bundle may need separate inspection | High | Verified |
-| 2 | Add a trusted malware-match event to the DAK C11 engine | Header flag, indicator validation, critical advisory score and positive/negative native tests | Do not execute the recommendation; keep advisory-only | High | In progress |
-| 3 | Register the shared AV integration contract and schema | Schema validates owners, event mapping, maturity state and safety invariants | Avoid claiming unavailable capabilities | High | Ready |
-| 4 | Synchronize common Beelzebul scanner and conformance tests | Same source/test/federation hashes on the four peer repositories | Keep repository-specific workflows outside byte-parity contract | High | Ready |
+| 2 | Add a trusted malware-match event to the DAK C11 engine | Header flag, indicator validation, critical advisory score and positive/negative native tests | Do not execute the recommendation; keep advisory-only | High | Implemented; CI pending |
+| 3 | Register the shared AV integration contract and schema | Schema validates DAK threat-policy ownership, repository roles, event mapping, maturity state and safety invariants | Avoid claiming unavailable capabilities | High | Implemented; CI pending |
+| 4 | Synchronize common Beelzebul scanner and conformance tests | Same source/test/federation hashes on the four peer repositories; run local tests and branch-aware federation CI | Keep repository-specific workflows outside byte-parity contract | High | Implemented; CI pending |
 | 5 | Implement signed bundle trust and anti-rollback | Pinned owner-provisioned Ed25519 trust root, canonicalization tests, sequence high-water store | Reject unknown/revoked/expired keys and lower sequences | Medium | Predicted |
 | 6 | Harden scan result cache and file identity | Cache key includes verified content identity, engine version and bundle version; TOCTOU tests pass | Invalidate on uncertain identity; never trust path/mtime alone | Medium | Predicted |
 | 7 | Complete quarantine passport and transactional restore | Original metadata, SHA-256, policy/rule IDs, atomic move, collision and interruption tests | Preserve source on failed quarantine; never silently delete | Medium | Predicted |
@@ -29,4 +29,4 @@
 
 ## Executed scope and verification
 
-The initial implementation adds a constrained C11 signal for an authenticated malware match on a 'file.modify' event. The regression suite verifies both the positive critical advisory path and invalid use of the flag on a process event or without an indicator. CI remains the authoritative compiler/test result for the branch; no local result is claimed.
+The initial implementation adds a constrained C11 signal for an authenticated malware match on a 'file.modify' event. The regression suite verifies the positive critical advisory path, rejects the flag on a process event or without an indicator, and rejects an event from a merely validated (not trusted) source. The unified ownership manifest explicitly keeps DAK malware verdicts separate from Reaper's source scanner and Red Sparrow context review. The shared Beelzebul scanner/test/federation core is version 1.1.0 in Pytyliki, Reaper, OPlague and VentuSample; workflows and product documentation remain repository-local. CI remains the authoritative compiler/test result for the branches; no local result is claimed.
