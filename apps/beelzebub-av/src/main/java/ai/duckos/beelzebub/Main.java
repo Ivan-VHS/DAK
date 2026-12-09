@@ -10,6 +10,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class Main {
     private Main() {}
     public static void main(String[] args) throws Exception {
+        if (args.length > 0 && args[0].equals("advanced")) {
+            int status = dev.ivanvhs.beelzebub.BavAdvanced.run(Arrays.copyOfRange(args, 1, args.length));
+            if (status != 0) System.exit(status);
+            return;
+        }
         if (args.length > 0 && args[0].equals("--self-test")) { selfTest(); return; }
         if (args.length > 1 && args[0].equals("--scan")) {
             ScanResult result = new ScannerEngine(new SignatureCatalog()).scan(Path.of(args[1]), new AtomicBoolean(), null);
