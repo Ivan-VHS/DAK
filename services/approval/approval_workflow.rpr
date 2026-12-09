@@ -1,7 +1,7 @@
 # DAK user-space Approval Workflow Engine v1.
 # Tuple contracts are intentionally positional and versioned. This module emits
 # state transitions and audit events only; it never executes payments or external actions.
-import "services/approval/money.rpr" as money
+import "money.rpr" as money
 
 # Rule:
 # [rule_id, version, priority, currency, scale, min_minor, max_minor,
@@ -111,7 +111,9 @@ export craft request_valid(request) {
              not money["valid_currency"](request[14][3]) or
              not nonempty_text(request[14][4], 32) { yield false }
     }
-    when kind(request[15]) != "list" or kind(request[16]) != "list" or kind(request[21]) != "list" { yield false }
+    when kind(request[15]) != "list" or size(request[15]) > 64 or
+         kind(request[16]) != "list" or size(request[16]) > 64 or
+         kind(request[21]) != "list" or size(request[21]) > 4096 { yield false }
     each decision in request[15] {
         when not decision_valid(decision) { yield false }
     }
