@@ -1,4 +1,4 @@
-# DuckOS native desktop
+# DAK native desktop
 
 The native desktop contains a wlroots compositor and a separate Wayland EGL/GLES shell preview client.
 
@@ -29,4 +29,6 @@ Known software renderer names are reported as software. Other renderer names are
 
 The native client is a graphical bring-up, not yet a complete replacement for the existing HTML DuckOS Shell. It currently draws graphical panels but has no text shaping, input actions, launch service, accessibility layer, or settings backend.
 
-The DuckOS bring-up kernel still has no PCI enumeration, DRM/KMS, GPU memory management, command submission, firmware loader, IOMMU integration or vendor GPU driver. The EGL/GLES path can only use host Mesa/DRM when run on a suitable Linux host; it is not GPU acceleration provided by the DuckOS kernel.
+The DAK bring-up kernel still has no PCI enumeration, DRM/KMS, GPU memory management, command submission, firmware loader, IOMMU integration or vendor GPU driver. The EGL/GLES path can only use host Mesa/DRM when run on a suitable Linux host; it is not GPU acceleration provided by the DuckOS kernel.
+
+The native shell preview uses a bounded C11 responsive layout contract. Meson compiles the resolver into the Wayland client and runs its geometry boundary tests independently of the EGL/Wayland runtime.
