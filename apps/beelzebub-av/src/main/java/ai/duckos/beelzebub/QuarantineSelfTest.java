@@ -61,7 +61,23 @@ public final class QuarantineSelfTest {
                 if (!Files.exists(tamperBlob)) throw new AssertionError("failed restore destroyed quarantine evidence");
             }
 
-            System.out.println("BAV quarantine self-test: PASS (AES-256-GCM, integrity, restore, collision, tamper rejection)");
+            Path pathSource = temporary.resolve("path-binding.txt");
+            Files.writeString(pathSource, "path-bound authenticated payload");
+            QuarantineService.Entry pathEntry = service.quarantine(pathSource);
+            Path pathMetadata = AppPaths.quarantine().resolve(pathEntry.id() + ".properties");
+            java.util.Properties metadata = new java.util.Properties();
+            try (var input = Files.newInputStream(pathMetadata)) { metadata.load(input); }
+            metadata.setProperty("original", temporary.resolve("redirected.txt").toString());
+            try (var output = Files.newOutputStream(pathMetadata)) { metadata.store(output, "modified-path test"); }
+            try {
+                service.restore(pathEntry.id());
+                throw new AssertionError("modified restore path bypassed GCM authentication");
+            } catch (java.io.IOException expected) {
+                Path pathBlob = AppPaths.quarantine().resolve(pathEntry.id() + ".blob");
+                if (!Files.exists(pathBlob)) throw new AssertionError("path-binding failure destroyed quarantine evidence");
+            }
+
+            System.out.println("BAV quarantine self-test: PASS (AES-256-GCM, path binding, integrity, restore, collision, tamper rejection)");
         } finally {
             if (previous == null) System.clearProperty("duckos.beelzebub.data");
             else System.setProperty("duckos.beelzebub.data", previous);
