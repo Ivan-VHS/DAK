@@ -380,10 +380,13 @@ begin
     and c.period_start = v_period_start
   for update;
 
-  if v_used + p_units > v_limit then
+  -- Compare in NUMERIC so a near-BIGINT_MAX counter cannot overflow before
+  -- the quota denial path has a chance to return a bounded result.
+  if v_used::numeric + p_units::numeric > v_limit::numeric then
     return jsonb_build_object(
       'allowed', false, 'used', v_used, 'limit', v_limit,
-      'remaining', greatest(v_limit - v_used, 0), 'overage', (v_used + p_units) - v_limit
+      'remaining', greatest(v_limit - v_used, 0),
+      'overage', (v_used::numeric + p_units::numeric) - v_limit::numeric
     );
   end if;
 
