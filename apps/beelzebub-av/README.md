@@ -43,4 +43,4 @@ This is a functional user-space scanner, not a kernel antivirus. WatchService ob
 
 ## Verification
 
-Run ./test.sh with JDK 17 or newer. The self-test covers EICAR matching, local SHA-256 import, script heuristics, symlink rejection, quarantine, restoration, and refusal to overwrite an existing destination.
+Run ./test.sh with JDK 17 or newer. The self-test covers EICAR matching across a read-buffer boundary and inside a ZIP member, local SHA-256 import, script heuristics, nested-archive incomplete coverage, symlink rejection, quarantine/restore integrity, and refusal to overwrite an existing destination.
