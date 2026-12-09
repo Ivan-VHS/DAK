@@ -24,7 +24,10 @@ This document specifies the .bav package contract and service boundaries. It doe
 | Quarantine and restore | implemented user-space workflow | Explicit operator action, private storage, integrity checks and collision refusal; native broker not wired |
 | On-access observation | partial | WatchService monitors selected directories only; not a kernel filter and may miss events |
 | Execution/install blocking | planned | Native capability decision contracts exist; privileged broker and OS enforcement do not |
-| BAV Swing workbench | implemented foundation | Scanner, live guard, quarantine, signatures and honeypot-intel views; UI is not the security boundary |
+| BAV Swing workbench | implemented foundation | Scanner, live guard, quarantine, signatures, Defender Map, Context Review and honeypot-intel views; UI is not the security boundary |
+| Context classifier | implemented foundation | Bounded Java 17 whole-phrase classifier and packaged taxonomy; descriptive tags only, no malware verdict |
+| AppGuard / sandbox admission | specified | Reaper capability, trust, MAC and desktop/plugin admission policies; no privileged broker is wired |
+| Behavioral host-risk engine | implemented advisory core | C11 bounded event/risk evaluator and Reaper predictive guard; live native sensors and enforcement remain gated |
 
 The canonical maturity vocabulary in the unified documentation standard applies. Schema validation proves structural validity only; it does not prove a signature, malware verdict or enforcement. The native C11 security core also exposes a default-deny FILE_QUARANTINE authorization predicate requiring verified malicious evidence and human approval; this predicate is not itself a privileged broker.
 
@@ -81,7 +84,7 @@ The intended service is split into small, independently testable components:
 | BAV Update Manager | Explicit import or opt-in retrieval of signed bundles | Verify before activation; retain last-known-good bundle |
 | BAV Audit | Bounded local decision and action records | Redaction, rotation, export only by explicit user action |
 
-The BAV Scanner Worker MUST NOT run as an unrestricted administrator/root process. It receives a read-only handle or narrowly scoped file capability for each scan request, a bounded output channel and no ambient network permission. A separate broker performs approved state-changing operations.
+The BAV Scanner Worker MUST NOT run as an unrestricted administrator/root process. The Java scanner runs in user space with bounded file operations; a future hardened process boundary should provide read-only handles or narrowly scoped file capabilities for scan requests, a bounded output channel and no ambient network permission. A separate broker must perform approved state-changing operations.
 
 ### 4.1 Existing Reaper security components
 
@@ -89,7 +92,7 @@ The Reaper repository already contains a Beelzebul 66-rule **repository scanner*
 
 Reaper also defines `dakos.bav.defense-context.v1` and `security/defense-context.v1.tsv`, a 60-term descriptive vocabulary grouped into WMD/CBRN, Chinese military-platform and air-defence context. A match means only that content discusses a listed subject. It MUST NOT raise malware confidence, create a malicious verdict, block execution/builds, trigger quarantine or revoke capabilities. Keep these context tags separate from malware evidence and the detection-rule engine.
 
-The Reaper defensive-security doctrine describes a Java context-classification library and self-test. The named Java source paths were not independently retrievable from the current default-branch file view during this integration audit; therefore the DAK integration MUST treat the TSV taxonomy as the confirmed data contract and the Java classifier implementation as requiring source/CI re-verification before it is called delivered.
+DAK includes a bounded Java 17 `ContextClassifier` and self-test, now consolidated into the Beelzebub AV application source and loaded from a packaged copy of the versioned TSV catalogue. It performs Unicode NFKC normalization and whole-phrase matching on a manually selected text file. It emits category/term tags only; it does not infer intent, classify malware or authorize response actions. CI checks that the packaged catalogue matches the canonical `security/defense-context.v1.tsv`.
 
 DAK may later ingest Beelzebul reports and context tags only through explicit versioned, bounded schemas. Do not import Reaper Python modules into a native DAK service or use a context-tag result as a privileged decision.
 
