@@ -954,7 +954,15 @@ struct SettingsCenterDialog::Impl {
             return;
         }
 
-        QHash<QString, QVariant> imported = draftValues;
+        QHash<QString, QVariant> imported;
+        for (const DomainSpec &domainSpec : domains) {
+            for (const SettingSpec &spec : domainSpec.settings) {
+                QVariant value = settings.value(valueKey(importedProfile, spec.id),
+                    profileDefaultValue(importedProfile, spec.id, spec.defaultValue));
+                if (!validateValue(spec, value) || spec.policyLocked) value = spec.defaultValue;
+                imported.insert(spec.id, value);
+            }
+        }
         int skipped = 0;
         for (auto it = values.constBegin(); it != values.constEnd(); ++it) {
             const auto spec = std::find_if(domains.cbegin(), domains.cend(), [&it](const DomainSpec &domainSpec) {
