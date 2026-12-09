@@ -45,7 +45,7 @@ export const SETTINGS_DOMAINS = Object.freeze([
       { id: "display.primary", title: "Основной дисплей", description: "Выбранный дисплей для будущего display provider.", type: "select", options: ["Автоматически", "Дисплей 1", "Дисплей 2"], default: "Автоматически", scope: "system", impact: "Топология мониторов ещё не подключена к браузерной Mora." },
       { id: "display.resolution", title: "Разрешение", description: "Желаемое разрешение активного дисплея.", type: "select", options: ["Автоматически", "1280 × 720", "1920 × 1080", "2560 × 1440", "3840 × 2160"], default: "Автоматически", scope: "system", impact: "Не меняет display mode. Применение требует безопасного preview и auto-rollback." },
       { id: "display.refreshRate", title: "Частота обновления", description: "Целевая частота обновления дисплея.", type: "select", options: ["Автоматически", "60 Hz", "75 Hz", "120 Hz", "144 Hz", "165 Hz", "240 Hz"], default: "Автоматически", scope: "system", impact: "VRR и режимы дисплея требуют native compositor/display service." },
-      { id: "display.scale", title: "Масштаб интерфейса", description: "Целевой масштаб пользовательского интерфейса.", type: "range", min: 75, max: 200, step: 5, unit: "%", default: 100, scope: "user", impact: "Глобальное DPI-масштабирование не включено в браузерной оболочке." },
+      { id: "display.scale", title: "Масштаб интерфейса", description: "Целевой масштаб пользовательского интерфейса.", type: "range", min: 75, max: 200, step: 5, unit: "%", default: 100, scope: "user", impact: "Глобальное DPI-масштабирование не включено в браузерной оболочке.", keywords: "DPI масштаб разрешение текста" },
       { id: "display.orientation", title: "Ориентация", description: "Целевая ориентация экрана.", type: "select", options: ["Альбомная", "Книжная", "Альбомная перевёрнутая", "Книжная перевёрнутая"], default: "Альбомная", scope: "system", impact: "Требует display provider." },
       { id: "display.hdr", title: "HDR", description: "Предпочитать HDR на совместимом дисплее.", type: "toggle", default: false, scope: "system", impact: "HDR не включается без проверки возможностей дисплея и безопасного отката." },
       { id: "display.vrr", title: "Переменная частота обновления", description: "Предпочитать VRR / Adaptive-Sync.", type: "toggle", default: false, scope: "system", impact: "Требует GPU и compositor integration.", keywords: "freesync gsync adaptive sync" },
@@ -477,13 +477,32 @@ function statusLabel(setting) {
 }
 
 function settingCard(setting, value) {
+  const source = setting.readOnly ? "Источник: системная политика" :
+    JSON.stringify(value) === JSON.stringify(setting.default) ? "Источник: значение по умолчанию" : "Источник: профиль пользователя";
   return '<article class="settings-item" data-settings-item="' + escapeHtml(setting.id) + '">' +
     '<div class="settings-item-head"><div><h3>' + escapeHtml(setting.title) + '</h3><p>' +
     escapeHtml(setting.description) + '</p></div><span class="settings-status" data-status="' +
     escapeHtml(setting.maturity) + '">' + escapeHtml(statusLabel(setting)) + '</span></div>' +
     '<div class="settings-control">' + settingValueMarkup(setting, value) + '</div>' +
     '<div class="settings-meta"><span>' + escapeHtml(SCOPE_LABELS[setting.scope]) +
-    '</span><span>' + escapeHtml(setting.impact || "Локальное значение профиля.") + '</span></div></article>';
+    '</span><span>' + escapeHtml(source) + '</span><span>' + escapeHtml(setting.impact || "Локальное значение профиля.") + '</span></div></article>';
+}
+
+function settingsWarnings(values) {
+  const warnings = [];
+  if (values["power.profile"] === "performance" && values["power.thermal"] === "Тихий") {
+    warnings.push("Профиль максимальной производительности конфликтует с тихим охлаждением. Реальное управление вентиляторами пока не подключено.");
+  }
+  if (values["display.hdr"] === true && values["accessibility.highContrast"] === true) {
+    warnings.push("HDR и высококонтрастная схема могут конфликтовать по гамме и цветопередаче; проверьте результат после подключения display service.");
+  }
+  if (values["network.doh"] && values["network.dnsMode"] !== "Пользовательский") {
+    warnings.push("DoH URL указан, но выбран автоматический DNS. В текущем профиле этот адрес не будет считаться активным resolver.");
+  }
+  if (values["system.swapMode"] === "Отключено" && values["system.swapMax"] > 0) {
+    warnings.push("Swap отключён, но задан его ненулевой размер. Значение размера будет проигнорировано до согласования режима.");
+  }
+  return warnings;
 }
 
 function renderSettingsMarkup(state) {
@@ -500,6 +519,11 @@ function renderSettingsMarkup(state) {
   const query = state.query.trim();
   const filtered = searchSettings(query, query ? null : selected.id);
   const results = filtered.map((setting) => settingCard(setting, state.draft[setting.id])).join("");
+  const warnings = settingsWarnings(state.draft);
+  const warningMarkup = warnings.length
+    ? '<div class="settings-dependencies" role="status"><strong>Зависимости и конфликты</strong>' +
+      warnings.map((warning) => '<p>' + escapeHtml(warning) + '</p>').join("") + '</div>'
+    : "";
   const nav = SETTINGS_DOMAINS.map((domain) => {
     const count = domain.settings.filter((setting) => !query || searchSettings(query).some((match) => match.id === setting.id)).length;
     return '<button type="button" class="settings-nav-item' + (domain.id === state.domainId && !query ? " active" : "") +
@@ -521,7 +545,7 @@ function renderSettingsMarkup(state) {
     '<div class="settings-layout"><nav class="settings-navigation" aria-label="Разделы настроек">' + nav + '</nav>' +
     '<div class="settings-content"><div class="settings-content-head"><div><h3>' + escapeHtml(title) +
     '</h3><p>' + escapeHtml(description) + '</p></div><span class="settings-count">' + filtered.length + ' / ' +
-    SETTINGS.length + '</span></div><div class="settings-items">' + (results ||
+    SETTINGS.length + '</span></div>' + warningMarkup + '<div class="settings-items">' + (results ||
     '<div class="settings-empty">По этому запросу ничего не найдено.</div>') + '</div>' +
     '<div class="settings-footer"><p data-settings-feedback aria-live="polite">' +
     (dirty ? "Есть несохранённые изменения." : "Все изменения сохранены в текущем профиле.") + '</p>' +
@@ -697,8 +721,15 @@ export function initializeSettingsCenter(appWindow, options = {}) {
       state.savedValues = clone(currentProfile());
       record("profile.import");
       store.save(state.document);
+      const shellValues = {};
+      for (const setting of SETTINGS) {
+        if (setting.applyKey) shellValues[setting.applyKey] = clone(currentProfile()[setting.id]);
+      }
+      if (typeof options.onApply === "function" && Object.keys(shellValues).length) {
+        await options.onApply(shellValues, currentProfile());
+      }
       refresh();
-      feedback("Профиль импортирован и прошёл проверку схемы.");
+      feedback("Профиль импортирован, проверен и применён к поддерживаемым параметрам Mora. Остальные значения сохранены как профиль.");
     } catch (error) {
       feedback(error && error.message ? error.message : "Импорт отклонён.", true);
     }
@@ -735,7 +766,7 @@ export function initializeSettingsCenter(appWindow, options = {}) {
     feedback("Предпросмотр восстановления готов. Проверьте параметры и нажмите «Применить»; до этого профиль не изменён.");
   }
 
-  function switchProfile(profileId) {
+  async function switchProfile(profileId) {
     if (!Object.hasOwn(state.document.profiles, profileId)) return;
     if (JSON.stringify(state.draft) !== JSON.stringify(state.savedValues) &&
         typeof globalThis.confirm === "function" &&
@@ -743,12 +774,39 @@ export function initializeSettingsCenter(appWindow, options = {}) {
       refresh();
       return;
     }
+    const previousProfile = state.document.activeProfile;
     state.document.activeProfile = profileId;
-    state.draft = clone(currentProfile());
-    state.savedValues = clone(currentProfile());
+    const nextValues = clone(currentProfile());
     record("profile.switch");
-    store.save(state.document);
+    if (!store.save(state.document)) {
+      state.document.activeProfile = previousProfile;
+      state.document.events = state.document.events.slice(0, -1);
+      feedback("Не удалось переключить профиль: хранилище недоступно.", true);
+      refresh();
+      return;
+    }
+    const shellValues = {};
+    for (const setting of SETTINGS) {
+      if (setting.applyKey) shellValues[setting.applyKey] = clone(nextValues[setting.id]);
+    }
+    try {
+      if (typeof options.onApply === "function" && Object.keys(shellValues).length) {
+        await options.onApply(shellValues, nextValues);
+      }
+    } catch (error) {
+      state.document.activeProfile = previousProfile;
+      record("profile.switch-failed");
+      store.save(state.document);
+      state.draft = clone(currentProfile());
+      state.savedValues = clone(currentProfile());
+      refresh();
+      feedback(error && error.message ? error.message : "Не удалось активировать настройки выбранного профиля.", true);
+      return;
+    }
+    state.draft = clone(nextValues);
+    state.savedValues = clone(nextValues);
     refresh();
+    feedback("Профиль переключён. Поддерживаемые предпочтения Mora применены; аппаратные параметры ожидают native provider.");
   }
 
   owner.addEventListener("input", (event) => {
@@ -785,7 +843,7 @@ export function initializeSettingsCenter(appWindow, options = {}) {
       return;
     }
     const profileSelect = event.target.closest("[data-settings-profile]");
-    if (profileSelect) switchProfile(profileSelect.value);
+    if (profileSelect) void switchProfile(profileSelect.value);
     const importInput = event.target.closest("[data-settings-import]");
     if (importInput && importInput.files && importInput.files[0]) {
       importFile(importInput.files[0]);
