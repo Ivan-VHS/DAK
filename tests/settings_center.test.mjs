@@ -122,3 +122,27 @@ test("workload profiles start with distinct, scenario-specific preference baseli
   assert.equal(document.profiles.presentation["personalization.focusMode"], true);
   assert.equal(document.profiles.work["power.profile"], "balanced");
 });
+
+test("native Mora portable profiles import into the browser catalog with enum migration", () => {
+  const storage = new MemoryStorage();
+  const store = createSettingsCenterStore(storage);
+  const portable = {
+    schema: "dak.settings-center.profile.v1",
+    version: 1,
+    profile: "audio",
+    values: {
+      "power.profile": "Максимальная производительность",
+      "personalization.locale": "Русский",
+      "personalization.density": "Компактная",
+      "sound.sampleRate": "96000 Hz",
+      "unknown.native.option": true
+    }
+  };
+  const imported = store.importDocument(JSON.stringify(portable));
+  assert.equal(imported.activeProfile, "audio");
+  assert.equal(imported.profiles.audio["power.profile"], "performance");
+  assert.equal(imported.profiles.audio["personalization.locale"], "ru-RU");
+  assert.equal(imported.profiles.audio["personalization.density"], "compact");
+  assert.equal(imported.profiles.audio["sound.sampleRate"], "96000 Hz");
+  assert.equal(validateSettingsDocument(imported), true);
+});
