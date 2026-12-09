@@ -292,6 +292,38 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
+# DAK Neuro Improve: allocation-free C11 source admission policy for the host-side reviewer.
+add_library(dak_neuro_policy SHARED
+    src/neuro_policy.c
+    include/dak/neuro/policy.h
+)
+target_include_directories(dak_neuro_policy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_definitions(dak_neuro_policy PRIVATE DAK_NEURO_POLICY_BUILD)
+set_target_properties(dak_neuro_policy PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/neuro/lib"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/neuro/bin"
+    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/neuro/lib"
+)
+foreach(configuration DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+    set_target_properties(dak_neuro_policy PROPERTIES
+        LIBRARY_OUTPUT_DIRECTORY_${configuration} "${CMAKE_BINARY_DIR}/neuro/lib"
+        RUNTIME_OUTPUT_DIRECTORY_${configuration} "${CMAKE_BINARY_DIR}/neuro/bin"
+        ARCHIVE_OUTPUT_DIRECTORY_${configuration} "${CMAKE_BINARY_DIR}/neuro/lib"
+    )
+endforeach()
+if(MSVC)
+    target_compile_options(dak_neuro_policy PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_neuro_policy PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_neuro_policy PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_neuro_policy PRIVATE -fsanitize=address,undefined)
+endif()
+
 include(CTest)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
@@ -439,6 +471,24 @@ if(BUILD_TESTING)
         target_compile_options(dakos_gdt_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dakos-x86-64-gdt-tss COMMAND dakos_gdt_tests)
+
+    add_executable(dak_neuro_policy_tests tests/test_neuro_policy.c)
+    target_link_libraries(dak_neuro_policy_tests PRIVATE dak_neuro_policy)
+    set_target_properties(dak_neuro_policy_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_neuro_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_neuro_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_neuro_policy_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_neuro_policy_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-neuro-policy-contracts COMMAND dak_neuro_policy_tests)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
