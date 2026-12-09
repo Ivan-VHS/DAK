@@ -12,16 +12,22 @@ public enum BootEvidence {
     /// point; it does not prove that a process kernel or desktop has started.
     public static func inspect(serialLog: String) -> BootEvidenceStatus {
         var accepted = 0
-        for (offset, line) in serialLog.split(whereSeparator: \.isNewline).enumerated() {
+        let lines = serialLog.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+
+        for (offset, line) in lines.enumerated() {
             let text = String(line)
             let isStage1 = text.withCString { pointer in
                 dak_boot_evidence_is_stage1(pointer, text.utf8.count) == 1
             }
-            if isStage1 { accepted += 1; continue }
+            if isStage1 {
+                accepted += 1
+                continue
+            }
             if text.hasPrefix("DAK_BOOT_OK") {
                 return .malformedMarker(line: offset + 1, text: text)
             }
         }
+
         if accepted == 0 { return .noMarker }
         if accepted == 1 { return .stage1Marker }
         return .duplicateStage1Markers(count: accepted)
