@@ -269,6 +269,30 @@ else()
     target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# Freestanding-compatible AETHER-2X power policy core. Hardware writes are
+# unavailable until a qualified, capability-bearing platform adapter is registered.
+add_library(dak_kernel_power STATIC
+    kernel/power/power_manager.c
+    kernel/include/duckos/power.h
+)
+target_include_directories(dak_kernel_power PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
+)
+set_target_properties(dak_kernel_power PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_power PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_power PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kernel_power PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kernel_power INTERFACE -fsanitize=address,undefined)
+endif()
+
 # Kavun similar-image search policy and remote-candidate validation core.
 add_library(dak_kavun_vision_search STATIC
     native/kavun/vision_search.c
@@ -353,6 +377,23 @@ if(BUILD_TESTING)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
     add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
 
+    add_executable(dak_kernel_power_tests tests/test_power_manager.c)
+    target_link_libraries(dak_kernel_power_tests PRIVATE dak_kernel_power)
+    set_target_properties(dak_kernel_power_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kernel_power_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_power_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kernel_power_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kernel_power_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kernel-power-manager COMMAND dak_kernel_power_tests)
 
     add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
     target_link_libraries(dak_kavun_vision_search_tests PRIVATE dak_kavun_vision_search)
