@@ -62,14 +62,16 @@ final class ScannerEngine {
 
     ScanResult.Finding scanFile(Path file) throws IOException {
         if (file == null || Files.isSymbolicLink(file) || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) return null;
-        long size = Files.size(file); if (size > MAX_FILE_BYTES) return null;
+        BasicFileAttributes before = Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!before.isRegularFile() || before.isSymbolicLink()) return null;
+        long size = before.size(); if (size > MAX_FILE_BYTES) return null;
         MessageDigest digest;
         try { digest = MessageDigest.getInstance("SHA-256"); }
         catch (NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
         byte[] buffer = new byte[65536], tail = new byte[EICAR.length - 1];
         int tailLength = 0; boolean eicar = false;
         ByteArrayOutputStream sample = new ByteArrayOutputStream(65536);
-        try (InputStream in = Files.newInputStream(file)) {
+        try (InputStream in = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
             int read;
             while ((read = in.read(buffer)) != -1) {
                 digest.update(buffer, 0, read);
@@ -85,6 +87,7 @@ final class ScannerEngine {
                     sample.write(buffer, 0, Math.min(read, 2 * 1024 * 1024 - sample.size()));
             }
         }
+        verifyStable(file, before);
         String hash = HexFormat.of().formatHex(digest.digest());
         SignatureCatalog.Indicator known = signatures.find(hash);
         if (known != null) return new ScanResult.Finding(file, hash, known.label(), known.severity(), "Совпадение SHA-256 с локальной базой", size);
@@ -98,7 +101,29 @@ final class ScannerEngine {
             if (matches >= 2) return new ScanResult.Finding(file, hash, "Suspicious script pattern", "SUSPICIOUS",
                     "Несколько рискованных команд в скрипте; совпадение: " + last, size);
         }
+        PeInspector.Inspection pe = PeInspector.inspect(file);
+        verifyStable(file, before);
+        if (!pe.findings().isEmpty()) {
+            PeInspector.Finding selected = pe.findings().get(0);
+            for (PeInspector.Finding candidate : pe.findings()) {
+                if ("high".equals(candidate.severity())) {
+                    selected = candidate;
+                    break;
+                }
+            }
+            return new ScanResult.Finding(file, hash, "PE heuristic: " + selected.ruleId(),
+                    selected.severity().toUpperCase(Locale.ROOT), selected.message(), size);
+        }
         return null;
+    }
+
+    private static void verifyStable(Path file, BasicFileAttributes before) throws IOException {
+        BasicFileAttributes after = Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (after.isSymbolicLink() || !after.isRegularFile() || after.size() != before.size()
+                || !after.lastModifiedTime().equals(before.lastModifiedTime())
+                || (before.fileKey() != null && !before.fileKey().equals(after.fileKey()))) {
+            throw new IOException("file changed while BAV was scanning it");
+        }
     }
 
     private static boolean contains(byte[] data, byte[] pattern) {
