@@ -10,7 +10,7 @@
 | 1 | Identify DAK ownership and current branch contracts | Repository metadata, AGENTS.md, CMake, processor-control API and kernel maturity docs inspected | Use exact default-branch SHA | High | Verified |
 | 2 | Select safe AETHER-2X implementation slice | Design selects pure C17 policy + existing capability-gated processor adapter | Keep non-portable register actions out | High | Verified |
 | 3 | Define telemetry, thresholds, hysteresis and output contract | Header and design define bounded metrics, sample age, profiles and budgets | Missing sensor sources remain unavailable | High | Verified |
-| 4 | Implement deterministic C17 policy core | Strict compile covers malformed/replayed data, dwell, hysteresis, decision expiry and adapter gate | No live OS adapter; do not claim hardware effect | High | Verified |
+| 4 | Implement deterministic C17 policy core | Strict compile covers malformed/replayed data, dwell, hysteresis, preference restore, decision expiry and adapter gate | No live OS adapter; do not claim hardware effect | High | Verified |
 | 5 | Register source and tests in root CMake | dak_processor_control compiles the new source; dedicated CTest target configured | Use a minimal fixture when full checkout is unavailable | High | Verified |
 | 6 | Add maturity, language and subsystem records | Status docs, subsystem guide and task manifest added | Avoid overstating kernel enforcement | High | Verified |
 | 7 | Verify standalone and minimal CMake builds | GCC and Clang strict C17 tests passed; Release CMake/CTest fixture passed 1/1 | Fixture uses a local adapter shim because full checkout is unavailable | High | Verified |
@@ -39,6 +39,6 @@
 
 - RED: initial compile failed because dak/power_policy.h did not yet exist.
 - GREEN: strict GCC and Clang C17 builds completed and printed “AETHER-2X power policy contracts passed”.
-- RED→GREEN: added replay/out-of-order sample rejection and stale/future decision checks before adapter application; GCC, Clang, Release and ASan/UBSan tests passed.
+- RED→GREEN: added replay/out-of-order sample rejection, stale/future decision checks before adapter application, and restoration of the initial Quiet preference after battery saver; GCC, Clang, Release and ASan/UBSan tests passed.
 - GREEN: minimal Release CMake build and CTest passed (1/1); the fixture uses a local shim for the existing processor-profile callback.
 - Full repository CMake/CTest has not run; the container cannot resolve github.com.
