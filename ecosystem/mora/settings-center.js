@@ -677,6 +677,14 @@ export function initializeSettingsCenter(appWindow, options = {}) {
     }
   }
 
+  function updateDirtyActions() {
+    const dirty = JSON.stringify(state.draft) !== JSON.stringify(state.savedValues);
+    const applyButton = owner.querySelector('[data-settings-action="apply"]');
+    const cancelButton = owner.querySelector('[data-settings-action="cancel"]');
+    if (applyButton) applyButton.disabled = !dirty;
+    if (cancelButton) cancelButton.disabled = !dirty;
+  }
+
   function record(action) {
     state.document.events.push({
       action,
@@ -895,12 +903,18 @@ export function initializeSettingsCenter(appWindow, options = {}) {
     }
     const field = event.target.closest("[data-setting-id]");
     if (field && field.type !== "checkbox" && field.tagName !== "SELECT") {
-      if (setDraftValue(field.dataset.settingId, field.type === "range" ? field.value : field.value)) {
+      const setting = SETTINGS_BY_ID.get(field.dataset.settingId);
+      if (!setting || setting.readOnly) return;
+      if (field.type === "range") {
+        if (!setDraftValue(field.dataset.settingId, field.value)) return;
         const output = owner.querySelector('[data-value-for="' + field.dataset.settingId + '"]');
-        const setting = SETTINGS_BY_ID.get(field.dataset.settingId);
         if (output) output.textContent = field.value + " " + (setting.unit || "");
-        feedback("Есть несохранённые изменения.");
+      } else if (field.type === "text") {
+        // Keep intermediate text editable; full DNS/URL/time validation runs on Apply.
+        state.draft[field.dataset.settingId] = field.value;
       }
+      updateDirtyActions();
+      feedback("Есть несохранённые изменения.");
     }
   });
 
@@ -908,7 +922,15 @@ export function initializeSettingsCenter(appWindow, options = {}) {
     const field = event.target.closest("[data-setting-id]");
     if (field) {
       const value = field.type === "checkbox" ? field.checked : field.value;
-      if (!setDraftValue(field.dataset.settingId, value)) {
+      if (field.type === "text") {
+        const setting = SETTINGS_BY_ID.get(field.dataset.settingId);
+        if (!setting || setting.readOnly || !validSettingValue(setting, value)) {
+          feedback("Проверьте формат значения перед применением.", true);
+          updateDirtyActions();
+          return;
+        }
+        state.draft[field.dataset.settingId] = value;
+      } else if (!setDraftValue(field.dataset.settingId, value)) {
         feedback("Недопустимое значение параметра.", true);
         refresh();
         return;
