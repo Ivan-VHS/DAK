@@ -12,8 +12,9 @@ if [[ ! "$FORGEJO_RUNNER_SECRET" =~ ^[0-9a-fA-F]{40}$ ]]; then
   exit 2
 fi
 
-docker compose --env-file .env exec -T forgejo forgejo forgejo-cli actions register \
-  --name "$FORGEJO_RUNNER_NAME" \
-  --scope "$FORGEJO_RUNNER_SCOPE" \
-  --secret "$FORGEJO_RUNNER_SECRET" \
-  --ephemeral
+printf '%s' "$FORGEJO_RUNNER_SECRET" | \
+  docker compose --env-file .env exec -T forgejo forgejo forgejo-cli actions register \
+    --name "$FORGEJO_RUNNER_NAME" \
+    --scope "$FORGEJO_RUNNER_SCOPE" \
+    --secret-stdin \
+    --ephemeral
