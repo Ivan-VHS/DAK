@@ -29,13 +29,15 @@ Deliver one bounded expressive-language system shared by a DAK-owned Reaper poli
 | 7 | Run native and Reaper regression suites | Exact test commands and outputs recorded | No local submodule/toolchain available; CI is fallback evidence | Medium | In progress |
 | 8 | Review bounds, ABI versioning, deterministic rounding and guardrails | Negative/boundary tests and full diff review | Incorrect fixed-point arithmetic; add edge cases | High | In progress |
 | 9 | Publish feature contract and task ownership manifest | Docs align with implemented API and status | Do not imply compiler or kernel features not present | High | Implemented |
-| 10 | Open reviewable PR and record unresolved upstream compiler work | PR contains scoped changes; CI result remains explicit | CI may be pending or blocked; do not merge automatically | High | Ready |
+| 10 | Open reviewable PR and record unresolved upstream compiler work | PR #490 contains the scoped changes; CI state remains explicit | CI may be pending or blocked; do not merge automatically | High | PR opened; CI queued |
 
 ## Execution log
 
 - Repository inspection complete; no Reaper compiler modifications planned.
 - Working branch created.
-- Native C sources and Reaper policy/tests added. Native local verification remains pending at this point.
+- Native C sources and Reaper policy/tests added; the C17 library and CTest target are registered.
+- Reaper source and conformance checks are wired into tree-walk and VM CI steps.
+- PR #490 opened. The DAK Reaper heritage, Reaper contract and native static-analysis jobs were observed queued; no check is marked passed.
 - Subsequent stages must be marked verified only after actual build/test or CI evidence.
 
 ## Out of scope
