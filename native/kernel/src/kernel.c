@@ -164,8 +164,8 @@ static void initialize_resource_governor(uint64_t usable_memory_bytes)
         DAK_SUBSYSTEM_SWAP | DAK_SUBSYSTEM_RTC | DAK_SUBSYSTEM_MONOTONIC_CLOCK |
         DAK_SUBSYSTEM_SERVICE_SUPERVISOR | DAK_SUBSYSTEM_HARDWARE_VIRTUALIZATION;
 
+    sample.known_subsystems |= DAK_SUBSYSTEM_DISPLAY;
     if (framebuffer_request.response != NULL) {
-        sample.known_subsystems |= DAK_SUBSYSTEM_DISPLAY;
         if (framebuffer_request.response->framebuffer_count != 0U &&
             framebuffer_request.response->framebuffers != NULL &&
             framebuffer_request.response->framebuffers[0] != NULL)
