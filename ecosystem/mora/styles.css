@@ -185,7 +185,7 @@ input[type="range"] { width:160px; accent-color:#FFD700; cursor:pointer; }
   .system-status { gap:11px; font-size:10px; }
   .desktop-content { display:flex; flex-direction:column; align-items:stretch; width:calc(100% - 34px); min-height:0; padding:43px 0 115px; gap:31px; }
   .time-panel { padding-bottom:0; }
-  .hero-clock { font-size:15.6px; }
+  .hero-clock { font-size:clamp(28px,7vw,42px); }
   .welcome-note { margin-top:18px; max-width:300px; }
   .section-heading { margin-bottom:14px; }
   .app-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
