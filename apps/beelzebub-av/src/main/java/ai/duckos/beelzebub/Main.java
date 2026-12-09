@@ -1,5 +1,7 @@
 package ai.duckos.beelzebub;
 
+import java.io.IOException;
+
 import java.nio.file.*;
 import java.security.MessageDigest;
 import java.util.zip.ZipEntry;
