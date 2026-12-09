@@ -8,11 +8,11 @@ Duck is developed in the Ivan-VHS/DAK repository as a bootable kernel foundation
 [![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
 [![Native desktop](https://github.com/Ivan-VHS/DAK/actions/workflows/native-desktop.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/native-desktop.yml)
 
-## Desktop application downloads
+## Native desktop build
 
-[**Duck Native Desktop — Windows x64 releases**](https://github.com/Ivan-VHS/DAK/releases)
+[**Native desktop build workflow**](.github/workflows/native-desktop.yml) · [GitHub Releases](https://github.com/Ivan-VHS/DAK/releases)
 
-The release package contains the native Qt host desktop, its configured launcher tree and bundled Qt runtime dependencies. It runs under the host operating system; it is not a Duck kernel desktop session. Version tags (v*) build and attach DAK-Native-Desktop-Windows-x64.zip.
+The native Qt host desktop runs under an existing host operating system; it is not a Duck kernel desktop session. The `native-desktop.yml` workflow builds and tests the native desktop and publishes `DAK-Native-Desktop-Windows-x64.zip` to a GitHub Release only for `v*` tags. The currently published Releases contain a source preview and a separate 4 GiB bootable ISO preview; no Windows native-desktop bundle is listed as of 2026-12-09.
 
 
 ## System surfaces
