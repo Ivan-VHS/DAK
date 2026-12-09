@@ -59,6 +59,17 @@ final class SignatureCatalog {
                 read(reader);
             }
         }
+        Path dataDirectory = AppPaths.dataDirectory();
+        if (Files.exists(dataDirectory, LinkOption.NOFOLLOW_LINKS)) {
+            if (Files.isSymbolicLink(dataDirectory) || !Files.isDirectory(dataDirectory, LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException("BAV data directory must be a real directory, not a symbolic link.");
+            }
+            try {
+                Files.setPosixFilePermissions(dataDirectory, PosixFilePermissions.fromString("rwx------"));
+            } catch (UnsupportedOperationException ignored) {
+                // Non-POSIX host permissions are managed by the operating system.
+            }
+        }
         Path local = AppPaths.localSignatures();
         if (Files.exists(local, LinkOption.NOFOLLOW_LINKS)) {
             if (Files.isSymbolicLink(local) || !Files.isRegularFile(local, LinkOption.NOFOLLOW_LINKS)) {
