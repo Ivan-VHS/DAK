@@ -316,6 +316,7 @@ static uint64_t capability_for(uint32_t action) {
         case DUCKOS_SECURITY_OP_PROCESS_TERMINATE: return DUCKOS_SECURITY_CAP_PROCESS_TERMINATE;
         case DUCKOS_SECURITY_OP_NETWORK_ISOLATE: return DUCKOS_SECURITY_CAP_NETWORK_ISOLATE;
         case DUCKOS_SECURITY_OP_DRIVER_QUARANTINE: return DUCKOS_SECURITY_CAP_DRIVER_QUARANTINE;
+        case DUCKOS_SECURITY_OP_FILE_QUARANTINE: return DUCKOS_SECURITY_CAP_FILE_QUARANTINE;
         default: return 0u;
     }
 }
@@ -323,13 +324,20 @@ int duckos_security_authorize(const duckos_security_authorization_request_v1 *r)
     if (r == NULL || r->struct_size < sizeof(*r) ||
         r->version != DUCKOS_SECURITY_ABI_VERSION ||
         r->caller_trust != (uint32_t)DUCKOS_SECURITY_TRUST_TRUSTED || r->reserved != 0u ||
-        (r->flags & ~((1u << 6) - 1u)) != 0u)
+        (r->flags & ~((1u << 7) - 1u)) != 0u)
         return 0;
     const uint32_t must = DUCKOS_SECURITY_AUTH_EVIDENCE_FRESH |
                           DUCKOS_SECURITY_AUTH_POLICY_VALID;
     if ((r->flags & must) != must) return 0;
     uint64_t cap = capability_for(r->action);
     if (cap == 0u || (r->granted_capabilities & cap) == 0u) return 0;
+    if (r->action == (uint32_t)DUCKOS_SECURITY_OP_FILE_QUARANTINE) {
+        const uint32_t quarantine = DUCKOS_SECURITY_AUTH_HUMAN_APPROVED |
+            DUCKOS_SECURITY_AUTH_CONTENT_VERIFIED |
+            DUCKOS_SECURITY_AUTH_TARGET_AUTHORIZED |
+            DUCKOS_SECURITY_AUTH_VERDICT_MALICIOUS;
+        if ((r->flags & quarantine) != quarantine) return 0;
+    }
     if (r->action == (uint32_t)DUCKOS_SECURITY_OP_FILE_RESTORE) {
         const uint32_t restore = DUCKOS_SECURITY_AUTH_SNAPSHOT_AUTHENTICATED |
             DUCKOS_SECURITY_AUTH_CONTENT_VERIFIED | DUCKOS_SECURITY_AUTH_TARGET_AUTHORIZED;
