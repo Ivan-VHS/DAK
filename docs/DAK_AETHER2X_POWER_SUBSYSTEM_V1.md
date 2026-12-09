@@ -18,7 +18,7 @@ Defaults are configurable:
 - resource-pressure threshold: 850 permille;
 - normal profile dwell: 10 s.
 
-The policy treats missing values as unavailable, retains Thermal Guard when its sensor becomes unavailable, prioritizes thermal guard and critical battery, and applies hysteresis before changing normal profiles. Worker budgets are advisory hints, not scheduler enforcement.
+The policy treats missing values as unavailable, retains Thermal Guard when its sensor becomes unavailable, rejects duplicate/out-of-order samples, and applies thermal/battery hysteresis and profile dwell. Each decision carries its telemetry timestamp and sample-age limit; application rejects stale or future-dated decisions before calling the platform adapter. Worker budgets are advisory hints, not scheduler enforcement.
 
 ## AETHER-2X mapping and maturity
 
@@ -42,6 +42,6 @@ The catalog includes mechanisms that depend on exact CPU family/model/stepping, 
 
 ## Verification
 
-The policy contract test covers missing metrics, stale/future telemetry, invalid metric masks, reserved bytes, out-of-range values, thermal hysteresis, unavailable thermal sensors, battery hysteresis, critical battery, user override precedence, resource-pressure budget reduction, dwell and capability-gated profile application.
+The policy contract test covers missing metrics, stale/future telemetry, invalid metric masks, reserved bytes, out-of-range values, thermal hysteresis, unavailable thermal sensors, battery hysteresis, critical battery, user override precedence, resource-pressure budget reduction, dwell, replay protection, decision expiry and capability-gated profile application.
 
 Strict standalone C17 compilation and policy tests passed. Full repository CMake/CTest and physical hardware measurements remain unverified because the current container cannot resolve GitHub for a full checkout and no target hardware session is available.
