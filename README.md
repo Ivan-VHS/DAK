@@ -18,8 +18,8 @@ The release package contains the native Qt host desktop, its configured launcher
 
 | Layer | Current scope | Boundary |
 |---|---|---|
-| x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation and serial diagnostics | Experimental early boot; no complete user session |
-| Native contracts | Boot metadata, memory invariants, descriptor tables, event journal and related C APIs | Tested libraries are not a complete kernel service |
+| x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
+| Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
 | MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
@@ -124,6 +124,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Bootable image guide](docs/BOOTABLE_IMAGE.md)
+- [Kernel authority and boot audit](docs/DAK_KERNEL_ARCHITECTURE_V2.md#capability-and-resource-authority)
 - [MORA desktop](docs/DAK_DESKTOP.md)
 - [Mobile shell](mobile-dak/README.md)
 - [Native platform notes](native/README.md)
