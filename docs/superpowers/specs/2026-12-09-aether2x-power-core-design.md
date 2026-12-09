@@ -46,7 +46,7 @@ Defaults:
 - Resource-pressure threshold: 850 permille.
 - Normal profile dwell: 10,000 ms; urgent thermal, critical-battery and explicit user-override changes bypass dwell.
 
-Missing metrics are represented only by an unset valid bit. Battery percentage is considered only when the power source is explicitly BATTERY. Once accepted, a sample timestamp is recorded and duplicate or out-of-order samples are rejected.
+Missing metrics are represented only by an unset valid bit. Battery percentage is considered only when the power source is explicitly BATTERY. The state retains the initial non-thermal profile as the user's baseline preference, restoring it after temporary battery/thermal modes. Once accepted, a sample timestamp is recorded and duplicate or out-of-order samples are rejected.
 
 ## Output contract
 
