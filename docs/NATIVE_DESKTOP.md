@@ -74,4 +74,4 @@ SetupUP now exports and imports the native appearance/accessibility settings usi
 This slice ports the existing accent and reduced-motion settings only. It does not claim that the browser-only command palette, pinned-app actions, newsroom, Mora app services or mobile shell have all been ported.
 
 
-The native desktop also exposes a searchable command palette on Ctrl+K and from the toolbar. It searches the same native application catalog as the desktop grid and dispatches only through `openApplication`; unavailable historical entries remain informational and cannot execute a browser action or arbitrary command.
+The native desktop also exposes a searchable command palette on Ctrl+K and from the toolbar. It searches the same native application catalog as the desktop grid and dispatches only through `openApplication`; unavailable historical entries remain informational and cannot execute a browser action or arbitrary command. The saved accent is applied to the native desktop on restart, and reduced-motion preferences disable Qt menu, combo-box and tooltip effects at startup.
