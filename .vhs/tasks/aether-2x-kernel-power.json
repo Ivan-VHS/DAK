@@ -3,33 +3,33 @@
   "task_id": "aether-2x-kernel-power",
   "repository": "Ivan-VHS/DAK",
   "branch": "feature/aether-2x-kernel-power",
-  "goal": "Integrate a safe AETHER-2X power policy foundation into the DAK kernel, boot image and policy contracts.",
+  "goal": "Integrate and qualify a safe AETHER-2X power policy foundation, read-only firmware inventory and a gated x86_64 idle callback in the DAK kernel.",
   "implementation_languages": [
     {
       "language": "C",
       "standard": "C11",
-      "role": "Freestanding kernel power policy manager, ABI and regression tests.",
-      "rationale": "The existing DAK kernel and host-test targets use C11; the implementation is allocation-free and has no hosted-library dependency."
+      "role": "Freestanding power policy manager, firmware table parser, CPUID probe integration, x86_64 idle callback and regression tests.",
+      "rationale": "DAK kernel-native mechanisms remain C11 and do not introduce host dependencies or allocations."
     },
     {
       "language": "Reaper",
-      "role": "Pure declarative power policy contract and deterministic policy tests.",
-      "rationale": "DAK owns system policy and Reaper is the repository-authorized language for OS policy; the module does not access devices or perform privileged actions."
+      "role": "Pure policy contract and tests.",
+      "rationale": "Reaper owns OS policy decisions; privileged actions remain in capability-gated native adapters."
     },
     {
       "language": "Bash",
-      "role": "Existing freestanding boot image build graph updated to compile and link the C11 kernel module.",
-      "rationale": "The repository already owns boot/build-iso.sh as the explicit reproducible kernel object graph."
+      "role": "Freestanding boot image object graph.",
+      "rationale": "The existing pinned ISO build script is the canonical kernel compile/link graph."
     },
     {
       "language": "CMake",
-      "role": "Build target and host regression test registration.",
-      "rationale": "The root CMake project is the existing native contract and test entry point."
+      "role": "Native library and host-test integration.",
+      "rationale": "Preserves the repository's existing build and test targets."
     },
     {
       "language": "Markdown",
-      "role": "Integration boundary, safety rationale and NEXT-10 evidence log.",
-      "rationale": "Required architecture and verification documentation."
+      "role": "Architecture ownership, boundaries and rolling NEXT-10 evidence.",
+      "rationale": "Documents implemented code separately from unsupported hardware paths."
     }
   ],
   "excluded_implementation_languages": [
@@ -43,23 +43,38 @@
   "changed_artifacts": [
     "kernel/include/duckos/power.h",
     "kernel/power/power_manager.c",
+    "kernel/arch/x86_64/power_idle.h",
+    "kernel/arch/x86_64/power_idle.c",
+    "kernel/include/duckos/firmware.h",
+    "kernel/firmware/firmware_inventory.c",
+    "kernel/arch/x86_64/cpu.c",
+    "kernel/boot/entry.c",
+    "foundation/boot_info.h",
+    "foundation/boot_info.c",
     "tests/test_power_manager.c",
+    "tests/test_power_idle.c",
+    "tests/test_firmware_inventory.c",
+    "tests/test_boot_info.c",
     "policy/specs/kernel/power_management.rpr",
     "policy/tests/power_management_tests.rpr",
     "CMakeLists.txt",
     "boot/build-iso.sh",
-    "kernel/boot/entry.c",
     "docs/AETHER_2X_DAK_POWER_INTEGRATION_V1.md",
-    "docs/engineering/next10/aether-2x-kernel-power.md"
+    "docs/PROCESSOR_CONTROL_PLANE.md",
+    "docs/engineering/next10/aether-2x-kernel-power.md",
+    ".vhs/tasks/aether-2x-kernel-power.json"
   ],
   "verification": {
-    "native_c11_compile": "pending",
-    "native_regression_tests": "pending",
-    "cmake_build_and_ctest": "pending",
-    "freestanding_boot_image": "pending",
-    "qemu_bios_uefi": "pending",
-    "reaper_policy_tests": "pending",
-    "physical_hardware": "not implemented; no qualified platform adapter exists",
-    "energy_benchmark": "not run; no measured battery-life claim"
+    "power_manager_native_tests": "added; committed-source CTest pending",
+    "firmware_inventory_tests": "added; cover RSDP/XSDT/MADT/FADT, SMBIOS 2.x/3.x, checksums, bounds, invalid maps and read-only CPUID; committed-source CTest pending",
+    "idle_admission_tests": "added; no privileged HLT executed in hosted tests; committed-source CTest pending",
+    "boot_info_reserved_mapped_test": "added; CTest pending",
+    "strict_freestanding_build": "pending GitHub Actions",
+    "full_cmake_build_and_ctest": "pending GitHub Actions",
+    "reaper_policy_tests": "pending GitHub Actions",
+    "stage1_iso_and_bios_uefi_qemu": "pending GitHub Actions",
+    "physical_apic_timer_ipi": "not implemented; HLT callback is gated and not registered at boot",
+    "vendor_frequency_thermal_io_adapter": "not implemented; capability ABI only",
+    "physical_energy_benchmark": "not run; no qualified hardware adapter or target hardware evidence"
   }
 }
