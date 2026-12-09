@@ -249,11 +249,13 @@
     {
       "id": "settings",
       "name": "Настройки",
-      "category": "system",
-      "panel": "mora/native/settings_center.cpp#SettingsCenterDialog",
+      "category": "mora-shell",
+      "panel": "mora/app.js#settings",
       "maturity": "partial_native_profile_store",
-      "execution_surface": "native-qt-dialog",
-      "native_process_launch": "not-applicable"
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented",
+      "domain": "system-settings",
+      "required_capabilities": []
     },
     {
       "id": "provenance",
