@@ -13,6 +13,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -407,9 +408,10 @@ struct SettingsCenterDialog::Impl {
         auto *profileLabel = new QLabel(QStringLiteral("Профиль:"), dialog);
         profileSelect = new QComboBox(dialog);
         for (const QString &id : profileIds()) profileSelect->addItem(profileTitle(id), id);
-        const QString active = settings.value(QStringLiteral("SettingsCenter/activeProfile"),
+        const QString storedProfile = settings.value(QStringLiteral("SettingsCenter/activeProfile"),
             QStringLiteral("work")).toString();
-        const int activeIndex = profileSelect->findData(profileIds().contains(active) ? active : QStringLiteral("work"));
+        activeProfile = profileIds().contains(storedProfile) ? storedProfile : QStringLiteral("work");
+        const int activeIndex = profileSelect->findData(activeProfile);
         profileSelect->setCurrentIndex(activeIndex);
         auto *headerInfo = new QLabel(QStringLiteral("13 доменов · локальный профиль"), dialog);
         headerInfo->setStyleSheet(QStringLiteral("color:#A6A6A6;"));
@@ -849,7 +851,20 @@ struct SettingsCenterDialog::Impl {
             QMessageBox::information(dialog, QStringLiteral("История настроек"), QStringLiteral("Для этого профиля нет сохранённых снимков."));
             return;
         }
-        const QJsonObject snapshot = parsed.array().last().toObject();
+        QStringList choices;
+        for (int index = 0; index < parsed.array().size(); ++index) {
+            const QJsonObject item = parsed.array().at(index).toObject();
+            const QString createdAt = item.value(QStringLiteral("createdAt")).toString();
+            choices.append(QStringLiteral("%1 · %2").arg(index + 1).arg(createdAt));
+        }
+        bool accepted = false;
+        const QString selected = QInputDialog::getItem(dialog, QStringLiteral("История настроек"),
+            QStringLiteral("Выберите снимок для предпросмотра:"), choices,
+            choices.size() - 1, false, &accepted);
+        if (!accepted) return;
+        const int snapshotIndex = choices.indexOf(selected);
+        if (snapshotIndex < 0) return;
+        const QJsonObject snapshot = parsed.array().at(snapshotIndex).toObject();
         const QJsonObject values = snapshot.value(QStringLiteral("values")).toObject();
         for (const DomainSpec &domainSpec : domains) {
             for (const SettingSpec &spec : domainSpec.settings) {
@@ -873,7 +888,7 @@ struct SettingsCenterDialog::Impl {
             QStringLiteral("JSON (*.json)"));
         if (path.isEmpty()) return;
         QJsonObject document;
-        document.insert(QStringLiteral("schema"), QStringLiteral("dak.settings-center.native.v1"));
+        document.insert(QStringLiteral("schema"), QStringLiteral("dak.settings-center.profile.v1"));
         document.insert(QStringLiteral("version"), 1);
         document.insert(QStringLiteral("profile"), activeProfile);
         document.insert(QStringLiteral("values"), valuesToJson(draftValues));
@@ -884,7 +899,7 @@ struct SettingsCenterDialog::Impl {
         }
         file.write(QJsonDocument(document).toJson(QJsonDocument::Indented));
         file.close();
-        status->setText(QStringLiteral("Экспортирован JSON-профиль: ") + path);
+        status->setText(QStringLiteral("Экспортирован переносимый JSON-профиль: ") + path);
     }
 
     void importProfile()
@@ -907,36 +922,88 @@ struct SettingsCenterDialog::Impl {
             QMessageBox::warning(dialog, QStringLiteral("Импорт"), QStringLiteral("Файл не является корректным JSON."));
             return;
         }
+
         const QJsonObject root = document.object();
-        if (root.value(QStringLiteral("schema")).toString() != QStringLiteral("dak.settings-center.native.v1") ||
-            root.value(QStringLiteral("version")).toInt() != 1 ||
-            !root.value(QStringLiteral("values")).isObject()) {
-            QMessageBox::warning(dialog, QStringLiteral("Импорт"), QStringLiteral("Схема файла настроек не поддерживается."));
+        const QString schema = root.value(QStringLiteral("schema")).toString();
+        QString importedProfile = activeProfile;
+        QJsonObject values;
+        if (schema == QStringLiteral("dak.settings-center.profile.v1") &&
+            root.value(QStringLiteral("version")).toInt() == 1 &&
+            root.value(QStringLiteral("values")).isObject()) {
+            importedProfile = root.value(QStringLiteral("profile")).toString();
+            values = root.value(QStringLiteral("values")).toObject();
+        } else if (schema == QStringLiteral("dak.settings-center.v1") &&
+                   root.value(QStringLiteral("version")).toInt() == 1 &&
+                   root.value(QStringLiteral("profiles")).isObject()) {
+            importedProfile = root.value(QStringLiteral("activeProfile")).toString();
+            const QJsonObject profiles = root.value(QStringLiteral("profiles")).toObject();
+            if (!profiles.value(importedProfile).isObject()) {
+                QMessageBox::warning(dialog, QStringLiteral("Импорт"), QStringLiteral("В файле нет активного профиля."));
+                return;
+            }
+            values = profiles.value(importedProfile).toObject();
+        } else {
+            QMessageBox::warning(dialog, QStringLiteral("Импорт"),
+                QStringLiteral("Схема файла не поддерживается. Используйте переносимый DAK Settings JSON."));
             return;
         }
-        const QJsonObject values = root.value(QStringLiteral("values")).toObject();
+
+        if (!profileIds().contains(importedProfile)) {
+            QMessageBox::warning(dialog, QStringLiteral("Импорт"),
+                QStringLiteral("Идентификатор профиля не поддерживается: ") + importedProfile);
+            return;
+        }
+
         QHash<QString, QVariant> imported = draftValues;
+        int skipped = 0;
         for (auto it = values.constBegin(); it != values.constEnd(); ++it) {
             const auto spec = std::find_if(domains.cbegin(), domains.cend(), [&it](const DomainSpec &domainSpec) {
                 return std::any_of(domainSpec.settings.cbegin(), domainSpec.settings.cend(),
                     [&it](const SettingSpec &item) { return item.id == it.key(); });
             });
             if (spec == domains.cend()) {
-                QMessageBox::warning(dialog, QStringLiteral("Импорт"), QStringLiteral("Файл содержит неизвестный параметр: ") + it.key());
-                return;
+                ++skipped;
+                continue;
             }
             const auto setting = std::find_if(spec->settings.cbegin(), spec->settings.cend(),
                 [&it](const SettingSpec &item) { return item.id == it.key(); });
-            const QVariant value = it.value().toVariant();
-            if (setting == spec->settings.cend() || !validateValue(*setting, value) || setting->policyLocked) {
-                QMessageBox::warning(dialog, QStringLiteral("Импорт"), QStringLiteral("Значение не прошло проверку: ") + it.key());
+            QVariant value = it.value().toVariant();
+            if (it.key() == QStringLiteral("power.profile")) {
+                const QString source = value.toString();
+                if (source == QStringLiteral("saver")) value = QStringLiteral("Экономия энергии");
+                else if (source == QStringLiteral("balanced")) value = QStringLiteral("Сбалансированный");
+                else if (source == QStringLiteral("performance")) value = QStringLiteral("Максимальная производительность");
+            } else if (it.key() == QStringLiteral("personalization.locale")) {
+                const QString source = value.toString();
+                if (source == QStringLiteral("ru-RU")) value = QStringLiteral("Русский");
+                else if (source == QStringLiteral("zh-CN")) value = QStringLiteral("简体中文");
+            } else if (it.key() == QStringLiteral("personalization.density")) {
+                const QString source = value.toString();
+                if (source == QStringLiteral("comfortable")) value = QStringLiteral("Комфортная");
+                else if (source == QStringLiteral("compact")) value = QStringLiteral("Компактная");
+            }
+
+            if (setting == spec->settings.cend() || !validateValue(*setting, value) ||
+                (setting->policyLocked && value != setting->defaultValue)) {
+                QMessageBox::warning(dialog, QStringLiteral("Импорт"),
+                    QStringLiteral("Значение не прошло проверку: ") + it.key());
                 return;
             }
             imported.insert(it.key(), value);
         }
+
+        activeProfile = importedProfile;
+        const int profileIndex = profileSelect->findData(activeProfile);
+        if (profileIndex >= 0) {
+            profileSelect->blockSignals(true);
+            profileSelect->setCurrentIndex(profileIndex);
+            profileSelect->blockSignals(false);
+        }
         draftValues = imported;
         renderDomain();
-        status->setText(QStringLiteral("Импорт проверен. Параметры находятся в черновике до нажатия «Применить»."));
+        status->setText(QStringLiteral("Импорт проверен. Параметры перенесены в черновик профиля «") +
+            profileTitle(activeProfile) + QStringLiteral("». Пропущено неподдерживаемых параметров: ") +
+            QString::number(skipped) + QStringLiteral(". Нажмите «Применить»."));
     }
 };
 
