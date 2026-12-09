@@ -10,3 +10,124 @@ html{font-size:calc(16px * var(--ux-font-scale,1))}
 html[data-one-hand="true"] .bottom-nav{min-height:88px}html[data-high-contrast="true"]{--muted:#fff}html[data-high-contrast="true"] .ux-sheet,html[data-high-contrast="true"] .ux-mobile-tools{border:2px solid #fff}
 html[data-reduce-motion="true"] *,html[data-reduce-motion="true"] *:before,html[data-reduce-motion="true"] *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 html[data-power-saver="true"] .ambient,html[data-power-saver="true"] .glow{display:none!important}
+
+
+
+/* BLACKLINE mobile UX surfaces — same palette, touch-first sheet geometry. */
+.ux-mobile-tools {
+  border-color: #34373D;
+  border-radius: 16px;
+  background: #111315;
+}
+.ux-tools-title { color: #F5F5F5; }
+.ux-eyebrow { color: #D8DADF; }
+.ux-quiet,
+.ux-command-trigger {
+  min-height: 44px;
+  border-color: #555B64;
+  border-radius: 10px;
+  color: #F5F5F5;
+  background: #1A1C20;
+}
+.ux-control {
+  min-height: 64px;
+  border-color: #34373D;
+  border-radius: 11px;
+  color: #F5F5F5;
+  background: #1A1C20;
+}
+.ux-control small,
+.ux-muted,
+.ux-footnote,
+.ux-sync-state { color: #B8BBC1; }
+.ux-sync-state {
+  border: 1px solid #665600;
+  background: #1A1C20;
+}
+.ux-queue,
+.ux-group-title,
+.ux-undo { color: #FFD700; }
+.ux-overlay { background: rgba(0,0,0,.72); }
+.ux-sheet {
+  border-color: #34373D;
+  border-radius: 18px 18px 12px 12px;
+  color: #F5F5F5;
+  background: #111315;
+  box-shadow: 0 18px 48px rgba(0,0,0,.52);
+}
+.ux-sheet-head small { color: #FFD700; }
+.ux-sheet-head h2 { color: #F5F5F5; }
+.ux-close {
+  width: 40px;
+  height: 40px;
+  border-color: #555B64;
+  color: #F5F5F5;
+  background: #1A1C20;
+}
+.ux-search {
+  min-height: 48px;
+  border-color: #555B64;
+  border-radius: 11px;
+  color: #F5F5F5;
+  background: #050505;
+}
+.ux-search::placeholder { color: #A6A9AF; }
+.ux-action {
+  min-height: 46px;
+  border-color: #34373D;
+  border-radius: 10px;
+  color: #F5F5F5;
+  background: #1A1C20;
+}
+.ux-empty { color: #B8BBC1; }
+.ux-notice {
+  border-color: #34373D;
+  border-radius: 10px;
+  background: #1A1C20;
+}
+.ux-notice small,
+.ux-notice p { color: #B8BBC1; }
+.ux-settings { border-top-color: #34373D; }
+
+html[data-theme="light"] .ux-mobile-tools,
+html[data-theme="light"] .ux-sheet,
+html[data-theme="light"] .ux-notice {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #FFFFFF;
+}
+html[data-theme="light"] .ux-tools-title,
+html[data-theme="light"] .ux-sheet-head h2 { color: #171717; }
+html[data-theme="light"] .ux-eyebrow,
+html[data-theme="light"] .ux-control small,
+html[data-theme="light"] .ux-muted,
+html[data-theme="light"] .ux-footnote,
+html[data-theme="light"] .ux-sync-state,
+html[data-theme="light"] .ux-notice small,
+html[data-theme="light"] .ux-notice p,
+html[data-theme="light"] .ux-empty { color: #4A4A4A; }
+html[data-theme="light"] .ux-quiet,
+html[data-theme="light"] .ux-command-trigger,
+html[data-theme="light"] .ux-control,
+html[data-theme="light"] .ux-close,
+html[data-theme="light"] .ux-action {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #F4F3EE;
+}
+html[data-theme="light"] .ux-search {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #FCFCF8;
+}
+html[data-theme="light"] .ux-search::placeholder { color: #4A4A4A; }
+html[data-theme="light"] .ux-group-title,
+html[data-theme="light"] .ux-queue,
+html[data-theme="light"] .ux-undo { color: #806200; }
+
+html[data-high-contrast="true"] .ux-action,
+html[data-high-contrast="true"] .ux-control,
+html[data-high-contrast="true"] .ux-sheet,
+html[data-high-contrast="true"] .ux-mobile-tools {
+  border-width: 2px;
+}
