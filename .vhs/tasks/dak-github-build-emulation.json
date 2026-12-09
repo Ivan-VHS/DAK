@@ -53,6 +53,7 @@
     "strict_c11_serial_assert_tests": "passed locally with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
     "python_manifest_tests": "4 tests passed locally",
     "shell_syntax": "passed locally for shared QEMU runner and wrapper",
+    "fake_qemu_orchestration": "BIOS/UEFI success markers accepted; simulated DAK_EXCEPTION rejected; not a real guest boot",
     "cmake_ctest": "pending GitHub Actions on committed branch",
     "stage1_iso_build": "pending GitHub Actions",
     "qemu_bios_uefi": "pending GitHub Actions",
