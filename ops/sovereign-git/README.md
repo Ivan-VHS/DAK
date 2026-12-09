@@ -54,9 +54,9 @@ backups.
 Run from this directory:
 
 ~~~sh
-./scripts/deploy.sh
-./scripts/bootstrap-admin.sh
-python3 scripts/healthcheck.py
+bash scripts/deploy.sh
+bash scripts/bootstrap-admin.sh
+python3 scripts/healthcheck.py --ca /path/to/caddy-root-ca.crt
 ~~~
 
 Caddy creates an internal CA. Export and distribute only its public root
@@ -66,7 +66,7 @@ use, update the bind addresses and firewall rules deliberately, then verify DNS,
 TLS trust and SSH reachability from a client.
 
 The Forgejo UI and SSH service use the hostname in the manifest. PostgreSQL is
-reachable only on the private backend network.
+reachable only on the private backend network. The deploy script prepares the Forgejo bind mount with UID/GID 1000 required by the rootless container; run it with sufficient permission to apply that ownership.
 
 ## Actions and runners
 
@@ -93,8 +93,8 @@ builds.
 ## Backups and restore
 
 ~~~sh
-./scripts/backup.sh ./backups/forgejo-$(date -u +%Y%m%dT%H%M%SZ)
-./scripts/restore.sh ./backups/EXISTING_BACKUP --confirm-overwrite
+bash scripts/backup.sh ./backups/forgejo-$(date -u +%Y%m%dT%H%M%SZ)
+bash scripts/restore.sh ./backups/EXISTING_BACKUP --confirm-overwrite
 ~~~
 
 Backup pauses Forgejo while it takes a PostgreSQL dump and archives the Forgejo
