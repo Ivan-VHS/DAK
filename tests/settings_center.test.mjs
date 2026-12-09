@@ -91,3 +91,24 @@ test("invalid values and unknown settings fail schema validation rather than bei
   const normalized = normalizeSettingsDocument({ schema: "wrong", version: 100, profiles: {} });
   assert.equal(validateSettingsDocument(normalized), true);
 });
+
+test("network endpoints and time values are validated before persistence", () => {
+  const invalidDns = createDefaultSettingsDocument();
+  invalidDns.profiles.work["network.dnsPrimary"] = "999.1.1.1";
+  assert.equal(validateSettingsDocument(invalidDns), false);
+
+  const validDns = createDefaultSettingsDocument();
+  validDns.profiles.work["network.dnsPrimary"] = "1.1.1.1";
+  validDns.profiles.work["network.dnsSecondary"] = "2606:4700:4700::1111";
+  validDns.profiles.work["network.doh"] = "https://dns.example/dns-query";
+  validDns.profiles.work["applications.timezone"] = "Europe/Kyiv";
+  assert.equal(validateSettingsDocument(validDns), true);
+
+  const invalidDoh = createDefaultSettingsDocument();
+  invalidDoh.profiles.work["network.doh"] = "http://resolver.example/dns-query";
+  assert.equal(validateSettingsDocument(invalidDoh), false);
+
+  const invalidSchedule = createDefaultSettingsDocument();
+  invalidSchedule.profiles.work["applications.activeHours"] = "25:99–28:00";
+  assert.equal(validateSettingsDocument(invalidSchedule), false);
+});
