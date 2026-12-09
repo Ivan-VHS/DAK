@@ -113,7 +113,7 @@ export craft request_valid(request) {
     }
     when kind(request[15]) != "list" or size(request[15]) > 64 or
          kind(request[16]) != "list" or size(request[16]) > 64 or
-         kind(request[21]) != "list" or size(request[21]) > 4096 { yield false }
+         kind(request[21]) != "list" { yield false }
     each decision in request[15] {
         when not decision_valid(decision) { yield false }
     }
@@ -123,7 +123,7 @@ export craft request_valid(request) {
              delegation[0] == delegation[1] or not money["valid_i64"](delegation[2]) or
              kind(delegation[3]) != "text" or size(delegation[3]) != 64 { yield false }
     }
-    when kind(request[17]) != "text" or not money["integer"](request[18]) or
+    when kind(request[17]) != "text" or not money["valid_i64"](request[18]) or
          not money["valid_i64"](request[19]) or request[19] < 0 or
          not money["valid_i64"](request[20]) or request[20] < 0 { yield false }
     when request[11] == "PENDING" and
