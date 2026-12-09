@@ -42,6 +42,11 @@ final class BeelzebubAV {
     private JTextArea contextOutput;
     private JTextArea multiEngineOutput;
     private JLabel multiEngineStatus;
+    private JTextField repositoryRootField;
+    private JTextField pythonExecutableField;
+    private JTextArea repositoryAuditOutput;
+    private JLabel repositoryAuditStatus;
+    private boolean repositoryAuditRunning;
     private JTextField multiTargetField;
     private JTextField hashDbField;
     private JTextField hashSignatureField;
@@ -117,7 +122,8 @@ final class BeelzebubAV {
         nav(sidebar,"OVERVIEW","overview"); nav(sidebar,"SCANNER","scanner");
         nav(sidebar,"LIVE GUARD","guard"); nav(sidebar,"QUARANTINE","quarantine"); nav(sidebar,"SIGNATURES","signatures");
         nav(sidebar,"DEFENDER MAP","defender"); nav(sidebar,"CONTEXT REVIEW","context");
-        nav(sidebar,"MULTI-ENGINE","multi-engine"); nav(sidebar,"HONEYPOT INTEL","intel");
+        nav(sidebar,"MULTI-ENGINE","multi-engine"); nav(sidebar,"REPOSITORY AUDIT","repository-audit");
+        nav(sidebar,"HONEYPOT INTEL","intel");
         sidebar.add(Box.createVerticalGlue());
         JPanel footer = new JPanel(new GridLayout(2,1,0,6)); footer.setOpaque(false);
         footer.setBorder(BorderFactory.createEmptyBorder(18,18,22,18));
@@ -132,7 +138,8 @@ final class BeelzebubAV {
         pages.add(overview(),"overview"); pages.add(scanner(),"scanner"); pages.add(guard(),"guard");
         pages.add(quarantinePage(),"quarantine"); pages.add(signaturesPage(),"signatures");
         pages.add(defenderPage(),"defender"); pages.add(contextPage(),"context");
-        pages.add(multiEnginePage(),"multi-engine"); pages.add(intelPage(),"intel");
+        pages.add(multiEnginePage(),"multi-engine"); pages.add(repositoryAuditPage(),"repository-audit");
+        pages.add(intelPage(),"intel");
         root.add(sidebar,BorderLayout.WEST); root.add(header,BorderLayout.NORTH); root.add(pages,BorderLayout.CENTER);
         frame.setContentPane(root);
     }
@@ -255,8 +262,8 @@ final class BeelzebubAV {
                 "Built-in corpus is empty. Imported SHA-256 indicators are not publisher-authenticated or auto-updated."));
         modules.add(defenderCard("HONEYPOT TELEMETRY", "OPTIONAL · DECOY EVIDENCE",
                 "Go bridge stores redacted local events. A honeypot event is not proof of an infected host file and never triggers quarantine."));
-        modules.add(defenderCard("BEELZEBUL · 66 RULES", "REPOSITORY ASSURANCE",
-                "Read-only source-tree and CI audit. Its findings are not endpoint malware verdicts."));
+        modules.add(defenderCard("BEELZEBUL · 66 RULES", "INTEGRATED · READ-ONLY",
+                "Run the repository audit from the dedicated BAV tab. Findings are not endpoint malware verdicts."));
         modules.add(defenderCard("RED SPARROW CONTEXT", "IMPLEMENTED · TAGS ONLY",
                 "Java 17 NFKC whole-phrase classifier on selected text. Context labels never become malware verdicts or block actions."));
         modules.add(defenderCard("HOST BEHAVIOUR / CORRELATION", "C11 · ADVISORY SIGNALS",
@@ -643,6 +650,150 @@ final class BeelzebubAV {
         if (value == null || value.isBlank()) return error.getClass().getSimpleName();
         value = value.replaceAll("[\\r\\n\\t]", " ");
         return value.substring(0, Math.min(220, value.length()));
+    }
+
+    private JPanel repositoryAuditPage() {
+        JPanel panel = content();
+        panel.setLayout(new BorderLayout(0, 12));
+        panel.add(section("BEELZEBUL · 66-RULE REPOSITORY AUDIT",
+                "Read-only source, CI, policy and dependency assurance · отдельный результат, не malware verdict"),
+                BorderLayout.NORTH);
+
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setOpaque(false);
+        GridBagConstraints c = new GridBagConstraints();
+        c.insets = new Insets(5, 0, 5, 8);
+        c.fill = GridBagConstraints.HORIZONTAL;
+
+        repositoryRootField = new JTextField();
+        pythonExecutableField = new JTextField();
+        addAuditPathRow(form, c, 0, "Repository checkout", repositoryRootField, true);
+        addAuditPathRow(form, c, 1, "Python 3 interpreter", pythonExecutableField, false);
+
+        JButton run = button("Run read-only 66-rule audit", true);
+        run.addActionListener(event -> runBeelzebulAudit());
+        c.gridx = 0;
+        c.gridy = 2;
+        c.gridwidth = 3;
+        form.add(run, c);
+
+        repositoryAuditStatus = label("SELECT A CHECKOUT · BAV will not modify repository files.", 11, YELLOW);
+        repositoryAuditOutput = new JTextArea();
+        repositoryAuditOutput.setEditable(false);
+        repositoryAuditOutput.setLineWrap(true);
+        repositoryAuditOutput.setWrapStyleWord(true);
+        repositoryAuditOutput.setBackground(PANEL);
+        repositoryAuditOutput.setForeground(WHITE);
+        repositoryAuditOutput.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        repositoryAuditOutput.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JPanel results = new JPanel(new BorderLayout(0, 8));
+        results.setOpaque(false);
+        results.add(repositoryAuditStatus, BorderLayout.NORTH);
+        results.add(new JScrollPane(repositoryAuditOutput), BorderLayout.CENTER);
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, form, results);
+        split.setResizeWeight(0.2);
+        split.setBorder(BorderFactory.createEmptyBorder());
+        split.setOpaque(false);
+        panel.add(split, BorderLayout.CENTER);
+        panel.add(label("Beelzebul проверяет checkout и CI. Его findings не являются обнаружением malware в произвольных пользовательских файлах.", 10, YELLOW),
+                BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private void addAuditPathRow(JPanel panel, GridBagConstraints c, int row,
+                                 String title, JTextField field, boolean directory) {
+        c.gridy = row;
+        c.gridx = 0;
+        c.gridwidth = 1;
+        c.weightx = 0;
+        panel.add(label(title, 11, MUTED), c);
+        c.gridx = 1;
+        c.weightx = 1;
+        field.setColumns(28);
+        panel.add(field, c);
+        JButton pick = button("Browse", false);
+        pick.addActionListener(event -> {
+            JFileChooser chooser = new JFileChooser();
+            chooser.setFileSelectionMode(directory ? JFileChooser.DIRECTORIES_ONLY : JFileChooser.FILES_ONLY);
+            if (chooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
+                field.setText(chooser.getSelectedFile().toPath().toAbsolutePath().normalize().toString());
+            }
+        });
+        c.gridx = 2;
+        c.weightx = 0;
+        panel.add(pick, c);
+    }
+
+    private void runBeelzebulAudit() {
+        if (repositoryAuditRunning) return;
+        Path root;
+        Path python;
+        try {
+            root = Path.of(repositoryRootField.getText().trim()).toAbsolutePath().normalize();
+            python = Path.of(pythonExecutableField.getText().trim()).toAbsolutePath().normalize();
+            if (repositoryRootField.getText().isBlank() || pythonExecutableField.getText().isBlank()) {
+                throw new java.io.IOException("Выберите checkout и Python executable.");
+            }
+            if (Files.isSymbolicLink(root)
+                    || !Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)
+                    || Files.isSymbolicLink(python)
+                    || !Files.isRegularFile(python, LinkOption.NOFOLLOW_LINKS)) {
+                throw new java.io.IOException("Checkout или Python executable не является обычным доверенным путём.");
+            }
+            Path scanner = root.resolve("tools/beelzebul.py");
+            Path policy = root.resolve("security/beelzebul.v1.json");
+            if (Files.isSymbolicLink(scanner) || Files.isSymbolicLink(policy)
+                    || !Files.isRegularFile(scanner, LinkOption.NOFOLLOW_LINKS)
+                    || !Files.isRegularFile(policy, LinkOption.NOFOLLOW_LINKS)) {
+                throw new java.io.IOException("В checkout не найдены обычные tools/beelzebul.py и security/beelzebul.v1.json.");
+            }
+        } catch (Exception error) {
+            repositoryAuditStatus.setText("AUDIT NOT STARTED");
+            repositoryAuditOutput.setText("CONFIGURATION ERROR: " + safeMessage(error));
+            return;
+        }
+
+        java.util.List<String> command = List.of(
+                python.toString(), root.resolve("tools/beelzebul.py").toString(),
+                "--root", root.toString(), "--policy",
+                root.resolve("security/beelzebul.v1.json").toString(), "--json");
+        repositoryAuditRunning = true;
+        repositoryAuditStatus.setText("RUNNING · read-only repository assurance");
+        repositoryAuditOutput.setText("Beelzebul 66-rule scan\nRepository: " + root
+                + "\nMode: read-only\n");
+
+        new SwingWorker<dev.ivanvhs.beelzebub.engine.BoundedProcessRunner.Result, Void>() {
+            @Override
+            protected dev.ivanvhs.beelzebub.engine.BoundedProcessRunner.Result doInBackground()
+                    throws Exception {
+                return new dev.ivanvhs.beelzebub.engine.BoundedProcessRunner(4 * 1024 * 1024)
+                        .run(command, root, Duration.ofMinutes(3));
+            }
+
+            @Override
+            protected void done() {
+                repositoryAuditRunning = false;
+                try {
+                    var result = get();
+                    repositoryAuditOutput.setText(result.stdout()
+                            + (result.stderr().isBlank() ? "" : "\nSTDERR:\n" + result.stderr()));
+                    if (result.stdout().contains("\"verdict\": \"blocked\"")) {
+                        repositoryAuditStatus.setText("REPOSITORY POLICY BLOCK · NOT A MALWARE VERDICT");
+                    } else if (result.stdout().contains("\"verdict\": \"review\"")) {
+                        repositoryAuditStatus.setText("REVIEW REQUIRED · REPOSITORY ASSURANCE");
+                    } else if (result.stdout().contains("\"verdict\": \"clear\"") && result.exitCode() == 0) {
+                        repositoryAuditStatus.setText("NO AUTOMATED REPOSITORY FINDINGS · NOT A CERTIFICATION");
+                    } else {
+                        repositoryAuditStatus.setText("AUDIT INDETERMINATE · EXIT " + result.exitCode());
+                    }
+                } catch (Exception error) {
+                    repositoryAuditStatus.setText("AUDIT INDETERMINATE");
+                    repositoryAuditOutput.append("\n" + safeMessage(error));
+                }
+                repositoryAuditOutput.setCaretPosition(0);
+            }
+        }.execute();
     }
 
     private JPanel contextPage() {
