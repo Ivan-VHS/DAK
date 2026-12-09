@@ -215,6 +215,38 @@ final class PeInspector {
         if (!result.peImage() || result.findings().stream().noneMatch(f -> f.ruleId().equals("BAV-PE-003"))) {
             throw new AssertionError("high-entropy executable section was not reported");
         }
+
+        Path overBudget = directory.resolve("pe-inspector-over-budget.exe");
+        byte[] header = minimalPeHeader((int) MAX_SECTION_SAMPLE_BYTES + 1, 0x200);
+        try (java.io.RandomAccessFile file = new java.io.RandomAccessFile(overBudget.toFile(), "rw")) {
+            file.setLength(0x200L + MAX_SECTION_SAMPLE_BYTES + 1L);
+            file.seek(0L);
+            file.write(header);
+        }
+        Inspection incomplete = inspect(overBudget);
+        if (!incomplete.peImage() || incomplete.complete()) {
+            throw new AssertionError("PE resource-budget exhaustion was not marked incomplete");
+        }
+    }
+
+    private static byte[] minimalPeHeader(int rawSize, int rawOffset) {
+        byte[] image = new byte[rawOffset];
+        ByteBuffer buffer = ByteBuffer.wrap(image).order(ByteOrder.LITTLE_ENDIAN);
+        image[0] = 'M'; image[1] = 'Z';
+        buffer.putInt(0x3c, 0x80);
+        image[0x80] = 'P'; image[0x81] = 'E';
+        int coff = 0x84;
+        buffer.putShort(coff + 2, (short) 1);
+        buffer.putShort(coff + 16, (short) 0xF0);
+        int optional = coff + COFF_HEADER_BYTES;
+        buffer.putShort(optional, (short) 0x20b);
+        int section = optional + 0xF0;
+        byte[] name = ".text".getBytes(StandardCharsets.US_ASCII);
+        System.arraycopy(name, 0, image, section, name.length);
+        buffer.putInt(section + 16, rawSize);
+        buffer.putInt(section + 20, rawOffset);
+        buffer.putInt(section + 36, IMAGE_SCN_MEM_EXECUTE | 0x20);
+        return image;
     }
 
     private static byte[] minimalPeWithHighEntropySection() {
