@@ -36,7 +36,7 @@ Turn DAK's existing pinned Stage 1 image build and BIOS/UEFI QEMU checks into on
 - Added focused tests: \`tests/test_boot_log_assert.c\`, \`tests/test_boot_manifest.py\`.
 - Added manifest generator: \`scripts/write_boot_manifest.py\`.
 - Added scheduled matrix: \`.github/workflows/nightly-matrix.yml\`.
-- Local strict C11 assertion tests and Python manifest unit tests passed during implementation. Fake-QEMU orchestration also passed both BIOS/UEFI success paths and rejected a simulated `DAK_EXCEPTION`; this is a runner test only, not a real guest boot.
+- Local strict C11 assertion tests and Python manifest unit tests (6 cases, including missing success marker and kernel exception rejection) passed during implementation. Fake-QEMU orchestration also passed both BIOS/UEFI success paths and rejected a simulated `DAK_EXCEPTION`; this is a runner test only, not a real guest boot.
 - The manifest accepts the exact runner log names `stage1-bios.serial.log` and `stage1-uefi.serial.log`. A discovered naming mismatch between those logs and the manifest check was corrected.
 - GitHub CMake, real BIOS/UEFI QEMU and tag-release jobs remain pending until Actions completes.
 - No aarch64/riscv64 boot profile, SMP scheduler validation, hardware release or device qualification is claimed.
