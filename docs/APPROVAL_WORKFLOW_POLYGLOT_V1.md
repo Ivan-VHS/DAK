@@ -121,7 +121,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=OFF
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 python tools/validate_approval_money.py --library build/approval/bin/libdak_approval_money.so
-python -m unittest tests.test_approval_contracts tests.test_approval_workflow -v
+python -m unittest discover -s tests -p 'test_approval*.py' -v
 ~~~
 
 On Windows the shared library is emitted to \`build/approval/bin/dak_approval_money.dll\`; on Linux it is \`build/approval/bin/libdak_approval_money.so\`.
