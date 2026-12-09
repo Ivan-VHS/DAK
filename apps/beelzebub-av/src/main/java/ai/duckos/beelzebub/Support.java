@@ -20,18 +20,19 @@ import java.util.regex.Pattern;
 final class AppPaths {
     private AppPaths() {}
     static Path dataDirectory() {
-        String override = System.getProperty("duckos.beelzebub.data");
+        String override = System.getProperty("dak.bav.data");
+        if (override == null || override.isBlank()) override = System.getProperty("duckos.beelzebub.data");
         if (override == null || override.isBlank()) override = System.getenv("BAV_DATA_DIR");
         if (override != null && !override.isBlank()) return Path.of(override).toAbsolutePath().normalize();
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         if (os.contains("win")) {
             String base = System.getenv("LOCALAPPDATA");
             return Path.of(base == null || base.isBlank() ? System.getProperty("user.home") + "/AppData/Local" : base,
-                    "DuckOS", "BeelzebubAV");
+                    "DAK", "BAV");
         }
         String base = System.getenv("XDG_DATA_HOME");
         return Path.of(base == null || base.isBlank() ? System.getProperty("user.home") + "/.local/share" : base,
-                "duckos", "beelzebub-av");
+                "dak", "bav");
     }
     static Path quarantine() { return dataDirectory().resolve("quarantine"); }
     static Path localSignatures() { return dataDirectory().resolve("signatures.local"); }
