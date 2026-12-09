@@ -3,7 +3,7 @@ package ai.duckos.beelzebub;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -13,7 +13,7 @@ final class BytePatternMatcher {
     record Match(String label, String severity) { }
 
     private static final class Node {
-        final Map<Integer, Node> next = new HashMap<>();
+        final Map<Integer, Node> next = new LinkedHashMap<>();
         final List<Match> outputs = new ArrayList<>();
         Node failure;
     }
