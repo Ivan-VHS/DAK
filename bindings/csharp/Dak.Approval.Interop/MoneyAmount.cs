@@ -162,7 +162,7 @@ internal static class NativeMoney
     }
 }
 
-public readonly record struct MoneyAmount
+public sealed class MoneyAmount
 {
     public long MinorUnits { get; }
     public int Scale { get; }
@@ -197,8 +197,16 @@ public readonly record struct MoneyAmount
         return new MoneyAmount(result, Scale, Currency, validateNative: false);
     }
 
-    public int CompareTo(MoneyAmount other) => NativeMoney.Compare(this, other);
+    public int CompareTo(MoneyAmount other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return NativeMoney.Compare(this, other);
+    }
 
-    public static MoneyAmount operator +(MoneyAmount left, MoneyAmount right) =>
-        NativeMoney.Add(left, right);
+    public static MoneyAmount operator +(MoneyAmount left, MoneyAmount right)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        return NativeMoney.Add(left, right);
+    }
 }
