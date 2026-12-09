@@ -213,6 +213,7 @@ jobs:
           python -m reaper policy/tests/contract_tests.rpr
           python -m reaper --check policy/tests/core_mvp_tests.rpr
           python -m reaper policy/tests/core_mvp_tests.rpr
+          python -m reaper dak_kernel_tests.rpr
           python -m reaper policy/specs/education/early_math_contract.rpr
 
       - name: Run contract suites with the Reaper VM
@@ -224,6 +225,7 @@ jobs:
           python -m reaper --engine vm policy/specs/kernel/boot_info_contract.rpr
           python -m reaper --engine vm policy/tests/contract_tests.rpr
           python -m reaper --engine vm policy/tests/core_mvp_tests.rpr
+          python -m reaper --engine vm dak_kernel_tests.rpr
           python -m reaper --engine vm policy/tests/system_platform_tests.rpr
 
       - name: Run Tier 13 Reaper policy suites with the VM
