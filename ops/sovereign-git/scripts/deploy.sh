@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+python3 scripts/check-config.py
+command -v docker >/dev/null 2>&1 || { echo "docker is required" >&2; exit 2; }
+docker compose version >/dev/null
+
+mkdir -p state/postgres state/forgejo state/caddy/data state/caddy/config
+chmod 700 state state/postgres state/forgejo state/caddy state/caddy/data state/caddy/config
+
+docker compose --env-file .env config --quiet
+docker compose --env-file .env up -d
