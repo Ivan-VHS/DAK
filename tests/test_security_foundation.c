@@ -180,6 +180,15 @@ static void test_trusted_file_malware_verdict(void) {
     assert(result.advisory_only == 1u);
     assert(result.snapshot_recommended == 1u);
 
+    duckos_security_engine untrusted_engine;
+    duckos_security_evaluation_v1 untrusted_result;
+    duckos_security_engine_init(&untrusted_engine);
+    duckos_security_event_v1 untrusted_source = file;
+    (void)snprintf(untrusted_source.event_id, sizeof(untrusted_source.event_id), "%s", "av-untrusted-1");
+    untrusted_source.source_trust = DUCKOS_SECURITY_TRUST_VALIDATED;
+    assert(duckos_security_ingest(&untrusted_engine, &untrusted_source, &untrusted_result) ==
+           DUCKOS_SECURITY_UNTRUSTED_SOURCE);
+
     duckos_security_event_v1 invalid_kind = event_make(
         2, 2000, "av-process-1", "host-av", "trusted-av", "pid-av",
         DUCKOS_SECURITY_PROCESS_START
