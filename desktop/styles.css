@@ -356,7 +356,7 @@ h1 span { color: #78d9ff; text-shadow: 0 0 32px rgba(84, 191, 255, .2); }
   .sidebar-footer { justify-content: center; width: 100%; padding: 12px 0 0; }
   .workspace { padding: 19px 17px 64px; }
   .welcome-row { grid-template-columns: minmax(0, 1fr) 210px; min-height: 225px; }
-  h1 { font-size: clamp(10px, 0.8vw, 10px); }
+  h1 { font-size: clamp(24px, 4vw, 34px); }
   .welcome-copy p { font-size: 11px; }
   .hero-orb { min-height: 205px; }
   .orb-ring { width: 160px; height: 160px; }
@@ -377,7 +377,7 @@ h1 span { color: #78d9ff; text-shadow: 0 0 32px rgba(84, 191, 255, .2); }
   .welcome-row { grid-template-columns: minmax(0, 1fr); }
   .welcome-copy { padding-top: 12px; }
   .hero-orb { display: none; }
-  h1 { margin-top: 12px; font-size: 10px; }
+  h1 { margin-top: 12px; font-size: 24px; }
   .welcome-copy p br { display: none; }
   .welcome-actions { gap: 12px; flex-wrap: wrap; margin-top: 17px; }
   .primary-button { min-height: 36px; font-size: 10px; }
