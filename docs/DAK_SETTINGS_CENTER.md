@@ -1,6 +1,6 @@
 # DAK unified Settings Center
 
-**Status:** integrated in the canonical Mora shell as a profile-aware settings workspace.  
+**Status:** integrated in the canonical browser Mora shell and native Qt Mora catalogue as a profile-aware settings workspace.  
 **Entry point:** open **Настройки** from the system catalogue or the top system bar. **Control** remains the compact workspace/power shortcut.
 
 ## Coverage
@@ -34,6 +34,8 @@ A present-but-invalid higher-priority candidate fails closed rather than silentl
 ## Persistence and safety
 
 The browser Mora Settings Center stores its versioned document under `dak.settings-center.v1` in the current browser profile, with a 256 KiB document cap, 12-profile cap, 20-snapshot cap and 100-event cap. Changes are drafted first; Apply validates and persists them. Cancel, per-domain reset, profile reset, JSON import/export and a profile snapshot history are provided. Rollback is a preview until the user applies it.
+
+The native Qt Mora app exposes the same 13-domain concept through `SettingsCenterDialog` (`mora/native/settings_center.cpp`) and opens it from the application catalogue. Native user-profile values are persisted through `QSettings`; JSON import/export is capped at 256 KiB and changes stay in a draft until Apply. Its native UI calls the shared C11 scope resolver for source arbitration. Neither browser nor Qt implementation writes privileged host settings yet.
 
 The documented host/OS setting is not necessarily applied:
 - **Works in Mora** means the value is connected to the existing shell preference model (power-profile UI, focus mode, density, reduced motion/transparency, locale, and Mora-scoped permission preferences).
