@@ -37,3 +37,15 @@ jobs:
       - name: Verify bundle checksum independently
         working-directory: ${{ runner.temp }}
         run: sha256sum --check sovereign.bundle.sha256
+
+      - name: Compile DAK infrastructure validators
+        run: python3 -m py_compile tools/ivhs_sovereign.py ops/sovereign-git/scripts/*.py tests/test_sovereign_git_config.py
+
+      - name: Validate DAK infrastructure shell scripts
+        run: bash -n ops/sovereign-git/scripts/*.sh ops/sovereign-git/runner/*.sh
+
+      - name: Test DAK deployment configuration guards
+        run: python3 -m unittest discover -s tests -p "test_sovereign_git_config.py" -v
+
+      - name: Validate DAK Forgejo host Compose model
+        run: docker compose --env-file ops/sovereign-git/.env.example -f ops/sovereign-git/compose.yaml config --quiet
