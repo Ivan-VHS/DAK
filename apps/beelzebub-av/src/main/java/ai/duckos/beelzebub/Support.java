@@ -365,8 +365,9 @@ final class QuarantineService {
                 throw new IOException("Restore destination already exists; overwrite is forbidden", collision);
             }
             if (!expectedHash.equalsIgnoreCase(sha256(destination))) {
-                Files.deleteIfExists(destination);
-                throw new IOException("Restored file failed post-move digest verification");
+                // Another actor may have replaced the destination after the no-overwrite move.
+                // Preserve that path and keep the encrypted quarantine object for recovery.
+                throw new IOException("Restored file failed post-move digest verification; quarantine entry retained");
             }
             restored = true;
             Files.delete(blob);
