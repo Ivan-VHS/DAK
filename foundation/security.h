@@ -149,7 +149,8 @@ typedef enum duckos_security_capability {
     DUCKOS_SECURITY_CAP_PROCESS_ISOLATE = 1ull << 4,
     DUCKOS_SECURITY_CAP_PROCESS_TERMINATE = 1ull << 5,
     DUCKOS_SECURITY_CAP_NETWORK_ISOLATE = 1ull << 6,
-    DUCKOS_SECURITY_CAP_DRIVER_QUARANTINE = 1ull << 7
+    DUCKOS_SECURITY_CAP_DRIVER_QUARANTINE = 1ull << 7,
+    DUCKOS_SECURITY_CAP_FILE_QUARANTINE = 1ull << 8
 } duckos_security_capability;
 
 enum duckos_security_authorization_flags {
@@ -158,7 +159,8 @@ enum duckos_security_authorization_flags {
     DUCKOS_SECURITY_AUTH_HUMAN_APPROVED = 1u << 2,
     DUCKOS_SECURITY_AUTH_SNAPSHOT_AUTHENTICATED = 1u << 3,
     DUCKOS_SECURITY_AUTH_CONTENT_VERIFIED = 1u << 4,
-    DUCKOS_SECURITY_AUTH_TARGET_AUTHORIZED = 1u << 5
+    DUCKOS_SECURITY_AUTH_TARGET_AUTHORIZED = 1u << 5,
+    DUCKOS_SECURITY_AUTH_VERDICT_MALICIOUS = 1u << 6
 };
 
 typedef enum duckos_security_action {
@@ -169,7 +171,8 @@ typedef enum duckos_security_action {
     DUCKOS_SECURITY_OP_PROCESS_ISOLATE = 5,
     DUCKOS_SECURITY_OP_PROCESS_TERMINATE = 6,
     DUCKOS_SECURITY_OP_NETWORK_ISOLATE = 7,
-    DUCKOS_SECURITY_OP_DRIVER_QUARANTINE = 8
+    DUCKOS_SECURITY_OP_DRIVER_QUARANTINE = 8,
+    DUCKOS_SECURITY_OP_FILE_QUARANTINE = 9
 } duckos_security_action;
 
 typedef struct duckos_security_authorization_request_v1 {
