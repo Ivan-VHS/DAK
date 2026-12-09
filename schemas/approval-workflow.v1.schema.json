@@ -123,8 +123,7 @@
         "to_actor": { "type": "string", "minLength": 1, "maxLength": 64 },
         "expires_at": { "type": "integer", "minimum": 1 },
         "payload_hash": { "$ref": "#/$defs/sha256" }
-      },
-      "not": { "properties": { "from_actor": { "const": { "$data": "1/to_actor" } } } }
+      }
     },
     "budget": {
       "type": ["object", "null"],
