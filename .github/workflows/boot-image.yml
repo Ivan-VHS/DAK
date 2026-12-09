@@ -1,4 +1,4 @@
-name: Dak bootable Stage 1 ISO
+name: DAK bootable Stage 1 ISO
 
 on:
   pull_request:
