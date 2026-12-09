@@ -205,6 +205,16 @@ static void test_acpi_checksum_and_region_rejection(void) {
     regions[0].length = 16U;
     assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
     assert(inventory.acpi.status == DAK_FIRMWARE_OUT_OF_RANGE);
+
+    build_acpi_fixture();
+    finish_sdt(fixture.acpi + 128U, 52U);
+    fixture.acpi[128U + 9U] ^= 1U;
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.status == DAK_FIRMWARE_BAD_CHECKSUM);
+
+    build_acpi_fixture();
+    regions[1].base = regions[0].base;
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_INVALID_ARGUMENT);
 }
 
 static void test_malformed_madt_subtable_is_rejected(void) {
@@ -277,6 +287,18 @@ static void test_smbios32_entrypoint_and_checksum(void) {
     assert(inventory.smbios.status == DAK_FIRMWARE_BAD_CHECKSUM);
 }
 
+static void test_smbios3_bad_table_terminator_is_rejected(void) {
+    dakos_memory_region regions[2];
+    dak_firmware_sources sources;
+    dak_firmware_inventory inventory;
+    build_acpi_fixture();
+    build_smbios3_fixture();
+    sources = fixture_sources(regions);
+    fixture.smbios[64U + 10U] = 0x7fU;
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.smbios.status == DAK_FIRMWARE_MALFORMED);
+}
+
 static void test_read_only_cpuid_inventory(void) {
     duckos_x86_64_cpu_info cpu;
     assert(duckos_x86_64_cpu_probe(&cpu) == 1);
@@ -304,6 +326,7 @@ int main(void) {
     test_acpi_checksum_and_region_rejection();
     test_malformed_madt_subtable_is_rejected();
     test_smbios32_entrypoint_and_checksum();
+    test_smbios3_bad_table_terminator_is_rejected();
     test_read_only_cpuid_inventory();
     test_absent_and_invalid_inputs();
     puts("DAK firmware inventory tests passed");
