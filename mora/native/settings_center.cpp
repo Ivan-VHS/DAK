@@ -1007,6 +1007,7 @@ struct SettingsCenterDialog::Impl {
             profileSelect->setCurrentIndex(profileIndex);
             profileSelect->blockSignals(false);
         }
+        loadProfile();
         draftValues = imported;
         renderDomain();
         status->setText(QStringLiteral("Импорт проверен. Параметры перенесены в черновик профиля «") +
