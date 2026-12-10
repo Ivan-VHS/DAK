@@ -8,6 +8,8 @@
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
+#include "device_registry.h"
+#include "boot_trace.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -47,6 +49,27 @@ static volatile struct limine_module_request module_request = {
 
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
+
+static duck_device_registry device_registry;
+static duck_boot_trace boot_trace;
+
+static void record_boot(
+    const char *stage,
+    duck_boot_state state,
+    duck_boot_level level,
+    uint64_t timestamp,
+    const char *detail
+)
+{
+    const duck_boot_code code = duck_boot_trace_record(
+        &boot_trace, stage, state, level, timestamp, detail
+    );
+    if (code != DUCK_BOOT_OK) {
+        serial_write("[boot-trace] rejected event: ");
+        serial_write(duck_boot_code_name(code));
+        serial_write("\\n");
+    }
+}
 
 static noreturn void halt_forever(void)
 {
@@ -159,7 +182,11 @@ _Noreturn void kmain(void)
         serial_write("\n");
     }
 
+    record_boot("memory-map", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, 6u,
+                "reading physical memory map");
     report_memory_map();
+    record_boot("memory-map", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, 7u,
+                "memory map inspection completed");
 
     if (module_request.response != NULL) {
         const struct limine_module_response *modules = module_request.response;
