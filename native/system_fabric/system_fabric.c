@@ -96,7 +96,7 @@ DakFabricStatus dak_fabric_estimate_copper_cooling(
         copper_thermal_resistance_millicelsius_per_watt;
     estimate->estimated_temperature_millicelsius = predicted;
     estimate->thermal_headroom_millicelsius = predicted >= temperature_limit_millicelsius
-        ? 0U : (uint32_t)(temperature_limit_millicelsius - predicted);
+        ? 0U : (uint32_t)((int64_t)temperature_limit_millicelsius - (int64_t)predicted);
     return predicted >= temperature_limit_millicelsius
         ? DAK_FABRIC_OVER_BUDGET : DAK_FABRIC_OK;
 }
