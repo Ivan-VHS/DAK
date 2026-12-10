@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "gpu-render-compute-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/gpu-render-compute-v1",
+  "goal": "Add a capability-gated C11 GPU HAL/RHI boundary and DAK Reaper policy contracts for portable tensor and rendering integration.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Bounded OS-owned GPU runtime, resource lifecycle, command submission and backend callback ABI.",
+      "rationale": "DAK owns native OS integration and the current CMake target standard is C11."
+    },
+    {
+      "language": "Reaper",
+      "role": "GPU capability and policy validation.",
+      "rationale": "Reaper is the canonical DAK control language; no Python product logic is introduced."
+    },
+    {
+      "language": "Markdown",
+      "role": "Architecture, verification boundary and NEXT-10 engineering record."
+    }
+  ],
+  "excluded_implementation_languages": ["Python", "C++", "Rust", "Go", "Java", "C#", "JavaScript", "TypeScript"],
+  "changed_artifacts": [
+    "include/dak/graphics/gpu_runtime.h",
+    "native/graphics/gpu_runtime.c",
+    "native/graphics/tests/test_gpu_runtime.c",
+    "policy/specs/gpu/render_compute.rpr",
+    "policy/specs/gpu/render_compute_tests.rpr",
+    "CMakeLists.txt",
+    ".github/workflows/reaper-contracts.yml",
+    "docs/DAK_GPU_RENDER_COMPUTE_V1.md",
+    "docs/engineering/next10/gpu-render-compute.md",
+    "docs/superpowers/specs/2026-12-10-dak-gpu-render-compute-design.md",
+    "docs/superpowers/plans/2026-12-10-dak-gpu-render-compute.md"
+  ],
+  "verification": {
+    "native_c11": "pending; CTest is wired to run the callback-backed GPU HAL tests.",
+    "reaper_tree_walk": "pending; workflow addition runs the new policy fixture.",
+    "reaper_vm": "pending; workflow addition runs the new policy fixture.",
+    "hardware_dx12_vulkan": "not implemented; requires separately qualified driver adapters and target hardware."
+  }
+}
