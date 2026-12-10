@@ -22,11 +22,12 @@
 | 6 | Integrate library and tests with root CMake | dak_energy_recovery and dak-energy-recovery-contracts build/test targets | Preserve existing targets and standards | High | In progress |
 | 7 | Publish system architecture and hardware integration gates | Document topology, formula, protections, driver boundary and non-goals | Do not infer bill of materials or electrical ratings | High | Verified |
 | 8 | Add task provenance and refresh NEXT-10 | Task manifest lists selected language and rationale; forecast reflects evidence | Keep forecast statuses evidence-backed | High | Verified |
-| 9 | Run repository-side focused tests and inspect diff/CI result | Strict C11 build and CTest; inspect changed files and branch state | If CI is unavailable, state only local checks | Medium | Predicted |
-| 10 | Open reviewable delivery and define hardware proof backlog | Branch and PR link; HIL/electrical gates remain clearly blocked | Do not merge or claim production readiness without review and hardware evidence | Medium | Predicted |
+| 9 | Run repository-side focused tests and inspect diff/CI result | Standalone strict C11 + ASan/UBSan tests pass; GitHub Actions checks have started but are still queued | Root CMake/CTest and Actions results remain unverified | Medium | In progress |
+| 10 | Open reviewable delivery and define hardware proof backlog | Draft PR #515 opened from the feature branch; hardware proof gates remain documented | Do not merge or claim production readiness without review and hardware evidence | Medium | Verified |
 
 ## Implementation record
 
 - Standalone C11 implementation and regression executable compile with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror and AddressSanitizer/UndefinedBehaviorSanitizer; the focused executable reports all contract tests passed.
 - The library emits only supervisory setpoints. It performs no I/O and does not drive power switches.
-- Root CMake integration, repository-side verification and PR creation remain delivery gates until their results are recorded.
+- Root CMake integration is uploaded and its target/test registrations are present in the branch. A full repository configure/CTest run has not been executed locally.
+- Draft PR #515 is open. GitHub Actions reported queued checks at the time of inspection; no CI conclusion is claimed.
