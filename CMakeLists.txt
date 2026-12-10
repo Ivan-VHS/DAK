@@ -63,6 +63,8 @@ endif()
 add_library(dak_systems_platform STATIC
     native/abi/executable_image.c
     kernel/net/netstack.c
+    kernel/net/udp_sockets.c
+    kernel/drivers/pci_config.c
     kernel/drivers/driver_registry.c
     kernel/gpu/gpu_core.c
     kernel/virt/hypervisor.c
