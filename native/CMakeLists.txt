@@ -46,3 +46,26 @@ if(BUILD_TESTING)
     target_link_libraries(duckos_device_registry_tests PRIVATE duckos_device_registry)
     add_test(NAME duckos-device-registry-contracts COMMAND duckos_device_registry_tests)
 endif()
+
+# Deterministic early-boot trace with bounded memory and no heap dependency.
+add_library(duckos_boot_trace STATIC
+    kernel/src/boot_trace.c
+    kernel/src/boot_trace.h
+)
+target_include_directories(duckos_boot_trace PUBLIC kernel/src)
+set_target_properties(duckos_boot_trace PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(duckos_boot_trace PRIVATE /W4 /sdl)
+else()
+    target_compile_options(duckos_boot_trace PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(duckos_boot_trace_tests kernel/tests/test_boot_trace.c)
+    target_link_libraries(duckos_boot_trace_tests PRIVATE duckos_boot_trace)
+    add_test(NAME duckos-boot-trace-contracts COMMAND duckos_boot_trace_tests)
+endif()
