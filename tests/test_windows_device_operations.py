@@ -15,6 +15,8 @@ class WindowsDeviceOperationTests(unittest.TestCase):
         self.current = {
             "instance_id": self.instance,
             "status": "OK",
+            "device_class": "MEDIA",
+            "friendly_name": "Test Audio Device",
             "problem_code": 0,
             "present": True,
         }
