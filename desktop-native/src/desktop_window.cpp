@@ -1,7 +1,10 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
+#include "mora_layout_contract.h"
 
 #include <QApplication>
+#include <QAbstractButton>
+#include <QButtonGroup>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialog>
@@ -18,11 +21,14 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QResizeEvent>
+#include <QSignalBlocker>
 #include <QScrollArea>
 #include <QShortcut>
 #include <QTextCursor>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QScrollBar>
 #include <QWidget>
 
 namespace {
@@ -34,6 +40,38 @@ QString cardStyle()
         "QLabel#appName { color:#FFFFFF; font-size:15px; font-weight:700; }"
         "QLabel#appState { color:#D4D4D4; font-size:11px; }"
         "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
+}
+
+bool applicationBelongsToWorkspace(const ApplicationInfo &application, const QString &workspaceId)
+{
+    const QString category = application.category.toCaseFolded();
+    const QString id = application.id.toCaseFolded();
+
+    if (workspaceId == QStringLiteral("home")) return true;
+    if (workspaceId == QStringLiteral("studio")) {
+        return category == QStringLiteral("productivity")
+            || category == QStringLiteral("multimedia")
+            || category == QStringLiteral("developer tools")
+            || id.contains(QStringLiteral("reaper"))
+            || id.contains(QStringLiteral("pytyliki"))
+            || id.contains(QStringLiteral("oplague"))
+            || id.contains(QStringLiteral("ventusample"));
+    }
+    if (workspaceId == QStringLiteral("play")) {
+        return category == QStringLiteral("games")
+            || id.contains(QStringLiteral("illidia"))
+            || id.contains(QStringLiteral("game"));
+    }
+    if (workspaceId == QStringLiteral("system")) {
+        return category == QStringLiteral("system")
+            || category == QStringLiteral("tools")
+            || category == QStringLiteral("utilities")
+            || id.contains(QStringLiteral("security"))
+            || id.contains(QStringLiteral("hardware"))
+            || id.contains(QStringLiteral("driver"))
+            || id.contains(QStringLiteral("settings"));
+    }
+    return false;
 }
 }
 
