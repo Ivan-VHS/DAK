@@ -14,6 +14,7 @@ typedef struct MockGpuBackend {
     uint32_t compile_calls;
     uint32_t ray_pipeline_calls;
     bool fail_recovery;
+    bool lose_on_submit;
 } MockGpuBackend;
 
 static DakGpuStatus mock_create_resource(void *user_data, const DakGpuResourceDesc *description, uint64_t *handle)
@@ -34,6 +35,7 @@ static DakGpuStatus mock_submit(void *user_data, const DakGpuCommandList *comman
     MockGpuBackend *backend = (MockGpuBackend *)user_data;
     assert(commands != NULL && commands->command_count > 0U);
     ++backend->submit_calls;
+    if (backend->lose_on_submit) return DAK_GPU_DEVICE_LOST;
     *fence = ++backend->next_fence;
     return DAK_GPU_OK;
 }
@@ -312,11 +314,33 @@ static void test_unverified_device_features_fail_closed(void)
            DAK_GPU_CAPABILITY_DENIED);
 }
 
+static void test_backend_device_loss_is_observed(void)
+{
+    MockGpuBackend backend = { 0 };
+    DakGpuRuntime runtime;
+    DakGpuDeviceInfo device = make_device(DAK_GPU_FEATURE_COMMAND_QUEUES | DAK_GPU_FEATURE_FENCES);
+    DakGpuBackendOps operations = make_operations();
+    DakGpuResourceDesc description = { DAK_GPU_RESOURCE_BUFFER, 1U, 0U, 0U, 0U, 1U, 1U, 0U, 1024U };
+    DakGpuResource resource;
+    DakGpuCommandList list;
+    uint64_t fence = 0U;
+    backend.lose_on_submit = true;
+    assert(dak_gpu_runtime_init(&runtime, &device, &operations, &backend) == DAK_GPU_OK);
+    assert(dak_gpu_resource_create(&runtime, &description, &resource) == DAK_GPU_OK);
+    dak_gpu_command_list_init(&list, DAK_GPU_QUEUE_COPY);
+    assert(dak_gpu_command_barrier(&runtime, &list, resource.resource_id,
+        DAK_GPU_STATE_COMMON, DAK_GPU_STATE_COPY_SOURCE) == DAK_GPU_OK);
+    assert(dak_gpu_submit(&runtime, &list, &fence) == DAK_GPU_DEVICE_LOST);
+    assert(runtime.device_lost);
+    assert(dak_gpu_resource_create(&runtime, &description, &resource) == DAK_GPU_DEVICE_LOST);
+}
+
 int main(void)
 {
     test_runtime_and_resource_lifecycle();
     test_unverified_device_features_fail_closed();
     test_command_states_and_fences();
+    test_backend_device_loss_is_observed();
     test_copy_commands_validate_both_resources();
     test_submit_rejects_corrupted_command_lists();
     test_descriptor_heap_is_bounded();
