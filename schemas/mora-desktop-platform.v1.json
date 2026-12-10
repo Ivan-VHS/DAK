@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dak.dev/schemas/mora-desktop-platform.v1.schema.json",
+  "title": "DAK MORA Desktop Platform M1-M10",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "product",
+    "shell",
+    "status_semantics",
+    "modules",
+    "integration_order",
+    "global_gates"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.mora-desktop-platform/v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "product": {
+      "const": "DAK"
+    },
+    "shell": {
+      "const": "MORA"
+    },
+    "status_semantics": {
+      "type": "array",
+      "const": [
+        "planned",
+        "implemented",
+        "integrated",
+        "verified",
+        "blocked",
+        "unsupported"
+      ]
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "depends_on",
+          "acceptance",
+          "evidence_required"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^M(10|[1-9])$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "depends_on": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^M(10|[1-9])$"
+            }
+          },
+          "acceptance": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 8
+            }
+          },
+          "evidence_required": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "unit-tests",
+                "integration-tests",
+                "build",
+                "qemu",
+                "framebuffer-capture",
+                "input-smoke",
+                "physical-hardware",
+                "recovery-test",
+                "accessibility-audit",
+                "benchmark",
+                "release-hash"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "integration_order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^M(10|[1-9])$"
+      },
+      "uniqueItems": true
+    },
+    "global_gates": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 8
+      }
+    }
+  },
+  "modules": [
+    {
+      "id": "M1",
+      "name": "Graphics Foundation",
+      "owner": "kernel/graphics + native/desktop/compositor",
+      "depends_on": [],
+      "acceptance": [
+        "Validated output and bounded surface lifecycle",
+        "Visible frame and normalized input round-trip"
+      ],
+      "evidence_required": [
+        "unit-tests",
+        "integration-tests",
+        "build",
+        "qemu",
+        "framebuffer-capture",
+        "input-smoke"
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "Window Management",
+      "owner": "native/desktop/window-manager",
+      "depends_on": [
+        "M1"
+      ],
+      "acceptance": [
+        "Focus, stacking, geometry and modal policy enforced",
+        "Disconnect and display topology changes handled"
+      ],
+      "evidence_required": [
+        "unit-tests",
+        "integration-tests",
+        "build",
+        "qemu"
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "Mora Shell",
+      "owner": "desktop/mora",
+      "depends_on": [
+        "M1",
+        "M2"
+      ],
+      "acceptance": [
+        "MORA starts as compositor-managed user session",
+        "Shell restart and safe-console recovery work"
+      ],
+      "evidence_required": [
+        "build",
+        "integration-tests",
+        "qemu",
+        "framebuffer-capture",
+        "input-smoke"
+      ]
+    },
+    {
+      "id": "M4",
+      "name": "Application Layer",
+      "owner": "services/application-broker",
+      "depends_on": [
+        "M3"
+      ],
+      "acceptance": [
+        "Manifest and package paths validated",
+        "Launch, exit, failure and permission denial observable"
+      ],
+      "evidence_required": [
+        "unit-tests",
+        "integration-tests",
+        "build",
+        "qemu"
+      ]
+    },
+    {
+      "id": "M5",
+      "name": "Workspace Engine",
+      "owner": "services/workspace",
+      "depends_on": [
+        "M2"
+      ],
+      "acceptance": [
+        "Four stable workspaces and transactional switching",
+        "Tiling respects display bounds and min sizes"
+      ],
+      "evidence_required": [
+        "unit-tests",
+        "integration-tests",
+        "build",
+        "qemu"
+      ]
+    },
+    {
+      "id": "M6",
+      "name": "System Integration",
+      "owner": "services/system-broker",
+      "depends_on": [
+        "M3"
+      ],
+      "acceptance": [
+        "Audio/network/power/display/notification providers report real states",
+        "Provider loss and timeout are handled"
+      ],
+      "evidence_required": [
+        "unit-tests",
+        "integration-tests",
+        "build",
+        "qemu",
+        "physical-hardware"
+      ]
+    },
+    {
+      "id": "M7",
+      "name": "Persistence",
+      "owner": "services/session",
+      "depends_on": [
+        "M2",
+        "M3",
+        "M4",
+        "M5"
+      ],
+      "acceptance": [
+        "Atomic user-scoped snapshots and migrations",
+        "Corrupt or missing app state recovers safely"
+      ],
+      "evidence_required": [
+        "unit-tests",
+        "integration-tests",
+        "recovery-test",
+        "qemu"
+      ]
+    },
+    {
+      "id": "M8",
+      "name": "Accessibility",
+      "owner": "services/accessibility",
+      "depends_on": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "acceptance": [
+        "Scale, contrast and keyboard-only workflows operate",
+        "Unsupported assistive features reported honestly"
+      ],
+      "evidence_required": [
+        "unit-tests",
+        "integration-tests",
+        "accessibility-audit",
+        "qemu"
+      ]
+    },
+    {
+      "id": "M9",
+      "name": "Performance",
+      "owner": "services/desktop-telemetry",
+      "depends_on": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7"
+      ],
+      "acceptance": [
+        "Frame/input/memory/startup metrics have reproducible method",
+        "Queues and instrumentation remain bounded"
+      ],
+      "evidence_required": [
+        "unit-tests",
+        "benchmark",
+        "integration-tests"
+      ]
+    },
+    {
+      "id": "M10",
+      "name": "Release",
+      "owner": "packaging/live-build + boot",
+      "depends_on": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8",
+        "M9"
+      ],
+      "acceptance": [
+        "Image boots to MORA without browser/Xorg compatibility wrapper",
+        "Installer, recovery and reproducible release evidence pass"
+      ],
+      "evidence_required": [
+        "build",
+        "qemu",
+        "framebuffer-capture",
+        "input-smoke",
+        "recovery-test",
+        "release-hash",
+        "physical-hardware"
+      ]
+    }
+  ],
+  "integration_order": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9",
+    "M10"
+  ],
+  "global_gates": [
+    "Kernel and user-space privilege boundaries remain explicit",
+    "All IPC and persistent inputs are bounded and validated",
+    "Host preview, simulated backend and DAK-native session are never conflated",
+    "Every changed behavior has regression tests and exact evidence",
+    "Unverified hardware capability is reported as unknown or unsupported"
+  ]
+}
