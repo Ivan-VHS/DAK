@@ -123,7 +123,7 @@ static int test_enumeration_and_bridge_binding(void) {
 
 static int test_capacity_and_invalid_arguments(void) {
     static mock_pci mock;
-    dak_pci_config_ops ops = { &mock, mock_read32 };
+    dak_pci_config_ops ops = { &mock, mock_read32, DAK_PCI_CONFIG_SPACE_SIZE, 0u };
     dak_pci_function functions[1];
     size_t count = 99u;
     for (size_t b = 0u; b < 2u; ++b)
@@ -144,7 +144,7 @@ static int test_capacity_and_invalid_arguments(void) {
 
 static int test_bar_decoding(void) {
     static mock_pci mock;
-    dak_pci_config_ops ops = { &mock, mock_read32 };
+    dak_pci_config_ops ops = { &mock, mock_read32, DAK_PCI_CONFIG_SPACE_SIZE, 0u };
     dak_pci_function functions[2];
     size_t count = 0u;
     for (size_t b = 0u; b < 2u; ++b)
