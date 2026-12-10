@@ -326,6 +326,7 @@ add_library(dak_pci_core STATIC
 )
 target_include_directories(dak_pci_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 target_link_libraries(dak_pci_core PUBLIC dak_driver_core)
 set_target_properties(dak_pci_core PROPERTIES
