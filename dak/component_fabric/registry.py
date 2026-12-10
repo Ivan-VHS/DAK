@@ -60,6 +60,7 @@ def _safe_repository_path(value: Any) -> bool:
     path = PurePosixPath(value)
     return (
         not path.is_absolute()
+        and bool(path.parts)
         and all(part not in {"", ".", ".."} for part in path.parts)
         and str(path) == value
     )
@@ -85,9 +86,11 @@ def _dependency_cycles(components: dict[str, dict[str, Any]]) -> list[str]:
 
         state[component_id] = 1
         stack.append(component_id)
-        for dependency in components[component_id].get("depends_on", []):
-            if dependency in components:
-                visit(dependency)
+        dependencies = components[component_id].get("depends_on", [])
+        if isinstance(dependencies, list):
+            for dependency in dependencies:
+                if isinstance(dependency, str) and dependency in components:
+                    visit(dependency)
         stack.pop()
         state[component_id] = 2
 
@@ -222,7 +225,10 @@ def validate_registry(
             errors.append(f"{component_id}: auto_execute must be false")
 
     for component_id in ordered_ids:
-        for dependency in components[component_id].get("depends_on", []):
+        dependencies = components[component_id].get("depends_on", [])
+        if not _is_string_list(dependencies):
+            continue
+        for dependency in dependencies:
             if dependency not in components:
                 errors.append(f"{component_id}: unknown dependency {dependency!r}")
             elif dependency == component_id:
