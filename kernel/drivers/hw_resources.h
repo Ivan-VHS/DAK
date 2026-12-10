@@ -44,7 +44,7 @@ typedef enum dak_hw_resource_status {
 
 typedef void *(*dak_mmio_map_fn)(
     void *context, uint64_t physical, size_t length, uint32_t attributes);
-typedef void (*dak_mmio_unmap_fn)(
+typedef int (*dak_mmio_unmap_fn)(
     void *context, void *virtual_address, size_t length);
 
 typedef struct dak_mmio_ops {
@@ -91,7 +91,7 @@ typedef void (*dak_dma_free_pages_fn)(
 typedef int (*dak_dma_map_iova_fn)(
     void *context, uint64_t physical_address, size_t length,
     uint32_t direction, uint64_t *device_address);
-typedef void (*dak_dma_unmap_iova_fn)(
+typedef int (*dak_dma_unmap_iova_fn)(
     void *context, uint64_t device_address, size_t length, uint32_t direction);
 
 typedef struct dak_dma_ops {
