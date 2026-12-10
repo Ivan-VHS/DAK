@@ -119,6 +119,7 @@ compile_kernel_c() {
 # aligned with the CMake-owned kernel target and never substitute host libraries.
 compile_kernel_c kernel/boot/entry.c dakos-entry.o
 compile_kernel_c kernel/drivers/device.c driver-device.o
+compile_kernel_c kernel/drivers/hw_resources.c driver-hw-resources.o
 compile_kernel_c kernel/drivers/acpi_mcfg.c driver-acpi-mcfg.o
 compile_kernel_c kernel/drivers/pci.c driver-pci.o
 compile_kernel_c kernel/drivers/pci_x86_64.c driver-pci-x86_64.o
@@ -146,6 +147,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
     "$WORK_DIR/objects/dakos-entry.o" \
     "$WORK_DIR/objects/driver-device.o" \
+    "$WORK_DIR/objects/driver-hw-resources.o" \
     "$WORK_DIR/objects/driver-acpi-mcfg.o" \
     "$WORK_DIR/objects/driver-pci.o" \
     "$WORK_DIR/objects/driver-pci-x86_64.o" \
