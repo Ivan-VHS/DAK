@@ -2,7 +2,9 @@
 #include <string.h>
 static dak_udp_socket *resolve(dak_udp_table *table, dak_udp_handle handle) {
     dak_udp_socket *socket;
-    if (handle.slot >= table->capacity) return NULL;
+    if (table == NULL || table->sockets == NULL || table->capacity == 0u ||
+        table->capacity > DAK_UDP_MAX_SOCKETS || handle.slot >= table->capacity)
+        return NULL;
     socket = &table->sockets[handle.slot];
     if (socket->active == 0u || socket->handle.generation != handle.generation) return NULL;
     return socket;
@@ -96,6 +98,9 @@ dak_udp_status dak_udp_deliver(
             (socket->local_ipv4 != 0u &&
              socket->local_ipv4 != packet->destination_ipv4)) continue;
         matched = 1;
+        if (socket->queue_head >= DAK_UDP_QUEUE_DEPTH ||
+            socket->queue_count > DAK_UDP_QUEUE_DEPTH)
+            return DAK_UDP_INVALID_ARGUMENT;
         if (socket->queue_count == DAK_UDP_QUEUE_DEPTH) {
             if (socket->dropped_datagrams != UINT64_MAX) ++socket->dropped_datagrams;
             return DAK_UDP_QUEUE_FULL;
@@ -122,6 +127,9 @@ dak_udp_status dak_udp_socket_receive(
     socket = resolve(table, handle);
     if (socket == NULL) return DAK_UDP_STALE_HANDLE;
     if (socket->bound == 0u) return DAK_UDP_NOT_BOUND;
+    if (socket->queue_head >= DAK_UDP_QUEUE_DEPTH ||
+        socket->queue_count > DAK_UDP_QUEUE_DEPTH)
+        return DAK_UDP_INVALID_ARGUMENT;
     if (socket->queue_count == 0u) return DAK_UDP_EMPTY;
     datagram = &socket->queue[socket->queue_head];
     if (buffer_capacity < datagram->length) return DAK_UDP_BUFFER_TOO_SMALL;
