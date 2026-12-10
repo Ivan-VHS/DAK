@@ -1,0 +1,34 @@
+{
+  "task_id": "universal-native-driver-core",
+  "title": "DAK universal native driver core",
+  "primary_language": "C11",
+  "implementation_anchor": [
+    "kernel/drivers/device.c",
+    "kernel/drivers/device.h"
+  ],
+  "tests": [
+    "tests/test_driver_core.c",
+    "dak-universal-driver-core"
+  ],
+  "integration": [
+    "CMakeLists.txt"
+  ],
+  "status": "implemented_pending_ci",
+  "scope": "Bounded driver registry, identity matching, capability-gated probe, resource validation and unbind lifecycle.",
+  "non_goals": [
+    "PCI/USB enumeration",
+    "ACPI/SMBIOS/DT parsing",
+    "MMIO mapping",
+    "DMA/IRQ hardware programming",
+    "vendor GPU/NIC/storage implementations"
+  ],
+  "architecture_targets": [
+    "x86_64 Intel/AMD first",
+    "ARM64 follow-up",
+    "Elbrus E2K follow-up"
+  ],
+  "verification": [
+    "CI C11 compile and CTest required",
+    "QEMU/hardware qualification not yet performed"
+  ]
+}
