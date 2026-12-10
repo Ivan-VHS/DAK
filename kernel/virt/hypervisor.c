@@ -1,13 +1,20 @@
 #include "hypervisor.h"
 #include <string.h>
+void dak_hv_vm_init(dak_hv_vm *vm) {
+    if (vm != NULL) memset(vm, 0, sizeof(*vm));
+}
 dak_hv_status dak_hv_validate_config(
     const dak_hv_host *host, const dak_hv_config *config) {
     uint64_t required;
+    size_t reserved_index;
     if (host == NULL || config == NULL || host->maximum_guest_memory == 0u ||
         host->maximum_vcpus == 0u || host->maximum_vcpus > DAK_HV_MAX_VCPUS ||
         config->reserved != 0u || config->require_iommu > 1u ||
         config->require_interrupt_remapping > 1u)
         return DAK_HV_INVALID_ARGUMENT;
+    for (reserved_index = 0u; reserved_index < sizeof config->reserved_flags; ++reserved_index)
+        if (config->reserved_flags[reserved_index] != 0u)
+            return DAK_HV_INVALID_ARGUMENT;
     if (config->guest_memory_bytes < DAK_HV_MIN_MEMORY_BYTES ||
         config->guest_memory_bytes > host->maximum_guest_memory ||
         (config->guest_memory_bytes % DAK_HV_MEMORY_ALIGNMENT) != 0u ||
