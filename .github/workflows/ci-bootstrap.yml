@@ -1,4 +1,4 @@
-name: Dak bootstrap validation
+name: DAK bootstrap validation
 
 on:
   pull_request:

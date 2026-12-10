@@ -1,4 +1,4 @@
-name: DuckOS ABI contract
+name: DAK ABI contract
 on:
   push:
     branches: ["main", "feat/**"]

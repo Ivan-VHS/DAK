@@ -185,6 +185,7 @@ add_library(dak_reaper_system_abi STATIC
     native/reaper/src/dabi64_process.c
 )
 target_include_directories(dak_reaper_system_abi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+target_compile_definitions(dak_reaper_system_abi PUBLIC DAK_DABI64_STATIC)
 set_target_properties(dak_reaper_system_abi PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
     target_compile_options(dak_reaper_system_abi PRIVATE /W4 /sdl)
@@ -197,6 +198,7 @@ target_include_directories(dak_system_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
 set_target_properties(dak_system_runtime PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
     target_compile_options(dak_system_runtime PRIVATE /W4 /sdl)
+    target_compile_options(dak_system_runtime PUBLIC /experimental:c11atomics)
 else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
@@ -453,6 +455,17 @@ if(BUILD_TESTING)
         target_compile_options(dakos_frame_allocator_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dakos-frame-allocator COMMAND dakos_frame_allocator_tests)
+
+    add_executable(dakos_kernel_heap_math_tests tests/test_kernel_heap_math.c)
+    target_include_directories(dakos_kernel_heap_math_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    )
+    if(MSVC)
+        target_compile_options(dakos_kernel_heap_math_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dakos_kernel_heap_math_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME dakos-kernel-heap-math COMMAND dakos_kernel_heap_math_tests)
 
     add_executable(dakos_idt_tests tests/test_idt.c)
     target_link_libraries(dakos_idt_tests PRIVATE dak_idt)
