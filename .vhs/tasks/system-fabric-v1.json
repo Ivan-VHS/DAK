@@ -50,6 +50,7 @@
     "hardware_in_loop": "not run; no target hardware or sensor/driver adapter is attached",
     "cloud_dispatch": "not implemented; v1 provides bounded exponent calculation and offload recommendation only",
     "processor_reverse_execution": "not implemented; v1 restores a previous generic checkpoint object only and does not alter CPU registers",
-    "power_rail_combination": "intentionally not implemented; the module aggregates telemetry and enforces a budget only"
+    "power_rail_combination": "intentionally not implemented; the module aggregates telemetry and enforces a budget only",
+    "thermal_headroom_int32_boundary_regression": "passed; sanitizer build covers INT32_MIN to INT32_MAX headroom"
   }
 }
