@@ -37,6 +37,27 @@ set_target_properties(dak_syscall_policy PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# Compile the existing x86-64 dispatcher against the shared policy module.
+# The kernel image owns final linking of the VFS and process symbols.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND NOT MSVC)
+    add_library(dak_syscall_dispatch STATIC kernel/src/syscall.c)
+    target_include_directories(dak_syscall_dispatch PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    )
+    target_link_libraries(dak_syscall_dispatch PUBLIC dak_syscall_policy)
+    set_target_properties(dak_syscall_dispatch PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+        target_compile_options(dak_syscall_dispatch PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+endif()
+
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
     foundation/frame_allocator.h
@@ -129,6 +150,10 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_syscall_policy
     dak_mora_theme_contract
 )
+
+if(TARGET dak_syscall_dispatch)
+    target_link_libraries(dak_boot_contract INTERFACE dak_syscall_dispatch)
+endif()
 
 foreach(target
     dak_boot_info
