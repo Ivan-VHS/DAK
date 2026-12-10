@@ -57,7 +57,7 @@ typedef struct dak_gpu_backend {
                     uint32_t usage, uint64_t *backend_token);
     int (*release)(void *context, uint64_t backend_token);
     int (*submit)(void *context, const dak_gpu_command *commands,
-                  size_t command_count, uint64_t *sequence);
+                  size_t command_count, uint64_t sequence);
     int (*completed)(void *context, uint64_t sequence);
 } dak_gpu_backend;
 typedef struct dak_gpu_device {
