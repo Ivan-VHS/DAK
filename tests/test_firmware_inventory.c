@@ -48,8 +48,8 @@ static void smbios_fixture_init(smbios_fixture *fixture) {
     fixture->table[offset++] = 2u; /* Product string */
     fixture->table[offset++] = 0u;
     fixture->table[offset++] = 3u; /* Serial string */
-    memcpy(fixture->table + offset, "OpenAI\0DAK Test\0DAK-123\0\0", 26u);
-    offset += 26u;
+    memcpy(fixture->table + offset, "OpenAI\0DAK Test\0DAK-123\0", 25u);
+    offset += 25u;
 
     fixture->table[offset++] = 4u; /* Processor Information */
     fixture->table[offset++] = 4u;
