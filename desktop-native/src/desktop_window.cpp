@@ -381,8 +381,7 @@ void DesktopWindow::refreshContinuumContext()
         break;
     }
 
-    const bool gridChanged = columns != gridColumns_ || nextLayout != layoutLabel_;
-    gridColumns_ = columns >= 1u && columns <= 6u ? columns : 4u;
+    continuumGridColumns_ = columns >= 1u && columns <= 6u ? columns : 4u;
     layoutLabel_ = nextLayout;
     QString processorSummary = QStringLiteral("CPU/MEMORY UNKNOWN");
     if (snapshot->processor.status == static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE)) {
@@ -405,7 +404,7 @@ void DesktopWindow::refreshContinuumContext()
             .arg(processorSummary));
 
     (void)dak_global_state_release(&view);
-    if (gridChanged && grid_ != nullptr) rebuildGrid();
+    applyLayoutProfile();
 }
 
 void DesktopWindow::rebuildGrid()
@@ -419,6 +418,7 @@ void DesktopWindow::rebuildGrid()
     int visible = 0;
     int index = 0;
     for (const ApplicationInfo &application : catalog_.applications()) {
+        if (!applicationBelongsToWorkspace(application, activeWorkspace_)) continue;
         if (selectedCategory != QStringLiteral("Все приложения") && application.category != selectedCategory) continue;
         if (!query.isEmpty() && !application.name.toCaseFolded().contains(query)
             && !application.id.toCaseFolded().contains(query)
@@ -451,6 +451,7 @@ void DesktopWindow::rebuildGrid()
     }
     status_->setText(QStringLiteral("%1 приложений · %2 нативных модулей · %3 подключаемых процессов · %4 columns")
         .arg(visible).arg(catalog_.nativeCount()).arg(catalog_.launchableCount()).arg(gridColumns_));
+    updateWorkspaceSummary(visible);
 }
 
 QString DesktopWindow::statusText(const ApplicationInfo &application) const
