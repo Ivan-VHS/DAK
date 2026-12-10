@@ -159,7 +159,8 @@ static dak_image_status inspect_elf64(const uint8_t *p, size_t n,
         ranges[range_count].start = virtual_address;
         ranges[range_count].length = memory_size;
         ++range_count;
-        if ((flags & ELF_PF_X) != 0u && entry >= virtual_address && entry < end)
+        if ((flags & ELF_PF_X) != 0u && entry >= virtual_address &&
+            entry < end && entry - virtual_address < file_size)
             entry_executable = 1;
         if (info->image_base == 0u || virtual_address < info->image_base)
             info->image_base = virtual_address;
@@ -280,7 +281,8 @@ static dak_image_status inspect_pe32_plus(const uint8_t *p, size_t n,
             return fail(error, DAK_IMAGE_WX_SEGMENT, at + 36u,
                         "PE writable executable sections are rejected");
         if ((characteristics & PE_SCN_MEM_EXECUTE) != 0u &&
-            entry_rva >= virtual_address && entry_rva < virtual_end)
+            entry_rva >= virtual_address &&
+            (uint64_t)entry_rva - virtual_address < raw_size)
             entry_executable = 1;
     }
     if (!entry_executable)
@@ -418,6 +420,7 @@ static dak_image_status inspect_macho64(const uint8_t *p, size_t n,
     if (file_type == 2u && !entry_found)
         return fail(error, DAK_IMAGE_INVALID_LAYOUT, 32u,
                     "Mach-O entry point does not map into executable text");
+    info->image_size -= info->image_base;
     info->format = DAK_IMAGE_FORMAT_MACHO64;
     info->entry_point = entry_address;
     info->segment_count = segment_count;
