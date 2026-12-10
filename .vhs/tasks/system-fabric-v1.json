@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "system-fabric-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/system-fabric-v1",
+  "goal": "Add a bounded native C11 system-fabric core for reversible CPU checkpoint selection, thermal/PCB estimates, compute offload planning, power accounting, safe boost advice, hardware capability intersection, system fair-share, debug journaling and resource-monopoly metrics.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Provider-independent, allocation-free native system accounting and validation mechanisms.",
+      "rationale": "DAK owns OS-specific integration, the root project uses C11, and the hardware-facing calculations need checked arithmetic and a meaningful native implementation anchor. No privileged backend is introduced."
+    },
+    {
+      "language": "Markdown",
+      "role": "System Fabric contract and NEXT-10 engineering record.",
+      "rationale": "Documents semantics, units, acceptance evidence and explicit hardware/cloud limitations."
+    },
+    {
+      "language": "JSON",
+      "role": "Repository task manifest.",
+      "rationale": "Static task metadata only."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "JavaScript",
+    "TypeScript",
+    "Python",
+    "C++",
+    "Rust",
+    "Go",
+    "Java",
+    "C#"
+  ],
+  "changed_artifacts": [
+    "native/system_fabric/include/dak/system_fabric.h",
+    "native/system_fabric/system_fabric.c",
+    "native/system_fabric/tests/test_system_fabric.c",
+    "CMakeLists.txt",
+    "docs/SYSTEM_FABRIC_V1.md",
+    "docs/engineering/next10/system-fabric.md",
+    ".vhs/tasks/system-fabric-v1.json"
+  ],
+  "verification": {
+    "standalone_c11_compile": "passed with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
+    "standalone_contract_tests": "passed; DAK system-fabric contracts passed",
+    "address_undefined_sanitizers": "passed; AddressSanitizer and UndefinedBehaviorSanitizer enabled with leak detection",
+    "minimal_cmake_fixture": "passed; CMake configure, build and CTest succeeded with the dedicated C11 library/test target pattern",
+    "full_repository_cmake_build": "not run; full GitHub checkout could not be cloned because container DNS could not resolve github.com",
+    "hardware_in_loop": "not run; no target hardware or sensor/driver adapter is attached",
+    "cloud_dispatch": "not implemented; v1 provides bounded exponent calculation and offload recommendation only",
+    "processor_reverse_execution": "not implemented; v1 restores a previous generic checkpoint object only and does not alter CPU registers",
+    "power_rail_combination": "intentionally not implemented; the module aggregates telemetry and enforces a budget only"
+  }
+}
