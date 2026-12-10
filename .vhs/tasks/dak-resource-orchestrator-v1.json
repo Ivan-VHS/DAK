@@ -1,0 +1,26 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "dak-resource-orchestrator-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "host-resource-orchestration",
+  "primary_language": "csharp",
+  "selected_languages": [
+    "c",
+    "csharp",
+    "reaper",
+    "json",
+    "yaml",
+    "markdown"
+  ],
+  "rationale": "The user explicitly requested C#. C# is restricted to an experimental .NET 8 host adapter; the C11 native policy anchor is compiled and tested, and Reaper retains the versioned admission-policy contract. No C# code is linked into the freestanding kernel.",
+  "runtime_adapter": "contracts/adapters/dak-resource-orchestrator-csharp.v1.json",
+  "source_map": "contracts/adapters/dak-resource-orchestrator-source-map.v1.json",
+  "native_anchor": "foundation/resource_policy.c",
+  "conformance": [
+    "tests/test_resource_policy.c",
+    "host/resource-orchestrator.tests/Program.cs",
+    "policy/tests/resource_orchestrator_tests.rpr"
+  ],
+  "status": "experimental-host-adapter"
+}
