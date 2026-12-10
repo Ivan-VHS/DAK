@@ -103,6 +103,16 @@
                 "release-hash"
               ]
             }
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "implemented",
+              "integrated",
+              "verified",
+              "blocked",
+              "unsupported"
+            ]
           }
         }
       }
@@ -125,212 +135,6 @@
       }
     }
   },
-  "modules": [
-    {
-      "id": "M1",
-      "name": "Graphics Foundation",
-      "owner": "kernel/graphics + native/desktop/compositor",
-      "depends_on": [],
-      "acceptance": [
-        "Validated output and bounded surface lifecycle",
-        "Visible frame and normalized input round-trip"
-      ],
-      "evidence_required": [
-        "unit-tests",
-        "integration-tests",
-        "build",
-        "qemu",
-        "framebuffer-capture",
-        "input-smoke"
-      ]
-    },
-    {
-      "id": "M2",
-      "name": "Window Management",
-      "owner": "native/desktop/window-manager",
-      "depends_on": [
-        "M1"
-      ],
-      "acceptance": [
-        "Focus, stacking, geometry and modal policy enforced",
-        "Disconnect and display topology changes handled"
-      ],
-      "evidence_required": [
-        "unit-tests",
-        "integration-tests",
-        "build",
-        "qemu"
-      ]
-    },
-    {
-      "id": "M3",
-      "name": "Mora Shell",
-      "owner": "desktop/mora",
-      "depends_on": [
-        "M1",
-        "M2"
-      ],
-      "acceptance": [
-        "MORA starts as compositor-managed user session",
-        "Shell restart and safe-console recovery work"
-      ],
-      "evidence_required": [
-        "build",
-        "integration-tests",
-        "qemu",
-        "framebuffer-capture",
-        "input-smoke"
-      ]
-    },
-    {
-      "id": "M4",
-      "name": "Application Layer",
-      "owner": "services/application-broker",
-      "depends_on": [
-        "M3"
-      ],
-      "acceptance": [
-        "Manifest and package paths validated",
-        "Launch, exit, failure and permission denial observable"
-      ],
-      "evidence_required": [
-        "unit-tests",
-        "integration-tests",
-        "build",
-        "qemu"
-      ]
-    },
-    {
-      "id": "M5",
-      "name": "Workspace Engine",
-      "owner": "services/workspace",
-      "depends_on": [
-        "M2"
-      ],
-      "acceptance": [
-        "Four stable workspaces and transactional switching",
-        "Tiling respects display bounds and min sizes"
-      ],
-      "evidence_required": [
-        "unit-tests",
-        "integration-tests",
-        "build",
-        "qemu"
-      ]
-    },
-    {
-      "id": "M6",
-      "name": "System Integration",
-      "owner": "services/system-broker",
-      "depends_on": [
-        "M3"
-      ],
-      "acceptance": [
-        "Audio/network/power/display/notification providers report real states",
-        "Provider loss and timeout are handled"
-      ],
-      "evidence_required": [
-        "unit-tests",
-        "integration-tests",
-        "build",
-        "qemu",
-        "physical-hardware"
-      ]
-    },
-    {
-      "id": "M7",
-      "name": "Persistence",
-      "owner": "services/session",
-      "depends_on": [
-        "M2",
-        "M3",
-        "M4",
-        "M5"
-      ],
-      "acceptance": [
-        "Atomic user-scoped snapshots and migrations",
-        "Corrupt or missing app state recovers safely"
-      ],
-      "evidence_required": [
-        "unit-tests",
-        "integration-tests",
-        "recovery-test",
-        "qemu"
-      ]
-    },
-    {
-      "id": "M8",
-      "name": "Accessibility",
-      "owner": "services/accessibility",
-      "depends_on": [
-        "M1",
-        "M2",
-        "M3"
-      ],
-      "acceptance": [
-        "Scale, contrast and keyboard-only workflows operate",
-        "Unsupported assistive features reported honestly"
-      ],
-      "evidence_required": [
-        "unit-tests",
-        "integration-tests",
-        "accessibility-audit",
-        "qemu"
-      ]
-    },
-    {
-      "id": "M9",
-      "name": "Performance",
-      "owner": "services/desktop-telemetry",
-      "depends_on": [
-        "M1",
-        "M2",
-        "M3",
-        "M4",
-        "M5",
-        "M6",
-        "M7"
-      ],
-      "acceptance": [
-        "Frame/input/memory/startup metrics have reproducible method",
-        "Queues and instrumentation remain bounded"
-      ],
-      "evidence_required": [
-        "unit-tests",
-        "benchmark",
-        "integration-tests"
-      ]
-    },
-    {
-      "id": "M10",
-      "name": "Release",
-      "owner": "packaging/live-build + boot",
-      "depends_on": [
-        "M1",
-        "M2",
-        "M3",
-        "M4",
-        "M5",
-        "M6",
-        "M7",
-        "M8",
-        "M9"
-      ],
-      "acceptance": [
-        "Image boots to MORA without browser/Xorg compatibility wrapper",
-        "Installer, recovery and reproducible release evidence pass"
-      ],
-      "evidence_required": [
-        "build",
-        "qemu",
-        "framebuffer-capture",
-        "input-smoke",
-        "recovery-test",
-        "release-hash",
-        "physical-hardware"
-      ]
-    }
-  ],
   "integration_order": [
     "M1",
     "M2",
