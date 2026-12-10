@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dakos.dev/schemas/neuro-hardware-functions.v1.schema.json",
+  "title": "DAK Neuro Hardware Functions v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema",
+    "version",
+    "owner",
+    "canonical_language",
+    "native_abi",
+    "description",
+    "functions",
+    "limits",
+    "effect_policy"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "dak.neuro-hardware-functions.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "owner": {
+      "const": "Ivan-VHS/DAK"
+    },
+    "canonical_language": {
+      "const": "Reaper"
+    },
+    "native_abi": {
+      "const": "DAK C17 user-space library"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "functions": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "reaper",
+          "native",
+          "status",
+          "domain",
+          "effect",
+          "boundary"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,63}$"
+          },
+          "reaper": {
+            "type": "string",
+            "minLength": 1
+          },
+          "native": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "reference_and_host_native",
+              "reaper_reference_only"
+            ]
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "effect": {
+            "type": "string",
+            "minLength": 1
+          },
+          "boundary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scalar_magnitude",
+        "features_reaper",
+        "features_native_bitmask",
+        "trace_frames",
+        "power_devices_per_rail",
+        "function_terms",
+        "integer_exponent",
+        "market_share_total_min",
+        "market_share_total_max"
+      ],
+      "properties": {
+        "scalar_magnitude": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "features_reaper": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "features_native_bitmask": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "trace_frames": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "power_devices_per_rail": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "function_terms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "integer_exponent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "market_share_total_min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "market_share_total_max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "effect_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_data_scope",
+        "remote_transfer_performed",
+        "mmio",
+        "dma",
+        "irq",
+        "firmware_write",
+        "clock_write",
+        "voltage_write",
+        "fan_control",
+        "driver_install",
+        "cross_rail_power_transfer"
+      ],
+      "properties": {
+        "default_data_scope": {
+          "const": "local_only"
+        },
+        "remote_transfer_performed": {
+          "const": false
+        },
+        "mmio": {
+          "const": false
+        },
+        "dma": {
+          "const": false
+        },
+        "irq": {
+          "const": false
+        },
+        "firmware_write": {
+          "const": false
+        },
+        "clock_write": {
+          "const": false
+        },
+        "voltage_write": {
+          "const": false
+        },
+        "fan_control": {
+          "const": false
+        },
+        "driver_install": {
+          "const": false
+        },
+        "cross_rail_power_transfer": {
+          "const": false
+        }
+      }
+    }
+  }
+}
