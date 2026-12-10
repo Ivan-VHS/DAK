@@ -1,7 +1,5 @@
 #include "device.h"
 
-#include <string.h>
-
 static int id_field_matches_u16(uint16_t wanted, uint16_t actual) {
     return wanted == DAK_ID_ANY_U16 || wanted == actual;
 }
@@ -35,6 +33,16 @@ static unsigned match_specificity(const dak_device_id *id) {
     return score;
 }
 
+static int driver_names_equal(const char *left, const char *right) {
+    size_t index;
+    if (left == NULL || right == NULL) return 0;
+    for (index = 0u; index < DAK_DRIVER_NAME_MAX; ++index) {
+        if (left[index] != right[index]) return 0;
+        if (left[index] == '\0') return 1;
+    }
+    return 1;
+}
+
 static int driver_name_valid(const dak_driver *driver) {
     size_t i;
     if (driver == NULL) return 0;
@@ -59,7 +67,10 @@ static int resource_valid(const dak_device_resource *resource) {
 
 void dak_driver_registry_init(dak_driver_registry *registry) {
     if (registry == NULL) return;
-    memset(registry, 0, sizeof(*registry));
+    registry->count = 0u;
+    for (size_t index = 0u; index < DAK_DRIVER_MAX_COUNT; ++index) {
+        registry->drivers[index] = NULL;
+    }
 }
 
 dak_driver_status dak_device_validate(const dak_device *device) {
@@ -94,7 +105,7 @@ dak_driver_status dak_driver_register(
     if (registry->count > DAK_DRIVER_MAX_COUNT) return DAK_DRIVER_CAPACITY;
     for (i = 0u; i < registry->count; ++i) {
         if (registry->drivers[i] == driver ||
-            strcmp(registry->drivers[i]->name, driver->name) == 0) {
+            driver_names_equal(registry->drivers[i]->name, driver->name)) {
             return DAK_DRIVER_DUPLICATE;
         }
     }
