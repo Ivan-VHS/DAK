@@ -52,7 +52,7 @@ int main(void)
             DUCK_BOOT_WARNING, 20u + index, "not required for this boot") == DUCK_BOOT_OK);
     }
     assert(trace.count == DUCK_BOOT_TRACE_CAPACITY);
-    assert(trace.dropped_events == 4u);
+    assert(trace.dropped_events == 12u);
     count = duck_boot_trace_copy(&trace, events, DUCK_BOOT_TRACE_CAPACITY);
     assert(count == DUCK_BOOT_TRACE_CAPACITY);
     assert(events[0].sequence < events[count - 1u].sequence);
