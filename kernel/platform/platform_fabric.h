@@ -14,6 +14,7 @@ extern "C" {
 #define DAK_PLATFORM_FABRIC_MAGIC UINT32_C(0x44465031)
 #define DAK_PLATFORM_MAX_TRANSFER_BYTES 65536u
 #define DAK_PLATFORM_DEFAULT_TRANSFER_BYTES 16384u
+#define DAK_PLATFORM_OPERATION_COUNT 87u
 
 typedef enum dak_platform_status {
     DAK_PLATFORM_OK = 0,
@@ -128,6 +129,7 @@ typedef struct dak_platform_operation_info {
     uint64_t required_rights;
 } dak_platform_operation_info;
 
+/* Kernel-internal only: caller and capability must be resolved from trusted task/handle tables, never copied from user memory. */
 typedef struct dak_platform_request {
     uint32_t operation;
     uint32_t flags;

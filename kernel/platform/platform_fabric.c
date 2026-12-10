@@ -165,6 +165,7 @@ dak_platform_status dak_platform_invoke(
     int32_t provider_status;
 
     if (fabric == NULL || request == NULL || response == NULL) return DAK_PLATFORM_INVALID_ARGUMENT;
+    memset(response, 0, sizeof *response);
     if (fabric->initialized == 0u || fabric->magic != DAK_PLATFORM_FABRIC_MAGIC ||
         fabric->abi_version != DAK_PLATFORM_FABRIC_ABI ||
         fabric->struct_size != (uint32_t)sizeof *fabric) {
@@ -260,5 +261,5 @@ const char *dak_platform_status_name(dak_platform_status status) {
         "ledger-failure", "quota-exceeded", "stale-sequence"
     };
     if (status > DAK_PLATFORM_OK || status < DAK_PLATFORM_STALE_SEQUENCE) return "unknown-status";
-    return names[(unsigned int)(-status)];
+    return names[(unsigned int)(0 - (int)status)];
 }

@@ -90,7 +90,7 @@ int main(void) {
     device_cap = issue(DAK_RESOURCE_DEVICE, DAK_CAP_READ | DAK_CAP_OBSERVE,
                        42u, 7u, 128u);
     assert(dak_platform_fabric_init(&fabric, &ledger, mock_provider, &provider_state, 1024u) == DAK_PLATFORM_OK);
-    assert(dak_platform_operation_count() == 87u);
+    assert(dak_platform_operation_count() == DAK_PLATFORM_OPERATION_COUNT);
     assert(dak_platform_operation_find(DAK_PLATFORM_DRIVER_BIND) != NULL);
     assert(dak_platform_operation_find(UINT32_MAX) == NULL);
 
