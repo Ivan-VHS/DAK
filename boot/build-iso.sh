@@ -119,6 +119,8 @@ compile_kernel_c() {
 # aligned with the CMake-owned kernel target and never substitute host libraries.
 compile_kernel_c kernel/boot/entry.c dakos-entry.o
 compile_kernel_c kernel/drivers/device.c driver-device.o
+compile_kernel_c kernel/drivers/platform_arch.c driver-platform-arch.o
+compile_kernel_c kernel/drivers/driver_package.c driver-package.o
 compile_kernel_c kernel/drivers/device_classes.c driver-device-classes.o
 compile_kernel_c kernel/drivers/firmware_inventory.c driver-firmware-inventory.o
 compile_kernel_c kernel/drivers/hw_resources.c driver-hw-resources.o
@@ -149,6 +151,8 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
     "$WORK_DIR/objects/dakos-entry.o" \
     "$WORK_DIR/objects/driver-device.o" \
+    "$WORK_DIR/objects/driver-platform-arch.o" \
+    "$WORK_DIR/objects/driver-package.o" \
     "$WORK_DIR/objects/driver-device-classes.o" \
     "$WORK_DIR/objects/driver-firmware-inventory.o" \
     "$WORK_DIR/objects/driver-hw-resources.o" \
