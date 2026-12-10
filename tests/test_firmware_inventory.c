@@ -153,7 +153,9 @@ static size_t make_fdt(uint8_t *blob, size_t capacity) {
     const uint8_t two_cells[4] = {0, 0, 0, 2};
     const uint8_t one_cell[4] = {0, 0, 0, 1};
     const uint8_t compatible_value[] = "ns16550a";
-    const uint8_t reg_value[8] = {0, 0, 0, 0, 0, 0, 0x10, 0x00};
+    const uint8_t reg_value[12] = {
+        0, 0, 0, 0, 0, 0, 0x10, 0, 0, 0, 1, 0
+    };
     const uint8_t status_value[] = "okay";
     const char node_name[] = "uart@1000";
     size_t strings_offset;
