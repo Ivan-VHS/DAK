@@ -138,7 +138,7 @@ run_mode() {
         fi
 
         if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-            if ! grep -Eq 'pci\.scan config=legacy-type1 status=(ok|capacity-limited) discovered=[1-9][0-9]*' "$serial_log" ||
+            if ! grep -Eq 'pci\.scan config=(legacy-type1|acpi-ecam\+legacy-fallback) status=(ok|capacity-limited) discovered=[1-9][0-9]*' "$serial_log" ||
                 ! grep -Fq 'pci.device bdf=' "$serial_log"; then
                 stop_qemu "$QEMU_PID"
                 QEMU_PID=""
@@ -163,7 +163,7 @@ run_mode() {
                 return 1
             fi
             if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-                if ! grep -Eq 'pci\.scan config=legacy-type1 status=(ok|capacity-limited) discovered=[1-9][0-9]*' "$serial_log" ||
+                if ! grep -Eq 'pci\.scan config=(legacy-type1|acpi-ecam\+legacy-fallback) status=(ok|capacity-limited) discovered=[1-9][0-9]*' "$serial_log" ||
                     ! grep -Fq 'pci.device bdf=' "$serial_log"; then
                     echo "FAIL [$mode]: Stage 1 reached its marker without a non-empty PCI inventory" >&2
                     print_logs "$serial_log" "$qemu_log" "$stderr_log"
