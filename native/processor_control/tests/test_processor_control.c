@@ -87,6 +87,7 @@ static void test_live_update_and_power(void) {
 }
 
 typedef struct {
+    uint32_t qualification_calls;
     uint32_t frequency_calls;
     uint32_t power_calls;
     uint32_t debug_calls;
@@ -95,7 +96,22 @@ typedef struct {
     uint32_t activate_calls;
     uint32_t rollback_calls;
     uint64_t staged_generation;
+    uint32_t last_qualified_cpu;
+    uint32_t last_qualified_generation;
+    DakProcessorStatus qualification_status;
 } FakeProcessorAdapter;
+
+static DakProcessorStatus fake_qualify_power(
+    void *context, uint32_t cpu_id, uint32_t topology_generation
+) {
+    FakeProcessorAdapter *fake = (FakeProcessorAdapter *)context;
+    assert(cpu_id == 1U);
+    assert(topology_generation == 4U);
+    ++fake->qualification_calls;
+    fake->last_qualified_cpu = cpu_id;
+    fake->last_qualified_generation = topology_generation;
+    return fake->qualification_status;
+}
 
 static DakProcessorStatus fake_frequency(
     void *context, uint32_t cpu_id, uint32_t minimum_khz,
@@ -187,6 +203,7 @@ static void test_capability_gated_platform_adapters(void) {
                         DAK_PROCESSOR_CAP_PATCH_STAGE |
                         DAK_PROCESSOR_CAP_PATCH_ACTIVATE |
                         DAK_PROCESSOR_CAP_PATCH_ROLLBACK,
+        .qualify_power_adapter = fake_qualify_power,
         .set_frequency_cap = fake_frequency,
         .set_power_profile = fake_power_profile,
         .debug_capture = fake_debug,
@@ -204,6 +221,50 @@ static void test_capability_gated_platform_adapters(void) {
         &ops, 1U, DAK_PROCESSOR_POWER_BALANCED, 4U
     ) == DAK_PROCESSOR_OK);
     assert(fake.power_calls == 1U);
+    assert(fake.qualification_calls == 2U);
+    assert(fake.last_qualified_cpu == 1U);
+    assert(fake.last_qualified_generation == 4U);
+
+    const uint32_t frequency_calls = fake.frequency_calls;
+    const uint32_t power_calls = fake.power_calls;
+    fake.qualification_status = DAK_PROCESSOR_STALE_GENERATION;
+    assert(dak_processor_apply_frequency_cap(
+        &ops, 1U, 800000U, 3000000U, 5000000U, 4U
+    ) == DAK_PROCESSOR_STALE_GENERATION);
+    assert(dak_processor_apply_power_profile(
+        &ops, 1U, DAK_PROCESSOR_POWER_BALANCED, 4U
+    ) == DAK_PROCESSOR_STALE_GENERATION);
+    assert(fake.frequency_calls == frequency_calls);
+    assert(fake.power_calls == power_calls);
+
+    fake.qualification_status = (DakProcessorStatus)99;
+    assert(dak_processor_apply_power_profile(
+        &ops, 1U, DAK_PROCESSOR_POWER_BALANCED, 4U
+    ) == DAK_PROCESSOR_ADAPTER_FAILURE);
+    assert(fake.power_calls == power_calls);
+
+    DakProcessorPlatformOps unqualified_ops = ops;
+    unqualified_ops.qualify_power_adapter = NULL;
+    assert(dak_processor_apply_frequency_cap(
+        &unqualified_ops, 1U, 800000U, 3000000U, 5000000U, 4U
+    ) == DAK_PROCESSOR_UNSUPPORTED);
+    assert(dak_processor_apply_power_profile(
+        &unqualified_ops, 1U, DAK_PROCESSOR_POWER_BALANCED, 4U
+    ) == DAK_PROCESSOR_UNSUPPORTED);
+    assert(fake.frequency_calls == frequency_calls);
+    assert(fake.power_calls == power_calls);
+
+    DakProcessorPlatformOps denied_ops = ops;
+    denied_ops.capabilities &=
+        ~((uint32_t)DAK_PROCESSOR_CAP_POWER_CONTROL);
+    assert(dak_processor_apply_frequency_cap(
+        &denied_ops, 1U, 800000U, 3000000U, 5000000U, 4U
+    ) == DAK_PROCESSOR_ACCESS_DENIED);
+    assert(dak_processor_apply_power_profile(
+        &denied_ops, 1U, DAK_PROCESSOR_POWER_BALANCED, 4U
+    ) == DAK_PROCESSOR_ACCESS_DENIED);
+    assert(fake.frequency_calls == frequency_calls);
+    assert(fake.power_calls == power_calls);
     assert(dak_processor_apply_power_profile(
         &ops, 1U, (DakProcessorPowerProfile)99, 4U
     ) == DAK_PROCESSOR_INVALID_ARGUMENT);
