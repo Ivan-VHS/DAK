@@ -1,0 +1,5 @@
+[Unit]
+Description=DuckOS Mora graphical desktop session
+Documentation=file:/usr/share/duckos/docs/desktop/GRAPHICAL_SESSION.md
+Wants=duckos-mora-web.service duckos-mora-compositor.service duckos-mora-browser.service
+After=graphical-session-pre.target

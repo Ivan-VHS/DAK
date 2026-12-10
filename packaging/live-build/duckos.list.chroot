@@ -40,6 +40,8 @@ curl
 ca-certificates
 git
 dbus-x11
+dbus-user-session
+libpam-systemd
 xdg-utils
 lightdm
 lightdm-gtk-greeter

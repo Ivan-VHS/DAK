@@ -1,0 +1,16 @@
+[Unit]
+Description=DuckOS Mora native X11 compositor and window manager
+PartOf=duckos-session.target
+After=graphical-session-pre.target
+StartLimitIntervalSec=30
+StartLimitBurst=3
+
+[Service]
+Type=simple
+ExecStartPre=/usr/bin/duckos-mora-x11 --check
+ExecStart=/usr/bin/duckos-mora-x11
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0077
