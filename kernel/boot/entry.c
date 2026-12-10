@@ -649,6 +649,7 @@ static int initialize_pci_discovery(void) {
     dak_pci_binding_summary binding = {0u, 0u, 0u, 0u};
     dak_pci_status scan_status;
     size_t discovered = 0u;
+    size_t pcie_devices = 0u;
 
     dak_driver_registry_init(&boot_driver_registry);
     if (dak_pci_register_builtin_drivers(&boot_driver_registry) != DAK_DRIVER_OK) {
@@ -680,10 +681,16 @@ static int initialize_pci_discovery(void) {
         return 0;
     }
 
+    for (size_t index = 0u; index < discovered; ++index) {
+        if (boot_pci_functions[index].pcie_present != 0u) ++pcie_devices;
+    }
+
     serial_write("pci.scan config=legacy-type1 status=");
     serial_write(scan_status == DAK_PCI_CAPACITY ? "capacity-limited" : "ok");
     serial_write(" discovered=");
     serial_decimal(binding.discovered);
+    serial_write(" pcie_devices=");
+    serial_decimal(pcie_devices);
     serial_write(" bound=");
     serial_decimal(binding.bound);
     serial_write(" unbound=");
