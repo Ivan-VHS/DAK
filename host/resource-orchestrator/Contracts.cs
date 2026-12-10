@@ -38,42 +38,24 @@ public sealed record ResourceBudget(uint CpuUnits, long MemoryBytes)
     public ResourceBudget Validate()
     {
         if (CpuUnits == 0 || MemoryBytes <= 0)
-        {
-            throw new ArgumentOutofRangeException(nameof(ResourceBudget), "Resource budgets must be positive.");
-        }
-
+            throw new ArgumentOutOfRangeException(nameof(ResourceBudget), "Resource budgets must be positive.");
         return this;
     }
 }
 
 public sealed record ChoiceCandidate(
-    string Id,
-    WorkPriority Priority,
-    uint CpuUnits,
-    long MemoryBytes,
-    DateTimeOffset? DeadlineUtc,
-    long Sequence);
+    string Id, WorkPriority Priority, uint CpuUnits, long MemoryBytes,
+    DateTimeOffset? DeadlineUtc, long Sequence);
 
 public sealed record TaskRequest(
-    string Id,
-    string Goal,
-    string Target,
-    string AcceptanceCriterion,
-    WorkPriority Priority,
-    uint EstimatedCpuUnits,
-    long EstimatedMemoryBytes,
+    string Id, string Goal, string Target, string AcceptanceCriterion,
+    WorkPriority Priority, uint EstimatedCpuUnits, long EstimatedMemoryBytes,
     DateTimeOffset? DeadlineUtc = null);
 
 public sealed record ConcreteTask(
-    string Id,
-    string Goal,
-    string Target,
-    string AcceptanceCriterion,
-    WorkPriority Priority,
-    uint EstimatedCpuUnits,
-    long EstimatedMemoryBytes,
-    DateTimeOffset? DeadlineUtc,
-    IReadOnlyList<string> Steps);
+    string Id, string Goal, string Target, string AcceptanceCriterion,
+    WorkPriority Priority, uint EstimatedCpuUnits, long EstimatedMemoryBytes,
+    DateTimeOffset? DeadlineUtc, IReadOnlyList<string> Steps);
 
 public enum OperationKind : byte
 {
@@ -84,42 +66,25 @@ public enum OperationKind : byte
 }
 
 public sealed record OperationIntent(
-    string TaskId,
-    OperationKind Kind,
-    string Target,
-    string IdempotencyKey,
-    WorkPriority Priority,
-    DateTimeOffset? DeadlineUtc,
-    long Sequence);
+    string TaskId, OperationKind Kind, string Target, string IdempotencyKey,
+    WorkPriority Priority, DateTimeOffset? DeadlineUtc, long Sequence);
 
 public sealed record WorkerLoad(
-    string WorkerId,
-    uint ActiveTasks,
-    uint TaskCapacity,
-    ushort MemoryPressurePermille);
+    string WorkerId, uint ActiveTasks, uint TaskCapacity, ushort MemoryPressurePermille);
 
 public sealed record MemorySample(long TotalBytes, long UsedBytes, ulong Sequence);
 
 public sealed record MemoryWaveDecision(
-    MemoryPressure Pressure,
-    ushort UtilizationPermille,
-    long CacheBudgetBytes,
-    ulong Sequence);
+    MemoryPressure Pressure, ushort UtilizationPermille, long CacheBudgetBytes, ulong Sequence);
 
 public sealed record StorageProfile(StorageMedium Medium, int QueueDepth)
 {
     public StorageProfile Validate()
     {
         if (!Enum.IsDefined(Medium))
-        {
-            throw new ArgumentOutofRangeException(nameof(Medium), "Storage medium must be a known profile.");
-        }
-
+            throw new ArgumentOutOfRangeException(nameof(Medium), "Storage medium must be a known profile.");
         if (QueueDepth is < 1 or > 64)
-        {
             throw new ArgumentOutOfRangeException(nameof(QueueDepth), "Queue depth must be between 1 and 64.");
-        }
-
         return this;
     }
 }
@@ -128,11 +93,10 @@ public sealed record StorageTransferPlan(int ChunkBytes, int MaxConcurrentReads)
 
 public static class StoragePlanner
 {
-    public static StorageTransferPlal Create(StorageProfile profile)
+    public static StorageTransferPlan Create(StorageProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
         profile.Validate();
-
         return profile.Medium switch
         {
             StorageMedium.Rotational => new StorageTransferPlan(1024 * 1024, 1),
