@@ -7,10 +7,15 @@
 #include <QMainWindow>
 #include <QProcess>
 
+class QAbstractButton;
+class QButtonGroup;
 class QComboBox;
 class QGridLayout;
 class QLabel;
 class QLineEdit;
+class QPushButton;
+class QResizeEvent;
+class QVBoxLayout;
 class QWidget;
 
 class DesktopWindow final : public QMainWindow {
@@ -25,6 +30,11 @@ private:
     void buildUi();
     void rebuildGrid();
     void refreshContinuumContext();
+    void applyLayoutProfile();
+    void setWorkspace(const QString &workspaceId);
+    void setFocusMode(bool enabled);
+    void updateWorkspaceSummary(int visibleApplications);
+    void resizeEvent(QResizeEvent *event) override;
     void openApplication(const QString &id);
     void launchProcess(const ApplicationInfo &application);
     void showProcessOutput(const ApplicationInfo &application, QProcess *process);
@@ -35,7 +45,24 @@ private:
     ApplicationLauncher launcher_;
     dak_global_state_store *continuumStore_ = nullptr;
     uint32_t gridColumns_ = 4u;
+    uint32_t continuumGridColumns_ = 4u;
+    uint32_t accessibilityScaleMilli_ = 1000u;
+    QString activeWorkspace_ = QStringLiteral("home");
+    bool focusMode_ = false;
+    bool contextRailAvailable_ = false;
+    QString layoutProfileLabel_ = QStringLiteral("WIDE");
     QString layoutLabel_ = QStringLiteral("DESKTOP");
+    QVBoxLayout *rootLayout_ = nullptr;
+    QWidget *workspaceBar_ = nullptr;
+    QWidget *contextPanel_ = nullptr;
+    QWidget *dockHost_ = nullptr;
+    QButtonGroup *workspaceGroup_ = nullptr;
+    QLabel *headline_ = nullptr;
+    QLabel *subtitle_ = nullptr;
+    QLabel *contextTitle_ = nullptr;
+    QLabel *contextSummary_ = nullptr;
+    QLabel *contextBody_ = nullptr;
+    QPushButton *focusButton_ = nullptr;
     QLineEdit *search_ = nullptr;
     QComboBox *category_ = nullptr;
     QGridLayout *grid_ = nullptr;
