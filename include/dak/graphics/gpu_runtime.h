@@ -14,6 +14,7 @@ extern "C" {
 #define DAK_GPU_MAX_COMMANDS 256U
 #define DAK_GPU_MAX_DESCRIPTOR_COUNT 65536U
 #define DAK_GPU_MAX_SHADER_BYTES (16U * 1024U * 1024U)
+#define DAK_GPU_MAX_RESOURCE_BYTES (UINT64_C(1) << 40U)
 #define DAK_GPU_MAX_TEXTURE_DIMENSION 32768U
 
 #define DAK_GPU_FEATURE_COMPUTE                (UINT64_C(1) << 0U)
@@ -189,6 +190,8 @@ typedef struct DakGpuResource {
 typedef struct DakGpuCommand {
     DakGpuCommandKind kind;
     uint32_t resource_id;
+    uint32_t secondary_resource_id;
+    uint64_t byte_count;
     DakGpuResourceState before_state;
     DakGpuResourceState after_state;
     uint32_t x;
@@ -308,6 +311,11 @@ DakGpuStatus dak_gpu_command_barrier(
 DakGpuStatus dak_gpu_command_dispatch(
     const DakGpuRuntime *runtime, DakGpuCommandList *list, uint32_t resource_id,
     uint32_t groups_x, uint32_t groups_y, uint32_t groups_z
+);
+DakGpuStatus dak_gpu_command_copy(
+    const DakGpuRuntime *runtime, DakGpuCommandList *list,
+    uint32_t source_resource_id, uint32_t destination_resource_id,
+    uint64_t byte_count
 );
 DakGpuStatus dak_gpu_command_draw(
     const DakGpuRuntime *runtime, DakGpuCommandList *list, uint32_t resource_id,
