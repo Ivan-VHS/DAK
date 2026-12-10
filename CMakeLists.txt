@@ -311,6 +311,9 @@ endif()
 
 include(CTest)
 
+# Bounded provider registry, compute dispatch ABI and DMA admission contract.
+add_subdirectory(native/compute-fabric)
+
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
@@ -553,3 +556,7 @@ if(DAK_BUILD_NATIVE_MORA)
         message(STATUS "No C++ compiler was found; the optional native Mora target is skipped.")
     endif()
 endif()
+
+
+install(TARGETS dak_compute_fabric ARCHIVE DESTINATION lib)
+install(FILES native/compute-fabric/include/dak_compute_fabric.h DESTINATION include/dak)

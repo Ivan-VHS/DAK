@@ -151,3 +151,7 @@ This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLO
 
 - [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+## Compute and accelerator fabric
+
+- [DAK Compute Fabric v1](docs/DAK_COMPUTE_FABRIC_V1.md) — provider registry, capability admission, dispatch ABI, DMA gates and workload-policy contracts.
