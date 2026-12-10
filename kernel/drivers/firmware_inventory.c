@@ -94,7 +94,7 @@ static dak_firmware_status parse_smbios_table(
         size_t strings_end;
         size_t strings_start;
         const uint8_t *strings;
-        const size_t strings_length;
+        size_t strings_length;
 
         if (formatted_length < 4u || formatted_end > length) {
             return DAK_FIRMWARE_BAD_TABLE;
