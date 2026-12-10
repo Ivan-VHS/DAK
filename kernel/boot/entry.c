@@ -32,6 +32,7 @@ enum {
     DAK_BOOT_EVENT_INTEGRITY_READY = 7u,
     DAK_BOOT_EVENT_PAGING_READY = 8u,
     DAK_BOOT_EVENT_STAGE1_READY = 9u,
+    DAK_BOOT_EVENT_PCI_READY = 10u,
     DAK_BOOT_EVENT_FAILURE = 255u
 };
 
@@ -888,7 +889,7 @@ void _start(void) {
         boot_failure("PCI configuration-space discovery failed");
     }
     if (!append_boot_event(
-            DAK_BOOT_EVENT_PAGING_READY,
+            DAK_BOOT_EVENT_PCI_READY,
             DAK_EVENT_INFO,
             "PCI configuration-space inventory completed")) {
         boot_failure("could not record PCI discovery milestone");
