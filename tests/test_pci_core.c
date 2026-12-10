@@ -40,6 +40,8 @@ static void add_function(mock_pci *mock, uint8_t bus, uint8_t device,
                          uint8_t header_type) {
     set_dword(mock, bus, device, function, 0x00u,
               make_identity(vendor, product));
+    set_dword(mock, bus, device, function, 0x04u, 0u);
+    set_dword(mock, bus, device, function, 0x34u, 0u);
     set_dword(mock, bus, device, function, 0x08u,
               ((uint32_t)class_code << 24u) |
               ((uint32_t)subclass << 16u) | UINT32_C(0x00000100));
@@ -71,7 +73,13 @@ static int test_enumeration_and_bridge_binding(void) {
     add_function(&mock, 0u, 0u, 0u, 0x8086u, 0x29c0u, 0x06u, 0x00u, 0x00u);
     add_function(&mock, 0u, 1u, 0u, 0x1b36u, 0x000cu, 0x06u, 0x04u, 0x01u);
     set_dword(&mock, 0u, 1u, 0u, 0x18u, UINT32_C(0x00010100));
+    set_dword(&mock, 0u, 1u, 0u, 0x04u, UINT32_C(1u << 20u));
+    set_dword(&mock, 0u, 1u, 0u, 0x34u, UINT32_C(0x40u));
+    set_dword(&mock, 0u, 1u, 0u, 0x40u, UINT32_C(0x00400010));
     add_function(&mock, 1u, 0u, 0u, 0x1af4u, 0x1000u, 0x02u, 0x00u, 0x00u);
+    set_dword(&mock, 1u, 0u, 0u, 0x04u, UINT32_C(1u << 20u));
+    set_dword(&mock, 1u, 0u, 0u, 0x34u, UINT32_C(0x50u));
+    set_dword(&mock, 1u, 0u, 0u, 0x50u, UINT32_C(0x00000010));
     add_function(&mock, 0u, 2u, 0u, 0x1234u, 0x1111u, 0x03u, 0x00u, 0x80u);
     add_function(&mock, 0u, 2u, 1u, 0x1234u, 0x2222u, 0x04u, 0x01u, 0x00u);
 
@@ -79,9 +87,15 @@ static int test_enumeration_and_bridge_binding(void) {
     CHECK(count == 5u);
     CHECK(functions[0].device.id.vendor == 0x8086u);
     CHECK(functions[1].device.id.class_code == 0x06u);
+    CHECK(functions[1].primary_bus == 0u);
     CHECK(functions[1].secondary_bus == 1u);
     CHECK(functions[1].subordinate_bus == 1u);
+    CHECK(functions[1].pcie_present == 1u);
+    CHECK(functions[1].pcie_capability_offset == 0x40u);
+    CHECK(functions[1].pcie_device_type == 4u);
     CHECK(functions[2].bus == 1u);
+    CHECK(functions[2].pcie_present == 1u);
+    CHECK(functions[2].pcie_device_type == 0u);
     CHECK(functions[3].function == 0u);
     CHECK(functions[4].function == 1u);
     CHECK(functions[3].device.id.device == 0x1111u);
