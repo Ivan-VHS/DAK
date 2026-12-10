@@ -1,0 +1,320 @@
+{
+  "schema": "dak.component-fabric.v1",
+  "version": 1,
+  "system": {
+    "id": "dak",
+    "name": "DAK",
+    "repository": "Ivan-VHS/DAK"
+  },
+  "policy": {
+    "runtime_loading": false,
+    "automatic_build": false,
+    "automatic_execution": false,
+    "description": "Declarative discovery, validation and dependency planning only. Source ownership and runtime authority stay with their existing components."
+  },
+  "layers": [
+    {
+      "id": "contracts",
+      "name": "Contracts, schemas and registries",
+      "order": 10
+    },
+    {
+      "id": "foundation",
+      "name": "Boot and native foundations",
+      "order": 20
+    },
+    {
+      "id": "policy",
+      "name": "System policy and hardware policy",
+      "order": 30
+    },
+    {
+      "id": "services",
+      "name": "Services and domain subsystems",
+      "order": 40
+    },
+    {
+      "id": "surfaces",
+      "name": "Desktop, mobile and applications",
+      "order": 50
+    },
+    {
+      "id": "integration",
+      "name": "Federation and external adapters",
+      "order": 60
+    },
+    {
+      "id": "tooling",
+      "name": "Developer and compatibility tooling",
+      "order": 70
+    }
+  ],
+  "components": [
+    {
+      "id": "contract-hub",
+      "name": "Contract and Schema Hub",
+      "kind": "contract-hub",
+      "layer": "contracts",
+      "status": "partial",
+      "description": "The shared source catalogue for versioned interfaces, schemas, manifests and system capability records.",
+      "paths": ["contracts", "schemas", "catalogs", "manifests"],
+      "depends_on": [],
+      "contracts": [],
+      "provides": ["versioned-contracts", "schema-catalogue", "component-identities"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "boot-chain",
+      "name": "Boot Chain and Handoff",
+      "kind": "subsystem",
+      "layer": "foundation",
+      "status": "partial",
+      "description": "Firmware handoff, boot metadata validation, image assembly and bounded boot-stage transitions.",
+      "paths": ["boot", "foundation/boot_info.c", "foundation/boot_info.h"],
+      "depends_on": ["contract-hub"],
+      "contracts": [],
+      "provides": ["boot-handoff", "boot-image-assembly"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "kernel-foundation",
+      "name": "Native Kernel Foundation",
+      "kind": "framework",
+      "layer": "foundation",
+      "status": "partial",
+      "description": "Freestanding and host-testable low-level contracts for kernel invariants, frame allocation, descriptor tables and boot structures.",
+      "paths": ["kernel/core", "foundation", "CMakeLists.txt"],
+      "depends_on": ["contract-hub"],
+      "contracts": [],
+      "provides": ["kernel-invariants", "memory-frame-contracts", "descriptor-contracts"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "capability-audit",
+      "name": "Capability and Event Audit",
+      "kind": "subsystem",
+      "layer": "foundation",
+      "status": "partial",
+      "description": "Bounded capability-ledger and event-journal primitives. The current implementation is not a complete process isolation or syscall authority system.",
+      "paths": ["kernel/core/capability_ledger.c", "kernel/core/capability_ledger.h", "foundation/event_journal.c", "foundation/event_journal.h"],
+      "depends_on": ["kernel-foundation", "contract-hub"],
+      "contracts": [],
+      "provides": ["capability-ledger", "event-journal"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "system-policy",
+      "name": "System Policy Framework",
+      "kind": "framework",
+      "layer": "policy",
+      "status": "partial",
+      "description": "DAK-owned Reaper policy specifications and system-domain contracts for kernel, drivers, security, storage, networking and services.",
+      "paths": ["policy", "dak/kernel", "dak/drivers", "dak/security", "dak/system"],
+      "depends_on": ["contract-hub"],
+      "contracts": [],
+      "provides": ["system-policy", "domain-policy"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "driver-framework",
+      "name": "Driver and Hardware Policy Framework",
+      "kind": "framework",
+      "layer": "policy",
+      "status": "specified",
+      "description": "Driver ABI, MMIO, DMA, discovery, compatibility and admission specifications; this catalogue does not imply a complete driver loader or device mutation path.",
+      "paths": ["policy/specs/drivers", "dak/drivers", "schemas/driver-module.v1.schema.json"],
+      "depends_on": ["system-policy", "contract-hub"],
+      "contracts": ["driver-module.v1"],
+      "provides": ["driver-descriptors", "hardware-admission-policy"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "service-framework",
+      "name": "System Service Framework",
+      "kind": "framework",
+      "layer": "services",
+      "status": "partial",
+      "description": "Host-side services, local evidence intake, service specifications and systemd integration scaffolding.",
+      "paths": ["services", "native/services", "systemd", "dak/ecosystem"],
+      "depends_on": ["system-policy", "contract-hub"],
+      "contracts": [],
+      "provides": ["service-contracts", "local-evidence-intake"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "game-runtime",
+      "name": "Game Runtime Subsystem",
+      "kind": "subsystem",
+      "layer": "services",
+      "status": "partial",
+      "description": "Deterministic game-engine core, frame-loop scheduling policy and bounded command contracts. It is a user-space foundation, not a kernel graphics or driver stack.",
+      "paths": ["src/game_engine.c", "include/dak/game/engine.h", "services/game-loop-scheduler", "policy/specs/gaming"],
+      "depends_on": ["system-policy", "contract-hub"],
+      "contracts": ["dak.game-engine-command.v1"],
+      "provides": ["fixed-step-simulation", "game-loop-policy"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "kavun-vision",
+      "name": "Kavun Vision and Search",
+      "kind": "subsystem",
+      "layer": "services",
+      "status": "partial",
+      "description": "DAK-owned photo and visual-search validation cores with host-supplied network and credential adapters.",
+      "paths": ["src/kavun_photo_search.c", "include/dak/kavun/photo_search.h", "native/kavun/vision_search.c", "include/dak/kavun/vision_search.h"],
+      "depends_on": ["contract-hub"],
+      "contracts": [],
+      "provides": ["photo-search-validation", "vision-candidate-policy"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "desktop-framework",
+      "name": "MORA Desktop Composition",
+      "kind": "framework",
+      "layer": "surfaces",
+      "status": "partial",
+      "description": "Native Qt desktop, browser reference shell, workspace surfaces, portal and shared UI contracts. Host UI is not the kernel compositor.",
+      "paths": ["desktop", "desktop-native", "mora", "portal", "dak/ui"],
+      "depends_on": ["system-policy", "contract-hub"],
+      "contracts": [],
+      "provides": ["desktop-workspace", "application-surface-contracts"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "mobile-shell",
+      "name": "Mobile DAK Shell",
+      "kind": "application",
+      "layer": "surfaces",
+      "status": "partial",
+      "description": "Touch-first PWA and Android integration scaffolding. It does not represent a native mobile kernel or ROM.",
+      "paths": ["mobile-dak", "mobile"],
+      "depends_on": ["contract-hub"],
+      "contracts": [],
+      "provides": ["mobile-pwa-shell"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "application-catalogue",
+      "name": "Application and Workbench Catalogue",
+      "kind": "framework",
+      "layer": "surfaces",
+      "status": "partial",
+      "description": "DAK application sources, manifests and workbench metadata under a shared host-facing catalogue.",
+      "paths": ["apps", "manifests", "catalogs"],
+      "depends_on": ["desktop-framework", "contract-hub"],
+      "contracts": [],
+      "provides": ["application-catalogue", "workbench-metadata"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "ecosystem-federation",
+      "name": "Ecosystem Federation and Adapters",
+      "kind": "integration",
+      "layer": "integration",
+      "status": "partial",
+      "description": "Pinned peer repositories, migration records, integration graphs and narrow adapters. Peer source retains its own history and licence.",
+      "paths": ["federation", "projects", "dak/ecosystem", "integrations"],
+      "depends_on": ["contract-hub"],
+      "contracts": ["dak.component-fabric.v1"],
+      "provides": ["pinned-project-federation", "integration-graph"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "reaper-toolchain",
+      "name": "Reaper Language and Toolchain",
+      "kind": "external-project",
+      "layer": "integration",
+      "status": "source-pinned",
+      "description": "Independently versioned language, compiler, reference runtime and developer tools. DAK-specific OS policy remains owned by DAK.",
+      "paths": ["projects/reaper"],
+      "depends_on": ["contract-hub"],
+      "contracts": [],
+      "provides": ["reaper-language-toolchain"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "pytyliki-mechanisms",
+      "name": "Pytyliki Native Mechanisms",
+      "kind": "external-project",
+      "layer": "integration",
+      "status": "source-pinned",
+      "description": "Independently versioned bounded C11 native mechanisms and processor/host evidence. Privileged OS policy and admission remain DAK-owned.",
+      "paths": ["projects/pytyliki"],
+      "depends_on": ["contract-hub"],
+      "contracts": ["pytyliki.c-abi.v1"],
+      "provides": ["bounded-native-mechanisms"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "oplague-inspection",
+      "name": "OPlague Device Inspection",
+      "kind": "external-project",
+      "layer": "integration",
+      "status": "source-pinned",
+      "description": "Independently versioned read-only device and driver-package inspection. Candidate matches are not compatibility or trust certification.",
+      "paths": ["projects/oplague"],
+      "depends_on": ["contract-hub"],
+      "contracts": ["oplage.device-snapshot.v1", "udrv.v1"],
+      "provides": ["read-only-device-evidence"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "ventusample-audio",
+      "name": "VentuSample Offline Audio",
+      "kind": "external-project",
+      "layer": "integration",
+      "status": "source-pinned",
+      "description": "Independently versioned sample-generation and offline DSP workspace. Audio and DSP ownership remains in VentuSample.",
+      "paths": ["projects/ventusample"],
+      "depends_on": ["contract-hub"],
+      "contracts": ["ventusample.pack.v1", "ventusample.pack.v2"],
+      "provides": ["offline-audio-workbench"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "compatibility-tooling",
+      "name": "Compatibility and Developer Tooling",
+      "kind": "tooling",
+      "layer": "tooling",
+      "status": "partial",
+      "description": "Repository validators, migration helpers, host inspection and compatibility entry points. Tools do not own canonical system policy.",
+      "paths": ["tools", "dakos", "duckboot"],
+      "depends_on": ["contract-hub"],
+      "contracts": [],
+      "provides": ["repository-validation", "migration-support"],
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "component-fabric",
+      "name": "DAK Component Fabric",
+      "kind": "framework",
+      "layer": "tooling",
+      "status": "implemented",
+      "description": "Read-only component catalogue, dependency graph validation, stable composition planning and conformance interfaces.",
+      "paths": ["dak/component_fabric", "src/component_fabric.c", "include/dak/component_fabric.h", "catalogs/dak-component-fabric.v1.json", "schemas/dak-component-fabric.v1.schema.json"],
+      "depends_on": ["contract-hub"],
+      "contracts": ["dak.component-fabric.v1"],
+      "provides": ["component-discovery", "dependency-validation", "composition-plan"],
+      "auto_build": false,
+      "auto_execute": false
+    }
+  ]
+}

@@ -104,10 +104,12 @@
         "duckos/compat/",
         "duckos/desktop/",
         "duckos/terminal/",
-        "tools/"
+        "tools/",
+        "dak/component_fabric/",
+        "src/component_fabric.c"
       ],
       "owner": "bootstrap-and-host-tooling",
-      "responsibility": "Read-only inspection, migration support and compatibility entry points.",
+      "responsibility": "Read-only inspection, component discovery and dependency planning, migration support and compatibility entry points.",
       "status": "temporary",
       "may_depend_on": [
         "versioned-contracts"
@@ -126,7 +128,8 @@
         "tests/",
         "tests/reaper/",
         "evidence/",
-        "docs/"
+        "docs/",
+        "include/dak/component_fabric.h"
       ],
       "owner": "dak",
       "responsibility": "Canonical schemas, manifests, conformance evidence and architecture documentation.",

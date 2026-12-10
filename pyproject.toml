@@ -22,6 +22,7 @@ dak = "dakos.cli:main"
 dak-digital-necropolis = "dak.digital_necropolis.cli:main"
 dak-lco = "dak.life_continuity.cli:main"
 dak-evidence-submit = "dak.ecosystem.client:main"
+dak-component-fabric = "dak.component_fabric.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["dak*", "dakos*"]

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/dak-component-fabric.v1.schema.json",
+  "title": "DAK Component Fabric Registry v1",
+  "type": "object",
+  "required": ["schema", "version", "system", "policy", "layers", "components"],
+  "properties": {
+    "schema": {
+      "const": "dak.component-fabric.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "system": {
+      "type": "object",
+      "required": ["id", "name", "repository"],
+      "properties": {
+        "id": {"const": "dak"},
+        "name": {"const": "DAK"},
+        "repository": {"const": "Ivan-VHS/DAK"}
+      },
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "required": ["runtime_loading", "automatic_build", "automatic_execution", "description"],
+      "properties": {
+        "runtime_loading": {"const": false},
+        "automatic_build": {"const": false},
+        "automatic_execution": {"const": false},
+        "description": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "order"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$"},
+          "name": {"type": "string", "minLength": 1},
+          "order": {"type": "integer", "minimum": 0}
+        },
+        "additionalProperties": false
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "required": [
+          "id", "name", "kind", "layer", "status", "description",
+          "paths", "depends_on", "contracts", "provides", "auto_build", "auto_execute"
+        ],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$"},
+          "name": {"type": "string", "minLength": 1},
+          "kind": {
+            "enum": [
+              "framework", "subsystem", "service", "application",
+              "contract-hub", "external-project", "tooling", "integration"
+            ]
+          },
+          "layer": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$"},
+          "status": {"enum": ["implemented", "partial", "specified", "source-pinned"]},
+          "description": {"type": "string", "minLength": 1},
+          "paths": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "depends_on": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$"}
+          },
+          "contracts": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "provides": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "auto_build": {"const": false},
+          "auto_execute": {"const": false}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
