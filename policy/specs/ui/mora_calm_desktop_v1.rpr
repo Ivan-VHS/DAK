@@ -53,7 +53,7 @@ export craft resolve(width, height, scale_milli, accessibility_scale_milli) {
         change columns := columns - 1
         change reduce_effects := true
     }
-    when accessibility_scale_milli >= 2200 and columns > 1 {
+    when accessibility_scale_milli >= 2000 and columns > 1 {
         change columns := columns - 1
     }
 
