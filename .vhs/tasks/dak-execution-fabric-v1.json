@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "dak-execution-fabric-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "dak-native-runtime-and-compute",
+  "primary_language": "c",
+  "selected_languages": ["c"],
+  "rationale": "Adds DAK-owned C17 execution, synchronization, numeric and state-vector simulator primitives with CTest regression coverage. CMake integrates the native libraries; documentation records ownership and maturity. It does not duplicate the Reaper language frontend or general compiler."
+}
