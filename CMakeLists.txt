@@ -299,6 +299,25 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_driver_core INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Host-testable ownership services for MMIO mappings, DMA buffers and IRQ routes.
+add_library(dak_hw_resources_core STATIC
+    kernel/drivers/hw_resources.c
+    kernel/drivers/hw_resources.h
+)
+target_include_directories(dak_hw_resources_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_hw_resources_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_hw_resources_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_hw_resources_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 # Host-testable ACPI RSDP/XSDT/MCFG parser. Physical table access is injected.
 add_library(dak_acpi_mcfg_core STATIC
     kernel/drivers/acpi_mcfg.c
@@ -419,6 +438,20 @@ if(BUILD_TESTING)
         target_link_options(dak_pci_core_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-pci-native-enumeration COMMAND dak_pci_core_tests)
+
+    add_executable(dak_hw_resources_tests tests/test_hw_resources.c)
+    target_link_libraries(dak_hw_resources_tests PRIVATE dak_hw_resources_core)
+    set_target_properties(dak_hw_resources_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_hw_resources_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_hw_resources_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-hardware-resource-ownership COMMAND dak_hw_resources_tests)
 
     add_executable(dak_acpi_mcfg_tests tests/test_acpi_mcfg.c)
     target_link_libraries(dak_acpi_mcfg_tests PRIVATE dak_acpi_mcfg_core)
