@@ -251,10 +251,57 @@ static void test_device_loss_invalidates_resources_until_recovery(void)
     assert(!runtime.device_lost && runtime.last_submitted_fence == 0U);
 }
 
+static void test_copy_commands_validate_both_resources(void)
+{
+    MockGpuBackend backend = { 0 };
+    DakGpuRuntime runtime;
+    DakGpuDeviceInfo device = make_device(DAK_GPU_FEATURE_COMMAND_QUEUES | DAK_GPU_FEATURE_FENCES);
+    DakGpuBackendOps operations = make_operations();
+    DakGpuResourceDesc description = { DAK_GPU_RESOURCE_BUFFER, 1U, 0U, 0U, 0U, 1U, 1U, 0U, 4096U };
+    DakGpuResource source;
+    DakGpuResource destination;
+    DakGpuCommandList list;
+    uint64_t fence = 0U;
+    assert(dak_gpu_runtime_init(&runtime, &device, &operations, &backend) == DAK_GPU_OK);
+    assert(dak_gpu_resource_create(&runtime, &description, &source) == DAK_GPU_OK);
+    assert(dak_gpu_resource_create(&runtime, &description, &destination) == DAK_GPU_OK);
+    dak_gpu_command_list_init(&list, DAK_GPU_QUEUE_COPY);
+    assert(dak_gpu_command_barrier(&runtime, &list, source.resource_id,
+        DAK_GPU_STATE_COMMON, DAK_GPU_STATE_COPY_SOURCE) == DAK_GPU_OK);
+    assert(dak_gpu_command_barrier(&runtime, &list, destination.resource_id,
+        DAK_GPU_STATE_COMMON, DAK_GPU_STATE_COPY_DESTINATION) == DAK_GPU_OK);
+    assert(dak_gpu_command_copy(&runtime, &list, source.resource_id,
+        destination.resource_id, 2048U) == DAK_GPU_OK);
+    assert(dak_gpu_submit(&runtime, &list, &fence) == DAK_GPU_OK);
+    assert(fence == 1U);
+}
+
+static void test_submit_rejects_corrupted_command_lists(void)
+{
+    MockGpuBackend backend = { 0 };
+    DakGpuRuntime runtime;
+    DakGpuDeviceInfo device = make_device(DAK_GPU_FEATURE_COMMAND_QUEUES |
+        DAK_GPU_FEATURE_FENCES | DAK_GPU_FEATURE_COMPUTE);
+    DakGpuBackendOps operations = make_operations();
+    DakGpuCommandList list;
+    uint64_t fence = 0U;
+    assert(dak_gpu_runtime_init(&runtime, &device, &operations, &backend) == DAK_GPU_OK);
+    dak_gpu_command_list_init(&list, DAK_GPU_QUEUE_COMPUTE);
+    list.command_count = 1U;
+    list.commands[0].kind = DAK_GPU_COMMAND_DISPATCH;
+    list.commands[0].x = 0U;
+    list.commands[0].y = 1U;
+    list.commands[0].z = 1U;
+    assert(dak_gpu_submit(&runtime, &list, &fence) == DAK_GPU_INVALID_STATE);
+    assert(backend.submit_calls == 0U);
+}
+
 int main(void)
 {
     test_runtime_and_resource_lifecycle();
     test_command_states_and_fences();
+    test_copy_commands_validate_both_resources();
+    test_submit_rejects_corrupted_command_lists();
     test_descriptor_heap_is_bounded();
     test_shader_compilation_requires_capability();
     test_ray_pipeline_and_dispatch_are_capability_gated();
