@@ -69,6 +69,13 @@ int dak_usb_parse_configuration(
             if (current_class == 0x01u) {
                 if (summary->audio_interfaces == UINT8_MAX) return 0;
                 ++summary->audio_interfaces;
+                if (bytes[offset + 6u] == 0x01u) {
+                    if (summary->audio_control_interfaces == UINT8_MAX) return 0;
+                    ++summary->audio_control_interfaces;
+                } else if (bytes[offset + 6u] == 0x02u) {
+                    if (summary->audio_streaming_interfaces == UINT8_MAX) return 0;
+                    ++summary->audio_streaming_interfaces;
+                }
                 summary->class_mask |= DAK_USB_CLASS_AUDIO;
             } else if (current_class == 0x02u || current_class == 0x0au) {
                 if (summary->network_interfaces == UINT8_MAX) return 0;
@@ -101,6 +108,171 @@ int dak_usb_parse_configuration(
         summary->total_length <= available_length &&
         offset == summary->total_length &&
         summary->interface_count == expected_interfaces;
+}
+
+
+typedef struct dak_hid_global_state {
+    uint32_t usage_page;
+    uint32_t report_size;
+    uint32_t report_count;
+    uint32_t report_id;
+} dak_hid_global_state;
+
+static uint32_t hid_item_value(const uint8_t *bytes, size_t length) {
+    uint32_t value = 0u;
+    for (size_t index = 0u; index < length; ++index) {
+        value |= (uint32_t)bytes[index] << (uint32_t)(index * 8u);
+    }
+    return value;
+}
+
+static int hid_add_bits(uint32_t *total, uint32_t size, uint32_t count) {
+    if (total == NULL || (count != 0u && size > UINT32_MAX / count)) return 0;
+    const uint32_t bits = size * count;
+    if (*total > UINT32_MAX - bits) return 0;
+    *total += bits;
+    return 1;
+}
+
+int dak_hid_parse_report_descriptor(
+    const void *descriptor_pointer,
+    size_t descriptor_length,
+    dak_hid_report_summary *summary
+) {
+    const uint8_t *bytes = (const uint8_t *)descriptor_pointer;
+    dak_hid_global_state global = {0u, 0u, 0u, 0u};
+    dak_hid_global_state global_stack[8];
+    size_t global_depth = 0u;
+    size_t offset = 0u;
+    uint32_t local_usage_page = 0u;
+    uint32_t local_usage = 0u;
+    uint8_t collection_depth = 0u;
+    uint8_t saw_main_report = 0u;
+
+    if (bytes == NULL || summary == NULL || descriptor_length == 0u ||
+        descriptor_length > 65536u) return 0;
+    for (size_t index = 0u; index < sizeof(*summary); ++index) {
+        ((uint8_t *)summary)[index] = 0u;
+    }
+
+    while (offset < descriptor_length) {
+        const uint8_t prefix = bytes[offset++];
+        uint8_t item_size;
+        uint8_t item_type;
+        uint8_t item_tag;
+        uint32_t value;
+
+        if (prefix == 0xfeu) {
+            uint8_t long_length;
+            if (descriptor_length - offset < 2u) return 0;
+            long_length = bytes[offset++];
+            ++offset; /* long-item tag */
+            if ((size_t)long_length > descriptor_length - offset) return 0;
+            offset += long_length;
+            continue;
+        }
+
+        switch (prefix & 3u) {
+            case 0u: item_size = 0u; break;
+            case 1u: item_size = 1u; break;
+            case 2u: item_size = 2u; break;
+            default: item_size = 4u; break;
+        }
+        item_type = (uint8_t)((prefix >> 2u) & 3u);
+        item_tag = (uint8_t)(prefix >> 4u);
+        if ((size_t)item_size > descriptor_length - offset) return 0;
+        value = hid_item_value(bytes + offset, item_size);
+        offset += item_size;
+
+        if (item_type == 1u) { /* Global */
+            if (item_tag == 0u) { /* Usage Page */
+                if (value > UINT16_MAX) return 0;
+                global.usage_page = value;
+            } else if (item_tag == 7u) { /* Report Size */
+                if (value > 32u) return 0;
+                global.report_size = value;
+            } else if (item_tag == 8u) { /* Report ID */
+                if (value == 0u || value > UINT8_MAX) return 0;
+                global.report_id = value;
+                summary->has_report_ids = 1u;
+                {
+                    int seen = 0;
+                    for (uint8_t index = 0u;
+                         index < summary->report_id_count; ++index) {
+                        if (summary->report_ids[index] == (uint8_t)value) seen = 1;
+                    }
+                    if (!seen) {
+                        if (summary->report_id_count >= DAK_HID_MAX_REPORT_IDS) {
+                            return 0;
+                        }
+                        summary->report_ids[summary->report_id_count++] =
+                            (uint8_t)value;
+                    }
+                }
+            } else if (item_tag == 9u) { /* Report Count */
+                if (value > UINT16_MAX) return 0;
+                global.report_count = value;
+            } else if (item_tag == 10u) { /* Push */
+                if (item_size != 0u || global_depth >= 8u) return 0;
+                global_stack[global_depth++] = global;
+            } else if (item_tag == 11u) { /* Pop */
+                if (item_size != 0u || global_depth == 0u) return 0;
+                global = global_stack[--global_depth];
+            }
+        } else if (item_type == 2u) { /* Local */
+            if (item_tag == 0u) { /* Usage */
+                local_usage_page = global.usage_page;
+                local_usage = value & UINT32_C(0xffff);
+                if (item_size == 4u && (value >> 16u) != 0u) {
+                    local_usage_page = value >> 16u;
+                }
+            }
+        } else if (item_type == 0u) { /* Main */
+            if (item_tag == 10u) { /* Collection */
+                if (collection_depth >= 32u) return 0;
+                ++collection_depth;
+                if ((value & UINT32_C(0xff)) == 1u) {
+                    if (summary->collection_count == UINT8_MAX) return 0;
+                    ++summary->collection_count;
+                    if (summary->application_usage_page == 0u) {
+                        summary->application_usage_page =
+                            (uint16_t)local_usage_page;
+                        summary->application_usage = (uint16_t)local_usage;
+                    }
+                }
+            } else if (item_tag == 12u) { /* End Collection */
+                if (item_size != 0u || collection_depth == 0u) return 0;
+                --collection_depth;
+            } else if (item_tag == 8u || item_tag == 9u || item_tag == 11u) {
+                if (collection_depth == 0u ||
+                    global.report_size == 0u || global.report_count == 0u) {
+                    return 0;
+                }
+                if (item_tag == 8u) {
+                    if (!hid_add_bits(&summary->input_report_bits,
+                                      global.report_size, global.report_count)) {
+                        return 0;
+                    }
+                } else if (item_tag == 9u) {
+                    if (!hid_add_bits(&summary->output_report_bits,
+                                      global.report_size, global.report_count)) {
+                        return 0;
+                    }
+                } else {
+                    if (!hid_add_bits(&summary->feature_report_bits,
+                                      global.report_size, global.report_count)) {
+                        return 0;
+                    }
+                }
+                saw_main_report = 1u;
+            }
+            local_usage_page = 0u;
+            local_usage = 0u;
+        }
+    }
+
+    return collection_depth == 0u && global_depth == 0u &&
+        saw_main_report != 0u;
 }
 
 int dak_xhci_validate_capabilities(
