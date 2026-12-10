@@ -27,8 +27,6 @@ int64_t duckos_syscall_dispatch(uint64_t number,
                                 (const void *)(uintptr_t)arg1, arg2);
     }
     if (number == SYS_READ) {
-        if (arg2 > DUCKOS_MAX_SYSCALL_TRANSFER ||
-            !valid_user_range(arg1, arg2)) return -1;
         return duckos_vfs_read((int64_t)arg0, (void *)(uintptr_t)arg1, arg2);
     }
     if (number == SYS_OPEN) {
