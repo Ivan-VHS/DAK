@@ -5,7 +5,7 @@ PYTHON ?= python3
 CC = clang
 LD = ld.lld
 
-.PHONY: all kernel initramfs compositor shell iso test security-test clean
+.PHONY: all kernel initramfs compositor shell iso test security-test services-test clean
 all: kernel initramfs
 
 kernel:
@@ -36,8 +36,11 @@ shell:
 iso:
 	bash scripts/build-iso.sh
 
-test: security-test
+test: security-test services-test
 	$(PYTHON) -m unittest discover -s tests -v
+
+services-test:
+	PYTHONPATH=$(ROOT)/services $(PYTHON) -m unittest discover -s services/tests -v
 
 security-test:
 	mkdir -p $(BUILD)

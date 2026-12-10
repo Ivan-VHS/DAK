@@ -48,6 +48,46 @@ executable host-side foundation that can later be attached to the native
 session manager and compositor through stable adapters.
 
 
+## DAK-KV — Redis/Valkey-compatible local data service
+
+DAK-KV is a bounded host user-space service that speaks RESP2 for the supported
+command set. It is started independently; it is not compiled into the freestanding
+kernel and does not imply that the current boot image can launch user processes.
+
+Start it from the repository root:
+
+    PYTHONPATH=native/services python -m duckos_services kv serve \
+      --host 127.0.0.1 --port 6379 \
+      --maxmemory 256MiB --eviction-policy noeviction \
+      --durability everysec
+
+Check status and write an explicit snapshot:
+
+    PYTHONPATH=native/services python -m duckos_services kv status
+    PYTHONPATH=native/services python -m duckos_services kv save
+
+Use standard RESP2 clients for the implemented command subset:
+
+    redis-cli -h 127.0.0.1 -p 6379 PING
+    redis-cli -h 127.0.0.1 -p 6379 SET session:42 active EX 300
+    redis-cli -h 127.0.0.1 -p 6379 GET session:42
+
+Supported types are String, Hash, List, Set and ZSet. The initial command
+surface includes GET/SET, MGET/MSET, DEL/EXISTS, INCR/DECR, EXPIRE/TTL,
+hash/list/set/sorted-set operations, INFO, SAVE and BGSAVE. Persistence uses
+CRC32-framed WAL records and atomic checksummed snapshots. Recovery skips records
+already covered by the snapshot and truncates an incomplete or corrupt WAL tail.
+The active-expiration worker and sampled memory eviction are bounded.
+
+**Security and maturity:** the default listener is loopback-only. A non-loopback
+bind requires the DAK_KV_PASSWORD environment variable (or another name passed
+with --password-env). Do not expose the current service directly to an untrusted
+network: native TLS/mTLS, per-user ACLs, replication/failover, RESP3, Streams,
+cross-shard transactions and a C11 shared-nothing engine are not implemented.
+A remote deployment needs a trusted TLS tunnel and firewall policy. DAK-KV is an
+integrated host service, not a kernel subsystem; native service-supervisor and
+authenticated kernel IPC binding remain future work.
+
 ## Newsroom — «Вечерний курьер»
 
 Newsroom aggregates public RSS/Atom sources through a bounded, loopback-only
