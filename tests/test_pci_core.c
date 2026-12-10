@@ -93,13 +93,15 @@ static int test_enumeration_and_bridge_binding(void) {
     CHECK(functions[1].pcie_present == 1u);
     CHECK(functions[1].pcie_capability_offset == 0x40u);
     CHECK(functions[1].pcie_device_type == 4u);
-    CHECK(functions[2].bus == 1u);
-    CHECK(functions[2].pcie_present == 1u);
-    CHECK(functions[2].pcie_device_type == 0u);
-    CHECK(functions[3].function == 0u);
-    CHECK(functions[4].function == 1u);
-    CHECK(functions[3].device.id.device == 0x1111u);
-    CHECK(functions[4].device.id.device == 0x2222u);
+    CHECK(functions[2].bus == 0u);
+    CHECK(functions[2].function == 0u);
+    CHECK(functions[3].bus == 0u);
+    CHECK(functions[3].function == 1u);
+    CHECK(functions[2].device.id.device == 0x1111u);
+    CHECK(functions[3].device.id.device == 0x2222u);
+    CHECK(functions[4].bus == 1u);
+    CHECK(functions[4].pcie_present == 1u);
+    CHECK(functions[4].pcie_device_type == 0u);
     CHECK(mock.reads > 0u);
 
     dak_driver_registry_init(&registry);
