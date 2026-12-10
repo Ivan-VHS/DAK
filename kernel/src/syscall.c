@@ -1,5 +1,6 @@
 #include "duckos/kernel.h"
-#include "duckos/arch_x86_64.h"\n#include "../core/syscall_policy.h"
+#include "duckos/arch_x86_64.h"
+#include "../core/syscall_policy.h"
 
 #include <stdint.h>
 #include <string.h>
