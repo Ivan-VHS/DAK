@@ -496,7 +496,7 @@ static bool ascii_to_efi_path(const char *path, CHAR16 *destination, size_t capa
 
 static bool load_config(EFI_FILE_PROTOCOL *root, duckboot_config *config) {
     static CHAR16 config_path[] = {
-        '\\','b','o','o','t','\\','d','u','c','k','b','o','o','t','.','c','f','g',0
+        '\\','b','o','o','t','\\','d','a','k','b','o','o','t','.','c','f','g',0
     };
     void *data = NULL;
     UINTN length = 0u;
