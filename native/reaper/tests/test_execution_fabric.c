@@ -1,4 +1,7 @@
 #include "dak/reaper/execution_fabric.h"
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <assert.h>
 #include <math.h>
 #include <stdint.h>
