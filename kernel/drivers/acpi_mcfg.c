@@ -69,16 +69,20 @@ static dak_acpi_mcfg_status parse_mcfg(
     size_t capacity,
     size_t *out_count
 ) {
-    const uint32_t payload_length = table_length - ACPI_MCFG_HEADER_SIZE;
-    const uint32_t entries = payload_length / ACPI_MCFG_ALLOCATION_SIZE;
+    uint32_t payload_length;
+    uint32_t entries;
     uint32_t index;
     size_t count = 0u;
 
-    if (!signature_equals(table, "MCFG") ||
-        table_length < ACPI_MCFG_HEADER_SIZE ||
-        payload_length % ACPI_MCFG_ALLOCATION_SIZE != 0u) {
+    if (table == NULL || table_length < ACPI_MCFG_HEADER_SIZE ||
+        !signature_equals(table, "MCFG")) {
         return DAK_ACPI_MCFG_BAD_MCFG;
     }
+    payload_length = table_length - ACPI_MCFG_HEADER_SIZE;
+    if (payload_length % ACPI_MCFG_ALLOCATION_SIZE != 0u) {
+        return DAK_ACPI_MCFG_BAD_MCFG;
+    }
+    entries = payload_length / ACPI_MCFG_ALLOCATION_SIZE;
 
     for (index = 0u; index < entries; ++index) {
         const uint8_t *entry = table + ACPI_MCFG_HEADER_SIZE +
