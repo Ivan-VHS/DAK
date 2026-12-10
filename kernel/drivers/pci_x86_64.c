@@ -2,6 +2,20 @@
 
 #define PCI_CONFIG_ADDRESS 0x0cf8u
 #define PCI_CONFIG_DATA 0x0cfcu
+#define DAK_PCI_ECAM_WINDOW_VIRTUAL UINT64_C(0xffffe00000000000)
+#define DAK_PCI_ECAM_WINDOW_SIZE UINT64_C(0x00100000)
+#define DAK_PCI_ECAM_PAGE_COUNT 256u
+
+typedef struct dak_pci_x86_ecam_context {
+    duckos_page_table_space *page_tables;
+    uint64_t hhdm_offset;
+    const dak_pci_ecam_allocation *allocations;
+    size_t allocation_count;
+    int current_bus;
+    size_t current_allocation;
+} dak_pci_x86_ecam_context;
+
+static dak_pci_x86_ecam_context active_ecam;
 
 static uint32_t config_address(
     uint8_t bus,
@@ -37,8 +51,174 @@ static int x86_64_read32(
     return 1;
 }
 
+static void unmap_current_bus(dak_pci_x86_ecam_context *context) {
+    if (context == NULL || context->page_tables == NULL ||
+        context->current_bus < 0) return;
+    for (uint32_t page = 0u; page < DAK_PCI_ECAM_PAGE_COUNT; ++page) {
+        const uint64_t address = DAK_PCI_ECAM_WINDOW_VIRTUAL +
+            (uint64_t)page * DUCKOS_PAGE_TABLE_PAGE_SIZE;
+        (void)duckos_page_table_unmap(context->page_tables, address);
+    }
+    context->current_bus = -1;
+    context->current_allocation = 0u;
+}
+
+static int map_ecam_bus(
+    dak_pci_x86_ecam_context *context,
+    size_t allocation_index,
+    uint8_t bus
+) {
+    const dak_pci_ecam_allocation *allocation;
+    uint64_t physical_bus_base;
+    uint32_t mapped_pages = 0u;
+    uint64_t flags;
+
+    if (context == NULL || context->page_tables == NULL ||
+        allocation_index >= context->allocation_count ||
+        context->page_tables->supports_nx == 0u) return 0;
+
+    if (context->current_bus == (int)bus &&
+        context->current_allocation == allocation_index) return 1;
+
+    unmap_current_bus(context);
+    allocation = &context->allocations[allocation_index];
+
+    if (allocation->base > UINT64_MAX - ((uint64_t)bus << 20u)) return 0;
+    physical_bus_base = allocation->base + ((uint64_t)bus << 20u);
+    if (physical_bus_base > UINT64_MAX - DAK_PCI_ECAM_WINDOW_SIZE) return 0;
+    if (context->hhdm_offset > UINT64_MAX - physical_bus_base) return 0;
+
+    flags = DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE |
+        DUCKOS_PAGE_PCD | DUCKOS_PAGE_PWT | DUCKOS_PAGE_NX;
+
+    for (uint32_t page = 0u; page < DAK_PCI_ECAM_PAGE_COUNT; ++page) {
+        const uint64_t physical = physical_bus_base +
+            (uint64_t)page * DUCKOS_PAGE_TABLE_PAGE_SIZE;
+        const uint64_t virtual_address = DAK_PCI_ECAM_WINDOW_VIRTUAL +
+            (uint64_t)page * DUCKOS_PAGE_TABLE_PAGE_SIZE;
+        uint64_t translated = 0u;
+        uint64_t effective_flags = 0u;
+        const duckos_page_table_status hhdm_status =
+            duckos_page_table_translate(
+                context->page_tables,
+                context->hhdm_offset + physical,
+                &translated,
+                &effective_flags
+            );
+        const duckos_page_table_status window_status =
+            duckos_page_table_translate(
+                context->page_tables,
+                virtual_address,
+                &translated,
+                &effective_flags
+            );
+
+        /* Do not create a second alias for an ECAM page already in the HHDM. */
+        if (hhdm_status == DUCKOS_PAGE_TABLE_OK ||
+            hhdm_status != DUCKOS_PAGE_TABLE_NOT_MAPPED ||
+            window_status != DUCKOS_PAGE_TABLE_NOT_MAPPED) {
+            break;
+        }
+
+        if (duckos_page_table_map(
+                context->page_tables, virtual_address, physical, flags
+            ) != DUCKOS_PAGE_TABLE_OK) {
+            break;
+        }
+        ++mapped_pages;
+    }
+
+    if (mapped_pages != DAK_PCI_ECAM_PAGE_COUNT) {
+        for (uint32_t page = 0u; page < mapped_pages; ++page) {
+            const uint64_t address = DAK_PCI_ECAM_WINDOW_VIRTUAL +
+                (uint64_t)page * DUCKOS_PAGE_TABLE_PAGE_SIZE;
+            (void)duckos_page_table_unmap(context->page_tables, address);
+        }
+        return 0;
+    }
+
+    context->current_bus = (int)bus;
+    context->current_allocation = allocation_index;
+    return 1;
+}
+
+static int x86_64_ecam_read32(
+    void *opaque,
+    uint8_t bus,
+    uint8_t device,
+    uint8_t function,
+    uint16_t offset,
+    uint32_t *value
+) {
+    dak_pci_x86_ecam_context *context =
+        (dak_pci_x86_ecam_context *)opaque;
+    size_t index;
+
+    if (context == NULL || value == NULL || device >= 32u ||
+        function >= 8u || offset > 0xffcu || (offset & 3u) != 0u) {
+        return 0;
+    }
+
+    for (index = 0u; index < context->allocation_count; ++index) {
+        const dak_pci_ecam_allocation *allocation =
+            &context->allocations[index];
+        if (allocation->segment != 0u ||
+            bus < allocation->start_bus || bus > allocation->end_bus) {
+            continue;
+        }
+        if (map_ecam_bus(context, index, bus)) {
+            const uint64_t address = DAK_PCI_ECAM_WINDOW_VIRTUAL +
+                ((uint64_t)device << 15u) +
+                ((uint64_t)function << 12u) +
+                (uint64_t)offset;
+            *value = *(volatile const uint32_t *)(uintptr_t)address;
+            return 1;
+        }
+        break;
+    }
+
+    /* The legacy mechanism is a compatibility fallback, never a write path. */
+    return x86_64_read32(NULL, bus, device, function, offset, value);
+}
+
 void dak_pci_x86_64_config_ops(dak_pci_config_ops *ops) {
     if (ops == NULL) return;
     ops->context = NULL;
     ops->read32 = x86_64_read32;
+    ops->config_space_size = DAK_PCI_CONFIG_SPACE_SIZE;
+    ops->reserved = 0u;
+}
+
+void dak_pci_x86_64_config_ops_with_ecam(
+    dak_pci_config_ops *ops,
+    duckos_page_table_space *page_tables,
+    uint64_t hhdm_offset,
+    const dak_pci_ecam_allocation *allocations,
+    size_t allocation_count
+) {
+    size_t index;
+    size_t usable = 0u;
+
+    if (ops == NULL) return;
+    for (index = 0u; allocations != NULL && index < allocation_count; ++index) {
+        if (allocations[index].segment == 0u) ++usable;
+    }
+    if (page_tables == NULL || allocations == NULL || usable == 0u ||
+        allocation_count > DAK_ACPI_MCFG_MAX_ALLOCATIONS ||
+        page_tables->supports_nx == 0u) {
+        dak_pci_x86_64_config_ops(ops);
+        return;
+    }
+
+    active_ecam.page_tables = page_tables;
+    active_ecam.hhdm_offset = hhdm_offset;
+    active_ecam.allocations = allocations;
+    active_ecam.allocation_count = allocation_count;
+    active_ecam.current_bus = -1;
+    active_ecam.current_allocation = 0u;
+
+    ops->context = &active_ecam;
+    ops->read32 = x86_64_ecam_read32;
+    ops->config_space_size = DAK_PCI_EXTENDED_CONFIG_SPACE_SIZE;
+    ops->reserved = 0u;
 }
