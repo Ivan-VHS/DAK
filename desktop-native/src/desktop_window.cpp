@@ -86,6 +86,7 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
         "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; }"
         "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px 12px; }"
         "QPushButton:hover { border-color:#FFE600; }"
+        "QPushButton:checked { background:#2B2400; color:#FFE600; border-color:#FFE600; }"
         "QScrollArea { border:0; }"));
     buildUi();
 }
@@ -154,7 +155,9 @@ void DesktopWindow::buildUi()
     auto *toolbar = new QHBoxLayout;
     search_ = new QLineEdit(root);
     search_->setPlaceholderText(QStringLiteral("Найти приложение…"));
+    search_->setMinimumHeight(44);
     category_ = new QComboBox(root);
+    category_->setMinimumHeight(44);
     category_->addItems({QStringLiteral("Все приложения"), QStringLiteral("System"), QStringLiteral("Developer Tools"),
                          QStringLiteral("Productivity"), QStringLiteral("Multimedia"), QStringLiteral("Games"),
                          QStringLiteral("Tools"), QStringLiteral("Applications"), QStringLiteral("Utilities")});
@@ -441,6 +444,7 @@ void DesktopWindow::rebuildGrid()
         description->setMaximumHeight(42);
         auto *button = new QPushButton(application.launchable ? QStringLiteral("Открыть") : QStringLiteral("Подробнее"), card);
         button->setObjectName(QStringLiteral("launchButton"));
+        button->setMinimumHeight(44);
         cardLayout->addWidget(name);
         cardLayout->addWidget(state);
         cardLayout->addWidget(description, 1);
@@ -595,7 +599,7 @@ void DesktopWindow::updateWorkspaceSummary(int visibleApplications)
     contextSummary_->setText(
         QStringLiteral("%1 в пространстве · %2 показано").arg(available).arg(visibleApplications));
     contextBody_->setText(description + QStringLiteral(
-        "\\n\\n%1 элементов имеют зарегистрированный нативный маршрут или безопасный запуск. "
+        "\n\n%1 элементов имеют зарегистрированный нативный маршрут или безопасный запуск. "
         "Фактическая доступность проверяется каталогом и launcher перед действием.").arg(nativeRoutes));
 }
 
