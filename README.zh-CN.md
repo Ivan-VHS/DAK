@@ -102,3 +102,8 @@ Host-native Qt desktop 与内核分开构建。Qt 模块和平台要求请查看
 - [贡献指南](CONTRIBUTING.md) · [安全策略](SECURITY.md)
 
 DAK 的许可状态和第三方 notices 见 [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md)。不要假设所有内置组件采用相同的再分发条款。
+
+## 新手资源
+
+- [入门指南](GETTING_STARTED.zh-CN.md)
+- [常见问题](FAQ.zh-CN.md)
