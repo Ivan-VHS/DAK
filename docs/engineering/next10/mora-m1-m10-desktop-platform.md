@@ -3,7 +3,7 @@
 **Task:** Deliver the native DAK desktop platform across M1–M10.  
 **Branch:** `feat/mora-m1-m10-desktop-platform`  
 **Baseline:** `main`, inspected 2026-12-10.  
-**Status:** Stage 1 artifacts committed to this branch; runtime implementation and target verification remain open.
+**Status:** Architecture/contracts and an initial M1 bounded input-event queue are committed to this branch; builds, tests and target verification remain open.
 
 ## Outcome and invariants
 
