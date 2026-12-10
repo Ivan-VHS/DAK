@@ -172,19 +172,59 @@ void DesktopWindow::buildUi()
     catalogHeading->addWidget(status_);
     rootLayout_->addLayout(catalogHeading);
 
+    auto *content = new QHBoxLayout;
+    content->setContentsMargins(0, 0, 0, 0);
+    content->setSpacing(18);
+
     auto *scroll = new QScrollArea(root);
     scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
     gridHost_ = new QWidget(scroll);
     grid_ = new QGridLayout(gridHost_);
     grid_->setContentsMargins(2, 2, 8, 8);
-    grid_->setHorizontalSpacing(12);
-    grid_->setVerticalSpacing(12);
+    grid_->setHorizontalSpacing(18);
+    grid_->setVerticalSpacing(18);
     scroll->setWidget(gridHost_);
-    layout->addWidget(scroll, 1);
+    content->addWidget(scroll, 1);
 
-    auto *dock = new QHBoxLayout;
+    auto *contextCard = new QFrame(root);
+    contextCard->setObjectName(QStringLiteral("contextRail"));
+    contextCard->setMinimumWidth(210);
+    contextCard->setMaximumWidth(260);
+    contextCard->setStyleSheet(QStringLiteral(
+        "QFrame#contextRail { background:#111111; border:1px solid #343434; border-radius:12px; }"
+        "QLabel { background:transparent; border:0; }"));
+    auto *contextLayout = new QVBoxLayout(contextCard);
+    contextLayout->setContentsMargins(16, 16, 16, 16);
+    contextLayout->setSpacing(10);
+    contextTitle_ = new QLabel(QStringLiteral("Главная"), contextCard);
+    contextTitle_->setStyleSheet(QStringLiteral("font-size:16px; font-weight:700; color:#FFFFFF;"));
+    contextSummary_ = new QLabel(contextCard);
+    contextSummary_->setWordWrap(true);
+    contextSummary_->setStyleSheet(QStringLiteral("font-size:11px; color:#FFE600;"));
+    contextBody_ = new QLabel(contextCard);
+    contextBody_->setWordWrap(true);
+    contextBody_->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+    contextBody_->setStyleSheet(QStringLiteral("font-size:12px; color:#D4D4D4;"));
+    contextLayout->addWidget(contextTitle_);
+    contextLayout->addWidget(contextSummary_);
+    contextLayout->addWidget(contextBody_, 1);
+    contextPanel_ = contextCard;
+    content->addWidget(contextPanel_);
+    rootLayout_->addLayout(content, 1);
+
+    auto *dockScroll = new QScrollArea(root);
+    dockScroll->setWidgetResizable(true);
+    dockScroll->setFrameShape(QFrame::NoFrame);
+    dockScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    dockScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    dockHost_ = new QWidget(dockScroll);
+    auto *dock = new QHBoxLayout(dockHost_);
+    dock->setContentsMargins(6, 4, 6, 4);
+    dock->setSpacing(8);
     const auto addDockButton = [dock, root](const QString &title, const QString &id) {
-        auto *button = new QPushButton(title, root);
+        auto *button = new QPushButton(title, dockHost_);
+        button->setMinimumSize(88, 44);
         QObject::connect(button, &QPushButton::clicked, root, [root, id] {
             auto *window = qobject_cast<DesktopWindow *>(root->window());
             if (window) window->openApplication(id);
@@ -197,7 +237,10 @@ void DesktopWindow::buildUi()
     addDockButton(QStringLiteral("Settings"), QStringLiteral("setupup"));
     addDockButton(QStringLiteral("Sestem"), QStringLiteral("sestem"));
     dock->addStretch();
-    layout->addLayout(dock);
+    dockScroll->setWidget(dockHost_);
+    dockScroll->setMinimumHeight(58);
+    dockScroll->setMaximumHeight(66);
+    rootLayout_->addWidget(dockScroll);
 
     setCentralWidget(root);
     connect(search_, &QLineEdit::textChanged, this, &DesktopWindow::rebuildGrid);
