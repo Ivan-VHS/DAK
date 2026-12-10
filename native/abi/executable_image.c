@@ -168,6 +168,7 @@ static dak_image_status inspect_elf64(const uint8_t *p, size_t n,
     if (range_count == 0u || !entry_executable)
         return fail(error, DAK_IMAGE_INVALID_LAYOUT, 24u,
                     "ELF entry point is not inside an executable load segment");
+    info->image_size -= info->image_base;
     info->format = DAK_IMAGE_FORMAT_ELF64;
     info->entry_point = entry;
     info->segment_count = range_count;
@@ -393,14 +394,6 @@ static dak_image_status inspect_macho64(const uint8_t *p, size_t n,
     }
     if (segment_count == 0u)
         return fail(error, DAK_IMAGE_INVALID_LAYOUT, 32u, "Mach-O contains no loadable segments");
-    if (file_type == 2u && !entry_found) {
-        uint32_t j;
-        for (j = 0u; j < segment_count; ++j) {
-            (void)j;
-        }
-        return fail(error, DAK_IMAGE_INVALID_LAYOUT, 32u,
-                    "Mach-O executable has no validated LC_MAIN entry point");
-    }
     if (file_type == 2u && entry_offset != UINT64_MAX && !entry_found) {
         uint64_t file_cursor = 32u;
         uint32_t j;
@@ -456,8 +449,9 @@ static dak_image_status inspect_fat_macho(const uint8_t *p, size_t n,
         dak_image_error slice_error;
         dak_image_status status;
         uint32_t j;
-        if (align > 30u || !range_ok(n, offset, slice_size) ||
-            slice_size < 32u || (offset & ((UINT64_C(1) << align) - 1u)) != 0u)
+        if (align > 30u || offset < 8u + (uint64_t)count * entry_size ||
+            !range_ok(n, offset, slice_size) || slice_size < 32u ||
+            (offset & ((UINT64_C(1) << align) - 1u)) != 0u)
             return fail(error, DAK_IMAGE_INVALID_LAYOUT, at,
                         "universal Mach-O slice bounds or alignment are invalid");
         for (j = 0u; j < i; ++j) {
