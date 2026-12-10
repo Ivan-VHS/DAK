@@ -116,6 +116,9 @@ dak_net_status dak_net_parse_ethernet_ipv4(
         return fail(error, DAK_NET_BAD_CHECKSUM, ip_offset + 10u,
                     "IPv4 header checksum does not verify");
     fragment = read_be16(ip + 6u);
+    if ((fragment & 0x8000u) != 0u)
+        return fail(error, DAK_NET_BAD_IPV4, ip_offset + 6u,
+                    "IPv4 reserved fragment flag must be zero");
     if ((fragment & (IP_FLAG_MF | IP_FRAGMENT_OFFSET)) != 0u)
         return fail(error, DAK_NET_FRAGMENTED, ip_offset + 6u,
                     "fragment reassembly is not enabled");
@@ -229,6 +232,10 @@ const dak_net_route *dak_net_route_lookup(
         table->capacity > DAK_NET_MAX_ROUTES) return NULL;
     for (index = 0u; index < table->count; ++index) {
         const dak_net_route *route = &table->routes[index];
+        if (route->prefix_length > 32u ||
+            route->mask != prefix_mask(route->prefix_length) ||
+            (route->network & route->mask) != route->network)
+            return NULL;
         if ((destination_ipv4 & route->mask) == route->network &&
             (best == NULL || route->prefix_length > best->prefix_length ||
              (route->prefix_length == best->prefix_length && route->metric < best->metric)))
