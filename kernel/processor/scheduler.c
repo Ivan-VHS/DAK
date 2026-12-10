@@ -42,6 +42,100 @@ static uint64_t effective_deadline(uint64_t deadline_ns) {
     return deadline_ns == 0U ? UINT64_MAX : deadline_ns;
 }
 
+static uint64_t saturating_add_u64(uint64_t left, uint64_t right) {
+    return UINT64_MAX - left < right ? UINT64_MAX : left + right;
+}
+
+static uint32_t scheduler_thread_weight(
+    const duckos_scheduler *scheduler,
+    const duckos_sched_thread *thread,
+    uint64_t waited_ticks
+) {
+    return dakos_perf_task_weight(&scheduler->perf_policy,
+        (dakos_sched_workload)thread->workload_class,
+        thread->nice_value, waited_ticks);
+}
+
+static void update_min_vruntime_locked(duckos_scheduler *scheduler) {
+    uint64_t minimum = UINT64_MAX;
+    int found = 0;
+    for (size_t i = 0U; i < scheduler->thread_count; ++i) {
+        const duckos_sched_thread *thread = &scheduler->threads[i];
+        if (thread->state != DUCKOS_THREAD_READY &&
+            thread->state != DUCKOS_THREAD_RUNNING) continue;
+        if (thread->virtual_runtime_units < minimum) {
+            minimum = thread->virtual_runtime_units;
+            found = 1;
+        }
+    }
+    if (found && minimum > scheduler->min_vruntime_units)
+        scheduler->min_vruntime_units = minimum;
+}
+
+/* Priority/deadline remain hard ordering. Weighted vruntime breaks ties only. */
+static size_t select_next_ready_locked(
+    const duckos_scheduler *scheduler, uint32_t logical_id,
+    size_t excluded_index
+) {
+    const size_t none = scheduler->thread_count;
+    size_t chosen = none;
+    int32_t best_priority = INT32_MIN;
+    uint64_t best_deadline = UINT64_MAX;
+    uint64_t best_vruntime = UINT64_MAX;
+    uint64_t after_id = UINT64_MAX;
+    uint64_t wrap_id = UINT64_MAX;
+    int have_candidate = 0;
+    const uint64_t last_id = scheduler->last_selected_tid[logical_id];
+
+    for (size_t i = 0U; i < scheduler->thread_count; ++i) {
+        const duckos_sched_thread *thread = &scheduler->threads[i];
+        if (i == excluded_index || thread->state != DUCKOS_THREAD_READY ||
+            (thread->affinity_mask & (UINT64_C(1) << logical_id)) == 0U)
+            continue;
+        const uint64_t deadline = effective_deadline(thread->deadline_ns);
+        const int better_class = !have_candidate ||
+            thread->priority > best_priority ||
+            (thread->priority == best_priority && deadline < best_deadline);
+        const int same_class = have_candidate &&
+            thread->priority == best_priority && deadline == best_deadline;
+        if (better_class ||
+            (same_class && thread->virtual_runtime_units < best_vruntime)) {
+            have_candidate = 1;
+            best_priority = thread->priority;
+            best_deadline = deadline;
+            best_vruntime = thread->virtual_runtime_units;
+            chosen = none;
+            after_id = UINT64_MAX;
+            wrap_id = UINT64_MAX;
+        }
+        if (!have_candidate || thread->priority != best_priority ||
+            deadline != best_deadline ||
+            thread->virtual_runtime_units != best_vruntime)
+            continue;
+        if (thread->tid > last_id) {
+            if (thread->tid < after_id) {
+                after_id = thread->tid;
+                chosen = i;
+            }
+        } else if (thread->tid < wrap_id) {
+            wrap_id = thread->tid;
+        }
+    }
+    if (chosen == none && wrap_id != UINT64_MAX) {
+        for (size_t i = 0U; i < scheduler->thread_count; ++i) {
+            const duckos_sched_thread *thread = &scheduler->threads[i];
+            if (i != excluded_index && thread->tid == wrap_id &&
+                thread->state == DUCKOS_THREAD_READY &&
+                (thread->affinity_mask & (UINT64_C(1) << logical_id)) != 0U) {
+                chosen = i;
+                break;
+            }
+        }
+    }
+    return chosen;
+}
+
+
 static int thread_transition_valid(
     duckos_thread_state current, duckos_thread_state next
 ) {
@@ -100,11 +194,50 @@ duckos_sched_status duckos_scheduler_init(
     if (platform != NULL) scheduler->platform = *platform;
     scheduler->cpu_count = cpu_count;
     scheduler->generation = generation;
+    dakos_perf_policy_init(&scheduler->perf_policy, DAKOS_PERF_MODE_BALANCED);
     for (uint32_t i = 0U; i < cpu_count; ++i) {
         scheduler->cpus[i].logical_id = i;
         scheduler->cpus[i].generation = generation;
         scheduler->cpus[i].state = DUCKOS_CPU_OFFLINE;
     }
+    return DUCKOS_SCHED_OK;
+}
+
+duckos_sched_status duckos_scheduler_set_tuning_mode(
+    duckos_scheduler *scheduler, dakos_perf_mode mode
+) {
+    if (scheduler == NULL || mode < DAKOS_PERF_MODE_BALANCED ||
+        mode >= DAKOS_PERF_MODE_COUNT)
+        return DUCKOS_SCHED_INVALID_ARGUMENT;
+    duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
+    dakos_perf_policy_init(&scheduler->perf_policy, mode);
+    scheduler_unlock(scheduler, lock_state);
+    return DUCKOS_SCHED_OK;
+}
+
+duckos_sched_status duckos_scheduler_set_thread_workload(
+    duckos_scheduler *scheduler, uint64_t tid,
+    duckos_sched_workload workload, int32_t nice_value
+) {
+    if (scheduler == NULL || tid == 0U ||
+        workload < DUCKOS_SCHED_WORKLOAD_COMPUTE ||
+        workload >= DUCKOS_SCHED_WORKLOAD_COUNT ||
+        nice_value < DAKOS_PERF_NICE_MIN ||
+        nice_value > DAKOS_PERF_NICE_MAX)
+        return DUCKOS_SCHED_INVALID_ARGUMENT;
+    duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
+    const size_t index = find_thread(scheduler, tid);
+    if (index == scheduler->thread_count) {
+        scheduler_unlock(scheduler, lock_state);
+        return DUCKOS_SCHED_INVALID_ARGUMENT;
+    }
+    if (scheduler->threads[index].state != DUCKOS_THREAD_CREATED) {
+        scheduler_unlock(scheduler, lock_state);
+        return DUCKOS_SCHED_INVALID_STATE;
+    }
+    scheduler->threads[index].workload_class = (uint8_t)workload;
+    scheduler->threads[index].nice_value = nice_value;
+    scheduler_unlock(scheduler, lock_state);
     return DUCKOS_SCHED_OK;
 }
 
@@ -292,7 +425,25 @@ duckos_sched_status duckos_scheduler_register_thread(
         scheduler_unlock(scheduler, lock_state);
         return DUCKOS_SCHED_CPU_NOT_ONLINE;
     }
-    scheduler->threads[scheduler->thread_count++] = *thread;
+    duckos_sched_thread registered;
+    /* Copy only caller-owned fields from the pre-policy descriptor. Legacy
+     * callers need not initialize the scheduler-owned trailing accounting. */
+    registered.tid = thread->tid;
+    registered.pid = thread->pid;
+    registered.deadline_ns = thread->deadline_ns;
+    registered.affinity_mask = thread->affinity_mask;
+    registered.stack_bytes = thread->stack_bytes;
+    registered.quantum_ticks = thread->quantum_ticks;
+    registered.priority = thread->priority;
+    registered.cpu_id = thread->cpu_id;
+    registered.saved_stack_pointer = thread->saved_stack_pointer;
+    registered.state = thread->state;
+    registered.workload_class = DUCKOS_SCHED_WORKLOAD_COMPUTE;
+    registered.nice_value = 0;
+    registered.virtual_runtime_units = scheduler->min_vruntime_units;
+    registered.ready_since_tick = scheduler->scheduler_ticks;
+    registered.last_start_tick = scheduler->scheduler_ticks;
+    scheduler->threads[scheduler->thread_count++] = registered;
     scheduler_unlock(scheduler, lock_state);
     return DUCKOS_SCHED_OK;
 }
@@ -315,6 +466,14 @@ duckos_sched_status duckos_scheduler_transition_thread(
         return DUCKOS_SCHED_INVALID_STATE;
     }
     thread->state = next_state;
+    if (next_state == DUCKOS_THREAD_READY) {
+        if (thread->virtual_runtime_units < scheduler->min_vruntime_units)
+            thread->virtual_runtime_units = scheduler->min_vruntime_units;
+        thread->ready_since_tick = scheduler->scheduler_ticks;
+    } else if (next_state == DUCKOS_THREAD_RUNNING) {
+        thread->last_start_tick = scheduler->scheduler_ticks;
+    }
+    update_min_vruntime_locked(scheduler);
     scheduler_unlock(scheduler, lock_state);
     return DUCKOS_SCHED_OK;
 }
@@ -342,50 +501,13 @@ duckos_sched_status duckos_scheduler_pick_next(
                 return DUCKOS_SCHED_OK;
             }
             scheduler->threads[current_index].state = DUCKOS_THREAD_READY;
+            scheduler->threads[current_index].ready_since_tick = scheduler->scheduler_ticks;
         }
         cpu->current_tid = 0U;
     }
 
-    size_t chosen = scheduler->thread_count;
-    int32_t best_priority = INT32_MIN;
-    uint64_t best_deadline = UINT64_MAX;
-    uint64_t after_id = UINT64_MAX;
-    uint64_t wrap_id = UINT64_MAX;
-    for (size_t i = 0U; i < scheduler->thread_count; ++i) {
-        const duckos_sched_thread *thread = &scheduler->threads[i];
-        if (thread->state != DUCKOS_THREAD_READY ||
-            (thread->affinity_mask & (UINT64_C(1) << logical_id)) == 0U)
-            continue;
-        const uint64_t deadline = effective_deadline(thread->deadline_ns);
-        if (thread->priority > best_priority ||
-            (thread->priority == best_priority && deadline < best_deadline)) {
-            best_priority = thread->priority;
-            best_deadline = deadline;
-            chosen = scheduler->thread_count;
-            after_id = UINT64_MAX;
-            wrap_id = UINT64_MAX;
-        }
-        if (thread->priority != best_priority || deadline != best_deadline) continue;
-        if (thread->tid > scheduler->last_selected_tid[logical_id]) {
-            if (thread->tid < after_id) {
-                after_id = thread->tid;
-                chosen = i;
-            }
-        } else if (thread->tid < wrap_id) {
-            wrap_id = thread->tid;
-        }
-    }
-
-    if (chosen == scheduler->thread_count && wrap_id != UINT64_MAX) {
-        for (size_t i = 0U; i < scheduler->thread_count; ++i) {
-            const duckos_sched_thread *thread = &scheduler->threads[i];
-            if (thread->tid == wrap_id && thread->state == DUCKOS_THREAD_READY &&
-                (thread->affinity_mask & (UINT64_C(1) << logical_id)) != 0U) {
-                chosen = i;
-                break;
-            }
-        }
-    }
+    size_t chosen = select_next_ready_locked(scheduler, logical_id,
+                                                scheduler->thread_count);
     if (chosen == scheduler->thread_count) {
         scheduler_unlock(scheduler, lock_state);
         return DUCKOS_SCHED_NO_RUNNABLE_THREAD;
@@ -393,6 +515,7 @@ duckos_sched_status duckos_scheduler_pick_next(
 
     duckos_sched_thread *thread = &scheduler->threads[chosen];
     thread->state = DUCKOS_THREAD_RUNNING;
+    thread->last_start_tick = scheduler->scheduler_ticks;
     thread->cpu_id = logical_id;
     if (thread->quantum_ticks == 0U) thread->quantum_ticks = 4U;
     cpu->current_tid = thread->tid;
@@ -437,6 +560,7 @@ duckos_sched_status duckos_scheduler_switch(
         old_state = old_thread->state;
         if (old_state == DUCKOS_THREAD_RUNNING) {
             old_thread->state = DUCKOS_THREAD_READY;
+            old_thread->ready_since_tick = scheduler->scheduler_ticks;
         } else if (old_state != DUCKOS_THREAD_BLOCKED &&
                    old_state != DUCKOS_THREAD_SLEEPING &&
                    old_state != DUCKOS_THREAD_ZOMBIE) {
@@ -446,47 +570,7 @@ duckos_sched_status duckos_scheduler_switch(
         old_stack_pointer = &old_thread->saved_stack_pointer;
     }
 
-    size_t chosen = scheduler->thread_count;
-    int32_t best_priority = INT32_MIN;
-    uint64_t best_deadline = UINT64_MAX;
-    uint64_t after_id = UINT64_MAX;
-    uint64_t wrap_id = UINT64_MAX;
-    for (size_t i = 0U; i < scheduler->thread_count; ++i) {
-        const duckos_sched_thread *thread = &scheduler->threads[i];
-        if (i == old_index || thread->state != DUCKOS_THREAD_READY ||
-            (thread->affinity_mask & (UINT64_C(1) << logical_id)) == 0U)
-            continue;
-        const uint64_t deadline = effective_deadline(thread->deadline_ns);
-        if (thread->priority > best_priority ||
-            (thread->priority == best_priority && deadline < best_deadline)) {
-            best_priority = thread->priority;
-            best_deadline = deadline;
-            chosen = scheduler->thread_count;
-            after_id = UINT64_MAX;
-            wrap_id = UINT64_MAX;
-        }
-        if (thread->priority != best_priority || deadline != best_deadline) continue;
-        if (thread->tid > scheduler->last_selected_tid[logical_id]) {
-            if (thread->tid < after_id) {
-                after_id = thread->tid;
-                chosen = i;
-            }
-        } else if (thread->tid < wrap_id) {
-            wrap_id = thread->tid;
-        }
-    }
-
-    if (chosen == scheduler->thread_count && wrap_id != UINT64_MAX) {
-        for (size_t i = 0U; i < scheduler->thread_count; ++i) {
-            const duckos_sched_thread *thread = &scheduler->threads[i];
-            if (i != old_index && thread->tid == wrap_id &&
-                thread->state == DUCKOS_THREAD_READY &&
-                (thread->affinity_mask & (UINT64_C(1) << logical_id)) != 0U) {
-                chosen = i;
-                break;
-            }
-        }
-    }
+    size_t chosen = select_next_ready_locked(scheduler, logical_id, old_index);
 
     uintptr_t new_stack_pointer = 0U;
     if (chosen != scheduler->thread_count) {
@@ -498,6 +582,7 @@ duckos_sched_status duckos_scheduler_switch(
             return DUCKOS_SCHED_CONTEXT_UNAVAILABLE;
         }
         next->state = DUCKOS_THREAD_RUNNING;
+        next->last_start_tick = scheduler->scheduler_ticks;
         next->cpu_id = logical_id;
         if (next->quantum_ticks == 0U) next->quantum_ticks = 4U;
         cpu->current_tid = next->tid;
@@ -543,13 +628,36 @@ duckos_sched_status duckos_scheduler_tick(
         scheduler_unlock(scheduler, lock_state);
         return DUCKOS_SCHED_CPU_NOT_ONLINE;
     }
-    if (cpu->current_tid != 0U && cpu->quantum_ticks != 0U) {
-        --cpu->quantum_ticks;
-        if (cpu->quantum_ticks == 0U) {
-            cpu->reschedule_pending = 1U;
-            *reschedule_required = 1;
+    if (scheduler->scheduler_ticks != UINT64_MAX)
+        ++scheduler->scheduler_ticks;
+
+    if (cpu->current_tid != 0U) {
+        const size_t current_index = find_thread(scheduler, cpu->current_tid);
+        if (current_index != scheduler->thread_count) {
+            duckos_sched_thread *current = &scheduler->threads[current_index];
+            if (current->state == DUCKOS_THREAD_RUNNING) {
+                const uint64_t waited_ticks =
+                    current->last_start_tick >= current->ready_since_tick
+                    ? current->last_start_tick - current->ready_since_tick : 0U;
+                const uint32_t weight = scheduler_thread_weight(
+                    scheduler, current, waited_ticks
+                );
+                /* One interrupt is 1024 normalized fixed-point units; no
+                 * physical TSC/APIC timer frequency is assumed here. */
+                const uint64_t delta = dakos_perf_vruntime_delta(1024u, weight);
+                current->virtual_runtime_units =
+                    saturating_add_u64(current->virtual_runtime_units, delta);
+            }
+        }
+        if (cpu->quantum_ticks != 0U) {
+            --cpu->quantum_ticks;
+            if (cpu->quantum_ticks == 0U) {
+                cpu->reschedule_pending = 1U;
+                *reschedule_required = 1;
+            }
         }
     }
+    update_min_vruntime_locked(scheduler);
     scheduler_unlock(scheduler, lock_state);
     return DUCKOS_SCHED_OK;
 }
