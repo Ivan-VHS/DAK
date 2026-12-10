@@ -162,7 +162,7 @@ static dak_image_status inspect_elf64(const uint8_t *p, size_t n,
         if ((flags & ELF_PF_X) != 0u && entry >= virtual_address &&
             entry < end && entry - virtual_address < file_size)
             entry_executable = 1;
-        if (info->image_base == 0u || virtual_address < info->image_base)
+        if (range_count == 1u || virtual_address < info->image_base)
             info->image_base = virtual_address;
         if (end > info->image_size) info->image_size = end;
     }
@@ -373,13 +373,17 @@ static dak_image_status inspect_macho64(const uint8_t *p, size_t n,
                 segment_start[segment_count] = vm_address;
                 segment_size[segment_count] = vm_size;
                 ++segment_count;
-                if (info->image_base == 0u || vm_address < info->image_base)
+                if (segment_count == 1u || vm_address < info->image_base)
                     info->image_base = vm_address;
                 if (vm_end > info->image_size) info->image_size = vm_end;
                 if (entry_offset != UINT64_MAX &&
                     (protections & MACHO_VM_PROT_EXECUTE) != 0u &&
                     entry_offset >= file_offset && entry_offset - file_offset < file_size) {
-                    entry_address = vm_address + (entry_offset - file_offset);
+                    if (!add_u64(vm_address, entry_offset - file_offset,
+                                 &entry_address))
+                        return fail(error, DAK_IMAGE_INVALID_LAYOUT,
+                                    (size_t)cursor + 24u,
+                                    "Mach-O entry address overflows");
                     entry_found = 1;
                 }
             } else if (command == MACHO_LC_MAIN) {
@@ -409,7 +413,11 @@ static dak_image_status inspect_macho64(const uint8_t *p, size_t n,
                 const uint32_t protections = le32(p + (size_t)file_cursor + 60u);
                 if ((protections & MACHO_VM_PROT_EXECUTE) != 0u &&
                     entry_offset >= file_offset && entry_offset - file_offset < file_size) {
-                    entry_address = vm_address + (entry_offset - file_offset);
+                    if (!add_u64(vm_address, entry_offset - file_offset,
+                                 &entry_address))
+                        return fail(error, DAK_IMAGE_INVALID_LAYOUT,
+                                    (size_t)file_cursor + 24u,
+                                    "Mach-O entry address overflows");
                     entry_found = 1;
                     break;
                 }
