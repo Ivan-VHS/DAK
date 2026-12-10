@@ -153,7 +153,7 @@ static int test_bar_decoding(void) {
                 for (size_t r = 0u; r < 64u; ++r)
                     mock.config[b][d][f][r] = UINT32_MAX;
     add_function(&mock, 0u, 0u, 0u, 0x8086u, 0x100eu, 0x02u, 0x00u, 0x00u);
-    set_dword(&mock, 0u, 0u, 0u, 0x10u, UINT32_C(0xfebc0008));
+    set_dword(&mock, 0u, 0u, 0u, 0x10u, UINT32_C(0xfebc000c));
     set_dword(&mock, 0u, 0u, 0u, 0x14u, UINT32_C(0x00000001));
     set_dword(&mock, 0u, 0u, 0u, 0x18u, UINT32_C(0x0000c001));
     CHECK(dak_pci_enumerate(&ops, functions, 2u, &count) == DAK_PCI_OK);
