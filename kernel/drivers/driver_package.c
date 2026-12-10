@@ -110,6 +110,10 @@ dak_driver_package_status dak_driver_package_install(
         return DAK_DRIVER_PACKAGE_INVALID_ARGUMENT;
     }
     if (manager->in_transaction != 0u) return DAK_DRIVER_PACKAGE_BUSY;
+    if (manager->generation == UINT64_MAX) {
+        manager->last_status = DAK_DRIVER_PACKAGE_COMMIT_FAILED;
+        return manager->last_status;
+    }
     if (!dak_driver_package_compatible(manifest, target)) {
         manager->last_status = DAK_DRIVER_PACKAGE_INCOMPATIBLE;
         return manager->last_status;
@@ -146,10 +150,6 @@ dak_driver_package_status dak_driver_package_install(
     manager->state = DAK_DRIVER_PACKAGE_TESTED;
 
     if (!manager->ops.commit(manager->ops.context, manifest->name)) {
-        return rollback_transaction(
-            manager, manifest->name, DAK_DRIVER_PACKAGE_COMMIT_FAILED);
-    }
-    if (manager->generation == UINT64_MAX) {
         return rollback_transaction(
             manager, manifest->name, DAK_DRIVER_PACKAGE_COMMIT_FAILED);
     }
