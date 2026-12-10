@@ -359,7 +359,7 @@ static void console_ascii(const char *text) {
 
 static void fail(const char *message) __attribute__((noreturn));
 static void fail(const char *message) {
-    serial_write("DUCKBOOT_ERROR ");
+    serial_write("DAKBOOT_ERROR ");
     serial_write(message);
     serial_write("\r\n");
     for (;;) __asm__ volatile ("cli; hlt");
@@ -504,7 +504,7 @@ static bool load_config(EFI_FILE_PROTOCOL *root, duckboot_config *config) {
     if (EFI_ERROR(status)) {
         if (status != EFI_NOT_FOUND) return false;
         static const char default_config[] =
-            "kernel=\\boot\\duckos.elf\ncmdline=duckos.bootloader=duckboot\n";
+            "kernel=\\boot\\dak.elf\ncmdline=dak.bootloader=dakboot\n";
         return duckboot_config_parse(
             default_config, sizeof(default_config) - 1u, config) == DUCKBOOT_CONFIG_OK;
     }
@@ -720,7 +720,7 @@ static void ensure_framebuffer_mmio_coverage(void) {
             const uint64_t gap_end =
                 region->base < framebuffer_end ? region->base : framebuffer_end;
             if (!append_memory_region(cursor, gap_end - cursor, DUCKOS_MEMORY_MMIO)) {
-                fail("DuckOS Boot Info memory-map capacity exceeded by framebuffer MMIO");
+                fail("DAK Boot Info memory-map capacity exceeded by framebuffer MMIO");
             }
             cursor = gap_end;
             if (cursor >= framebuffer_end) break;
@@ -736,7 +736,7 @@ static void ensure_framebuffer_mmio_coverage(void) {
 
     if (cursor < framebuffer_end &&
         !append_memory_region(cursor, framebuffer_end - cursor, DUCKOS_MEMORY_MMIO)) {
-        fail("DuckOS Boot Info memory-map capacity exceeded by framebuffer MMIO");
+        fail("DAK Boot Info memory-map capacity exceeded by framebuffer MMIO");
     }
 
     sort_and_validate_memory_map();
@@ -792,7 +792,7 @@ static void build_memory_map(const EFI_MEMORY_DESCRIPTOR *descriptors,
         }
         if (!append_split_region(descriptor->physical_start, length,
                                  duckos_memory_type_from_efi(descriptor->type))) {
-            fail("DuckOS Boot Info memory-map capacity exceeded");
+            fail("DAK Boot Info memory-map capacity exceeded");
         }
     }
     sort_and_validate_memory_map();
@@ -981,8 +981,8 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
     }
 
     serial_init();
-    serial_write("\r\nDUCKBOOT_START version=0.1.0 platform=uefi-x64\r\n");
-    console_ascii("\r\nDuckBoot Core 0.1.0\r\nPreparing DuckOS...\r\n");
+    serial_write("\r\nDAKBOOT_START version=0.1.0 platform=uefi-x64\r\n");
+    console_ascii("\r\nDAKBoot Core 0.1.0\r\nPreparing DAK...\r\n");
 
     if (!get_nx_support()) fail("CPU does not report NX support");
     if (!four_level_paging_active()) fail("UEFI entered with unsupported five-level paging");
@@ -1002,7 +1002,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
         fail("could not open the boot volume root directory");
     }
 
-    if (!load_config(root, &config)) fail("duckboot.cfg is invalid or incomplete");
+    if (!load_config(root, &config)) fail("dakboot.cfg is invalid or incomplete");
     copy_bytes(gCommandLine, config.command_line, sizeof(gCommandLine));
     gCommandLine[sizeof(gCommandLine) - 1u] = '\0';
     status = load_kernel(root, &config, &kernel_image);
@@ -1012,7 +1012,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
 
     if (!discover_framebuffer()) fail("UEFI GOP returned invalid framebuffer metadata");
     status = allocate_any_pages(DUCKBOOT_STACK_PAGES, &kernel_stack_base);
-    if (EFI_ERROR(status)) fail("could not allocate the DuckOS kernel stack");
+    if (EFI_ERROR(status)) fail("could not allocate the DAK kernel stack");
     gKernelStackTop = kernel_stack_base + DUCKBOOT_STACK_PAGES * EFI_PAGE_SIZE;
 
     UINTN map_size = sizeof(gMemoryMapBuffer);
@@ -1033,7 +1033,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
         maximum_physical_end = gFramebuffer.physical_base + gFramebuffer.size;
     }
     if (maximum_physical_end >= UINT64_C(0x0000800000000000)) {
-        fail("physical address range exceeds the DuckOS HHDM window");
+        fail("physical address range exceeds the DAK HHDM window");
     }
 
     status = allocate_any_pages(1u, &gPageTableRoot);
@@ -1098,7 +1098,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
         duckos_boot_info_validate(&gBootInfo, gMemoryRegions,
                                   gBootInfo.memory_region_count);
     if (boot_info_status != DUCKOS_BOOT_INFO_OK) {
-        serial_write("DUCKBOOT_BOOTINFO_REJECT status=");
+        serial_write("DAKBOOT_BOOTINFO_REJECT status=");
         serial_write(duckos_boot_info_status_name(boot_info_status));
         serial_write(" regions=");
         serial_hex(gBootInfo.memory_region_count);
@@ -1112,7 +1112,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
         serial_hex(gBootInfo.framebuffer_size);
         serial_write("\r\n");
         for (uint32_t index = 0u; index < gBootInfo.memory_region_count; ++index) {
-            serial_write("DUCKBOOT_MEMORY_REGION type=");
+            serial_write("DAKBOOT_MEMORY_REGION type=");
             serial_hex(gMemoryRegions[index].type);
             serial_write(" base=");
             serial_hex(gMemoryRegions[index].base);
@@ -1120,7 +1120,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
             serial_hex(gMemoryRegions[index].length);
             serial_write("\r\n");
         }
-        fail("constructed DuckOS Boot Info v1 did not validate");
+        fail("constructed DAK Boot Info v1 did not validate");
     }
 
     status = gBootServices->exit_boot_services(gImageHandle, map_key);
@@ -1140,7 +1140,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
         if (EFI_ERROR(status)) fail("ExitBootServices retry failed");
     }
 
-    serial_write("DUCKBOOT_HANDOFF_READY v1\r\n");
+    serial_write("DAKBOOT_HANDOFF_READY v1\r\n");
     duckboot_enter_kernel(
         kernel_image.entry,
         DUCKBOOT_HHDM_OFFSET + (uint64_t)(uintptr_t)&gHandoff,
