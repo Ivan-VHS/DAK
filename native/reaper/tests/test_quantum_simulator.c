@@ -20,7 +20,9 @@ static void test_bell_entanglement_and_deterministic_measurement(void) {
     assert(dak_quantum_state_init(&state,amplitudes,4U,2U,0U)==DAK_QUANTUM_OK);
     assert(dak_quantum_hadamard(&state,0U)==DAK_QUANTUM_OK);
     assert(dak_quantum_cnot(&state,0U,1U)==DAK_QUANTUM_OK);
-    assert(dak_quantum_probability(&state,1U,0U,(double[1]){0})==DAK_QUANTUM_OK);
+    double linked_probability=0.0;
+    assert(dak_quantum_probability(&state,1U,1U,&linked_probability)==DAK_QUANTUM_OK);
+    assert(fabs(linked_probability-0.5)<1.0e-9);
     assert(fabs(amplitudes[0].real-0.7071067811865475)<1.0e-9);
     assert(fabs(amplitudes[3].real-0.7071067811865475)<1.0e-9);
     assert(fabs(amplitudes[1].real)<1.0e-9 && fabs(amplitudes[2].real)<1.0e-9);
