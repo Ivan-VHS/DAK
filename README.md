@@ -24,8 +24,8 @@ The release package contains the native Qt host desktop, its configured launcher
 
 | Layer | Current scope | Boundary |
 |---|---|---|
-| x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
-| Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
+| x86_64 boot path | Limine BIOS/UEFI Stage 1, owned GDT/TSS/IST and IDT, physical frames, owned CR3/page tables, NX/CR0.WP, bounded buddy pool and linked BSP scheduler core | Experimental Stage 1; timer/preemption, ring 3, process isolation, syscalls, filesystem and general drivers remain unavailable |
+| Native contracts | Boot metadata, memory invariants, descriptor tables, frame/buddy allocators, scheduler/context tests, capability ledger and event journal | Host tests and linked primitives are not a complete kernel service |
 | MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
@@ -106,7 +106,7 @@ The Qt desktop is a host application and is built separately from the kernel. Co
 
 ## Kernel status
 
-The early boot path validates boot information, initializes early structures, performs the currently implemented memory work, emits diagnostics and stops. It does not yet provide a complete user-space session.
+The Stage 1 path validates firmware handoff, installs owned CPU tables and exception gates, takes over page tables, checks W^X permissions, runs the bounded buddy-pool self-test and initializes the BSP scheduler core. It still halts before user mode: no timer preemption, SMP task execution, ring-3 processes, syscall services, native filesystem or general driver stack is shipped.
 
 Do not treat process isolation, a complete scheduler, syscall execution, full virtual-memory and page-table lifecycle, VFS and filesystem drivers, device enumeration, native networking, general driver loading or a complete graphics stack as completed kernel capabilities unless implementation status and tests explicitly say so.
 

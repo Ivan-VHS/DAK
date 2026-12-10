@@ -35,6 +35,19 @@ target_link_libraries(dak_frame_allocator PRIVATE
     dak_kernel_invariants
 )
 
+add_library(dak_buddy_allocator STATIC
+    foundation/buddy_allocator.c
+    foundation/buddy_allocator.h
+)
+target_include_directories(dak_buddy_allocator PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_buddy_allocator PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 add_library(dak_idt STATIC
     foundation/idt.c
     foundation/idt.h
@@ -108,6 +121,7 @@ target_include_directories(dak_boot_contract INTERFACE
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
     dak_frame_allocator
+    dak_buddy_allocator
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
@@ -119,6 +133,7 @@ foreach(target
     dak_boot_info
     dak_kernel_invariants
     dak_frame_allocator
+    dak_buddy_allocator
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
@@ -158,6 +173,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_boot_info
             dak_kernel_invariants
             dak_frame_allocator
+            dak_buddy_allocator
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
@@ -311,6 +327,31 @@ endif()
 
 include(CTest)
 
+# The same bounded scheduler/context code is linked into the x86_64 boot ELF
+# and available as a host-testable library. The timer is deliberately separate.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
+   CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND
+   CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    enable_language(ASM)
+    add_library(dak_kernel_scheduler STATIC
+        kernel/processor/scheduler.c
+        kernel/arch/x86_64/context.c
+        kernel/arch/x86_64/context.S
+    )
+    target_include_directories(dak_kernel_scheduler PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/processor
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+    )
+    set_target_properties(dak_kernel_scheduler PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    target_compile_options(dak_kernel_scheduler PRIVATE
+        -Wall -Wextra -Wpedantic
+    )
+endif()
+
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
@@ -453,6 +494,27 @@ if(BUILD_TESTING)
         target_compile_options(dakos_frame_allocator_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dakos-frame-allocator COMMAND dakos_frame_allocator_tests)
+
+    add_executable(dak_buddy_allocator_tests tests/test_buddy_allocator.c)
+    target_link_libraries(dak_buddy_allocator_tests PRIVATE dak_buddy_allocator)
+    if(MSVC)
+        target_compile_options(dak_buddy_allocator_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_buddy_allocator_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME dak-buddy-allocator COMMAND dak_buddy_allocator_tests)
+
+    if(TARGET dak_kernel_scheduler)
+        add_executable(dak_processor_scheduler_tests tests/test_processor_scheduler.c)
+        target_link_libraries(dak_processor_scheduler_tests PRIVATE dak_kernel_scheduler)
+        target_compile_options(dak_processor_scheduler_tests PRIVATE -Wall -Wextra -Wpedantic)
+        add_test(NAME dak-processor-scheduler COMMAND dak_processor_scheduler_tests)
+
+        add_executable(dak_x86_64_context_tests tests/test_x86_64_context.c)
+        target_link_libraries(dak_x86_64_context_tests PRIVATE dak_kernel_scheduler)
+        target_compile_options(dak_x86_64_context_tests PRIVATE -Wall -Wextra -Wpedantic)
+        add_test(NAME dak-x86-64-context COMMAND dak_x86_64_context_tests)
+    endif()
 
     add_executable(dakos_idt_tests tests/test_idt.c)
     target_link_libraries(dakos_idt_tests PRIVATE dak_idt)

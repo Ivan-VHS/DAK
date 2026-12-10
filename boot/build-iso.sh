@@ -104,6 +104,7 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/foundation"
     -I "$ROOT/kernel/core"
     -I "$ROOT/kernel/arch/x86_64"
+    -I "$ROOT/kernel/processor"
     -I "$ROOT/kernel/graphics"
     -I "$ROOT/third_party/limine-protocol"
 )
@@ -131,7 +132,12 @@ compile_kernel_c foundation/predictive_guard.c predictive-guard.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
+compile_kernel_c foundation/buddy_allocator.c buddy-allocator.o
+compile_kernel_c kernel/processor/scheduler.c kernel-scheduler.o
+compile_kernel_c kernel/arch/x86_64/context.c x86_64-context.o
 
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/context.S" -o "$WORK_DIR/objects/x86_64-context-switch.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
@@ -154,6 +160,10 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/gdt.o" \
     "$WORK_DIR/objects/paging.o" \
+    "$WORK_DIR/objects/buddy-allocator.o" \
+    "$WORK_DIR/objects/kernel-scheduler.o" \
+    "$WORK_DIR/objects/x86_64-context.o" \
+    "$WORK_DIR/objects/x86_64-context-switch.o" \
     "$WORK_DIR/objects/exceptions.o" \
     "$WORK_DIR/objects/segments.o" \
     -o "$WORK_DIR/dakos.elf"

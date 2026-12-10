@@ -68,6 +68,16 @@ run_bios() {
         cat "$log" >&2 || true
         return 1
     fi
+    if ! grep -Fq "buddy=bounded-binary-split-coalesce pool_pages=256 free_pages=256 selftest=pass" "$log"; then
+        echo "BIOS QEMU did not confirm the buddy allocator self-test:" >&2
+        cat "$log" >&2 || true
+        return 1
+    fi
+    if ! grep -Fq "scheduler=core-initialized cpu0=online context=x86_64 preemption=disabled timer=not-armed" "$log"; then
+        echo "BIOS QEMU did not confirm the bootstrap scheduler state:" >&2
+        cat "$log" >&2 || true
+        return 1
+    fi
     echo "BIOS boot: PASS"
     cat "$log"
 }
@@ -106,6 +116,16 @@ run_uefi() {
     fi
     if ! grep -Fq "security=capability-ledger-v1 audit=bounded-memory-journal" "$log"; then
         echo "UEFI QEMU did not confirm boot ledger and audit initialization:" >&2
+        cat "$log" >&2 || true
+        return 1
+    fi
+    if ! grep -Fq "buddy=bounded-binary-split-coalesce pool_pages=256 free_pages=256 selftest=pass" "$log"; then
+        echo "UEFI QEMU did not confirm the buddy allocator self-test:" >&2
+        cat "$log" >&2 || true
+        return 1
+    fi
+    if ! grep -Fq "scheduler=core-initialized cpu0=online context=x86_64 preemption=disabled timer=not-armed" "$log"; then
+        echo "UEFI QEMU did not confirm the bootstrap scheduler state:" >&2
         cat "$log" >&2 || true
         return 1
     fi

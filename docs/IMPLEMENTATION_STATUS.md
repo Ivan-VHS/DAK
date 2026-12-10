@@ -1,5 +1,21 @@
 # DAK implementation status
 
+## Helix Kernel Foundation v1 — 2026-12-10
+
+- [x] Added a bounded physical buddy allocator with order-based splitting, sibling coalescing, exact-base free validation and accounting checks.
+- [x] Added host tests for split/merge, aligned extents, exhaustion, invalid/double free and direct-map translation.
+- [x] Added a boot-owned 256-page buddy arena from the physical frame allocator and a self-test gate in the x86_64 Stage 1 entry path.
+- [x] Linked the existing fixed-capacity x86_64 scheduler and context-switch assembly into the freestanding Stage 1 ELF; initialized the bootstrap CPU as online without enabling interrupts.
+- [x] Registered host CTest targets for the buddy allocator, scheduler policy and x86_64 context switch.
+- [ ] Obtain passing host CTest, freestanding ELF/ISO build, and BIOS/UEFI QEMU smoke evidence for this branch.
+- [ ] Add local APIC/IOAPIC and a calibrated timer before enabling preemption; add AP startup only after per-CPU GDT/TSS/IDT and stacks are allocated.
+- [ ] Implement ring-3 entry/return, syscall stack switching, generation-bound process handles and kernel-enforced capabilities before executing user programs.
+- [ ] Complete per-process VM, page-fault recovery, TLB shootdowns, VFS/storage/device discovery, DMA and driver isolation before describing DAK as a complete operating system.
+
+**Maturity:** native x86_64 Stage 1 source integration. The buddy pool and scheduler core are included in the ISO source graph, but the kernel still halts after initialization. Timer preemption, SMP execution, user mode, syscall services, filesystem drivers and general hardware drivers remain unavailable.
+
+See [DAK Helix Kernel Foundation v1](DAK_HELIX_KERNEL_V1.md) for the architecture, implemented boundaries and verification commands.
+
 ## Kavun Visual Web Search v1 — 2026-12-07
 
 - [x] Added a versioned C11 API for consent-gated Web Detection request construction and bounded response parsing.
