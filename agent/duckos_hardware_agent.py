@@ -1,11 +1,12 @@
-"""DuckOS read-only hardware inventory and guarded Windows driver workflow.
+"""DuckOS hardware inventory and managed Windows driver/device lifecycle.
 
-The snapshot path never writes to the host. Driver export copies packages from the
-Windows Driver Store. Driver installation is a separate, interactive operation.
+Inventory snapshots are observational. Explicit driver/device operations are a
+separate privileged workflow with exact targets, operator approval and journaling.
 """
 from __future__ import annotations
 
 import argparse
+import ctypes
 import hashlib
 import json
 import os
@@ -646,11 +647,239 @@ def install_windows_driver_update(update_id: str, backup_dir: str | Path,
     return result
 
 
+
+WINDOWS_DEVICE_QUERY_SCRIPT = r"""
+$ErrorActionPreference = 'Stop'
+$instanceId = [string]$env:DUCKOS_INSTANCE_ID
+$device = Get-PnpDevice -InstanceId $instanceId -ErrorAction SilentlyContinue
+if ($null -eq $device) {
+  'null'
+  exit 0
+}
+$problem = $null
+try {
+  $property = Get-PnpDeviceProperty -InstanceId $instanceId -KeyName 'DEVPKEY_Device_ProblemCode' -ErrorAction Stop
+  $problem = [int]$property.Data
+} catch {}
+[pscustomobject]@{
+  instance_id = [string]$device.InstanceId
+  status = [string]$device.Status
+  problem_code = $problem
+  present = $true
+} | ConvertTo-Json -Compress
+"""
+
+
+_DEVICE_ACTIONS = {
+    "enable": "/enable-device",
+    "disable": "/disable-device",
+    "restart": "/restart-device",
+    "remove": "/remove-device",
+}
+_DEVICE_JOURNAL_LIMIT = 16 * 1024 * 1024
+
+
+def _is_elevated_admin() -> bool:
+    """Return whether the current Windows process has an elevated administrator token."""
+    if not IS_WINDOWS:
+        return False
+    try:
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except (AttributeError, OSError):
+        return False
+
+
+def query_windows_device(instance_id: str) -> dict[str, Any] | None:
+    """Query one exact PnP device instance through the local Windows provider."""
+    raw = _run_powershell(
+        WINDOWS_DEVICE_QUERY_SCRIPT,
+        extra_env={"DUCKOS_INSTANCE_ID": instance_id},
+    )
+    try:
+        value = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise RuntimeError("Windows returned invalid PnP device state JSON.") from error
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise RuntimeError("Windows returned an unexpected PnP device state.")
+    return value
+
+
+def _write_device_operation_event(path: str | Path, event: Mapping[str, Any]) -> None:
+    """Append one bounded local operation receipt; never follow a journal symlink."""
+    target = Path(path).expanduser()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_symlink():
+        raise RuntimeError("The device-operation journal must not be a symbolic link.")
+    current_size = target.stat().st_size if target.exists() else 0
+    encoded = (json.dumps(
+        dict(event), ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ) + "\n").encode("utf-8")
+    if current_size + len(encoded) > _DEVICE_JOURNAL_LIMIT:
+        raise RuntimeError("The device-operation journal reached its size limit; archive it before continuing.")
+    flags = os.O_APPEND | os.O_CREAT | os.O_WRONLY
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    try:
+        descriptor = os.open(target, flags, 0o600)
+        with os.fdopen(descriptor, "ab") as stream:
+            stream.write(encoded)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except OSError as error:
+        raise RuntimeError(f"Could not persist the device-operation journal: {error}") from error
+
+
+def set_windows_device_state(
+    operation: str,
+    instance_id: str,
+    *,
+    confirmation: str,
+    is_windows: bool | None = None,
+    admin_check: Callable[[], bool] | None = None,
+    device_query: Callable[[str], dict[str, Any] | None] | None = None,
+    command_runner: Callable[..., Any] = subprocess.run,
+    journal_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Enable, disable, restart or remove one exact PnP instance with verification."""
+    if operation not in _DEVICE_ACTIONS:
+        raise ValueError("operation must be enable, disable, restart or remove")
+    if not isinstance(instance_id, str) or not instance_id.strip() or len(instance_id) > 2048:
+        raise ValueError("a non-empty exact PnP device instance ID is required")
+    if any(ord(character) < 32 or ord(character) == 127 for character in instance_id):
+        raise ValueError("device instance ID contains a control character")
+    if is_windows is None:
+        is_windows = IS_WINDOWS
+    if not is_windows:
+        raise RuntimeError("PnP device lifecycle operations are currently available only on Windows")
+    phrase = operation.upper() + " " + instance_id
+    if not isinstance(confirmation, str) or confirmation != phrase:
+        raise ValueError("exact confirmation is required: " + phrase)
+    elevated = admin_check if admin_check is not None else _is_elevated_admin
+    if not elevated():
+        raise PermissionError("changing PnP device state requires an elevated administrator session")
+    query = device_query if device_query is not None else query_windows_device
+    before = query(instance_id)
+    if not isinstance(before, dict) or not isinstance(before.get("instance_id"), str) or before["instance_id"].casefold() != instance_id.casefold():
+        raise RuntimeError("the exact PnP instance is no longer present; no operation was attempted")
+
+    executable = shutil.which("pnputil.exe") or shutil.which("pnputil")
+    if not executable and is_windows:
+        candidate = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "pnputil.exe"
+        if candidate.is_file():
+            executable = str(candidate)
+    if not executable and command_runner is subprocess.run:
+        raise RuntimeError("pnputil.exe was not found on this Windows installation")
+
+    transaction_id = str(uuid.uuid4())
+    if journal_path is None:
+        base = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "DuckOS"
+        journal_path = base / "hardware-operations.jsonl"
+
+    def record(state: str, detail: str = "", *, after: Any = None) -> None:
+        _write_device_operation_event(journal_path, {
+            "schema": "duckos.device-operation-event.v1",
+            "transaction_id": transaction_id,
+            "timestamp_utc": _now(),
+            "state": state,
+            "operation": operation,
+            "device_instance_id": instance_id,
+            "detail": detail[:1024],
+            "observed_state": after,
+        })
+
+    def apply(action: str) -> dict[str, Any]:
+        command = [executable or "pnputil.exe", _DEVICE_ACTIONS[action], instance_id]
+        try:
+            completed = command_runner(
+                command, check=False, capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=180, shell=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise RuntimeError(f"PnPUtil could not complete the device operation: {error}") from error
+        result = {
+            "exit_code": int(completed.returncode),
+            "stdout": str(completed.stdout or "")[-4096:],
+            "stderr": str(completed.stderr or "")[-4096:],
+        }
+        if completed.returncode != 0:
+            detail = result["stderr"] or result["stdout"] or f"exit code {completed.returncode}"
+            raise RuntimeError("PnPUtil failed: " + detail)
+        return result
+
+    def state_matches(action: str, observed: Any) -> bool:
+        if action == "remove":
+            return observed is None or (isinstance(observed, dict) and observed.get("present") is False)
+        if not isinstance(observed, dict) or not isinstance(observed.get("instance_id"), str):
+            return False
+        if observed["instance_id"].casefold() != instance_id.casefold():
+            return False
+        status = str(observed.get("status") or "").casefold()
+        problem = observed.get("problem_code")
+        if action in {"enable", "restart"}:
+            return status == "ok" and problem in (None, 0)
+        if action == "disable":
+            return problem == 22 or status == "disabled"
+        return False
+
+    record("preflighted", "Exact target, administrator token and confirmation validated.", after=before)
+    record("applying")
+    try:
+        applied = apply(operation)
+    except Exception as error:
+        try:
+            observed = query(instance_id)
+        except Exception:
+            observed = None
+        record("recovery-required", str(error), after=observed)
+        raise
+
+    after = query(instance_id)
+    if state_matches(operation, after):
+        record("completed", "Requested device state was observed after the platform operation.", after=after)
+        return {
+            "schema": "duckos.device-operation-result.v1",
+            "transaction_id": transaction_id,
+            "status": "completed",
+            "operation": operation,
+            "device_instance_id": instance_id,
+            "before": before,
+            "after": after,
+            "platform_result": applied,
+            "journal_path": str(journal_path),
+        }
+
+    if operation in {"enable", "disable"}:
+        inverse = "disable" if operation == "enable" else "enable"
+        try:
+            rollback = apply(inverse)
+            restored = query(instance_id)
+            if state_matches(inverse, restored):
+                record("rolled-back", "Postcondition failed; the prior enable state was restored.", after=restored)
+                return {
+                    "schema": "duckos.device-operation-result.v1",
+                    "transaction_id": transaction_id,
+                    "status": "rolled_back",
+                    "operation": operation,
+                    "device_instance_id": instance_id,
+                    "before": before,
+                    "after": after,
+                    "rollback": rollback,
+                    "restored": restored,
+                    "journal_path": str(journal_path),
+                }
+        except Exception as error:
+            record("recovery-required", "Postcondition failed and inverse operation failed: " + str(error), after=after)
+            raise RuntimeError("device state could not be verified or restored; inspect the operation journal") from error
+    record("recovery-required", "Platform command returned, but the requested state was not observed.", after=after)
+    raise RuntimeError("the PnP device operation did not reach its requested state; inspect the operation journal")
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="DuckOS hardware inventory and guarded driver workflow.")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    snapshot = commands.add_parser("snapshot", help="Collect a read-only hardware snapshot.")
+    snapshot = commands.add_parser("snapshot", help="Collect a hardware inventory snapshot.")
     snapshot.add_argument("--output", type=Path)
 
     capture = commands.add_parser("export-drivers", help="Export the Windows Driver Store to an empty folder.")
@@ -663,6 +892,11 @@ def main(argv: list[str] | None = None) -> int:
     install.add_argument("--update-id", required=True)
     install.add_argument("--backup-dir", type=Path, required=True)
 
+    device = commands.add_parser("device-state", help="Enable, disable, restart or remove one exact PnP device.")
+    device.add_argument("operation", choices=tuple(_DEVICE_ACTIONS))
+    device.add_argument("instance_id", help="exact PnP device instance ID")
+    device.add_argument("--confirm", required=True, help="type the exact OPERATION + device instance ID phrase")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "snapshot":
@@ -673,6 +907,10 @@ def main(argv: list[str] | None = None) -> int:
             _write_json(scan_windows_driver_updates(), args.output)
         elif args.command == "install-driver-update":
             _write_json(install_windows_driver_update(args.update_id, args.backup_dir), None)
+        elif args.command == "device-state":
+            _write_json(set_windows_device_state(
+                args.operation, args.instance_id, confirmation=args.confirm
+            ), None)
         return 0
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print("duckos-hardware-agent: " + str(error), file=sys.stderr)
