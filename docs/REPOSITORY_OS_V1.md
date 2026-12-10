@@ -75,6 +75,12 @@ Security distinction: Acquire-By-Hash makes index retrieval content-addressed an
 
 This first driver is a verification specification. It does not yet claim a Pytyliki parser, DAK updater or published APT archive.
 
+## 5.1 Reaper OS package-source graph
+
+The Desktop/Mobile package-source graph is defined separately in [Reaper OS dependency graphs v1](REAPER_OS_DEPENDENCY_GRAPHS_V1.md) and `federation/reaper-os-dependency-graph.v1.json`. Its five sources (`repo.core.os`, `repo.drivers.hw`, `repo.snapshots.vault`, `repo.ui.shells`, `repo.community.ext`) are registered below as `planned_package_repositories` with status `specified` and the custom DAK package-index contract. They are not active repository endpoints: `package_repositories` remains empty until a real source URI, index format, signing trust, freshness policy, artifact store and verified client exist.
+
+This preserves the distinction between a repository source described in an OS dependency graph and a configured, authenticated package repository. The graph's cache directories are planned locations, not proof that storage paths or repository mirrors have been provisioned.
+
 ## 6. Atomic publication and recovery
 
 A publisher stages immutable artifacts, verifies their hashes and package metadata, generates canonical indexes, writes content-addressed/by-hash index objects, creates Release metadata, signs it, and only then atomically exposes the final Release/InRelease or repository snapshot pointer. A failed stage is not visible as a new channel state.
