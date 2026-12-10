@@ -397,8 +397,9 @@ void DesktopWindow::refreshContinuumContext()
         if (!processorParts.isEmpty()) processorSummary = processorParts.join(QStringLiteral(" · "));
     }
     continuumStatus_->setText(
-        QStringLiteral("CONTINUUM / %1 · K3 DEPTH %2 · %3 FPS POLICY · %4")
+        QStringLiteral("CONTINUUM / %1 · %2 · K3 DEPTH %3 · %4 FPS POLICY · %5")
             .arg(layoutLabel_)
+            .arg(layoutProfileLabel_)
             .arg(snapshot->layout.max_expanded_k3_depth)
             .arg(snapshot->render_budget.target_frame_rate_hz)
             .arg(processorSummary));
@@ -452,6 +453,155 @@ void DesktopWindow::rebuildGrid()
     status_->setText(QStringLiteral("%1 приложений · %2 нативных модулей · %3 подключаемых процессов · %4 columns")
         .arg(visible).arg(catalog_.nativeCount()).arg(catalog_.launchableCount()).arg(gridColumns_));
     updateWorkspaceSummary(visible);
+}
+
+
+void DesktopWindow::applyLayoutProfile()
+{
+    if (rootLayout_ == nullptr || grid_ == nullptr) return;
+
+    const int logicalWidth = width();
+    const int logicalHeight = height();
+    if (logicalWidth < static_cast<int>(DAK_MORA_LAYOUT_MIN_WIDTH_PX)
+        || logicalHeight < static_cast<int>(DAK_MORA_LAYOUT_MIN_HEIGHT_PX)) {
+        return;
+    }
+
+    int scaleMilli = qRound(devicePixelRatioF() * 1000.0);
+    if (scaleMilli < 750 || scaleMilli > 4000) scaleMilli = 1000;
+
+    dak_mora_layout_profile_v1 profile{};
+    const dak_mora_layout_result result = dak_mora_layout_resolve_v1(
+        static_cast<uint32_t>(logicalWidth),
+        static_cast<uint32_t>(logicalHeight),
+        static_cast<uint32_t>(scaleMilli),
+        accessibilityScaleMilli_,
+        &profile);
+    if (result != DAK_MORA_LAYOUT_OK) return;
+
+    const uint32_t nextColumns = qMax(
+        UINT32_C(1), qMin(continuumGridColumns_, profile.app_columns));
+    const bool columnsChanged = nextColumns != gridColumns_;
+    gridColumns_ = nextColumns;
+    contextRailAvailable_ = profile.show_context_rail != 0u;
+
+    rootLayout_->setContentsMargins(
+        static_cast<int>(profile.safe_margin_px),
+        static_cast<int>(profile.safe_margin_px * 3u / 4u),
+        static_cast<int>(profile.safe_margin_px),
+        static_cast<int>(profile.safe_margin_px / 2u));
+    rootLayout_->setSpacing(static_cast<int>(profile.gap_px));
+    grid_->setHorizontalSpacing(static_cast<int>(profile.gap_px));
+    grid_->setVerticalSpacing(static_cast<int>(profile.gap_px));
+
+    switch (static_cast<dak_mora_layout_class>(profile.layout_class)) {
+    case DAK_MORA_LAYOUT_COMPACT:
+        layoutProfileLabel_ = QStringLiteral("COMPACT");
+        break;
+    case DAK_MORA_LAYOUT_MEDIUM:
+        layoutProfileLabel_ = QStringLiteral("MEDIUM");
+        break;
+    case DAK_MORA_LAYOUT_WIDE:
+        layoutProfileLabel_ = QStringLiteral("WIDE");
+        break;
+    case DAK_MORA_LAYOUT_ULTRAWIDE:
+        layoutProfileLabel_ = QStringLiteral("ULTRAWIDE");
+        break;
+    default:
+        layoutProfileLabel_ = QStringLiteral("UNKNOWN");
+        break;
+    }
+
+    if (contextPanel_ != nullptr) {
+        contextPanel_->setVisible(contextRailAvailable_ && !focusMode_);
+    }
+    if (dockHost_ != nullptr && dockHost_->layout() != nullptr) {
+        dockHost_->layout()->setSpacing(
+            profile.dock_mode == DAK_MORA_DOCK_SCROLL ? 6 : 8);
+    }
+    if (columnsChanged) rebuildGrid();
+}
+
+void DesktopWindow::setWorkspace(const QString &workspaceId)
+{
+    if (workspaceId != QStringLiteral("home")
+        && workspaceId != QStringLiteral("studio")
+        && workspaceId != QStringLiteral("play")
+        && workspaceId != QStringLiteral("system")) {
+        return;
+    }
+
+    activeWorkspace_ = workspaceId;
+    if (workspaceGroup_ != nullptr) {
+        for (QAbstractButton *button : workspaceGroup_->buttons()) {
+            if (button->property("workspaceId").toString() == workspaceId) {
+                button->setChecked(true);
+                break;
+            }
+        }
+    }
+    rebuildGrid();
+}
+
+void DesktopWindow::setFocusMode(bool enabled)
+{
+    focusMode_ = enabled;
+    if (focusButton_ != nullptr) {
+        const QSignalBlocker blocker(focusButton_);
+        focusButton_->setChecked(enabled);
+        focusButton_->setText(enabled
+            ? QStringLiteral("Выйти из фокуса")
+            : QStringLiteral("Фокус"));
+    }
+    if (headline_ != nullptr) headline_->setVisible(!enabled);
+    if (subtitle_ != nullptr) subtitle_->setVisible(!enabled);
+    if (workspaceBar_ != nullptr) workspaceBar_->setVisible(!enabled);
+    if (contextPanel_ != nullptr) {
+        contextPanel_->setVisible(!enabled && contextRailAvailable_);
+    }
+}
+
+void DesktopWindow::updateWorkspaceSummary(int visibleApplications)
+{
+    if (contextTitle_ == nullptr || contextSummary_ == nullptr || contextBody_ == nullptr) return;
+
+    QString title = QStringLiteral("Главная");
+    QString description = QStringLiteral(
+        "Все приложения и инструменты собраны в одном каталоге. Поиск и запуск выполняются локально.");
+    if (activeWorkspace_ == QStringLiteral("studio")) {
+        title = QStringLiteral("Студия");
+        description = QStringLiteral(
+            "Инструменты разработки, проектной работы и мультимедиа. Состав определяется каталогом DAK.");
+    } else if (activeWorkspace_ == QStringLiteral("play")) {
+        title = QStringLiteral("Игры");
+        description = QStringLiteral(
+            "Игровые приложения и связанные инструменты. Здесь отображаются зарегистрированные элементы каталога.");
+    } else if (activeWorkspace_ == QStringLiteral("system")) {
+        title = QStringLiteral("Система");
+        description = QStringLiteral(
+            "Системные инструменты, диагностика и утилиты. Пространство не выдаёт приложениям дополнительные полномочия.");
+    }
+
+    int available = 0;
+    int nativeRoutes = 0;
+    for (const ApplicationInfo &application : catalog_.applications()) {
+        if (!applicationBelongsToWorkspace(application, activeWorkspace_)) continue;
+        ++available;
+        if (!application.nativeAction.isEmpty() || application.launchable) ++nativeRoutes;
+    }
+
+    contextTitle_->setText(title);
+    contextSummary_->setText(
+        QStringLiteral("%1 в пространстве · %2 показано").arg(available).arg(visibleApplications));
+    contextBody_->setText(description + QStringLiteral(
+        "\\n\\n%1 элементов имеют зарегистрированный нативный маршрут или безопасный запуск. "
+        "Фактическая доступность проверяется каталогом и launcher перед действием.").arg(nativeRoutes));
+}
+
+void DesktopWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+    applyLayoutProfile();
 }
 
 QString DesktopWindow::statusText(const ApplicationInfo &application) const
