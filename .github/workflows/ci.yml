@@ -75,7 +75,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -p 'test_mora.py' -v
@@ -84,6 +84,7 @@ jobs:
   mora-qt:
     name: Mora native Qt desktop
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -103,9 +104,10 @@ jobs:
   mora-optional-adapters:
     name: Mora optional toolkit adapters
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip
@@ -142,6 +144,7 @@ jobs:
   reaper-boot-contract:
     name: Reaper / DuckOS boot-contract parity
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - name: Initialize the pinned Reaper source checkout
