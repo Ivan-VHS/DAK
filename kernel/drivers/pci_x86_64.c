@@ -13,6 +13,8 @@ typedef struct dak_pci_x86_ecam_context {
     size_t allocation_count;
     int current_bus;
     size_t current_allocation;
+    uint64_t current_virtual_base;
+    uint8_t current_uses_hhdm;
 } dak_pci_x86_ecam_context;
 
 static dak_pci_x86_ecam_context active_ecam;
@@ -54,13 +56,17 @@ static int x86_64_read32(
 static void unmap_current_bus(dak_pci_x86_ecam_context *context) {
     if (context == NULL || context->page_tables == NULL ||
         context->current_bus < 0) return;
-    for (uint32_t page = 0u; page < DAK_PCI_ECAM_PAGE_COUNT; ++page) {
-        const uint64_t address = DAK_PCI_ECAM_WINDOW_VIRTUAL +
-            (uint64_t)page * DUCKOS_PAGE_TABLE_PAGE_SIZE;
-        (void)duckos_page_table_unmap(context->page_tables, address);
+    if (context->current_uses_hhdm == 0u) {
+        for (uint32_t page = 0u; page < DAK_PCI_ECAM_PAGE_COUNT; ++page) {
+            const uint64_t address = DAK_PCI_ECAM_WINDOW_VIRTUAL +
+                (uint64_t)page * DUCKOS_PAGE_TABLE_PAGE_SIZE;
+            (void)duckos_page_table_unmap(context->page_tables, address);
+        }
     }
     context->current_bus = -1;
     context->current_allocation = 0u;
+    context->current_virtual_base = 0u;
+    context->current_uses_hhdm = 0u;
 }
 
 static int map_ecam_bus(
@@ -70,8 +76,10 @@ static int map_ecam_bus(
 ) {
     const dak_pci_ecam_allocation *allocation;
     uint64_t physical_bus_base;
-    uint32_t mapped_pages = 0u;
+    uint64_t hhdm_bus_base;
     uint64_t flags;
+    uint32_t hhdm_mapped_pages = 0u;
+    uint32_t mapped_pages = 0u;
 
     if (context == NULL || context->page_tables == NULL ||
         allocation_index >= context->allocation_count ||
@@ -89,9 +97,54 @@ static int map_ecam_bus(
     if (context->hhdm_offset >
         UINT64_MAX - (physical_bus_base + DAK_PCI_ECAM_WINDOW_SIZE -
                       DUCKOS_PAGE_TABLE_PAGE_SIZE)) return 0;
+    hhdm_bus_base = context->hhdm_offset + physical_bus_base;
 
     flags = DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE |
         DUCKOS_PAGE_PCD | DUCKOS_PAGE_PWT | DUCKOS_PAGE_NX;
+
+    /*
+     * Limine may already have mapped firmware-reserved MMIO through HHDM.
+     * Reuse that alias after changing its cache policy instead of creating
+     * a second cache-inconsistent virtual alias.
+     */
+    for (uint32_t page = 0u; page < DAK_PCI_ECAM_PAGE_COUNT; ++page) {
+        const uint64_t physical = physical_bus_base +
+            (uint64_t)page * DUCKOS_PAGE_TABLE_PAGE_SIZE;
+        const uint64_t hhdm_virtual = hhdm_bus_base +
+            (uint64_t)page * DUCKOS_PAGE_TABLE_PAGE_SIZE;
+        uint64_t translated = 0u;
+        uint64_t effective_flags = 0u;
+        const duckos_page_table_status status = duckos_page_table_translate(
+            context->page_tables, hhdm_virtual, &translated, &effective_flags);
+
+        if (status == DUCKOS_PAGE_TABLE_OK) {
+            if (translated != physical) return 0;
+            ++hhdm_mapped_pages;
+        } else if (status != DUCKOS_PAGE_TABLE_NOT_MAPPED) {
+            return 0;
+        }
+    }
+
+    if (hhdm_mapped_pages == DAK_PCI_ECAM_PAGE_COUNT) {
+        for (uint32_t page = 0u; page < DAK_PCI_ECAM_PAGE_COUNT; ++page) {
+            const uint64_t address = hhdm_bus_base +
+                (uint64_t)page * DUCKOS_PAGE_TABLE_PAGE_SIZE;
+            if (duckos_page_table_protect(
+                    context->page_tables, address, flags
+                ) != DUCKOS_PAGE_TABLE_OK) {
+                /* Any pages already protected remain safely uncached. */
+                return 0;
+            }
+        }
+        context->current_bus = (int)bus;
+        context->current_allocation = allocation_index;
+        context->current_virtual_base = hhdm_bus_base;
+        context->current_uses_hhdm = 1u;
+        return 1;
+    }
+
+    /* Partial HHDM coverage is ambiguous; do not build a mixed alias window. */
+    if (hhdm_mapped_pages != 0u) return 0;
 
     for (uint32_t page = 0u; page < DAK_PCI_ECAM_PAGE_COUNT; ++page) {
         const uint64_t physical = physical_bus_base +
@@ -100,13 +153,6 @@ static int map_ecam_bus(
             (uint64_t)page * DUCKOS_PAGE_TABLE_PAGE_SIZE;
         uint64_t translated = 0u;
         uint64_t effective_flags = 0u;
-        const duckos_page_table_status hhdm_status =
-            duckos_page_table_translate(
-                context->page_tables,
-                context->hhdm_offset + physical,
-                &translated,
-                &effective_flags
-            );
         const duckos_page_table_status window_status =
             duckos_page_table_translate(
                 context->page_tables,
@@ -115,13 +161,7 @@ static int map_ecam_bus(
                 &effective_flags
             );
 
-        /* Do not create a second alias for an ECAM page already in the HHDM. */
-        if (hhdm_status == DUCKOS_PAGE_TABLE_OK ||
-            hhdm_status != DUCKOS_PAGE_TABLE_NOT_MAPPED ||
-            window_status != DUCKOS_PAGE_TABLE_NOT_MAPPED) {
-            break;
-        }
-
+        if (window_status != DUCKOS_PAGE_TABLE_NOT_MAPPED) break;
         if (duckos_page_table_map(
                 context->page_tables, virtual_address, physical, flags
             ) != DUCKOS_PAGE_TABLE_OK) {
@@ -141,6 +181,8 @@ static int map_ecam_bus(
 
     context->current_bus = (int)bus;
     context->current_allocation = allocation_index;
+    context->current_virtual_base = DAK_PCI_ECAM_WINDOW_VIRTUAL;
+    context->current_uses_hhdm = 0u;
     return 1;
 }
 
@@ -169,7 +211,7 @@ static int x86_64_ecam_read32(
             continue;
         }
         if (map_ecam_bus(context, index, bus)) {
-            const uint64_t address = DAK_PCI_ECAM_WINDOW_VIRTUAL +
+            const uint64_t address = context->current_virtual_base +
                 ((uint64_t)device << 15u) +
                 ((uint64_t)function << 12u) +
                 (uint64_t)offset;
