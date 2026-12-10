@@ -5,6 +5,10 @@ on:
     paths:
       - "boot/**"
       - "kernel/**"
+      - "native/initramfs/**"
+      - "native/kernel/src/initramfs.*"
+      - "native/tests/test_initramfs_validator.c"
+      - "tests/qemu/run-stage1-smoke.sh"
       - "foundation/**"
       - "tests/test_boot_info.c"
       - "tests/test_frame_allocator.c"
@@ -18,6 +22,10 @@ on:
     paths:
       - "boot/**"
       - "kernel/**"
+      - "native/initramfs/**"
+      - "native/kernel/src/initramfs.*"
+      - "native/tests/test_initramfs_validator.c"
+      - "tests/qemu/run-stage1-smoke.sh"
       - "foundation/**"
       - "tests/test_boot_info.c"
       - "tests/test_frame_allocator.c"
