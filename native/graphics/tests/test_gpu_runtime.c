@@ -91,6 +91,7 @@ static DakGpuDeviceInfo make_device(uint64_t features)
     device.max_dispatch_groups[2] = 65535U;
     device.dedicated_vram_bytes = UINT64_C(1073741824);
     device.feature_bits = features;
+    device.capabilities_verified = true;
     (void)snprintf(device.driver_version, sizeof(device.driver_version), "mock-1.0");
     return device;
 }
@@ -296,9 +297,25 @@ static void test_submit_rejects_corrupted_command_lists(void)
     assert(backend.submit_calls == 0U);
 }
 
+static void test_unverified_device_features_fail_closed(void)
+{
+    MockGpuBackend backend = { 0 };
+    DakGpuRuntime runtime;
+    DakGpuDeviceInfo device = make_device(DAK_GPU_FEATURE_COMPUTE);
+    DakGpuBackendOps operations = make_operations();
+    DakGpuCommandList list;
+    device.capabilities_verified = false;
+    assert(dak_gpu_runtime_init(&runtime, &device, &operations, &backend) == DAK_GPU_OK);
+    assert(!dak_gpu_device_supports(&runtime, DAK_GPU_FEATURE_COMPUTE));
+    dak_gpu_command_list_init(&list, DAK_GPU_QUEUE_COMPUTE);
+    assert(dak_gpu_command_dispatch(&runtime, &list, 0U, 1U, 1U, 1U) ==
+           DAK_GPU_CAPABILITY_DENIED);
+}
+
 int main(void)
 {
     test_runtime_and_resource_lifecycle();
+    test_unverified_device_features_fail_closed();
     test_command_states_and_fences();
     test_copy_commands_validate_both_resources();
     test_submit_rejects_corrupted_command_lists();
