@@ -3,6 +3,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _MSC_VER
+#include <malloc.h>
+#endif
 
 #define CHECK(expr) do { if (!(expr)) { \
     fprintf(stderr, "check failed %s:%d: %s\n", __FILE__, __LINE__, #expr); \
@@ -41,7 +44,12 @@ static void *fake_dma_allocate(void *context, size_t length, size_t alignment,
     fake_platform *fake = (fake_platform *)context;
     void *memory = NULL;
     ++fake->dma_allocs;
+#ifdef _MSC_VER
+    memory = _aligned_malloc(length, alignment);
+    if (memory == NULL) return NULL;
+#else
     if (posix_memalign(&memory, alignment, length) != 0) return NULL;
+#endif
     *physical = UINT64_C(0x200000);
     return memory;
 }
@@ -50,7 +58,11 @@ static void fake_dma_release(void *context, void *memory, uint64_t physical,
     fake_platform *fake = (fake_platform *)context;
     (void)physical; (void)length;
     ++fake->dma_frees;
+#ifdef _MSC_VER
+    _aligned_free(memory);
+#else
     free(memory);
+#endif
 }
 static int fake_iommu_map(void *context, uint64_t physical, size_t length,
                           uint32_t direction, uint64_t *device_address) {
