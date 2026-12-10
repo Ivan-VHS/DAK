@@ -90,6 +90,8 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Early mathematics experience v1](EARLY_MATHEMATICS_EXPERIENCE_V1.md) — age-flexible product principles, safety rules, activity content contract and cross-repository responsibilities. This is a specification, not a shipped app.
 
 ## Native boot and kernel
+
+- [DAK Helix Kernel Foundation v1](DAK_HELIX_KERNEL_V1.md) — hybrid kernel model, x86_64 boot path, buddy allocator, scheduler/context integration and maturity gates.
 - [GENREFLOW MIDI admission contract v1](GENREFLOW_MIDI_ADMISSION_V1.md) — bounded offline import policy; no realtime playback, upload or kernel enforcement.
 
 - [Native kernel integrity contracts v1](NATIVE_KERNEL_CORE_V1.md) — immutable verification snapshots, predictive revalidation, exact install completion and unified application byte/memory/sector validation; privileged enforcement remains pending.

@@ -4,7 +4,10 @@
 #include "boot_info.h"
 #include "idt.h"
 #include "frame_allocator.h"
+#include "buddy_allocator.h"
 #include "invariants.h"
+#include "../processor/scheduler.h"
+#include "../arch/x86_64/context.h"
 #include "capability_ledger.h"
 #include "event_journal.h"
 #include "limine.h"
@@ -30,6 +33,8 @@ enum {
     DAK_BOOT_EVENT_INTEGRITY_READY = 7u,
     DAK_BOOT_EVENT_PAGING_READY = 8u,
     DAK_BOOT_EVENT_STAGE1_READY = 9u,
+    DAK_BOOT_EVENT_BUDDY_READY = 10u,
+    DAK_BOOT_EVENT_SCHEDULER_READY = 11u,
     DAK_BOOT_EVENT_FAILURE = 255u
 };
 
@@ -99,6 +104,8 @@ static volatile uint64_t requests_end[2] = LIMINE_REQUESTS_END_MARKER;
 static dakos_memory_region boot_regions[MAX_BOOT_REGIONS];
 static struct limine_framebuffer *active_framebuffer;
 static dakos_frame_allocator early_frame_allocator;
+static dakos_buddy_allocator boot_buddy_allocator;
+static duckos_scheduler boot_scheduler;
 static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
 static dak_rule_registry active_rule_models;
@@ -455,6 +462,90 @@ static int initialize_early_memory(uint32_t memory_region_count) {
             early_frame_allocator.total_pages;
 }
 
+#define DAK_BUDDY_BOOT_POOL_PAGES 256u
+
+static int initialize_buddy_pool(uint64_t hhdm_offset) {
+    uint64_t arena_physical = 0u;
+    uintptr_t arena_virtual = 0u;
+    uint64_t first_physical = 0u;
+    uint64_t extent_physical = 0u;
+    uintptr_t first_virtual = 0u;
+    uintptr_t extent_virtual = 0u;
+    uint64_t whole_physical = 0u;
+    uintptr_t whole_virtual = 0u;
+
+    if (dakos_frame_allocator_allocate_contiguous(
+            &early_frame_allocator,
+            DAK_BUDDY_BOOT_POOL_PAGES,
+            DAK_BUDDY_BOOT_POOL_PAGES,
+            &arena_physical
+        ) != DAK_FRAME_ALLOCATOR_OK) {
+        return 0;
+    }
+
+    if (hhdm_offset > (uint64_t)UINTPTR_MAX ||
+        arena_physical > (uint64_t)UINTPTR_MAX - hhdm_offset) {
+        return 0;
+    }
+    arena_virtual = (uintptr_t)(hhdm_offset + arena_physical);
+
+    if (dakos_buddy_init(
+            &boot_buddy_allocator,
+            arena_physical,
+            arena_virtual,
+            DAK_BUDDY_BOOT_POOL_PAGES
+        ) != DAK_BUDDY_OK) {
+        return 0;
+    }
+
+    if (dakos_buddy_allocate(
+            &boot_buddy_allocator, 0u, &first_physical, &first_virtual
+        ) != DAK_BUDDY_OK ||
+        dakos_buddy_allocate(
+            &boot_buddy_allocator, 2u, &extent_physical, &extent_virtual
+        ) != DAK_BUDDY_OK) {
+        return 0;
+    }
+
+    *(volatile uint8_t *)first_virtual = 0xa5u;
+    *((volatile uint8_t *)extent_virtual +
+        (4u * DAK_BUDDY_PAGE_SIZE) - 1u) = 0x5au;
+    if (*(volatile uint8_t *)first_virtual != 0xa5u ||
+        *((volatile uint8_t *)extent_virtual +
+            (4u * DAK_BUDDY_PAGE_SIZE) - 1u) != 0x5au) {
+        return 0;
+    }
+
+    if (dakos_buddy_free(&boot_buddy_allocator, first_physical) != DAK_BUDDY_OK ||
+        dakos_buddy_free(&boot_buddy_allocator, extent_physical) != DAK_BUDDY_OK ||
+        !dakos_buddy_accounting_valid(&boot_buddy_allocator)) {
+        return 0;
+    }
+
+    if (dakos_buddy_allocate(
+            &boot_buddy_allocator, 8u, &whole_physical, &whole_virtual
+        ) != DAK_BUDDY_OK ||
+        whole_physical != arena_physical ||
+        whole_virtual != arena_virtual) {
+        return 0;
+    }
+    if (dakos_buddy_free(&boot_buddy_allocator, whole_physical) != DAK_BUDDY_OK) {
+        return 0;
+    }
+
+    return dakos_buddy_accounting_valid(&boot_buddy_allocator) &&
+        boot_buddy_allocator.free_pages == DAK_BUDDY_BOOT_POOL_PAGES &&
+        boot_buddy_allocator.allocated_pages == 0u;
+}
+
+static int initialize_boot_scheduler(void) {
+    duckos_sched_platform platform = {0};
+    duckos_x86_64_scheduler_platform(&platform);
+    return duckos_scheduler_init(&boot_scheduler, 1u, 1u, &platform) ==
+            DUCKOS_SCHED_OK &&
+        duckos_scheduler_bootstrap_cpu(&boot_scheduler, 0u) == DUCKOS_SCHED_OK;
+}
+
 static int protect_kernel_sections(void) {
     uint64_t read_only = DUCKOS_PAGE_PRESENT;
     uint64_t writable = DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE;
@@ -773,6 +864,12 @@ void _start(void) {
         boot_failure("bootstrap physical frame allocation failed");
     }
     record_boot_milestone(DAK_BOOT_EVENT_MEMORY_READY, "early frame allocator ready");
+
+    if (!initialize_buddy_pool(hhdm_request.response->offset)) {
+        boot_failure("bounded buddy pool split/coalesce self-test failed");
+    }
+    record_boot_milestone(DAK_BOOT_EVENT_BUDDY_READY, "buddy pool split and coalescing verified");
+
     initialize_kernel_integrity_core();
     record_boot_milestone(
         DAK_BOOT_EVENT_INTEGRITY_READY,
@@ -804,6 +901,13 @@ void _start(void) {
         DAK_BOOT_EVENT_PAGING_READY,
         "owned page tables and live mapping checks passed");
 
+    if (!initialize_boot_scheduler()) {
+        boot_failure("x86_64 scheduler core initialization failed");
+    }
+    record_boot_milestone(
+        DAK_BOOT_EVENT_SCHEDULER_READY,
+        "BSP scheduler state and x86_64 context switch core initialized");
+
     serial_write("firmware=");
     serial_decimal(info.flags);
     serial_write(" memory_regions=");
@@ -815,6 +919,14 @@ void _start(void) {
     serial_write("\n");
 
     serial_write("dak-kernel-integrity=initialized rule-model=empty predictor=ready DAKS=v1\n");
+
+    serial_write("buddy=bounded-binary-split-coalesce pool_pages=");
+    serial_decimal(boot_buddy_allocator.page_count);
+    serial_write(" free_pages=");
+    serial_decimal(boot_buddy_allocator.free_pages);
+    serial_write(" selftest=pass\n");
+
+    serial_write("scheduler=core-initialized cpu0=online context=x86_64 preemption=disabled timer=not-armed\n");
 
     serial_write("memory=early-frame-allocator page_size=4096 usable_pages=");
     serial_decimal(early_frame_allocator.total_pages);
