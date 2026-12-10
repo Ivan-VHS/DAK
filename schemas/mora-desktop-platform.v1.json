@@ -1,135 +1,23 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dak.dev/schemas/mora-desktop-platform.v1.schema.json",
-  "title": "DAK MORA Desktop Platform M1-M10",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "schema",
-    "version",
-    "product",
-    "shell",
-    "status_semantics",
-    "modules",
-    "integration_order",
-    "global_gates"
+  "schema": "dak.mora-desktop-platform/v1",
+  "version": 1,
+  "product": "DAK",
+  "shell": "MORA",
+  "status_semantics": [
+    "planned",
+    "implemented",
+    "integrated",
+    "verified",
+    "blocked",
+    "unsupported"
   ],
-  "properties": {
-    "schema": {
-      "const": "dak.mora-desktop-platform/v1"
-    },
-    "version": {
-      "const": 1
-    },
-    "product": {
-      "const": "DAK"
-    },
-    "shell": {
-      "const": "MORA"
-    },
-    "status_semantics": {
-      "type": "array",
-      "const": [
-        "planned",
-        "implemented",
-        "integrated",
-        "verified",
-        "blocked",
-        "unsupported"
-      ]
-    },
-    "modules": {
-      "type": "array",
-      "minItems": 10,
-      "maxItems": 10,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "name",
-          "owner",
-          "depends_on",
-          "acceptance",
-          "evidence_required"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^M(10|[1-9])$"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 3,
-            "maxLength": 64
-          },
-          "owner": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 96
-          },
-          "depends_on": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-              "type": "string",
-              "pattern": "^M(10|[1-9])$"
-            }
-          },
-          "acceptance": {
-            "type": "array",
-            "minItems": 2,
-            "items": {
-              "type": "string",
-              "minLength": 8
-            }
-          },
-          "evidence_required": {
-            "type": "array",
-            "minItems": 1,
-            "uniqueItems": true,
-            "items": {
-              "enum": [
-                "unit-tests",
-                "integration-tests",
-                "build",
-                "qemu",
-                "framebuffer-capture",
-                "input-smoke",
-                "physical-hardware",
-                "recovery-test",
-                "accessibility-audit",
-                "benchmark",
-                "release-hash"
-              ]
-            }
-          }
-        }
-      }
-    },
-    "integration_order": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^M(10|[1-9])$"
-      },
-      "uniqueItems": true
-    },
-    "global_gates": {
-      "type": "array",
-      "minItems": 5,
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "minLength": 8
-      }
-    }
-  },
   "modules": [
     {
       "id": "M1",
       "name": "Graphics Foundation",
       "owner": "kernel/graphics + native/desktop/compositor",
+      "status": "planned",
       "depends_on": [],
       "acceptance": [
         "Validated output and bounded surface lifecycle",
@@ -148,6 +36,7 @@
       "id": "M2",
       "name": "Window Management",
       "owner": "native/desktop/window-manager",
+      "status": "planned",
       "depends_on": [
         "M1"
       ],
@@ -166,6 +55,7 @@
       "id": "M3",
       "name": "Mora Shell",
       "owner": "desktop/mora",
+      "status": "planned",
       "depends_on": [
         "M1",
         "M2"
@@ -186,6 +76,7 @@
       "id": "M4",
       "name": "Application Layer",
       "owner": "services/application-broker",
+      "status": "planned",
       "depends_on": [
         "M3"
       ],
@@ -204,12 +95,13 @@
       "id": "M5",
       "name": "Workspace Engine",
       "owner": "services/workspace",
+      "status": "planned",
       "depends_on": [
         "M2"
       ],
       "acceptance": [
         "Four stable workspaces and transactional switching",
-        "Tiling respects display bounds and min sizes"
+        "Tiling respects display bounds and minimum sizes"
       ],
       "evidence_required": [
         "unit-tests",
@@ -222,6 +114,7 @@
       "id": "M6",
       "name": "System Integration",
       "owner": "services/system-broker",
+      "status": "planned",
       "depends_on": [
         "M3"
       ],
@@ -241,6 +134,7 @@
       "id": "M7",
       "name": "Persistence",
       "owner": "services/session",
+      "status": "planned",
       "depends_on": [
         "M2",
         "M3",
@@ -262,6 +156,7 @@
       "id": "M8",
       "name": "Accessibility",
       "owner": "services/accessibility",
+      "status": "planned",
       "depends_on": [
         "M1",
         "M2",
@@ -282,6 +177,7 @@
       "id": "M9",
       "name": "Performance",
       "owner": "services/desktop-telemetry",
+      "status": "planned",
       "depends_on": [
         "M1",
         "M2",
@@ -305,6 +201,7 @@
       "id": "M10",
       "name": "Release",
       "owner": "packaging/live-build + boot",
+      "status": "planned",
       "depends_on": [
         "M1",
         "M2",
@@ -349,5 +246,6 @@
     "Host preview, simulated backend and DAK-native session are never conflated",
     "Every changed behavior has regression tests and exact evidence",
     "Unverified hardware capability is reported as unknown or unsupported"
-  ]
+  ],
+  "evidence_note": "All modules are initially planned. Repository source presence is not implementation or target verification evidence."
 }
