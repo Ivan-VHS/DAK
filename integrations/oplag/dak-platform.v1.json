@@ -1,0 +1,12 @@
+{
+  "schema": "dak.project-platform-grant/v1",
+  "project": "OPlague",
+  "repository": "Ivan-VHS/OPlague",
+  "role": "security-inspection-and-verification",
+  "default_policy": "deny",
+  "allowed_operations": ["device.enumerate", "runtime.symbol_resolve", "debug.symbolize", "system.log_append", "runtime.telemetry_emit", "crypto.hash", "crypto.signature_verify", "boot.signature_verify"],
+  "required_resources": ["device", "module", "debug", "event_stream", "telemetry", "crypto", "firmware"],
+  "forbidden_operations": ["driver.bind", "device.mmio_write", "device.dma_map", "filesystem.mount", "package.install", "power.request"],
+  "authority": "inspection-and-signature-verification-only",
+  "notes": "OPlague may inspect state and verify artifacts. It cannot install drivers, change firmware, write devices or perform remediation without a separate reviewed service grant."
+}

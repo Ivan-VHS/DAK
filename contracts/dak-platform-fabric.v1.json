@@ -1,0 +1,48 @@
+{
+  "schema": "dak.platform-fabric/v1",
+  "abi_version": 1,
+  "implementation_owner": "Ivan-VHS/DAK",
+  "language_owner": "Ivan-VHS/Reaper",
+  "implementation_status": "native-operation-broker",
+  "default_authority": "deny",
+  "profile": "freestanding-compatible-c11-core",
+  "operation_count": 87,
+  "resource_types": {
+    "existing": ["memory", "mmio", "port_io", "dma", "irq", "cpu_set", "process", "thread", "ipc_endpoint", "storage", "device", "graphics", "audio", "network", "power", "event_stream"],
+    "added": ["clock", "service", "config", "firmware", "module", "display", "input", "clipboard", "notification", "sensor", "package", "backup", "accessibility", "biometric", "font", "video", "debug", "telemetry", "virtual_machine", "container", "smartcard", "crypto"]
+  },
+  "authorization": {
+    "authority_source": "trusted-kernel-task-object",
+    "ledger": "dak-capability-ledger/v1",
+    "checks": ["principal-generation", "capability-generation", "epoch", "resource-type", "object-generation", "rights", "range", "sequence", "expiry", "byte-quota", "operation-quota"],
+    "provider_dispatch": "after-successful-reservation",
+    "provider_failure": "abort-reservation",
+    "provider_output": "bounded-before-ledger-commit"
+  },
+  "limits": {
+    "maximum_transfer_bytes": 65536,
+    "default_transfer_bytes": 16384,
+    "context_serialization": "owning-service-must-serialize-calls"
+  },
+  "operation_families": {
+    "time": ["clock.monotonic", "clock.rtc.read"],
+    "execution": ["process.create", "process.exit", "process.wait", "thread.create", "thread.join", "thread.set_priority", "scheduler.yield", "scheduler.submit", "scheduler.cancel"],
+    "memory": ["memory.map", "memory.unmap", "memory.protect"],
+    "storage": ["filesystem.open", "filesystem.read", "filesystem.write", "filesystem.close", "filesystem.mount", "filesystem.sync"],
+    "network_ipc": ["network.socket_open", "network.connect", "network.send", "network.receive", "network.close", "ipc.create", "ipc.send", "ipc.receive", "ipc.close"],
+    "system_services": ["service.register", "service.start", "service.stop", "system.config_read", "system.config_write"],
+    "hardware": ["device.enumerate", "device.open", "driver.bind", "device.mmio_read", "device.mmio_write", "device.dma_map", "device.dma_unmap", "interrupt.bind", "interrupt.ack"],
+    "graphics_audio_video": ["gpu.buffer_create", "gpu.buffer_destroy", "gpu.submit", "gpu.shader_compile", "audio.stream_open", "audio.submit", "audio.stream_close", "video.decode"],
+    "security": ["crypto.hash", "crypto.signature_verify", "boot.signature_verify", "runtime.library_load", "runtime.symbol_resolve", "security.biometric_auth", "security.smartcard_read"],
+    "observability": ["debug.symbolize", "debug.stack_trace", "system.log_append", "runtime.telemetry_emit", "runtime.profile_mark"],
+    "platform": ["power.query", "power.request", "device.sensor_read", "virtualization.vm_create", "virtualization.vm_start", "container.namespace_create", "package.install", "package.update", "storage.backup_create", "storage.backup_restore"],
+    "desktop": ["desktop.clipboard_read", "desktop.clipboard_write", "desktop.drag_drop_read", "desktop.notification_post", "desktop.accessibility_query", "display.enumerate", "display.mode_set", "desktop.window_create", "desktop.window_destroy", "desktop.input_poll", "desktop.tray_register", "desktop.font_glyph", "display.dpi_query", "text.utf8_normalize"]
+  },
+  "provider_policy": {
+    "provider_required": true,
+    "provider_trust": "kernel-or-reviewed-driver-code",
+    "buffers": "borrowed-only-during-synchronous-call",
+    "no_provider": "operation-unavailable",
+    "physical_hardware_claim": false
+  }
+}

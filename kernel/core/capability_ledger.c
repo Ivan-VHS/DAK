@@ -38,7 +38,7 @@ static int grant_valid(const dak_capability_grant *grant, uint64_t now) {
     return grant != NULL &&
         grant->reserved == 0u &&
         grant->resource_type >= (uint32_t)DAK_RESOURCE_MEMORY &&
-        grant->resource_type <= (uint32_t)DAK_RESOURCE_EVENT_STREAM &&
+        grant->resource_type <= (uint32_t)DAK_RESOURCE_CRYPTO &&
         grant->object_id != 0u &&
         grant->object_generation != 0u &&
         grant->rights != 0u &&

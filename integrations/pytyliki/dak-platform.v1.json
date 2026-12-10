@@ -1,0 +1,12 @@
+{
+  "schema": "dak.project-platform-grant/v1",
+  "project": "Pytyliki",
+  "repository": "Ivan-VHS/Pytyliki",
+  "role": "processor-and-device-observation",
+  "default_policy": "deny",
+  "allowed_operations": ["device.enumerate", "device.sensor_read", "clock.monotonic", "runtime.telemetry_emit", "runtime.profile_mark", "system.log_append"],
+  "required_resources": ["device", "sensor", "clock", "telemetry", "event_stream"],
+  "forbidden_operations": ["driver.bind", "device.mmio_write", "device.dma_map", "power.request", "boot.signature_verify"],
+  "authority": "read-only-measurement-service",
+  "notes": "The DAK provider exposes measured inventory and telemetry only. Pytyliki does not receive privilege to tune clocks, voltage, firmware, DMA or device registers."
+}
