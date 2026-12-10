@@ -1,3 +1,20 @@
+## AETHER-2X Power Policy Core v1 — 2026-12-09
+
+- [x] Added a C17 telemetry policy core beside DAK's processor-control subsystem.
+- [x] Validated sample age, monotonic sample ordering/replay, metric bitmasks, reserved bytes and normalized pressure/battery ranges.
+- [x] Bound each decision to its source sample age and rechecked freshness immediately before the platform callback.
+- [x] Added thermal and battery hysteresis, normal-profile dwell, baseline profile restoration and urgent thermal/critical-battery/user-override priorities.
+- [x] Added deterministic background-work budgets and maintenance cadence hints for existing processor profiles.
+- [x] Routed profile application through the existing capability-gated DakProcessorPlatformOps callback.
+- [x] Added regression tests for missing/stale/future/replayed data, malformed values, hysteresis, resource pressure, dwell, Quiet-preference restoration, decision expiry and adapter denial/failure.
+- [x] Registered the implementation and dedicated CTest target in the root CMake project.
+- [x] Strict GCC/Clang C17 builds and a minimal Release CMake/CTest fixture passed.
+- [ ] Implement platform telemetry providers and vendor/OS power-profile adapters.
+- [ ] Connect advisory worker budgets to a live kernel scheduler/service; the current early kernel does not yet enforce them.
+- [ ] Run complete repository CMake/CTest and physical-device power/latency measurements.
+
+**Maturity:** native, host-testable policy subsystem. It does not constitute a complete kernel power manager and does not claim measured energy savings or hardware execution on a physical device.
+
 # DAK implementation status
 
 ## Kavun Visual Web Search v1 — 2026-12-07
