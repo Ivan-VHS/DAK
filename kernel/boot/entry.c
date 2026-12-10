@@ -10,6 +10,7 @@
 #include "limine.h"
 #include "interrupts.h"
 #include "../drivers/acpi_mcfg.h"
+#include "../drivers/acpi_madt.h"
 #include "../drivers/device.h"
 #include "../drivers/firmware_inventory.h"
 #include "../drivers/pci.h"
@@ -687,6 +688,7 @@ static int initialize_pci_discovery(void) {
     dak_pci_binding_summary binding = {0u, 0u, 0u, 0u};
     dak_pci_status scan_status;
     dak_acpi_map_ops acpi_map;
+    dak_acpi_madt_info madt_info;
     dak_firmware_map_ops firmware_map;
     dak_smbios_summary smbios_summary;
     dak_firmware_status smbios_status = DAK_FIRMWARE_NOT_FOUND;
@@ -775,6 +777,26 @@ static int initialize_pci_discovery(void) {
             serial_write("; using legacy config fallback\n");
             mcfg_count = 0u;
         }
+    }
+
+    if (rsdp_request.response != NULL &&
+        rsdp_request.response->address != NULL) {
+        const dak_acpi_mcfg_status madt_status = dak_acpi_madt_discover(
+            rsdp_request.response->address, &acpi_map, &madt_info);
+        serial_write("firmware.madt status=");
+        serial_decimal(madt_status == DAK_ACPI_MCFG_OK
+            ? 0u : (uint64_t)(-madt_status));
+        if (madt_status == DAK_ACPI_MCFG_OK) {
+            serial_write(" local_apic=");
+            serial_hex(madt_info.local_apic_address);
+            serial_write(" processors=");
+            serial_decimal(madt_info.processor_count);
+            serial_write(" ioapics=");
+            serial_decimal(madt_info.ioapic_count);
+            serial_write(" irq_overrides=");
+            serial_decimal(madt_info.override_count);
+        }
+        serial_write("\n");
     }
 
     for (size_t index = 0u; index < mcfg_count; ++index) {
