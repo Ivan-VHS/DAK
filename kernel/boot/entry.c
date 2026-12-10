@@ -11,6 +11,7 @@
 #include "interrupts.h"
 #include "../drivers/acpi_mcfg.h"
 #include "../drivers/device.h"
+#include "../drivers/firmware_inventory.h"
 #include "../drivers/pci.h"
 #include "../graphics/framebuffer_compositor.h"
 #include "../arch/x86_64/gdt.h"
@@ -73,6 +74,18 @@ static volatile struct limine_hhdm_request hhdm_request = {
 };
 
 __attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_smbios_request smbios_request = {
+    .id = LIMINE_SMBIOS_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_dtb_request dtb_request = {
+    .id = LIMINE_DTB_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
 static volatile struct limine_rsdp_request rsdp_request = {
     .id = LIMINE_RSDP_REQUEST_ID,
     .revision = 0
@@ -115,6 +128,7 @@ static dak_driver_registry boot_driver_registry;
 static dak_pci_function boot_pci_functions[DAK_PCI_MAX_FUNCTIONS];
 static dak_pci_ecam_allocation boot_pci_ecam_allocations[
     DAK_ACPI_MCFG_MAX_ALLOCATIONS];
+static dak_fdt_inventory boot_fdt_inventory;
 static dak_rule_registry active_rule_models;
 static dak_predictor install_predictor;
 
@@ -673,6 +687,10 @@ static int initialize_pci_discovery(void) {
     dak_pci_binding_summary binding = {0u, 0u, 0u, 0u};
     dak_pci_status scan_status;
     dak_acpi_map_ops acpi_map;
+    dak_firmware_map_ops firmware_map;
+    dak_smbios_summary smbios_summary;
+    dak_firmware_status smbios_status = DAK_FIRMWARE_NOT_FOUND;
+    dak_firmware_status fdt_status = DAK_FIRMWARE_NOT_FOUND;
     size_t mcfg_count = 0u;
     size_t ecam_segments = 0u;
     size_t discovered = 0u;
@@ -681,6 +699,57 @@ static int initialize_pci_discovery(void) {
         ? hhdm_request.response->offset : 0u;
 
     dak_driver_registry_init(&boot_driver_registry);
+    firmware_map.context = &hhdm_offset;
+    firmware_map.map = map_acpi_physical;
+
+    if (smbios_request.response != NULL) {
+        void *entry_point = smbios_request.response->entry_64 != NULL
+            ? smbios_request.response->entry_64
+            : smbios_request.response->entry_32;
+        if (entry_point != NULL) {
+            smbios_status = dak_smbios_discover(
+                entry_point, &firmware_map, &smbios_summary);
+            if (smbios_status == DAK_FIRMWARE_OK) {
+                serial_write("firmware.smbios version=");
+                serial_decimal(smbios_summary.major_version);
+                serial_putc('.');
+                serial_decimal(smbios_summary.minor_version);
+                serial_write(" processors=");
+                serial_decimal(smbios_summary.processor_count);
+                serial_write(" memory_devices=");
+                serial_decimal(smbios_summary.memory_device_count);
+                serial_write(" manufacturer=");
+                serial_write(smbios_summary.system_manufacturer);
+                serial_write(" product=");
+                serial_write(smbios_summary.product_name);
+                serial_write("\n");
+            } else {
+                serial_write("firmware.smbios status=");
+                serial_decimal((uint64_t)(-smbios_status));
+                serial_write("\n");
+            }
+        }
+    }
+
+    if (dtb_request.response != NULL && dtb_request.response->dtb_ptr != NULL) {
+        const uint8_t *dtb = (const uint8_t *)dtb_request.response->dtb_ptr;
+        const uint32_t dtb_length = ((uint32_t)dtb[4] << 24u) |
+            ((uint32_t)dtb[5] << 16u) |
+            ((uint32_t)dtb[6] << 8u) | (uint32_t)dtb[7];
+        if (dtb_length >= 40u && dtb_length <= (2u * 1024u * 1024u)) {
+            fdt_status = dak_fdt_discover(
+                dtb, dtb_length, &boot_fdt_inventory);
+            serial_write("firmware.fdt status=");
+            serial_decimal((uint64_t)(fdt_status == DAK_FIRMWARE_OK
+                ? 0u : (uint64_t)(-fdt_status)));
+            serial_write(" compatible_nodes=");
+            serial_decimal(boot_fdt_inventory.count);
+            serial_write("\n");
+        } else {
+            serial_write("firmware.fdt invalid-size\n");
+        }
+    }
+
     if (dak_pci_register_builtin_drivers(&boot_driver_registry) != DAK_DRIVER_OK) {
         serial_write("pci.init=failed reason=builtin-driver-registration\n");
         return 0;
