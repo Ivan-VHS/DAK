@@ -5,6 +5,7 @@
 #include <ctype.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -20,8 +21,7 @@ static bool is_local_display(const char *display) {
     if (!cursor || cursor[0] == '\0') {
         return false;
     }
-    if (cursor[0] == 'u' && cursor[1] == 'n' && cursor[2] == 'i' &&
-        cursor[3] == 'x' && cursor[4] == '/') {
+    if (strncmp(cursor, "unix/", 5U) == 0) {
         cursor += 5;
     }
     if (*cursor != ':') {

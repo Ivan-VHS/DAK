@@ -58,6 +58,9 @@ int main(void) {
     assert(result == DUCKOS_SESSION_OK);
     assert(strstr(detail, "present") != NULL);
 
+    config.display = "u";
+    assert(duckos_session_validate(&config, detail, sizeof(detail)) ==
+           DUCKOS_SESSION_BAD_DISPLAY);
     config.display = "localhost:10.0";
     assert(duckos_session_validate(&config, detail, sizeof(detail)) ==
            DUCKOS_SESSION_BAD_DISPLAY);
