@@ -17,7 +17,7 @@ These existing contracts are authoritative. The new work must not duplicate the 
 ## Goals
 
 - Add generation-tagged atomic state transitions with explicit stale-generation detection.
-- Add bounded/non-blocking spinlock, semaphore and barrier primitives with documented memory ordering.
+- Add bounded/non-blocking try-lock, semaphore and barrier primitives with documented memory ordering. Barrier participants are unique indices in a 32-bit arrival mask; contention returns immediately rather than spinning.
 - Add a worker lifecycle state machine and a caller-storage SPSC work queue.
 - Add checked row-major F32 matrix multiplication and vector dot product with fixed traversal order.
 - Add a bounded state-vector quantum simulator with validated unitary single-qubit gates, CNOT, normalization checks and deterministic caller-supplied measurement samples.
@@ -50,7 +50,7 @@ The API contains:
 - a 64-bit packed generation/state word for compare-and-swap lifecycle transitions;
 - a bounded try-lock with owner validation;
 - a bounded counting semaphore;
-- a generation-based non-blocking barrier;
+- a generation-based non-blocking barrier with participant-index validation, duplicate-arrival rejection and at most 32 participants;
 - a worker transition helper that rejects invalid transitions and stale generations;
 - a bounded single-producer/single-consumer pointer queue using caller-owned storage;
 - checked F32 row-major matrix multiplication and vector dot product.
@@ -70,7 +70,7 @@ The simulator owns a caller-provided array of complex amplitudes. A fixed maximu
 - No implicit allocation, I/O, thread creation, syscalls, device access or kernel privilege.
 - Queue is explicitly SPSC; it is not safe for multiple producers or consumers.
 - Lock is try-only; no unbounded spin loop.
-- Barrier is non-blocking; it reports whether this arrival released the generation.
+- Barrier is non-blocking; it reports whether this arrival released the generation, rejects duplicate participant indices and returns BUSY on a competing CAS rather than retrying.
 - F32 routines use a fixed scalar traversal order. Cross-target bitwise reproducibility is not claimed.
 - Quantum simulator is classical state-vector simulation only.
 - The first integration point is host-side CTest. Kernel adoption requires a separate freestanding API and IRQ/preemption/SMP review.
