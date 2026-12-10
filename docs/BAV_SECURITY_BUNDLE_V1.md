@@ -2,31 +2,36 @@
 
 **Document ID:** DAK-BAV-SEC-001  
 **Version:** 1.0  
-**Status:** Specified; scanner and enforcement are planned  
-**Scope:** Beelzebub AV (BAV) for Dak  
+**Status:** .bav declarative bundle contract specified; Java 21 user-space Quick and Advanced scanners implemented; detached Ed25519 SHA-256 feed verification implemented; .bav bundle activation verifier and privileged OS enforcement remain unimplemented  
+**Scope:** Beelzebub AV (BAV) for DAK  
 **Canonical bundle extension:** .bav  
 **Machine-readable contract:** ../schemas/bav-security-bundle.v1.schema.json  
 **Related standards:** ERGONOMICS_AND_INTERACTION_STANDARD.md, IMPLEMENTATION_ROADMAP.md, UNIFIED_DOCUMENTATION_STANDARD.md
 
 ## 1. Purpose and maturity boundary
 
-BAV is the planned local-first security suite for malware inspection, policy decisions, quarantine, recovery and signed detection-content updates in Dak.
+BAV is the local-first security product for malware inspection, policy decisions, quarantine, recovery and controlled detection-content updates in DAK. The unified Java 21 application includes a limited Quick Scanner and a separate advanced multi-engine scanner with Ed25519-signed SHA-256 feed verification, anti-rollback state, ClamAV INSTREAM and optional YARA-X. Privileged OS enforcement remains unimplemented.
 
-This document specifies the package contract and service boundaries. It does not claim that Dak currently contains a malware scanner, on-access filesystem filter, kernel execution blocker, quarantine engine, signature updater or cryptographic trust-store implementation.
+This document specifies the .bav package contract and service boundaries. It does not claim a kernel on-access filter, kernel execution blocker, signed bundle verifier, publisher trust store, signature updater or system-wide enforcement broker.
 
 | Capability | Maturity | Boundary |
 |---|---|---|
 | .bav bundle format v1 | specified | JSON contract and schema only |
 | Bundle signature verification | planned | Requires a native verifier and pinned trust store |
-| Offline file hashing and static inspection | planned | No scanner implementation is introduced by this contract |
-| Heuristic analysis | planned | Must be separately versioned, bounded and explainable |
-| User-space scan worker | planned | Requires a supported Reaper execution target and service supervisor |
-| Quarantine and restore | planned | Requires persistent storage, atomic operations and access controls |
-| On-access protection | planned | Requires filesystem event integration and kernel-enforced capabilities |
-| Execution/install blocking | planned | Requires a trusted native policy broker; Mora UI cannot enforce it |
-| Mora BAV panel | planned | Presentation and user approval only; no privileged enforcement |
+| Quick static inspection | implemented foundation | Java 21 user-space scanner; local SHA-256, EICAR and bounded static checks; no vendor-grade clean verdict |
+| Advanced multi-engine inspection | implemented core | One immutable snapshot, signed SHA-256 feed verification, ClamAV INSTREAM, optional YARA-X and explicit CLEAN/MALICIOUS/INDETERMINATE |
+| Heuristic analysis | partial | Conservative multi-token script heuristics; findings are SUSPICIOUS, not confirmed malware |
+| User-space scan worker | implemented | Unified Java 21 CLI/Swing JAR with bounded Quick Scanner and advanced Multi-Engine child process; no OS-level process sandbox |
+| Quick quarantine and restore | implemented user-space workflow | Explicit operator action, private storage, integrity checks and collision refusal; native broker not wired |
+| Encrypted quarantine | implemented core | AES-256-GCM authenticated encrypted copy with user-managed key; original remains in place |\n| Hash-chain audit | implemented core | Local SHA-256 event chain and verifier; no remote trust anchor |
+| On-access observation | partial | WatchService monitors selected directories only; not a kernel filter and may miss events |
+| Execution/install blocking | planned | Native capability decision contracts exist; privileged broker and OS enforcement do not |
+| BAV Swing workbench | implemented foundation | Quick Scanner, Live Guard, Quarantine, Signatures, Defender Map, Context Review, Multi-Engine and Honeypot Intel; UI is not the security boundary |
+| Context classifier | implemented foundation | Bounded Java 21 whole-phrase classifier and packaged taxonomy; descriptive tags only, no malware verdict |
+| AppGuard / sandbox admission | specified | Reaper capability, trust, MAC and desktop/plugin admission policies; no privileged broker is wired |
+| Behavioral host-risk engine | implemented advisory core | C11 bounded event/risk evaluator and Reaper predictive guard; live native sensors and enforcement remain gated |
 
-The canonical maturity vocabulary in the unified documentation standard applies. Schema validation proves structural validity only; it does not prove a signature, malware verdict or enforcement.
+The canonical maturity vocabulary in the unified documentation standard applies. Schema validation proves structural validity only; it does not prove a signature, malware verdict or enforcement. The native C11 security core also exposes a default-deny FILE_QUARANTINE authorization predicate requiring verified malicious evidence and human approval; this predicate is not itself a privileged broker.
 
 ## 2. Product principles
 
@@ -60,7 +65,7 @@ Primary threats include:
 7. A compromised update source or publisher key attempting to distribute malicious or obsolete rules.
 8. An unavailable scanner being misrepresented as a successful clean scan.
 
-The trust chain MUST begin with a locally provisioned Dak trust root or a key explicitly approved by the device owner. A bundle MUST NOT be allowed to introduce or replace its own trusted signing key. Trust-store updates and key revocation require their own authenticated, versioned contract and approval policy.
+The `.bav` declarative bundle trust chain MUST begin with a locally provisioned DAK trust root or a key explicitly approved by the device owner. Separately, the advanced scanner verifies a detached Ed25519 signature over its SHA-256 database and maintains a local monotonic version ledger. It validates the operator-provisioned key/feed, expiry and minimum version, but does not implement `.bav` bundle activation or automatic revocation. A bundle MUST NOT be allowed to introduce or replace its own trusted signing key. Trust-store updates and key revocation require their own authenticated, versioned contract and approval policy.
 
 ### 3.1 Explicit non-goals
 
@@ -81,7 +86,7 @@ The intended service is split into small, independently testable components:
 | BAV Update Manager | Explicit import or opt-in retrieval of signed bundles | Verify before activation; retain last-known-good bundle |
 | BAV Audit | Bounded local decision and action records | Redaction, rotation, export only by explicit user action |
 
-The BAV Scanner Worker MUST NOT run as an unrestricted administrator/root process. It receives a read-only handle or narrowly scoped file capability for each scan request, a bounded output channel and no ambient network permission. A separate broker performs approved state-changing operations.
+The BAV Scanner Worker MUST NOT run as an unrestricted administrator/root process. The Java scanner runs in user space with bounded file operations; a future hardened process boundary should provide read-only handles or narrowly scoped file capabilities for scan requests, a bounded output channel and no ambient network permission. A separate broker must perform approved state-changing operations.
 
 ### 4.1 Existing Reaper security components
 
@@ -89,9 +94,9 @@ The Reaper repository already contains a Beelzebul 66-rule **repository scanner*
 
 Reaper also defines `dakos.bav.defense-context.v1` and `security/defense-context.v1.tsv`, a 60-term descriptive vocabulary grouped into WMD/CBRN, Chinese military-platform and air-defence context. A match means only that content discusses a listed subject. It MUST NOT raise malware confidence, create a malicious verdict, block execution/builds, trigger quarantine or revoke capabilities. Keep these context tags separate from malware evidence and the detection-rule engine.
 
-The Reaper defensive-security doctrine describes a Java context-classification library and self-test. The named Java source paths were not independently retrievable from the current default-branch file view during this integration audit; therefore the Dak integration MUST treat the TSV taxonomy as the confirmed data contract and the Java classifier implementation as requiring source/CI re-verification before it is called delivered.
+DAK includes a bounded Java 21 `ContextClassifier` and self-test, now consolidated into the Beelzebub AV application source and loaded from a packaged copy of the versioned TSV catalogue. It performs Unicode NFKC normalization and whole-phrase matching on a manually selected text file. It emits category/term tags only; it does not infer intent, classify malware or authorize response actions. CI checks that the packaged catalogue matches the canonical `security/defense-context.v1.tsv`.
 
-Dak may later ingest Beelzebul reports and context tags only through explicit versioned, bounded schemas. Do not import Reaper Python modules into a native Dak service or use a context-tag result as a privileged decision.
+DAK may later ingest Beelzebul reports and context tags only through explicit versioned, bounded schemas. Do not import Reaper Python modules into a native DAK service or use a context-tag result as a privileged decision.
 
 ### 4.2 Scan worker trust boundary
 
@@ -101,7 +106,7 @@ The scanner MUST not execute a file to inspect it. Parsers for executable format
 
 Reaper is the primary language and contract layer for new Dak-owned system services. BAV policy, bundle parsing and deterministic rule evaluation SHOULD be expressed in Reaper as the native compiler and runtime gain the necessary capabilities.
 
-The current Reaper reference runtime and partial native compiler are not a kernel service or a security boundary. A production BAV worker MUST NOT claim native isolation, hard real-time behavior or privileged enforcement until the target Reaper runtime, ABI and Dak process/capability services are implemented and verified.
+The current Reaper reference runtime and partial native compiler are not a kernel service or a security boundary. A production BAV worker MUST NOT claim native isolation, hard real-time behavior or privileged enforcement until the target Reaper runtime, ABI and DAK process/capability services are implemented and verified.
 
 No Python implementation is prescribed for Dak-owned BAV system services. Existing specialist repositories keep their own established languages and roles.
 
@@ -212,7 +217,7 @@ Notifications are grouped by severity and user-configurable. Routine scan comple
 
 ## 9. Mora interaction contract
 
-The future BAV panel in Mora or Native Dak Desktop is a control surface, not the security boundary. It should present:
+The future BAV panel in Mora or Native DAK Desktop is a control surface, not the security boundary. It should present:
 
 - protection state with separate labels for scanner readiness, bundle trust and broker enforcement;
 - scan scope, progress, cancellation and explicit incomplete/unsupported results;
@@ -252,7 +257,7 @@ The buffer layout/allocation specification is renamed to .bufspec. Its schema an
 
 Do not confuse the file suffix with Reaper's existing policy identifier dakos.bav.defense-context.v1 or its security/defense-context.v1.tsv catalog. Those are a policy namespace and a plain-text context vocabulary, not .bav files and not malware signatures.
 
-The Reaper extension registry, examples, validators, IDE syntax, content-type detection and Dak package registry must be updated in separate, reviewable changes before either extension is advertised as supported. Until then, .bav and .bufspec are specified formats only; no parser or runtime support is implied.
+The Reaper extension registry, examples, validators, IDE syntax, content-type detection and DAK package registry must be updated in separate, reviewable changes before either extension is advertised as supported. Until then, .bav and .bufspec are specified formats only; no parser or runtime support is implied.
 
 ## 12. Delivery stages
 

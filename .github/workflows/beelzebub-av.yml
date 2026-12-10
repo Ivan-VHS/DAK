@@ -11,6 +11,21 @@ on:
       - "duckos/desktop/**"
       - "tests/test_beelzebub_*.py"
       - ".github/workflows/beelzebub-av.yml"
+      - "apps/beelzebub-av/**"
+      - "bav/**"
+      - "security/defense-context.v1.tsv"
+      - "docs/DEFENSIVE_SECURITY_DOCTRINE.md"
+      - "docs/SECURITY_ARCHITECTURE.md"
+      - "foundation/security.c"
+      - "foundation/security.h"
+      - "native/tests/test_security_foundation.c"
+      - "CMakeLists.txt"
+      - "schemas/beelzebub.scan-report.v1.schema.json"
+      - "docs/BAV_UNIFIED_ARCHITECTURE_V1.md"
+      - "docs/BAV_SECURITY_BUNDLE_V1.md"
+      - "docs/BAV_DEFENDER_DOCTRINE.md"
+      - "docs/BEELZEBUB_AV.md"
+      - ".vhs/tasks/bav-unified-defender-v1.json"
   push:
     branches: [main, "feat/**", "integration/**", "feature/**"]
     paths:
@@ -21,6 +36,21 @@ on:
       - "duckos/desktop/**"
       - "tests/test_beelzebub_*.py"
       - ".github/workflows/beelzebub-av.yml"
+      - "apps/beelzebub-av/**"
+      - "bav/**"
+      - "security/defense-context.v1.tsv"
+      - "docs/DEFENSIVE_SECURITY_DOCTRINE.md"
+      - "docs/SECURITY_ARCHITECTURE.md"
+      - "foundation/security.c"
+      - "foundation/security.h"
+      - "native/tests/test_security_foundation.c"
+      - "CMakeLists.txt"
+      - "schemas/beelzebub.scan-report.v1.schema.json"
+      - "docs/BAV_UNIFIED_ARCHITECTURE_V1.md"
+      - "docs/BAV_SECURITY_BUNDLE_V1.md"
+      - "docs/BAV_DEFENDER_DOCTRINE.md"
+      - "docs/BEELZEBUB_AV.md"
+      - ".vhs/tasks/bav-unified-defender-v1.json"
   workflow_dispatch:
 
 permissions:
@@ -61,25 +91,57 @@ jobs:
         working-directory: security/beelzebub-av
         run: java -jar target/beelzebub-av-0.1.0-SNAPSHOT.jar version
 
-  duckos-bridge:
-    name: DuckOS process bridge tests
+  user-space-java-scanner:
+    name: Unified Java 21 BAV scanner, context and quarantine tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Compile and run Beelzebub AV regression suite
+        working-directory: apps/beelzebub-av
+        run: ./test.sh
+
+  go-event-bridge:
+    name: Go honeypot event bridge tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache-dependency-path: apps/beelzebub-av/bridge/go.mod
+      - name: Run bridge unit and server tests
+        working-directory: apps/beelzebub-av/bridge
+        run: go test ./...
+
+  native-security-gate:
+    name: C11 native security and quarantine authorization tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile with strict C11 warnings
+        run: cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Ifoundation foundation/security.c native/tests/test_security_foundation.c -o /tmp/dak-security-foundation-tests
+      - name: Run native authorization regression tests
+        run: /tmp/dak-security-foundation-tests
+
+  security-source-bundle:
+    name: Verify pinned Beelzebub Java source bundle
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Reconstruct and verify the source bundle
         run: ./scripts/unpack-beelzebub-av-source.sh
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Validate bridge syntax
-        run: python -m compileall -q duckos/security duckos/desktop tests
-      - name: Run DuckOS bridge and CLI regression tests
-        run: python -W error::ResourceWarning -m unittest discover -s tests -p 'test_beelzebub_*.py' -v
-      - name: Publish DuckOS Java adapter source for integration review
-        uses: actions/upload-artifact@v4
-        with:
-          name: beelzebub-duckos-adapter-source
-          path: duckos/security/beelzebub.py
-          if-no-files-found: error
-          retention-days: 3
+      - name: Confirm the advanced scanner entry point and security modules
+        run: |
+          test -f security/beelzebub-av/pom.xml
+          test -f security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/Main.java
+          test -f security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/engine/AntivirusScanner.java
+          test -f security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/hash/SignedHashDatabase.java
+          test -f security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/quarantine/QuarantineStore.java

@@ -116,56 +116,132 @@ final class SignatureCatalog {
 }
 
 record ScanResult(Path target, long filesScanned, long bytesScanned, long skipped, long failures,
-                  boolean cancelled, Duration duration, List<Finding> findings) {
+                  boolean cancelled, boolean timedOut, boolean budgetExceeded,
+                  Duration duration, List<Finding> findings) {
     record Finding(Path path, String sha256, String name, String severity, String reason, long size) {}
     long threatsFound() { return findings.size(); }
+    boolean coverageComplete() {
+        return !cancelled && !timedOut && !budgetExceeded && skipped == 0 && failures == 0;
+    }
 }
 
 final class QuarantineService {
+    private static final long MAX_METADATA_BYTES = 64L * 1024;
+    private static final Pattern UUID_PATTERN = Pattern.compile(
+            "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
+    private static final Pattern SHA256_PATTERN = Pattern.compile("^[0-9a-f]{64}$");
+
     record Entry(String id, String name, String originalPath, String sha256, long size) {}
+
     QuarantineService() throws IOException {
         Files.createDirectories(AppPaths.dataDirectory());
-        if (Files.isSymbolicLink(AppPaths.dataDirectory()) || !Files.isDirectory(AppPaths.dataDirectory(), LinkOption.NOFOLLOW_LINKS))
-            throw new IOException("Каталог данных BAV должен быть обычной директорией.");
-        try { Files.setPosixFilePermissions(AppPaths.dataDirectory(), PosixFilePermissions.fromString("rwx------")); }
-        catch (UnsupportedOperationException ignored) {}
+        requireDirectory(AppPaths.dataDirectory(), "Каталог данных BAV должен быть обычной директорией.");
+        secureDirectory(AppPaths.dataDirectory());
+
         Files.createDirectories(AppPaths.quarantine());
-        if (Files.isSymbolicLink(AppPaths.quarantine()) || !Files.isDirectory(AppPaths.quarantine(), LinkOption.NOFOLLOW_LINKS))
-            throw new IOException("Каталог карантина должен быть обычной директорией.");
-        try { Files.setPosixFilePermissions(AppPaths.quarantine(), PosixFilePermissions.fromString("rwx------")); }
-        catch (UnsupportedOperationException ignored) {}
+        requireDirectory(AppPaths.quarantine(), "Каталог карантина должен быть обычной директорией.");
+        secureDirectory(AppPaths.quarantine());
     }
 
     synchronized Entry quarantine(Path selected) throws IOException {
-        if (selected == null || Files.isSymbolicLink(selected) || !Files.isRegularFile(selected, LinkOption.NOFOLLOW_LINKS))
+        if (selected == null || Files.isSymbolicLink(selected)
+                || !Files.isRegularFile(selected, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("В карантин можно переместить только обычный файл, не ссылку.");
+        }
+
         Path file = selected.toAbsolutePath().normalize();
-        if (file.startsWith(AppPaths.quarantine().toAbsolutePath().normalize())) throw new IOException("Файл уже в карантине.");
-        String hash = sha256(file), id = UUID.randomUUID().toString();
-        Path stored = AppPaths.quarantine().resolve(id + ".blob");
-        Path metadata = AppPaths.quarantine().resolve(id + ".properties");
-        try { Files.move(file, stored, StandardCopyOption.ATOMIC_MOVE); }
-        catch (IOException noAtomicMove) { Files.move(file, stored); }
-        Properties p = new Properties();
-        p.setProperty("id", id); p.setProperty("name", file.getFileName().toString());
-        p.setProperty("original", file.toString()); p.setProperty("sha256", hash);
-        try (OutputStream out = Files.newOutputStream(metadata)) { p.store(out, "Beelzebub AV quarantine metadata"); }
-        return new Entry(id, file.getFileName().toString(), file.toString(), hash, Files.size(stored));
+        Path quarantineRoot = AppPaths.quarantine().toAbsolutePath().normalize();
+        if (file.startsWith(quarantineRoot)) {
+            throw new IOException("Файл уже в карантине.");
+        }
+
+        java.nio.file.attribute.BasicFileAttributes before = readRegularFile(file);
+        String hash = sha256(file);
+        verifyStableFile(file, before);
+
+        String id = UUID.randomUUID().toString();
+        Path stored = quarantineRoot.resolve(id + ".blob");
+        Path metadata = quarantineRoot.resolve(id + ".properties");
+        Path metadataTemporary = Files.createTempFile(quarantineRoot, id + "-", ".tmp");
+        boolean sourceMoved = false;
+        boolean metadataPublished = false;
+
+        Properties properties = new Properties();
+        properties.setProperty("version", "1");
+        properties.setProperty("id", id);
+        properties.setProperty("name", file.getFileName().toString());
+        properties.setProperty("original", file.toString());
+        properties.setProperty("sha256", hash);
+        properties.setProperty("size", Long.toString(before.size()));
+        properties.setProperty("quarantined_utc", java.time.Instant.now().toString());
+
+        try {
+            writeMetadata(metadataTemporary, properties);
+            moveWithoutReplacement(file, stored);
+            sourceMoved = true;
+            secureFile(stored);
+
+            if (!hash.equals(sha256(stored))) {
+                throw new IOException("Содержимое изменилось при перемещении в карантин.");
+            }
+
+            moveWithoutReplacement(metadataTemporary, metadata);
+            metadataPublished = true;
+
+            return new Entry(id, file.getFileName().toString(), file.toString(), hash,
+                    Files.size(stored));
+        } catch (IOException failure) {
+            if (sourceMoved && !metadataPublished
+                    && !Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
+                try {
+                    moveWithoutReplacement(stored, file);
+                } catch (IOException rollbackFailure) {
+                    failure.addSuppressed(rollbackFailure);
+                }
+            }
+            throw failure;
+        } finally {
+            Files.deleteIfExists(metadataTemporary);
+        }
     }
 
     synchronized List<Entry> list() throws IOException {
         List<Entry> result = new ArrayList<>();
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(AppPaths.quarantine(), "*.properties")) {
+        try (DirectoryStream<Path> stream =
+                     Files.newDirectoryStream(AppPaths.quarantine(), "*.properties")) {
             for (Path metadata : stream) {
-                if (Files.isSymbolicLink(metadata) || !Files.isRegularFile(metadata, LinkOption.NOFOLLOW_LINKS)) continue;
-                Properties p = new Properties();
-                try (InputStream in = Files.newInputStream(metadata)) { p.load(in); }
-                String id = p.getProperty("id", "");
-                if (!id.matches("[0-9a-fA-F-]{36}")) continue;
+                if (Files.isSymbolicLink(metadata)
+                        || !Files.isRegularFile(metadata, LinkOption.NOFOLLOW_LINKS)
+                        || Files.size(metadata) > MAX_METADATA_BYTES) {
+                    continue;
+                }
+
+                Properties properties;
+                try {
+                    properties = readMetadata(metadata);
+                } catch (IOException | IllegalArgumentException malformed) {
+                    continue;
+                }
+
+                String id = properties.getProperty("id", "");
+                String name = properties.getProperty("name", "");
+                String original = properties.getProperty("original", "");
+                String hash = properties.getProperty("sha256", "");
+                if (!UUID_PATTERN.matcher(id).matches()
+                        || !metadata.getFileName().toString().equals(id + ".properties")
+                        || name.isBlank() || name.length() > 255
+                        || original.isBlank() || original.length() > 4096
+                        || !SHA256_PATTERN.matcher(hash).matches()) {
+                    continue;
+                }
+
                 Path blob = AppPaths.quarantine().resolve(id + ".blob");
-                if (Files.isSymbolicLink(blob) || !Files.isRegularFile(blob, LinkOption.NOFOLLOW_LINKS)) continue;
-                result.add(new Entry(id, p.getProperty("name", "Unknown"), p.getProperty("original", ""),
-                        p.getProperty("sha256", ""), Files.size(blob)));
+                if (Files.isSymbolicLink(blob)
+                        || !Files.isRegularFile(blob, LinkOption.NOFOLLOW_LINKS)
+                        || Files.size(blob) > ScannerEngine.MAX_FILE_BYTES) {
+                    continue;
+                }
+                result.add(new Entry(id, name, original, hash, Files.size(blob)));
             }
         }
         result.sort(Comparator.comparing(Entry::name, String.CASE_INSENSITIVE_ORDER));
@@ -173,41 +249,180 @@ final class QuarantineService {
     }
 
     synchronized Path restore(String id) throws IOException {
-        if (id == null || !id.matches("[0-9a-fA-F-]{36}")) throw new IOException("Некорректный идентификатор.");
-        Path metadata = AppPaths.quarantine().resolve(id + ".properties");
-        Path blob = AppPaths.quarantine().resolve(id + ".blob");
+        if (id == null || !UUID_PATTERN.matcher(id).matches()) {
+            throw new IOException("Некорректный идентификатор.");
+        }
+
+        Path quarantineRoot = AppPaths.quarantine().toAbsolutePath().normalize();
+        Path metadata = quarantineRoot.resolve(id + ".properties");
+        Path blob = quarantineRoot.resolve(id + ".blob");
         if (Files.isSymbolicLink(metadata) || Files.isSymbolicLink(blob)
                 || !Files.isRegularFile(metadata, LinkOption.NOFOLLOW_LINKS)
-                || !Files.isRegularFile(blob, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Объект карантина не найден.");
-        Properties p = new Properties();
-        try (InputStream in = Files.newInputStream(metadata)) { p.load(in); }
-        Path destination = Path.of(p.getProperty("original", "")).toAbsolutePath().normalize();
-        if (destination.getParent() == null || destination.getFileName() == null) throw new IOException("Некорректный исходный путь.");
-        Path current = destination.getParent().getRoot();
-        for (Path part : destination.getParent()) {
-            current = current == null ? part : current.resolve(part);
-            if (Files.exists(current, LinkOption.NOFOLLOW_LINKS) && Files.isSymbolicLink(current))
-                throw new IOException("Восстановление остановлено: родитель содержит символическую ссылку.");
+                || !Files.isRegularFile(blob, LinkOption.NOFOLLOW_LINKS)
+                || Files.size(metadata) > MAX_METADATA_BYTES
+                || Files.size(blob) > ScannerEngine.MAX_FILE_BYTES) {
+            throw new IOException("Объект карантина не найден или имеет недопустимый формат.");
         }
-        Files.createDirectories(destination.getParent());
-        if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Исходный путь занят. Перезапись запрещена.");
-        if (!p.getProperty("sha256", "").equalsIgnoreCase(sha256(blob)))
+
+        Properties properties = readMetadata(metadata);
+        if (!id.equalsIgnoreCase(properties.getProperty("id", ""))
+                || !"1".equals(properties.getProperty("version", ""))) {
+            throw new IOException("Версия или идентификатор метаданных карантина не совпадают.");
+        }
+
+        String expectedHash = properties.getProperty("sha256", "");
+        if (!SHA256_PATTERN.matcher(expectedHash).matches()
+                || !expectedHash.equals(sha256(blob))) {
             throw new IOException("Хеш карантинного объекта не совпадает с метаданными.");
-        try { Files.move(blob, destination, StandardCopyOption.ATOMIC_MOVE); }
-        catch (IOException noAtomicMove) { Files.move(blob, destination); }
+        }
+
+        String original = properties.getProperty("original", "");
+        if (original.isBlank() || original.length() > 4096) {
+            throw new IOException("Некорректный исходный путь.");
+        }
+        Path destination;
+        try {
+            destination = Path.of(original).toAbsolutePath().normalize();
+        } catch (InvalidPathException invalid) {
+            throw new IOException("Исходный путь в метаданных некорректен.", invalid);
+        }
+
+        Path parent = destination.getParent();
+        if (parent == null || destination.getFileName() == null) {
+            throw new IOException("Некорректный исходный путь.");
+        }
+        rejectSymlinkParents(parent);
+        Files.createDirectories(parent);
+        rejectSymlinkParents(parent);
+        if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Исходный путь занят. Перезапись запрещена.");
+        }
+
+        moveWithoutReplacement(blob, destination);
+        try {
+            if (!expectedHash.equals(sha256(destination))) {
+                throw new IOException("Восстановленный файл не прошёл повторную проверку целостности.");
+            }
+        } catch (IOException verificationFailure) {
+            try {
+                moveWithoutReplacement(destination, blob);
+            } catch (IOException rollbackFailure) {
+                verificationFailure.addSuppressed(rollbackFailure);
+            }
+            throw verificationFailure;
+        }
         Files.delete(metadata);
         return destination;
     }
 
+    private static java.nio.file.attribute.BasicFileAttributes readRegularFile(Path path)
+            throws IOException {
+        java.nio.file.attribute.BasicFileAttributes attributes = Files.readAttributes(
+                path, java.nio.file.attribute.BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!attributes.isRegularFile() || Files.isSymbolicLink(path)) {
+            throw new IOException("Ожидался обычный файл без символической ссылки.");
+        }
+        return attributes;
+    }
+
+    private static void verifyStableFile(Path path,
+            java.nio.file.attribute.BasicFileAttributes before) throws IOException {
+        java.nio.file.attribute.BasicFileAttributes after = readRegularFile(path);
+        if ((before.fileKey() != null && !Objects.equals(before.fileKey(), after.fileKey()))
+                || before.size() != after.size()
+                || !before.lastModifiedTime().equals(after.lastModifiedTime())) {
+            throw new IOException("Файл изменился во время операции; действие отменено.");
+        }
+    }
+
+    private static void rejectSymlinkParents(Path parent) throws IOException {
+        Path root = parent.getRoot();
+        Path current = root;
+        for (Path part : parent) {
+            current = current == null ? part : current.resolve(part);
+            if (Files.exists(current, LinkOption.NOFOLLOW_LINKS)
+                    && Files.isSymbolicLink(current)) {
+                throw new IOException("Операция остановлена: путь содержит символическую ссылку.");
+            }
+        }
+    }
+
+    private static Properties readMetadata(Path path) throws IOException {
+        if (Files.isSymbolicLink(path)
+                || !Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
+                || Files.size(path) > MAX_METADATA_BYTES) {
+            throw new IOException("Метаданные карантина повреждены или превышают лимит.");
+        }
+        Properties properties = new Properties();
+        try (InputStream input = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS)) {
+            properties.load(input);
+        }
+        return properties;
+    }
+
+    private static void writeMetadata(Path path, Properties properties) throws IOException {
+        try (java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(
+                path, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING,
+                LinkOption.NOFOLLOW_LINKS)) {
+            java.io.OutputStream output = java.nio.channels.Channels.newOutputStream(channel);
+            properties.store(output, "Beelzebub AV quarantine metadata");
+            output.flush();
+            channel.force(true);
+        }
+        secureFile(path);
+    }
+
+    private static void moveWithoutReplacement(Path source, Path destination) throws IOException {
+        if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Целевой объект уже существует; перезапись запрещена.");
+        }
+        // Do not request ATOMIC_MOVE here: providers may replace an existing target
+        // during an atomic move. The default move semantics preserve no-clobber.
+        Files.move(source, destination);
+    }
+
+    private static void requireDirectory(Path directory, String message) throws IOException {
+        if (Files.isSymbolicLink(directory)
+                || !Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException(message);
+        }
+    }
+
+    private static void secureDirectory(Path directory) throws IOException {
+        try {
+            Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString("rwx------"));
+        } catch (UnsupportedOperationException ignored) {
+            // Windows ACLs are inherited from the user-profile data directory.
+        }
+    }
+
+    private static void secureFile(Path file) throws IOException {
+        try {
+            Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------"));
+        } catch (UnsupportedOperationException ignored) {
+            // Windows ACLs are inherited from the protected quarantine directory.
+        }
+    }
+
     static String sha256(Path file) throws IOException {
+        java.nio.file.attribute.BasicFileAttributes before = readRegularFile(file);
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            try (InputStream in = Files.newInputStream(file)) {
-                byte[] buffer = new byte[65536]; int read;
-                while ((read = in.read(buffer)) != -1) digest.update(buffer, 0, read);
+            Set<java.nio.file.OpenOption> options =
+                    Set.of(StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS);
+            try (java.nio.channels.SeekableByteChannel channel = Files.newByteChannel(file, options);
+                 InputStream input = java.nio.channels.Channels.newInputStream(channel)) {
+                byte[] buffer = new byte[65536];
+                int read;
+                while ((read = input.read(buffer)) != -1) {
+                    digest.update(buffer, 0, read);
+                }
             }
+            verifyStableFile(file, before);
             return HexFormat.of().formatHex(digest.digest());
-        } catch (NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
     }
 }
 

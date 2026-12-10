@@ -1,31 +1,33 @@
-# BAV context-classification module
+# BAV context-review module
 
-This Java 17 module is the first limited BAV implementation increment for DuckOS. It reads the versioned local catalog at `security/defense-context.v1.tsv`, normalizes text with Unicode NFKC and returns whole-phrase context matches in three categories.
+The bounded Java 17 context classifier is now consolidated into the Beelzebub AV application at:
+
+`apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/context/ContextClassifier.java`
+
+The BAV package includes a copy of the versioned UTF-8 taxonomy at `apps/beelzebub-av/src/main/resources/defense-context.v1.tsv`; CI checks that this packaged copy remains byte-identical to the canonical `security/defense-context.v1.tsv`.
 
 ## Scope
 
 - local, deterministic and read-only;
-- UTF-8 catalog with duplicate/unknown-category validation;
+- Unicode NFKC normalization and whole-phrase matching;
+- duplicate/unknown-category validation;
 - 32 KiB catalog, 128 line and 1 MiB input-character limits;
-- whole-phrase boundaries to reduce substring false positives;
+- selected local text/source files only, with bounded UTF-8 read and symlink rejection;
 - returns category and matched-term metadata only;
 - no network, native calls, process execution or dynamic class loading.
 
-**This is not a complete antivirus engine.** It does not detect malware, inspect executable formats, verify signatures, sandbox processes, monitor memory or quarantine files. A context match must never be used as a malware verdict or as a reason to block/delete/quarantine content.
+BAV exposes this as a separate **Context Review** workbench page. It is not a malware detector. A context match must never become a malware verdict, increase malware confidence, block execution or trigger quarantine. A reviewer interprets the tags and surrounding document context.
 
 ## Build and self-test
 
-From the DuckOS repository root, with JDK 17 or newer:
+From the repository root, with JDK 17 or newer:
 
 ```sh
-mkdir -p build/bav-context
-javac --release 17 -d build/bav-context \
-  bav/java/duckos/bav/context/ContextClassifier.java \
-  bav/java/duckos/bav/context/ContextClassifierSelfTest.java
-java -ea -cp build/bav-context duckos.bav.context.ContextClassifierSelfTest \
-  security/defense-context.v1.tsv
+./apps/beelzebub-av/test.sh
 ```
+
+The BAV test suite compiles the classifier into the same application JAR, checks all three categories, normal-text non-matches, whole-phrase boundaries, size limits and classpath catalogue loading.
 
 ## Integration contract
 
-The caller supplies already-bounded text from an explicitly selected local object. The classifier returns tags only; BAV's independent malware-analysis and policy layers retain ownership of threat verdicts and response actions.
+The caller supplies bounded text from an explicitly selected local object. The classifier returns tags only; malware analysis, native policy and response actions retain independent evidence and authorization contracts.

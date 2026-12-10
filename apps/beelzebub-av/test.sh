@@ -1,5 +1,27 @@
 #!/usr/bin/env sh
 set -eu
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-"$ROOT/build.sh"
-java -jar "$ROOT/build/beelzebub-av.jar" --self-test
+APP_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+REPO_ROOT=$(CDPATH= cd -- "$APP_ROOT/../.." && pwd)
+SOURCE_ROOT="$REPO_ROOT/security/beelzebub-av"
+BUILD="$APP_ROOT/build"
+CLASSES="$BUILD/classes"
+TEST_CLASSES="$BUILD/test-classes"
+
+"$APP_ROOT/build.sh"
+java -jar "$BUILD/beelzebub-av.jar" --self-test
+java -cp "$CLASSES" dev.ivanvhs.beelzebub.Main version
+
+if [ -L "$TEST_CLASSES" ] || [ -L "$BUILD/test-sources.list" ]; then
+  echo "Refusing to compile tests through a symbolic link." >&2
+  exit 1
+fi
+rm -rf "$TEST_CLASSES"
+mkdir -p "$TEST_CLASSES"
+find "$APP_ROOT/src/test/java" "$SOURCE_ROOT/src/test/java" -name '*.java' -print > "$BUILD/test-sources.list"
+if [ -s "$BUILD/test-sources.list" ]; then
+  javac --release 21 -encoding UTF-8 -cp "$CLASSES" -d "$TEST_CLASSES" @"$BUILD/test-sources.list"
+fi
+
+java -ea -cp "$CLASSES:$TEST_CLASSES" dev.ivanvhs.beelzebub.SecuritySelfTest
+java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.context.ContextClassifierSelfTest "$APP_ROOT/src/main/resources/defense-context.v1.tsv"
+cmp "$REPO_ROOT/security/defense-context.v1.tsv" "$APP_ROOT/src/main/resources/defense-context.v1.tsv"
