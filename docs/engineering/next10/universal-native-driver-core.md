@@ -2,34 +2,35 @@
 
 ## Outcome
 
-Extend the existing bounded C11 driver registry with real x86-64 PCI function
-discovery during Limine Stage 1. This milestone uses PCI configuration
-mechanism #1 (I/O ports CF8/CFC), a read-only compatible configuration-space
-path that can enumerate conventional PCI and PCIe functions exposed through
-the compatibility configuration interface. PCIe extended configuration space
-and ACPI MCFG/ECAM remain a subsequent backend, not a claim of this change.
+Extend the bounded C11 driver registry with actual x86-64 PCI discovery during
+Limine Stage 1. Current code uses read-only PCI Configuration Mechanism #1
+(CF8/CFC), which scans BDFs and can see PCIe functions where firmware exposes
+the compatibility configuration mechanism. It does not provide ECAM or full
+4 KiB extended configuration space.
 
-## Ten-stage rolling horizon
+## Rolling horizon
 
 | Stage | Outcome / dependency | Evidence gate | Risk / contingency | Confidence | Status |
 |---|---|---|---|---|---|
-| 1 | Inspect Limine handoff, HHDM, owned paging and freestanding build graph | Source map and build source list inspected | Existing HHDM does not guarantee an ECAM mapping | High | Verified |
-| 2 | Implement bus-neutral PCI BDF scan and BAR identity decoder | Host mock tests for absent devices, multifunction, bridges, BARs and capacity | Malformed config response fails scan | High | In progress |
-| 3 | Add x86-64 CF8/CFC read-only config backend | Freestanding object compiles; no config writes exist | Legacy mechanism has only first 256 config bytes | High | Predicted |
-| 4 | Register built-in PCI-to-PCI bridge topology driver and bind scan results | Bridge matching and invalid topology tests | Unknown endpoints remain unbound | High | Predicted |
-| 5 | Integrate scanner into Limine Stage 1 boot after owned paging | Serial log reports discovered/bound/unbound counts | Boot I/O privilege or emulator topology issue; keep failure non-fatal | Medium | Predicted |
-| 6 | Wire root CMake and boot ISO source graph consistently | Host CTest + freestanding ELF link | Link/source drift; single explicit source list | High | Predicted |
-| 7 | Add QEMU q35 machine fixtures with known PCI devices | BIOS/UEFI logs include expected vendor/device IDs and counts | Machine defaults vary; add explicit NIC/storage devices | Medium | Predicted |
-| 8 | Add ACPI RSDP/XSDT/MCFG bounded parser and ECAM mapping service | Table checksum/bounds tests and ECAM QEMU test | Cache attributes and physical mapping aliasing | Medium | Predicted |
-| 9 | Add device-family drivers only with safe resource, IRQ and DMA services | Per-driver conformance and hardware/emulator test | Avoid BAR sizing writes until resource manager is ready | Medium | Predicted |
-| 10 | Harden hotplug/concurrency, inventory telemetry and signed module policy | SMP-safe registry, removal/reprobe tests, provenance validation | Registry is currently bootstrap single-writer | Medium | Predicted |
+| 1 | Inspect Limine handoff, HHDM, owned paging and freestanding build graph | Existing source and build script inspected | HHDM does not guarantee ECAM mapping | High | Verified |
+| 2 | Implement bounded read-only BDF scanner, identity and BAR metadata | Mock tests: absent functions, multifunction, bridges, 64-bit BAR and capacity | Failed config reads abort with partial count | High | Implemented; CI pending |
+| 3 | Add native x86-64 CF8/CFC backend | Freestanding object compiled and linked into ISO | Mechanism #1 has a 256-byte config limit | High | Implemented; CI pending |
+| 4 | Register PCI-to-PCI bridge topology driver and bind discovered matches | Host test validates bound bridge and invalid topology behavior | Other endpoints remain unbound | High | Implemented; CI pending |
+| 5 | Invoke enumeration during Stage 1 after owned paging | Serial inventory line and device records | Legacy config ports may be unavailable on some platforms | Medium | Implemented; QEMU pending |
+| 6 | Keep host CMake and freestanding ISO source graphs in sync | CMake/CTest and boot-image workflow pass | Build source list may drift | High | Implemented; CI pending |
+| 7 | Require non-empty PCI inventory in BIOS and UEFI q35 smoke | QEMU serial logs include scan count and at least one BDF | Emulator firmware differences | Medium | Implemented; CI pending |
+| 8 | Parse ACPI RSDP/XSDT/MCFG and introduce PCIe ECAM config backend | Table checksum/bounds tests plus ECAM QEMU case | MMIO cache attributes and physical mapping aliasing | Medium | Predicted |
+| 9 | Add resource manager for BAR sizing/mapping, IRQ and IOMMU-aware DMA | Resource ownership, negative tests and driver-specific emulation | Never enable bus mastering before DMA isolation | Medium | Predicted |
+| 10 | Add actual NVMe/AHCI, NIC, HID, graphics and audio device-family drivers | Per-device tests, QEMU matrix and hardware inventory | Requires vendor/device-specific code and hardware access | Medium | Predicted |
 
 ## Known / Inferred / Unknown
 
-- **Known:** Limine boot response exposes HHDM and memory map; owned x86-64 page tables are activated; the Stage 1 image is built by `boot/build-iso.sh` from an explicit freestanding source list.
-- **Known:** driver registry is bounded, and the current implementation has host regression tests.
-- **Inferred:** the q35 emulator's root complex exposes conventional configuration mechanism #1; QEMU smoke test will verify this assumption.
-- **Unknown:** actual PCIe endpoint inventory on the user's physical hardware; firmware-specific resource assignment; availability of MCFG apertures in the inherited address space.
-- **Unknown:** vendor GPU/NIC/storage device support until family-specific driver implementations and resource services exist.
+- **Known:** Limine handoff supplies HHDM and memory map; DAK takes over x86-64 paging; the native ISO uses a fixed freestanding source list.
+- **Known:** the PCI scanner uses an injectable config backend, and the hardware backend only executes CF8/CFC reads.
+- **Known:** the built-in bridge driver checks secondary/subordinate bus numbers. The scanner does not write PCI configuration registers or probe BAR lengths.
+- **Inferred:** QEMU q35 exposes enough PCI configuration mechanism #1 compatibility for the scan to return devices; the new smoke gate will test this.
+- **Unknown:** real hardware's BDF inventory and whether legacy config mechanism #1 is available; ACPI MCFG entries and physical ECAM mapping; actual vendor driver coverage.
 
-No driver may size BARs by writing all ones, enable bus mastering, change command registers, or perform device DMA in this discovery milestone. The scanner only reads config space.
+## Safety boundary
+
+No driver may size BARs by writing all ones, enable bus mastering, alter command registers, route interrupts, or start DMA during discovery. An assigned BAR base is metadata only, not a mapped or owned resource. Unknown devices remain visible and unbound.
