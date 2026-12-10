@@ -1,0 +1,37 @@
+name: DAK Resource Orchestrator
+
+on:
+  pull_request:
+  push:
+    branches: [main, "codex/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-resource-orchestrator-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resource-orchestrator:
+    name: C11 policy and .NET 8 adapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Configure native contracts
+        run: cmake -S . -B build -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DCMAKE_BUILD_TYPE=Release
+      - name: Build native policy bridge and regression test
+        run: cmake --build build --target dak_resource_policy dak_resource_policy_tests --parallel 2
+      - name: Test native policy bridge
+        run: ctest --test-dir build --output-on-failure -R dak-resource-policy
+      - name: Build the .NET adapter
+        run: dotnet build host/resource-orchestrator/Dak.ResourceOrchestrator.csproj --configuration Release
+      - name: Run adapter conformance suite
+        run: dotnet run --project host/resource-orchestrator.tests/Dak.ResourceOrchestrator.Tests.csproj --configuration Release
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/build
