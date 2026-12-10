@@ -664,6 +664,8 @@ try {
 [pscustomobject]@{
   instance_id = [string]$device.InstanceId
   status = [string]$device.Status
+  device_class = [string]$device.Class
+  friendly_name = [string]$device.FriendlyName
   problem_code = $problem
   present = $true
 } | ConvertTo-Json -Compress
@@ -764,6 +766,15 @@ def set_windows_device_state(
     if not isinstance(before, dict) or not isinstance(before.get("instance_id"), str) or before["instance_id"].casefold() != instance_id.casefold():
         raise RuntimeError("the exact PnP instance is no longer present; no operation was attempted")
 
+    device_class = str(before.get("device_class") or "").strip().casefold()
+    friendly_name = str(before.get("friendly_name") or before.get("name") or "").casefold()
+    safe_class = device_class in {"media", "bluetooth", "image"}
+    if device_class == "hidclass":
+        safe_class = any(token in friendly_name for token in ("gamepad", "game pad", "controller", "joystick", "xbox", "dualsense", "dualshock"))
+    if not safe_class:
+        raise PermissionError("this device class is outside the managed peripheral allow-list")
+
+
     executable = shutil.which("pnputil.exe") or shutil.which("pnputil")
     if not executable and is_windows:
         candidate = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "pnputil.exe"
@@ -835,7 +846,11 @@ def set_windows_device_state(
         record("recovery-required", str(error), after=observed)
         raise
 
-    after = query(instance_id)
+    try:
+        after = query(instance_id)
+    except Exception as error:
+        record("recovery-required", "Platform command returned, but post-operation state could not be queried: " + str(error))
+        raise RuntimeError("device operation outcome is unknown; inspect the operation journal") from error
     if state_matches(operation, after):
         record("completed", "Requested device state was observed after the platform operation.", after=after)
         return {
@@ -876,7 +891,7 @@ def set_windows_device_state(
     raise RuntimeError("the PnP device operation did not reach its requested state; inspect the operation journal")
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="DuckOS hardware inventory and guarded driver workflow.")
+    parser = argparse.ArgumentParser(description="DuckOS hardware inventory and managed Windows driver/device workflow.")
     commands = parser.add_subparsers(dest="command", required=True)
 
     snapshot = commands.add_parser("snapshot", help="Collect a hardware inventory snapshot.")
