@@ -26,6 +26,7 @@ The release package contains the native Qt host desktop, its configured launcher
 |---|---|---|
 | x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
 | Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
+| Windows hardware management | Hardware inventory, Driver Store export, selected Windows Update driver installation, and exact PnP enable/disable/restart/remove | Host-side admin operations with explicit confirmation and a local journal; not kernel-owned driver loading |
 | MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
@@ -76,7 +77,7 @@ python -m http.server 8000
 
 Open http://localhost:8000/mobile-dak/ in a browser. Service-worker installation requires HTTPS or localhost. Use the browser's Add to Home Screen action to install the PWA shell.
 
-The PWA includes touch-sized navigation, app search, local appearance preferences, reduced-motion support, a web app manifest and an offline static-asset cache. It does not execute host processes.
+The PWA includes touch-sized navigation, app search, local appearance preferences, reduced-motion support, a web app manifest and an offline static-asset cache. It does not execute host processes. Windows hardware operations are provided only by the separately launched native agent/desktop.
 
 ## Build and test
 
@@ -137,6 +138,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 - [MORA desktop](docs/DAK_DESKTOP.md)
 - [Mobile shell](mobile-dak/README.md)
 - [Native platform notes](native/README.md)
+- [Host hardware management v2](docs/DAK_HOST_HARDWARE_V2.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 
