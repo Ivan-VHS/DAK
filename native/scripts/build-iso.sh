@@ -8,12 +8,12 @@ STAGING="$BUILD_ROOT/iso-root"
 WORK_ROOT="$(mktemp -d /tmp/duckos-iso.XXXXXX)"
 trap 'rm -rf "$WORK_ROOT"' EXIT
 
-LIMINE_DIR="\${LIMINE_DIR:-}"
-LIMINE_TOOL="\${LIMINE_TOOL:-}"
-BUSYBOX_STATIC="\${BUSYBOX_STATIC:-}"
-ISO_PATH="\${ISO_PATH:-$BUILD_ROOT/DuckOS-x86_64.iso}"
+LIMINE_DIR="${LIMINE_DIR:-}"
+LIMINE_TOOL="${LIMINE_TOOL:-}"
+BUSYBOX_STATIC="${BUSYBOX_STATIC:-}"
+ISO_PATH="${ISO_PATH:-$BUILD_ROOT/DuckOS-x86_64.iso}"
 
-if [[ -z "$SOURCE_DATE_EPOCH" ]]; then
+if [[ -z "${SOURCE_DATE_EPOCH:-}" ]]; then
     SOURCE_DATE_EPOCH="$(git -C "$REPO_ROOT" log -1 --format=%ct 2>/dev/null || printf '0')"
 fi
 [[ "$SOURCE_DATE_EPOCH" =~ ^[0-9]+$ ]] || {
