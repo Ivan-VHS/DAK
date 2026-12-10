@@ -21,7 +21,7 @@ dak_pci_status dak_pci_snapshot_parse(
     if (device != NULL) memset(device, 0, sizeof(*device));
     if (config == NULL || device == NULL)
         return fail(error_offset, DAK_PCI_INVALID_ARGUMENT, 0u);
-    if (config_bytes < 64u)
+    if (config_bytes < 256u)
         return fail(error_offset, DAK_PCI_TOO_SHORT, config_bytes);
     device->vendor_id = read16(p);
     device->device_id = read16(p + 2u);
