@@ -228,6 +228,15 @@ static int x86_64_ecam_read32(
 
     /* Drop a previous temporary ECAM aperture before using the legacy path. */
     unmap_current_bus(context);
+    /*
+     * Mechanism #1 only exposes the conventional 256-byte config header.
+     * An unavailable ECAM mapping must look like an absent extended
+     * capability, not abort enumeration of the whole PCI segment.
+     */
+    if (offset > 0xfcu) {
+        *value = UINT32_MAX;
+        return 1;
+    }
     /* The legacy mechanism is a compatibility fallback, never a write path. */
     return x86_64_read32(NULL, bus, device, function, offset, value);
 }
