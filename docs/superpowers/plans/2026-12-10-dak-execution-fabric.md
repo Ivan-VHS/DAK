@@ -44,14 +44,14 @@
 - `dak_fabric_state_init`, `dak_fabric_state_load`, `dak_fabric_state_transition`.
 - `DakFabricLock`: owner-checked try-lock/unlock.
 - `DakFabricSemaphore`: bounded try-wait/post.
-- `DakFabricBarrier`: generation-based non-blocking arrival.
+- `DakFabricBarrier`: generation-based non-blocking arrival with unique `participant_index`, 32 participants maximum, duplicate-arrival rejection and a single CAS attempt.
 - `dak_fabric_worker_transition`: validates worker state transitions and generation.
 - `DakFabricQueue`: caller-storage SPSC pointer queue.
 
-- [ ] Write tests for generation transition, stale generation, generation exhaustion, lock contention/owner checks, semaphore empty/full, barrier generations, worker lifecycle and SPSC wrap/full/empty.
-- [ ] Build and run the focused test before implementation; verify the missing symbols make it fail.
-- [ ] Implement only the APIs required by those tests in C17.
-- [ ] Build and run the focused test; confirm pass.
+- [x] Write tests for generation transition, stale generation, generation exhaustion, lock contention/owner checks, semaphore empty/full, barrier generations/duplicate arrivals, worker lifecycle and SPSC wrap/full/empty.
+- [x] Build and run the focused test before implementation; the missing symbols produced the expected link failure.
+- [x] Implement the tested APIs in C17 with bounded one-shot atomic attempts.
+- [x] Build and run the focused test; both libraries passed strict C17 compile and focused test execution.
 - [ ] Run existing `dak-system-runtime-contracts` and the complete CTest suite.
 - [ ] Commit the task on `feat/dak-execution-fabric-v1`.
 
@@ -69,7 +69,7 @@
 - [ ] Add tests for normal products, zero dimensions, incompatible shapes, insufficient capacity, pointer/size overflow and output/input overlap.
 - [ ] Run the focused test and confirm failure because the new APIs are absent.
 - [ ] Implement checked size/range validation before writes and fixed-order scalar loops.
-- [ ] Run focused tests, then the complete CTest suite.
+- [x] Run focused tests and the isolated two-target Release+ASan/UBSan CTest suite (2/2 passed). The full DAK root suite remains pending GitHub CI.
 - [ ] Commit the task.
 
 ### Task 3: Bounded quantum state-vector simulator
@@ -91,7 +91,7 @@
 - [ ] Add tests for basis state, Hadamard superposition, Bell-state entanglement, unitary rejection, normalization drift, invalid qubit indices, capacity and deterministic collapse.
 - [ ] Run focused test before implementation and verify it fails due to missing API.
 - [ ] Implement bounded state-vector operations without hidden allocation or RNG.
-- [ ] Run focused tests and full CTest.
+- [x] Run focused tests and the isolated Release+ASan/UBSan suite (2/2 passed); full DAK root CTest remains pending GitHub CI.
 - [ ] Commit the task.
 
 ### Task 4: Coverage map and verification record
