@@ -8,7 +8,10 @@ make verified := [
         "compute", "graphics", "command_queues", "fences", "committed_resources",
         "placed_resources", "swap_chain", "vsync", "dxil", "spirv",
         "hardware_ray_tracing", "bvh_tlas", "bvh_blas", "intersection_shader",
-        "closest_hit_shader", "miss_shader", "shader_binding_table", "hdr", "rec2020_pq"
+        "closest_hit_shader", "miss_shader", "shader_binding_table", "root_signatures",
+        "motion_vectors", "depth_buffer", "temporal_accumulation", "super_resolution",
+        "frame_generation", "denoiser", "global_illumination", "ray_reflections",
+        "ray_shadows", "tone_mapping", "post_processing", "hdr", "rec2020_pq"
     ],
     8589934592
 ]
@@ -29,6 +32,9 @@ assert(not gpu["resource_request_valid"]([
 assert(not gpu["resource_request_valid"]([
     1, "acceleration_structure", 4096, "process-12", "domain-A", "committed", "as", false
 ], unverified), "ray acceleration storage needs a verified RT driver")
+assert(not gpu["resource_request_valid"]([
+    2, "buffer", 17179869184, "process-12", "domain-A", "committed", "common", false
+], verified), "resource requests cannot exceed the declared VRAM budget")
 
 make command_batch := ["compute", 4, 10, 11, "process-12", "domain-A"]
 assert(gpu["submission_valid"](command_batch, verified), "ordered submission with increasing fence is accepted")
@@ -40,10 +46,20 @@ assert(gpu["shader_artifact_valid"](shader, verified), "shader artifact requires
 assert(not gpu["shader_artifact_valid"](["dxil", "main", 0, true, true], verified),
        "empty shader binaries are rejected")
 
-make ray_pipeline := [1, 1, 1, 1, 1, 1, 64]
+make ray_pipeline := [1, 1, 1, 1, 1, 64]
 assert(gpu["ray_pipeline_valid"](ray_pipeline, verified),
        "ray pipeline requires all RT stages, BVH and SBT declarations")
 assert(not gpu["ray_pipeline_valid"](ray_pipeline, unverified), "RT pipeline denied for unverified driver")
+
+make temporal_effect := ["temporal_accumulation", 1920, 1080, 11, 12, 13, 14, 15, 9001]
+assert(gpu["frame_effect_valid"](temporal_effect, verified),
+       "temporal accumulation requires color, motion, depth and history resources")
+make upscale_effect := ["super_resolution", 1920, 1080, 11, 12, 13, 14, 15, 9002]
+assert(gpu["frame_effect_valid"](upscale_effect, verified),
+       "super resolution requires its explicitly advertised feature")
+assert(not gpu["frame_effect_valid"]([
+    "frame_generation", 1920, 1080, 11, 12, 13, 14, 15, 9003
+], unverified), "frame generation is blocked for unverified devices")
 
 make hdr_present := [1920, 1080, 3, "fifo", "rec2020_pq", true, false]
 assert(gpu["presentation_valid"](hdr_present, verified), "HDR/Rec2020/PQ requires explicit backend capabilities")
