@@ -10,7 +10,7 @@
 typedef struct madt_fixture {
     uint8_t rsdp[36];
     uint8_t xsdt[44];
-    uint8_t madt[82];
+    uint8_t madt[90];
 } madt_fixture;
 
 static void put_le32(uint8_t *p, uint32_t value) {
