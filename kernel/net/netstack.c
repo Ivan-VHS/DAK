@@ -76,7 +76,7 @@ dak_net_status dak_net_parse_ethernet_ipv4(
     uint8_t version, ihl;
     uint16_t total_length, fragment;
     uint8_t protocol;
-    size_t ip_bytes, l4_offset, l4_bytes;
+    size_t l4_offset, l4_bytes;
     const uint8_t *l4;
     if (error != NULL) memset(error, 0, sizeof(*error));
     if (packet != NULL) memset(packet, 0, sizeof(*packet));
