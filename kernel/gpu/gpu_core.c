@@ -62,6 +62,12 @@ dak_gpu_status dak_gpu_buffer_destroy(
     if (device == NULL || device->initialized == 0u) return DAK_GPU_NOT_INITIALIZED;
     buffer = resolve(device, handle.slot, handle.generation);
     if (buffer == NULL) return DAK_GPU_STALE_HANDLE;
+    if (buffer->last_use_sequence != 0u) {
+        const int completed = device->backend.completed(
+            device->backend.context, buffer->last_use_sequence);
+        if (completed < 0) return DAK_GPU_BACKEND_FAILURE;
+        if (completed == 0) return DAK_GPU_BUSY;
+    }
     if (device->backend.release(device->backend.context, buffer->backend_token) != 0)
         return DAK_GPU_BACKEND_FAILURE;
     memset(buffer, 0, sizeof(*buffer));
@@ -74,8 +80,19 @@ static dak_gpu_status validate_commands(
         const dak_gpu_command *command = &commands[index];
         dak_gpu_buffer *destination;
         dak_gpu_buffer *source;
-        if (command->reserved != 0u || command->length == 0u)
-            return DAK_GPU_INVALID_ARGUMENT;
+        if (command->reserved != 0u) return DAK_GPU_INVALID_ARGUMENT;
+        if (command->opcode == DAK_GPU_OP_BARRIER) {
+            if (command->destination_slot != UINT32_MAX ||
+                command->source_slot != UINT32_MAX ||
+                command->destination_generation != 0u ||
+                command->source_generation != 0u ||
+                command->destination_offset != 0u ||
+                command->source_offset != 0u ||
+                command->length != 0u || command->value != 0u)
+                return DAK_GPU_INVALID_ARGUMENT;
+            continue;
+        }
+        if (command->length == 0u) return DAK_GPU_INVALID_ARGUMENT;
         destination = resolve(device, command->destination_slot,
                               command->destination_generation);
         if (destination == NULL) return DAK_GPU_STALE_HANDLE;
@@ -96,8 +113,6 @@ static dak_gpu_status validate_commands(
             if ((source->usage & (DAK_GPU_BUFFER_READ | DAK_GPU_BUFFER_COPY_SOURCE)) == 0u ||
                 (destination->usage & DAK_GPU_BUFFER_COPY_DESTINATION) == 0u)
                 return DAK_GPU_ACCESS_DENIED;
-        } else if (command->opcode == DAK_GPU_OP_BARRIER) {
-            if (command->length != 1u) return DAK_GPU_INVALID_ARGUMENT;
         } else {
             return DAK_GPU_INVALID_ARGUMENT;
         }
@@ -122,6 +137,22 @@ dak_gpu_status dak_gpu_submit(
     if (assigned == 0u || assigned <= device->last_submitted_sequence)
         return DAK_GPU_SEQUENCE_ERROR;
     device->last_submitted_sequence = assigned;
+    {
+        size_t index;
+        for (index = 0u; index < command_count; ++index) {
+            const dak_gpu_command *command = &commands[index];
+            dak_gpu_buffer *destination;
+            if (command->opcode == DAK_GPU_OP_BARRIER) continue;
+            destination = resolve(device, command->destination_slot,
+                                  command->destination_generation);
+            if (destination != NULL) destination->last_use_sequence = assigned;
+            if (command->opcode == DAK_GPU_OP_COPY) {
+                dak_gpu_buffer *source = resolve(device, command->source_slot,
+                                                 command->source_generation);
+                if (source != NULL) source->last_use_sequence = assigned;
+            }
+        }
+    }
     *sequence = assigned;
     return DAK_GPU_OK;
 }
@@ -132,7 +163,11 @@ dak_gpu_status dak_gpu_fence_complete(
         return DAK_GPU_INVALID_ARGUMENT;
     if (sequence == 0u || sequence > device->last_submitted_sequence)
         return DAK_GPU_SEQUENCE_ERROR;
-    *complete = device->backend.completed(device->backend.context, sequence) > 0;
+    {
+        const int state = device->backend.completed(device->backend.context, sequence);
+        if (state < 0) return DAK_GPU_BACKEND_FAILURE;
+        *complete = state > 0;
+    }
     return DAK_GPU_OK;
 }
 const char *dak_gpu_status_name(dak_gpu_status status) {
@@ -142,6 +177,7 @@ const char *dak_gpu_status_name(dak_gpu_status status) {
         case DAK_GPU_NOT_INITIALIZED: return "not initialized";
         case DAK_GPU_LIMIT: return "limit";
         case DAK_GPU_STALE_HANDLE: return "stale handle";
+        case DAK_GPU_BUSY: return "resource busy";
         case DAK_GPU_ACCESS_DENIED: return "access denied";
         case DAK_GPU_OUT_OF_RANGE: return "out of range";
         case DAK_GPU_BACKEND_FAILURE: return "backend failure";
