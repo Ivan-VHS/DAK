@@ -1,0 +1,210 @@
+name: Duck boot image
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "native/**"
+      - ".github/workflows/build-boot-image.yml"
+  push:
+    branches: [main]
+    tags: ["duck-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: duck-boot-image-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and boot-test x86_64 ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      LIMINE_VERSION: "12.11.3"
+      LIMINE_SHA256: "1bd3116e73f58024abd4b288e6045aa5b2b74a3be5326820c7b06a0a9a6d30e6"
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+
+      - name: Set deterministic build timestamp
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          epoch="$(git log -1 --format=%ct)"
+          [[ "$epoch" =~ ^[0-9]+$ ]]
+          {
+            echo "SOURCE_DATE_EPOCH=$epoch"
+            echo "TZ=UTC"
+            echo "LC_ALL=C"
+          } >> "$GITHUB_ENV"
+
+      - name: Report runner disk capacity
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          df -h
+          df -h "$GITHUB_WORKSPACE"
+          sudo apt-get clean
+          sudo rm -rf /var/lib/apt/lists/*
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Install build and verification tools
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            clang lld make xorriso qemu-system-x86 ovmf \
+            python3 ca-certificates curl tar coreutils file
+
+      - name: Cache pinned Limine binary release
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/limine-binary.tar.gz
+          key: limine-binary-${{ env.LIMINE_VERSION }}-${{ env.LIMINE_SHA256 }}
+
+      - name: Download and verify Limine
+        id: limine
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          archive="$RUNNER_TEMP/limine-binary.tar.gz"
+          if [[ ! -s "$archive" ]]; then
+            curl --fail --location --retry 5 --retry-all-errors \
+              --retry-delay 2 \
+              "https://github.com/Limine-Bootloader/Limine/releases/download/v${LIMINE_VERSION}/limine-binary.tar.gz" \
+              --output "$archive"
+          fi
+          echo "${LIMINE_SHA256}  ${archive}" | sha256sum --check --status
+          limine_root="$RUNNER_TEMP/limine-${LIMINE_VERSION}"
+          rm -rf "$limine_root"
+          mkdir -p "$limine_root"
+          tar -xzf "$archive" -C "$limine_root"
+
+          asset="$(find "$limine_root" -type f -name limine-bios.sys -print -quit)"
+          [[ -n "$asset" ]] || {
+            echo "::error::Limine archive did not contain limine-bios.sys"
+            exit 1
+          }
+          limine_dir="$(dirname "$asset")"
+
+          limine_tool="$(find "$limine_root" -type f -name limine -perm -u+x -print -quit || true)"
+          if [[ -z "$limine_tool" ]]; then
+            make -C "$limine_root"
+            limine_tool="$(find "$limine_root" -type f -name limine -perm -u+x -print -quit || true)"
+          fi
+          [[ -n "$limine_tool" && -x "$limine_tool" ]] || {
+            echo "::error::Limine host utility was not built or found"
+            find "$limine_root" -maxdepth 3 -type f -print
+            exit 1
+          }
+
+          {
+            echo "LIMINE_DIR=$limine_dir"
+            echo "LIMINE_TOOL=$limine_tool"
+          } >> "$GITHUB_ENV"
+
+      - name: Preflight
+        shell: bash
+        run: bash native/scripts/00-preflight.sh
+
+      - name: Build hybrid BIOS and UEFI ISO
+        shell: bash
+        run: make -C native iso
+
+      - name: Verify ISO under BIOS and UEFI in QEMU
+        shell: bash
+        env:
+          BOOT_TIMEOUT: "90"
+          OVMF_CODE: /usr/share/OVMF/OVMF_CODE_4M.fd
+          OVMF_VARS: /usr/share/OVMF/OVMF_VARS_4M.fd
+        run: bash native/scripts/50-verify-qemu.sh build/native/DuckOS-x86_64.iso
+
+      - name: Prepare checksums and build manifests
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p dist
+          install -m 0644 build/native/DuckOS-x86_64.iso dist/DuckOS-x86_64.iso
+          (
+            cd dist
+            sha256sum DuckOS-x86_64.iso > SHA256SUMS
+          )
+
+          {
+            echo "product=Duck"
+            echo "architecture=x86_64"
+            echo "image_format=hybrid-iso9660-bios-uefi"
+            echo "bootloader=Limine ${LIMINE_VERSION}"
+            echo "source_commit=${GITHUB_SHA}"
+            echo "source_date_epoch=${SOURCE_DATE_EPOCH}"
+            echo "workflow=${GITHUB_WORKFLOW}"
+            echo "workflow_run_id=${GITHUB_RUN_ID}"
+            echo "kernel_artifact=freestanding-elf"
+            echo "initramfs_format=newc-cpio"
+            echo "qemu_checks=legacy-bios,ovmf-uefi"
+            echo "userspace_status=not-yet-implemented"
+          } > dist/BUILD-MANIFEST.txt
+
+          dpkg-query -W -f='${binary:Package}=${Version}\n' \
+            | LC_ALL=C sort > dist/TOOLCHAIN-PACKAGES.txt
+
+          test -s dist/DuckOS-x86_64.iso
+          test -s dist/SHA256SUMS
+          test -s dist/BUILD-MANIFEST.txt
+          test -s dist/TOOLCHAIN-PACKAGES.txt
+
+      - name: Upload boot image and verification metadata
+        uses: actions/upload-artifact@v7
+        with:
+          name: DuckOS-boot-image-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  publish:
+    name: Attest and publish tagged image
+    if: startsWith(github.ref, 'refs/tags/duck-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
+    steps:
+      - name: Download verified build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: DuckOS-boot-image-${{ github.sha }}
+          path: dist
+
+      - name: Generate signed build provenance
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: dist/DuckOS-x86_64.iso
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          gh release create "$GITHUB_REF_NAME" \
+            dist/DuckOS-x86_64.iso \
+            dist/SHA256SUMS \
+            dist/BUILD-MANIFEST.txt \
+            dist/TOOLCHAIN-PACKAGES.txt \
+            --verify-tag \
+            --title "Duck boot image $GITHUB_REF_NAME" \
+            --generate-notes
