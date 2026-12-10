@@ -63,6 +63,22 @@ static DakGpuResourceState effective_resource_state(
     }
 }
 
+static DakGpuResourceState resource_state_before_command(
+    const DakGpuRuntime *runtime, const DakGpuCommandList *list,
+    uint32_t resource_id, uint32_t command_index
+)
+{
+    const DakGpuResource *resource = dak_gpu_resource_find(runtime, resource_id);
+    DakGpuResourceState state = resource != NULL ? resource->state : DAK_GPU_STATE_UNDEFINED;
+    uint32_t index;
+    for (index = 0U; index < command_index; ++index) {
+        const DakGpuCommand *command = &list->commands[index];
+        if (command->kind == DAK_GPU_COMMAND_BARRIER &&
+            command->resource_id == resource_id) state = command->after_state;
+    }
+    return state;
+}
+
 static DakGpuStatus append_command(DakGpuCommandList *list, const DakGpuCommand *command)
 {
     if (!command_list_valid(list) || command == NULL) return DAK_GPU_ABI_MISMATCH;
@@ -78,7 +94,8 @@ static bool description_valid(
     if (runtime == NULL || description == NULL) return false;
     if (description->kind < DAK_GPU_RESOURCE_BUFFER ||
         description->kind > DAK_GPU_RESOURCE_ACCELERATION_STRUCTURE ||
-        description->byte_size == 0U || description->mip_levels == 0U ||
+        description->byte_size == 0U || description->byte_size > DAK_GPU_MAX_RESOURCE_BYTES ||
+        description->mip_levels == 0U ||
         description->sample_count == 0U) return false;
     if (description->kind != DAK_GPU_RESOURCE_BUFFER &&
         (description->width == 0U || description->height == 0U ||
@@ -234,6 +251,39 @@ DakGpuStatus dak_gpu_command_dispatch(
     return append_command(list, &command);
 }
 
+DakGpuStatus dak_gpu_command_copy(
+    const DakGpuRuntime *runtime, DakGpuCommandList *list,
+    uint32_t source_resource_id, uint32_t destination_resource_id,
+    uint64_t byte_count
+)
+{
+    DakGpuCommand command;
+    const DakGpuResource *source;
+    const DakGpuResource *destination;
+    if (runtime == NULL || !runtime->initialized || !command_list_valid(list) ||
+        source_resource_id == 0U || destination_resource_id == 0U ||
+        source_resource_id == destination_resource_id || byte_count == 0U)
+        return DAK_GPU_INVALID_ARGUMENT;
+    if (runtime->device_lost) return DAK_GPU_DEVICE_LOST;
+    if (!dak_gpu_device_supports(runtime, DAK_GPU_FEATURE_COMMAND_QUEUES))
+        return DAK_GPU_CAPABILITY_DENIED;
+    if (list->queue != DAK_GPU_QUEUE_COPY) return DAK_GPU_INVALID_STATE;
+    source = dak_gpu_resource_find(runtime, source_resource_id);
+    destination = dak_gpu_resource_find(runtime, destination_resource_id);
+    if (source == NULL || destination == NULL) return DAK_GPU_NOT_FOUND;
+    if (byte_count > source->description.byte_size ||
+        byte_count > destination->description.byte_size) return DAK_GPU_CAPACITY;
+    if (effective_resource_state(runtime, list, source_resource_id) != DAK_GPU_STATE_COPY_SOURCE ||
+        effective_resource_state(runtime, list, destination_resource_id) != DAK_GPU_STATE_COPY_DESTINATION)
+        return DAK_GPU_INVALID_STATE;
+    (void)memset(&command, 0, sizeof(command));
+    command.kind = DAK_GPU_COMMAND_COPY;
+    command.resource_id = destination_resource_id;
+    command.secondary_resource_id = source_resource_id;
+    command.byte_count = byte_count;
+    return append_command(list, &command);
+}
+
 DakGpuStatus dak_gpu_command_draw(
     const DakGpuRuntime *runtime, DakGpuCommandList *list, uint32_t resource_id,
     uint32_t vertex_count, uint32_t instance_count
@@ -245,8 +295,11 @@ DakGpuStatus dak_gpu_command_draw(
     if (!dak_gpu_device_supports(runtime, DAK_GPU_FEATURE_GRAPHICS |
                                           DAK_GPU_FEATURE_COMMAND_QUEUES)) return DAK_GPU_CAPABILITY_DENIED;
     if (list->queue != DAK_GPU_QUEUE_GRAPHICS) return DAK_GPU_INVALID_STATE;
-    if (resource_id != 0U && dak_gpu_resource_find(runtime, resource_id) == NULL)
-        return DAK_GPU_NOT_FOUND;
+    if (resource_id != 0U) {
+        if (dak_gpu_resource_find(runtime, resource_id) == NULL) return DAK_GPU_NOT_FOUND;
+        if (effective_resource_state(runtime, list, resource_id) != DAK_GPU_STATE_RENDER_TARGET)
+            return DAK_GPU_INVALID_STATE;
+    }
     (void)memset(&command, 0, sizeof(command));
     command.kind = DAK_GPU_COMMAND_DRAW;
     command.resource_id = resource_id;
@@ -288,33 +341,56 @@ static bool command_list_resources_valid(
     uint32_t index;
     for (index = 0U; index < list->command_count; ++index) {
         const DakGpuCommand *command = &list->commands[index];
+        const DakGpuResource *resource;
         if (command->kind < DAK_GPU_COMMAND_BARRIER || command->kind > DAK_GPU_COMMAND_TRACE_RAYS)
             return false;
-        if (command->resource_id != 0U &&
-            dak_gpu_resource_find(runtime, command->resource_id) == NULL) return false;
         if (command->kind == DAK_GPU_COMMAND_BARRIER) {
-            const DakGpuResource *resource = dak_gpu_resource_find(runtime, command->resource_id);
-            DakGpuResourceState current = effective_resource_state(runtime, list, command->resource_id);
-            /* The final barrier state can be checked against the preceding transition below. */
+            resource = dak_gpu_resource_find(runtime, command->resource_id);
             if (resource == NULL || !valid_resource_state(command->before_state) ||
                 !valid_resource_state(command->after_state) ||
-                command->before_state == command->after_state) return false;
-            if (index == 0U && resource->state != command->before_state) return false;
-            if (index > 0U) {
-                uint32_t previous = index;
-                bool found = false;
-                while (previous > 0U) {
-                    const DakGpuCommand *prior = &list->commands[--previous];
-                    if (prior->kind == DAK_GPU_COMMAND_BARRIER &&
-                        prior->resource_id == command->resource_id) {
-                        found = true;
-                        if (prior->after_state != command->before_state) return false;
-                        break;
-                    }
-                }
-                if (!found && resource->state != command->before_state) return false;
-            }
-            (void)current;
+                command->before_state == command->after_state ||
+                resource_state_before_command(runtime, list, command->resource_id, index) !=
+                    command->before_state) return false;
+        } else if (command->kind == DAK_GPU_COMMAND_DISPATCH) {
+            if (list->queue != DAK_GPU_QUEUE_COMPUTE || command->x == 0U ||
+                command->y == 0U || command->z == 0U ||
+                command->x > runtime->device.max_dispatch_groups[0] ||
+                command->y > runtime->device.max_dispatch_groups[1] ||
+                command->z > runtime->device.max_dispatch_groups[2] ||
+                (runtime->device.feature_bits & DAK_GPU_FEATURE_COMPUTE) == 0U) return false;
+            if (command->resource_id != 0U &&
+                resource_state_before_command(runtime, list, command->resource_id, index) !=
+                    DAK_GPU_STATE_UNORDERED_ACCESS) return false;
+        } else if (command->kind == DAK_GPU_COMMAND_DRAW) {
+            if (list->queue != DAK_GPU_QUEUE_GRAPHICS || command->x == 0U ||
+                command->y == 0U ||
+                (runtime->device.feature_bits & DAK_GPU_FEATURE_GRAPHICS) == 0U) return false;
+            if (command->resource_id != 0U &&
+                resource_state_before_command(runtime, list, command->resource_id, index) !=
+                    DAK_GPU_STATE_RENDER_TARGET) return false;
+        } else if (command->kind == DAK_GPU_COMMAND_COPY) {
+            const DakGpuResource *destination = dak_gpu_resource_find(runtime, command->resource_id);
+            const DakGpuResource *source = dak_gpu_resource_find(runtime, command->secondary_resource_id);
+            if (list->queue != DAK_GPU_QUEUE_COPY || destination == NULL || source == NULL ||
+                command->byte_count == 0U ||
+                command->byte_count > destination->description.byte_size ||
+                command->byte_count > source->description.byte_size ||
+                resource_state_before_command(runtime, list, command->resource_id, index) !=
+                    DAK_GPU_STATE_COPY_DESTINATION ||
+                resource_state_before_command(runtime, list, command->secondary_resource_id, index) !=
+                    DAK_GPU_STATE_COPY_SOURCE) return false;
+        } else if (command->kind == DAK_GPU_COMMAND_TRACE_RAYS) {
+            const uint64_t required = DAK_GPU_FEATURE_HARDWARE_RAY_TRACING |
+                DAK_GPU_FEATURE_BVH_TLAS | DAK_GPU_FEATURE_BVH_BLAS |
+                DAK_GPU_FEATURE_INTERSECTION_SHADER | DAK_GPU_FEATURE_CLOSEST_HIT_SHADER |
+                DAK_GPU_FEATURE_MISS_SHADER | DAK_GPU_FEATURE_SHADER_BINDING_TABLE;
+            resource = dak_gpu_resource_find(runtime, command->resource_id);
+            if (list->queue != DAK_GPU_QUEUE_GRAPHICS || resource == NULL ||
+                resource->description.kind != DAK_GPU_RESOURCE_ACCELERATION_STRUCTURE ||
+                command->x == 0U || command->y == 0U || command->z == 0U ||
+                (runtime->device.feature_bits & required) != required ||
+                resource_state_before_command(runtime, list, command->resource_id, index) !=
+                    DAK_GPU_STATE_ACCELERATION_STRUCTURE) return false;
         }
     }
     return true;
