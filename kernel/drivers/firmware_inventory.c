@@ -85,6 +85,7 @@ static dak_firmware_status parse_smbios_table(
 ) {
     size_t offset = 0u;
     uint32_t structures = 0u;
+    int saw_end = 0;
 
     while (offset + 4u <= length && structures < 4096u) {
         const uint8_t *structure = table + offset;
@@ -137,10 +138,13 @@ static dak_firmware_status parse_smbios_table(
         }
 
         offset = strings_end + 2u;
-        if (type == SMBIOS_TYPE_END) break;
+        if (type == SMBIOS_TYPE_END) {
+            saw_end = 1;
+            break;
+        }
     }
 
-    if (structures == 0u) return DAK_FIRMWARE_BAD_TABLE;
+    if (structures == 0u || saw_end == 0) return DAK_FIRMWARE_BAD_TABLE;
     summary->structure_count = structures;
     return DAK_FIRMWARE_OK;
 }
@@ -168,7 +172,7 @@ dak_firmware_status dak_smbios_discover(
         entry[2] == 'M' && entry[3] == '3' && entry[4] == '_';
     if (version3) {
         entry_length = entry[6];
-        if (entry_length < SMBIOS3_ENTRY_MIN_LENGTH ||
+        if (entry_length < SMBIOS3_ENTRY_MIN_LENGTH || entry_length > 64u ||
             !checksum_ok(entry, entry_length)) {
             return DAK_FIRMWARE_BAD_ENTRY_POINT;
         }
@@ -184,7 +188,7 @@ dak_firmware_status dak_smbios_discover(
             return DAK_FIRMWARE_BAD_ENTRY_POINT;
         }
         entry_length = entry[5];
-        if (entry_length < SMBIOS2_ENTRY_MIN_LENGTH ||
+        if (entry_length < SMBIOS2_ENTRY_MIN_LENGTH || entry_length > 64u ||
             !checksum_ok(entry, entry_length) ||
             entry[16] != '_' || entry[17] != 'D' ||
             entry[18] != 'M' || entry[19] != 'I' || entry[20] != '_' ||
@@ -291,6 +295,7 @@ dak_firmware_status dak_fdt_discover(
     strings_size = read_be32(blob + 32u);
     struct_size = read_be32(blob + 36u);
     if (total_size < 40u || total_size > blob_length ||
+        total_size > (2u * 1024u * 1024u) ||
         struct_offset > total_size || struct_size > total_size - struct_offset ||
         strings_offset > total_size || strings_size > total_size - strings_offset) {
         return DAK_FIRMWARE_BAD_TABLE;
@@ -393,10 +398,14 @@ dak_firmware_status dak_fdt_discover(
                     node->compatible, sizeof(node->compatible), value, property_length);
             } else if (fdt_name_equals(property_name, property_name_length,
                                             "status")) {
-                node->disabled = property_length >= 9u &&
-                    value[0] == 'd' && value[1] == 'i' && value[2] == 's' &&
-                    value[3] == 'a' && value[4] == 'b' && value[5] == 'l' &&
-                    value[6] == 'e' && value[7] == 'd' && value[8] == 0u;
+                if (property_length < 3u || value[property_length - 1u] != 0u) {
+                    return DAK_FIRMWARE_BAD_TABLE;
+                }
+                node->disabled = !(
+                    (property_length == 5u && value[0] == 'o' &&
+                     value[1] == 'k' && value[2] == 'a' && value[3] == 'y') ||
+                    (property_length == 3u && value[0] == 'o' && value[1] == 'k')
+                );
             } else if (fdt_name_equals(property_name, property_name_length,
                                        "reg")) {
                 const uint32_t address_cells = node->parent_address_cells;
