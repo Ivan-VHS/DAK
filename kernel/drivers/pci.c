@@ -36,12 +36,15 @@ static int read_config(
     uint16_t offset,
     uint32_t *value
 ) {
+    uint16_t config_size;
     if (ops == NULL || ops->read32 == NULL || value == NULL ||
-        device >= 32u || function >= 8u ||
-        offset > (DAK_PCI_CONFIG_SPACE_SIZE - sizeof(uint32_t)) ||
-        (offset & 3u) != 0u) {
+        device >= 32u || function >= 8u || (offset & 3u) != 0u) {
         return 0;
     }
+    config_size = ops->config_space_size == 0u
+        ? DAK_PCI_CONFIG_SPACE_SIZE : ops->config_space_size;
+    if (config_size < sizeof(uint32_t) ||
+        offset > (uint16_t)(config_size - sizeof(uint32_t))) return 0;
     return ops->read32(ops->context, bus, device, function, offset, value) != 0;
 }
 
@@ -114,6 +117,60 @@ static int read_bars(
     return 1;
 }
 
+static int discover_pcie_extended_capabilities(
+    const dak_pci_config_ops *ops,
+    dak_pci_function *function
+) {
+    uint16_t config_size;
+    uint16_t offset = 0x100u;
+    uint16_t visited[256];
+    uint16_t visited_count = 0u;
+    unsigned hop;
+
+    config_size = ops->config_space_size == 0u
+        ? DAK_PCI_CONFIG_SPACE_SIZE : ops->config_space_size;
+    if (config_size < DAK_PCI_EXTENDED_CONFIG_SPACE_SIZE) return 1;
+
+    for (hop = 0u; hop < 256u && offset != 0u; ++hop) {
+        uint32_t header;
+        uint16_t id;
+        uint16_t next;
+        if (offset < 0x100u || offset > 0xffcu || (offset & 3u) != 0u) {
+            function->pcie_capability_invalid = 1u;
+            return 1;
+        }
+        for (uint16_t index = 0u; index < visited_count; ++index) {
+            if (visited[index] == offset) {
+                function->pcie_capability_invalid = 1u;
+                return 1;
+            }
+        }
+        visited[visited_count++] = offset;
+
+        /* A mixed ECAM/legacy scan can encounter a device without ECAM mapping. */
+        if (!read_config(ops, function->bus, function->device_number,
+                         function->function, offset, &header)) return 1;
+        if (header == 0u || header == UINT32_MAX) return 1;
+
+        id = (uint16_t)(header & UINT32_C(0xffff));
+        next = (uint16_t)((header >> 20u) & UINT32_C(0x0fff));
+        if (id == 0u || id == UINT16_MAX) return 1;
+        if (function->pcie_extended_capability_count < UINT16_MAX) {
+            ++function->pcie_extended_capability_count;
+        }
+        if (function->pcie_extended_capability_count <=
+            DAK_PCI_EXT_CAP_MAX_RECORDED) {
+            function->pcie_extended_capability_ids[
+                function->pcie_extended_capability_count - 1u] = id;
+        }
+        if (next == 0u) return 1;
+        offset = next;
+    }
+
+    if (offset != 0u) function->pcie_capability_invalid = 1u;
+    return 1;
+}
+
 static int discover_pcie_capability(
     const dak_pci_config_ops *ops,
     dak_pci_function *function
@@ -153,7 +210,7 @@ static int discover_pcie_capability(
             function->pcie_capability_offset = pointer;
             function->pcie_device_type =
                 (uint8_t)((capability >> 20u) & UINT32_C(0x0f));
-            return 1;
+            return discover_pcie_extended_capabilities(ops, function);
         }
         pointer = next;
         ++hops;
