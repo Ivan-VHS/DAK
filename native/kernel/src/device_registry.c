@@ -1,7 +1,21 @@
 #include "device_registry.h"
 
-#include <stdio.h>
 #include <string.h>
+
+static void copy_text(char *destination, size_t capacity, const char *source)
+{
+    size_t index = 0u;
+    if (destination == NULL || capacity == 0u) return;
+    if (source == NULL) {
+        destination[0] = '\0';
+        return;
+    }
+    while (index + 1u < capacity && source[index] != '\0') {
+        destination[index] = source[index];
+        ++index;
+    }
+    destination[index] = '\0';
+}
 
 static size_t bounded_length(const char *value, size_t capacity)
 {
@@ -62,7 +76,7 @@ static void append_event(
     memset(event, 0, sizeof(*event));
     event->sequence = registry->next_event_sequence++;
     event->revision = registry->revision;
-    (void)snprintf(event->instance_id, sizeof(event->instance_id), "%s", instance_id);
+    copy_text(event->instance_id, sizeof(event->instance_id), instance_id);
     event->previous_state = previous;
     event->next_state = next;
     event->result = result;
