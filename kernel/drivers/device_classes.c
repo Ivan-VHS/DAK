@@ -40,6 +40,7 @@ int dak_usb_parse_configuration(
     size_t offset = 0u;
     uint8_t current_class = 0xffu;
     int saw_configuration = 0;
+    uint8_t expected_interfaces = 0u;
 
     if (bytes == NULL || summary == NULL || available_length < 9u) return 0;
     for (size_t index = 0u; index < sizeof(*summary); ++index) {
@@ -55,8 +56,10 @@ int dak_usb_parse_configuration(
         if (descriptor_type == 2u) {
             if (descriptor_length < 9u || saw_configuration != 0) return 0;
             summary->total_length = read_le16(bytes + offset + 2u);
+            expected_interfaces = bytes[offset + 4u];
             if (summary->total_length < descriptor_length ||
-                summary->total_length > available_length) return 0;
+                summary->total_length > available_length ||
+                expected_interfaces == 0u) return 0;
             saw_configuration = 1;
         } else if (descriptor_type == 4u) {
             if (descriptor_length < 9u || saw_configuration == 0) return 0;
@@ -64,35 +67,40 @@ int dak_usb_parse_configuration(
             if (summary->interface_count == UINT8_MAX) return 0;
             ++summary->interface_count;
             if (current_class == 0x01u) {
+                if (summary->audio_interfaces == UINT8_MAX) return 0;
                 ++summary->audio_interfaces;
                 summary->class_mask |= DAK_USB_CLASS_AUDIO;
             } else if (current_class == 0x02u || current_class == 0x0au) {
+                if (summary->network_interfaces == UINT8_MAX) return 0;
                 ++summary->network_interfaces;
                 summary->class_mask |= DAK_USB_CLASS_NETWORK;
             } else if (current_class == 0x03u) {
+                if (summary->hid_interfaces == UINT8_MAX) return 0;
                 ++summary->hid_interfaces;
                 summary->class_mask |= DAK_USB_CLASS_HID;
             } else if (current_class == 0x08u) {
+                if (summary->mass_storage_interfaces == UINT8_MAX) return 0;
                 ++summary->mass_storage_interfaces;
                 summary->class_mask |= DAK_USB_CLASS_MASS_STORAGE;
             } else if (current_class == 0x09u) {
+                if (summary->hub_interfaces == UINT8_MAX) return 0;
                 ++summary->hub_interfaces;
                 summary->class_mask |= DAK_USB_CLASS_HUB;
             }
         } else if (descriptor_type == 5u) {
-            if (descriptor_length < 7u || saw_configuration == 0) return 0;
-            (void)current_class;
+            if (descriptor_length < 7u || saw_configuration == 0 ||
+                current_class == 0xffu) return 0;
         }
 
         offset += descriptor_length;
-        if (saw_configuration != 0 &&
-            summary->total_length != 0u &&
-            offset >= summary->total_length) break;
+        if (saw_configuration != 0 && offset > summary->total_length) return 0;
+        if (saw_configuration != 0 && offset == summary->total_length) break;
     }
 
     return saw_configuration != 0 &&
         summary->total_length <= available_length &&
-        offset >= summary->total_length;
+        offset == summary->total_length &&
+        summary->interface_count == expected_interfaces;
 }
 
 int dak_xhci_validate_capabilities(
