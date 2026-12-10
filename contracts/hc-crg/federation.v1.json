@@ -1,0 +1,89 @@
+{
+  "schema": "ivan-vhs.hc-crg.federation.v1",
+  "version": 1,
+  "project": {
+    "id": "hc-crg",
+    "name": "Human Continuity — Capsule Regeneration Grid",
+    "purpose": "Voluntary, evidence-governed research coordination for biological-material preservation, facility telemetry and future restoration feasibility studies.",
+    "maturity": "architecture_and_contracts_only"
+  },
+  "repositories": [
+    {
+      "repository": "Ivan-VHS/DAK",
+      "role": "federation_coordinator_and_local_workbench_boundary",
+      "artifact": "contracts/hc-crg/federation.v1.json"
+    },
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "role": "voluntary_consent_lifecycle_and_research_policy",
+      "artifact": "schemas/hc-crg-participation.v1.schema.json"
+    },
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "role": "bounded_read_only_facility_telemetry",
+      "artifact": "schemas/hc-crg-facility-telemetry.v1.schema.json"
+    },
+    {
+      "repository": "Ivan-VHS/OPlague",
+      "role": "read_only_device_firmware_and_driver_evidence",
+      "artifact": "schemas/hc-crg-device-evidence.v1.schema.json"
+    },
+    {
+      "repository": "Ivan-VHS/VentuSample",
+      "role": "optional_offline_telemetry_sonification",
+      "artifact": "schemas/hc-crg-telemetry-sonification.v1.schema.json"
+    },
+    {
+      "repository": "Ivan-VHS/Kaskad",
+      "role": "facility_service_availability_mathematical_model",
+      "artifact": "schemas/hc-crg-resilience-model.v1.schema.json"
+    }
+  ],
+  "workbench": {
+    "id": "hc-crg-workbench",
+    "maturity": "specification_only",
+    "entrypoint": null,
+    "catalogue_registration": false,
+    "default_execution": "disabled",
+    "supported_surface": "local_contract_and_evidence_navigation_only"
+  },
+  "scientific_maturity": {
+    "cellular_and_gamete_biobanking": "established_for_specific_material_and_protocols_only",
+    "tissue_preservation": "method_specific_and_material_specific",
+    "organ_preservation": "experimental_or_method_specific; no universal cryogenic organ revival claim",
+    "whole_body_reversible_human_biostasis": "speculative_not_demonstrated",
+    "human_restoration_after_long_term_cryopreservation": "not_demonstrated"
+  },
+  "human_governance": {
+    "participation": "voluntary_explicit_informed_and_revocable",
+    "coercive_population_management": false,
+    "discrimination_by_origin_genotype_or_social_value": false,
+    "participant_data_in_shared_facility_telemetry": false,
+    "reproductive_decisions": "separate_opt_in_and_independent_governance"
+  },
+  "system_invariants": {
+    "remote_actuation": false,
+    "cryogenic_control": false,
+    "perfusion_control": false,
+    "thaw_or_rewarming_control": false,
+    "clinical_decision_support": false,
+    "automatic_medical_action": false,
+    "driver_or_firmware_mutation": false,
+    "network_export_by_default": false,
+    "unknown_measurement_is_not_zero": true,
+    "schema_validity_is_not_device_or_clinical_certification": true
+  },
+  "data_policy": {
+    "default": "local_only",
+    "facility_telemetry": "non_personal_only",
+    "participant_records": "separate_restricted_store",
+    "export": "explicit_human_approval_and_minimization"
+  },
+  "verification": {
+    "contract_validation": "required",
+    "independent_review": "required_for_research_gate",
+    "hardware_qualification": "not_claimed",
+    "clinical_validation": "not_claimed",
+    "whole_person_recovery": "not_demonstrated"
+  }
+}
