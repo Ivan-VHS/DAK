@@ -21,7 +21,7 @@ The subsystem has four parts:
 | Canonical catalogue | `catalogs/dak-component-fabric.v1.json` | Component identities, paths, maturity, contracts and dependencies |
 | Machine-readable contract | `schemas/dak-component-fabric.v1.schema.json` | Registry structure and fixed safety flags |
 | Python coordinator | `dak/component_fabric/` | Registry loading, validation, filtering and dependency planning |
-| Bounded C planner | `foundation/component_fabric.c`, `include/dak/component_fabric.h` | Allocation-free topological planning for native callers |
+| Bounded C planner | `src/component_fabric.c`, `include/dak/component_fabric.h` | Allocation-free topological planning for native callers |
 
 The seven layers are contracts, foundation, policy, services, surfaces, integration and tooling. A component has one primary layer and one explicit kind. Cross-layer composition happens only through declared dependencies and versioned contracts.
 
