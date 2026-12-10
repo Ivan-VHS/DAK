@@ -24,12 +24,12 @@
 | 6 | Apply responsive reflow and keyboard navigation | C profile consumed by resize handler; workspace shortcuts and scroll-safe 44 px Dock targets added | High-DPI and accessibility settings still need end-to-end verification | Medium | In progress |
 | 7 | Add a Reaper policy contract and conformance tests | Reaper returns the same bounded workspace/layout decisions as the native C contract | Runtime availability uncertain; preserve policy as executable source and record test limitation | Medium | Predicted |
 | 8 | Document behavior, boundaries and the exact DAK integration path | `docs/MORA_CALM_DESKTOP_2026.md` added with host/kernel boundary and verification commands | Keep release claims tied to tested target | High | Verified |
-| 9 | Run focused native C tests and CI build/test workflows | Local strict C11 profile harness passed; full Qt CMake/CTest and Reaper runner still need repository CI | Qt 6 SDK absent locally | Medium | Ready |
-| 10 | Review branch diff and open a PR | Feature branch is ready for PR creation after final path/source review | Do not merge before required CI/review | High | In progress |
+| 9 | Run focused native C tests and CI build/test workflows | Local strict C11 profile harness passed; PR #513 triggered 33 GitHub Actions runs, including native desktop and Reaper contract checks; last observed state was queued | Qt 6 SDK absent locally; CI conclusions still pending | Medium | In progress |
+| 10 | Review branch diff and open a PR | PR #513 opened from `feat/mora-calm-desktop-2026` to `main`; head `94eadfe9bf9ab6681f0678ec8bbf00337eda80de` | Do not merge before required CI/review | High | Verified |
 
 ## Execution update
 
-The C11 profile behavior passed a local strict-warning compile/run using a local materialization of the committed resolver and the specified profile cases. The full repository CMake/Qt target was not built because Qt 6 development packages are unavailable in the current execution environment. The Reaper conformance source was added but its language runtime was not executed. GitHub Actions is the remaining authoritative integration check.
+The C11 profile behavior passed a local strict-warning compile/run using a local materialization of the committed resolver and the specified profile cases. The full repository CMake/Qt target was not built because Qt 6 development packages are unavailable in the current execution environment. The Reaper conformance source was added but its language runtime was not executed. PR #513 is open; at the last workflow poll, the repository's native desktop, Reaper, language and quality checks were queued with no conclusions yet.
 
 ## Implementation decisions
 
