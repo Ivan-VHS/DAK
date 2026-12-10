@@ -1,105 +1,118 @@
-# DAK Universal Native Driver Architecture (UNDAK)
+# DAK Universal Native Hardware and Driver Architecture
 
-## Goal
+## Purpose
 
-Provide one stable, capability-gated kernel driver contract across hardware
-buses. "Universal" means a shared discovery/binding/resource model plus
-separate bus and device-family implementations; it does not mean one binary
-can control every vendor device without a matching protocol implementation.
+Provide a single versioned device/driver contract across PCI/PCIe, USB,
+platform-described devices and multiple CPU architectures. A common ABI does
+not imply that every controller has a working native driver: each device
+family still needs its own register protocol, DMA, interrupts, recovery and
+hardware qualification.
 
-## Layers
+## Layer model
 
-1. **Enumeration backends** — PCI/PCIe configuration space, USB descriptors,
-   ACPI namespace, SMBIOS inventory and Device Tree. Each backend creates a
-   validated `dak_device` descriptor.
-2. **Bus adapters** — PCI, USB, platform, VirtIO, I2C and SPI identity domains.
-3. **Driver core** — bounded registry, versioned ABI, match-table selection,
-   capability checks, ambiguity rejection and probe/remove lifecycle.
-4. **Resource services** — MMIO mapping, port I/O, IRQ allocation/routing, DMA
-   mapping and power transitions. These are privileged architecture services;
-   the generic registry never performs hardware I/O itself.
-5. **Device-class frameworks** — storage, network, graphics, audio, input,
-   power and sensors.
-6. **User-facing services** — device inventory, health and hotplug events for
-   system services and Mora Shell.
+1. **Firmware inventory** — ACPI (RSDP/XSDT/RSDT, MCFG and MADT), SMBIOS 2.x/3.x
+   and Flattened Device Tree.
+2. **Bus discovery** — PCI/PCIe configuration space, USB configuration and
+   interface descriptors, plus platform-node inventory.
+3. **Device catalogue** — PCI class IDs and USB interface classes identify
+   candidates for NVMe, AHCI/SATA, xHCI, network, display, HDA, USB Audio,
+   HID, hub and mass-storage frameworks.
+4. **Driver core** — bounded registry, ABI versioning, match specificity,
+   capability requirements, ambiguity rejection and probe/remove.
+5. **Resource ownership** — MMIO leases, DMA buffers, IOMMU mapping hooks,
+   IRQ routes, mask/unmask, EOI and owner-based teardown.
+6. **Architecture adapters** — x86-64, ARM64 and Elbrus E2K platform backends.
+7. **Driver package lifecycle** — signature/digest verification, compatibility
+   selection, staging, activation, self-test, commit and rollback.
+8. **Class stacks** — storage, network, graphics, audio, HID/input and USB
+   host-controller protocols.
+9. **System services** — inventory, compatibility status, diagnostics,
+   hotplug lifecycle and Mora Shell presentation.
 
-## Implemented in this branch
+## Implemented in the current branch
 
-- Freestanding-safe C11 driver descriptor and registry in
-  `kernel/drivers/device.h` and `kernel/drivers/device.c`.
-- Wildcard identity matching with specificity ranking and ambiguity rejection.
-- Capability gating before a driver's probe callback.
-- Bounded resource validation with overflow rejection and explicit unbind.
-- Read-only PCI BDF scan in `kernel/drivers/pci.c`: buses 0–255, devices 0–31,
-  multifunction detection, vendor/device/class/subsystem identity, interrupt
-  metadata, bridge topology and assigned BAR address/type metadata.
-- PCIe standard capability-chain detection plus bounded 4 KiB Extended
-  Capability enumeration when ECAM is available.
-- ACPI RSDP/XSDT/RSDT/MCFG parser in `kernel/drivers/acpi_mcfg.c`, including
-  checksums, bounds, overflow, reserved fields and overlapping-range checks.
-- x86-64 ECAM-first configuration backend in `pci_x86_64.c`. It maps one bus
-  (1 MiB) at a time with PCD/PWT/NX attributes, reuses an existing HHDM alias
-  only after making it uncached and non-executable, and falls back to
-  CF8/CFC mechanism #1 where possible.
-- Stage 1 requests RSDP from Limine, parses MCFG, initializes the selected
-  config backend after owned paging is active, enumerates PCI functions and
-  logs device/PCIe metadata.
-- A built-in PCI-to-PCI bridge topology driver is automatically selected and
-  probed through the common registry.
-- CMake/CTest targets cover driver registry, PCI enumeration, BAR decoding,
-  PCIe capability parsing and ACPI MCFG parsing. The boot ISO source graph
-  includes the freestanding ACPI/PCI implementations.
+### Firmware and discovery
 
-The bootstrap registry is single-writer. It must be protected by the kernel's
-synchronization primitive before concurrent hotplug or module registration is
-enabled.
+- Limine Stage 1 requests RSDP, SMBIOS and Device Tree pointers where the
+  bootloader supplies them.
+- ACPI RSDP → XSDT/RSDT → MCFG parser validates checksums, lengths, reserved
+  fields, overflow, alignment and overlapping bus allocations.
+- ACPI MADT parser inventories Local APIC, x2APIC, IOAPIC and interrupt-source
+  override records. It does not configure interrupt controllers.
+- SMBIOS 2.x/3.x entry-point/table parser reports firmware system identity and
+  processor/memory-device structure counts.
+- FDT parser reports enabled compatible nodes and a first `reg` tuple using
+  the parent address/size-cell widths. `ranges` translation and platform
+  resource activation remain future work.
+- PCI scans BDFs and handles multifunction devices, class identity, bridge
+  bus ranges, subsystem IDs, interrupt metadata and assigned BAR base/type.
+- PCIe capability lists are parsed; 4 KiB extended config access uses ECAM
+  for segment 0 and CF8/CFC for compatibility fallback.
 
-## Automatic binding and support boundary
+### Resource and class contracts
 
-The current implementation performs automatic selection/probing of drivers
-that are already registered in the kernel image. The PCI-to-PCI bridge
-topology driver is the first concrete built-in driver. Other discovered
-functions remain visible but unbound until a real device-family driver is
-implemented and registered.
+- Generic MMIO leases reject overlapping physical ranges and disallow
+  conflicting cache attributes. Backend unmap failures retain the lease.
+- DMA allocations are aligned, zeroed, checked against a device address mask
+  and released only after successful IOMMU unmap when IOMMU is active.
+  Identity DMA requires explicit platform authorization.
+- IRQ registration is owner-scoped and includes route, mask, explicit enable,
+  handler dispatch, EOI and teardown callbacks.
+- PCI class catalogue recognizes NVMe, AHCI/SATA, xHCI/EHCI, network, display,
+  HDA/audio and bridges.
+- USB descriptor parser discovers interface classes for Audio, HID, network,
+  mass storage and hubs.
+- xHCI capability validation checks MMIO bounds and controller-reported
+  capability values before any operational-register access.
+- HID report parser validates bounded collections and counts input/output/
+  feature bits and report IDs.
 
-There is not yet a dynamic ELF kernel-module loader or operational endpoint
-drivers for GPU, NIC, HDA, NVMe/AHCI, USB host controllers or HID. Discovery
-and matching alone do not establish device support.
+These resource and class components are policy/contract layers with injected
+platform callbacks. They are not substitutes for physical controller drivers.
 
-## Hardware safety boundary
+### Driver package and architectures
 
-- PCI configuration-space reads only: no configuration writes are issued.
-- BAR values are recorded as address/type metadata only. BAR sizing (all-ones
-  writes), endpoint MMIO activation and cache/resource ownership are deferred.
-- Bus mastering is not enabled; DMA and IRQs are not configured.
-- Unknown devices remain unbound. No guessed vendor register layouts or
-  automatic third-party module loading are permitted.
-- ECAM is enabled only for MCFG segment 0 in this x86-64 backend. Other
-  segments use no ECAM mapping in this milestone.
-- QEMU BIOS/UEFI q35 checks and physical hardware qualification are pending.
+- Package policy verifies a signed manifest and payload digest through a
+  configured trust provider, matches architecture/kernel ABI/device identity,
+  then stages, activates, self-tests and commits.
+- Failures after verification call rollback; failed rollback is recorded as a
+  degraded transaction. The kernel does not download packages or execute
+  untrusted bytes in the policy core.
+- x86-64 profile records current native PCI/PCIe discovery, owned page tables
+  and CPU exception-table work.
+- ARM64 and Elbrus E2K have explicit architecture identifiers and shared
+  contract surfaces, but their native MMIO/PCIe/GIC-or-platform-IRQ/IOMMU
+  implementations are not yet present.
 
-## NEXT-10 execution horizon
+## What is not yet a working hardware driver
 
-1. **Driver core contract** — implemented; C11 regression tests are wired.
-2. **Kernel integration** — bootstrap registry, Stage 1 inventory and built-in
-   bridge auto-probe are wired; concurrency synchronization remains pending.
-3. **PCI configuration discovery** — BDF scan, CF8/CFC fallback, MCFG/ECAM,
-   PCIe standard and extended capability inventory are implemented; CI/QEMU
-   verification pending.
-4. **Firmware device discovery** — broader ACPI namespace/SMBIOS and
-   non-PCI platform-device enumeration.
-5. **MMIO resource manager** — BAR sizing, ownership, page mapping and cache
-   policy with bounded rollback; no endpoint BAR activation yet.
-6. **Interrupt and DMA services** — APIC/IOAPIC routing and IOMMU-aware DMA
-   mapping/teardown; never enable bus mastering before isolation.
-7. **USB host-controller layer** — xHCI first, then scoped UHCI/OHCI/EHCI
-   compatibility; descriptor-driven device class binding.
-8. **Storage/network/input class stacks** — NVMe/AHCI, virtio-net/block,
-   e1000-class reference NIC, HID keyboard/mouse.
-9. **Graphics/audio/power adapters** — GOP/framebuffer fallback, HDA and ACPI
-   power/thermal interfaces; vendor GPU acceleration remains separate.
-10. **Qualification and packaging** — QEMU machine matrix, physical hardware
-    inventory, signed driver manifests, rollback and per-device support
-    evidence.
+The branch still requires real controller implementations for:
+- xHCI reset, command/event/transfer rings, doorbells, USB 3.x root-hub
+  enumeration and hotplug.
+- NVMe admin/I/O queues, namespaces, interrupts, block-device integration;
+  AHCI command lists/FIS/port state and SATA block I/O.
+- Intel/AMD network adapters, TX/RX rings, link state, MSI/MSI-X and a network
+  stack; Intel/AMD GPU command submission, memory management and display
+  acceleration.
+- HDA controller streams/codecs, USB Audio streaming/clock domains, HID
+  transport and input-event delivery.
+- APIC/IOAPIC and ARM GIC routing backends, IOMMU/VT-d/AMD-Vi drivers, and
+  general endpoint BAR sizing/mapping.
+- ARM64 and Elbrus E2K architecture-specific boot, interrupt, DMA and MMIO
+  implementations.
 
-Each stage requires focused implementation, tests and capability evidence.
+No bus mastering, endpoint register programming or DMA starts during the
+current discovery phase. A PCI ID or USB class match is a device candidate,
+not proof of a functional driver.
+
+## Required qualification gates
+
+1. Host CTest passes for driver binding, PCI/PCIe, ACPI MCFG/MADT, SMBIOS/FDT,
+   MMIO/DMA/IRQ ownership, USB/xHCI/HID, package rollback and architecture
+   profiles.
+2. Freestanding x86-64 ISO compiles with warnings as errors.
+3. QEMU BIOS and UEFI inventory confirms PCI devices and firmware tables.
+4. QEMU device-family fixtures exercise xHCI, NVMe, AHCI, e1000/virtio-net,
+   HDA and USB HID paths as implementations arrive.
+5. Physical-device matrix validates exact PCI IDs, resource assignment,
+   suspend/resume, hotplug, failure recovery and rollback.
