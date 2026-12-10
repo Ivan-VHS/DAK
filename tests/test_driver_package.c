@@ -129,7 +129,7 @@ static int test_reject_and_rollback(void) {
     CHECK(dak_driver_package_install(
         &manager, &manifest, payload, sizeof(payload), &target) ==
         DAK_DRIVER_PACKAGE_UNTRUSTED);
-    CHECK(fake.staged == 2u && fake.rollbacks == 1u);
+    CHECK(fake.staged == 1u && fake.rollbacks == 1u);
     target.architecture = DAK_ARCH_ARM64;
     CHECK(dak_driver_package_install(
         &manager, &manifest, payload, sizeof(payload), &target) ==
