@@ -681,6 +681,8 @@ static int initialize_pci_discovery(void) {
     size_t ecam_segments = 0u;
     size_t discovered = 0u;
     size_t pcie_devices = 0u;
+    uint64_t hhdm_offset = hhdm_request.response != NULL
+        ? hhdm_request.response->offset : 0u;
 
     dak_driver_registry_init(&boot_driver_registry);
     if (dak_pci_register_builtin_drivers(&boot_driver_registry) != DAK_DRIVER_OK) {
@@ -691,7 +693,7 @@ static int initialize_pci_discovery(void) {
     if (rsdp_request.response != NULL &&
         rsdp_request.response->address != NULL &&
         hhdm_request.response != NULL) {
-        acpi_map.context = (void *)&hhdm_request.response->offset;
+        acpi_map.context = &hhdm_offset;
         acpi_map.map = map_acpi_physical;
         const dak_acpi_mcfg_status mcfg_status = dak_acpi_mcfg_discover(
             rsdp_request.response->address,
@@ -718,7 +720,7 @@ static int initialize_pci_discovery(void) {
     dak_pci_x86_64_config_ops_with_ecam(
         &config_ops,
         &kernel_page_tables,
-        hhdm_request.response != NULL ? hhdm_request.response->offset : 0u,
+        hhdm_offset,
         boot_pci_ecam_allocations,
         mcfg_count
     );
