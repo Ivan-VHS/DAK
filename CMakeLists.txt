@@ -318,6 +318,25 @@ else()
     target_compile_options(dak_hw_resources_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# PCI class catalogue and bounded USB/xHCI descriptor validation.
+add_library(dak_device_classes_core STATIC
+    kernel/drivers/device_classes.c
+    kernel/drivers/device_classes.h
+)
+target_include_directories(dak_device_classes_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_device_classes_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_device_classes_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_device_classes_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 # Host-testable SMBIOS and flattened Device Tree inventory parsers.
 add_library(dak_firmware_inventory_core STATIC
     kernel/drivers/firmware_inventory.c
@@ -471,6 +490,20 @@ if(BUILD_TESTING)
         target_compile_options(dak_hw_resources_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-hardware-resource-ownership COMMAND dak_hw_resources_tests)
+
+    add_executable(dak_device_classes_tests tests/test_device_classes.c)
+    target_link_libraries(dak_device_classes_tests PRIVATE dak_device_classes_core)
+    set_target_properties(dak_device_classes_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_device_classes_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_device_classes_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-device-classes-usb-xhci COMMAND dak_device_classes_tests)
 
     add_executable(dak_firmware_inventory_tests tests/test_firmware_inventory.c)
     target_link_libraries(dak_firmware_inventory_tests PRIVATE dak_firmware_inventory_core)
