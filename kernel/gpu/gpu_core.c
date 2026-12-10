@@ -134,7 +134,8 @@ dak_gpu_status dak_gpu_submit(
     if (device->last_submitted_sequence == UINT64_MAX)
         return DAK_GPU_SEQUENCE_ERROR;
     assigned = device->last_submitted_sequence + 1u;
-    if (device->backend.submit(device->backend.context, commands,
+    if (device->backend.submit(device->backend.context, device->buffers,
+                               device->buffer_capacity, commands,
                                command_count, assigned) != 0)
         return DAK_GPU_BACKEND_FAILURE;
     device->last_submitted_sequence = assigned;
