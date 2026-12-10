@@ -267,11 +267,11 @@ static int fake_gpu_release(void *context, uint64_t token) {
     return 0;
 }
 static int fake_gpu_submit(void *context, const dak_gpu_command *commands,
-                           size_t count, uint64_t *sequence) {
+                           size_t count, uint64_t sequence) {
     fake_gpu_state *state = (fake_gpu_state *)context;
     if (commands == NULL || count == 0u) return -1;
-    *sequence = ++state->next_sequence;
-    state->submitted = *sequence;
+    state->next_sequence = sequence;
+    state->submitted = sequence;
     return 0;
 }
 static int fake_gpu_completed(void *context, uint64_t sequence) {
