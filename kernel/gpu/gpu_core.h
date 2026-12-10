@@ -18,7 +18,7 @@ extern "C" {
 typedef enum dak_gpu_status {
     DAK_GPU_OK = 0, DAK_GPU_INVALID_ARGUMENT,
     DAK_GPU_NOT_INITIALIZED, DAK_GPU_LIMIT,
-    DAK_GPU_STALE_HANDLE, DAK_GPU_ACCESS_DENIED,
+    DAK_GPU_STALE_HANDLE, DAK_GPU_BUSY, DAK_GPU_ACCESS_DENIED,
     DAK_GPU_OUT_OF_RANGE, DAK_GPU_BACKEND_FAILURE,
     DAK_GPU_SEQUENCE_ERROR
 } dak_gpu_status;
@@ -34,6 +34,7 @@ typedef struct dak_gpu_buffer {
     dak_gpu_buffer_handle handle;
     uint64_t size_bytes;
     uint64_t backend_token;
+    uint64_t last_use_sequence;
     uint32_t usage;
     uint32_t active;
 } dak_gpu_buffer;
