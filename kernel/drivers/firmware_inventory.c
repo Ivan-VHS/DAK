@@ -234,15 +234,31 @@ static int fdt_copy_one_string(char *destination, size_t capacity,
 }
 
 static int fdt_string_at(const uint8_t *strings, uint32_t strings_size,
-                         uint32_t offset, const uint8_t **out_name) {
-    if (offset >= strings_size) return 0;
+                         uint32_t offset, const uint8_t **out_name,
+                         size_t *out_name_length) {
+    if (offset >= strings_size || out_name == NULL ||
+        out_name_length == NULL) return 0;
     for (uint32_t index = offset; index < strings_size; ++index) {
         if (strings[index] == 0u) {
             *out_name = strings + offset;
+            *out_name_length = (size_t)(index - offset);
             return 1;
         }
     }
     return 0;
+}
+
+static int fdt_name_equals(
+    const uint8_t *name, size_t name_length, const char *expected
+) {
+    size_t index = 0u;
+    while (expected[index] != '\0') {
+        if (index >= name_length || name[index] != (uint8_t)expected[index]) {
+            return 0;
+        }
+        ++index;
+    }
+    return index == name_length;
 }
 
 dak_firmware_status dak_fdt_discover(
@@ -342,6 +358,7 @@ dak_firmware_status dak_fdt_discover(
             uint32_t property_length;
             uint32_t name_offset;
             const uint8_t *property_name;
+            size_t property_name_length = 0u;
             const uint8_t *value;
             dak_fdt_node_context *node;
             if (depth == 0u || offset + 8u > struct_size) {
@@ -351,40 +368,37 @@ dak_firmware_status dak_fdt_discover(
             name_offset = read_be32(structure + offset + 4u);
             offset += 8u;
             if (property_length > struct_size - offset ||
-                !fdt_string_at(strings, strings_size, name_offset, &property_name)) {
+                !fdt_string_at(strings, strings_size, name_offset,
+                               &property_name, &property_name_length)) {
                 return DAK_FIRMWARE_BAD_TABLE;
             }
             value = structure + offset;
             node = &stack[depth - 1u];
 
-            if (property_name[0] == '#' &&
-                property_name[1] == 'a' && property_name[2] == 'd' &&
-                property_name[3] == 'd' && property_name[4] == 'r') {
+            if (fdt_name_equals(property_name, property_name_length,
+                                 "#address-cells")) {
                 if (property_length != 4u) return DAK_FIRMWARE_BAD_TABLE;
                 node->address_cells = read_be32(value);
                 if (node->address_cells == 0u || node->address_cells > 2u) {
                     return DAK_FIRMWARE_BAD_TABLE;
                 }
-            } else if (property_name[0] == '#' &&
-                       property_name[1] == 's' && property_name[2] == 'i' &&
-                       property_name[3] == 'z' && property_name[4] == 'e') {
+            } else if (fdt_name_equals(property_name, property_name_length,
+                                            "#size-cells")) {
                 if (property_length != 4u) return DAK_FIRMWARE_BAD_TABLE;
                 node->size_cells = read_be32(value);
                 if (node->size_cells > 2u) return DAK_FIRMWARE_BAD_TABLE;
-            } else if (property_name[0] == 'c' && property_name[1] == 'o' &&
-                       property_name[2] == 'm' && property_name[3] == 'p' &&
-                       property_name[4] == 'a') {
+            } else if (fdt_name_equals(property_name, property_name_length,
+                                            "compatible")) {
                 (void)fdt_copy_one_string(
                     node->compatible, sizeof(node->compatible), value, property_length);
-            } else if (property_name[0] == 's' && property_name[1] == 't' &&
-                       property_name[2] == 'a' && property_name[3] == 't' &&
-                       property_name[4] == 'u') {
+            } else if (fdt_name_equals(property_name, property_name_length,
+                                            "status")) {
                 node->disabled = property_length >= 9u &&
                     value[0] == 'd' && value[1] == 'i' && value[2] == 's' &&
                     value[3] == 'a' && value[4] == 'b' && value[5] == 'l' &&
-                    value[6] == 'e' && value[7] == 'd';
-            } else if (property_name[0] == 'r' && property_name[1] == 'e' &&
-                       property_name[2] == 'g' && property_name[3] == '\0') {
+                    value[6] == 'e' && value[7] == 'd' && value[8] == 0u;
+            } else if (fdt_name_equals(property_name, property_name_length,
+                                       "reg")) {
                 const uint32_t address_cells = node->parent_address_cells;
                 const uint32_t size_cells = node->parent_size_cells;
                 const uint32_t tuple_cells = address_cells + size_cells;
