@@ -1,0 +1,26 @@
+{
+  "schema": "duckos.security-events.v1",
+  "events": [
+    {
+      "schema": "duckos.security-event.v1",
+      "event_id": "av-fixture-file-001",
+      "timestamp_ms": 1800000000000,
+      "host_id": "host-test",
+      "source": "dak.bav.trusted-sensor",
+      "kind": "file.modify",
+      "actor_id": "process-test",
+      "object_id": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "action": "malware.match",
+      "attributes": {
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "signature_rule_id": "BAV-TEST-001",
+        "scanner_version": "0.1.0",
+        "policy_version": "dakos.bav.security-bundle.v1",
+        "signature_bundle_id": "builtin-test",
+        "signature_bundle_sequence": 1,
+        "scan_complete": true,
+        "coverage": "complete"
+      }
+    }
+  ]
+}

@@ -58,10 +58,12 @@ enum duckos_security_event_flags {
     DUCKOS_SECURITY_FLAG_UNEXPECTED_PARENT = 1u << 10,
     DUCKOS_SECURITY_FLAG_NETWORK_CHILD = 1u << 11,
     DUCKOS_SECURITY_FLAG_ORIGIN_UNTRUSTED = 1u << 12,
-    DUCKOS_SECURITY_FLAG_SUSPICIOUS_CHAIN = 1u << 13
+    DUCKOS_SECURITY_FLAG_SUSPICIOUS_CHAIN = 1u << 13,
+    /* Set only by an authenticated scanner after a trusted content match. */
+    DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH = 1u << 14
 };
 
-#define DUCKOS_SECURITY_KNOWN_EVENT_FLAGS ((1u << 14) - 1u)
+#define DUCKOS_SECURITY_KNOWN_EVENT_FLAGS ((1u << 15) - 1u)
 
 typedef struct duckos_security_event_v1 {
     uint32_t struct_size;
@@ -99,7 +101,8 @@ enum duckos_security_indicator {
     DUCKOS_SECURITY_IND_UNTRUSTED_ORIGIN = 1ull << 11,
     DUCKOS_SECURITY_IND_SUSPICIOUS_CHAIN = 1ull << 12,
     DUCKOS_SECURITY_IND_CROSS_HOST_CLUSTER = 1ull << 13,
-    DUCKOS_SECURITY_IND_MULTI_HOST_CLUSTER = 1ull << 14
+    DUCKOS_SECURITY_IND_MULTI_HOST_CLUSTER = 1ull << 14,
+    DUCKOS_SECURITY_IND_KNOWN_MALWARE = 1ull << 15
 };
 
 typedef enum duckos_security_risk_level {
