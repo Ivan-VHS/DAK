@@ -42,6 +42,8 @@ static void test_copper_and_pcb(void) {
     assert(estimate.estimated_temperature_millicelsius == 50000);
     assert(estimate.thermal_headroom_millicelsius == 45000U);
     assert(dak_fabric_estimate_copper_cooling(85000, 95000, 100000U, 200U, &estimate) == DAK_FABRIC_OVER_BUDGET);
+    assert(dak_fabric_estimate_copper_cooling(INT32_MIN, INT32_MAX, 0U, 1U, &estimate) == DAK_FABRIC_OK);
+    assert(estimate.thermal_headroom_millicelsius == UINT32_MAX);
 
     DakFabricPcbLoad load = {0};
     assert(dak_fabric_analyze_pcb_load(1000U, 1000000U, 1200U, &load) == DAK_FABRIC_OK);
