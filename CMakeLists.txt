@@ -201,6 +201,32 @@ else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# C11 policy bridge for the experimental .NET 8 host-side resource orchestrator.
+# This library has no kernel, page-table, raw block-device, MMIO or DMA authority.
+add_library(dak_resource_policy SHARED
+    foundation/resource_policy.c
+    foundation/resource_policy.h
+)
+target_include_directories(dak_resource_policy PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+target_compile_definitions(dak_resource_policy PRIVATE DAK_RESOURCE_POLICY_BUILD)
+set_target_properties(dak_resource_policy PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+if(MSVC)
+    target_compile_options(dak_resource_policy PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_resource_policy PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_resource_policy PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_resource_policy PUBLIC -fsanitize=address,undefined)
+endif()
+
 
 
 # The compiler itself remains owned by Reaper. DAK links its pinned toolchain
@@ -315,6 +341,20 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_resource_policy_tests tests/test_resource_policy.c)
+    target_link_libraries(dak_resource_policy_tests PRIVATE dak_resource_policy)
+    set_target_properties(dak_resource_policy_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_resource_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_resource_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-resource-policy-contracts COMMAND dak_resource_policy_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
