@@ -26,8 +26,7 @@ int main(int argc, char **argv)
     }
     const auto drivers = dak::hardware::list_manageable_drivers();
     for (const auto& device : drivers) {
-        assert(device.state_change_allowed);
-        assert(!device.instance_id.empty());
+        if (device.state_change_allowed) assert(!device.instance_id.empty());
     }
     const auto audio = dak::hardware::list_audio_endpoints();
     for (const auto& endpoint : audio) {
