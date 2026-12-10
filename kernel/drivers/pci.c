@@ -7,6 +7,13 @@
 #define PCI_BASE_ADDRESS_0 0x10u
 #define PCI_INTERRUPT 0x3cu
 #define PCI_BRIDGE_BUS_NUMBERS 0x18u
+#define PCI_STATUS_CAPABILITIES (UINT32_C(1) << 20u)
+#define PCI_CAPABILITY_POINTER_TYPE0 0x34u
+#define PCI_CAPABILITY_POINTER_CARDBUS 0x14u
+#define PCI_CAPABILITY_MIN_OFFSET 0x40u
+#define PCI_CAPABILITY_MAX_OFFSET 0xfcu
+#define PCI_CAPABILITY_EXPRESS 0x10u
+#define PCI_CAPABILITY_MAX_HOPS 48u
 
 #define PCI_HEADER_NORMAL 0x00u
 #define PCI_HEADER_BRIDGE 0x01u
@@ -90,9 +97,11 @@ static int read_bars(
                 bar->consumes_next = 1u;
                 bar->assigned = bar->base != 0u ? 1u : 0u;
                 ++index;
-            } else if (memory_type == 0u) {
+            } else if (memory_type == 0u || memory_type == 1u) {
                 bar->type = DAK_PCI_BAR_MEMORY32;
-                bar->base = (uint64_t)(low & UINT32_C(0xfffffff0));
+                bar->base = memory_type == 1u
+                    ? (uint64_t)(low & UINT32_C(0x000ffff0))
+                    : (uint64_t)(low & UINT32_C(0xfffffff0));
                 bar->assigned = bar->base != 0u ? 1u : 0u;
             } else {
                 /* Reserved memory BAR encoding: keep it visible but unusable. */
@@ -102,6 +111,55 @@ static int read_bars(
             }
         }
     }
+    return 1;
+}
+
+static int discover_pcie_capability(
+    const dak_pci_config_ops *ops,
+    dak_pci_function *function
+) {
+    uint32_t status;
+    uint32_t pointer_word;
+    uint16_t pointer_offset;
+    uint8_t pointer;
+    uint8_t hops = 0u;
+
+    if (!read_config(ops, function->bus, function->device_number,
+                     function->function, 0x04u, &status)) return 0;
+    if ((status & PCI_STATUS_CAPABILITIES) == 0u) return 1;
+
+    pointer_offset = (function->header_type & 0x7fu) == PCI_HEADER_CARDBUS
+        ? PCI_CAPABILITY_POINTER_CARDBUS
+        : PCI_CAPABILITY_POINTER_TYPE0;
+    if (!read_config(ops, function->bus, function->device_number,
+                     function->function, pointer_offset, &pointer_word)) {
+        return 0;
+    }
+    pointer = (uint8_t)(pointer_word & UINT32_C(0xff));
+
+    while (pointer != 0u && hops < PCI_CAPABILITY_MAX_HOPS) {
+        uint32_t capability;
+        uint8_t next;
+        if (pointer < PCI_CAPABILITY_MIN_OFFSET ||
+            pointer > PCI_CAPABILITY_MAX_OFFSET || (pointer & 3u) != 0u) {
+            function->pcie_capability_invalid = 1u;
+            return 1;
+        }
+        if (!read_config(ops, function->bus, function->device_number,
+                         function->function, pointer, &capability)) return 0;
+        next = (uint8_t)((capability >> 8u) & UINT32_C(0xff));
+        if ((capability & UINT32_C(0xff)) == PCI_CAPABILITY_EXPRESS) {
+            function->pcie_present = 1u;
+            function->pcie_capability_offset = pointer;
+            function->pcie_device_type =
+                (uint8_t)((capability >> 20u) & UINT32_C(0x0f));
+            return 1;
+        }
+        pointer = next;
+        ++hops;
+    }
+
+    if (pointer != 0u) function->pcie_capability_invalid = 1u;
     return 1;
 }
 
@@ -188,10 +246,12 @@ static int fill_function(
         uint32_t buses;
         if (!read_config(ops, bus, device, function_number,
                          PCI_BRIDGE_BUS_NUMBERS, &buses)) return -1;
+        out->primary_bus = (uint8_t)(buses & UINT32_C(0xff));
         out->secondary_bus = (uint8_t)(buses >> 8u);
         out->subordinate_bus = (uint8_t)(buses >> 16u);
     }
 
+    if (!discover_pcie_capability(ops, out)) return -1;
     return 1;
 }
 
@@ -275,6 +335,7 @@ static dak_driver_status pci_bridge_probe(
     }
     function = (dak_pci_function *)device->driver_data;
     if ((function->header_type & 0x7fu) != PCI_HEADER_BRIDGE ||
+        function->primary_bus != function->bus ||
         function->secondary_bus == 0u ||
         function->secondary_bus == function->bus ||
         function->subordinate_bus < function->secondary_bus) {
