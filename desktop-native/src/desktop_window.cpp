@@ -245,6 +245,7 @@ void DesktopWindow::buildUi()
     setCentralWidget(root);
     connect(search_, &QLineEdit::textChanged, this, &DesktopWindow::rebuildGrid);
     connect(category_, &QComboBox::currentTextChanged, this, &DesktopWindow::rebuildGrid);
+    connect(focusButton_, &QPushButton::toggled, this, &DesktopWindow::setFocusMode);
 
     auto *fullscreen = new QShortcut(QKeySequence(Qt::Key_F11), this);
     connect(fullscreen, &QShortcut::activated, this, [this] {
@@ -263,6 +264,27 @@ void DesktopWindow::buildUi()
     auto *commandPaletteMeta = new QShortcut(QKeySequence(Qt::META | Qt::Key_K), this);
     connect(commandPaletteMeta, &QShortcut::activated, this, focusSearch);
 
+    const QList<QPair<int, QString>> workspaceShortcuts{
+        {Qt::Key_1, QStringLiteral("home")},
+        {Qt::Key_2, QStringLiteral("studio")},
+        {Qt::Key_3, QStringLiteral("play")},
+        {Qt::Key_4, QStringLiteral("system")}
+    };
+    for (const auto &entry : workspaceShortcuts) {
+        auto *shortcut = new QShortcut(QKeySequence(Qt::ALT | entry.first), this);
+        connect(shortcut, &QShortcut::activated, this, [this, id = entry.second] {
+            setWorkspace(id);
+        });
+    }
+    auto *focusShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F), this);
+    connect(focusShortcut, &QShortcut::activated, this, [this] {
+        setFocusMode(!focusMode_);
+    });
+    auto *escapeFocus = new QShortcut(QKeySequence(Qt::Key_Escape), this);
+    connect(escapeFocus, &QShortcut::activated, this, [this] {
+        if (focusMode_) setFocusMode(false);
+    });
+
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
         clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm:ss")));
@@ -271,7 +293,8 @@ void DesktopWindow::buildUi()
     timer->start(1000);
     clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm:ss")));
     refreshContinuumContext();
-    rebuildGrid();
+    applyLayoutProfile();
+    setWorkspace(QStringLiteral("home"));
 }
 
 
