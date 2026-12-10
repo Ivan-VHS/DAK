@@ -8,11 +8,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "shell_layout.h"
 #include <wayland-client.h>
 #include <wayland-egl.h>
 #include "xdg-shell-client-protocol.h"
 
-struct duckos_shell {
+struct dak_shell {
     struct wl_display *display;
     struct wl_registry *registry;
     struct wl_compositor *compositor;
@@ -39,7 +40,7 @@ static void registry_global(void *data, struct wl_registry *registry,
                             uint32_t name, const char *interface,
                             uint32_t version)
 {
-    struct duckos_shell *shell = data;
+    struct dak_shell *shell = data;
 
     if (strcmp(interface, wl_compositor_interface.name) == 0) {
         uint32_t bind_version = version < 4 ? version : 4;
@@ -79,7 +80,7 @@ static const struct xdg_wm_base_listener wm_base_listener = {
 static void xdg_surface_configure(void *data, struct xdg_surface *xdg_surface,
                                   uint32_t serial)
 {
-    struct duckos_shell *shell = data;
+    struct dak_shell *shell = data;
     xdg_surface_ack_configure(xdg_surface, serial);
     shell->configured = true;
 }
@@ -94,7 +95,7 @@ static void toplevel_configure(void *data, struct xdg_toplevel *toplevel,
 {
     (void)toplevel;
     (void)states;
-    struct duckos_shell *shell = data;
+    struct dak_shell *shell = data;
 
     if (width > 0) {
         shell->width = width;
@@ -111,7 +112,7 @@ static void toplevel_configure(void *data, struct xdg_toplevel *toplevel,
 static void toplevel_close(void *data, struct xdg_toplevel *toplevel)
 {
     (void)toplevel;
-    struct duckos_shell *shell = data;
+    struct dak_shell *shell = data;
     shell->running = false;
 }
 
@@ -123,7 +124,7 @@ static const struct xdg_toplevel_listener toplevel_listener = {
 static void frame_done(void *data, struct wl_callback *callback, uint32_t time)
 {
     (void)time;
-    struct duckos_shell *shell = data;
+    struct dak_shell *shell = data;
     shell->frame_ready = true;
     shell->frame_callback = NULL;
     wl_callback_destroy(callback);
@@ -133,11 +134,11 @@ static const struct wl_callback_listener frame_listener = {
     .done = frame_done
 };
 
-static bool connect_wayland(struct duckos_shell *shell)
+static bool connect_wayland(struct dak_shell *shell)
 {
     shell->display = wl_display_connect(NULL);
     if (shell->display == NULL) {
-        fprintf(stderr, "duckos-shell: cannot connect to Wayland display\n");
+        fprintf(stderr, "dak-shell: cannot connect to Wayland display\n");
         return false;
     }
 
@@ -145,12 +146,12 @@ static bool connect_wayland(struct duckos_shell *shell)
     if (shell->registry == NULL ||
         wl_registry_add_listener(shell->registry, &registry_listener, shell) < 0 ||
         wl_display_roundtrip(shell->display) < 0) {
-        fprintf(stderr, "duckos-shell: cannot read Wayland globals\n");
+        fprintf(stderr, "dak-shell: cannot read Wayland globals\n");
         return false;
     }
 
     if (shell->compositor == NULL || shell->wm_base == NULL) {
-        fprintf(stderr, "duckos-shell: compositor or xdg-shell global is missing\n");
+        fprintf(stderr, "dak-shell: compositor or xdg-shell global is missing\n");
         return false;
     }
 
@@ -175,14 +176,14 @@ static bool connect_wayland(struct duckos_shell *shell)
         return false;
     }
 
-    xdg_toplevel_set_title(shell->toplevel, "DuckOS");
-    xdg_toplevel_set_app_id(shell->toplevel, "org.ivanvhs.duckos");
+    xdg_toplevel_set_title(shell->toplevel, "Mora · DAK Native Shell");
+    xdg_toplevel_set_app_id(shell->toplevel, "org.ivanvhs.dak.mora");
     xdg_toplevel_set_min_size(shell->toplevel, 800, 520);
     wl_surface_commit(shell->surface);
 
     while (!shell->configured && shell->running) {
         if (wl_display_dispatch(shell->display) < 0) {
-            fprintf(stderr, "duckos-shell: connection closed before configure\n");
+            fprintf(stderr, "dak-shell: connection closed before configure\n");
             return false;
         }
     }
@@ -190,23 +191,23 @@ static bool connect_wayland(struct duckos_shell *shell)
     return shell->running;
 }
 
-static bool create_egl_context(struct duckos_shell *shell)
+static bool create_egl_context(struct dak_shell *shell)
 {
     shell->egl_display = eglGetDisplay((EGLNativeDisplayType)shell->display);
     if (shell->egl_display == EGL_NO_DISPLAY) {
-        fprintf(stderr, "duckos-shell: eglGetDisplay failed (0x%x)\n", eglGetError());
+        fprintf(stderr, "dak-shell: eglGetDisplay failed (0x%x)\n", eglGetError());
         return false;
     }
 
     EGLint major = 0;
     EGLint minor = 0;
     if (!eglInitialize(shell->egl_display, &major, &minor)) {
-        fprintf(stderr, "duckos-shell: eglInitialize failed (0x%x)\n", eglGetError());
+        fprintf(stderr, "dak-shell: eglInitialize failed (0x%x)\n", eglGetError());
         return false;
     }
 
     if (!eglBindAPI(EGL_OPENGL_ES_API)) {
-        fprintf(stderr, "duckos-shell: eglBindAPI failed (0x%x)\n", eglGetError());
+        fprintf(stderr, "dak-shell: eglBindAPI failed (0x%x)\n", eglGetError());
         return false;
     }
 
@@ -224,7 +225,7 @@ static bool create_egl_context(struct duckos_shell *shell)
     if (!eglChooseConfig(shell->egl_display, config_attributes,
                          &shell->egl_config, 1, &config_count) ||
         config_count == 0) {
-        fprintf(stderr, "duckos-shell: no suitable EGL config (0x%x)\n", eglGetError());
+        fprintf(stderr, "dak-shell: no suitable EGL config (0x%x)\n", eglGetError());
         return false;
     }
 
@@ -236,13 +237,13 @@ static bool create_egl_context(struct duckos_shell *shell)
     shell->egl_context = eglCreateContext(
         shell->egl_display, shell->egl_config, EGL_NO_CONTEXT, context_attributes);
     if (shell->egl_context == EGL_NO_CONTEXT) {
-        fprintf(stderr, "duckos-shell: eglCreateContext failed (0x%x)\n", eglGetError());
+        fprintf(stderr, "dak-shell: eglCreateContext failed (0x%x)\n", eglGetError());
         return false;
     }
 
     shell->egl_window = wl_egl_window_create(shell->surface, shell->width, shell->height);
     if (shell->egl_window == NULL) {
-        fprintf(stderr, "duckos-shell: could not create Wayland EGL window\n");
+        fprintf(stderr, "dak-shell: could not create Wayland EGL window\n");
         return false;
     }
 
@@ -250,13 +251,13 @@ static bool create_egl_context(struct duckos_shell *shell)
         shell->egl_display, shell->egl_config,
         (EGLNativeWindowType)shell->egl_window, NULL);
     if (shell->egl_surface == EGL_NO_SURFACE) {
-        fprintf(stderr, "duckos-shell: eglCreateWindowSurface failed (0x%x)\n", eglGetError());
+        fprintf(stderr, "dak-shell: eglCreateWindowSurface failed (0x%x)\n", eglGetError());
         return false;
     }
 
     if (!eglMakeCurrent(shell->egl_display, shell->egl_surface,
                         shell->egl_surface, shell->egl_context)) {
-        fprintf(stderr, "duckos-shell: eglMakeCurrent failed (0x%x)\n", eglGetError());
+        fprintf(stderr, "dak-shell: eglMakeCurrent failed (0x%x)\n", eglGetError());
         return false;
     }
 
@@ -266,9 +267,9 @@ static bool create_egl_context(struct duckos_shell *shell)
     const char *renderer = (const char *)glGetString(GL_RENDERER);
     const char *version = (const char *)glGetString(GL_VERSION);
 
-    printf("DuckOS GL vendor: %s\n", vendor != NULL ? vendor : "unknown");
-    printf("DuckOS GL renderer: %s\n", renderer != NULL ? renderer : "unknown");
-    printf("DuckOS GL version: %s\n", version != NULL ? version : "unknown");
+    printf("DAK GL vendor: %s\n", vendor != NULL ? vendor : "unknown");
+    printf("DAK GL renderer: %s\n", renderer != NULL ? renderer : "unknown");
+    printf("DAK GL version: %s\n", version != NULL ? version : "unknown");
 
     if (renderer != NULL &&
         (strstr(renderer, "llvmpipe") != NULL ||
@@ -276,9 +277,9 @@ static bool create_egl_context(struct duckos_shell *shell)
          strstr(renderer, "swrast") != NULL ||
          strstr(renderer, "SwiftShader") != NULL ||
          strstr(renderer, "Software Rasterizer") != NULL)) {
-        puts("DuckOS graphics mode: software renderer");
+        puts("DAK graphics mode: software renderer");
     } else {
-        puts("DuckOS graphics mode: EGL/GLES renderer active; verify device driver for hardware status");
+        puts("DAK graphics mode: EGL/GLES renderer active; verify device driver for hardware status");
     }
 
     return true;
@@ -296,83 +297,82 @@ static void draw_rect(int x, int y, int width, int height,
     glClear(GL_COLOR_BUFFER_BIT);
 }
 
-static void draw_shell(struct duckos_shell *shell)
+static void draw_shell(struct dak_shell *shell)
 {
     const int width = shell->width;
     const int height = shell->height;
-    const int sidebar = width < 920 ? 176 : 208;
-    const int left = sidebar + 30;
-    const int right = width - 30;
-    const int content_width = right - left;
-    const int gap = 14;
-    const int card_width = (content_width - gap * 3) / 4;
-    const int header_height = 62;
-    const int metrics_y = height - header_height - 190;
-    const int card_height = 112;
+    dak_shell_layout layout;
+    const int right = width > 0 ? width : 1;
+    const int safe_height = height > 0 ? height : 1;
 
-    glViewport(0, 0, width, height);
+    glViewport(0, 0, right, safe_height);
+    if (!dak_shell_layout_resolve(width, height, &layout)) {
+        glDisable(GL_SCISSOR_TEST);
+        glClearColor(0.020f, 0.020f, 0.020f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        return;
+    }
+
     glEnable(GL_SCISSOR_TEST);
 
-    draw_rect(0, 0, width, height, 0.025f, 0.055f, 0.095f);
-    draw_rect(0, 0, sidebar, height, 0.035f, 0.075f, 0.125f);
-    draw_rect(sidebar, height - header_height, width - sidebar,
-              header_height, 0.045f, 0.085f, 0.135f);
+    /* Mora's native preview uses the DAK black / white / yellow palette. */
+    draw_rect(0, 0, width, height, 0.020f, 0.020f, 0.020f);
+    draw_rect(0, 0, layout.sidebar_width, height, 0.045f, 0.045f, 0.045f);
+    draw_rect(layout.sidebar_width, height - layout.header_height,
+              width - layout.sidebar_width, layout.header_height,
+              0.075f, 0.075f, 0.075f);
 
-    draw_rect(24, height - 42, 112, 4, 0.22f, 0.75f, 0.98f);
-    draw_rect(24, height - 112, sidebar - 48, 34, 0.075f, 0.16f, 0.24f);
-    draw_rect(24, height - 158, sidebar - 48, 26, 0.055f, 0.12f, 0.19f);
-    draw_rect(24, height - 196, sidebar - 48, 26, 0.055f, 0.12f, 0.19f);
-    draw_rect(24, height - 234, sidebar - 48, 26, 0.055f, 0.12f, 0.19f);
-    draw_rect(24, height - 272, sidebar - 48, 26, 0.055f, 0.12f, 0.19f);
-
-    const int hero_y = height - header_height - 158;
-    draw_rect(left, hero_y, content_width, 116, 0.055f, 0.13f, 0.21f);
-    draw_rect(left + 20, hero_y + 82, 170, 5, 0.26f, 0.78f, 0.98f);
-    draw_rect(left + 20, hero_y + 58, content_width / 3, 4, 0.24f, 0.43f, 0.57f);
-    draw_rect(left + 20, hero_y + 38, content_width / 4, 4, 0.16f, 0.30f, 0.42f);
-    draw_rect(right - 98, hero_y + 24, 72, 72, 0.09f, 0.30f, 0.45f);
-
-    const float colors[4][3] = {
-        {0.10f, 0.31f, 0.47f},
-        {0.22f, 0.20f, 0.43f},
-        {0.10f, 0.35f, 0.31f},
-        {0.42f, 0.28f, 0.14f}
-    };
-
-    for (int i = 0; i < 4; ++i) {
-        const int x = left + i * (card_width + gap);
-        draw_rect(x, metrics_y - card_height, card_width, card_height,
-                  0.055f, 0.11f, 0.17f);
-        draw_rect(x + 14, metrics_y - 28, 34, 4,
-                  colors[i][0], colors[i][1], colors[i][2]);
-        draw_rect(x + 14, metrics_y - 62, card_width / 2, 12,
-                  0.56f, 0.76f, 0.87f);
-        draw_rect(x + 14, metrics_y - 88, card_width - 28, 4,
-                  0.12f, 0.23f, 0.32f);
+    draw_rect(24, height - 42, 112, 4, 1.0f, 0.88f, 0.0f);
+    draw_rect(24, height - 112, layout.sidebar_width - 48, 34,
+              0.16f, 0.14f, 0.035f);
+    for (int i = 1; i < 5; ++i) {
+        const int y = height - 158 - (i - 1) * 38;
+        draw_rect(24, y, layout.sidebar_width - 48, 26,
+                  0.085f, 0.085f, 0.085f);
     }
 
-    const int panel_y = 32;
-    const int panel_height = metrics_y - card_height - panel_y - 18;
-    const int panel_gap = 16;
-    const int panel_width = (content_width - panel_gap) / 2;
+    draw_rect(layout.content_x, layout.hero_y, layout.content_width,
+              layout.hero_height, 0.075f, 0.075f, 0.075f);
+    draw_rect(layout.content_x + 20, layout.hero_y + 82,
+              170, 5, 1.0f, 0.88f, 0.0f);
+    draw_rect(layout.content_x + 20, layout.hero_y + 58,
+              layout.content_width / 3, 4, 0.78f, 0.78f, 0.78f);
+    draw_rect(layout.content_x + 20, layout.hero_y + 38,
+              layout.content_width / 4, 4, 0.42f, 0.42f, 0.42f);
+    draw_rect(layout.content_x + layout.content_width - 98,
+              layout.hero_y + 24, 72, 72, 0.20f, 0.18f, 0.055f);
 
-    if (panel_height > 52) {
-        draw_rect(left, panel_y, panel_width, panel_height,
-                  0.045f, 0.095f, 0.15f);
-        draw_rect(left + panel_width + panel_gap, panel_y,
-                  panel_width, panel_height, 0.045f, 0.095f, 0.15f);
-        draw_rect(left + 16, panel_y + panel_height - 26,
-                  panel_width / 3, 4, 0.17f, 0.53f, 0.72f);
-        draw_rect(left + panel_width + panel_gap + 16,
-                  panel_y + panel_height - 26,
-                  panel_width / 3, 4, 0.17f, 0.53f, 0.72f);
+    for (int i = 0; i < layout.card_count; ++i) {
+        const int x = layout.content_x + i * (layout.card_width + layout.card_gap);
+        draw_rect(x, layout.cards_y, layout.card_width, layout.card_height,
+                  0.075f, 0.075f, 0.075f);
+        draw_rect(x + 14, layout.cards_y + 78, 34, 4,
+                  1.0f, 0.88f, 0.0f);
+        draw_rect(x + 14, layout.cards_y + 46, layout.card_width / 2, 12,
+                  0.78f, 0.78f, 0.78f);
+        draw_rect(x + 14, layout.cards_y + 22, layout.card_width - 28, 4,
+                  0.28f, 0.28f, 0.28f);
     }
 
-    draw_rect(width / 2 - 118, 12, 236, 8, 0.075f, 0.16f, 0.24f);
+    if (layout.panel_height > 52) {
+        const int second_panel_x = layout.content_x + layout.panel_width + layout.panel_gap;
+        draw_rect(layout.content_x, layout.panel_y,
+                  layout.panel_width, layout.panel_height,
+                  0.055f, 0.055f, 0.055f);
+        draw_rect(second_panel_x, layout.panel_y,
+                  layout.panel_width, layout.panel_height,
+                  0.055f, 0.055f, 0.055f);
+        draw_rect(layout.content_x + 16, layout.panel_y + layout.panel_height - 26,
+                  layout.panel_width / 3, 4, 1.0f, 0.88f, 0.0f);
+        draw_rect(second_panel_x + 16, layout.panel_y + layout.panel_height - 26,
+                  layout.panel_width / 3, 4, 0.78f, 0.78f, 0.78f);
+    }
+
+    draw_rect(width / 2 - 118, 12, 236, 8, 0.16f, 0.16f, 0.16f);
     glDisable(GL_SCISSOR_TEST);
 }
 
-static bool run_shell(struct duckos_shell *shell)
+static bool run_shell(struct dak_shell *shell)
 {
     while (shell->running) {
         shell->frame_ready = false;
@@ -385,12 +385,12 @@ static bool run_shell(struct duckos_shell *shell)
         draw_shell(shell);
 
         if (!eglSwapBuffers(shell->egl_display, shell->egl_surface)) {
-            fprintf(stderr, "duckos-shell: eglSwapBuffers failed (0x%x)\n", eglGetError());
+            fprintf(stderr, "dak-shell: eglSwapBuffers failed (0x%x)\n", eglGetError());
             return false;
         }
 
         if (wl_display_flush(shell->display) < 0 && errno != EAGAIN) {
-            fprintf(stderr, "duckos-shell: Wayland flush failed\n");
+            fprintf(stderr, "dak-shell: Wayland flush failed\n");
             return false;
         }
 
@@ -406,7 +406,7 @@ static bool run_shell(struct duckos_shell *shell)
     return true;
 }
 
-static void destroy_shell(struct duckos_shell *shell)
+static void destroy_shell(struct dak_shell *shell)
 {
     if (shell->egl_display != EGL_NO_DISPLAY) {
         eglMakeCurrent(shell->egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE,
@@ -448,7 +448,7 @@ static void destroy_shell(struct duckos_shell *shell)
 
 int main(void)
 {
-    struct duckos_shell shell = {
+    struct dak_shell shell = {
         .width = 1280,
         .height = 800,
         .egl_display = EGL_NO_DISPLAY,
@@ -467,7 +467,7 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    puts("DuckOS native shell is using a Wayland EGL/GLES surface.");
+    puts("DAK native shell preview is using a Wayland EGL/GLES surface.");
     const bool success = run_shell(&shell);
     destroy_shell(&shell);
     return success ? EXIT_SUCCESS : EXIT_FAILURE;

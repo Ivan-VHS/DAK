@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-shell-ux-2027",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "cpp20"
+  ],
+  "rationale": "A tested C11 empty-state resolver is linked into the existing Qt/C++20 Mora shell; no OS/backend capability is fabricated."
+}

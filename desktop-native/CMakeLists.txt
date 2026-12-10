@@ -49,6 +49,14 @@ if(WIN32)
     )
 endif()
 
+add_library(dak-native-ui-contract STATIC src/native_ui_contract.c)
+target_include_directories(dak-native-ui-contract PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(MSVC)
+    target_compile_options(dak-native-ui-contract PRIVATE /W4)
+else()
+    target_compile_options(dak-native-ui-contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 option(DAK_ENABLE_ONNXRUNTIME "Enable local ONNX Runtime inference" OFF)
 option(DAK_ENABLE_ONNXRUNTIME_DML "Enable the ONNX Runtime DirectML provider" OFF)
 option(DAK_ENABLE_ORT_PLUGIN_EP "Enable ONNX Runtime 1.24+ plugin execution-provider libraries" OFF)
@@ -132,7 +140,7 @@ add_executable(duckos-desktop WIN32
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-native-ui-contract Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -147,6 +155,10 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(dak-native-ui-contract-tests tests/test_native_ui_contract.c)
+    target_link_libraries(dak-native-ui-contract-tests PRIVATE dak-native-ui-contract)
+    add_test(NAME native-desktop-ui-empty-state-contract COMMAND dak-native-ui-contract-tests)
+
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
     target_compile_definitions(duckos-desktop-catalog-tests PRIVATE
