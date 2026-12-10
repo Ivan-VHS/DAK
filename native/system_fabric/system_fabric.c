@@ -177,4 +177,63 @@ DakFabricStatus dak_fabric_sum_peripheral_power(
 }
 
 DakFabricStatus dak_fabric_decide_boost(DakFabricBoostDecision *decision) {
- 
+ >requested_extra_milliwatts == 0U ||
+        decision->maximum_extra_milliwatts == 0U ||
+        decision->minimum_thermal_headroom_millicelsius == 0U)
+        return DAK_FABRIC_INVALID_ARGUMENT;
+
+    decision->granted_extra_milliwatts = 0U;
+    if (decision->hardware_fault != 0U ||
+        decision->driver_supports_boost == 0U ||
+        decision->os_policy_allows_boost == 0U ||
+        decision->thermal_headroom_millicelsius <
+            decision->minimum_thermal_headroom_millicelsius ||
+        decision->power_headroom_milliwatts == 0U)
+        return DAK_FABRIC_ACCESS_DENIED;
+
+    uint64_t grant = decision->requested_extra_milliwatts;
+    if (grant > decision->maximum_extra_milliwatts)
+        grant = decision->maximum_extra_milliwatts;
+    if (grant > decision->power_headroom_milliwatts)
+        grant = decision->power_headroom_milliwatts;
+    if (grant == 0U || grant > UINT32_MAX) return DAK_FABRIC_OVERFLOW;
+    decision->granted_extra_milliwatts = (uint32_t)grant;
+    return DAK_FABRIC_OK;
+}
+
+DakFabricStatus ÿÿÿ­}É¥}½µµ½¹}¡ÉÝÉ}Á¥±¥Ñ¥Ì (½¹ÍÐÕ¥¹ÐØÑ}Ð©Ù¥}Á¥±¥Ñ¥Ì°(Í¥é}ÐÙ¥}½Õ¹Ð°(Õ¥¹ÐØÑ}Ð©½µµ½¹}Á¥±¥Ñ¥Ì(¤ì(¥¡Ù¥}Á¥±¥Ñ¥Ìôô9U10ñð½µµ½¹}Á¥±¥Ñ¥Ìôô9U10ñð(Ù¥}½Õ¹ÐôôÁTñðÙ¥}½Õ¹Ðø-}	I%}5a}Y%L¤(ÉÑÕÉ¸-}	I%}%9Y1%}IU59Pì((Õ¥¹ÐØÑ}Ð½µµ½¸ôU%9PØÑ}5`ì(½È¡Í¥é}Ð¤ôÁTì¤ðÙ¥}½Õ¹Ðì¬­¤¤½µµ½¸ôÙ¥}Á¥±¥Ñ¥Ím¥tì(©½µµ½¹}Á¥±¥Ñ¥Ìô½µµ½¸ì(ÉÑÕÉ¸-}	I%}=,ì)ô()­É¥MÑÑÕÌ­}É¥}ÅÕ±}ÍåÍÑµ}Í¡É (Õ¥¹ÐØÑ}ÐÑ½Ñ±}Õ¹¥ÑÌ°(½¹ÍÐÕ¥¹ÐÌÉ}Ð©Ý¥¡ÑÌ°(Í¥é}ÐÁÉÑ¥¥Á¹Ñ}½Õ¹Ð°(Õ¥¹ÐØÑ}Ð©É¹ÑÌ(¤ì(¥¡Ý¥¡ÑÌôô9U10ñðÉ¹ÑÌôô9U10ñðÁÉÑ¥¥Á¹Ñ}½Õ¹ÐôôÁTñð(ÁÉÑ¥¥Á¹Ñ}½Õ¹Ðø-}	I%}5a}AIQ%%A9QL¤(ÉÑÕÉ¸-}	I%}%9Y1%}IU59Pì((ÿÿÿuint64_t weight_sum = 0U;
+    for (size_t i = 0U; i < participant_count; ++i) {
+        if (weights[i] == 0U || !add_u64(weight_sum, weights[i], &weight_sum) ||
+            weight_sum > UINT64_C(1000000))
+            return DAK_FABRIC_INVALID_ARGUMENT;
+    }
+
+    const uint64_t quotient = total_units / weight_sum;
+    const uint64_t remainder = total_units % weight_sum;
+    uint64_t allocated = 0U;
+    for (size_t i = 0U; i < participant_count; ++i) {
+        uint64_t weighted_base = 0U;
+        uint64_t weighted_remainder = 0U;
+        if (!multiply_u64(quotient, weights[i], &weighted_base) ||
+            !multiply_u64(remainder, weights[i], &weighted_remainder))
+            return DAK_FABRIC_OVERFLOW;
+        const uint64_t share = weighted_base + weighted_remainder / weight_sum;
+        if (!add_u64(allocated, share, &allocated)) return DAK_FABRIC_OVERFLOW;
+        grants[i] = share;
+    }
+
+    uint64_t remaining = total_units - allocated;
+    for (size_t i = 0U; remaining != 0U && i < participant_count; ++i) {
+        ++grants[i];
+        --remaining;
+    }
+    return remaining == 0U ? DAK_FABRIC_OK : DAK_FABRIC_INVALID_STATE;
+}
+
+void dak_fabric_debug_log_init(DakFabricDebugLog *log) {
+    if (log == NULL) return;
+    (void)memset(log, 0, sizeof(*log));
+    log->next_sequence = UINT64_C(1);
+}
+
+DakFabricStatus ÿÿÿ­}É¥}Õ}±½}ÁÕÍ  (­É¥Õ1½©±½°(½¹ÍÐ­É¥ÕÙ¹Ð©Ù¹Ð(¤ì(¥¡±½ôô9U10ñðÙ¹Ðôô9U10ñðÙ¹Ð´ùÑ¥µÍÑµÁ}¹ÌôôÁTñð(Ù¹Ð´ùÁÕ}¥øô-}	I%}5a}AIQ%%A9QLñðÙ¹Ð´ùÍÙÉ¥ÑäøÝT¤(ÉÑÕÉ¸-}	I%}%9Y1%}IU59Pì(¥¡±½´ù¹áÑ}ÍÅÕ¹ôôU%9PØÑ}5`¤ÉÑÕÉ¸-}	I%}=YI1=\ì((­É¥ÕÙ¹ÐÍÑ½Éô©Ù¹Ðì(ÍÑ½É¹ÍÅÕ¹ô±½´ù¹áÑ}ÍÅÕ¹ì(±½´ùÙ¹ÑÍm±½´ù¹áÑ}¥¹átôÍÑ½Éì(±½´ù¹áÑ}¥¹àô¡±½´ù¹áÑ}¥¹à¬ÅT¤-}	Iÿÿÿ
