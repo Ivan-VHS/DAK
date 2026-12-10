@@ -77,7 +77,7 @@ static int test_enumeration_and_bridge_binding(void) {
     set_dword(&mock, 0u, 1u, 0u, 0x34u, UINT32_C(0x40));
     set_dword(&mock, 0u, 1u, 0u, 0x40u, UINT32_C(0x00400010));
     add_function(&mock, 1u, 0u, 0u, 0x1af4u, 0x1000u, 0x02u, 0x00u, 0x00u);
-    set_dword(&mock, 1u, 0u, 0u, 0x04u, UINT32_C(1u << 20u));
+    set_dword(&mock, 1u, 0u, 0u, 0x04u, (UINT32_C(1) << 20u));
     set_dword(&mock, 1u, 0u, 0u, 0x34u, UINT32_C(0x50));
     set_dword(&mock, 1u, 0u, 0u, 0x50u, UINT32_C(0x00000010));
     add_function(&mock, 0u, 2u, 0u, 0x1234u, 0x1111u, 0x03u, 0x00u, 0x80u);
