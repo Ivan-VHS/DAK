@@ -30,7 +30,7 @@ static int test_pci_classification(void) {
 }
 static int test_usb_descriptor_parsing(void) {
     const uint8_t descriptors[] = {
-        9, 2, 36, 0, 2, 1, 0, 0x80, 50,
+        9, 2, 34, 0, 2, 1, 0, 0x80, 50,
         9, 4, 0, 0, 1, 3, 1, 1, 0,
         7, 5, 0x81, 3, 8, 0, 10,
         9, 4, 1, 0, 1, 8, 6, 80, 0
