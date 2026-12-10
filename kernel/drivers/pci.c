@@ -248,7 +248,9 @@ dak_pci_status dak_pci_enumerate(
                         *out_count = count;
                         return DAK_PCI_CAPACITY;
                     }
-                    functions[count++] = candidate;
+                    functions[count] = candidate;
+                    functions[count].device.driver_data = &functions[count];
+                    ++count;
                 }
             }
         }
