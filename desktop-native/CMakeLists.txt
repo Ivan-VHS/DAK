@@ -36,6 +36,8 @@ endif()
 add_library(duckos-desktop-core STATIC
     src/application_catalog.cpp
     src/application_catalog.hpp
+    src/chrono_synapse_desktop.cpp
+    src/chrono_synapse_desktop.hpp
     src/application_launcher.cpp
     src/application_launcher.hpp
     src/native_hardware.cpp
@@ -147,6 +149,14 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(duckos-chrono-synapse-desktop-tests
+        tests/test_chrono_synapse_desktop.cpp
+        src/chrono_synapse_desktop.cpp
+        src/chrono_synapse_desktop.hpp
+    )
+    target_link_libraries(duckos-chrono-synapse-desktop-tests PRIVATE Qt6::Core Qt6::Gui)
+    add_test(NAME native-chrono-synapse-desktop-metadata COMMAND duckos-chrono-synapse-desktop-tests)
+
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
     target_compile_definitions(duckos-desktop-catalog-tests PRIVATE
