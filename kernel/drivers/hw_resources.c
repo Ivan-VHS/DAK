@@ -204,7 +204,8 @@ dak_hw_resource_status dak_dma_allocate(
     virtual_address = manager->ops.allocate(
         manager->ops.context, length, alignment, &physical_address);
     if (virtual_address == NULL) return DAK_HW_RESOURCE_BACKEND_FAILURE;
-    if ((physical_address & (alignment - 1u)) != 0u) {
+    if ((physical_address & (alignment - 1u)) != 0u ||
+        ((uintptr_t)virtual_address & (uintptr_t)(alignment - 1u)) != 0u) {
         manager->ops.release(
             manager->ops.context, virtual_address, physical_address, length);
         return DAK_HW_RESOURCE_BACKEND_FAILURE;
@@ -331,8 +332,13 @@ dak_hw_resource_status dak_irq_bind(
     if (slot == DAK_IRQ_MAX_ROUTES ||
         manager->count >= DAK_IRQ_MAX_ROUTES) return DAK_HW_RESOURCE_CAPACITY;
 
-    if (!manager->ops.route(manager->ops.context, gsi, flags, &vector) ||
-        vector < 32u) return DAK_HW_RESOURCE_BACKEND_FAILURE;
+    if (!manager->ops.route(manager->ops.context, gsi, flags, &vector)) {
+        return DAK_HW_RESOURCE_BACKEND_FAILURE;
+    }
+    if (vector < 32u) {
+        manager->ops.release(manager->ops.context, vector);
+        return DAK_HW_RESOURCE_BACKEND_FAILURE;
+    }
     for (size_t index = 0u; index < DAK_IRQ_MAX_ROUTES; ++index) {
         if (manager->bindings[index].active != 0u &&
             manager->bindings[index].vector == vector) {
