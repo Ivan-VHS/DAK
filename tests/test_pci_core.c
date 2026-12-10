@@ -8,7 +8,7 @@
     return 0; } } while (0)
 
 typedef struct mock_pci {
-    uint32_t config[2][32][8][64];
+    uint32_t config[2][32][8][1024];
     uint32_t reads;
 } mock_pci;
 
@@ -25,7 +25,7 @@ static int mock_read32(void *context, uint8_t bus, uint8_t device,
                        uint8_t function, uint16_t offset, uint32_t *value) {
     mock_pci *mock = (mock_pci *)context;
     ++mock->reads;
-    if (bus >= 2u || offset > 0xfcu || (offset & 3u) != 0u ||
+    if (bus >= 2u || offset > 0xffcu || (offset & 3u) != 0u ||
         device >= 32u || function >= 8u) {
         *value = UINT32_MAX;
         return 1;
@@ -58,7 +58,9 @@ static void add_function(mock_pci *mock, uint8_t bus, uint8_t device,
 
 static int test_enumeration_and_bridge_binding(void) {
     static mock_pci mock;
-    dak_pci_config_ops ops = { &mock, mock_read32 };
+    dak_pci_config_ops ops = {
+        &mock, mock_read32, DAK_PCI_EXTENDED_CONFIG_SPACE_SIZE, 0u
+    };
     dak_pci_function functions[8];
     dak_driver_registry registry;
     dak_pci_binding_summary summary;
@@ -67,7 +69,7 @@ static int test_enumeration_and_bridge_binding(void) {
     for (size_t b = 0u; b < 2u; ++b)
         for (size_t d = 0u; d < 32u; ++d)
             for (size_t f = 0u; f < 8u; ++f)
-                for (size_t r = 0u; r < 64u; ++r)
+                for (size_t r = 0u; r < 1024u; ++r)
                     mock.config[b][d][f][r] = UINT32_MAX;
 
     add_function(&mock, 0u, 0u, 0u, 0x8086u, 0x29c0u, 0x06u, 0x00u, 0x00u);
@@ -80,6 +82,8 @@ static int test_enumeration_and_bridge_binding(void) {
     set_dword(&mock, 1u, 0u, 0u, 0x04u, (UINT32_C(1) << 20u));
     set_dword(&mock, 1u, 0u, 0u, 0x34u, UINT32_C(0x50));
     set_dword(&mock, 1u, 0u, 0u, 0x50u, UINT32_C(0x00000010));
+    set_dword(&mock, 1u, 0u, 0u, 0x100u,
+              UINT32_C(0x00010001));
     add_function(&mock, 0u, 2u, 0u, 0x1234u, 0x1111u, 0x03u, 0x00u, 0x80u);
     add_function(&mock, 0u, 2u, 1u, 0x1234u, 0x2222u, 0x04u, 0x01u, 0x00u);
 
@@ -102,6 +106,8 @@ static int test_enumeration_and_bridge_binding(void) {
     CHECK(functions[4].bus == 1u);
     CHECK(functions[4].pcie_present == 1u);
     CHECK(functions[4].pcie_device_type == 0u);
+    CHECK(functions[4].pcie_extended_capability_count == 1u);
+    CHECK(functions[4].pcie_extended_capability_ids[0] == 1u);
     CHECK(mock.reads > 0u);
 
     dak_driver_registry_init(&registry);
