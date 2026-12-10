@@ -120,8 +120,8 @@ static int fill_function(
     uint8_t programming_interface;
 
     if (!read_config(ops, bus, device, function_number,
-                     PCI_VENDOR_DEVICE, &identity) ||
-        identity == UINT32_MAX) return 0;
+                     PCI_VENDOR_DEVICE, &identity)) return -1;
+    if (identity == UINT32_MAX) return 0;
 
     vendor = (uint16_t)(identity & UINT32_C(0xffff));
     device_id = (uint16_t)(identity >> 16u);
@@ -235,17 +235,21 @@ dak_pci_status dak_pci_enumerate(
             for (function_number = 0u;
                  function_number < function_limit;
                  ++function_number) {
-                int found;
-                if (count == capacity) {
-                    *out_count = count;
-                    return DAK_PCI_CAPACITY;
-                }
-                found = fill_function(
-                    ops, (uint8_t)bus, device, function_number,
-                    &functions[count]
+                dak_pci_function candidate;
+                int found = fill_function(
+                    ops, (uint8_t)bus, device, function_number, &candidate
                 );
-                if (found < 0) return DAK_PCI_CONFIG_ERROR;
-                if (found > 0) ++count;
+                if (found < 0) {
+                    *out_count = count;
+                    return DAK_PCI_CONFIG_ERROR;
+                }
+                if (found > 0) {
+                    if (count == capacity) {
+                        *out_count = count;
+                        return DAK_PCI_CAPACITY;
+                    }
+                    functions[count++] = candidate;
+                }
             }
         }
     }
