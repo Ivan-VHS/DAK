@@ -21,6 +21,7 @@ typedef atomic_size_t DakFabricAtomicSize;
 #define DAK_FABRIC_WORKER_COMPLETED 3U
 #define DAK_FABRIC_WORKER_FAILED 4U
 #define DAK_FABRIC_WORKER_CANCELLED 5U
+#define DAK_FABRIC_MAX_BARRIER_PARTICIPANTS 32U
 typedef enum {
  DAK_FABRIC_OK = 0, DAK_FABRIC_INVALID_ARGUMENT, DAK_FABRIC_INVALID_STATE,
  DAK_FABRIC_STALE_GENERATION, DAK_FABRIC_GENERATION_EXHAUSTED, DAK_FABRIC_BUSY,
@@ -28,10 +29,12 @@ typedef enum {
  DAK_FABRIC_CAPACITY, DAK_FABRIC_OVERFLOW, DAK_FABRIC_DIMENSION_MISMATCH,
  DAK_FABRIC_PERMISSION_DENIED
 } DakFabricStatus;
+/* Generation occupies the high 32 bits; state occupies the low 32 bits. */
 typedef struct { DakFabricAtomicWord word; } DakFabricAtomicState;
 DakFabricStatus dak_fabric_state_init(DakFabricAtomicState *, uint32_t, uint32_t);
 DakFabricStatus dak_fabric_state_load(const DakFabricAtomicState *, uint32_t *, uint32_t *);
 DakFabricStatus dak_fabric_state_transition(DakFabricAtomicState *, uint32_t, uint32_t, uint32_t, uint32_t *);
+/* Try-only lock. Owner ID zero is reserved; no unbounded wait occurs. */
 typedef struct { DakFabricAtomicUInt locked; DakFabricAtomicUInt owner; } DakFabricLock;
 DakFabricStatus dak_fabric_lock_init(DakFabricLock *);
 DakFabricStatus dak_fabric_lock_try_acquire(DakFabricLock *, uint32_t);
@@ -40,10 +43,12 @@ typedef struct { DakFabricAtomicUInt count; uint32_t maximum; } DakFabricSemapho
 DakFabricStatus dak_fabric_semaphore_init(DakFabricSemaphore *, uint32_t, uint32_t);
 DakFabricStatus dak_fabric_semaphore_try_wait(DakFabricSemaphore *);
 DakFabricStatus dak_fabric_semaphore_post(DakFabricSemaphore *);
+/* 32 participant bits and generation are updated atomically; duplicate arrivals fail. */
 typedef struct { DakFabricAtomicWord word; uint32_t participants; } DakFabricBarrier;
 DakFabricStatus dak_fabric_barrier_init(DakFabricBarrier *, uint32_t, uint32_t);
-DakFabricStatus dak_fabric_barrier_arrive(DakFabricBarrier *, uint32_t, uint32_t *, uint8_t *);
+DakFabricStatus dak_fabric_barrier_arrive(DakFabricBarrier *, uint32_t, uint32_t, uint32_t *, uint8_t *);
 DakFabricStatus dak_fabric_worker_transition(DakFabricAtomicState *, uint32_t, uint32_t, uint32_t, uint32_t *);
+/* Bounded SPSC queue. Capacity includes the reserved sentinel slot. */
 typedef struct { void **slots; size_t capacity; DakFabricAtomicSize head; DakFabricAtomicSize tail; } DakFabricQueue;
 DakFabricStatus dak_fabric_queue_init(DakFabricQueue *, void **, size_t);
 DakFabricStatus dak_fabric_queue_push(DakFabricQueue *, void *);
