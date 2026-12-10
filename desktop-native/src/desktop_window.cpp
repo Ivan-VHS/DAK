@@ -80,7 +80,7 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
 {
     setWindowTitle(QStringLiteral("Mora · DAK Native Desktop"));
     resize(1440, 900);
-    setMinimumSize(960, 640);
+    setMinimumSize(720, 520);
     setStyleSheet(QStringLiteral(
         "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
         "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; }"
@@ -93,9 +93,9 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
 void DesktopWindow::buildUi()
 {
     auto *root = new QWidget(this);
-    auto *layout = new QVBoxLayout(root);
-    layout->setContentsMargins(24, 20, 24, 18);
-    layout->setSpacing(14);
+    rootLayout_ = new QVBoxLayout(root);
+    rootLayout_->setContentsMargins(32, 24, 32, 20);
+    rootLayout_->setSpacing(18);
 
     auto *top = new QHBoxLayout;
     auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
@@ -110,14 +110,46 @@ void DesktopWindow::buildUi()
     top->addWidget(continuumStatus_);
     top->addSpacing(18);
     top->addWidget(clock_);
-    layout->addLayout(top);
+    focusButton_ = new QPushButton(QStringLiteral("Фокус"), root);
+    focusButton_->setCheckable(true);
+    focusButton_->setMinimumSize(92, 44);
+    top->addSpacing(12);
+    top->addWidget(focusButton_);
+    rootLayout_->addLayout(top);
 
-    auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
-    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; color:#F5EED6;"));
-    auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
-    subtitle->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
-    layout->addWidget(headline);
-    layout->addWidget(subtitle);
+    headline_ = new QLabel(QStringLiteral("СПОКОЙНОЕ РАБОЧЕЕ ПРОСТРАНСТВО"), root);
+    headline_->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; letter-spacing:2px; color:#F5EED6;"));
+    subtitle_ = new QLabel(QStringLiteral("Чистая рабочая поверхность · локальные пространства · быстрый доступ к инструментам"), root);
+    subtitle_->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
+    rootLayout_->addWidget(headline_);
+    rootLayout_->addWidget(subtitle_);
+
+    workspaceBar_ = new QWidget(root);
+    auto *workspaceLayout = new QHBoxLayout(workspaceBar_);
+    workspaceLayout->setContentsMargins(0, 0, 0, 0);
+    workspaceLayout->setSpacing(8);
+    workspaceGroup_ = new QButtonGroup(this);
+    workspaceGroup_->setExclusive(true);
+    const QList<QPair<QString, QString>> workspaces{
+        {QStringLiteral("Главная"), QStringLiteral("home")},
+        {QStringLiteral("Студия"), QStringLiteral("studio")},
+        {QStringLiteral("Игры"), QStringLiteral("play")},
+        {QStringLiteral("Система"), QStringLiteral("system")}
+    };
+    for (const auto &entry : workspaces) {
+        auto *button = new QPushButton(entry.first, workspaceBar_);
+        button->setCheckable(true);
+        button->setMinimumHeight(44);
+        button->setProperty("workspaceId", entry.second);
+        workspaceGroup_->addButton(button);
+        workspaceLayout->addWidget(button);
+        connect(button, &QPushButton::clicked, this, [this, id = entry.second] {
+            setWorkspace(id);
+        });
+        if (entry.second == activeWorkspace_) button->setChecked(true);
+    }
+    workspaceLayout->addStretch();
+    rootLayout_->addWidget(workspaceBar_);
 
     auto *toolbar = new QHBoxLayout;
     search_ = new QLineEdit(root);
@@ -128,7 +160,7 @@ void DesktopWindow::buildUi()
                          QStringLiteral("Tools"), QStringLiteral("Applications"), QStringLiteral("Utilities")});
     toolbar->addWidget(search_, 1);
     toolbar->addWidget(category_);
-    layout->addLayout(toolbar);
+    rootLayout_->addLayout(toolbar);
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
@@ -138,7 +170,7 @@ void DesktopWindow::buildUi()
     catalogHeading->addWidget(catalogLabel);
     catalogHeading->addStretch();
     catalogHeading->addWidget(status_);
-    layout->addLayout(catalogHeading);
+    rootLayout_->addLayout(catalogHeading);
 
     auto *scroll = new QScrollArea(root);
     scroll->setWidgetResizable(true);
