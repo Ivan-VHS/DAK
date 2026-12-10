@@ -53,13 +53,18 @@ typedef struct dak_pci_function {
     uint8_t device_number;
     uint8_t function;
     uint8_t header_type;
+    uint8_t primary_bus;
     uint8_t secondary_bus;
     uint8_t subordinate_bus;
     uint8_t interrupt_line;
     uint8_t interrupt_pin;
     uint8_t bar_count;
     uint8_t bridge_topology_valid;
-    uint8_t reserved[3];
+    uint8_t pcie_present;
+    uint8_t pcie_capability_offset;
+    uint8_t pcie_device_type;
+    uint8_t pcie_capability_invalid;
+    uint8_t reserved;
     dak_pci_bar bars[DAK_PCI_MAX_BARS];
 } dak_pci_function;
 
