@@ -49,6 +49,10 @@
     {
       "schema": "schemas/software-taxonomy.v1.schema.json",
       "instance": ".architecture/software-taxonomy.v1.json"
+    },
+    {
+      "schema": "schemas/dak-component-fabric.v1.schema.json",
+      "instance": "catalogs/dak-component-fabric.v1.json"
     }
   ]
 }
