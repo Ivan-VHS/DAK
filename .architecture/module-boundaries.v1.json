@@ -126,7 +126,10 @@
         "tests/",
         "tests/reaper/",
         "evidence/",
-        "docs/"
+        "docs/",
+        "dak/component_fabric/",
+        "src/component_fabric.c",
+        "include/dak/component_fabric.h"
       ],
       "owner": "dak",
       "responsibility": "Canonical schemas, manifests, conformance evidence and architecture documentation.",
