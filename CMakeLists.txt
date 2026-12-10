@@ -395,6 +395,25 @@ else()
     target_compile_options(dak_driver_package_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# ACPI MADT inventory for Local APIC, x2APIC, IOAPIC and IRQ overrides.
+add_library(dak_acpi_madt_core STATIC
+    kernel/drivers/acpi_madt.c
+    kernel/drivers/acpi_madt.h
+)
+target_include_directories(dak_acpi_madt_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_acpi_madt_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_acpi_madt_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_acpi_madt_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 # Host-testable ACPI RSDP/XSDT/MCFG parser. Physical table access is injected.
 add_library(dak_acpi_mcfg_core STATIC
     kernel/drivers/acpi_mcfg.c
@@ -543,6 +562,20 @@ if(BUILD_TESTING)
         target_compile_options(dak_device_classes_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-device-classes-usb-xhci COMMAND dak_device_classes_tests)
+
+    add_executable(dak_acpi_madt_tests tests/test_acpi_madt.c)
+    target_link_libraries(dak_acpi_madt_tests PRIVATE dak_acpi_madt_core)
+    set_target_properties(dak_acpi_madt_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_acpi_madt_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_acpi_madt_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-acpi-madt-inventory COMMAND dak_acpi_madt_tests)
 
     add_executable(dak_platform_arch_tests tests/test_platform_arch.c)
     target_link_libraries(dak_platform_arch_tests PRIVATE dak_platform_arch_core)
