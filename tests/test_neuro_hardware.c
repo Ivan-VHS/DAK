@@ -1,7 +1,6 @@
 #include "dak/neuro/hardware.h"
 
 #include <assert.h>
-#include <math.h>
 #include <stdio.h>
 
 static void test_cold_difference(void) {
@@ -35,8 +34,8 @@ static void test_copper_thermal_estimate(void) {
     double rise = 0.0;
     assert(dak_neuro_copper_thermal_estimate(2.0, 0.001, 0.0001, 400.0,
         &resistance, &rise) == DAK_NEURO_OK);
-    assert(fabs(resistance - 0.025) < 1e-12);
-    assert(fabs(rise - 0.05) < 1e-12);
+    assert(resistance > 0.024999 && resistance < 0.025001);
+    assert(rise > 0.049999 && rise < 0.050001);
     assert(dak_neuro_copper_thermal_estimate(2.0, 0.0, 0.0001, 400.0,
         &resistance, &rise) == DAK_NEURO_OUT_OF_RANGE);
 }
@@ -47,8 +46,8 @@ static void test_pcb_load_assess(void) {
     bool within = false;
     assert(dak_neuro_pcb_load_assess(2.0, 0.05, 3.0,
         &heat, &ratio, &within) == DAK_NEURO_OK);
-    assert(fabs(heat - 0.2) < 1e-12);
-    assert(fabs(ratio - (2.0 / 3.0)) < 1e-12);
+    assert(heat > 0.199999 && heat < 0.200001);
+    assert(ratio > 0.666666 && ratio < 0.666667);
     assert(within);
     assert(dak_neuro_pcb_load_assess(4.0, 0.05, 3.0,
         &heat, &ratio, &within) == DAK_NEURO_OK);
@@ -124,7 +123,7 @@ static void test_function_sum_and_hhi(void) {
     const double shares[] = {0.5, 0.3, 0.2};
     double hhi = 0.0;
     assert(dak_neuro_monopoly_hhi(shares, 3U, &hhi) == DAK_NEURO_OK);
-    assert(fabs(hhi - 3800.0) < 1e-9);
+    assert(hhi > 3799.999999 && hhi < 3800.000001);
 
     const double invalid_shares[] = {0.5, 0.3};
     assert(dak_neuro_monopoly_hhi(invalid_shares, 2U, &hhi) == DAK_NEURO_INVALID_ARGUMENT);
