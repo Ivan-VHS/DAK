@@ -788,6 +788,14 @@ static int initialize_pci_discovery(void) {
         serial_hex(device->id.class_code);
         serial_putc(':');
         serial_hex(device->id.subclass);
+        serial_write(" pcie=");
+        serial_write(function->pcie_present != 0u ? "yes" : "no");
+        if (function->pcie_present != 0u) {
+            serial_write(" pcie_type=");
+            serial_hex(function->pcie_device_type);
+            serial_write(" ext_caps=");
+            serial_decimal(function->pcie_extended_capability_count);
+        }
         serial_write(" driver=");
         if (device->bound_driver != NULL) {
             const dak_driver *driver = (const dak_driver *)device->bound_driver;
