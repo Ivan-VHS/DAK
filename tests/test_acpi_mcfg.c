@@ -10,7 +10,7 @@
 typedef struct acpi_fixture {
     uint8_t rsdp[36];
     uint8_t xsdt[44];
-    uint8_t mcfg[60];
+    uint8_t mcfg[76];
 } acpi_fixture;
 
 static void write_u16(uint8_t *p, uint16_t value) {
@@ -62,6 +62,10 @@ static void fixture_init(acpi_fixture *f) {
     write_u16(f->mcfg + 52u, 0u);
     f->mcfg[54] = 0u;
     f->mcfg[55] = 255u;
+    write_u64(f->mcfg + 60u, UINT64_C(0xc0000000));
+    write_u16(f->mcfg + 68u, 0u);
+    f->mcfg[70] = 128u;
+    f->mcfg[71] = 255u;
     set_checksum(f->mcfg, sizeof(f->mcfg), 9u);
 }
 
@@ -81,6 +85,30 @@ static int test_valid_xsdt_mcfg(void) {
     CHECK(allocations[0].segment == 0u);
     CHECK(allocations[0].start_bus == 0u);
     CHECK(allocations[0].end_bus == 255u);
+    return 1;
+}
+
+static int test_rejects_overlapping_ranges_and_reports_capacity(void) {
+    acpi_fixture fixture;
+    dak_acpi_map_ops map;
+    dak_pci_ecam_allocation allocations[2];
+    size_t count = 0u;
+
+    fixture_init(&fixture);
+    map.context = &fixture;
+    map.map = fixture_map;
+    CHECK(dak_acpi_mcfg_discover(
+        fixture.rsdp, &map, allocations, 2u, &count) ==
+        DAK_ACPI_MCFG_BAD_MCFG);
+
+    fixture_init(&fixture);
+    fixture.mcfg[55] = 127u;
+    fixture.mcfg[70] = 128u;
+    set_checksum(fixture.mcfg, sizeof(fixture.mcfg), 9u);
+    CHECK(dak_acpi_mcfg_discover(
+        fixture.rsdp, &map, allocations, 1u, &count) ==
+        DAK_ACPI_MCFG_CAPACITY);
+    CHECK(count == 1u);
     return 1;
 }
 
@@ -115,7 +143,8 @@ static int test_rejects_corruption_and_capacity(void) {
 
 int main(void) {
     if (!test_valid_xsdt_mcfg() ||
-        !test_rejects_corruption_and_capacity()) return 1;
+        !test_rejects_corruption_and_capacity() ||
+        !test_rejects_overlapping_ranges_and_reports_capacity()) return 1;
     puts("DAK ACPI MCFG tests passed");
     return 0;
 }
