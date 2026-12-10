@@ -17,7 +17,7 @@ static uint32_t make_identity(uint16_t vendor, uint16_t device) {
 }
 
 static void set_dword(mock_pci *mock, uint8_t bus, uint8_t device,
-                      uint8_t function, uint8_t offset, uint32_t value) {
+                      uint8_t function, uint16_t offset, uint32_t value) {
     mock->config[bus][device][function][offset / 4u] = value;
 }
 
