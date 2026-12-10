@@ -356,6 +356,45 @@ else()
     target_compile_options(dak_firmware_inventory_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# Cross-architecture capability profiles; non-x86 profiles are contracts only.
+add_library(dak_platform_arch_core STATIC
+    kernel/drivers/platform_arch.c
+    kernel/drivers/platform_arch.h
+)
+target_include_directories(dak_platform_arch_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_platform_arch_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_platform_arch_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_platform_arch_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+# Signed driver-package compatibility, staged activation and rollback policy.
+add_library(dak_driver_package_core STATIC
+    kernel/drivers/driver_package.c
+    kernel/drivers/driver_package.h
+)
+target_include_directories(dak_driver_package_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+target_link_libraries(dak_driver_package_core PUBLIC dak_driver_core dak_platform_arch_core)
+set_target_properties(dak_driver_package_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_driver_package_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_driver_package_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 # Host-testable ACPI RSDP/XSDT/MCFG parser. Physical table access is injected.
 add_library(dak_acpi_mcfg_core STATIC
     kernel/drivers/acpi_mcfg.c
@@ -504,6 +543,34 @@ if(BUILD_TESTING)
         target_compile_options(dak_device_classes_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-device-classes-usb-xhci COMMAND dak_device_classes_tests)
+
+    add_executable(dak_platform_arch_tests tests/test_platform_arch.c)
+    target_link_libraries(dak_platform_arch_tests PRIVATE dak_platform_arch_core)
+    set_target_properties(dak_platform_arch_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_platform_arch_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_platform_arch_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-platform-architecture-profiles COMMAND dak_platform_arch_tests)
+
+    add_executable(dak_driver_package_tests tests/test_driver_package.c)
+    target_link_libraries(dak_driver_package_tests PRIVATE dak_driver_package_core)
+    set_target_properties(dak_driver_package_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_driver_package_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_driver_package_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-driver-package-install-rollback COMMAND dak_driver_package_tests)
 
     add_executable(dak_firmware_inventory_tests tests/test_firmware_inventory.c)
     target_link_libraries(dak_firmware_inventory_tests PRIVATE dak_firmware_inventory_core)
