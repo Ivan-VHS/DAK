@@ -9,6 +9,8 @@
 #include "event_journal.h"
 #include "limine.h"
 #include "interrupts.h"
+#include "../drivers/device.h"
+#include "../drivers/pci.h"
 #include "../graphics/framebuffer_compositor.h"
 #include "../arch/x86_64/gdt.h"
 #include "../arch/x86_64/paging.h"
@@ -101,6 +103,8 @@ static struct limine_framebuffer *active_framebuffer;
 static dakos_frame_allocator early_frame_allocator;
 static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
+static dak_driver_registry boot_driver_registry;
+static dak_pci_function boot_pci_functions[DAK_PCI_MAX_FUNCTIONS];
 static dak_rule_registry active_rule_models;
 static dak_predictor install_predictor;
 
@@ -639,6 +643,82 @@ static void initialize_kernel_integrity_core(void) {
     dak_predictor_init(&install_predictor);
 }
 
+static int initialize_pci_discovery(void) {
+    dak_pci_config_ops config_ops;
+    dak_pci_binding_summary binding = {0u, 0u, 0u, 0u};
+    dak_pci_status scan_status;
+    size_t discovered = 0u;
+
+    dak_driver_registry_init(&boot_driver_registry);
+    if (dak_pci_register_builtin_drivers(&boot_driver_registry) != DAK_DRIVER_OK) {
+        serial_write("pci.init=failed reason=builtin-driver-registration\n");
+        return 0;
+    }
+
+    dak_pci_x86_64_config_ops(&config_ops);
+    scan_status = dak_pci_enumerate(
+        &config_ops,
+        boot_pci_functions,
+        DAK_PCI_MAX_FUNCTIONS,
+        &discovered
+    );
+    if (scan_status != DAK_PCI_OK && scan_status != DAK_PCI_CAPACITY) {
+        serial_write("pci.scan=failed status=");
+        serial_decimal((uint64_t)(-scan_status));
+        serial_write("\n");
+        return 0;
+    }
+
+    if (dak_pci_bind_all(
+            &boot_driver_registry,
+            boot_pci_functions,
+            discovered,
+            &binding
+        ) != DAK_PCI_OK) {
+        serial_write("pci.bind=failed\n");
+        return 0;
+    }
+
+    serial_write("pci.scan config=legacy-type1 status=");
+    serial_write(scan_status == DAK_PCI_CAPACITY ? "capacity-limited" : "ok");
+    serial_write(" discovered=");
+    serial_decimal(binding.discovered);
+    serial_write(" bound=");
+    serial_decimal(binding.bound);
+    serial_write(" unbound=");
+    serial_decimal(binding.unbound);
+    serial_write(" failed=");
+    serial_decimal(binding.failed);
+    serial_write("\n");
+
+    for (size_t index = 0u; index < discovered; ++index) {
+        const dak_pci_function *function = &boot_pci_functions[index];
+        const dak_device *device = &function->device;
+        serial_write("pci.device bdf=");
+        serial_hex(((uint64_t)function->bus << 8u) |
+                   ((uint64_t)function->device_number << 3u) |
+                   (uint64_t)function->function);
+        serial_write(" id=");
+        serial_hex(device->id.vendor);
+        serial_putc(':');
+        serial_hex(device->id.device);
+        serial_write(" class=");
+        serial_hex(device->id.class_code);
+        serial_putc(':');
+        serial_hex(device->id.subclass);
+        serial_write(" driver=");
+        if (device->bound_driver != NULL) {
+            const dak_driver *driver = (const dak_driver *)device->bound_driver;
+            serial_write(driver->name);
+        } else {
+            serial_write("unbound");
+        }
+        serial_write("\n");
+    }
+
+    return 1;
+}
+
 static void boot_failure(const char *reason) __attribute__((noreturn));
 static void boot_failure(const char *reason) {
     if (boot_audit_ready != 0) {
@@ -803,6 +883,16 @@ void _start(void) {
     record_boot_milestone(
         DAK_BOOT_EVENT_PAGING_READY,
         "owned page tables and live mapping checks passed");
+
+    if (!initialize_pci_discovery()) {
+        boot_failure("PCI configuration-space discovery failed");
+    }
+    if (!append_boot_event(
+            DAK_BOOT_EVENT_PAGING_READY,
+            DAK_EVENT_INFO,
+            "PCI configuration-space inventory completed")) {
+        boot_failure("could not record PCI discovery milestone");
+    }
 
     serial_write("firmware=");
     serial_decimal(info.flags);
