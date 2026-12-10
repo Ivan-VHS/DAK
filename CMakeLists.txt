@@ -310,7 +310,7 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 add_library(dak_component_fabric STATIC
-    foundation/component_fabric.c
+    src/component_fabric.c
     include/dak/component_fabric.h
 )
 target_include_directories(dak_component_fabric PUBLIC
