@@ -299,6 +299,25 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_driver_core INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Host-testable ACPI RSDP/XSDT/MCFG parser. Physical table access is injected.
+add_library(dak_acpi_mcfg_core STATIC
+    kernel/drivers/acpi_mcfg.c
+    kernel/drivers/acpi_mcfg.h
+)
+target_include_directories(dak_acpi_mcfg_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_acpi_mcfg_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_acpi_mcfg_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_acpi_mcfg_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 # Host-testable PCI BDF enumeration and driver binding; privileged config I/O
 # is kept in the freestanding x86_64-only boot source graph.
 add_library(dak_pci_core STATIC
@@ -399,6 +418,20 @@ if(BUILD_TESTING)
         target_link_options(dak_pci_core_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-pci-native-enumeration COMMAND dak_pci_core_tests)
+
+    add_executable(dak_acpi_mcfg_tests tests/test_acpi_mcfg.c)
+    target_link_libraries(dak_acpi_mcfg_tests PRIVATE dak_acpi_mcfg_core)
+    set_target_properties(dak_acpi_mcfg_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_acpi_mcfg_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_acpi_mcfg_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-acpi-mcfg-parser COMMAND dak_acpi_mcfg_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
