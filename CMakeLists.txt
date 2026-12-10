@@ -277,6 +277,28 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # DAK-owned processor control plane migrated from Reaper.
+
+# DAK-owned, host-testable C11 graphics HAL/RHI callback boundary.
+add_library(dak_gpu_runtime STATIC
+    native/graphics/gpu_runtime.c
+    include/dak/graphics/gpu_runtime.h
+)
+target_include_directories(dak_gpu_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_gpu_runtime PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_gpu_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_gpu_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
+    target_compile_options(dak_gpu_runtime PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_gpu_runtime INTERFACE -fsanitize=address,undefined)
+endif()
+
 add_library(dak_processor_control STATIC native/processor_control/processor_control.c)
 target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
 set_target_properties(dak_processor_control PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
@@ -315,6 +337,25 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_gpu_runtime_tests native/graphics/tests/test_gpu_runtime.c)
+    target_link_libraries(dak_gpu_runtime_tests PRIVATE dak_gpu_runtime)
+    set_target_properties(dak_gpu_runtime_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_gpu_runtime_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_gpu_runtime_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
+        target_compile_options(dak_gpu_runtime_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_gpu_runtime_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-gpu-runtime-contracts COMMAND dak_gpu_runtime_tests)
+
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
