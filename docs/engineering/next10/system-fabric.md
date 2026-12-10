@@ -17,7 +17,7 @@ Deliver a provider-independent C11 system accounting/policy library with regress
 | 3 | Implement checked arithmetic and policy core. | Compile implementation under strict C11 warnings. | Overflow and signed arithmetic; reject invalid values. | High | Verified |
 | 4 | Add regression and negative tests. | Verify each public operation and denied/overflow/budget paths. | Host tests cannot prove hardware behavior. | High | Verified |
 | 5 | Integrate a dedicated CMake target and CTest. | Configure/build/CTest fixture using the same target layout. | Full repository checkout may be unavailable. | Medium | Verified (fixture) |
-| 6 | Document formulas, units, capabilities and non-goals. | Review SYSTEM_FABRIC_V1.md for hardware/cloud boundaries. | Inputs are models, not certifications. | High | Ready |
+| 6 | Document formulas, units, capabilities and non-goals. | Review SYSTEM_FABRIC_V1.md for hardware/cloud boundaries. | Inputs are models, not certifications. | High | Verified |
 | 7 | Upload feature branch and inspect remote contents. | Fetch branch files and verify expected text, paths and commit head. | Connector/API errors; avoid damaged writes. | Medium | In progress |
 | 8 | Run remote CI / full repository build. | CI compiles dak_system_fabric and executes dak-system-fabric-contracts. | Requires GitHub Actions runner. | Medium | Predicted |
 | 9 | Add real sensor/board/CPU adapters only against target evidence. | Adapter conformance, quiescence, permissions, fail-closed tests and hardware-in-loop evidence. | Missing hardware/driver; keep adapter absent. | Low | Predicted |
