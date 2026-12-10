@@ -348,7 +348,8 @@ static void test_hypervisor_policy_and_backend_lifecycle(void) {
     fake_hv_state state = {0u, 0u, 0u, 0u, 0u};
     dak_hv_backend backend = {&state, fake_hv_create, fake_hv_run,
                               fake_hv_stop, fake_hv_destroy};
-    dak_hv_vm vm = {0};
+    dak_hv_vm vm;
+    dak_hv_vm_init(&vm);
     assert(dak_hv_validate_config(&host, &config) == DAK_HV_OK);
     assert(dak_hv_vm_create(&vm, &host, &config, &backend, 1u) == DAK_HV_OK);
     assert(dak_hv_vm_run_vcpu(&vm, 2u, 100u) == DAK_HV_INVALID_VCPU);
