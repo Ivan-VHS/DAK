@@ -309,7 +309,7 @@
       "layer": "tooling",
       "status": "implemented",
       "description": "Read-only component catalogue, dependency graph validation, stable composition planning and conformance interfaces.",
-      "paths": ["dak/component_fabric", "foundation/component_fabric.c", "include/dak/component_fabric.h", "catalogs/dak-component-fabric.v1.json", "schemas/dak-component-fabric.v1.schema.json"],
+      "paths": ["dak/component_fabric", "src/component_fabric.c", "include/dak/component_fabric.h", "catalogs/dak-component-fabric.v1.json", "schemas/dak-component-fabric.v1.schema.json"],
       "depends_on": ["contract-hub"],
       "contracts": ["dak.component-fabric.v1"],
       "provides": ["component-discovery", "dependency-validation", "composition-plan"],
