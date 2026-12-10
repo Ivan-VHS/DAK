@@ -3,6 +3,8 @@
 #include "driver_registry.h"
 #include "gpu_core.h"
 #include "hypervisor.h"
+#include "pci_config.h"
+#include "udp_sockets.h"
 
 #ifdef NDEBUG
 #undef NDEBUG
@@ -354,9 +356,104 @@ static void test_hypervisor_policy_and_backend_lifecycle(void) {
     host.features = DAK_HV_FEATURE_VMX;
     assert(dak_hv_validate_config(&host, &config) == DAK_HV_UNSUPPORTED);
 }
+
+static void test_pci_configuration_snapshot(void) {
+    uint8_t config[256] = {0u};
+    dak_pci_device device;
+    size_t error_offset = 0u;
+    put16(config, 0x1234u);
+    put16(config + 2u, 0x5678u);
+    put16(config + 6u, (uint16_t)(1u << 4u));
+    config[8u] = 1u; config[9u] = 0u;
+    config[10u] = 6u; config[11u] = 1u;
+    config[14u] = 0u;
+    put32(config + 0x10u, 0x8000000cu);
+    put32(config + 0x14u, 0x00000001u);
+    put32(config + 0x18u, 0x0000c001u);
+    put16(config + 0x2cu, 0x4321u);
+    put16(config + 0x2eu, 0xabcd);
+    config[0x34u] = 0x40u;
+    config[0x40u] = 0x05u; config[0x41u] = 0x48u;
+    config[0x48u] = 0x10u; config[0x49u] = 0u;
+    assert(dak_pci_snapshot_parse(config, sizeof config, &device,
+                                  &error_offset) == DAK_PCI_OK);
+    assert(device.vendor_id == 0x1234u && device.device_id == 0x5678u);
+    assert(device.subsystem_vendor_id == 0x4321u && device.subsystem_id == 0xabcdu);
+    assert(device.bars[0].present != 0u && device.bars[0].is_64_bit != 0u);
+    assert(device.bars[0].address == UINT64_C(0x180000000));
+    assert(device.bars[2].is_io != 0u && device.bars[2].address == 0xc000u);
+    assert(device.capability_count == 2u && device.capability_ids[1] == 0x10u);
+    assert(dak_pci_snapshot_parse(config, 64u, &device, &error_offset) == DAK_PCI_TOO_SHORT);
+    config[0x49u] = 0x40u;
+    assert(dak_pci_snapshot_parse(config, sizeof config, &device,
+                                  &error_offset) == DAK_PCI_CAPABILITY_CYCLE);
+    config[0x49u] = 0u;
+    put16(config, 0xffffu);
+    assert(dak_pci_snapshot_parse(config, sizeof config, &device,
+                                  &error_offset) == DAK_PCI_NO_DEVICE);
+}
+typedef struct fake_udp_state {
+    unsigned transmissions;
+    uint32_t last_destination;
+    uint16_t last_destination_port;
+    size_t last_length;
+} fake_udp_state;
+static int fake_udp_transmit(void *context, uint32_t source, uint32_t destination,
+                             uint16_t source_port, uint16_t destination_port,
+                             const void *payload, size_t payload_bytes) {
+    fake_udp_state *state = (fake_udp_state *)context;
+    if (source_port == 0u || destination_port == 0u ||
+        source == UINT32_MAX || payload == NULL || payload_bytes == 0u) return -1;
+    ++state->transmissions;
+    state->last_destination = destination;
+    state->last_destination_port = destination_port;
+    state->last_length = payload_bytes;
+    return 0;
+}
+static void test_udp_socket_table(void) {
+    dak_udp_socket sockets[2];
+    dak_udp_table table;
+    dak_udp_handle handle, duplicate;
+    dak_net_packet packet;
+    dak_udp_received received;
+    fake_udp_state tx = {0u, 0u, 0u, 0u};
+    char output[8] = {0};
+    const char payload[] = "test";
+    assert(dak_udp_table_init(&table, sockets, 2u, &tx, fake_udp_transmit) == DAK_UDP_OK);
+    assert(dak_udp_socket_open(&table, &handle) == DAK_UDP_OK);
+    assert(dak_udp_socket_bind(&table, handle, 0x0a000002u, 53u) == DAK_UDP_OK);
+    assert(dak_udp_socket_open(&table, &duplicate) == DAK_UDP_OK);
+    assert(dak_udp_socket_bind(&table, duplicate, 0u, 53u) == DAK_UDP_PORT_IN_USE);
+    assert(dak_udp_socket_send(&table, handle, 0x08080808u, 123u,
+        payload, sizeof payload - 1u) == DAK_UDP_OK);
+    assert(tx.transmissions == 1u && tx.last_destination == 0x08080808u &&
+           tx.last_destination_port == 123u && tx.last_length == 4u);
+    memset(&packet, 0, sizeof packet);
+    packet.protocol = DAK_NET_TRANSPORT_UDP;
+    packet.source_ipv4 = 0x0a000001u;
+    packet.destination_ipv4 = 0x0a000002u;
+    packet.source_port = 123u;
+    packet.destination_port = 53u;
+    packet.payload = (const uint8_t *)payload;
+    packet.payload_bytes = 4u;
+    assert(dak_udp_deliver(&table, &packet) == DAK_UDP_OK);
+    assert(dak_udp_socket_receive(&table, handle, output, 2u,
+        &received) == DAK_UDP_BUFFER_TOO_SMALL);
+    assert(dak_udp_socket_receive(&table, handle, output, sizeof output,
+        &received) == DAK_UDP_OK);
+    assert(received.source_ipv4 == 0x0a000001u &&
+           received.source_port == 123u && received.length == 4u);
+    assert(memcmp(output, "test", 4u) == 0);
+    assert(dak_udp_socket_close(&table, handle) == DAK_UDP_OK);
+    assert(dak_udp_socket_send(&table, handle, 0x08080808u, 123u,
+        payload, sizeof payload - 1u) == DAK_UDP_STALE_HANDLE);
+}
+
 int main(void) {
     test_executable_image_inspection();
+    test_pci_configuration_snapshot();
     test_network_protocol_and_routes();
+    test_udp_socket_table();
     test_driver_registry_lifecycle();
     test_gpu_resource_and_submission_contract();
     test_hypervisor_policy_and_backend_lifecycle();
