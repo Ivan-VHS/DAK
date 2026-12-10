@@ -163,6 +163,7 @@ typedef struct DakGpuDeviceInfo {
     uint32_t max_dispatch_groups[3];
     uint64_t dedicated_vram_bytes;
     uint64_t feature_bits;
+    bool capabilities_verified;
     char driver_version[64];
 } DakGpuDeviceInfo;
 
