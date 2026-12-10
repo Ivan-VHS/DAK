@@ -35,6 +35,8 @@ typedef struct dak_usb_descriptor_summary {
     uint16_t total_length;
     uint8_t interface_count;
     uint8_t audio_interfaces;
+    uint8_t audio_control_interfaces;
+    uint8_t audio_streaming_interfaces;
     uint8_t network_interfaces;
     uint8_t hid_interfaces;
     uint8_t mass_storage_interfaces;
@@ -42,6 +44,20 @@ typedef struct dak_usb_descriptor_summary {
     uint8_t reserved;
     uint32_t class_mask;
 } dak_usb_descriptor_summary;
+
+#define DAK_HID_MAX_REPORT_IDS 16u
+
+typedef struct dak_hid_report_summary {
+    uint16_t application_usage_page;
+    uint16_t application_usage;
+    uint32_t input_report_bits;
+    uint32_t output_report_bits;
+    uint32_t feature_report_bits;
+    uint8_t report_id_count;
+    uint8_t report_ids[DAK_HID_MAX_REPORT_IDS];
+    uint8_t collection_count;
+    uint8_t has_report_ids;
+} dak_hid_report_summary;
 
 typedef struct dak_xhci_capabilities {
     uint16_t interface_version;
@@ -67,6 +83,13 @@ int dak_usb_parse_configuration(
  * Validates an xHCI capability-register snapshot before a driver maps or
  * writes operational registers. This is discovery/validation, not startup.
  */
+/* Parses HID short/long items and validates collection/report boundaries. */
+int dak_hid_parse_report_descriptor(
+    const void *descriptor_bytes,
+    size_t descriptor_length,
+    dak_hid_report_summary *summary
+);
+
 int dak_xhci_validate_capabilities(
     const void *capability_registers,
     size_t mapped_mmio_length,
