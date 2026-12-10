@@ -1,5 +1,6 @@
 #include "device_registry.h"
 
+#include <stdio.h>
 #include <string.h>
 
 static size_t bounded_length(const char *value, size_t capacity)
