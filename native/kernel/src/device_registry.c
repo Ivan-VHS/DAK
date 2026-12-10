@@ -87,7 +87,9 @@ duck_device_result duck_device_record_validate(const duck_device_record *record)
         !valid_text(record->hardware_id, sizeof(record->hardware_id), 0) ||
         !valid_text(record->driver_id, sizeof(record->driver_id), 1) ||
         !valid_text(record->parent_id, sizeof(record->parent_id), 1) ||
+        record->bus < DUCK_DEVICE_BUS_UNKNOWN ||
         record->bus > DUCK_DEVICE_BUS_PLATFORM ||
+        record->state < DUCK_DEVICE_DISCOVERED ||
         record->state > DUCK_DEVICE_REMOVED ||
         record->removable > 1u || record->critical > 1u ||
         !reserved_is_zero(record->reserved) ||
@@ -169,7 +171,8 @@ duck_device_result duck_device_registry_transition(
         return DUCK_DEVICE_INVALID_ARGUMENT;
     }
     if (expected_revision != registry->revision) return DUCK_DEVICE_STALE_REVISION;
-    if (next_state > DUCK_DEVICE_REMOVED || next_state == DUCK_DEVICE_REMOVED) {
+    if (next_state < DUCK_DEVICE_DISCOVERED ||
+        next_state > DUCK_DEVICE_REMOVED || next_state == DUCK_DEVICE_REMOVED) {
         return DUCK_DEVICE_INVALID_TRANSITION;
     }
     index = find_index(registry, instance_id);
