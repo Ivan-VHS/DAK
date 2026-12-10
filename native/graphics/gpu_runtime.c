@@ -165,9 +165,8 @@ DakGpuStatus dak_gpu_resource_create(
     if (runtime == NULL || resource == NULL || !runtime->initialized) return DAK_GPU_INVALID_ARGUMENT;
     if (runtime->device_lost) return DAK_GPU_DEVICE_LOST;
     if (description != NULL && description->kind == DAK_GPU_RESOURCE_ACCELERATION_STRUCTURE &&
-        (runtime->device.feature_bits & (DAK_GPU_FEATURE_HARDWARE_RAY_TRACING |
-                                         DAK_GPU_FEATURE_BVH_BLAS)) !=
-            (DAK_GPU_FEATURE_HARDWARE_RAY_TRACING | DAK_GPU_FEATURE_BVH_BLAS)) {
+        !dak_gpu_device_supports(runtime, DAK_GPU_FEATURE_HARDWARE_RAY_TRACING |
+                                          DAK_GPU_FEATURE_BVH_BLAS)) {
         return DAK_GPU_CAPABILITY_DENIED;
     }
     if (!description_valid(runtime, description)) return DAK_GPU_INVALID_ARGUMENT;
