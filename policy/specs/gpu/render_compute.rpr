@@ -131,11 +131,16 @@ export craft frame_effect_valid(effect, profile) {
          kind(effect[1]) != "number" or effect[1] < 1 or effect[1] > profile[5] or
          kind(effect[2]) != "number" or effect[2] < 1 or effect[2] > profile[5] or
          kind(effect[3]) != "number" or effect[3] < 1 or
-         kind(effect[4]) != "number" or kind(effect[5]) != "number" or
-         kind(effect[6]) != "number" or kind(effect[7]) != "number" or
+         kind(effect[4]) != "number" or effect[4] < 1 or
+         kind(effect[5]) != "number" or effect[5] < 1 or
+         kind(effect[6]) != "number" or effect[6] < 1 or
+         kind(effect[7]) != "number" or effect[7] < 1 or
          kind(effect[8]) != "number" or effect[8] < 0 { yield false }
-    when effect[7] <= 0 or effect[7] == effect[3] or
-         effect[7] == effect[4] or effect[7] == effect[5] or effect[7] == effect[6] { yield false }
+    when effect[7] == effect[3] or effect[7] == effect[4] or
+         effect[7] == effect[5] or effect[7] == effect[6] or
+         effect[3] == effect[4] or effect[3] == effect[5] or
+         effect[3] == effect[6] or effect[4] == effect[5] or
+         effect[4] == effect[6] or effect[5] == effect[6] { yield false }
     when effect[0] == "temporal_accumulation" and
          (not feature_available(profile, "temporal_accumulation") or
           not feature_available(profile, "motion_vectors") or
