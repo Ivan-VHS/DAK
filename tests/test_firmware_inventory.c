@@ -156,9 +156,8 @@ static size_t make_fdt(uint8_t *blob, size_t capacity) {
     const uint8_t reg_value[8] = {0, 0, 0, 0, 0, 0, 0x10, 0x00};
     const uint8_t status_value[] = "okay";
     const char node_name[] = "uart@1000";
-    const size_t strings_offset = 56u + builder.structure_length;
-    const size_t total_size = strings_offset + builder.strings_length;
-    if (total_size > capacity) return 0u;
+    size_t strings_offset;
+    size_t total_size;
 
     fdt_token(&builder, 1u); /* root */
     fdt_bytes(&builder, empty_name, sizeof(empty_name));
@@ -175,6 +174,9 @@ static size_t make_fdt(uint8_t *blob, size_t capacity) {
     fdt_token(&builder, 2u); /* end root */
     fdt_token(&builder, 9u); /* end */
 
+    strings_offset = 56u + builder.structure_length;
+    total_size = strings_offset + builder.strings_length;
+    if (total_size > capacity) return 0u;
     memset(blob, 0, total_size);
     put_be32(blob, UINT32_C(0xd00dfeed));
     put_be32(blob + 4u, (uint32_t)total_size);
