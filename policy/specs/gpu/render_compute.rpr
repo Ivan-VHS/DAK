@@ -63,6 +63,7 @@ export craft resource_request_valid(request, profile) {
     when kind(request[0]) != "number" or request[0] <= 0 or request[0] > GPU_MAX_RESOURCES or
          not contains(["buffer", "texture2d", "texture3d", "acceleration_structure"], request[1]) or
          kind(request[2]) != "number" or request[2] <= 0 or request[2] > GPU_MAX_BYTES or
+         request[2] > profile[7] or
          kind(request[3]) != "text" or request[3] == "" or
          kind(request[4]) != "text" or request[4] == "" or
          not contains(["committed", "placed"], request[5]) or
@@ -115,7 +116,49 @@ export craft ray_pipeline_valid(pipeline, profile) {
          not feature_available(profile, "intersection_shader") or
          not feature_available(profile, "closest_hit_shader") or
          not feature_available(profile, "miss_shader") or
-         not feature_available(profile, "shader_binding_table") { yield false }
+         not feature_available(profile, "shader_binding_table") or
+         not feature_available(profile, "root_signatures") { yield false }
+    yield true
+}
+
+export craft frame_effect_valid(effect, profile) {
+    when kind(effect) != "list" or size(effect) != 9 or
+         not device_profile_valid(profile) or profile[3] != "verified" { yield false }
+    when not contains([
+        "temporal_accumulation", "super_resolution", "frame_generation",
+        "denoiser", "global_illumination", "ray_reflections", "ray_shadows",
+        "tone_mapping", "post_processing"
+    ], effect[0]) or
+         kind(effect[1]) != "number" or effect[1] < 1 or effect[1] > profile[5] or
+         kind(effect[2]) != "number" or effect[2] < 1 or effect[2] > profile[5] or
+         kind(effect[3]) != "number" or effect[3] < 1 or
+         kind(effect[4]) != "number" or kind(effect[5]) != "number" or
+         kind(effect[6]) != "number" or kind(effect[7]) != "number" or
+         kind(effect[8]) != "number" or effect[8] < 0 { yield false }
+    when effect[7] <= 0 or effect[7] == effect[3] or
+         effect[7] == effect[4] or effect[7] == effect[5] or effect[7] == effect[6] { yield false }
+    when effect[0] == "temporal_accumulation" and
+         (not feature_available(profile, "temporal_accumulation") or
+          not feature_available(profile, "motion_vectors") or
+          not feature_available(profile, "depth_buffer")) { yield false }
+    when effect[0] == "super_resolution" and
+         not feature_available(profile, "super_resolution") { yield false }
+    when effect[0] == "frame_generation" and
+         (not feature_available(profile, "frame_generation") or
+          not feature_available(profile, "motion_vectors")) { yield false }
+    when effect[0] == "denoiser" and not feature_available(profile, "denoiser") { yield false }
+    when effect[0] == "global_illumination" and
+         not feature_available(profile, "global_illumination") { yield false }
+    when effect[0] == "ray_reflections" and
+         (not feature_available(profile, "hardware_ray_tracing") or
+          not feature_available(profile, "ray_reflections")) { yield false }
+    when effect[0] == "ray_shadows" and
+         (not feature_available(profile, "hardware_ray_tracing") or
+          not feature_available(profile, "ray_shadows")) { yield false }
+    when effect[0] == "tone_mapping" and
+         not feature_available(profile, "tone_mapping") { yield false }
+    when effect[0] == "post_processing" and
+         not feature_available(profile, "post_processing") { yield false }
     yield true
 }
 
