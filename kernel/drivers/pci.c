@@ -1,7 +1,5 @@
 #include "pci.h"
 
-#include <string.h>
-
 #define PCI_VENDOR_DEVICE 0x00u
 #define PCI_CLASS_REVISION 0x08u
 #define PCI_HEADER_TYPE 0x0cu
@@ -16,6 +14,12 @@
 #define PCI_HEADER_MULTIFUNCTION 0x80u
 #define PCI_CLASS_BRIDGE 0x06u
 #define PCI_SUBCLASS_PCI_BRIDGE 0x04u
+
+static void clear_function(dak_pci_function *function) {
+    unsigned char *bytes = (unsigned char *)function;
+    size_t index;
+    for (index = 0u; index < sizeof(*function); ++index) bytes[index] = 0u;
+}
 
 static int read_config(
     const dak_pci_config_ops *ops,
@@ -139,7 +143,7 @@ static int fill_function(
     programming_interface = (uint8_t)(class_revision >> 8u);
     header_type = (uint8_t)(header >> 16u);
 
-    memset(out, 0, sizeof(*out));
+    clear_function(out);
     out->bus = bus;
     out->device_number = device;
     out->function = function_number;
