@@ -122,7 +122,7 @@ static dak_gpu_status validate_commands(
 dak_gpu_status dak_gpu_submit(
     dak_gpu_device *device, const dak_gpu_command *commands,
     size_t command_count, uint64_t *sequence) {
-    uint64_t assigned = 0u;
+    uint64_t assigned;
     dak_gpu_status status;
     if (sequence != NULL) *sequence = 0u;
     if (device == NULL || device->initialized == 0u) return DAK_GPU_NOT_INITIALIZED;
@@ -131,11 +131,12 @@ dak_gpu_status dak_gpu_submit(
         return DAK_GPU_INVALID_ARGUMENT;
     status = validate_commands(device, commands, command_count);
     if (status != DAK_GPU_OK) return status;
-    if (device->backend.submit(device->backend.context, commands,
-                               command_count, &assigned) != 0)
-        return DAK_GPU_BACKEND_FAILURE;
-    if (assigned == 0u || assigned <= device->last_submitted_sequence)
+    if (device->last_submitted_sequence == UINT64_MAX)
         return DAK_GPU_SEQUENCE_ERROR;
+    assigned = device->last_submitted_sequence + 1u;
+    if (device->backend.submit(device->backend.context, commands,
+                               command_count, assigned) != 0)
+        return DAK_GPU_BACKEND_FAILURE;
     device->last_submitted_sequence = assigned;
     {
         size_t index;
