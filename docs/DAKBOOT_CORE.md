@@ -69,7 +69,7 @@ Run both firmware paths:
 
 The BIOS test accepts the existing Stage 1 marker. The UEFI test specifically requires DAK_BOOT_OK stage=1 loader=dakboot, so an accidental Limine UEFI boot cannot satisfy the DAKBoot test.
 
-Verified evidence: [GitHub Actions run 45640060710](https://github.com/Ivan-VHS/DAK/actions/runs/45640060710) completed successfully. Its QEMU logs contain both `BIOS boot: PASS` and `UEFI DAKBoot handoff: PASS`; the UEFI serial stream contains `DUCKBOOT_HANDOFF_READY v1` followed by `DAK_BOOT_OK stage=1 loader=dakboot handoff=v1 frames=1`. The workflow uploaded the bootable ISO, checksum and serial logs as the `DAK-Stage1-x86_64-ISO` artifact. This verifies the declared QEMU firmware paths, not physical hardware compatibility.
+Verified evidence: [GitHub Actions run 45640060710](https://github.com/Ivan-VHS/DAK/actions/runs/45640060710) completed successfully. Its QEMU logs contain both `BIOS boot: PASS` and `UEFI DAKBoot handoff: PASS`; the UEFI serial stream contains `DAKBOOT_HANDOFF_READY v1` followed by `DAK_BOOT_OK stage=1 loader=dakboot handoff=v1 frames=1`. The workflow uploaded the bootable ISO, checksum and serial logs as the `DAK-Stage1-x86_64-ISO` artifact. This verifies the declared QEMU firmware paths, not physical hardware compatibility.
 
 ## Configuration
 
