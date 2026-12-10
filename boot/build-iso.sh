@@ -125,6 +125,7 @@ compile_kernel_c kernel/drivers/device_classes.c driver-device-classes.o
 compile_kernel_c kernel/drivers/firmware_inventory.c driver-firmware-inventory.o
 compile_kernel_c kernel/drivers/hw_resources.c driver-hw-resources.o
 compile_kernel_c kernel/drivers/acpi_mcfg.c driver-acpi-mcfg.o
+compile_kernel_c kernel/drivers/acpi_madt.c driver-acpi-madt.o
 compile_kernel_c kernel/drivers/pci.c driver-pci.o
 compile_kernel_c kernel/drivers/pci_x86_64.c driver-pci-x86_64.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
@@ -157,6 +158,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/driver-firmware-inventory.o" \
     "$WORK_DIR/objects/driver-hw-resources.o" \
     "$WORK_DIR/objects/driver-acpi-mcfg.o" \
+    "$WORK_DIR/objects/driver-acpi-madt.o" \
     "$WORK_DIR/objects/driver-pci.o" \
     "$WORK_DIR/objects/driver-pci-x86_64.o" \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
