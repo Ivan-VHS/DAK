@@ -17,6 +17,12 @@ static bool command_list_valid(const DakGpuCommandList *list)
         list->queue <= DAK_GPU_QUEUE_COPY;
 }
 
+static DakGpuStatus observe_backend_status(DakGpuRuntime *runtime, DakGpuStatus status)
+{
+    if (runtime != NULL && status == DAK_GPU_DEVICE_LOST) runtime->device_lost = true;
+    return status;
+}
+
 static DakGpuResource *find_resource_mutable(DakGpuRuntime *runtime, uint32_t resource_id)
 {
     uint32_t index;
@@ -144,6 +150,7 @@ bool dak_gpu_device_supports(const DakGpuRuntime *runtime, uint64_t required_fea
 {
     return runtime != NULL && runtime->initialized && !runtime->device_lost &&
         required_features != 0U &&
+        runtime->device.capabilities_verified &&
         (runtime->device.feature_bits & required_features) == required_features;
 }
 
@@ -158,7 +165,9 @@ DakGpuStatus dak_gpu_resource_create(
     if (runtime == NULL || resource == NULL || !runtime->initialized) return DAK_GPU_INVALID_ARGUMENT;
     if (runtime->device_lost) return DAK_GPU_DEVICE_LOST;
     if (description != NULL && description->kind == DAK_GPU_RESOURCE_ACCELERATION_STRUCTURE &&
-        (runtime->device.feature_bits & DAK_GPU_FEATURE_HARDWARE_RAY_TRACING) == 0U) {
+        (runtime->device.feature_bits & (DAK_GPU_FEATURE_HARDWARE_RAY_TRACING |
+                                         DAK_GPU_FEATURE_BVH_BLAS)) !=
+            (DAK_GPU_FEATURE_HARDWARE_RAY_TRACING | DAK_GPU_FEATURE_BVH_BLAS)) {
         return DAK_GPU_CAPABILITY_DENIED;
     }
     if (!description_valid(runtime, description)) return DAK_GPU_INVALID_ARGUMENT;
@@ -167,7 +176,7 @@ DakGpuStatus dak_gpu_resource_create(
     }
     if (slot == NULL || runtime->next_resource_id == UINT32_MAX) return DAK_GPU_CAPACITY;
     status = runtime->operations.create_resource(runtime->backend_user_data, description, &backend_handle);
-    if (status != DAK_GPU_OK) return status;
+    if (status != DAK_GPU_OK) return observe_backend_status(runtime, status);
     if (backend_handle == 0U) return DAK_GPU_BACKEND_ERROR;
     (void)memset(slot, 0, sizeof(*slot));
     slot->resource_id = runtime->next_resource_id++;
@@ -189,7 +198,7 @@ DakGpuStatus dak_gpu_resource_destroy(DakGpuRuntime *runtime, uint32_t resource_
     resource = find_resource_mutable(runtime, resource_id);
     if (resource == NULL) return DAK_GPU_NOT_FOUND;
     status = runtime->operations.destroy_resource(runtime->backend_user_data, resource->backend_handle);
-    if (status != DAK_GPU_OK) return status;
+    if (status != DAK_GPU_OK) return observe_backend_status(runtime, status);
     (void)memset(resource, 0, sizeof(*resource));
     return DAK_GPU_OK;
 }
@@ -411,7 +420,7 @@ DakGpuStatus dak_gpu_submit(
                                           DAK_GPU_FEATURE_FENCES)) return DAK_GPU_CAPABILITY_DENIED;
     if (!command_list_resources_valid(runtime, list)) return DAK_GPU_INVALID_STATE;
     status = runtime->operations.submit(runtime->backend_user_data, list, &fence_value);
-    if (status != DAK_GPU_OK) return status;
+    if (status != DAK_GPU_OK) return observe_backend_status(runtime, status);
     if (fence_value <= runtime->last_submitted_fence) {
         runtime->device_lost = true;
         return DAK_GPU_BACKEND_ERROR;
@@ -437,7 +446,8 @@ DakGpuStatus dak_gpu_wait_fence(DakGpuRuntime *runtime, uint64_t fence_value)
     if (runtime == NULL || !runtime->initialized || fence_value == 0U) return DAK_GPU_INVALID_ARGUMENT;
     if (runtime->device_lost) return DAK_GPU_DEVICE_LOST;
     if (fence_value > runtime->last_submitted_fence) return DAK_GPU_INVALID_STATE;
-    return runtime->operations.wait_fence(runtime->backend_user_data, fence_value);
+    return observe_backend_status(runtime,
+        runtime->operations.wait_fence(runtime->backend_user_data, fence_value));
 }
 
 DakGpuStatus dak_gpu_descriptor_heap_init(
@@ -479,11 +489,30 @@ DakGpuStatus dak_gpu_compile_shader(
     if (request->format == DAK_GPU_SHADER_DXIL) required = DAK_GPU_FEATURE_DXIL;
     else if (request->format == DAK_GPU_SHADER_SPIRV) required = DAK_GPU_FEATURE_SPIRV;
     else return DAK_GPU_UNSUPPORTED;
+    if (runtime->device_lost) return DAK_GPU_DEVICE_LOST;
     if (!dak_gpu_device_supports(runtime, required)) return DAK_GPU_CAPABILITY_DENIED;
     if (runtime->operations.compile_shader == NULL) return DAK_GPU_UNSUPPORTED;
     if (binary->capacity > DAK_GPU_MAX_SHADER_BYTES) return DAK_GPU_CAPACITY;
-    binary->byte_count = 0U; binary->reflection_hash = 0U;
-    return runtime->operations.compile_shader(runtime->backend_user_data, request, binary);
+    binary->format = request->format;
+    binary->byte_count = 0U;
+    binary->reflection_hash = 0U;
+    {
+        DakGpuStatus status = runtime->operations.compile_shader(
+            runtime->backend_user_data, request, binary
+        );
+        if (status != DAK_GPU_OK) {
+            binary->byte_count = 0U;
+            binary->reflection_hash = 0U;
+            return observe_backend_status(runtime, status);
+        }
+        if (binary->byte_count == 0U || binary->byte_count > binary->capacity ||
+            binary->format != request->format) {
+            binary->byte_count = 0U;
+            binary->reflection_hash = 0U;
+            return DAK_GPU_BACKEND_ERROR;
+        }
+    }
+    return DAK_GPU_OK;
 }
 
 DakGpuStatus dak_gpu_ray_pipeline_create(
@@ -498,15 +527,17 @@ DakGpuStatus dak_gpu_ray_pipeline_create(
     DakGpuStatus status;
     if (runtime == NULL || description == NULL || pipeline_handle == NULL ||
         description->ray_generation_count != 1U || description->miss_count == 0U ||
-        description->hit_group_count == 0U || description->sbt_record_count == 0U ||
+        description->hit_group_count == 0U || description->intersection_shader_count == 0U ||
+        description->closest_hit_shader_count == 0U || description->sbt_record_count == 0U ||
         description->sbt_record_count > 4096U) return DAK_GPU_INVALID_ARGUMENT;
+    if (runtime->device_lost) return DAK_GPU_DEVICE_LOST;
     if (!dak_gpu_device_supports(runtime, required)) return DAK_GPU_CAPABILITY_DENIED;
     if (runtime->operations.create_ray_pipeline == NULL) return DAK_GPU_UNSUPPORTED;
     *pipeline_handle = 0U;
     status = runtime->operations.create_ray_pipeline(
         runtime->backend_user_data, description, pipeline_handle
     );
-    if (status != DAK_GPU_OK) return status;
+    if (status != DAK_GPU_OK) return observe_backend_status(runtime, status);
     return *pipeline_handle != 0U ? DAK_GPU_OK : DAK_GPU_BACKEND_ERROR;
 }
 
@@ -515,6 +546,7 @@ DakGpuStatus dak_gpu_swap_chain_validate(
 )
 {
     uint64_t required = DAK_GPU_FEATURE_SWAP_CHAIN;
+    if (runtime != NULL && runtime->device_lost) return DAK_GPU_DEVICE_LOST;
     if (runtime == NULL || description == NULL ||
         description->width == 0U || description->height == 0U ||
         description->width > DAK_GPU_MAX_TEXTURE_DIMENSION ||
@@ -535,11 +567,11 @@ DakGpuStatus dak_gpu_present(DakGpuRuntime *runtime, const DakGpuSwapChainDesc *
     DakGpuStatus status = dak_gpu_swap_chain_validate(runtime, description);
     if (status != DAK_GPU_OK) return status;
     if (runtime->operations.present == NULL) return DAK_GPU_UNSUPPORTED;
-    return runtime->operations.present(
+    return observe_backend_status(runtime, runtime->operations.present(
         runtime->backend_user_data,
         description->request_vsync ? 1U : 0U,
         description->request_vrr || description->present_mode == DAK_GPU_PRESENT_IMMEDIATE
-    );
+    ));
 }
 
 DakGpuStatus dak_gpu_mark_device_removed(DakGpuRuntime *runtime)
