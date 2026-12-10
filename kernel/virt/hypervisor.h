@@ -51,6 +51,7 @@ typedef struct dak_hv_vm {
     uint64_t generation;
     dak_hv_state state;
 } dak_hv_vm;
+void dak_hv_vm_init(dak_hv_vm *vm);
 /* Validation and lifecycle mediation only. A production VMX/SVM backend must
  * be separately implemented and qualified before hardware virtualization. */
 dak_hv_status dak_hv_validate_config(
