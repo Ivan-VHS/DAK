@@ -90,8 +90,6 @@ static dak_acpi_mcfg_status parse_mcfg(
         dak_pci_ecam_allocation candidate;
         uint64_t bus_count;
         uint64_t span;
-        uint64_t last_offset;
-
         candidate.base = read_u64(entry);
         candidate.segment = read_u16(entry + 8u);
         candidate.start_bus = entry[10];
@@ -107,12 +105,9 @@ static dak_acpi_mcfg_status parse_mcfg(
         bus_count = (uint64_t)candidate.end_bus -
             (uint64_t)candidate.start_bus + 1u;
         span = bus_count << 20u;
-        last_offset = (uint64_t)candidate.end_bus << 20u;
-        if (candidate.base > UINT64_MAX - last_offset ||
-            candidate.base + last_offset > UINT64_MAX - UINT64_C(0x100000)) {
+        if (span == 0u || candidate.base > UINT64_MAX - span) {
             return DAK_ACPI_MCFG_BAD_MCFG;
         }
-        if (span == 0u) return DAK_ACPI_MCFG_BAD_MCFG;
         for (size_t previous = 0u; previous < count; ++previous) {
             const dak_pci_ecam_allocation *registered = &allocations[previous];
             if (registered->segment == candidate.segment &&
