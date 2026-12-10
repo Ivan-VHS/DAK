@@ -102,3 +102,8 @@ Process isolation, повноцінний scheduler, syscall execution, повн
 - [Участь](CONTRIBUTING.md) · [Безпека](SECURITY.md)
 
 Статус ліцензування DAK і notices сторонніх компонентів наведено в [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Не припускайте, що всі вбудовані компоненти мають однакові умови поширення.
+
+## Матеріали для нових учасників
+
+- [Початок роботи](GETTING_STARTED.uk.md)
+- [Поширені запитання](FAQ.uk.md)
