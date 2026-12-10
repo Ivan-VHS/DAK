@@ -132,6 +132,22 @@ static void test_attenuation_and_parent_revocation(void) {
     assert(duckos_capability_revoke(&broker, &authority, parent) == DUCKOS_CAPABILITY_OK);
     assert(duckos_capability_authorize(&broker, &client, child,
         REAPER_SYSTEM_WINDOW_FOCUS, 44U, 3U) == DUCKOS_CAPABILITY_DENIED);
+
+    /*
+     * The revoked parent's descendant is unusable immediately and its slot is
+     * reclaimed by the next bounded allocation scan.
+     */
+    for (uint32_t index = 0U; index < SLOT_COUNT; ++index) {
+        uint64_t replacement = 0U;
+        assert(duckos_capability_issue(&broker, &authority, &other_client,
+            REAPER_SYSTEM_CAP_DESKTOP_WINDOW,
+            REAPER_SYSTEM_DOMAIN_DESKTOP_WINDOW,
+            DUCKOS_CAPABILITY_SCOPE_GLOBAL, 0U, 0U, &replacement) ==
+            DUCKOS_CAPABILITY_OK);
+    }
+    assert(broker.active_count == SLOT_COUNT);
+    assert(duckos_capability_authorize(&broker, &client, child,
+        REAPER_SYSTEM_WINDOW_FOCUS, 44U, 3U) == DUCKOS_CAPABILITY_STALE_TOKEN);
 }
 
 static void test_rights_escalation_and_stale_tokens(void) {
