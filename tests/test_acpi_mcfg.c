@@ -57,16 +57,12 @@ static void fixture_init(acpi_fixture *f) {
     write_u64(f->xsdt + 36u, UINT64_C(0x2000));
     set_checksum(f->xsdt, sizeof(f->xsdt), 9u);
 
-    make_header(f->mcfg, "MCFG", sizeof(f->mcfg));
+    make_header(f->mcfg, "MCFG", 60u);
     write_u64(f->mcfg + 44u, UINT64_C(0xb0000000));
     write_u16(f->mcfg + 52u, 0u);
     f->mcfg[54] = 0u;
     f->mcfg[55] = 255u;
-    write_u64(f->mcfg + 60u, UINT64_C(0xc0000000));
-    write_u16(f->mcfg + 68u, 0u);
-    f->mcfg[70] = 128u;
-    f->mcfg[71] = 255u;
-    set_checksum(f->mcfg, sizeof(f->mcfg), 9u);
+    set_checksum(f->mcfg, 60u, 9u);
 }
 
 static int test_valid_xsdt_mcfg(void) {
@@ -97,13 +93,23 @@ static int test_rejects_overlapping_ranges_and_reports_capacity(void) {
     fixture_init(&fixture);
     map.context = &fixture;
     map.map = fixture_map;
+    make_header(fixture.mcfg, "MCFG", sizeof(fixture.mcfg));
+    write_u64(fixture.mcfg + 60u, UINT64_C(0xc0000000));
+    write_u16(fixture.mcfg + 68u, 0u);
+    fixture.mcfg[70] = 128u;
+    fixture.mcfg[71] = 255u;
+    set_checksum(fixture.mcfg, sizeof(fixture.mcfg), 9u);
     CHECK(dak_acpi_mcfg_discover(
         fixture.rsdp, &map, allocations, 2u, &count) ==
         DAK_ACPI_MCFG_BAD_MCFG);
 
     fixture_init(&fixture);
+    make_header(fixture.mcfg, "MCFG", sizeof(fixture.mcfg));
     fixture.mcfg[55] = 127u;
+    write_u64(fixture.mcfg + 60u, UINT64_C(0xc0000000));
+    write_u16(fixture.mcfg + 68u, 0u);
     fixture.mcfg[70] = 128u;
+    fixture.mcfg[71] = 255u;
     set_checksum(fixture.mcfg, sizeof(fixture.mcfg), 9u);
     CHECK(dak_acpi_mcfg_discover(
         fixture.rsdp, &map, allocations, 1u, &count) ==
