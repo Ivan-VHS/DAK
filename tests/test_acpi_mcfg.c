@@ -99,6 +99,7 @@ static int test_rejects_corruption_and_capacity(void) {
         DAK_ACPI_MCFG_BAD_RSDP);
 
     fixture_init(&fixture);
+    fixture.mcfg[54] = 10u;
     fixture.mcfg[55] = 0u;
     set_checksum(fixture.mcfg, sizeof(fixture.mcfg), 9u);
     CHECK(dak_acpi_mcfg_discover(
