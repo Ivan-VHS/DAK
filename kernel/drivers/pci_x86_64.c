@@ -221,6 +221,8 @@ static int x86_64_ecam_read32(
         break;
     }
 
+    /* Drop a previous temporary ECAM aperture before using the legacy path. */
+    unmap_current_bus(context);
     /* The legacy mechanism is a compatibility fallback, never a write path. */
     return x86_64_read32(NULL, bus, device, function, offset, value);
 }
@@ -244,12 +246,17 @@ void dak_pci_x86_64_config_ops_with_ecam(
     size_t usable = 0u;
 
     if (ops == NULL) return;
-    for (index = 0u; allocations != NULL && index < allocation_count; ++index) {
-        if (allocations[index].segment == 0u) ++usable;
-    }
-    if (page_tables == NULL || allocations == NULL || usable == 0u ||
+    if (page_tables == NULL || allocations == NULL ||
+        allocation_count == 0u ||
         allocation_count > DAK_ACPI_MCFG_MAX_ALLOCATIONS ||
         page_tables->supports_nx == 0u) {
+        dak_pci_x86_64_config_ops(ops);
+        return;
+    }
+    for (index = 0u; index < allocation_count; ++index) {
+        if (allocations[index].segment == 0u) ++usable;
+    }
+    if (usable == 0u) {
         dak_pci_x86_64_config_ops(ops);
         return;
     }
