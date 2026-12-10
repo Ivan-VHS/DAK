@@ -63,7 +63,7 @@ jobs:
           set -Eeuo pipefail
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y \
-            clang lld make xorriso qemu-system-x86 ovmf \
+            clang lld make xorriso qemu-system-x86 ovmf shellcheck \
             python3 ca-certificates curl tar coreutils file
 
       - name: Cache pinned Limine binary release
@@ -99,7 +99,12 @@ jobs:
 
           limine_tool="$(find "$limine_root" -type f -name limine -perm -u+x -print -quit || true)"
           if [[ -z "$limine_tool" ]]; then
-            make -C "$limine_root"
+            makefile="$(find "$limine_root" -type f -name Makefile -print -quit || true)"
+            [[ -n "$makefile" ]] || {
+              echo "::error::No Limine host utility or Makefile found in the binary release"
+              exit 1
+            }
+            make -C "$(dirname "$makefile")"
             limine_tool="$(find "$limine_root" -type f -name limine -perm -u+x -print -quit || true)"
           fi
           [[ -n "$limine_tool" && -x "$limine_tool" ]] || {
@@ -112,6 +117,13 @@ jobs:
             echo "LIMINE_DIR=$limine_dir"
             echo "LIMINE_TOOL=$limine_tool"
           } >> "$GITHUB_ENV"
+
+      - name: Validate shell scripts
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          bash -n native/scripts/00-preflight.sh native/scripts/50-verify-qemu.sh native/scripts/build-iso.sh
+          shellcheck --severity=warning native/scripts/00-preflight.sh native/scripts/50-verify-qemu.sh native/scripts/build-iso.sh
 
       - name: Preflight
         shell: bash
