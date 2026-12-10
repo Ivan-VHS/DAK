@@ -42,7 +42,7 @@ static int read_config(
         return 0;
     }
     config_size = ops->config_space_size == 0u
-        ? DAK_PCI_CONFIG_SPACE_SIZE : ops->config_space_size;
+        ? (uint16_t)DAK_PCI_CONFIG_SPACE_SIZE : ops->config_space_size;
     if (config_size < sizeof(uint32_t) ||
         offset > (uint16_t)(config_size - sizeof(uint32_t))) return 0;
     return ops->read32(ops->context, bus, device, function, offset, value) != 0;
@@ -128,7 +128,7 @@ static int discover_pcie_extended_capabilities(
     unsigned hop;
 
     config_size = ops->config_space_size == 0u
-        ? DAK_PCI_CONFIG_SPACE_SIZE : ops->config_space_size;
+        ? (uint16_t)DAK_PCI_CONFIG_SPACE_SIZE : ops->config_space_size;
     if (config_size < DAK_PCI_EXTENDED_CONFIG_SPACE_SIZE) return 1;
 
     for (hop = 0u; hop < 256u && offset != 0u; ++hop) {
