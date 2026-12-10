@@ -276,6 +276,189 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_game_engine INTERFACE -fsanitize=address,undefined)
 endif()
 
+# DAK universal native driver binding core (freestanding-safe C11).
+add_library(dak_driver_core STATIC
+    kernel/drivers/device.c
+    kernel/drivers/device.h
+)
+target_include_directories(dak_driver_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_driver_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_driver_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_driver_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_driver_core PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_driver_core INTERFACE -fsanitize=address,undefined)
+endif()
+
+# Host-testable ownership services for MMIO mappings, DMA buffers and IRQ routes.
+add_library(dak_hw_resources_core STATIC
+    kernel/drivers/hw_resources.c
+    kernel/drivers/hw_resources.h
+)
+target_include_directories(dak_hw_resources_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_hw_resources_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_hw_resources_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_hw_resources_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+# PCI class catalogue and bounded USB/xHCI descriptor validation.
+add_library(dak_device_classes_core STATIC
+    kernel/drivers/device_classes.c
+    kernel/drivers/device_classes.h
+)
+target_include_directories(dak_device_classes_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_device_classes_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_device_classes_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_device_classes_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+# Host-testable SMBIOS and flattened Device Tree inventory parsers.
+add_library(dak_firmware_inventory_core STATIC
+    kernel/drivers/firmware_inventory.c
+    kernel/drivers/firmware_inventory.h
+)
+target_include_directories(dak_firmware_inventory_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_firmware_inventory_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_firmware_inventory_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_firmware_inventory_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+# Cross-architecture capability profiles; non-x86 profiles are contracts only.
+add_library(dak_platform_arch_core STATIC
+    kernel/drivers/platform_arch.c
+    kernel/drivers/platform_arch.h
+)
+target_include_directories(dak_platform_arch_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_platform_arch_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_platform_arch_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_platform_arch_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+# Signed driver-package compatibility, staged activation and rollback policy.
+add_library(dak_driver_package_core STATIC
+    kernel/drivers/driver_package.c
+    kernel/drivers/driver_package.h
+)
+target_include_directories(dak_driver_package_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+target_link_libraries(dak_driver_package_core PUBLIC dak_driver_core dak_platform_arch_core)
+set_target_properties(dak_driver_package_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_driver_package_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_driver_package_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+# ACPI MADT inventory for Local APIC, x2APIC, IOAPIC and IRQ overrides.
+add_library(dak_acpi_madt_core STATIC
+    kernel/drivers/acpi_madt.c
+    kernel/drivers/acpi_madt.h
+)
+target_include_directories(dak_acpi_madt_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_acpi_madt_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_acpi_madt_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_acpi_madt_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+# Host-testable ACPI RSDP/XSDT/MCFG parser. Physical table access is injected.
+add_library(dak_acpi_mcfg_core STATIC
+    kernel/drivers/acpi_mcfg.c
+    kernel/drivers/acpi_mcfg.h
+)
+target_include_directories(dak_acpi_mcfg_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_acpi_mcfg_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_acpi_mcfg_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_acpi_mcfg_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+# Host-testable PCI BDF enumeration and driver binding; privileged config I/O
+# is kept in the freestanding x86_64-only boot source graph.
+add_library(dak_pci_core STATIC
+    kernel/drivers/pci.c
+    kernel/drivers/pci.h
+)
+target_include_directories(dak_pci_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+target_link_libraries(dak_pci_core PUBLIC dak_driver_core)
+set_target_properties(dak_pci_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_pci_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_pci_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_pci_core PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_pci_core INTERFACE -fsanitize=address,undefined)
+endif()
+
 # DAK-owned processor control plane migrated from Reaper.
 add_library(dak_processor_control STATIC native/processor_control/processor_control.c)
 target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
@@ -315,6 +498,140 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_driver_core_tests tests/test_driver_core.c)
+    target_link_libraries(dak_driver_core_tests PRIVATE dak_driver_core)
+    set_target_properties(dak_driver_core_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_driver_core_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_driver_core_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_driver_core_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_driver_core_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-universal-driver-core COMMAND dak_driver_core_tests)
+
+    add_executable(dak_pci_core_tests tests/test_pci_core.c)
+    target_link_libraries(dak_pci_core_tests PRIVATE dak_pci_core)
+    set_target_properties(dak_pci_core_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_pci_core_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_pci_core_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_pci_core_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_pci_core_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-pci-native-enumeration COMMAND dak_pci_core_tests)
+
+    add_executable(dak_hw_resources_tests tests/test_hw_resources.c)
+    target_link_libraries(dak_hw_resources_tests PRIVATE dak_hw_resources_core)
+    set_target_properties(dak_hw_resources_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_hw_resources_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_hw_resources_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-hardware-resource-ownership COMMAND dak_hw_resources_tests)
+
+    add_executable(dak_device_classes_tests tests/test_device_classes.c)
+    target_link_libraries(dak_device_classes_tests PRIVATE dak_device_classes_core)
+    set_target_properties(dak_device_classes_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_device_classes_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_device_classes_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-device-classes-usb-xhci COMMAND dak_device_classes_tests)
+
+    add_executable(dak_acpi_madt_tests tests/test_acpi_madt.c)
+    target_link_libraries(dak_acpi_madt_tests PRIVATE dak_acpi_madt_core)
+    set_target_properties(dak_acpi_madt_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_acpi_madt_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_acpi_madt_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-acpi-madt-inventory COMMAND dak_acpi_madt_tests)
+
+    add_executable(dak_platform_arch_tests tests/test_platform_arch.c)
+    target_link_libraries(dak_platform_arch_tests PRIVATE dak_platform_arch_core)
+    set_target_properties(dak_platform_arch_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_platform_arch_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_platform_arch_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-platform-architecture-profiles COMMAND dak_platform_arch_tests)
+
+    add_executable(dak_driver_package_tests tests/test_driver_package.c)
+    target_link_libraries(dak_driver_package_tests PRIVATE dak_driver_package_core)
+    set_target_properties(dak_driver_package_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_driver_package_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_driver_package_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-driver-package-install-rollback COMMAND dak_driver_package_tests)
+
+    add_executable(dak_firmware_inventory_tests tests/test_firmware_inventory.c)
+    target_link_libraries(dak_firmware_inventory_tests PRIVATE dak_firmware_inventory_core)
+    set_target_properties(dak_firmware_inventory_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_firmware_inventory_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_firmware_inventory_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-firmware-inventory COMMAND dak_firmware_inventory_tests)
+
+    add_executable(dak_acpi_mcfg_tests tests/test_acpi_mcfg.c)
+    target_link_libraries(dak_acpi_mcfg_tests PRIVATE dak_acpi_mcfg_core)
+    set_target_properties(dak_acpi_mcfg_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_acpi_mcfg_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_acpi_mcfg_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-acpi-mcfg-parser COMMAND dak_acpi_mcfg_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)

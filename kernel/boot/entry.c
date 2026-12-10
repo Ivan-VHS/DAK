@@ -9,6 +9,11 @@
 #include "event_journal.h"
 #include "limine.h"
 #include "interrupts.h"
+#include "../drivers/acpi_mcfg.h"
+#include "../drivers/acpi_madt.h"
+#include "../drivers/device.h"
+#include "../drivers/firmware_inventory.h"
+#include "../drivers/pci.h"
 #include "../graphics/framebuffer_compositor.h"
 #include "../arch/x86_64/gdt.h"
 #include "../arch/x86_64/paging.h"
@@ -30,6 +35,7 @@ enum {
     DAK_BOOT_EVENT_INTEGRITY_READY = 7u,
     DAK_BOOT_EVENT_PAGING_READY = 8u,
     DAK_BOOT_EVENT_STAGE1_READY = 9u,
+    DAK_BOOT_EVENT_PCI_READY = 10u,
     DAK_BOOT_EVENT_FAILURE = 255u
 };
 
@@ -69,6 +75,24 @@ static volatile struct limine_hhdm_request hhdm_request = {
 };
 
 __attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_smbios_request smbios_request = {
+    .id = LIMINE_SMBIOS_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_dtb_request dtb_request = {
+    .id = LIMINE_DTB_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_rsdp_request rsdp_request = {
+    .id = LIMINE_RSDP_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
 static volatile struct limine_framebuffer_request framebuffer_request = {
     .id = LIMINE_FRAMEBUFFER_REQUEST_ID,
     .revision = 0
@@ -101,6 +125,11 @@ static struct limine_framebuffer *active_framebuffer;
 static dakos_frame_allocator early_frame_allocator;
 static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
+static dak_driver_registry boot_driver_registry;
+static dak_pci_function boot_pci_functions[DAK_PCI_MAX_FUNCTIONS];
+static dak_pci_ecam_allocation boot_pci_ecam_allocations[
+    DAK_ACPI_MCFG_MAX_ALLOCATIONS];
+static dak_fdt_inventory boot_fdt_inventory;
 static dak_rule_registry active_rule_models;
 static dak_predictor install_predictor;
 
@@ -639,6 +668,234 @@ static void initialize_kernel_integrity_core(void) {
     dak_predictor_init(&install_predictor);
 }
 
+static const uint8_t *map_acpi_physical(
+    void *opaque,
+    uint64_t physical_address,
+    size_t length
+) {
+    uint64_t hhdm_offset;
+    uint64_t virtual_address;
+    if (opaque == NULL || length == 0u) return NULL;
+    hhdm_offset = *(const uint64_t *)opaque;
+    if (hhdm_offset > UINT64_MAX - physical_address) return NULL;
+    virtual_address = hhdm_offset + physical_address;
+    if ((uint64_t)(length - 1u) > UINT64_MAX - virtual_address) return NULL;
+    return (const uint8_t *)(uintptr_t)virtual_address;
+}
+
+static int initialize_pci_discovery(void) {
+    dak_pci_config_ops config_ops;
+    dak_pci_binding_summary binding = {0u, 0u, 0u, 0u};
+    dak_pci_status scan_status;
+    dak_acpi_map_ops acpi_map;
+    dak_acpi_madt_info madt_info;
+    dak_firmware_map_ops firmware_map;
+    dak_smbios_summary smbios_summary;
+    dak_firmware_status smbios_status = DAK_FIRMWARE_NOT_FOUND;
+    dak_firmware_status fdt_status = DAK_FIRMWARE_NOT_FOUND;
+    size_t mcfg_count = 0u;
+    size_t ecam_segments = 0u;
+    size_t discovered = 0u;
+    size_t pcie_devices = 0u;
+    uint64_t hhdm_offset = hhdm_request.response != NULL
+        ? hhdm_request.response->offset : 0u;
+
+    dak_driver_registry_init(&boot_driver_registry);
+    firmware_map.context = &hhdm_offset;
+    firmware_map.map = map_acpi_physical;
+
+    if (smbios_request.response != NULL) {
+        void *entry_point = smbios_request.response->entry_64 != NULL
+            ? smbios_request.response->entry_64
+            : smbios_request.response->entry_32;
+        if (entry_point != NULL) {
+            smbios_status = dak_smbios_discover(
+                entry_point, &firmware_map, &smbios_summary);
+            if (smbios_status == DAK_FIRMWARE_OK) {
+                serial_write("firmware.smbios version=");
+                serial_decimal(smbios_summary.major_version);
+                serial_putc('.');
+                serial_decimal(smbios_summary.minor_version);
+                serial_write(" processors=");
+                serial_decimal(smbios_summary.processor_count);
+                serial_write(" memory_devices=");
+                serial_decimal(smbios_summary.memory_device_count);
+                serial_write(" manufacturer=");
+                serial_write(smbios_summary.system_manufacturer);
+                serial_write(" product=");
+                serial_write(smbios_summary.product_name);
+                serial_write("\n");
+            } else {
+                serial_write("firmware.smbios status=");
+                serial_decimal((uint64_t)(-smbios_status));
+                serial_write("\n");
+            }
+        }
+    }
+
+    if (dtb_request.response != NULL && dtb_request.response->dtb_ptr != NULL) {
+        const uint8_t *dtb = (const uint8_t *)dtb_request.response->dtb_ptr;
+        const uint32_t dtb_length = ((uint32_t)dtb[4] << 24u) |
+            ((uint32_t)dtb[5] << 16u) |
+            ((uint32_t)dtb[6] << 8u) | (uint32_t)dtb[7];
+        if (dtb_length >= 40u && dtb_length <= (2u * 1024u * 1024u)) {
+            fdt_status = dak_fdt_discover(
+                dtb, dtb_length, &boot_fdt_inventory);
+            serial_write("firmware.fdt status=");
+            serial_decimal((uint64_t)(fdt_status == DAK_FIRMWARE_OK
+                ? 0u : (uint64_t)(-fdt_status)));
+            serial_write(" compatible_nodes=");
+            serial_decimal(boot_fdt_inventory.count);
+            serial_write("\n");
+        } else {
+            serial_write("firmware.fdt invalid-size\n");
+        }
+    }
+
+    if (dak_pci_register_builtin_drivers(&boot_driver_registry) != DAK_DRIVER_OK) {
+        serial_write("pci.init=failed reason=builtin-driver-registration\n");
+        return 0;
+    }
+
+    if (rsdp_request.response != NULL &&
+        rsdp_request.response->address != NULL &&
+        hhdm_request.response != NULL) {
+        acpi_map.context = &hhdm_offset;
+        acpi_map.map = map_acpi_physical;
+        const dak_acpi_mcfg_status mcfg_status = dak_acpi_mcfg_discover(
+            rsdp_request.response->address,
+            &acpi_map,
+            boot_pci_ecam_allocations,
+            DAK_ACPI_MCFG_MAX_ALLOCATIONS,
+            &mcfg_count
+        );
+        if (mcfg_status != DAK_ACPI_MCFG_OK &&
+            mcfg_status != DAK_ACPI_MCFG_CAPACITY &&
+            mcfg_status != DAK_ACPI_MCFG_NOT_FOUND) {
+            serial_write("pci.acpi_mcfg=invalid status=");
+            serial_decimal((uint64_t)(-mcfg_status));
+            serial_write("; using legacy config fallback\n");
+            mcfg_count = 0u;
+        }
+    }
+
+    if (rsdp_request.response != NULL &&
+        rsdp_request.response->address != NULL) {
+        const dak_acpi_mcfg_status madt_status = dak_acpi_madt_discover(
+            rsdp_request.response->address, &acpi_map, &madt_info);
+        serial_write("firmware.madt status=");
+        serial_decimal(madt_status == DAK_ACPI_MCFG_OK
+            ? 0u : (uint64_t)(-madt_status));
+        if (madt_status == DAK_ACPI_MCFG_OK) {
+            serial_write(" local_apic=");
+            serial_hex(madt_info.local_apic_address);
+            serial_write(" processors=");
+            serial_decimal(madt_info.processor_count);
+            serial_write(" ioapics=");
+            serial_decimal(madt_info.ioapic_count);
+            serial_write(" irq_overrides=");
+            serial_decimal(madt_info.override_count);
+        }
+        serial_write("\n");
+    }
+
+    for (size_t index = 0u; index < mcfg_count; ++index) {
+        if (boot_pci_ecam_allocations[index].segment == 0u) {
+            ++ecam_segments;
+        }
+    }
+    dak_pci_x86_64_config_ops_with_ecam(
+        &config_ops,
+        &kernel_page_tables,
+        hhdm_offset,
+        boot_pci_ecam_allocations,
+        mcfg_count
+    );
+    serial_write("pci.ecam segment0_windows=");
+    serial_decimal(ecam_segments);
+    serial_write(" config_bytes=");
+    serial_decimal(config_ops.config_space_size);
+    serial_write("\n");
+
+    scan_status = dak_pci_enumerate(
+        &config_ops,
+        boot_pci_functions,
+        DAK_PCI_MAX_FUNCTIONS,
+        &discovered
+    );
+    if (scan_status != DAK_PCI_OK && scan_status != DAK_PCI_CAPACITY) {
+        serial_write("pci.scan=failed status=");
+        serial_decimal((uint64_t)(-scan_status));
+        serial_write("\n");
+        return 0;
+    }
+
+    if (dak_pci_bind_all(
+            &boot_driver_registry,
+            boot_pci_functions,
+            discovered,
+            &binding
+        ) != DAK_PCI_OK) {
+        serial_write("pci.bind=failed\n");
+        return 0;
+    }
+
+    for (size_t index = 0u; index < discovered; ++index) {
+        if (boot_pci_functions[index].pcie_present != 0u) ++pcie_devices;
+    }
+
+    serial_write(ecam_segments != 0u
+        ? "pci.scan config=acpi-ecam+legacy-fallback status="
+        : "pci.scan config=legacy-type1 status=");
+    serial_write(scan_status == DAK_PCI_CAPACITY ? "capacity-limited" : "ok");
+    serial_write(" discovered=");
+    serial_decimal(binding.discovered);
+    serial_write(" pcie_devices=");
+    serial_decimal(pcie_devices);
+    serial_write(" bound=");
+    serial_decimal(binding.bound);
+    serial_write(" unbound=");
+    serial_decimal(binding.unbound);
+    serial_write(" failed=");
+    serial_decimal(binding.failed);
+    serial_write("\n");
+
+    for (size_t index = 0u; index < discovered; ++index) {
+        const dak_pci_function *function = &boot_pci_functions[index];
+        const dak_device *device = &function->device;
+        serial_write("pci.device bdf=");
+        serial_hex(((uint64_t)function->bus << 8u) |
+                   ((uint64_t)function->device_number << 3u) |
+                   (uint64_t)function->function);
+        serial_write(" id=");
+        serial_hex(device->id.vendor);
+        serial_putc(':');
+        serial_hex(device->id.device);
+        serial_write(" class=");
+        serial_hex(device->id.class_code);
+        serial_putc(':');
+        serial_hex(device->id.subclass);
+        serial_write(" pcie=");
+        serial_write(function->pcie_present != 0u ? "yes" : "no");
+        if (function->pcie_present != 0u) {
+            serial_write(" pcie_type=");
+            serial_hex(function->pcie_device_type);
+            serial_write(" ext_caps=");
+            serial_decimal(function->pcie_extended_capability_count);
+        }
+        serial_write(" driver=");
+        if (device->bound_driver != NULL) {
+            const dak_driver *driver = (const dak_driver *)device->bound_driver;
+            serial_write(driver->name);
+        } else {
+            serial_write("unbound");
+        }
+        serial_write("\n");
+    }
+
+    return 1;
+}
+
 static void boot_failure(const char *reason) __attribute__((noreturn));
 static void boot_failure(const char *reason) {
     if (boot_audit_ready != 0) {
@@ -803,6 +1060,16 @@ void _start(void) {
     record_boot_milestone(
         DAK_BOOT_EVENT_PAGING_READY,
         "owned page tables and live mapping checks passed");
+
+    if (!initialize_pci_discovery()) {
+        boot_failure("PCI configuration-space discovery failed");
+    }
+    if (!append_boot_event(
+            DAK_BOOT_EVENT_PCI_READY,
+            DAK_EVENT_INFO,
+            "PCI configuration-space inventory completed")) {
+        boot_failure("could not record PCI discovery milestone");
+    }
 
     serial_write("firmware=");
     serial_decimal(info.flags);
