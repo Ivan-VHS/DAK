@@ -91,8 +91,13 @@ static int map_ecam_bus(
     unmap_current_bus(context);
     allocation = &context->allocations[allocation_index];
 
-    if (allocation->base > UINT64_MAX - ((uint64_t)bus << 20u)) return 0;
-    physical_bus_base = allocation->base + ((uint64_t)bus << 20u);
+    if (bus < allocation->start_bus || bus > allocation->end_bus) return 0;
+    {
+        const uint64_t relative_bus =
+            (uint64_t)bus - (uint64_t)allocation->start_bus;
+        if (allocation->base > UINT64_MAX - (relative_bus << 20u)) return 0;
+        physical_bus_base = allocation->base + (relative_bus << 20u);
+    }
     if (physical_bus_base > UINT64_MAX - DAK_PCI_ECAM_WINDOW_SIZE) return 0;
     if (context->hhdm_offset >
         UINT64_MAX - (physical_bus_base + DAK_PCI_ECAM_WINDOW_SIZE -
