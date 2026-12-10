@@ -1,0 +1,98 @@
+{
+  "task_id": "dak-mobile-capability-broker-v1",
+  "title": "DAK Mobile ecosystem adaptation and bounded native capability broker",
+  "repositories_inspected": [
+    "Ivan-VHS/DAK",
+    "Ivan-VHS/Reaper",
+    "Ivan-VHS/Pytyliki",
+    "Ivan-VHS/Kaskad",
+    "Ivan-VHS/OPlague",
+    "Ivan-VHS/VentuSample",
+    "Ivan-VHS/MEMENTO",
+    "Ivan-VHS/Ynifed"
+  ],
+  "primary_owner": "Ivan-VHS/DAK",
+  "selected_language": "C11",
+  "rationale": "DAK mobile platform policy and enforcement are DAK-owned; the native mobile module follows the existing C11 mobile ABI and is kept separate from peer-owned engines.",
+  "source_basis": "User-provided DAK Mobile architecture brief plus current DAK mobile repository contracts and source inventory.",
+  "known": [
+    "DAK Mobile/ANTHEM already has an Android shell, PWA, native continuum state, and adapters for bounded Reaper, Pytyliki, Kaskad, and VentuSample paths.",
+    "The OPlague C adapter validates a typed read-only summary; the platform importer remains separate.",
+    "Current mobile state is process-local; authenticated kernel IPC and a bootable mobile OS target are not established."
+  ],
+  "inferred": [
+    "A small, fixed-capacity native authorization primitive is a useful next enforcement boundary before wiring a trusted mobile host."
+  ],
+  "unknown": [
+    "Device-specific SoC, boot-chain access, vendor firmware/license requirements, and supported physical test handset.",
+    "Trusted host identity/authentication implementation and Android user-consent flow."
+  ],
+  "next10": [
+    {
+      "stage": 1,
+      "work": "Inspect DAK Mobile architecture, native adapters, CMake, tests, and repository ownership contracts",
+      "status": "completed",
+      "evidence": "Current source and contracts inspected through GitHub repository APIs"
+    },
+    {
+      "stage": 2,
+      "work": "Implement fixed-capacity C11 capability policy: allowlist, session epoch, expiry, quota, payload ceiling, revocation, audit ring",
+      "status": "completed",
+      "evidence": "Host C11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror test passed; ASan/UBSan test passed"
+    },
+    {
+      "stage": 3,
+      "work": "Add native CMake target, host regression target, and Android native link",
+      "status": "completed",
+      "evidence": "CMake and Android JNI native target definitions updated on feature branch"
+    },
+    {
+      "stage": 4,
+      "work": "Map peer repository ownership and clarify OPlague adapter maturity",
+      "status": "completed",
+      "evidence": "Ecosystem integration document and adapter registry updated"
+    },
+    {
+      "stage": 5,
+      "work": "Bind the Kotlin/JNI capability session facade into the authenticated native-host request dispatcher",
+      "status": "pending",
+      "acceptance": "End-to-end test proves denial without grant and success with scoped grant",
+      "evidence": "Native fixed-slot JNI session API is callable from Kotlin; dispatch integration and end-to-end request tests remain open"
+    },
+    {
+      "stage": 6,
+      "work": "Implement trusted-host identity, consent, session lifecycle and revocation binding",
+      "status": "pending",
+      "acceptance": "Threat-model review and stale-epoch/revoke tests"
+    },
+    {
+      "stage": 7,
+      "work": "Implement OPlague Android document-provider importer with schema and digest validation",
+      "status": "pending",
+      "acceptance": "Content-URI fixtures, malformed schema, digest mismatch and read-only-only tests"
+    },
+    {
+      "stage": 8,
+      "work": "Add evidence-based mobile conformance adapters for remaining repository assets; keep MEMENTO/Ynifed inspect-only until contracts exist",
+      "status": "pending",
+      "acceptance": "Each capability maps to public API, tests and explicit unavailable states"
+    },
+    {
+      "stage": 9,
+      "work": "Select an ARM64 device target and bring up boot, DTB, MMU, interrupt/timer and recovery path",
+      "status": "blocked_on_hardware_target",
+      "acceptance": "Reproducible boot log and physical-device validation; no APK-as-OS claim"
+    },
+    {
+      "stage": 10,
+      "work": "Complete reproducible Android build, emulator/device QA, signing, SBOM, provenance and rollback gates",
+      "status": "pending",
+      "acceptance": "Pinned wrapper/dependencies, CI artifact, emulator and physical smoke, release evidence"
+    }
+  ],
+  "current_milestone": "native capability policy foundation",
+  "limitations": [
+    "This branch does not authenticate a peer, expose arbitrary commands, implement kernel IPC, or deliver a bootable phone OS.",
+    "The policy module is linked and exposed through a bounded JNI session facade, but the facade is not yet wired into the Kotlin host request dispatcher."
+  ]
+}
