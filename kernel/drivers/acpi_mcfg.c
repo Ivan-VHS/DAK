@@ -113,6 +113,14 @@ static dak_acpi_mcfg_status parse_mcfg(
             return DAK_ACPI_MCFG_BAD_MCFG;
         }
         if (span == 0u) return DAK_ACPI_MCFG_BAD_MCFG;
+        for (size_t previous = 0u; previous < count; ++previous) {
+            const dak_pci_ecam_allocation *registered = &allocations[previous];
+            if (registered->segment == candidate.segment &&
+                !(candidate.end_bus < registered->start_bus ||
+                  candidate.start_bus > registered->end_bus)) {
+                return DAK_ACPI_MCFG_BAD_MCFG;
+            }
+        }
 
         if (count == capacity) {
             *out_count = count;
