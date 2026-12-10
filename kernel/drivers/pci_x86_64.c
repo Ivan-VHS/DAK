@@ -86,7 +86,9 @@ static int map_ecam_bus(
     if (allocation->base > UINT64_MAX - ((uint64_t)bus << 20u)) return 0;
     physical_bus_base = allocation->base + ((uint64_t)bus << 20u);
     if (physical_bus_base > UINT64_MAX - DAK_PCI_ECAM_WINDOW_SIZE) return 0;
-    if (context->hhdm_offset > UINT64_MAX - physical_bus_base) return 0;
+    if (context->hhdm_offset >
+        UINT64_MAX - (physical_bus_base + DAK_PCI_ECAM_WINDOW_SIZE -
+                      DUCKOS_PAGE_TABLE_PAGE_SIZE)) return 0;
 
     flags = DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE |
         DUCKOS_PAGE_PCD | DUCKOS_PAGE_PWT | DUCKOS_PAGE_NX;
