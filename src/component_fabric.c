@@ -95,19 +95,21 @@ dak_component_fabric_status dak_component_fabric_build_plan(
     size_t index;
     unsigned char resolved[DAK_COMPONENT_FABRIC_MAX_COMPONENTS] = {0u};
 
-    if (plan == NULL || (component_count > 0u && components == NULL)) {
+    if (plan == NULL) {
         return DAK_COMPONENT_FABRIC_INVALID_ARGUMENT;
     }
-
     plan->count = 0u;
 
+    if (component_count > 0u && components == NULL) {
+        return DAK_COMPONENT_FABRIC_INVALID_ARGUMENT;
+    }
     if (component_count > DAK_COMPONENT_FABRIC_MAX_COMPONENTS) {
         return DAK_COMPONENT_FABRIC_LIMIT_EXCEEDED;
     }
 
+    /* Validate every node before resolving edges that may point forward. */
     for (index = 0u; index < component_count; ++index) {
         size_t previous;
-        size_t dependency_index;
         const dak_component_descriptor *component = &components[index];
 
         if (!component_id_is_valid(component->id)) {
@@ -123,10 +125,15 @@ dak_component_fabric_status dak_component_fabric_build_plan(
         if (component->dependency_count > DAK_COMPONENT_FABRIC_MAX_DEPENDENCIES) {
             return DAK_COMPONENT_FABRIC_LIMIT_EXCEEDED;
         }
-
         if (component->dependency_count > 0u && component->depends_on == NULL) {
             return DAK_COMPONENT_FABRIC_INVALID_ARGUMENT;
         }
+    }
+
+    /* All component IDs are now known to be valid and safe to compare. */
+    for (index = 0u; index < component_count; ++index) {
+        size_t dependency_index;
+        const dak_component_descriptor *component = &components[index];
 
         for (dependency_index = 0u;
              dependency_index < component->dependency_count;
@@ -137,7 +144,6 @@ dak_component_fabric_status dak_component_fabric_build_plan(
             if (!component_id_is_valid(dependency)) {
                 return DAK_COMPONENT_FABRIC_INVALID_ID;
             }
-
             if (strcmp(component->id, dependency) == 0) {
                 return DAK_COMPONENT_FABRIC_SELF_DEPENDENCY;
             }
