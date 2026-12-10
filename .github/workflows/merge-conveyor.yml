@@ -7,19 +7,6 @@ on:
   pull_request_review:
     types: [submitted, edited, dismissed]
   workflow_run:
-    workflows:
-      - "Dak CI"
-      - "Dak bootstrap validation"
-      - "Repository completeness gate"
-      - "Repository automation contract"
-      - "Workflow Static Analysis"
-      - "Automatic Copilot code review"
-      - "Reaper contract tests"
-      - "Reaper system platform contracts"
-      - "Native kernel contract and boot ISO evidence"
-      - "System capability profile"
-      - "DAK Native Static Analysis"
-      - "Prose quality"
     types: [completed]
   schedule:
     - cron: "*/5 * * * *"
@@ -37,7 +24,7 @@ jobs:
     if: >-
       github.event_name == 'schedule' ||
       github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'workflow_run' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.name != 'Merge Conveyor') ||
       (github.event_name == 'pull_request_target' &&
        github.event.pull_request.base.ref == 'main' &&
        github.event.pull_request.head.repo.full_name == github.repository) ||
@@ -64,7 +51,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          PR_NUMBER_FILTER: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || '' }}
+          PR_NUMBER_FILTER: ${{ github.event.pull_request.number || '' }}
+          TARGET_HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
         shell: bash
         run: |
           set -euo pipefail
