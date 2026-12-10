@@ -34,11 +34,12 @@ static void *fake_mmio_map(void *context, uint64_t physical, size_t length,
     ++fake->maps;
     return malloc(length);
 }
-static void fake_mmio_unmap(void *context, void *address, size_t length) {
+static int fake_mmio_unmap(void *context, void *address, size_t length) {
     fake_platform *fake = (fake_platform *)context;
     (void)length;
     ++fake->unmaps;
     free(address);
+    return 1;
 }
 static void *fake_dma_allocate(void *context, size_t length, size_t alignment,
                                uint64_t *physical) {
@@ -73,11 +74,12 @@ static int fake_iommu_map(void *context, uint64_t physical, size_t length,
     *device_address = physical + UINT64_C(0x10000000);
     return 1;
 }
-static void fake_iommu_unmap(void *context, uint64_t address, size_t length,
-                             uint32_t direction) {
+static int fake_iommu_unmap(void *context, uint64_t address, size_t length,
+                            uint32_t direction) {
     fake_platform *fake = (fake_platform *)context;
     (void)address; (void)length; (void)direction;
     ++fake->iommu_unmaps;
+    return 1;
 }
 static int fake_irq_route(void *context, uint32_t gsi, uint32_t flags,
                           uint8_t *vector) {
