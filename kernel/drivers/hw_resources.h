@@ -149,6 +149,11 @@ dak_hw_resource_status dak_dma_release(
 );
 
 typedef void (*dak_irq_handler_fn)(void *context);
+/*
+ * The platform route callback must install the new GSI->vector mapping in a
+ * masked state. dak_irq_bind() calls mask() again defensively, and only
+ * dak_irq_enable() may unmask the route for device delivery.
+ */
 typedef int (*dak_irq_route_fn)(
     void *context, uint32_t gsi, uint32_t flags, uint8_t *out_vector);
 typedef int (*dak_irq_mask_fn)(void *context, uint8_t vector);
