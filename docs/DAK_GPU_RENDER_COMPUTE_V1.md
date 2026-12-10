@@ -14,7 +14,7 @@ DAK owns the OS boundary for GPU resource lifetime, command submission, presenta
 ## Backend contract
 A DX12 or Vulkan adapter supplies DakGpuBackendOps, DakGpuDeviceInfo and callbacks for resource creation/destruction, submission and fence waits. Shader compilation, ray-pipeline creation, presentation and recovery are optional callbacks. The adapter owns API translation, driver synchronization, memory residency, descriptor writes, PSO/SBT lifetime, compiler diagnostics and platform SDK integration.
 
-A device/driver must not advertise a feature merely because the API or vendor has a corresponding name. Each feature bit is a qualified capability. The reference/mock backend used by tests is not a hardware implementation.
+A device/driver must not advertise a feature merely because the API or vendor has a corresponding name. The device profile includes a capabilities_verified gate; feature checks remain closed until an adapter explicitly marks its probe and qualification complete. Each feature bit is a qualified capability. The reference/mock backend used by tests is not a hardware implementation.
 
 ## Resource and synchronization rules
 - Caller-owned runtime and command-list storage; no global mutable state or implicit heap allocation.
@@ -22,7 +22,9 @@ A device/driver must not advertise a feature merely because the API or vendor ha
 - Every resource state transition is explicit through a barrier command.
 - Dispatch requires a compute queue and an unordered-access resource when one is named.
 - Ray dispatch requires a verified acceleration-structure resource and complete RT capability set.
-- Fence values must be strictly increasing. A backend returning a stale/duplicate fence after submit forces the runtime into device-lost state because execution status is ambiguous.
+- Buffer copies identify both source and destination handles, enforce copy-source/copy-destination states and stay within both declared byte sizes.
+- Command lists are revalidated at submit time; manually corrupted commands, invalid queue types and state mismatches are rejected before reaching the backend.
+- Fence values must be strictly increasing. A backend returning DEVICE_LOST marks the runtime lost; a stale/duplicate fence after submit also forces device-lost state because execution status is ambiguous.
 - Recovery clears old resource handles and fence history. Resource descriptors must be recreated and uploaded again.
 
 ## Feature coverage
