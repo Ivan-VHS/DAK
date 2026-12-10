@@ -23,7 +23,7 @@ Mora remains the browser-hosted shell and design reference during the transition
 At the reviewed baseline (2026-11-25):
 
 - DAK has a QEMU-tested x86_64 Stage 1 image using Limine v12.11.1 for BIOS and UEFI.
-- The kernel validates Boot Info v1, uses the validated firmware memory map, allocates and clears one early 4 KiB frame through HHDM, prints DUCKOS_BOOT_OK stage=1 and halts.
+- The kernel validates Boot Info v1, uses the validated firmware memory map, allocates and clears one early 4 KiB frame through HHDM, prints DAK_BOOT_OK stage=1 and halts.
 - Reaper already contains reference-runtime policies for graphics descriptors, display geometry, frame budgets, window states, accessibility profiles, boot sequencing, memory, scheduling, IPC, capabilities and service policies.
 - Mora is a separate browser application. It has a DOM window manager, app registry, local preferences and reduced-motion behavior.
 - Page-table management, interrupts/timers, process execution, syscall enforcement, device discovery, GPU submission, audio, filesystem-backed user sessions, native compositor and native settings applications are not yet delivered.

@@ -8,7 +8,7 @@
 
 The hybrid image carries two independent firmware paths:
 
-- **UEFI:** firmware starts EFI/BOOT/BOOTX64.EFI from the DAKBoot FAT32 EFI System Partition. DAKBoot reads \boot\duckboot.cfg and the kernel through UEFI Simple File System, obtains the framebuffer through GOP, and prints diagnostics through COM1 and the UEFI text console.
+- **UEFI:** firmware starts EFI/BOOT/BOOTX64.EFI from the DAKBoot FAT32 EFI System Partition. DAKBoot reads \boot\dakboot.cfg and the kernel through UEFI Simple File System, obtains the framebuffer through GOP, and prints diagnostics through COM1 and the UEFI text console.
 - **Legacy BIOS:** the existing pinned Limine v12.11.1 boot path loads boot/DAK-limine.elf. This is intentionally retained until a first-party BIOS Stage 1/Stage 2 implementation passes the same QEMU gates.
 
 The UEFI application is a first-party PE32+ EFI application. It does not chain to GRUB or Limine.
@@ -33,7 +33,7 @@ The UEFI application is a first-party PE32+ EFI application. It does not chain t
 - EFI memory-map normalization to DAK memory types, Boot Info v1 validation and ExitBootServices with the exact memory-map key (one bounded retry).
 - GOP framebuffer identity and HHDM aliases use uncached PCD/PWT attributes. Existing non-MMIO EFI descriptors overlapping the framebuffer are rejected; only uncovered framebuffer gaps are synthesized as MMIO.
 - An assembly transition that loads the new CR3 and kernel stack, then passes the handoff pointer using the x86-64 System V kernel entry convention.
-- A separate freestanding kernel entry that validates the handoff and Boot Info, initializes the existing physical-frame allocator, clears one 4 KiB frame through HHDM, paints a basic GOP framebuffer status screen and emits DUCKOS_BOOT_OK stage=1 loader=duckboot.
+- A separate freestanding kernel entry that validates the handoff and Boot Info, initializes the existing physical-frame allocator, clears one 4 KiB frame through HHDM, paints a basic GOP framebuffer status screen and emits DAK_BOOT_OK stage=1 loader=dakboot.
 
 The ELF inspector and BootArena are host-testable. The UEFI binary is cross-compiled as PE32+; the kernel is linked as a high-half ELF64 executable.
 
@@ -48,7 +48,7 @@ On Linux x86_64 install:
 
 Build the hybrid image:
 
-    bash boot/build-iso.sh --work-dir build/duckboot --output build/DAK-Stage1-x86_64.iso
+    bash boot/build-iso.sh --work-dir build/dakboot --output build/DAK-Stage1-x86_64.iso
 
 The script verifies the pinned Limine archive, builds the BIOS fallback kernel, builds the independent DAKBoot kernel, compiles the EFI application, creates a FAT32 ESP image and produces the hybrid ISO.
 
@@ -67,18 +67,18 @@ Run both firmware paths:
       --ovmf-code /usr/share/OVMF/OVMF_CODE.fd \
       --ovmf-vars /usr/share/OVMF/OVMF_VARS.fd
 
-The BIOS test accepts the existing Stage 1 marker. The UEFI test specifically requires DUCKOS_BOOT_OK stage=1 loader=duckboot, so an accidental Limine UEFI boot cannot satisfy the DAKBoot test.
+The BIOS test accepts the existing Stage 1 marker. The UEFI test specifically requires DAK_BOOT_OK stage=1 loader=dakboot, so an accidental Limine UEFI boot cannot satisfy the DAKBoot test.
 
-Verified evidence: [GitHub Actions run 45640060710](https://github.com/Ivan-VHS/DAK/actions/runs/45640060710) completed successfully. Its QEMU logs contain both `BIOS boot: PASS` and `UEFI DuckBoot handoff: PASS`; the UEFI serial stream contains `DUCKBOOT_HANDOFF_READY v1` followed by `DUCKOS_BOOT_OK stage=1 loader=duckboot handoff=v1 frames=1`. The workflow uploaded the bootable ISO, checksum and serial logs as the `DuckOS-Stage1-x86_64-ISO` artifact. This verifies the declared QEMU firmware paths, not physical hardware compatibility.
+Verified evidence: [GitHub Actions run 45640060710](https://github.com/Ivan-VHS/DAK/actions/runs/45640060710) completed successfully. Its QEMU logs contain both `BIOS boot: PASS` and `UEFI DAKBoot handoff: PASS`; the UEFI serial stream contains `DAKBOOT_HANDOFF_READY v1` followed by `DAK_BOOT_OK stage=1 loader=dakboot handoff=v1 frames=1`. The workflow uploaded the bootable ISO, checksum and serial logs as the `DAK-Stage1-x86_64-ISO` artifact. This verifies the declared QEMU firmware paths, not physical hardware compatibility.
 
 ## Configuration
 
-Default boot/duckboot.cfg:
+Default boot/dakboot.cfg:
 
     timeout=5
     label=DAK
     kernel=\boot\DAK.elf
-    cmdline=DAK.bootloader=duckboot serial=on
+    cmdline=DAK.bootloader=dakboot serial=on
 
 The parser currently validates the timeout and label, and the UEFI loader consumes the kernel path and command line. An interactive selection menu is not implemented yet; the timeout is reserved for that future menu.
 
@@ -95,7 +95,7 @@ DAKBoot is not yet a GRUB-class feature-complete replacement. This implementatio
 - encrypted-volume unlock, multi-disk discovery, filesystem repair or disk installation;
 - arbitrary module loading, third-party driver ABI or authenticated update/rollback.
 
-The UEFI kernel image is a fixed-address x86-64 ET_EXEC linked at physical base 2 MiB. NX support is required. The memory-map contract is bounded to DUCKOS_BOOT_MAX_MEMORY_REGIONS; overflow is treated as a fatal boot error rather than silently truncating firmware state.
+The UEFI kernel image is a fixed-address x86-64 ET_EXEC linked at physical base 2 MiB. NX support is required. The memory-map contract is bounded to DAK_BOOT_MAX_MEMORY_REGIONS; overflow is treated as a fatal boot error rather than silently truncating firmware state.
 
 ## Safety and migration policy
 
