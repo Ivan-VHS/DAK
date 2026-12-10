@@ -52,6 +52,45 @@ static int test_usb_descriptor_parsing(void) {
         malformed, sizeof(malformed), &summary) == 0);
     return 1;
 }
+static int test_usb_audio_and_hid_reports(void) {
+    const uint8_t audio_descriptors[] = {
+        9, 2, 18, 0, 1, 1, 0, 0x80, 50,
+        9, 4, 0, 0, 0, 1, 1, 0, 0
+    };
+    const uint8_t hid_report[] = {
+        0x05, 0x01,       /* Usage Page: Generic Desktop */
+        0x09, 0x06,       /* Usage: Keyboard */
+        0xa1, 0x01,       /* Application Collection */
+        0x05, 0x07,       /* Usage Page: Keyboard */
+        0x19, 0x00,       /* Usage Minimum */
+        0x29, 0x65,       /* Usage Maximum */
+        0x15, 0x00,       /* Logical Minimum */
+        0x25, 0x01,       /* Logical Maximum */
+        0x75, 0x01,       /* Report Size: 1 */
+        0x95, 0x08,       /* Report Count: 8 */
+        0x81, 0x02,       /* Input */
+        0x95, 0x01,       /* Report Count: 1 */
+        0x75, 0x08,       /* Report Size: 8 */
+        0x81, 0x01,       /* Input */
+        0xc0              /* End Collection */
+    };
+    dak_usb_descriptor_summary usb;
+    dak_hid_report_summary hid;
+    CHECK(dak_usb_parse_configuration(
+        audio_descriptors, sizeof(audio_descriptors), &usb) == 1);
+    CHECK(usb.audio_interfaces == 1u);
+    CHECK(usb.audio_control_interfaces == 1u);
+    CHECK(usb.audio_streaming_interfaces == 0u);
+    CHECK(dak_hid_parse_report_descriptor(
+        hid_report, sizeof(hid_report), &hid) == 1);
+    CHECK(hid.collection_count == 1u);
+    CHECK(hid.application_usage_page == 1u);
+    CHECK(hid.application_usage == 6u);
+    CHECK(hid.input_report_bits == 16u);
+    CHECK(hid.output_report_bits == 0u);
+    return 1;
+}
+
 static int test_xhci_capability_snapshot(void) {
     uint8_t registers[0x100] = {0};
     dak_xhci_capabilities caps;
@@ -75,6 +114,7 @@ static int test_xhci_capability_snapshot(void) {
 }
 int main(void) {
     if (!test_pci_classification() || !test_usb_descriptor_parsing() ||
+        !test_usb_audio_and_hid_reports() ||
         !test_xhci_capability_snapshot()) return 1;
     puts("DAK device class and USB/xHCI descriptor tests passed");
     return 0;
