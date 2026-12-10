@@ -2,6 +2,8 @@
 #define DAK_KERNEL_PCI_H
 
 #include "device.h"
+#include "acpi_mcfg.h"
+#include "page_table.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -9,7 +11,9 @@ extern "C" {
 
 #define DAK_PCI_MAX_FUNCTIONS 512u
 #define DAK_PCI_CONFIG_SPACE_SIZE 256u
+#define DAK_PCI_EXTENDED_CONFIG_SPACE_SIZE 4096u
 #define DAK_PCI_MAX_BARS 6u
+#define DAK_PCI_EXT_CAP_MAX_RECORDED 16u
 
 typedef enum dak_pci_status {
     DAK_PCI_OK = 0,
@@ -36,6 +40,8 @@ typedef struct dak_pci_config_ops {
         uint16_t offset,
         uint32_t *value
     );
+    uint16_t config_space_size;
+    uint16_t reserved;
 } dak_pci_config_ops;
 
 typedef struct dak_pci_bar {
@@ -64,7 +70,8 @@ typedef struct dak_pci_function {
     uint8_t pcie_capability_offset;
     uint8_t pcie_device_type;
     uint8_t pcie_capability_invalid;
-    uint8_t reserved;
+    uint16_t pcie_extended_capability_count;
+    uint16_t pcie_extended_capability_ids[DAK_PCI_EXT_CAP_MAX_RECORDED];
     dak_pci_bar bars[DAK_PCI_MAX_BARS];
 } dak_pci_function;
 
@@ -103,6 +110,19 @@ dak_pci_status dak_pci_bind_all(
 
 /* Ring-0 x86-64 legacy PCI configuration mechanism #1 adapter. */
 void dak_pci_x86_64_config_ops(dak_pci_config_ops *ops);
+
+/*
+ * ECAM-first adapter. The callback maps one bus at a time into a guarded,
+ * uncached 1 MiB kernel window, then falls back to mechanism #1 for buses not
+ * described by segment-0 MCFG allocations or where safe mapping is unavailable.
+ */
+void dak_pci_x86_64_config_ops_with_ecam(
+    dak_pci_config_ops *ops,
+    duckos_page_table_space *page_tables,
+    uint64_t hhdm_offset,
+    const dak_pci_ecam_allocation *allocations,
+    size_t allocation_count
+);
 
 #ifdef __cplusplus
 }
