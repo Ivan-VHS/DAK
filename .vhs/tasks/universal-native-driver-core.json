@@ -4,23 +4,32 @@
   "primary_language": "C11",
   "implementation_anchor": [
     "kernel/drivers/device.c",
-    "kernel/drivers/device.h"
+    "kernel/drivers/pci.c",
+    "kernel/drivers/acpi_mcfg.c",
+    "kernel/drivers/pci_x86_64.c"
   ],
   "tests": [
     "tests/test_driver_core.c",
-    "dak-universal-driver-core"
+    "tests/test_pci_core.c",
+    "tests/test_acpi_mcfg.c",
+    "dak-universal-driver-core",
+    "dak-pci-native-enumeration",
+    "dak-acpi-mcfg-parser"
   ],
   "integration": [
-    "CMakeLists.txt"
+    "CMakeLists.txt",
+    "boot/build-iso.sh",
+    "kernel/boot/entry.c",
+    "tests/qemu/run-stage1-smoke.sh"
   ],
   "status": "implemented_pending_ci",
-  "scope": "Bounded driver registry, identity matching, capability-gated probe, resource validation and unbind lifecycle.",
+  "scope": "C11 driver registry, ACPI MCFG parser, x86-64 ECAM-first PCI discovery with legacy fallback, PCIe capability inventory, and built-in PCI bridge auto-probe.",
   "non_goals": [
-    "PCI/USB enumeration",
-    "ACPI/SMBIOS/DT parsing",
-    "MMIO mapping",
-    "DMA/IRQ hardware programming",
-    "vendor GPU/NIC/storage implementations"
+    "Dynamic ELF kernel-module loader",
+    "Vendor GPU/NIC/audio/storage endpoint drivers",
+    "BAR size probing or endpoint MMIO activation",
+    "DMA, IRQ and bus-master activation",
+    "Non-zero PCI segments in the ECAM backend"
   ],
   "architecture_targets": [
     "x86_64 Intel/AMD first",
@@ -28,15 +37,17 @@
     "Elbrus E2K follow-up"
   ],
   "verification": [
-    "GitHub CI pending",
-    "QEMU BIOS/UEFI PCI inventory gate pending",
+    "GitHub Actions pending for current branch head",
+    "QEMU BIOS/UEFI q35 inventory gate pending",
     "No physical-hardware qualification yet"
   ],
   "pci_discovery": {
     "source_files": [
       "kernel/drivers/pci.c",
       "kernel/drivers/pci.h",
-      "kernel/drivers/pci_x86_64.c"
+      "kernel/drivers/pci_x86_64.c",
+      "kernel/drivers/acpi_mcfg.c",
+      "kernel/drivers/acpi_mcfg.h"
     ],
     "boot_integration": [
       "kernel/boot/entry.c",
@@ -44,22 +55,28 @@
     ],
     "tests": [
       "tests/test_pci_core.c",
-      "dak-pci-native-enumeration"
+      "tests/test_acpi_mcfg.c",
+      "dak-pci-native-enumeration",
+      "dak-acpi-mcfg-parser"
     ],
     "qemu_gate": "tests/qemu/run-stage1-smoke.sh requires non-empty PCI inventory on BIOS and UEFI q35",
     "implemented": [
       "256-bus BDF scan",
-      "multifunction discovery",
-      "vendor/device/class/subsystem metadata",
-      "read-only BAR base/type decode",
-      "PCI-to-PCI bridge topology binding"
+      "multifunction detection",
+      "vendor/device/class/subsystem/interrupt metadata",
+      "BAR base/type decode without writes",
+      "PCIe standard capability parsing",
+      "PCIe 4KiB Extended Capability parsing over ECAM",
+      "ACPI RSDP/XSDT/RSDT/MCFG parser with checksum and overlap validation",
+      "segment-0 ECAM per-bus uncached mapping with HHDM reuse and legacy fallback",
+      "built-in PCI-to-PCI bridge auto-probe"
     ],
     "not_implemented": [
-      "ACPI MCFG/ECAM",
-      "4 KiB PCIe extended config",
-      "BAR size probing and MMIO mapping",
+      "Dynamic ELF module loading",
+      "Nonzero ECAM segments",
+      "BAR size probing and endpoint MMIO resources",
       "IRQ/DMA resource activation",
-      "vendor endpoint drivers"
+      "vendor-specific endpoint drivers"
     ]
   }
 }
