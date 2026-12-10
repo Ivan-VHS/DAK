@@ -1,0 +1,12 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "reverse-current-energy-recovery-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "hardware-supervisory-control",
+  "primary_language": "c",
+  "selected_languages": [
+    "c"
+  ],
+  "rationale": "A host-testable C11 supervisory controller is a real DAK-owned integration boundary: it validates telemetry and computes bounded regenerative-charge requests without touching hardware. Register-level actuation, converter timing and board-specific mechanisms remain owned by a separately qualified Pytyliki platform driver."
+}
