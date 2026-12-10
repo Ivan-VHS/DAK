@@ -103,14 +103,13 @@ export craft shader_artifact_valid(shader, profile) {
 }
 
 export craft ray_pipeline_valid(pipeline, profile) {
-    when kind(pipeline) != "list" or size(pipeline) != 7 or not device_profile_valid(profile) { yield false }
+    when kind(pipeline) != "list" or size(pipeline) != 6 or not device_profile_valid(profile) { yield false }
     when kind(pipeline[0]) != "number" or pipeline[0] != 1 or
          kind(pipeline[1]) != "number" or pipeline[1] < 1 or
          kind(pipeline[2]) != "number" or pipeline[2] < 1 or
          kind(pipeline[3]) != "number" or pipeline[3] < 1 or
          kind(pipeline[4]) != "number" or pipeline[4] < 1 or
-         kind(pipeline[5]) != "number" or pipeline[5] < 1 or
-         kind(pipeline[6]) != "number" or pipeline[6] < 1 or pipeline[6] > 4096 { yield false }
+         kind(pipeline[5]) != "number" or pipeline[5] < 1 or pipeline[5] > 4096 { yield false }
     when not feature_available(profile, "hardware_ray_tracing") or
          not feature_available(profile, "bvh_tlas") or not feature_available(profile, "bvh_blas") or
          not feature_available(profile, "intersection_shader") or
