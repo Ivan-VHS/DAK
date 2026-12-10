@@ -9,6 +9,7 @@
 #include "event_journal.h"
 #include "limine.h"
 #include "interrupts.h"
+#include "../drivers/acpi_mcfg.h"
 #include "../drivers/device.h"
 #include "../drivers/pci.h"
 #include "../graphics/framebuffer_compositor.h"
@@ -72,6 +73,12 @@ static volatile struct limine_hhdm_request hhdm_request = {
 };
 
 __attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_rsdp_request rsdp_request = {
+    .id = LIMINE_RSDP_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
 static volatile struct limine_framebuffer_request framebuffer_request = {
     .id = LIMINE_FRAMEBUFFER_REQUEST_ID,
     .revision = 0
@@ -106,6 +113,8 @@ static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
 static dak_driver_registry boot_driver_registry;
 static dak_pci_function boot_pci_functions[DAK_PCI_MAX_FUNCTIONS];
+static dak_pci_ecam_allocation boot_pci_ecam_allocations[
+    DAK_ACPI_MCFG_MAX_ALLOCATIONS];
 static dak_rule_registry active_rule_models;
 static dak_predictor install_predictor;
 
@@ -644,10 +653,32 @@ static void initialize_kernel_integrity_core(void) {
     dak_predictor_init(&install_predictor);
 }
 
+static const uint8_t *map_acpi_physical(
+    void *opaque,
+    uint64_t physical_address,
+    size_t length
+) {
+    const uint64_t hhdm_offset = *(const uint64_t *)opaque;
+    uint64_t virtual_address;
+    if (length == 0u ||
+        physical_address > (uint64_t)UINTPTR_MAX ||
+        hhdm_offset > (uint64_t)UINTPTR_MAX - physical_address) {
+        return NULL;
+    }
+    virtual_address = hhdm_offset + physical_address;
+    if ((uint64_t)(length - 1u) > (uint64_t)UINTPTR_MAX - virtual_address) {
+        return NULL;
+    }
+    return (const uint8_t *)(uintptr_t)virtual_address;
+}
+
 static int initialize_pci_discovery(void) {
     dak_pci_config_ops config_ops;
     dak_pci_binding_summary binding = {0u, 0u, 0u, 0u};
     dak_pci_status scan_status;
+    dak_acpi_map_ops acpi_map;
+    size_t mcfg_count = 0u;
+    size_t ecam_segments = 0u;
     size_t discovered = 0u;
     size_t pcie_devices = 0u;
 
@@ -657,7 +688,46 @@ static int initialize_pci_discovery(void) {
         return 0;
     }
 
-    dak_pci_x86_64_config_ops(&config_ops);
+    if (rsdp_request.response != NULL &&
+        rsdp_request.response->address != NULL &&
+        hhdm_request.response != NULL) {
+        acpi_map.context = (void *)&hhdm_request.response->offset;
+        acpi_map.map = map_acpi_physical;
+        const dak_acpi_mcfg_status mcfg_status = dak_acpi_mcfg_discover(
+            rsdp_request.response->address,
+            &acpi_map,
+            boot_pci_ecam_allocations,
+            DAK_ACPI_MCFG_MAX_ALLOCATIONS,
+            &mcfg_count
+        );
+        if (mcfg_status != DAK_ACPI_MCFG_OK &&
+            mcfg_status != DAK_ACPI_MCFG_CAPACITY &&
+            mcfg_status != DAK_ACPI_MCFG_NOT_FOUND) {
+            serial_write("pci.acpi_mcfg=invalid status=");
+            serial_decimal((uint64_t)(-mcfg_status));
+            serial_write("; using legacy config fallback\n");
+            mcfg_count = 0u;
+        }
+    }
+
+    for (size_t index = 0u; index < mcfg_count; ++index) {
+        if (boot_pci_ecam_allocations[index].segment == 0u) {
+            ++ecam_segments;
+        }
+    }
+    dak_pci_x86_64_config_ops_with_ecam(
+        &config_ops,
+        &kernel_page_tables,
+        hhdm_request.response != NULL ? hhdm_request.response->offset : 0u,
+        boot_pci_ecam_allocations,
+        mcfg_count
+    );
+    serial_write("pci.ecam segment0_windows=");
+    serial_decimal(ecam_segments);
+    serial_write(" config_bytes=");
+    serial_decimal(config_ops.config_space_size);
+    serial_write("\n");
+
     scan_status = dak_pci_enumerate(
         &config_ops,
         boot_pci_functions,
@@ -685,7 +755,9 @@ static int initialize_pci_discovery(void) {
         if (boot_pci_functions[index].pcie_present != 0u) ++pcie_devices;
     }
 
-    serial_write("pci.scan config=legacy-type1 status=");
+    serial_write(ecam_segments != 0u
+        ? "pci.scan config=acpi-ecam+legacy-fallback status="
+        : "pci.scan config=legacy-type1 status=");
     serial_write(scan_status == DAK_PCI_CAPACITY ? "capacity-limited" : "ok");
     serial_write(" discovered=");
     serial_decimal(binding.discovered);
