@@ -1,0 +1,50 @@
+{
+  "schema": "vhs.application-foundation-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "product_role": "Operating system, kernel, boot, process, device and native desktop integration target.",
+  "execution_model": "Freestanding kernel plus separately scoped host/user-space services and native desktop environment.",
+  "implemented": [],
+  "partial": [
+    "identity.os_principal_contracts",
+    "security.capability_policy_contracts",
+    "operations.kernel_health_evidence"
+  ],
+  "pending_ci": [],
+  "host_required": [
+    "identity.secure_boot_key_provider",
+    "identity.tpm_or_tee_hardware",
+    "identity.passkey_platform_authenticator",
+    "identity.credential_store_provider",
+    "security.microvm_hypervisor",
+    "security.hardware_isolation_provider"
+  ],
+  "planned": [
+    "identity.user_and_service_principals",
+    "identity.process_capability_enforcement",
+    "identity.just_in_time_privilege_grants",
+    "security.process_sandboxing",
+    "security.agent_syscall_policy",
+    "data.local_audit_store",
+    "operations.readiness_liveness_services",
+    "operations.trace_context_propagation",
+    "client.accessibility_system_contracts"
+  ],
+  "not_applicable": [
+    "network.edge_rendering_service",
+    "integration.saas_billing_webhooks",
+    "integration.public_cloud_control_plane"
+  ],
+  "boundaries": [
+    "Keep freestanding kernel code separate from hosted user-space and diagnostics.",
+    "Default system discovery to read-only; privileged device, firmware and security changes require explicit grants and recovery paths.",
+    "Passkey and TEE support requires real platform providers and must not be represented by metadata-only stubs.",
+    "No kernel service gains ambient shell, filesystem, network or device access."
+  ],
+  "evidence": [
+    "README.md",
+    "AGENTS.md",
+    "CMakeLists.txt",
+    "DEPENDENCIES.md"
+  ]
+}
