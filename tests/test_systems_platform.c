@@ -249,6 +249,7 @@ typedef struct fake_gpu_state {
     uint64_t next_token;
     uint64_t next_sequence;
     uint64_t submitted;
+    uint64_t completed;
     unsigned allocations;
     unsigned releases;
 } fake_gpu_state;
@@ -275,12 +276,12 @@ static int fake_gpu_submit(void *context, const dak_gpu_command *commands,
 }
 static int fake_gpu_completed(void *context, uint64_t sequence) {
     fake_gpu_state *state = (fake_gpu_state *)context;
-    return sequence <= state->submitted ? 1 : 0;
+    return sequence <= state->completed ? 1 : 0;
 }
 static void test_gpu_resource_and_submission_contract(void) {
     dak_gpu_device device;
     dak_gpu_buffer buffers[4];
-    fake_gpu_state state = {0u, 0u, 0u, 0u, 0u};
+    fake_gpu_state state = {0u, 0u, 0u, 0u, 0u, 0u};
     dak_gpu_backend backend = {&state, 1024u * 1024u,
         fake_gpu_allocate, fake_gpu_release, fake_gpu_submit, fake_gpu_completed};
     dak_gpu_buffer_handle source, destination;
@@ -303,6 +304,9 @@ static void test_gpu_resource_and_submission_contract(void) {
     command.length = 256u;
     assert(dak_gpu_submit(&device, &command, 1u, &sequence) == DAK_GPU_OK);
     assert(sequence == 1u && state.submitted == 1u);
+    assert(dak_gpu_fence_complete(&device, sequence, &complete) == DAK_GPU_OK && complete == 0);
+    assert(dak_gpu_buffer_destroy(&device, source) == DAK_GPU_BUSY);
+    state.completed = sequence;
     assert(dak_gpu_fence_complete(&device, sequence, &complete) == DAK_GPU_OK && complete == 1);
     command.destination_offset = 900u;
     assert(dak_gpu_submit(&device, &command, 1u, &sequence) == DAK_GPU_OUT_OF_RANGE);
