@@ -23,6 +23,94 @@ target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
+# Versioned, side-effect-free syscall ABI registry and argument-shape validator.
+add_library(dak_syscall_policy STATIC
+    kernel/core/syscall_policy.c
+    kernel/core/syscall_policy.h
+)
+target_include_directories(dak_syscall_policy PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+set_target_properties(dak_syscall_policy PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
+# Compile the existing x86-64 dispatcher against the shared policy module.
+# The kernel image owns final linking of the VFS and process symbols.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND NOT MSVC)
+    add_library(dak_syscall_dispatch STATIC kernel/src/syscall.c)
+    target_include_directories(dak_syscall_dispatch PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    )
+    target_link_libraries(dak_syscall_dispatch PUBLIC dak_syscall_policy)
+    set_target_properties(dak_syscall_dispatch PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+        target_compile_options(dak_syscall_dispatch PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+endif()
+
+# Host-testable native systems platform: executable inspection, IPv4 protocol
+# validation, kernel driver lifecycle, GPU resource/queue mediation and VM policy.
+add_library(dak_systems_platform STATIC
+    native/abi/executable_image.c
+    kernel/net/netstack.c
+    kernel/net/udp_sockets.c
+    kernel/drivers/pci_config.c
+    kernel/drivers/driver_registry.c
+    kernel/gpu/gpu_core.c
+    kernel/virt/hypervisor.c
+)
+target_include_directories(dak_systems_platform PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/abi/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/net
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/gpu
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/virt
+)
+set_target_properties(dak_systems_platform PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+if(MSVC)
+    target_compile_options(dak_systems_platform PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_systems_platform PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
+# Existing CPU compositor is made a first-class build/test target; it remains
+# the deterministic fallback until a vendor GPU backend is qualified.
+add_library(dak_framebuffer_compositor STATIC
+    kernel/graphics/framebuffer_compositor.c
+)
+target_include_directories(dak_framebuffer_compositor PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/graphics
+)
+set_target_properties(dak_framebuffer_compositor PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_framebuffer_compositor PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_framebuffer_compositor PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
     foundation/frame_allocator.h
@@ -112,8 +200,13 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_interrupt_tables
     dak_event_journal
     dak_capability_ledger
+    dak_syscall_policy
     dak_mora_theme_contract
 )
+
+if(TARGET dak_syscall_dispatch)
+    target_link_libraries(dak_boot_contract INTERFACE dak_syscall_dispatch)
+endif()
 
 foreach(target
     dak_boot_info
@@ -123,6 +216,7 @@ foreach(target
     dak_gdt_descriptor
     dak_event_journal
     dak_capability_ledger
+    dak_syscall_policy
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -426,6 +520,56 @@ if(BUILD_TESTING)
         target_compile_options(dak_event_journal_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dak-event-journal COMMAND dak_event_journal_tests)
+
+    add_executable(dak_syscall_policy_tests tests/test_syscall_policy.c)
+    target_link_libraries(dak_syscall_policy_tests PRIVATE dak_syscall_policy)
+    set_target_properties(dak_syscall_policy_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_syscall_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_syscall_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-syscall-policy-v1 COMMAND dak_syscall_policy_tests)
+
+    add_executable(dak_systems_platform_tests tests/test_systems_platform.c)
+    target_link_libraries(dak_systems_platform_tests PRIVATE dak_systems_platform)
+    set_target_properties(dak_systems_platform_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_systems_platform_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_systems_platform_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-systems-platform-native COMMAND dak_systems_platform_tests)
+
+    add_executable(dak_framebuffer_compositor_tests
+        tests/test_framebuffer_compositor.c
+    )
+    target_link_libraries(dak_framebuffer_compositor_tests PRIVATE
+        dak_framebuffer_compositor
+    )
+    set_target_properties(dak_framebuffer_compositor_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_framebuffer_compositor_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_framebuffer_compositor_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-framebuffer-compositor-fallback COMMAND dak_framebuffer_compositor_tests)
 
     add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
     target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
