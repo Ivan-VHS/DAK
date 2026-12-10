@@ -135,6 +135,22 @@ class WindowsDeviceOperationTests(unittest.TestCase):
         self.assertEqual(calls[0][-2], "/disable-device")
         self.assertEqual(calls[1][-2], "/enable-device")
 
+
+    def test_system_device_class_is_denied_before_any_platform_write(self):
+        calls = []
+        device = {**self.current, "device_class": "DiskDrive", "friendly_name": "System Disk"}
+        def runner(argv, **kwargs):
+            calls.append(argv)
+            return type("Completed", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+        with self.assertRaisesRegex(PermissionError, "peripheral allow-list"):
+            hardware.set_windows_device_state(
+                "disable", self.instance, confirmation=f"DISABLE {self.instance}",
+                is_windows=True, admin_check=lambda: True,
+                device_query=lambda _instance: device,
+                command_runner=runner, journal_path=self.journal,
+            )
+        self.assertEqual(calls, [])
+
     def test_pnputil_failure_is_not_reported_as_success(self):
         with self.assertRaisesRegex(RuntimeError, "PnPUtil failed"):
             self._run([self.current], return_code=5)
