@@ -75,3 +75,24 @@ module loading are permitted.
 
 Each stage requires its own focused implementation, tests and capability
 evidence. The current change completes stage 1 only.
+
+## PCI discovery milestone (current branch)
+
+The x86-64 Stage 1 path now runs a read-only PCI scan after owned paging is
+active. The native backend uses configuration mechanism #1 (CF8/CFC), scans
+all 256 bus numbers and reads conventional configuration fields only. The
+scanner records vendor/device, class/subclass/programming interface,
+subsystem identity, interrupt metadata, bridge bus ranges and BAR address/type
+metadata. It never probes BAR sizes or writes PCI command/status registers.
+
+The built-in registry currently includes a PCI-to-PCI bridge topology driver.
+Matching bridge functions validate their assigned secondary/subordinate bus
+range and become bound. All other functions are logged as discovered but
+unbound unless a future device-family driver is registered. This provides
+real discovery and a real built-in binding example, not universal endpoint
+driver support.
+
+The q35 BIOS/UEFI smoke test now requires a non-empty PCI inventory in the
+serial log. Passing CI is still required before claiming emulator verification.
+ACPI MCFG/ECAM, MMIO mapping, IRQ/DMA ownership and vendor endpoint drivers
+remain separate milestones.
