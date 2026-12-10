@@ -1,0 +1,61 @@
+{
+  "schema": "dak.host-source-map.v1",
+  "version": 1,
+  "adapter_id": "org.ivanvhs.dak.resource-orchestrator",
+  "source_language": "csharp",
+  "diagnostic_schema": "dak.host-diagnostic.v1",
+  "mappings": [
+    {
+      "operation": "choice.preprocess",
+      "managed_symbol": "Dak.ResourceOrchestrator.LadderChoicePreprocessor.Prepare",
+      "policy_contract": "DAK-RO-CHOICE-001"
+    },
+    {
+      "operation": "move.unify",
+      "managed_symbol": "Dak.ResourceOrchestrator.MoveUnifier.Unify",
+      "policy_contract": "DAK-RO-MOVE-001"
+    },
+    {
+      "operation": "task.concretize",
+      "managed_symbol": "Dak.ResourceOrchestrator.TaskConcretizer.Concretize",
+      "policy_contract": "DAK-RO-TASK-001"
+    },
+    {
+      "operation": "memory.wave.evaluate",
+      "managed_symbol": "Dak.ResourceOrchestrator.MemoryWaveController.Evaluate",
+      "policy_contract": "DAK-RO-MEMORY-001",
+      "native_contract": "dak_ro_memory_pressure_next"
+    },
+    {
+      "operation": "memory.cache.rotate",
+      "managed_symbol": "Dak.ResourceOrchestrator.RamRevolver.Store",
+      "policy_contract": "DAK-RO-CACHE-001"
+    },
+    {
+      "operation": "storage.unify",
+      "managed_symbol": "Dak.ResourceOrchestrator.IStorageBackend",
+      "policy_contract": "DAK-RO-STORAGE-001"
+    },
+    {
+      "operation": "worker.balance",
+      "managed_symbol": "Dak.ResourceOrchestrator.EnhancedWorkBalancer.Choose",
+      "policy_contract": "DAK-RO-BALANCE-001",
+      "native_contract": "dak_ro_worker_load_permille"
+    },
+    {
+      "operation": "state.archive",
+      "managed_symbol": "Dak.ResourceOrchestrator.SubsystemSnapshotArchivist.ArchiveAsync",
+      "policy_contract": "DAK-RO-ARCHIVE-001"
+    },
+    {
+      "operation": "file.regenerate",
+      "managed_symbol": "Dak.ResourceOrchestrator.FileRegenerator.RegenerateAsync",
+      "policy_contract": "DAK-RO-REGEN-001"
+    },
+    {
+      "operation": "stream.replay",
+      "managed_symbol": "Dak.ResourceOrchestrator.StreamRegenerator.ReplayAsync",
+      "policy_contract": "DAK-RO-STREAM-001"
+    }
+  ]
+}
