@@ -113,8 +113,10 @@ dak_hw_resource_status dak_mmio_unmap(
         dak_mmio_lease *lease = &manager->leases[index];
         if (lease->active == 0u || lease->lease_id != lease_id) continue;
         if (lease->owner_id != owner_id) return DAK_HW_RESOURCE_UNSAFE;
-        manager->ops.unmap(
-            manager->ops.context, lease->virtual_address, lease->length);
+        if (!manager->ops.unmap(
+                manager->ops.context, lease->virtual_address, lease->length)) {
+            return DAK_HW_RESOURCE_BACKEND_FAILURE;
+        }
         lease->active = 0u;
         lease->virtual_address = NULL;
         --manager->count;
@@ -263,12 +265,14 @@ dak_hw_resource_status dak_dma_release(
             allocation->allocation_id != allocation_id) continue;
         if (allocation->owner_id != owner_id) return DAK_HW_RESOURCE_UNSAFE;
         if (allocation->iommu_mapped != 0u) {
-            manager->ops.unmap_iova(
-                manager->ops.context,
-                allocation->device_address,
-                allocation->length,
-                allocation->direction
-            );
+            if (!manager->ops.unmap_iova(
+                    manager->ops.context,
+                    allocation->device_address,
+                    allocation->length,
+                    allocation->direction
+                )) {
+                return DAK_HW_RESOURCE_BACKEND_FAILURE;
+            }
         }
         bytes_zero(allocation->virtual_address, allocation->length);
         manager->ops.release(
