@@ -17,15 +17,19 @@
 | # | Stage / outcome | Dependency and evidence gate | Risk / contingency | Confidence | Status |
 |---|---|---|---|---|---|
 | 1 | Inspect repository, ownership, current Qt shell, design and test contracts | `AGENTS.md`, NEXT-10, tree, native sources and test targets inspected | Large repository; keep scope on the canonical Qt host | High | Verified |
-| 2 | Add a bounded C11 layout profile resolver | Validate 320–16384 px dimensions, scale range, null output and deterministic breakpoints with focused C tests | Invalid or undersized display metrics; reject rather than guess | High | Ready |
-| 3 | Integrate the layout contract into the native desktop target | CMake links the resolver into the Qt host and runs its C regression target | Cross-platform compiler differences; keep API C11 and integer-only | High | Predicted |
-| 4 | Implement Home, Studio, Play and System workspaces | Existing catalogue entries are filtered by deterministic category/ID rules; no catalogue duplication | Categories may be broad; retain an All/Home view | Medium | Predicted |
-| 5 | Add focus mode and a contextual side rail | Focus hides nonessential chrome; context counts derive from catalog state | Do not hide primary navigation or Escape path | High | Predicted |
-| 6 | Apply responsive reflow and keyboard navigation | Compact/medium/wide profiles change columns, side rail and dock behavior; Alt+1..4 and Ctrl+Shift+F work | Display scale can over-compress; cap density and retain 44 px targets | Medium | Predicted |
+| 2 | Add a bounded C11 layout profile resolver | C11 implementation and regression cases authored; locally exercised with strict compiler flags | Full repository CTest target remains unrun | High | In progress |
+| 3 | Integrate the layout contract into the native desktop target | CMake links resolver and adds the focused CTest executable; Qt configure/build not available locally | Qt 6 SDK absent in this environment | High | In progress |
+| 4 | Implement Home, Studio, Play and System workspaces | Qt host now filters the existing catalogue by bounded workspace IDs; still needs Qt compile/smoke validation | Category mapping may need refinement against the full catalog | Medium | In progress |
+| 5 | Add focus mode and a contextual side rail | Focus toggle, keyboard exit, and catalog-derived context summary are wired in Qt host | Needs UI smoke validation at compact width | High | In progress |
+| 6 | Apply responsive reflow and keyboard navigation | C profile consumed by resize handler; workspace shortcuts and scroll-safe 44 px Dock targets added | High-DPI and accessibility settings still need end-to-end verification | Medium | In progress |
 | 7 | Add a Reaper policy contract and conformance tests | Reaper returns the same bounded workspace/layout decisions as the native C contract | Runtime availability uncertain; preserve policy as executable source and record test limitation | Medium | Predicted |
-| 8 | Document behavior, boundaries and the exact DAK integration path | New Mora calm-desktop guide distinguishes host-native from kernel-owned behavior | Avoid overstating compositor, cloud or hardware capabilities | High | Predicted |
-| 9 | Run focused native C tests and CI build/test workflows | CTest and existing native Mora CI report actual results | Qt SDK/CI runner limitations; report unrun checks explicitly | Medium | Predicted |
-| 10 | Review branch diff and open a PR | Changed paths, test evidence, rollback and remaining gaps reviewed | No direct main-branch mutation or unverified merge | High | Predicted |
+| 8 | Document behavior, boundaries and the exact DAK integration path | `docs/MORA_CALM_DESKTOP_2026.md` added with host/kernel boundary and verification commands | Keep release claims tied to tested target | High | Verified |
+| 9 | Run focused native C tests and CI build/test workflows | Local strict C11 profile harness passed; full Qt CMake/CTest and Reaper runner still need repository CI | Qt 6 SDK absent locally | Medium | Ready |
+| 10 | Review branch diff and open a PR | Feature branch is ready for PR creation after final path/source review | Do not merge before required CI/review | High | In progress |
+
+## Execution update
+
+The C11 profile behavior passed a local strict-warning compile/run using a local materialization of the committed resolver and the specified profile cases. The full repository CMake/Qt target was not built because Qt 6 development packages are unavailable in the current execution environment. The Reaper conformance source was added but its language runtime was not executed. GitHub Actions is the remaining authoritative integration check.
 
 ## Implementation decisions
 
