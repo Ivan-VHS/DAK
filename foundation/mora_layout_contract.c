@@ -72,7 +72,7 @@ dak_mora_layout_result dak_mora_layout_resolve_v1(
         --resolved.app_columns;
         resolved.reduce_background_effects = UINT32_C(1);
     }
-    if (accessibility_scale_milli >= UINT32_C(2200) && resolved.app_columns > UINT32_C(1)) {
+    if (accessibility_scale_milli >= UINT32_C(2000) && resolved.app_columns > UINT32_C(1)) {
         --resolved.app_columns;
     }
 
