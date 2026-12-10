@@ -1,19 +1,30 @@
 # DuckOS native desktop
 
-The native desktop contains a wlroots compositor and a separate Wayland EGL/GLES shell preview client.
+The native desktop contains a wlroots Wayland compositor and a separate EGL/GLES shell preview client. The live-build image currently uses the existing native X11 compositor/window manager with the Mora web shell, because the bring-up kernel does not yet own DRM/KMS, seat input or a GPU driver.
 
-## Compositor
+## Supported live graphical session
+
+The Debian live-build image installs LightDM/Xorg and the DuckOS Mora Xsession. Its session supervisor is a hosted C11 executable (native/desktop/session/) that validates the local display and installed application files, starts the duckos-session.target systemd user target, and remains alive until a required desktop service exits.
+
+The user target supervises:
+
+- duckos-mora-web.service: read-only static Mora files served only on 127.0.0.1:8760;
+- duckos-mora-compositor.service: the native X11 compositor/window manager, with an X extension preflight;
+- duckos-mora-browser.service: Firefox ESR in kiosk mode after the Mora endpoint responds successfully.
+
+The complete rootfs, login and service wiring is described in [GRAPHICAL_SESSION.md](../../docs/desktop/GRAPHICAL_SESSION.md).
+
+Build and test the native session boundary:
+
+    make -C native CC=gcc session session-test x11-compositor
+
+## Wayland compositor preview
 
 The compositor uses wlroots 0.19 to create a Wayland server, initialize output rendering and manage xdg-shell surfaces. It delegates DRM/KMS and input backends to wlroots on the host.
 
     meson setup native/desktop/compositor/build native/desktop/compositor
     meson compile -C native/desktop/compositor/build
-
-Run it from a local graphical session with the seat and DRM permissions required by the host's libseat setup:
-
     WLR_RENDERER=gles2 native/desktop/compositor/build/duckos-compositor
-
-## GPU-backed shell client
 
 The shell preview is a native Wayland xdg-toplevel client in shell/. It creates a wl_egl_window, initializes EGL, binds an OpenGL ES 2 context and draws the workspace panels through GLES. It reports GL_VENDOR, GL_RENDERER and GL_VERSION so a software renderer is not mistaken for hardware acceleration.
 
@@ -21,12 +32,6 @@ The shell preview is a native Wayland xdg-toplevel client in shell/. It creates 
     meson compile -C native/desktop/shell/build
     native/desktop/shell/build/duckos-shell
 
-The client needs Wayland client/wayland-egl, wayland-protocols and scanner, EGL and GLESv2 development files. It must run inside a Wayland session.
+## Platform boundary
 
-Known software renderer names are reported as software. Other renderer names are only reported as an active EGL/GLES driver: check the actual GPU device and driver before claiming that rendering is hardware accelerated.
-
-## What this does not mean
-
-The native client is a graphical bring-up, not yet a complete replacement for the existing HTML DuckOS Shell. It currently draws graphical panels but has no text shaping, input actions, launch service, accessibility layer, or settings backend.
-
-The DuckOS bring-up kernel still has no PCI enumeration, DRM/KMS, GPU memory management, command submission, firmware loader, IOMMU integration or vendor GPU driver. The EGL/GLES path can only use host Mesa/DRM when run on a suitable Linux host; it is not GPU acceleration provided by the DuckOS kernel.
+The live X11 path is a working host-backed desktop session, not a kernel-native desktop. The current kernel still lacks process loading, VFS, scheduling, DRM/KMS, input routing and GPU drivers. The wlroots/EGL path is an independent preview requiring a host with a suitable libseat/DRM or nested backend; it is not enabled as the default login session and does not imply that the DuckOS kernel provides GPU acceleration.

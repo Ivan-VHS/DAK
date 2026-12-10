@@ -4,8 +4,12 @@ COMPAT_BUILD := $(ROOT)/../build/compat
 PYTHON ?= python3
 CC = clang
 LD = ld.lld
+SESSION_CFLAGS := -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+X11_MODULES := x11 xcomposite xdamage xrender xfixes xext
+X11_CFLAGS := $(shell pkg-config --cflags $(X11_MODULES) 2>/dev/null)
+X11_LIBS := $(shell pkg-config --libs $(X11_MODULES) 2>/dev/null)
 
-.PHONY: all kernel initramfs compositor shell iso test security-test clean
+.PHONY: all kernel initramfs compositor shell x11-compositor session session-test iso test security-test clean
 all: kernel initramfs
 
 kernel:
@@ -33,10 +37,31 @@ shell:
 	fi
 	meson compile -C desktop/shell/build
 
+# The live desktop currently uses the tested X11 backend. The wlroots path
+# remains a separate bring-up target until DuckOS supplies DRM/KMS and seat I/O.
+x11-compositor:
+	@test -n "$(X11_LIBS)" || { echo "x11-compositor: install pkg-config and X11 Composite/Damage/Render/Fixes development packages" >&2; exit 1; }
+	mkdir -p $(BUILD)
+	$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow $(X11_CFLAGS) \
+		native/mora-x11.c -o $(BUILD)/duckos-mora-x11 $(X11_LIBS)
+
+session:
+	mkdir -p $(BUILD)
+	$(CC) $(SESSION_CFLAGS) -Idesktop/session \
+		desktop/session/main.c desktop/session/session_contract.c \
+		-o $(BUILD)/duckos-session
+
+session-test:
+	mkdir -p $(BUILD)
+	$(CC) $(SESSION_CFLAGS) -Idesktop/session \
+		tests/test_session_contract.c desktop/session/session_contract.c \
+		-o $(BUILD)/duckos-session-test
+	$(BUILD)/duckos-session-test
+
 iso:
 	bash scripts/build-iso.sh
 
-test: security-test
+test: security-test session-test
 	$(PYTHON) -m unittest discover -s tests -v
 
 security-test:
