@@ -141,7 +141,7 @@ dak_net_status dak_net_parse_ethernet_ipv4(
             return fail(error, DAK_NET_BAD_TRANSPORT, l4_offset, "UDP header is truncated");
         udp_length = read_be16(l4 + 4u);
         udp_checksum = read_be16(l4 + 6u);
-        if (udp_length < UDP_HEADER || udp_length > l4_bytes)
+        if (udp_length < UDP_HEADER || udp_length != l4_bytes)
             return fail(error, DAK_NET_BAD_TRANSPORT, l4_offset + 4u,
                         "UDP length exceeds the IPv4 payload");
         if (udp_checksum != 0u &&
