@@ -1,0 +1,4 @@
+# Custom runner labels used by this repository's GitHub Actions workflows.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
