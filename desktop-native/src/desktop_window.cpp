@@ -222,7 +222,7 @@ void DesktopWindow::buildUi()
     auto *dock = new QHBoxLayout(dockHost_);
     dock->setContentsMargins(6, 4, 6, 4);
     dock->setSpacing(8);
-    const auto addDockButton = [dock, root](const QString &title, const QString &id) {
+    const auto addDockButton = [dock, root, this](const QString &title, const QString &id) {
         auto *button = new QPushButton(title, dockHost_);
         button->setMinimumSize(88, 44);
         QObject::connect(button, &QPushButton::clicked, root, [root, id] {
@@ -552,6 +552,7 @@ void DesktopWindow::setFocusMode(bool enabled)
         focusButton_->setText(enabled
             ? QStringLiteral("Выйти из фокуса")
             : QStringLiteral("Фокус"));
+        focusButton_->setMinimumWidth(enabled ? 144 : 92);
     }
     if (headline_ != nullptr) headline_->setVisible(!enabled);
     if (subtitle_ != nullptr) subtitle_->setVisible(!enabled);
