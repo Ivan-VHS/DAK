@@ -35,7 +35,7 @@
 | page-size-probe | Implemented | системная страница и hugepages |
 | Kernel / bootloader | Early bring-up | Limine handoff, serial log and framebuffer; no scheduler or userspace |
 | Wayland compositor | Preview bring-up | wlroots backend, output rendering and xdg-shell globals; no seat/focus policy or complete desktop shell |
-| Driver installation | Out of scope | OPlague остаётся read-only |
+| Driver/device lifecycle | Implemented, Windows host | DAK agent: Driver Store export + confirmed Windows Update driver install; exact PnP enable/disable/restart/remove with admin check, post-state verification and local journal. OPlague: signed local INF install/update transaction path | Host Windows only; not kernel driver loading, package cleanup or firmware flashing |
 | AI agent with host access | Not implemented | нужен отдельный permission broker и audit log |
 | Native GPU telemetry | Not implemented | браузерный dashboard показывает только demo |
 
