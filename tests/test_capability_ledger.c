@@ -410,6 +410,25 @@ static void test_invalid_inputs_and_expired_issue(void) {
     ) == DAK_CAPABILITY_INVALID_ARGUMENT);
 }
 
+static void test_extended_resource_domains_are_valid(void) {
+    dak_capability_grant grant = make_grant(
+        DAK_RESOURCE_CRYPTO, 77u, 2u, DAK_CAP_EXECUTE,
+        0u, 64u, 64u, 4u, 900u
+    );
+    dak_capability_handle handle = {0};
+    dak_capability_view view;
+    init_ledger();
+    assert(dak_capability_issue_root(
+        &ledger, authority, kernel_service, &grant, 1u, &handle
+    ) == DAK_CAPABILITY_OK);
+    assert(dak_capability_query(&ledger, handle, kernel_service, &view) ==
+           DAK_CAPABILITY_OK);
+    grant.resource_type = (uint32_t)DAK_RESOURCE_CRYPTO + 1u;
+    assert(dak_capability_issue_root(
+        &ledger, authority, kernel_service, &grant, 1u, &handle
+    ) == DAK_CAPABILITY_INVALID_ARGUMENT);
+}
+
 int main(void) {
     test_kernel_only_root_issuance();
     test_delegation_is_strict_attenuation();
@@ -421,6 +440,7 @@ int main(void) {
     test_slot_reuse_changes_generation();
     test_authority_forced_revocation();
     test_invalid_inputs_and_expired_issue();
+    test_extended_resource_domains_are_valid();
     puts("DAK capability-ledger v1: all native contract tests passed");
     return 0;
 }
