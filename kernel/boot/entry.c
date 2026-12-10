@@ -658,17 +658,13 @@ static const uint8_t *map_acpi_physical(
     uint64_t physical_address,
     size_t length
 ) {
-    const uint64_t hhdm_offset = *(const uint64_t *)opaque;
+    uint64_t hhdm_offset;
     uint64_t virtual_address;
-    if (length == 0u ||
-        physical_address > (uint64_t)UINTPTR_MAX ||
-        hhdm_offset > (uint64_t)UINTPTR_MAX - physical_address) {
-        return NULL;
-    }
+    if (opaque == NULL || length == 0u) return NULL;
+    hhdm_offset = *(const uint64_t *)opaque;
+    if (hhdm_offset > UINT64_MAX - physical_address) return NULL;
     virtual_address = hhdm_offset + physical_address;
-    if ((uint64_t)(length - 1u) > (uint64_t)UINTPTR_MAX - virtual_address) {
-        return NULL;
-    }
+    if ((uint64_t)(length - 1u) > UINT64_MAX - virtual_address) return NULL;
     return (const uint8_t *)(uintptr_t)virtual_address;
 }
 
