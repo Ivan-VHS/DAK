@@ -8,7 +8,7 @@ This directory contains the repository-owned boot and image-production entry poi
 | `limine-toolchain.lock` | Pinned Limine release and integrity metadata |
 | `build-iso.sh` | Build the freestanding kernel payload and BIOS/UEFI hybrid ISO |
 | `build-release-iso.sh` | Assemble the offline ecosystem release payload and ISO |
-| `test-qemu.sh` | Smoke-test BIOS/UEFI boot, exception-table installation, and the boot-local capability/audit initialization marker |
+| `test-qemu.sh` | Smoke-test BIOS/UEFI boot, exception-table installation, capability/audit initialization and the validated initramfs module |
 
 Typical entry points from the repository root:
 
@@ -20,6 +20,8 @@ bash boot/test-qemu.sh --help
 
 The ISO build requires GCC, binutils, `xorriso`, `curl`, `tar` and `make`. The QEMU test requires `qemu-system-x86_64`; the UEFI path additionally requires OVMF code and variables images. See each script for its exact arguments and output paths.
 
-The Stage 1 image statically links the bounded capability ledger and event journal. The journal is initialized as boot-local volatile storage and records milestone order; it is not persistent, safe for concurrent writers, or connected to process/syscall authorization.
+The Stage 1 image statically links the bounded capability ledger, event journal and newc initramfs validator. The ISO carries a reproducible early-userspace CPIO archive built from `native/initramfs/root`; the Limine handoff names it `duck-initramfs`, and the kernel validates its bounded structure before printing the boot-success marker. An optional trusted static x86_64 BusyBox can be supplied through `BUSYBOX_STATIC` to add `/bin/sh`. The journal is initialized as boot-local volatile storage and records milestone order; it is not persistent, safe for concurrent writers, or connected to process/syscall authorization.
 
-Building an ISO is not, by itself, proof of a successful boot. The smoke test checks the serial handoff marker, CPU exception-table installation, and the ledger/journal initialization marker in BIOS and UEFI. Hardware support and boot-stage maturity must be reported only from corresponding test evidence.
+Building an ISO is not, by itself, proof of a successful boot. The smoke test checks the serial handoff marker, CPU exception-table installation, ledger/journal initialization and `initramfs=newc-validated` marker in BIOS and UEFI. Hardware support and boot-stage maturity must be reported only from corresponding test evidence.
+
+The kernel still does not unpack or mount the CPIO archive, create PID 1, run a service supervisor, or launch MORA. The validated initramfs is a boot payload, not yet an active user space.
