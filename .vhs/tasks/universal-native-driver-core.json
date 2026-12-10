@@ -28,7 +28,38 @@
     "Elbrus E2K follow-up"
   ],
   "verification": [
-    "CI C11 compile and CTest required",
-    "QEMU/hardware qualification not yet performed"
-  ]
+    "GitHub CI pending",
+    "QEMU BIOS/UEFI PCI inventory gate pending",
+    "No physical-hardware qualification yet"
+  ],
+  "pci_discovery": {
+    "source_files": [
+      "kernel/drivers/pci.c",
+      "kernel/drivers/pci.h",
+      "kernel/drivers/pci_x86_64.c"
+    ],
+    "boot_integration": [
+      "kernel/boot/entry.c",
+      "boot/build-iso.sh"
+    ],
+    "tests": [
+      "tests/test_pci_core.c",
+      "dak-pci-native-enumeration"
+    ],
+    "qemu_gate": "tests/qemu/run-stage1-smoke.sh requires non-empty PCI inventory on BIOS and UEFI q35",
+    "implemented": [
+      "256-bus BDF scan",
+      "multifunction discovery",
+      "vendor/device/class/subsystem metadata",
+      "read-only BAR base/type decode",
+      "PCI-to-PCI bridge topology binding"
+    ],
+    "not_implemented": [
+      "ACPI MCFG/ECAM",
+      "4 KiB PCIe extended config",
+      "BAR size probing and MMIO mapping",
+      "IRQ/DMA resource activation",
+      "vendor endpoint drivers"
+    ]
+  }
 }
