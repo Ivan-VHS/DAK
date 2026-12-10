@@ -18,7 +18,7 @@ bash boot/build-release-iso.sh --help
 bash boot/test-qemu.sh --help
 ```
 
-The ISO build requires GCC, binutils, `xorriso`, `curl`, `tar` and `make`. The QEMU test requires `qemu-system-x86_64`; the UEFI path additionally requires OVMF code and variables images. See each script for its exact arguments and output paths.
+The ISO build requires GCC, CMake, Ninja, binutils (`readelf`), Python 3, `xorriso`, `curl`, `tar`, `sha256sum`, `find` and `make`. The QEMU test requires `qemu-system-x86_64`; the UEFI path additionally requires OVMF code and variables images. See each script for its exact arguments and output paths.
 
 The Stage 1 image statically links the bounded capability ledger, event journal and newc initramfs validator. The ISO carries a reproducible early-userspace CPIO archive built from `native/initramfs/root`; the Limine handoff names it `duck-initramfs`, and the kernel validates its bounded structure before printing the boot-success marker. An optional trusted static x86_64 BusyBox can be supplied through `BUSYBOX_STATIC` to add `/bin/sh`. The journal is initialized as boot-local volatile storage and records milestone order; it is not persistent, safe for concurrent writers, or connected to process/syscall authorization.
 
