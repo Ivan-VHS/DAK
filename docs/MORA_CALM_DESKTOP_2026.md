@@ -31,7 +31,7 @@ The C11 resolver in `foundation/mora_layout_contract.c` provides a bounded, dete
 | 1280–1919 px | Wide | 3 | Rail | Visible when height ≥600 px | Full |
 | 1920–16384 px | Ultrawide | 4 | Full | Visible when height ≥600 px | Full |
 
-The centered content width is capped at 1480 px. Minimum safe margins are 16, 24, 32 and 40 logical pixels by profile. Display scale is validated from 0.75× to 4×; accessibility enlargement is bounded from 75% to 300% and reduces catalogue density at larger scales. Short landscape screens compact the dock and suppress the context rail. The native Dock scrolls horizontally rather than compressing its 44 px controls.
+The centered content width is capped at 1480 px. Minimum safe margins are 16, 24, 32 and 40 logical pixels by profile. Display scale is validated from 0.75× to 4×; accessibility enlargement is bounded from 75% to 300% and reduces catalogue density at larger scales. Short landscape screens compact the dock and suppress the context rail. The native Dock scrolls horizontally rather than compressing its 44 px controls. The C contract covers 320–16384 px widths, while the current Qt desktop window intentionally retains a 720×520 px minimum; the compact profile is available to smaller host surfaces but is not reachable by resizing this specific window below its minimum.
 
 The profile is a presentation decision only. It does not infer unsupported display capabilities, hardware health or GPU acceleration.
 
