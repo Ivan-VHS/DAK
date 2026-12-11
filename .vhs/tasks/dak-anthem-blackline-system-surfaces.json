@@ -1,0 +1,14 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "dak-anthem-blackline-system-surfaces",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "mobile-shell-integration",
+  "primary_language": "javascript",
+  "selected_languages": [
+    "javascript",
+    "html",
+    "css"
+  ],
+  "rationale": "JavaScript owns bounded local shell state, safe browser capability adapters and interactions; HTML owns the ten accessible BLACKLINE surfaces; CSS owns responsive touch-first presentation. Node.js node:test follows the repository's existing PWA bridge test harness. The GitHub Linguist Languages API was attempted but unavailable through the current fetch endpoints; this is the scoped implementation-language set, not a repository-wide inventory."
+}
