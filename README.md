@@ -29,6 +29,7 @@ The release package contains the native Qt host desktop, its configured launcher
 | MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
+| Virtualization Lab | MORA host app using QEMU System and Android Emulator | Separate host runtimes; external QEMU/Android SDK installation; VM tests are not kernel services |
 | Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
 
 ## Architecture
@@ -47,6 +48,12 @@ The release package contains the native Qt host desktop, its configured launcher
 ~~~
 
 The kernel and host interfaces have separate build and execution lifecycles. Do not infer kernel capability from a browser preview, desktop application or policy specification.
+
+## Virtualization Lab
+
+The native MORA desktop includes a host-side Virtualization Lab for QEMU x86-64/ARM64 guests and Android Emulator AVDs. It configures virtual CPU, RAM, VirtIO devices, QCOW2 disks, optional NAT networking and test-mode snapshots. QEMU and Android SDK/Emulator are installed separately on the host.
+
+See [Virtualization Lab v1](docs/VIRTUALIZATION_LAB_V1.md) for prerequisites, commands, test-mode semantics and the current DAK boot boundary. The VM manager does not turn the current early-boot kernel into a complete OS or make the Android companion shell into a bootable mobile OS.
 
 ## Run the browser desktop
 
@@ -137,6 +144,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 - [MORA desktop](docs/DAK_DESKTOP.md)
 - [Mobile shell](mobile-dak/README.md)
 - [Native platform notes](native/README.md)
+- [Virtualization Lab v1](docs/VIRTUALIZATION_LAB_V1.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 
