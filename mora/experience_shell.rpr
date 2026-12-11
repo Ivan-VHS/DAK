@@ -224,7 +224,7 @@ export craft app_action_decision(app_id, page, action, capability_granted, confi
     when not app_action_valid(app_id, page, action) { yield "deny-unknown-action" }
     when kind(capability_granted) != "boolean" or kind(confirmed) != "boolean" { yield "deny-invalid-authority" }
     when capability_granted != true { yield "deny-capability" }
-    when action == "preview" or action == "preview-render" or action == "preview-edit" or action == "preview-transaction" or action == "preview-flow" or action == "preview-route" or action == "preview-launch-plan" or action == "preview-pairing" or action == "preview-config" or action == "preview-rename" or action == "preview-policy" or action == "preview-scan" or action == "preview-quarantine" or action == "preview-update" or action == "preview-rollback" or action == "preview-layout" {
+    when action == "preview" or action == "preview-render" or action == "preview-edit" or action == "preview-transaction" or action == "preview-flow" or action == "preview-route" or action == "preview-launch-plan" or action == "preview-pairing" or action == "preview-config" or action == "preview-rename" or action == "preview-policy" or action == "preview-scan" or action == "preview-quarantine" or action == "preview-update" or action == "preview-rollback" or action == "preview-layout" or action == "preview-route" {
         yield "allow-preview-only"
     }
     when action == "request-host-launch" { yield "deny-native-launch-not-implemented" }
@@ -235,7 +235,7 @@ export craft app_action_decision(app_id, page, action, capability_granted, confi
         when confirmed != true { yield "deny-confirmation-required" }
         yield "request-scoped-host-action"
     }
-    when action == "export-report" or action == "export-statement" {
+    when action == "export-report" or action == "export-statement" or action == "export-media" {
         when confirmed != true { yield "deny-confirmation-required" }
         yield "allow-confirmed-export"
     }
