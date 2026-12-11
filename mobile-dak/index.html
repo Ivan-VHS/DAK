@@ -1,63 +1,105 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#111318">
-  <meta name="description" content="DAK ANTHEM — a touch-first DAK shell companion preview.">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./assets/dak-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./shell-ux.css">
-  <title>DAK ANTHEM</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0c">
+<meta name="description" content="DAK ANTHEM BLACKLINE — локальная мобильная оболочка DAK.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/dak-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./shell-ux.css">
+<title>DAK ANTHEM / BLACKLINE</title>
 </head>
 <body>
-  <div class="device">
-    <header class="status" aria-label="Device status">
-      <span id="clock">09:41</span><span class="status-right"><span>DAK SESSION</span><span aria-label="Battery">▰ 84%</span></span>
-    </header>
-    <main id="home" class="screen" aria-label="DAK ANTHEM home">
-      <section class="hero">
-        <div class="eyebrow"><span class="live-dot"></span> MOBILE SHELL / PREVIEW</div>
-        <div class="hero-row"><div><h1>Good morning<span>.</span></h1><p class="muted">Your workspace, distilled.</p></div><button class="avatar" id="profile" aria-label="Open profile">IV</button></div>
-        <div class="system-card">
-          <div class="card-top"><span class="label">DAK · SESSION STATUS</span><span class="pill">HOST PREVIEW</span></div>
-          <div class="system-title">Mora Mobile</div><p>Touch-first shell · local interface</p>
-          <div class="card-foot"><span><i class="signal"></i> UI ready</span><span>Kernel session not connected</span></div>
-        </div>
-      </section>
-      <section class="section-head"><div><span class="eyebrow">YOUR SPACE</span><h2>Quick access</h2></div><button class="text-button" id="all-apps">All apps <span>↗</span></button></section>
-      <div class="app-grid" id="favorites">
-        <button class="app-tile" data-app="files"><span class="app-icon icon-files">▤</span><span>Files</span><small>Workspace</small></button>
-        <button class="app-tile" data-app="control"><span class="app-icon icon-control">◈</span><span>Control</span><small>Settings</small></button>
-        <button class="app-tile" data-app="proof"><span class="app-icon icon-proof">⌁</span><span>Proof</span><small>Diagnostics</small></button>
-        <button class="app-tile" data-app="poi"><span class="app-icon icon-poi">✎</span><span>Poi</span><small>Notes</small></button>
-      </div>
-      <section class="section-head feed-head"><div><span class="eyebrow">AT A GLANCE</span><h2>Workspace</h2></div><span class="subtle">Local demo</span></section>
-      <article class="list-card"><div class="list-symbol">◷</div><div class="list-copy"><strong>Recent activity</strong><span>Nothing new in this preview</span></div><span class="chevron">›</span></article>
-      <article class="list-card"><div class="list-symbol amber">◇</div><div class="list-copy"><strong>System health</strong><span>Live host telemetry unavailable</span></div><span class="chevron">›</span></article>
-    </main>
-    <main id="apps" class="screen hidden" aria-label="Application launcher">
-      <div class="page-title"><span class="eyebrow">DAK APPLICATIONS</span><h1>App library<span>.</span></h1><p class="muted">Launch surfaces available in this shell preview.</p></div>
-      <label class="search"><span>⌕</span><input id="app-search" type="search" placeholder="Find an app" autocomplete="off"><kbd>⌘ K</kbd></label>
-      <div class="app-grid library-grid" id="library"></div>
-      <p class="footnote">Apps open local informational panels. No host process or kernel service is launched.</p>
-    </main>
-    <main id="panel" class="screen hidden" aria-label="Application panel"><button class="back" id="back">← Workspace</button><div id="panel-content"></div></main>
-    <main id="settings" class="screen hidden" aria-label="Settings"><div class="page-title"><span class="eyebrow">PREFERENCES</span><h1>Control<span>.</span></h1><p class="muted">Tune the mobile shell.</p></div>
-      <div class="settings-card"><div><strong>Appearance</strong><span>Imperial Noir · warm signal</span></div><button id="theme-toggle" class="toggle" aria-pressed="false"><span></span></button></div>
-      <div class="settings-card"><div><strong>Reduce motion</strong><span>Respect system preference</span></div><span class="check">✓</span></div>
-      <div class="settings-card"><div><strong>About DAK ANTHEM</strong><span>Touch shell · PWA foundation</span></div><span class="chevron">›</span></div>
-      <p class="footnote">Interface preferences stay on this device. This preview is not a DAK kernel session.</p>
-    </main>
-    <nav class="bottom-nav" aria-label="Primary navigation">
-      <button class="nav-item active" data-screen="home"><span>⌂</span><small>Home</small></button>
-      <button class="nav-item" data-screen="apps"><span>▦</span><small>Apps</small></button>
-      <button class="nav-item" data-screen="settings"><span>⚙</span><small>Control</small></button>
-    </nav>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  </div>
-  <script src="./app.js" defer></script>
-  <script src="./shell-ux.js" defer></script>
+<div class="device">
+<header class="status"><span id="clock">09:41</span><span class="status-right"><span>DAK ANTHEM</span><span id="network-status">ЛОКАЛЬНО</span><span id="battery-status">АККУМУЛЯТОР —</span></span></header>
+<header class="masthead">
+<a class="brand" href="#home" data-go="home"><span class="brand-mark">OS//</span><span><b>DAK</b><strong>BLACKLINE</strong></span></a>
+<div class="mast-meta"><span>BLACKLINE SHELL</span><span>v1.4.7 / PWA</span></div>
+<div class="mast-actions"><button id="palette-open" class="icon-button" type="button" aria-label="Командная палитра">⌕</button><button class="avatar" id="profile" type="button" aria-label="Профиль">IV</button></div>
+</header>
+<div class="shell-layout">
+<aside class="side-rail" aria-label="Навигация">
+<button class="nav-item active" data-screen="home" type="button"><span>⌂</span><small>DESKTOP</small></button>
+<button class="nav-item" data-screen="apps" type="button"><span>▦</span><small>APPS</small></button>
+<button class="nav-item" data-screen="files" type="button"><span>▤</span><small>FILES</small></button>
+<button class="nav-item" data-screen="terminal" type="button"><span>›_</span><small>TERMINAL</small></button>
+<button class="nav-item" data-screen="system" type="button"><span>◫</span><small>SYSTEM</small></button>
+<button class="nav-item" data-screen="settings" type="button"><span>⚙</span><small>SETTINGS</small></button>
+</aside>
+<div class="content-column">
+<main id="home" class="screen">
+<section class="hero-grid"><div class="hero-copy"><p class="eyebrow"><i class="live-dot"></i> PERSONAL SYSTEM ENVIRONMENT / 01</p><div class="hero-date" id="date"></div><h1 class="hero-clock" id="hero-clock">09<span>:</span>41</h1><h2>BLACKLINE<span class="red-mark"> /</span><br><em>рабочая среда.</em></h2><p class="hero-subtitle">Единая точка доступа к инструментам, файлам, рабочим пространствам и диагностике DAK.</p><div class="hero-flags"><span class="state-pill good">SHELL ACTIVE</span><span class="state-pill">KERNEL SESSION NOT CONNECTED</span></div></div><div class="hero-art" aria-hidden="true"><div class="art-grid"></div><div class="art-cross">DAK<br>ANTHEM</div><div class="art-stamp">BLACK<br>LINE<br><b>01</b></div></div></section>
+<section class="metrics-strip"><article class="metric-card"><span>СЕССИЯ</span><strong id="home-session">LOCAL PWA</strong><small>Локальная оболочка</small></article><article class="metric-card"><span>СЕТЬ</span><strong id="home-network">ПРОВЕРКА</strong><small id="home-network-detail">Статус браузера</small></article><article class="metric-card"><span>ХРАНИЛИЩЕ</span><strong id="home-storage">НЕДОСТУПНО</strong><small>Storage API, если доступен</small></article><article class="metric-card"><span>БЕЗОПАСНОСТЬ</span><strong>LOCAL FIRST</strong><small>Без фонового доступа</small></article></section>
+<section class="section-block"><div class="section-heading"><div><p class="eyebrow">SYSTEM TOOLKIT</p><h2>Приложения</h2></div><button class="text-link" data-go="apps" type="button">ОТКРЫТЬ КАТАЛОГ ↗</button></div><div class="app-grid" id="home-apps"></div></section>
+<section class="home-lower"><div class="section-block"><div class="section-heading"><div><p class="eyebrow">ACTIVE SESSION</p><h2>Рабочий стол</h2></div><button class="text-link" data-go="workspaces" type="button">ВСЕ ПРОФИЛИ ↗</button></div><div id="home-workspace" class="workspace-feature"></div></div><div class="section-block"><div class="section-heading"><div><p class="eyebrow">LOCAL / RECENT</p><h2>Последние события</h2></div><button class="text-link" data-go="notifications" type="button">ИСТОРИЯ ↗</button></div><div id="home-events" class="event-list"></div></div></section>
+</main>
+<main id="apps" class="screen hidden">
+<div class="page-title"><div><p class="eyebrow">DAK / APPLICATION INDEX</p><h1>ПРИЛОЖЕНИЯ<span class="red-mark"> /</span></h1><p class="muted">Системные инструменты и подключаемые проекты экосистемы.</p></div><span class="page-code">APP / 02</span></div>
+<div class="toolbar"><label class="search-field"><span>⌕</span><input id="app-search" type="search" placeholder="Поиск приложений…" autocomplete="off" aria-label="Поиск приложений"></label><div class="filter-tabs" id="app-filters"><button class="selected" data-filter="all" type="button">ВСЕ</button><button data-filter="system" type="button">СИСТЕМА</button><button data-filter="tools" type="button">ИНСТРУМЕНТЫ</button><button data-filter="ecosystem" type="button">ЭКОСИСТЕМА</button></div></div><div class="app-grid catalog-grid" id="app-catalog"></div>
+</main>
+<main id="files" class="screen hidden">
+<div class="page-title"><div><p class="eyebrow">LOCAL STORAGE / USER SELECTED</p><h1>ФАЙЛЫ<span class="red-mark"> /</span></h1><p class="muted">Только файлы, которые вы сами выбрали в системном диалоге.</p></div><span class="page-code">FS / 03</span></div>
+<div class="file-toolbar"><div class="path-crumb">⌂ / USER PICKER <span>· локальная сессия</span></div><div class="file-actions"><button id="pick-files" class="primary-button" type="button">＋ ФАЙЛЫ</button><button id="pick-folder" class="secondary-button" type="button">▱ ПАПКУ</button></div><input id="file-input" class="visually-hidden" type="file" multiple><input id="folder-input" class="visually-hidden" type="file" multiple webkitdirectory directory></div>
+<div class="file-notice"><b>ГРАНИЦА ДОСТУПА</b><span>ANTHEM не сканирует устройство. Список появляется только после выбора; загрузка файлов на сервер не выполняется.</span></div>
+<div class="file-table-wrap"><table class="file-table"><thead><tr><th>ИМЯ</th><th>ТИП</th><th>РАЗМЕР</th><th>ДАТА</th><th>ДЕЙСТВИЕ</th></tr></thead><tbody id="file-list"><tr><td colspan="5" class="empty-cell">Нет выбранных файлов.</td></tr></tbody></table></div>
+<div id="file-preview" class="file-preview hidden"><div class="panel-heading"><h2>Предпросмотр</h2><button class="icon-button" id="close-file-preview" type="button">×</button></div><pre id="file-preview-content"></pre></div>
+</main>
+<main id="terminal" class="screen hidden">
+<div class="page-title"><div><p class="eyebrow">READ-ONLY DIAGNOSTICS / LOCAL</p><h1>ТЕРМИНАЛ<span class="red-mark"> /</span></h1><p class="muted">Разрешённые диагностические команды. Произвольный shell отключён.</p></div><span class="page-code">CLI / 04</span></div>
+<div class="terminal-window"><div class="terminal-tabs"><span class="active">● anthem</span><span>diagnostics</span><span class="terminal-lock">READ ONLY / SANDBOXED</span></div><div id="terminal-output" class="terminal-output" aria-live="polite"></div><form id="terminal-form" class="terminal-input-row"><label for="terminal-input">ivan@dak:~$</label><input id="terminal-input" maxlength="160" autocomplete="off" spellcheck="false" placeholder="help"><button type="submit" aria-label="Выполнить">↵</button></form></div>
+<div class="command-chips"><button data-command="help" type="button">help</button><button data-command="status" type="button">status</button><button data-command="apps" type="button">apps</button><button data-command="storage" type="button">storage</button><button data-command="network" type="button">network</button><button data-command="battery" type="button">battery</button></div><p class="footnote">Команды читают только состояние оболочки и доступные браузерные API. Команды ОС не запускаются.</p>
+</main>
+<main id="system" class="screen hidden">
+<div class="page-title"><div><p class="eyebrow">DEVICE / BROWSER PROVIDERS</p><h1>СИСТЕМА<span class="red-mark"> /</span></h1><p class="muted">Только данные, полученные от реально доступных API.</p></div><span class="page-code">SYS / 05</span></div>
+<div class="system-grid" id="system-metrics"></div><section class="section-block"><div class="section-heading"><div><p class="eyebrow">CAPABILITY INVENTORY</p><h2>Доступность служб</h2></div><button class="text-link" id="refresh-system" type="button">ОБНОВИТЬ ↻</button></div><div id="capability-list" class="capability-list"></div></section>
+</main>
+<main id="settings" class="screen hidden">
+<div class="page-title"><div><p class="eyebrow">PREFERENCES / LOCAL PROFILE</p><h1>НАСТРОЙКИ<span class="red-mark"> /</span></h1><p class="muted">Настройки оболочки, не системные привилегии.</p></div><span class="page-code">CFG / 06</span></div>
+<div class="settings-layout"><nav class="settings-nav"><button class="selected" data-settings-tab="appearance" type="button">Внешний вид</button><button data-settings-tab="accessibility" type="button">Доступность</button><button data-settings-tab="storage" type="button">Локальные данные</button><button data-settings-tab="about" type="button">О DAK ANTHEM</button></nav>
+<section class="settings-panel" id="settings-panel"><div class="panel-heading"><h2>Внешний вид</h2><span class="state-pill">LOCAL</span></div><p id="settings-helper" class="footnote">Настройки применяются только к оболочке.</p>
+<div class="setting-row"><div><b>Тема</b><small>BLACKLINE Noir / Light</small></div><button id="theme-toggle" class="toggle" type="button" aria-pressed="false"><span></span></button></div>
+<div class="setting-row"><div><b>Масштаб интерфейса</b><small>Размер текста и элементов</small></div><input id="font-scale" type="range" min="80" max="140" value="100"></div>
+<div class="setting-row"><div><b>Уменьшить анимацию</b><small>Убрать необязательные переходы</small></div><input id="reduce-motion" type="checkbox"></div>
+<div class="setting-row"><div><b>Высокая контрастность</b><small>Усилить границы и читаемость</small></div><input id="high-contrast" type="checkbox"></div>
+<div class="setting-row"><div><b>Энергосберегающий вид</b><small>Снизить декоративную нагрузку</small></div><input id="power-saver" type="checkbox"></div>
+<div class="settings-actions"><button id="export-settings" class="secondary-button" type="button">ЭКСПОРТ НАСТРОЕК</button><button id="import-settings" class="secondary-button" type="button">ИМПОРТ JSON</button><input id="settings-import-file" class="visually-hidden" type="file" accept="application/json"></div>
+</section></div>
+</main>
+<main id="store" class="screen hidden">
+<div class="page-title"><div><p class="eyebrow">DAK ECOSYSTEM / DISCOVERY</p><h1>STORE<span class="red-mark"> /</span></h1><p class="muted">Каталог проектов DAK. Установка не подключена.</p></div><span class="page-code">PKG / 07</span></div>
+<div class="store-summary"><div><b>DAK SOFTWARE CATALOG</b><small>LOCAL INDEX / NO PACKAGE INSTALLER</small></div><span class="state-pill">CATALOG ONLY</span></div><div id="store-list" class="store-list"></div>
+</main>
+<main id="workspaces" class="screen hidden">
+<div class="page-title"><div><p class="eyebrow">SESSION PROFILES / LOCAL</p><h1>WORKSPACES<span class="red-mark"> /</span></h1><p class="muted">Отдельные наборы закреплённых инструментов для разных задач.</p></div><span class="page-code">WS / 08</span></div>
+<div class="workspace-toolbar"><span class="muted">До 8 локальных рабочих столов</span><button id="add-workspace" class="primary-button" type="button">＋ ДОБАВИТЬ</button></div><div id="workspace-list" class="workspace-grid"></div>
+</main>
+<main id="notifications" class="screen hidden">
+<div class="page-title"><div><p class="eyebrow">LOCAL EVENT JOURNAL / 80 ITEMS</p><h1>УВЕДОМЛЕНИЯ<span class="red-mark"> /</span></h1><p class="muted">Локальные события оболочки. Системная push-доставка не подключена.</p></div><span class="page-code">LOG / 09</span></div>
+<div class="section-heading"><div><p class="eyebrow">RECENT EVENTS</p><h2>История событий</h2></div><button id="clear-notifications" class="secondary-button" type="button">ОЧИСТИТЬ</button></div><div id="notification-list" class="event-list full-list"></div>
+</main>
+<main id="control" class="screen hidden">
+<div class="page-title"><div><p class="eyebrow">QUICK ACTIONS / SHELL ONLY</p><h1>CONTROL<span class="red-mark"> /</span></h1><p class="muted">Быстрые визуальные переключатели интерфейса.</p></div><span class="page-code">CTL / 10</span></div>
+<div class="control-warning">Переключатели Wi-Fi, Bluetooth, режима полёта, громкости и яркости меняют только интерфейс. Нативные службы не подключены.</div><div class="quick-toggle-grid" id="quick-toggle-grid"></div>
+<div class="slider-card"><label for="brightness">ВИЗУАЛЬНАЯ ЯРКОСТЬ <b id="brightness-value">72%</b></label><input id="brightness" type="range" min="10" max="100" value="72"></div>
+<div class="slider-card"><label for="volume">ВИЗУАЛЬНЫЙ УРОВЕНЬ <b id="volume-value">48%</b></label><input id="volume" type="range" min="0" max="100" value="48"></div>
+<div class="capability-card"><b>CAPABILITY REPORT</b><div><span>Native radio control</span><strong>NOT CONNECTED</strong></div><div><span>Brightness provider</span><strong>NOT CONNECTED</strong></div><div><span>Audio output service</span><strong>NOT CONNECTED</strong></div></div>
+</main>
+<main id="editor" class="screen hidden">
+<div class="page-title"><div><p class="eyebrow">PERSONAL SCRATCHPAD / LOCAL</p><h1>FIELD NOTES<span class="red-mark"> /</span></h1><p class="muted">Локальные заметки без синхронизации. Не более 32 КиБ текста.</p></div><span class="page-code">TXT / 11</span></div>
+<textarea id="notes" class="notes-editor" maxlength="32768" placeholder="Запишите наблюдение, идею или план…"></textarea><div class="editor-footer"><span id="notes-count">0 / 32768</span><span id="notes-save-state">Локальное сохранение</span></div>
+</main>
+<main id="app-detail" class="screen hidden"><button class="back-link" data-go="apps" type="button">← К ПРИЛОЖЕНИЯМ</button><div id="app-detail-content"></div></main>
+</div>
+</div>
+<nav class="bottom-nav" aria-label="Навигация"><button class="nav-item active" data-screen="home" type="button"><span>⌂</span><small>HOME</small></button><button class="nav-item" data-screen="apps" type="button"><span>▦</span><small>APPS</small></button><button class="nav-item" data-screen="files" type="button"><span>▤</span><small>FILES</small></button><button class="nav-item" data-screen="system" type="button"><span>◫</span><small>SYSTEM</small></button><button class="nav-item" data-screen="control" type="button"><span>◈</span><small>CONTROL</small></button></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="command-palette" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="palette-title"><section class="modal-panel"><div class="panel-heading"><div><p class="eyebrow">DAK / QUICK ACCESS</p><h2 id="palette-title">Командная палитра</h2></div><button id="palette-close" class="icon-button" type="button" aria-label="Закрыть">×</button></div><input id="palette-search" class="search-field palette-search" type="search" placeholder="Найти экран или приложение…"><div id="palette-results" class="palette-results"></div></section></div>
+</div>
+<script src="./shell-core.js" defer></script>
+<script src="./bridge/anthem-host.js" defer></script>
+<script src="./shell-ux.js" defer></script>
+<script src="./app.js" defer></script>
 </body>
 </html>
