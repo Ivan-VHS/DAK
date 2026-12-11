@@ -41,6 +41,7 @@ typedef struct dak_vm_command {
     char cpu_value[16];
     char machine_value[64];
     char drive_value[2048];
+    char boot_drive_value[2048];
     char acceleration_value[32];
 } dak_vm_command;
 
