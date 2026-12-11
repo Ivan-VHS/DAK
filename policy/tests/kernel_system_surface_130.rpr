@@ -1,6 +1,18 @@
 # DAK System Surface 130 policy conformance tests.
 import "../../dak/kernel/system_surface_130.rpr" as surfaces
 
+make catalog := surfaces["surface_catalog"]()
+assert(size(catalog) == 130, "the canonical system surface catalogue must contain 130 entries")
+assert(surfaces["surface_catalog_entry"](1)[1] == "Desktop", "surface 1 name mismatch")
+assert(surfaces["surface_catalog_entry"](23)[1] == "Minimize window", "surface 23 name mismatch")
+assert(surfaces["surface_catalog_entry"](130)[1] == "Shutdown / restart / sleep menu",
+    "surface 130 name mismatch")
+assert(surfaces["surface_catalog_entry"](131) == [], "unknown surface lookup must be empty")
+assert(surfaces["surface_catalog_entry"](23)[3] == "kernel-state-primitive",
+    "window minimize primitive must be registered")
+assert(surfaces["surface_catalog_entry"](36)[3] == "provider-pending",
+    "VFS feature must not be described as implemented")
+
 assert(surfaces["surface_id_valid"](1), "surface 1 must be registered")
 assert(surfaces["surface_id_valid"](130), "surface 130 must be registered")
 assert(not surfaces["surface_id_valid"](0), "surface 0 must be rejected")
@@ -30,7 +42,9 @@ assert(surfaces["surface_capability"](42, "read") == "fs.read",
     "filesystem reads must use filesystem authority")
 assert(surfaces["surface_capability"](130, "mutate") == "power.control",
     "power mutation must use power authority")
+assert(surfaces["surface_has_kernel_state"](3), "taskbar window enumeration primitive must be registered")
 assert(surfaces["surface_has_kernel_state"](7), "notification state primitive must be registered")
+assert(surfaces["surface_has_kernel_state"](10), "task-view enumeration primitive must be registered")
 assert(surfaces["surface_has_kernel_state"](11), "workspace state primitive must be registered")
 assert(surfaces["surface_has_kernel_state"](20), "session lock state primitive must be registered")
 assert(surfaces["surface_has_kernel_state"](21), "window state primitive must be registered")
