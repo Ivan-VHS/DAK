@@ -46,6 +46,20 @@ enum dak_mora_theme_issue {
     DAK_MORA_THEME_ISSUE_STATUS_COLLISION = 1U << 13
 };
 
+
+enum dak_mora_control_issue {
+    DAK_MORA_CONTROL_ISSUE_NONE = 0U,
+    DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT = 1U << 0,
+    DAK_MORA_CONTROL_ISSUE_ACCESSIBLE_NAME = 1U << 1,
+    DAK_MORA_CONTROL_ISSUE_TARGET_SIZE = 1U << 2,
+    DAK_MORA_CONTROL_ISSUE_VISIBLE_FOCUS = 1U << 3
+};
+
+/* Interactive controls require a name, a 44x44 target and visible keyboard focus. */
+uint32_t dak_mora_theme_validate_control(const char *accessible_name,
+                                         double width_px, double height_px,
+                                         int interactive, int visible_focus);
+
 /* Colors use 0xRRGGBB. Invalid values return zero contrast. */
 double dak_mora_theme_contrast_ratio(uint32_t foreground, uint32_t background);
 

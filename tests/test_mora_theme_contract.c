@@ -70,5 +70,23 @@ int main(void)
     assert((dak_mora_theme_validate_palette(&invalid)
         & DAK_MORA_THEME_ISSUE_FOCUS_CONTRAST) != 0U);
 
+
+    assert(dak_mora_theme_validate_control("Save", 44.0, 44.0, 1, 1)
+        == DAK_MORA_CONTROL_ISSUE_NONE);
+    assert((dak_mora_theme_validate_control("", 44.0, 44.0, 1, 1)
+        & DAK_MORA_CONTROL_ISSUE_ACCESSIBLE_NAME) != 0U);
+    assert((dak_mora_theme_validate_control("Open", 32.0, 44.0, 1, 1)
+        & DAK_MORA_CONTROL_ISSUE_TARGET_SIZE) != 0U);
+    assert((dak_mora_theme_validate_control("Open", 44.0, 44.0, 1, 0)
+        & DAK_MORA_CONTROL_ISSUE_VISIBLE_FOCUS) != 0U);
+    assert(dak_mora_theme_validate_control(NULL, 20.0, 20.0, 0, 0)
+        == DAK_MORA_CONTROL_ISSUE_NONE);
+    assert((dak_mora_theme_validate_control(NULL, 20.0, 20.0, 0, 1)
+        & DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT) != 0U);
+    assert((dak_mora_theme_validate_control("Bad", NAN, 44.0, 1, 1)
+        & DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT) != 0U);
+    assert((dak_mora_theme_validate_control("Bad", 44.0, 44.0, 2, 1)
+        & DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT) != 0U);
+
     return 0;
 }
