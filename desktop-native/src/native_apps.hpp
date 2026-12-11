@@ -18,4 +18,5 @@ private:
     static void showSystemOverview(QWidget *parent);
     static void showRhythmProfile(QWidget *parent);
     static void showGamingCenter(QWidget *parent);
+    static void showVirtualMachineCenter(QWidget *parent);
 };
