@@ -978,37 +978,38 @@ def android_start(avd: str, *, headless: bool = False, cold: bool = False) -> di
             argv.append("--headless")
         argv.append(selected)
         try:
-            result = subprocess.run(
-                argv,
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                text=True,
-                timeout=600,
-                check=False,
-                shell=False,
-            )
-        except subprocess.TimeoutExpired as error:
-            raise VMManagerError("Android CLI did not report a completed boot within 10 minutes.") from error
-        except (OSError, subprocess.SubprocessError) as error:
-            raise VMManagerError(f"Android CLI failed to start AVD {selected}: {error}") from error
-        output = (result.stdout or "") + (("\n" + result.stderr) if result.stderr else "")
-        try:
             with log_path.open("a", encoding="utf-8") as log:
-                log.write(output[-20000:])
+                kwargs: dict[str, Any] = {
+                    "stdin": subprocess.DEVNULL,
+                    "stdout": log,
+                    "stderr": subprocess.STDOUT,
+                    "close_fds": True,
+                    "shell": False,
+                }
+                if os.name == "nt":
+                    kwargs["creationflags"] = getattr(subprocess, "DETACHED_PROCESS", 0x00000008) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+                else:
+                    kwargs["start_new_session"] = True
+                process = subprocess.Popen(argv, **kwargs)
         except OSError as error:
-            raise VMManagerError(f"Android AVD started, but its log could not be saved: {error}") from error
-        if result.returncode != 0:
-            raise VMManagerError(f"Android CLI could not start {selected}: {output.strip()[-1600:]}")
-        serial_match = re.search(r"\bemulator-[1-9][0-9]{0,5}\b", output)
+            raise VMManagerError(f"Android CLI failed to launch AVD {selected}: {error}") from error
+        time.sleep(0.25)
+        return_code = process.poll()
+        if return_code is not None and return_code != 0:
+            try:
+                detail = log_path.read_text(encoding="utf-8", errors="replace")[-1600:]
+            except OSError:
+                detail = ""
+            raise VMManagerError(f"Android CLI could not start {selected}: {detail}")
         return {
             "started": True,
             "avd": selected,
             "backend": "android-cli",
-            "serial": serial_match.group(0) if serial_match else None,
+            "pid": process.pid,
             "headless": headless,
             "cold_boot": cold,
             "log_path": str(log_path),
-            "boot_state": "Android CLI reported the AVD ready.",
+            "boot_state": "Android CLI start command is running detached and will wait until the AVD is ready.",
             "networking": "uses the Android Emulator's AVD network configuration",
         }
 
