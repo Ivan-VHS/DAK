@@ -16,7 +16,7 @@ QEMU User Mode (for example, qemu-x86_64 running a foreign ELF process) is not a
 | Linux, BSD, Android-x86 and other AArch64 guests | QEMU System AArch64 | User-provided compatible installation image, managed qcow2 disk, optional UEFI |
 | Android phone/tablet | Android Emulator | Existing Android Studio AVD and SDK system image; data remains owned by the Android SDK |
 
-Android AVD is the preferred mobile-OS route. An Android-x86 or AArch64 installation ISO can also be booted as a QEMU guest, but it is not the same thing as an Android Emulator AVD. Create AVDs and install system images in Android Studio Device Manager or with official Android SDK tools. DAK does not bundle or silently download system images.
+Android AVD is the preferred mobile-OS route. An Android-x86 or AArch64 installation ISO can also be booted as a QEMU guest, but it is not the same thing as an Android Emulator AVD. Create AVDs and install system images in Android Studio Device Manager or with official Android SDK tools. DAK does not bundle or silently download system images. On Linux and macOS, the manager prefers the current Android CLI `android emulator` interface; on Windows, it uses the SDK Emulator fallback because Google's current Android CLI documentation marks the emulator subcommand as disabled on Windows.
 
 ## Install host tools
 
@@ -29,7 +29,7 @@ Install QEMU separately from an official distribution package. The QEMU download
 
 The manager requires both an architecture-specific QEMU System binary and qemu-img. doctor reports which binaries are discoverable on PATH.
 
-For Android, install Android Studio, Android SDK Platform Tools and Android Emulator. Create a phone or tablet AVD in Device Manager and install a matching system image. dak-vm android-list only enumerates AVDs already present.
+For Android, install Android Studio, Android SDK Platform Tools and Android Emulator. Create a phone or tablet AVD in Device Manager and install a matching system image. On Linux/macOS, install the current Android CLI as documented by Google and keep its `android` command on PATH; on Windows, the adapter uses the SDK `emulator` and `adb` tools. dak-vm android-list only enumerates AVDs already present. Configure the device RAM and processor core count in Device Manager; Android 17 / API 37 phone AVDs require at least 4 GiB of VM RAM.
 
 ## Desktop guest: create, install and run
 
@@ -88,10 +88,11 @@ Create a device and install a system image in Android Studio Device Manager, the
 
     dak-vm android-list
     dak-vm android-start --avd Pixel_8_API_35
+    dak-vm android-start --avd Pixel_8_API_35 --headless --cold
     adb devices
     dak-vm android-stop --serial emulator-5554
 
-Replace the sample AVD name and serial with values returned by local Android tools. The serial is validated before adb emu kill is invoked. Android Emulator networking follows the selected AVD/emulator configuration and is separate from the QEMU guest-network switch.
+Replace the sample AVD name and serial with values returned by local Android tools. The serial is validated before a stop command is invoked. The current Android CLI starts an AVD and waits until it reports the device ready, then stops by serial; the Windows fallback starts the SDK Emulator process and uses adb emu kill. Android Emulator networking follows the selected AVD/emulator configuration and is separate from the QEMU guest-network switch.
 
 ## Network and host safety
 
@@ -113,7 +114,7 @@ Replace the sample AVD name and serial with values returned by local Android too
     dak-vm mark-installed NAME
     dak-vm stop NAME
     dak-vm android-list
-    dak-vm android-start --avd AVD_NAME [--memory-mb 4096] [--cpus 4] [--headless]
+    dak-vm android-start --avd AVD_NAME [--headless] [--cold]
     dak-vm android-stop --serial emulator-5554
 
 Set DAK_VM_HOME to relocate the VM store. Profiles use the versioned dak.vm-profile.v1 contract. Resource admission is also validated by the C11 dak_vm_config library and its CTest.
