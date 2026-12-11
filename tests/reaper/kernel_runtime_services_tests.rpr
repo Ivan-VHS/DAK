@@ -7,41 +7,42 @@ import "../../kernel/reaper-heritage/processor_kernel.rpr" as processor
 
 make valid_image := [
     "dak.kernel.elf-image.v1", "ELF64", "x86_64", "DABI64",
-    4096, 4096, 4096, 8192, 4096, 12288, 8192, 1048576, "ring3"
+    4096, 4096, 4096, 8192, 4096, 12288, 8192, "ring3"
 ]
-assert(runtime["kernel_runtime_image_valid"](valid_image), "valid DABI64 user image is admitted")
-assert(runtime["kernel_runtime_image_decision"](valid_image)[0] == "ADMIT_POLICY_ONLY", "image admission is explicitly policy-only")
+assert(runtime["kernel_runtime_image_valid"](valid_image, 1048576), "valid DABI64 user image is admitted")
+assert(runtime["kernel_runtime_image_decision"](valid_image, 1048576)[0] == "ADMIT_POLICY_ONLY", "image admission is explicitly policy-only")
 assert(processor["processor_kernel_service_profile"]()[0] == "reaper.kernel.service-profile.v1", "processor kernel publishes the runtime service profile")
-assert(processor["processor_kernel_image_admit"](valid_image)[0] == "ADMIT_POLICY_ONLY", "processor kernel routes image admission through Reaper")
+assert(processor["processor_kernel_image_admit"](valid_image, 1048576)[0] == "ADMIT_POLICY_ONLY", "processor kernel routes image admission through Reaper")
 assert(not runtime["kernel_runtime_image_valid"]([
     "dak.kernel.elf-image.v1", "ELF64", "x86_64", "DABI64",
-    4096, 4096, 4096, 8192, 4096, 12288, 8192, 1048576, "ring0"
-]), "user image cannot request ring 0")
+    4096, 4096, 4096, 8192, 4096, 12288, "ring0"
+], 1048576), "user image cannot request ring 0")
 assert(not runtime["kernel_runtime_image_valid"]([
     "dak.kernel.elf-image.v1", "ELF64", "x86_64", "DABI64",
-    4096, 4096, 8192, 8192, 4096, 16384, 4096, 1048576, "ring3"
-]), "overlapping executable and data ranges are rejected")
+    4096, 4096, 8192, 8192, 4096, 16384, "ring3"
+], 1048576), "overlapping executable and data ranges are rejected")
 assert(not runtime["kernel_runtime_image_valid"]([
     "dak.kernel.elf-image.v1", "PE", "x86_64", "DABI64",
-    4096, 4096, 4096, 8192, 4096, 12288, 8192, 1048576, "ring3"
-]), "non-ELF image format is rejected")
+    4096, 4096, 4096, 8192, 4096, 12288, "ring3"
+], 1048576), "non-ELF image format is rejected")
 assert(not runtime["kernel_runtime_image_valid"]([
     "dak.kernel.elf-image.v1", "ELF64", "aarch64", "DABI64",
-    4096, 4096, 4096, 8192, 4096, 12288, 8192, 1048576, "ring3"
-]), "wrong processor architecture is rejected")
+    4096, 4096, 4096, 8192, 4096, 12288, "ring3"
+], 1048576), "wrong processor architecture is rejected")
 assert(not runtime["kernel_runtime_image_valid"]([
     "dak.kernel.elf-image.v1", "ELF64", "x86_64", "DABI64",
-    20480, 4096, 4096, 8192, 4096, 12288, 8192, 1048576, "ring3"
-]), "entry point outside executable range is rejected")
+    20480, 4096, 4096, 8192, 4096, 12288, "ring3"
+], 1048576), "entry point outside executable range is rejected")
 assert(not runtime["kernel_runtime_image_valid"]([
     "dak.kernel.elf-image.v1", "ELF64", "x86_64", "DABI64",
-    4096, 4097, 4096, 8192, 4096, 12288, 8192, 1048576, "ring3"
-]), "unaligned executable segment is rejected")
-assert(not runtime["kernel_runtime_image_valid"]("not-a-descriptor"), "non-list image descriptor is rejected")
+    4096, 4097, 4096, 8192, 4096, 12288, "ring3"
+], 1048576), "unaligned executable segment is rejected")
+assert(not runtime["kernel_runtime_image_valid"]("not-a-descriptor", 1048576), "non-list image descriptor is rejected")
+assert(not runtime["kernel_runtime_image_valid"](valid_image, "1048576"), "string trusted user limit is rejected")
 assert(not runtime["kernel_runtime_image_valid"]([
     "dak.kernel.elf-image.v1", "ELF64", "x86_64", "DABI64",
-    4096, "4096", 4096, 8192, 4096, 12288, 8192, 1048576, "ring3"
-]), "string-valued image address is rejected")
+    4096, "4096", 4096, 8192, 4096, 12288, "ring3"
+], 1048576), "string-valued image address is rejected")
 
 make write_request := [1, 7, 4096, 32, 1]
 make write_grants := [[7, "vfs.write"]]
