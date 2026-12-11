@@ -141,6 +141,7 @@ static void test_initialization_and_window_lifecycle(void) {
     assert(dak_desktop_window_at(&core, &user, 0U, &snapshot) ==
            DAK_DESKTOP_OK);
     assert(snapshot.id == window_id && snapshot.minimized == 1U);
+    assert(snapshot.owner.rights == 0U);
     assert(dak_desktop_window_restore(&core, &user, window_id) ==
            DAK_DESKTOP_OK);
     assert(core.windows[0].minimized == 0U);
@@ -217,7 +218,10 @@ static void test_notification_ownership_and_capacity(void) {
     DakDesktopBounds bounds = make_bounds();
     DakDesktopPrincipal user = make_user(15U, USER_RIGHTS);
     DakDesktopPrincipal other = make_user(
-        16U, DAK_DESKTOP_RIGHT_NOTIFICATION_POST
+        16U, DAK_DESKTOP_RIGHT_NOTIFICATION_POST | DAK_DESKTOP_RIGHT_OBSERVE
+    );
+    DakDesktopPrincipal auditor = make_user(
+        17U, DAK_DESKTOP_RIGHT_NOTIFICATION_ANY | DAK_DESKTOP_RIGHT_OBSERVE
     );
     uint64_t ids[DAK_DESKTOP_MAX_NOTIFICATIONS];
     uint64_t extra_id = 0U;
@@ -235,6 +239,11 @@ static void test_notification_ownership_and_capacity(void) {
                DAK_DESKTOP_OK);
         assert(snapshot.id == ids[0]);
         assert(snapshot.unread == 1U);
+        assert(snapshot.owner.rights == 0U);
+        assert(dak_desktop_notification_at(&core, &other, 0U, &snapshot) ==
+               DAK_DESKTOP_NOT_FOUND);
+        assert(dak_desktop_notification_at(&core, &auditor, 0U, &snapshot) ==
+               DAK_DESKTOP_OK);
     }
     assert(dak_desktop_notification_dismiss(&core, &other, ids[0]) ==
            DAK_DESKTOP_ACCESS_DENIED);
