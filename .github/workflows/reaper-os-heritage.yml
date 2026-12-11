@@ -32,6 +32,10 @@ jobs:
         run: >
           ctest --test-dir build --output-on-failure
           -R "dak-reaper-dabi64|dak-system-runtime|dak-processor-control"
+      - name: Validate the full OS component inventory
+        run: |
+          python -m unittest discover -s native/tests -p 'test_os_component_inventory.py' -v
+          python tools/export_os_component_inventory.py --output build/os_component_inventory.v1.csv
 
   reaper-language-source:
     runs-on: ubuntu-latest
@@ -69,3 +73,7 @@ jobs:
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/tests/extended_kernel_core_tests.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper policy/tests/extended_kernel_core_tests.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm policy/tests/extended_kernel_core_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/specs/kernel/os_component_authority.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/tests/os_component_authority_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper policy/tests/os_component_authority_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm policy/tests/os_component_authority_tests.rpr
