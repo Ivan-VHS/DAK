@@ -59,7 +59,7 @@ export craft surface_capability(surface_id, action) {
         when surface_id <= 129 { yield "media.control" }
         yield "power.control"
     }
-    when action == "admin" {
+    when action == "unlock" {\n        yield "ui.session.unlock"\n    }\n    when action == "admin" {
         yield "system.admin"
     }
     yield "deny-unknown-action"
