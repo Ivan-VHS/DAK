@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       package_commit:
-        description: Exact 40-character source commit SHA
+        description: Exact 40- or 64-character source commit object ID
         required: true
         type: string
       package_path:
@@ -60,7 +60,7 @@ jobs:
             package="$INPUT_PATH"
           fi
           [[ "$repo" =~ ^Ivan-VHS/(Kaskad|Reaper|DAK|Pytyliki|OPlague|VentuSample|Ynifed|MEMENTO|SAM)$ ]]
-          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$commit" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]
           [[ "$package" == .migration/packages/*.json ]]
           [[ "$package" != *".."* && "$package" != *"\\"* ]]
           {
