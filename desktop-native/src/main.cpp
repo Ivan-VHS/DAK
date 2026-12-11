@@ -1,5 +1,5 @@
 #include "application_catalog.hpp"
-#include "desktop_window.hpp"
+#include "blackline_shell.hpp"
 
 #include <dak/continuum_state.h>
 
@@ -11,6 +11,7 @@
 #include <QMessageBox>
 #include <QTimer>
 #include <QTextStream>
+#include <utility>
 
 #ifndef DUCKOS_SOURCE_ROOT
 #define DUCKOS_SOURCE_ROOT "."
@@ -19,7 +20,8 @@
 namespace {
 QString discoverRoot(const QString &executablePath)
 {
-    const QString envRoot = qEnvironmentVariable("DUCKOS_ROOT");
+    QString envRoot = qEnvironmentVariable("DAK_ROOT");
+    if (envRoot.isEmpty()) envRoot = qEnvironmentVariable("DUCKOS_ROOT");
     if (!envRoot.isEmpty() && QFileInfo(QDir(envRoot).filePath(QStringLiteral("mora/apps.json"))).isFile())
         return QFileInfo(envRoot).canonicalFilePath();
 
@@ -44,8 +46,8 @@ int main(int argc, char *argv[])
     interfaceFont.setPointSize(10);
     app.setFont(interfaceFont);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
-    QApplication::setApplicationName(QStringLiteral("Mora Native Desktop"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Native Desktop"));
+    QApplication::setApplicationName(QStringLiteral("DAK Blackline Desktop"));
+    QApplication::setApplicationDisplayName(QStringLiteral("DAK OS // BLACKLINE"));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Native Qt desktop shell for DAK. It does not embed a browser or WebView."));
@@ -92,11 +94,11 @@ int main(int argc, char *argv[])
 
     dak_global_state_store *continuum = dak_global_state_create(1u);
     if (continuum == nullptr) {
-        QMessageBox::critical(nullptr, QStringLiteral("Mora"), QStringLiteral("Не удалось создать нативное пространство состояния."));
+        QMessageBox::critical(nullptr, QStringLiteral("DAK BLACKLINE"), QStringLiteral("Не удалось создать нативное пространство состояния."));
         return 3;
     }
 
-    DesktopWindow window(std::move(catalog), continuum);
+    BlacklineShellWindow window(std::move(catalog), continuum);
     window.showMaximized();
     if (parser.isSet(fullscreenOption)) window.showFullScreen();
     if (parser.isSet(smokeOption)) QTimer::singleShot(250, &app, &QApplication::quit);
