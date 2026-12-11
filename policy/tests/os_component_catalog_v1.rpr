@@ -27,6 +27,7 @@ assert(size(os["os_component_by_platform"]("macos")) > 0, "macOS-tagged inventor
 assert(size(os["os_component_by_platform"]("linux")) > 0, "Linux-tagged inventory must be searchable")
 assert(os["os_component_find_by_id"]("dak.os.component.0001") != nothing, "stable component IDs must resolve")
 assert(os["os_component_find_by_id"]("dak.os.component.9999") == nothing, "unknown component IDs must not resolve")
+assert(os["os_component_find_by_id"]("dak.os.component.1853") != nothing, "the final stable catalog ID must resolve")
 
 make inspect := os["os_action_admit"]("inspect", "current_user", "user-1", "user-1", ["os.inspect"], false)
 assert(inspect == ["OK", "read-only-policy"], "read-only inspection should be admitted with its capability")
