@@ -1,6 +1,7 @@
 #include "dak/virtualization/vm_manager.h"
 
 #include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,6 +10,7 @@
 #ifdef _WIN32
 #include <io.h>
 #include <process.h>
+#include <windows.h>
 #define access _access
 #define PATH_SEPARATOR ';'
 #define EXECUTE_ACCESS 0
@@ -87,22 +89,117 @@ static int executable_exists(const char *program)
     return 0;
 }
 
+#ifdef _WIN32
+static int append_windows_argument(char *command_line, size_t capacity, size_t *used, const char *argument)
+{
+    size_t index;
+    size_t backslashes = 0U;
+    if (*used >= capacity) return 0;
+    command_line[(*used)++] = '"';
+    for (index = 0U; argument[index] != '\0'; ++index) {
+        if (argument[index] == '\\') {
+            ++backslashes;
+            continue;
+        }
+        if (argument[index] == '"') {
+            size_t emit = backslashes * 2U + 1U;
+            while (emit-- > 0U) {
+                if (*used + 1U >= capacity) return 0;
+                command_line[(*used)++] = '\\';
+            }
+            if (*used + 1U >= capacity) return 0;
+            command_line[(*used)++] = '"';
+            backslashes = 0U;
+            continue;
+        }
+        while (backslashes > 0U) {
+            if (*used + 1U >= capacity) return 0;
+            command_line[(*used)++] = '\\';
+            --backslashes;
+        }
+        if (*used + 1U >= capacity) return 0;
+        command_line[(*used)++] = argument[index];
+    }
+    backslashes *= 2U;
+    while (backslashes-- > 0U) {
+        if (*used + 1U >= capacity) return 0;
+        command_line[(*used)++] = '\\';
+    }
+    if (*used + 2U >= capacity) return 0;
+    command_line[(*used)++] = '"';
+    command_line[(*used)++] = ' ';
+    command_line[*used] = '\0';
+    return 1;
+}
+
 static int run_program(char *const arguments[])
 {
-#ifdef _WIN32
-    const intptr_t status = _spawnvp(_P_WAIT, arguments[0],
-        (const char *const *)arguments);
-    if (status == -1) {
-        (void)fprintf(stderr, "cannot start %s: errno=%d\n", arguments[0], errno);
+    char command_line[32768] = {0};
+    size_t used = 0U;
+    size_t index = 0U;
+    STARTUPINFOA startup;
+    PROCESS_INFORMATION process;
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits;
+    HANDLE job;
+    DWORD exit_code = 1U;
+
+    while (arguments[index] != NULL) {
+        if (!append_windows_argument(command_line, sizeof(command_line), &used, arguments[index])) {
+            (void)fprintf(stderr, "command line is too long for Windows process creation\n");
+            return 2;
+        }
+        ++index;
+    }
+    if (used > 0U) command_line[used - 1U] = '\0';
+
+    (void)memset(&startup, 0, sizeof(startup));
+    (void)memset(&process, 0, sizeof(process));
+    (void)memset(&limits, 0, sizeof(limits));
+    startup.cb = (DWORD)sizeof(startup);
+
+    job = CreateJobObjectA(NULL, NULL);
+    if (job == NULL) {
+        (void)fprintf(stderr, "cannot create VM process job: Windows error %lu\n", (unsigned long)GetLastError());
         return 127;
     }
-    return (int)status;
+    limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, (DWORD)sizeof(limits))) {
+        (void)fprintf(stderr, "cannot configure VM process job: Windows error %lu\n", (unsigned long)GetLastError());
+        CloseHandle(job);
+        return 127;
+    }
+    if (!CreateProcessA(arguments[0], command_line, NULL, NULL, TRUE,
+            CREATE_SUSPENDED | CREATE_NEW_PROCESS_GROUP, NULL, NULL, &startup, &process)) {
+        (void)fprintf(stderr, "cannot start %s: Windows error %lu\n",
+            arguments[0], (unsigned long)GetLastError());
+        CloseHandle(job);
+        return 127;
+    }
+    if (!AssignProcessToJobObject(job, process.hProcess)) {
+        (void)fprintf(stderr, "cannot attach VM to its cleanup job: Windows error %lu\n",
+            (unsigned long)GetLastError());
+        TerminateProcess(process.hProcess, 127U);
+        CloseHandle(process.hThread);
+        CloseHandle(process.hProcess);
+        CloseHandle(job);
+        return 127;
+    }
+    (void)ResumeThread(process.hThread);
+    (void)WaitForSingleObject(process.hProcess, INFINITE);
+    (void)GetExitCodeProcess(process.hProcess, &exit_code);
+    CloseHandle(process.hThread);
+    CloseHandle(process.hProcess);
+    CloseHandle(job);
+    return (int)exit_code;
+}
 #else
+static int run_program(char *const arguments[])
+{
     execvp(arguments[0], arguments);
     (void)fprintf(stderr, "cannot start %s: %s\n", arguments[0], strerror(errno));
     return errno == ENOENT ? 127 : 126;
-#endif
 }
+#endif
 
 static void print_usage(FILE *stream)
 {
@@ -175,7 +272,7 @@ static int valid_disk_size(const char *size)
         ++index;
         ++digits;
     }
-    if (digits == 0U || size[index + 1U] != '\0') return 0;
+    if (digits == 0U || size[index] == '\0' || size[index + 1U] != '\0') return 0;
     if (size[index] != 'M' && size[index] != 'G' && size[index] != 'T'
         && size[index] != 'm' && size[index] != 'g' && size[index] != 't') return 0;
     return 1;
@@ -215,51 +312,51 @@ static int command_launch(int argc, char **argv)
     config.test_mode = 1;
 
     for (index = 2; index < argc; ++index) {
-        const char *value = NULL;
-        if (strcmp(argv[index], "--guest") == 0) {
-            guest = take_value(argc, argv, &index);
-        } else if (strcmp(argv[index], "--iso") == 0) {
-            config.iso_path = take_value(argc, argv, &index);
-        } else if (strcmp(argv[index], "--disk") == 0) {
-            config.disk_path = take_value(argc, argv, &index);
-        } else if (strcmp(argv[index], "--firmware") == 0) {
-            config.firmware_path = take_value(argc, argv, &index);
-        } else if (strcmp(argv[index], "--ram") == 0) {
+        const char *value;
+        const char *option = argv[index];
+        if (strcmp(option, "--guest") == 0
+            || strcmp(option, "--iso") == 0
+            || strcmp(option, "--disk") == 0
+            || strcmp(option, "--firmware") == 0
+            || strcmp(option, "--ram") == 0
+            || strcmp(option, "--cpus") == 0
+            || strcmp(option, "--accel") == 0
+            || strcmp(option, "--qemu-bin") == 0) {
             value = take_value(argc, argv, &index);
-            if (!parse_unsigned(value, &config.memory_mib)) {
-                (void)fprintf(stderr, "invalid --ram value\n");
+            if (value == NULL || value[0] == '\0') {
+                (void)fprintf(stderr, "missing value for %s\n", option);
                 return 2;
             }
-        } else if (strcmp(argv[index], "--cpus") == 0) {
-            value = take_value(argc, argv, &index);
-            if (!parse_unsigned(value, &config.vcpus)) {
-                (void)fprintf(stderr, "invalid --cpus value\n");
-                return 2;
+            if (strcmp(option, "--guest") == 0) guest = value;
+            else if (strcmp(option, "--iso") == 0) config.iso_path = value;
+            else if (strcmp(option, "--disk") == 0) config.disk_path = value;
+            else if (strcmp(option, "--firmware") == 0) config.firmware_path = value;
+            else if (strcmp(option, "--qemu-bin") == 0) config.qemu_binary = value;
+            else if (strcmp(option, "--ram") == 0) {
+                if (!parse_unsigned(value, &config.memory_mib)) {
+                    (void)fprintf(stderr, "invalid --ram value\n");
+                    return 2;
+                }
+            } else if (strcmp(option, "--cpus") == 0) {
+                if (!parse_unsigned(value, &config.vcpus)) {
+                    (void)fprintf(stderr, "invalid --cpus value\n");
+                    return 2;
+                }
+            } else if (strcmp(option, "--accel") == 0) {
+                if (strcmp(value, "auto") == 0) config.acceleration = DAK_VM_ACCEL_AUTO;
+                else if (strcmp(value, "tcg") == 0) config.acceleration = DAK_VM_ACCEL_SOFTWARE;
+                else if (strcmp(value, "hardware") == 0) config.acceleration = DAK_VM_ACCEL_HARDWARE;
+                else {
+                    (void)fprintf(stderr, "invalid --accel value\n");
+                    return 2;
+                }
             }
-        } else if (strcmp(argv[index], "--accel") == 0) {
-            value = take_value(argc, argv, &index);
-            if (value == NULL) return 2;
-            if (strcmp(value, "auto") == 0) config.acceleration = DAK_VM_ACCEL_AUTO;
-            else if (strcmp(value, "tcg") == 0) config.acceleration = DAK_VM_ACCEL_SOFTWARE;
-            else if (strcmp(value, "hardware") == 0) config.acceleration = DAK_VM_ACCEL_HARDWARE;
-            else {
-                (void)fprintf(stderr, "invalid --accel value\n");
-                return 2;
-            }
-        } else if (strcmp(argv[index], "--network") == 0) {
+        } else if (strcmp(option, "--network") == 0) {
             config.network_enabled = 1;
-        } else if (strcmp(argv[index], "--persistent") == 0) {
+        } else if (strcmp(option, "--persistent") == 0) {
             config.test_mode = 0;
-        } else if (strcmp(argv[index], "--qemu-bin") == 0) {
-            config.qemu_binary = take_value(argc, argv, &index);
         } else {
-            (void)fprintf(stderr, "unknown launch option: %s\n", argv[index]);
-            return 2;
-        }
-        if (value == NULL && (strcmp(argv[index], "--ram") == 0
-            || strcmp(argv[index], "--cpus") == 0
-            || strcmp(argv[index], "--accel") == 0)) {
-            (void)fprintf(stderr, "missing option value\n");
+            (void)fprintf(stderr, "unknown launch option: %s\n", option);
             return 2;
         }
     }
