@@ -115,6 +115,12 @@ dak-vmctl android-list
 dak-vmctl android --avd Pixel_8_API_35
 ```
 
+The default Android AVD run is read-only and throws away guest-disk changes on exit. To retain changes:
+
+```sh
+dak-vmctl android --avd Pixel_8_API_35 --persistent
+```
+
 To reset Android's user-data partition to the AVD's initial data image before booting (this removes installed apps and user settings):
 
 ```sh
@@ -131,7 +137,7 @@ Networking is disabled by default. `--network` enables QEMU user-mode NAT networ
 
 ### Android AVD
 
-Android Emulator starts with `-no-snapshot` to force a cold boot and disable Quick Boot snapshot load/save. The AVD's writable userdata disk is normally persistent. The **Reset userdata** control adds `-wipe-data` after explicit confirmation; this removes installed apps and settings from that AVD. It does not erase the AVD's emulated SD-card image. Use a dedicated disposable AVD for routine testing.
+Android Emulator starts with `-no-snapshot` to force a cold boot. By default, it also receives `-read-only`, which makes the guest disk changes disposable when the session exits. The **Persist Android changes** control disables read-only mode and keeps the AVD's normal persistent state. The **Reset userdata** control instead adds `-wipe-data` after explicit confirmation; it resets the AVD's user-data partition to its initial state, removing installed apps and settings. It does not erase the AVD's emulated SD-card image. The reset is intentionally a persistent baseline reset, after which future default sessions again run read-only. Android Emulator documents `-read-only` for concurrent AVD sessions and discard-on-exit virtual-disk changes; verify availability with the installed Emulator version.
 
 Android Emulator has its own networking behavior. The QEMU network checkbox does not control Android Emulator networking.
 
