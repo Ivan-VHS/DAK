@@ -15,7 +15,8 @@
     "disk_format",
     "disk_size_bytes",
     "network_enabled",
-    "created_at"
+    "created_at",
+    "installed"
   ],
   "properties": {
     "schema": {
@@ -70,6 +71,10 @@
     "created_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "installed": {
+      "type": "boolean",
+      "default": false
     }
   },
   "allOf": [
