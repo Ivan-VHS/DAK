@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "inventory_file": "os_component_inventory.v1.csv.gz",
+  "item_count": 1853,
+  "unique_names": 1819,
+  "repeated_label_occurrences": 34,
+  "source_sha256": "7fe05506945b499493fdb61ffae287fc03c279e95cb1520b6554f7da1132872b",
+  "source_counting": "Top-level comma-separated entries; commas inside parentheses, square brackets and backtick literals are retained inside the parent entry.",
+  "owner_layer_counts": {
+    "desktop-session": 131,
+    "desktop-service": 838,
+    "system-service": 694,
+    "application": 69,
+    "kernel": 46,
+    "userland-tool": 72,
+    "ui_toolkit": 3
+  },
+  "domain_counts": {
+    "desktop_shell": 131,
+    "desktop_or_user_service": 640,
+    "kernel_service": 279,
+    "media_and_capture": 34,
+    "filesystem_storage": 221,
+    "settings_and_preferences": 198,
+    "input_and_peripherals": 87,
+    "system_app_or_utility": 69,
+    "identity_security": 73,
+    "kernel_mechanism": 46,
+    "command_line_and_admin": 72,
+    "ui_control": 3
+  },
+  "maturity": "catalogue-only; does not claim that a feature is implemented"
+}
