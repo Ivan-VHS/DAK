@@ -19,7 +19,7 @@
     },
     {
       "language": "C++",
-      "standard": "C++17",
+      "standard": "C++20",
       "role": "Mora native Qt VM Center launcher panel.",
       "rationale": "The existing native desktop owns host-side application windows and uses Qt 6 Widgets."
     },
@@ -35,6 +35,8 @@
     }
   ],
   "changed_artifacts": [
+    ".vhs/tasks/dak-virtual-machine-center-v1.json",
+    "docs/engineering/next10/dak-virtual-machine-center-v1.md",
     "include/dak/vm/config.h",
     "native/vm/config.c",
     "tests/test_vm_config.c",
@@ -43,19 +45,20 @@
     "schemas/vm-profile.v1.schema.json",
     "CMakeLists.txt",
     "pyproject.toml",
+    ".github/workflows/ci.yml",
     "mora/apps.json",
     "desktop-native/src/application_catalog.cpp",
     "desktop-native/src/native_apps.hpp",
     "desktop-native/src/native_apps.cpp",
     "desktop-native/tests/test_application_catalog.cpp",
     "docs/DAK_VIRTUAL_MACHINE_CENTER_V1.md",
-    "docs/engineering/next10/dak-virtual-machine-center-v1.md"
+    "docs/README.md"
   ],
   "verification": {
     "local_clone": "blocked: execution container cannot resolve github.com",
     "local_build": "not run",
-    "local_qemu_guest_boot": "not run; no host hardware or emulator is attached to the GitHub tool session",
-    "local_android_avd": "not run; no Android SDK or AVD is attached",
-    "remote_ci": "pending"
+    "local_qemu_guest_boot": "not run; target host virtualization hardware unavailable from GitHub editing session",
+    "local_android_avd": "not run; Android SDK/AVD unavailable in GitHub editing session",
+    "remote_ci": "not yet run; draft PR must trigger Python/C11 and native Qt Linux/Windows workflows"
   }
 }
