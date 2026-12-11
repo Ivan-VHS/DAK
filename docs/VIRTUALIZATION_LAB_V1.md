@@ -41,7 +41,7 @@ Expected host accelerators are WHPX on Windows, KVM on Linux, and Hypervisor.Fra
 1. Install a QEMU Windows build from the [official QEMU download page](https://www.qemu.org/download/#windows) or a trusted package manager.
 2. Ensure the QEMU directory containing `qemu-system-x86_64.exe`, `qemu-system-aarch64.exe`, and `qemu-img.exe` is on `PATH`.
 3. For Android, install Android Studio or the Android SDK Command-line Tools, then install **Android Emulator** and at least one Android system image in SDK Manager.
-4. Create an AVD using Device Manager. The controller can discover the emulator under `ANDROID_SDK_ROOT`, `ANDROID_HOME`, the usual Windows local SDK folder, or `PATH`.
+4. Create an AVD using Device Manager. Choose a system-image ABI matching the host architecture to get hardware acceleration: x86-64 images on x86-64 hosts, ARM64 images on ARM64 hosts. Cross-architecture Android AVDs may not be hardware accelerated. The controller can discover the emulator under `ANDROID_SDK_ROOT`, `ANDROID_HOME`, the usual Windows local SDK folder, or `PATH`.
 
 To check Windows Android acceleration, run `emulator -accel-check` from the Android SDK emulator directory. WHPX must be available and hardware virtualization must be enabled in firmware/Windows. The VM manager does not change UEFI settings, enable Windows features, or reboot the host.
 
@@ -127,7 +127,7 @@ dak-vmctl android --avd Pixel_8_API_35 --wipe-data
 
 Test mode is the default. QEMU receives `-snapshot`, so writes made by the guest are placed in a temporary overlay rather than committed to the selected QCOW2 base image. The original virtual disk remains unchanged when the VM exits. Use `--persistent` only when you intentionally want guest writes to be retained.
 
-Networking is disabled by default. `--network` enables QEMU user-mode NAT networking; this is not bridged LAN access. No host folders or physical devices are attached.
+Networking is disabled by default. `--network` enables QEMU user-mode NAT networking; this is not bridged LAN access. No host folders or physical devices are attached. A VM is not a guarantee against emulator vulnerabilities: keep QEMU/Android Emulator updated and do not treat this host-side integration as a security boundary for hostile images.
 
 ### Android AVD
 
