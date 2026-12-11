@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "policy" / "tests" / "os_component_catalog_v1.rpr"
 MODULE = ROOT / "policy" / "specs" / "system" / "os_component_catalog_v1.rpr"
-EXPECTED = "dak-os-component-catalog=OK\\n"
+EXPECTED = "dak-os-component-catalog=OK\n"
 
 
 def find_reaper_root() -> Path | None:
