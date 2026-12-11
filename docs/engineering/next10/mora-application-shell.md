@@ -17,6 +17,6 @@ Make the Mora shell's application/page routing and approval rules explicit in Re
 | 10. Release and promote app-shell maturity | Requires all prior evidence | PR checks and host evidence attached | Keep maturity partial until then | High | Predicted |
 
 ## Known / Inferred / Unknown
-- **Known:** Mora lists 32 built-in app panels, five native host apps and five ecosystem workbenches. Built-in panel entries declare native process launch as not implemented. Qt6/C++20 desktop host already exists; DAK's native desktop project declares C11.
+- **Known:** Mora lists 33 built-in app panels, five native host apps and five ecosystem workbenches. Built-in panel entries declare native process launch as not implemented. Qt6/C++20 desktop host already exists; DAK's native desktop project declares C11.
 - **Inferred:** Reaper can act as the policy source while C11 delivers deterministic layout metrics to Qt.
 - **Unknown:** Which route/page states are currently rendered by each individual Mora panel. This increment doesn't connect the contracts to all visual controls.
