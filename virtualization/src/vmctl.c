@@ -236,6 +236,7 @@ static void print_usage(FILE *stream)
         "  --network               Enable isolated QEMU user-mode networking\n"
         "  --persistent            Write guest changes to the selected disk\n"
         "  --wipe-data             Reset Android AVD userdata (destructive)\n"
+        "  --persistent            Retain Android AVD guest disk changes instead of read-only test mode\n"
         "  --qemu-bin FILE         Explicit QEMU executable path\n"
         "\n"
         "By default, network access is disabled and disk writes use QEMU snapshot mode.\n"
@@ -435,7 +436,8 @@ static int command_android(int argc, char **argv, int list_only)
     const char *avd = NULL;
     const char *emulator = NULL;
     int wipe_data = 0;
-    char *arguments[12];
+    int persistent = 0;
+    char *arguments[14];
     size_t count = 0U;
     int index;
 
@@ -446,6 +448,8 @@ static int command_android(int argc, char **argv, int list_only)
             emulator = take_value(argc, argv, &index);
         } else if (strcmp(argv[index], "--wipe-data") == 0) {
             wipe_data = 1;
+        } else if (strcmp(argv[index], "--persistent") == 0) {
+            persistent = 1;
         } else {
             (void)fprintf(stderr, "unknown Android option: %s\n", argv[index]);
             return 2;
@@ -474,7 +478,11 @@ static int command_android(int argc, char **argv, int list_only)
         arguments[count++] = (char *)"auto";
         arguments[count++] = (char *)"-no-snapshot";
         arguments[count++] = (char *)"-no-boot-anim";
-        if (wipe_data) arguments[count++] = (char *)"-wipe-data";
+        if (wipe_data) {
+            arguments[count++] = (char *)"-wipe-data";
+        } else if (!persistent) {
+            arguments[count++] = (char *)"-read-only";
+        }
     }
     arguments[count] = NULL;
 
