@@ -67,7 +67,7 @@ void showVirtualizationLab(QWidget *parent)
     auto *avd = new QComboBox(dialog);
     avd->setEditable(true);
     avd->setInsertPolicy(QComboBox::NoInsert);
-    avd->setPlaceholderText(QStringLiteral("Например: Pixel_8_API_35"));
+    avd->lineEdit()->setPlaceholderText(QStringLiteral("Например: Pixel_8_API_35"));
 
     auto *iso = new QLineEdit(dialog);
     iso->setReadOnly(true);
@@ -118,7 +118,6 @@ void showVirtualizationLab(QWidget *parent)
     form->addRow(QStringLiteral("Загрузочный образ"), isoRow);
     form->addRow(QStringLiteral("UEFI firmware"), firmwareRow);
     form->addRow(QStringLiteral("Виртуальный диск"), diskRow);
-    form->addRow(QString(), createDiskButton);
     form->addRow(QStringLiteral("Оперативная память"), memory);
     form->addRow(QStringLiteral("Виртуальные CPU"), cpus);
     form->addRow(QStringLiteral("Режим ускорения"), acceleration);
@@ -178,7 +177,7 @@ void showVirtualizationLab(QWidget *parent)
             }
         });
 
-    const auto controller = [dialog, appendOutput]() -> QString {
+    const auto controller = [dialog]() -> QString {
         const QString path = vmControlPath();
         if (path.isEmpty()) {
             QMessageBox::warning(dialog, QStringLiteral("DAK Virtualization Lab"),
