@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "reaper-kernel-runtime-ipc-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "reaper",
+  "selected_languages": [
+    "reaper",
+    "c"
+  ],
+  "rationale": "Reaper defines DAK kernel image, syscall and IPC admission contracts; C11 supplies the bounded SPSC transport linked into the freestanding Stage 1 image."
+}

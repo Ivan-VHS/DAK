@@ -59,12 +59,17 @@ run_bios() {
         return 1
     fi
     if ! grep -Fq "DAK_BOOT_OK stage=1" "$log"; then
-        echo "BIOS QEMU did not reach the Duck Stage 1 boot handoff:" >&2
+        echo "BIOS QEMU did not reach the DAK Stage 1 boot handoff:" >&2
         cat "$log" >&2 || true
         return 1
     fi
     if ! grep -Fq "security=capability-ledger-v1 audit=bounded-memory-journal" "$log"; then
         echo "BIOS QEMU did not confirm boot ledger and audit initialization:" >&2
+        cat "$log" >&2 || true
+        return 1
+    fi
+    if ! grep -Fq "ipc=bounded-spsc capacity=8 memory=static self_check=passed" "$log"; then
+        echo "BIOS QEMU did not confirm kernel IPC ring initialization:" >&2
         cat "$log" >&2 || true
         return 1
     fi
@@ -100,12 +105,17 @@ run_uefi() {
         return 1
     fi
     if ! grep -Fq "DAK_BOOT_OK stage=1" "$log"; then
-        echo "UEFI QEMU did not reach the Duck Stage 1 boot handoff:" >&2
+        echo "UEFI QEMU did not reach the DAK Stage 1 boot handoff:" >&2
         cat "$log" >&2 || true
         return 1
     fi
     if ! grep -Fq "security=capability-ledger-v1 audit=bounded-memory-journal" "$log"; then
         echo "UEFI QEMU did not confirm boot ledger and audit initialization:" >&2
+        cat "$log" >&2 || true
+        return 1
+    fi
+    if ! grep -Fq "ipc=bounded-spsc capacity=8 memory=static self_check=passed" "$log"; then
+        echo "UEFI QEMU did not confirm kernel IPC ring initialization:" >&2
         cat "$log" >&2 || true
         return 1
     fi
