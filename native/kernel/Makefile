@@ -1,7 +1,7 @@
 CC = clang
 LD = ld.lld
 BUILD_DIR := build
-INCLUDES := -Iinclude -I../../foundation -I../../kernel/core
+INCLUDES := -Iinclude -I../../foundation
 CFLAGS := --target=x86_64-unknown-none-elf -std=c11 -O2 -Wall -Wextra -Werror \
 	-ffreestanding -fno-stack-protector -fno-pic -fno-pie \
 	-fno-asynchronous-unwind-tables -fno-unwind-tables \
@@ -9,7 +9,7 @@ CFLAGS := --target=x86_64-unknown-none-elf -std=c11 -O2 -Wall -Wextra -Werror \
 LDFLAGS := -nostdlib -static -no-pie -z max-page-size=0x1000 -T linker.ld
 
 SOURCES := src/kernel.c src/serial.c src/initramfs.c
-OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) $(BUILD_DIR)/ipc_ring.o $(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o
+OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) $(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o
 
 .PHONY: all clean
 all: $(BUILD_DIR)/kernel.elf
@@ -18,9 +18,6 @@ $(BUILD_DIR):
 	mkdir -p $@
 
 $(BUILD_DIR)/%.o: src/%.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
-
-$(BUILD_DIR)/ipc_ring.o: ../../kernel/core/ipc_ring.c ../../kernel/core/ipc_ring.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/security-foundation.o: ../../foundation/security.c ../../foundation/security.h | $(BUILD_DIR)
