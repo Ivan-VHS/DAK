@@ -17,6 +17,14 @@ jobs:
         with: {node-version: "22"}
       - run: node --test mobile-dak/bridge/anthem-host.test.mjs
       - run: node --test tests/dak-anthem-blackline.test.mjs
+      - name: Compile and execute the native BLACKLINE visual contract
+        run: |
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Imobile-dak/native/include \
+            mobile-dak/native/src/anthem_visual.c \
+            mobile-dak/native/tests/test_anthem_visual.c \
+            -lm -o /tmp/dak-anthem-visual-tests
+          /tmp/dak-anthem-visual-tests
       - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - run: grep -q "DAK ANTHEM" mobile-dak/blackline.html
 
