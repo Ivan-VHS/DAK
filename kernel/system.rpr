@@ -1,7 +1,7 @@
-# DuckOS identity and boot metadata.
+# DAK identity and boot metadata.
 
 export craft name() {
-    yield "DuckOS"
+    yield "DAK"
 }
 
 export craft version() {
@@ -9,7 +9,7 @@ export craft version() {
 }
 
 export craft release_track() {
-    yield "Reaper user-space kernel foundation"
+    yield "Reaper native kernel service foundation"
 }
 
 export craft boot_report() {
