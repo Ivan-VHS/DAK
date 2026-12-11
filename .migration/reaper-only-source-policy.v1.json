@@ -1,0 +1,60 @@
+{
+  "schema": "ivan-vhs.reaper-only-repository-policy.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/DAK",
+  "role": "operating-system-and-desktop",
+  "target": {
+    "language": "Reaper",
+    "extension": ".rpr"
+  },
+  "inventory": {
+    "path": ".migration/reaper-only-source-inventory.v1.json",
+    "snapshot_tree_sha": "244a565de0ecf979e5c28d64578c079a9d95aacb",
+    "tracked_source_files": 1322,
+    "existing_reaper_profile_files": 234,
+    "legacy_files": 1088,
+    "by_language": {
+      "Shell": 20,
+      "JavaScript": 28,
+      "Python": 523,
+      "Go": 9,
+      "Java": 6,
+      "C header": 122,
+      "C": 236,
+      "Assembly": 11,
+      "Reaper": 234,
+      "C++": 64,
+      "C++ header": 33,
+      "HTML/UI markup": 15,
+      "PowerShell": 6,
+      "SQL": 2,
+      "Swift": 4,
+      "Kotlin": 4,
+      "QCS DSL": 2,
+      "Lua": 3
+    }
+  },
+  "status": {
+    "state": "inventory-captured",
+    "migration_complete": false,
+    "legacy_retirement_allowed": false
+  },
+  "rules": {
+    "new_repository_owned_logic": "Reaper only",
+    "legacy_retirement": "prohibited until replacement and every evidence gate pass",
+    "declarative_assets": "Preserve manifests, schemas, documentation, content and workflow configuration; migrate embedded executable scripts separately",
+    "third_party_code": "Do not rewrite or relicense third-party sources"
+  },
+  "required_gates": [
+    "complete source and embedded-script inventory",
+    "Reaper replacement with matching observable behavior",
+    "differential and boundary test pass",
+    "ABI/protocol/persistent-format compatibility",
+    "security and license review",
+    "clean build without legacy runtimes and compilers",
+    "dependency/package audit",
+    "rollback plan and owner approval"
+  ],
+  "project_focus": "Translate boot and kernel logic, architecture paths, system services, desktop/Mora behavior, applications, CLI, build helpers and tests into Reaper; preserve boot layouts, DABI64, interrupt/syscall contracts and privilege boundaries.",
+  "coordinator_standard": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/REAPER_ONLY_SOURCE_MIGRATION_V1.md"
+}
