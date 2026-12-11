@@ -216,7 +216,8 @@ export craft surface_capability(surface_id, action) {
 # true. Compositor rendering, shell panels and hardware adapters are separate.
 export craft surface_has_kernel_state(surface_id) {
     when not surface_id_valid(surface_id) { yield false }
-    when surface_id == 7 or surface_id == 11 or surface_id == 20 {
+    when surface_id == 3 or surface_id == 7 or surface_id == 10 or
+         surface_id == 11 or surface_id == 20 {
         yield true
     }
     when surface_id >= 21 and surface_id <= 26 {
