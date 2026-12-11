@@ -19,4 +19,4 @@ The companion registry records, for each item, its source index and name, a broa
 - `ui_toolkit`: reusable UI controls.
 - `compatibility`: optional compatibility conventions/adapters.
 
-The canonical repository artifact is `contracts/os/os_component_inventory.v1.csv.gz`; use `python tools/export_os_component_inventory.py --output os_component_inventory.v1.csv` to obtain the plain UTF-8 CSV. The Reaper policy module validates this separation and refuses to treat UI/application components as kernel effects.
+The canonical repository artifact is `contracts/os/os_component_inventory.v1.csv`; use `python tools/export_os_component_inventory.py --output os_component_inventory.v1.csv` to obtain the plain UTF-8 CSV. The Reaper policy module validates this separation and refuses to treat UI/application components as kernel effects.
