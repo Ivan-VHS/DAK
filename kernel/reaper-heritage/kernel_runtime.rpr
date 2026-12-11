@@ -6,7 +6,27 @@
 # [schema, format, architecture, abi, entry, code_base, code_size,
 #  data_base, data_size, stack_base, stack_size, user_limit, privilege].
 
+craft kernel_runtime_integer(value) {
+    when kind(value) != "number" { yield false }
+    yield value % 1 == 0
+}
+
+craft kernel_runtime_grants_valid(grants) {
+    when kind(grants) != "list" { yield false }
+    each grant in grants {
+        when kind(grant) != "list" or size(grant) != 2 { yield false }
+        when not kernel_runtime_integer(grant[0]) or grant[0] <= 0 { yield false }
+        when kind(grant[1]) != "text" or size(grant[1]) == 0 { yield false }
+    }
+    yield true
+}
+
 craft kernel_runtime_range_valid(base, byte_count, user_limit) {
+    when not kernel_runtime_integer(base) or
+         not kernel_runtime_integer(byte_count) or
+         not kernel_runtime_integer(user_limit) {
+        yield false
+    }
     when base <= 0 or byte_count <= 0 or user_limit <= 0 or user_limit > 1073741824 {
         yield false
     }
@@ -21,7 +41,21 @@ craft kernel_runtime_ranges_overlap(left_base, left_size, right_base, right_size
 
 export craft kernel_runtime_image_valid(image) {
     when kind(image) != "list" or size(image) != 13 { yield false }
-    when image[0] != "dak.kernel.elf-image.v1" { yield false }
+    when kind(image[0]) != "text" or image[0] != "dak.kernel.elf-image.v1" { yield false }
+    when kind(image[1]) != "text" or kind(image[2]) != "text" or kind(image[3]) != "text" {
+        yield false
+    }
+    when not kernel_runtime_integer(image[4]) or
+         not kernel_runtime_integer(image[5]) or
+         not kernel_runtime_integer(image[6]) or
+         not kernel_runtime_integer(image[7]) or
+         not kernel_runtime_integer(image[8]) or
+         not kernel_runtime_integer(image[9]) or
+         not kernel_runtime_integer(image[10]) or
+         not kernel_runtime_integer(image[11]) {
+        yield false
+    }
+    when kind(image[12]) != "text" { yield false }
     when image[1] != "ELF64" or image[2] != "x86_64" or image[3] != "DABI64" {
         yield false
     }
@@ -50,6 +84,7 @@ export craft kernel_runtime_image_decision(image) {
 }
 
 export craft kernel_runtime_syscall_may_block(number) {
+    when not kernel_runtime_integer(number) { yield false }
     yield number == 1 or number == 2 or number == 3
 }
 
@@ -69,6 +104,20 @@ export craft kernel_runtime_syscall_capability(number) {
 export craft kernel_runtime_syscall_admit(request, grants, in_interrupt, last_sequence, user_limit) {
     when kind(request) != "list" or size(request) != 5 {
         yield ["DENY", "invalid-syscall-request"]
+    }
+    when not kernel_runtime_integer(request[0]) or
+         not kernel_runtime_integer(request[1]) or
+         not kernel_runtime_integer(request[2]) or
+         not kernel_runtime_integer(request[3]) or
+         not kernel_runtime_integer(request[4]) {
+        yield ["DENY", "syscall-fields-must-be-integers"]
+    }
+    when not kernel_runtime_integer(last_sequence) or
+         not kernel_runtime_integer(user_limit) {
+        yield ["DENY", "kernel-process-limits-must-be-integers"]
+    }
+    when not kernel_runtime_grants_valid(grants) {
+        yield ["DENY", "invalid-kernel-capability-snapshot"]
     }
     when in_interrupt != true and in_interrupt != false {
         yield ["DENY", "invalid-interrupt-state"]
