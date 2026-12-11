@@ -25,6 +25,9 @@ REPOSITORIES = {
     "dak": "Ivan-VHS/DAK",
     "oplague": "Ivan-VHS/OPlague",
     "ventusample": "Ivan-VHS/VentuSample",
+    "ynifed": "Ivan-VHS/Ynifed",
+    "memento": "Ivan-VHS/MEMENTO",
+    "sam": "Ivan-VHS/SAM",
 }
 ARTIFACT_KINDS = {
     "mathematical-evidence",
@@ -143,7 +146,7 @@ def validate_graph(graph: Any) -> list[str]:
             errors.append(f"{repo_id}: cross-repository runtime dependency is forbidden")
 
     if set(repo_by_id) != set(REPOSITORIES):
-        errors.append("graph must contain exactly the six canonical Ivan-VHS repositories")
+        errors.append("graph must contain exactly the nine canonical Ivan-VHS repositories")
 
     components = graph.get("components")
     component_ids: set[str] = set()
