@@ -164,7 +164,7 @@ _Noreturn void kmain(void)
 {
     serial_init();
     duckos_kernel_security_init();
-    serial_write("\nDuckOS kernel bring-up\n");
+    serial_write("\nDAK kernel bring-up\n");
     serial_write("[security] native BAV event/risk core initialised; sensor hooks pending\n");
     serial_write("----------------------\n");
 
