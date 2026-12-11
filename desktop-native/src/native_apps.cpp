@@ -27,6 +27,8 @@
 #include <QRegularExpression>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QProcess>
+#include <QInputDialog>
 #include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
@@ -565,5 +567,247 @@ void NativeApps::showGamingCenter(QWidget *parent)
                 QStringLiteral("Предпочтения сохранены локально. Аппаратные и системные параметры не изменялись."));
         });
     layout->addWidget(save);
+    dialog->show();
+}
+
+
+void NativeApps::showVirtualMachineCenter(QWidget *parent)
+{
+    const QString executable = QStandardPaths::findExecutable(QStringLiteral("dak-vm"));
+    if (executable.isEmpty()) {
+        QMessageBox::warning(parent, QStringLiteral("DAK Virtual Machine Center"),
+            QStringLiteral("Не найден dak-vm. Установи пакет DAK host tools и добавь его Scripts/Scripts directory в PATH.\\n\\n"
+                           "Для настольных гостевых ОС нужен отдельно установленный QEMU. "
+                           "Для Android — Android Studio SDK Emulator и уже созданный AVD."));
+        return;
+    }
+
+    auto *dialog = makeDialog(QStringLiteral("DAK Virtual Machine Center"), parent);
+    dialog->resize(1040, 760);
+    auto *layout = new QVBoxLayout(dialog);
+
+    auto *intro = new QLabel(
+        QStringLiteral("Полноценные гостевые ОС запускаются внешним QEMU system emulator. "
+                       "Android запускается через Android Emulator AVD. Это host-side сервисы; "
+                       "они не исполняются внутри экспериментального ядра DAK."),
+        dialog);
+    intro->setWordWrap(true);
+    intro->setStyleSheet(QStringLiteral("color:#b7b7b7; padding:8px;"));
+    layout->addWidget(intro);
+
+    auto *tools = new QHBoxLayout;
+    auto *refresh = new QPushButton(QStringLiteral("Обновить список ВМ"), dialog);
+    auto *create = new QPushButton(QStringLiteral("Создать ВМ"), dialog);
+    auto *install = new QPushButton(QStringLiteral("Установить ОС из ISO"), dialog);
+    auto *start = new QPushButton(QStringLiteral("Запустить ВМ"), dialog);
+    auto *mark = new QPushButton(QStringLiteral("Отметить ОС установленной"), dialog);
+    auto *stop = new QPushButton(QStringLiteral("Остановить ВМ"), dialog);
+    tools->addWidget(refresh);
+    tools->addWidget(create);
+    tools->addWidget(install);
+    tools->addWidget(start);
+    tools->addWidget(mark);
+    tools->addWidget(stop);
+    layout->addLayout(tools);
+
+    auto *options = new QHBoxLayout;
+    auto *network = new QCheckBox(QStringLiteral("Разрешить гостю user-mode NAT"), dialog);
+    auto *persistent = new QCheckBox(QStringLiteral("Сохранять изменения диска (без snapshot)"), dialog);
+    options->addWidget(network);
+    options->addWidget(persistent);
+    options->addStretch();
+    layout->addLayout(options);
+
+    auto *vmList = new QListWidget(dialog);
+    vmList->setSelectionMode(QAbstractItemView::SingleSelection);
+    vmList->setMinimumHeight(150);
+    layout->addWidget(vmList, 1);
+
+    auto *androidRow = new QHBoxLayout;
+    auto *avdList = new QComboBox(dialog);
+    avdList->setMinimumWidth(260);
+    auto *refreshAvds = new QPushButton(QStringLiteral("Найти Android AVD"), dialog);
+    auto *launchAvd = new QPushButton(QStringLiteral("Запустить Android"), dialog);
+    auto *stopAvd = new QPushButton(QStringLiteral("Остановить Android AVD"), dialog);
+    androidRow->addWidget(new QLabel(QStringLiteral("Мобильная ОС"), dialog));
+    androidRow->addWidget(avdList, 1);
+    androidRow->addWidget(refreshAvds);
+    androidRow->addWidget(launchAvd);
+    androidRow->addWidget(stopAvd);
+    layout->addLayout(androidRow);
+
+    auto *output = new QPlainTextEdit(dialog);
+    output->setReadOnly(true);
+    output->setPlaceholderText(QStringLiteral("Статус QEMU, гостевых систем и Android Emulator…"));
+    output->setMaximumBlockCount(2000);
+    layout->addWidget(output, 2);
+
+    const auto invoke = [executable, output, dialog](const QStringList &arguments) -> QJsonObject {
+        QProcess process;
+        process.setProgram(executable);
+        process.setArguments(arguments);
+        process.setProcessChannelMode(QProcess::SeparateChannels);
+        process.start();
+        if (!process.waitForStarted(3000)) {
+            output->appendPlainText(QStringLiteral("Не удалось запустить dak-vm: %1").arg(process.errorString()));
+            return {};
+        }
+        if (!process.waitForFinished(30000)) {
+            process.kill();
+            process.waitForFinished();
+            output->appendPlainText(QStringLiteral("Превышено время ожидания команды dak-vm."));
+            return {};
+        }
+        const QByteArray standardOut = process.readAllStandardOutput();
+        const QByteArray standardError = process.readAllStandardError();
+        if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
+            output->appendPlainText(QString::fromUtf8(standardError));
+            if (standardError.isEmpty()) output->appendPlainText(QString::fromUtf8(standardOut));
+            return {};
+        }
+        QJsonParseError parseError;
+        const QJsonDocument document = QJsonDocument::fromJson(standardOut, &parseError);
+        if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
+            output->appendPlainText(QStringLiteral("dak-vm вернул некорректный JSON: %1").arg(parseError.errorString()));
+            output->appendPlainText(QString::fromUtf8(standardOut));
+            return {};
+        }
+        output->appendPlainText(QString::fromUtf8(QJsonDocument(document.object()).toJson(QJsonDocument::Indented)));
+        Q_UNUSED(dialog);
+        return document.object();
+    };
+
+    const auto selectedVm = [vmList]() -> QString {
+        QListWidgetItem *item = vmList->currentItem();
+        return item ? item->data(Qt::UserRole).toString() : QString();
+    };
+
+    const auto addRunOptions = [network, persistent](QStringList arguments) {
+        if (network->isChecked()) arguments.push_back(QStringLiteral("--network"));
+        if (persistent->isChecked()) arguments.push_back(QStringLiteral("--persistent"));
+        return arguments;
+    };
+
+    const auto reloadVms = [invoke, vmList] {
+        vmList->clear();
+        const QJsonObject response = invoke({QStringLiteral("list")});
+        const QJsonArray machines = response.value(QStringLiteral("machines")).toArray();
+        for (const QJsonValue &value : machines) {
+            const QJsonObject machine = value.toObject();
+            const QString name = machine.value(QStringLiteral("name")).toString();
+            const QString state = machine.value(QStringLiteral("state")).toString(
+                machine.value(QStringLiteral("running")).toBool() ? QStringLiteral("running") : QStringLiteral("stopped"));
+            const QString label = QStringLiteral("%1  ·  %2  ·  %3  ·  %4 MiB  ·  %5 CPU")
+                .arg(name,
+                     machine.value(QStringLiteral("guest_os")).toString(),
+                     state,
+                     QString::number(machine.value(QStringLiteral("memory_mb")).toInt()),
+                     QString::number(machine.value(QStringLiteral("cpus")).toInt()));
+            auto *item = new QListWidgetItem(label, vmList);
+            item->setData(Qt::UserRole, name);
+        }
+        if (vmList->count() > 0) vmList->setCurrentRow(0);
+    };
+
+    QObject::connect(refresh, &QPushButton::clicked, dialog, reloadVms);
+
+    QObject::connect(create, &QPushButton::clicked, dialog, [dialog, invoke, reloadVms] {
+        bool accepted = false;
+        const QString name = QInputDialog::getText(dialog, QStringLiteral("Создать виртуальную машину"),
+            QStringLiteral("Имя (латиница, a-z, цифры и дефис):"), QLineEdit::Normal, QString(), &accepted).trimmed();
+        if (!accepted || name.isEmpty()) return;
+        const QStringList guestChoices{QStringLiteral("linux"), QStringLiteral("windows"),
+                                        QStringLiteral("bsd"), QStringLiteral("android"), QStringLiteral("other")};
+        const QString guest = QInputDialog::getItem(dialog, QStringLiteral("Guest OS"),
+            QStringLiteral("Тип гостевой ОС:"), guestChoices, 0, false, &accepted);
+        if (!accepted) return;
+        const QStringList architectureChoices{QStringLiteral("x86_64"), QStringLiteral("aarch64")};
+        const QString architecture = QInputDialog::getItem(dialog, QStringLiteral("Архитектура"),
+            QStringLiteral("Архитектура гостя:"), architectureChoices, 0, false, &accepted);
+        if (!accepted) return;
+        const QJsonObject result = invoke({QStringLiteral("create"), name,
+            QStringLiteral("--guest-os"), guest,
+            QStringLiteral("--architecture"), architecture});
+        if (result.value(QStringLiteral("created")).toBool()) reloadVms();
+    });
+
+    QObject::connect(install, &QPushButton::clicked, dialog, [dialog, invoke, selectedVm, addRunOptions, reloadVms] {
+        const QString name = selectedVm();
+        if (name.isEmpty()) {
+            QMessageBox::information(dialog, QStringLiteral("DAK VM"), QStringLiteral("Сначала выбери виртуальную машину."));
+            return;
+        }
+        const QString iso = QFileDialog::getOpenFileName(dialog,
+            QStringLiteral("Выбрать ISO-образ гостевой ОС"), QDir::homePath(),
+            QStringLiteral("ISO images (*.iso);;All files (*.*)"));
+        if (iso.isEmpty()) return;
+        QStringList arguments{QStringLiteral("start"), name, QStringLiteral("--iso"), iso};
+        const QJsonObject result = invoke(addRunOptions(arguments));
+        if (result.value(QStringLiteral("started")).toBool())
+            QMessageBox::information(dialog, QStringLiteral("DAK VM"),
+                QStringLiteral("Гостевая ОС загружена с установочного ISO. После завершения установки выключи виртуальную машину и нажми «Отметить ОС установленной»."));
+        reloadVms();
+    });
+
+    QObject::connect(start, &QPushButton::clicked, dialog, [dialog, invoke, selectedVm, addRunOptions] {
+        const QString name = selectedVm();
+        if (name.isEmpty()) {
+            QMessageBox::information(dialog, QStringLiteral("DAK VM"), QStringLiteral("Сначала выбери виртуальную машину."));
+            return;
+        }
+        const QJsonObject result = invoke(addRunOptions({QStringLiteral("start"), name}));
+        if (result.value(QStringLiteral("started")).toBool())
+            QMessageBox::information(dialog, QStringLiteral("DAK VM"), QStringLiteral("Виртуальная машина запущена отдельным процессом QEMU."));
+    });
+
+    QObject::connect(mark, &QPushButton::clicked, dialog, [dialog, invoke, selectedVm, reloadVms] {
+        const QString name = selectedVm();
+        if (name.isEmpty()) return;
+        const auto answer = QMessageBox::question(dialog, QStringLiteral("Подтвердить установку"),
+            QStringLiteral("Ты завершил установку ОС в этой виртуальной машине?"));
+        if (answer != QMessageBox::Yes) return;
+        invoke({QStringLiteral("mark-installed"), name});
+        reloadVms();
+    });
+
+    QObject::connect(stop, &QPushButton::clicked, dialog, [dialog, invoke, selectedVm, reloadVms] {
+        const QString name = selectedVm();
+        if (name.isEmpty()) return;
+        const QJsonObject result = invoke({QStringLiteral("stop"), name});
+        if (result.value(QStringLiteral("stopped")).toBool())
+            QMessageBox::information(dialog, QStringLiteral("DAK VM"), QStringLiteral("Процесс QEMU остановлен."));
+        reloadVms();
+    });
+
+    QObject::connect(refreshAvds, &QPushButton::clicked, dialog, [invoke, avdList] {
+        avdList->clear();
+        const QJsonObject response = invoke({QStringLiteral("android-list")});
+        const QJsonArray avds = response.value(QStringLiteral("avds")).toArray();
+        for (const QJsonValue &value : avds) avdList->addItem(value.toString());
+    });
+
+    QObject::connect(launchAvd, &QPushButton::clicked, dialog, [dialog, invoke, avdList] {
+        const QString avd = avdList->currentText();
+        if (avd.isEmpty()) {
+            QMessageBox::information(dialog, QStringLiteral("Android Emulator"), QStringLiteral("Сначала найди существующие AVD."));
+            return;
+        }
+        const QJsonObject result = invoke({QStringLiteral("android-start"), QStringLiteral("--avd"), avd});
+        if (result.value(QStringLiteral("started")).toBool())
+            QMessageBox::information(dialog, QStringLiteral("Android Emulator"), QStringLiteral("Android AVD запущен."));
+    });
+
+    QObject::connect(stopAvd, &QPushButton::clicked, dialog, [dialog, invoke] {
+        bool accepted = false;
+        const QString serial = QInputDialog::getText(dialog, QStringLiteral("Остановить Android Emulator"),
+            QStringLiteral("ADB serial (например, emulator-5554):"), QLineEdit::Normal, QStringLiteral("emulator-5554"), &accepted).trimmed();
+        if (!accepted || serial.isEmpty()) return;
+        const QJsonObject result = invoke({QStringLiteral("android-stop"), QStringLiteral("--serial"), serial});
+        if (result.value(QStringLiteral("stopped")).toBool())
+            QMessageBox::information(dialog, QStringLiteral("Android Emulator"), QStringLiteral("Android Emulator остановлен."));
+    });
+
+    reloadVms();
+    invoke({QStringLiteral("doctor")});
     dialog->show();
 }
