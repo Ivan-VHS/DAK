@@ -65,6 +65,19 @@ class VMManagerTests(unittest.TestCase):
         self.assertEqual(run.call_args.args[0][1:4], ["create", "-f", "qcow2"])
         self.assertFalse(run.call_args.kwargs["shell"])
 
+    def test_malformed_profile_fields_return_controlled_validation_errors(self):
+        directory, profile = self.create_profile()
+        profile["guest_os"] = ["linux"]
+        vm._atomic_json(directory / "vm.json", profile)
+        with self.assertRaisesRegex(vm.VMManagerError, "Unsupported guest OS"):
+            vm.load_profile("lab", root=self.root)
+
+        profile["guest_os"] = "linux"
+        profile["disk_path"] = None
+        vm._atomic_json(directory / "vm.json", profile)
+        with self.assertRaisesRegex(vm.VMManagerError, "disk path"):
+            vm.load_profile("lab", root=self.root)
+
     def test_rejects_unsafe_names_and_resource_overflow(self):
         with self.assertRaises(vm.VMManagerError):
             vm._safe_name("../escape")
