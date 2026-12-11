@@ -1,4 +1,4 @@
-# DuckOS native platform
+# DAK native platform
 
 The native tree is an early x86-64 bring-up track. It runs alongside Mora, host user-space services and the C++ Windows compatibility utility.
 
@@ -32,6 +32,18 @@ The kernel needs Clang/LLD. The Windows compatibility tool needs CMake 3.20+ and
 The current kernel is intentionally small. It validates the Limine base revision, initializes a serial console and the fixed-capacity C11 security event/risk engine, reports bootloader information, the HHDM offset, usable RAM and boot modules, and paints the provided 32-bit RGB framebuffer. It then halts safely. The security API is linked into the freestanding kernel image and initialized, but there are no process/filesystem/network/driver callbacks to submit live events and no privileged enforcement broker yet.
 
 Not implemented: GDT/IDT ownership, APIC and interrupt routing, physical/virtual page allocators, SMP startup, scheduler, syscall boundary, process loader, VFS, filesystem drivers, PCI enumeration, USB, storage, networking, power management, module loader, IOMMU and firmware services. The BAV core does not yet have kernel event sources, filesystem pre-operation journaling, process termination/isolation, hardware memory isolation or driver quarantine. These are explicit future milestones, not hidden behind placeholder APIs.
+
+## AI compute primitives
+
+The host-side `dak_neuro_runtime` library provides bounded F32 matrix multiplication,
+stable row-wise softmax, layer normalization, single-query scaled dot-product attention,
+valid 1D convolution and max pooling. It is built and tested with the root CMake/CTest
+targets. Reaper's `stdlib/ai_primitives.rpr` source is mirrored at
+`native/reaper/stdlib/ai_primitives.rpr`.
+
+This library is not linked into the freestanding kernel and does not imply an NPU,
+GPU, DMA, ONNX loader, model scheduler or syscall service. See
+`docs/DAK_NEURO_RUNTIME_V1.md` for ABI, limits and the complete boundary.
 
 ## Security and release rules
 
