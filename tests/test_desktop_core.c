@@ -85,6 +85,7 @@ static void test_initialization_and_window_lifecycle(void) {
     uint64_t window_id = 0U;
     uint64_t dialog_id = 0U;
     DakDesktopEvent event;
+    DakDesktopWindow snapshot;
 
     assert(dak_desktop_window_create(&core, &user, &spec, &window_id) ==
            DAK_DESKTOP_NOT_INITIALIZED);
@@ -133,6 +134,17 @@ static void test_initialization_and_window_lifecycle(void) {
            DAK_DESKTOP_INVALID_STATE);
     assert(dak_desktop_window_set_visible(&core, &user, window_id, 1) ==
            DAK_DESKTOP_OK);
+    assert(dak_desktop_window_minimize(&core, &user, window_id) ==
+           DAK_DESKTOP_OK);
+    assert(core.windows[0].minimized == 1U);
+    assert(core.windows[0].visible == 0U);
+    assert(dak_desktop_window_at(&core, &user, 0U, &snapshot) ==
+           DAK_DESKTOP_OK);
+    assert(snapshot.id == window_id && snapshot.minimized == 1U);
+    assert(dak_desktop_window_restore(&core, &user, window_id) ==
+           DAK_DESKTOP_OK);
+    assert(core.windows[0].minimized == 0U);
+    assert(core.windows[0].visible == 1U);
 
     spec = make_window(0U, DAK_DESKTOP_WINDOW_DIALOG, "Confirm");
     assert(dak_desktop_window_create(&core, &user, &spec, &dialog_id) ==
@@ -217,6 +229,13 @@ static void test_notification_ownership_and_capacity(void) {
         &core, &user, "Build complete", "Kernel contracts passed",
         100U, 200U, &ids[0]
     ) == DAK_DESKTOP_OK);
+    {
+        DakDesktopNotification snapshot;
+        assert(dak_desktop_notification_at(&core, &user, 0U, &snapshot) ==
+               DAK_DESKTOP_OK);
+        assert(snapshot.id == ids[0]);
+        assert(snapshot.unread == 1U);
+    }
     assert(dak_desktop_notification_dismiss(&core, &other, ids[0]) ==
            DAK_DESKTOP_ACCESS_DENIED);
     assert(dak_desktop_notification_dismiss(&core, &user, ids[0]) ==
