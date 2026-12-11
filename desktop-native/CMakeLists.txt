@@ -214,6 +214,10 @@ if(BUILD_TESTING)
     add_executable(dak-virtualization-tests ../virtualization/tests/test_vm_manager.c)
     target_link_libraries(dak-virtualization-tests PRIVATE dak-virtualization-core)
     add_test(NAME dak-virtualization-contracts COMMAND dak-virtualization-tests)
+    add_test(NAME dak-vmctl-help COMMAND dak-vmctl --help)
+    add_test(NAME dak-vmctl-invalid-guest
+        COMMAND dak-vmctl launch --guest invalid --iso missing.iso)
+    set_tests_properties(dak-vmctl-invalid-guest PROPERTIES WILL_FAIL TRUE)
 
     add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
     target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
