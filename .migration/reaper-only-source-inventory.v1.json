@@ -5,13 +5,13 @@
   "captured_from": "main",
   "snapshot_tree_sha": "244a565de0ecf979e5c28d64578c079a9d95aacb",
   "captured_on": "2026-12-11",
-  "inventory_scope": "Tracked repository-owned source files with recognized programming-language extensions; generated and third-party ownership is not inferred.",
+  "inventory_scope": "Tracked repository-owned source files using recognized general-purpose and repository DSL extensions. Generated and third-party ownership is not inferred. Embedded scripts inside declarative workflow/config files require separate review.",
   "target_language": "Reaper",
   "target_extension": ".rpr",
   "summary": {
-    "tracked_source_files": 1305,
+    "tracked_source_files": 1322,
     "existing_reaper_files": 234,
-    "legacy_files": 1071,
+    "legacy_files": 1088,
     "by_language": {
       "Shell": 20,
       "JavaScript": 28,
@@ -24,10 +24,12 @@
       "Reaper": 234,
       "C++": 64,
       "C++ header": 33,
+      "HTML/UI markup": 15,
       "PowerShell": 6,
       "SQL": 2,
       "Swift": 4,
       "Kotlin": 4,
+      "QCS DSL": 2,
       "Lua": 3
     }
   },
@@ -825,6 +827,24 @@
       "migration_status": "legacy-unmigrated"
     },
     {
+      "path": "desktop/index.html",
+      "blob_sha": "d28af51d7e0b24f80cc4ef1a6d76e49f4d6b906e",
+      "bytes": 28648,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "desktop/newsroom/index.html",
+      "blob_sha": "135c651705fb29d4695b641c5fd92655c7fa0d80",
+      "bytes": 4358,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
       "path": "desktop/newsroom/newsroom.js",
       "blob_sha": "2302b8b520403546779a527e22f2026fa4d68b62",
       "bytes": 15130,
@@ -960,6 +980,24 @@
       "migration_status": "existing-reaper-source"
     },
     {
+      "path": "ecosystem/desktop-demo/index.html",
+      "blob_sha": "9fdcdb3db52d49d30517d5720da1374e353d38eb",
+      "bytes": 9569,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "ecosystem/desktop-demo/mora-home.html",
+      "blob_sha": "0c1207542d2659c1ca870e0383190bdf56fc5f4d",
+      "bytes": 74357,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
       "path": "ecosystem/mora/app.js",
       "blob_sha": "4c2e4532bc459da9731d11a3239f4649d36ee903",
       "bytes": 144357,
@@ -992,6 +1030,15 @@
       "bytes": 11787,
       "extension": ".js",
       "language": "JavaScript",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "ecosystem/mora/index.html",
+      "blob_sha": "a3004c4fafdfffb56252467dcd39244489f2743d",
+      "bytes": 21486,
+      "extension": ".html",
+      "language": "HTML/UI markup",
       "role": "application",
       "migration_status": "legacy-unmigrated"
     },
@@ -1065,6 +1112,15 @@
       "extension": ".mjs",
       "language": "JavaScript",
       "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "ecosystem/portal/site/index.html",
+      "blob_sha": "f451d167f2fef067b32f06988481d59cdc019bb3",
+      "bytes": 97771,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
       "migration_status": "legacy-unmigrated"
     },
     {
@@ -1631,6 +1687,15 @@
       "bytes": 2805,
       "extension": ".h",
       "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "index.html",
+      "blob_sha": "aaa8edb0e79fe52f4a8eb181d174b0b7e160cfb2",
+      "bytes": 20786,
+      "extension": ".html",
+      "language": "HTML/UI markup",
       "role": "application",
       "migration_status": "legacy-unmigrated"
     },
@@ -2319,11 +2384,29 @@
       "migration_status": "legacy-unmigrated"
     },
     {
+      "path": "mobile-dak/blackline.html",
+      "blob_sha": "cca76e061f3381ff8a605a407fcf96808361b96a",
+      "bytes": 19681,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
       "path": "mobile-dak/bridge/anthem-host.js",
       "blob_sha": "1060dcf0dc99164a39f62f1d3de69d030874814f",
       "bytes": 3187,
       "extension": ".js",
       "language": "JavaScript",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "mobile-dak/index.html",
+      "blob_sha": "5ae9b1cc99b88ab563c5a5d6208be2361962000d",
+      "bytes": 5192,
+      "extension": ".html",
+      "language": "HTML/UI markup",
       "role": "application",
       "migration_status": "legacy-unmigrated"
     },
@@ -2432,6 +2515,15 @@
       "bytes": 955,
       "extension": ".js",
       "language": "JavaScript",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "mora/hardware/index.html",
+      "blob_sha": "642a4338954d02c3bce782256eb77fc75498b638",
+      "bytes": 5529,
+      "extension": ".html",
+      "language": "HTML/UI markup",
       "role": "application",
       "migration_status": "legacy-unmigrated"
     },
@@ -4524,6 +4616,15 @@
       "migration_status": "existing-reaper-source"
     },
     {
+      "path": "portal/index.html",
+      "blob_sha": "235893e51e5f69d06d48fbe29bd686b4f94f1810",
+      "bytes": 16970,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
       "path": "projects/oplague/.github/scripts/capture_desktop_screenshot.ps1",
       "blob_sha": "6bd5b84ad0eff63f5e8e8fb28adfe530c4460115",
       "bytes": 3948,
@@ -4547,6 +4648,15 @@
       "bytes": 11456,
       "extension": ".py",
       "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "projects/oplague/docs/resource-allocation-500-uah.html",
+      "blob_sha": "13ff6bbc563929c96ee69c94dd18d1b1459d4e14",
+      "bytes": 11556,
+      "extension": ".html",
+      "language": "HTML/UI markup",
       "role": "application",
       "migration_status": "legacy-unmigrated"
     },
@@ -5556,6 +5666,24 @@
       "extension": ".py",
       "language": "Python",
       "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "projects/pytyliki/docs/resource-allocation-500-uah.html",
+      "blob_sha": "13ff6bbc563929c96ee69c94dd18d1b1459d4e14",
+      "bytes": 11556,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "projects/pytyliki/examples/qcs_irq.qcs",
+      "blob_sha": "b4260a199d14dd2e6a394aeacaddd78983e5c761",
+      "bytes": 160,
+      "extension": ".qcs",
+      "language": "QCS DSL",
+      "role": "example",
       "migration_status": "legacy-unmigrated"
     },
     {
@@ -6963,6 +7091,15 @@
       "migration_status": "legacy-unmigrated"
     },
     {
+      "path": "projects/reaper/docs/resource-allocation-500-uah.html",
+      "blob_sha": "13ff6bbc563929c96ee69c94dd18d1b1459d4e14",
+      "bytes": 11556,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
       "path": "projects/reaper/examples/device_audit.rpr",
       "blob_sha": "64119a0f2ed34c577ddc3c51821d11f2a7565a7d",
       "bytes": 1084,
@@ -7024,6 +7161,15 @@
       "language": "Reaper",
       "role": "example",
       "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "projects/reaper/examples/qcs_irq.qcs",
+      "blob_sha": "158c351ba087bbd83f99cab1d8704b4e05cd9791",
+      "bytes": 208,
+      "extension": ".qcs",
+      "language": "QCS DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
     },
     {
       "path": "projects/reaper/examples/stdlib_extensions.rpr",
@@ -8922,6 +9068,15 @@
       "extension": ".py",
       "language": "Python",
       "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "projects/ventusample/docs/resource-allocation-500-uah.html",
+      "blob_sha": "13ff6bbc563929c96ee69c94dd18d1b1459d4e14",
+      "bytes": 11556,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
       "migration_status": "legacy-unmigrated"
     },
     {
