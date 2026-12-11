@@ -566,9 +566,13 @@ def _run_matches(info: dict[str, Any] | None, run: dict[str, Any], profile: dict
         return any(profile["disk_path"] in argument for argument in arguments)
     normalized = command_line.casefold().replace("/", "\\")
     expected_disk = profile["disk_path"].casefold().replace("/", "\\")
+    while "\\\\" in normalized:
+        normalized = normalized.replace("\\\\", "\\")
+    while "\\\\" in expected_disk:
+        expected_disk = expected_disk.replace("\\\\", "\\")
     return (
-        expected_exe.casefold() in command_line.casefold()
-        and f"DAK-VM-{profile['name']}".casefold() in command_line.casefold()
+        expected_exe.casefold() in normalized
+        and f"DAK-VM-{profile['name']}".casefold() in normalized
         and expected_disk in normalized
     )
 
