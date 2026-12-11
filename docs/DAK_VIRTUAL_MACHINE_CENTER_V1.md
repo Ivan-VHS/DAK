@@ -117,7 +117,7 @@ Replace the sample AVD name and serial with values returned by local Android too
     dak-vm android-start --avd AVD_NAME [--headless] [--cold]
     dak-vm android-stop --serial emulator-5554
 
-Set DAK_VM_HOME to relocate the VM store. Profiles use the versioned dak.vm-profile.v1 contract. Resource admission is also validated by the C11 dak_vm_config library and its CTest.
+Set DAK_VM_HOME to relocate the VM store. Profiles use the versioned dak.vm-profile.v1 contract. The C11 dak_vm_config ABI validator and Python profile validator apply the same resource limits and are covered by their respective CTest and Python unit tests; the host CLI currently performs its admission checks in Python.
 
 ## v1 limitations
 
