@@ -28,9 +28,10 @@ test("BLACKLINE uses the graphite, ivory, red and olive token palette", async ()
 });
 
 test("BLACKLINE theme remains local and available offline", async () => {
-  const [theme, worker] = await Promise.all([
+  const [theme, worker, baseStyles] = await Promise.all([
     read("../mobile-dak/blackline-theme.css"),
     read("../mobile-dak/sw.js"),
+    read("../mobile-dak/styles.css"),
   ]);
   assert.match(theme, /\.phone, \.device/);
   assert.match(theme, /\.display-title/);
