@@ -142,6 +142,15 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 
 DAK's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
 
+## Reaper OS component surface
+
+- [Complete OS component inventory](docs/DAK_OS_COMPONENT_INVENTORY_V1.md) — stable IDs and ownership boundaries for all 1,853 source entries.
+- [Reaper/kernel integration](docs/DAK_REAPER_OS_COMPONENT_INTEGRATION_V1.md) — capability admission, service lifecycle and native implementation gates.
+- [Kernel authority policy](policy/specs/kernel/os_component_authority.rpr)
+- [Policy conformance tests](policy/tests/os_component_authority_tests.rpr)
+
+The inventory is not an implementation claim: privileged effects still require native DAK providers, while the desktop, applications and UI controls remain user-space.
+
 ## Shared visual system
 
 This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.

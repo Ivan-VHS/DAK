@@ -1,0 +1,1854 @@
+id,source_index,domain,owner_layer,kernel_boundary,name
+OS-0001,1,desktop_shell,desktop-session,user-session,Рабочий стол
+OS-0002,2,desktop_shell,desktop-session,user-session,кнопка «Пуск»
+OS-0003,3,desktop_shell,desktop-session,user-session,меню приложений
+OS-0004,4,desktop_shell,desktop-session,user-session,панель задач
+OS-0005,5,desktop_shell,desktop-session,user-session,док-панель
+OS-0006,6,desktop_shell,desktop-session,user-session,верхняя панель
+OS-0007,7,desktop_shell,desktop-session,user-session,строка меню
+OS-0008,8,desktop_shell,desktop-session,user-session,часы в системном трее
+OS-0009,9,desktop_shell,desktop-session,user-session,календарь в системном трее
+OS-0010,10,desktop_shell,desktop-session,user-session,область уведомлений
+OS-0011,11,desktop_or_user_service,desktop-service,not-kernel,системный трей
+OS-0012,12,desktop_shell,desktop-session,user-session,центр уведомлений
+OS-0013,13,desktop_shell,desktop-session,user-session,боковая панель уведомлений
+OS-0014,14,desktop_shell,desktop-session,user-session,панель быстрого доступа
+OS-0015,15,kernel_service,system-service,capability-mediated-service,переключатель Wi-Fi
+OS-0016,16,media_and_capture,system-service,media-service,регулятор громкости
+OS-0017,17,desktop_or_user_service,desktop-service,not-kernel,регулятор яркости
+OS-0018,18,kernel_service,system-service,capability-mediated-service,переключатель Bluetooth
+OS-0019,19,desktop_shell,desktop-session,user-session,поисковая строка
+OS-0020,20,desktop_shell,desktop-session,user-session,глобальный поиск
+OS-0021,21,desktop_shell,desktop-session,user-session,представление задач
+OS-0022,22,desktop_shell,desktop-session,user-session,диспетчер рабочих столов
+OS-0023,23,desktop_shell,desktop-session,user-session,виртуальные рабочие столы
+OS-0024,24,desktop_shell,desktop-session,user-session,ярлыки приложений
+OS-0025,25,desktop_shell,desktop-session,user-session,ярлыки файлов
+OS-0026,26,filesystem_storage,system-service,vfs-or-storage-service,символические ссылки
+OS-0027,27,filesystem_storage,system-service,vfs-or-storage-service,жесткие ссылки
+OS-0028,28,filesystem_storage,system-service,vfs-or-storage-service,корзина
+OS-0029,29,filesystem_storage,system-service,vfs-or-storage-service,очистка корзины
+OS-0030,30,desktop_shell,desktop-session,user-session,контекстное меню
+OS-0031,31,desktop_shell,desktop-session,user-session,строка состояния
+OS-0032,32,desktop_or_user_service,desktop-service,not-kernel,индикатор раскладки клавиатуры
+OS-0033,33,desktop_shell,desktop-session,user-session,языковая панель
+OS-0034,34,settings_and_preferences,desktop-service,settings-service,индикатор заряда батареи
+OS-0035,35,kernel_service,system-service,capability-mediated-service,индикатор питания
+OS-0036,36,desktop_shell,desktop-session,user-session,кнопка показа рабочего стола
+OS-0037,37,desktop_shell,desktop-session,user-session,панель виджетов
+OS-0038,38,desktop_shell,desktop-session,user-session,гаджеты рабочего стола
+OS-0039,39,desktop_shell,desktop-session,user-session,экран блокировки
+OS-0040,40,desktop_shell,desktop-session,user-session,экран приветствия
+OS-0041,41,desktop_shell,desktop-session,user-session,окно приложения
+OS-0042,42,desktop_shell,desktop-session,user-session,заголовок окна
+OS-0043,43,desktop_shell,desktop-session,user-session,кнопка сворачивания окна
+OS-0044,44,desktop_shell,desktop-session,user-session,кнопка разворачивания окна
+OS-0045,45,desktop_shell,desktop-session,user-session,кнопка полноэкранного режима
+OS-0046,46,desktop_shell,desktop-session,user-session,кнопка закрытия окна
+OS-0047,47,desktop_shell,desktop-session,user-session,границы окна для изменения размера
+OS-0048,48,desktop_shell,desktop-session,user-session,полоса прокрутки
+OS-0049,49,desktop_shell,desktop-session,user-session,вертикальная полоса прокрутки
+OS-0050,50,desktop_shell,desktop-session,user-session,горизонтальная полоса прокрутки
+OS-0051,51,desktop_shell,desktop-session,user-session,вкладки в окне
+OS-0052,52,desktop_shell,desktop-session,user-session,строка меню окна
+OS-0053,53,desktop_shell,desktop-session,user-session,панель инструментов окна
+OS-0054,54,desktop_shell,desktop-session,user-session,лента инструментов (Ribbon)
+OS-0055,55,desktop_shell,desktop-session,user-session,диалоговое окно
+OS-0056,56,desktop_shell,desktop-session,user-session,модальное окно
+OS-0057,57,desktop_shell,desktop-session,user-session,всплывающая подсказка
+OS-0058,58,desktop_shell,desktop-session,user-session,выпадающее меню
+OS-0059,59,desktop_shell,desktop-session,user-session,каскадное меню
+OS-0060,60,desktop_shell,desktop-session,user-session,мозаичное расположение окон
+OS-0061,61,desktop_shell,desktop-session,user-session,прикрепление окон к краям экрана (Snap)
+OS-0062,62,desktop_shell,desktop-session,user-session,переключатель окон
+OS-0063,63,filesystem_storage,system-service,vfs-or-storage-service,файловый менеджер
+OS-0064,64,filesystem_storage,system-service,vfs-or-storage-service,Проводник
+OS-0065,65,desktop_shell,desktop-session,user-session,Finder
+OS-0066,66,filesystem_storage,system-service,vfs-or-storage-service,папка
+OS-0067,67,filesystem_storage,system-service,vfs-or-storage-service,каталог
+OS-0068,68,filesystem_storage,system-service,vfs-or-storage-service,подпапка
+OS-0069,69,filesystem_storage,system-service,vfs-or-storage-service,директория
+OS-0070,70,filesystem_storage,system-service,vfs-or-storage-service,файл
+OS-0071,71,filesystem_storage,system-service,vfs-or-storage-service,имя файла
+OS-0072,72,filesystem_storage,system-service,vfs-or-storage-service,расширение файла
+OS-0073,73,filesystem_storage,system-service,vfs-or-storage-service,скрытые файлы
+OS-0074,74,filesystem_storage,system-service,vfs-or-storage-service,скрытые папки
+OS-0075,75,filesystem_storage,system-service,vfs-or-storage-service,системные файлы
+OS-0076,76,filesystem_storage,system-service,vfs-or-storage-service,системные папки
+OS-0077,77,filesystem_storage,system-service,vfs-or-storage-service,папка «Документы»
+OS-0078,78,filesystem_storage,system-service,vfs-or-storage-service,папка «Загрузки»
+OS-0079,79,filesystem_storage,system-service,vfs-or-storage-service,папка «Изображения»
+OS-0080,80,filesystem_storage,system-service,vfs-or-storage-service,папка «Видео»
+OS-0081,81,filesystem_storage,system-service,vfs-or-storage-service,папка «Музыка»
+OS-0082,82,desktop_shell,desktop-session,user-session,папка «Рабочий стол»
+OS-0083,83,desktop_or_user_service,desktop-service,not-kernel,пользовательский профиль
+OS-0084,84,filesystem_storage,system-service,vfs-or-storage-service,домашний каталог
+OS-0085,85,filesystem_storage,system-service,vfs-or-storage-service,корневой каталог диска
+OS-0086,86,desktop_or_user_service,desktop-service,not-kernel,адресная строка пути
+OS-0087,87,filesystem_storage,system-service,vfs-or-storage-service,навигационная цепочка (хлебные крошки)
+OS-0088,88,filesystem_storage,system-service,vfs-or-storage-service,дерево каталогов
+OS-0089,89,desktop_or_user_service,desktop-service,not-kernel,боковая панель навигации
+OS-0090,90,desktop_shell,desktop-session,user-session,панель быстрого доступа в проводнике
+OS-0091,91,filesystem_storage,system-service,vfs-or-storage-service,избранные папки
+OS-0092,92,kernel_service,system-service,capability-mediated-service,сетевые папки
+OS-0093,93,kernel_service,system-service,capability-mediated-service,общие сетевые ресурсы
+OS-0094,94,kernel_service,system-service,capability-mediated-service,монтируемые диски
+OS-0095,95,desktop_or_user_service,desktop-service,not-kernel,логические разделы
+OS-0096,96,kernel_service,system-service,capability-mediated-service,точки монтирования
+OS-0097,97,kernel_service,system-service,capability-mediated-service,съемные носители
+OS-0098,98,filesystem_storage,system-service,vfs-or-storage-service,свойства файла
+OS-0099,99,filesystem_storage,system-service,vfs-or-storage-service,свойства папки
+OS-0100,100,filesystem_storage,system-service,vfs-or-storage-service,метаданные файла
+OS-0101,101,filesystem_storage,system-service,vfs-or-storage-service,теги файлов
+OS-0102,102,filesystem_storage,system-service,vfs-or-storage-service,"атрибуты файлов (только чтение, скрытый, архивный)"
+OS-0103,103,kernel_service,system-service,capability-mediated-service,права доступа к файлам
+OS-0104,104,kernel_service,system-service,capability-mediated-service,списки контроля доступа (ACL)
+OS-0105,105,kernel_service,system-service,capability-mediated-service,владелец файла
+OS-0106,106,kernel_service,system-service,capability-mediated-service,буфер обмена
+OS-0107,107,desktop_or_user_service,desktop-service,not-kernel,история буфера обмена
+OS-0108,108,filesystem_storage,system-service,vfs-or-storage-service,диалог «Открыть файл»
+OS-0109,109,filesystem_storage,system-service,vfs-or-storage-service,диалог «Сохранить как»
+OS-0110,110,filesystem_storage,system-service,vfs-or-storage-service,диалог выбора папки
+OS-0111,111,filesystem_storage,system-service,vfs-or-storage-service,ассоциации файлов
+OS-0112,112,filesystem_storage,system-service,vfs-or-storage-service,программы по умолчанию
+OS-0113,113,filesystem_storage,system-service,vfs-or-storage-service,предварительный просмотр файлов
+OS-0114,114,filesystem_storage,system-service,vfs-or-storage-service,"режим отображения значков (список, таблица, плитка, эскизы)"
+OS-0115,115,filesystem_storage,system-service,vfs-or-storage-service,сортировка файлов
+OS-0116,116,filesystem_storage,system-service,vfs-or-storage-service,группировка файлов
+OS-0117,117,filesystem_storage,system-service,vfs-or-storage-service,фильтрация файлов
+OS-0118,118,desktop_or_user_service,desktop-service,not-kernel,приложение настроек
+OS-0119,119,settings_and_preferences,desktop-service,settings-service,Панель управления
+OS-0120,120,settings_and_preferences,desktop-service,settings-service,системные настройки
+OS-0121,121,settings_and_preferences,desktop-service,settings-service,раздел «Система»
+OS-0122,122,desktop_or_user_service,desktop-service,not-kernel,раздел «Устройства»
+OS-0123,123,settings_and_preferences,desktop-service,settings-service,раздел «Персонализация»
+OS-0124,124,settings_and_preferences,desktop-service,settings-service,раздел «Оформление»
+OS-0125,125,desktop_shell,desktop-session,user-session,обои рабочего стола
+OS-0126,126,desktop_shell,desktop-session,user-session,слайд-шоу обоев
+OS-0127,127,desktop_shell,desktop-session,user-session,живые обои
+OS-0128,128,desktop_shell,desktop-session,user-session,заставка экрана (скринсейвер)
+OS-0129,129,desktop_shell,desktop-session,user-session,светлая тема оформления
+OS-0130,130,desktop_shell,desktop-session,user-session,тёмная тема оформления
+OS-0131,131,desktop_shell,desktop-session,user-session,высококонтрастная тема
+OS-0132,132,desktop_shell,desktop-session,user-session,акцентный цвет интерфейса
+OS-0133,133,desktop_shell,desktop-session,user-session,прозрачность окон
+OS-0134,134,desktop_shell,desktop-session,user-session,эффекты анимации окон
+OS-0135,135,desktop_shell,desktop-session,user-session,тени окон
+OS-0136,136,desktop_shell,desktop-session,user-session,системные шрифты
+OS-0137,137,desktop_shell,desktop-session,user-session,сглаживание шрифтов
+OS-0138,138,desktop_shell,desktop-session,user-session,масштабирование экрана
+OS-0139,139,desktop_shell,desktop-session,user-session,разрешение экрана
+OS-0140,140,desktop_shell,desktop-session,user-session,частота обновления экрана
+OS-0141,141,desktop_shell,desktop-session,user-session,ориентация экрана
+OS-0142,142,desktop_shell,desktop-session,user-session,режим ночного света
+OS-0143,143,desktop_shell,desktop-session,user-session,фильтр синего света
+OS-0144,144,media_and_capture,system-service,media-service,настройки звука
+OS-0145,145,input_and_peripherals,system-service,device-service,устройства вывода звука
+OS-0146,146,input_and_peripherals,system-service,device-service,устройства ввода звука
+OS-0147,147,media_and_capture,system-service,media-service,микшер громкости
+OS-0148,148,media_and_capture,system-service,media-service,системные звуки
+OS-0149,149,media_and_capture,system-service,media-service,звуковые схемы
+OS-0150,150,media_and_capture,system-service,media-service,пространственный звук
+OS-0151,151,settings_and_preferences,desktop-service,settings-service,настройки сети и интернета
+OS-0152,152,settings_and_preferences,desktop-service,settings-service,свойства сетевого подключения
+OS-0153,153,kernel_service,system-service,capability-mediated-service,настройка IP-адреса
+OS-0154,154,kernel_service,system-service,capability-mediated-service,настройка DNS-серверов
+OS-0155,155,kernel_service,system-service,capability-mediated-service,настройки прокси-сервера
+OS-0156,156,kernel_service,system-service,capability-mediated-service,настройки VPN
+OS-0157,157,kernel_service,system-service,capability-mediated-service,точка доступа (мобильный хотспот)
+OS-0158,158,kernel_service,system-service,capability-mediated-service,настройки питания
+OS-0159,159,settings_and_preferences,desktop-service,settings-service,схемы управления питанием
+OS-0160,160,system_app_or_utility,application,not-kernel,таймер отключения экрана
+OS-0161,161,kernel_service,system-service,capability-mediated-service,настройки спящего режима
+OS-0162,162,kernel_service,system-service,capability-mediated-service,настройки гибернации
+OS-0163,163,kernel_service,system-service,capability-mediated-service,учётная запись пользователя
+OS-0164,164,desktop_or_user_service,desktop-service,not-kernel,локальный аккаунт
+OS-0165,165,desktop_or_user_service,desktop-service,not-kernel,облачный аккаунт
+OS-0166,166,kernel_service,system-service,capability-mediated-service,учётная запись администратора
+OS-0167,167,kernel_service,system-service,capability-mediated-service,суперпользователь (root)
+OS-0168,168,kernel_service,system-service,capability-mediated-service,стандартный пользователь
+OS-0169,169,kernel_service,system-service,capability-mediated-service,гостевой профиль
+OS-0170,170,identity_security,system-service,security-service,семейный доступ
+OS-0171,171,identity_security,system-service,security-service,родительский контроль
+OS-0172,172,identity_security,system-service,security-service,параметры входа в систему
+OS-0173,173,kernel_service,system-service,capability-mediated-service,пароль учётной записи
+OS-0174,174,kernel_service,system-service,capability-mediated-service,PIN-код
+OS-0175,175,identity_security,system-service,security-service,графический ключ
+OS-0176,176,kernel_service,system-service,capability-mediated-service,биометрическая аутентификация
+OS-0177,177,input_and_peripherals,system-service,device-service,сканер отпечатков пальцев
+OS-0178,178,identity_security,system-service,security-service,распознавание лица
+OS-0179,179,kernel_service,system-service,capability-mediated-service,аппаратный ключ безопасности
+OS-0180,180,settings_and_preferences,desktop-service,settings-service,языковые пакеты
+OS-0181,181,settings_and_preferences,desktop-service,settings-service,региональные стандарты
+OS-0182,182,settings_and_preferences,desktop-service,settings-service,формат даты и времени
+OS-0183,183,settings_and_preferences,desktop-service,settings-service,часовой пояс
+OS-0184,184,kernel_service,system-service,capability-mediated-service,автоматическая синхронизация времени
+OS-0185,185,input_and_peripherals,system-service,device-service,специальные возможности
+OS-0186,186,input_and_peripherals,system-service,device-service,экранный диктор
+OS-0187,187,input_and_peripherals,system-service,device-service,экранная лупа
+OS-0188,188,input_and_peripherals,system-service,device-service,живые субтитры
+OS-0189,189,input_and_peripherals,system-service,device-service,залипание клавиш
+OS-0190,190,input_and_peripherals,system-service,device-service,фильтрация ввода
+OS-0191,191,input_and_peripherals,system-service,device-service,голосовое управление
+OS-0192,192,kernel_service,system-service,capability-mediated-service,центр обновления ОС
+OS-0193,193,system_app_or_utility,application,not-kernel,история обновлений
+OS-0194,194,filesystem_storage,system-service,vfs-or-storage-service,параметры перезагрузки после обновлений
+OS-0195,195,identity_security,system-service,security-service,встроенный антивирус
+OS-0196,196,identity_security,system-service,security-service,защита в реальном времени
+OS-0197,197,identity_security,system-service,security-service,облачная защита
+OS-0198,198,identity_security,system-service,security-service,защита от программ-вымогателей
+OS-0199,199,kernel_service,system-service,capability-mediated-service,брандмауэр
+OS-0200,200,kernel_service,system-service,capability-mediated-service,межсетевой экран
+OS-0201,201,desktop_or_user_service,desktop-service,not-kernel,правила входящих подключений
+OS-0202,202,desktop_or_user_service,desktop-service,not-kernel,правила исходящих подключений
+OS-0203,203,kernel_service,system-service,capability-mediated-service,контроль учётных записей (UAC)
+OS-0204,204,kernel_service,system-service,capability-mediated-service,запрос прав администратора
+OS-0205,205,kernel_service,system-service,capability-mediated-service,шифрование диска
+OS-0206,206,kernel_service,system-service,capability-mediated-service,шифрование файлов
+OS-0207,207,kernel_service,system-service,capability-mediated-service,доверенный платформенный модуль (TPM)
+OS-0208,208,kernel_service,system-service,capability-mediated-service,безопасная загрузка (Secure Boot)
+OS-0209,209,kernel_service,system-service,capability-mediated-service,точки восстановления системы
+OS-0210,210,kernel_service,system-service,capability-mediated-service,создание резервных копий
+OS-0211,211,system_app_or_utility,application,not-kernel,восстановление из резервной копии
+OS-0212,212,filesystem_storage,system-service,vfs-or-storage-service,история файлов
+OS-0213,213,kernel_service,system-service,capability-mediated-service,среда восстановления
+OS-0214,214,kernel_service,system-service,capability-mediated-service,режим восстановления
+OS-0215,215,desktop_or_user_service,desktop-service,not-kernel,безопасный режим
+OS-0216,216,kernel_service,system-service,capability-mediated-service,безопасный режим с загрузкой сетевых драйверов
+OS-0217,217,filesystem_storage,system-service,vfs-or-storage-service,меню загрузки
+OS-0218,218,kernel_mechanism,kernel,privileged-mechanism,загрузчик ОС
+OS-0219,219,kernel_mechanism,kernel,privileged-mechanism,диспетчер загрузки
+OS-0220,220,identity_security,system-service,security-service,менеджер паролей
+OS-0221,221,identity_security,system-service,security-service,связка ключей
+OS-0222,222,identity_security,system-service,security-service,хранилище учётных данных
+OS-0223,223,kernel_service,system-service,capability-mediated-service,журналы безопасности
+OS-0224,224,kernel_service,system-service,capability-mediated-service,журналы входа в систему
+OS-0225,225,kernel_service,system-service,capability-mediated-service,контроль целостности системных файлов
+OS-0226,226,settings_and_preferences,desktop-service,settings-service,параметры сброса ОС до заводских настроек
+OS-0227,227,kernel_service,system-service,capability-mediated-service,управление сертификатами
+OS-0228,228,kernel_service,system-service,capability-mediated-service,доверенные корневые центры сертификации
+OS-0229,229,desktop_or_user_service,desktop-service,not-kernel,диспетчер задач
+OS-0230,230,kernel_service,system-service,capability-mediated-service,системный монитор
+OS-0231,231,desktop_or_user_service,desktop-service,not-kernel,список запущенных процессов
+OS-0232,232,desktop_or_user_service,desktop-service,not-kernel,фоновые процессы
+OS-0233,233,desktop_or_user_service,desktop-service,not-kernel,системные процессы
+OS-0234,234,desktop_or_user_service,desktop-service,not-kernel,дерево процессов
+OS-0235,235,desktop_or_user_service,desktop-service,not-kernel,приоритет процесса
+OS-0236,236,kernel_mechanism,kernel,privileged-mechanism,соответствие процессоров
+OS-0237,237,kernel_service,system-service,capability-mediated-service,список служб
+OS-0238,238,kernel_service,system-service,capability-mediated-service,системные демоны
+OS-0239,239,kernel_service,system-service,capability-mediated-service,"управление службами (запуск, остановка, перезапуск)"
+OS-0240,240,kernel_service,system-service,capability-mediated-service,планировщик задач
+OS-0241,241,kernel_mechanism,kernel,privileged-mechanism,системный планировщик (cron)
+OS-0242,242,desktop_or_user_service,desktop-service,not-kernel,триггеры задач
+OS-0243,243,kernel_service,system-service,capability-mediated-service,автозагрузка программ
+OS-0244,244,system_app_or_utility,application,not-kernel,управление автозапуском
+OS-0245,245,kernel_service,system-service,capability-mediated-service,монитор ресурсов
+OS-0246,246,kernel_mechanism,kernel,privileged-mechanism,график загрузки центрального процессора
+OS-0247,247,desktop_or_user_service,desktop-service,not-kernel,график использования оперативной памяти
+OS-0248,248,desktop_or_user_service,desktop-service,not-kernel,кэш памяти
+OS-0249,249,kernel_mechanism,kernel,privileged-mechanism,файл подкачки
+OS-0250,250,kernel_mechanism,kernel,privileged-mechanism,раздел подкачки (swap)
+OS-0251,251,desktop_or_user_service,desktop-service,not-kernel,график активности дисков
+OS-0252,252,kernel_service,system-service,capability-mediated-service,график сетевой активности
+OS-0253,253,kernel_service,system-service,capability-mediated-service,просмотр событий
+OS-0254,254,kernel_service,system-service,capability-mediated-service,системные логи
+OS-0255,255,kernel_service,system-service,capability-mediated-service,журналы приложений
+OS-0256,256,kernel_service,system-service,capability-mediated-service,журналы установки
+OS-0257,257,kernel_service,system-service,capability-mediated-service,диспетчер устройств
+OS-0258,258,desktop_or_user_service,desktop-service,not-kernel,дерево оборудования
+OS-0259,259,settings_and_preferences,desktop-service,settings-service,свойства устройства
+OS-0260,260,kernel_service,system-service,capability-mediated-service,драйверы устройств
+OS-0261,261,kernel_service,system-service,capability-mediated-service,обновление драйверов
+OS-0262,262,kernel_service,system-service,capability-mediated-service,откат драйверов
+OS-0263,263,desktop_or_user_service,desktop-service,not-kernel,отключение устройства
+OS-0264,264,kernel_service,system-service,capability-mediated-service,управление дисками
+OS-0265,265,kernel_service,system-service,capability-mediated-service,"разметка дисков (GPT, MBR)"
+OS-0266,266,kernel_service,system-service,capability-mediated-service,форматирование томов
+OS-0267,267,desktop_or_user_service,desktop-service,not-kernel,изменение размера разделов
+OS-0268,268,desktop_or_user_service,desktop-service,not-kernel,назначение букв дисков
+OS-0269,269,desktop_or_user_service,desktop-service,not-kernel,проверка диска на ошибки
+OS-0270,270,desktop_or_user_service,desktop-service,not-kernel,дефрагментация диска
+OS-0271,271,command_line_and_admin,userland-tool,not-kernel,оптимизация SSD (TRIM)
+OS-0272,272,command_line_and_admin,userland-tool,not-kernel,командная строка
+OS-0273,273,command_line_and_admin,userland-tool,not-kernel,терминал
+OS-0274,274,command_line_and_admin,userland-tool,not-kernel,эмулятор терминала
+OS-0275,275,command_line_and_admin,userland-tool,not-kernel,оболочка командной строки
+OS-0276,276,command_line_and_admin,userland-tool,not-kernel,Bash
+OS-0277,277,command_line_and_admin,userland-tool,not-kernel,Zsh
+OS-0278,278,command_line_and_admin,userland-tool,not-kernel,PowerShell
+OS-0279,279,command_line_and_admin,userland-tool,not-kernel,командный интерпретатор
+OS-0280,280,kernel_service,system-service,capability-mediated-service,переменные среды
+OS-0281,281,kernel_service,system-service,capability-mediated-service,системный путь (PATH)
+OS-0282,282,kernel_service,system-service,capability-mediated-service,реестр системы
+OS-0283,283,settings_and_preferences,desktop-service,settings-service,редактор реестра
+OS-0284,284,settings_and_preferences,desktop-service,settings-service,ветви реестра
+OS-0285,285,settings_and_preferences,desktop-service,settings-service,ключи и параметры реестра
+OS-0286,286,kernel_service,system-service,capability-mediated-service,системная база конфигураций
+OS-0287,287,filesystem_storage,system-service,vfs-or-storage-service,конфигурационные файлы
+OS-0288,288,settings_and_preferences,desktop-service,settings-service,редактор локальных групповых политик
+OS-0289,289,identity_security,system-service,security-service,политики безопасности
+OS-0290,290,system_app_or_utility,application,not-kernel,установщик программ
+OS-0291,291,system_app_or_utility,application,not-kernel,деинсталлятор программ
+OS-0292,292,desktop_or_user_service,desktop-service,not-kernel,список установленных программ
+OS-0293,293,desktop_or_user_service,desktop-service,not-kernel,компоненты ОС
+OS-0294,294,desktop_or_user_service,desktop-service,not-kernel,включение и отключение компонентов
+OS-0295,295,kernel_service,system-service,capability-mediated-service,менеджер пакетов
+OS-0296,296,kernel_service,system-service,capability-mediated-service,репозитории пакетов
+OS-0297,297,system_app_or_utility,application,not-kernel,магазин приложений
+OS-0298,298,system_app_or_utility,application,not-kernel,очистка диска
+OS-0299,299,filesystem_storage,system-service,vfs-or-storage-service,удаление временных файлов
+OS-0300,300,system_app_or_utility,application,not-kernel,кэш обновлений
+OS-0301,301,system_app_or_utility,application,not-kernel,диагностика оперативной памяти
+OS-0302,302,system_app_or_utility,application,not-kernel,диагностика оборудования
+OS-0303,303,system_app_or_utility,application,not-kernel,сведения о системе
+OS-0304,304,desktop_or_user_service,desktop-service,not-kernel,версия ОС
+OS-0305,305,desktop_or_user_service,desktop-service,not-kernel,сборка ОС
+OS-0306,306,kernel_mechanism,kernel,privileged-mechanism,архитектура процессора
+OS-0307,307,system_app_or_utility,application,not-kernel,отчёт об ошибках системы
+OS-0308,308,kernel_mechanism,kernel,privileged-mechanism,дамп памяти
+OS-0309,309,desktop_or_user_service,desktop-service,not-kernel,синий экран смерти (BSOD)
+OS-0310,310,kernel_mechanism,kernel,privileged-mechanism,паника ядра (Kernel Panic)
+OS-0311,311,input_and_peripherals,system-service,device-service,указатель мыши
+OS-0312,312,input_and_peripherals,system-service,device-service,курсор
+OS-0313,313,input_and_peripherals,system-service,device-service,темы курсоров
+OS-0314,314,input_and_peripherals,system-service,device-service,скорость указателя мыши
+OS-0315,315,input_and_peripherals,system-service,device-service,настройки колесика мыши
+OS-0316,316,input_and_peripherals,system-service,device-service,инверсия прокрутки
+OS-0317,317,input_and_peripherals,system-service,device-service,настройки тачпада
+OS-0318,318,input_and_peripherals,system-service,device-service,жесты тачпада
+OS-0319,319,input_and_peripherals,system-service,device-service,чувствительность тачпада
+OS-0320,320,input_and_peripherals,system-service,device-service,настройки клавиатуры
+OS-0321,321,input_and_peripherals,system-service,device-service,скорость повтора символов
+OS-0322,322,input_and_peripherals,system-service,device-service,экранная клавиатура
+OS-0323,323,input_and_peripherals,system-service,device-service,панель рукописного ввода
+OS-0324,324,input_and_peripherals,system-service,device-service,эмодзи-панель
+OS-0325,325,input_and_peripherals,system-service,device-service,таблица символов
+OS-0326,326,kernel_service,system-service,capability-mediated-service,подключённые USB-устройства
+OS-0327,327,input_and_peripherals,system-service,device-service,безопасное извлечение устройств
+OS-0328,328,kernel_service,system-service,capability-mediated-service,диспетчер печати
+OS-0329,329,kernel_service,system-service,capability-mediated-service,очередь печати
+OS-0330,330,input_and_peripherals,system-service,device-service,свойства принтера
+OS-0331,331,desktop_or_user_service,desktop-service,not-kernel,печать пробной страницы
+OS-0332,332,input_and_peripherals,system-service,device-service,сканер документов
+OS-0333,333,input_and_peripherals,system-service,device-service,факс
+OS-0334,334,input_and_peripherals,system-service,device-service,веб-камера
+OS-0335,335,settings_and_preferences,desktop-service,settings-service,настройки доступа к камере
+OS-0336,336,input_and_peripherals,system-service,device-service,микрофон
+OS-0337,337,input_and_peripherals,system-service,device-service,усиление микрофона
+OS-0338,338,input_and_peripherals,system-service,device-service,шумоподавление микрофона
+OS-0339,339,input_and_peripherals,system-service,device-service,настройки доступа к микрофону
+OS-0340,340,input_and_peripherals,system-service,device-service,внешние мониторы
+OS-0341,341,input_and_peripherals,system-service,device-service,многомониторная конфигурация
+OS-0342,342,desktop_or_user_service,desktop-service,not-kernel,дублирование экранов
+OS-0343,343,desktop_or_user_service,desktop-service,not-kernel,расширение рабочего стола
+OS-0344,344,input_and_peripherals,system-service,device-service,основной дисплей
+OS-0345,345,input_and_peripherals,system-service,device-service,калибровка цвета дисплея
+OS-0346,346,settings_and_preferences,desktop-service,settings-service,цветовые профили (ICC)
+OS-0347,347,kernel_service,system-service,capability-mediated-service,Bluetooth-менеджер
+OS-0348,348,kernel_service,system-service,capability-mediated-service,сопряжение устройств Bluetooth
+OS-0349,349,kernel_service,system-service,capability-mediated-service,передача файлов по Bluetooth
+OS-0350,350,kernel_service,system-service,capability-mediated-service,сетевые адаптеры
+OS-0351,351,kernel_service,system-service,capability-mediated-service,Wi-Fi адаптер
+OS-0352,352,kernel_service,system-service,capability-mediated-service,Ethernet адаптер
+OS-0353,353,kernel_service,system-service,capability-mediated-service,виртуальные сетевые адаптеры
+OS-0354,354,kernel_service,system-service,capability-mediated-service,мост сетевых подключений
+OS-0355,355,desktop_or_user_service,desktop-service,not-kernel,режим полёта
+OS-0356,356,media_and_capture,system-service,media-service,проводные аудиоустройства
+OS-0357,357,media_and_capture,system-service,media-service,беспроводные аудиоустройства
+OS-0358,358,media_and_capture,system-service,media-service,средство создания скриншотов
+OS-0359,359,media_and_capture,system-service,media-service,ножницы
+OS-0360,360,system_app_or_utility,application,not-kernel,захват области экрана
+OS-0361,361,system_app_or_utility,application,not-kernel,захват активного окна
+OS-0362,362,desktop_or_user_service,desktop-service,not-kernel,средство записи экрана
+OS-0363,363,media_and_capture,system-service,media-service,встроенный просмотрщик изображений
+OS-0364,364,system_app_or_utility,application,not-kernel,встроенный текстовый редактор
+OS-0365,365,desktop_or_user_service,desktop-service,not-kernel,Блокнот
+OS-0366,366,media_and_capture,system-service,media-service,встроенный медиаплеер
+OS-0367,367,media_and_capture,system-service,media-service,аудиоплеер
+OS-0368,368,filesystem_storage,system-service,vfs-or-storage-service,видеоплеер
+OS-0369,369,filesystem_storage,system-service,vfs-or-storage-service,инструмент архивации
+OS-0370,370,filesystem_storage,system-service,vfs-or-storage-service,распаковка архивов
+OS-0371,371,filesystem_storage,system-service,vfs-or-storage-service,поддержка форматов ZIP
+OS-0372,372,filesystem_storage,system-service,vfs-or-storage-service,поддержка форматов RAR
+OS-0373,373,filesystem_storage,system-service,vfs-or-storage-service,поддержка форматов TAR
+OS-0374,374,filesystem_storage,system-service,vfs-or-storage-service,"поддержка образов дисков (ISO, DMG)"
+OS-0375,375,filesystem_storage,system-service,vfs-or-storage-service,монтирование образов дисков
+OS-0376,376,filesystem_storage,system-service,vfs-or-storage-service,запись образов на носители
+OS-0377,377,settings_and_preferences,desktop-service,settings-service,меню завершения работы
+OS-0378,378,kernel_service,system-service,capability-mediated-service,кнопка выключения питания
+OS-0379,379,filesystem_storage,system-service,vfs-or-storage-service,кнопка перезагрузки
+OS-0380,380,settings_and_preferences,desktop-service,settings-service,кнопка перехода в спящий режим
+OS-0381,381,kernel_service,system-service,capability-mediated-service,кнопка гибернации
+OS-0382,382,settings_and_preferences,desktop-service,settings-service,кнопка смены пользователя
+OS-0383,383,settings_and_preferences,desktop-service,settings-service,кнопка выхода из системы
+OS-0384,384,kernel_mechanism,kernel,privileged-mechanism,ядро операционной системы
+OS-0385,385,kernel_mechanism,kernel,privileged-mechanism,микроядро
+OS-0386,386,kernel_mechanism,kernel,privileged-mechanism,монолитное ядро
+OS-0387,387,kernel_mechanism,kernel,privileged-mechanism,гибридное ядро
+OS-0388,388,kernel_mechanism,kernel,privileged-mechanism,системные вызовы
+OS-0389,389,kernel_mechanism,kernel,privileged-mechanism,пространство ядра
+OS-0390,390,kernel_mechanism,kernel,privileged-mechanism,пространство пользователя
+OS-0391,391,kernel_mechanism,kernel,privileged-mechanism,планировщик потоков
+OS-0392,392,kernel_mechanism,kernel,privileged-mechanism,диспетчер памяти
+OS-0393,393,kernel_mechanism,kernel,privileged-mechanism,виртуальная память
+OS-0394,394,desktop_shell,desktop-session,user-session,менеджер окон
+OS-0395,395,desktop_shell,desktop-session,user-session,композитный менеджер окон
+OS-0396,396,desktop_shell,desktop-session,user-session,графический стек
+OS-0397,397,kernel_service,system-service,capability-mediated-service,"дисплейный сервер (X11, Wayland, DWM)"
+OS-0398,398,media_and_capture,system-service,media-service,звуковая подсистема
+OS-0399,399,kernel_service,system-service,capability-mediated-service,сетевой стек (TCP/IP)
+OS-0400,400,kernel_service,system-service,capability-mediated-service,"файловая система (NTFS, APFS, ext4, FAT32, exFAT, Btrfs, ZFS)"
+OS-0401,401,kernel_service,system-service,capability-mediated-service,журнал файловой системы
+OS-0402,402,kernel_mechanism,kernel,privileged-mechanism,таблица разделов
+OS-0403,403,kernel_mechanism,kernel,privileged-mechanism,загрузочный сектор
+OS-0404,404,kernel_mechanism,kernel,privileged-mechanism,прошивка UEFI
+OS-0405,405,kernel_mechanism,kernel,privileged-mechanism,настройки BIOS
+OS-0406,406,kernel_mechanism,kernel,privileged-mechanism,часы реального времени (RTC)
+OS-0407,407,kernel_mechanism,kernel,privileged-mechanism,шина данных
+OS-0408,408,kernel_mechanism,kernel,privileged-mechanism,контроллер прерываний
+OS-0409,409,kernel_mechanism,kernel,privileged-mechanism,прямой доступ к памяти (DMA)
+OS-0410,410,kernel_mechanism,kernel,privileged-mechanism,буфер кадра
+OS-0411,411,desktop_or_user_service,desktop-service,not-kernel,аппаратное ускорение графики
+OS-0412,412,desktop_or_user_service,desktop-service,not-kernel,профили энергосбережения
+OS-0413,413,input_and_peripherals,system-service,device-service,индикатор Caps Lock
+OS-0414,414,input_and_peripherals,system-service,device-service,индикатор Num Lock
+OS-0415,415,input_and_peripherals,system-service,device-service,индикатор Scroll Lock
+OS-0416,416,input_and_peripherals,system-service,device-service,горячие клавиши системы
+OS-0417,417,input_and_peripherals,system-service,device-service,глобальные сочетания клавиш
+OS-0418,418,input_and_peripherals,system-service,device-service,переназначение клавиш
+OS-0419,419,input_and_peripherals,system-service,device-service,макросы ввода
+OS-0420,420,desktop_or_user_service,desktop-service,not-kernel,панель уведомлений о фоновых операциях
+OS-0421,421,ui_control,ui_toolkit,not-kernel,индикатор прогресса копирования файлов
+OS-0422,422,filesystem_storage,system-service,vfs-or-storage-service,пауза копирования файлов
+OS-0423,423,filesystem_storage,system-service,vfs-or-storage-service,разрешение конфликтов имен файлов
+OS-0424,424,filesystem_storage,system-service,vfs-or-storage-service,массовое переименование файлов
+OS-0425,425,filesystem_storage,system-service,vfs-or-storage-service,индексирование файлов
+OS-0426,426,filesystem_storage,system-service,vfs-or-storage-service,параметры поиска
+OS-0427,427,filesystem_storage,system-service,vfs-or-storage-service,исключения из поиска
+OS-0428,428,filesystem_storage,system-service,vfs-or-storage-service,кэш эскизов
+OS-0429,429,filesystem_storage,system-service,vfs-or-storage-service,кэш иконок
+OS-0430,430,desktop_or_user_service,desktop-service,not-kernel,системные иконки
+OS-0431,431,settings_and_preferences,desktop-service,settings-service,настройка значков рабочего стола
+OS-0432,432,desktop_or_user_service,desktop-service,not-kernel,сетка рабочего стола
+OS-0433,433,desktop_or_user_service,desktop-service,not-kernel,автоупорядочивание значков
+OS-0434,434,desktop_or_user_service,desktop-service,not-kernel,скрытие значков рабочего стола
+OS-0435,435,desktop_shell,desktop-session,user-session,панель закрепленных приложений
+OS-0436,436,desktop_or_user_service,desktop-service,not-kernel,списки переходов (Jump Lists)
+OS-0437,437,desktop_or_user_service,desktop-service,not-kernel,миниатюры окон на панели задач
+OS-0438,438,desktop_or_user_service,desktop-service,not-kernel,группировка кнопок на панели задач
+OS-0439,439,desktop_or_user_service,desktop-service,not-kernel,автоскрытие панели задач
+OS-0440,440,desktop_or_user_service,desktop-service,not-kernel,положение панели задач на экране
+OS-0441,441,desktop_or_user_service,desktop-service,not-kernel,размер значков панели задач
+OS-0442,442,desktop_or_user_service,desktop-service,not-kernel,системные часы с секундами
+OS-0443,443,desktop_or_user_service,desktop-service,not-kernel,мировые часы
+OS-0444,444,system_app_or_utility,application,not-kernel,будильники
+OS-0445,445,system_app_or_utility,application,not-kernel,таймер
+OS-0446,446,system_app_or_utility,application,not-kernel,секундомер
+OS-0447,447,system_app_or_utility,application,not-kernel,встроенный калькулятор
+OS-0448,448,system_app_or_utility,application,not-kernel,инженерный калькулятор
+OS-0449,449,system_app_or_utility,application,not-kernel,конвертер величин
+OS-0450,450,system_app_or_utility,application,not-kernel,карта сети
+OS-0451,451,system_app_or_utility,application,not-kernel,диагностика неполадок сети
+OS-0452,452,desktop_or_user_service,desktop-service,not-kernel,сброс сети
+OS-0453,453,kernel_service,system-service,capability-mediated-service,журнал подключений Wi-Fi
+OS-0454,454,kernel_service,system-service,capability-mediated-service,известные сети Wi-Fi
+OS-0455,455,kernel_service,system-service,capability-mediated-service,приоритет сетей Wi-Fi
+OS-0456,456,settings_and_preferences,desktop-service,settings-service,лимитное подключение
+OS-0457,457,settings_and_preferences,desktop-service,settings-service,контроль трафика
+OS-0458,458,settings_and_preferences,desktop-service,settings-service,статистика использования данных
+OS-0459,459,settings_and_preferences,desktop-service,settings-service,режим «Не беспокоить»
+OS-0460,460,settings_and_preferences,desktop-service,settings-service,фокусировка внимания
+OS-0461,461,desktop_shell,desktop-session,user-session,приоритетные уведомления
+OS-0462,462,media_and_capture,system-service,media-service,звуки уведомлений
+OS-0463,463,settings_and_preferences,desktop-service,settings-service,баннеры уведомлений
+OS-0464,464,desktop_or_user_service,desktop-service,not-kernel,счётчики уведомлений на значках
+OS-0465,465,settings_and_preferences,desktop-service,settings-service,синхронизация настроек между устройствами
+OS-0466,466,settings_and_preferences,desktop-service,settings-service,резервное копирование в облако
+OS-0467,467,filesystem_storage,system-service,vfs-or-storage-service,управление хранилищем
+OS-0468,468,filesystem_storage,system-service,vfs-or-storage-service,анализ занятого места на диске
+OS-0469,469,desktop_or_user_service,desktop-service,not-kernel,контроль памяти
+OS-0470,470,filesystem_storage,system-service,vfs-or-storage-service,автоматическая очистка корзины
+OS-0471,471,settings_and_preferences,desktop-service,settings-service,выбор места сохранения нового содержимого
+OS-0472,472,desktop_or_user_service,desktop-service,not-kernel,автономные карты
+OS-0473,473,settings_and_preferences,desktop-service,settings-service,управление шрифтами
+OS-0474,474,settings_and_preferences,desktop-service,settings-service,установка шрифтов
+OS-0475,475,settings_and_preferences,desktop-service,settings-service,удаление шрифтов
+OS-0476,476,settings_and_preferences,desktop-service,settings-service,предпросмотр шрифтов
+OS-0477,477,settings_and_preferences,desktop-service,settings-service,параметры автозапуска сменных носителей
+OS-0478,478,input_and_peripherals,system-service,device-service,действия по умолчанию для USB-накопителей
+OS-0479,479,settings_and_preferences,desktop-service,settings-service,действия по умолчанию для карт памяти
+OS-0480,480,input_and_peripherals,system-service,device-service,настройки пера и рукописного ввода
+OS-0481,481,input_and_peripherals,system-service,device-service,калибровка сенсорного экрана
+OS-0482,482,input_and_peripherals,system-service,device-service,жесты сенсорного экрана
+OS-0483,483,desktop_or_user_service,desktop-service,not-kernel,режим планшета
+OS-0484,484,desktop_or_user_service,desktop-service,not-kernel,автоповорот экрана
+OS-0485,485,desktop_or_user_service,desktop-service,not-kernel,блокировка поворота экрана
+OS-0486,486,desktop_or_user_service,desktop-service,not-kernel,трансляция экрана на беспроводной дисплей
+OS-0487,487,desktop_or_user_service,desktop-service,not-kernel,проектор
+OS-0488,488,desktop_or_user_service,desktop-service,not-kernel,управление беспроводными дисплеями
+OS-0489,489,input_and_peripherals,system-service,device-service,концентратор USB
+OS-0490,490,input_and_peripherals,system-service,device-service,корневой концентратор USB
+OS-0491,491,input_and_peripherals,system-service,device-service,контроллер хоста USB
+OS-0492,492,desktop_or_user_service,desktop-service,not-kernel,системный динамик (бипер)
+OS-0493,493,settings_and_preferences,desktop-service,settings-service,контроллер батареи
+OS-0494,494,settings_and_preferences,desktop-service,settings-service,отчёт о состоянии батареи
+OS-0495,495,desktop_or_user_service,desktop-service,not-kernel,режим экономии заряда
+OS-0496,496,settings_and_preferences,desktop-service,settings-service,порог зарядки батареи
+OS-0497,497,settings_and_preferences,desktop-service,settings-service,калибровка батареи
+OS-0498,498,desktop_or_user_service,desktop-service,not-kernel,управление вентиляторами охлаждения
+OS-0499,499,desktop_or_user_service,desktop-service,not-kernel,датчики температуры
+OS-0500,500,desktop_or_user_service,desktop-service,not-kernel,датчики освещенности
+OS-0501,501,desktop_or_user_service,desktop-service,not-kernel,акселерометр
+OS-0502,502,desktop_or_user_service,desktop-service,not-kernel,гироскоп
+OS-0503,503,command_line_and_admin,userland-tool,not-kernel,модуль GPS
+OS-0504,504,kernel_service,system-service,capability-mediated-service,службы геолокации
+OS-0505,505,kernel_service,system-service,capability-mediated-service,журнал местоположений
+OS-0506,506,desktop_or_user_service,desktop-service,not-kernel,доступ приложений к местоположению
+OS-0507,507,desktop_or_user_service,desktop-service,not-kernel,доступ приложений к контактам
+OS-0508,508,desktop_or_user_service,desktop-service,not-kernel,доступ приложений к календарю
+OS-0509,509,desktop_or_user_service,desktop-service,not-kernel,доступ приложений к звонкам
+OS-0510,510,desktop_or_user_service,desktop-service,not-kernel,доступ приложений к сообщениям
+OS-0511,511,filesystem_storage,system-service,vfs-or-storage-service,доступ приложений к файловой системе
+OS-0512,512,desktop_or_user_service,desktop-service,not-kernel,песочница приложений (Sandbox)
+OS-0513,513,desktop_or_user_service,desktop-service,not-kernel,изоляция процессов
+OS-0514,514,system_app_or_utility,application,not-kernel,виртуализация
+OS-0515,515,system_app_or_utility,application,not-kernel,гипервизор
+OS-0516,516,system_app_or_utility,application,not-kernel,виртуальные машины
+OS-0517,517,desktop_or_user_service,desktop-service,not-kernel,контейнеры
+OS-0518,518,settings_and_preferences,desktop-service,settings-service,подсистема Linux
+OS-0519,519,desktop_or_user_service,desktop-service,not-kernel,эмулятор среды
+OS-0520,520,desktop_or_user_service,desktop-service,not-kernel,библиотеки времени выполнения
+OS-0521,521,desktop_or_user_service,desktop-service,not-kernel,"системные библиотеки (DLL, SO, DYLIB)"
+OS-0522,522,desktop_or_user_service,desktop-service,not-kernel,общий кэш библиотек
+OS-0523,523,desktop_or_user_service,desktop-service,not-kernel,регистрация компонентов
+OS-0524,524,desktop_or_user_service,desktop-service,not-kernel,COM-объекты
+OS-0525,525,kernel_service,system-service,capability-mediated-service,межпроцессное взаимодействие (IPC)
+OS-0526,526,desktop_or_user_service,desktop-service,not-kernel,именованные каналы
+OS-0527,527,kernel_service,system-service,capability-mediated-service,сокеты
+OS-0528,528,desktop_or_user_service,desktop-service,not-kernel,общая память
+OS-0529,529,desktop_or_user_service,desktop-service,not-kernel,семафоры
+OS-0530,530,desktop_or_user_service,desktop-service,not-kernel,мьютексы
+OS-0531,531,desktop_or_user_service,desktop-service,not-kernel,очереди сообщений
+OS-0532,532,system_app_or_utility,application,not-kernel,системные таймеры
+OS-0533,533,desktop_or_user_service,desktop-service,not-kernel,прерывания оборудования
+OS-0534,534,desktop_or_user_service,desktop-service,not-kernel,обработчики исключений
+OS-0535,535,desktop_or_user_service,desktop-service,not-kernel,квоты дискового пространства
+OS-0536,536,filesystem_storage,system-service,vfs-or-storage-service,теневое копирование томов
+OS-0537,537,desktop_shell,desktop-session,user-session,снимки состояния системы (Snapshots)
+OS-0538,538,desktop_or_user_service,desktop-service,not-kernel,точки отката
+OS-0539,539,identity_security,system-service,security-service,шифрование трафика
+OS-0540,540,filesystem_storage,system-service,vfs-or-storage-service,настройка хостов (файл hosts)
+OS-0541,541,kernel_service,system-service,capability-mediated-service,кэш DNS
+OS-0542,542,kernel_service,system-service,capability-mediated-service,очистка кэша DNS
+OS-0543,543,kernel_service,system-service,capability-mediated-service,таблица маршрутизации
+OS-0544,544,kernel_service,system-service,capability-mediated-service,сетевые интерфейсы
+OS-0545,545,desktop_or_user_service,desktop-service,not-kernel,MAC-адрес
+OS-0546,546,desktop_or_user_service,desktop-service,not-kernel,статический IP
+OS-0547,547,command_line_and_admin,userland-tool,not-kernel,динамический IP (DHCP)
+OS-0548,548,settings_and_preferences,desktop-service,settings-service,шлюз по умолчанию
+OS-0549,549,desktop_or_user_service,desktop-service,not-kernel,маска подсети
+OS-0550,550,desktop_or_user_service,desktop-service,not-kernel,протокол IPv4
+OS-0551,551,desktop_or_user_service,desktop-service,not-kernel,протокол IPv6
+OS-0552,552,kernel_service,system-service,capability-mediated-service,служба обнаружения сетей
+OS-0553,553,filesystem_storage,system-service,vfs-or-storage-service,общий доступ к файлам и принтерам
+OS-0554,554,desktop_or_user_service,desktop-service,not-kernel,домашняя группа
+OS-0555,555,desktop_or_user_service,desktop-service,not-kernel,рабочая группа
+OS-0556,556,desktop_or_user_service,desktop-service,not-kernel,домен Active Directory
+OS-0557,557,desktop_or_user_service,desktop-service,not-kernel,присоединение к домену
+OS-0558,558,identity_security,system-service,security-service,учетные записи домена
+OS-0559,559,settings_and_preferences,desktop-service,settings-service,политики домена
+OS-0560,560,desktop_shell,desktop-session,user-session,удаленный рабочий стол (RDP)
+OS-0561,561,desktop_or_user_service,desktop-service,not-kernel,клиент удаленного рабочего стола
+OS-0562,562,kernel_service,system-service,capability-mediated-service,сервер удаленного рабочего стола
+OS-0563,563,desktop_or_user_service,desktop-service,not-kernel,удаленный помощник
+OS-0564,564,command_line_and_admin,userland-tool,not-kernel,протокол SSH
+OS-0565,565,command_line_and_admin,userland-tool,not-kernel,SSH-ключи
+OS-0566,566,command_line_and_admin,userland-tool,not-kernel,SSH-агент
+OS-0567,567,filesystem_storage,system-service,vfs-or-storage-service,передача файлов по SFTP
+OS-0568,568,kernel_service,system-service,capability-mediated-service,сетевой диск
+OS-0569,569,desktop_or_user_service,desktop-service,not-kernel,подключение сетевого диска
+OS-0570,570,desktop_or_user_service,desktop-service,not-kernel,отключение сетевого диска
+OS-0571,571,filesystem_storage,system-service,vfs-or-storage-service,автономные файлы
+OS-0572,572,filesystem_storage,system-service,vfs-or-storage-service,синхронизация автономных файлов
+OS-0573,573,settings_and_preferences,desktop-service,settings-service,центр синхронизации
+OS-0574,574,settings_and_preferences,desktop-service,settings-service,конфликты синхронизации
+OS-0575,575,identity_security,system-service,security-service,диспетчер учетных данных Windows
+OS-0576,576,identity_security,system-service,security-service,веб-учетные данные
+OS-0577,577,identity_security,system-service,security-service,общие учетные данные
+OS-0578,578,kernel_service,system-service,capability-mediated-service,сертификаты пользователей
+OS-0579,579,kernel_service,system-service,capability-mediated-service,сертификаты компьютера
+OS-0580,580,desktop_or_user_service,desktop-service,not-kernel,локальные пользователи и группы
+OS-0581,581,desktop_or_user_service,desktop-service,not-kernel,управление группами пользователей
+OS-0582,582,desktop_or_user_service,desktop-service,not-kernel,права пользователей
+OS-0583,583,desktop_or_user_service,desktop-service,not-kernel,назначение прав входа
+OS-0584,584,identity_security,system-service,security-service,аудит безопасности
+OS-0585,585,settings_and_preferences,desktop-service,settings-service,политики аудита
+OS-0586,586,identity_security,system-service,security-service,политики паролей
+OS-0587,587,identity_security,system-service,security-service,сложность пароля
+OS-0588,588,identity_security,system-service,security-service,срок действия пароля
+OS-0589,589,identity_security,system-service,security-service,блокировка учетной записи
+OS-0590,590,desktop_or_user_service,desktop-service,not-kernel,время блокировки
+OS-0591,591,kernel_service,system-service,capability-mediated-service,журнал событий приложения
+OS-0592,592,kernel_service,system-service,capability-mediated-service,журнал событий безопасности
+OS-0593,593,kernel_service,system-service,capability-mediated-service,журнал событий установки
+OS-0594,594,kernel_service,system-service,capability-mediated-service,журнал событий системы
+OS-0595,595,desktop_or_user_service,desktop-service,not-kernel,перенаправленные события
+OS-0596,596,kernel_service,system-service,capability-mediated-service,создание настраиваемых представлений журналов
+OS-0597,597,desktop_or_user_service,desktop-service,not-kernel,подписки на события
+OS-0598,598,desktop_or_user_service,desktop-service,not-kernel,задачи по расписанию
+OS-0599,599,desktop_or_user_service,desktop-service,not-kernel,библиотека планировщика заданий
+OS-0600,600,desktop_or_user_service,desktop-service,not-kernel,создание простой задачи
+OS-0601,601,desktop_or_user_service,desktop-service,not-kernel,условия запуска задачи
+OS-0602,602,desktop_or_user_service,desktop-service,not-kernel,действия задачи
+OS-0603,603,settings_and_preferences,desktop-service,settings-service,параметры остановки задачи
+OS-0604,604,kernel_service,system-service,capability-mediated-service,журнал выполнения задач
+OS-0605,605,input_and_peripherals,system-service,device-service,монитор производительности
+OS-0606,606,desktop_or_user_service,desktop-service,not-kernel,сборщики данных
+OS-0607,607,kernel_service,system-service,capability-mediated-service,системный монитор в реальном времени
+OS-0608,608,desktop_or_user_service,desktop-service,not-kernel,предупреждения производительности
+OS-0609,609,input_and_peripherals,system-service,device-service,монитор надежности
+OS-0610,610,desktop_or_user_service,desktop-service,not-kernel,индекс производительности системы
+OS-0611,611,kernel_service,system-service,capability-mediated-service,сведения о драйверах
+OS-0612,612,kernel_service,system-service,capability-mediated-service,подпись драйверов
+OS-0613,613,kernel_service,system-service,capability-mediated-service,проверка цифровой подписи драйверов
+OS-0614,614,desktop_or_user_service,desktop-service,not-kernel,режим тестовой подписи
+OS-0615,615,kernel_service,system-service,capability-mediated-service,хранилище драйверов
+OS-0616,616,kernel_service,system-service,capability-mediated-service,удаление старых пакетов драйверов
+OS-0617,617,settings_and_preferences,desktop-service,settings-service,управление электропитанием устройств
+OS-0618,618,kernel_service,system-service,capability-mediated-service,разрешение устройству выводить компьютер из спящего режима
+OS-0619,619,system_app_or_utility,application,not-kernel,диагностика оборудования
+OS-0620,620,desktop_or_user_service,desktop-service,not-kernel,информация об IRQ
+OS-0621,621,kernel_mechanism,kernel,privileged-mechanism,каналы DMA
+OS-0622,622,desktop_or_user_service,desktop-service,not-kernel,порты ввода-вывода
+OS-0623,623,desktop_or_user_service,desktop-service,not-kernel,диапазоны памяти устройств
+OS-0624,624,desktop_or_user_service,desktop-service,not-kernel,системная плата
+OS-0625,625,desktop_or_user_service,desktop-service,not-kernel,чипсет
+OS-0626,626,desktop_or_user_service,desktop-service,not-kernel,контроллеры запоминающих устройств
+OS-0627,627,desktop_or_user_service,desktop-service,not-kernel,контроллеры IDE/ATA/ATAPI
+OS-0628,628,desktop_or_user_service,desktop-service,not-kernel,контроллеры NVMe
+OS-0629,629,desktop_or_user_service,desktop-service,not-kernel,контроллеры RAID
+OS-0630,630,desktop_or_user_service,desktop-service,not-kernel,программный RAID
+OS-0631,631,desktop_or_user_service,desktop-service,not-kernel,чередующийся том
+OS-0632,632,desktop_or_user_service,desktop-service,not-kernel,составной том
+OS-0633,633,desktop_or_user_service,desktop-service,not-kernel,зеркальный том
+OS-0634,634,desktop_or_user_service,desktop-service,not-kernel,RAID-5 том
+OS-0635,635,desktop_or_user_service,desktop-service,not-kernel,инициализация диска
+OS-0636,636,desktop_or_user_service,desktop-service,not-kernel,преобразование MBR в GPT
+OS-0637,637,desktop_or_user_service,desktop-service,not-kernel,преобразование базового диска в динамический
+OS-0638,638,desktop_or_user_service,desktop-service,not-kernel,активный раздел
+OS-0639,639,desktop_or_user_service,desktop-service,not-kernel,загрузочный раздел
+OS-0640,640,desktop_or_user_service,desktop-service,not-kernel,системный раздел
+OS-0641,641,kernel_service,system-service,capability-mediated-service,раздел восстановления
+OS-0642,642,desktop_or_user_service,desktop-service,not-kernel,скрытый OEM-раздел
+OS-0643,643,filesystem_storage,system-service,vfs-or-storage-service,присвоение метки тома
+OS-0644,644,desktop_or_user_service,desktop-service,not-kernel,изменение буквы диска
+OS-0645,645,filesystem_storage,system-service,vfs-or-storage-service,расширение тома
+OS-0646,646,filesystem_storage,system-service,vfs-or-storage-service,сжатие тома
+OS-0647,647,filesystem_storage,system-service,vfs-or-storage-service,удаление тома
+OS-0648,648,filesystem_storage,system-service,vfs-or-storage-service,проверка целостности файловой системы
+OS-0649,649,filesystem_storage,system-service,vfs-or-storage-service,исправление ошибок файловой системы
+OS-0650,650,system_app_or_utility,application,not-kernel,восстановление поврежденных секторов
+OS-0651,651,desktop_or_user_service,desktop-service,not-kernel,управление квотами
+OS-0652,652,desktop_or_user_service,desktop-service,not-kernel,включение управления квотами
+OS-0653,653,desktop_or_user_service,desktop-service,not-kernel,запрет выделения места при превышении квоты
+OS-0654,654,desktop_or_user_service,desktop-service,not-kernel,предупреждение о превышении квоты
+OS-0655,655,desktop_or_user_service,desktop-service,not-kernel,записи квот
+OS-0656,656,filesystem_storage,system-service,vfs-or-storage-service,сжатие файлов и папок на уровне ФС
+OS-0657,657,identity_security,system-service,security-service,шифрование EFS
+OS-0658,658,identity_security,system-service,security-service,резервное копирование ключа шифрования
+OS-0659,659,desktop_or_user_service,desktop-service,not-kernel,управление BitLocker
+OS-0660,660,identity_security,system-service,security-service,приостановка защиты BitLocker
+OS-0661,661,kernel_service,system-service,capability-mediated-service,сохранение ключа восстановления BitLocker
+OS-0662,662,desktop_or_user_service,desktop-service,not-kernel,авторазблокировка диска
+OS-0663,663,identity_security,system-service,security-service,шифрование съемных дисков
+OS-0664,664,filesystem_storage,system-service,vfs-or-storage-service,система защиты файлов
+OS-0665,665,desktop_or_user_service,desktop-service,not-kernel,хранилище компонентов ОС
+OS-0666,666,desktop_or_user_service,desktop-service,not-kernel,очистка хранилища компонентов
+OS-0667,667,desktop_or_user_service,desktop-service,not-kernel,проверка целостности образа ОС
+OS-0668,668,system_app_or_utility,application,not-kernel,восстановление образа ОС из локального источника
+OS-0669,669,kernel_service,system-service,capability-mediated-service,создание диска восстановления
+OS-0670,670,desktop_or_user_service,desktop-service,not-kernel,создание загрузочной флешки
+OS-0671,671,desktop_or_user_service,desktop-service,not-kernel,среда предустановки ОС
+OS-0672,672,kernel_service,system-service,capability-mediated-service,командная строка восстановления
+OS-0673,673,system_app_or_utility,application,not-kernel,восстановление при загрузке
+OS-0674,674,system_app_or_utility,application,not-kernel,удаление последних обновлений
+OS-0675,675,desktop_or_user_service,desktop-service,not-kernel,возврат к предыдущей версии ОС
+OS-0676,676,filesystem_storage,system-service,vfs-or-storage-service,параметры загрузки
+OS-0677,677,kernel_service,system-service,capability-mediated-service,включение ведения журнала загрузки
+OS-0678,678,filesystem_storage,system-service,vfs-or-storage-service,включение видеорежима низкого разрешения
+OS-0679,679,kernel_service,system-service,capability-mediated-service,отключение обязательной проверки подписи драйверов
+OS-0680,680,desktop_or_user_service,desktop-service,not-kernel,отключение раннего запуска антивредоносного ПО
+OS-0681,681,filesystem_storage,system-service,vfs-or-storage-service,отключение автоматической перезагрузки при отказе системы
+OS-0682,682,kernel_service,system-service,capability-mediated-service,консоль восстановления
+OS-0683,683,filesystem_storage,system-service,vfs-or-storage-service,конфигурация загрузки (BCD)
+OS-0684,684,filesystem_storage,system-service,vfs-or-storage-service,редактор конфигурации загрузки
+OS-0685,685,desktop_or_user_service,desktop-service,not-kernel,загрузка по сети (PXE)
+OS-0686,686,desktop_or_user_service,desktop-service,not-kernel,удаленная установка ОС
+OS-0687,687,filesystem_storage,system-service,vfs-or-storage-service,автоматическая установка
+OS-0688,688,filesystem_storage,system-service,vfs-or-storage-service,файл ответов
+OS-0689,689,desktop_or_user_service,desktop-service,not-kernel,образ развертывания
+OS-0690,690,desktop_or_user_service,desktop-service,not-kernel,системная подготовка (Sysprep)
+OS-0691,691,desktop_or_user_service,desktop-service,not-kernel,обезличивание системы
+OS-0692,692,desktop_or_user_service,desktop-service,not-kernel,режим аудита при установке
+OS-0693,693,desktop_or_user_service,desktop-service,not-kernel,меню быстрого запуска (Win+X)
+OS-0694,694,desktop_or_user_service,desktop-service,not-kernel,панель ссылок
+OS-0695,695,desktop_or_user_service,desktop-service,not-kernel,панель адреса
+OS-0696,696,desktop_or_user_service,desktop-service,not-kernel,панель поиска
+OS-0697,697,settings_and_preferences,desktop-service,settings-service,панель свойств
+OS-0698,698,desktop_or_user_service,desktop-service,not-kernel,область навигации
+OS-0699,699,desktop_or_user_service,desktop-service,not-kernel,область сведений
+OS-0700,700,desktop_or_user_service,desktop-service,not-kernel,область просмотра
+OS-0701,701,ui_control,ui_toolkit,not-kernel,флажки для выбора элементов
+OS-0702,702,filesystem_storage,system-service,vfs-or-storage-service,раскрытие списка до текущей папки
+OS-0703,703,desktop_or_user_service,desktop-service,not-kernel,показ всех папок
+OS-0704,704,filesystem_storage,system-service,vfs-or-storage-service,отображение защищенных системных файлов
+OS-0705,705,filesystem_storage,system-service,vfs-or-storage-service,скрытие расширений для зарегистрированных типов файлов
+OS-0706,706,filesystem_storage,system-service,vfs-or-storage-service,запуск окон с папками в отдельном процессе
+OS-0707,707,desktop_or_user_service,desktop-service,not-kernel,открытие элементов одним щелчком
+OS-0708,708,desktop_or_user_service,desktop-service,not-kernel,открытие элементов двойным щелчком
+OS-0709,709,system_app_or_utility,application,not-kernel,восстановление прежних окон при входе в систему
+OS-0710,710,kernel_service,system-service,capability-mediated-service,очистка журнала проводника
+OS-0711,711,settings_and_preferences,desktop-service,settings-service,параметры индексирования
+OS-0712,712,desktop_or_user_service,desktop-service,not-kernel,расположения индексирования
+OS-0713,713,filesystem_storage,system-service,vfs-or-storage-service,исключенные папки
+OS-0714,714,filesystem_storage,system-service,vfs-or-storage-service,типы индексируемых файлов
+OS-0715,715,desktop_or_user_service,desktop-service,not-kernel,перестроение индекса
+OS-0716,716,desktop_or_user_service,desktop-service,not-kernel,устранение неполадок поиска и индексирования
+OS-0717,717,kernel_mechanism,kernel,privileged-mechanism,параметры энергосбережения процессора
+OS-0718,718,kernel_mechanism,kernel,privileged-mechanism,минимальное состояние процессора
+OS-0719,719,settings_and_preferences,desktop-service,settings-service,политика охлаждения системы
+OS-0720,720,kernel_mechanism,kernel,privileged-mechanism,максимальное состояние процессора
+OS-0721,721,desktop_or_user_service,desktop-service,not-kernel,действие при закрытии крышки ноутбука
+OS-0722,722,kernel_service,system-service,capability-mediated-service,действие при нажатии кнопки питания
+OS-0723,723,settings_and_preferences,desktop-service,settings-service,действие при нажатии кнопки перехода в спящий режим
+OS-0724,724,identity_security,system-service,security-service,защита паролем при пробуждении
+OS-0725,725,system_app_or_utility,application,not-kernel,разрешение таймеров пробуждения
+OS-0726,726,desktop_or_user_service,desktop-service,not-kernel,отключение жесткого диска при простое
+OS-0727,727,settings_and_preferences,desktop-service,settings-service,параметры адаптера беспроводной сети
+OS-0728,728,input_and_peripherals,system-service,device-service,режим энергосбережения USB
+OS-0729,729,input_and_peripherals,system-service,device-service,выборочная приостановка USB
+OS-0730,730,command_line_and_admin,userland-tool,not-kernel,управление питанием состояния связи PCI Express
+OS-0731,731,settings_and_preferences,desktop-service,settings-service,параметры презентации
+OS-0732,732,desktop_or_user_service,desktop-service,not-kernel,отключение заставки во время презентации
+OS-0733,733,desktop_or_user_service,desktop-service,not-kernel,громкость во время презентации
+OS-0734,734,desktop_or_user_service,desktop-service,not-kernel,фон рабочего стола во время презентации
+OS-0735,735,desktop_or_user_service,desktop-service,not-kernel,центр мобильности Windows
+OS-0736,736,settings_and_preferences,desktop-service,settings-service,яркость дисплея в центре мобильности
+OS-0737,737,desktop_or_user_service,desktop-service,not-kernel,громкость в центре мобильности
+OS-0738,738,settings_and_preferences,desktop-service,settings-service,состояние батареи в центре мобильности
+OS-0739,739,desktop_or_user_service,desktop-service,not-kernel,состояние беспроводной сети в центре мобильности
+OS-0740,740,desktop_or_user_service,desktop-service,not-kernel,подключение внешнего дисплея в центре мобильности
+OS-0741,741,settings_and_preferences,desktop-service,settings-service,центр синхронизации в центре мобильности
+OS-0742,742,settings_and_preferences,desktop-service,settings-service,настройки игры
+OS-0743,743,system_app_or_utility,application,not-kernel,игровой режим
+OS-0744,744,desktop_or_user_service,desktop-service,not-kernel,запись игрового процесса
+OS-0745,745,desktop_or_user_service,desktop-service,not-kernel,игровая панель (Game Bar)
+OS-0746,746,desktop_or_user_service,desktop-service,not-kernel,захват клипов в фоне
+OS-0747,747,desktop_or_user_service,desktop-service,not-kernel,частота кадров записи
+OS-0748,748,media_and_capture,system-service,media-service,качество звука записи
+OS-0749,749,kernel_service,system-service,capability-mediated-service,сетевые параметры Xbox
+OS-0750,750,kernel_service,system-service,capability-mediated-service,проверка подключения к игровым серверам
+OS-0751,751,desktop_or_user_service,desktop-service,not-kernel,преобразование текста в речь
+OS-0752,752,desktop_or_user_service,desktop-service,not-kernel,выбор голоса диктора
+OS-0753,753,desktop_or_user_service,desktop-service,not-kernel,скорость речи диктора
+OS-0754,754,desktop_or_user_service,desktop-service,not-kernel,высота тона диктора
+OS-0755,755,desktop_or_user_service,desktop-service,not-kernel,предпросмотр голоса
+OS-0756,756,input_and_peripherals,system-service,device-service,распознавание речи
+OS-0757,757,input_and_peripherals,system-service,device-service,настройка микрофона для распознавания речи
+OS-0758,758,desktop_or_user_service,desktop-service,not-kernel,обучение компьютера распознаванию голоса
+OS-0759,759,desktop_or_user_service,desktop-service,not-kernel,словарь распознавания речи
+OS-0760,760,input_and_peripherals,system-service,device-service,экранный диктор
+OS-0761,761,desktop_or_user_service,desktop-service,not-kernel,запуск экранного диктора при входе
+OS-0762,762,desktop_or_user_service,desktop-service,not-kernel,клавиша экранного диктора
+OS-0763,763,desktop_or_user_service,desktop-service,not-kernel,уровень детализации текста
+OS-0764,764,desktop_or_user_service,desktop-service,not-kernel,озвучивание нажатий клавиш
+OS-0765,765,input_and_peripherals,system-service,device-service,выделение фокуса курсора
+OS-0766,766,desktop_or_user_service,desktop-service,not-kernel,режимы сканирования экранного диктора
+OS-0767,767,input_and_peripherals,system-service,device-service,экранная лупа
+OS-0768,768,desktop_or_user_service,desktop-service,not-kernel,коэффициент увеличения
+OS-0769,769,settings_and_preferences,desktop-service,settings-service,шаг изменения масштаба
+OS-0770,770,media_and_capture,system-service,media-service,сглаживание краев изображений и текста
+OS-0771,771,settings_and_preferences,desktop-service,settings-service,инверсия цветов в лупе
+OS-0772,772,desktop_or_user_service,desktop-service,not-kernel,"режимы просмотра лупы (во весь экран, линза, закрепленный)"
+OS-0773,773,input_and_peripherals,system-service,device-service,слежение за курсором мыши
+OS-0774,774,desktop_or_user_service,desktop-service,not-kernel,слежение за фокусом клавиатуры
+OS-0775,775,settings_and_preferences,desktop-service,settings-service,цветовой фильтр
+OS-0776,776,settings_and_preferences,desktop-service,settings-service,инверсия цветов
+OS-0777,777,desktop_or_user_service,desktop-service,not-kernel,оттенки серого
+OS-0778,778,desktop_or_user_service,desktop-service,not-kernel,инверсия оттенков серого
+OS-0779,779,desktop_or_user_service,desktop-service,not-kernel,"фильтры для дальтоников (дейтеранопия, протанопия, тританопия)"
+OS-0780,780,settings_and_preferences,desktop-service,settings-service,горячая клавиша цветового фильтра
+OS-0781,781,desktop_or_user_service,desktop-service,not-kernel,высокая контрастность
+OS-0782,782,desktop_or_user_service,desktop-service,not-kernel,выбор высококонтрастной темы
+OS-0783,783,filesystem_storage,system-service,vfs-or-storage-service,"настройка цветов элементов интерфейса (текст, гиперссылки, отключенный текст, выделенный текст, текст кнопки, фон)"
+OS-0784,784,input_and_peripherals,system-service,device-service,курсор и указатель
+OS-0785,785,desktop_or_user_service,desktop-service,not-kernel,размер указателя мыши
+OS-0786,786,settings_and_preferences,desktop-service,settings-service,цвет указателя мыши
+OS-0787,787,input_and_peripherals,system-service,device-service,текстовый курсор
+OS-0788,788,input_and_peripherals,system-service,device-service,индикатор текстового курсора
+OS-0789,789,input_and_peripherals,system-service,device-service,размер индикатора текстового курсора
+OS-0790,790,input_and_peripherals,system-service,device-service,цвет индикатора текстового курсора
+OS-0791,791,input_and_peripherals,system-service,device-service,толщина текстового курсора
+OS-0792,792,media_and_capture,system-service,media-service,аудио для людей с нарушением слуха
+OS-0793,793,media_and_capture,system-service,media-service,монозвук
+OS-0794,794,media_and_capture,system-service,media-service,визуальные оповещения для звука
+OS-0795,795,desktop_or_user_service,desktop-service,not-kernel,мигание активного заголовка окна
+OS-0796,796,desktop_or_user_service,desktop-service,not-kernel,мигание активного окна
+OS-0797,797,desktop_or_user_service,desktop-service,not-kernel,мигание экрана
+OS-0798,798,desktop_or_user_service,desktop-service,not-kernel,скрытые субтитры
+OS-0799,799,settings_and_preferences,desktop-service,settings-service,цвет субтитров
+OS-0800,800,desktop_or_user_service,desktop-service,not-kernel,прозрачность субтитров
+OS-0801,801,desktop_or_user_service,desktop-service,not-kernel,стиль субтитров
+OS-0802,802,desktop_or_user_service,desktop-service,not-kernel,размер субтитров
+OS-0803,803,desktop_or_user_service,desktop-service,not-kernel,шрифт субтитров
+OS-0804,804,desktop_or_user_service,desktop-service,not-kernel,эффекты краев субтитров
+OS-0805,805,settings_and_preferences,desktop-service,settings-service,цвет фона субтитров
+OS-0806,806,desktop_or_user_service,desktop-service,not-kernel,прозрачность фона субтитров
+OS-0807,807,desktop_or_user_service,desktop-service,not-kernel,управление компьютером с помощью глаз
+OS-0808,808,settings_and_preferences,desktop-service,settings-service,калибровка трекера глаз
+OS-0809,809,desktop_or_user_service,desktop-service,not-kernel,время задержки взгляда
+OS-0810,810,desktop_or_user_service,desktop-service,not-kernel,управление клавиатурой
+OS-0811,811,input_and_peripherals,system-service,device-service,залипание клавиш
+OS-0812,812,desktop_or_user_service,desktop-service,not-kernel,блокировка клавиш-модификаторов при двойном нажатии
+OS-0813,813,media_and_capture,system-service,media-service,звуковой сигнал при нажатии клавиш-модификаторов
+OS-0814,814,input_and_peripherals,system-service,device-service,"озвучивание переключения режимов (Caps Lock, Num Lock, Scroll Lock)"
+OS-0815,815,input_and_peripherals,system-service,device-service,фильтрация ввода
+OS-0816,816,desktop_or_user_service,desktop-service,not-kernel,игнорирование быстрых или повторяющихся нажатий клавиш
+OS-0817,817,desktop_or_user_service,desktop-service,not-kernel,управление указателем с клавиатуры
+OS-0818,818,desktop_or_user_service,desktop-service,not-kernel,включение управления указателем с цифровой панели
+OS-0819,819,desktop_or_user_service,desktop-service,not-kernel,скорость движения указателя
+OS-0820,820,desktop_or_user_service,desktop-service,not-kernel,ускорение указателя
+OS-0821,821,desktop_or_user_service,desktop-service,not-kernel,отображение значка управления указателем в области уведомлений
+OS-0822,822,desktop_or_user_service,desktop-service,not-kernel,подчеркивание сочетаний клавиш и клавиш доступа
+OS-0823,823,desktop_or_user_service,desktop-service,not-kernel,управление мышью
+OS-0824,824,desktop_or_user_service,desktop-service,not-kernel,основная кнопка мыши (левая или правая)
+OS-0825,825,desktop_or_user_service,desktop-service,not-kernel,скорость двойного щелчка
+OS-0826,826,desktop_or_user_service,desktop-service,not-kernel,залипание кнопки мыши
+OS-0827,827,desktop_or_user_service,desktop-service,not-kernel,прокрутка неактивных окон при наведении на них
+OS-0828,828,desktop_or_user_service,desktop-service,not-kernel,количество строк прокрутки за один щелчок колесика
+OS-0829,829,desktop_or_user_service,desktop-service,not-kernel,прокрутка на один экран за раз
+OS-0830,830,input_and_peripherals,system-service,device-service,настройка чувствительности тачпада
+OS-0831,831,input_and_peripherals,system-service,device-service,отключение тачпада при подключении мыши
+OS-0832,832,desktop_or_user_service,desktop-service,not-kernel,касание одним пальцем для щелчка
+OS-0833,833,desktop_or_user_service,desktop-service,not-kernel,касание двумя пальцами для правого щелчка
+OS-0834,834,desktop_or_user_service,desktop-service,not-kernel,касание дважды и перетаскивание
+OS-0835,835,input_and_peripherals,system-service,device-service,нажатие в правом нижнем углу тачпада для правого щелчка
+OS-0836,836,desktop_or_user_service,desktop-service,not-kernel,перетаскивание двумя пальцами для прокрутки
+OS-0837,837,settings_and_preferences,desktop-service,settings-service,сведение и разведение пальцев для масштабирования
+OS-0838,838,desktop_or_user_service,desktop-service,not-kernel,жесты тремя пальцами
+OS-0839,839,desktop_or_user_service,desktop-service,not-kernel,жесты четырьмя пальцами
+OS-0840,840,input_and_peripherals,system-service,device-service,сброс настроек тачпада
+OS-0841,841,settings_and_preferences,desktop-service,settings-service,настройки ввода
+OS-0842,842,desktop_or_user_service,desktop-service,not-kernel,проверка орфографии
+OS-0843,843,desktop_or_user_service,desktop-service,not-kernel,автоисправление слов с ошибками
+OS-0844,844,desktop_or_user_service,desktop-service,not-kernel,выделение слов с ошибками
+OS-0845,845,desktop_or_user_service,desktop-service,not-kernel,отображение текстовых подсказок при вводе на физической клавиатуре
+OS-0846,846,desktop_or_user_service,desktop-service,not-kernel,многоязычные текстовые подсказки
+OS-0847,847,desktop_or_user_service,desktop-service,not-kernel,автозамена пробелом после выбора подсказки
+OS-0848,848,desktop_or_user_service,desktop-service,not-kernel,добавление точки после двойного нажатия пробела
+OS-0849,849,settings_and_preferences,desktop-service,settings-service,дополнительные параметры клавиатуры
+OS-0850,850,settings_and_preferences,desktop-service,settings-service,переопределение метода ввода по умолчанию
+OS-0851,851,settings_and_preferences,desktop-service,settings-service,использование языковой панели рабочего стола
+OS-0852,852,input_and_peripherals,system-service,device-service,горячие клавиши для переключения языков ввода
+OS-0853,853,input_and_peripherals,system-service,device-service,сочетания клавиш для переключения раскладки клавиатуры
+OS-0854,854,desktop_or_user_service,desktop-service,not-kernel,словарь пользовательских слов
+OS-0855,855,desktop_or_user_service,desktop-service,not-kernel,очистка личного словаря
+OS-0856,856,settings_and_preferences,desktop-service,settings-service,параметры региона
+OS-0857,857,settings_and_preferences,desktop-service,settings-service,страна или регион
+OS-0858,858,settings_and_preferences,desktop-service,settings-service,региональный формат
+OS-0859,859,desktop_or_user_service,desktop-service,not-kernel,первый день недели
+OS-0860,860,settings_and_preferences,desktop-service,settings-service,краткий формат даты
+OS-0861,861,settings_and_preferences,desktop-service,settings-service,полный формат даты
+OS-0862,862,desktop_or_user_service,desktop-service,not-kernel,краткое время
+OS-0863,863,desktop_or_user_service,desktop-service,not-kernel,полное время
+OS-0864,864,desktop_or_user_service,desktop-service,not-kernel,символы AM и PM
+OS-0865,865,settings_and_preferences,desktop-service,settings-service,дополнительные параметры даты
+OS-0866,866,settings_and_preferences,desktop-service,settings-service,времени и региона
+OS-0867,867,desktop_or_user_service,desktop-service,not-kernel,изменение часового пояса
+OS-0868,868,filesystem_storage,system-service,vfs-or-storage-service,автоматическая установка часового пояса
+OS-0869,869,desktop_or_user_service,desktop-service,not-kernel,переход на летнее время
+OS-0870,870,desktop_or_user_service,desktop-service,not-kernel,добавление часов для других часовых поясов
+OS-0871,871,kernel_service,system-service,capability-mediated-service,синхронизация с сервером времени в интернете
+OS-0872,872,kernel_service,system-service,capability-mediated-service,"выбор сервера времени (time.windows.com, pool.ntp.org)"
+OS-0873,873,system_app_or_utility,application,not-kernel,обновление времени сейчас
+OS-0874,874,settings_and_preferences,desktop-service,settings-service,параметры конфиденциальности
+OS-0875,875,settings_and_preferences,desktop-service,settings-service,общие параметры конфиденциальности
+OS-0876,876,desktop_or_user_service,desktop-service,not-kernel,идентификатор рекламы
+OS-0877,877,settings_and_preferences,desktop-service,settings-service,доступ веб-сайтов к списку языков
+OS-0878,878,desktop_or_user_service,desktop-service,not-kernel,отслеживание запуска приложений для улучшения меню «Пуск»
+OS-0879,879,settings_and_preferences,desktop-service,settings-service,предлагаемое содержимое в приложении «Параметры»
+OS-0880,880,system_app_or_utility,application,not-kernel,диагностика и отзывы
+OS-0881,881,desktop_or_user_service,desktop-service,not-kernel,отправка обязательных диагностических данных
+OS-0882,882,desktop_or_user_service,desktop-service,not-kernel,отправка необязательных диагностических данных
+OS-0883,883,desktop_or_user_service,desktop-service,not-kernel,рукописный ввод и ввод с клавиатуры (улучшение распознавания)
+OS-0884,884,desktop_or_user_service,desktop-service,not-kernel,персонализированные возможности
+OS-0885,885,desktop_or_user_service,desktop-service,not-kernel,просмотр диагностических данных
+OS-0886,886,desktop_or_user_service,desktop-service,not-kernel,удаление диагностических данных
+OS-0887,887,desktop_or_user_service,desktop-service,not-kernel,частота формирования отзывов
+OS-0888,888,kernel_service,system-service,capability-mediated-service,журнал действий
+OS-0889,889,kernel_service,system-service,capability-mediated-service,сохранение журнала действий на этом устройстве
+OS-0890,890,kernel_service,system-service,capability-mediated-service,отправка журнала действий в облако
+OS-0891,891,identity_security,system-service,security-service,показ действий из учетных записей
+OS-0892,892,kernel_service,system-service,capability-mediated-service,очистка журнала действий
+OS-0893,893,desktop_or_user_service,desktop-service,not-kernel,разрешения приложений
+OS-0894,894,desktop_or_user_service,desktop-service,not-kernel,доступ к расположению
+OS-0895,895,desktop_or_user_service,desktop-service,not-kernel,разрешение доступа к расположению для этого устройства
+OS-0896,896,kernel_service,system-service,capability-mediated-service,включение служб определения местоположения
+OS-0897,897,settings_and_preferences,desktop-service,settings-service,расположение по умолчанию
+OS-0898,898,kernel_service,system-service,capability-mediated-service,очистка журнала сведений о расположении
+OS-0899,899,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0900,900,desktop_or_user_service,desktop-service,not-kernel,которые могут определять точное местоположение
+OS-0901,901,desktop_or_user_service,desktop-service,not-kernel,доступ к камере
+OS-0902,902,desktop_or_user_service,desktop-service,not-kernel,разрешение доступа к камере для этого устройства
+OS-0903,903,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0904,904,desktop_or_user_service,desktop-service,not-kernel,которые могут использовать камеру
+OS-0905,905,input_and_peripherals,system-service,device-service,доступ к микрофону
+OS-0906,906,input_and_peripherals,system-service,device-service,разрешение доступа к микрофону для этого устройства
+OS-0907,907,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0908,908,input_and_peripherals,system-service,device-service,которые могут использовать микрофон
+OS-0909,909,desktop_or_user_service,desktop-service,not-kernel,голосовая активация
+OS-0910,910,desktop_or_user_service,desktop-service,not-kernel,разрешение приложениям использовать голосовую активацию
+OS-0911,911,desktop_or_user_service,desktop-service,not-kernel,голосовой помощник на экране блокировки
+OS-0912,912,desktop_shell,desktop-session,user-session,доступ к уведомлениям
+OS-0913,913,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0914,914,desktop_shell,desktop-session,user-session,которые могут читать уведомления
+OS-0915,915,identity_security,system-service,security-service,доступ к сведениям об учетной записи
+OS-0916,916,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0917,917,desktop_or_user_service,desktop-service,not-kernel,которые могут получать доступ к имени
+OS-0918,918,desktop_or_user_service,desktop-service,not-kernel,изображению и другим сведениям
+OS-0919,919,desktop_or_user_service,desktop-service,not-kernel,доступ к контактам
+OS-0920,920,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0921,921,desktop_or_user_service,desktop-service,not-kernel,которые могут получать доступ к контактам
+OS-0922,922,desktop_or_user_service,desktop-service,not-kernel,доступ к календарю
+OS-0923,923,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0924,924,desktop_or_user_service,desktop-service,not-kernel,которые могут получать доступ к календарю
+OS-0925,925,desktop_or_user_service,desktop-service,not-kernel,доступ к телефонным звонкам
+OS-0926,926,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0927,927,desktop_or_user_service,desktop-service,not-kernel,которые могут совершать звонки
+OS-0928,928,kernel_service,system-service,capability-mediated-service,доступ к журналу вызовов
+OS-0929,929,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0930,930,kernel_service,system-service,capability-mediated-service,которые могут получать доступ к журналу вызовов
+OS-0931,931,desktop_or_user_service,desktop-service,not-kernel,доступ к электронной почте
+OS-0932,932,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0933,933,desktop_or_user_service,desktop-service,not-kernel,которые могут читать и отправлять почту
+OS-0934,934,desktop_or_user_service,desktop-service,not-kernel,доступ к задачам
+OS-0935,935,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0936,936,desktop_or_user_service,desktop-service,not-kernel,которые могут получать доступ к задачам
+OS-0937,937,desktop_or_user_service,desktop-service,not-kernel,доступ к обмену сообщениями
+OS-0938,938,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0939,939,desktop_or_user_service,desktop-service,not-kernel,которые могут читать или отправлять SMS/MMS
+OS-0940,940,desktop_or_user_service,desktop-service,not-kernel,доступ к радиосигналам
+OS-0941,941,kernel_service,system-service,capability-mediated-service,разрешение приложениям управлять радиомодулями (Bluetooth)
+OS-0942,942,desktop_or_user_service,desktop-service,not-kernel,доступ к другим устройствам
+OS-0943,943,settings_and_preferences,desktop-service,settings-service,обмен данными и синхронизация с несопряженными устройствами
+OS-0944,944,desktop_or_user_service,desktop-service,not-kernel,фоновые приложения
+OS-0945,945,desktop_or_user_service,desktop-service,not-kernel,разрешение приложениям работать в фоновом режиме
+OS-0946,946,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0947,947,desktop_or_user_service,desktop-service,not-kernel,которые могут работать в фоне
+OS-0948,948,system_app_or_utility,application,not-kernel,диагностика приложений
+OS-0949,949,desktop_or_user_service,desktop-service,not-kernel,разрешение приложениям получать диагностические сведения о других приложениях
+OS-0950,950,filesystem_storage,system-service,vfs-or-storage-service,автоматическая загрузка файлов
+OS-0951,951,filesystem_storage,system-service,vfs-or-storage-service,разрешение приложениям автоматически скачивать файлы из облачного хранилища
+OS-0952,952,desktop_or_user_service,desktop-service,not-kernel,доступ к документам
+OS-0953,953,filesystem_storage,system-service,vfs-or-storage-service,доступ к изображениям
+OS-0954,954,filesystem_storage,system-service,vfs-or-storage-service,доступ к видео
+OS-0955,955,filesystem_storage,system-service,vfs-or-storage-service,доступ к файловой системе
+OS-0956,956,desktop_or_user_service,desktop-service,not-kernel,выбор приложений
+OS-0957,957,filesystem_storage,system-service,vfs-or-storage-service,которые могут получать доступ ко всей файловой системе
+OS-0958,958,identity_security,system-service,security-service,параметры обновления и безопасности
+OS-0959,959,system_app_or_utility,application,not-kernel,проверка наличия обновлений
+OS-0960,960,system_app_or_utility,application,not-kernel,приостановка обновлений на 7 дней
+OS-0961,961,desktop_or_user_service,desktop-service,not-kernel,изменение периода активности (часы работы)
+OS-0962,962,kernel_service,system-service,capability-mediated-service,просмотр журнала обновлений
+OS-0963,963,system_app_or_utility,application,not-kernel,удаление обновлений
+OS-0964,964,kernel_service,system-service,capability-mediated-service,параметры восстановления
+OS-0965,965,settings_and_preferences,desktop-service,settings-service,дополнительные параметры обновления
+OS-0966,966,system_app_or_utility,application,not-kernel,получение обновлений для других продуктов
+OS-0967,967,system_app_or_utility,application,not-kernel,скачивание обновлений через лимитные подключения
+OS-0968,968,settings_and_preferences,desktop-service,settings-service,перезагрузка устройства при первой возможности
+OS-0969,969,desktop_shell,desktop-session,user-session,показ уведомления о необходимости перезагрузки
+OS-0970,970,desktop_or_user_service,desktop-service,not-kernel,оптимизация доставки
+OS-0971,971,filesystem_storage,system-service,vfs-or-storage-service,разрешение загрузки обновлений с других компьютеров в локальной сети
+OS-0972,972,filesystem_storage,system-service,vfs-or-storage-service,разрешение загрузки обновлений из интернета
+OS-0973,973,filesystem_storage,system-service,vfs-or-storage-service,ограничения скорости загрузки
+OS-0974,974,desktop_or_user_service,desktop-service,not-kernel,ограничения скорости отдачи
+OS-0975,975,input_and_peripherals,system-service,device-service,монитор активности оптимизации доставки
+OS-0976,976,identity_security,system-service,security-service,безопасность ОС
+OS-0977,977,identity_security,system-service,security-service,защита от вирусов и угроз
+OS-0978,978,desktop_or_user_service,desktop-service,not-kernel,быстрая проверка
+OS-0979,979,desktop_or_user_service,desktop-service,not-kernel,полная проверка
+OS-0980,980,desktop_or_user_service,desktop-service,not-kernel,выборочная проверка
+OS-0981,981,identity_security,system-service,security-service,автономная проверка встроенным антивирусом
+OS-0982,982,kernel_service,system-service,capability-mediated-service,журнал защиты
+OS-0983,983,desktop_or_user_service,desktop-service,not-kernel,карантин угроз
+OS-0984,984,desktop_or_user_service,desktop-service,not-kernel,разрешенные угрозы
+OS-0985,985,identity_security,system-service,security-service,параметры защиты от вирусов и угроз
+OS-0986,986,identity_security,system-service,security-service,облачная защита
+OS-0987,987,filesystem_storage,system-service,vfs-or-storage-service,автоматическая отправка образцов
+OS-0988,988,identity_security,system-service,security-service,защита от подделки (Tamper Protection)
+OS-0989,989,filesystem_storage,system-service,vfs-or-storage-service,контролируемый доступ к папкам
+OS-0990,990,filesystem_storage,system-service,vfs-or-storage-service,защищенные папки
+OS-0991,991,filesystem_storage,system-service,vfs-or-storage-service,разрешение приложения через контролируемый доступ к папкам
+OS-0992,992,identity_security,system-service,security-service,исключения антивируса
+OS-0993,993,filesystem_storage,system-service,vfs-or-storage-service,добавление исключения для файла
+OS-0994,994,filesystem_storage,system-service,vfs-or-storage-service,добавление исключения для папки
+OS-0995,995,filesystem_storage,system-service,vfs-or-storage-service,добавление исключения для типа файла
+OS-0996,996,desktop_or_user_service,desktop-service,not-kernel,добавление исключения для процесса
+OS-0997,997,desktop_shell,desktop-session,user-session,уведомления защиты от вирусов
+OS-0998,998,identity_security,system-service,security-service,защита учетных записей
+OS-0999,999,desktop_or_user_service,desktop-service,not-kernel,динамическая блокировка
+OS-1000,1000,kernel_service,system-service,capability-mediated-service,настройка Bluetooth-устройства для динамической блокировки
+OS-1001,1001,kernel_service,system-service,capability-mediated-service,брандмауэр и защита сети
+OS-1002,1002,desktop_or_user_service,desktop-service,not-kernel,сеть домена
+OS-1003,1003,desktop_or_user_service,desktop-service,not-kernel,частная сеть
+OS-1004,1004,desktop_or_user_service,desktop-service,not-kernel,общедоступная сеть
+OS-1005,1005,kernel_service,system-service,capability-mediated-service,включение и отключение брандмауэра для каждого профиля
+OS-1006,1006,kernel_service,system-service,capability-mediated-service,разрешение взаимодействия с приложением через брандмауэр
+OS-1007,1007,kernel_service,system-service,capability-mediated-service,параметры уведомлений брандмауэра
+OS-1008,1008,kernel_service,system-service,capability-mediated-service,восстановление значений брандмауэра по умолчанию
+OS-1009,1009,desktop_or_user_service,desktop-service,not-kernel,управление приложениями и браузером
+OS-1010,1010,identity_security,system-service,security-service,защита на основе репутации
+OS-1011,1011,filesystem_storage,system-service,vfs-or-storage-service,проверка приложений и файлов
+OS-1012,1012,command_line_and_admin,userland-tool,not-kernel,фильтр SmartScreen для браузера
+OS-1013,1013,identity_security,system-service,security-service,защита от эксплойтов
+OS-1014,1014,settings_and_preferences,desktop-service,settings-service,"параметры системы (DEP, ASLR, CFG)"
+OS-1015,1015,settings_and_preferences,desktop-service,settings-service,параметры программ
+OS-1016,1016,identity_security,system-service,security-service,безопасность устройства
+OS-1017,1017,desktop_or_user_service,desktop-service,not-kernel,изоляция ядра
+OS-1018,1018,desktop_or_user_service,desktop-service,not-kernel,целостность памяти
+OS-1019,1019,kernel_mechanism,kernel,privileged-mechanism,процессор безопасности
+OS-1020,1020,kernel_mechanism,kernel,privileged-mechanism,сведения о процессоре безопасности
+OS-1021,1021,kernel_mechanism,kernel,privileged-mechanism,устранение неполадок процессора безопасности
+OS-1022,1022,kernel_service,system-service,capability-mediated-service,очистка TPM
+OS-1023,1023,desktop_or_user_service,desktop-service,not-kernel,безопасная загрузка
+OS-1024,1024,desktop_or_user_service,desktop-service,not-kernel,работоспособность и производительность устройства
+OS-1025,1025,desktop_or_user_service,desktop-service,not-kernel,отчет о работоспособности
+OS-1026,1026,desktop_or_user_service,desktop-service,not-kernel,емкость хранилища
+OS-1027,1027,settings_and_preferences,desktop-service,settings-service,время работы от батареи
+OS-1028,1028,desktop_or_user_service,desktop-service,not-kernel,приложения и программное обеспечение
+OS-1029,1029,kernel_service,system-service,capability-mediated-service,служба времени
+OS-1030,1030,system_app_or_utility,application,not-kernel,обновление до последней версии (помощник по установке)
+OS-1031,1031,settings_and_preferences,desktop-service,settings-service,семейные параметры
+OS-1032,1032,settings_and_preferences,desktop-service,settings-service,просмотр параметров семьи
+OS-1033,1033,desktop_or_user_service,desktop-service,not-kernel,управление устройствами детей
+OS-1034,1034,desktop_or_user_service,desktop-service,not-kernel,поиск устройства
+OS-1035,1035,desktop_or_user_service,desktop-service,not-kernel,включение функции поиска устройства
+OS-1036,1036,desktop_or_user_service,desktop-service,not-kernel,периодическое сохранение местоположения устройства
+OS-1037,1037,command_line_and_admin,userland-tool,not-kernel,программа предварительной оценки (Insider Preview)
+OS-1038,1038,command_line_and_admin,userland-tool,not-kernel,"выбор канала получения сборок (Dev, Beta, Release Preview)"
+OS-1039,1039,desktop_or_user_service,desktop-service,not-kernel,системные ярлыки в меню «Пуск»
+OS-1040,1040,desktop_or_user_service,desktop-service,not-kernel,плитки приложений
+OS-1041,1041,filesystem_storage,system-service,vfs-or-storage-service,папки плиток
+OS-1042,1042,desktop_or_user_service,desktop-service,not-kernel,изменение размера плиток
+OS-1043,1043,desktop_or_user_service,desktop-service,not-kernel,открепление от начального экрана
+OS-1044,1044,desktop_or_user_service,desktop-service,not-kernel,закрепление на начальном экране
+OS-1045,1045,desktop_or_user_service,desktop-service,not-kernel,закрепление на панели задач
+OS-1046,1046,desktop_or_user_service,desktop-service,not-kernel,открепление от панели задач
+OS-1047,1047,desktop_or_user_service,desktop-service,not-kernel,список всех приложений
+OS-1048,1048,desktop_or_user_service,desktop-service,not-kernel,алфавитный указатель приложений
+OS-1049,1049,desktop_or_user_service,desktop-service,not-kernel,недавно добавленные приложения
+OS-1050,1050,desktop_or_user_service,desktop-service,not-kernel,наиболее часто используемые приложения
+OS-1051,1051,desktop_or_user_service,desktop-service,not-kernel,показ списка приложений в меню «Пуск»
+OS-1052,1052,desktop_or_user_service,desktop-service,not-kernel,показ предложений в меню «Пуск»
+OS-1053,1053,desktop_or_user_service,desktop-service,not-kernel,использование полноэкранного меню «Пуск»
+OS-1054,1054,desktop_or_user_service,desktop-service,not-kernel,выбор папок
+OS-1055,1055,desktop_or_user_service,desktop-service,not-kernel,отображаемых в меню «Пуск»
+OS-1056,1056,media_and_capture,system-service,media-service,"настройка фона экрана блокировки (Фото, Слайд-шоу, Интересное)"
+OS-1057,1057,desktop_or_user_service,desktop-service,not-kernel,отображение фактов и подсказок на экране блокировки
+OS-1058,1058,desktop_or_user_service,desktop-service,not-kernel,выбор приложения для отображения подробного состояния на экране блокировки
+OS-1059,1059,desktop_or_user_service,desktop-service,not-kernel,выбор приложений для отображения краткого состояния на экране блокировки
+OS-1060,1060,desktop_or_user_service,desktop-service,not-kernel,отображение фонового рисунка экрана блокировки на экране входа
+OS-1061,1061,settings_and_preferences,desktop-service,settings-service,параметры заставки
+OS-1062,1062,desktop_or_user_service,desktop-service,not-kernel,выбор заставки
+OS-1063,1063,desktop_or_user_service,desktop-service,not-kernel,интервал ожидания заставки
+OS-1064,1064,system_app_or_utility,application,not-kernel,возобновление с экрана входа
+OS-1065,1065,settings_and_preferences,desktop-service,settings-service,параметры тем
+OS-1066,1066,desktop_or_user_service,desktop-service,not-kernel,сохранение темы
+OS-1067,1067,desktop_or_user_service,desktop-service,not-kernel,удаление темы
+OS-1068,1068,media_and_capture,system-service,media-service,звуковая схема темы
+OS-1069,1069,desktop_or_user_service,desktop-service,not-kernel,значки рабочего стола темы
+OS-1070,1070,settings_and_preferences,desktop-service,settings-service,цвета темы
+OS-1071,1071,settings_and_preferences,desktop-service,settings-service,"настройка цвета (Светлый, Темный, Настраиваемый)"
+OS-1072,1072,settings_and_preferences,desktop-service,settings-service,выбор режима ОС по умолчанию
+OS-1073,1073,settings_and_preferences,desktop-service,settings-service,выбор режима приложений по умолчанию
+OS-1074,1074,desktop_or_user_service,desktop-service,not-kernel,эффекты прозрачности
+OS-1075,1075,filesystem_storage,system-service,vfs-or-storage-service,автоматический выбор главного цвета из фона
+OS-1076,1076,settings_and_preferences,desktop-service,settings-service,палитра цветов ОС
+OS-1077,1077,settings_and_preferences,desktop-service,settings-service,настраиваемый цвет
+OS-1078,1078,settings_and_preferences,desktop-service,settings-service,отображение цвета элемента на пуске
+OS-1079,1079,desktop_or_user_service,desktop-service,not-kernel,панели задач и в центре уведомлений
+OS-1080,1080,settings_and_preferences,desktop-service,settings-service,отображение цвета элемента в заголовках окон и на границах окон
+OS-1081,1081,settings_and_preferences,desktop-service,settings-service,настройки панели задач
+OS-1082,1082,desktop_or_user_service,desktop-service,not-kernel,блокировка панели задач
+OS-1083,1083,filesystem_storage,system-service,vfs-or-storage-service,автоматическое скрытие панели задач в режиме рабочего стола
+OS-1084,1084,filesystem_storage,system-service,vfs-or-storage-service,автоматическое скрытие панели задач в режиме планшета
+OS-1085,1085,desktop_or_user_service,desktop-service,not-kernel,использование маленьких кнопок панели задач
+OS-1086,1086,desktop_or_user_service,desktop-service,not-kernel,использование функции «Peek» для предварительного просмотра рабочего стола
+OS-1087,1087,command_line_and_admin,userland-tool,not-kernel,замена командной строки на PowerShell в меню по правой кнопке на кнопке «Пуск»
+OS-1088,1088,desktop_or_user_service,desktop-service,not-kernel,отображение индикаторов на кнопках панели задач
+OS-1089,1089,desktop_or_user_service,desktop-service,not-kernel,"положение панели задач на экране (Снизу, Слева, Справа, Сверху)"
+OS-1090,1090,desktop_or_user_service,desktop-service,not-kernel,"объединение кнопок на панели задач (Всегда, скрывать метки; При заполнении панели задач; Никогда)"
+OS-1091,1091,desktop_or_user_service,desktop-service,not-kernel,выбор значков
+OS-1092,1092,desktop_or_user_service,desktop-service,not-kernel,отображаемых на панели задач
+OS-1093,1093,desktop_shell,desktop-session,user-session,"включение и выключение системных значков (Часы, Громкость, Сеть, Питание, Индикатор ввода, Расположение, Центр уведомлений, Сенсорная клавиатура, Рабочая область рукописного ввода, Сенсорная панель, Микрофон)"
+OS-1094,1094,desktop_or_user_service,desktop-service,not-kernel,отображение панели задач на всех дисплеях
+OS-1095,1095,desktop_or_user_service,desktop-service,not-kernel,отображение кнопок панели задач на всех панелях задач
+OS-1096,1096,desktop_or_user_service,desktop-service,not-kernel,отображение контактов на панели задач
+OS-1097,1097,desktop_or_user_service,desktop-service,not-kernel,новости и интересы на панели задач
+OS-1098,1098,desktop_or_user_service,desktop-service,not-kernel,управление мультимедиа в области уведомлений
+OS-1099,1099,media_and_capture,system-service,media-service,всплывающий регулятор громкости с миниатюрой трека
+OS-1100,1100,media_and_capture,system-service,media-service,центр управления звуком
+OS-1101,1101,media_and_capture,system-service,media-service,переключатель устройств воспроизведения в один клик
+OS-1102,1102,media_and_capture,system-service,media-service,устранение неполадок со звуком
+OS-1103,1103,media_and_capture,system-service,media-service,параметры звука приложений и громкости устройств
+OS-1104,1104,media_and_capture,system-service,media-service,сброс громкости приложений к рекомендуемым значениям по умолчанию
+OS-1105,1105,settings_and_preferences,desktop-service,settings-service,параметры дисплея
+OS-1106,1106,desktop_or_user_service,desktop-service,not-kernel,переупорядочение дисплеев
+OS-1107,1107,desktop_or_user_service,desktop-service,not-kernel,идентификация дисплеев
+OS-1108,1108,desktop_or_user_service,desktop-service,not-kernel,обнаружение других дисплеев
+OS-1109,1109,settings_and_preferences,desktop-service,settings-service,настройка HDR (широкий динамический диапазон)
+OS-1110,1110,filesystem_storage,system-service,vfs-or-storage-service,параметры видео HDR
+OS-1111,1111,filesystem_storage,system-service,vfs-or-storage-service,потоковая передача HDR-видео
+OS-1112,1112,settings_and_preferences,desktop-service,settings-service,калибровка дисплея для HDR
+OS-1113,1113,desktop_or_user_service,desktop-service,not-kernel,изменение размера текста
+OS-1114,1114,desktop_or_user_service,desktop-service,not-kernel,приложений и других элементов
+OS-1115,1115,settings_and_preferences,desktop-service,settings-service,настраиваемое масштабирование
+OS-1116,1116,desktop_or_user_service,desktop-service,not-kernel,исправление размытости в приложениях
+OS-1117,1117,desktop_or_user_service,desktop-service,not-kernel,выбор разрешения дисплея
+OS-1118,1118,desktop_or_user_service,desktop-service,not-kernel,"выбор ориентации дисплея (Альбомная, Книжная, Альбомная перевернутая, Книжная перевернутая)"
+OS-1119,1119,desktop_or_user_service,desktop-service,not-kernel,"несколько дисплеев (Дублировать эти экраны, Расширить эти экраны, Показать только на 1, Показать только на 2)"
+OS-1120,1120,input_and_peripherals,system-service,device-service,запоминание расположения окон на основе подключения монитора
+OS-1121,1121,input_and_peripherals,system-service,device-service,свертывание окон при отключении монитора
+OS-1122,1122,settings_and_preferences,desktop-service,settings-service,дополнительные параметры дисплея
+OS-1123,1123,desktop_or_user_service,desktop-service,not-kernel,выбор дисплея для просмотра сведений
+OS-1124,1124,settings_and_preferences,desktop-service,settings-service,"сведения о дисплее (разрешение рабочего стола, активное разрешение сигнала, частота обновления, битовая глубина, цветовой формат, цветовое пространство)"
+OS-1125,1125,filesystem_storage,system-service,vfs-or-storage-service,свойства видеоадаптера
+OS-1126,1126,settings_and_preferences,desktop-service,settings-service,настройки графики
+OS-1127,1127,settings_and_preferences,desktop-service,settings-service,выбор приложения для настройки производительности (Классическое приложение или Универсальное приложение)
+OS-1128,1128,settings_and_preferences,desktop-service,settings-service,"параметры графической производительности (Разрешить системе принять решение, Энергосбережение, Высокая производительность)"
+OS-1129,1129,kernel_mechanism,kernel,privileged-mechanism,планирование графического процессора с аппаратным ускорением
+OS-1130,1130,system_app_or_utility,application,not-kernel,переменная частота обновления
+OS-1131,1131,kernel_service,system-service,capability-mediated-service,буфер обмена
+OS-1132,1132,kernel_service,system-service,capability-mediated-service,включение журнала буфера обмена
+OS-1133,1133,settings_and_preferences,desktop-service,settings-service,синхронизация буфера обмена между устройствами
+OS-1134,1134,filesystem_storage,system-service,vfs-or-storage-service,автоматическая синхронизация текста
+OS-1135,1135,settings_and_preferences,desktop-service,settings-service,ручная синхронизация текста
+OS-1136,1136,desktop_or_user_service,desktop-service,not-kernel,очистка данных буфера обмена
+OS-1137,1137,desktop_or_user_service,desktop-service,not-kernel,закрепление элементов в буфере обмена
+OS-1138,1138,desktop_or_user_service,desktop-service,not-kernel,вставка без форматирования
+OS-1139,1139,desktop_or_user_service,desktop-service,not-kernel,многозадачность
+OS-1140,1140,desktop_or_user_service,desktop-service,not-kernel,работа с несколькими окнами
+OS-1141,1141,desktop_or_user_service,desktop-service,not-kernel,прикрепление окон
+OS-1142,1142,filesystem_storage,system-service,vfs-or-storage-service,автоматическое изменение размера прикрепленного окна для заполнения доступного пространства
+OS-1143,1143,desktop_or_user_service,desktop-service,not-kernel,отображение вариантов прикрепления при перетаскивании окна
+OS-1144,1144,desktop_or_user_service,desktop-service,not-kernel,изменение размера соседних прикрепленных окон одновременно
+OS-1145,1145,desktop_shell,desktop-session,user-session,макеты прикрепления (Snap Layouts)
+OS-1146,1146,desktop_shell,desktop-session,user-session,группы прикрепления (Snap Groups)
+OS-1147,1147,desktop_or_user_service,desktop-service,not-kernel,временная шкала (Timeline)
+OS-1148,1148,desktop_or_user_service,desktop-service,not-kernel,"нажатие Alt+Tab (Открытые окна и вкладки браузера, Только открытые окна)"
+OS-1149,1149,desktop_shell,desktop-session,user-session,"виртуальные рабочие столы в Alt+Tab (Только используемый рабочий стол, Все рабочие столы)"
+OS-1150,1150,system_app_or_utility,application,not-kernel,отображение окон на панели задач для виртуальных рабочих столов
+OS-1151,1151,desktop_or_user_service,desktop-service,not-kernel,проецирование на этот компьютер
+OS-1152,1152,desktop_or_user_service,desktop-service,not-kernel,"разрешение проецирования на компьютер (Везде доступно, Доступно везде в защищенных сетях, Всегда отключено)"
+OS-1153,1153,desktop_or_user_service,desktop-service,not-kernel,"запрос разрешения на проецирование (Только при первом подключении, Каждый раз при запросе подключения)"
+OS-1154,1154,kernel_service,system-service,capability-mediated-service,требование PIN-кода для сопряжения
+OS-1155,1155,desktop_or_user_service,desktop-service,not-kernel,имя компьютера для проецирования
+OS-1156,1156,desktop_or_user_service,desktop-service,not-kernel,общие возможности
+OS-1157,1157,desktop_or_user_service,desktop-service,not-kernel,обмен с устройствами поблизости (Nearby Sharing)
+OS-1158,1158,desktop_or_user_service,desktop-service,not-kernel,"разрешение обмена (Все поблизости, Только мои устройства, Выкл.)"
+OS-1159,1159,filesystem_storage,system-service,vfs-or-storage-service,папка для сохранения полученных файлов
+OS-1160,1160,desktop_or_user_service,desktop-service,not-kernel,обмен между устройствами
+OS-1161,1161,identity_security,system-service,security-service,учетные записи для общих возможностей
+OS-1162,1162,identity_security,system-service,security-service,исправление проблем с учетными записями
+OS-1163,1163,desktop_or_user_service,desktop-service,not-kernel,сведения об устройстве
+OS-1164,1164,kernel_mechanism,kernel,privileged-mechanism,"характеристики устройства (имя устройства, процессор, оперативная память, код устройства, код продукта, тип системы, перо и сенсорный ввод)"
+OS-1165,1165,desktop_or_user_service,desktop-service,not-kernel,переименование этого ПК
+OS-1166,1166,desktop_or_user_service,desktop-service,not-kernel,"характеристики ОС (выпуск, версия, дата установки, сборка ОС, взаимодействие)"
+OS-1167,1167,system_app_or_utility,application,not-kernel,изменение ключа продукта или обновление выпуска ОС
+OS-1168,1168,kernel_service,system-service,capability-mediated-service,копирование характеристик в буфер обмена
+OS-1169,1169,desktop_or_user_service,desktop-service,not-kernel,центр управления сетями и общим доступом
+OS-1170,1170,desktop_or_user_service,desktop-service,not-kernel,просмотр активных сетей
+OS-1171,1171,desktop_or_user_service,desktop-service,not-kernel,"тип сети (Частная, Общедоступная)"
+OS-1172,1172,settings_and_preferences,desktop-service,settings-service,изменение параметров адаптера
+OS-1173,1173,settings_and_preferences,desktop-service,settings-service,изменение дополнительных параметров общего доступа
+OS-1174,1174,desktop_or_user_service,desktop-service,not-kernel,включение сетевого обнаружения
+OS-1175,1175,filesystem_storage,system-service,vfs-or-storage-service,включение автоматической настройки устройств
+OS-1176,1176,desktop_or_user_service,desktop-service,not-kernel,подключенных к сети
+OS-1177,1177,filesystem_storage,system-service,vfs-or-storage-service,включение общего доступа к файлам и принтерам
+OS-1178,1178,filesystem_storage,system-service,vfs-or-storage-service,общий доступ к общим папкам
+OS-1179,1179,identity_security,system-service,security-service,шифрование потоковой передачи мультимедиа
+OS-1180,1180,filesystem_storage,system-service,vfs-or-storage-service,"выбор шифрования для защиты подключений общего доступа к файлам (128-битное шифрование, 40- или 56-битное шифрование)"
+OS-1181,1181,identity_security,system-service,security-service,общий доступ с парольной защитой
+OS-1182,1182,settings_and_preferences,desktop-service,settings-service,свойства беспроводной сети
+OS-1183,1183,identity_security,system-service,security-service,"безопасность (Без проверки подлинности, WEP, WPA2-Personal, WPA3-Personal, WPA2-Enterprise)"
+OS-1184,1184,identity_security,system-service,security-service,"тип шифрования (AES, TKIP)"
+OS-1185,1185,identity_security,system-service,security-service,ключ безопасности сети
+OS-1186,1186,desktop_or_user_service,desktop-service,not-kernel,отображение вводимых знаков
+OS-1187,1187,filesystem_storage,system-service,vfs-or-storage-service,автоматическое подключение при попадании в радиус действия сети
+OS-1188,1188,desktop_or_user_service,desktop-service,not-kernel,подключение
+OS-1189,1189,desktop_or_user_service,desktop-service,not-kernel,даже если сеть не вещает свое имя (скрытая сеть)
+OS-1190,1190,command_line_and_admin,userland-tool,not-kernel,включение стандарта FIPS
+OS-1191,1191,kernel_service,system-service,capability-mediated-service,свойства протокола Интернета версии 4 (TCP/IPv4)
+OS-1192,1192,kernel_service,system-service,capability-mediated-service,получить IP-адрес автоматически
+OS-1193,1193,kernel_service,system-service,capability-mediated-service,использовать следующий IP-адрес
+OS-1194,1194,kernel_service,system-service,capability-mediated-service,получить адрес DNS-сервера автоматически
+OS-1195,1195,kernel_service,system-service,capability-mediated-service,использовать следующие адреса DNS-серверов
+OS-1196,1196,settings_and_preferences,desktop-service,settings-service,проверка параметров при выходе
+OS-1197,1197,kernel_service,system-service,capability-mediated-service,дополнительные параметры TCP/IP
+OS-1198,1198,kernel_service,system-service,capability-mediated-service,параметры IP (добавление нескольких IP-адресов и шлюзов)
+OS-1199,1199,desktop_or_user_service,desktop-service,not-kernel,метрика интерфейса
+OS-1200,1200,kernel_service,system-service,capability-mediated-service,"параметры DNS (добавление суффиксов DNS, регистрация адресов этого подключения в DNS)"
+OS-1201,1201,settings_and_preferences,desktop-service,settings-service,параметры WINS
+OS-1202,1202,kernel_service,system-service,capability-mediated-service,включение или отключение NetBIOS через TCP/IP
+OS-1203,1203,kernel_service,system-service,capability-mediated-service,свойства протокола Интернета версии 6 (TCP/IPv6)
+OS-1204,1204,desktop_or_user_service,desktop-service,not-kernel,клиент для сетей Microsoft
+OS-1205,1205,kernel_service,system-service,capability-mediated-service,планировщик пакетов QoS
+OS-1206,1206,kernel_service,system-service,capability-mediated-service,служба доступа к файлам и принтерам сетей Microsoft
+OS-1207,1207,command_line_and_admin,userland-tool,not-kernel,протокол мультиплексора сетевого адаптера Microsoft
+OS-1208,1208,kernel_service,system-service,capability-mediated-service,драйвер протокола LLDP
+OS-1209,1209,desktop_or_user_service,desktop-service,not-kernel,ответчик обнаружения топологии канального уровня
+OS-1210,1210,kernel_service,system-service,capability-mediated-service,драйвер ввода-вывода сопоставления топологии
+OS-1211,1211,kernel_service,system-service,capability-mediated-service,настройки виртуальной частной сети (VPN)
+OS-1212,1212,kernel_service,system-service,capability-mediated-service,добавление VPN-подключения
+OS-1213,1213,kernel_service,system-service,capability-mediated-service,поставщик VPN
+OS-1214,1214,desktop_or_user_service,desktop-service,not-kernel,имя подключения
+OS-1215,1215,kernel_service,system-service,capability-mediated-service,имя или адрес сервера
+OS-1216,1216,kernel_service,system-service,capability-mediated-service,"тип VPN (Автоматически, PPTP, L2TP/IPsec с предварительным ключом, SSTP, IKEv2)"
+OS-1217,1217,kernel_service,system-service,capability-mediated-service,"тип данных для входа (Имя пользователя и пароль, Смарт-карта, Одноразовый пароль, Сертификат)"
+OS-1218,1218,desktop_or_user_service,desktop-service,not-kernel,запоминание данных для входа
+OS-1219,1219,kernel_service,system-service,capability-mediated-service,разрешение VPN через лимитные подключения
+OS-1220,1220,kernel_service,system-service,capability-mediated-service,разрешение VPN в роуминге
+OS-1221,1221,kernel_service,system-service,capability-mediated-service,настройки прокси-сервера
+OS-1222,1222,kernel_service,system-service,capability-mediated-service,автоматическая настройка прокси
+OS-1223,1223,filesystem_storage,system-service,vfs-or-storage-service,автоматическое определение параметров
+OS-1224,1224,settings_and_preferences,desktop-service,settings-service,использование сценария настройки
+OS-1225,1225,desktop_or_user_service,desktop-service,not-kernel,адрес сценария
+OS-1226,1226,kernel_service,system-service,capability-mediated-service,ручная настройка прокси
+OS-1227,1227,kernel_service,system-service,capability-mediated-service,использование прокси-сервера
+OS-1228,1228,kernel_service,system-service,capability-mediated-service,адрес прокси-сервера
+OS-1229,1229,kernel_service,system-service,capability-mediated-service,порт прокси-сервера
+OS-1230,1230,kernel_service,system-service,capability-mediated-service,список исключений прокси
+OS-1231,1231,kernel_service,system-service,capability-mediated-service,не использовать прокси-сервер для локальных адресов (интрасети)
+OS-1232,1232,desktop_or_user_service,desktop-service,not-kernel,управление мобильным хот-спотом
+OS-1233,1233,desktop_or_user_service,desktop-service,not-kernel,совместное использование интернет-подключения
+OS-1234,1234,desktop_or_user_service,desktop-service,not-kernel,выбор источника интернета
+OS-1235,1235,kernel_service,system-service,capability-mediated-service,"выбор способа передачи (Wi-Fi, Bluetooth)"
+OS-1236,1236,desktop_or_user_service,desktop-service,not-kernel,изменение имени сети хот-спота
+OS-1237,1237,identity_security,system-service,security-service,изменение пароля сети
+OS-1238,1238,desktop_or_user_service,desktop-service,not-kernel,"выбор диапазона сети (Любой доступный, 2,4 ГГц, 5 ГГц)"
+OS-1239,1239,desktop_or_user_service,desktop-service,not-kernel,энергосбережение хот-спота (отключение при отсутствии подключенных устройств)
+OS-1240,1240,kernel_service,system-service,capability-mediated-service,удаленное включение хот-спота по Bluetooth
+OS-1241,1241,filesystem_storage,system-service,vfs-or-storage-service,панель команд проводника
+OS-1242,1242,filesystem_storage,system-service,vfs-or-storage-service,"кнопка «Создать» (папку, ярлык, документ)"
+OS-1243,1243,desktop_or_user_service,desktop-service,not-kernel,кнопка «Вырезать»
+OS-1244,1244,desktop_or_user_service,desktop-service,not-kernel,кнопка «Копировать»
+OS-1245,1245,desktop_or_user_service,desktop-service,not-kernel,кнопка «Вставить»
+OS-1246,1246,desktop_or_user_service,desktop-service,not-kernel,кнопка «Переименовать»
+OS-1247,1247,desktop_or_user_service,desktop-service,not-kernel,кнопка «Поделиться»
+OS-1248,1248,desktop_or_user_service,desktop-service,not-kernel,кнопка «Удалить»
+OS-1249,1249,desktop_or_user_service,desktop-service,not-kernel,кнопка «Сортировать»
+OS-1250,1250,desktop_or_user_service,desktop-service,not-kernel,кнопка «Вид»
+OS-1251,1251,desktop_or_user_service,desktop-service,not-kernel,меню «Дополнительно» (три точки)
+OS-1252,1252,desktop_or_user_service,desktop-service,not-kernel,выбор всех элементов
+OS-1253,1253,desktop_or_user_service,desktop-service,not-kernel,отмена выбора
+OS-1254,1254,desktop_or_user_service,desktop-service,not-kernel,обращение выбора
+OS-1255,1255,settings_and_preferences,desktop-service,settings-service,свойства выделенного элемента
+OS-1256,1256,command_line_and_admin,userland-tool,not-kernel,открытие в терминале
+OS-1257,1257,desktop_or_user_service,desktop-service,not-kernel,копирование пути как текста
+OS-1258,1258,desktop_or_user_service,desktop-service,not-kernel,подключение диска
+OS-1259,1259,desktop_or_user_service,desktop-service,not-kernel,отключение сетевого диска
+OS-1260,1260,desktop_or_user_service,desktop-service,not-kernel,оптимизация дисков
+OS-1261,1261,desktop_or_user_service,desktop-service,not-kernel,форматирование съемного диска
+OS-1262,1262,desktop_or_user_service,desktop-service,not-kernel,извлечение диска
+OS-1263,1263,desktop_or_user_service,desktop-service,not-kernel,закрепление на панели быстрого доступа
+OS-1264,1264,desktop_or_user_service,desktop-service,not-kernel,управление библиотеками
+OS-1265,1265,desktop_or_user_service,desktop-service,not-kernel,отображение библиотек
+OS-1266,1266,filesystem_storage,system-service,vfs-or-storage-service,включение папки в библиотеку
+OS-1267,1267,settings_and_preferences,desktop-service,settings-service,восстановление библиотек по умолчанию
+OS-1268,1268,settings_and_preferences,desktop-service,settings-service,параметры папок
+OS-1269,1269,settings_and_preferences,desktop-service,settings-service,общие параметры просмотра папок
+OS-1270,1270,desktop_or_user_service,desktop-service,not-kernel,открытие папок в одном и том же окне
+OS-1271,1271,filesystem_storage,system-service,vfs-or-storage-service,открытие каждой папки в отдельном окне
+OS-1272,1272,desktop_or_user_service,desktop-service,not-kernel,выделение значков при наведении указателя
+OS-1273,1273,desktop_or_user_service,desktop-service,not-kernel,подчеркивание подписей значков
+OS-1274,1274,filesystem_storage,system-service,vfs-or-storage-service,настройка конфиденциальности проводника
+OS-1275,1275,filesystem_storage,system-service,vfs-or-storage-service,показ недавно использовавшихся файлов в быстром доступе
+OS-1276,1276,desktop_or_user_service,desktop-service,not-kernel,показ часто используемых папок в быстром доступе
+OS-1277,1277,kernel_service,system-service,capability-mediated-service,очистка журнала проводника
+OS-1278,1278,settings_and_preferences,desktop-service,settings-service,параметры вида папок
+OS-1279,1279,filesystem_storage,system-service,vfs-or-storage-service,применение ко всем папкам
+OS-1280,1280,desktop_or_user_service,desktop-service,not-kernel,сброс вида папок
+OS-1281,1281,settings_and_preferences,desktop-service,settings-service,дополнительные параметры вида
+OS-1282,1282,desktop_or_user_service,desktop-service,not-kernel,всегда отображать значки
+OS-1283,1283,desktop_or_user_service,desktop-service,not-kernel,а не эскизы
+OS-1284,1284,desktop_or_user_service,desktop-service,not-kernel,всегда отображать меню
+OS-1285,1285,filesystem_storage,system-service,vfs-or-storage-service,отображать сведения о размере файлов в подсказках папок
+OS-1286,1286,filesystem_storage,system-service,vfs-or-storage-service,отображать сжатые или зашифрованные файлы NTFS другим цветом
+OS-1287,1287,desktop_or_user_service,desktop-service,not-kernel,использовать мастер общего доступа
+OS-1288,1288,desktop_or_user_service,desktop-service,not-kernel,показывать букву диска
+OS-1289,1289,desktop_or_user_service,desktop-service,not-kernel,показывать всплывающие описания для элементов папок и рабочего стола
+OS-1290,1290,desktop_or_user_service,desktop-service,not-kernel,показывать обработчики просмотра в области просмотра
+OS-1291,1291,desktop_shell,desktop-session,user-session,показывать уведомления поставщика синхронизации
+OS-1292,1292,desktop_or_user_service,desktop-service,not-kernel,скрывать пустые диски
+OS-1293,1293,desktop_or_user_service,desktop-service,not-kernel,скрывать конфликты слияния папок
+OS-1294,1294,filesystem_storage,system-service,vfs-or-storage-service,параметры поиска в проводнике
+OS-1295,1295,filesystem_storage,system-service,vfs-or-storage-service,поиск в именах и содержимом файлов
+OS-1296,1296,filesystem_storage,system-service,vfs-or-storage-service,поиск только в именах файлов в неиндексируемых расположениях
+OS-1297,1297,filesystem_storage,system-service,vfs-or-storage-service,включение системных каталогов в поиск
+OS-1298,1298,filesystem_storage,system-service,vfs-or-storage-service,"включение сжатых файлов (ZIP, CAB) в поиск"
+OS-1299,1299,settings_and_preferences,desktop-service,settings-service,использование естественного языка при поиске
+OS-1300,1300,desktop_or_user_service,desktop-service,not-kernel,диалог выполнения команд («Выполнить» / Win+R)
+OS-1301,1301,kernel_service,system-service,capability-mediated-service,журнал введенных команд в окне «Выполнить»
+OS-1302,1302,kernel_service,system-service,capability-mediated-service,запуск задачи с правами администратора из окна «Выполнить»
+OS-1303,1303,filesystem_storage,system-service,vfs-or-storage-service,обзор исполняемых файлов
+OS-1304,1304,kernel_service,system-service,capability-mediated-service,системные переменные среды
+OS-1305,1305,kernel_service,system-service,capability-mediated-service,пользовательские переменные среды
+OS-1306,1306,desktop_or_user_service,desktop-service,not-kernel,создание переменной среды
+OS-1307,1307,desktop_or_user_service,desktop-service,not-kernel,изменение переменной среды
+OS-1308,1308,desktop_or_user_service,desktop-service,not-kernel,удаление переменной среды
+OS-1309,1309,desktop_or_user_service,desktop-service,not-kernel,переменная APPDATA
+OS-1310,1310,desktop_or_user_service,desktop-service,not-kernel,переменная LOCALAPPDATA
+OS-1311,1311,desktop_or_user_service,desktop-service,not-kernel,переменная PROGRAMFILES
+OS-1312,1312,kernel_service,system-service,capability-mediated-service,переменная SYSTEMROOT
+OS-1313,1313,desktop_or_user_service,desktop-service,not-kernel,переменная TEMP
+OS-1314,1314,desktop_or_user_service,desktop-service,not-kernel,переменная TMP
+OS-1315,1315,desktop_shell,desktop-session,user-session,переменная USERPROFILE
+OS-1316,1316,desktop_or_user_service,desktop-service,not-kernel,переменная WINDIR
+OS-1317,1317,desktop_or_user_service,desktop-service,not-kernel,переменная OS
+OS-1318,1318,command_line_and_admin,userland-tool,not-kernel,переменная PROCESSOR_ARCHITECTURE
+OS-1319,1319,command_line_and_admin,userland-tool,not-kernel,переменная NUMBER_OF_PROCESSORS
+OS-1320,1320,desktop_or_user_service,desktop-service,not-kernel,консоль управления (MMC)
+OS-1321,1321,desktop_or_user_service,desktop-service,not-kernel,оснастки консоли управления
+OS-1322,1322,desktop_or_user_service,desktop-service,not-kernel,добавление и удаление оснасток
+OS-1323,1323,kernel_service,system-service,capability-mediated-service,диспетчер серверов
+OS-1324,1324,desktop_or_user_service,desktop-service,not-kernel,управление компьютером
+OS-1325,1325,desktop_or_user_service,desktop-service,not-kernel,служебные программы
+OS-1326,1326,desktop_or_user_service,desktop-service,not-kernel,планировщик заданий
+OS-1327,1327,kernel_service,system-service,capability-mediated-service,просмотр событий
+OS-1328,1328,filesystem_storage,system-service,vfs-or-storage-service,"общие папки (общие ресурсы, сеансы, открытые файлы)"
+OS-1329,1329,desktop_or_user_service,desktop-service,not-kernel,локальные пользователи и группы
+OS-1330,1330,desktop_or_user_service,desktop-service,not-kernel,производительность
+OS-1331,1331,kernel_service,system-service,capability-mediated-service,диспетчер устройств
+OS-1332,1332,desktop_or_user_service,desktop-service,not-kernel,запоминающие устройства
+OS-1333,1333,kernel_service,system-service,capability-mediated-service,управление дисками
+OS-1334,1334,kernel_service,system-service,capability-mediated-service,службы и приложения
+OS-1335,1335,kernel_service,system-service,capability-mediated-service,службы
+OS-1336,1336,desktop_or_user_service,desktop-service,not-kernel,управляющий элемент WMI
+OS-1337,1337,kernel_service,system-service,capability-mediated-service,службы компонентов
+OS-1338,1338,desktop_or_user_service,desktop-service,not-kernel,компьютеры
+OS-1339,1339,desktop_or_user_service,desktop-service,not-kernel,мой компьютер
+OS-1340,1340,desktop_or_user_service,desktop-service,not-kernel,приложения COM+
+OS-1341,1341,desktop_or_user_service,desktop-service,not-kernel,запущенные процессы
+OS-1342,1342,desktop_or_user_service,desktop-service,not-kernel,распределенный координатор транзакций
+OS-1343,1343,desktop_or_user_service,desktop-service,not-kernel,источники данных ODBC
+OS-1344,1344,desktop_or_user_service,desktop-service,not-kernel,пользовательский DSN
+OS-1345,1345,desktop_or_user_service,desktop-service,not-kernel,системный DSN
+OS-1346,1346,filesystem_storage,system-service,vfs-or-storage-service,файловый DSN
+OS-1347,1347,kernel_service,system-service,capability-mediated-service,драйверы ODBC
+OS-1348,1348,desktop_or_user_service,desktop-service,not-kernel,трассировка ODBC
+OS-1349,1349,desktop_or_user_service,desktop-service,not-kernel,пулы подключений
+OS-1350,1350,settings_and_preferences,desktop-service,settings-service,редактор реестра
+OS-1351,1351,kernel_service,system-service,capability-mediated-service,куст HKEY_CLASSES_ROOT
+OS-1352,1352,desktop_or_user_service,desktop-service,not-kernel,куст HKEY_CURRENT_USER
+OS-1353,1353,desktop_or_user_service,desktop-service,not-kernel,куст HKEY_LOCAL_MACHINE
+OS-1354,1354,desktop_or_user_service,desktop-service,not-kernel,куст HKEY_USERS
+OS-1355,1355,desktop_or_user_service,desktop-service,not-kernel,куст HKEY_CURRENT_CONFIG
+OS-1356,1356,settings_and_preferences,desktop-service,settings-service,поиск в реестре
+OS-1357,1357,settings_and_preferences,desktop-service,settings-service,экспорт ветви реестра
+OS-1358,1358,filesystem_storage,system-service,vfs-or-storage-service,импорт файла реестра (.reg)
+OS-1359,1359,settings_and_preferences,desktop-service,settings-service,подключение сетевого реестра
+OS-1360,1360,settings_and_preferences,desktop-service,settings-service,загрузка куста реестра
+OS-1361,1361,settings_and_preferences,desktop-service,settings-service,выгрузка куста реестра
+OS-1362,1362,settings_and_preferences,desktop-service,settings-service,разрешения для разделов реестра
+OS-1363,1363,settings_and_preferences,desktop-service,settings-service,добавление в избранное в редакторе реестра
+OS-1364,1364,settings_and_preferences,desktop-service,settings-service,строковый параметр (REG_SZ)
+OS-1365,1365,settings_and_preferences,desktop-service,settings-service,двоичный параметр (REG_BINARY)
+OS-1366,1366,settings_and_preferences,desktop-service,settings-service,параметр DWORD (32 бита)
+OS-1367,1367,settings_and_preferences,desktop-service,settings-service,параметр QWORD (64 бита)
+OS-1368,1368,settings_and_preferences,desktop-service,settings-service,мультистроковый параметр (REG_MULTI_SZ)
+OS-1369,1369,settings_and_preferences,desktop-service,settings-service,расширяемый строковый параметр (REG_EXPAND_SZ)
+OS-1370,1370,kernel_service,system-service,capability-mediated-service,системный монитор производительности
+OS-1371,1371,desktop_or_user_service,desktop-service,not-kernel,добавление счетчиков производительности
+OS-1372,1372,kernel_mechanism,kernel,privileged-mechanism,"объект «Процессор» (% загруженности процессора, время прерываний, время привилегированного режима, время пользовательского режима)"
+OS-1373,1373,desktop_or_user_service,desktop-service,not-kernel,"объект «Память» (доступно МБ, выделено байт, ошибок страницы/сек, кэшировано байт)"
+OS-1374,1374,desktop_or_user_service,desktop-service,not-kernel,"объект «Физический диск» (% активности диска, средняя длина очереди диска, скорость чтения/записи байт/сек)"
+OS-1375,1375,kernel_service,system-service,capability-mediated-service,"объект «Сетевой интерфейс» (всего байт/сек, отправлено байт/сек, получено байт/сек, текущая пропускная способность)"
+OS-1376,1376,desktop_or_user_service,desktop-service,not-kernel,"изменение типа графика (линия, гистограмма, отчет)"
+OS-1377,1377,desktop_or_user_service,desktop-service,not-kernel,стоп-кадр данных
+OS-1378,1378,settings_and_preferences,desktop-service,settings-service,сохранение параметров счетчиков
+OS-1379,1379,desktop_or_user_service,desktop-service,not-kernel,группы сборщиков данных
+OS-1380,1380,desktop_or_user_service,desktop-service,not-kernel,определяемые пользователем группы
+OS-1381,1381,desktop_or_user_service,desktop-service,not-kernel,системные группы сборщиков
+OS-1382,1382,desktop_or_user_service,desktop-service,not-kernel,отчеты производительности
+OS-1383,1383,system_app_or_utility,application,not-kernel,диагностика системы
+OS-1384,1384,desktop_or_user_service,desktop-service,not-kernel,работоспособность системы
+OS-1385,1385,settings_and_preferences,desktop-service,settings-service,конфигурация оборудования
+OS-1386,1386,settings_and_preferences,desktop-service,settings-service,конфигурация программного обеспечения
+OS-1387,1387,desktop_or_user_service,desktop-service,not-kernel,производительность ЦПУ
+OS-1388,1388,desktop_or_user_service,desktop-service,not-kernel,производительность сети
+OS-1389,1389,desktop_or_user_service,desktop-service,not-kernel,производительность диска
+OS-1390,1390,desktop_or_user_service,desktop-service,not-kernel,производительность памяти
+OS-1391,1391,desktop_or_user_service,desktop-service,not-kernel,статистика отчета
+OS-1392,1392,kernel_service,system-service,capability-mediated-service,монитор ресурсов
+OS-1393,1393,desktop_or_user_service,desktop-service,not-kernel,вкладка «Обзор»
+OS-1394,1394,desktop_or_user_service,desktop-service,not-kernel,вкладка «ЦП»
+OS-1395,1395,desktop_or_user_service,desktop-service,not-kernel,вкладка «Память»
+OS-1396,1396,desktop_or_user_service,desktop-service,not-kernel,вкладка «Диск»
+OS-1397,1397,desktop_or_user_service,desktop-service,not-kernel,вкладка «Сеть»
+OS-1398,1398,desktop_or_user_service,desktop-service,not-kernel,связанные дескрипторы
+OS-1399,1399,desktop_or_user_service,desktop-service,not-kernel,связанные модули
+OS-1400,1400,desktop_or_user_service,desktop-service,not-kernel,анализ цепочки ожидания процесса
+OS-1401,1401,desktop_or_user_service,desktop-service,not-kernel,приостановка процесса
+OS-1402,1402,system_app_or_utility,application,not-kernel,возобновление процесса
+OS-1403,1403,desktop_or_user_service,desktop-service,not-kernel,завершение дерева процессов
+OS-1404,1404,desktop_or_user_service,desktop-service,not-kernel,"физическая память (зарезервировано аппаратно, используется, изменено, ожидание, свободно)"
+OS-1405,1405,desktop_or_user_service,desktop-service,not-kernel,активность диска по процессам
+OS-1406,1406,desktop_or_user_service,desktop-service,not-kernel,хранилище (логические диски)
+OS-1407,1407,kernel_service,system-service,capability-mediated-service,процессы с сетевой активностью
+OS-1408,1408,kernel_service,system-service,capability-mediated-service,"сетевая активность (адрес, отправка, получение, всего)"
+OS-1409,1409,kernel_service,system-service,capability-mediated-service,"TCP-подключения (локальный адрес, локальный порт, удаленный адрес, удаленный порт, состояние, задержка, потеря пакетов)"
+OS-1410,1410,kernel_service,system-service,capability-mediated-service,"прослушиваемые порты (образ, PID, адрес, порт, протокол, состояние брандмауэра)"
+OS-1411,1411,settings_and_preferences,desktop-service,settings-service,конфигурация системы (msconfig)
+OS-1412,1412,desktop_or_user_service,desktop-service,not-kernel,"вкладка «Общие» (обычный запуск, диагностический запуск, выборочный запуск)"
+OS-1413,1413,kernel_mechanism,kernel,privileged-mechanism,"вкладка «Загрузка» (выбор ОС по умолчанию, таймаут загрузки, параметры загрузки: безопасный режим, без GUI, журнал загрузки, базовое видео, сведения об ОС, дополнительные параметры загрузки: число процессоров, максимум памяти, отладка)"
+OS-1414,1414,kernel_service,system-service,capability-mediated-service,"вкладка «Службы» (не отображать службы Майкрософт, включить все, отключить все)"
+OS-1415,1415,kernel_service,system-service,capability-mediated-service,вкладка «Автозагрузка»
+OS-1416,1416,kernel_service,system-service,capability-mediated-service,"вкладка «Сервис» (быстрый запуск системных утилит: сведения о системе, изменение параметров контроля учетных записей, центр безопасности, устранение неполадок, управление компьютером, просмотр событий, программы, свойства системы, параметры интернета, конфигурация IP, монитор ресурсов, диспетчер задач, командная строка, редактор реестра, удаленный помощник, восстановление системы)"
+OS-1417,1417,desktop_or_user_service,desktop-service,not-kernel,средство диагностики DirectX (dxdiag)
+OS-1418,1418,kernel_mechanism,kernel,privileged-mechanism,"вкладка «Система» (дата и время, имя компьютера, операционная система, язык, изготовитель компьютера, модель компьютера, BIOS, процессор, память, файл подкачки, версия DirectX)"
+OS-1419,1419,kernel_service,system-service,capability-mediated-service,"вкладка «Экран» (устройство: имя, изготовитель, тип микросхем, тип ЦАП, тип устройства, всего памяти, видеопамять, общая память, текущий режим экрана, монитор, драйверы: основной драйвер, версия, дата, подпись WHQL, уровень функций, модель драйвера WDDM, возможности DirectX: ускорение DirectDraw, ускорение Direct3D, ускорение текстур AGP)"
+OS-1420,1420,kernel_service,system-service,capability-mediated-service,"вкладка «Звук» (устройство: имя, ИД оборудования, ИД изготовителя, ИД продукта, тип, по умолчанию, драйверы: имя, версия, дата, подпись WHQL, поставщик)"
+OS-1421,1421,input_and_peripherals,system-service,device-service,"вкладка «Ввод» (устройства DirectInput: мышь, клавиатура, игровые контроллеры, устройства USB, устройства PS/2)"
+OS-1422,1422,filesystem_storage,system-service,vfs-or-storage-service,сохранение всех сведений в текстовый файл
+OS-1423,1423,system_app_or_utility,application,not-kernel,сведения о системе (msinfo32)
+OS-1424,1424,desktop_or_user_service,desktop-service,not-kernel,сводка о системе
+OS-1425,1425,kernel_mechanism,kernel,privileged-mechanism,"ресурсы оборудования (конфликты и совместное использование, DMA, принудительное оборудование, ввод-вывод, IRQ, память)"
+OS-1426,1426,filesystem_storage,system-service,vfs-or-storage-service,"компоненты (мультимедиа, аудиокодеки, видеокодеки, компакт-диск, звуковое устройство, дисплей, инфракрасный порт, ввод, модем, сеть, порты, запоминающие устройства, печать, проблемные устройства, USB)"
+OS-1427,1427,kernel_service,system-service,capability-mediated-service,"программная среда (системные драйверы, подписанные драйверы, переменные среды, задания печати, сетевые подключения, запущенные задачи, загруженные модули, службы, программные группы, программы автозагрузки, регистрация OLE, отчеты об ошибках)"
+OS-1428,1428,desktop_or_user_service,desktop-service,not-kernel,экспорт сведений о системе
+OS-1429,1429,desktop_or_user_service,desktop-service,not-kernel,поиск в сведениях о системе
+OS-1430,1430,system_app_or_utility,application,not-kernel,очистка диска (cleanmgr)
+OS-1431,1431,desktop_or_user_service,desktop-service,not-kernel,выбор диска для очистки
+OS-1432,1432,filesystem_storage,system-service,vfs-or-storage-service,загруженные файлы программ
+OS-1433,1433,filesystem_storage,system-service,vfs-or-storage-service,временные файлы интернета
+OS-1434,1434,filesystem_storage,system-service,vfs-or-storage-service,системные файлы отчетов об ошибках Windows
+OS-1435,1435,desktop_or_user_service,desktop-service,not-kernel,кэш построителя текстур DirectX
+OS-1436,1436,filesystem_storage,system-service,vfs-or-storage-service,файлы оптимизации доставки
+OS-1437,1437,filesystem_storage,system-service,vfs-or-storage-service,корзина
+OS-1438,1438,filesystem_storage,system-service,vfs-or-storage-service,временные файлы
+OS-1439,1439,desktop_or_user_service,desktop-service,not-kernel,эскизы
+OS-1440,1440,filesystem_storage,system-service,vfs-or-storage-service,очистка системных файлов
+OS-1441,1441,system_app_or_utility,application,not-kernel,очистка обновлений Windows
+OS-1442,1442,desktop_or_user_service,desktop-service,not-kernel,предыдущие установки Windows
+OS-1443,1443,kernel_service,system-service,capability-mediated-service,пакеты драйверов устройств
+OS-1444,1444,kernel_service,system-service,capability-mediated-service,"дополнительные параметры очистки диска (удаление неиспользуемых программ и компонентов, удаление всех точек восстановления, кроме последней)"
+OS-1445,1445,filesystem_storage,system-service,vfs-or-storage-service,проверка подписи файла (sigverif)
+OS-1446,1446,desktop_or_user_service,desktop-service,not-kernel,средство перемещения данных
+OS-1447,1447,desktop_or_user_service,desktop-service,not-kernel,мастер создания общих папок
+OS-1448,1448,desktop_or_user_service,desktop-service,not-kernel,диспетчер авторизации
+OS-1449,1449,settings_and_preferences,desktop-service,settings-service,управление политиками печати
+OS-1450,1450,desktop_or_user_service,desktop-service,not-kernel,просмотр очереди печати
+OS-1451,1451,desktop_or_user_service,desktop-service,not-kernel,приостановка печати
+OS-1452,1452,system_app_or_utility,application,not-kernel,возобновление печати
+OS-1453,1453,desktop_or_user_service,desktop-service,not-kernel,перезапуск документа
+OS-1454,1454,desktop_or_user_service,desktop-service,not-kernel,отмена печати всех документов
+OS-1455,1455,kernel_service,system-service,capability-mediated-service,свойства сервера печати
+OS-1456,1456,desktop_or_user_service,desktop-service,not-kernel,"вкладка «Формы» (создание новой формы, размеры бумаги, поля области печати)"
+OS-1457,1457,kernel_service,system-service,capability-mediated-service,"вкладка «Порты» (стандартный порт TCP/IP, локальный порт, порт USB, добавление порта, настройка порта)"
+OS-1458,1458,kernel_service,system-service,capability-mediated-service,"вкладка «Драйверы» (установленные драйверы принтеров, добавление драйвера, удаление драйвера и пакета драйвера, свойства драйвера)"
+OS-1459,1459,kernel_service,system-service,capability-mediated-service,"вкладка «Дополнительные параметры» (папка очереди печати, ведение журнала событий диспетчера очереди, оповещение об окончании печати)"
+OS-1460,1460,kernel_service,system-service,capability-mediated-service,настройка доступа к серверу печати
+OS-1461,1461,kernel_service,system-service,capability-mediated-service,оснастка «Сертификаты»
+OS-1462,1462,kernel_service,system-service,capability-mediated-service,личные сертификаты
+OS-1463,1463,kernel_service,system-service,capability-mediated-service,доверенные корневые центры сертификации
+OS-1464,1464,desktop_or_user_service,desktop-service,not-kernel,промежуточные центры сертификации
+OS-1465,1465,desktop_or_user_service,desktop-service,not-kernel,доверенные издатели
+OS-1466,1466,kernel_service,system-service,capability-mediated-service,сертификаты без доверия
+OS-1467,1467,kernel_service,system-service,capability-mediated-service,сторонние корневые центры сертификации
+OS-1468,1468,desktop_or_user_service,desktop-service,not-kernel,доверенные лица
+OS-1469,1469,kernel_service,system-service,capability-mediated-service,запрос нового сертификата
+OS-1470,1470,kernel_service,system-service,capability-mediated-service,импорт сертификата
+OS-1471,1471,kernel_service,system-service,capability-mediated-service,экспорт сертификата
+OS-1472,1472,kernel_service,system-service,capability-mediated-service,поиск сертификатов
+OS-1473,1473,kernel_service,system-service,capability-mediated-service,обновление списка отозванных сертификатов (CRL)
+OS-1474,1474,identity_security,system-service,security-service,оснастка «Локальная политика безопасности»
+OS-1475,1475,identity_security,system-service,security-service,"политики учетных записей (политика паролей, политика блокировки учетной записи)"
+OS-1476,1476,identity_security,system-service,security-service,"локальные политики (политика аудита, назначение прав пользователя, параметры безопасности)"
+OS-1477,1477,settings_and_preferences,desktop-service,settings-service,политики диспетчера списков сетей
+OS-1478,1478,settings_and_preferences,desktop-service,settings-service,политики открытого ключа
+OS-1479,1479,settings_and_preferences,desktop-service,settings-service,политики ограниченного использования программ
+OS-1480,1480,settings_and_preferences,desktop-service,settings-service,политики управления приложениями (AppLocker)
+OS-1481,1481,settings_and_preferences,desktop-service,settings-service,расширенные политики аудита
+OS-1482,1482,kernel_service,system-service,capability-mediated-service,брандмауэр Защитника Windows в режиме повышенной безопасности
+OS-1483,1483,desktop_or_user_service,desktop-service,not-kernel,правила для входящих подключений
+OS-1484,1484,desktop_or_user_service,desktop-service,not-kernel,правила для исходящих подключений
+OS-1485,1485,identity_security,system-service,security-service,правила безопасности подключения
+OS-1486,1486,kernel_service,system-service,capability-mediated-service,"мониторинг брандмауэра (активные правила, сопоставления безопасности, основные режимы, быстрые режимы)"
+OS-1487,1487,desktop_or_user_service,desktop-service,not-kernel,"создание нового правила (для программы, для порта, предопределенное, настраиваемое)"
+OS-1488,1488,desktop_or_user_service,desktop-service,not-kernel,"действие правила (разрешить подключение, разрешить подключение, если оно защищено, блокировать подключение)"
+OS-1489,1489,desktop_or_user_service,desktop-service,not-kernel,"профиль применения правила (доменный, частный, публичный)"
+OS-1490,1490,kernel_service,system-service,capability-mediated-service,"область действия правила (локальные IP-адреса, удаленные IP-адреса)"
+OS-1491,1491,command_line_and_admin,userland-tool,not-kernel,"протоколы и порты (TCP, UDP, ICMPv4, ICMPv6, все порты, определенные локальные порты, определенные удаленные порты)"
+OS-1492,1492,kernel_service,system-service,capability-mediated-service,обход брандмауэра
+OS-1493,1493,desktop_or_user_service,desktop-service,not-kernel,локальные субъекты
+OS-1494,1494,desktop_or_user_service,desktop-service,not-kernel,удаленные компьютеры
+OS-1495,1495,desktop_or_user_service,desktop-service,not-kernel,удаленные пользователи
+OS-1496,1496,identity_security,system-service,security-service,диспетчер учетных записей (пользовательские профили)
+OS-1497,1497,identity_security,system-service,security-service,"настройка параметров контроля учетных записей (всегда уведомлять, уведомлять только при попытках приложений внести изменения, уведомлять только при попытках приложений внести изменения без затемнения рабочего стола, никогда не уведомлять)"
+OS-1498,1498,kernel_service,system-service,capability-mediated-service,"управление учетными записями пользователей (создание новой учетной записи, изменение типа учетной записи: администратор или стандартный пользователь, удаление учетной записи, изменение имени учетной записи, создание пароля, изменение пароля, удаление пароля, создание диска сброса пароля)"
+OS-1499,1499,identity_security,system-service,security-service,управление паролями в диспетчере учетных данных
+OS-1500,1500,identity_security,system-service,security-service,добавление учетных данных Windows
+OS-1501,1501,kernel_service,system-service,capability-mediated-service,добавление учетных данных на основе сертификата
+OS-1502,1502,identity_security,system-service,security-service,добавление общих учетных данных
+OS-1503,1503,identity_security,system-service,security-service,резервное копирование хранилища учетных данных
+OS-1504,1504,identity_security,system-service,security-service,восстановление хранилища учетных данных
+OS-1505,1505,settings_and_preferences,desktop-service,settings-service,управление языками и региональными стандартами
+OS-1506,1506,settings_and_preferences,desktop-service,settings-service,изменение языка интерфейса
+OS-1507,1507,settings_and_preferences,desktop-service,settings-service,добавление языка ввода
+OS-1508,1508,settings_and_preferences,desktop-service,settings-service,параметры клавиатуры для каждого языка
+OS-1509,1509,identity_security,system-service,security-service,копирование параметров экрана приветствия и новых учетных записей пользователей
+OS-1510,1510,settings_and_preferences,desktop-service,settings-service,изменение языка программ
+OS-1511,1511,desktop_or_user_service,desktop-service,not-kernel,не поддерживающих Юникод
+OS-1512,1512,settings_and_preferences,desktop-service,settings-service,бета-версия: использование Юникода (UTF-8) для поддержки языка во всем мире
+OS-1513,1513,settings_and_preferences,desktop-service,settings-service,управление шрифтами в панели управления
+OS-1514,1514,desktop_or_user_service,desktop-service,not-kernel,предпросмотр семейства шрифтов
+OS-1515,1515,settings_and_preferences,desktop-service,settings-service,отображение и скрытие шрифтов в зависимости от языковых параметров
+OS-1516,1516,settings_and_preferences,desktop-service,settings-service,скачивание шрифтов для всех языков
+OS-1517,1517,settings_and_preferences,desktop-service,settings-service,параметры шрифтов (разрешить установку шрифтов с помощью ярлыка)
+OS-1518,1518,desktop_or_user_service,desktop-service,not-kernel,управление индексированием
+OS-1519,1519,desktop_or_user_service,desktop-service,not-kernel,изменение расположений индексирования
+OS-1520,1520,desktop_or_user_service,desktop-service,not-kernel,исключение подпапок из индексирования
+OS-1521,1521,settings_and_preferences,desktop-service,settings-service,дополнительные параметры индексирования
+OS-1522,1522,filesystem_storage,system-service,vfs-or-storage-service,"типы файлов (добавление нового расширения, выбор способа индексирования: индексировать только свойства или индексировать свойства и содержимое файла)"
+OS-1523,1523,desktop_or_user_service,desktop-service,not-kernel,перестроение индекса
+OS-1524,1524,desktop_or_user_service,desktop-service,not-kernel,устранение неполадок поиска
+OS-1525,1525,settings_and_preferences,desktop-service,settings-service,управление электропитанием
+OS-1526,1526,kernel_service,system-service,capability-mediated-service,"выбор схемы электропитания (Сбалансированная, Экономия энергии, Высокая производительность, Максимальная производительность)"
+OS-1527,1527,kernel_service,system-service,capability-mediated-service,создание схемы электропитания
+OS-1528,1528,settings_and_preferences,desktop-service,settings-service,изменение параметров схемы
+OS-1529,1529,kernel_service,system-service,capability-mediated-service,изменение дополнительных параметров питания
+OS-1530,1530,settings_and_preferences,desktop-service,settings-service,отключение дисплея (от батареи / от сети)
+OS-1531,1531,settings_and_preferences,desktop-service,settings-service,перевод компьютера в спящий режим (от батареи / от сети)
+OS-1532,1532,desktop_or_user_service,desktop-service,not-kernel,регулировка яркости схемы
+OS-1533,1533,identity_security,system-service,security-service,запрос пароля при пробуждении
+OS-1534,1534,kernel_service,system-service,capability-mediated-service,выбор действия кнопок питания
+OS-1535,1535,filesystem_storage,system-service,vfs-or-storage-service,включение быстрого запуска (Fast Startup)
+OS-1536,1536,kernel_service,system-service,capability-mediated-service,отображение значка спящего режима в меню завершения работы
+OS-1537,1537,kernel_service,system-service,capability-mediated-service,отображение значка гибернации в меню завершения работы
+OS-1538,1538,identity_security,system-service,security-service,отображение значка блокировки в меню учетной записи
+OS-1539,1539,settings_and_preferences,desktop-service,settings-service,центр синхронизации
+OS-1540,1540,settings_and_preferences,desktop-service,settings-service,просмотр партнерств синхронизации
+OS-1541,1541,settings_and_preferences,desktop-service,settings-service,настройка новых партнерств синхронизации
+OS-1542,1542,filesystem_storage,system-service,vfs-or-storage-service,управление автономными файлами
+OS-1543,1543,filesystem_storage,system-service,vfs-or-storage-service,включение автономных файлов
+OS-1544,1544,filesystem_storage,system-service,vfs-or-storage-service,просмотр автономных файлов
+OS-1545,1545,filesystem_storage,system-service,vfs-or-storage-service,"использование диска (ограничение объема дискового пространства для автономных файлов, удаление временных файлов)"
+OS-1546,1546,filesystem_storage,system-service,vfs-or-storage-service,шифрование автономных файлов
+OS-1547,1547,filesystem_storage,system-service,vfs-or-storage-service,расписание синхронизации автономных файлов
+OS-1548,1548,desktop_or_user_service,desktop-service,not-kernel,управление хранилищами (Storage Spaces)
+OS-1549,1549,desktop_or_user_service,desktop-service,not-kernel,создание нового пула носителей
+OS-1550,1550,desktop_or_user_service,desktop-service,not-kernel,выбор физических дисков для пула
+OS-1551,1551,kernel_service,system-service,capability-mediated-service,"создание дискового пространства (имя, буква диска, файловая система, тип устойчивости: простой, двустороннее зеркало, трехстороннее зеркало, четность, размер хранилища)"
+OS-1552,1552,desktop_or_user_service,desktop-service,not-kernel,оптимизация использования пула
+OS-1553,1553,desktop_or_user_service,desktop-service,not-kernel,добавление дисков в пул
+OS-1554,1554,desktop_or_user_service,desktop-service,not-kernel,удаление диска из пула
+OS-1555,1555,desktop_or_user_service,desktop-service,not-kernel,переименование пула
+OS-1556,1556,desktop_or_user_service,desktop-service,not-kernel,удаление пула
+OS-1557,1557,system_app_or_utility,application,not-kernel,резервное копирование и восстановление
+OS-1558,1558,settings_and_preferences,desktop-service,settings-service,настройка резервного копирования
+OS-1559,1559,settings_and_preferences,desktop-service,settings-service,"выбор места сохранения резервной копии (внешний жесткий диск, сетевое расположение)"
+OS-1560,1560,filesystem_storage,system-service,vfs-or-storage-service,выбор объектов архивации (автоматический выбор или выбор вручную)
+OS-1561,1561,filesystem_storage,system-service,vfs-or-storage-service,расписание архивации
+OS-1562,1562,filesystem_storage,system-service,vfs-or-storage-service,управление пространством для архивации
+OS-1563,1563,kernel_service,system-service,capability-mediated-service,просмотр резервных копий
+OS-1564,1564,desktop_or_user_service,desktop-service,not-kernel,создание образа системы
+OS-1565,1565,kernel_service,system-service,capability-mediated-service,создание диска восстановления системы
+OS-1566,1566,filesystem_storage,system-service,vfs-or-storage-service,восстановление файлов из резервной копии
+OS-1567,1567,kernel_service,system-service,capability-mediated-service,выбор другой резервной копии для восстановления файлов
+OS-1568,1568,filesystem_storage,system-service,vfs-or-storage-service,история файлов
+OS-1569,1569,filesystem_storage,system-service,vfs-or-storage-service,выбор диска для истории файлов
+OS-1570,1570,filesystem_storage,system-service,vfs-or-storage-service,исключение папок из истории файлов
+OS-1571,1571,filesystem_storage,system-service,vfs-or-storage-service,"дополнительные параметры истории файлов (частота сохранения копий файлов, срок хранения сохраненных версий)"
+OS-1572,1572,filesystem_storage,system-service,vfs-or-storage-service,восстановление личных файлов с помощью истории файлов
+OS-1573,1573,filesystem_storage,system-service,vfs-or-storage-service,предпросмотр версий файлов в истории файлов
+OS-1574,1574,filesystem_storage,system-service,vfs-or-storage-service,очистка старых версий файлов
+OS-1575,1575,kernel_service,system-service,capability-mediated-service,защита системы (точки восстановления)
+OS-1576,1576,identity_security,system-service,security-service,настройка параметров защиты системы для каждого диска
+OS-1577,1577,identity_security,system-service,security-service,включение защиты системы
+OS-1578,1578,identity_security,system-service,security-service,отключение защиты системы
+OS-1579,1579,kernel_service,system-service,capability-mediated-service,максимальное использование дискового пространства под точки восстановления
+OS-1580,1580,kernel_service,system-service,capability-mediated-service,удаление всех точек восстановления для этого диска
+OS-1581,1581,kernel_service,system-service,capability-mediated-service,создание точки восстановления вручную
+OS-1582,1582,kernel_service,system-service,capability-mediated-service,запуск восстановления системы
+OS-1583,1583,kernel_service,system-service,capability-mediated-service,выбор точки восстановления
+OS-1584,1584,desktop_or_user_service,desktop-service,not-kernel,поиск затрагиваемых программ
+OS-1585,1585,kernel_service,system-service,capability-mediated-service,отмена восстановления системы
+OS-1586,1586,command_line_and_admin,userland-tool,not-kernel,автозапуск (AutoPlay)
+OS-1587,1587,system_app_or_utility,application,not-kernel,использование автозапуска для всех носителей и устройств
+OS-1588,1588,filesystem_storage,system-service,vfs-or-storage-service,"выбор действий по умолчанию для съемного диска (открыть папку для просмотра файлов, настроить параметры хранения, не выполнять никаких действий, каждый раз спрашивать)"
+OS-1589,1589,filesystem_storage,system-service,vfs-or-storage-service,"выбор действий для карты памяти (импорт фото и видео, открыть папку)"
+OS-1590,1590,desktop_or_user_service,desktop-service,not-kernel,выбор действий для DVD-дисков
+OS-1591,1591,command_line_and_admin,userland-tool,not-kernel,CD-дисков
+OS-1592,1592,desktop_or_user_service,desktop-service,not-kernel,Blu-ray дисков
+OS-1593,1593,desktop_or_user_service,desktop-service,not-kernel,выбор действий для телефона или планшета
+OS-1594,1594,settings_and_preferences,desktop-service,settings-service,сброс всех значений по умолчанию для автозапуска
+OS-1595,1595,settings_and_preferences,desktop-service,settings-service,свойства обозревателя (параметры интернета)
+OS-1596,1596,desktop_or_user_service,desktop-service,not-kernel,домашняя страница
+OS-1597,1597,desktop_or_user_service,desktop-service,not-kernel,история просмотра
+OS-1598,1598,desktop_or_user_service,desktop-service,not-kernel,удаление истории просмотра при выходе
+OS-1599,1599,filesystem_storage,system-service,vfs-or-storage-service,параметры временных файлов интернета и истории
+OS-1600,1600,settings_and_preferences,desktop-service,settings-service,выбор цвета
+OS-1601,1601,desktop_or_user_service,desktop-service,not-kernel,шрифтов
+OS-1602,1602,settings_and_preferences,desktop-service,settings-service,языков и оформления веб-страниц
+OS-1603,1603,identity_security,system-service,security-service,"вкладка «Безопасность» (зоны безопасности: Интернет, Местная интрасеть, Надежные узлы, Опасные узлы)"
+OS-1604,1604,identity_security,system-service,security-service,уровень безопасности для зоны
+OS-1605,1605,settings_and_preferences,desktop-service,settings-service,настройка сайтов в зоне
+OS-1606,1606,desktop_or_user_service,desktop-service,not-kernel,включение защищенного режима
+OS-1607,1607,settings_and_preferences,desktop-service,settings-service,сброс всех зон на уровень по умолчанию
+OS-1608,1608,identity_security,system-service,security-service,"вкладка «Конфиденциальность» (блокирование всплывающих окон, параметры блокирования всплывающих окон, уровень исключений, параметры расположения, запрет веб-сайтам запрашивать физическое местоположение, очистка сайтов, режим InPrivate)"
+OS-1609,1609,kernel_service,system-service,capability-mediated-service,"вкладка «Содержание» (сертификаты, издатели, автозаполнение, параметры автозаполнения для адресной строки, форм, имен пользователей и паролей, удаление журнала автозаполнения, веб-каналы и веб-фрагменты)"
+OS-1610,1610,settings_and_preferences,desktop-service,settings-service,"вкладка «Подключения» (настройка удаленного доступа и виртуальных частных сетей, настройка сети, параметры локальной сети)"
+OS-1611,1611,settings_and_preferences,desktop-service,settings-service,"вкладка «Программы» (управление надстройками, браузер по умолчанию, выбор программ для электронной почты, групп новостей, интернет-вызовов, календаря, списка контактов)"
+OS-1612,1612,identity_security,system-service,security-service,"вкладка «Дополнительно» (настройки специальных возможностей, безопасности, мультимедиа, печати, обзора, HTTP-параметров, международных параметров, сброс параметров обозревателя)"
+OS-1613,1613,settings_and_preferences,desktop-service,settings-service,калибровка цветов экрана
+OS-1614,1614,settings_and_preferences,desktop-service,settings-service,настройка гаммы
+OS-1615,1615,settings_and_preferences,desktop-service,settings-service,настройка яркости и контрастности
+OS-1616,1616,settings_and_preferences,desktop-service,settings-service,"настройка цветового баланса (красный, зеленый, синий)"
+OS-1617,1617,settings_and_preferences,desktop-service,settings-service,запуск средства ClearType для настройки текста
+OS-1618,1618,settings_and_preferences,desktop-service,settings-service,управление цветом
+OS-1619,1619,input_and_peripherals,system-service,device-service,"выбор устройства (дисплей, принтер, сканер)"
+OS-1620,1620,settings_and_preferences,desktop-service,settings-service,использование моих параметров для этого устройства
+OS-1621,1621,desktop_or_user_service,desktop-service,not-kernel,профили
+OS-1622,1622,desktop_or_user_service,desktop-service,not-kernel,сопоставленные с этим устройством
+OS-1623,1623,desktop_or_user_service,desktop-service,not-kernel,добавление профиля ICC
+OS-1624,1624,desktop_or_user_service,desktop-service,not-kernel,удаление профиля
+OS-1625,1625,settings_and_preferences,desktop-service,settings-service,назначение профиля по умолчанию
+OS-1626,1626,settings_and_preferences,desktop-service,settings-service,"вкладка «Все профили» (профили устройств, профили условий просмотра, профили цветовых пространств)"
+OS-1627,1627,command_line_and_admin,userland-tool,not-kernel,"вкладка «Подробно» (профиль устройства по умолчанию, профиль условий просмотра по умолчанию, обработка цветов WCS, калибровка экрана)"
+OS-1628,1628,desktop_or_user_service,desktop-service,not-kernel,телефон и модем
+OS-1629,1629,desktop_or_user_service,desktop-service,not-kernel,правила набора номера
+OS-1630,1630,desktop_or_user_service,desktop-service,not-kernel,модемы
+OS-1631,1631,desktop_or_user_service,desktop-service,not-kernel,поставщики услуг телефонной связи
+OS-1632,1632,desktop_or_user_service,desktop-service,not-kernel,устранение неполадок системы
+OS-1633,1633,desktop_or_user_service,desktop-service,not-kernel,рекомендованное устранение неполадок
+OS-1634,1634,kernel_service,system-service,capability-mediated-service,журнал устранения неполадок
+OS-1635,1635,kernel_service,system-service,capability-mediated-service,"средства устранения неполадок (подключения к интернету, воспроизведение звука, принтер, центр обновления, сетевой адаптер, входящие подключения, клавиатура, оборудование и устройства, питание, общий доступ к папкам и файлам, поиск и индексирование, совместимость программ, речь, видеовоспроизведение, запись звука, Bluetooth, магазин приложений)"
+OS-1636,1636,desktop_or_user_service,desktop-service,not-kernel,средство исправления совместимости программ
+OS-1637,1637,desktop_or_user_service,desktop-service,not-kernel,запуск программы в режиме совместимости с предыдущей версией ОС
+OS-1638,1638,settings_and_preferences,desktop-service,settings-service,режим пониженной цветности (8-бит или 16-бит)
+OS-1639,1639,desktop_or_user_service,desktop-service,not-kernel,использование разрешения экрана 640x480
+OS-1640,1640,desktop_or_user_service,desktop-service,not-kernel,отключение оптимизации во весь экран
+OS-1641,1641,kernel_service,system-service,capability-mediated-service,запуск этой программы от имени администратора
+OS-1642,1642,settings_and_preferences,desktop-service,settings-service,изменение параметров высокого DPI
+OS-1643,1643,settings_and_preferences,desktop-service,settings-service,"переопределение режима масштабирования высокого разрешения (Приложение, Система, Система (расширенная))"
+OS-1644,1644,kernel_mechanism,kernel,privileged-mechanism,управление виртуальными машинами (Hyper-V)
+OS-1645,1645,system_app_or_utility,application,not-kernel,создание виртуальной машины
+OS-1646,1646,system_app_or_utility,application,not-kernel,"поколение виртуальной машины (Поколение 1, Поколение 2)"
+OS-1647,1647,system_app_or_utility,application,not-kernel,назначение памяти виртуальной машине
+OS-1648,1648,desktop_or_user_service,desktop-service,not-kernel,использование динамической памяти
+OS-1649,1649,settings_and_preferences,desktop-service,settings-service,"настройка виртуального коммутатора (Внешний, Внутренний, Частный)"
+OS-1650,1650,system_app_or_utility,application,not-kernel,"подключение виртуального жесткого диска (VHD, VHDX)"
+OS-1651,1651,system_app_or_utility,application,not-kernel,создание нового виртуального жесткого диска
+OS-1652,1652,filesystem_storage,system-service,vfs-or-storage-service,установка ОС из загрузочного ISO-образа
+OS-1653,1653,system_app_or_utility,application,not-kernel,контрольные точки (снимки виртуальной машины)
+OS-1654,1654,desktop_or_user_service,desktop-service,not-kernel,применение контрольной точки
+OS-1655,1655,desktop_or_user_service,desktop-service,not-kernel,удаление контрольной точки
+OS-1656,1656,system_app_or_utility,application,not-kernel,экспорт виртуальной машины
+OS-1657,1657,system_app_or_utility,application,not-kernel,импорт виртуальной машины
+OS-1658,1658,system_app_or_utility,application,not-kernel,диспетчер виртуальных коммутаторов
+OS-1659,1659,desktop_or_user_service,desktop-service,not-kernel,"изменение диска (сжатие, преобразование, расширение, слияние)"
+OS-1660,1660,desktop_or_user_service,desktop-service,not-kernel,проверка диска
+OS-1661,1661,kernel_mechanism,kernel,privileged-mechanism,"параметры виртуальной машины (добавление оборудования, BIOS/микропрограмма, безопасность, память, процессор, контроллер SCSI, сетевой адаптер, COM-порты, службы интеграции, действие при автоматическом запуске, действие при автоматической остановке)"
+OS-1662,1662,command_line_and_admin,userland-tool,not-kernel,терминал Linux / macOS
+OS-1663,1663,command_line_and_admin,userland-tool,not-kernel,командная оболочка
+OS-1664,1664,command_line_and_admin,userland-tool,not-kernel,приглашение командной строки (Prompt)
+OS-1665,1665,command_line_and_admin,userland-tool,not-kernel,история команд (history)
+OS-1666,1666,command_line_and_admin,userland-tool,not-kernel,автодополнение по клавише Tab
+OS-1667,1667,command_line_and_admin,userland-tool,not-kernel,"перенаправление ввода-вывода (`>`, `>>`, `<`, `2>`)"
+OS-1668,1668,command_line_and_admin,userland-tool,not-kernel,конвейеры (pipes `|`)
+OS-1669,1669,desktop_or_user_service,desktop-service,not-kernel,фоновое выполнение задач (`&`)
+OS-1670,1670,command_line_and_admin,userland-tool,not-kernel,"управление задачами (`jobs`, `fg`, `bg`)"
+OS-1671,1671,command_line_and_admin,userland-tool,not-kernel,"сигналы процессов (`SIGINT`, `SIGTERM`, `SIGKILL`, `SIGHUP`)"
+OS-1672,1672,command_line_and_admin,userland-tool,not-kernel,"просмотр процессов (`ps`, `top`, `htop`)"
+OS-1673,1673,command_line_and_admin,userland-tool,not-kernel,"завершение процессов (`kill`, `killall`, `pkill`)"
+OS-1674,1674,command_line_and_admin,userland-tool,not-kernel,"управление правами доступа (`chmod`, `chown`, `chgrp`)"
+OS-1675,1675,command_line_and_admin,userland-tool,not-kernel,восьмеричная и символьная нотация прав (`rwx`)
+OS-1676,1676,command_line_and_admin,userland-tool,not-kernel,"биты специальных разрешений (`SUID`, `SGID`, `Sticky bit`)"
+OS-1677,1677,command_line_and_admin,userland-tool,not-kernel,"управление пользователями и группами (`useradd`, `usermod`, `userdel`, `groupadd`, `passwd`, `su`, `sudo`)"
+OS-1678,1678,filesystem_storage,system-service,vfs-or-storage-service,файл `/etc/passwd`
+OS-1679,1679,filesystem_storage,system-service,vfs-or-storage-service,файл `/etc/shadow`
+OS-1680,1680,filesystem_storage,system-service,vfs-or-storage-service,файл `/etc/group`
+OS-1681,1681,filesystem_storage,system-service,vfs-or-storage-service,файл `/etc/sudoers`
+OS-1682,1682,filesystem_storage,system-service,vfs-or-storage-service,"навигация по файловой системе (`pwd`, `cd`, `ls`, `tree`)"
+OS-1683,1683,filesystem_storage,system-service,vfs-or-storage-service,"работа с файлами и каталогами (`mkdir`, `rmdir`, `touch`, `cp`, `mv`, `rm`, `ln`)"
+OS-1684,1684,filesystem_storage,system-service,vfs-or-storage-service,"поиск файлов (`find`, `locate`, `which`, `whereis`)"
+OS-1685,1685,command_line_and_admin,userland-tool,not-kernel,"поиск по тексту (`grep`, `egrep`, `fgrep`)"
+OS-1686,1686,command_line_and_admin,userland-tool,not-kernel,"обработка текста (`awk`, `sed`, `cut`, `sort`, `uniq`, `wc`, `tr`, `head`, `tail`, `cat`, `less`, `more`)"
+OS-1687,1687,filesystem_storage,system-service,vfs-or-storage-service,"архивация и сжатие в терминале (`tar`, `gzip`, `gunzip`, `bzip2`, `xz`, `zip`, `unzip`)"
+OS-1688,1688,kernel_service,system-service,capability-mediated-service,"управление дисками и файловыми системами (`df`, `du`, `fdisk`, `parted`, `lsblk`, `blkid`, `mkfs`, `fsck`, `mount`, `umount`)"
+OS-1689,1689,filesystem_storage,system-service,vfs-or-storage-service,файл `/etc/fstab`
+OS-1690,1690,command_line_and_admin,userland-tool,not-kernel,"управление сетью в терминале (`ip`, `ifconfig`, `ping`, `traceroute`, `tracepath`, `mtr`, `netstat`, `ss`, `dig`, `nslookup`, `host`, `curl`, `wget`, `scp`, `rsync`, `ssh`)"
+OS-1691,1691,command_line_and_admin,userland-tool,not-kernel,"настройки сети (`/etc/network/interfaces`, Netplan, NetworkManager, `nmcli`, `nmtui`)"
+OS-1692,1692,kernel_service,system-service,capability-mediated-service,"управление службами (`systemctl`, `service`, `journalctl`)"
+OS-1693,1693,kernel_mechanism,kernel,privileged-mechanism,"юниты systemd (service, socket, device, mount, automount, swap, target, path, timer, slice, scope)"
+OS-1694,1694,filesystem_storage,system-service,vfs-or-storage-service,уровни запуска (runlevels / targets)
+OS-1695,1695,kernel_service,system-service,capability-mediated-service,"системные логи (`/var/log/syslog`, `/var/log/messages`, `/var/log/auth.log`, `/var/log/dmesg`, `/var/log/kern.log`)"
+OS-1696,1696,command_line_and_admin,userland-tool,not-kernel,кольцевой буфер ядра (`dmesg`)
+OS-1697,1697,command_line_and_admin,userland-tool,not-kernel,"управление модулями ядра (`lsmod`, `modprobe`, `insmod`, `rmmod`, `modinfo`)"
+OS-1698,1698,command_line_and_admin,userland-tool,not-kernel,"параметры ядра (`sysctl`, `/etc/sysctl.conf`)"
+OS-1699,1699,kernel_service,system-service,capability-mediated-service,виртуальная файловая система `/proc`
+OS-1700,1700,kernel_service,system-service,capability-mediated-service,виртуальная файловая система `/sys`
+OS-1701,1701,filesystem_storage,system-service,vfs-or-storage-service,каталог устройств `/dev`
+OS-1702,1702,filesystem_storage,system-service,vfs-or-storage-service,каталог конфигураций `/etc`
+OS-1703,1703,filesystem_storage,system-service,vfs-or-storage-service,каталог переменных данных `/var`
+OS-1704,1704,filesystem_storage,system-service,vfs-or-storage-service,каталог временных файлов `/tmp`
+OS-1705,1705,filesystem_storage,system-service,vfs-or-storage-service,каталог системных бинарных файлов `/bin`
+OS-1706,1706,desktop_or_user_service,desktop-service,not-kernel,`/sbin`
+OS-1707,1707,command_line_and_admin,userland-tool,not-kernel,`/usr/bin`
+OS-1708,1708,command_line_and_admin,userland-tool,not-kernel,`/usr/sbin`
+OS-1709,1709,filesystem_storage,system-service,vfs-or-storage-service,каталог библиотек `/lib`
+OS-1710,1710,command_line_and_admin,userland-tool,not-kernel,`/lib64`
+OS-1711,1711,command_line_and_admin,userland-tool,not-kernel,`/usr/lib`
+OS-1712,1712,filesystem_storage,system-service,vfs-or-storage-service,каталог опционального ПО `/opt`
+OS-1713,1713,filesystem_storage,system-service,vfs-or-storage-service,каталог монтирования `/mnt`
+OS-1714,1714,command_line_and_admin,userland-tool,not-kernel,`/media`
+OS-1715,1715,kernel_service,system-service,capability-mediated-service,планировщик `crontab`
+OS-1716,1716,kernel_service,system-service,capability-mediated-service,системный каталог `/etc/cron.d`
+OS-1717,1717,kernel_service,system-service,capability-mediated-service,`/etc/cron.daily`
+OS-1718,1718,kernel_service,system-service,capability-mediated-service,`/etc/cron.hourly`
+OS-1719,1719,kernel_service,system-service,capability-mediated-service,`/etc/cron.weekly`
+OS-1720,1720,kernel_service,system-service,capability-mediated-service,`/etc/cron.monthly`
+OS-1721,1721,desktop_or_user_service,desktop-service,not-kernel,планировщик разовых задач `at`
+OS-1722,1722,command_line_and_admin,userland-tool,not-kernel,"управление пакетами (APT: `apt`, `apt-get`, `dpkg`; DNF/YUM: `dnf`, `yum`, `rpm`; Pacman: `pacman`; Zypper: `zypper`; Homebrew: `brew`)"
+OS-1723,1723,desktop_shell,desktop-session,user-session,"универсальные пакеты (Snap, Flatpak, AppImage)"
+OS-1724,1724,command_line_and_admin,userland-tool,not-kernel,"переменные окружения (`env`, `export`, `printenv`)"
+OS-1725,1725,desktop_shell,desktop-session,user-session,"файлы инициализации оболочки (`.bashrc`, `.bash_profile`, `.zshrc`, `.profile`, `/etc/profile`)"
+OS-1726,1726,command_line_and_admin,userland-tool,not-kernel,псевдонимы команд (`alias`)
+OS-1727,1727,command_line_and_admin,userland-tool,not-kernel,функции оболочки
+OS-1728,1728,command_line_and_admin,userland-tool,not-kernel,сценарии оболочки (shell scripts)
+OS-1729,1729,desktop_or_user_service,desktop-service,not-kernel,права на исполнение скрипта
+OS-1730,1730,command_line_and_admin,userland-tool,not-kernel,строка шебанг (`#!/bin/bash`)
+OS-1731,1731,command_line_and_admin,userland-tool,not-kernel,"терминальные мультиплексоры (`tmux`, `screen`)"
+OS-1732,1732,command_line_and_admin,userland-tool,not-kernel,сессии мультиплексора
+OS-1733,1733,command_line_and_admin,userland-tool,not-kernel,окна мультиплексора
+OS-1734,1734,command_line_and_admin,userland-tool,not-kernel,панели (разделение экрана в терминале)
+OS-1735,1735,command_line_and_admin,userland-tool,not-kernel,"текстовые редакторы терминала (`nano`, `vim`, `vi`, `emacs`)"
+OS-1736,1736,command_line_and_admin,userland-tool,not-kernel,"режимы работы Vim (командный, вставки, визуальный)"
+OS-1737,1737,command_line_and_admin,userland-tool,not-kernel,графическая оболочка Linux (Desktop Environment)
+OS-1738,1738,desktop_shell,desktop-session,user-session,среда GNOME
+OS-1739,1739,desktop_shell,desktop-session,user-session,среда KDE Plasma
+OS-1740,1740,desktop_shell,desktop-session,user-session,среда XFCE
+OS-1741,1741,desktop_shell,desktop-session,user-session,среда Cinnamon
+OS-1742,1742,desktop_shell,desktop-session,user-session,среда MATE
+OS-1743,1743,desktop_shell,desktop-session,user-session,среда LXQt
+OS-1744,1744,desktop_shell,desktop-session,user-session,среда Budgie
+OS-1745,1745,desktop_shell,desktop-session,user-session,"оконные менеджеры (i3, Sway, Openbox, Awesome, bspwm, Hyprland)"
+OS-1746,1746,desktop_shell,desktop-session,user-session,"дисплейный менеджер входа (GDM, SDDM, LightDM)"
+OS-1747,1747,desktop_shell,desktop-session,user-session,"панель запуска приложений (Rofi, dmenu, Ulauncher)"
+OS-1748,1748,desktop_shell,desktop-session,user-session,"панель статуса (Waybar, Polybar)"
+OS-1749,1749,desktop_shell,desktop-session,user-session,"уведомления (Dunst, Mako)"
+OS-1750,1750,desktop_shell,desktop-session,user-session,док-панель macOS
+OS-1751,1751,desktop_shell,desktop-session,user-session,строка меню macOS (Menu Bar)
+OS-1752,1752,desktop_or_user_service,desktop-service,not-kernel,меню Apple
+OS-1753,1753,desktop_shell,desktop-session,user-session,Spotlight (глобальный поиск macOS)
+OS-1754,1754,desktop_shell,desktop-session,user-session,Центр управления macOS (Control Center)
+OS-1755,1755,desktop_shell,desktop-session,user-session,Mission Control (обзор окон и рабочих столов)
+OS-1756,1756,desktop_shell,desktop-session,user-session,Exposé (просмотр окон одного приложения)
+OS-1757,1757,desktop_shell,desktop-session,user-session,Launchpad (сетка приложений)
+OS-1758,1758,desktop_or_user_service,desktop-service,not-kernel,горячие углы (Hot Corners)
+OS-1759,1759,desktop_shell,desktop-session,user-session,"Finder (боковая панель, AirDrop, теги, смарт-папки)"
+OS-1760,1760,media_and_capture,system-service,media-service,быстрый просмотр (Quick Look по пробелу)
+OS-1761,1761,filesystem_storage,system-service,vfs-or-storage-service,Time Machine (резервное копирование macOS)
+OS-1762,1762,command_line_and_admin,userland-tool,not-kernel,Связка ключей (Keychain Access)
+OS-1763,1763,input_and_peripherals,system-service,device-service,Мониторинг системы (Activity Monitor)
+OS-1764,1764,system_app_or_utility,application,not-kernel,Дисковая утилита (Disk Utility)
+OS-1765,1765,desktop_or_user_service,desktop-service,not-kernel,Консоль (просмотр логов macOS)
+OS-1766,1766,desktop_or_user_service,desktop-service,not-kernel,Ассистент миграции
+OS-1767,1767,system_app_or_utility,application,not-kernel,Ассистент Boot Camp
+OS-1768,1768,command_line_and_admin,userland-tool,not-kernel,Снимок экрана (Screenshot.app)
+OS-1769,1769,command_line_and_admin,userland-tool,not-kernel,Терминал macOS
+OS-1770,1770,kernel_service,system-service,capability-mediated-service,"Системные настройки macOS (Основные, Внешний вид, Пункт управления, Рабочий стол и Dock, Дисплеи, Обои, Заставка, Аккумулятор, Блокировка экрана, Touch ID и пароль, Пользователи и группы, Конфиденциальность и безопасность, Сеть, Bluetooth, Звук, Уведомления, Фокусирование, Экранное время, Клавиатура, Трекпад, Мышь, Принтеры и сканеры)"
+OS-1771,1771,desktop_or_user_service,desktop-service,not-kernel,функции непрерывности (Continuity)
+OS-1772,1772,desktop_or_user_service,desktop-service,not-kernel,Handoff
+OS-1773,1773,kernel_service,system-service,capability-mediated-service,Универсальный буфер обмена
+OS-1774,1774,desktop_or_user_service,desktop-service,not-kernel,AirPlay
+OS-1775,1775,desktop_or_user_service,desktop-service,not-kernel,Sidecar (использование планшета как второго экрана)
+OS-1776,1776,command_line_and_admin,userland-tool,not-kernel,Универсальное управление (Universal Control)
+OS-1777,1777,identity_security,system-service,security-service,защита целостности системы (SIP)
+OS-1778,1778,identity_security,system-service,security-service,Gatekeeper (проверка загруженных приложений)
+OS-1779,1779,kernel_service,system-service,capability-mediated-service,FileVault (шифрование диска macOS)
+OS-1780,1780,kernel_service,system-service,capability-mediated-service,режимы восстановления macOS (macOS Recovery)
+OS-1781,1781,desktop_or_user_service,desktop-service,not-kernel,режим одного пользователя
+OS-1782,1782,filesystem_storage,system-service,vfs-or-storage-service,режим подробной загрузки (Verbose Mode)
+OS-1783,1783,desktop_or_user_service,desktop-service,not-kernel,сброс NVRAM/PRAM
+OS-1784,1784,desktop_or_user_service,desktop-service,not-kernel,сброс SMC
+OS-1785,1785,desktop_shell,desktop-session,user-session,системные уведомления об ошибках
+OS-1786,1786,desktop_or_user_service,desktop-service,not-kernel,индикаторы статуса в строке меню
+OS-1787,1787,desktop_or_user_service,desktop-service,not-kernel,часы с аналоговым или цифровым отображением
+OS-1788,1788,desktop_or_user_service,desktop-service,not-kernel,дата в строке меню
+OS-1789,1789,desktop_or_user_service,desktop-service,not-kernel,индикатор режима фокусирования
+OS-1790,1790,input_and_peripherals,system-service,device-service,индикатор записи экрана или использования микрофона/камеры (оранжевая и зеленая точки)
+OS-1791,1791,media_and_capture,system-service,media-service,управление воспроизведением в строке меню
+OS-1792,1792,desktop_or_user_service,desktop-service,not-kernel,переключатель пользователей в строке меню
+OS-1793,1793,desktop_shell,desktop-session,user-session,значок Siri
+OS-1794,1794,desktop_shell,desktop-session,user-session,значок Spotlight
+OS-1795,1795,desktop_or_user_service,desktop-service,not-kernel,значок Центра управления
+OS-1796,1796,desktop_shell,desktop-session,user-session,корзина в Dock
+OS-1797,1797,desktop_shell,desktop-session,user-session,разделитель в Dock
+OS-1798,1798,desktop_shell,desktop-session,user-session,свернутые окна в Dock
+OS-1799,1799,desktop_shell,desktop-session,user-session,индикаторы запущенных приложений под значками в Dock
+OS-1800,1800,desktop_shell,desktop-session,user-session,увеличение значков при наведении в Dock
+OS-1801,1801,desktop_shell,desktop-session,user-session,автоматическое скрытие и показ Dock
+OS-1802,1802,desktop_or_user_service,desktop-service,not-kernel,"анимация сворачивания окон (Джин, Простое уменьшение)"
+OS-1803,1803,desktop_shell,desktop-session,user-session,вкладки в окнах Finder
+OS-1804,1804,desktop_shell,desktop-session,user-session,колонки в Finder
+OS-1805,1805,desktop_shell,desktop-session,user-session,галерея в Finder
+OS-1806,1806,desktop_shell,desktop-session,user-session,путь к файлу в нижней части окна Finder
+OS-1807,1807,desktop_shell,desktop-session,user-session,строка статуса в Finder
+OS-1808,1808,desktop_shell,desktop-session,user-session,кнопка действий в панели инструментов Finder
+OS-1809,1809,desktop_or_user_service,desktop-service,not-kernel,кнопка общего доступа
+OS-1810,1810,desktop_or_user_service,desktop-service,not-kernel,кнопка редактирования тегов
+OS-1811,1811,desktop_shell,desktop-session,user-session,сортировка и группировка в Finder
+OS-1812,1812,desktop_shell,desktop-session,user-session,сжатие объектов в ZIP через контекстное меню
+OS-1813,1813,desktop_shell,desktop-session,user-session,быстрые действия (Quick Actions) в Finder
+OS-1814,1814,media_and_capture,system-service,media-service,создание PDF из изображений
+OS-1815,1815,media_and_capture,system-service,media-service,поворот изображений
+OS-1816,1816,filesystem_storage,system-service,vfs-or-storage-service,обрезка аудио и видео в быстром просмотре
+OS-1817,1817,media_and_capture,system-service,media-service,разметка (Markup) документов и скриншотов
+OS-1818,1818,kernel_mechanism,kernel,privileged-mechanism,"автоматизация (Automator, Команды / Shortcuts)"
+OS-1819,1819,desktop_or_user_service,desktop-service,not-kernel,быстрые команды
+OS-1820,1820,filesystem_storage,system-service,vfs-or-storage-service,папка «Программы»
+OS-1821,1821,filesystem_storage,system-service,vfs-or-storage-service,папка «Утилиты»
+OS-1822,1822,filesystem_storage,system-service,vfs-or-storage-service,папка «Библиотеки»
+OS-1823,1823,filesystem_storage,system-service,vfs-or-storage-service,системная папка `/System`
+OS-1824,1824,filesystem_storage,system-service,vfs-or-storage-service,папка пользователей `/Users`
+OS-1825,1825,filesystem_storage,system-service,vfs-or-storage-service,тома `/Volumes`
+OS-1826,1826,filesystem_storage,system-service,vfs-or-storage-service,скрытые файлы (начинающиеся с точки)
+OS-1827,1827,filesystem_storage,system-service,vfs-or-storage-service,комбинация клавиш для показа скрытых файлов
+OS-1828,1828,filesystem_storage,system-service,vfs-or-storage-service,информация о файле или папке (`Cmd + I`)
+OS-1829,1829,settings_and_preferences,desktop-service,settings-service,окно «Свойства»
+OS-1830,1830,filesystem_storage,system-service,vfs-or-storage-service,блокировка файла от изменений
+OS-1831,1831,filesystem_storage,system-service,vfs-or-storage-service,выбор программы для открытия всех файлов данного типа
+OS-1832,1832,kernel_service,system-service,capability-mediated-service,"права доступа (Чтение и запись, Только чтение, Запись запрещена)"
+OS-1833,1833,desktop_or_user_service,desktop-service,not-kernel,применение прав ко всем вложенным объектам
+OS-1834,1834,filesystem_storage,system-service,vfs-or-storage-service,управление хранилищем macOS
+OS-1835,1835,desktop_or_user_service,desktop-service,not-kernel,рекомендации по оптимизации хранилища
+OS-1836,1836,filesystem_storage,system-service,vfs-or-storage-service,хранение в iCloud
+OS-1837,1837,desktop_or_user_service,desktop-service,not-kernel,оптимизация хранилища (удаление просмотренных фильмов)
+OS-1838,1838,filesystem_storage,system-service,vfs-or-storage-service,автоматическая очистка корзины через 30 дней
+OS-1839,1839,filesystem_storage,system-service,vfs-or-storage-service,уменьшение беспорядка (просмотр больших файлов)
+OS-1840,1840,desktop_or_user_service,desktop-service,not-kernel,управление приложениями
+OS-1841,1841,filesystem_storage,system-service,vfs-or-storage-service,управление файлами iOS
+OS-1842,1842,desktop_or_user_service,desktop-service,not-kernel,управление почтой
+OS-1843,1843,desktop_or_user_service,desktop-service,not-kernel,управление сообщениями
+OS-1844,1844,filesystem_storage,system-service,vfs-or-storage-service,обзор всех файлов
+OS-1845,1845,system_app_or_utility,application,not-kernel,диагностика Apple (Apple Diagnostics)
+OS-1846,1846,desktop_or_user_service,desktop-service,not-kernel,безопасный режим запуска
+OS-1847,1847,desktop_or_user_service,desktop-service,not-kernel,выбор загрузочного диска при старте
+OS-1848,1848,filesystem_storage,system-service,vfs-or-storage-service,режим целевого диска (Target Disk Mode)
+OS-1849,1849,kernel_service,system-service,capability-mediated-service,"общие ресурсы и службы (Общий доступ к экрану, Общий доступ к файлам, Общий доступ к принтерам, Удаленный вход SSH, Удаленное управление, Общий доступ к медиафайлам, Общий интернет, Кэширование контента)"
+OS-1850,1850,desktop_shell,desktop-session,user-session,"настройки трекпада (Касание для имитации нажатия, Нажатие с усилием и тактильный отклик, Скорость перемещения, Направление прокрутки: естественное, Масштабирование сведением или разведением, Смарт-масштабирование, Поворот, Смахивание между страницами, Смахивание между полноэкранными приложениями, Центр уведомлений, Mission Control, App Exposé, Launchpad, Показать рабочий стол)"
+OS-1851,1851,kernel_service,system-service,capability-mediated-service,"настройки клавиатуры (Скорость повтора клавиш, Задержка до начала повтора, Регулировка яркости подсветки клавиатуры в условиях низкой освещенности, Выключение подсветки клавиатуры после бездействия, Использование клавиш F1, F2 и т.д. как стандартных функциональных клавиш, Сочетания клавиш: Launchpad и Dock, Mission Control, Клавиатура, Снимки экрана, Службы, Spotlight, Универсальный доступ, Сочетания клавиш приложений, Источники ввода, Текст: замена текста, исправление правописания, автоматическое использование заглавных букв, добавление точки двойным пробелом, смарт-кавычки и тире, Диктовка: включение диктовки, выбор языка, выбор микрофона, сочетание клавиш для диктовки)"
+OS-1852,1852,desktop_shell,desktop-session,user-session,"настройки экранного времени (Простой, Лимиты приложений, Всегда разрешено, Ограничения контента и конфиденциальности, Использование приложений, Уведомления, Поднятия устройства)"
+OS-1853,1853,ui_control,ui_toolkit,not-kernel,"общие системные элементы управления (радиокнопки, флажки-чекбоксы, ползунки-слайдеры, переключатели-тумблеры, текстовые поля ввода, поля поиска, числовые счетчики со стрелками вверх-вниз, индикаторы прогресса, круговые индикаторы загрузки-спиннеры, полосы разделителей, вкладки навигации, аккордеоны-спойлеры, древовидные списки, таблицы с сортируемыми столбцами, сетки миниатюр, карточки настроек, информационные баннеры, предупреждающие диалоги, модальные окна подтверждения, всплывающие уведомления-тосты, контекстные меню, горячие клавиши, подсказки при наведении, кнопки «ОК», «Отмена», «Применить», «Закрыть», «Сбросить», «Далее», «Назад», «Готово», «Обзор», «Добавить», «Удалить», «Изменить», «Обновить», «Сохранить», «Загрузить», «Экспортировать», «Импортировать», «По умолчанию», «Справка»)."
