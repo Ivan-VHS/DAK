@@ -4,6 +4,8 @@ import "../specs/system/os_component_catalog_v1.rpr" as os
 assert(os["os_component_count"]() == 1853, "the full source inventory must be retained")
 assert(size(os["os_component_domains"]()) == 20, "the catalog must expose twenty system domains")
 assert(os["os_component_catalog_valid"](), "all records, domains, IDs and platform tags must validate")
+assert(size(os["os_component_by_domain"]("ui.shell")) > 0, "desktop shell domain must contain source components")
+assert(size(os["os_component_by_domain"]("ui.windowing")) > 0, "windowing domain must contain source components")
 
 make desktop := os["os_component_find_by_name"]("Рабочий стол")
 assert(desktop != nothing and desktop[1] == "ui.shell", "desktop surface must map to the shell domain")
