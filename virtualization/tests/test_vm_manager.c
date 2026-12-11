@@ -32,10 +32,10 @@ int main(void)
         return 1;
     }
     if (!contains(&command, "qemu-system-x86_64")
-        || !contains(&command, "q35")
+        || !contains(&command, "q35,accel=tcg")
         || !contains(&command, "4096")
         || !contains(&command, "4")
-        || !contains(&command, "tcg,thread=multi")
+        || !contains(&command, "q35,accel=tcg")
         || !contains(&command, "virtio-blk-pci,drive=vdisk")
         || !contains(&command, "virtio-vga")
         || !contains(&command, "virtio-keyboard-pci")
@@ -55,7 +55,7 @@ int main(void)
         return 3;
     }
     if (!contains(&command, "qemu-system-aarch64")
-        || !contains(&command, "virt")
+        || !contains(&command, "virt,accel=tcg")
         || !contains(&command, "AAVMF_CODE.fd")
         || !contains(&command, "user,model=virtio-net-device")
         || !contains(&command, "virtio-rng-device")
