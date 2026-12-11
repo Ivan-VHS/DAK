@@ -80,6 +80,113 @@ export craft app_surface(app_id) {
     yield "application-panel"
 }
 
+
+export craft app_page_valid(app_id, page) {
+    when not app_known(app_id) or kind(page) != "text" { yield false }
+    when app_id == "cockos" { yield page == "projects" or page == "tracks" or page == "arrangement" or page == "mixer" or page == "routing" or page == "effects" or page == "samples" or page == "exports" or page == "settings" }
+    when app_id == "kavun" { yield page == "library" or page == "albums" or page == "timeline" or page == "editor" or page == "metadata" or page == "search" or page == "export" or page == "settings" }
+    when app_id == "kabon" { yield page == "overview" or page == "accounts" or page == "transactions" or page == "budgets" or page == "categories" or page == "reports" or page == "settings" }
+    when app_id == "gloverty" { yield page == "flows" or page == "gestures" or page == "triggers" or page == "actions" or page == "history" or page == "permissions" or page == "settings" }
+    when app_id == "po" or app_id == "po-2" { yield page == "map" or page == "places" or page == "routes" or page == "bookmarks" or page == "compass" or page == "search" or page == "settings" }
+    when app_id == "illidia" or app_id == "gamecharager" or app_id == "mora-boost" { yield page == "library" or page == "compatibility" or page == "launch-options" or page == "controllers" or page == "sessions" or page == "benchmarks" or page == "settings" }
+    when app_id == "unify" { yield page == "devices" or page == "pairing" or page == "profiles" or page == "connections" or page == "permissions" or page == "diagnostics" or page == "settings" }
+    when app_id == "sestem" { yield page == "overview" or page == "processes" or page == "services" or page == "startup" or page == "resources" or page == "devices" or page == "events" or page == "settings" }
+    when app_id == "setupup" { yield page == "overview" or page == "appearance" or page == "display" or page == "audio" or page == "network" or page == "input" or page == "accessibility" or page == "settings" }
+    when app_id == "orriganize" { yield page == "projects" or page == "tasks" or page == "calendar" or page == "collections" or page == "reports" or page == "settings" }
+    when app_id == "abriganza" { yield page == "library" or page == "folders" or page == "tags" or page == "search" or page == "preview" or page == "rename-plan" or page == "settings" }
+    when app_id == "olaab" { yield page == "library" or page == "audio" or page == "video" or page == "playlists" or page == "metadata" or page == "export" or page == "settings" }
+    when app_id == "concrete-thump" { yield page == "projects" or page == "packs" or page == "samples" or page == "chops" or page == "patterns" or page == "arrangement" or page == "export" or page == "settings" }
+    when app_id == "seu-beu" { yield page == "overview" or page == "permissions" or page == "privacy-score" or page == "audit" or page == "policies" or page == "settings" }
+    when app_id == "love-il" { yield page == "timeline" or page == "entries" or page == "prompts" or page == "attachments" or page == "search" or page == "export" or page == "settings" }
+    when app_id == "poi" { yield page == "inbox" or page == "notes" or page == "search" or page == "collections" or page == "tags" or page == "settings" }
+    when app_id == "poi-2" { yield page == "graph" or page == "sources" or page == "collections" or page == "search" or page == "citations" or page == "settings" }
+    when app_id == "exedotexe" or app_id == "runtime" { yield page == "overview" or page == "runtimes" or page == "prefixes" or page == "compatibility" or page == "logs" or page == "launch-plan" or page == "settings" }
+    when app_id == "red-sparrow" { yield page == "projects" or page == "canvas" or page == "assets" or page == "palette" or page == "timeline" or page == "export" or page == "settings" }
+    when app_id == "mora-ai" { yield page == "models" or page == "sessions" or page == "context" or page == "privacy" or page == "capabilities" or page == "history" or page == "settings" }
+    when app_id == "security" or app_id == "beelzebub-av" { yield page == "overview" or page == "scans" or page == "quarantine" or page == "allowlist" or page == "events" or page == "protection" or page == "settings" }
+    when app_id == "updates" { yield page == "overview" or page == "available" or page == "history" or page == "rollback-plan" or page == "recovery" or page == "settings" }
+    when app_id == "workspace" or app_id == "desktop" { yield page == "overview" or page == "layout" or page == "workspaces" or page == "shortcuts" or page == "preferences" or page == "settings" }
+    when app_id == "provenance" { yield page == "overview" or page == "artifacts" or page == "hashes" or page == "sources" or page == "verification" or page == "reports" or page == "settings" }
+    when app_id == "continuity" { yield page == "overview" or page == "events" or page == "services" or page == "health" or page == "history" or page == "reports" or page == "settings" }
+    when app_id == "mora-commons" { yield page == "catalog" or page == "categories" or page == "workbenches" or page == "maturity" or page == "search" or page == "settings" }
+    when app_id == "jora" { yield page == "projects" or page == "workflows" or page == "templates" or page == "runbooks" or page == "diagnostics" or page == "settings" }
+    yield false
+}
+
+export craft app_action_valid(app_id, page, action) {
+    when not app_page_valid(app_id, page) or kind(action) != "text" { yield false }
+    when action == "list" or action == "inspect" or action == "search-local" or action == "filter" or action == "compare" or action == "preview" or action == "export-report" { yield true }
+    when page == "settings" { yield action == "save-preferences" or action == "inspect" }
+    when app_id == "cockos" or app_id == "concrete-thump" {
+        yield action == "create-draft" or action == "edit-local" or action == "preview-render" or action == "render-offline" or action == "export-pack"
+    }
+    when app_id == "kavun" or app_id == "olaab" or app_id == "red-sparrow" {
+        yield action == "create-draft" or action == "edit-local" or action == "preview-edit" or action == "export-media"
+    }
+    when app_id == "kabon" {
+        yield action == "create-draft" or action == "preview-transaction" or action == "confirm-transaction" or action == "export-statement"
+    }
+    when app_id == "gloverty" {
+        yield action == "create-draft" or action == "edit-local" or action == "preview-flow" or action == "enable-flow" or action == "disable-flow"
+    }
+    when app_id == "po" or app_id == "po-2" {
+        yield action == "add-bookmark" or action == "preview-route" or action == "save-route"
+    }
+    when app_id == "illidia" or app_id == "gamecharager" or app_id == "mora-boost" or app_id == "exedotexe" or app_id == "runtime" {
+        yield action == "preview-launch-plan" or action == "request-host-launch" or action == "save-profile"
+    }
+    when app_id == "unify" {
+        yield action == "preview-pairing" or action == "request-pairing" or action == "disconnect-local"
+    }
+    when app_id == "sestem" or app_id == "setupup" {
+        yield action == "preview-config" or action == "save-local-config" or action == "refresh-snapshot"
+    }
+    when app_id == "orriganize" or app_id == "poi" or app_id == "poi-2" or app_id == "love-il" or app_id == "jora" {
+        yield action == "create-draft" or action == "edit-local" or action == "archive-local" or action == "undo"
+    }
+    when app_id == "abriganza" {
+        yield action == "preview-rename" or action == "confirm-rename" or action == "cancel-plan"
+    }
+    when app_id == "seu-beu" or app_id == "mora-ai" {
+        yield action == "preview-policy" or action == "save-consent" or action == "clear-local-context"
+    }
+    when app_id == "security" or app_id == "beelzebub-av" {
+        yield action == "preview-scan" or action == "run-local-scan" or action == "preview-quarantine" or action == "confirm-quarantine" or action == "restore-local"
+    }
+    when app_id == "updates" {
+        yield action == "preview-update" or action == "preview-rollback" or action == "request-update" or action == "request-rollback"
+    }
+    when app_id == "provenance" or app_id == "continuity" or app_id == "mora-commons" {
+        yield action == "verify-local" or action == "export-report" or action == "pin-local"
+    }
+    when app_id == "workspace" or app_id == "desktop" {
+        yield action == "preview-layout" or action == "save-layout" or action == "create-workspace"
+    }
+    yield false
+}
+
+export craft app_action_decision(app_id, page, action, capability_granted, confirmed) {
+    when not app_action_valid(app_id, page, action) { yield "deny-unknown-action" }
+    when kind(capability_granted) != "boolean" or kind(confirmed) != "boolean" { yield "deny-invalid-authority" }
+    when capability_granted != true { yield "deny-capability" }
+    when action == "preview" or action == "preview-render" or action == "preview-edit" or action == "preview-transaction" or action == "preview-flow" or action == "preview-route" or action == "preview-launch-plan" or action == "preview-pairing" or action == "preview-config" or action == "preview-rename" or action == "preview-policy" or action == "preview-scan" or action == "preview-quarantine" or action == "preview-update" or action == "preview-rollback" or action == "preview-layout" {
+        yield "allow-preview-only"
+    }
+    when action == "request-host-launch" { yield "deny-native-launch-not-implemented" }
+    when action == "install-driver" or action == "remove-driver" or action == "flash-firmware" or action == "kernel-write" or action == "run-untrusted-command" {
+        yield "deny-forbidden-operation"
+    }
+    when action == "create-draft" or action == "edit-local" or action == "render-offline" or action == "export-pack" or action == "export-media" or action == "confirm-transaction" or action == "enable-flow" or action == "disable-flow" or action == "save-route" or action == "request-pairing" or action == "disconnect-local" or action == "save-local-config" or action == "archive-local" or action == "undo" or action == "confirm-rename" or action == "save-consent" or action == "clear-local-context" or action == "run-local-scan" or action == "confirm-quarantine" or action == "restore-local" or action == "request-update" or action == "request-rollback" or action == "pin-local" or action == "save-layout" or action == "create-workspace" or action == "save-preferences" {
+        when confirmed != true { yield "deny-confirmation-required" }
+        yield "request-scoped-host-action"
+    }
+    when action == "export-report" or action == "export-statement" {
+        when confirmed != true { yield "deny-confirmation-required" }
+        yield "allow-confirmed-export"
+    }
+    yield "allow-read-only"
+}
+
 export craft app_open_decision(app_id, process_launch_requested, capability_granted) {
     when not app_known(app_id) { yield "deny-unknown-application" }
     when kind(process_launch_requested) != "boolean" or kind(capability_granted) != "boolean" { yield "deny-invalid-authority" }
