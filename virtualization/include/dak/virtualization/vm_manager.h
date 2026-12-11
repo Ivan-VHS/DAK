@@ -39,6 +39,7 @@ typedef struct dak_vm_command {
     char *argv[DAK_VM_MAX_ARGS];
     char memory_value[16];
     char cpu_value[16];
+    char machine_value[64];
     char drive_value[2048];
     char acceleration_value[32];
 } dak_vm_command;
