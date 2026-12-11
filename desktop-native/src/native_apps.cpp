@@ -2,6 +2,7 @@
 #include "native_apps.hpp"
 #include "native_hardware_panels.hpp"
 #include "file_workbench.hpp"
+#include "virtualization_lab.hpp"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -56,7 +57,9 @@ QDialog *makeDialog(const QString &title, QWidget *parent)
 
 void NativeApps::open(const QString &action, const QString &appId, const QString &appName, QWidget *parent)
 {
-    if (action == QStringLiteral("gaming-center")) {
+    if (action == QStringLiteral("virtualization-lab")) {
+        showVirtualizationLab(parent);
+    } else if (action == QStringLiteral("gaming-center")) {
         showGamingCenter(parent);
     } else if (action == QStringLiteral("system-overview") || action == QStringLiteral("security-status")
         || action == QStringLiteral("release-status") || action == QStringLiteral("performance-status")
