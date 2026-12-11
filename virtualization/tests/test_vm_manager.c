@@ -37,6 +37,9 @@ int main(void)
         || !contains(&command, "4")
         || !contains(&command, "tcg,thread=multi")
         || !contains(&command, "virtio-blk-pci,drive=vdisk")
+        || !contains(&command, "virtio-vga")
+        || !contains(&command, "virtio-keyboard-pci")
+        || !contains(&command, "virtio-tablet-pci")
         || !contains(&command, "none")
         || !contains(&command, "-snapshot")) {
         (void)fprintf(stderr, "x86_64 command is missing a required isolated test-mode argument\n");
@@ -55,7 +58,10 @@ int main(void)
         || !contains(&command, "virt")
         || !contains(&command, "AAVMF_CODE.fd")
         || !contains(&command, "user,model=virtio-net-device")
-        || !contains(&command, "virtio-rng-device")) {
+        || !contains(&command, "virtio-rng-device")
+        || !contains(&command, "virtio-gpu-device")
+        || !contains(&command, "virtio-keyboard-device")
+        || !contains(&command, "virtio-tablet-device")) {
         (void)fprintf(stderr, "ARM64 command is missing a required platform device\n");
         return 4;
     }
