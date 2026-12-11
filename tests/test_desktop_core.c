@@ -6,6 +6,7 @@
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #define USER_RIGHTS (DAK_DESKTOP_RIGHT_WINDOW_CREATE | \
                      DAK_DESKTOP_RIGHT_WINDOW_CONTROL_OWN | \
@@ -71,7 +72,7 @@ static int reject_unlock(
 }
 
 static void test_initialization_and_window_lifecycle(void) {
-    DakDesktopCore core;
+    DakDesktopCore core = {0};
     DakDesktopBounds bounds = make_bounds();
     DakDesktopPrincipal user = make_user(42U, USER_RIGHTS);
     DakDesktopPrincipal stranger = make_user(
@@ -299,8 +300,8 @@ static void test_invalid_inputs_fail_closed(void) {
     assert(dak_desktop_window_create(&core, &user, &spec, &window_id) ==
            DAK_DESKTOP_INVALID_ARGUMENT);
 
-    assert(dak_desktop_status_name(DAK_DESKTOP_QUEUE_FULL) ==
-           (const char *)"queue-full");
+    assert(strcmp(dak_desktop_status_name(DAK_DESKTOP_QUEUE_FULL),
+                  "queue-full") == 0);
 }
 
 int main(void) {
