@@ -524,6 +524,16 @@
       "state": "present",
       "required": true,
       "purpose": "Versioned JSON Schema for the project hierarchy and reference manifest."
+    },
+    {
+      "id": "mora.kontexa-standalone-app",
+      "path": "mora/apps/kontexa",
+      "kind": "directory",
+      "layer": "host-applications",
+      "owner": "mora",
+      "state": "present",
+      "required": false,
+      "purpose": "Standalone, separately installed DAK user-space document translation application with its own package, browser assets, manifest and tests."
     }
   ],
   "planned_subsystems": [
