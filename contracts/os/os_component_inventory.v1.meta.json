@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "inventory_file": "os_component_inventory.v1.csv.gz",
+  "inventory_file": "os_component_inventory.v1.csv",
   "item_count": 1853,
   "unique_names": 1819,
   "repeated_label_occurrences": 34,
