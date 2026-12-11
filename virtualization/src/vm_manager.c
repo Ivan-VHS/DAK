@@ -73,23 +73,23 @@ static int select_acceleration(
 
     if (requested == DAK_VM_ACCEL_SOFTWARE
         || (requested == DAK_VM_ACCEL_AUTO && !guest_matches_host(guest))) {
-        (void)snprintf(output, output_capacity, "%s", "tcg,thread=multi");
+        (void)snprintf(output, output_capacity, "%s", "tcg");
         return 1;
     }
 
 #if defined(_WIN32)
     if (guest == DAK_VM_GUEST_X86_64) {
-        (void)snprintf(output, output_capacity, "%s", "whpx");
+        (void)snprintf(output, output_capacity, "%s", requested == DAK_VM_ACCEL_AUTO ? "whpx:tcg" : "whpx");
         return 1;
     }
 #elif defined(__APPLE__)
     if (guest_matches_host(guest)) {
-        (void)snprintf(output, output_capacity, "%s", "hvf");
+        (void)snprintf(output, output_capacity, "%s", requested == DAK_VM_ACCEL_AUTO ? "hvf:tcg" : "hvf");
         return 1;
     }
 #elif defined(__linux__)
     if (guest_matches_host(guest)) {
-        (void)snprintf(output, output_capacity, "%s", "kvm");
+        (void)snprintf(output, output_capacity, "%s", requested == DAK_VM_ACCEL_AUTO ? "kvm:tcg" : "kvm");
         return 1;
     }
 #endif
@@ -177,15 +177,18 @@ int dak_vm_build_qemu_argv(
         return fail(error, error_capacity, "cannot format guest resource limits");
     }
 
+    if (snprintf(command->machine_value, sizeof(command->machine_value),
+            "%s,accel=%s", machine, command->acceleration_value) < 0) {
+        return fail(error, error_capacity, "cannot format guest machine profile");
+    }
+
     if (!add_arg(command, (char *)binary, error, error_capacity)
         || !add_arg(command, (char *)"-name", error, error_capacity)
         || !add_arg(command, (char *)"DAK-Test-Guest", error, error_capacity)
         || !add_arg(command, (char *)"-machine", error, error_capacity)
-        || !add_arg(command, (char *)machine, error, error_capacity)
+        || !add_arg(command, command->machine_value, error, error_capacity)
         || !add_arg(command, (char *)"-cpu", error, error_capacity)
         || !add_arg(command, (char *)"max", error, error_capacity)
-        || !add_arg(command, (char *)"-accel", error, error_capacity)
-        || !add_arg(command, command->acceleration_value, error, error_capacity)
         || !add_arg(command, (char *)"-m", error, error_capacity)
         || !add_arg(command, command->memory_value, error, error_capacity)
         || !add_arg(command, (char *)"-smp", error, error_capacity)
