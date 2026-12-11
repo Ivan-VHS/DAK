@@ -2,6 +2,14 @@
 import "experience_shell.rpr" as shell
 
 assert(shell["page_valid"]("desktop") and shell["page_valid"]("applications"), "Mora base pages")
+
+assert(shell["shell_component_valid"]("taskbar") and shell["shell_component_valid"]("dock"), "desktop navigation components")
+assert(shell["shell_component_valid"]("quick-settings") and shell["shell_component_valid"]("notification-drawer"), "system tray surfaces")
+assert(shell["shell_component_valid"]("file-picker") and shell["shell_component_valid"]("snap-layout"), "desktop file and window surfaces")
+assert(not shell["shell_component_valid"]("kernel-scheduler"), "kernel internals are not desktop widgets")
+assert(shell["shell_component_role"]("audio-control") == "quick-control", "audio control role")
+assert(shell["shell_component_role"]("file-picker") == "file-navigation", "file picker role")
+
 assert(not shell["page_valid"]("kernel-memory-write"), "shell rejects kernel mutation surface")
 assert(shell["app_known"]("cockos") and shell["app_known"]("beelzebub-av"), "first and last built-in IDs")
 assert(shell["app_known"]("mora-commons") and shell["app_known"]("red-sparrow"), "extended catalogue IDs")
