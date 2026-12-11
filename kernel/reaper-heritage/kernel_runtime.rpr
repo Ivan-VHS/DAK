@@ -4,7 +4,8 @@
 
 # ELF image:
 # [schema, format, architecture, abi, entry, code_base, code_size,
-#  data_base, data_size, stack_base, stack_size, user_limit, privilege].
+#  data_base, data_size, stack_base, stack_size, privilege].
+# user_limit is supplied separately from trusted kernel process state.
 
 craft kernel_runtime_integer(value) {
     when kind(value) != "number" { yield false }
@@ -42,9 +43,11 @@ craft kernel_runtime_ranges_overlap(left_base, left_size, right_base, right_size
     yield left_base < right_base + right_size and right_base < left_base + left_size
 }
 
-export craft kernel_runtime_image_valid(image) {
+export craft kernel_runtime_image_valid(image, user_limit) {
     when kind(image) != "list" { yield false }
-    when size(image) != 13 { yield false }
+    when size(image) != 12 { yield false }
+    when not kernel_runtime_integer(user_limit) { yield false }
+    when user_limit <= 0 or user_limit > 1073741824 { yield false }
     when kind(image[0]) != "text" or image[0] != "dak.kernel.elf-image.v1" { yield false }
     when kind(image[1]) != "text" or kind(image[2]) != "text" or kind(image[3]) != "text" {
         yield false
@@ -55,18 +58,17 @@ export craft kernel_runtime_image_valid(image) {
          not kernel_runtime_integer(image[7]) or
          not kernel_runtime_integer(image[8]) or
          not kernel_runtime_integer(image[9]) or
-         not kernel_runtime_integer(image[10]) or
-         not kernel_runtime_integer(image[11]) {
+         not kernel_runtime_integer(image[10]) {
         yield false
     }
-    when kind(image[12]) != "text" { yield false }
+    when kind(image[11]) != "text" { yield false }
     when image[1] != "ELF64" or image[2] != "x86_64" or image[3] != "DABI64" {
         yield false
     }
-    when image[12] != "ring3" { yield false }
-    when not kernel_runtime_range_valid(image[5], image[6], image[11]) { yield false }
-    when not kernel_runtime_range_valid(image[7], image[8], image[11]) { yield false }
-    when not kernel_runtime_range_valid(image[9], image[10], image[11]) { yield false }
+    when image[11] != "ring3" { yield false }
+    when not kernel_runtime_range_valid(image[5], image[6], user_limit) { yield false }
+    when not kernel_runtime_range_valid(image[7], image[8], user_limit) { yield false }
+    when not kernel_runtime_range_valid(image[9], image[10], user_limit) { yield false }
     when image[4] < image[5] or image[4] >= image[5] + image[6] { yield false }
     when kernel_runtime_ranges_overlap(image[5], image[6], image[7], image[8]) {
         yield false
@@ -80,8 +82,8 @@ export craft kernel_runtime_image_valid(image) {
     yield true
 }
 
-export craft kernel_runtime_image_decision(image) {
-    when not kernel_runtime_image_valid(image) {
+export craft kernel_runtime_image_decision(image, user_limit) {
+    when not kernel_runtime_image_valid(image, user_limit) {
         yield ["DENY", "invalid-or-unsupported-user-image"]
     }
     yield ["ADMIT_POLICY_ONLY", "ELF64-x86_64-DABI64-ring3"]
