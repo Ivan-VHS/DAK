@@ -5,6 +5,8 @@
 
 #include <QAbstractButton>
 #include <QApplication>
+#include <QFont>
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDateTime>
@@ -76,6 +78,7 @@ QWidget *BlacklineShellWindow::buildSettingsPage()
         const int percent = scale->currentText().remove(QLatin1Char('%')).toInt(&ok);
         if (ok) font.setPointSize(qBound(8, (10 * percent + 50) / 100, 24));
         setFont(font);
+        applyProfile(activeProfileId_, false);
         postNotification(QStringLiteral("Настройки оболочки сохранены локально."));
         status_->setText(QStringLiteral("SETTINGS SAVED · LOCAL PROFILE"));
     });
