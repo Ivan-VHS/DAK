@@ -277,6 +277,13 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
     const QString sidebarStyle = QString::number(profile->sidebar_style);
     const QString dockStyle = QString::number(profile->dock_style);
     applicationColumns_ = profile->density == 0U ? 4 : (profile->density == 1U ? 3 : 2);
+    QSettings appearance(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+    bool scaleOk = false;
+    const int scalePercent = appearance.value(QStringLiteral("appearance/scale"), QStringLiteral("100%"))
+        .toString().remove(QLatin1Char('%')).toInt(&scaleOk);
+    const int fontSizePx = scaleOk ? qBound(11, (13 * qBound(80, scalePercent, 150) + 50) / 100, 20) : 13;
+    const bool reducedMotion = appearance.value(QStringLiteral("appearance/reduced-motion"), true).toBool();
+    if (root_ != nullptr) root_->setProperty("reducedMotion", reducedMotion);
 
     if (root_ != nullptr) root_->setProperty("profileLayout", layoutStyle);
     if (sidebar_ != nullptr) {
@@ -297,7 +304,7 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
 
     QString stylesheet = QStringLiteral(
         "QMainWindow, QWidget#blacklineRoot { background:%1; color:%2; }"
-        "QWidget { color:%2; font-size:13px; }"
+        "QWidget { color:%2; font-size:%12px; }"
         "QFrame#blacklineSidebar, QFrame#blacklineTopbar, QFrame#blacklineDock { background:%3; border:1px solid %4; border-radius:12px; }"
         "QFrame#blacklinePanel { background:%3; border:1px solid %4; border-radius:12px; }"
         "QFrame#blacklinePanel:hover { border-color:%5; }"
@@ -338,7 +345,7 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
     );
     stylesheet = stylesheet.arg(background).arg(resolvedText).arg(surface).arg(resolvedBorder)
         .arg(accent).arg(secondary).arg(raised).arg(onAccent).arg(focus)
-        .arg(QStringLiteral("#050607")).arg(QStringLiteral("#E7EDF0"));
+        .arg(QStringLiteral("#050607")).arg(QStringLiteral("#E7EDF0")).arg(fontSizePx);
     setStyleSheet(stylesheet);
 
     if (profileSelector_ != nullptr) {
