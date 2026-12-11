@@ -1,5 +1,6 @@
 #include "ipc_ring.h"
 
+#include <stdatomic.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -22,7 +23,11 @@ static dak_kernel_ipc_message make_message(
     message.kind = 7u;
     message.payload_size = payload_size;
     for (uint32_t index = 0u; index < DAK_KERNEL_IPC_MAX_PAYLOAD; ++index) {
-        message.payload[index] = index < payload_size ? payload[index] : 0u;
+        if (index < payload_size) {
+            message.payload[index] = payload[index];
+        } else {
+            message.payload[index] = 0u;
+        }
     }
     return message;
 }
