@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
+#include <stddef.h>
 
 int main(void) {
     DakMoraSplitLayout layout = {0.0, 0.0, 0};
