@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "dak-virtual-machine-center-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/dak-virtual-machine-center-v1",
+  "goal": "Add an executable host-side virtual machine manager for desktop guest operating systems and Android AVDs, integrated into Mora native desktop.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Native VM configuration and resource-limit validation ABI.",
+      "rationale": "DAK engineering agreement requires a meaningful C implementation anchor and regression tests for executable-source tasks."
+    },
+    {
+      "language": "Python",
+      "standard": "3.10+",
+      "role": "Host-side QEMU and Android Emulator discovery, VM lifecycle, versioned metadata and CLI.",
+      "rationale": "The root package already ships Python host utilities; subprocess execution is explicit argv-only and outside the freestanding kernel."
+    },
+    {
+      "language": "C++",
+      "standard": "C++17",
+      "role": "Mora native Qt VM Center launcher panel.",
+      "rationale": "The existing native desktop owns host-side application windows and uses Qt 6 Widgets."
+    },
+    {
+      "language": "JSON",
+      "role": "VM profile schema and Mora app metadata.",
+      "rationale": "Versioned configuration and the existing Mora catalog."
+    },
+    {
+      "language": "Markdown",
+      "role": "Architecture, setup, safety, verification and NEXT-10 documentation.",
+      "rationale": "Operational requirements and maturity boundaries."
+    }
+  ],
+  "changed_artifacts": [
+    "include/dak/vm/config.h",
+    "native/vm/config.c",
+    "tests/test_vm_config.c",
+    "dak/vm.py",
+    "tests/test_vm_manager.py",
+    "schemas/vm-profile.v1.schema.json",
+    "CMakeLists.txt",
+    "pyproject.toml",
+    "mora/apps.json",
+    "desktop-native/src/application_catalog.cpp",
+    "desktop-native/src/native_apps.hpp",
+    "desktop-native/src/native_apps.cpp",
+    "desktop-native/tests/test_application_catalog.cpp",
+    "docs/DAK_VIRTUAL_MACHINE_CENTER_V1.md",
+    "docs/engineering/next10/dak-virtual-machine-center-v1.md"
+  ],
+  "verification": {
+    "local_clone": "blocked: execution container cannot resolve github.com",
+    "local_build": "not run",
+    "local_qemu_guest_boot": "not run; no host hardware or emulator is attached to the GitHub tool session",
+    "local_android_avd": "not run; no Android SDK or AVD is attached",
+    "remote_ci": "pending"
+  }
+}
