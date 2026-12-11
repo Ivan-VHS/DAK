@@ -63,7 +63,10 @@ QWidget *BlacklineShellWindow::buildHomePage()
     auto *systemLayout = qobject_cast<QVBoxLayout *>(system->layout());
     systemLayout->addWidget(makeValue(QStringLiteral("OS: ") + QSysInfo::prettyProductName(), system));
     systemLayout->addWidget(makeValue(QStringLiteral("ARCH: ") + QSysInfo::currentCpuArchitecture(), system));
-    systemLayout->addWidget(makeValue(QStringLiteral("CPU THREADS: %1").arg(QThread::idealThreadCount()), system));
+    const int logicalThreads = QThread::idealThreadCount();
+    systemLayout->addWidget(makeValue(logicalThreads > 0
+        ? QStringLiteral("CPU THREADS: %1").arg(logicalThreads)
+        : QStringLiteral("CPU THREADS: UNKNOWN"), system));
     systemLayout->addWidget(makeValue(storageStatusText(), system));
     bottom->addWidget(system, 2);
 
