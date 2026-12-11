@@ -96,6 +96,7 @@ export craft shell_manifest() {
             {"id": "system-tray", "dock": "right", "role": "clock-connectivity-volume-power"},
             {"id": "notification-center", "dock": "right", "role": "session-notices"}
         ],
+        "theme": {"surface": "#080808", "surface_raised": "#181818", "text": "#FFFFFF", "text_muted": "#BDBDBD", "accent": "#FFD400", "danger": "#FF5A52", "material": "restrained-glass-with-opaque-fallback"},
         "interaction": {"minimum_target_px": 44, "confirm_destructive_actions": true, "unknown_actions": "deny"},
         "accessibility": {"reduced_motion": true, "high_contrast": true, "text_scale": true, "keyboard_navigation": true}
     }
