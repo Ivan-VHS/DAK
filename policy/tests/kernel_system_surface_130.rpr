@@ -2,6 +2,12 @@
 import "../../dak/kernel/system_surface_130.rpr" as surfaces
 
 make catalog := surfaces["surface_catalog"]()
+vary expected_id := 1
+each entry in catalog {
+    assert(entry[0] == expected_id, "catalogue IDs must be contiguous and stable")
+    change expected_id := expected_id + 1
+}
+assert(expected_id == 131, "catalogue must end at stable ID 130")
 assert(size(catalog) == 130, "the canonical system surface catalogue must contain 130 entries")
 assert(surfaces["surface_catalog_entry"](1)[1] == "Desktop", "surface 1 name mismatch")
 assert(surfaces["surface_catalog_entry"](23)[1] == "Minimize window", "surface 23 name mismatch")
