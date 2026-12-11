@@ -91,7 +91,7 @@ export craft kernel_runtime_image_decision(image, user_limit) {
 
 export craft kernel_runtime_syscall_may_block(number) {
     when not kernel_runtime_integer(number) { yield false }
-    yield number == 1 or number == 2 or number == 3
+    yield number == 1 or number == 2 or number == 3 or number == 4
 }
 
 export craft kernel_runtime_syscall_capability(number) {
