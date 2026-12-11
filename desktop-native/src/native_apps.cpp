@@ -23,6 +23,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonParseError>
+#include <QJsonObject>
 #include <QSaveFile>
 #include <QRegularExpression>
 #include <QMessageBox>
@@ -682,9 +683,9 @@ void NativeApps::showVirtualMachineCenter(QWidget *parent)
         return item ? item->data(Qt::UserRole).toString() : QString();
     };
 
-    const auto addRunOptions = [network, persistent](QStringList arguments) {
+    const auto addRunOptions = [network, persistent](QStringList arguments, bool forcePersistent = false) {
         if (network->isChecked()) arguments.push_back(QStringLiteral("--network"));
-        if (persistent->isChecked()) arguments.push_back(QStringLiteral("--persistent"));
+        if (persistent->isChecked() || forcePersistent) arguments.push_back(QStringLiteral("--persistent"));
         return arguments;
     };
 
@@ -742,10 +743,10 @@ void NativeApps::showVirtualMachineCenter(QWidget *parent)
             QStringLiteral("ISO images (*.iso);;All files (*.*)"));
         if (iso.isEmpty()) return;
         QStringList arguments{QStringLiteral("start"), name, QStringLiteral("--iso"), iso};
-        const QJsonObject result = invoke(addRunOptions(arguments));
+        const QJsonObject result = invoke(addRunOptions(arguments, true));
         if (result.value(QStringLiteral("started")).toBool())
             QMessageBox::information(dialog, QStringLiteral("DAK VM"),
-                QStringLiteral("Гостевая ОС загружена с установочного ISO. После завершения установки выключи виртуальную машину и нажми «Отметить ОС установленной»."));
+                QStringLiteral("Установка запущена в постоянном режиме диска, чтобы установленные файлы сохранились. После завершения установки выключи виртуальную машину и нажми «Отметить ОС установленной»."));
         reloadVms();
     });
 
