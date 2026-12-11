@@ -201,6 +201,24 @@ else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# Bounded host-side CPU neural operators. This library is deliberately not
+# linked into the freestanding kernel image.
+add_library(dak_neuro_runtime STATIC native/reaper/src/neuro_runtime.c)
+target_include_directories(dak_neuro_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+set_target_properties(dak_neuro_runtime PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(UNIX)
+    target_link_libraries(dak_neuro_runtime PUBLIC m)
+endif()
+if(MSVC)
+    target_compile_options(dak_neuro_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_neuro_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+    target_compile_options(dak_neuro_runtime PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_neuro_runtime INTERFACE -fsanitize=address,undefined)
+endif()
+
 
 
 # The compiler itself remains owned by Reaper. DAK links its pinned toolchain
@@ -417,6 +435,28 @@ if(BUILD_TESTING)
     add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+
+    add_executable(dak_neuro_runtime_tests native/reaper/tests/test_neuro_runtime.c)
+    target_link_libraries(dak_neuro_runtime_tests PRIVATE dak_neuro_runtime)
+    set_target_properties(dak_neuro_runtime_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_neuro_runtime_tests PRIVATE /W4 /sdl /UNDEBUG)
+    else()
+        target_compile_options(dak_neuro_runtime_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+        target_compile_options(dak_neuro_runtime_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_neuro_runtime_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-neuro-runtime-contracts COMMAND dak_neuro_runtime_tests)
 
     add_executable(dak_event_journal_tests tests/test_event_journal.c)
     target_link_libraries(dak_event_journal_tests PRIVATE dak_event_journal)
