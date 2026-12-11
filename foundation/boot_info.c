@@ -107,6 +107,9 @@ dakos_boot_info_status dakos_boot_info_validate(
         info->version != DAK_BOOT_INFO_VERSION) {
         return DAK_BOOT_INFO_UNSUPPORTED_VERSION;
     }
+    if ((info->flags & ~DAK_BOOT_INFO_V1_SUPPORTED_FLAGS) != 0u) {
+        return DAK_BOOT_INFO_UNSUPPORTED_FLAGS;
+    }
     if (info->reserved != 0u) {
         return DAK_BOOT_INFO_INVALID_RESERVED_FIELD;
     }
@@ -198,6 +201,7 @@ const char *dakos_boot_info_status_name(dakos_boot_info_status status) {
         case DAK_BOOT_INFO_INITRAMFS_NOT_RESERVED: return "initramfs range is not reserved";
         case DAK_BOOT_INFO_FRAMEBUFFER_NOT_MMIO: return "framebuffer range is not MMIO";
         case DAK_BOOT_INFO_INVALID_RESERVED_FIELD: return "reserved boot-info field is nonzero";
+        case DAK_BOOT_INFO_UNSUPPORTED_FLAGS: return "boot-info v1 contains unsupported flags";
         default: return "unknown boot-info status";
     }
 }
