@@ -40,6 +40,20 @@ jobs:
           python -m reaper "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage/dabi64.rpr"
           python -m reaper "$GITHUB_WORKSPACE/Dak/policy/specs/security/capability_broker.rpr"
           python -m reaper "$GITHUB_WORKSPACE/Dak/policy/specs/services/ipc_contract.rpr"
+      - name: Check and execute DAK 130-feature kernel contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          for source in \
+            "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage/desktop_feature_catalog.rpr" \
+            "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage/desktop_service_runtime.rpr" \
+            "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage/desktop_service_tests.rpr"; do
+            python -m reaper --check "$source"
+          done
+          python -m reaper "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage/desktop_service_tests.rpr"
+          python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage/desktop_service_tests.rpr"
+
       - name: Check Digital Necropolis Reaper source modules
         shell: bash
         run: |
