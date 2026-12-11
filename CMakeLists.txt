@@ -126,6 +126,7 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_interrupt_tables
     dak_event_journal
     dak_capability_ledger
+    dak_desktop_core
     dak_mora_theme_contract
 )
 
@@ -137,6 +138,7 @@ foreach(target
     dak_gdt_descriptor
     dak_event_journal
     dak_capability_ledger
+    dak_desktop_core
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -176,6 +178,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_gdt_descriptor
             dak_event_journal
             dak_capability_ledger
+            dak_desktop_core
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
