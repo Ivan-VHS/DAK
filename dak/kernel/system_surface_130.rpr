@@ -1,0 +1,246 @@
+# DAK System Surface 130 — Reaper kernel policy mirror.
+#
+# Stable IDs cover the complete desktop/system surface inventory. This is a
+# policy and admission contract, not a claim that every provider is shipped.
+# Native state for windows, workspaces, session lock and notifications is in
+# kernel/core/desktop_core.c. Device, VFS, process, crypto and recovery effects
+# must still be implemented by their owning native providers.
+
+import "../../policy/specs/ui/window_manager.rpr" as windows
+import "../../policy/specs/ui/session.rpr" as sessions
+
+export craft surface_id_valid(surface_id) {
+    when kind(surface_id) != "number" {
+        yield false
+    }
+    yield surface_id >= 1 and surface_id <= 130
+}
+
+export craft surface_group(surface_id) {
+    when not surface_id_valid(surface_id) {
+        yield "invalid"
+    }
+    when surface_id <= 20 { yield "desktop-navigation" }
+    when surface_id <= 35 { yield "window-management" }
+    when surface_id <= 55 { yield "filesystem" }
+    when surface_id <= 75 { yield "settings-identity" }
+    when surface_id <= 90 { yield "security-recovery" }
+    when surface_id <= 110 { yield "process-administration" }
+    when surface_id <= 123 { yield "device-io" }
+    when surface_id <= 129 { yield "media-tools" }
+    yield "power"
+}
+
+export craft surface_capability(surface_id, action) {
+    when not surface_id_valid(surface_id) {
+        yield "deny-invalid-surface"
+    }
+    when kind(action) != "text" {
+        yield "deny-invalid-action"
+    }
+    when action == "read" {
+        when surface_id <= 35 { yield "ui.observe" }
+        when surface_id <= 55 { yield "fs.read" }
+        when surface_id <= 75 { yield "settings.read" }
+        when surface_id <= 90 { yield "security.audit" }
+        when surface_id <= 110 { yield "system.observe" }
+        when surface_id <= 123 { yield "device.observe" }
+        when surface_id <= 129 { yield "media.read" }
+        yield "power.observe"
+    }
+    when action == "mutate" {
+        when surface_id <= 20 { yield "ui.session.control" }
+        when surface_id <= 35 { yield "ui.window.manage" }
+        when surface_id <= 55 { yield "fs.write" }
+        when surface_id <= 75 { yield "settings.write" }
+        when surface_id <= 90 { yield "security.manage" }
+        when surface_id <= 110 { yield "system.manage" }
+        when surface_id <= 123 { yield "device.control" }
+        when surface_id <= 129 { yield "media.control" }
+        yield "power.control"
+    }
+    when action == "admin" {
+        yield "system.admin"
+    }
+    yield "deny-unknown-action"
+}
+
+# Only the state primitives currently implemented in desktop_core.c return
+# true. Compositor rendering, shell panels and hardware adapters are separate.
+export craft surface_has_kernel_state(surface_id) {
+    when not surface_id_valid(surface_id) { yield false }
+    when surface_id == 7 or surface_id == 11 or surface_id == 20 {
+        yield true
+    }
+    when surface_id >= 21 and surface_id <= 26 {
+        yield true
+    }
+    when surface_id == 35 {
+        yield true
+    }
+    yield false
+}
+
+export craft surface_backend_class(surface_id) {
+    when not surface_id_valid(surface_id) { yield "invalid" }
+    when surface_has_kernel_state(surface_id) {
+        yield "native-kernel-state-core"
+    }
+    when surface_id <= 35 {
+        yield "kernel-provider-and-compositor-required"
+    }
+    yield "native-provider-required"
+}
+
+# Request: [abi_version, surface_id, principal_id, principal_generation,
+#           sequence, action, session_state, workspace_id].
+export craft request_valid(request) {
+    when kind(request) != "list" or size(request) != 8 {
+        yield false
+    }
+    when request[0] != 1 or not surface_id_valid(request[1]) {
+        yield false
+    }
+    when kind(request[2]) != "number" or request[2] <= 0 or
+         kind(request[3]) != "number" or request[3] <= 0 or
+         kind(request[4]) != "number" or request[4] <= 0 {
+        yield false
+    }
+    when kind(request[5]) != "text" or
+         kind(request[6]) != "text" or
+         kind(request[7]) != "number" {
+        yield false
+    }
+    when request[5] != "read" and request[5] != "mutate" and
+         request[5] != "admin" and request[5] != "unlock" {
+        yield false
+    }
+    when request[6] != "starting" and request[6] != "active" and
+         request[6] != "locked" and request[6] != "ending" and
+         request[6] != "ended" and request[6] != "failed" {
+        yield false
+    }
+    when request[7] < 0 or request[7] > 15 {
+        yield false
+    }
+    yield true
+}
+
+export craft surface_admission_decision(request, granted_capabilities, previous_sequence) {
+    when not request_valid(request) {
+        yield "deny-malformed-request"
+    }
+    when kind(granted_capabilities) != "list" {
+        yield "deny-malformed-capabilities"
+    }
+    when request[4] != previous_sequence + 1 {
+        yield "deny-replay-or-sequence-gap"
+    }
+    when request[6] != "active" and
+         request[5] != "read" and
+         request[1] != 20 and
+         request[5] != "unlock" {
+        yield "deny-session-not-active"
+    }
+    when request[6] == "locked" and
+         request[1] != 20 and
+         request[5] != "unlock" and
+         request[5] != "read" {
+        yield "deny-session-locked"
+    }
+
+    make required := surface_capability(request[1], request[5])
+    when required == "deny-invalid-surface" or
+         required == "deny-invalid-action" or
+         required == "deny-unknown-action" {
+        yield required
+    }
+
+    vary granted := false
+    each capability in granted_capabilities {
+        when capability == required {
+            change granted := true
+        }
+    }
+    when request[5] == "unlock" {
+        vary unlock_granted := false
+        each capability in granted_capabilities {
+            when capability == "ui.session.unlock" {
+                change unlock_granted := true
+            }
+        }
+        when unlock_granted != true {
+            yield "deny-missing-capability"
+        }
+        yield "admit-to-authentication-provider"
+    }
+    when granted != true {
+        yield "deny-missing-capability"
+    }
+    yield "admit-to-native-provider"
+}
+
+export craft desktop_session_transition(current_state, next_state, locked) {
+    when kind(locked) != "boolean" {
+        yield "deny-invalid-lock-state"
+    }
+    when not sessions["transition_valid"](current_state, next_state) {
+        yield "deny-illegal-session-transition"
+    }
+    when next_state == "active" and locked == true {
+        yield "deny-active-while-locked"
+    }
+    when next_state == "locked" and locked != true {
+        yield "deny-locked-state-mismatch"
+    }
+    yield "allow-session-transition"
+}
+
+# The native ABI uses the same 12-field window descriptor as the existing DAK
+# Window Manager contract. Geometry and focus policy remain canonical there.
+export craft desktop_window_admission(window, bounds, caller_pid, modal_id, sender_is_system, capabilities) {
+    when not windows["descriptor_valid"](window) {
+        yield ["ERR", "invalid-window-descriptor"]
+    }
+    when not windows["geometry_within_bounds"](window, bounds) {
+        yield ["ERR", "window-outside-output"]
+    }
+    when caller_pid <= 0 or window[1] != caller_pid {
+        when sender_is_system != true {
+            yield ["ERR", "owner-mismatch"]
+        }
+    }
+    make focus := windows["focus_decision"](window, modal_id, sender_is_system)
+    when focus != "allow-policy-only" {
+        yield ["ERR", focus]
+    }
+    vary has_manage := false
+    each capability in capabilities {
+        when capability == "ui.window.manage" {
+            change has_manage := true
+        }
+    }
+    when has_manage != true and sender_is_system != true {
+        yield ["ERR", "missing-window-management-capability"]
+    }
+    yield ["OK", "admit-to-desktop-core"]
+}
+
+export craft workspace_switch_decision(session, target_workspace, capabilities) {
+    vary authorized := false
+    each capability in capabilities {
+        when capability == "ui.session.control" {
+            change authorized := true
+        }
+    }
+    make decision := sessions["switch_workspace_decision"](
+        session, target_workspace, authorized
+    )
+    when decision == "switch-policy-only" {
+        yield ["OK", "admit-to-desktop-core"]
+    }
+    when decision == "already-active" {
+        yield ["OK", "no-op"]
+    }
+    yield ["ERR", decision]
+}
