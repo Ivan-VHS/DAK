@@ -85,7 +85,7 @@ Source module: `policy/specs/system/os_component_catalog_v1.rpr`
 - `os_component_find_by_id(id)` and `os_component_find_by_name(name)` perform exact lookups.
 - `os_component_by_domain(id)` and `os_component_by_platform(tag)` return filtered records.
 - `os_component_domain_counts()` and `os_component_platform_counts()` return deterministic summaries.
-- `os_component_catalog_valid()` verifies record shapes, domain references, platform tags, maturity labels and ID uniqueness.
+- `os_component_catalog_valid()` verifies record shapes, domain references, platform tags and maturity labels, plus strict fixed-width ID ordering (a linear-time uniqueness check).
 - `os_action_admit(...)` provides effect admission decisions. It does not execute the operation or grant a capability.
 - `os_service_transition_valid(from, to)` validates the declared service lifecycle without starting or stopping a real process.
 
