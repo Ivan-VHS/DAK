@@ -213,33 +213,81 @@ class VMManagerTests(unittest.TestCase):
                 vm.stop_vm("lab", root=self.root)
         kill.assert_not_called()
 
+    @patch("dak.vm._android_cli_path", return_value=None)
     @patch("dak.vm._android_emulator_path", return_value="C:/Android/emulator/emulator.exe")
     @patch("dak.vm.subprocess.run")
-    def test_android_avd_listing_uses_emulator_list_avds(self, run, emulator_path):
+    def test_android_avd_listing_uses_emulator_list_avds(self, run, emulator_path, android_cli):
         run.return_value = subprocess.CompletedProcess(
             ["emulator", "-list-avds"], 0, stdout="Pixel_8_API_35\nTablet-API_34\n../escape\n", stderr=""
         )
         result = vm.android_list_avds()
         self.assertEqual(result["avds"], ["Pixel_8_API_35", "Tablet-API_34"])
         self.assertEqual(run.call_args.args[0], [emulator_path.return_value, "-list-avds"])
+        self.assertEqual(result["backend"], "sdk-emulator")
+        self.assertFalse(run.call_args.kwargs["shell"])
+
+    @patch("dak.vm.subprocess.run")
+    @patch("dak.vm._android_cli_path", return_value="/opt/android-cli/android")
+    def test_android_cli_lists_avds_from_the_long_device_table(self, android_cli, run):
+        run.return_value = subprocess.CompletedProcess(
+            ["android", "emulator", "list", "--long"],
+            0,
+            stdout="AVD ID AVD Name API Level Status Serial\nPixel_8_API_35 Pixel 8 android-37 Offline\n../escape nope android-37 Offline\n",
+            stderr="",
+        )
+        result = vm.android_list_avds()
+        self.assertEqual(result["backend"], "android-cli")
+        self.assertEqual(result["avds"], ["Pixel_8_API_35"])
+        self.assertIn("--no-metrics", run.call_args.args[0])
         self.assertFalse(run.call_args.kwargs["shell"])
 
     @patch("dak.vm.time.sleep")
     @patch("dak.vm.subprocess.Popen")
     @patch("dak.vm.android_list_avds")
     @patch("dak.vm.vm_store_root")
-    def test_android_start_launches_existing_avd_without_shell(self, store, list_avds, popen, sleep):
+    @patch("dak.vm._android_cli_path", return_value=None)
+    @patch("dak.vm._android_emulator_path", return_value="/opt/android-sdk/emulator/emulator")
+    def test_android_start_launches_existing_avd_without_shell(self, emulator_path, android_cli, store, list_avds, popen, sleep):
         store.return_value = self.root
-        list_avds.return_value = {"emulator": "emulator", "avds": ["Pixel_API_35"]}
+        list_avds.return_value = {"backend": "sdk-emulator", "avds": ["Pixel_API_35"]}
         process = Mock(pid=50505)
         process.poll.return_value = None
         popen.return_value = process
-        result = vm.android_start("Pixel_API_35", headless=True)
+        result = vm.android_start("Pixel_API_35", headless=True, cold=True)
         self.assertTrue(result["started"])
+        self.assertEqual(result["backend"], "sdk-emulator")
         self.assertIn("-no-window", result["argv"])
+        self.assertIn("-no-snapshot", result["argv"])
         self.assertFalse(popen.call_args.kwargs["shell"])
 
+    @patch("dak.vm.subprocess.run")
+    @patch("dak.vm.android_list_avds")
+    @patch("dak.vm._android_cli_path", return_value="/opt/android-cli/android")
+    def test_android_cli_start_waits_for_boot_completion(self, android_cli, list_avds, run):
+        list_avds.return_value = {"backend": "android-cli", "avds": ["Pixel_8_API_35"]}
+        run.return_value = subprocess.CompletedProcess(
+            ["android", "emulator", "start"], 0,
+            stdout="Virtual device successfully started as 'emulator-5554'\n",
+            stderr="",
+        )
+        result = vm.android_start("Pixel_8_API_35", headless=True, cold=True)
+        self.assertTrue(result["started"])
+        self.assertEqual(result["backend"], "android-cli")
+        self.assertEqual(result["serial"], "emulator-5554")
+        self.assertIn("--headless", run.call_args.args[0])
+        self.assertIn("--cold", run.call_args.args[0])
+        self.assertEqual(run.call_args.kwargs["timeout"], 600)
+        self.assertFalse(run.call_args.kwargs["shell"])
 
+    @patch("dak.vm.subprocess.run")
+    @patch("dak.vm._android_cli_path", return_value="/opt/android-cli/android")
+    def test_android_cli_stop_uses_the_serial(self, android_cli, run):
+        run.return_value = subprocess.CompletedProcess(["android", "emulator", "stop"], 0, stdout="stopped", stderr="")
+        result = vm.android_stop("emulator-5554")
+        self.assertTrue(result["stopped"])
+        self.assertEqual(result["backend"], "android-cli")
+        self.assertIn("emulator-5554", run.call_args.args[0])
+        self.assertFalse(run.call_args.kwargs["shell"])
 
     def test_stop_fails_closed_when_process_identity_is_unavailable(self):
         directory, profile = self.create_profile(installed=True)
