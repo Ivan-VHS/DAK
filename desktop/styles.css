@@ -998,3 +998,7 @@ select:focus-visible, textarea:focus-visible {
   .fm-file-row > :last-child { display: none; }
   .fm-footer { flex-wrap: wrap; }
 }
+
+
+/* Direct navigation link to the local Affect Studio workspace. */
+.main-nav a.nav-item { text-decoration: none; }
