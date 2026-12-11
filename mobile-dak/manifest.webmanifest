@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#101216",
-  "theme_color": "#111318",
+  "background_color": "#08090A",
+  "theme_color": "#08090A",
   "icons": [
     {"src":"./assets/dak-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
   ]
