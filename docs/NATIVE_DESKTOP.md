@@ -26,6 +26,12 @@ Before launch, program and working directory must resolve to files/directories i
 
 These applications remain independent host processes. Dock/compositor integration, IPC, system-wide permissions and native DuckOS ABI services are not claimed yet.
 
+## Virtualization Lab
+
+The native catalog exposes a **Virtualization Lab** panel backed by the separately built `dak-vmctl` controller. It can launch QEMU x86-64 and ARM64 system guests, create or attach QCOW2 disks, and start Android AVDs through an installed Android Emulator runtime. The controller uses fixed argument vectors and does not invoke a shell interpreter.
+
+Build output includes both `duckos-desktop` and `dak-vmctl`. The controller is placed beside the desktop executable in the Windows portable tree. QEMU, QEMU image utilities, Android SDK and Android system images are not bundled; install them separately. See [Virtualization Lab v1](VIRTUALIZATION_LAB_V1.md) for installation and test-mode details.
+
 ## Build on Linux
 
 Requirements: CMake 3.21+, C++20 compiler and Qt 6.4+ Widgets.

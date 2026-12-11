@@ -2,11 +2,11 @@ name: DAK native desktop
 
 on:
   pull_request:
-    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
+    paths: [ "desktop-native/**", "virtualization/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/VIRTUALIZATION_LAB_V1.md", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
   push:
     branches: [main]
     tags: ["v*"]
-    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", ".github/workflows/native-desktop.yml" ]
+    paths: [ "desktop-native/**", "virtualization/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/VIRTUALIZATION_LAB_V1.md", ".github/workflows/native-desktop.yml" ]
   workflow_dispatch:
 
 permissions:
@@ -40,7 +40,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DAK-Native-Desktop-Linux-x64
-          path: build/desktop/duckos-desktop
+          path: |
+            build/desktop/duckos-desktop
+            build/desktop/dak-vmctl
           if-no-files-found: error
           retention-days: 90
 
@@ -101,6 +103,7 @@ jobs:
           $bin = Join-Path $package "release\bin"
           New-Item -ItemType Directory -Force -Path $bin, "$package\projects", "$package\mora", "$package\catalogs", "$package\federation", "$package\scripts" | Out-Null
           Copy-Item "build\desktop\Release\duckos-desktop.exe" "$bin\duckos-desktop.exe"
+          Copy-Item "build\desktop\Release\dak-vmctl.exe" "$bin\dak-vmctl.exe"
           Copy-Item "build\reaper\Release\reaper-c.exe" "$bin\reaper-c.exe"
           Copy-Item "build\pytyliki\Release\pytyliki.exe" "$bin\pytyliki.exe"
           Copy-Item "build\pytyliki\Release\pytyliki-gui.exe" "$bin\pytyliki-gui.exe"
@@ -112,6 +115,7 @@ jobs:
           Copy-Item "federation\mora-workbenches.v1.json" "$package\federation\mora-workbenches.v1.json"
           Copy-Item "scripts\run-duck-desktop.ps1" "$package\scripts\run-duck-desktop.ps1"
           Copy-Item "docs\NATIVE_DESKTOP.md" "$package\NATIVE_DESKTOP.md"
+          Copy-Item "docs\VIRTUALIZATION_LAB_V1.md" "$package\VIRTUALIZATION_LAB_V1.md"
           $windeployqt = Get-Command windeployqt.exe -ErrorAction Stop
           & $windeployqt.Source --release --no-translations "$bin\duckos-desktop.exe"
           & $windeployqt.Source --release --no-translations "$bin\VentuSample.exe"
@@ -119,7 +123,7 @@ jobs:
           $catalogText = $catalogReport -join "`n"
           Write-Output $catalogText
           if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches." }
-          "DAK Native Desktop. Run scripts\run-duck-desktop.ps1. Python 3 with Tcl/Tk is required for OPlague." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
+          "DAK Native Desktop + Virtualization Lab. Run scripts\run-duck-desktop.ps1. Install QEMU and Android Emulator separately; dak-vmctl is a controller, not a bundled emulator. Python 3 with Tcl/Tk is required for OPlague." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Compress-Archive -Path "$package\*" -DestinationPath "dist\DAK-Native-Desktop-Windows-x64.zip" -Force
       - name: Publish portable Windows desktop bundle
