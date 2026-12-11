@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
       - run: node --test mobile-dak/bridge/anthem-host.test.mjs
+      - run: node --test tests/dak-anthem-blackline.test.mjs
       - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - run: grep -q "DAK ANTHEM" mobile-dak/blackline.html
 
