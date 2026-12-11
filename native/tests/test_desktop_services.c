@@ -192,7 +192,7 @@ static int test_missing_provider_and_payload_policy(void) {
     DakDesktopRegistry registry;
     DakDesktopProvider provider = make_shell_provider(8u);
     DakDesktopPrincipal principal = {
-        7u, 1u, DAK_DESKTOP_CAP_WINDOW_OBSERVE,
+        7u, 1u, DAK_DESKTOP_CAP_WINDOW_OBSERVE | DAK_DESKTOP_CAP_SHELL_OBSERVE,
         DAK_DESKTOP_PRINCIPAL_SESSION_ACTIVE, 0u
     };
     uint8_t input[16] = {0u};
