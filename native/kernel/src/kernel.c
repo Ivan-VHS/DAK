@@ -8,6 +8,7 @@
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
+#include "desktop_core.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -47,6 +48,9 @@ static volatile struct limine_module_request module_request = {
 
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
+
+/* Boot-local state only; no compositor or user process is attached yet. */
+static DakDesktopCore desktop_core;
 
 static noreturn void halt_forever(void)
 {
@@ -99,6 +103,32 @@ static void draw_boot_screen(void)
     }
 
     serial_write("[video] boot framebuffer painted\n");
+}
+
+static void initialize_desktop_state(void)
+{
+    DakDesktopBounds bounds = {0, 0, 1024U, 768U};
+
+    if (framebuffer_request.response != NULL &&
+        framebuffer_request.response->framebuffer_count > 0U &&
+        framebuffer_request.response->framebuffers != NULL) {
+        const struct limine_framebuffer *fb =
+            framebuffer_request.response->framebuffers[0];
+        if (fb != NULL && fb->width >= 320U && fb->width <= 16384U &&
+            fb->height >= 200U && fb->height <= 16384U) {
+            bounds.width = (uint32_t)fb->width;
+            bounds.height = (uint32_t)fb->height;
+        }
+    }
+
+    if (dak_desktop_core_init(&desktop_core, 1U, 1U, 4U, &bounds) !=
+        DAK_DESKTOP_OK) {
+        serial_write("[desktop-core] state initialization failed\\n");
+        return;
+    }
+
+    serial_write("[desktop-core] bounded window/workspace/session/notification state initialized\\n");
+    serial_write("[desktop-core] compositor, input routing and user session providers are not connected\\n");
 }
 
 static void report_memory_map(void)
@@ -188,6 +218,7 @@ _Noreturn void kmain(void)
     }
 
     draw_boot_screen();
+    initialize_desktop_state();
 
     serial_write("[boot] early kernel stage complete; scheduler and userspace are not implemented yet\n");
     halt_forever();
