@@ -39,7 +39,7 @@ This is a mobile shell UI, not a mobile DAK kernel, Android ROM, bootable image,
 
 The PWA entry page uses the BLACKLINE graphite / ivory / red / olive instrument-panel visual system. Shared semantic tokens live in `../mobile/anthem.tokens.css`, with local PWA presentation overrides in `blackline-theme.css`. Both the installed BLACKLINE page and the fallback index use the same offline-cached assets; no remote font download is required.
 
-Command, Archive, Evidence and Terminal are the primary mobile modules. The shell labels native providers as unavailable until they are connected: it does not fabricate resource readings, file counts, evidence events or execute terminal commands.
+Command, Archive, Evidence and Terminal are the primary mobile modules. The shell labels native providers as unavailable until they are connected: it does not fabricate resource readings, file counts, evidence events or execute terminal commands. A versioned C11 visual contract in the mobile native library exposes the same dark/light semantic palette and validates minimum contrast and touch-target size without changing the continuum-state ABI.
 
 DAK ANTHEM is the canonical product name; BLACKLINE is its interface design language. The native Android companion scaffold is under android/. This is not yet a ROM or privileged OS integration.
 
