@@ -14,6 +14,11 @@ export craft kernel_ipc_message_valid(message) {
     yield true
 }
 
+export craft kernel_ipc_capacity_valid(capacity) {
+    yield capacity == 2 or capacity == 4 or capacity == 8 or
+        capacity == 16 or capacity == 32 or capacity == 64
+}
+
 export craft kernel_ipc_channel_make(channel_id, sender_pid, receiver_pid, capacity) {
     when channel_id <= 0 or sender_pid <= 0 or receiver_pid <= 0 {
         yield ["ERR", "channel-identities-must-be-positive"]
@@ -21,8 +26,8 @@ export craft kernel_ipc_channel_make(channel_id, sender_pid, receiver_pid, capac
     when sender_pid == receiver_pid {
         yield ["ERR", "channel-endpoints-must-be-distinct"]
     }
-    when capacity < 1 or capacity > 64 or capacity % 1 != 0 {
-        yield ["ERR", "channel-capacity-outside-bound"]
+    when not kernel_ipc_capacity_valid(capacity) {
+        yield ["ERR", "channel-capacity-must-be-power-of-two-from-2-to-64"]
     }
     yield ["OK", [
         "dak.kernel.ipc-channel.v1", channel_id, sender_pid, receiver_pid,
@@ -36,9 +41,7 @@ export craft kernel_ipc_channel_valid(channel) {
     when channel[1] <= 0 or channel[2] <= 0 or channel[3] <= 0 or channel[2] == channel[3] {
         yield false
     }
-    when channel[4] < 1 or channel[4] > 64 or channel[4] % 1 != 0 {
-        yield false
-    }
+    when not kernel_ipc_capacity_valid(channel[4]) { yield false }
     when channel[5] < 1 or kind(channel[6]) != "list" or size(channel[6]) > channel[4] {
         yield false
     }
