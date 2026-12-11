@@ -1,6 +1,8 @@
 # Dak integration contract suite.
 # Run with Reaper's tree-walk engine and VM.
 
+import "kernel_system_surface_130.rpr" as system_surface_130
+
 import "dakos/kernel/boot.rpr" as boot
 import "dakos/kernel/memory.rpr" as memory
 import "dakos/kernel/arena.rpr" as arena
