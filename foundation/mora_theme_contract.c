@@ -167,6 +167,9 @@ uint32_t dak_mora_theme_validate_control(const char *accessible_name,
         return issues;
     }
     if (interactive == 0) {
+        if (visible_focus != 0) {
+            issues |= DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT;
+        }
         return issues;
     }
     if (!has_accessible_name(accessible_name)) {
