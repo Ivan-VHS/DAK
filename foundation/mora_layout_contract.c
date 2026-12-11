@@ -1,6 +1,7 @@
 #include "mora_layout_contract.h"
 
 #include <math.h>
+#include <stddef.h>
 
 static int finite_between(double value, double minimum, double maximum) {
     return isfinite(value) && value >= minimum && value <= maximum;
