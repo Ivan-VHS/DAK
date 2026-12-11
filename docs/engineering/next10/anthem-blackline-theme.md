@@ -34,4 +34,5 @@ Apply the supplied visual reference to the actual PWA entry page and fallback in
 - Implemented the BLACKLINE token palette and shared presentation layer, aligned both PWA entry points, added truthful module views, updated the concept palette and added regression tests.
 - Local connector-side static verification: BLACKLINE inline script, app.js and service-worker JavaScript parse; both PWA pages link shared tokens/theme; offline cache includes both assets; no Google Fonts import remains; module/provider-boundary markers, reduced-motion, contrast and 44px touch-target tokens are present.
 - Added a C11 native BLACKLINE palette API without changing the existing continuum-state ABI; it returns dark/light semantic palettes and validates RGB bounds, WCAG text contrast and minimum touch-target sizing. Native CTest and Node cross-layer checks are now wired into CI.
+- The PR now includes a dedicated `DAK ANTHEM Mobile` web-contract step for `tests/dak-anthem-blackline.test.mjs`; workflow results remain queued/in progress at last inspection.
 - Full `npm test` and browser/device rendering remain unverified pending repository CI / a real browser or device.
