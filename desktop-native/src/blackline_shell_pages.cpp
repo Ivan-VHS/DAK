@@ -1,0 +1,329 @@
+#include "blackline_shell.hpp"
+#include "blackline_shell_helpers.hpp"
+#include "native_apps.hpp"
+#include "blackline_desktop_profiles.h"
+
+#include <QAbstractButton>
+#include <QApplication>
+#include <QButtonGroup>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDateTime>
+#include <QDir>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QFormLayout>
+#include <QFrame>
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QScrollArea>
+#include <QSettings>
+#include <QStorageInfo>
+#include <QSysInfo>
+#include <QTextCursor>
+#include <QThread>
+#include <QStackedWidget>
+#include <QVBoxLayout>
+#include <QWidget>
+
+using namespace blackline_ui;
+
+QWidget *BlacklineShellWindow::buildHomePage()
+{
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(8, 8, 8, 8);
+    layout->setSpacing(12);
+    layout->addWidget(makeEyebrow(QStringLiteral("01 // DAK OS · MORA DESKTOP"), page));
+    auto *hero = makePanel(QStringLiteral("BLACKLINE COMMAND"), page);
+    auto *heroLayout = qobject_cast<QVBoxLayout *>(hero->layout());
+    auto *clock = makeHeading(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm")), hero);
+    clock->setObjectName(QStringLiteral("heroClock"));
+    heroLayout->addWidget(clock);
+    heroLayout->addWidget(new QLabel(QStringLiteral("Нативная оболочка DAK · управление приложениями, файлами и локальными системными сервисами."), hero));
+    auto *heroRow = new QHBoxLayout;
+    for (const QString &id : {QStringLiteral("files"), QStringLiteral("notes"), QStringLiteral("calculator"), QStringLiteral("clock")}) {
+        const ApplicationInfo *app = catalog_.find(id);
+        if (app == nullptr) continue;
+        auto *button = makeAction(app->name.toUpper(), hero);
+        connect(button, &QPushButton::clicked, this, [this, id] { openApplication(id); });
+        heroRow->addWidget(button);
+    }
+    heroLayout->addLayout(heroRow);
+    layout->addWidget(hero, 2);
+
+    auto *bottom = new QHBoxLayout;
+    auto *system = makePanel(QStringLiteral("СИСТЕМНАЯ СВОДКА"), page);
+    auto *systemLayout = qobject_cast<QVBoxLayout *>(system->layout());
+    systemLayout->addWidget(makeValue(QStringLiteral("OS: ") + QSysInfo::prettyProductName(), system));
+    systemLayout->addWidget(makeValue(QStringLiteral("ARCH: ") + QSysInfo::currentCpuArchitecture(), system));
+    systemLayout->addWidget(makeValue(QStringLiteral("CPU THREADS: %1").arg(QThread::idealThreadCount()), system));
+    systemLayout->addWidget(makeValue(storageStatusText(), system));
+    bottom->addWidget(system, 2);
+
+    auto *projects = makePanel(QStringLiteral("ПРОЕКТЫ / QUICK ACCESS"), page);
+    auto *projectLayout = qobject_cast<QVBoxLayout *>(projects->layout());
+    for (const QString &name : {QStringLiteral("DAK"), QStringLiteral("Reaper"), QStringLiteral("VentuSample"), QStringLiteral("Jungelist")}) {
+        auto *line = new QLabel(QStringLiteral("///  %1").arg(name), projects);
+        line->setObjectName(QStringLiteral("projectLine"));
+        projectLayout->addWidget(line);
+    }
+    bottom->addWidget(projects, 1);
+    layout->addLayout(bottom, 2);
+    return page;
+}
+
+QWidget *BlacklineShellWindow::buildApplicationsPage()
+{
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(8, 8, 8, 8);
+    layout->addWidget(makeEyebrow(QStringLiteral("02 // APPLICATION MATRIX"), page));
+    layout->addWidget(makeHeading(QStringLiteral("ПРИЛОЖЕНИЯ / LAUNCHER"), page));
+    auto *filters = new QHBoxLayout;
+    applicationSearch_ = new QLineEdit(page);
+    applicationSearch_->setPlaceholderText(QStringLiteral("Поиск по имени, ID и описанию…"));
+    applicationCategory_ = new QComboBox(page);
+    applicationCategory_->addItems({QStringLiteral("Все приложения"), QStringLiteral("System"), QStringLiteral("Developer Tools"),
+        QStringLiteral("Productivity"), QStringLiteral("Multimedia"), QStringLiteral("Games"), QStringLiteral("Tools"),
+        QStringLiteral("Applications"), QStringLiteral("Utilities")});
+    filters->addWidget(applicationSearch_, 1);
+    filters->addWidget(applicationCategory_);
+    layout->addLayout(filters);
+
+    auto *content = new QWidget(page);
+    content->setObjectName(QStringLiteral("appGridHost"));
+    auto *grid = new QGridLayout(content);
+    grid->setContentsMargins(2, 2, 8, 8);
+    grid->setHorizontalSpacing(12);
+    grid->setVerticalSpacing(12);
+    applicationResults_ = new QStackedWidget(page);
+    applicationResults_->addWidget(content);
+    layout->addWidget(wrapInScroll(applicationResults_, page), 1);
+
+    connect(applicationSearch_, &QLineEdit::textChanged, this, [this] { rebuildApplicationCards(); });
+    connect(applicationCategory_, &QComboBox::currentTextChanged, this, [this] { rebuildApplicationCards(); });
+    rebuildApplicationCards();
+    return page;
+}
+
+void BlacklineShellWindow::rebuildApplicationCards()
+{
+    if (applicationResults_ == nullptr || applicationResults_->count() == 0) return;
+    auto *host = applicationResults_->widget(0);
+    auto *grid = qobject_cast<QGridLayout *>(host->layout());
+    if (grid == nullptr) return;
+    while (QLayoutItem *item = grid->takeAt(0)) {
+        if (QWidget *widget = item->widget()) widget->deleteLater();
+        delete item;
+    }
+
+    const QString query = applicationSearch_ == nullptr ? QString() : applicationSearch_->text().trimmed().toCaseFolded();
+    const QString selectedCategory = applicationCategory_ == nullptr
+        ? QStringLiteral("Все приложения") : applicationCategory_->currentText();
+    int row = 0;
+    int visible = 0;
+    for (const ApplicationInfo &app : catalog_.applications()) {
+        if (selectedCategory != QStringLiteral("Все приложения") && app.category != selectedCategory) continue;
+        if (!query.isEmpty() && !app.name.toCaseFolded().contains(query)
+            && !app.id.toCaseFolded().contains(query) && !app.description.toCaseFolded().contains(query)) continue;
+
+        auto *card = makePanel(app.name, host);
+        auto *cardLayout = qobject_cast<QVBoxLayout *>(card->layout());
+        auto *state = new QLabel(appDisplayState(app), card);
+        state->setObjectName(QStringLiteral("eyebrow"));
+        auto *description = new QLabel(app.description, card);
+        description->setWordWrap(true);
+        description->setMinimumHeight(52);
+        auto *launch = makeAction(app.launchable || !app.nativeAction.isEmpty()
+            ? QStringLiteral("ОТКРЫТЬ") : QStringLiteral("ПОДРОБНЕЕ"), card, true);
+        cardLayout->addWidget(state);
+        cardLayout->addWidget(description, 1);
+        cardLayout->addWidget(launch);
+        connect(launch, &QPushButton::clicked, this, [this, id = app.id] { openApplication(id); });
+        grid->addWidget(card, row / applicationColumns_, row % applicationColumns_);
+        ++row;
+        ++visible;
+    }
+    if (visible == 0) {
+        auto *empty = new QLabel(QStringLiteral("По запросу ничего не найдено."), host);
+        empty->setObjectName(QStringLiteral("mutedText"));
+        grid->addWidget(empty, 0, 0);
+    }
+}
+
+QWidget *BlacklineShellWindow::buildFilesPage()
+{
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(8, 8, 8, 8);
+    layout->addWidget(makeEyebrow(QStringLiteral("03 // FILE WORKBENCH"), page));
+    layout->addWidget(makeHeading(QStringLiteral("ФАЙЛЫ / LOCAL ARCHIVE"), page));
+    auto *split = new QHBoxLayout;
+    auto *locations = makePanel(QStringLiteral("БЫСТРЫЕ РАСПОЛОЖЕНИЯ"), page);
+    const QString home = QDir::homePath();
+    const QList<QPair<QString, QString>> roots = {
+        {QStringLiteral("Домашняя папка"), home},
+        {QStringLiteral("Документы"), QDir(home).filePath(QStringLiteral("Documents"))},
+        {QStringLiteral("Загрузки"), QDir(home).filePath(QStringLiteral("Downloads"))},
+        {QStringLiteral("Рабочий стол"), QDir(home).filePath(QStringLiteral("Desktop"))}
+    };
+    auto *rootLayout = qobject_cast<QVBoxLayout *>(locations->layout());
+    for (const auto &root : roots) {
+        auto *label = new QLabel(QStringLiteral("▸  %1\n    %2").arg(root.first, QDir::toNativeSeparators(root.second)), locations);
+        label->setObjectName(QStringLiteral("projectLine"));
+        label->setWordWrap(true);
+        rootLayout->addWidget(label);
+    }
+    rootLayout->addStretch(1);
+    split->addWidget(locations, 1);
+
+    auto *details = makePanel(QStringLiteral("FILE DETAILS / READ ONLY PREVIEW"), page);
+    auto *detailsLayout = qobject_cast<QVBoxLayout *>(details->layout());
+    fileSelection_ = new QLabel(QStringLiteral("Файл не выбран. Просмотр не запускает и не изменяет выбранный объект."), details);
+    fileSelection_->setObjectName(QStringLiteral("mutedText"));
+    fileSelection_->setWordWrap(true);
+    detailsLayout->addWidget(fileSelection_, 1);
+    auto *buttons = new QHBoxLayout;
+    auto *browse = makeAction(QStringLiteral("ВЫБРАТЬ ФАЙЛ"), details, true);
+    auto *workbench = makeAction(QStringLiteral("NATIVE FILE WORKBENCH"), details);
+    buttons->addWidget(browse);
+    buttons->addWidget(workbench);
+    detailsLayout->addLayout(buttons);
+    connect(browse, &QPushButton::clicked, this, [this] {
+        const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Выбрать файл для просмотра"), QDir::homePath());
+        if (path.isEmpty()) return;
+        const QFileInfo info(path);
+        const QString detail = QStringLiteral("%1\n\nРазмер: %2\nТип: %3\nИзменён: %4\n\nРежим: только метаданные. Файл не запускается и не изменяется.")
+            .arg(QDir::toNativeSeparators(info.absoluteFilePath()),
+                 info.isFile() ? humanBytes(static_cast<quint64>(qMax<qint64>(0, info.size()))) : QStringLiteral("не файл"),
+                 info.suffix().isEmpty() ? QStringLiteral("без расширения") : info.suffix().toUpper(),
+                 info.lastModified().toString(Qt::ISODate));
+        fileSelection_->setText(detail);
+        postNotification(QStringLiteral("Файл выбран для просмотра: %1").arg(info.fileName()));
+    });
+    connect(workbench, &QPushButton::clicked, this, [this] {
+        NativeApps::open(QStringLiteral("file-manager"), QStringLiteral("files"), QStringLiteral("DAK Files"), this);
+    });
+    split->addWidget(details, 2);
+    layout->addLayout(split, 1);
+    return page;
+}
+
+QWidget *BlacklineShellWindow::buildTerminalPage()
+{
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(8, 8, 8, 8);
+    layout->addWidget(makeEyebrow(QStringLiteral("04 // LOCAL DIAGNOSTIC TERMINAL"), page));
+    layout->addWidget(makeHeading(QStringLiteral("TERMINAL / SAFE MODE"), page));
+    terminalOutput_ = new QPlainTextEdit(page);
+    terminalOutput_->setObjectName(QStringLiteral("terminalOutput"));
+    terminalOutput_->setReadOnly(true);
+    terminalOutput_->setMaximumBlockCount(1200);
+    terminalOutput_->setPlainText(QStringLiteral(
+        "DAK BLACKLINE LOCAL DIAGNOSTICS\n"
+        "No shell interpreter is attached. Commands are handled by a fixed read-only allowlist.\n"
+        "Type help to list supported commands.\n\n"));
+    terminalInput_ = new QLineEdit(page);
+    terminalInput_->setPlaceholderText(QStringLiteral("dak> help"));
+    auto *run = makeAction(QStringLiteral("ВЫПОЛНИТЬ ДИАГНОСТИКУ"), page, true);
+    auto *row = new QHBoxLayout;
+    row->addWidget(terminalInput_, 1);
+    row->addWidget(run);
+    layout->addWidget(terminalOutput_, 1);
+    layout->addLayout(row);
+    connect(run, &QPushButton::clicked, this, [this] { runTerminalCommand(); });
+    connect(terminalInput_, &QLineEdit::returnPressed, this, [this] { runTerminalCommand(); });
+    return page;
+}
+
+void BlacklineShellWindow::runTerminalCommand()
+{
+    if (terminalInput_ == nullptr || terminalOutput_ == nullptr) return;
+    const QString command = terminalInput_->text().trimmed();
+    terminalInput_->clear();
+    if (command.isEmpty()) return;
+    terminalOutput_->appendPlainText(QStringLiteral("dak> %1").arg(command));
+
+    if (command == QStringLiteral("help")) {
+        terminalOutput_->appendPlainText(QStringLiteral(
+            "help                  Show this command list\n"
+            "dak --version         Show desktop shell version\n"
+            "system --status       Read OS and architecture facts\n"
+            "storage --status      Read root volume capacity\n"
+            "apps --list           List application catalogue entries\n"
+            "network --status      Show whether a trusted network provider is connected\n"
+            "clear                 Clear this terminal view\n"
+            "\nArbitrary commands, pipes, shell expansion and privileged actions are not accepted."));
+    } else if (command == QStringLiteral("dak --version")) {
+        terminalOutput_->appendPlainText(QStringLiteral("DAK BLACKLINE NATIVE DESKTOP · v1.0 · HOST SHELL"));
+    } else if (command == QStringLiteral("system --status")) {
+        terminalOutput_->appendPlainText(systemStatusText());
+    } else if (command == QStringLiteral("storage --status")) {
+        terminalOutput_->appendPlainText(storageStatusText());
+    } else if (command == QStringLiteral("apps --list")) {
+        for (const ApplicationInfo &app : catalog_.applications()) {
+            terminalOutput_->appendPlainText(QStringLiteral("%1  %2  [%3]").arg(app.id, app.name, appDisplayState(app)));
+        }
+    } else if (command == QStringLiteral("network --status")) {
+        terminalOutput_->appendPlainText(QStringLiteral("Network telemetry provider: NOT CONNECTED. No live bandwidth value is available."));
+    } else if (command == QStringLiteral("clear")) {
+        terminalOutput_->clear();
+        return;
+    } else {
+        terminalOutput_->appendPlainText(QStringLiteral("DENIED: unsupported command. This terminal does not execute host shell commands."));
+    }
+    terminalOutput_->appendPlainText(QString());
+    terminalOutput_->moveCursor(QTextCursor::End);
+}
+
+QWidget *BlacklineShellWindow::buildSystemPage()
+{
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(8, 8, 8, 8);
+    layout->addWidget(makeEyebrow(QStringLiteral("05 // SYSTEM OBSERVATORY"), page));
+    layout->addWidget(makeHeading(QStringLiteral("СИСТЕМА / HOST TELEMETRY"), page));
+    auto *gridHost = new QWidget(page);
+    auto *grid = new QGridLayout(gridHost);
+    grid->setSpacing(12);
+
+    const auto addFact = [grid, gridHost](int row, int column, const QString &title, const QString &value) {
+        auto *panel = makePanel(title, gridHost);
+        auto *box = qobject_cast<QVBoxLayout *>(panel->layout());
+        box->addWidget(makeValue(value, panel));
+        grid->addWidget(panel, row, column);
+    };
+    addFact(0, 0, QStringLiteral("OPERATING SYSTEM"), QSysInfo::prettyProductName());
+    addFact(0, 1, QStringLiteral("ARCHITECTURE"), QSysInfo::currentCpuArchitecture());
+    addFact(0, 2, QStringLiteral("LOGICAL CPU THREADS"), QString::number(QThread::idealThreadCount()));
+    addFact(1, 0, QStringLiteral("ROOT STORAGE"), storageStatusText());
+    addFact(1, 1, QStringLiteral("NETWORK"), QStringLiteral("Unknown · provider not connected"));
+    addFact(1, 2, QStringLiteral("GPU / NPU"), QStringLiteral("Unknown · use native hardware panel"));
+    layout->addWidget(gridHost, 1);
+
+    auto *actions = new QHBoxLayout;
+    const QList<QPair<QString, QString>> panels = {
+        {QStringLiteral("GPU / NPU MONITOR"), QStringLiteral("hardware-monitor")},
+        {QStringLiteral("DEVICE & DRIVER"), QStringLiteral("driver-manager")},
+        {QStringLiteral("GAMEPAD"), QStringLiteral("gamepad-hardware")},
+        {QStringLiteral("AUDIO ROUTING"), QStringLiteral("audio-routing")},
+        {QStringLiteral("LOCAL AI"), QStringLiteral("ai-inference")}
+    };
+    for (const auto &entry : panels) {
+        auto *button = makeAction(entry.first, page);
+        connect(button, &QPushButton::clicked, this, [this, id = entry.second, title = entry.first] {
+            NativeApps::open(id, id, title, this);
+        });
+        actions->addWidget(button);
+    }
+    layout->addLayout(actions);
+    return page;
+}
