@@ -1,4 +1,5 @@
 # Bounded Reaper policy for one-producer / one-consumer kernel channels.
+# Each channel is directional; a bidirectional conversation uses a pair of channels.
 # This is the admission model; native queue storage and memory ordering live in C.
 # Channel:
 # [schema, channel_id, sender_pid, receiver_pid, capacity, next_sequence, queue, state].
