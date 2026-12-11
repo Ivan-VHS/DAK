@@ -9,6 +9,31 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
+add_library(dak-virtualization-core STATIC
+    ../virtualization/src/vm_manager.c
+    ../virtualization/include/dak/virtualization/vm_manager.h
+)
+target_include_directories(dak-virtualization-core PUBLIC ../virtualization/include)
+set_target_properties(dak-virtualization-core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+add_executable(dak-vmctl ../virtualization/src/vmctl.c)
+target_link_libraries(dak-vmctl PRIVATE dak-virtualization-core)
+set_target_properties(dak-vmctl PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak-virtualization-core PRIVATE /W4 /sdl)
+    target_compile_options(dak-vmctl PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak-virtualization-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak-vmctl PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Concurrent)
 
 set(DAK_CONTINUUM_BUILD_TESTS OFF CACHE BOOL "Desktop consumes the shared continuum core" FORCE)
@@ -131,8 +156,10 @@ add_executable(duckos-desktop WIN32
     src/native_apps.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
+    src/virtualization_lab.cpp
+    src/virtualization_lab.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-virtualization-core Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -184,6 +211,10 @@ if(BUILD_TESTING)
         endif()
     endif()
 
+    add_executable(dak-virtualization-tests ../virtualization/tests/test_vm_manager.c)
+    target_link_libraries(dak-virtualization-tests PRIVATE dak-virtualization-core)
+    add_test(NAME dak-virtualization-contracts COMMAND dak-virtualization-tests)
+
     add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
     target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
     add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
@@ -217,4 +248,4 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     endif()
 endif()
 
-install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
+install(TARGETS duckos-desktop dak-vmctl RUNTIME DESTINATION release/bin)
