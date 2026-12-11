@@ -499,6 +499,13 @@
       "category": "AI",
       "description": "Run local ONNX models on CPU, optional DirectML, or a user-approved ONNX Runtime plugin execution provider.",
       "maturity": "optional_runtime_native_backend_v1"
+    },
+    {
+      "id": "virtualization-lab",
+      "name": "Virtualization Lab",
+      "category": "System",
+      "description": "Launches isolated x86-64 and ARM64 QEMU system guests plus Android AVD sessions; host device passthrough is disabled by default.",
+      "maturity": "native_qemu_vm_manager_v1_android_avd_adapter"
     }
   ],
   "native_host_services": [
