@@ -88,6 +88,26 @@ if(UNIX)
     target_link_libraries(dak_mora_theme_contract PUBLIC m)
 endif()
 
+
+# Bounded, host-side panel geometry for the DAK Mora desktop shell.
+add_library(dak_mora_layout_contract STATIC
+    foundation/mora_layout_contract.c
+    foundation/mora_layout_contract.h
+)
+target_include_directories(dak_mora_layout_contract PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_mora_layout_contract PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_mora_layout_contract PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_mora_layout_contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 # Keep the established umbrella names as interface-only compatibility aliases.
 add_library(dak_interrupt_tables INTERFACE)
 target_include_directories(dak_interrupt_tables INTERFACE
@@ -329,6 +349,19 @@ if(BUILD_TESTING)
         target_compile_options(dak_mora_theme_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-mora-theme-contract COMMAND dak_mora_theme_contract_tests)
+    add_executable(dak_mora_layout_contract_tests tests/test_mora_layout_contract.c)
+    target_link_libraries(dak_mora_layout_contract_tests PRIVATE dak_mora_layout_contract)
+    set_target_properties(dak_mora_layout_contract_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_mora_layout_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_mora_layout_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-mora-layout-contract COMMAND dak_mora_layout_contract_tests)
 
     add_executable(dak_kavun_photo_search_tests tests/test_kavun_photo_search.c)
     target_link_libraries(dak_kavun_photo_search_tests PRIVATE dak_kavun_photo_search)
