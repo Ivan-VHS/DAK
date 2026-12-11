@@ -140,7 +140,7 @@ static int has_accessible_name(const char *text)
     if (cursor == NULL) {
         return 0;
     }
-    while (*cursor != '\\0') {
+    while (*cursor != '\0') {
         if (isspace(*cursor) == 0) {
             return 1;
         }
