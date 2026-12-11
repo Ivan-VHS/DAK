@@ -173,8 +173,8 @@ export craft processor_kernel_service_profile() {
     ]
 }
 
-export craft processor_kernel_image_admit(image) {
-    yield runtime["kernel_runtime_image_decision"](image)
+export craft processor_kernel_image_admit(image, user_limit) {
+    yield runtime["kernel_runtime_image_decision"](image, user_limit)
 }
 
 export craft processor_kernel_syscall_admit(request, grants, in_interrupt, last_sequence, user_limit) {
