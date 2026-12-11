@@ -260,24 +260,26 @@ class VMManagerTests(unittest.TestCase):
         self.assertIn("-no-snapshot", result["argv"])
         self.assertFalse(popen.call_args.kwargs["shell"])
 
-    @patch("dak.vm.subprocess.run")
+    @patch("dak.vm.time.sleep")
+    @patch("dak.vm.subprocess.Popen")
     @patch("dak.vm.android_list_avds")
+    @patch("dak.vm.vm_store_root")
     @patch("dak.vm._android_cli_path", return_value="/opt/android-cli/android")
-    def test_android_cli_start_waits_for_boot_completion(self, android_cli, list_avds, run):
+    def test_android_cli_start_launches_detached_boot_worker(self, android_cli, store, list_avds, popen, sleep):
+        store.return_value = self.root
         list_avds.return_value = {"backend": "android-cli", "avds": ["Pixel_8_API_35"]}
-        run.return_value = subprocess.CompletedProcess(
-            ["android", "emulator", "start"], 0,
-            stdout="Virtual device successfully started as 'emulator-5554'\n",
-            stderr="",
-        )
+        process = Mock(pid=60606)
+        process.poll.return_value = None
+        popen.return_value = process
         result = vm.android_start("Pixel_8_API_35", headless=True, cold=True)
         self.assertTrue(result["started"])
         self.assertEqual(result["backend"], "android-cli")
-        self.assertEqual(result["serial"], "emulator-5554")
-        self.assertIn("--headless", run.call_args.args[0])
-        self.assertIn("--cold", run.call_args.args[0])
-        self.assertEqual(run.call_args.kwargs["timeout"], 600)
-        self.assertFalse(run.call_args.kwargs["shell"])
+        self.assertEqual(result["pid"], 60606)
+        self.assertIn("--headless", popen.call_args.args[0])
+        self.assertIn("--cold", popen.call_args.args[0])
+        self.assertIn("--no-metrics", popen.call_args.args[0])
+        self.assertFalse(popen.call_args.kwargs["shell"])
+        self.assertTrue(Path(result["log_path"]).is_file())
 
     @patch("dak.vm.subprocess.run")
     @patch("dak.vm._android_cli_path", return_value="/opt/android-cli/android")
