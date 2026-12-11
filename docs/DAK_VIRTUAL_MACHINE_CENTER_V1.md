@@ -29,7 +29,7 @@ Install QEMU separately from an official distribution package. The QEMU download
 
 The manager requires both an architecture-specific QEMU System binary and qemu-img. doctor reports which binaries are discoverable on PATH.
 
-For Android, install Android Studio, Android SDK Platform Tools and Android Emulator. Create a phone or tablet AVD in Device Manager and install a matching system image. On Linux/macOS, install the current Android CLI as documented by Google and keep its `android` command on PATH; on Windows, the adapter uses the SDK `emulator` and `adb` tools. dak-vm android-list only enumerates AVDs already present. Configure the device RAM and processor core count in Device Manager; Android 17 / API 37 phone AVDs require at least 4 GiB of VM RAM.
+For Android, install Android Studio, Android SDK Platform Tools and Android Emulator. Create a phone or tablet AVD in Device Manager and install a matching system image. On Linux/macOS, install the current Android CLI as documented by Google and keep its `android` command on PATH; on Windows, the adapter uses the SDK `emulator` and `adb` tools. dak-vm android-list only enumerates AVDs already present. Configure the device RAM and processor core count in Device Manager; Android 17 / API 37 phone AVDs require at least 4 GiB of VM RAM. The manager leaves those AVD hardware settings intact rather than overriding them at launch.
 
 ## Desktop guest: create, install and run
 
@@ -92,7 +92,7 @@ Create a device and install a system image in Android Studio Device Manager, the
     adb devices
     dak-vm android-stop --serial emulator-5554
 
-Replace the sample AVD name and serial with values returned by local Android tools. The serial is validated before a stop command is invoked. The current Android CLI starts an AVD and waits until it reports the device ready, then stops by serial; the Windows fallback starts the SDK Emulator process and uses adb emu kill. Android Emulator networking follows the selected AVD/emulator configuration and is separate from the QEMU guest-network switch.
+Replace the sample AVD name and serial with values returned by local Android tools. The serial is validated before a stop command is invoked. On Linux/macOS, DAK starts the current Android CLI in a detached worker; that CLI waits until the AVD is ready and records its output in the DAK log. The Windows fallback starts the SDK Emulator process and uses adb emu kill. Android CLI telemetry is disabled for the manager commands. Android Emulator networking follows the selected AVD/emulator configuration and is separate from the QEMU guest-network switch.
 
 ## Network and host safety
 
