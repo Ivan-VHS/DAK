@@ -2,6 +2,7 @@
 
 #include <QComboBox>
 #include <QCoreApplication>
+#include <QCheckBox>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -10,7 +11,10 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QInputDialog>
 #include <QProcess>
+#include <QRegularExpression>
+#include <QTimer>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QStandardPaths>
@@ -82,6 +86,7 @@ void showVirtualizationLab(QWidget *parent)
     auto *disk = new QLineEdit(dialog);
     disk->setReadOnly(true);
     auto *diskButton = new QPushButton(QStringLiteral("QCOW2-диск…"), dialog);
+    auto *createDiskButton = new QPushButton(QStringLiteral("Создать новый QCOW2…"), dialog);
     auto *diskRow = new QHBoxLayout;
     diskRow->addWidget(disk, 1);
     diskRow->addWidget(diskButton);
@@ -105,17 +110,21 @@ void showVirtualizationLab(QWidget *parent)
     testMode->setChecked(true);
     auto *network = new QCheckBox(QStringLiteral("Разрешить гостевой NAT-доступ в сеть"), dialog);
     network->setChecked(false);
+    auto *wipeAvd = new QCheckBox(QStringLiteral("Сбросить userdata Android AVD перед запуском (удалит приложения и данные)"), dialog);
+    wipeAvd->setChecked(false);
 
     form->addRow(QStringLiteral("Тип гостевой системы"), guest);
     form->addRow(QStringLiteral("Android Virtual Device"), avd);
     form->addRow(QStringLiteral("Загрузочный образ"), isoRow);
     form->addRow(QStringLiteral("UEFI firmware"), firmwareRow);
     form->addRow(QStringLiteral("Виртуальный диск"), diskRow);
+    form->addRow(QString(), createDiskButton);
     form->addRow(QStringLiteral("Оперативная память"), memory);
     form->addRow(QStringLiteral("Виртуальные CPU"), cpus);
     form->addRow(QStringLiteral("Режим ускорения"), acceleration);
     form->addRow(QString(), testMode);
     form->addRow(QString(), network);
+    form->addRow(QString(), wipeAvd);
     root->addLayout(form);
 
     auto *status = new QLabel(QStringLiteral("Проверка зависимостей запускается по кнопке «Проверить»."), dialog);
@@ -134,6 +143,7 @@ void showVirtualizationLab(QWidget *parent)
     auto *stop = new QPushButton(QStringLiteral("Остановить VM"), dialog);
     stop->setEnabled(false);
     buttons->addWidget(refreshAvds);
+    buttons->addWidget(createDiskButton);
     buttons->addWidget(doctor);
     buttons->addStretch(1);
     buttons->addWidget(start);
@@ -228,6 +238,13 @@ void showVirtualizationLab(QWidget *parent)
                     return;
                 }
                 arguments << QStringLiteral("android") << QStringLiteral("--avd") << avdName;
+                if (wipeAvd->isChecked()) {
+                    const auto choice = QMessageBox::warning(dialog, QStringLiteral("Сброс Android AVD"),
+                        QStringLiteral("Это удалит пользовательские данные выбранного Android AVD. Продолжить?"),
+                        QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
+                    if (choice != QMessageBox::Yes) return;
+                    arguments << QStringLiteral("--wipe-data");
+                }
             } else {
                 if (iso->text().isEmpty()) {
                     QMessageBox::warning(dialog, QStringLiteral("Загрузочный образ"),
@@ -261,10 +278,13 @@ void showVirtualizationLab(QWidget *parent)
         if (process->state() == QProcess::NotRunning) return;
         appendOutput(QStringLiteral("Stopping VM controller…"));
         process->terminate();
+        QTimer::singleShot(2500, process, [process] {
+            if (process->state() != QProcess::NotRunning) process->kill();
+        });
     });
 
-    QObject::connect(guest, &QComboBox::currentIndexChanged, dialog,
-        [guest, avd, iso, isoButton, firmware, firmwareButton, memory, cpus, acceleration, testMode, network](int) {
+    QObject::connect(guest, QOverload<int>::of(&QComboBox::currentIndexChanged), dialog,
+        [guest, avd, iso, isoButton, firmware, firmwareButton, memory, cpus, acceleration, testMode, network, wipeAvd, createDiskButton](int) {
             const bool androidMode = guest->currentData().toString() == QStringLiteral("android");
             avd->setEnabled(androidMode);
             iso->setEnabled(!androidMode);
@@ -276,6 +296,8 @@ void showVirtualizationLab(QWidget *parent)
             acceleration->setEnabled(!androidMode);
             testMode->setEnabled(!androidMode);
             network->setEnabled(!androidMode);
+            wipeAvd->setEnabled(androidMode);
+            createDiskButton->setEnabled(!androidMode);
         });
 
     QObject::connect(isoButton, &QPushButton::clicked, dialog,
@@ -285,7 +307,42 @@ void showVirtualizationLab(QWidget *parent)
     QObject::connect(diskButton, &QPushButton::clicked, dialog,
         [disk, dialog] { chooseImage(disk, dialog, QStringLiteral("Выбрать QCOW2 disk image"), QStringLiteral("QCOW2 images (*.qcow2);;All files (*)")); });
 
+    QObject::connect(createDiskButton, &QPushButton::clicked, dialog,
+        [disk, dialog, controller, appendOutput] {
+            const QString path = QFileDialog::getSaveFileName(dialog,
+                QStringLiteral("Создать новый виртуальный диск"), QDir::homePath(),
+                QStringLiteral("QCOW2 images (*.qcow2)"));
+            if (path.isEmpty()) return;
+            bool accepted = false;
+            const QString size = QInputDialog::getText(dialog,
+                QStringLiteral("Размер виртуального диска"),
+                QStringLiteral("Размер (например, 32G или 51200M):"),
+                QLineEdit::Normal, QStringLiteral("32G"), &accepted).trimmed();
+            if (!accepted) return;
+            static const QRegularExpression validSize(QStringLiteral("^[1-9][0-9]{0,3}[MmGgTt]$"));
+            if (!validSize.match(size).hasMatch()) {
+                QMessageBox::warning(dialog, QStringLiteral("QCOW2"),
+                    QStringLiteral("Укажи размер вида 32G, 51200M или 1T."));
+                return;
+            }
+            const QString program = controller();
+            if (program.isEmpty()) return;
+            const int status = QProcess::execute(program, {
+                QStringLiteral("create-disk"), QStringLiteral("--path"), QFileInfo(path).absoluteFilePath(),
+                QStringLiteral("--size"), size
+            });
+            if (status != 0) {
+                QMessageBox::warning(dialog, QStringLiteral("QCOW2"),
+                    QStringLiteral("Не удалось создать диск. Проверь наличие qemu-img и путь назначения."));
+                return;
+            }
+            disk->setText(QFileInfo(path).absoluteFilePath());
+            appendOutput(QStringLiteral("Создан новый виртуальный диск: %1 (%2).").arg(path, size));
+        });
+
     const bool androidMode = guest->currentData().toString() == QStringLiteral("android");
     avd->setEnabled(androidMode);
+    wipeAvd->setEnabled(androidMode);
+    createDiskButton->setEnabled(!androidMode);
     dialog->show();
 }
