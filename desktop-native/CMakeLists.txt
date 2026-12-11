@@ -159,6 +159,7 @@ include(CTest)
 if(BUILD_TESTING)
     add_executable(dak-desktop-palette-tests tests/test_desktop_palette.c)
     target_link_libraries(dak-desktop-palette-tests PRIVATE dak-desktop-palette)
+    target_include_directories(dak-desktop-palette-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
     add_test(NAME native-desktop-palette-contract COMMAND dak-desktop-palette-tests)
 
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
