@@ -33,7 +33,14 @@ static int path_is_qemu_safe(const char *path)
 static int guest_matches_host(dak_vm_guest guest)
 {
 #if defined(_WIN32)
+#if defined(_M_ARM64) || defined(__aarch64__)
+    return guest == DAK_VM_GUEST_AARCH64;
+#elif defined(_M_X64) || defined(__x86_64__)
     return guest == DAK_VM_GUEST_X86_64;
+#else
+    (void)guest;
+    return 0;
+#endif
 #elif defined(__APPLE__)
 #if defined(__aarch64__) || defined(__arm64__)
     return guest == DAK_VM_GUEST_AARCH64;
@@ -78,7 +85,7 @@ static int select_acceleration(
     }
 
 #if defined(_WIN32)
-    if (guest == DAK_VM_GUEST_X86_64) {
+    if (guest == DAK_VM_GUEST_X86_64 && guest_matches_host(guest)) {
         (void)snprintf(output, output_capacity, "%s", requested == DAK_VM_ACCEL_AUTO ? "whpx:tcg" : "whpx");
         return 1;
     }
@@ -99,7 +106,7 @@ static int select_acceleration(
             "hardware acceleration is not available for this host/guest architecture pair; use --accel tcg");
     }
 
-    (void)snprintf(output, output_capacity, "%s", "tcg,thread=multi");
+    (void)snprintf(output, output_capacity, "%s", "tcg");
     return 1;
 }
 
