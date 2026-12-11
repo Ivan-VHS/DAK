@@ -37,11 +37,18 @@ assert(not runtime["kernel_runtime_image_valid"]([
     "dak.kernel.elf-image.v1", "ELF64", "x86_64", "DABI64",
     4096, 4097, 4096, 8192, 4096, 12288, 8192, 1048576, "ring3"
 ]), "unaligned executable segment is rejected")
+assert(not runtime["kernel_runtime_image_valid"]("not-a-descriptor"), "non-list image descriptor is rejected")
+assert(not runtime["kernel_runtime_image_valid"]([
+    "dak.kernel.elf-image.v1", "ELF64", "x86_64", "DABI64",
+    4096, "4096", 4096, 8192, 4096, 12288, 8192, 1048576, "ring3"
+]), "string-valued image address is rejected")
 
 make write_request := [1, 7, 4096, 32, 1]
 make write_grants := [[7, "vfs.write"]]
 assert(runtime["kernel_runtime_syscall_admit"](write_request, write_grants, false, 0, 1048576)[0] == "ALLOW_POLICY_ONLY", "authorized write request passes admission")
 assert(runtime["kernel_runtime_syscall_admit"](write_request, [], false, 0, 1048576)[0] == "DENY", "syscall without capability is denied")
+assert(runtime["kernel_runtime_syscall_admit"]([1, "7", 4096, 32, 1], write_grants, false, 0, 1048576)[0] == "DENY", "string process ID is rejected")
+assert(runtime["kernel_runtime_syscall_admit"](write_request, [["7", "vfs.write"]], false, 0, 1048576)[0] == "DENY", "malformed kernel capability snapshot is rejected")
 assert(runtime["kernel_runtime_syscall_admit"](write_request, write_grants, false, 1, 1048576)[1] == "replay-or-sequence-gap", "replayed syscall sequence is rejected")
 assert(runtime["kernel_runtime_syscall_admit"]([99, 7, 0, 0, 1], [], false, 0, 1048576)[1] == "unknown-syscall-or-caller", "unknown syscall number is rejected")
 assert(runtime["kernel_runtime_syscall_admit"]([1, 7, 1048560, 32, 1], write_grants, false, 0, 1048576)[1] == "user-transfer-crosses-address-limit", "user transfer cannot cross address-space limit")
@@ -53,6 +60,8 @@ make grants := [
     [10, "ipc.send"], [20, "ipc.receive"], [10, "ipc.close"]
 ]
 make created := ipc["kernel_ipc_channel_make"](4, 10, 20, 2)
+assert(not ipc["kernel_ipc_message_valid"]([1, "text", []]), "text message kind is rejected")
+assert(ipc["kernel_ipc_channel_make"]("4", 10, 20, 2)[0] == "ERR", "string channel ID is rejected")
 assert(created[0] == "OK", "bounded channel is created")
 make channel := created[1]
 assert(ipc["kernel_ipc_channel_valid"](channel), "empty channel validates")
@@ -64,6 +73,7 @@ make sent2 := ipc["kernel_ipc_send"](after_first, [2, 3, []], grants)
 make full_channel := sent2[1]
 assert(ipc["kernel_ipc_send"](full_channel, [3, 3, []], grants)[0] == "FULL", "bounded queue reports full without overwriting")
 assert(ipc["kernel_ipc_send"](full_channel, [3, 3, []], [])[0] == "ERR", "sender capability is required")
+assert(ipc["kernel_ipc_send"](full_channel, [3, 3, []], [["10", "ipc.send"]])[0] == "ERR", "malformed sender capability snapshot is rejected")
 assert(ipc["kernel_ipc_send"](full_channel, [4, 3, []], grants)[1] == "message-sequence-mismatch", "sequence gaps are rejected")
 assert(ipc["kernel_ipc_send"](full_channel, [3, 3, [256]], grants)[1] == "message-shape-or-payload-invalid", "payload octets are range checked")
 assert(ipc["kernel_ipc_receive"](full_channel, 21, grants)[0] == "ERR", "wrong receiver is rejected")
