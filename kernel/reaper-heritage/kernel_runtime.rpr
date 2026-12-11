@@ -7,7 +7,9 @@
 #  data_base, data_size, stack_base, stack_size, user_limit, privilege].
 
 craft kernel_runtime_range_valid(base, byte_count, user_limit) {
-    when base <= 0 or byte_count <= 0 or user_limit <= 0 { yield false }
+    when base <= 0 or byte_count <= 0 or user_limit <= 0 or user_limit > 1073741824 {
+        yield false
+    }
     when base % 4096 != 0 or byte_count % 4096 != 0 { yield false }
     when base > user_limit { yield false }
     yield byte_count <= user_limit - base
@@ -60,11 +62,12 @@ export craft kernel_runtime_syscall_capability(number) {
     yield ""
 }
 
-# Request: [number, caller_pid, user_pointer, transfer_length, sequence, user_limit].
+# Request: [number, caller_pid, user_pointer, transfer_length, sequence].
+# user_limit is trusted process state supplied by the kernel, never by the caller.
 # Syscall ids match kernel/src/syscall.c: write=1, read=2, open=3, close=4, yield=5.
 # grants contains [caller_pid, capability] pairs checked again by the kernel ledger.
-export craft kernel_runtime_syscall_admit(request, grants, in_interrupt, last_sequence) {
-    when kind(request) != "list" or size(request) != 6 {
+export craft kernel_runtime_syscall_admit(request, grants, in_interrupt, last_sequence, user_limit) {
+    when kind(request) != "list" or size(request) != 5 {
         yield ["DENY", "invalid-syscall-request"]
     }
     when in_interrupt != true and in_interrupt != false {
@@ -79,7 +82,7 @@ export craft kernel_runtime_syscall_admit(request, grants, in_interrupt, last_se
     when request[4] != last_sequence + 1 {
         yield ["DENY", "replay-or-sequence-gap"]
     }
-    when request[5] <= 0 or request[3] < 0 or request[3] > 65536 {
+    when user_limit <= 0 or user_limit > 1073741824 or request[3] < 0 or request[3] > 65536 {
         yield ["DENY", "invalid-user-transfer-bound"]
     }
     when request[0] == 3 and (request[3] < 1 or request[3] > 255) {
@@ -92,10 +95,10 @@ export craft kernel_runtime_syscall_admit(request, grants, in_interrupt, last_se
         yield ["DENY", "empty-transfer-must-not-carry-pointer"]
     }
     when request[3] > 0 {
-        when request[2] <= 0 or request[2] >= request[5] {
+        when request[2] <= 0 or request[2] >= user_limit {
             yield ["DENY", "user-pointer-outside-address-space"]
         }
-        when request[3] > request[5] - request[2] {
+        when request[3] > user_limit - request[2] {
             yield ["DENY", "user-transfer-crosses-address-limit"]
         }
     }
