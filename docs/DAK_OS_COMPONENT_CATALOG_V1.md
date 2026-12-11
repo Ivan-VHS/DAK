@@ -53,30 +53,28 @@ IDs use the deterministic sequence `dak.os.component.NNNN`, following the suppli
 
 ## Source-derived distribution
 
-- `ui.shell`: 0
-- `ui.windowing`: 0
-- `ui.controls`: 1
-- `files.storage`: 250
-- `settings.personalization`: 445
+- `ui.shell`: 77
+- `network.connectivity`: 113
+- `ui.windowing`: 39
+- `applications.packages`: 73
+- `files.storage`: 243
+- `accessibility.input`: 87
+- `media.printing`: 77
 - `identity.accounts`: 40
-- `security.privacy`: 132
-- `kernel.architecture`: 39
-- `runtime.processes`: 114
+- `security.privacy`: 129
+- `runtime.processes`: 110
+- `system.administration`: 31
 - `hardware.devices`: 73
-- `network.connectivity`: 115
-- `power.energy`: 41
-- `display.graphics`: 102
-- `accessibility.input`: 90
-- `applications.packages`: 79
-- `backup.recovery`: 49
-- `developer.terminal`: 62
-- `virtualization.compatibility`: 27
-- `media.printing`: 78
-- `system.administration`: 33
+- `settings.personalization`: 453
+- `display.graphics`: 99
+- `power.energy`: 38
+- `backup.recovery`: 48
+- `developer.terminal`: 58
+- `virtualization.compatibility`: 25
+- `kernel.architecture`: 39
+- `ui.controls`: 1
 
 Platform tags: `shared` 1706 · `windows` 60 · `macos` 40 · `linux` 47.
-
-Platform tagging is descriptive inventory metadata, not a promise of compatibility with Windows, macOS or Linux binaries and APIs.
 
 ## Reaper API
 
