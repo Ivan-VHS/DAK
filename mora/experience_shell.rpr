@@ -159,7 +159,8 @@ export craft app_page_valid(app_id, page) {
     when app_id == "mora-ai" { yield page == "models" or page == "sessions" or page == "context" or page == "privacy" or page == "capabilities" or page == "history" or page == "settings" }
     when app_id == "security" or app_id == "beelzebub-av" { yield page == "overview" or page == "scans" or page == "quarantine" or page == "allowlist" or page == "events" or page == "protection" or page == "settings" }
     when app_id == "updates" { yield page == "overview" or page == "available" or page == "history" or page == "rollback-plan" or page == "recovery" or page == "settings" }
-    when app_id == "workspace" or app_id == "desktop" { yield page == "overview" or page == "layout" or page == "workspaces" or page == "shortcuts" or page == "preferences" or page == "settings" }
+    when app_id == "workspace" { yield page == "overview" or page == "layout" or page == "workspaces" or page == "shortcuts" or page == "preferences" or page == "settings" }
+    when app_id == "desktop" { yield page == "overview" or page == "taskbar" or page == "dock" or page == "menu-bar" or page == "system-tray" or page == "quick-settings" or page == "notifications" or page == "virtual-desktops" or page == "window-management" or page == "widgets" or page == "search" or page == "accessibility" or page == "settings" }
     when app_id == "provenance" { yield page == "overview" or page == "artifacts" or page == "hashes" or page == "sources" or page == "verification" or page == "reports" or page == "settings" }
     when app_id == "continuity" { yield page == "overview" or page == "events" or page == "services" or page == "health" or page == "history" or page == "reports" or page == "settings" }
     when app_id == "mora-commons" { yield page == "catalog" or page == "categories" or page == "workbenches" or page == "maturity" or page == "search" or page == "settings" }
@@ -214,7 +215,7 @@ export craft app_action_valid(app_id, page, action) {
         yield action == "verify-local" or action == "export-report" or action == "pin-local"
     }
     when app_id == "workspace" or app_id == "desktop" {
-        yield action == "preview-layout" or action == "save-layout" or action == "create-workspace"
+        yield action == "preview-layout" or action == "save-layout" or action == "create-workspace" or action == "toggle-quick-setting" or action == "set-taskbar-position" or action == "set-theme"
     }
     yield false
 }
@@ -230,7 +231,7 @@ export craft app_action_decision(app_id, page, action, capability_granted, confi
     when action == "install-driver" or action == "remove-driver" or action == "flash-firmware" or action == "kernel-write" or action == "run-untrusted-command" {
         yield "deny-forbidden-operation"
     }
-    when action == "create-draft" or action == "edit-local" or action == "render-offline" or action == "export-pack" or action == "export-media" or action == "confirm-transaction" or action == "enable-flow" or action == "disable-flow" or action == "save-route" or action == "request-pairing" or action == "disconnect-local" or action == "save-local-config" or action == "archive-local" or action == "undo" or action == "confirm-rename" or action == "save-consent" or action == "clear-local-context" or action == "run-local-scan" or action == "confirm-quarantine" or action == "restore-local" or action == "request-update" or action == "request-rollback" or action == "pin-local" or action == "save-layout" or action == "create-workspace" or action == "save-preferences" {
+    when action == "create-draft" or action == "edit-local" or action == "render-offline" or action == "export-pack" or action == "export-media" or action == "confirm-transaction" or action == "enable-flow" or action == "disable-flow" or action == "save-route" or action == "request-pairing" or action == "disconnect-local" or action == "save-local-config" or action == "archive-local" or action == "undo" or action == "confirm-rename" or action == "save-consent" or action == "clear-local-context" or action == "run-local-scan" or action == "confirm-quarantine" or action == "restore-local" or action == "request-update" or action == "request-rollback" or action == "pin-local" or action == "save-layout" or action == "create-workspace" or action == "toggle-quick-setting" or action == "set-taskbar-position" or action == "set-theme" or action == "save-preferences" {
         when confirmed != true { yield "deny-confirmation-required" }
         yield "request-scoped-host-action"
     }
