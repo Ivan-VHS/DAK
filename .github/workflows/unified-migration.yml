@@ -59,7 +59,7 @@ jobs:
             commit="$INPUT_COMMIT"
             package="$INPUT_PATH"
           fi
-          [[ "$repo" =~ ^Ivan-VHS/(Kaskad|Reaper|DAK|Pytyliki|OPlague|VentuSample)$ ]]
+          [[ "$repo" =~ ^Ivan-VHS/(Kaskad|Reaper|DAK|Pytyliki|OPlague|VentuSample|Ynifed|MEMENTO|SAM)$ ]]
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
           [[ "$package" == .migration/packages/*.json ]]
           [[ "$package" != *".."* && "$package" != *"\\"* ]]
@@ -99,7 +99,7 @@ jobs:
           {
             echo "## Unified Flow"
             echo
-            echo "The migration package is validated against the six-repository graph."
+            echo "The migration package is validated against the nine-repository graph."
             echo "Cross-repository draft receipt PRs are created only when IVAN_VHS_SYNC_TOKEN is configured."
             echo "No source code is copied or executed by this coordinator."
           } >> "$GITHUB_STEP_SUMMARY"
