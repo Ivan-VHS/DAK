@@ -46,6 +46,7 @@ int main(void)
     }
 
     config.guest = DAK_VM_GUEST_AARCH64;
+    config.iso_path = "arm64-test.iso";
     config.firmware_path = "AAVMF_CODE.fd";
     config.disk_path = NULL;
     config.network_enabled = 1;
@@ -66,9 +67,12 @@ int main(void)
     if (!contains(&command, "qemu-system-aarch64")
         || !contains(&command, "virt,accel=tcg")
         || !contains(&command, "AAVMF_CODE.fd")
+        || !contains(&command, "file=arm64-test.iso,format=raw,if=none,id=bootiso,media=cdrom,readonly=on")
+        || !contains(&command, "virtio-scsi-pci,id=scsi0")
+        || !contains(&command, "scsi-cd,drive=bootiso,bus=scsi0.0,bootindex=1")
         || !contains(&command, "user,model=virtio-net-device")
         || !contains(&command, "virtio-rng-device")
-        || !contains(&command, "virtio-gpu-device")
+        || !contains(&command, "virtio-gpu-pci")
         || !contains(&command, "virtio-keyboard-device")
         || !contains(&command, "virtio-tablet-device")) {
         (void)fprintf(stderr, "ARM64 command is missing a required platform device\n");
