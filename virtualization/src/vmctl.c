@@ -278,17 +278,48 @@ static int valid_disk_size(const char *size)
     return 1;
 }
 
+static const char *locate_android_emulator(void)
+{
+    static char candidate[4096];
+    const char *sdk_root = getenv("ANDROID_SDK_ROOT");
+    int written;
+
+    if (sdk_root == NULL || sdk_root[0] == '\0') sdk_root = getenv("ANDROID_HOME");
+    if (sdk_root != NULL && sdk_root[0] != '\0') {
+#ifdef _WIN32
+        written = snprintf(candidate, sizeof(candidate), "%s\\emulator\\emulator.exe", sdk_root);
+#else
+        written = snprintf(candidate, sizeof(candidate), "%s/emulator/emulator", sdk_root);
+#endif
+        if (written > 0 && (size_t)written < sizeof(candidate) && executable_exists(candidate))
+            return candidate;
+    }
+#ifdef _WIN32
+    {
+        const char *local_app_data = getenv("LOCALAPPDATA");
+        if (local_app_data != NULL && local_app_data[0] != '\0') {
+            written = snprintf(candidate, sizeof(candidate),
+                "%s\\Android\\Sdk\\emulator\\emulator.exe", local_app_data);
+            if (written > 0 && (size_t)written < sizeof(candidate) && executable_exists(candidate))
+                return candidate;
+        }
+    }
+#endif
+    return "emulator";
+}
+
 static int command_doctor(void)
 {
+    const char *android_emulator_path = locate_android_emulator();
     const int qemu_x86 = executable_exists("qemu-system-x86_64");
     const int qemu_arm = executable_exists("qemu-system-aarch64");
     const int qemu_img = executable_exists("qemu-img");
-    const int android_emulator = executable_exists("emulator");
+    const int android_emulator = executable_exists(android_emulator_path);
     (void)puts("DAK Virtualization Lab · host dependency check");
     (void)printf("%-24s %s\n", "qemu-system-x86_64", qemu_x86 ? "FOUND" : "NOT FOUND");
     (void)printf("%-24s %s\n", "qemu-system-aarch64", qemu_arm ? "FOUND" : "NOT FOUND");
     (void)printf("%-24s %s\n", "qemu-img", qemu_img ? "FOUND" : "NOT FOUND (optional)");
-    (void)printf("%-24s %s\n", "emulator", android_emulator ? "FOUND" : "NOT FOUND (optional)");
+    (void)printf("%-24s %s\n", "Android Emulator", android_emulator ? android_emulator_path : "NOT FOUND (optional)");
     (void)puts("");
     (void)puts("Install at least one QEMU system target or Android Emulator.");
     (void)puts("Hardware acceleration is host/guest-architecture and OS dependent; TCG remains available.");
@@ -407,7 +438,7 @@ static int command_android(int argc, char **argv, int list_only)
         }
     }
 
-    if (emulator == NULL) emulator = "emulator";
+    if (emulator == NULL) emulator = locate_android_emulator();
     if (!list_only && !valid_avd_name(avd)) {
         (void)fprintf(stderr, "AVD name is missing or contains unsupported characters\n");
         return 2;
