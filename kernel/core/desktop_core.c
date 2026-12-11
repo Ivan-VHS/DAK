@@ -382,6 +382,124 @@ DakDesktopStatus dak_desktop_window_set_mode(
     return status;
 }
 
+DakDesktopStatus dak_desktop_window_minimize(
+    DakDesktopCore *core,
+    const DakDesktopPrincipal *caller,
+    uint64_t window_id
+) {
+    DakDesktopWindow *window;
+    DakDesktopStatus status = core_ready(core);
+    if (status != DAK_DESKTOP_OK) return status;
+    if (!principal_valid(caller) || window_id == 0U) {
+        return DAK_DESKTOP_INVALID_ARGUMENT;
+    }
+
+    core_lock(core);
+    if (core->session_locked != 0U) {
+        core_unlock(core);
+        return DAK_DESKTOP_LOCKED;
+    }
+    window = find_window(core, window_id);
+    if (window == NULL) {
+        core_unlock(core);
+        return DAK_DESKTOP_NOT_FOUND;
+    }
+    if (!window_control_allowed(caller, window)) {
+        core_unlock(core);
+        return DAK_DESKTOP_ACCESS_DENIED;
+    }
+    if (core->active_modal_window_id == window_id) {
+        core_unlock(core);
+        return DAK_DESKTOP_INVALID_STATE;
+    }
+    if (window->minimized != 0U) {
+        core_unlock(core);
+        return DAK_DESKTOP_OK;
+    }
+
+    status = emit_event(core, caller, DAK_DESKTOP_EVENT_WINDOW_MINIMIZED,
+                        window_id, window->workspace);
+    if (status == DAK_DESKTOP_OK) {
+        window->minimized = 1U;
+        window->visible = 0U;
+        if (core->focused_window_id == window_id) {
+            core->focused_window_id = 0U;
+        }
+    }
+    core_unlock(core);
+    return status;
+}
+
+DakDesktopStatus dak_desktop_window_restore(
+    DakDesktopCore *core,
+    const DakDesktopPrincipal *caller,
+    uint64_t window_id
+) {
+    DakDesktopWindow *window;
+    DakDesktopStatus status = core_ready(core);
+    if (status != DAK_DESKTOP_OK) return status;
+    if (!principal_valid(caller) || window_id == 0U) {
+        return DAK_DESKTOP_INVALID_ARGUMENT;
+    }
+
+    core_lock(core);
+    if (core->session_locked != 0U) {
+        core_unlock(core);
+        return DAK_DESKTOP_LOCKED;
+    }
+    window = find_window(core, window_id);
+    if (window == NULL) {
+        core_unlock(core);
+        return DAK_DESKTOP_NOT_FOUND;
+    }
+    if (!window_control_allowed(caller, window)) {
+        core_unlock(core);
+        return DAK_DESKTOP_ACCESS_DENIED;
+    }
+    if (window->minimized == 0U) {
+        core_unlock(core);
+        return DAK_DESKTOP_OK;
+    }
+
+    status = emit_event(core, caller, DAK_DESKTOP_EVENT_WINDOW_RESTORED,
+                        window_id, window->workspace);
+    if (status == DAK_DESKTOP_OK) {
+        window->minimized = 0U;
+        window->visible = 1U;
+    }
+    core_unlock(core);
+    return status;
+}
+
+DakDesktopStatus dak_desktop_window_at(
+    DakDesktopCore *core,
+    const DakDesktopPrincipal *caller,
+    uint32_t active_index,
+    DakDesktopWindow *window
+) {
+    uint32_t found = 0U;
+    size_t index;
+    DakDesktopStatus status = core_ready(core);
+    if (status != DAK_DESKTOP_OK) return status;
+    if (!has_right(caller, DAK_DESKTOP_RIGHT_OBSERVE) || window == NULL) {
+        return DAK_DESKTOP_ACCESS_DENIED;
+    }
+
+    core_lock(core);
+    for (index = 0U; index < DAK_DESKTOP_MAX_WINDOWS; ++index) {
+        const DakDesktopWindow *candidate = &core->windows[index];
+        if (candidate->active == 0U) continue;
+        if (found == active_index) {
+            *window = *candidate;
+            core_unlock(core);
+            return DAK_DESKTOP_OK;
+        }
+        found += 1U;
+    }
+    core_unlock(core);
+    return DAK_DESKTOP_NOT_FOUND;
+}
+
 DakDesktopStatus dak_desktop_window_set_visible(
     DakDesktopCore *core,
     const DakDesktopPrincipal *caller,
@@ -417,11 +535,14 @@ DakDesktopStatus dak_desktop_window_set_visible(
     }
 
     event_type = visible != 0
-        ? DAK_DESKTOP_EVENT_WINDOW_SHOWN
+        ? (window->minimized != 0U
+            ? DAK_DESKTOP_EVENT_WINDOW_RESTORED
+            : DAK_DESKTOP_EVENT_WINDOW_SHOWN)
         : DAK_DESKTOP_EVENT_WINDOW_HIDDEN;
     status = emit_event(core, caller, event_type, window_id, (uint64_t)visible);
     if (status == DAK_DESKTOP_OK) {
         window->visible = (uint8_t)visible;
+        if (visible != 0) window->minimized = 0U;
         if (visible == 0 && core->focused_window_id == window_id) {
             core->focused_window_id = 0U;
         }
@@ -686,6 +807,36 @@ DakDesktopStatus dak_desktop_notification_post(
     }
     core_unlock(core);
     return status;
+}
+
+DakDesktopStatus dak_desktop_notification_at(
+    DakDesktopCore *core,
+    const DakDesktopPrincipal *caller,
+    uint32_t active_index,
+    DakDesktopNotification *notification
+) {
+    uint32_t found = 0U;
+    size_t index;
+    DakDesktopStatus status = core_ready(core);
+    if (status != DAK_DESKTOP_OK) return status;
+    if (!has_right(caller, DAK_DESKTOP_RIGHT_OBSERVE) ||
+        notification == NULL) {
+        return DAK_DESKTOP_ACCESS_DENIED;
+    }
+
+    core_lock(core);
+    for (index = 0U; index < DAK_DESKTOP_MAX_NOTIFICATIONS; ++index) {
+        const DakDesktopNotification *candidate = &core->notifications[index];
+        if (candidate->active == 0U) continue;
+        if (found == active_index) {
+            *notification = *candidate;
+            core_unlock(core);
+            return DAK_DESKTOP_OK;
+        }
+        found += 1U;
+    }
+    core_unlock(core);
+    return DAK_DESKTOP_NOT_FOUND;
 }
 
 DakDesktopStatus dak_desktop_notification_dismiss(
