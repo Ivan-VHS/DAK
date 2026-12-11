@@ -1,9 +1,9 @@
 # DAK ANTHEM — staged delivery roadmap
 
-## M0 · foundation (in progress)
-PWA identity, native Compose shell, versioned contracts, explicit capability-safe preview, peer integration contracts, CI and threat/release docs.
+## M0 · BLACKLINE PWA system surfaces (implemented in feature branch)
+Canonical PWA route, ten-shell-surface information architecture, local versioned state, searchable application catalogue, user-picked file and folder metadata with bounded text preview, allowlisted read-only terminal, browser capability monitor, local workspaces, event journal, settings export/import and shell-only quick controls. This is a mobile user-space shell, not an operating-system session.
 
-## M1 · reproducible build
+## M1 · reproducible native Android build
 Gradle wrapper and checksum; dependency locking/verification; CI tests/build; APK artifact; clean runner and emulator test. Fix every confirmed failure before advancing.
 
 ## M2 · native shell quality
@@ -19,7 +19,7 @@ Integrate each adapter against actual public APIs after read-before-write source
 Declared Android/API matrix, emulator automation, physical device smoke, battery/memory/network conditions, file-picker and permission tests.
 
 ## M6 · release candidate
-Privacy/data policies, accessibility/security review, signed APK/AAB, SBOM, provenance, checksums, install/update/rollback/uninstall and support docs.
+Privacy/data policies, accessibility/security review, signed APK/AAB, SBOM, provenance, checksums, install/update/uninstall, data migration, rollback and recovery instructions.
 
 ## M7 · OS/firmware track (separate)
 Only if target hardware and platform ownership are specified: Android fork/device tree, kernel/HAL, boot/recovery, verified boot, licensing, OTA and physical test. Never conflate with APK release.
