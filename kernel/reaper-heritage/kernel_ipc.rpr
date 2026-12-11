@@ -10,21 +10,25 @@ craft kernel_ipc_integer(value) {
 }
 
 craft kernel_ipc_positive_integer(value) {
-    yield kernel_ipc_integer(value) and value > 0
+    when not kernel_ipc_integer(value) { yield false }
+    yield value > 0
 }
 
 craft kernel_ipc_grants_valid(grants) {
     when kind(grants) != "list" { yield false }
     each grant in grants {
-        when kind(grant) != "list" or size(grant) != 2 { yield false }
+        when kind(grant) != "list" { yield false }
+        when size(grant) != 2 { yield false }
         when not kernel_ipc_positive_integer(grant[0]) { yield false }
-        when kind(grant[1]) != "text" or size(grant[1]) == 0 { yield false }
+        when kind(grant[1]) != "text" { yield false }
+        when size(grant[1]) == 0 { yield false }
     }
     yield true
 }
 
 export craft kernel_ipc_message_valid(message) {
-    when kind(message) != "list" or size(message) != 3 { yield false }
+    when kind(message) != "list" { yield false }
+    when size(message) != 3 { yield false }
     when not kernel_ipc_positive_integer(message[0]) or
          not kernel_ipc_positive_integer(message[1]) {
         yield false
@@ -63,7 +67,8 @@ export craft kernel_ipc_channel_make(channel_id, sender_pid, receiver_pid, capac
 }
 
 export craft kernel_ipc_channel_valid(channel) {
-    when kind(channel) != "list" or size(channel) != 8 { yield false }
+    when kind(channel) != "list" { yield false }
+    when size(channel) != 8 { yield false }
     when kind(channel[0]) != "text" or channel[0] != "dak.kernel.ipc-channel.v1" { yield false }
     when not kernel_ipc_positive_integer(channel[1]) or
          not kernel_ipc_positive_integer(channel[2]) or
