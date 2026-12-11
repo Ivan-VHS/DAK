@@ -72,6 +72,7 @@ typedef struct {
     uint8_t visible;
     uint8_t focusable;
     uint8_t active;
+    uint8_t minimized;
     int32_t x;
     int32_t y;
     uint32_t width;
@@ -102,7 +103,9 @@ typedef enum {
     DAK_DESKTOP_EVENT_SESSION_LOCKED,
     DAK_DESKTOP_EVENT_SESSION_UNLOCKED,
     DAK_DESKTOP_EVENT_NOTIFICATION_POSTED,
-    DAK_DESKTOP_EVENT_NOTIFICATION_DISMISSED
+    DAK_DESKTOP_EVENT_NOTIFICATION_DISMISSED,
+    DAK_DESKTOP_EVENT_WINDOW_MINIMIZED,
+    DAK_DESKTOP_EVENT_WINDOW_RESTORED
 } DakDesktopEventType;
 
 typedef struct {
@@ -203,6 +206,26 @@ DakDesktopStatus dak_desktop_window_set_mode(
     DakDesktopWindowMode mode
 );
 
+DakDesktopStatus dak_desktop_window_minimize(
+    DakDesktopCore *core,
+    const DakDesktopPrincipal *caller,
+    uint64_t window_id
+);
+
+DakDesktopStatus dak_desktop_window_restore(
+    DakDesktopCore *core,
+    const DakDesktopPrincipal *caller,
+    uint64_t window_id
+);
+
+/* Snapshot enumeration is for taskbars/window switchers; caller needs OBSERVE. */
+DakDesktopStatus dak_desktop_window_at(
+    DakDesktopCore *core,
+    const DakDesktopPrincipal *caller,
+    uint32_t active_index,
+    DakDesktopWindow *window
+);
+
 DakDesktopStatus dak_desktop_window_set_visible(
     DakDesktopCore *core,
     const DakDesktopPrincipal *caller,
@@ -249,6 +272,13 @@ DakDesktopStatus dak_desktop_notification_post(
     uint64_t created_at_ns,
     uint64_t expires_at_ns,
     uint64_t *notification_id
+);
+
+DakDesktopStatus dak_desktop_notification_at(
+    DakDesktopCore *core,
+    const DakDesktopPrincipal *caller,
+    uint32_t active_index,
+    DakDesktopNotification *notification
 );
 
 DakDesktopStatus dak_desktop_notification_dismiss(
