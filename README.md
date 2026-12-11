@@ -24,8 +24,8 @@ The release package contains the native Qt host desktop, its configured launcher
 
 | Layer | Current scope | Boundary |
 |---|---|---|
-| x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
-| Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
+| x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal, capability ledger and boot-local desktop state initialization | Experimental early boot; no process/session launch, syscall authority enforcement or kernel compositor |
+| Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal, bounded desktop state core and related C APIs | Contract/test targets are not a complete user session or device-backed desktop |
 | MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
@@ -124,6 +124,8 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 | docs/ | Architecture, implementation status and release records |
 
 ## Engineering documentation
+
+- [DAK System Surface 130 v1](docs/DAK_SYSTEM_SURFACE_130_V1.md) — Reaper catalogue, kernel desktop state primitives, capabilities and explicit provider maturity.
 
 - [Documentation index](docs/README.md) — system, kernel, service and integration catalog.
 - [Documentation control](docs/DOCUMENTATION_CONTROL.md) — publication, evidence and naming rules.
