@@ -499,6 +499,13 @@
       "category": "AI",
       "description": "Run local ONNX models on CPU, optional DirectML, or a user-approved ONNX Runtime plugin execution provider.",
       "maturity": "optional_runtime_native_backend_v1"
+    },
+    {
+      "id": "vm-center",
+      "name": "Virtual Machine Center",
+      "category": "System",
+      "description": "Host-side full-system QEMU virtual machines and Android Emulator AVD management. Requires locally installed QEMU or Android SDK tools; guest images are user supplied.",
+      "maturity": "host_side_vm_manager_v1"
     }
   ],
   "native_host_services": [
