@@ -4,7 +4,8 @@
 **Product ID:** `jora.app.kontexa`  
 **Source:** `mora/apps/kontexa/`  
 **Runtime:** Python 3.10+ standard library with local HTML/CSS/JavaScript UI  
-**Maturity:** implemented user-space application; host-side, not a kernel service
+**Maturity:** implemented user-space application; host-side, not a kernel service  
+**License:** Apache-2.0
 
 ## Purpose
 
@@ -72,3 +73,40 @@ The dedicated `.github/workflows/kontexa.yml` workflow runs the test suite, brow
 ## Ownership
 
 DAK owns the standalone application package, its release contract and its MORA catalogue metadata. The app remains an ordinary user-space application; catalogue registration is not evidence of native kernel process management or inclusion in a boot image.
+
+
+## Architecture
+
+```text
+Local browser workspace
+  ├─ source editor / language pair / glossary / history
+  ├─ document map / progress / review report
+  └─ loopback API (127.0.0.1 only)
+       ├─ input and option validation
+       ├─ document graph + context passport
+       ├─ Markdown Structural Shield + semantic chunker
+       ├─ bounded translation jobs + cooperative cancellation
+       ├─ OpenAI-compatible HTTPS / loopback provider
+       ├─ SQLite context-aware translation cache
+       └─ deterministic structure, number and glossary checks
+```
+
+## Detailed translation contract
+
+- One document is limited to 60,000 Unicode code points.
+- Markdown and plain text are primary supported inputs. HTML and RST are accepted as text, not promised as full AST round-trip formats.
+- Structural Shield protects code fences (including variable-length and unclosed fences), indented code, multi-backtick code spans, HTML raw/code regions, comments, templates, placeholders, URLs, link destinations, tables and Markdown delimiters.
+- Semantic chunking preserves exact source reconstruction before provider calls. Each translated segment receives the global document outline, terminology context and rolling memory from the previous five segments.
+- Numeric/unit signatures, protected-token multiplicity and hard glossary locks are deterministic release invariants.
+- Ambiguity, negation, reference, semantic and tone checks are review signals; they are not mathematical proofs of correctness.
+- Cancellation is cooperative between provider calls; an in-flight request cannot be forcefully interrupted and remains bounded by the configured timeout. Process shutdown may wait for it to complete or time out.
+
+## Extended security controls
+
+The local UI and API bind to `127.0.0.1`; the browser API accepts only configured loopback Host/Origin combinations. The service does not expose API keys through its read API. Provider URLs use HTTPS remotely; HTTP is allowed only for loopback hosts. Redirects are rejected so authorization headers and document payloads are not forwarded to alternate destinations. Request sizes, document code points, glossary entries, option lengths, chunk sizes, provider timeouts and provider response sizes are bounded.
+
+Local responses use Content Security Policy, anti-framing, no-sniff, no-referrer and restrictive Permissions-Policy headers. Documents are sent only to the provider the user explicitly configures. Provider privacy and retention remain the provider's responsibility. Configuration and translation cache remain in the local user profile and can be cleared; API-key persistence is opt-in.
+
+## Cognitive layer v1
+
+The detailed analysis profile, heuristic score layer, counterfactual branch schema and editorial resonance contract are maintained in [Kontexa Cognitive Layer v1](KONTEXA_COGNITIVE_LAYER_V1.md). Motif recurrence and acoustic metrics are inspectable signals, not semantic proofs. A model-produced branch is never applied without a selected target range and explicit user confirmation.

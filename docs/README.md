@@ -76,6 +76,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 ## Desktop and application interfaces
 
 - [Kontexa — standalone host application](KONTEXA_APPLICATION.md) — independent local-first document translation workspace, install/run contract, security boundary and test matrix.
+- [Kontexa Cognitive Layer v1](KONTEXA_COGNITIVE_LAYER_V1.md) — motif chronology, heuristic score layer, tension map, counterfactual branches and editorial-decision contract.
 
 - [Kavun Visual Web Search v1](KAVUN_VISUAL_WEB_SEARCH_V1.md) — consent-based reverse visual search, floating result-card behavior, Google Web Detection adapter contract and C11 core status.
 - [MORA unified shell specification](DAK_MORA_SHELL_CONSOLIDATED_V1.md) — consolidated desktop composition, warm visual system, catalogue, 55 UX requirements, implementation boundaries and release gates.
