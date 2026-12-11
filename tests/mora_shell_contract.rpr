@@ -16,3 +16,10 @@ assert(shell["layout_profile_valid"]([1920, 1080, 1, 12, 44, false]), "desktop l
 assert(shell["accessibility_profile_valid"]([true, true, false, 1.2, 48]), "accessibility profile is valid")
 assert(not shell["accessibility_profile_valid"]([true, true, false, 1.2, 20]), "small hit target is rejected")
 emit "DAK_MORA_REAPER_SHELL:PASS"
+
+make manifest := shell["shell_manifest"]()
+assert(manifest["schema"] == "vhs.application-shell.v1", "MORA shell manifest schema")
+assert(manifest["layout"] == "operating-system-desktop", "MORA describes a desktop")
+assert(size(manifest["navigation"]) == 15, "MORA navigation is complete")
+assert(size(manifest["chrome"]) == 9, "MORA desktop chrome is complete")
+assert(manifest["interaction"]["unknown_actions"] == "deny", "MORA denies unknown shell actions")
