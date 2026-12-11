@@ -12,6 +12,7 @@ import json
 import os
 import platform
 import re
+import secrets
 import shutil
 import signal
 import subprocess
@@ -305,6 +306,11 @@ def build_qemu_plan(
     block_device = "virtio-blk-pci"
     network_device = "virtio-net-pci"
     disk = Path(profile["disk_path"])
+    snapshot_overlay = None
+    active_disk = disk
+    if not persistent:
+        snapshot_overlay = directory / "snapshots" / f"run-{secrets.token_hex(8)}.qcow2"
+        active_disk = snapshot_overlay
     argv = [
         binary,
         "-name", f"DAK-VM-{profile['name']}",
@@ -316,7 +322,7 @@ def build_qemu_plan(
         "-blockdev", json.dumps({
             "driver": "qcow2",
             "node-name": "dak-system",
-            "file": {"driver": "file", "filename": str(disk)},
+            "file": {"driver": "file", "filename": str(active_disk)},
         }, ensure_ascii=False, separators=(",", ":")),
         "-device", f"{block_device},drive=dak-system",
         "-nic", f"user,model={network_device}" if (profile["network_enabled"] if network is None else network) else "none",
@@ -344,8 +350,6 @@ def build_qemu_plan(
     else:
         code = None
         vars_template = None
-    if not persistent:
-        argv.append("-snapshot")
     if display == "default":
         argv.extend(["-device", "qemu-xhci", "-device", "usb-tablet"])
     return {
@@ -359,7 +363,10 @@ def build_qemu_plan(
         "memory_mb": profile["memory_mb"],
         "cpus": profile["cpus"],
         "disk_path": str(disk),
+        "active_disk_path": str(active_disk),
+        "snapshot_overlay_path": str(snapshot_overlay) if snapshot_overlay else None,
         "installation_iso": str(media) if media else None,
+        "warnings": (["Disk writes use a temporary qcow2 overlay and are discarded when the VM stops."] if not persistent else []),
         "network_enabled": profile["network_enabled"] if network is None else network,
         "network_mode": "QEMU user-mode NAT only" if (profile["network_enabled"] if network is None else network) else "disabled",
         "snapshot_mode": not persistent,
@@ -597,6 +604,57 @@ def _prepare_uefi_variables(plan: dict[str, Any], directory: Path) -> None:
         raise VMManagerError(f"Cannot prepare private UEFI variables file: {error}") from error
 
 
+
+def _prepare_snapshot_overlay(plan: dict[str, Any], directory: Path) -> None:
+    overlay_value = plan.get("snapshot_overlay_path")
+    if not overlay_value:
+        return
+    overlay = Path(overlay_value)
+    try:
+        overlay.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        overlay.parent.resolve().relative_to(directory.resolve())
+    except (OSError, ValueError) as error:
+        raise VMManagerError("Snapshot overlay must stay inside the VM directory.") from error
+    if overlay.exists() or overlay.is_symlink():
+        raise VMManagerError("Snapshot overlay path already exists; refusing to overwrite it.")
+    qemu_img = _find_program(("qemu-img", "qemu-img.exe"))
+    if not qemu_img:
+        raise VMManagerError("qemu-img is required to create the temporary snapshot overlay.")
+    command = [qemu_img, "create", "-f", "qcow2", "-b", plan["disk_path"], "-F", "qcow2", str(overlay)]
+    try:
+        result = subprocess.run(
+            command,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+            shell=False,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        raise VMManagerError(f"Cannot create QEMU snapshot overlay: {error}") from error
+    if result.returncode != 0 or overlay.is_symlink() or not overlay.is_file():
+        detail = (result.stderr or result.stdout or "qemu-img did not create the overlay").strip()
+        raise VMManagerError(f"Snapshot overlay creation failed: {detail[:1200]}")
+
+
+def _cleanup_run_artifacts(directory: Path, run: dict[str, Any]) -> None:
+    value = run.get("snapshot_overlay_path")
+    if not value:
+        return
+    overlay = Path(value)
+    if overlay.is_symlink():
+        raise VMManagerError("Refusing to remove a symbolic-link snapshot overlay.")
+    try:
+        resolved = overlay.resolve(strict=False)
+        resolved.relative_to(directory.resolve())
+    except (OSError, ValueError) as error:
+        raise VMManagerError("Snapshot overlay cleanup path escapes the VM directory.") from error
+    if resolved.exists():
+        if not resolved.is_file():
+            raise VMManagerError("Snapshot overlay cleanup target is not a regular file.")
+        resolved.unlink()
+
 def start_vm(name: str, **options: Any) -> dict[str, Any]:
     directory, profile = load_profile(name, root=options.get("root"))
     run_path = directory / "run.json"
@@ -604,6 +662,7 @@ def start_vm(name: str, **options: Any) -> dict[str, Any]:
     if prior and type(prior.get("pid")) is int and _vm_is_running(directory, profile):
         raise VMManagerError(f"VM is already running with PID {prior['pid']}.")
     if prior and not run_path.is_symlink():
+        _cleanup_run_artifacts(directory, prior)
         run_path.unlink(missing_ok=True)
     network = options.get("network")
     plan = build_qemu_plan(
@@ -617,6 +676,7 @@ def start_vm(name: str, **options: Any) -> dict[str, Any]:
         display=options.get("display", "default"),
         root=options.get("root"),
     )
+    _prepare_snapshot_overlay(plan, directory)
     _prepare_uefi_variables(plan, directory)
     log_dir = directory / "logs"
     log_dir.mkdir(exist_ok=True, mode=0o700)
@@ -639,6 +699,7 @@ def start_vm(name: str, **options: Any) -> dict[str, Any]:
         raise VMManagerError(f"QEMU failed to start: {error}") from error
     time.sleep(0.25)
     if process.poll() is not None:
+        _cleanup_run_artifacts(directory, plan)
         try:
             detail = log_path.read_text(encoding="utf-8", errors="replace")[-2000:]
         except OSError:
@@ -650,11 +711,25 @@ def start_vm(name: str, **options: Any) -> dict[str, Any]:
         "pid": process.pid,
         "executable": plan["binary"],
         "disk_path": profile["disk_path"],
+        "snapshot_overlay_path": plan.get("snapshot_overlay_path"),
         "started_at": _utc_now(),
         "log_path": str(log_path),
         "acceleration": plan["acceleration"],
     }
-    _atomic_json(run_path, run)
+    try:
+        _atomic_json(run_path, run)
+    except Exception:
+        try:
+            if os.name == "nt":
+                taskkill = _find_program(("taskkill.exe",))
+                if taskkill:
+                    subprocess.run([taskkill, "/PID", str(process.pid), "/T"], timeout=10, check=False, shell=False)
+            else:
+                os.kill(process.pid, signal.SIGTERM)
+        except OSError:
+            pass
+        _cleanup_run_artifacts(directory, run)
+        raise
     return {"started": True, "pid": process.pid, "name": profile["name"], "plan": plan, "log_path": str(log_path)}
 
 
@@ -678,6 +753,7 @@ def stop_vm(name: str, *, root: Path | None = None) -> dict[str, Any]:
         raise VMManagerError("VM process state is malformed; refusing to signal a process.")
     info = _process_info(pid)
     if info is None:
+        _cleanup_run_artifacts(directory, run)
         run_path.unlink(missing_ok=True)
         return {"stopped": False, "state": "stale-process-record-removed", "name": profile["name"]}
     if not _run_matches(info, run, profile):
@@ -708,9 +784,11 @@ def stop_vm(name: str, *, root: Path | None = None) -> dict[str, Any]:
     while time.monotonic() < deadline:
         current = _process_info(pid)
         if current is None:
+            _cleanup_run_artifacts(directory, run)
             run_path.unlink(missing_ok=True)
             return {"stopped": True, "name": profile["name"], "pid": pid}
         if not _run_matches(current, run, profile):
+            _cleanup_run_artifacts(directory, run)
             run_path.unlink(missing_ok=True)
             return {"stopped": True, "name": profile["name"], "pid": pid}
         time.sleep(0.2)
