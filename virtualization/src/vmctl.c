@@ -1,0 +1,408 @@
+#include "dak/virtualization/vm_manager.h"
+
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+
+#ifdef _WIN32
+#include <io.h>
+#include <process.h>
+#define access _access
+#define PATH_SEPARATOR ';'
+#define EXECUTE_ACCESS 0
+#else
+#include <unistd.h>
+#define PATH_SEPARATOR ':'
+#define EXECUTE_ACCESS X_OK
+#endif
+
+static int is_regular_file(const char *path)
+{
+    struct stat info;
+    return path != NULL && stat(path, &info) == 0
+#ifdef _WIN32
+        && (info.st_mode & _S_IFREG) != 0;
+#else
+        && S_ISREG(info.st_mode);
+#endif
+}
+
+static int has_path_separator(const char *path)
+{
+    return path != NULL && (strchr(path, '/') != NULL || strchr(path, '\\') != NULL);
+}
+
+static int executable_exists(const char *program)
+{
+    const char *path_env;
+    char *path_copy;
+    char *cursor;
+
+    if (program == NULL || program[0] == '\0') return 0;
+    if (has_path_separator(program)) return access(program, EXECUTE_ACCESS) == 0;
+
+    path_env = getenv("PATH");
+    if (path_env == NULL || path_env[0] == '\0') return 0;
+    path_copy = (char *)malloc(strlen(path_env) + 1U);
+    if (path_copy == NULL) return 0;
+    (void)strcpy(path_copy, path_env);
+    cursor = path_copy;
+
+    while (cursor != NULL) {
+        char *next = strchr(cursor, PATH_SEPARATOR);
+        char candidate[4096];
+        size_t directory_length;
+        int written;
+
+        if (next != NULL) *next++ = '\0';
+        directory_length = strlen(cursor);
+        if (directory_length == 0U) {
+            cursor = next;
+            continue;
+        }
+#ifdef _WIN32
+        written = snprintf(candidate, sizeof(candidate), "%s\\%s.exe", cursor, program);
+#else
+        written = snprintf(candidate, sizeof(candidate), "%s/%s", cursor, program);
+#endif
+        if (written > 0 && (size_t)written < sizeof(candidate)
+            && access(candidate, EXECUTE_ACCESS) == 0) {
+            free(path_copy);
+            return 1;
+        }
+#ifdef _WIN32
+        written = snprintf(candidate, sizeof(candidate), "%s\\%s", cursor, program);
+        if (written > 0 && (size_t)written < sizeof(candidate)
+            && access(candidate, EXECUTE_ACCESS) == 0) {
+            free(path_copy);
+            return 1;
+        }
+#endif
+        cursor = next;
+    }
+
+    free(path_copy);
+    return 0;
+}
+
+static int run_program(char *const arguments[])
+{
+#ifdef _WIN32
+    const intptr_t status = _spawnvp(_P_WAIT, arguments[0],
+        (const char *const *)arguments);
+    if (status == -1) {
+        (void)fprintf(stderr, "cannot start %s: errno=%d\n", arguments[0], errno);
+        return 127;
+    }
+    return (int)status;
+#else
+    execvp(arguments[0], arguments);
+    (void)fprintf(stderr, "cannot start %s: %s\n", arguments[0], strerror(errno));
+    return errno == ENOENT ? 127 : 126;
+#endif
+}
+
+static void print_usage(FILE *stream)
+{
+    (void)fprintf(stream,
+        "DAK Virtualization Lab v1\n"
+        "\n"
+        "Commands:\n"
+        "  dak-vmctl doctor\n"
+        "  dak-vmctl launch --guest x86_64 --iso FILE [options]\n"
+        "  dak-vmctl launch --guest arm64 --iso FILE --firmware FILE [options]\n"
+        "  dak-vmctl android --avd NAME [--emulator-bin FILE]\n"
+        "  dak-vmctl android-list [--emulator-bin FILE]\n"
+        "  dak-vmctl create-disk --path FILE.qcow2 --size 20G [--qemu-img-bin FILE]\n"
+        "\n"
+        "Launch options:\n"
+        "  --disk FILE.qcow2       Existing virtual disk (qcow2)\n"
+        "  --firmware FILE         UEFI firmware image (required for ARM64 ISO boot)\n"
+        "  --ram MIB               Guest RAM, 512..131072 (default 2048)\n"
+        "  --cpus COUNT            Guest vCPU count, 1..64 (default 2)\n"
+        "  --accel auto|tcg|hardware (default auto; hardware where host/guest match)\n"
+        "  --network               Enable isolated QEMU user-mode networking\n"
+        "  --persistent            Write guest changes to the selected disk\n"
+        "  --qemu-bin FILE         Explicit QEMU executable path\n"
+        "\n"
+        "By default, network access is disabled and disk writes use QEMU snapshot mode.\n"
+        "No host folders, USB devices, block devices or privileged drivers are passed through.\n");
+}
+
+static const char *take_value(int argc, char **argv, int *index)
+{
+    if (*index + 1 >= argc) return NULL;
+    *index += 1;
+    return argv[*index];
+}
+
+static int parse_unsigned(const char *text, unsigned int *value)
+{
+    char *end = NULL;
+    unsigned long parsed;
+    if (text == NULL || text[0] == '\0' || value == NULL) return 0;
+    errno = 0;
+    parsed = strtoul(text, &end, 10);
+    if (errno != 0 || end == text || *end != '\0' || parsed > 131072UL) return 0;
+    *value = (unsigned int)parsed;
+    return 1;
+}
+
+static int valid_avd_name(const char *name)
+{
+    size_t index;
+    const size_t length = name == NULL ? 0U : strlen(name);
+    if (length == 0U || length > 64U) return 0;
+    for (index = 0U; index < length; ++index) {
+        const char ch = name[index];
+        const int allowed =
+            (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')
+            || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-' || ch == '.';
+        if (!allowed) return 0;
+    }
+    return 1;
+}
+
+static int valid_disk_size(const char *size)
+{
+    size_t index = 0U;
+    size_t digits = 0U;
+    if (size == NULL) return 0;
+    while (size[index] >= '0' && size[index] <= '9') {
+        if (index == 0U && size[index] == '0') return 0;
+        ++index;
+        ++digits;
+    }
+    if (digits == 0U || size[index + 1U] != '\0') return 0;
+    if (size[index] != 'M' && size[index] != 'G' && size[index] != 'T'
+        && size[index] != 'm' && size[index] != 'g' && size[index] != 't') return 0;
+    return 1;
+}
+
+static int command_doctor(void)
+{
+    static const char *programs[] = {
+        "qemu-system-x86_64", "qemu-system-aarch64", "qemu-img", "emulator"
+    };
+    size_t index;
+    int missing = 0;
+    (void)puts("DAK Virtualization Lab · host dependency check");
+    for (index = 0U; index < sizeof(programs) / sizeof(programs[0]); ++index) {
+        const int found = executable_exists(programs[index]);
+        (void)printf("%-24s %s\n", programs[index], found ? "FOUND" : "NOT FOUND");
+        if (!found) ++missing;
+    }
+    (void)puts("");
+    (void)puts("QEMU is required for PC/ARM system guests. Android Emulator is optional and is");
+    (void)puts("used for Android AVDs. Acceleration also depends on host firmware and OS settings.");
+    return missing == 0 ? 0 : 1;
+}
+
+static int command_launch(int argc, char **argv)
+{
+    dak_vm_config config;
+    dak_vm_command command;
+    char error[DAK_VM_ERROR_CAP] = {0};
+    int index;
+    const char *guest = NULL;
+
+    memset(&config, 0, sizeof(config));
+    config.acceleration = DAK_VM_ACCEL_AUTO;
+    config.memory_mib = 2048U;
+    config.vcpus = 2U;
+    config.test_mode = 1;
+
+    for (index = 2; index < argc; ++index) {
+        const char *value = NULL;
+        if (strcmp(argv[index], "--guest") == 0) {
+            guest = take_value(argc, argv, &index);
+        } else if (strcmp(argv[index], "--iso") == 0) {
+            config.iso_path = take_value(argc, argv, &index);
+        } else if (strcmp(argv[index], "--disk") == 0) {
+            config.disk_path = take_value(argc, argv, &index);
+        } else if (strcmp(argv[index], "--firmware") == 0) {
+            config.firmware_path = take_value(argc, argv, &index);
+        } else if (strcmp(argv[index], "--ram") == 0) {
+            value = take_value(argc, argv, &index);
+            if (!parse_unsigned(value, &config.memory_mib)) {
+                (void)fprintf(stderr, "invalid --ram value\n");
+                return 2;
+            }
+        } else if (strcmp(argv[index], "--cpus") == 0) {
+            value = take_value(argc, argv, &index);
+            if (!parse_unsigned(value, &config.vcpus)) {
+                (void)fprintf(stderr, "invalid --cpus value\n");
+                return 2;
+            }
+        } else if (strcmp(argv[index], "--accel") == 0) {
+            value = take_value(argc, argv, &index);
+            if (value == NULL) return 2;
+            if (strcmp(value, "auto") == 0) config.acceleration = DAK_VM_ACCEL_AUTO;
+            else if (strcmp(value, "tcg") == 0) config.acceleration = DAK_VM_ACCEL_SOFTWARE;
+            else if (strcmp(value, "hardware") == 0) config.acceleration = DAK_VM_ACCEL_HARDWARE;
+            else {
+                (void)fprintf(stderr, "invalid --accel value\n");
+                return 2;
+            }
+        } else if (strcmp(argv[index], "--network") == 0) {
+            config.network_enabled = 1;
+        } else if (strcmp(argv[index], "--persistent") == 0) {
+            config.test_mode = 0;
+        } else if (strcmp(argv[index], "--qemu-bin") == 0) {
+            config.qemu_binary = take_value(argc, argv, &index);
+        } else {
+            (void)fprintf(stderr, "unknown launch option: %s\n", argv[index]);
+            return 2;
+        }
+        if (value == NULL && (strcmp(argv[index], "--ram") == 0
+            || strcmp(argv[index], "--cpus") == 0
+            || strcmp(argv[index], "--accel") == 0)) {
+            (void)fprintf(stderr, "missing option value\n");
+            return 2;
+        }
+    }
+
+    if (guest != NULL && strcmp(guest, "x86_64") == 0) config.guest = DAK_VM_GUEST_X86_64;
+    else if (guest != NULL && strcmp(guest, "arm64") == 0) config.guest = DAK_VM_GUEST_AARCH64;
+    else {
+        (void)fprintf(stderr, "--guest must be x86_64 or arm64\n");
+        return 2;
+    }
+    if (!is_regular_file(config.iso_path)) {
+        (void)fprintf(stderr, "ISO must refer to an existing regular file\n");
+        return 2;
+    }
+    if (config.disk_path != NULL && !is_regular_file(config.disk_path)) {
+        (void)fprintf(stderr, "disk image must refer to an existing regular file\n");
+        return 2;
+    }
+    if (config.firmware_path != NULL && !is_regular_file(config.firmware_path)) {
+        (void)fprintf(stderr, "firmware must refer to an existing regular file\n");
+        return 2;
+    }
+
+    if (!dak_vm_build_qemu_argv(&config, &command, error, sizeof(error))) {
+        (void)fprintf(stderr, "VM configuration rejected: %s\n", error);
+        return 2;
+    }
+    return run_program(command.argv);
+}
+
+static int command_android(int argc, char **argv, int list_only)
+{
+    const char *avd = NULL;
+    const char *emulator = NULL;
+    char *arguments[12];
+    size_t count = 0U;
+    int index;
+
+    for (index = 2; index < argc; ++index) {
+        if (strcmp(argv[index], "--avd") == 0) {
+            avd = take_value(argc, argv, &index);
+        } else if (strcmp(argv[index], "--emulator-bin") == 0) {
+            emulator = take_value(argc, argv, &index);
+        } else {
+            (void)fprintf(stderr, "unknown Android option: %s\n", argv[index]);
+            return 2;
+        }
+    }
+
+    if (emulator == NULL) emulator = "emulator";
+    if (!list_only && !valid_avd_name(avd)) {
+        (void)fprintf(stderr, "AVD name is missing or contains unsupported characters\n");
+        return 2;
+    }
+    arguments[count++] = (char *)emulator;
+    if (list_only) {
+        arguments[count++] = (char *)"-list-avds";
+    } else {
+        char *avd_argument;
+        const size_t length = strlen(avd);
+        avd_argument = (char *)malloc(length + 2U);
+        if (avd_argument == NULL) return 3;
+        avd_argument[0] = '@';
+        (void)memcpy(avd_argument + 1, avd, length + 1U);
+        arguments[count++] = avd_argument;
+        arguments[count++] = (char *)"-accel";
+        arguments[count++] = (char *)"auto";
+        arguments[count++] = (char *)"-gpu";
+        arguments[count++] = (char *)"auto";
+        arguments[count++] = (char *)"-no-snapshot-load";
+        arguments[count++] = (char *)"-no-snapshot-save";
+        arguments[count++] = (char *)"-no-boot-anim";
+    }
+    arguments[count] = NULL;
+
+    if (!executable_exists(emulator)) {
+        (void)fprintf(stderr, "Android Emulator was not found. Add <Android SDK>/emulator to PATH or pass --emulator-bin.\n");
+        if (!list_only) free(arguments[1]);
+        return 127;
+    }
+    {
+        const int status = run_program(arguments);
+        if (!list_only) free(arguments[1]);
+        return status;
+    }
+}
+
+static int command_create_disk(int argc, char **argv)
+{
+    const char *path = NULL;
+    const char *size = NULL;
+    const char *qemu_img = "qemu-img";
+    char *arguments[8];
+    int index;
+
+    for (index = 2; index < argc; ++index) {
+        if (strcmp(argv[index], "--path") == 0) path = take_value(argc, argv, &index);
+        else if (strcmp(argv[index], "--size") == 0) size = take_value(argc, argv, &index);
+        else if (strcmp(argv[index], "--qemu-img-bin") == 0) qemu_img = take_value(argc, argv, &index);
+        else {
+            (void)fprintf(stderr, "unknown create-disk option: %s\n", argv[index]);
+            return 2;
+        }
+    }
+    if (path == NULL || path[0] == '\0' || !valid_disk_size(size)) {
+        (void)fprintf(stderr, "create-disk requires --path FILE and --size such as 20G\n");
+        return 2;
+    }
+    if (strchr(path, ',') != NULL || strchr(path, '\n') != NULL || strchr(path, '\r') != NULL) {
+        (void)fprintf(stderr, "disk path cannot contain commas or line breaks\n");
+        return 2;
+    }
+    if (access(path, 0) == 0) {
+        (void)fprintf(stderr, "refusing to overwrite an existing disk image\n");
+        return 2;
+    }
+    if (!executable_exists(qemu_img)) {
+        (void)fprintf(stderr, "qemu-img was not found; install QEMU or pass --qemu-img-bin\n");
+        return 127;
+    }
+    arguments[0] = (char *)qemu_img;
+    arguments[1] = (char *)"create";
+    arguments[2] = (char *)"-f";
+    arguments[3] = (char *)"qcow2";
+    arguments[4] = (char *)path;
+    arguments[5] = (char *)size;
+    arguments[6] = NULL;
+    return run_program(arguments);
+}
+
+int main(int argc, char **argv)
+{
+    if (argc < 2 || strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0) {
+        print_usage(stdout);
+        return argc < 2 ? 2 : 0;
+    }
+    if (strcmp(argv[1], "doctor") == 0) return command_doctor();
+    if (strcmp(argv[1], "launch") == 0) return command_launch(argc, argv);
+    if (strcmp(argv[1], "android") == 0) return command_android(argc, argv, 0);
+    if (strcmp(argv[1], "android-list") == 0) return command_android(argc, argv, 1);
+    if (strcmp(argv[1], "create-disk") == 0) return command_create_disk(argc, argv);
+
+    (void)fprintf(stderr, "unknown command: %s\n", argv[1]);
+    print_usage(stderr);
+    return 2;
+}
