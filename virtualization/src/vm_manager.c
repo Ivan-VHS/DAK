@@ -85,7 +85,7 @@ static int select_acceleration(
     }
 
 #if defined(_WIN32)
-    if (guest == DAK_VM_GUEST_X86_64 && guest_matches_host(guest)) {
+    if (guest_matches_host(guest)) {
         (void)snprintf(output, output_capacity, "%s", requested == DAK_VM_ACCEL_AUTO ? "whpx:tcg" : "whpx");
         return 1;
     }
@@ -137,6 +137,9 @@ int dak_vm_build_qemu_argv(
     if (config->iso_path == NULL || config->iso_path[0] == '\0') {
         return fail(error, error_capacity, "a bootable ISO path is required");
     }
+    if (config->guest == DAK_VM_GUEST_AARCH64 && !path_is_qemu_safe(config->iso_path)) {
+        return fail(error, error_capacity, "ARM64 ISO path cannot contain commas or line breaks");
+    }
     if (config->memory_mib < 512U || config->memory_mib > 131072U) {
         return fail(error, error_capacity, "guest memory must be between 512 and 131072 MiB");
     }
@@ -159,7 +162,7 @@ int dak_vm_build_qemu_argv(
     }
     machine = config->guest == DAK_VM_GUEST_X86_64 ? "q35" : "virt";
     video_device = config->guest == DAK_VM_GUEST_X86_64
-        ? "virtio-vga" : "virtio-gpu-device";
+        ? "virtio-vga" : "virtio-gpu-pci";
     keyboard_device = config->guest == DAK_VM_GUEST_X86_64
         ? "virtio-keyboard-pci" : "virtio-keyboard-device";
     tablet_device = config->guest == DAK_VM_GUEST_X86_64
@@ -200,11 +203,33 @@ int dak_vm_build_qemu_argv(
         || !add_arg(command, command->memory_value, error, error_capacity)
         || !add_arg(command, (char *)"-smp", error, error_capacity)
         || !add_arg(command, command->cpu_value, error, error_capacity)
-        || !add_arg(command, (char *)"-cdrom", error, error_capacity)
-        || !add_arg(command, (char *)config->iso_path, error, error_capacity)
-        || !add_arg(command, (char *)"-boot", error, error_capacity)
-        || !add_arg(command, (char *)"order=d", error, error_capacity)) {
+        ) {
         return 0;
+    }
+
+    if (config->guest == DAK_VM_GUEST_X86_64) {
+        if (!add_arg(command, (char *)"-cdrom", error, error_capacity)
+            || !add_arg(command, (char *)config->iso_path, error, error_capacity)
+            || !add_arg(command, (char *)"-boot", error, error_capacity)
+            || !add_arg(command, (char *)"order=d", error, error_capacity)) {
+            return 0;
+        }
+    } else {
+        const int boot_written = snprintf(command->boot_drive_value,
+            sizeof(command->boot_drive_value),
+            "file=%s,format=raw,if=none,id=bootiso,media=cdrom,readonly=on",
+            config->iso_path);
+        if (boot_written < 0 || (size_t)boot_written >= sizeof(command->boot_drive_value)) {
+            return fail(error, error_capacity, "ARM64 ISO path is too long");
+        }
+        if (!add_arg(command, (char *)"-drive", error, error_capacity)
+            || !add_arg(command, command->boot_drive_value, error, error_capacity)
+            || !add_arg(command, (char *)"-device", error, error_capacity)
+            || !add_arg(command, (char *)"virtio-scsi-pci,id=scsi0", error, error_capacity)
+            || !add_arg(command, (char *)"-device", error, error_capacity)
+            || !add_arg(command, (char *)"scsi-cd,drive=bootiso,bus=scsi0.0,bootindex=1", error, error_capacity)) {
+            return 0;
+        }
     }
 
     if (config->firmware_path != NULL && config->firmware_path[0] != '\0') {
