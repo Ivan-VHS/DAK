@@ -92,6 +92,11 @@ class UnifiedFlowTests(unittest.TestCase):
         altered["source"]["commit"] = "main"
         self.assertTrue(any("commit" in error for error in validate_package(altered, self.graph)))
 
+    def test_sha256_source_commit_is_accepted(self):
+        altered = copy.deepcopy(self.package)
+        altered["source"]["commit"] = "a" * 64
+        self.assertFalse(any("commit" in error for error in validate_package(altered, self.graph)))
+
     def test_path_traversal_is_rejected(self):
         altered = copy.deepcopy(self.package)
         altered["source"]["paths"][0] = "../outside.md"
