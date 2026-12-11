@@ -133,6 +133,14 @@ The target desktop is a kernel-supervised service graph, not a privileged applic
 
 The existing host-native Mora application remains a host application until the DAK process, syscall, compositor and device-service paths exist.
 
+### Kernel application-session control plane
+
+The bounded C11 application-session manager v1 is now implemented as a host-testable kernel control-plane library. It owns session membership and generation-safe application-instance records after a process supervisor has created and admitted a process. It provides supervisor-only attach/start/finish/restart transitions; owner-scoped inspection, focus/background, suspend/resume, stop and graceful close; one foreground application per session; boot-epoch-bound handles; bounded restart budgets; and an ordered, lossless lifecycle event queue with explicit acknowledgement and transactional backpressure.
+
+The manager is exposed through `dak_app_session`, composed into the boot-contract interface for future adapters, and tested by `dak-kernel-app-sessions`. Its policy mirror is `dak/kernel/app_sessions.rpr`; the implementation boundary and integration plan are documented in [DAK Kernel Application Sessions v1](DAK_KERNEL_APP_SESSIONS_V1.md).
+
+This is a lifecycle/control-plane implementation, **not yet a complete runnable user session**. It is not wired to the current freestanding Stage 1 process path, a qualified process manager, ELF mapping, Ring 3 entry, DABI64 syscall enforcement, real preemptive scheduling, a service supervisor, IPC event consumption or the kernel compositor. The current host-native Mora shell does not gain kernel process-launch ability merely by linking this library.
+
 ## Integrated capabilities beyond conventional permission bits
 
 The design's unusual property is the combination of five mechanisms in one resource-authority path:
@@ -165,7 +173,8 @@ Recovery uses monotonically increasing object/service epochs. Recovery does not 
 | DABI64 syscall enforcement | MISSING | ABI integration remains required |
 | MMIO/DMA/IRQ driver broker | MISSING | Resource types are defined; hardware broker is not shipped |
 | VFS, block and network stack | MISSING | Separate future native subsystems |
-| Kernel-owned compositor and user session | MISSING | Host-native Mora is not a kernel session |
+| Kernel app-session lifecycle control plane | IMPLEMENTED HOST-TESTABLE CORE | Bounded C11 session/app lifecycle manager, generation-safe handles and lossless event queue; no real process-launch callsite yet |
+| Kernel-owned compositor and full user desktop session | MISSING | Host-native Mora is not a kernel session; app-session control plane is not wired to process/IPC/device services |
 
 ## Implementation order
 
