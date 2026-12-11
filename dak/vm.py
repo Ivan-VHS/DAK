@@ -821,13 +821,34 @@ def stop_vm(name: str, *, root: Path | None = None) -> dict[str, Any]:
     raise VMManagerError("Stop was requested, but QEMU is still present. Close the guest window or stop it from the host process manager.")
 
 
+def _android_cli_path() -> str | None:
+    # The new Android CLI currently exposes emulator management on Linux/macOS.
+    # Its emulator subcommand is documented as disabled on Windows, so Windows
+    # hosts use the long-standing SDK Emulator executable fallback.
+    if platform.system() == "Windows":
+        return None
+    return _find_program(("android",))
+
+
+def _android_cli_arguments() -> list[str]:
+    android = _android_cli_path()
+    if not android:
+        raise VMManagerError("Android CLI is not available on this host.")
+    arguments = [android]
+    sdk = os.environ.get("ANDROID_SDK_ROOT") or os.environ.get("ANDROID_HOME")
+    if sdk:
+        arguments.append(f"--sdk={Path(sdk).expanduser()}")
+    arguments.append("--no-metrics")
+    return arguments
+
+
 def _android_emulator_path() -> str | None:
     candidates: list[Path] = []
     for key in ("ANDROID_SDK_ROOT", "ANDROID_HOME"):
         value = os.environ.get(key)
         if value:
             sdk = Path(value).expanduser()
-            candidates.extend([sdk / "emulator" / ("emulator.exe" if os.name == "nt" else "emulator")])
+            candidates.append(sdk / "emulator" / ("emulator.exe" if os.name == "nt" else "emulator"))
     found = _find_program(("emulator.exe", "emulator"))
     if found:
         return found
@@ -850,10 +871,65 @@ def _android_adb_path() -> str | None:
     return None
 
 
+def _parse_android_cli_avds(output: str) -> list[str]:
+    avds: list[str] = []
+    for line in output.splitlines():
+        clean = re.sub(r"\x1b\[[0-9;]*m", "", line).strip()
+        if not clean or clean.casefold().startswith("avd id"):
+            continue
+        fields = clean.split()
+        if len(fields) < 4:
+            continue
+        has_api = any(re.fullmatch(r"android-[A-Za-z0-9._-]+", field, re.IGNORECASE) for field in fields)
+        has_status = any(field.casefold() in {"online", "offline", "running", "stopped"} for field in fields)
+        candidate = fields[0]
+        if has_api and has_status and _AVD_RE.fullmatch(candidate) and candidate not in avds:
+            avds.append(candidate)
+        if len(avds) >= 200:
+            break
+    return avds
+
+
 def android_list_avds() -> dict[str, Any]:
+    android = _android_cli_path()
+    if android:
+        command = _android_cli_arguments() + ["emulator", "list", "--long"]
+        try:
+            result = subprocess.run(
+                command,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+                shell=False,
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            result = None
+            cli_error = str(error)
+        else:
+            cli_error = (result.stderr or result.stdout).strip()[:1000]
+        if result is not None and result.returncode == 0:
+            avds = _parse_android_cli_avds(result.stdout)
+            if avds:
+                return {
+                    "schema": "dak.android-avd-list.v1",
+                    "backend": "android-cli",
+                    "android_cli": android,
+                    "avds": avds,
+                }
+            # A successful empty result may mean there are no AVDs. Still try
+            # the SDK Emulator fallback if installed, which is useful on
+            # systems with independently managed Android SDK roots.
+        elif not _android_emulator_path():
+            raise VMManagerError(f"Android CLI could not list AVDs: {cli_error}")
+
     emulator = _android_emulator_path()
     if not emulator:
-        raise VMManagerError("Android Emulator was not found. Install Android Studio/SDK Emulator and set ANDROID_SDK_ROOT.")
+        raise VMManagerError(
+            "No Android AVD manager was found. Install Android CLI on Linux/macOS, "
+            "or Android Studio SDK Emulator and set ANDROID_SDK_ROOT."
+        )
     try:
         result = subprocess.run(
             [emulator, "-list-avds"],
@@ -875,24 +951,73 @@ def android_list_avds() -> dict[str, Any]:
             avds.append(value)
         if len(avds) >= 200:
             break
-    return {"schema": "dak.android-avd-list.v1", "emulator": emulator, "avds": avds}
+    return {"schema": "dak.android-avd-list.v1", "backend": "sdk-emulator", "emulator": emulator, "avds": avds}
 
 
-def android_start(avd: str, *, memory_mb: int = 4096, cpus: int = 4, headless: bool = False) -> dict[str, Any]:
+def android_start(avd: str, *, headless: bool = False, cold: bool = False) -> dict[str, Any]:
     selected = _safe_avd_name(avd)
-    if type(memory_mb) is not int or not _MIN_ANDROID_MEMORY_MB <= memory_mb <= _MAX_MEMORY_MB:
-        raise VMManagerError("Android Emulator memory must be between 2048 and 65536 MiB.")
-    if type(cpus) is not int or not _MIN_CPUS <= cpus <= _MAX_CPUS:
-        raise VMManagerError("Android Emulator CPU count must be between 1 and 32.")
     listing = android_list_avds()
     if selected not in listing["avds"]:
         raise VMManagerError(f"Android AVD was not found: {selected}")
-    emulator = listing["emulator"]
+
     store = _ensure_store()
     log_dir = store / "android"
+    if log_dir.is_symlink():
+        raise VMManagerError("Android emulator log directory must not be a symbolic link.")
     log_dir.mkdir(exist_ok=True, mode=0o700)
     log_path = log_dir / f"{selected}.log"
-    argv = [emulator, "-avd", selected, "-memory", str(memory_mb), "-cores", str(cpus), "-no-boot-anim"]
+    if log_path.is_symlink():
+        raise VMManagerError("Android emulator log file must not be a symbolic link.")
+
+    android = _android_cli_path()
+    if android:
+        argv = _android_cli_arguments() + ["emulator", "start"]
+        if cold:
+            argv.append("--cold")
+        if headless:
+            argv.append("--headless")
+        argv.append(selected)
+        try:
+            result = subprocess.run(
+                argv,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                timeout=600,
+                check=False,
+                shell=False,
+            )
+        except subprocess.TimeoutExpired as error:
+            raise VMManagerError("Android CLI did not report a completed boot within 10 minutes.") from error
+        except (OSError, subprocess.SubprocessError) as error:
+            raise VMManagerError(f"Android CLI failed to start AVD {selected}: {error}") from error
+        output = (result.stdout or "") + (("\n" + result.stderr) if result.stderr else "")
+        try:
+            with log_path.open("a", encoding="utf-8") as log:
+                log.write(output[-20000:])
+        except OSError as error:
+            raise VMManagerError(f"Android AVD started, but its log could not be saved: {error}") from error
+        if result.returncode != 0:
+            raise VMManagerError(f"Android CLI could not start {selected}: {output.strip()[-1600:]}")
+        serial_match = re.search(r"\bemulator-[1-9][0-9]{0,5}\b", output)
+        return {
+            "started": True,
+            "avd": selected,
+            "backend": "android-cli",
+            "serial": serial_match.group(0) if serial_match else None,
+            "headless": headless,
+            "cold_boot": cold,
+            "log_path": str(log_path),
+            "boot_state": "Android CLI reported the AVD ready.",
+            "networking": "uses the Android Emulator's AVD network configuration",
+        }
+
+    emulator = _android_emulator_path()
+    if not emulator:
+        raise VMManagerError("Android Emulator was not found. Install Android Studio SDK Emulator and set ANDROID_SDK_ROOT.")
+    argv = [emulator, "-avd", selected, "-no-boot-anim"]
+    if cold:
+        argv.append("-no-snapshot")
     if headless:
         argv.append("-no-window")
     try:
@@ -917,9 +1042,13 @@ def android_start(avd: str, *, memory_mb: int = 4096, cpus: int = 4, headless: b
     return {
         "started": True,
         "avd": selected,
+        "backend": "sdk-emulator",
         "pid": process.pid,
         "argv": argv,
+        "headless": headless,
+        "cold_boot": cold,
         "log_path": str(log_path),
+        "boot_state": "Emulator process started; Android is still booting.",
         "networking": "uses the Android Emulator's AVD network configuration",
     }
 
@@ -927,6 +1056,25 @@ def android_start(avd: str, *, memory_mb: int = 4096, cpus: int = 4, headless: b
 def android_stop(serial: str) -> dict[str, Any]:
     if not isinstance(serial, str) or not _SERIAL_RE.fullmatch(serial):
         raise VMManagerError("Android Emulator serial must look like emulator-5554.")
+    android = _android_cli_path()
+    if android:
+        command = _android_cli_arguments() + ["emulator", "stop", serial]
+        try:
+            result = subprocess.run(
+                command,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                timeout=90,
+                check=False,
+                shell=False,
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            raise VMManagerError(f"Android CLI could not stop {serial}: {error}") from error
+        if result.returncode != 0:
+            raise VMManagerError(f"Android CLI could not stop {serial}: {(result.stderr or result.stdout).strip()[:800]}")
+        return {"stopped": True, "serial": serial, "backend": "android-cli"}
+
     adb = _android_adb_path()
     if not adb:
         raise VMManagerError("adb was not found. Install Android SDK Platform Tools.")
@@ -944,8 +1092,7 @@ def android_stop(serial: str) -> dict[str, Any]:
         raise VMManagerError(f"Cannot stop Android Emulator {serial}: {error}") from error
     if result.returncode != 0:
         raise VMManagerError(f"adb could not stop {serial}: {(result.stderr or result.stdout).strip()[:800]}")
-    return {"stopped": True, "serial": serial}
-
+    return {"stopped": True, "serial": serial, "backend": "adb"}
 
 def doctor() -> dict[str, Any]:
     report: dict[str, Any] = {
@@ -958,6 +1105,7 @@ def doctor() -> dict[str, Any]:
             "x86_64": _qemu_system("x86_64"),
             "aarch64": _qemu_system("aarch64"),
         },
+        "android_cli": _android_cli_path(),
         "android_emulator": _android_emulator_path(),
         "android_adb": _android_adb_path(),
         "hardware_acceleration_hint": {
@@ -1018,9 +1166,8 @@ def build_parser() -> argparse.ArgumentParser:
     avds = commands.add_parser("android-list", help="list Android Emulator virtual devices already installed on this host")
     android = commands.add_parser("android-start", help="launch an existing Android Emulator AVD")
     android.add_argument("--avd", required=True)
-    android.add_argument("--memory-mb", type=int, default=4096)
-    android.add_argument("--cpus", type=int, default=4)
     android.add_argument("--headless", action="store_true")
+    android.add_argument("--cold", action="store_true", help="request a cold boot instead of loading the saved quick-boot snapshot")
     android_stop_parser = commands.add_parser("android-stop", help="stop an Android Emulator through adb")
     android_stop_parser.add_argument("--serial", required=True)
 
@@ -1063,7 +1210,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "android-list":
             result = android_list_avds()
         elif args.command == "android-start":
-            result = android_start(args.avd, memory_mb=args.memory_mb, cpus=args.cpus, headless=args.headless)
+            result = android_start(args.avd, headless=args.headless, cold=args.cold)
         elif args.command == "android-stop":
             result = android_stop(args.serial)
         else:
