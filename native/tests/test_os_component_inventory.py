@@ -2,12 +2,11 @@
 from __future__ import annotations
 
 import csv
-import gzip
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-INVENTORY = ROOT / "contracts" / "os" / "os_component_inventory.v1.csv.gz"
+INVENTORY = ROOT / "contracts" / "os" / "os_component_inventory.v1.csv"
 
 ALLOWED_OWNERS = {
     "kernel", "system-service", "desktop-session", "desktop-service",
@@ -26,27 +25,26 @@ ALLOWED_BOUNDARIES = {
 
 
 class ComponentInventoryTests(unittest.TestCase):
+    def load_rows(self) -> list[dict[str, str]]:
+        with INVENTORY.open(encoding="utf-8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
     def test_inventory_is_complete_and_ordered(self) -> None:
-        with gzip.open(INVENTORY, mode="rt", encoding="utf-8", newline="") as stream:
-            rows = list(csv.DictReader(stream))
+        rows = self.load_rows()
         self.assertEqual(len(rows), 1853)
         self.assertEqual([row["id"] for row in rows], [f"OS-{i:04d}" for i in range(1, 1854)])
         self.assertEqual([int(row["source_index"]) for row in rows], list(range(1, 1854)))
         self.assertTrue(all(row["name"].strip() for row in rows))
 
     def test_every_record_has_a_known_owner_and_boundary(self) -> None:
-        with gzip.open(INVENTORY, mode="rt", encoding="utf-8", newline="") as stream:
-            rows = list(csv.DictReader(stream))
-        for row in rows:
+        for row in self.load_rows():
             with self.subTest(component=row["id"]):
                 self.assertIn(row["owner_layer"], ALLOWED_OWNERS)
                 self.assertIn(row["domain"], ALLOWED_DOMAINS)
                 self.assertIn(row["kernel_boundary"], ALLOWED_BOUNDARIES)
 
     def test_kernel_records_are_privileged_mechanisms_only(self) -> None:
-        with gzip.open(INVENTORY, mode="rt", encoding="utf-8", newline="") as stream:
-            rows = list(csv.DictReader(stream))
-        for row in rows:
+        for row in self.load_rows():
             if row["owner_layer"] == "kernel":
                 self.assertEqual(row["domain"], "kernel_mechanism")
                 self.assertEqual(row["kernel_boundary"], "privileged-mechanism")
