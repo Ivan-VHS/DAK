@@ -104,6 +104,9 @@ dak_kernel_ipc_status dak_kernel_ipc_ring_pop(
     }
 
     dak_kernel_ipc_message *slot = &ring->slots[tail & (ring->capacity - 1u)];
+    if (!message_valid(slot)) {
+        return DAK_KERNEL_IPC_INVALID;
+    }
     message->sender_id = slot->sender_id;
     message->receiver_id = slot->receiver_id;
     message->sequence = slot->sequence;
@@ -136,5 +139,6 @@ uint32_t dak_kernel_ipc_ring_count(const dak_kernel_ipc_ring *ring) {
         &ring->dequeue_index, memory_order_acquire
     );
     const uint32_t count = (uint32_t)(head - tail);
-    return count > ring->capacity ? ring->capacity : count;
+    /* A concurrent dequeue can make this non-atomic snapshot look inverted. */
+    return count > ring->capacity ? 0u : count;
 }
