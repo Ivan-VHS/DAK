@@ -28,16 +28,19 @@ test("BLACKLINE uses the graphite, ivory, red and olive token palette", async ()
 });
 
 test("BLACKLINE theme remains local and available offline", async () => {
-  const [theme, worker, baseStyles] = await Promise.all([
+  const [theme, worker, baseStyles, nativeHeader] = await Promise.all([
     read("../mobile-dak/blackline-theme.css"),
     read("../mobile-dak/sw.js"),
     read("../mobile-dak/styles.css"),
+    read("../mobile-dak/native/include/dak/anthem_visual.h"),
   ]);
   assert.match(theme, /\.phone, \.device/);
   assert.match(theme, /\.display-title/);
   assert.match(theme, /prefers-contrast/);
   assert.doesNotMatch(theme, /fonts\.googleapis\.com|https?:\/\//);
   assert.doesNotMatch(baseStyles, /fonts\.googleapis\.com/);
+  assert.match(nativeHeader, /DAK_ANTHEM_BLACKLINE_DARK_RED_RGB UINT32_C\(0xE12C28\)/);
+  assert.match(nativeHeader, /DAK_ANTHEM_BLACKLINE_DARK_OLIVE_RGB UINT32_C\(0xA0A672\)/);
   assert.match(worker, /\.\/blackline-theme\.css/);
   assert.match(worker, /\.\.\/mobile\/anthem\.tokens\.css/);
 });
