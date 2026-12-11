@@ -33,6 +33,15 @@ jobs:
             PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper --check "$source"
           done < <(find "$GITHUB_WORKSPACE/Dak/dakos" -type f -name '*.rpr' -print0)
 
+      - name: Check and execute the Reaper image-layout planner
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          python -m reaper --check "$GITHUB_WORKSPACE/Dak/dak/system/image_layout.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/Dak/tests/reaper/image_layout_tests.rpr"
+          python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper/image_layout_tests.rpr"
+
       - name: Execute DABI64, capability and bounded IPC contracts
         run: |
           set -euo pipefail
