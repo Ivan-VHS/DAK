@@ -46,6 +46,60 @@ export craft workbench_known(workbench_id) {
     yield workbench_id == "reaper-workbench" or workbench_id == "pytyliki-workbench" or workbench_id == "oplague-workbench" or workbench_id == "ventusample-workbench" or workbench_id == "kaskad-k3-workbench"
 }
 
+
+export craft native_service_page_valid(service_id, page) {
+    when not native_service_known(service_id) or kind(page) != "text" { yield false }
+    when service_id == "hardware-monitor" { yield page == "overview" or page == "cpu" or page == "memory" or page == "thermal" or page == "battery" or page == "fans" or page == "history" or page == "settings" }
+    when service_id == "driver-manager" { yield page == "overview" or page == "devices" or page == "drivers" or page == "signatures" or page == "updates" or page == "diagnostics" or page == "settings" }
+    when service_id == "gamepad-hardware" { yield page == "overview" or page == "controllers" or page == "buttons" or page == "axes" or page == "calibration" or page == "profiles" or page == "settings" }
+    when service_id == "audio-routing" { yield page == "overview" or page == "inputs" or page == "outputs" or page == "routes" or page == "levels" or page == "latency" or page == "devices" or page == "settings" }
+    when service_id == "ai-inference" { yield page == "overview" or page == "models" or page == "providers" or page == "sessions" or page == "memory" or page == "privacy" or page == "budgets" or page == "settings" }
+    yield false
+}
+
+export craft native_service_action_valid(service_id, page, action) {
+    when not native_service_page_valid(service_id, page) or kind(action) != "text" { yield false }
+    when action == "list" or action == "inspect" or action == "refresh-snapshot" or action == "filter" or action == "compare" or action == "search-local" { yield true }
+    when page == "settings" { yield action == "save-preferences" }
+    when service_id == "gamepad-hardware" { yield action == "preview-calibration" or action == "apply-calibration" }
+    when service_id == "audio-routing" { yield action == "preview-route" or action == "apply-route" }
+    when service_id == "ai-inference" { yield action == "preview-inference" or action == "run-local-inference" or action == "clear-local-context" }
+    yield false
+}
+
+export craft native_service_action_decision(service_id, page, action, capability_granted, confirmed) {
+    when not native_service_action_valid(service_id, page, action) { yield "deny-unknown-action" }
+    when kind(capability_granted) != "boolean" or kind(confirmed) != "boolean" { yield "deny-invalid-authority" }
+    when capability_granted != true { yield "deny-capability" }
+    when service_id == "driver-manager" { yield "allow-read-only" }
+    when action == "preview-calibration" or action == "preview-route" or action == "preview-inference" { yield "allow-preview-only" }
+    when action == "apply-calibration" or action == "apply-route" or action == "run-local-inference" or action == "clear-local-context" or action == "save-preferences" {
+        when confirmed != true { yield "deny-confirmation-required" }
+        yield "request-scoped-native-host-operation"
+    }
+    yield "allow-read-only"
+}
+
+export craft native_service_remote_inference_allowed() { yield false }
+export craft native_service_driver_mutation_allowed() { yield false }
+
+export craft workbench_page_valid(workbench_id, page) {
+    when not workbench_known(workbench_id) or kind(page) != "text" { yield false }
+    yield page == "overview" or page == "capabilities" or page == "permissions" or page == "activity" or page == "open-confirmation"
+}
+
+export craft workbench_action_valid(workbench_id, page, action) {
+    when not workbench_page_valid(workbench_id, page) or kind(action) != "text" { yield false }
+    yield action == "inspect" or action == "view-permissions" or action == "preview-open" or action == "request-open"
+}
+
+export craft workbench_action_decision(workbench_id, page, action, auto_execute, confirmed, allowlisted) {
+    when not workbench_action_valid(workbench_id, page, action) { yield "deny-unknown-action" }
+    when action == "inspect" or action == "view-permissions" { yield "allow-read-only" }
+    when action == "preview-open" { yield "allow-preview-only" }
+    yield workbench_open_decision(workbench_id, auto_execute, confirmed, allowlisted)
+}
+
 export craft page_valid(page) {
     when kind(page) != "text" { yield false }
     yield page == "desktop" or page == "applications" or page == "workspaces" or page == "search" or page == "notifications" or page == "files" or page == "settings" or page == "devices" or page == "audio" or page == "games" or page == "security" or page == "updates" or page == "recovery" or page == "privacy" or page == "accessibility" or page == "about"
