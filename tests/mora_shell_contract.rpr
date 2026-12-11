@@ -20,6 +20,8 @@ emit "DAK_MORA_REAPER_SHELL:PASS"
 make manifest := shell["shell_manifest"]()
 assert(manifest["schema"] == "vhs.application-shell.v1", "MORA shell manifest schema")
 assert(manifest["layout"] == "operating-system-desktop", "MORA describes a desktop")
+assert(manifest["theme"]["accent"] == "#FFD400", "MORA uses the signal-yellow accent")
+assert(manifest["theme"]["material"] == "restrained-glass-with-opaque-fallback", "MORA preserves a performant opaque fallback")
 assert(size(manifest["navigation"]) == 15, "MORA navigation is complete")
 assert(size(manifest["chrome"]) == 9, "MORA desktop chrome is complete")
 assert(manifest["interaction"]["unknown_actions"] == "deny", "MORA denies unknown shell actions")
