@@ -37,6 +37,7 @@ test("BLACKLINE theme remains local and available offline", async () => {
   assert.match(theme, /\.display-title/);
   assert.match(theme, /prefers-contrast/);
   assert.doesNotMatch(theme, /fonts\.googleapis\.com|https?:\/\//);
+  assert.doesNotMatch(baseStyles, /fonts\.googleapis\.com/);
   assert.match(worker, /\.\/blackline-theme\.css/);
   assert.match(worker, /\.\.\/mobile\/anthem\.tokens\.css/);
 });
