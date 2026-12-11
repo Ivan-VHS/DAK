@@ -210,6 +210,7 @@ DakDesktopStatus dak_desktop_window_create(
         spec->visible > 1U || spec->focusable > 1U ||
         spec->mode < DAK_DESKTOP_WINDOW_FLOATING ||
         spec->mode > DAK_DESKTOP_WINDOW_DIALOG ||
+        (spec->mode == DAK_DESKTOP_WINDOW_DIALOG && spec->visible == 0U) ||
         !geometry_valid(&core->bounds, spec->x, spec->y,
                         spec->width, spec->height)) {
         return DAK_DESKTOP_INVALID_ARGUMENT;
@@ -491,6 +492,8 @@ DakDesktopStatus dak_desktop_window_at(
         if (candidate->active == 0U) continue;
         if (found == active_index) {
             *window = *candidate;
+            /* Rights are authority, never enumeration metadata. */
+            window->owner.rights = 0U;
             core_unlock(core);
             return DAK_DESKTOP_OK;
         }
@@ -820,6 +823,8 @@ DakDesktopStatus dak_desktop_notification_at(
     DakDesktopStatus status = core_ready(core);
     if (status != DAK_DESKTOP_OK) return status;
     if (!has_right(caller, DAK_DESKTOP_RIGHT_OBSERVE) ||
+        (!has_right(caller, DAK_DESKTOP_RIGHT_NOTIFICATION_POST) &&
+         !has_right(caller, DAK_DESKTOP_RIGHT_NOTIFICATION_ANY)) ||
         notification == NULL) {
         return DAK_DESKTOP_ACCESS_DENIED;
     }
@@ -828,8 +833,12 @@ DakDesktopStatus dak_desktop_notification_at(
     for (index = 0U; index < DAK_DESKTOP_MAX_NOTIFICATIONS; ++index) {
         const DakDesktopNotification *candidate = &core->notifications[index];
         if (candidate->active == 0U) continue;
+        if (!has_right(caller, DAK_DESKTOP_RIGHT_NOTIFICATION_ANY) &&
+            !same_owner(caller, &candidate->owner)) continue;
         if (found == active_index) {
             *notification = *candidate;
+            /* Capability masks are not disclosed to notification readers. */
+            notification->owner.rights = 0U;
             core_unlock(core);
             return DAK_DESKTOP_OK;
         }
