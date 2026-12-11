@@ -59,6 +59,6 @@
     "local_build": "not run",
     "local_qemu_guest_boot": "not run; target host virtualization hardware unavailable from GitHub editing session",
     "local_android_avd": "not run; Android SDK/AVD unavailable in GitHub editing session",
-    "remote_ci": "not yet run; draft PR must trigger Python/C11 and native Qt Linux/Windows workflows"
+    "remote_ci": "draft PR #531 open; workflow runs created for current PR head, queued/pending at last inspection"
   }
 }
