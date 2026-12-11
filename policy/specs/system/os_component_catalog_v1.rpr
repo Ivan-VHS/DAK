@@ -2009,17 +2009,19 @@ export craft os_component_catalog_valid() {
     when size(entries) != OS_COMPONENT_COUNT or size(os_component_domains()) != 20 {
         yield false
     }
-    vary identifiers := []
+    # IDs are emitted in fixed-width ascending order; strict monotonicity
+    # proves uniqueness in one pass without quadratic collection scans.
+    vary previous_id := ""
     each component in entries {
         when not os_component_record_valid(component) {
             yield false
         }
-        when contains(identifiers, component[0]) {
+        when component[0] <= previous_id {
             yield false
         }
-        change identifiers := push(identifiers, component[0])
+        change previous_id := component[0]
     }
-    yield size(unique(identifiers)) == OS_COMPONENT_COUNT
+    yield true
 }
 
 export craft os_action_admit(action, scope, caller_id, owner_id, capabilities, confirmed) {
