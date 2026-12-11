@@ -35,16 +35,16 @@ assert(not runtime["kernel_runtime_image_valid"]([
     4096, 4097, 4096, 8192, 4096, 12288, 8192, 1048576, "ring3"
 ]), "unaligned executable segment is rejected")
 
-make write_request := [1, 7, 4096, 32, 1, 1048576]
+make write_request := [1, 7, 4096, 32, 1]
 make write_grants := [[7, "vfs.write"]]
-assert(runtime["kernel_runtime_syscall_admit"](write_request, write_grants, false, 0)[0] == "ALLOW_POLICY_ONLY", "authorized write request passes admission")
-assert(runtime["kernel_runtime_syscall_admit"](write_request, [], false, 0)[0] == "DENY", "syscall without capability is denied")
-assert(runtime["kernel_runtime_syscall_admit"](write_request, write_grants, false, 1)[1] == "replay-or-sequence-gap", "replayed syscall sequence is rejected")
-assert(runtime["kernel_runtime_syscall_admit"]([99, 7, 0, 0, 1, 1048576], [], false, 0)[1] == "unknown-syscall-or-caller", "unknown syscall number is rejected")
-assert(runtime["kernel_runtime_syscall_admit"]([1, 7, 1048560, 32, 1, 1048576], write_grants, false, 0)[1] == "user-transfer-crosses-address-limit", "user transfer cannot cross address-space limit")
-assert(runtime["kernel_runtime_syscall_admit"](write_request, write_grants, true, 0)[1] == "blocking-syscall-from-interrupt-context", "blocking syscall is rejected in interrupt context")
-assert(runtime["kernel_runtime_syscall_admit"]([3, 7, 4096, 256, 1, 1048576], [[7, "vfs.open"]], false, 0)[1] == "invalid-open-path-length", "open path length is bounded")
-assert(runtime["kernel_runtime_syscall_admit"]([5, 7, 0, 0, 1, 1048576], [[7, "scheduler.yield"]], true, 0)[0] == "ALLOW_POLICY_ONLY", "non-blocking scheduler yield can be admitted from interrupt context")
+assert(runtime["kernel_runtime_syscall_admit"](write_request, write_grants, false, 0, 1048576)[0] == "ALLOW_POLICY_ONLY", "authorized write request passes admission")
+assert(runtime["kernel_runtime_syscall_admit"](write_request, [], false, 0, 1048576)[0] == "DENY", "syscall without capability is denied")
+assert(runtime["kernel_runtime_syscall_admit"](write_request, write_grants, false, 1, 1048576)[1] == "replay-or-sequence-gap", "replayed syscall sequence is rejected")
+assert(runtime["kernel_runtime_syscall_admit"]([99, 7, 0, 0, 1], [], false, 0, 1048576)[1] == "unknown-syscall-or-caller", "unknown syscall number is rejected")
+assert(runtime["kernel_runtime_syscall_admit"]([1, 7, 1048560, 32, 1], write_grants, false, 0, 1048576)[1] == "user-transfer-crosses-address-limit", "user transfer cannot cross address-space limit")
+assert(runtime["kernel_runtime_syscall_admit"](write_request, write_grants, true, 0, 1048576)[1] == "blocking-syscall-from-interrupt-context", "blocking syscall is rejected in interrupt context")
+assert(runtime["kernel_runtime_syscall_admit"]([3, 7, 4096, 256, 1], [[7, "vfs.open"]], false, 0, 1048576)[1] == "invalid-open-path-length", "open path length is bounded")
+assert(runtime["kernel_runtime_syscall_admit"]([5, 7, 0, 0, 1], [[7, "scheduler.yield"]], true, 0, 1048576)[0] == "ALLOW_POLICY_ONLY", "non-blocking scheduler yield can be admitted from interrupt context")
 
 make grants := [
     [10, "ipc.send"], [20, "ipc.receive"], [10, "ipc.close"]
@@ -77,6 +77,8 @@ assert(received2[1][0][7] == "closed", "draining channel closes after its last m
 assert(ipc["kernel_ipc_receive"](received2[1][0], 20, grants)[0] == "CLOSED", "closed channel stays terminal")
 assert(ipc["kernel_ipc_close"](received2[1][0], 10, grants)[0] == "ERR", "terminal channel cannot be closed twice")
 assert(ipc["kernel_ipc_channel_make"](1, 5, 5, 2)[0] == "ERR", "self-connected endpoints are rejected")
+assert(ipc["kernel_ipc_channel_make"](1, 5, 6, 1)[0] == "ERR", "one-slot channel capacity is rejected")
+assert(ipc["kernel_ipc_channel_make"](1, 5, 6, 3)[0] == "ERR", "non-power-of-two channel capacity is rejected")
 assert(ipc["kernel_ipc_channel_make"](1, 5, 6, 65)[0] == "ERR", "channel capacity is bounded")
 
 emit "DAK_REAPER_KERNEL_RUNTIME_IPC_V1:PASS"
