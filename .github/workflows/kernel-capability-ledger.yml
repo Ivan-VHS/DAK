@@ -1,4 +1,4 @@
-name: DAK Kernel Capability Ledger
+name: DAK Kernel Capability and IPC Contracts
 
 on:
   push:
@@ -6,13 +6,21 @@ on:
     paths:
       - "kernel/core/capability_ledger.c"
       - "kernel/core/capability_ledger.h"
+      - "kernel/core/CMakeLists.txt"
+      - "kernel/core/ipc_ring.c"
+      - "kernel/core/ipc_ring.h"
       - "tests/test_capability_ledger.c"
+      - "tests/test_kernel_ipc_ring.c"
       - ".github/workflows/kernel-capability-ledger.yml"
   pull_request:
     paths:
       - "kernel/core/capability_ledger.c"
       - "kernel/core/capability_ledger.h"
+      - "kernel/core/CMakeLists.txt"
+      - "kernel/core/ipc_ring.c"
+      - "kernel/core/ipc_ring.h"
       - "tests/test_capability_ledger.c"
+      - "tests/test_kernel_ipc_ring.c"
       - ".github/workflows/kernel-capability-ledger.yml"
   workflow_dispatch:
 
@@ -20,7 +28,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dak-capability-ledger-${{ github.event.pull_request.head.ref || github.ref }}
+  group: dak-kernel-core-${{ github.event.pull_request.head.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -49,6 +57,16 @@ jobs:
             tests/test_capability_ledger.c \
             -o build/kernel-capability-ledger/contracts
           build/kernel-capability-ledger/contracts
+
+      - name: Compile bounded SPSC kernel IPC ring with strict C11 diagnostics
+        run: |
+          set -euo pipefail
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror \
+            -I kernel/core \
+            kernel/core/ipc_ring.c \
+            tests/test_kernel_ipc_ring.c \
+            -o build/kernel-capability-ledger/ipc-ring
+          build/kernel-capability-ledger/ipc-ring
 
       - name: Verify standalone kernel-core CMake and CTest
         run: |
