@@ -101,6 +101,8 @@ static void test_initialization_and_window_lifecycle(void) {
     assert(core.windows[0].active == 1U);
     assert(core.windows[0].owner.id == 42U);
     assert(core.windows[0].width == 800U);
+    assert(dak_desktop_window_at(&core, &stranger, 0U, &snapshot) ==
+           DAK_DESKTOP_ACCESS_DENIED);
 
     assert(dak_desktop_window_configure(
         &core, &stranger, window_id, 50, 50, 700U, 500U
@@ -299,6 +301,7 @@ static void test_invalid_inputs_fail_closed(void) {
     DakDesktopCore core;
     DakDesktopBounds bounds = make_bounds();
     DakDesktopPrincipal user = make_user(31U, USER_RIGHTS);
+    DakDesktopPrincipal forged = make_user(32U, UINT64_C(1) << 63U);
     DakDesktopWindowSpec spec = make_window(
         0U, DAK_DESKTOP_WINDOW_FLOATING, "Invalid"
     );
@@ -325,6 +328,13 @@ static void test_invalid_inputs_fail_closed(void) {
     assert(dak_desktop_window_create(&core, &user, &spec, &window_id) ==
            DAK_DESKTOP_INVALID_ARGUMENT);
     spec = make_window(0U, DAK_DESKTOP_WINDOW_FLOATING, "");
+    assert(dak_desktop_window_create(&core, &user, &spec, &window_id) ==
+           DAK_DESKTOP_INVALID_ARGUMENT);
+    spec = make_window(0U, DAK_DESKTOP_WINDOW_FLOATING, "Valid");
+    assert(dak_desktop_window_create(&core, &forged, &spec, &window_id) ==
+           DAK_DESKTOP_INVALID_ARGUMENT);
+    spec = make_window(0U, DAK_DESKTOP_WINDOW_DIALOG, "Hidden modal");
+    spec.visible = 0U;
     assert(dak_desktop_window_create(&core, &user, &spec, &window_id) ==
            DAK_DESKTOP_INVALID_ARGUMENT);
 
