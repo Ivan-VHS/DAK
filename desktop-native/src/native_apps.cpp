@@ -655,7 +655,8 @@ void NativeApps::showVirtualMachineCenter(QWidget *parent)
             output->appendPlainText(QStringLiteral("Не удалось запустить dak-vm: %1").arg(process.errorString()));
             return {};
         }
-        if (!process.waitForFinished(30000)) {
+        const int waitLimit = arguments.contains(QStringLiteral("android-start")) ? 660000 : 30000;
+        if (!process.waitForFinished(waitLimit)) {
             process.kill();
             process.waitForFinished();
             output->appendPlainText(QStringLiteral("Превышено время ожидания команды dak-vm."));
