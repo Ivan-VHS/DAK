@@ -38,6 +38,8 @@ add_library(duckos-desktop-core STATIC
     src/application_catalog.hpp
     src/application_launcher.cpp
     src/application_launcher.hpp
+    src/shell_layout.c
+    src/shell_layout.h
     src/native_hardware.cpp
     src/native_hardware.hpp
 )
@@ -183,6 +185,15 @@ if(BUILD_TESTING)
             endforeach()
         endif()
     endif()
+
+    add_executable(dak-shell-layout-tests tests/test_shell_layout.c src/shell_layout.c)
+    target_include_directories(dak-shell-layout-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    if(MSVC)
+        target_compile_options(dak-shell-layout-tests PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(dak-shell-layout-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+    endif()
+    add_test(NAME native-dak-shell-layout COMMAND dak-shell-layout-tests)
 
     add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
     target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
