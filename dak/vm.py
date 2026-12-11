@@ -482,16 +482,18 @@ def _process_info(pid: int) -> dict[str, Any] | None:
     system = platform.system()
     if system == "Linux":
         proc = Path("/proc") / str(pid)
+        if not proc.exists():
+            return None
         try:
             executable = str((proc / "exe").resolve(strict=True))
             arguments = [part.decode("utf-8", "replace") for part in (proc / "cmdline").read_bytes().split(b"\0") if part]
             return {"executable": executable, "arguments": arguments, "command_line": " ".join(arguments)}
         except (OSError, RuntimeError):
-            return None
+            return {"unknown": True}
     if system == "Windows":
         powershell = _find_program(("powershell.exe", "pwsh.exe"))
         if not powershell:
-            return None
+            return {"unknown": True}
         script = (
             "$p = Get-CimInstance Win32_Process -Filter 'ProcessId = " + str(pid) + "'; "
             "if ($null -eq $p) { exit 3 }; "
@@ -507,17 +509,19 @@ def _process_info(pid: int) -> dict[str, Any] | None:
                 check=False,
                 shell=False,
             )
-            if result.returncode != 0 or not result.stdout.strip():
+            if result.returncode == 3:
                 return None
+            if result.returncode != 0 or not result.stdout.strip():
+                return {"unknown": True}
             data = json.loads(result.stdout)
             if not isinstance(data, dict):
-                return None
+                return {"unknown": True}
             return {"executable": data.get("ExecutablePath", ""), "arguments": None, "command_line": data.get("CommandLine", "")}
         except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
-            return None
+            return {"unknown": True}
     ps = _find_program(("ps",))
     if not ps:
-        return None
+        return {"unknown": True}
     try:
         result = subprocess.run(
             [ps, "-ww", "-p", str(pid), "-o", "command="],
@@ -529,11 +533,19 @@ def _process_info(pid: int) -> dict[str, Any] | None:
             shell=False,
         )
         command_line = result.stdout.strip()
-        if result.returncode != 0 or not command_line:
-            return None
+        if result.returncode != 0:
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                return None
+            except OSError:
+                return {"unknown": True}
+            return {"unknown": True}
+        if not command_line:
+            return {"unknown": True}
         return {"executable": "", "arguments": None, "command_line": command_line}
     except (OSError, subprocess.SubprocessError):
-        return None
+        return {"unknown": True}
 
 
 def _run_matches(info: dict[str, Any] | None, run: dict[str, Any], profile: dict[str, Any]) -> bool:
@@ -574,7 +586,12 @@ def _vm_is_running(directory: Path, profile: dict[str, Any]) -> bool:
     run = _load_run_state(directory)
     if not run or type(run.get("pid")) is not int:
         return False
-    return _run_matches(_process_info(run["pid"]), run, profile)
+    info = _process_info(run["pid"])
+    if info is None:
+        return False
+    if info.get("unknown"):
+        return True
+    return _run_matches(info, run, profile)
 
 
 def _prepare_uefi_variables(plan: dict[str, Any], directory: Path) -> None:
@@ -756,6 +773,8 @@ def stop_vm(name: str, *, root: Path | None = None) -> dict[str, Any]:
         _cleanup_run_artifacts(directory, run)
         run_path.unlink(missing_ok=True)
         return {"stopped": False, "state": "stale-process-record-removed", "name": profile["name"]}
+    if info.get("unknown"):
+        raise VMManagerError("Cannot verify process identity on this host; refusing to signal or remove snapshot files.")
     if not _run_matches(info, run, profile):
         raise VMManagerError("PID no longer identifies this exact DAK VM process; refusing to terminate it.")
     if os.name == "nt":
@@ -787,6 +806,9 @@ def stop_vm(name: str, *, root: Path | None = None) -> dict[str, Any]:
             _cleanup_run_artifacts(directory, run)
             run_path.unlink(missing_ok=True)
             return {"stopped": True, "name": profile["name"], "pid": pid}
+        if current.get("unknown"):
+            time.sleep(0.2)
+            continue
         if not _run_matches(current, run, profile):
             _cleanup_run_artifacts(directory, run)
             run_path.unlink(missing_ok=True)
