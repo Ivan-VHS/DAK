@@ -61,6 +61,8 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
 {
     if (action == QStringLiteral("gaming-center")) {
         showGamingCenter(parent);
+    } else if (action == QStringLiteral("virtual-machine-center")) {
+        showVirtualMachineCenter(parent);
     } else if (action == QStringLiteral("system-overview") || action == QStringLiteral("security-status")
         || action == QStringLiteral("release-status") || action == QStringLiteral("performance-status")
         || action == QStringLiteral("app-catalog")) {
