@@ -14,9 +14,12 @@ craft kernel_runtime_integer(value) {
 craft kernel_runtime_grants_valid(grants) {
     when kind(grants) != "list" { yield false }
     each grant in grants {
-        when kind(grant) != "list" or size(grant) != 2 { yield false }
-        when not kernel_runtime_integer(grant[0]) or grant[0] <= 0 { yield false }
-        when kind(grant[1]) != "text" or size(grant[1]) == 0 { yield false }
+        when kind(grant) != "list" { yield false }
+        when size(grant) != 2 { yield false }
+        when not kernel_runtime_integer(grant[0]) { yield false }
+        when grant[0] <= 0 { yield false }
+        when kind(grant[1]) != "text" { yield false }
+        when size(grant[1]) == 0 { yield false }
     }
     yield true
 }
@@ -40,7 +43,8 @@ craft kernel_runtime_ranges_overlap(left_base, left_size, right_base, right_size
 }
 
 export craft kernel_runtime_image_valid(image) {
-    when kind(image) != "list" or size(image) != 13 { yield false }
+    when kind(image) != "list" { yield false }
+    when size(image) != 13 { yield false }
     when kind(image[0]) != "text" or image[0] != "dak.kernel.elf-image.v1" { yield false }
     when kind(image[1]) != "text" or kind(image[2]) != "text" or kind(image[3]) != "text" {
         yield false
@@ -102,7 +106,10 @@ export craft kernel_runtime_syscall_capability(number) {
 # Syscall ids match kernel/src/syscall.c: write=1, read=2, open=3, close=4, yield=5.
 # grants contains [caller_pid, capability] pairs checked again by the kernel ledger.
 export craft kernel_runtime_syscall_admit(request, grants, in_interrupt, last_sequence, user_limit) {
-    when kind(request) != "list" or size(request) != 5 {
+    when kind(request) != "list" {
+        yield ["DENY", "invalid-syscall-request"]
+    }
+    when size(request) != 5 {
         yield ["DENY", "invalid-syscall-request"]
     }
     when not kernel_runtime_integer(request[0]) or
@@ -119,7 +126,7 @@ export craft kernel_runtime_syscall_admit(request, grants, in_interrupt, last_se
     when not kernel_runtime_grants_valid(grants) {
         yield ["DENY", "invalid-kernel-capability-snapshot"]
     }
-    when in_interrupt != true and in_interrupt != false {
+    when kind(in_interrupt) != "boolean" {
         yield ["DENY", "invalid-interrupt-state"]
     }
     when request[0] < 1 or request[0] > 5 or request[1] <= 0 {
