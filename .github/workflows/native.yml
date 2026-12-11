@@ -1,4 +1,4 @@
-name: DuckOS native bring-up
+name: DAK native bring-up
 
 on:
   push:
