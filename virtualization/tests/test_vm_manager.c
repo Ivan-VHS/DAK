@@ -49,6 +49,16 @@ int main(void)
     config.firmware_path = "AAVMF_CODE.fd";
     config.disk_path = NULL;
     config.network_enabled = 1;
+    config.acceleration = DAK_VM_ACCEL_AUTO;
+#if (defined(_WIN32) && (defined(_M_X64) || defined(__x86_64__))) \
+    || ((defined(__linux__) || defined(__APPLE__)) && defined(__x86_64__))
+    if (!dak_vm_build_qemu_argv(&config, &command, error, sizeof(error))
+        || !contains(&command, "virt,accel=tcg")) {
+        (void)fprintf(stderr, "cross-architecture AUTO mode must fall back to TCG\n");
+        return 8;
+    }
+#endif
+    config.acceleration = DAK_VM_ACCEL_SOFTWARE;
     if (!dak_vm_build_qemu_argv(&config, &command, error, sizeof(error))) {
         (void)fprintf(stderr, "ARM64 profile rejected: %s\n", error);
         return 3;
@@ -64,6 +74,14 @@ int main(void)
         (void)fprintf(stderr, "ARM64 command is missing a required platform device\n");
         return 4;
     }
+
+    config.vcpus = 0U;
+    if (dak_vm_build_qemu_argv(&config, &command, error, sizeof(error))
+        || strstr(error, "CPU count") == NULL) {
+        (void)fprintf(stderr, "invalid vCPU count was not rejected\n");
+        return 9;
+    }
+    config.vcpus = 4U;
 
     config.memory_mib = 256U;
     if (dak_vm_build_qemu_argv(&config, &command, error, sizeof(error))
