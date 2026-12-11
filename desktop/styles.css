@@ -2,20 +2,20 @@
 
 :root {
   color-scheme: dark;
-  --bg: #050505;
-  --bg-deep: #050505;
-  --surface: rgba(17, 19, 21, .88);
-  --surface-strong: rgba(26, 28, 32, .96);
-  --surface-soft: rgba(17, 19, 21, .76);
-  --line: rgba(216, 218, 223, .14);
+  --bg: #0B0A09;
+  --bg-deep: #0B0A09;
+  --surface: rgba(24, 21, 17, .90);
+  --surface-strong: rgba(37, 32, 26, .96);
+  --surface-soft: rgba(24, 21, 17, .78);
+  --line: rgba(223, 190, 146, .18);
   --line-bright: rgba(255, 215, 0, .34);
-  --text: #F5F5F5;
-  --muted: #D8DADF;
-  --muted-soft: #979BA4;
+  --text: #F3EDE4;
+  --muted: #D8C9B6;
+  --muted-soft: #B3A18D;
   --cyan: #FFD700;
-  --blue: #3B82F6;
-  --violet: #667085;
-  --green: #22C55E;
+  --blue: #86B9D5;
+  --violet: #A78BC2;
+  --green: #8FC6A0;
   --amber: #FFD700;
   --shadow: 0 24px 80px rgba(0, 0, 0, .52);
   font-family: 'DM Sans', 'Segoe UI', sans-serif;
@@ -29,10 +29,7 @@ body {font-size: 16px;
   margin: 0;
   overflow-x: hidden;
   color: var(--text);
-  background:
-    radial-gradient(ellipse at 54% 18%, rgba(255, 215, 0, .075), transparent 40%),
-    radial-gradient(ellipse at 88% 56%, rgba(255, 255, 255, .035), transparent 34%),
-    linear-gradient(135deg, #050505 0%, #090A0C 48%, #050505 100%);
+  background: radial-gradient(ellipse at 58% -12%, rgba(255, 215, 0, .045), transparent 44%), #0B0A09;
 }
 button, input { font: inherit; }
 button { color: inherit; }
@@ -41,8 +38,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   outline-offset: 3px;
 }
 .ambient { position: fixed; z-index: 0; pointer-events: none; filter: blur(75px); opacity: .28; border-radius: 50%; }
-.ambient-one { width: 360px; height: 360px; top: 12%; left: 35%; background: #FFD700; opacity: .07; }
-.ambient-two { width: 300px; height: 300px; right: 3%; bottom: 8%; background: #FFFFFF; opacity: .035; }
+.ambient-one { width: 260px; height: 260px; top: 10%; left: 35%; background: #D8A65F; opacity: .045; }
+.ambient-two { width: 210px; height: 210px; right: 3%; bottom: 8%; background: #D8C9B6; opacity: .018; }
 
 .app-shell {
   position: relative;
@@ -54,9 +51,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-height: calc(100vh - 28px);
   margin: 14px auto;
   overflow: hidden;
-  border: 1px solid rgba(141, 197, 231, .18);
+  border: 1px solid rgba(223, 190, 146, .20);
   border-radius: 22px;
-  background: linear-gradient(150deg, rgba(9, 24, 40, .9), rgba(5, 14, 27, .94));
+  background: linear-gradient(150deg, rgba(30, 25, 20, .96), rgba(13, 11, 9, .97));
   box-shadow: 0 35px 120px rgba(0, 0, 0, .48), inset 0 1px rgba(255,255,255,.04);
   backdrop-filter: blur(24px);
 }
@@ -70,7 +67,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   min-width: 0;
   padding: 0 25px;
   border-bottom: 1px solid var(--line);
-  background: rgba(9, 23, 38, .83);
+  background: rgba(24, 21, 17, .88);
 }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 208px; color: var(--text); text-decoration: none; font-family: Manrope, sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -1.5px; }
 .brand-mark { display: grid; place-items: center; width: 33px; height: 33px; color: #9be8ff; border: 1px solid rgba(101, 211, 255, .4); border-radius: 11px; background: linear-gradient(145deg, rgba(56, 138, 198, .35), rgba(12, 34, 55, .8)); box-shadow: 0 0 22px rgba(64, 174, 255, .17); }
