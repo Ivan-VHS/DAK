@@ -1,5 +1,22 @@
 # DAK implementation status
 
+## Reaper System Surface 130 v1 — 2026-12-11
+
+- [x] Registered all 130 desktop/OS surfaces under stable IDs in `dak/kernel/system_surface_130.rpr`, with domains and explicit `kernel-state-primitive` versus `provider-pending` maturity.
+- [x] Added Reaper admission rules for operation capabilities, caller generation, monotonic request sequence, session lock state, workspace changes and window ownership.
+- [x] Added fixed-capacity C11 kernel state for 16 workspaces, 64 windows, 32 notifications and 128 ordered events; includes create/configure/minimize/restore/show/hide/focus/close, workspace switching, authenticated session unlock, notification enumeration and event backpressure.
+- [x] Registered the native core and a dedicated contract test target in the root CMake/CTest graph.
+- [x] Added the state core to the freestanding x86-64 kernel Makefile and boot-time initialization path.
+- [x] Imported the 130-surface Reaper conformance cases into `policy/tests/contract_tests.rpr`.
+- [ ] Obtain passing root CMake/CTest, freestanding kernel build and Reaper tree-walk/VM CI runs for this branch.
+- [ ] Connect DABI64 syscall dispatch to the core using process-derived principals and the native capability ledger.
+- [ ] Implement the compositor, input routing, taskbar/notification UI, lock-screen UI, and user-session/service-supervisor lifecycle.
+- [ ] Implement the remaining VFS, identity, settings, security, update, recovery, process, device, multimedia and power providers before marking their catalogue entries complete.
+
+**Maturity:** partial native kernel state primitive plus Reaper policy catalogue. The boot path initializes an empty state store only; no interactive desktop, user process, compositor, filesystem, device backend or complete system-service suite is claimed.
+
+See [DAK System Surface 130 v1](DAK_SYSTEM_SURFACE_130_V1.md) for the complete inventory, API, capacity limits, build commands and maturity matrix.
+
 ## Kavun Visual Web Search v1 — 2026-12-07
 
 - [x] Added a versioned C11 API for consent-gated Web Detection request construction and bounded response parsing.
