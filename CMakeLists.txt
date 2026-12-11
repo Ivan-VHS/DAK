@@ -123,6 +123,7 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
     dak_frame_allocator
     dak_kernel_invariants
+    dak_kernel_ipc_ring
     dak_interrupt_tables
     dak_event_journal
     dak_capability_ledger
