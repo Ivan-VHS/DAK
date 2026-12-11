@@ -675,13 +675,15 @@ def _cleanup_run_artifacts(directory: Path, run: dict[str, Any]) -> None:
     value = run.get("snapshot_overlay_path")
     if not value:
         return
+    if not isinstance(value, str) or not value:
+        raise VMManagerError("Snapshot overlay state path must be a non-empty string.")
     overlay = Path(value)
     if overlay.is_symlink():
         raise VMManagerError("Refusing to remove a symbolic-link snapshot overlay.")
     try:
         resolved = overlay.resolve(strict=False)
         expected_parent = (directory / "snapshots").resolve()
-        if resolved.parent != expected_parent or not re.fullmatch(r"run-[0-9a-f]{16}\\.qcow2", resolved.name):
+        if resolved.parent != expected_parent or not re.fullmatch(r"run-[0-9a-f]{16}\.qcow2", resolved.name):
             raise ValueError("unexpected overlay location or filename")
     except (OSError, ValueError) as error:
         raise VMManagerError("Snapshot overlay cleanup path is not a managed snapshot file.") from error
