@@ -160,8 +160,8 @@ export craft kernel_runtime_syscall_admit(request, grants, in_interrupt, last_se
             yield ["DENY", "user-transfer-crosses-address-limit"]
         }
     }
-    when in_interrupt and kernel_runtime_syscall_may_block(request[0]) {
-        yield ["DENY", "blocking-syscall-from-interrupt-context"]
+    when in_interrupt {
+        yield ["DENY", "syscall-from-interrupt-context"]
     }
     make capability := kernel_runtime_syscall_capability(request[0])
     when capability == "" or not contains(grants, [request[1], capability]) {
