@@ -76,7 +76,7 @@ static dak_aur_manifest manifest(void) {
     m.sequence = 14u;
     m.payload_size = 1024u;
     memset(m.sha256, 'a', DAK_AUR_DIGEST_HEX_LENGTH);
-    m.sha256[DAK_AUR_DIGEST_HEX_LENGTH] = '\\0';
+    m.sha256[DAK_AUR_DIGEST_HEX_LENGTH] = '\0';
     m.format_version = 1u;
     m.security_epoch = 2u;
     return m;

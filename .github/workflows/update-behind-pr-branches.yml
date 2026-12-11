@@ -137,8 +137,15 @@ jobs:
           fi
 
           pr_rows="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" \
-            --jq '.[] | [.number, .head.sha, .head.ref, (.head.repo.full_name // ""), .base.ref, (.draft | tostring)] | @tsv')"
-          while IFS=\t' read -r number expected_sha head_branch head_repo base_ref draft; do
-            [[ -n "$number" ]] || continue
+            --jq '.[] | {number: .number, expected_sha: .head.sha, head_branch: .head.ref, head_repo: (.head.repo.full_name // ""), base_ref: .base.ref, draft: (.draft | tostring)} | @base64')"
+          while IFS= read -r encoded_row; do
+            [[ -n "$encoded_row" ]] || continue
+            row="$(printf '%s' "$encoded_row" | base64 --decode)"
+            number="$(jq -r '.number' <<< "$row")"
+            expected_sha="$(jq -r '.expected_sha' <<< "$row")"
+            head_branch="$(jq -r '.head_branch' <<< "$row")"
+            head_repo="$(jq -r '.head_repo' <<< "$row")"
+            base_ref="$(jq -r '.base_ref' <<< "$row")"
+            draft="$(jq -r '.draft' <<< "$row")"
             update_pr "$number" "$expected_sha" "$head_branch" "$head_repo" "$base_ref" "$draft"
           done <<< "$pr_rows"
