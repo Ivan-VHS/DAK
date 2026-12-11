@@ -43,7 +43,7 @@ Expected host accelerators are WHPX on Windows (x86-64 and recent Windows 11 ARM
 3. For Android, install Android Studio or the Android SDK Command-line Tools, then install **Android Emulator** and at least one Android system image in SDK Manager.
 4. Create an AVD using Device Manager. Choose a system-image ABI matching the host architecture to get hardware acceleration: x86-64 images on x86-64 hosts, ARM64 images on ARM64 hosts. Cross-architecture Android AVDs may not be hardware accelerated. The controller can discover the emulator under `ANDROID_SDK_ROOT`, `ANDROID_HOME`, the usual Windows local SDK folder, or `PATH`.
 
-To check Windows Android acceleration, run `emulator -accel-check` from the Android SDK emulator directory. WHPX must be available and hardware virtualization must be enabled in firmware/Windows. The VM manager does not change UEFI settings, enable Windows features, or reboot the host.
+For WHPX acceleration on Windows ARM64, QEMU currently documents Windows 11 24H2 with the April 2025 optional updates or May 2025 security update as the minimum supported release. On all Windows hosts, run `emulator -accel-check` from the Android SDK emulator directory to check Android Emulator acceleration; WHPX must be available and hardware virtualization must be enabled in firmware/Windows. The VM manager does not change UEFI settings, enable Windows features, or reboot the host.
 
 ### Linux
 
