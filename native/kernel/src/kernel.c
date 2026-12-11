@@ -8,6 +8,7 @@
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
+#include "ipc_ring.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -55,6 +56,49 @@ static noreturn void halt_forever(void)
     for (;;) {
         __asm__ volatile ("hlt");
     }
+}
+
+static dak_kernel_ipc_ring kernel_ipc_ring;
+
+static int initialize_kernel_ipc(void)
+{
+    dak_kernel_ipc_message outgoing = {0};
+    dak_kernel_ipc_message incoming = {0};
+    const uint8_t boot_event[] = {0x44u, 0x41u, 0x4bu, 0x01u};
+
+    if (dak_kernel_ipc_ring_init(&kernel_ipc_ring, 8u) != DAK_KERNEL_IPC_OK) {
+        return 0;
+    }
+
+    outgoing.sender_id = 1u;
+    outgoing.receiver_id = 2u;
+    outgoing.sequence = 1u;
+    outgoing.kind = 1u;
+    outgoing.payload_size = (uint32_t)sizeof boot_event;
+    for (uint32_t index = 0u; index < outgoing.payload_size; ++index) {
+        outgoing.payload[index] = boot_event[index];
+    }
+
+    if (dak_kernel_ipc_ring_push(&kernel_ipc_ring, &outgoing) != DAK_KERNEL_IPC_OK) {
+        return 0;
+    }
+    if (dak_kernel_ipc_ring_pop(&kernel_ipc_ring, &incoming) != DAK_KERNEL_IPC_OK) {
+        return 0;
+    }
+
+    if (incoming.sender_id != outgoing.sender_id ||
+        incoming.receiver_id != outgoing.receiver_id ||
+        incoming.sequence != outgoing.sequence ||
+        incoming.kind != outgoing.kind ||
+        incoming.payload_size != outgoing.payload_size) {
+        return 0;
+    }
+    for (uint32_t index = 0u; index < outgoing.payload_size; ++index) {
+        if (incoming.payload[index] != outgoing.payload[index]) {
+            return 0;
+        }
+    }
+    return dak_kernel_ipc_ring_count(&kernel_ipc_ring) == 0u;
 }
 
 static void draw_boot_screen(void)
@@ -134,7 +178,12 @@ _Noreturn void kmain(void)
 {
     serial_init();
     duckos_kernel_security_init();
-    serial_write("\nDuckOS kernel bring-up\n");
+    if (!initialize_kernel_ipc()) {
+        serial_write("[ipc] bounded kernel channel self-check failed\n");
+        halt_forever();
+    }
+    serial_write("[ipc] bounded SPSC channel initialized; FIFO self-check passed\n");
+    serial_write("\nDAK kernel bring-up\n");
     serial_write("[security] native BAV event/risk core initialised; sensor hooks pending\n");
     serial_write("----------------------\n");
 
