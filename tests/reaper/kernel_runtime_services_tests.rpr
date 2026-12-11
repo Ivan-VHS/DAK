@@ -55,7 +55,7 @@ assert(runtime["kernel_runtime_syscall_admit"]([99, 7, 0, 0, 1], [], false, 0, 1
 assert(runtime["kernel_runtime_syscall_admit"]([1, 7, 1048560, 32, 1], write_grants, false, 0, 1048576)[1] == "user-transfer-crosses-address-limit", "user transfer cannot cross address-space limit")
 assert(runtime["kernel_runtime_syscall_admit"](write_request, write_grants, true, 0, 1048576)[1] == "blocking-syscall-from-interrupt-context", "blocking syscall is rejected in interrupt context")
 assert(runtime["kernel_runtime_syscall_admit"]([3, 7, 4096, 256, 1], [[7, "vfs.open"]], false, 0, 1048576)[1] == "invalid-open-path-length", "open path length is bounded")
-assert(runtime["kernel_runtime_syscall_admit"]([5, 7, 0, 0, 1], [[7, "scheduler.yield"]], true, 0, 1048576)[0] == "ALLOW_POLICY_ONLY", "non-blocking scheduler yield can be admitted from interrupt context")
+assert(runtime["kernel_runtime_syscall_admit"]([5, 7, 0, 0, 1], [[7, "scheduler.yield"]], true, 0, 1048576)[0] == "DENY", "scheduler yield is rejected from interrupt context")
 
 make grants := [
     [10, "ipc.send"], [20, "ipc.receive"], [10, "ipc.close"]
