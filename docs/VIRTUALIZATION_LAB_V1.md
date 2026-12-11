@@ -19,10 +19,10 @@ The first release deliberately does not bundle QEMU or Android SDK files into DA
 | Profile | Emulated board | Main devices | Boot source |
 |---|---|---|---|
 | PC x86-64 | Q35 | VirtIO VGA, keyboard, tablet, RNG, optional VirtIO block and NAT NIC | ISO / optional QCOW2 disk |
-| ARM64 | QEMU `virt` | VirtIO GPU, keyboard, tablet, RNG, optional VirtIO block and NAT NIC | ARM64 ISO + matching UEFI firmware |
+| ARM64 | QEMU `virt` | VirtIO GPU over PCIe, VirtIO keyboard/tablet/RNG, optional VirtIO block and NAT NIC, boot-indexed SCSI CD-ROM | ARM64 ISO + matching UEFI firmware |
 | Android | Android AVD | Android Emulator device definition and Android system image | Existing AVD |
 
-For ARM64, choose firmware built for the selected AArch64 virtual machine (for example, an AAVMF/EDK2 AArch64 firmware image). The firmware must match the architecture of the guest. A PC x86-64 ISO is not converted to ARM64 by the VM manager.
+For ARM64, choose firmware built for the selected AArch64 virtual machine (for example, an AAVMF/EDK2 AArch64 firmware image). The firmware must match the architecture of the guest. The ARM profile attaches the ISO through a VirtIO-SCSI controller and gives its CD-ROM `bootindex=1`; the `virt` board does not provide a default display device, so the profile explicitly enables `virtio-gpu-pci`. A PC x86-64 ISO is not converted to ARM64 by the VM manager.
 
 The QEMU video device is a virtual VirtIO device. This release does not do physical GPU passthrough, USB passthrough, host-folder sharing, block-device passthrough, or driver installation. The guest cannot directly control the host's physical hardware through this interface.
 
@@ -32,7 +32,7 @@ The QEMU video device is a virtual VirtIO device. This release does not do physi
 - `--accel tcg` selects software CPU emulation. It supports cross-architecture tests but is slower.
 - `--accel hardware` requires a supported same-architecture host/guest pair and fails rather than silently switching to software.
 
-Expected host accelerators are WHPX on Windows, KVM on Linux, and Hypervisor.Framework (HVF) on macOS. These require host OS support and enabled CPU virtualization. Hardware acceleration is not assumed merely because a CPU advertises virtualization instructions.
+Expected host accelerators are WHPX on Windows (x86-64 and recent Windows 11 ARM64 builds), KVM on Linux, and Hypervisor.Framework (HVF) on macOS. These require host OS support and enabled CPU virtualization. Hardware acceleration is not assumed merely because a CPU advertises virtualization instructions.
 
 ## Installation
 
