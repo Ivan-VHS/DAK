@@ -52,6 +52,12 @@ double dak_mora_theme_contrast_ratio(uint32_t foreground, uint32_t background);
 /* Returns a bit mask of contract violations; zero means the palette is valid. */
 uint32_t dak_mora_theme_validate_palette(const dak_mora_theme_palette *palette);
 
+/* Resolve the logical button extent needed to meet the palette's physical-pixel target. */
+int dak_mora_theme_resolve_target_extent(const dak_mora_theme_palette *palette,
+                                         uint16_t preferred_logical_px,
+                                         uint16_t display_scale_milli,
+                                         uint16_t *resolved_logical_px);
+
 #ifdef __cplusplus
 }
 #endif
