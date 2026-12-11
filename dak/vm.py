@@ -24,7 +24,7 @@ from typing import Any
 
 SCHEMA = "dak.vm-profile.v1"
 _NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,47}$")
-_AVD_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
+_AVD_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_. ()-]{0,63}$")
 _SERIAL_RE = re.compile(r"^emulator-[1-9][0-9]{0,5}$")
 _GUEST_OSES = {"linux", "windows", "bsd", "android", "other"}
 _ARCHITECTURES = {"x86_64", "aarch64"}
