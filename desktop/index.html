@@ -7,7 +7,8 @@
   <meta name="description" content="DAK — рабочая оболочка и системная среда Ivan-VHS">
   <title>DAK · Desktop</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="shell-ux.css">\n  <link rel="stylesheet" href="mora-catalog.css">
+  <link rel="stylesheet" href="shell-ux.css">
+  <link rel="stylesheet" href="mora-catalog.css">
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -218,7 +219,9 @@
         <span><i></i> HTML PREVIEW · 11 DEC 2026</span>
         <span>Нативный запуск, драйверы и системные действия требуют DAK host adapter.</span>
       </div>
-    </section>\n\n    <section class="content-grid">
+    </section>
+
+    <section class="content-grid">
         <article class="surface files-panel">
           <div class="panel-heading">
             <div><span class="panel-icon">▤</span><div><h3>Недавние пространства</h3><small>Ваши рабочие файлы</small></div></div>
@@ -378,7 +381,9 @@
         </header>
         <div class="mora-detail-body" id="moraWindowsList"></div>
       </div>
-    </dialog>\n\n    <dialog class="command-dialog" id="commandDialog" aria-labelledby="commandTitle">
+    </dialog>
+
+    <dialog class="command-dialog" id="commandDialog" aria-labelledby="commandTitle">
     <div class="command-head"><span>⌕</span><input id="commandInput" type="search" placeholder="Найти приложение или команду..." autocomplete="off" aria-label="Поиск приложений и команд"><kbd>ESC</kbd></div>
     <div class="command-label" id="commandTitle">БЫСТРЫЙ ПОИСК</div>
     <div class="command-results" id="commandResults">
@@ -402,6 +407,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js" defer></script>
-  <script src="shell-ux.js" defer></script>\n  <script src="mora-catalog.js" defer></script>
+  <script src="shell-ux.js" defer></script>
+  <script src="mora-catalog.js" defer></script>
 </body>
 </html>
