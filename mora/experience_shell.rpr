@@ -1,0 +1,99 @@
+# Mora application shell policy for DAK.
+# Native Qt owns rendering and OS adapters; this module owns routes and approval policy.
+
+export craft app_known(app_id) {
+    when kind(app_id) != "text" { yield false }
+    yield app_id == "cockos" or app_id == "kavun" or app_id == "kabon" or app_id == "gloverty" or app_id == "po" or app_id == "illidia" or app_id == "unify" or app_id == "sestem" or app_id == "setupup" or app_id == "orriganize" or app_id == "abriganza" or app_id == "olaab" or app_id == "concrete-thump" or app_id == "seu-beu" or app_id == "love-il" or app_id == "poi" or app_id == "poi-2" or app_id == "po-2" or app_id == "gamecharager" or app_id == "exedotexe" or app_id == "red-sparrow" or app_id == "mora-ai" or app_id == "security" or app_id == "updates" or app_id == "runtime" or app_id == "workspace" or app_id == "provenance" or app_id == "continuity" or app_id == "mora-boost" or app_id == "desktop" or app_id == "mora-commons" or app_id == "jora" or app_id == "beelzebub-av"
+}
+
+export craft native_service_known(service_id) {
+    when kind(service_id) != "text" { yield false }
+    yield service_id == "hardware-monitor" or service_id == "driver-manager" or service_id == "gamepad-hardware" or service_id == "audio-routing" or service_id == "ai-inference"
+}
+
+export craft workbench_known(workbench_id) {
+    when kind(workbench_id) != "text" { yield false }
+    yield workbench_id == "reaper-workbench" or workbench_id == "pytyliki-workbench" or workbench_id == "oplague-workbench" or workbench_id == "ventusample-workbench" or workbench_id == "kaskad-k3-workbench"
+}
+
+export craft page_valid(page) {
+    when kind(page) != "text" { yield false }
+    yield page == "desktop" or page == "applications" or page == "workspaces" or page == "search" or page == "notifications" or page == "files" or page == "settings" or page == "devices" or page == "audio" or page == "games" or page == "security" or page == "updates" or page == "recovery" or page == "privacy" or page == "accessibility" or page == "about"
+}
+
+export craft page_capability(page) {
+    when not page_valid(page) { yield "" }
+    when page == "devices" { yield "dak.devices.read" }
+    when page == "security" { yield "dak.security.read" }
+    when page == "recovery" { yield "dak.recovery.read" }
+    when page == "settings" { yield "dak.preferences.write" }
+    when page == "files" { yield "dak.files.read" }
+    yield "dak.desktop.read"
+}
+
+export craft app_surface(app_id) {
+    when not app_known(app_id) { yield "unknown" }
+    when app_id == "cockos" or app_id == "concrete-thump" { yield "audio-panel" }
+    when app_id == "kavun" or app_id == "olaab" or app_id == "abriganza" { yield "media-panel" }
+    when app_id == "kabon" { yield "finance-panel" }
+    when app_id == "gloverty" or app_id == "jora" { yield "automation-panel" }
+    when app_id == "po" or app_id == "po-2" or app_id == "poi" { yield "navigation-panel" }
+    when app_id == "illidia" or app_id == "gamecharager" or app_id == "mora-boost" { yield "gaming-panel" }
+    when app_id == "unify" or app_id == "sestem" or app_id == "setupup" { yield "system-panel" }
+    when app_id == "orriganize" or app_id == "love-il" or app_id == "poi-2" { yield "productivity-panel" }
+    when app_id == "security" or app_id == "beelzebub-av" or app_id == "seu-beu" { yield "security-panel" }
+    when app_id == "updates" or app_id == "provenance" or app_id == "continuity" { yield "trust-and-status-panel" }
+    when app_id == "exedotexe" or app_id == "runtime" { yield "compatibility-inspector" }
+    when app_id == "red-sparrow" { yield "creative-panel" }
+    when app_id == "mora-ai" { yield "local-assistant-panel" }
+    when app_id == "workspace" or app_id == "desktop" or app_id == "mora-commons" { yield "workspace-panel" }
+    yield "application-panel"
+}
+
+export craft app_open_decision(app_id, process_launch_requested, capability_granted) {
+    when not app_known(app_id) { yield "deny-unknown-application" }
+    when kind(process_launch_requested) != "boolean" or kind(capability_granted) != "boolean" { yield "deny-invalid-authority" }
+    when capability_granted != true { yield "deny-capability" }
+    when process_launch_requested == true { yield "deny-native-launch-not-implemented" }
+    yield "open-mora-panel"
+}
+
+export craft workbench_open_decision(workbench_id, auto_execute, confirmed, allowlisted) {
+    when not workbench_known(workbench_id) { yield "deny-unknown-workbench" }
+    when kind(auto_execute) != "boolean" or kind(confirmed) != "boolean" or kind(allowlisted) != "boolean" { yield "deny-invalid-authority" }
+    when auto_execute == true { yield "deny-auto-execution" }
+    when allowlisted != true { yield "deny-not-allowlisted" }
+    when confirmed != true { yield "deny-confirmation-required" }
+    yield "request-native-host-launch"
+}
+
+export craft host_action_decision(action, capability_granted, confirmed) {
+    when kind(action) != "text" or kind(capability_granted) != "boolean" or kind(confirmed) != "boolean" { yield "deny-invalid-authority" }
+    when capability_granted != true { yield "deny-capability" }
+    when action == "inspect" or action == "refresh-snapshot" or action == "search-local" or action == "open-panel" { yield "allow-read-only" }
+    when action == "preview-change" or action == "preview-restore" or action == "preview-export" { yield "allow-preview-only" }
+    when action == "save-preferences" or action == "confirm-rename" or action == "confirm-export" or action == "confirm-safe-device-toggle" {
+        when confirmed != true { yield "deny-confirmation-required" }
+        yield "request-scoped-host-action"
+    }
+    when action == "install-driver" or action == "remove-driver" or action == "flash-firmware" or action == "kernel-write" or action == "run-untrusted-command" {
+        yield "deny-forbidden-operation"
+    }
+    yield "deny-unknown-action"
+}
+
+export craft notification_valid(item) {
+    when kind(item) != "list" or size(item) != 5 { yield false }
+    when kind(item[0]) != "text" or kind(item[1]) != "text" or kind(item[2]) != "text" or kind(item[3]) != "number" or kind(item[4]) != "boolean" { yield false }
+    when item[0] == "" or item[1] == "" or item[3] < 0 { yield false }
+    yield true
+}
+
+export craft reduced_motion_duration(requested_ms, reduce_motion, eco_mode) {
+    when kind(requested_ms) != "number" or kind(reduce_motion) != "boolean" or kind(eco_mode) != "boolean" { yield 0 }
+    when requested_ms < 0 or requested_ms > 60000 { yield 0 }
+    when reduce_motion == true { yield 0 }
+    when eco_mode == true and requested_ms > 80 { yield 80 }
+    when requested_ms > 380 { yield 380 }
+    yield requested_ms
+}
