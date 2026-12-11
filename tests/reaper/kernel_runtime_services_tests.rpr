@@ -3,6 +3,7 @@
 
 import "../../kernel/reaper-heritage/kernel_runtime.rpr" as runtime
 import "../../kernel/reaper-heritage/kernel_ipc.rpr" as ipc
+import "../../kernel/reaper-heritage/processor_kernel.rpr" as processor
 
 make valid_image := [
     "dak.kernel.elf-image.v1", "ELF64", "x86_64", "DABI64",
@@ -10,6 +11,8 @@ make valid_image := [
 ]
 assert(runtime["kernel_runtime_image_valid"](valid_image), "valid DABI64 user image is admitted")
 assert(runtime["kernel_runtime_image_decision"](valid_image)[0] == "ADMIT_POLICY_ONLY", "image admission is explicitly policy-only")
+assert(processor["processor_kernel_service_profile"]()[0] == "reaper.kernel.service-profile.v1", "processor kernel publishes the runtime service profile")
+assert(processor["processor_kernel_image_admit"](valid_image)[0] == "ADMIT_POLICY_ONLY", "processor kernel routes image admission through Reaper")
 assert(not runtime["kernel_runtime_image_valid"]([
     "dak.kernel.elf-image.v1", "ELF64", "x86_64", "DABI64",
     4096, 4096, 4096, 8192, 4096, 12288, 8192, 1048576, "ring0"
