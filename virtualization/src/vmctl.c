@@ -319,6 +319,19 @@ static const char *locate_android_emulator(void)
                 return candidate;
         }
     }
+#else
+    {
+        const char *home = getenv("HOME");
+        if (home != NULL && home[0] != '\0') {
+#ifdef __APPLE__
+            written = snprintf(candidate, sizeof(candidate), "%s/Library/Android/sdk/emulator/emulator", home);
+#else
+            written = snprintf(candidate, sizeof(candidate), "%s/Android/Sdk/emulator/emulator", home);
+#endif
+            if (written > 0 && (size_t)written < sizeof(candidate) && executable_exists(candidate))
+                return candidate;
+        }
+    }
 #endif
     return "emulator";
 }
