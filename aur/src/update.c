@@ -4,7 +4,7 @@
 
 static bool bounded_string(const char *value, size_t capacity) {
     return value != NULL && capacity > 0u &&
-           memchr(value, '\\0', capacity) != NULL && value[0] != '\\0';
+           memchr(value, '\0', capacity) != NULL && value[0] != '\0';
 }
 
 static bool valid_digest(const char *digest) {
@@ -84,7 +84,7 @@ dak_aur_status dak_aur_admit(const dak_aur_manifest *manifest,
     dak_aur_status status;
     if (policy == NULL || !valid_ops(ops) ||
         policy->architecture == NULL ||
-        policy->architecture[0] == '\\0' ||
+        policy->architecture[0] == '\0' ||
         strlen(policy->architecture) >= DAK_AUR_ARCH_MAX) {
         return DAK_AUR_INVALID_ARGUMENT;
     }
