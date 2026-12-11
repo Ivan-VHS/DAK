@@ -156,6 +156,19 @@ static int run_program(char *const arguments[])
     (void)memset(&process, 0, sizeof(process));
     (void)memset(&limits, 0, sizeof(limits));
     startup.cb = (DWORD)sizeof(startup);
+    {
+        HANDLE standard_input = GetStdHandle(STD_INPUT_HANDLE);
+        HANDLE standard_output = GetStdHandle(STD_OUTPUT_HANDLE);
+        HANDLE standard_error = GetStdHandle(STD_ERROR_HANDLE);
+        if (standard_input != NULL && standard_input != INVALID_HANDLE_VALUE
+            && standard_output != NULL && standard_output != INVALID_HANDLE_VALUE
+            && standard_error != NULL && standard_error != INVALID_HANDLE_VALUE) {
+            startup.dwFlags = STARTF_USESTDHANDLES;
+            startup.hStdInput = standard_input;
+            startup.hStdOutput = standard_output;
+            startup.hStdError = standard_error;
+        }
+    }
 
     job = CreateJobObjectA(NULL, NULL);
     if (job == NULL) {
@@ -222,6 +235,7 @@ static void print_usage(FILE *stream)
         "  --accel auto|tcg|hardware (default auto; hardware where host/guest match)\n"
         "  --network               Enable isolated QEMU user-mode networking\n"
         "  --persistent            Write guest changes to the selected disk\n"
+        "  --wipe-data             Reset Android AVD userdata (destructive)\n"
         "  --qemu-bin FILE         Explicit QEMU executable path\n"
         "\n"
         "By default, network access is disabled and disk writes use QEMU snapshot mode.\n"
