@@ -81,3 +81,22 @@ export craft accessibility_profile_valid(profile) {
     when profile[3] < 0.75 or profile[3] > 2.5 or profile[4] < 44 or profile[4] > 128 { yield false }
     yield true
 }
+
+export craft shell_manifest() {
+    yield {
+        "schema": "vhs.application-shell.v1",
+        "product": "DAK MORA Desktop",
+        "layout": "operating-system-desktop",
+        "navigation": ["overview", "apps", "files", "windows", "processes", "notifications", "quick_settings", "display", "network", "devices", "security", "accessibility", "users", "session", "settings"],
+        "chrome": ["desktop", "start-menu", "taskbar", "dock", "system-tray", "global-search", "workspace-overview", "notification-center", "quick-settings"],
+        "panels": [
+            {"id": "desktop-surface", "dock": "center", "role": "wallpaper-icons-widgets"},
+            {"id": "start-menu", "dock": "left", "role": "app-launcher-local-search"},
+            {"id": "taskbar", "dock": "bottom", "role": "pinned-running-windows"},
+            {"id": "system-tray", "dock": "right", "role": "clock-connectivity-volume-power"},
+            {"id": "notification-center", "dock": "right", "role": "session-notices"}
+        ],
+        "interaction": {"minimum_target_px": 44, "confirm_destructive_actions": true, "unknown_actions": "deny"},
+        "accessibility": {"reduced_motion": true, "high_contrast": true, "text_scale": true, "keyboard_navigation": true}
+    }
+}
