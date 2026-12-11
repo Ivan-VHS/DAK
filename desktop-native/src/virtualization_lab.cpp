@@ -110,8 +110,10 @@ void showVirtualizationLab(QWidget *parent)
     testMode->setChecked(true);
     auto *network = new QCheckBox(QStringLiteral("Разрешить гостевой NAT-доступ в сеть"), dialog);
     network->setChecked(false);
-    auto *wipeAvd = new QCheckBox(QStringLiteral("Сбросить userdata Android AVD перед запуском (удалит приложения и данные)"), dialog);
+    auto *wipeAvd = new QCheckBox(QStringLiteral("Сбросить userdata Android AVD (удалит приложения и настройки)"), dialog);
     wipeAvd->setChecked(false);
+    auto *persistentAvd = new QCheckBox(QStringLiteral("Сохранять изменения Android AVD между запусками"), dialog);
+    persistentAvd->setChecked(false);
 
     form->addRow(QStringLiteral("Тип гостевой системы"), guest);
     form->addRow(QStringLiteral("Android Virtual Device"), avd);
@@ -124,6 +126,7 @@ void showVirtualizationLab(QWidget *parent)
     form->addRow(QString(), testMode);
     form->addRow(QString(), network);
     form->addRow(QString(), wipeAvd);
+    form->addRow(QString(), persistentAvd);
     root->addLayout(form);
 
     auto *status = new QLabel(QStringLiteral("Проверка зависимостей запускается по кнопке «Проверить»."), dialog);
@@ -243,6 +246,8 @@ void showVirtualizationLab(QWidget *parent)
                         QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
                     if (choice != QMessageBox::Yes) return;
                     arguments << QStringLiteral("--wipe-data");
+                } else if (persistentAvd->isChecked()) {
+                    arguments << QStringLiteral("--persistent");
                 }
             } else {
                 if (iso->text().isEmpty()) {
@@ -283,7 +288,7 @@ void showVirtualizationLab(QWidget *parent)
     });
 
     QObject::connect(guest, QOverload<int>::of(&QComboBox::currentIndexChanged), dialog,
-        [guest, avd, iso, isoButton, firmware, firmwareButton, memory, cpus, acceleration, testMode, network, wipeAvd, createDiskButton](int) {
+        [guest, avd, iso, isoButton, firmware, firmwareButton, memory, cpus, acceleration, testMode, network, wipeAvd, persistentAvd, createDiskButton](int) {
             const bool androidMode = guest->currentData().toString() == QStringLiteral("android");
             avd->setEnabled(androidMode);
             iso->setEnabled(!androidMode);
@@ -296,6 +301,7 @@ void showVirtualizationLab(QWidget *parent)
             testMode->setEnabled(!androidMode);
             network->setEnabled(!androidMode);
             wipeAvd->setEnabled(androidMode);
+            persistentAvd->setEnabled(androidMode && !wipeAvd->isChecked());
             createDiskButton->setEnabled(!androidMode);
         });
 
@@ -339,9 +345,12 @@ void showVirtualizationLab(QWidget *parent)
             appendOutput(QStringLiteral("Создан новый виртуальный диск: %1 (%2).").arg(path, size));
         });
 
+    QObject::connect(wipeAvd, &QCheckBox::toggled, dialog,
+        [persistentAvd](bool wipe) { persistentAvd->setEnabled(!wipe); });
     const bool androidMode = guest->currentData().toString() == QStringLiteral("android");
     avd->setEnabled(androidMode);
     wipeAvd->setEnabled(androidMode);
+    persistentAvd->setEnabled(false);
     createDiskButton->setEnabled(!androidMode);
     dialog->show();
 }
