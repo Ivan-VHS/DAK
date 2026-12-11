@@ -389,6 +389,7 @@ static int command_android(int argc, char **argv, int list_only)
 {
     const char *avd = NULL;
     const char *emulator = NULL;
+    int wipe_data = 0;
     char *arguments[12];
     size_t count = 0U;
     int index;
@@ -399,7 +400,7 @@ static int command_android(int argc, char **argv, int list_only)
         } else if (strcmp(argv[index], "--emulator-bin") == 0) {
             emulator = take_value(argc, argv, &index);
         } else if (strcmp(argv[index], "--wipe-data") == 0) {
-            list_only = -1;
+            wipe_data = 1;
         } else {
             (void)fprintf(stderr, "unknown Android option: %s\n", argv[index]);
             return 2;
@@ -428,13 +429,13 @@ static int command_android(int argc, char **argv, int list_only)
         arguments[count++] = (char *)"auto";
         arguments[count++] = (char *)"-no-snapshot";
         arguments[count++] = (char *)"-no-boot-anim";
-        if (list_only == -1) arguments[count++] = (char *)"-wipe-data";
+        if (wipe_data) arguments[count++] = (char *)"-wipe-data";
     }
     arguments[count] = NULL;
 
     if (!executable_exists(emulator)) {
         (void)fprintf(stderr, "Android Emulator was not found. Add <Android SDK>/emulator to PATH or pass --emulator-bin.\n");
-        if (list_only != 1) free(arguments[1]);
+        if (!list_only) free(arguments[1]);
         return 127;
     }
     {
