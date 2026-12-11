@@ -46,7 +46,8 @@ int main(int argc, char *argv[])
                               QStringLiteral("driver-manager"),
                               QStringLiteral("gamepad-hardware"),
                               QStringLiteral("audio-routing"),
-                              QStringLiteral("ai-inference")}) {
+                              QStringLiteral("ai-inference"),
+                              QStringLiteral("virtualization-lab")}) {
         const ApplicationInfo *entry = catalog.find(id);
         if (!entry || !entry->launchable || entry->nativeAction != id) return 10;
     }
