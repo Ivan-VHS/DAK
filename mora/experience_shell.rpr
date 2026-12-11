@@ -1,6 +1,36 @@
 # Mora application shell policy for DAK.
 # Native Qt owns rendering and OS adapters; this module owns routes and approval policy.
 
+
+export craft shell_component_valid(component) {
+    when kind(component) != "text" {
+        yield false
+    }
+    yield component == "desktop" or component == "start-menu" or component == "app-launcher" or component == "taskbar" or component == "dock" or component == "top-bar" or component == "menu-bar" or component == "system-tray" or component == "notification-drawer" or component == "quick-settings" or component == "global-search" or component == "window-switcher" or component == "snap-layout" or component == "virtual-desktops" or component == "desktop-icons" or component == "widget-board" or component == "calendar-popup" or component == "lock-screen" or component == "wallpaper-picker" or component == "file-picker" or component == "folder-tree" or component == "file-list" or component == "file-preview" or component == "network-control" or component == "audio-control" or component == "brightness-control" or component == "bluetooth-control" or component == "battery-indicator" or component == "keyboard-layout-indicator" or component == "accessibility-panel" or component == "system-settings-center" or component == "application-window" or component == "window-tabs" or component == "window-toolbar" or component == "context-menu" or component == "dialog" or component == "tooltip" or component == "status-bar" or component == "progress-toast"
+}
+
+export craft shell_component_role(component) {
+    when not shell_component_valid(component) {
+        yield "unknown"
+    }
+    when component == "start-menu" or component == "app-launcher" or component == "taskbar" or component == "dock" or component == "menu-bar" or component == "system-tray" or component == "window-switcher" or component == "virtual-desktops" {
+        yield "desktop-navigation"
+    }
+    when component == "quick-settings" or component == "network-control" or component == "audio-control" or component == "brightness-control" or component == "bluetooth-control" or component == "battery-indicator" or component == "keyboard-layout-indicator" {
+        yield "quick-control"
+    }
+    when component == "notification-drawer" or component == "calendar-popup" or component == "progress-toast" {
+        yield "desktop-feedback"
+    }
+    when component == "file-picker" or component == "folder-tree" or component == "file-list" or component == "file-preview" {
+        yield "file-navigation"
+    }
+    when component == "lock-screen" or component == "wallpaper-picker" or component == "system-settings-center" or component == "accessibility-panel" {
+        yield "system-preference"
+    }
+    yield "window-surface"
+}
+
 export craft app_known(app_id) {
     when kind(app_id) != "text" { yield false }
     yield app_id == "cockos" or app_id == "kavun" or app_id == "kabon" or app_id == "gloverty" or app_id == "po" or app_id == "illidia" or app_id == "unify" or app_id == "sestem" or app_id == "setupup" or app_id == "orriganize" or app_id == "abriganza" or app_id == "olaab" or app_id == "concrete-thump" or app_id == "seu-beu" or app_id == "love-il" or app_id == "poi" or app_id == "poi-2" or app_id == "po-2" or app_id == "gamecharager" or app_id == "exedotexe" or app_id == "red-sparrow" or app_id == "mora-ai" or app_id == "security" or app_id == "updates" or app_id == "runtime" or app_id == "workspace" or app_id == "provenance" or app_id == "continuity" or app_id == "mora-boost" or app_id == "desktop" or app_id == "mora-commons" or app_id == "jora" or app_id == "beelzebub-av"
