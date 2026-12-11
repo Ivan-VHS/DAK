@@ -112,6 +112,9 @@ int dak_vm_build_qemu_argv(
 {
     const char *binary;
     const char *machine;
+    const char *video_device;
+    const char *keyboard_device;
+    const char *tablet_device;
     const char *rng_device;
     const char *network_device;
     const char *disk_device;
@@ -148,6 +151,12 @@ int dak_vm_build_qemu_argv(
             ? "qemu-system-x86_64" : "qemu-system-aarch64";
     }
     machine = config->guest == DAK_VM_GUEST_X86_64 ? "q35" : "virt";
+    video_device = config->guest == DAK_VM_GUEST_X86_64
+        ? "virtio-vga" : "virtio-gpu-device";
+    keyboard_device = config->guest == DAK_VM_GUEST_X86_64
+        ? "virtio-keyboard-pci" : "virtio-keyboard-device";
+    tablet_device = config->guest == DAK_VM_GUEST_X86_64
+        ? "virtio-tablet-pci" : "virtio-tablet-device";
     rng_device = config->guest == DAK_VM_GUEST_X86_64
         ? "virtio-rng-pci" : "virtio-rng-device";
     network_device = config->guest == DAK_VM_GUEST_X86_64
@@ -210,6 +219,12 @@ int dak_vm_build_qemu_argv(
     }
 
     if (!add_arg(command, (char *)"-device", error, error_capacity)
+        || !add_arg(command, (char *)video_device, error, error_capacity)
+        || !add_arg(command, (char *)"-device", error, error_capacity)
+        || !add_arg(command, (char *)keyboard_device, error, error_capacity)
+        || !add_arg(command, (char *)"-device", error, error_capacity)
+        || !add_arg(command, (char *)tablet_device, error, error_capacity)
+        || !add_arg(command, (char *)"-device", error, error_capacity)
         || !add_arg(command, (char *)rng_device, error, error_capacity)
         || !add_arg(command, (char *)"-nic", error, error_capacity)
         || !add_arg(command, (char *)(config->network_enabled ? network_device : "none"), error, error_capacity)
