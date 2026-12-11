@@ -117,15 +117,24 @@ static int test_index_wrap_and_full_ring(void) {
         CHECK(output.sequence == sequence);
     }
 
+    /*
+     * Exercise uint32_t counter rollover, not just the slot-mask rollover
+     * covered by the 1000-iteration loop above.
+     */
+    atomic_store_explicit(&ring.enqueue_index, UINT32_MAX - 1u, memory_order_relaxed);
+    atomic_store_explicit(&ring.dequeue_index, UINT32_MAX - 1u, memory_order_relaxed);
+
     dak_kernel_ipc_message first = make_message(1001u, NULL, 0u);
     dak_kernel_ipc_message second = make_message(1002u, NULL, 0u);
     CHECK(dak_kernel_ipc_ring_push(&ring, &first) == DAK_KERNEL_IPC_OK);
     CHECK(dak_kernel_ipc_ring_push(&ring, &second) == DAK_KERNEL_IPC_OK);
     CHECK(dak_kernel_ipc_ring_push(&ring, &second) == DAK_KERNEL_IPC_FULL);
+    CHECK(dak_kernel_ipc_ring_count(&ring) == 2u);
     CHECK(dak_kernel_ipc_ring_pop(&ring, &output) == DAK_KERNEL_IPC_OK);
     CHECK(output.sequence == 1001u);
     CHECK(dak_kernel_ipc_ring_pop(&ring, &output) == DAK_KERNEL_IPC_OK);
     CHECK(output.sequence == 1002u);
+    CHECK(dak_kernel_ipc_ring_count(&ring) == 0u);
     return 1;
 }
 
