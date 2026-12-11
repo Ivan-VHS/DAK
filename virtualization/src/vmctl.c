@@ -210,7 +210,7 @@ static void print_usage(FILE *stream)
         "  dak-vmctl doctor\n"
         "  dak-vmctl launch --guest x86_64 --iso FILE [options]\n"
         "  dak-vmctl launch --guest arm64 --iso FILE --firmware FILE [options]\n"
-        "  dak-vmctl android --avd NAME [--emulator-bin FILE]\n"
+        "  dak-vmctl android --avd NAME [--wipe-data] [--emulator-bin FILE]\n"
         "  dak-vmctl android-list [--emulator-bin FILE]\n"
         "  dak-vmctl create-disk --path FILE.qcow2 --size 20G [--qemu-img-bin FILE]\n"
         "\n"
@@ -280,21 +280,19 @@ static int valid_disk_size(const char *size)
 
 static int command_doctor(void)
 {
-    static const char *programs[] = {
-        "qemu-system-x86_64", "qemu-system-aarch64", "qemu-img", "emulator"
-    };
-    size_t index;
-    int missing = 0;
+    const int qemu_x86 = executable_exists("qemu-system-x86_64");
+    const int qemu_arm = executable_exists("qemu-system-aarch64");
+    const int qemu_img = executable_exists("qemu-img");
+    const int android_emulator = executable_exists("emulator");
     (void)puts("DAK Virtualization Lab · host dependency check");
-    for (index = 0U; index < sizeof(programs) / sizeof(programs[0]); ++index) {
-        const int found = executable_exists(programs[index]);
-        (void)printf("%-24s %s\n", programs[index], found ? "FOUND" : "NOT FOUND");
-        if (!found) ++missing;
-    }
+    (void)printf("%-24s %s\n", "qemu-system-x86_64", qemu_x86 ? "FOUND" : "NOT FOUND");
+    (void)printf("%-24s %s\n", "qemu-system-aarch64", qemu_arm ? "FOUND" : "NOT FOUND");
+    (void)printf("%-24s %s\n", "qemu-img", qemu_img ? "FOUND" : "NOT FOUND (optional)");
+    (void)printf("%-24s %s\n", "emulator", android_emulator ? "FOUND" : "NOT FOUND (optional)");
     (void)puts("");
-    (void)puts("QEMU is required for PC/ARM system guests. Android Emulator is optional and is");
-    (void)puts("used for Android AVDs. Acceleration also depends on host firmware and OS settings.");
-    return missing == 0 ? 0 : 1;
+    (void)puts("Install at least one QEMU system target or Android Emulator.");
+    (void)puts("Hardware acceleration is host/guest-architecture and OS dependent; TCG remains available.");
+    return (qemu_x86 || qemu_arm || android_emulator) ? 0 : 1;
 }
 
 static int command_launch(int argc, char **argv)
@@ -400,6 +398,8 @@ static int command_android(int argc, char **argv, int list_only)
             avd = take_value(argc, argv, &index);
         } else if (strcmp(argv[index], "--emulator-bin") == 0) {
             emulator = take_value(argc, argv, &index);
+        } else if (strcmp(argv[index], "--wipe-data") == 0) {
+            list_only = -1;
         } else {
             (void)fprintf(stderr, "unknown Android option: %s\n", argv[index]);
             return 2;
@@ -412,7 +412,7 @@ static int command_android(int argc, char **argv, int list_only)
         return 2;
     }
     arguments[count++] = (char *)emulator;
-    if (list_only) {
+    if (list_only == 1) {
         arguments[count++] = (char *)"-list-avds";
     } else {
         char *avd_argument;
@@ -426,20 +426,20 @@ static int command_android(int argc, char **argv, int list_only)
         arguments[count++] = (char *)"auto";
         arguments[count++] = (char *)"-gpu";
         arguments[count++] = (char *)"auto";
-        arguments[count++] = (char *)"-no-snapshot-load";
-        arguments[count++] = (char *)"-no-snapshot-save";
+        arguments[count++] = (char *)"-no-snapshot";
         arguments[count++] = (char *)"-no-boot-anim";
+        if (list_only == -1) arguments[count++] = (char *)"-wipe-data";
     }
     arguments[count] = NULL;
 
     if (!executable_exists(emulator)) {
         (void)fprintf(stderr, "Android Emulator was not found. Add <Android SDK>/emulator to PATH or pass --emulator-bin.\n");
-        if (!list_only) free(arguments[1]);
+        if (list_only != 1) free(arguments[1]);
         return 127;
     }
     {
         const int status = run_program(arguments);
-        if (!list_only) free(arguments[1]);
+        if (list_only != 1) free(arguments[1]);
         return status;
     }
 }
