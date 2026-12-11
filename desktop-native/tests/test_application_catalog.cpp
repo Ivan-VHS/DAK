@@ -50,6 +50,13 @@ int main(int argc, char *argv[])
         const ApplicationInfo *entry = catalog.find(id);
         if (!entry || !entry->launchable || entry->nativeAction != id) return 10;
     }
+
+    const ApplicationInfo *vmCenter = catalog.find(QStringLiteral("vm-center"));
+    if (!vmCenter || !vmCenter->launchable
+        || vmCenter->nativeAction != QStringLiteral("virtual-machine-center")) {
+        std::cerr << "Virtual Machine Center is not registered as a native host app.\n";
+        return 12;
+    }
     for (const QString &id : {QStringLiteral("kavun"), QStringLiteral("kabon"),
                               QStringLiteral("gloverty"), QStringLiteral("illidia"),
                               QStringLiteral("unify"), QStringLiteral("olaab"),
