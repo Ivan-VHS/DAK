@@ -154,9 +154,9 @@ def _validate_profile(profile: dict[str, Any], directory: Path) -> dict[str, Any
         raise VMManagerError("VM profile name does not match its managed directory.")
     guest_os = profile.get("guest_os")
     architecture = profile.get("architecture")
-    if guest_os not in _GUEST_OSES:
+    if not isinstance(guest_os, str) or guest_os not in _GUEST_OSES:
         raise VMManagerError("Unsupported guest OS profile.")
-    if architecture not in _ARCHITECTURES:
+    if not isinstance(architecture, str) or architecture not in _ARCHITECTURES:
         raise VMManagerError("Unsupported guest architecture.")
     memory = profile.get("memory_mb")
     cpus = profile.get("cpus")
@@ -173,7 +173,10 @@ def _validate_profile(profile: dict[str, Any], directory: Path) -> dict[str, Any
         raise VMManagerError("network_enabled must be a boolean.")
     if type(profile.get("installed")) is not bool:
         raise VMManagerError("installed must be a boolean.")
-    disk = Path(profile.get("disk_path", ""))
+    disk_value = profile.get("disk_path")
+    if not isinstance(disk_value, str) or not disk_value.strip():
+        raise VMManagerError("Managed VM disk path must be a non-empty string.")
+    disk = Path(disk_value).expanduser()
     if disk.is_symlink() or not disk.is_file():
         raise VMManagerError("Managed VM disk is missing or is not a regular file.")
     resolved_disk = disk.resolve()
@@ -184,9 +187,11 @@ def _validate_profile(profile: dict[str, Any], directory: Path) -> dict[str, Any
     if not isinstance(created_at, str):
         raise VMManagerError("VM creation timestamp is missing.")
     try:
-        dt.datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+        created = dt.datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+        if created.tzinfo is None or created.utcoffset() is None:
+            raise ValueError("timestamp has no timezone")
     except ValueError as error:
-        raise VMManagerError("VM creation timestamp is invalid.") from error
+        raise VMManagerError("VM creation timestamp must be an ISO-8601 date-time with a timezone.") from error
     return profile
 
 
@@ -632,8 +637,11 @@ def _prepare_snapshot_overlay(plan: dict[str, Any], directory: Path) -> None:
         return
     overlay = Path(overlay_value)
     try:
+        if overlay.parent.is_symlink():
+            raise VMManagerError("Snapshot overlay directory must not be a symbolic link.")
         overlay.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        overlay.parent.resolve().relative_to(directory.resolve())
+        if overlay.parent.resolve() != (directory / "snapshots").resolve():
+            raise VMManagerError("Snapshot overlay must use the managed snapshots directory.")
     except (OSError, ValueError) as error:
         raise VMManagerError("Snapshot overlay must stay inside the VM directory.") from error
     if overlay.exists() or overlay.is_symlink():
@@ -653,9 +661,13 @@ def _prepare_snapshot_overlay(plan: dict[str, Any], directory: Path) -> None:
             shell=False,
         )
     except (OSError, subprocess.SubprocessError) as error:
+        if overlay.is_file() and not overlay.is_symlink():
+            overlay.unlink(missing_ok=True)
         raise VMManagerError(f"Cannot create QEMU snapshot overlay: {error}") from error
     if result.returncode != 0 or overlay.is_symlink() or not overlay.is_file():
         detail = (result.stderr or result.stdout or "qemu-img did not create the overlay").strip()
+        if overlay.is_file() and not overlay.is_symlink():
+            overlay.unlink(missing_ok=True)
         raise VMManagerError(f"Snapshot overlay creation failed: {detail[:1200]}")
 
 
@@ -668,9 +680,11 @@ def _cleanup_run_artifacts(directory: Path, run: dict[str, Any]) -> None:
         raise VMManagerError("Refusing to remove a symbolic-link snapshot overlay.")
     try:
         resolved = overlay.resolve(strict=False)
-        resolved.relative_to(directory.resolve())
+        expected_parent = (directory / "snapshots").resolve()
+        if resolved.parent != expected_parent or not re.fullmatch(r"run-[0-9a-f]{16}\\.qcow2", resolved.name):
+            raise ValueError("unexpected overlay location or filename")
     except (OSError, ValueError) as error:
-        raise VMManagerError("Snapshot overlay cleanup path escapes the VM directory.") from error
+        raise VMManagerError("Snapshot overlay cleanup path is not a managed snapshot file.") from error
     if resolved.exists():
         if not resolved.is_file():
             raise VMManagerError("Snapshot overlay cleanup target is not a regular file.")
@@ -698,11 +712,15 @@ def start_vm(name: str, **options: Any) -> dict[str, Any]:
         root=options.get("root"),
     )
     _prepare_snapshot_overlay(plan, directory)
-    _prepare_uefi_variables(plan, directory)
-    log_dir = directory / "logs"
-    log_dir.mkdir(exist_ok=True, mode=0o700)
-    log_path = log_dir / "qemu.log"
     try:
+        _prepare_uefi_variables(plan, directory)
+        log_dir = directory / "logs"
+        if log_dir.is_symlink():
+            raise VMManagerError("VM log directory must not be a symbolic link.")
+        log_dir.mkdir(exist_ok=True, mode=0o700)
+        log_path = log_dir / "qemu.log"
+        if log_path.is_symlink():
+            raise VMManagerError("VM log file must not be a symbolic link.")
         with log_path.open("ab") as log:
             kwargs: dict[str, Any] = {
                 "stdin": subprocess.DEVNULL,
@@ -716,7 +734,10 @@ def start_vm(name: str, **options: Any) -> dict[str, Any]:
             else:
                 kwargs["start_new_session"] = True
             process = subprocess.Popen(plan["argv"], **kwargs)
-    except OSError as error:
+    except (OSError, subprocess.SubprocessError, VMManagerError) as error:
+        _cleanup_run_artifacts(directory, plan)
+        if isinstance(error, VMManagerError):
+            raise
         raise VMManagerError(f"QEMU failed to start: {error}") from error
     time.sleep(0.25)
     if process.poll() is not None:
