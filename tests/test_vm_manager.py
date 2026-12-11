@@ -91,9 +91,13 @@ class VMManagerTests(unittest.TestCase):
         self.assertFalse(plan["network_enabled"])
         self.assertEqual(plan["network_mode"], "disabled")
         self.assertTrue(plan["snapshot_mode"])
+        self.assertNotEqual(plan["active_disk_path"], plan["disk_path"])
+        self.assertIn("snapshots", plan["snapshot_overlay_path"])
         self.assertFalse(plan["shell"])
         self.assertFalse(plan["execution_started"])
-        self.assertIn("-snapshot", plan["argv"])
+        self.assertNotIn("-snapshot", plan["argv"])
+        block_arg = plan["argv"][plan["argv"].index("-blockdev") + 1]
+        self.assertEqual(json.loads(block_arg)["file"]["filename"], plan["snapshot_overlay_path"])
         self.assertIn("-nic", plan["argv"])
         self.assertEqual(plan["argv"][plan["argv"].index("-nic") + 1], "none")
         self.assertIn("-blockdev", plan["argv"])
@@ -146,13 +150,21 @@ class VMManagerTests(unittest.TestCase):
 
     @patch("dak.vm.time.sleep")
     @patch("dak.vm.subprocess.Popen")
-    def test_start_vm_spawns_qemu_with_shell_disabled_and_records_pid(self, popen, sleep):
+    @patch("dak.vm.subprocess.run")
+    @patch("dak.vm._find_program", return_value="/usr/bin/qemu-img")
+    def test_start_vm_spawns_qemu_with_shell_disabled_and_records_pid(self, find_program, run, popen, sleep):
         self.create_profile()
         iso = self.root / "installer.iso"
         iso.write_bytes(b"iso")
         process = Mock(pid=424242)
         process.poll.return_value = None
         popen.return_value = process
+
+        def create_overlay(argv, **kwargs):
+            Path(argv[-1]).write_bytes(b"overlay")
+            return subprocess.CompletedProcess(argv, 0, stdout="overlay created", stderr="")
+
+        run.side_effect = create_overlay
         with patch("dak.vm._qemu_system", return_value=self.qemu), patch(
             "dak.vm._supported_accelerators", return_value={"tcg"}
         ):
@@ -160,9 +172,12 @@ class VMManagerTests(unittest.TestCase):
         self.assertTrue(result["started"])
         self.assertEqual(result["pid"], 424242)
         self.assertFalse(popen.call_args.kwargs["shell"])
-        self.assertIn("-snapshot", popen.call_args.args[0])
+        self.assertNotIn("-snapshot", popen.call_args.args[0])
+        self.assertIn("snapshots", result["plan"]["snapshot_overlay_path"])
         state = json.loads((self.root / "lab" / "run.json").read_text(encoding="utf-8"))
         self.assertEqual(state["pid"], 424242)
+        self.assertEqual(state["snapshot_overlay_path"], result["plan"]["snapshot_overlay_path"])
+        self.assertTrue(Path(state["snapshot_overlay_path"]).is_file())
 
     def test_stop_removes_only_stale_process_state(self):
         directory, profile = self.create_profile(installed=True)
@@ -223,6 +238,31 @@ class VMManagerTests(unittest.TestCase):
         self.assertTrue(result["started"])
         self.assertIn("-no-window", result["argv"])
         self.assertFalse(popen.call_args.kwargs["shell"])
+
+
+
+    def test_stop_fails_closed_when_process_identity_is_unavailable(self):
+        directory, profile = self.create_profile(installed=True)
+        overlay_dir = directory / "snapshots"
+        overlay_dir.mkdir()
+        overlay = overlay_dir / "live-overlay.qcow2"
+        overlay.write_bytes(b"overlay")
+        run_state = {
+            "schema": "dak.vm-run.v1",
+            "name": "lab",
+            "pid": 987654321,
+            "executable": self.qemu,
+            "disk_path": profile["disk_path"],
+            "snapshot_overlay_path": str(overlay),
+            "started_at": "2026-12-11T00:00:00Z",
+        }
+        vm._atomic_json(directory / "run.json", run_state)
+        with patch("dak.vm._process_info", return_value={"unknown": True}), patch("dak.vm.os.kill") as kill:
+            with self.assertRaisesRegex(vm.VMManagerError, "Cannot verify process identity"):
+                vm.stop_vm("lab", root=self.root)
+        kill.assert_not_called()
+        self.assertTrue(overlay.exists())
+        self.assertTrue((directory / "run.json").exists())
 
     def test_android_stop_rejects_non_emulator_serials(self):
         with self.assertRaises(vm.VMManagerError):
