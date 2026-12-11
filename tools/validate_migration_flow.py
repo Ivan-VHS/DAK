@@ -42,7 +42,7 @@ ARTIFACT_KINDS = {
 IDENTIFIER = re.compile(r"^[a-z][a-z0-9-]{2,63}$")
 CONTRACT = re.compile(r"^[a-z][a-z0-9.-]{2,127}$")
 SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
-COMMIT = re.compile(r"^[0-9a-f]{40}$")
+COMMIT = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
 
 
 class MigrationFlowError(ValueError):
