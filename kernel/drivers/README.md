@@ -1,0 +1,100 @@
+# DAK Native Hardware Discovery and Driver Framework
+
+This directory contains the C11 kernel-side device registry, PCI/PCIe and
+firmware inventory parsers, hardware-resource ownership services, device-class
+parsers and driver-package transaction policy.
+
+## Implemented and wired
+
+### Discovery and firmware inventory
+
+- PCI BDF enumeration across 256 bus numbers, device/function discovery and
+  multifunction handling; vendor/device/class/subsystem IDs, bridge topology,
+  interrupt pin/line and BAR base/type metadata are read without PCI config
+  writes.
+- PCIe standard capabilities and bounded Extended Capability enumeration.
+- ACPI RSDP → XSDT/RSDT → MCFG parser, including checksums, bounds, alignment,
+  overflow, reserved fields and overlapping ECAM bus-range validation.
+- x86-64 ECAM-first config backend for segment 0, with a one-bus mapping
+  window, uncached/non-executable attributes and HHDM alias reuse; legacy
+  CF8/CFC mechanism #1 is the compatibility fallback.
+- ACPI MADT inventory for Local APIC, x2APIC, IOAPIC and interrupt-source
+  overrides. It describes routing data; it does not program APIC/IOAPIC.
+- SMBIOS 2.x/3.x entry-point validation and bounded table inventory, including
+  system identity and processor/memory-device structure counts.
+- Flattened Device Tree parser for enabled compatible nodes and the first
+  parent-cell-decoded `reg` tuple. Address translation through `ranges` is
+  not yet performed.
+- Limine Stage 1 requests ACPI RSDP, SMBIOS and DTB where supplied, and logs
+  bounded firmware inventory alongside the PCI/PCIe scan.
+
+### Resource ownership APIs
+
+- Exclusive MMIO leases with aligned, overflow-checked ranges, cache-policy
+  validation, overlap rejection and owner-only unmap.
+- DMA buffer allocation with address-mask/alignment validation, zeroing,
+  explicit IOMMU mapping/unmapping and owner-only release. DMA is denied unless
+  an IOMMU backend is ready or identity DMA has been explicitly authorized.
+- IRQ route lifecycle with mask/unmask, handler dispatch and EOI callbacks.
+  The route backend must keep a newly allocated route masked until the owner
+  explicitly enables it.
+- Backends are injected. These APIs do not by themselves implement an x86
+  APIC/IOMMU driver or a physical MMIO mapping service.
+
+### Device classes and bus descriptors
+
+- PCI class recognition for xHCI/EHCI, NVMe, AHCI/SATA, network, display,
+  HDA/other audio and PCI bridges.
+- USB configuration/interface descriptor validation and Audio, HID, network,
+  mass-storage and hub class inventory.
+- xHCI capability-register snapshot validation: interface version, slot,
+  interrupter and port counts, context size, doorbell and runtime offsets.
+- HID report descriptor parser for bounded collections, usage metadata,
+  report IDs and input/output/feature report bit totals.
+- The class catalogue reports a candidate protocol; it does not claim that a
+  corresponding endpoint controller is started or operational.
+
+### Driver selection, architecture and package recovery
+
+- Bounded, versioned C11 driver registry with specificity-based ID matching,
+  capability gates, ambiguous-match rejection and probe/remove lifecycle.
+- Built-in PCI-to-PCI bridge topology driver is selected and probed in Stage 1.
+- Architecture profile catalogue identifies x86-64's implemented discovery
+  components and marks ARM64 and Elbrus E2K as contract-only until native
+  architecture backends are implemented.
+- Signed driver-package policy checks signature algorithm/provider, package
+  digest through an injected verifier, architecture, kernel ABI and device-ID
+  compatibility; then performs stage → activate → self-test → commit.
+- Every post-verification failure invokes rollback. Storage, Ed25519 crypto,
+  dynamic module activation and persistence are backend callbacks, not hidden
+  implementations in this policy core.
+
+## Explicit implementation boundary
+
+The current branch does **not** contain operational endpoint drivers for
+Intel/AMD GPU acceleration, Intel/AMD network adapters, NVMe/AHCI data paths,
+xHCI transfer/command/event rings, HDA codec transport, USB Audio streaming or
+HID input event delivery. It does not enable bus mastering or start device DMA
+during discovery.
+
+Likewise, the branch does not yet include:
+- An x86 APIC/IOAPIC IRQ programming backend or IOMMU/VT-d/AMD-Vi driver.
+- General-purpose endpoint BAR sizing, ownership and mapping for arbitrary
+  devices (the ECAM config window is a separate, implemented MMIO path).
+- A complete ACPI AML interpreter, power/thermal management or `_PRT` routing.
+- A dynamic ELF kernel-module loader, remote driver catalogue/download client,
+  trusted-key store or persistent rollback database.
+- Native ARM64 GIC/PCIe host-controller/resource backends or Elbrus E2K
+  architecture-specific interrupt, DMA, MMIO and PCIe implementations.
+
+The generic resource APIs require a platform backend before hardware drivers
+may consume them. Unknown or unsupported devices stay enumerated but unbound.
+
+## Verification policy
+
+Host CTest targets exercise driver matching, PCI/PCIe metadata, ACPI MCFG and
+MADT parsers, SMBIOS/DTB parsing, resource ownership, USB/xHCI/HID validation,
+architecture profiles and package rollback. The freestanding boot graph
+includes the kernel modules. QEMU BIOS/UEFI inventory and all current GitHub
+Actions checks must pass before emulator verification is claimed. No physical
+hardware qualification is claimed by this source change.
