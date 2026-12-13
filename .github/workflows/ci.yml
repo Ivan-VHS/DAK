@@ -1,4 +1,4 @@
-name: Dak CI
+name: DAK CI
 
 on:
   pull_request:
@@ -73,20 +73,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
-        with:
-          python-version: "3.12"
-      - run: python -m unittest discover -s tests -p 'test_mora.py' -v
-      - run: python -m compileall -q duckos/mora
-
-  mora-qt:
-    name: Mora native Qt desktop
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip
@@ -105,7 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip
@@ -136,11 +123,11 @@ jobs:
             echo "::error::Native source exists but no CMakeLists.txt build contract is defined."
             exit 1
           else
-            echo "::notice::No native C/C++ source tree or build target exists in this Dak repository revision; native compilation is not applicable yet."
+            echo "::notice::No native C/C++ source tree or build target exists in this DAK repository revision; native compilation is not applicable yet."
           fi
 
   reaper-boot-contract:
-    name: Reaper / DuckOS boot-contract parity
+    name: Reaper / DAK boot-contract parity
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -150,11 +137,31 @@ jobs:
         with:
           python-version: "3.12"
       - name: Configure native contract and Reaper cross-language tests
-        run: >
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+        run: >-
+          cmake -S . -B build/reaper-boot-contract -DCMAKE_BUILD_TYPE=Release
           -DDUCKOS_REAPER_SOURCE_DIR="$GITHUB_WORKSPACE/projects/reaper"
           -DDUCKOS_ENABLE_REAPER_CONTRACT_TESTS=ON
-      - name: Build the DuckOS C contract and conformance runner
-        run: cmake --build build --parallel
+      - name: Build the DAK C contract and conformance runner
+        run: cmake --build build/reaper-boot-contract --parallel
       - name: Run C, Reaper reference and Reaper native parity tests
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --test-dir build/reaper-boot-contract --output-on-failure
+
+  unified-check:
+    name: Unified native, kernel, Python and browser contour
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install native and validation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+          python -m pip install --upgrade pip jsonschema pyyaml
+      - name: Run the one-command repository check
+        run: make check
