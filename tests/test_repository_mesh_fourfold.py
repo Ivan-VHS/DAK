@@ -105,12 +105,8 @@ class RepositoryMeshFourfoldTests(unittest.TestCase):
         self.assertFalse(summary["truncated"])
         edges = {item["id"]: item for item in self.data["links"]}
         rank = {
-            "planned": 0,
-            "specified-not-runtime-certified": 1,
-            "specified-only": 2,
-            "policy-adapter-only": 3,
-            "partial": 4,
-            "implemented-interop": 5,
+            value: index
+            for index, value in enumerate(self.data["recursion"]["matrix_rules"]["maturity_precedence"])
         }
         for route in summary["examples"]:
             self.assertEqual(len(route["link_ids"]), 4)
