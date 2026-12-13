@@ -20,7 +20,8 @@ static DakReaperAppRequestV1 memory_request(void) {
         .operation = DAK_REAPER_APP_OPERATION_MEMORY_MAP_ADMIT,
         .request_id = 2u,
         .capability_id = 9u,
-        .address = UINT64_C(0x4000),
+        .virtual_address = UINT64_C(0x4000),
+        .physical_address = UINT64_C(0x8000),
         .length = UINT64_C(0x8000),
         .page_size = 4096u,
         .permissions = DAK_REAPER_APP_PERMISSION_READ |
@@ -96,6 +97,11 @@ static void enforces_page_alignment_and_w_x(void) {
     assert(validation.status == DAK_REAPER_APP_STATUS_INVALID_ALIGNMENT);
 
     request = memory_request();
+    request.physical_address += 1u;
+    assert(!dak_reaper_app_request_validate(&request, sizeof request, &validation));
+    assert(validation.status == DAK_REAPER_APP_STATUS_INVALID_ALIGNMENT);
+
+    request = memory_request();
     request.length = 4097u;
     assert(!dak_reaper_app_request_validate(&request, sizeof request, &validation));
     assert(validation.status == DAK_REAPER_APP_STATUS_INVALID_ALIGNMENT);
@@ -116,7 +122,13 @@ static void rejects_overflow_and_bad_storage(void) {
     DakReaperAppValidation validation;
     DakReaperAppRequestV1 request = memory_request();
 
-    request.address = UINT64_MAX - UINT64_C(0x0fff);
+    request.virtual_address = UINT64_MAX - UINT64_C(0x0fff);
+    request.length = UINT64_C(0x2000);
+    assert(!dak_reaper_app_request_validate(&request, sizeof request, &validation));
+    assert(validation.status == DAK_REAPER_APP_STATUS_INVALID_MEMORY_RANGE);
+
+    request = memory_request();
+    request.physical_address = UINT64_MAX - UINT64_C(0x0fff);
     request.length = UINT64_C(0x2000);
     assert(!dak_reaper_app_request_validate(&request, sizeof request, &validation));
     assert(validation.status == DAK_REAPER_APP_STATUS_INVALID_MEMORY_RANGE);
