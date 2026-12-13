@@ -11,7 +11,13 @@
       "repository": "Ivan-VHS/DAK",
       "role": "Operating system, kernel, user-space service and integration-boundary owner.",
       "local_mesh": {
-        "domains": ["kernel-and-boot", "security-and-capabilities", "user-space-services", "desktop-and-applications", "federation-adapters"],
+        "domains": [
+          "kernel-and-boot",
+          "security-and-capabilities",
+          "user-space-services",
+          "desktop-and-applications",
+          "federation-adapters"
+        ],
         "horizontal_exchange": "required-through-owner-defined-contracts",
         "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
       }
@@ -21,7 +27,13 @@
       "repository": "Ivan-VHS/Reaper",
       "role": "General-purpose language, compiler/toolchain, application policy and orchestration owner.",
       "local_mesh": {
-        "domains": ["language-and-compiler", "runtime-and-toolchain", "ide-and-studio", "applications-and-domains", "federation-contracts"],
+        "domains": [
+          "language-and-compiler",
+          "runtime-and-toolchain",
+          "ide-and-studio",
+          "applications-and-domains",
+          "federation-contracts"
+        ],
         "horizontal_exchange": "required-through-owner-defined-contracts",
         "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
       }
@@ -31,7 +43,12 @@
       "repository": "Ivan-VHS/Pytyliki",
       "role": "Native systems mechanisms, processor, memory, ISA/SIMD and bounded ABI owner.",
       "local_mesh": {
-        "domains": ["native-core-and-abi", "language-and-toolchain", "processor-memory-and-isa", "diagnostics-and-workbench"],
+        "domains": [
+          "native-core-and-abi",
+          "language-and-toolchain",
+          "processor-memory-and-isa",
+          "diagnostics-and-workbench"
+        ],
         "horizontal_exchange": "required-through-owner-defined-contracts",
         "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
       }
@@ -41,7 +58,12 @@
       "repository": "Ivan-VHS/OPlague",
       "role": "Read-only device and driver-package evidence, with separately guarded Windows user-mode management.",
       "local_mesh": {
-        "domains": ["opl-and-oplag", "device-inventory", "driver-package-evidence", "guarded-user-mode-management"],
+        "domains": [
+          "opl-and-oplag",
+          "device-inventory",
+          "driver-package-evidence",
+          "guarded-user-mode-management"
+        ],
         "horizontal_exchange": "required-through-owner-defined-contracts",
         "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
       }
@@ -51,7 +73,12 @@
       "repository": "Ivan-VHS/VentuSample",
       "role": "Audio-domain semantics, DSP, generation, sample packs and offline rendering.",
       "local_mesh": {
-        "domains": ["ventu-language", "dsp-and-audio-graphs", "offline-rendering", "sample-packs-and-presets"],
+        "domains": [
+          "ventu-language",
+          "dsp-and-audio-graphs",
+          "offline-rendering",
+          "sample-packs-and-presets"
+        ],
         "horizontal_exchange": "required-through-owner-defined-contracts",
         "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
       }
@@ -61,7 +88,12 @@
       "repository": "Ivan-VHS/Kaskad",
       "role": "Mathematical research corpus, definitions, claims, proofs and bounded computational evidence.",
       "local_mesh": {
-        "domains": ["mathematical-source-corpus", "claims-and-proofs", "bounded-computation", "research-provenance"],
+        "domains": [
+          "mathematical-source-corpus",
+          "claims-and-proofs",
+          "bounded-computation",
+          "research-provenance"
+        ],
         "horizontal_exchange": "required-through-owner-defined-contracts",
         "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
       }
@@ -71,7 +103,12 @@
       "repository": "Ivan-VHS/Ynifed",
       "role": "Decision snapshots, alternatives, lifecycle, temporal relations, audit and read-only impact traces.",
       "local_mesh": {
-        "domains": ["decision-snapshots", "temporal-graph", "yni-manifests-and-impact", "archive-and-audit"],
+        "domains": [
+          "decision-snapshots",
+          "temporal-graph",
+          "yni-manifests-and-impact",
+          "archive-and-audit"
+        ],
         "horizontal_exchange": "required-through-owner-defined-contracts",
         "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
       }
@@ -81,7 +118,12 @@
       "repository": "Ivan-VHS/MEMENTO",
       "role": "Local-first attention workspace, RIFT lifecycle, persistence, Undo and local outbox semantics.",
       "local_mesh": {
-        "domains": ["rift-domain-contracts", "local-persistence", "undo-and-lifecycle", "local-outbox-and-projections"],
+        "domains": [
+          "rift-domain-contracts",
+          "local-persistence",
+          "undo-and-lifecycle",
+          "local-outbox-and-projections"
+        ],
         "horizontal_exchange": "required-through-owner-defined-contracts",
         "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
       }
@@ -97,7 +139,10 @@
       "maturity": "implemented-interop",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/DAK:federation/integration-graph.v1.json#dakos.reaper.hardware-inventory.v1",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "pytyliki-reaper-cabi",
@@ -108,7 +153,10 @@
       "maturity": "implemented-interop",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#reaper-pytyliki-cabi",
-      "effects": ["bounded-native-call", "explicit-library-path"]
+      "effects": [
+        "bounded-native-call",
+        "explicit-library-path"
+      ]
     },
     {
       "id": "reaper-pytyliki-flow",
@@ -119,7 +167,10 @@
       "maturity": "partial",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#pytyliki-reaper-flow-plan",
-      "effects": ["artifact-only", "bounded-validation"]
+      "effects": [
+        "artifact-only",
+        "bounded-validation"
+      ]
     },
     {
       "id": "oplague-reaper-device-snapshot",
@@ -130,7 +181,10 @@
       "maturity": "implemented-interop",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#oplage-reaper-snapshot",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "reaper-oplage-expression",
@@ -141,7 +195,10 @@
       "maturity": "implemented-interop",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#reaper-oplage-expression",
-      "effects": ["bounded-native-call", "explicit-library-path"]
+      "effects": [
+        "bounded-native-call",
+        "explicit-library-path"
+      ]
     },
     {
       "id": "oplague-dak-gpu-evidence",
@@ -152,7 +209,10 @@
       "maturity": "policy-adapter-only",
       "axis": "diagonal",
       "source_ref": "Ivan-VHS/DAK:federation/integration-graph.v1.json#oplague.dakos.gpu-telemetry.v1",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "ventusample-reaper-pack",
@@ -163,7 +223,10 @@
       "maturity": "implemented-interop",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/DAK:federation/integration-graph.v1.json#ventusample.reaper.pack.v1",
-      "effects": ["artifact-only", "offline-processing"]
+      "effects": [
+        "artifact-only",
+        "offline-processing"
+      ]
     },
     {
       "id": "reaper-ventusample-audio-request",
@@ -174,7 +237,10 @@
       "maturity": "specified-only",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#reaper-ventu-audio-graph",
-      "effects": ["artifact-only", "offline-processing"]
+      "effects": [
+        "artifact-only",
+        "offline-processing"
+      ]
     },
     {
       "id": "ynifed-dak-context",
@@ -185,7 +251,10 @@
       "maturity": "specified-not-runtime-certified",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#dak",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "dak-ynifed-context",
@@ -196,7 +265,10 @@
       "maturity": "specified-not-runtime-certified",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#dak",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "ynifed-reaper-context",
@@ -207,7 +279,10 @@
       "maturity": "specified-not-runtime-certified",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#reaper",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "reaper-ynifed-context",
@@ -218,7 +293,10 @@
       "maturity": "specified-not-runtime-certified",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#reaper",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "ynifed-pytyliki-context",
@@ -229,7 +307,10 @@
       "maturity": "specified-not-runtime-certified",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#pytyliki",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "pytyliki-ynifed-context",
@@ -240,7 +321,10 @@
       "maturity": "specified-not-runtime-certified",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#pytyliki",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "ynifed-oplague-context",
@@ -251,7 +335,10 @@
       "maturity": "specified-not-runtime-certified",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#oplague",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "oplague-ynifed-context",
@@ -262,7 +349,10 @@
       "maturity": "specified-not-runtime-certified",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#oplague",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "ynifed-ventusample-context",
@@ -273,7 +363,10 @@
       "maturity": "specified-not-runtime-certified",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#ventusample",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "ventusample-ynifed-context",
@@ -284,7 +377,10 @@
       "maturity": "specified-not-runtime-certified",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#ventusample",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "ynifed-memento-context",
@@ -295,7 +391,10 @@
       "maturity": "specified-not-runtime-certified",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#memento",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "memento-ynifed-context",
@@ -306,7 +405,10 @@
       "maturity": "specified-not-runtime-certified",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#memento",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "reaper-kaskad-math",
@@ -317,7 +419,10 @@
       "maturity": "planned",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Reaper:federation/ivan-vhs-six-repo.v1.rpr#reaper-kaskad-math-input",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     },
     {
       "id": "kaskad-reaper-math",
@@ -328,7 +433,10 @@
       "maturity": "planned",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Reaper:federation/ivan-vhs-six-repo.v1.rpr#kaskad-reaper-math-evidence",
-      "effects": ["artifact-only", "read-only"]
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     }
   ],
   "excluded_links": [
@@ -394,7 +502,15 @@
       "authority_escalation": false,
       "runtime_execution_from_path": false,
       "side_effects": "none",
-      "overflow": "saturate-at-u64-max-and-report"
+      "overflow": "saturate-at-u64-max-and-report",
+      "maturity_precedence": [
+        "planned",
+        "specified-not-runtime-certified",
+        "specified-only",
+        "policy-adapter-only",
+        "partial",
+        "implemented-interop"
+      ]
     }
   },
   "exchange_axes": {
