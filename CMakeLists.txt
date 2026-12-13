@@ -20,7 +20,7 @@ add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.h
 )
 target_include_directories(dak_kernel_invariants PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
 )
 
 add_library(dak_frame_allocator STATIC
@@ -29,7 +29,7 @@ add_library(dak_frame_allocator STATIC
 )
 target_include_directories(dak_frame_allocator
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
 )
 target_link_libraries(dak_frame_allocator PRIVATE
     dak_kernel_invariants
@@ -59,11 +59,11 @@ target_include_directories(dak_event_journal PUBLIC
 
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
-    kernel/core/capability_ledger.c
-    kernel/core/capability_ledger.h
+    kernel/security/capability_ledger.c
+    kernel/security/capability_ledger.h
 )
 target_include_directories(dak_capability_ledger PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
 )
 set_target_properties(dak_capability_ledger PROPERTIES
     C_STANDARD 11
@@ -103,7 +103,7 @@ add_library(duckos_boot_contract ALIAS dak_boot_contract)
 add_library(dakos_boot_contract ALIAS dak_boot_contract)
 target_include_directories(dak_boot_contract INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
 )
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
@@ -427,7 +427,7 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-event-journal COMMAND dak_event_journal_tests)
 
-    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
+    add_executable(dak_capability_ledger_tests tests/security/test_capability_ledger.c)
     target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
     if(MSVC)
         target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
