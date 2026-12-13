@@ -49,7 +49,7 @@ int dak_reaper_app_request_validate(
 
     switch (request->operation) {
     case DAK_REAPER_APP_OPERATION_PROCESS_ADMIT:
-        if (request->address != 0u || request->length != 0u ||
+        if (request->virtual_address != 0u || request->physical_address != 0u || request->length != 0u ||
             request->page_size != 0u || request->permissions != 0u) {
             return reject(validation, DAK_REAPER_APP_STATUS_INVALID_PROCESS_FIELDS);
         }
@@ -57,13 +57,15 @@ int dak_reaper_app_request_validate(
 
     case DAK_REAPER_APP_OPERATION_MEMORY_MAP_ADMIT:
         if (request->length == 0u ||
-            request->address > UINT64_MAX - (request->length - 1u)) {
+            request->virtual_address > UINT64_MAX - (request->length - 1u) ||
+            request->physical_address > UINT64_MAX - (request->length - 1u)) {
             return reject(validation, DAK_REAPER_APP_STATUS_INVALID_MEMORY_RANGE);
         }
         if (!is_power_of_two(request->page_size) ||
             request->page_size < DAK_REAPER_PAGE_SIZE_MIN ||
             request->page_size > DAK_REAPER_PAGE_SIZE_MAX ||
-            request->address % request->page_size != 0u ||
+            request->virtual_address % request->page_size != 0u ||
+            request->physical_address % request->page_size != 0u ||
             request->length % request->page_size != 0u) {
             return reject(validation, DAK_REAPER_APP_STATUS_INVALID_ALIGNMENT);
         }
