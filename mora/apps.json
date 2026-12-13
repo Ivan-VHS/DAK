@@ -7,14 +7,6 @@
   },
   "built_in_apps": [
     {
-      "id": "cockos",
-      "name": "Cockos",
-      "category": "audio",
-      "panel": "mora/app.js#cockos",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
-    },
-    {
       "id": "kavun",
       "name": "Kavun",
       "category": "photos",
@@ -111,15 +103,6 @@
       "name": "Olaab",
       "category": "multimedia",
       "panel": "mora/app.js#olaab",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
-    },
-    {
-      "id": "concrete-thump",
-      "name": "Concrete Thump",
-      "category": "audio",
-      "panel": "mora/app.js#concrete-thump",
       "maturity": "partial_local_workspace",
       "execution_surface": "mora-panel",
       "native_process_launch": "not-implemented"
