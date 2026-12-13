@@ -1,7 +1,6 @@
 #include "dak/federation/mesh4.h"
 
 #include <ctype.h>
-#include <errno.h>
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,20 +33,26 @@ static int read_token(FILE *input, char *buffer, size_t capacity) {
 }
 
 static int parse_unsigned(const char *token, uint64_t *value) {
-    char *end = NULL;
-    unsigned long long parsed;
+    uint64_t parsed = 0u;
 
-    if (token == NULL || value == NULL || token[0] == '-' || token[0] == '+') {
+    if (token == NULL || value == NULL || token[0] == '\0') {
         return 0;
     }
 
-    errno = 0;
-    parsed = strtoull(token, &end, 10);
-    if (errno != 0 || end == token || *end != '\0' || parsed > UINT64_MAX) {
-        return 0;
+    for (const unsigned char *cursor = (const unsigned char *)token;
+         *cursor != '\0'; ++cursor) {
+        if (*cursor < (unsigned char)'0' || *cursor > (unsigned char)'9') {
+            return 0;
+        }
+
+        const uint64_t digit = (uint64_t)(*cursor - (unsigned char)'0');
+        if (parsed > (UINT64_MAX - digit) / 10u) {
+            return 0;
+        }
+        parsed = parsed * 10u + digit;
     }
 
-    *value = (uint64_t)parsed;
+    *value = parsed;
     return 1;
 }
 
