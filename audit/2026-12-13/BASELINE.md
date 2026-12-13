@@ -1,0 +1,41 @@
+# Repository audit baseline — DAK
+
+- Snapshot: 2026-12-13 (UTC)
+- Base: `main`
+- Git tree SHA: `67095053b3d95e3c95fad907e442b68791c3a964`
+- Inventory: 2873 tracked files; 425 directories; 3306 total tree entries.
+- Project profile: DAK repository; OS and product name Duck. Distinguish bootloader, kernel, DABI64/ABI, runtime, services, native desktop, mobile shell and host-side web UI.
+
+## Inventory interpretation
+
+The CSV enumerates every tracked file in the captured tree. Owner area and role are provisional path-based hints, not confirmed code ownership. Lifecycle remains `REVIEW_REQUIRED`, relationships `UNMAPPED`, and risk `UNASSESSED` until references, dependency/build graphs, formats, workflows and runtime use have been inspected. Tracked does not automatically mean active.
+
+## Main governance and CI snapshot
+
+- Existing playbook PR: [#568](https://github.com/Ivan-VHS/DAK/pull/568).
+- Ruleset: Active main ruleset blocks deletion only; the stricter main PR/status-check ruleset is disabled.
+- Relevant CI snapshot: 58 total: 21 success, 35 failure, 1 skipped, 1 neutral. Failures include boot image, kernel, C11 build/ABI, runtime, desktop and multiple contract checks.
+- Release is blocked until all critical gates are enforced and green.
+
+## Ten-stage ledger
+
+| Stage | State | Closure evidence |
+|---|---|---|
+| I. Main protection | PARTIAL / BLOCKED | Enforced PR, review, required-check and bypass rules verified |
+| II. File inventory | STRUCTURAL PASS; SEMANTIC OPEN | Named owner, purpose, lifecycle and references for every file |
+| III. Canonical documents | OPEN | Approved source-of-truth map per subsystem |
+| IV. Implementation consolidation | OPEN | Verified conflicts/duplicates, equivalence tests and migration receipts |
+| V. Architecture | OPEN | Approved boundaries, dependencies, contracts and versioning |
+| VI. Documentation | OPEN | README/spec/developer/security/changelog parity and valid links |
+| VII. CI | BLOCKED | Critical build, test, static-analysis and release gates green |
+| VIII. Security/IP | OPEN | Dependency/license/secret-history/third-party review |
+| IX. Technical debt | OPEN | Evidence-backed P0–P3 register with owners and acceptance criteria |
+| X. Release | BLOCKED | Independent review, required checks, merge, tag and reproducible output |
+
+## Next actions
+
+1. Assign named owners and map every file to the actual subsystem, references, public contracts and tests.
+2. Approve one canonical source per concept; preserve historical and research provenance.
+3. Merge implementation only after semantic equivalence, boundary and regression tests.
+4. Remediate failed CI gates without weakening scientific/OS safety assertions.
+5. Release only after independent review, full required checks and reproducible evidence.
