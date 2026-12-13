@@ -6,6 +6,7 @@
 
 #include <dak/continuum_state.h>
 #include <QDateTime>
+#include <cstdint>
 #include <QMainWindow>
 #include <QPointer>
 #include <QProcess>
