@@ -94,3 +94,10 @@ jobs:
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
           python -m reaper "$GITHUB_WORKSPACE/Dak/tests/reaper_os_application_layer.rpr"
           python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper_os_application_layer.rpr"
+
+      - name: Validate and run DAK Reaper application entry point
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          python -m reaper --check "$GITHUB_WORKSPACE/Dak/integrations/reaper/os_application_main.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/Dak/integrations/reaper/os_application_main.rpr"
+          python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/integrations/reaper/os_application_main.rpr"
