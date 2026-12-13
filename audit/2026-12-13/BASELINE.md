@@ -64,3 +64,8 @@ The CSV enumerates every tracked file in the captured tree. Owner area and role 
 ## Technical debt register
 
 See [`DEBT_REGISTER.md`](DEBT_REGISTER.md) for confirmed P1 blockers, P2 follow-up work and the evidence boundary for P0/P3 classification.
+
+
+## Rights clearance and distribution gate
+
+See [`RIGHTS_REGISTER.csv`](RIGHTS_REGISTER.csv). The root `LICENSE` provides no reuse grant for original DAK/Duck material. The register separately records peer submodules with their declared MIT/Apache-2.0 licenses, the 0BSD Limine header, the pinned Limine binary release, the Apache-2.0 mobile K3 copy, bundled Qt components, and unreviewed generated assets. The original DAK distribution gate remains BLOCKED until written rights-holder permission is recorded; peer licenses do not license DAK-owned content.
