@@ -1,5 +1,6 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
+#include "ui_layout_policy.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -33,7 +34,7 @@ QString cardStyle()
         "QFrame#appCard:hover { border:1px solid #FFE600; background:#1F1F1F; }"
         "QLabel#appName { color:#FFFFFF; font-size:15px; font-weight:700; }"
         "QLabel#appState { color:#D4D4D4; font-size:11px; }"
-        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
+        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:10px 16px; min-height:44px; font-weight:700; }");
 }
 }
 
@@ -45,9 +46,10 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
     setMinimumSize(960, 640);
     setStyleSheet(QStringLiteral(
         "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; }"
-        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px 12px; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; min-height:44px; }"
+        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:10px 16px; min-height:44px; }"
         "QPushButton:hover { border-color:#FFE600; }"
+        "QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus, QPushButton:focus { border:2px solid #F7FF00; }"
         "QScrollArea { border:0; }"));
     buildUi();
 }
@@ -229,7 +231,7 @@ void DesktopWindow::refreshContinuumContext()
     }
 
     const dak_global_state_v1 *snapshot = view.snapshot;
-    const uint32_t columns = snapshot->layout.grid_columns;
+    const uint32_t requestedColumns = snapshot->layout.grid_columns;
     QString nextLayout = QStringLiteral("UNKNOWN");
     switch (static_cast<dak_form_factor>(snapshot->layout.form_factor)) {
     case DAK_FORM_FACTOR_PHONE:
@@ -245,8 +247,11 @@ void DesktopWindow::refreshContinuumContext()
         break;
     }
 
-    const bool gridChanged = columns != gridColumns_ || nextLayout != layoutLabel_;
-    gridColumns_ = columns >= 1u && columns <= 6u ? columns : 4u;
+    const int logicalWidth = gridHost_ != nullptr ? gridHost_->width() : width();
+    const uint32_t viewportWidth = logicalWidth > 0 ? static_cast<uint32_t>(logicalWidth) : 0u;
+    const uint32_t resolvedColumns = dak_ui_resolve_grid_columns(requestedColumns, viewportWidth);
+    const bool gridChanged = resolvedColumns != gridColumns_ || nextLayout != layoutLabel_;
+    gridColumns_ = resolvedColumns;
     layoutLabel_ = nextLayout;
     QString processorSummary = QStringLiteral("CPU/MEMORY UNKNOWN");
     if (snapshot->processor.status == static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE)) {
