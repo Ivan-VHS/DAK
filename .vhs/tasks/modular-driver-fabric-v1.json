@@ -1,0 +1,28 @@
+{
+  "task": "modular-driver-fabric-v1",
+  "primary_workstream": "hardware-native-engineering",
+  "repositories": [
+    "Ivan-VHS/OPlague",
+    "Ivan-VHS/DAK"
+  ],
+  "languages": {
+    "DAK": {
+      "primary": "c11",
+      "reason": "DAK-owned native admission boundary and host-testable regression suite."
+    }
+  },
+  "acceptance": [
+    "bounded component descriptors",
+    "SHA-256 syntax and trust-state gates",
+    "ABI architecture and bus matching",
+    "required capability validation",
+    "CMake and CTest integration",
+    "no kernel or host mutation"
+  ],
+  "status": "implementation-proposed",
+  "safety": "metadata admission only; no driver payload mapping, loading, device mutation, firmware writes or DMA",
+  "verification": {
+    "command": "cmake -S . -B build -DBUILD_TESTING=ON && cmake --build build --target dak_driver_fabric_tests && ctest --test-dir build -R dak-driver-fabric --output-on-failure",
+    "status": "CI queued at time of update"
+  }
+}
