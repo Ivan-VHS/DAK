@@ -19,21 +19,16 @@
   let fileView = 'list';
 
   const appDetails = {
-    'Обзор': 'Сводка рабочего пространства DAK.',
+    'Обзор': 'Сводка рабочего пространства Duck.',
     'Новости': 'Вечерний курьер — актуальные новости из открытых RSS/Atom-источников с автообновлением, поиском и избранным.',
     'Файлы': 'Локальные пространства, документы и недавние файлы.',
     'Приложения': 'Каталог приложений федерации Ivan-VHS.',
-    'Система': 'Системные метрики, диагностика и пользовательские инструменты DAK.',
+    'Система': 'Системные метрики, диагностика и пользовательские инструменты Duck.',
     'Настройки': 'Внешний вид, доступность и поведение оболочки.',
     'Pytyliki': 'Процессорная рабочая станция: CPU, память и ограниченные измерения.',
     'Reaper': 'Язык программирования, reference runtime и локальная Studio.',
     'OPlague': 'Read-only инвентаризация устройств и проверка метаданных драйверов.',
     'VentuSample': 'Генерация сэмплов и офлайн-обработка аудио.',
-    'Kaskad': 'Точная математическая среда K3: вычисления, конечные эксперименты и воспроизводимые результаты.',
-    'Ynifed': 'Локальная система решений и доказательств: альтернативы, источники и пересмотр решений.',
-    'MEMENTO': 'Локальная рабочая станция задач, заметок, напоминаний и восстановления.',
-    'SAM': 'Gatehouse: проверка политик pull request, планирование очередей и подтверждённые действия.',
-    'Kungen': 'Цифровой учебник Kungen: ки-хон, ката, бункай, кумитэ и аттестация.',
     'Cockos': 'Системный граф аудио: обнаружение портов PipeWire и безопасное соединение потоков.',
     'Kavun': 'Планировщик тайловых, сеточных и плавающих геометрий окон.',
     'Ka-bon': 'Контекстные сочетания клавиш и маршрутизация разрешённых действий.',
@@ -42,22 +37,10 @@
     'Illidia': 'Контрольные точки настроек и рабочего пространства с проверкой целостности.',
     'Unify': 'Профили, общая конфигурация и событийная шина пользовательских служб.',
     'Профиль': 'Локальная учётная запись и настройки пользовательской сессии.',
-    'Проект DAK': 'Архитектура и пользовательская оболочка DAK.'
+    'Проект Duck': 'Архитектура и пользовательская оболочка Duck.'
   };
 
-  const projectRepositories = {
-    Pytyliki: 'https://github.com/Ivan-VHS/Pytyliki',
-    Reaper: 'https://github.com/Ivan-VHS/Reaper',
-    OPlague: 'https://github.com/Ivan-VHS/OPlague',
-    VentuSample: 'https://github.com/Ivan-VHS/VentuSample',
-    Kaskad: 'https://github.com/Ivan-VHS/Kaskad',
-    Ynifed: 'https://github.com/Ivan-VHS/Ynifed',
-    MEMENTO: 'https://github.com/Ivan-VHS/MEMENTO',
-    SAM: 'https://github.com/Ivan-VHS/SAM',
-    Kungen: 'https://github.com/Ivan-VHS/Kungen'
-  };
-
-  const coreServiceApps = new Set(['Kavun', 'Ka-bon', 'Gloverty', 'Po', 'Illidia', 'Unify']);
+  const coreServiceApps = new Set(['Cockos', 'Kavun', 'Ka-bon', 'Gloverty', 'Po', 'Illidia', 'Unify']);
 
   function showToast(message) {
     toast.textContent = message;
@@ -68,11 +51,11 @@
 
   function openApp(name, description) {
     if (name === 'Обзор') {
-      showToast('Вы уже на главном экране DAK.');
+      showToast('Вы уже на главном экране Duck.');
       return;
     }
 
-    const details = description || appDetails[name] || 'Локальное приложение DAK.';
+    const details = description || appDetails[name] || 'Локальное приложение Duck.';
     const isNewsroom = name === 'Новости';
     const isFileManager = name === 'Файлы';
     const genericBody = document.querySelector('#appDialog .dialog-body');
@@ -85,23 +68,16 @@
 
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
-      : isFileManager ? 'DAK Files' : name;
+      : isFileManager ? 'Duck Files' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
-      ? 'DAK Newsroom · live RSS/Atom'
+      ? 'Duck Newsroom · live RSS/Atom'
       : isFileManager
         ? 'Файловый менеджер · локальный просмотр'
         : (coreServiceApps.has(name)
-          ? 'DAK Core Services · пользовательский прототип'
-          : 'Приложение DAK');
+          ? 'Duck Core Services · пользовательский прототип'
+          : 'Приложение Duck');
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
-    const projectRepoLink = document.getElementById('projectRepoLink');
-    const projectUrl = projectRepositories[name];
-    if (projectRepoLink) {
-      projectRepoLink.hidden = !projectUrl;
-      if (projectUrl) projectRepoLink.href = projectUrl;
-      else projectRepoLink.removeAttribute('href');
-    }
     if (isFileManager) renderLocalFiles();
     if (typeof appDialog.showModal === 'function' && !appDialog.open) appDialog.showModal();
 
@@ -319,7 +295,7 @@
         else renderFileInspector(selectedLocalFile);
       } else if (action === 'hash') hashSelectedLocalFile();
       else if (action === 'about') {
-        showToast('DAK Files · локальный просмотр выбранной папки, без записи и запуска файлов.');
+        showToast('Duck Files · локальный просмотр выбранной папки, без записи и запуска файлов.');
       }
     });
     renderLocalFiles();
@@ -365,8 +341,8 @@
   document.addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      if (window.DAKShellUX && typeof window.DAKShellUX.openPalette === 'function') {
-        window.DAKShellUX.openPalette();
+      if (window.DuckShellUX && typeof window.DuckShellUX.openPalette === 'function') {
+        window.DuckShellUX.openPalette();
       } else {
         openSearch();
       }
