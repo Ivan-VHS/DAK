@@ -11,6 +11,8 @@ option(DAK_CAPABILITY_ENABLE_SANITIZERS
 add_library(dak_kernel_capability_ledger STATIC
     capability_ledger.c
     capability_ledger.h
+    effect_policy.c
+    effect_policy.h
 )
 target_include_directories(dak_kernel_capability_ledger
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
@@ -48,6 +50,19 @@ if(BUILD_TESTING)
         NAME dak-kernel-capability-ledger
         COMMAND dak_kernel_capability_ledger_tests
     )
+
+    add_executable(dak_kernel_effect_policy_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_effect_policy.c
+    )
+    target_link_libraries(dak_kernel_effect_policy_tests PRIVATE dak_kernel_capability_ledger)
+    if(MSVC)
+        target_compile_options(dak_kernel_effect_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_effect_policy_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Werror
+        )
+    endif()
+    add_test(NAME dak-kernel-effect-policy COMMAND dak_kernel_effect_policy_tests)
 endif()
 
 if(DAK_CAPABILITY_ENABLE_SANITIZERS)
