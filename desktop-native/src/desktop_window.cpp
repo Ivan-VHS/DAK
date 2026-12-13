@@ -258,3 +258,263 @@ void DesktopWindow::buildUi()
     auto *settingsButton = new QPushButton(QStringLiteral("Настройки"), topBar_);
     settingsButton->setObjectName(QStringLiteral("settingsButton"));
     settingsButton->setCursor(Qt::PointingHandCursor);
+    connect(settingsButton, &QPushButton::clicked, this, [this] { openApplication(QStringLiteral("setupup")); });
+
+    auto *brand = new QLabel(QStringLiteral("MORA  /  DAK"), topBar_);
+    brand->setObjectName(QStringLiteral("brand"));
+    top->addWidget(settingsButton);
+    top->addSpacing(4);
+    top->addWidget(brand);
+    top->addStretch();
+
+    continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), topBar_);
+    continuumStatus_->setObjectName(QStringLiteral("shellStatus"));
+    continuumStatus_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    auto *statusButton = new QToolButton(topBar_);
+    statusButton->setObjectName(QStringLiteral("statusButton"));
+    statusButton->setText(QStringLiteral("Строка\nсостояний"));
+    statusButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    statusButton->setCursor(Qt::PointingHandCursor);
+    connect(statusButton, &QToolButton::clicked, this, &DesktopWindow::showSystemOverview);
+    date_ = new QLabel(topBar_);
+    date_->setObjectName(QStringLiteral("date"));
+    clock_ = new QLabel(topBar_);
+    clock_->setObjectName(QStringLiteral("clock"));
+    top->addWidget(continuumStatus_);
+    top->addWidget(date_);
+    top->addWidget(clock_);
+    top->addWidget(statusButton);
+    layout->addWidget(topBar_);
+
+    auto *desktop = new QWidget(root);
+    desktop->setObjectName(QStringLiteral("desktopCanvas"));
+    desktop->setStyleSheet(QStringLiteral("QWidget#desktopCanvas { background:#1E1C20; }"));
+    auto *desktopLayout = new QVBoxLayout(desktop);
+    desktopLayout->setContentsMargins(24, 20, 24, 8);
+    desktopLayout->setSpacing(4);
+
+    auto *scroll = new QScrollArea(desktop);
+    scroll->setObjectName(QStringLiteral("desktopScroll"));
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    scroll->viewport()->setStyleSheet(QStringLiteral("background:transparent;"));
+    desktopGridHost_ = new QWidget(scroll);
+    desktopGridHost_->setObjectName(QStringLiteral("desktopIconGrid"));
+    desktopGridHost_->setStyleSheet(QStringLiteral("background:transparent;"));
+    desktopGrid_ = new QGridLayout(desktopGridHost_);
+    desktopGrid_->setContentsMargins(0, 0, 0, 0);
+    desktopGrid_->setHorizontalSpacing(14);
+    desktopGrid_->setVerticalSpacing(12);
+    desktopGrid_->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+    scroll->setWidget(desktopGridHost_);
+    desktopLayout->addWidget(scroll, 1);
+
+    auto *desktopFooter = new QHBoxLayout;
+    auto *desktopHint = new QLabel(QStringLiteral("DAK  ·  MORA WORKSPACE"), desktop);
+    desktopHint->setObjectName(QStringLiteral("desktopHint"));
+    status_ = new QLabel(QStringLiteral("Готово"), desktop);
+    status_->setObjectName(QStringLiteral("desktopStatus"));
+    desktopFooter->addWidget(desktopHint);
+    desktopFooter->addStretch();
+    desktopFooter->addWidget(status_);
+    desktopLayout->addLayout(desktopFooter);
+    layout->addWidget(desktop, 1);
+
+    dock_ = new QFrame(root);
+    dock_->setObjectName(QStringLiteral("dock"));
+    dock_->setFixedHeight(78);
+    auto *dockRow = new QHBoxLayout(dock_);
+    dockRow->setContentsMargins(22, 8, 22, 8);
+    dockRow->setSpacing(12);
+
+    startButton_ = dockButton(QStringLiteral("ПУСК"), QStringLiteral("Открыть каталог приложений"), dock_,
+        QStringLiteral("startButton"));
+    QFont startFont = startButton_->font();
+    startFont.setPointSize(19);
+    startFont.setBold(true);
+    startButton_->setFont(startFont);
+    startButton_->setMinimumWidth(116);
+    startButton_->setMinimumHeight(54);
+    connect(startButton_, &QToolButton::clicked, this, &DesktopWindow::showStartMenu);
+    dockRow->addWidget(startButton_);
+
+    auto *dockDivider = new QFrame(dock_);
+    dockDivider->setObjectName(QStringLiteral("dockSeparator"));
+    dockRow->addWidget(dockDivider);
+
+    const auto addPinned = [this, dockRow](const QString &caption, const QString &id) {
+        auto *button = dockButton(caption, caption, dock_, QStringLiteral("dockPin"));
+        button->setMinimumHeight(48);
+        connect(button, &QToolButton::clicked, this, [this, id] { openApplication(id); });
+        dockRow->addWidget(button);
+    };
+    addPinned(QStringLiteral("Файлы"), QStringLiteral("files"));
+    addPinned(QStringLiteral("Заметки"), QStringLiteral("notes"));
+    addPinned(QStringLiteral("Калькулятор"), QStringLiteral("calculator"));
+
+    auto *taskHost = new QWidget(dock_);
+    auto *taskHostLayout = new QHBoxLayout(taskHost);
+    taskHostLayout->setContentsMargins(0, 0, 0, 0);
+    taskHostLayout->setSpacing(6);
+    taskLayout_ = taskHostLayout;
+    dockRow->addWidget(taskHost, 1);
+
+    auto *workspaceDivider = new QFrame(dock_);
+    workspaceDivider->setObjectName(QStringLiteral("dockSeparator"));
+    dockRow->addWidget(workspaceDivider);
+    for (int index = 0; index < 4; ++index) {
+        auto *button = dockButton(QString::number(index + 1),
+            QStringLiteral("Рабочее пространство %1").arg(index + 1), dock_,
+            QStringLiteral("workspaceButton"));
+        button->setCheckable(true);
+        button->setFixedWidth(34);
+        workspaceButtons_[index] = button;
+        connect(button, &QToolButton::clicked, this, [this, index] { switchWorkspace(index); });
+        dockRow->addWidget(button);
+    }
+
+    auto *trayDivider = new QFrame(dock_);
+    trayDivider->setObjectName(QStringLiteral("dockSeparator"));
+    dockRow->addWidget(trayDivider);
+
+    auto *quickButton = dockButton(QStringLiteral("◇"), QStringLiteral("Быстрые настройки и управление окнами"), dock_,
+        QStringLiteral("dockUtility"));
+    notificationButton_ = dockButton(QStringLiteral("◉"), QStringLiteral("Центр уведомлений оболочки"), dock_,
+        QStringLiteral("dockUtility"));
+    auto *calendarButton = dockButton(QStringLiteral("▦"), QStringLiteral("Календарь"), dock_,
+        QStringLiteral("dockUtility"));
+    auto *systemButton = dockButton(QStringLiteral("⚙"), QStringLiteral("Состояние системы"), dock_,
+        QStringLiteral("dockUtility"));
+    for (QToolButton *button : {quickButton, notificationButton_, calendarButton, systemButton}) {
+        button->setFixedSize(42, 48);
+        dockRow->addWidget(button);
+    }
+    connect(quickButton, &QToolButton::clicked, this, &DesktopWindow::showQuickSettings);
+    connect(notificationButton_, &QToolButton::clicked, this, &DesktopWindow::showNotifications);
+    connect(calendarButton, &QToolButton::clicked, this, &DesktopWindow::showCalendar);
+    connect(systemButton, &QToolButton::clicked, this, &DesktopWindow::showSystemOverview);
+    layout->addWidget(dock_);
+
+    setCentralWidget(root);
+    updateWorkspaceButtons();
+
+    auto *fullscreen = new QShortcut(QKeySequence(Qt::Key_F11), this);
+    connect(fullscreen, &QShortcut::activated, this, [this] {
+        isFullScreen() ? showMaximized() : showFullScreen();
+    });
+    auto *quit = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), this);
+    connect(quit, &QShortcut::activated, qApp, &QApplication::quit);
+    const auto focusStart = [this] { showStartMenu(); };
+    auto *commandPalette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
+    connect(commandPalette, &QShortcut::activated, this, focusStart);
+    auto *commandPaletteSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space), this);
+    connect(commandPaletteSpace, &QShortcut::activated, this, focusStart);
+    auto *commandPaletteMeta = new QShortcut(QKeySequence(Qt::META | Qt::Key_K), this);
+    connect(commandPaletteMeta, &QShortcut::activated, this, focusStart);
+    auto *nextWorkspace = new QShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Right), this);
+    connect(nextWorkspace, &QShortcut::activated, this, [this] { switchWorkspace((currentWorkspace_ + 1) % 4); });
+    auto *previousWorkspace = new QShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Left), this);
+    connect(previousWorkspace, &QShortcut::activated, this, [this] { switchWorkspace((currentWorkspace_ + 3) % 4); });
+
+    auto *timer = new QTimer(this);
+    connect(timer, &QTimer::timeout, this, [this] {
+        refreshClock();
+        refreshContinuumContext();
+    });
+    timer->start(1000);
+    auto *windowTimer = new QTimer(this);
+    connect(windowTimer, &QTimer::timeout, this, &DesktopWindow::refreshManagedWindows);
+    windowTimer->start(450);
+
+    refreshClock();
+    refreshContinuumContext();
+    rebuildGrid();
+    refreshManagedWindows();
+}
+
+void DesktopWindow::refreshClock()
+{
+    const QDateTime now = QDateTime::currentDateTime();
+    if (clock_) clock_->setText(now.toString(QStringLiteral("HH:mm")));
+    if (date_) date_->setText(now.toString(QStringLiteral("ddd. dd.MM.yyyy")));
+}
+
+void DesktopWindow::refreshContinuumContext()
+{
+    if (continuumStore_ == nullptr) {
+        continuumStatus_->setText(QStringLiteral("CONTINUUM / UNAVAILABLE"));
+        return;
+    }
+
+    QScreen *activeScreen = screen();
+    if (activeScreen == nullptr) activeScreen = QGuiApplication::primaryScreen();
+    if (activeScreen == nullptr) {
+        continuumStatus_->setText(QStringLiteral("DISPLAY / UNKNOWN"));
+        return;
+    }
+
+    const QRect geometry = activeScreen->availableGeometry();
+    const int dpi = qRound(activeScreen->logicalDotsPerInch());
+    if (geometry.width() <= 0 || geometry.height() <= 0 || dpi < 40 || dpi > 1000) {
+        continuumStatus_->setText(QStringLiteral("DISPLAY / INVALID MEASUREMENTS"));
+        return;
+    }
+
+    bool hardwareKeyboard = false;
+    bool pointingDevice = false;
+    const QList<const QInputDevice *> inputDevices = QInputDevice::devices();
+    for (const QInputDevice *device : inputDevices) {
+        if (device == nullptr) continue;
+        hardwareKeyboard = hardwareKeyboard || device->type() == QInputDevice::DeviceType::Keyboard;
+        pointingDevice = pointingDevice || device->type() == QInputDevice::DeviceType::Mouse
+            || device->type() == QInputDevice::DeviceType::TouchPad;
+    }
+
+    const uint64_t sourceTimestampNs = static_cast<uint64_t>(QDateTime::currentMSecsSinceEpoch()) * UINT64_C(1000000);
+    // This host shell has no qualified Pytyliki processor provider yet. Unknown stays unknown.
+    dak_device_context_v1 context{};
+    context.struct_size = static_cast<uint32_t>(sizeof(context));
+    context.status = static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE);
+    context.valid_fields = DAK_DEVICE_FIELD_DISPLAY | DAK_DEVICE_FIELD_DENSITY
+        | DAK_DEVICE_FIELD_KEYBOARD | DAK_DEVICE_FIELD_POINTER | DAK_DEVICE_FIELD_EXTERNAL_DISPLAY;
+    context.width_px = static_cast<uint32_t>(geometry.width());
+    context.height_px = static_cast<uint32_t>(geometry.height());
+    context.density_dpi = static_cast<uint32_t>(dpi);
+    context.hardware_keyboard = hardwareKeyboard ? 1u : 0u;
+    context.pointing_device = pointingDevice ? 1u : 0u;
+    context.external_display = QGuiApplication::screens().size() > 1 ? 1u : 0u;
+    context.source_timestamp_ns = sourceTimestampNs;
+
+    const dak_continuum_result published = dak_global_state_publish_device(continuumStore_, &context);
+    if (published != DAK_CONTINUUM_OK) {
+        continuumStatus_->setText(QStringLiteral("CONTINUUM / PUBLISH ERROR %1").arg(static_cast<int>(published)));
+        return;
+    }
+
+    dak_global_state_view view{};
+    if (dak_global_state_acquire(continuumStore_, &view) != DAK_CONTINUUM_OK) {
+        continuumStatus_->setText(QStringLiteral("CONTINUUM / SNAPSHOT UNAVAILABLE"));
+        return;
+    }
+
+    const dak_global_state_v1 *snapshot = view.snapshot;
+    const uint32_t columns = snapshot->layout.grid_columns;
+    QString nextLayout = QStringLiteral("UNKNOWN");
+    switch (static_cast<dak_form_factor>(snapshot->layout.form_factor)) {
+    case DAK_FORM_FACTOR_PHONE: nextLayout = QStringLiteral("PHONE"); break;
+    case DAK_FORM_FACTOR_TABLET: nextLayout = QStringLiteral("TABLET"); break;
+    case DAK_FORM_FACTOR_DESKTOP: nextLayout = QStringLiteral("DESKTOP"); break;
+    default: break;
+    }
+
+    const bool gridChanged = columns != gridColumns_ || nextLayout != layoutLabel_;
+    gridColumns_ = columns >= 1u && columns <= 6u ? columns : 3u;
+    layoutLabel_ = nextLayout;
+    QString processorSummary = QStringLiteral("CPU/MEMORY UNKNOWN");
+    if (snapshot->processor.status == static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE)) {
+        QStringList processorParts;
+        if ((snapshot->processor.valid_fields & DAK_PROCESSOR_FIELD_LOGICAL_CPUS) != 0u)
+            processorParts.push_back(QStringLiteral("%1 logical CPUs").arg(snapshot->processor.logical_cpu_count));
+        if ((snapshot->processor.valid_fields & DAK_PROCESSOR_FIELD_MEMORY) != 0u) {
+            const uint64_t totalMiB = snapshot->processor.memory_total_bytes / UINT64_C(1048576);
