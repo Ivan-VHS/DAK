@@ -9,7 +9,9 @@ extern "C" {
 #define DAK_DABI64_MAX_ARGUMENTS 4096u
 #define DAK_DABI64_MAX_VALUE_BYTES (1024u * 1024u)
 #define DAK_DABI64_MAX_ARRAY_ITEMS 100000u
-#if defined(_WIN32) && defined(DAK_DABI64_BUILD)
+#if defined(_WIN32) && defined(DAK_DABI64_STATIC)
+#define DAK_DABI64_EXPORT
+#elif defined(_WIN32) && defined(DAK_DABI64_BUILD)
 #define DAK_DABI64_EXPORT __declspec(dllexport)
 #elif defined(_WIN32)
 #define DAK_DABI64_EXPORT __declspec(dllimport)

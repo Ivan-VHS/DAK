@@ -67,9 +67,9 @@ static bool mark_good(dak_aur_slot slot, void *opaque) {
 static dak_aur_manifest manifest(void) {
     dak_aur_manifest m;
     memset(&m, 0, sizeof(m));
-    strcpy(m.package_id, "dak.system.image");
-    strcpy(m.architecture, "x86_64");
-    strcpy(m.signer, "release-key-01");
+    memcpy(m.package_id, "dak.system.image", sizeof("dak.system.image"));
+    memcpy(m.architecture, "x86_64", sizeof("x86_64"));
+    memcpy(m.signer, "release-key-01", sizeof("release-key-01"));
     m.version.part[0] = 1u;
     m.version.part[1] = 4u;
     m.version.part[2] = 0u;

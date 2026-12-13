@@ -1,5 +1,5 @@
 # GENREFLOW MIDI import policy conformance.
-import "duckos/audio/genreflow.rpr" as genreflow
+import "policy/specs/audio/genreflow.rpr" as genreflow
 
 make accepted := ["SMF1", 480, 93, 4, 4, 2, 1100, 40918, true, false, false]
 make malformed := ["SMF1", 480, 93, 4, 4, 2, 1100, 40918, true, false]

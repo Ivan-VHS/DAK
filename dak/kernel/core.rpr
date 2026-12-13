@@ -1,11 +1,11 @@
 # DAK compact atomic core — Reaper policy and admission layer.
 # Native page tables, CPU atomics, crypto verification and context switches remain kernel adapters.
 
-import "../../duckos/kernel/memory.rpr" as memory
-import "../../duckos/kernel/vm.rpr" as vm
-import "../../duckos/kernel/process.rpr" as process
-import "../../duckos/kernel/atomic.rpr" as atomics
-import "../../duckos/kernel/scheduler.rpr" as scheduler
+import "../../kernel/memory.rpr" as memory
+import "../../policy/specs/kernel/vm.rpr" as vm
+import "../../kernel/process.rpr" as process
+import "../../policy/specs/kernel/atomic.rpr" as atomics
+import "../../kernel/scheduler.rpr" as scheduler
 
 export craft identity() {
     yield ["DAK", "atomic-core", 1]

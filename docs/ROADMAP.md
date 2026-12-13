@@ -47,3 +47,10 @@
 - [ ] Установка на чистую виртуальную машину и физическое тестовое устройство
 
 Переход между этапами допускается только после прохождения тестов. Наличие пункта в дорожной карте не означает, что он уже реализован.
+
+
+## 2026-12-09 — candidate implementation sync (not yet accepted)
+
+- PR [#466](https://github.com/Ivan-VHS/DAK/pull/466) adds checked allocator-header addition and overflow-safe page rounding, with boundary tests for both operations.
+- The candidate now rejects a payload-plus-header sum that cannot be represented in `uint64_t`; page count is published only after validation.
+- **Status:** implementation is on the review branch. Do not mark the heap milestone complete until the full supported-platform CI and kernel tests pass. This change does not satisfy the OS boot, install, service, update or hardware acceptance gates above.

@@ -1,4 +1,4 @@
-name: Publish exact-size DuckOS ISO
+name: Publish exact-size DAK ISO
 
 on:
   push:
