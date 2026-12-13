@@ -9,6 +9,8 @@
 
 ## Executable implementation
 
+- [Duck Polyglot Systems v1](DUCK_POLYGLOT_SYSTEMS_V1.md) — bounded HTML, SQL, JSON and Malbolge intake, Reaper policy, VHS-IR v2 integration boundary and native maturity.
+
 - [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
 
 - [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — including authenticated cross-repository evidence receipts. — SQLite archive, provenance/fixity, loopback API, observation ledger and scoped SASV evaluation.
