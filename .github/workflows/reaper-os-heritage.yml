@@ -54,7 +54,7 @@ jobs:
           while IFS= read -r -d '' source; do
             PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check "$source"
             count=$((count + 1))
-          done < <(find kernel/reaper-heritage kernel/processor policy/reaper-heritage examples/reaper-heritage -type f -name '*.rpr' -print0)
+          done < <(find kernel/reaper-heritage kernel/processor policy/reaper-heritage policy/specs/os examples/reaper-heritage -type f -name '*.rpr' -print0)
           test "$count" -gt 0
           echo "Validated $count DAK-owned .rpr files"
           python -m pip install --disable-pip-version-check jsonschema
@@ -69,3 +69,6 @@ jobs:
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/tests/extended_kernel_core_tests.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper policy/tests/extended_kernel_core_tests.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm policy/tests/extended_kernel_core_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/tests/os_system_contract_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper policy/tests/os_system_contract_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm policy/tests/os_system_contract_tests.rpr
