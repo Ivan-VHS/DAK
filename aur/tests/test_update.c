@@ -11,6 +11,7 @@ typedef struct test_context {
     unsigned arms;
     unsigned restores;
     unsigned marks;
+    unsigned fail_persist_from_call;
     bool signature_ok;
     bool write_ok;
     bool slot_ok;
@@ -43,7 +44,9 @@ static bool persist(const dak_aur_record *record, void *opaque) {
     test_context *ctx = (test_context *)opaque;
     assert(record->transaction_id != 0u);
     ++ctx->persists;
-    return ctx->persist_ok;
+    return ctx->persist_ok &&
+           (ctx->fail_persist_from_call == 0u ||
+            ctx->persists < ctx->fail_persist_from_call);
 }
 static bool arm(dak_aur_slot slot, void *opaque) {
     test_context *ctx = (test_context *)opaque;
@@ -76,7 +79,7 @@ static dak_aur_manifest manifest(void) {
     m.sequence = 14u;
     m.payload_size = 1024u;
     memset(m.sha256, 'a', DAK_AUR_DIGEST_HEX_LENGTH);
-    m.sha256[DAK_AUR_DIGEST_HEX_LENGTH] = '\\0';
+    m.sha256[DAK_AUR_DIGEST_HEX_LENGTH] = '\0';
     m.format_version = 1u;
     m.security_epoch = 2u;
     return m;
@@ -103,9 +106,19 @@ static dak_aur_ops ops(test_context *ctx) {
     return o;
 }
 
+static test_context make_context(void) {
+    test_context ctx;
+    memset(&ctx, 0, sizeof(ctx));
+    ctx.signature_ok = true;
+    ctx.write_ok = true;
+    ctx.slot_ok = true;
+    ctx.persist_ok = true;
+    ctx.arm_ok = true;
+    return ctx;
+}
+
 int main(void) {
-    test_context ctx = {0u, 0u, 0u, 0u, 0u, 0u,
-                        true, true, true, true, true};
+    test_context ctx = make_context();
     dak_aur_manifest m = manifest();
     dak_aur_policy p = policy();
     dak_aur_ops o = ops(&ctx);
@@ -138,12 +151,55 @@ int main(void) {
     assert(dak_aur_stage_and_arm(&m, &p, &o, 56u, &r) ==
            DAK_AUR_BOOT_CONTROL_FAILED);
     assert(ctx.restores == 1u);
+    assert(r.phase == DAK_AUR_PHASE_ABORTED);
 
     ctx.arm_ok = true;
     assert(dak_aur_stage_and_arm(&m, &p, &o, 57u, &r) == DAK_AUR_OK);
     r.attempt_limit = 1u;
     assert(dak_aur_report_boot_failure(&o, &r, DAK_AUR_SLOT_B) == DAK_AUR_OK);
     assert(r.phase == DAK_AUR_PHASE_ROLLED_BACK);
+
+    /* A failed PREPARED write must not publish PREPARED in caller memory. */
+    {
+        test_context failed = make_context();
+        dak_aur_ops failed_ops = ops(&failed);
+        dak_aur_record failed_record;
+        failed.fail_persist_from_call = 1u;
+        assert(dak_aur_stage_and_arm(&m, &p, &failed_ops, 58u,
+                                     &failed_record) == DAK_AUR_PERSIST_FAILED);
+        assert(failed_record.phase == DAK_AUR_PHASE_IDLE);
+        assert(failed.arms == 0u);
+    }
+
+    /* If BOOT_PENDING cannot be persisted, memory stays at the durable
+     * PREPARED phase even when the best-effort ABORTED write also fails. */
+    {
+        test_context failed = make_context();
+        dak_aur_ops failed_ops = ops(&failed);
+        dak_aur_record failed_record;
+        failed.fail_persist_from_call = 2u;
+        assert(dak_aur_stage_and_arm(&m, &p, &failed_ops, 59u,
+                                     &failed_record) == DAK_AUR_PERSIST_FAILED);
+        assert(failed_record.phase == DAK_AUR_PHASE_PREPARED);
+        assert(failed.persists == 3u);
+        assert(failed.arms == 0u);
+    }
+
+    /* A failed boot-attempt journal write must not consume an in-memory
+     * retry allowance. */
+    {
+        test_context failed = make_context();
+        dak_aur_ops failed_ops = ops(&failed);
+        dak_aur_record failed_record;
+        assert(dak_aur_stage_and_arm(&m, &p, &failed_ops, 60u,
+                                     &failed_record) == DAK_AUR_OK);
+        failed.fail_persist_from_call = failed.persists + 1u;
+        assert(dak_aur_report_boot_failure(&failed_ops, &failed_record,
+                                           DAK_AUR_SLOT_B) ==
+               DAK_AUR_PERSIST_FAILED);
+        assert(failed_record.boot_attempts == 0u);
+        assert(failed_record.phase == DAK_AUR_PHASE_BOOT_PENDING);
+    }
 
     puts("DAK AUR update contract tests passed");
     return 0;
