@@ -206,6 +206,22 @@
       "transfer_mode": "workflow",
       "maturity": "candidate",
       "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/VentuSample",
+      "direction": "incoming",
+      "artifact": "No direct audio-production or DSP dependency; platform-facing audio integration remains subject to a future DAK device/driver contract.",
+      "transfer_mode": "reference_artifact",
+      "maturity": "not_applicable",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kungen",
+      "direction": "incoming",
+      "artifact": "No curriculum/OS runtime overlap; Kungen remains an educational knowledge system.",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "not_applicable",
+      "effect": "artifact_only"
     }
   ],
   "guardrails": [
