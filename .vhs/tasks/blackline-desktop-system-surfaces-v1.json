@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "blackline-desktop-system-surfaces-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "native-desktop-shell-integration",
+  "primary_language": "cpp20",
+  "selected_languages": [
+    "c",
+    "cpp20"
+  ],
+  "rationale": "The existing DAK native Qt desktop target owns the host shell and is declared as C++20. A meaningful C11 profile registry owns the reusable ten-layout design contract, contrast checks and validation API; C++ integrates that contract into the native shell and existing DAK host services. This does not move OS ownership to a third-party UI or claim new kernel or driver authority."
+}

@@ -65,3 +65,10 @@ This work applies the Ivan-VHS engineering style: explicit contracts, bounded in
 The separate `desktop-native/` target owns Windows host adapters for per-adapter DXGI process-memory budgets, PDH GPU/NPU engine counters, SetupAPI safe-class device state changes, XInput/DirectInput controller polling, MMDevice/WASAPI PCM routing, and local ONNX Runtime inference. The optional Windows build enables DirectML; ONNX Runtime 1.24+ plugin libraries can be user-selected for compatible GPU/NPU execution providers.
 
 These remain host OS services. The Reaper System Runtime and DABI64 codec now define distinct operations and capabilities for these features, and the in-memory queue has host tests, but DAK does not yet create a ring-3 desktop process or expose a kernel-attested desktop IPC endpoint. See [DAK Host Hardware Services v1](DAK_HOST_HARDWARE_V1.md) and [DABI64 Desktop Host v1](DABI64_DESKTOP_HOST_V1.md).
+
+## BLACKLINE native desktop integration
+
+The existing native Qt desktop target now includes the BLACKLINE shell proposal: ten navigable desktop surfaces and ten validated design profiles. The implementation map, build steps, profile inventory and authority boundaries are documented in [DAK BLACKLINE Desktop Integration v1](DAK_BLACKLINE_DESKTOP_INTEGRATION_V1.md).
+
+BLACKLINE continues to run as a host-native Qt application. Its local workspaces and notification journal do not claim kernel services; missing package, network, power, radio and device providers remain unavailable or read-only. The kernel compositor and booted DAK desktop session remain separate acceptance gates.
+
