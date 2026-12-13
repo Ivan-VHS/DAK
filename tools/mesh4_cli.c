@@ -43,7 +43,7 @@ static int parse_unsigned(const char *token, uint64_t *value) {
 
     errno = 0;
     parsed = strtoull(token, &end, 10);
-    if (errno != 0 || end == token || *end != '\0') {
+    if (errno != 0 || end == token || *end != '\0' || parsed > UINT64_MAX) {
         return 0;
     }
 
