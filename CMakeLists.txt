@@ -20,7 +20,7 @@ add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.h
 )
 target_include_directories(dak_kernel_invariants PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
 add_library(dak_frame_allocator STATIC
@@ -29,7 +29,7 @@ add_library(dak_frame_allocator STATIC
 )
 target_include_directories(dak_frame_allocator
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 target_link_libraries(dak_frame_allocator PRIVATE
     dak_kernel_invariants
@@ -103,7 +103,7 @@ add_library(duckos_boot_contract ALIAS dak_boot_contract)
 add_library(dakos_boot_contract ALIAS dak_boot_contract)
 target_include_directories(dak_boot_contract INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
