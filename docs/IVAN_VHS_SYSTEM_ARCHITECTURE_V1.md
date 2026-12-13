@@ -34,17 +34,16 @@ This repository remains authoritative for its domain. Peer contributions are rev
 
 ## Peer contribution routes
 
-- **Pytyliki — incoming, candidate:** Bounded native mechanisms, processor facts and target primitives.
-- **Reaper — incoming, candidate:** DABI64 target code-generation and application/service policy contracts.
-- **Reaper — outgoing, candidate:** DABI64 and OS service contracts for compiler target integration.
-- **OPlague — incoming, candidate:** Read-only device/package evidence for compatibility triage.
-- **Kaskad — incoming, candidate:** Exact arithmetic fixtures for bounded kernel calculations.
-- **Ynifed — outgoing, candidate:** Boot, ABI and test-evidence decision records.
-- **MEMENTO — incoming, candidate:** Notification/service lifecycle patterns where natively supported.
-- **SAM — incoming, candidate:** Build, QEMU and release-evidence gate patterns.
-
-Every transfer requires source/owner inspection, provenance and license review, compatibility analysis, adaptation, tests and a recorded ownership decision. Existing federations and language boundaries remain authoritative until explicitly versioned.
-
+- **Pytyliki — incoming, candidate:** Bounded native mechanisms, processor facts and target primitives
+- **Reaper — incoming, candidate:** DABI64 target code-generation and application/service policy contracts
+- **Reaper — outgoing, candidate:** DABI64 and OS service contracts for compiler target integration
+- **OPlague — incoming, candidate:** Read-only device/package evidence for compatibility triage
+- **Kaskad — incoming, candidate:** Exact arithmetic fixtures for bounded kernel calculations
+- **Ynifed — outgoing, candidate:** Boot, ABI and test-evidence decision records
+- **MEMENTO — incoming, candidate:** Notification/service lifecycle patterns where natively supported
+- **SAM — incoming, candidate:** Build, QEMU and release-evidence gate patterns
+- **VentuSample — incoming, not_applicable:** No direct audio-production or DSP dependency; platform-facing audio integration remains subject to a future DAK device/driver contract.
+- **Kungen — incoming, not_applicable:** No curriculum/OS runtime overlap; Kungen remains an educational knowledge system.
 ## Local guardrails
 
 - The exact OS/product name is DAK.
