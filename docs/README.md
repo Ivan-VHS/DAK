@@ -1,5 +1,12 @@
 # DAK documentation
 
+## Documentation governance
+
+- [Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared terminology, status, evidence and consolidation rules.
+- [Documentation application matrix](DOCUMENTATION_APPLICATION_MATRIX_V1.md) — repository-specific source-of-truth boundaries for all ten projects.
+- [Documentation control](DOCUMENTATION_CONTROL.md) — DAK-specific publication and review gates.
+
+
 ## Executable implementation
 
 - [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
