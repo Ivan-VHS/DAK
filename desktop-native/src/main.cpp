@@ -12,6 +12,13 @@
 #include <QTimer>
 #include <QTextStream>
 
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
+
 #ifndef DUCKOS_SOURCE_ROOT
 #define DUCKOS_SOURCE_ROOT "."
 #endif
@@ -26,7 +33,7 @@ QString discoverRoot(const QString &executablePath)
     QDir candidate = QFileInfo(executablePath).absoluteDir();
     for (int depth = 0; depth < 7; ++depth) {
         if (QFileInfo(candidate.filePath(QStringLiteral("mora/apps.json"))).isFile()
-            && QFileInfo(candidate.filePath(QStringLiteral("catalogs/native-launchers.v1.json"))).isFile())
+            && QFileInfo(candidate.filePath(QStringLiteral("catalogs/native-launchers.v1.json"))).isFile()
             return candidate.canonicalPath();
         if (!candidate.cdUp()) break;
     }
@@ -39,6 +46,16 @@ QString discoverRoot(const QString &executablePath)
 
 int main(int argc, char *argv[])
 {
+#ifdef _WIN32
+    // Establish Per-Monitor-V2 awareness before Qt creates QApplication or
+    // any native HWND. Access denied can mean an executable manifest already
+    // selected the process context; the live-window test verifies the result.
+    if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)
+        && GetLastError() != ERROR_ACCESS_DENIED) {
+        return 10;
+    }
+#endif
+
     QApplication app(argc, argv);
     QFont interfaceFont = app.font();
     interfaceFont.setPointSize(10);
