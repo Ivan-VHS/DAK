@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
 
-WORKFLOW_CATALOG=""
+          WORKFLOW_CATALOG=""
 
           dispatch_required_workflows() {
             local pr_number="$1"
