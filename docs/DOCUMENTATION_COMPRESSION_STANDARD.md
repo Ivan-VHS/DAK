@@ -8,7 +8,7 @@ This page is a local entry point, not a competing specification. The shared docu
 
 Increase information density without losing unique behavior, assumptions, evidence, exceptions, constraints, risks, attribution or recovery paths. Give every normative topic one canonical owner. Consolidate fragments into complete bounded modules, not giant files. Replace repeated explanations with contextual links. Keep distinct domains and execution boundaries separate.
 
-## DAK-specific preservation
+## Duck OS-specific preservation
 
 Read [Documentation Control](DOCUMENTATION_CONTROL.md) before changing kernel, boot, native ABI, device, desktop, security, licensing or release documentation. Preserve exact hardware/host boundaries, current boot evidence, implementation maturity, recovery behavior and third-party notices.
 
