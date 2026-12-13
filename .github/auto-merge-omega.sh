@@ -14,6 +14,8 @@ jq -e '
   .require_human_approval == false and
   .require_current_head_approval == true and
   .require_resolved_review_threads == true and
+  .require_branch_protection == true and
+  .allow_branch_protection_bypass == false and
   (.required_workflows | type == "array" and length > 0)
 ' "$POLICY_FILE" >/dev/null
 
@@ -73,7 +75,8 @@ get_unresolved_review_threads() {
   printf '%s' "$unresolved"
 }
 
-if [[ -n "${TARGET_PR_NUMBER:-}" ]]; then
+TARGET_PR_NUMBER="${TARGET_PR_NUMBER:-$PR_NUMBER_FILTER}"
+if [[ -n "$TARGET_PR_NUMBER" ]]; then
   target_pr="$(gh api "repos/$REPOSITORY/pulls/$TARGET_PR_NUMBER")"
   prs="$(jq -r 'select(.state == "open") | @base64' <<< "$target_pr")"
 elif [[ -n "${TARGET_HEAD_SHA:-}" ]]; then
@@ -323,6 +326,19 @@ while IFS= read -r encoded_pr; do
     echo "::endgroup::"
     continue
   fi
+
+  final_branch_protected="$(gh api "repos/$REPOSITORY/branches/$BASE_BRANCH" --jq '.protected // false')" || {
+    block_pr "final branch protection state could not be read; refusing automatic merge"
+    blocked_count=$((blocked_count + 1))
+    echo "::endgroup::"
+    continue
+  }
+  if [[ "$final_branch_protected" != "true" ]]; then
+    block_pr "base branch is not protected; automatic merge is disabled"
+    blocked_count=$((blocked_count + 1))
+    echo "::endgroup::"
+    continue
+  }
 
   echo "All current-head gates passed; requesting an exact-head squash merge."
   if merge_output="$(gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA" 2>&1)"; then

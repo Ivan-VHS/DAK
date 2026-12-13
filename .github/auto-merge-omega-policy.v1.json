@@ -19,5 +19,7 @@
     "Native kernel contract and boot ISO evidence",
     "DAK Native Static Analysis"
   ],
-  "require_copilot_review": false
+  "require_copilot_review": false,
+  "require_branch_protection": true,
+  "allow_branch_protection_bypass": false
 }
