@@ -1,0 +1,14 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "mora-calm-desktop-2026",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "reaper",
+  "selected_languages": [
+    "reaper",
+    "c",
+    "cpp20"
+  ],
+  "rationale": "Reaper owns the portable DAK workspace/layout policy; C11 supplies a deterministic native layout mechanism with regression tests; the existing C++20 Qt host consumes that mechanism and renders the native Mora workspace. GitHub Linguist API inventory was attempted but is not available through the connected GitHub fetch endpoint in this session; language ownership follows the repository's checked-in .vhs/language-profile.v1.json."
+}
