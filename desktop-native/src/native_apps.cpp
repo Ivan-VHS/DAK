@@ -79,7 +79,7 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
     } else if (action == QStringLiteral("calculator")) {
         showCalculator(parent);
     } else if (action == QStringLiteral("clock")) {
-        auto *dialog = makeDialog(QStringLiteral("DuckOS Clock"), parent);
+        auto *dialog = makeDialog(QStringLiteral("DAK Clock"), parent);
         auto *layout = new QVBoxLayout(dialog);
         auto *time = new QLabel(dialog);
         time->setAlignment(Qt::AlignCenter);
@@ -122,7 +122,7 @@ void NativeApps::showLocalCollection(const QString &appId, const QString &title,
 {
     static const QRegularExpression safeId(QStringLiteral("^[a-z0-9-]{1,64}$"));
     if (!safeId.match(appId).hasMatch()) {
-        QMessageBox::warning(parent, QStringLiteral("DuckOS"), QStringLiteral("Invalid local application identifier."));
+        QMessageBox::warning(parent, QStringLiteral("DAK"), QStringLiteral("Invalid local application identifier."));
         return;
     }
 
@@ -135,7 +135,7 @@ void NativeApps::showLocalCollection(const QString &appId, const QString &title,
     QFile input(fileName);
     if (input.open(QIODevice::ReadOnly)) {
         if (input.size() > 1024 * 1024) {
-            QMessageBox::warning(dialog, QStringLiteral("DuckOS"), QStringLiteral("Local collection is larger than the 1 MiB safety limit."));
+            QMessageBox::warning(dialog, QStringLiteral("DAK"), QStringLiteral("Local collection is larger than the 1 MiB safety limit."));
         } else {
             QJsonParseError parseError;
             const QJsonDocument document = QJsonDocument::fromJson(input.readAll(), &parseError);
@@ -148,7 +148,7 @@ void NativeApps::showLocalCollection(const QString &appId, const QString &title,
                         list->addItem(entry.toString());
                 }
             } else {
-                QMessageBox::warning(dialog, QStringLiteral("DuckOS"), QStringLiteral("Local data is invalid JSON and was not loaded."));
+                QMessageBox::warning(dialog, QStringLiteral("DAK"), QStringLiteral("Local data is invalid JSON and was not loaded."));
             }
         }
     }
@@ -162,7 +162,7 @@ void NativeApps::showLocalCollection(const QString &appId, const QString &title,
 
     const auto persist = [list, fileName, dialog] {
         if (list->count() > 500) {
-            QMessageBox::warning(dialog, QStringLiteral("DuckOS"), QStringLiteral("Collection is limited to 500 entries."));
+            QMessageBox::warning(dialog, QStringLiteral("DAK"), QStringLiteral("Collection is limited to 500 entries."));
             return;
         }
         QJsonArray entries;
@@ -170,22 +170,22 @@ void NativeApps::showLocalCollection(const QString &appId, const QString &title,
             entries.append(list->item(index)->text());
         QSaveFile output(fileName);
         if (!output.open(QIODevice::WriteOnly)) {
-            QMessageBox::warning(dialog, QStringLiteral("DuckOS"), output.errorString());
+            QMessageBox::warning(dialog, QStringLiteral("DAK"), output.errorString());
             return;
         }
         const QByteArray payload = QJsonDocument(entries).toJson(QJsonDocument::Compact);
         if (output.write(payload) != payload.size() || !output.commit()) {
-            QMessageBox::warning(dialog, QStringLiteral("DuckOS"), output.errorString());
+            QMessageBox::warning(dialog, QStringLiteral("DAK"), output.errorString());
             return;
         }
-        QMessageBox::information(dialog, QStringLiteral("DuckOS"), QStringLiteral("Сохранено локально."));
+        QMessageBox::information(dialog, QStringLiteral("DAK"), QStringLiteral("Сохранено локально."));
     };
 
     const auto addEntry = [editor, list, dialog] {
         const QString value = editor->text().trimmed();
         if (value.isEmpty()) return;
         if (list->count() >= 500) {
-            QMessageBox::warning(dialog, QStringLiteral("DuckOS"), QStringLiteral("Collection is limited to 500 entries."));
+            QMessageBox::warning(dialog, QStringLiteral("DAK"), QStringLiteral("Collection is limited to 500 entries."));
             return;
         }
         list->addItem(value);
@@ -226,11 +226,11 @@ void NativeApps::showNotes(const QString &appId, const QString &title, QWidget *
     QObject::connect(buttons, &QDialogButtonBox::accepted, dialog, [editor, fileName, dialog] {
         QFile output(fileName);
         if (!output.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
-            QMessageBox::warning(dialog, QStringLiteral("DuckOS"), output.errorString());
+            QMessageBox::warning(dialog, QStringLiteral("DAK"), output.errorString());
             return;
         }
         output.write(editor->toPlainText().toUtf8());
-        QMessageBox::information(dialog, QStringLiteral("DuckOS"), QStringLiteral("Сохранено локально."));
+        QMessageBox::information(dialog, QStringLiteral("DAK"), QStringLiteral("Сохранено локально."));
     });
     layout->addWidget(buttons);
     dialog->show();
@@ -363,14 +363,14 @@ void NativeApps::showFileInspector(QWidget *parent, bool hashFile)
     if (hashFile) {
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly)) {
-            QMessageBox::warning(parent, QStringLiteral("DuckOS"), file.errorString());
+            QMessageBox::warning(parent, QStringLiteral("DAK"), file.errorString());
             return;
         }
         QCryptographicHash hash(QCryptographicHash::Sha256);
         while (!file.atEnd()) {
             const QByteArray chunk = file.read(1024 * 1024);
             if (chunk.isEmpty() && file.error() != QFileDevice::NoError) {
-                QMessageBox::warning(parent, QStringLiteral("DuckOS"), file.errorString());
+                QMessageBox::warning(parent, QStringLiteral("DAK"), file.errorString());
                 return;
             }
             hash.addData(chunk);
@@ -428,11 +428,11 @@ void NativeApps::showSystemOverview(QWidget *parent)
     auto *text = new QLabel(dialog);
     text->setWordWrap(true);
     text->setText(QStringLiteral(
-        "<b>DuckOS Native Desktop</b><br>"
+        "<b>DAK Native Desktop</b><br>"
         "Mora is running as a native Qt Widgets application. No browser engine or WebView is loaded.<br><br>"
         "<b>Host:</b> %1<br><b>Architecture:</b> %2<br><b>Qt:</b> %3<br>"
         "<b>Kernel:</b> Stage 1 boot foundation; current kernel halts after the DUCKOS_BOOT_OK marker.<br>"
-        "<b>Process model:</b> host QProcess launcher with explicit per-app targets; not a DuckOS kernel process manager.")
+        "<b>Process model:</b> host QProcess launcher with explicit per-app targets; not a DAK kernel process manager.")
         .arg(QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture(), QString::fromLatin1(qVersion())));
     layout->addWidget(text);
     dialog->show();
