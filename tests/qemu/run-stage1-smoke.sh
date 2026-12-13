@@ -5,6 +5,7 @@ IMAGE_PATH="${1:?Usage: run-stage1-smoke.sh <ISO-or-raw-image> [output-directory
 OUT_DIR="${2:-build/qemu-smoke}"
 TIMEOUT_SEC="${TIMEOUT_SEC:-30}"
 SUCCESS_MARKER="${SUCCESS_MARKER:-DAK_STAGE1_SMOKE_OK}"
+BOOT_REQUIRED_MARKER="${BOOT_REQUIRED_MARKER:-initramfs=newc-validated}"
 QEMU_BIN="${QEMU_BIN:-qemu-system-x86_64}"
 OVMF_CODE_PATH="${OVMF_CODE_PATH:-}"
 OVMF_VARS_PATH="${OVMF_VARS_PATH:-}"
@@ -140,7 +141,12 @@ run_mode() {
         if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
-            echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
+            if ! grep -Fq -- "$BOOT_REQUIRED_MARKER" "$serial_log"; then
+                echo "FAIL [$mode]: missing required boot payload marker '$BOOT_REQUIRED_MARKER'" >&2
+                print_logs "$serial_log" "$qemu_log" "$stderr_log"
+                return 1
+            fi
+            echo "PASS [$mode]: found boot payload and success markers"
             return 0
         fi
 
@@ -155,7 +161,12 @@ run_mode() {
                 return 1
             fi
             if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-                echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
+                if ! grep -Fq -- "$BOOT_REQUIRED_MARKER" "$serial_log"; then
+                    echo "FAIL [$mode]: missing required boot payload marker '$BOOT_REQUIRED_MARKER'" >&2
+                    print_logs "$serial_log" "$qemu_log" "$stderr_log"
+                    return 1
+                fi
+                echo "PASS [$mode]: found boot payload and success markers"
                 return 0
             fi
 

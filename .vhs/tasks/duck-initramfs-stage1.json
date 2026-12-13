@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "duck-initramfs-stage1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/duck-initramfs-stage1",
+  "goal": "Integrate the existing deterministic newc initramfs into the primary x86_64 BIOS/UEFI Stage 1 image and verify the bootloader-to-kernel payload handoff without claiming userspace execution.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Freestanding kernel module discovery and bounded CPIO validation plus host regression coverage.",
+      "rationale": "The boot path is C11 freestanding and the existing C validator is the authoritative parser."
+    },
+    {
+      "language": "Bash",
+      "standard": "GNU Bash",
+      "role": "Reproducible ISO rootfs staging, optional static BusyBox admission and build/test orchestration.",
+      "rationale": "The primary image pipeline is already implemented as Bash; retain its existing build boundary."
+    },
+    {
+      "language": "Python",
+      "standard": "Python 3 standard library",
+      "role": "Deterministic newc archive generation.",
+      "rationale": "Reuse the existing generator; do not introduce a new archive implementation."
+    },
+    {
+      "language": "JSON",
+      "role": "Task metadata.",
+      "rationale": "Static task manifest only."
+    },
+    {
+      "language": "Markdown",
+      "role": "Architecture, usage, limitations and NEXT-10 evidence.",
+      "rationale": "Documentation and engineering forecast only."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "C++",
+    "JavaScript",
+    "TypeScript",
+    "Rust",
+    "Go",
+    "Java",
+    "C#"
+  ],
+  "changed_artifacts": [
+    "CMakeLists.txt",
+    "kernel/boot/entry.c",
+    "boot/build-iso.sh",
+    "boot/limine.conf",
+    "boot/test-qemu.sh",
+    "tests/qemu/run-stage1-smoke.sh",
+    ".github/workflows/boot-image.yml",
+    "boot/README.md",
+    "docs/BOOTABLE_IMAGE.md",
+    "native/initramfs/README.md",
+    "native/initramfs/root/etc/os-release",
+    ".vhs/tasks/duck-initramfs-stage1.json",
+    "docs/engineering/next10/duck-initramfs-stage1.md"
+  ],
+  "verification": {
+    "repository_clone": "Blocked because github.com DNS was unavailable in the execution container; connected GitHub API source inspection and branch writes were used.",
+    "standalone_c_validator": "Pending GitHub Actions CI; existing native validator regression source is registered in root CMake/CTest.",
+    "freestanding_boot_build": "Pending GitHub Actions CI.",
+    "qemu_bios_uefi": "Pending GitHub Actions CI; both firmware modes require the validated-module marker.",
+    "userspace_execution": "Not implemented; no extraction, VFS mount, PID 1, scheduler or process launch is claimed."
+  }
+}

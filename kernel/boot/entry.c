@@ -8,6 +8,7 @@
 #include "capability_ledger.h"
 #include "event_journal.h"
 #include "limine.h"
+#include "initramfs.h"
 #include "interrupts.h"
 #include "../graphics/framebuffer_compositor.h"
 #include "../arch/x86_64/gdt.h"
@@ -19,6 +20,8 @@
 #define MAX_BOOT_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
 #define DAK_BOOT_AUDIT_RECORDS 32u
 #define DAK_BOOT_AUDIT_SUBSYSTEM 1u
+#define DAK_BOOT_MAX_MODULES 16u
+#define DAK_INITRAMFS_MAX_BYTES (UINT64_C(64) * 1024u * 1024u)
 
 enum {
     DAK_BOOT_EVENT_JOURNAL_READY = 1u,
@@ -30,6 +33,7 @@ enum {
     DAK_BOOT_EVENT_INTEGRITY_READY = 7u,
     DAK_BOOT_EVENT_PAGING_READY = 8u,
     DAK_BOOT_EVENT_STAGE1_READY = 9u,
+    DAK_BOOT_EVENT_INITRAMFS_READY = 10u,
     DAK_BOOT_EVENT_FAILURE = 255u
 };
 
@@ -77,6 +81,12 @@ static volatile struct limine_framebuffer_request framebuffer_request = {
 __attribute__((used, section(".limine_requests"), aligned(8)))
 static volatile struct limine_memmap_request memory_map_request = {
     .id = LIMINE_MEMMAP_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_module_request initramfs_module_request = {
+    .id = LIMINE_MODULE_REQUEST_ID,
     .revision = 0
 };
 
@@ -398,6 +408,65 @@ static int prepare_boot_info(dakos_boot_info_v1 *info) {
         info->framebuffer_pitch = (uint32_t)fb->pitch;
         info->framebuffer_bpp = fb->bpp;
     }
+    return 1;
+}
+
+
+static int boot_string_equals(const char *left, const char *right) {
+    if (left == NULL || right == NULL) return 0;
+    while (*left == *right) {
+        if (*left == '\0') return 1;
+        ++left;
+        ++right;
+    }
+    return 0;
+}
+
+/* Validate the named module; Stage 1 does not extract, mount or execute it. */
+static int validate_boot_initramfs(void) {
+    struct limine_module_response *response = initramfs_module_request.response;
+    struct limine_file *archive = NULL;
+
+    if (response == NULL || response->modules == NULL ||
+        response->module_count == 0u ||
+        response->module_count > DAK_BOOT_MAX_MODULES) {
+        serial_write("DAK_BOOT_ERROR missing or excessive Limine module list\n");
+        return 0;
+    }
+
+    for (uint64_t index = 0u; index < response->module_count; ++index) {
+        struct limine_file *candidate = response->modules[index];
+        if (candidate == NULL) {
+            serial_write("DAK_BOOT_ERROR null Limine module entry\n");
+            return 0;
+        }
+        if (boot_string_equals(candidate->string, "duck-initramfs")) {
+            if (archive != NULL) {
+                serial_write("DAK_BOOT_ERROR duplicate initramfs modules\n");
+                return 0;
+            }
+            archive = candidate;
+        }
+    }
+
+    if (archive == NULL || archive->address == NULL ||
+        archive->size == 0u || archive->size > DAK_INITRAMFS_MAX_BYTES) {
+        serial_write("DAK_BOOT_ERROR missing, empty or oversized initramfs\n");
+        return 0;
+    }
+
+    uint64_t entry_count = 0u;
+    if (!initramfs_validate(archive->address, archive->size, &entry_count) ||
+        entry_count == 0u) {
+        serial_write("DAK_BOOT_ERROR initramfs CPIO validation failed\n");
+        return 0;
+    }
+
+    serial_write("initramfs=newc-validated bytes=");
+    serial_decimal(archive->size);
+    serial_write(" entries=");
+    serial_decimal(entry_count);
+    serial_write("\n");
     return 1;
 }
 
@@ -768,6 +837,13 @@ void _start(void) {
     record_boot_milestone(
         DAK_BOOT_EVENT_INFO_VALIDATED,
         "firmware boot information validated");
+
+    if (!validate_boot_initramfs()) {
+        boot_failure("required Duck initramfs module is missing or malformed");
+    }
+    record_boot_milestone(
+        DAK_BOOT_EVENT_INITRAMFS_READY,
+        "bounded newc initramfs module validated");
 
     if (!initialize_early_memory(info.memory_region_count)) {
         boot_failure("bootstrap physical frame allocation failed");

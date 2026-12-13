@@ -38,7 +38,7 @@ require_tool() {
         exit 1
     }
 }
-for tool in cmake ninja readelf curl tar sha256sum xorriso find make; do require_tool "$tool"; done
+for tool in cmake ninja readelf curl tar sha256sum xorriso find make python3; do require_tool "$tool"; done
 
 target="$(gcc -dumpmachine)"
 case "$target" in
@@ -106,6 +106,7 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/graphics"
     -I "$ROOT/third_party/limine-protocol"
+    -I "$ROOT/native/kernel/src"
 )
 
 compile_kernel_c() {
@@ -131,6 +132,7 @@ compile_kernel_c foundation/predictive_guard.c predictive-guard.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
+compile_kernel_c native/kernel/src/initramfs.c initramfs-validator.o
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
@@ -154,6 +156,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/gdt.o" \
     "$WORK_DIR/objects/paging.o" \
+    "$WORK_DIR/objects/initramfs-validator.o" \
     "$WORK_DIR/objects/exceptions.o" \
     "$WORK_DIR/objects/segments.o" \
     -o "$WORK_DIR/dakos.elf"
@@ -173,6 +176,41 @@ if ((${#LOADER_MENU_ARGS[@]} > 0)); then
 fi
 cp "$LIMINE_BIOS_SYS" "$iso_root/boot/limine-bios.sys"
 cp "$LIMINE_BIOS_CD" "$iso_root/boot/limine-bios-cd.bin"
+
+# Assemble a predictable early-userspace root. Mount points are present in
+# the CPIO tree, but Stage 1 does not mount or execute this image yet.
+initramfs_root="$WORK_DIR/initramfs-root"
+rm -rf "$initramfs_root"
+mkdir -p "$initramfs_root"/{bin,sbin,etc,dev,proc,sys,run,tmp,var/log,home,root,usr/bin,usr/sbin}
+cp -a "$ROOT/native/initramfs/root/." "$initramfs_root/"
+find "$initramfs_root" -type d -exec chmod 0755 {} +
+chmod 1777 "$initramfs_root/tmp"
+chmod 0755 "$initramfs_root/init"
+
+if [[ -n "${BUSYBOX_STATIC:-}" ]]; then
+    [[ -f "$BUSYBOX_STATIC" ]] || {
+        echo "BUSYBOX_STATIC does not name an existing file" >&2
+        exit 2
+    }
+    readelf -h "$BUSYBOX_STATIC" | grep -q 'Class:.*ELF64'
+    readelf -h "$BUSYBOX_STATIC" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+    if readelf -l "$BUSYBOX_STATIC" | grep -q 'INTERP'; then
+        echo "BUSYBOX_STATIC must be a static x86_64 executable" >&2
+        exit 2
+    fi
+    install -D -m 0755 "$BUSYBOX_STATIC" "$initramfs_root/bin/busybox"
+    ln -sfn busybox "$initramfs_root/bin/sh"
+fi
+
+python3 "$ROOT/native/initramfs/mkinitramfs.py" \
+    --root "$initramfs_root" \
+    --output "$WORK_DIR/initramfs.cpio"
+[[ -s "$WORK_DIR/initramfs.cpio" ]] || {
+    echo "initramfs generator produced an empty archive" >&2
+    exit 1
+}
+cp "$WORK_DIR/initramfs.cpio" "$iso_root/boot/initramfs.cpio"
+
 curl --fail --location --retry 3 --output \
     "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
 
