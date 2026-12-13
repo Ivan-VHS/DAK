@@ -54,3 +54,8 @@ The CSV enumerates every tracked file in the captured tree. Owner area and role 
 ## Rights and redistribution blocker
 
 - P1: [#575 — clear DAK / Duck content licensing before redistribution or open-source release](https://github.com/Ivan-VHS/DAK/issues/575). The current root `LICENSE` explicitly grants no reuse permission for original content; written rights-holder permission and a component-by-component submodule/asset/dependency rights register are required before redistribution.
+
+
+## License clearance
+
+- Root `LICENSE` is an explicit no-reuse notice, not an open-source license grant. [Issue #575](https://github.com/Ivan-VHS/DAK/issues/575) blocks redistribution and open-source release until written rights-holder permission and a complete third-party/submodule/asset rights register exist.
