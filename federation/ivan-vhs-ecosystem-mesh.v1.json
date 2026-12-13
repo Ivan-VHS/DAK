@@ -207,7 +207,7 @@
       "contract": "oplage.gpu-telemetry.v1",
       "transport": "trusted-normalized-record",
       "maturity": "policy-adapter-only",
-      "axis": "diagonal",
+      "axis": "vertical",
       "source_ref": "Ivan-VHS/DAK:federation/integration-graph.v1.json#oplague.dakos.gpu-telemetry.v1",
       "effects": [
         "artifact-only",
