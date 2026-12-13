@@ -1,0 +1,14 @@
+[Unit]
+Description=DuckOS Mora full-screen desktop client
+Requires=duckos-mora-web.service duckos-mora-compositor.service
+BindsTo=duckos-mora-web.service duckos-mora-compositor.service
+After=duckos-mora-web.service duckos-mora-compositor.service
+PartOf=duckos-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/duckos/launch-browser
+Restart=no
+KillMode=mixed
+TimeoutStopSec=10
+UMask=0077

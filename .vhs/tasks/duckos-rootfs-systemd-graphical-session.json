@@ -1,0 +1,54 @@
+{
+  "schema": "vhs.task.v1",
+  "task_id": "duckos-rootfs-systemd-graphical-session",
+  "date": "2026-12-10",
+  "repository": "Ivan-VHS/DAK",
+  "goal": "Deliver a version-controlled rootfs overlay and a LightDM/X11 Mora graphical session supervised by systemd user units.",
+  "primary_ownership": "DAK operating-system integration",
+  "implementation_languages": [
+    {
+      "language": "C11",
+      "role": "Native session prerequisite validator and systemd user-session supervisor",
+      "reason": "A real hosted native implementation anchor is required for executable DAK changes; this code owns the session validation and lifecycle boundary."
+    },
+    {
+      "language": "systemd unit files",
+      "role": "System target and per-user desktop service contracts",
+      "reason": "Service lifecycle and restart/stop relationships belong in systemd rather than ad-hoc background shell processes."
+    },
+    {
+      "language": "POSIX shell",
+      "role": "Live-build integration only",
+      "reason": "The existing Debian live-build hook is shell-based; no new application policy is placed in shell."
+    },
+    {
+      "language": "Python 3",
+      "role": "Bounded local HTTP readiness check before Firefox exec",
+      "reason": "Uses the standard library for a small host-side readiness probe and then replaces itself with the browser."
+    }
+  ],
+  "changed_contracts": [
+    "rootfs/usr/lib/systemd/system/duckos-graphical.target",
+    "rootfs/usr/lib/systemd/user/duckos-session.target",
+    "rootfs/usr/lib/systemd/user/duckos-mora-*.service",
+    "rootfs/usr/share/xsessions/duckos.desktop"
+  ],
+  "implementation_anchor": "native/desktop/session/session_contract.c",
+  "regression_test": "native/tests/test_session_contract.c",
+  "platform_boundary": "Host-backed Debian LightDM/Xorg session; does not claim kernel-native DRM/KMS or a complete Wayland boot.",
+  "verification": {
+    "passed": [
+      "make -C native CC=gcc session session-test",
+      "python3 -m unittest discover -s tests -p test_graphical_session.py -v",
+      "sh -n packaging/live-build/0500-install-duckos.hook.chroot",
+      "python3 -m py_compile rootfs/usr/libexec/duckos/launch-browser.py",
+      "systemd-analyze verify --root=<temporary-fixture> (system and user unit syntax)"
+    ],
+    "limited": [
+      "X11 compositor compilation was not run because X11 development headers/libraries are unavailable in the agent runtime; those packages are declared in the live image package list."
+    ],
+    "not_run": [
+      "Live ISO creation and QEMU graphical boot."
+    ]
+  }
+}

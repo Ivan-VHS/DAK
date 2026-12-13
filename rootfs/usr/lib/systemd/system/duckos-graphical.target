@@ -1,0 +1,8 @@
+[Unit]
+Description=DuckOS graphical login stack
+Documentation=file:/usr/share/duckos/docs/desktop/GRAPHICAL_SESSION.md
+Requires=display-manager.service
+After=display-manager.service
+
+[Install]
+WantedBy=graphical.target
