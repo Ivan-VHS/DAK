@@ -19,6 +19,7 @@ on:
   pull_request:
     paths:
       - "mora/**"
+      - "ecosystem/mora/**"
       - "native/**"
       - "tests/mora-contract.test.mjs"
       - "tests/serein_tests.cpp"
@@ -43,7 +44,10 @@ jobs:
           node-version: 22
 
       - name: Check JavaScript syntax
-        run: node --check mora/app.js
+        run: |
+          node --check ecosystem/mora/app.js
+          node --check ecosystem/mora/core.js
+          node --check ecosystem/mora/settings-center.js
 
       - name: Run Mora contract tests
         run: npm test

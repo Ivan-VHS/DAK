@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v11-continuity-dashboard";
+const CACHE = "mora-shell-v12-settings-center";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const ASSETS = [
   "./commons-catalog.js",
   "./jora.js",
   "./core.js",
+  "./settings-center.js",
   "./continuity-panel.js",
   "./local-store.js",
   "./apps.json",
