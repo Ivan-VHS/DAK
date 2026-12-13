@@ -8,6 +8,8 @@
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
+#include "device_registry.h"
+#include "boot_trace.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -47,6 +49,27 @@ static volatile struct limine_module_request module_request = {
 
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
+
+static duck_device_registry device_registry;
+static duck_boot_trace boot_trace;
+
+static void record_boot(
+    const char *stage,
+    duck_boot_state state,
+    duck_boot_level level,
+    uint64_t timestamp,
+    const char *detail
+)
+{
+    const duck_boot_code code = duck_boot_trace_record(
+        &boot_trace, stage, state, level, timestamp, detail
+    );
+    if (code != DUCK_BOOT_OK) {
+        serial_write("[boot-trace] rejected event: ");
+        serial_write(duck_boot_code_name(code));
+        serial_write("\n");
+    }
+}
 
 static noreturn void halt_forever(void)
 {
@@ -132,18 +155,37 @@ static void report_memory_map(void)
 
 _Noreturn void kmain(void)
 {
+    uint64_t trace_time = 1u;
     serial_init();
+    duck_boot_trace_init(&boot_trace);
+    duck_device_registry_init(&device_registry);
+    record_boot("kernel", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "early kernel entry reached");
+
     duckos_kernel_security_init();
-    serial_write("\nDuckOS kernel bring-up\n");
-    serial_write("[security] native BAV event/risk core initialised; sensor hooks pending\n");
+    record_boot("security", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "security subsystem initialization started");
+    record_boot("security", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                "security subsystem initialized");
+
+    serial_write("\nDuck kernel bring-up\n");
+    serial_write("[security] native BAV event/risk core initialized\n");
     serial_write("----------------------\n");
 
+    record_boot("limine", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "checking Limine base protocol revision");
     if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
         serial_write("[boot] unsupported Limine base revision\n");
+        record_boot("limine", DUCK_BOOT_FAILED, DUCK_BOOT_FATAL, trace_time++,
+                    "unsupported base revision");
+        record_boot("kernel", DUCK_BOOT_FAILED, DUCK_BOOT_FATAL, trace_time++,
+                    "boot halted before platform initialization");
         halt_forever();
     }
 
     serial_write("[boot] Limine protocol revision accepted\n");
+    record_boot("limine", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                "protocol revision accepted");
 
     if (bootloader_request.response != NULL) {
         serial_write("[boot] loader: ");
@@ -157,10 +199,29 @@ _Noreturn void kmain(void)
         serial_write("[memory] HHDM offset: ");
         serial_write_hex(hhdm_request.response->offset);
         serial_write("\n");
+        record_boot("hhdm", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                    "higher-half direct map supplied");
+        record_boot("hhdm", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                    "HHDM offset captured");
+    } else {
+        record_boot("hhdm", DUCK_BOOT_SKIPPED, DUCK_BOOT_WARNING, trace_time++,
+                    "bootloader did not supply an HHDM response");
     }
 
+    record_boot("memory-map", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "reading physical memory map");
     report_memory_map();
+    if (memmap_request.response != NULL &&
+        memmap_request.response->entries != NULL) {
+        record_boot("memory-map", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                    "memory map inspected");
+    } else {
+        record_boot("memory-map", DUCK_BOOT_FAILED, DUCK_BOOT_ERROR, trace_time++,
+                    "memory map unavailable");
+    }
 
+    record_boot("initramfs", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "checking boot archive presence");
     if (module_request.response != NULL) {
         const struct limine_module_response *modules = module_request.response;
         serial_write("[initramfs] boot modules: ");
@@ -170,25 +231,50 @@ _Noreturn void kmain(void)
         if (modules->module_count > 0 && modules->modules != NULL &&
             modules->modules[0] != NULL) {
             const struct limine_file *archive = modules->modules[0];
-            uint64_t entry_count = 0;
-
+            uint64_t entry_count = 0u;
             if (archive->address != NULL &&
                 initramfs_validate(archive->address, archive->size, &entry_count)) {
                 serial_write("[initramfs] newc archive validated; entries: ");
                 serial_write_dec(entry_count);
                 serial_write("\n");
+                record_boot("initramfs", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO,
+                            trace_time++, "newc archive validated");
             } else {
                 serial_write("[initramfs] first module is not a valid newc archive\n");
+                record_boot("initramfs", DUCK_BOOT_FAILED, DUCK_BOOT_ERROR,
+                            trace_time++, "first boot module failed archive validation");
             }
         } else {
             serial_write("[initramfs] module list is empty\n");
+            record_boot("initramfs", DUCK_BOOT_SKIPPED, DUCK_BOOT_WARNING,
+                        trace_time++, "module response contains no modules");
         }
     } else {
         serial_write("[initramfs] no boot modules supplied\n");
+        record_boot("initramfs", DUCK_BOOT_SKIPPED, DUCK_BOOT_WARNING,
+                    trace_time++, "no initramfs module supplied");
     }
 
-    draw_boot_screen();
+    record_boot("framebuffer", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "initializing early display");
+    if (framebuffer_request.response != NULL &&
+        framebuffer_request.response->framebuffer_count > 0u) {
+        draw_boot_screen();
+        record_boot("framebuffer", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO,
+                    trace_time++, "framebuffer painting routine completed");
+    } else {
+        draw_boot_screen();
+        record_boot("framebuffer", DUCK_BOOT_SKIPPED, DUCK_BOOT_WARNING,
+                    trace_time++, "no framebuffer supplied");
+    }
 
+    record_boot("device-registry", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "fixed-capacity device registry initialized");
+    record_boot("device-registry", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                "device registry ready for platform enumeration");
+
+    record_boot("early-kernel", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                "early kernel stage complete");
     serial_write("[boot] early kernel stage complete; scheduler and userspace are not implemented yet\n");
     halt_forever();
 }
