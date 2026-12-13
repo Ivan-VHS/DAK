@@ -1,0 +1,13 @@
+import "../integrations/reaper/os_application_layer.rpr" as os_app
+
+make process := [1, 0, 100, 1048576, 80, "running", ["fs.read"]]
+make ready := [["idle", 0, 10, "ready"], ["kernel", 10, 20, "ready"]]
+assert(os_app["process_admission"](process, true) == "admit-reaper-application-policy-only", "valid process request reaches DAK policy")
+assert(os_app["process_admission"](process, false) == "deny-missing-capability", "application cannot bypass capability admission")
+assert(os_app["process_admission"]([1, 0], true) == "deny-dak-process-policy", "malformed process is denied by DAK owner")
+assert(os_app["memory_mapping_admission"](4096, 8192, 4096, "rw", true) == "admit-reaper-memory-request-only", "aligned mapping policy admitted")
+assert(os_app["memory_mapping_admission"](4097, 8192, 4096, "rwx", true) == "deny-dak-memory-policy", "invalid mapping denied")
+assert(os_app["task_selection"](ready) == "kernel", "task selection is delegated to DAK scheduler policy")
+assert(os_app["atomic_order_admission"]("acq_rel", "acquire") == "admit-dak-atomic-contract-only", "valid atomic order admitted")
+assert(os_app["atomic_order_admission"]("relaxed", "seq_cst") == "deny-invalid-atomic-order", "invalid atomic order rejected")
+emit "DAK_REAPER_OS_APPLICATION_LAYER:PASS"
