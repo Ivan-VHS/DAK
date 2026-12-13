@@ -34,6 +34,8 @@ static void test_mesh_register_and_pn_counter(void) {
     dak_mesh_pn_counter a = {0};
     dak_mesh_pn_counter b = {0};
     dak_mesh_pn_counter result;
+    dak_mesh_pn_counter alias;
+    dak_mesh_pn_counter other;
     int64_t value = 0;
 
     assert(dak_mesh_lww_merge(&left, &right, &merged) == DAK_MESH_OK);
@@ -56,6 +58,13 @@ static void test_mesh_register_and_pn_counter(void) {
     assert(dak_mesh_pn_counter_merge(&a, &b, &result) == DAK_MESH_OK);
     assert(result.count == 2u);
     assert(dak_mesh_pn_counter_value(&result, &value) == DAK_MESH_OK);
+    assert(value == 8);
+
+    alias = a;
+    other = b;
+    assert(dak_mesh_pn_counter_merge(&alias, &other, &alias) == DAK_MESH_OK);
+    assert(alias.count == 2u);
+    assert(dak_mesh_pn_counter_value(&alias, &value) == DAK_MESH_OK);
     assert(value == 8);
 
     result.components[0].positive = (uint64_t)INT64_MAX;

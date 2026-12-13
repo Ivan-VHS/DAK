@@ -77,35 +77,38 @@ dak_mesh_status dak_mesh_pn_counter_merge(
     const dak_mesh_pn_counter *right,
     dak_mesh_pn_counter *out_counter
 ) {
+    dak_mesh_pn_counter merged;
     size_t index;
     if (out_counter == NULL || !counter_valid(left) || !counter_valid(right))
         return DAK_MESH_INVALID_ARGUMENT;
 
-    memset(out_counter, 0, sizeof *out_counter);
+    /* Build off to the side so out_counter may alias either input safely. */
+    memset(&merged, 0, sizeof merged);
     for (index = 0u; index < left->count; ++index)
-        out_counter->components[out_counter->count++] = left->components[index];
+        merged.components[merged.count++] = left->components[index];
 
     for (index = 0u; index < right->count; ++index) {
         size_t existing;
-        for (existing = 0u; existing < out_counter->count; ++existing) {
-            if (strcmp(out_counter->components[existing].replica_id,
+        for (existing = 0u; existing < merged.count; ++existing) {
+            if (strcmp(merged.components[existing].replica_id,
                        right->components[index].replica_id) == 0) break;
         }
 
-        if (existing == out_counter->count) {
-            if (out_counter->count == DAK_MESH_REPLICA_CAPACITY) {
-                memset(out_counter, 0, sizeof *out_counter);
+        if (existing == merged.count) {
+            if (merged.count == DAK_MESH_REPLICA_CAPACITY) {
+                memset(&merged, 0, sizeof merged);
                 return DAK_MESH_CAPACITY_EXCEEDED;
             }
-            out_counter->components[out_counter->count++] = right->components[index];
+            merged.components[merged.count++] = right->components[index];
         } else {
-            dak_mesh_pn_component *target = &out_counter->components[existing];
+            dak_mesh_pn_component *target = &merged.components[existing];
             if (right->components[index].positive > target->positive)
                 target->positive = right->components[index].positive;
             if (right->components[index].negative > target->negative)
                 target->negative = right->components[index].negative;
         }
     }
+    *out_counter = merged;
     return DAK_MESH_OK;
 }
 
