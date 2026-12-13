@@ -1,0 +1,43 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "ivan-vhs-native-desktop-shell-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/ivan-vhs-native-desktop-shell-v1",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "cpp",
+  "selected_languages": [
+    "c",
+    "cpp",
+    "cmake",
+    "markdown",
+    "json"
+  ],
+  "rationale": "Qt 6/C++20 owns the native Mora shell composition and window presentation; C11 owns a bounded, portable motion-duration contract with direct regression coverage; CMake integrates both without changing the OS kernel or application catalogue contracts.",
+  "changed_artifacts": [
+    "desktop-native/CMakeLists.txt",
+    "desktop-native/src/desktop_window.cpp",
+    "foundation/dak_desktop_motion.h",
+    "foundation/dak_desktop_motion.c",
+    "tests/test_desktop_motion.c",
+    ".vhs/tasks/ivan-vhs-native-desktop-shell-v1.json",
+    "docs/engineering/next10/ivan-vhs-native-desktop-shell-v1.md"
+  ],
+  "excluded_implementation_languages": [
+    "javascript",
+    "typescript",
+    "python",
+    "rust"
+  ],
+  "verification": {
+    "C11_motion_policy_unit_test": "added; local compile and execution pending",
+    "Qt6_native_desktop_build": "not run in this environment",
+    "native_desktop_smoke_test": "pending PR CI",
+    "full_repository_checks": "pending PR CI"
+  },
+  "scope": {
+    "implemented": "Native workspace overview with live catalog counts, improved hierarchy, native search/filter/dock surfaces, bounded window entrance feedback.",
+    "preserved": "Catalog launch routing, application identities, categories, search, dock actions, F11, Ctrl+Q, Ctrl+K, Continuum context publication.",
+    "safety": "Motion is presentation-only; reduced motion and eco flags cap transitions at 80 ms; standard transitions cap at 380 ms."
+  }
+}
