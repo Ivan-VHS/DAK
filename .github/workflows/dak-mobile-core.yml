@@ -1,0 +1,27 @@
+name: DAK Mobile Kernel Core
+
+on:
+  push:
+    paths:
+      - "mobile-dak/native/core/**"
+      - ".github/workflows/dak-mobile-core.yml"
+  pull_request:
+    paths:
+      - "mobile-dak/native/core/**"
+      - ".github/workflows/dak-mobile-core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host-c11:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure strict C11 and sanitizers
+        run: cmake -S mobile-dak/native/core -B build/dak-mobile-core -DDAK_MOBILE_CORE_SANITIZERS=ON
+      - name: Build
+        run: cmake --build build/dak-mobile-core --parallel
+      - name: Test
+        run: ctest --test-dir build/dak-mobile-core --output-on-failure
