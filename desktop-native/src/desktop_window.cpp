@@ -518,3 +518,263 @@ void DesktopWindow::refreshContinuumContext()
             processorParts.push_back(QStringLiteral("%1 logical CPUs").arg(snapshot->processor.logical_cpu_count));
         if ((snapshot->processor.valid_fields & DAK_PROCESSOR_FIELD_MEMORY) != 0u) {
             const uint64_t totalMiB = snapshot->processor.memory_total_bytes / UINT64_C(1048576);
+            const uint64_t availableMiB = snapshot->processor.memory_available_bytes / UINT64_C(1048576);
+            processorParts.push_back(QStringLiteral("RAM %1/%2 MiB available").arg(availableMiB).arg(totalMiB));
+        }
+        if (!processorParts.isEmpty()) processorSummary = processorParts.join(QStringLiteral(" · "));
+    }
+    continuumStatus_->setText(QStringLiteral("%1 · %2 · %3 FPS").arg(layoutLabel_)
+        .arg(QString::number(dpi) + QStringLiteral(" DPI"))
+        .arg(snapshot->render_budget.target_frame_rate_hz));
+    continuumStatus_->setToolTip(QStringLiteral("%1 × %2 px · %3 DPI · %4 · CPU/RAM: %5")
+        .arg(geometry.width()).arg(geometry.height()).arg(dpi)
+        .arg(hardwareKeyboard ? QStringLiteral("Keyboard") : QStringLiteral("No keyboard"))
+        .arg(processorSummary));
+
+    (void)dak_global_state_release(&view);
+    if (gridChanged) rebuildGrid();
+}
+
+void DesktopWindow::rebuildGrid()
+{
+    while (QLayoutItem *item = desktopGrid_->takeAt(0)) {
+        if (QWidget *widget = item->widget()) widget->deleteLater();
+        delete item;
+    }
+
+    const dak_desktop_scene_input_v1 input{
+        static_cast<uint32_t>(sizeof(dak_desktop_scene_input_v1)),
+        DAK_DESKTOP_SCENE_ABI_V1,
+        static_cast<uint32_t>(std::max(320, width())),
+        static_cast<uint32_t>(std::max(200, height())),
+        static_cast<uint32_t>(std::clamp(settings_.value(QStringLiteral("interface/scale_percent"), 100).toInt(), 75, 200) * 10),
+        static_cast<uint32_t>(std::min(catalog_.applications().size(), static_cast<qsizetype>(DAK_DESKTOP_SCENE_MAX_ICONS))),
+        reducedMotion_ ? 1u : 0u,
+        ecoVisuals_ ? 1u : 0u
+    };
+    dak_desktop_scene_metrics_v1 metrics{};
+    if (dak_desktop_scene_calculate_v1(&input, &metrics) != DAK_DESKTOP_SCENE_OK) {
+        status_->setText(QStringLiteral("Размер рабочей области не поддерживается."));
+        return;
+    }
+    sceneMetrics_ = metrics;
+    if (topBar_ != nullptr) topBar_->setFixedHeight(static_cast<int>(metrics.top_bar_height_px));
+    if (dock_ != nullptr) dock_->setFixedHeight(static_cast<int>(metrics.dock_height_px));
+    const int columns = static_cast<int>(std::clamp(gridColumns_, 1u, 3u));
+    const int iconSize = static_cast<int>(metrics.icon_size_px);
+    const int cellWidth = std::max(112, static_cast<int>(metrics.icon_cell_width_px) + 12);
+    const int cellHeight = std::max(104, static_cast<int>(metrics.icon_cell_height_px));
+
+    int visible = 0;
+    for (const ApplicationInfo &application : catalog_.applications()) {
+        if (visible >= static_cast<int>(DAK_DESKTOP_SCENE_MAX_ICONS)) break;
+        auto *button = new MotionIconButton(desktopGridHost_, iconSize, !reducedMotion_ && !ecoVisuals_);
+        button->setObjectName(QStringLiteral("desktopIcon"));
+        button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+        button->setIcon(QIcon(iconPixmap(application, iconSize)));
+        button->setIconSize(QSize(iconSize, iconSize));
+        button->setText(application.name);
+        button->setToolTip(QStringLiteral("%1\n%2\n%3").arg(application.name, application.description, statusText(application)));
+        button->setCursor(Qt::PointingHandCursor);
+        button->setFixedSize(cellWidth, cellHeight);
+        connect(button, &QToolButton::clicked, this, [this, id = application.id] { openApplication(id); });
+        desktopGrid_->addWidget(button, visible / columns, visible % columns, Qt::AlignTop | Qt::AlignLeft);
+        ++visible;
+    }
+
+    for (int column = 0; column < columns; ++column) desktopGrid_->setColumnStretch(column, 0);
+    desktopGrid_->setColumnStretch(columns, 1);
+    desktopGridHost_->setMinimumWidth(columns * cellWidth + (columns - 1) * desktopGrid_->horizontalSpacing());
+    status_->setText(QStringLiteral("%1 приложений  ·  %2 нативных модулей  ·  %3 подключённых запусков  ·  рабочая область %4")
+        .arg(visible).arg(catalog_.nativeCount()).arg(catalog_.launchableCount()).arg(currentWorkspace_ + 1));
+}
+
+QString DesktopWindow::statusText(const ApplicationInfo &application) const
+{
+    if (!application.nativeAction.isEmpty()) return QStringLiteral("NATIVE · встроенный модуль");
+    if (application.launchable) return QStringLiteral("READY · подключённый процесс");
+    return QStringLiteral("NOT PORTED · спецификация / прототип");
+}
+
+void DesktopWindow::openApplication(const QString &id)
+{
+    const ApplicationInfo *application = catalog_.find(id);
+    if (!application) return;
+    if (!application->nativeAction.isEmpty()) {
+        NativeApps::open(application->nativeAction, application->id, application->name, this);
+        pushNotification(application->name, QStringLiteral("Открыто нативное приложение в текущем рабочем пространстве."));
+        QTimer::singleShot(60, this, &DesktopWindow::refreshManagedWindows);
+        return;
+    }
+    if (application->launchable) {
+        launchProcess(*application);
+        return;
+    }
+    showApplicationInfo(*application);
+}
+
+void DesktopWindow::launchProcess(const ApplicationInfo &application)
+{
+    QString error;
+    QProcess *process = launcher_.start(application, &error);
+    if (!process) {
+        QMessageBox::warning(this, QStringLiteral("DAK · %1").arg(application.name), error);
+        pushNotification(QStringLiteral("Не удалось запустить %1").arg(application.name), error);
+        return;
+    }
+
+    const bool guiProcess = application.id == QStringLiteral("ventusample-workbench")
+        || application.id == QStringLiteral("oplague-workbench")
+#ifdef Q_OS_WIN
+        || application.id == QStringLiteral("pytyliki-workbench")
+#endif
+        ;
+    pushNotification(application.name, QStringLiteral("Внешний процесс запущен через каталог DAK."));
+    if (guiProcess) {
+        status_->setText(QStringLiteral("%1 запущено как отдельное native-приложение.").arg(application.name));
+        connect(process, &QProcess::finished, this, [this, name = application.name](int, QProcess::ExitStatus) {
+            status_->setText(QStringLiteral("%1 закрыто.").arg(name));
+            pushNotification(name, QStringLiteral("Приложение завершило работу."));
+        });
+        connect(process, &QProcess::errorOccurred, this, [this, process, name = application.name](QProcess::ProcessError) {
+            if (process->state() == QProcess::NotRunning) {
+                const QString message = process->errorString();
+                QMessageBox::warning(this, QStringLiteral("DAK"), QStringLiteral("%1: %2").arg(name, message));
+                pushNotification(QStringLiteral("Ошибка %1").arg(name), message);
+            }
+        });
+    } else {
+        showProcessOutput(application, process);
+    }
+}
+
+void DesktopWindow::showProcessOutput(const ApplicationInfo &application, QProcess *process)
+{
+    auto *dialog = new QDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(QStringLiteral("%1 · Native process").arg(application.name));
+    dialog->resize(760, 520);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *output = new QPlainTextEdit(dialog);
+    output->setReadOnly(true);
+    output->setPlaceholderText(QStringLiteral("Ожидание вывода процесса…"));
+    auto *close = new QPushButton(QStringLiteral("Закрыть окно вывода"), dialog);
+    layout->addWidget(output, 1);
+    layout->addWidget(close);
+    connect(process, &QProcess::readyReadStandardOutput, dialog, [process, output] {
+        output->moveCursor(QTextCursor::End);
+        output->insertPlainText(QString::fromLocal8Bit(process->readAllStandardOutput()));
+    });
+    connect(process, &QProcess::readyReadStandardError, dialog, [process, output] {
+        output->moveCursor(QTextCursor::End);
+        output->insertPlainText(QString::fromLocal8Bit(process->readAllStandardError()));
+    });
+    connect(process, &QProcess::finished, dialog, [process, output](int code, QProcess::ExitStatus) {
+        output->appendPlainText(QStringLiteral("\n[process finished: %1]").arg(code));
+        process->deleteLater();
+    });
+    connect(close, &QPushButton::clicked, dialog, &QDialog::close);
+    dialog->show();
+}
+
+void DesktopWindow::showApplicationInfo(const ApplicationInfo &application)
+{
+    QMessageBox::information(this, application.name,
+        QStringLiteral("%1\n\nКатегория: %2\nID: %3\nСостояние: native-порт ещё не реализован.\n\nDAK не выдаёт браузерный прототип или историческую запись каталога за готовую нативную программу.")
+            .arg(application.description, application.category, application.id));
+}
+
+void DesktopWindow::placeAndShowPanel(QDialog *panel, QWidget *anchor, int durationMs)
+{
+    if (panel == nullptr || anchor == nullptr) return;
+    const QSize desired = panel->sizeHint().expandedTo(panel->minimumSize());
+    panel->resize(desired);
+    const QRect screenBounds = screen() ? screen()->availableGeometry() : QRect(0, 0, width(), height());
+    const QPoint anchorTop = anchor->mapToGlobal(QPoint(0, 0));
+    const QPoint anchorBottom = anchor->mapToGlobal(QPoint(0, anchor->height()));
+    int x = anchorTop.x();
+    int y = anchorTop.y() - panel->height() - 12;
+    if (y < screenBounds.top() + 8) y = anchorBottom.y() + 12;
+    const int minimumX = screenBounds.left() + 8;
+    const int minimumY = screenBounds.top() + 8;
+    const int maximumX = std::max(minimumX, screenBounds.right() - panel->width() - 8);
+    const int maximumY = std::max(minimumY, screenBounds.bottom() - panel->height() - 8);
+    x = std::clamp(x, minimumX, maximumX);
+    y = std::clamp(y, minimumY, maximumY);
+    const QRect target(QPoint(x, y), panel->size());
+    QRect start = target;
+    start.translate(0, 12);
+
+    if (reducedMotion_ || ecoVisuals_ || durationMs <= 0) {
+        panel->setGeometry(target);
+        panel->show();
+        panel->raise();
+        return;
+    }
+
+    auto *opacity = new QGraphicsOpacityEffect(panel);
+    opacity->setOpacity(0.0);
+    panel->setGraphicsEffect(opacity);
+    panel->setGeometry(start);
+    panel->show();
+    panel->raise();
+
+    auto *group = new QParallelAnimationGroup(panel);
+    auto *geometryAnimation = new QPropertyAnimation(panel, "geometry", group);
+    geometryAnimation->setDuration(durationMs);
+    geometryAnimation->setStartValue(start);
+    geometryAnimation->setEndValue(target);
+    geometryAnimation->setEasingCurve(QEasingCurve::OutCubic);
+    auto *fadeAnimation = new QPropertyAnimation(opacity, "opacity", group);
+    fadeAnimation->setDuration(std::min(durationMs, 160));
+    fadeAnimation->setStartValue(0.0);
+    fadeAnimation->setEndValue(1.0);
+    fadeAnimation->setEasingCurve(QEasingCurve::OutQuad);
+    group->addAnimation(geometryAnimation);
+    group->addAnimation(fadeAnimation);
+    group->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+void DesktopWindow::closePanel(QPointer<QDialog> &panel)
+{
+    if (!panel) return;
+    QDialog *target = panel.data();
+    panel.clear();
+    if (reducedMotion_ || ecoVisuals_) {
+        target->close();
+        return;
+    }
+    auto *effect = qobject_cast<QGraphicsOpacityEffect *>(target->graphicsEffect());
+    if (effect == nullptr) {
+        effect = new QGraphicsOpacityEffect(target);
+        target->setGraphicsEffect(effect);
+    }
+    auto *fade = new QPropertyAnimation(effect, "opacity", target);
+    fade->setDuration(110);
+    fade->setStartValue(effect->opacity());
+    fade->setEndValue(0.0);
+    fade->setEasingCurve(QEasingCurve::InQuad);
+    connect(fade, &QPropertyAnimation::finished, target, &QDialog::close);
+    fade->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+void DesktopWindow::showStartMenu()
+{
+    if (startPanel_) {
+        closePanel(startPanel_);
+        return;
+    }
+    auto *panel = createShellPanel(this, QStringLiteral("start"), QStringLiteral("Приложения DAK"),
+        QStringLiteral("Нативные модули, доступные процессы и каталог экосистемы."));
+    startPanel_ = panel;
+    panel->setFixedSize(520, 620);
+    auto *layout = qobject_cast<QVBoxLayout *>(panel->layout());
+    auto *search = new QLineEdit(panel);
+    search->setObjectName(QStringLiteral("panelSearch"));
+    search->setPlaceholderText(QStringLiteral("Найти приложение или действие…"));
+    auto *list = new QListWidget(panel);
+    list->setObjectName(QStringLiteral("appList"));
+    list->setSpacing(2);
+    list->setUniformItemSizes(true);
+    for (const ApplicationInfo &application : catalog_.applications()) {
+        auto *item = new QListWidgetItem(QIcon(iconPixmap(application, 28)), application.name, list);
