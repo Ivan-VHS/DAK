@@ -218,6 +218,31 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
         PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/include
     )
     target_link_libraries(dak_reaper_dabi64_codegen PUBLIC dak_reaper_system_abi PRIVATE reaper_core)
+
+    # DAK-owned host-service broker; parser/VM mechanics remain in Reaper.
+    if(TARGET reaper_format_fabric)
+        add_library(dak_format_services STATIC
+            native/formats/format_service.c
+            include/dak/formats/format_service.h
+        )
+        target_include_directories(dak_format_services PUBLIC
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_link_libraries(dak_format_services PUBLIC reaper_format_fabric)
+        set_target_properties(dak_format_services PROPERTIES
+            C_STANDARD 11
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(dak_format_services PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(dak_format_services PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+            )
+        endif()
+    endif()
+
     set_target_properties(dak_reaper_dabi64_codegen PROPERTIES
         C_STANDARD 17
         C_STANDARD_REQUIRED ON
@@ -315,6 +340,25 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    if(TARGET dak_format_services)
+        add_executable(dak_format_service_tests tests/test_format_service.c)
+        target_link_libraries(dak_format_service_tests PRIVATE dak_format_services)
+        set_target_properties(dak_format_service_tests PROPERTIES
+            C_STANDARD 11
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(dak_format_service_tests PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(dak_format_service_tests PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+            )
+        endif()
+        add_test(NAME dak-format-service-capabilities COMMAND dak_format_service_tests)
+    endif()
+
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
