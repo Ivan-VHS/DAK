@@ -47,7 +47,8 @@ typedef struct {
     uint32_t operation;
     uint64_t request_id;
     uint64_t capability_id;
-    uint64_t address;
+    uint64_t virtual_address;
+    uint64_t physical_address;
     uint64_t length;
     uint32_t page_size;
     uint32_t permissions;
