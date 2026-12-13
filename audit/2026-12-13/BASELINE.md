@@ -44,3 +44,8 @@ The CSV enumerates every tracked file in the captured tree. Owner area and role 
 ## Remediation tickets (deep CI inspection)
 
 - P1: [#571 — Duck OS kernel, boot-image, ABI and desktop gates](https://github.com/Ivan-VHS/DAK/issues/571). The observed run reports failures across boot-image, kernel, C11/ABI contracts, runtime and Mora desktop. Do not tag a Duck release until critical boot/kernel/ABI checks pass.
+
+
+## Main-branch protection remediation
+
+- P1: [#573 — enforce default-branch review and required CI protection](https://github.com/Ivan-VHS/DAK/issues/573). This issue is an administrator action; branch protection/ruleset writes are not available through the connected GitHub integration in this session.
