@@ -7,7 +7,7 @@ param(
 
     [string]$WorkingDirectory = (Get-Location).Path,
 
-    [string]$WindowTitlePattern = ".*",
+    [string]$WindowTitlePattern = ".+",
 
     [ValidateRange(5, 120)]
     [int]$StartupSeconds = 25,
