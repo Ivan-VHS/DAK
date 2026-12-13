@@ -1,0 +1,1079 @@
+@font-face {
+  font-family: "Mora Sans";
+  src: url("./generated/ivhs-001-mora-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mora Text";
+  src: url("./generated/ivhs-002-mora-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mora UI";
+  src: url("./generated/ivhs-003-mora-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mora Display";
+  src: url("./generated/ivhs-004-mora-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mora Mono";
+  src: url("./generated/ivhs-005-mora-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mora Compact";
+  src: url("./generated/ivhs-006-mora-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mora Wide";
+  src: url("./generated/ivhs-007-mora-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kestrel Sans";
+  src: url("./generated/ivhs-008-kestrel-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kestrel Text";
+  src: url("./generated/ivhs-009-kestrel-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kestrel UI";
+  src: url("./generated/ivhs-010-kestrel-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kestrel Display";
+  src: url("./generated/ivhs-011-kestrel-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kestrel Mono";
+  src: url("./generated/ivhs-012-kestrel-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kestrel Compact";
+  src: url("./generated/ivhs-013-kestrel-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kestrel Wide";
+  src: url("./generated/ivhs-014-kestrel-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Luma Sans";
+  src: url("./generated/ivhs-015-luma-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Luma Text";
+  src: url("./generated/ivhs-016-luma-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Luma UI";
+  src: url("./generated/ivhs-017-luma-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Luma Display";
+  src: url("./generated/ivhs-018-luma-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Luma Mono";
+  src: url("./generated/ivhs-019-luma-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Luma Compact";
+  src: url("./generated/ivhs-020-luma-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Luma Wide";
+  src: url("./generated/ivhs-021-luma-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vetra Sans";
+  src: url("./generated/ivhs-022-vetra-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vetra Text";
+  src: url("./generated/ivhs-023-vetra-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vetra UI";
+  src: url("./generated/ivhs-024-vetra-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vetra Display";
+  src: url("./generated/ivhs-025-vetra-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vetra Mono";
+  src: url("./generated/ivhs-026-vetra-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vetra Compact";
+  src: url("./generated/ivhs-027-vetra-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vetra Wide";
+  src: url("./generated/ivhs-028-vetra-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kairo Sans";
+  src: url("./generated/ivhs-029-kairo-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kairo Text";
+  src: url("./generated/ivhs-030-kairo-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kairo UI";
+  src: url("./generated/ivhs-031-kairo-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kairo Display";
+  src: url("./generated/ivhs-032-kairo-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kairo Mono";
+  src: url("./generated/ivhs-033-kairo-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kairo Compact";
+  src: url("./generated/ivhs-034-kairo-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kairo Wide";
+  src: url("./generated/ivhs-035-kairo-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Serein Sans";
+  src: url("./generated/ivhs-036-serein-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Serein Text";
+  src: url("./generated/ivhs-037-serein-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Serein UI";
+  src: url("./generated/ivhs-038-serein-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Serein Display";
+  src: url("./generated/ivhs-039-serein-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Serein Mono";
+  src: url("./generated/ivhs-040-serein-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Serein Compact";
+  src: url("./generated/ivhs-041-serein-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Serein Wide";
+  src: url("./generated/ivhs-042-serein-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Auric Sans";
+  src: url("./generated/ivhs-043-auric-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Auric Text";
+  src: url("./generated/ivhs-044-auric-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Auric UI";
+  src: url("./generated/ivhs-045-auric-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Auric Display";
+  src: url("./generated/ivhs-046-auric-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Auric Mono";
+  src: url("./generated/ivhs-047-auric-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Auric Compact";
+  src: url("./generated/ivhs-048-auric-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Auric Wide";
+  src: url("./generated/ivhs-049-auric-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nivra Sans";
+  src: url("./generated/ivhs-050-nivra-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nivra Text";
+  src: url("./generated/ivhs-051-nivra-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nivra UI";
+  src: url("./generated/ivhs-052-nivra-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nivra Display";
+  src: url("./generated/ivhs-053-nivra-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nivra Mono";
+  src: url("./generated/ivhs-054-nivra-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nivra Compact";
+  src: url("./generated/ivhs-055-nivra-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nivra Wide";
+  src: url("./generated/ivhs-056-nivra-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Solen Sans";
+  src: url("./generated/ivhs-057-solen-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Solen Text";
+  src: url("./generated/ivhs-058-solen-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Solen UI";
+  src: url("./generated/ivhs-059-solen-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Solen Display";
+  src: url("./generated/ivhs-060-solen-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Solen Mono";
+  src: url("./generated/ivhs-061-solen-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Solen Compact";
+  src: url("./generated/ivhs-062-solen-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Solen Wide";
+  src: url("./generated/ivhs-063-solen-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Elara Sans";
+  src: url("./generated/ivhs-064-elara-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Elara Text";
+  src: url("./generated/ivhs-065-elara-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Elara UI";
+  src: url("./generated/ivhs-066-elara-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Elara Display";
+  src: url("./generated/ivhs-067-elara-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Elara Mono";
+  src: url("./generated/ivhs-068-elara-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Elara Compact";
+  src: url("./generated/ivhs-069-elara-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Elara Wide";
+  src: url("./generated/ivhs-070-elara-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bruma Sans";
+  src: url("./generated/ivhs-071-bruma-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bruma Text";
+  src: url("./generated/ivhs-072-bruma-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bruma UI";
+  src: url("./generated/ivhs-073-bruma-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bruma Display";
+  src: url("./generated/ivhs-074-bruma-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bruma Mono";
+  src: url("./generated/ivhs-075-bruma-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bruma Compact";
+  src: url("./generated/ivhs-076-bruma-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bruma Wide";
+  src: url("./generated/ivhs-077-bruma-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Orin Sans";
+  src: url("./generated/ivhs-078-orin-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Orin Text";
+  src: url("./generated/ivhs-079-orin-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Orin UI";
+  src: url("./generated/ivhs-080-orin-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Orin Display";
+  src: url("./generated/ivhs-081-orin-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Orin Mono";
+  src: url("./generated/ivhs-082-orin-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Orin Compact";
+  src: url("./generated/ivhs-083-orin-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Orin Wide";
+  src: url("./generated/ivhs-084-orin-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vireo Sans";
+  src: url("./generated/ivhs-085-vireo-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vireo Text";
+  src: url("./generated/ivhs-086-vireo-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vireo UI";
+  src: url("./generated/ivhs-087-vireo-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vireo Display";
+  src: url("./generated/ivhs-088-vireo-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vireo Mono";
+  src: url("./generated/ivhs-089-vireo-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vireo Compact";
+  src: url("./generated/ivhs-090-vireo-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vireo Wide";
+  src: url("./generated/ivhs-091-vireo-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aven Sans";
+  src: url("./generated/ivhs-092-aven-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aven Text";
+  src: url("./generated/ivhs-093-aven-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aven UI";
+  src: url("./generated/ivhs-094-aven-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aven Display";
+  src: url("./generated/ivhs-095-aven-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aven Mono";
+  src: url("./generated/ivhs-096-aven-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aven Compact";
+  src: url("./generated/ivhs-097-aven-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aven Wide";
+  src: url("./generated/ivhs-098-aven-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinder Sans";
+  src: url("./generated/ivhs-099-cinder-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinder Text";
+  src: url("./generated/ivhs-100-cinder-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinder UI";
+  src: url("./generated/ivhs-101-cinder-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinder Display";
+  src: url("./generated/ivhs-102-cinder-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinder Mono";
+  src: url("./generated/ivhs-103-cinder-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinder Compact";
+  src: url("./generated/ivhs-104-cinder-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinder Wide";
+  src: url("./generated/ivhs-105-cinder-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noven Sans";
+  src: url("./generated/ivhs-106-noven-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noven Text";
+  src: url("./generated/ivhs-107-noven-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noven UI";
+  src: url("./generated/ivhs-108-noven-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noven Display";
+  src: url("./generated/ivhs-109-noven-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noven Mono";
+  src: url("./generated/ivhs-110-noven-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noven Compact";
+  src: url("./generated/ivhs-111-noven-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noven Wide";
+  src: url("./generated/ivhs-112-noven-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Axiom Sans";
+  src: url("./generated/ivhs-113-axiom-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Axiom Text";
+  src: url("./generated/ivhs-114-axiom-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Axiom UI";
+  src: url("./generated/ivhs-115-axiom-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Axiom Display";
+  src: url("./generated/ivhs-116-axiom-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Axiom Mono";
+  src: url("./generated/ivhs-117-axiom-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Axiom Compact";
+  src: url("./generated/ivhs-118-axiom-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Axiom Wide";
+  src: url("./generated/ivhs-119-axiom-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Velin Sans";
+  src: url("./generated/ivhs-120-velin-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Velin Text";
+  src: url("./generated/ivhs-121-velin-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Velin UI";
+  src: url("./generated/ivhs-122-velin-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Velin Display";
+  src: url("./generated/ivhs-123-velin-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Velin Mono";
+  src: url("./generated/ivhs-124-velin-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Velin Compact";
+  src: url("./generated/ivhs-125-velin-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Velin Wide";
+  src: url("./generated/ivhs-126-velin-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rune Sans";
+  src: url("./generated/ivhs-127-rune-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rune Text";
+  src: url("./generated/ivhs-128-rune-text.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rune UI";
+  src: url("./generated/ivhs-129-rune-ui.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rune Display";
+  src: url("./generated/ivhs-130-rune-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rune Mono";
+  src: url("./generated/ivhs-131-rune-mono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rune Compact";
+  src: url("./generated/ivhs-132-rune-compact.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rune Wide";
+  src: url("./generated/ivhs-133-rune-wide.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --ivhs-font-ui: "Mora UI";
+  --ivhs-font-body: "Kestrel Text";
+  --ivhs-font-display: "Luma Display";
+  --ivhs-font-mono: "Vetra Mono";
+  --ivhs-font-compact: "Kairo Compact";
+  --ivhs-font-fallback: "Ubuntu", "Noto Sans", "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Devanagari", "Noto Sans Thai", "Noto Sans CJK SC", "Noto Sans CJK JP", sans-serif;
+}
+html, body, button, input, select, textarea { font-family: var(--ivhs-font-ui), var(--ivhs-font-fallback); font-synthesis: weight style; font-kerning: normal; font-variant-ligatures: common-ligatures contextual; }
+body { line-height: 1.5; }
+h1, h2, h3, [data-type="display"] { font-family: var(--ivhs-font-display), var(--ivhs-font-ui), var(--ivhs-font-fallback); letter-spacing: -0.025em; line-height: 1.08; }
+p, li, label, [data-type="body"] { font-family: var(--ivhs-font-body), var(--ivhs-font-ui), var(--ivhs-font-fallback); }
+code, pre, kbd, samp, [data-type="mono"] { font-family: var(--ivhs-font-mono), "Noto Sans Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums slashed-zero; }
+button, input, select, textarea { font: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
