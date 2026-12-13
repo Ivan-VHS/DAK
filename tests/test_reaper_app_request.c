@@ -73,7 +73,7 @@ static void rejects_malformed_operation_payloads(void) {
     DakReaperAppValidation validation;
     DakReaperAppRequestV1 request = process_request();
 
-    request.address = UINT64_C(0x1000);
+    request.virtual_address = UINT64_C(0x1000);
     assert(!dak_reaper_app_request_validate(&request, sizeof request, &validation));
     assert(validation.status == DAK_REAPER_APP_STATUS_INVALID_PROCESS_FIELDS);
 
@@ -92,7 +92,7 @@ static void enforces_page_alignment_and_w_x(void) {
     DakReaperAppValidation validation;
     DakReaperAppRequestV1 request = memory_request();
 
-    request.address += 1u;
+    request.virtual_address += 1u;
     assert(!dak_reaper_app_request_validate(&request, sizeof request, &validation));
     assert(validation.status == DAK_REAPER_APP_STATUS_INVALID_ALIGNMENT);
 
