@@ -199,6 +199,9 @@ def validate_registry(data: dict[str, Any]) -> list[str]:
                 errors.append("matrix composition must be side-effect free")
             if rules.get("overflow") != "saturate-at-u64-max-and-report":
                 errors.append("matrix arithmetic must use reported saturation")
+            precedence = rules.get("maturity_precedence")
+            if not isinstance(precedence, list) or set(precedence) != VALID_MATURITIES or len(precedence) != len(VALID_MATURITIES):
+                errors.append("maturity_precedence must order every supported maturity exactly once")
 
     execution = data.get("execution_policy")
     if not isinstance(execution, dict):
@@ -246,22 +249,16 @@ def build_adjacency(data: dict[str, Any]) -> list[list[int]]:
     return matrix
 
 
-MATURITY_RANK = {
-    "planned": 0,
-    "specified-not-runtime-certified": 1,
-    "specified-only": 2,
-    "policy-adapter-only": 3,
-    "partial": 4,
-    "implemented-interop": 5,
-}
-
-
 def collect_four_hop_routes(
     data: dict[str, Any],
     max_routes: int = 50_000,
     example_limit: int = 20,
 ) -> dict[str, Any]:
     """Enumerate a bounded evidence ledger for exactly-four-edge paths."""
+    maturity_rank = {
+        value: index
+        for index, value in enumerate(data["recursion"]["matrix_rules"]["maturity_precedence"])
+    }
     outgoing: dict[str, list[dict[str, Any]]] = {
         item["id"]: [] for item in data["nodes"]
     }
@@ -290,7 +287,7 @@ def collect_four_hop_routes(
             count += 1
             weakest = min(
                 (edge["maturity"] for edge in edge_path),
-                key=lambda value: MATURITY_RANK[value],
+                key=lambda value: maturity_rank[value],
             )
             maturity_counts[weakest] += 1
             common_effects = set(edge_path[0]["effects"])
