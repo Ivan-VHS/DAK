@@ -1,0 +1,14 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "av-unification-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "json",
+    "markdown"
+  ],
+  "rationale": "Extend the existing DAK C11 event/risk engine with an authenticated antivirus verdict signal, preserve its advisory-only enforcement boundary, and register the interoperable AV contract without duplicating Reaper policy or Pytyliki native ownership."
+}

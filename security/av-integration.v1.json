@@ -1,0 +1,100 @@
+{
+  "schema": "dakos.av-integration.v1",
+  "version": "1.0.0",
+  "owners": {
+    "os_security": "Ivan-VHS/DAK",
+    "policy_orchestration": "Ivan-VHS/Reaper",
+    "native_mechanisms": "Ivan-VHS/Pytyliki",
+    "read_only_inspection": "Ivan-VHS/OPlague",
+    "product_domain": "Ivan-VHS/VentuSample",
+    "threat_detection_policy": "Ivan-VHS/DAK"
+  },
+  "interfaces": {
+    "event_batch_schema": "duckos.security-events.v1",
+    "native_abi_version": 1,
+    "malware_match_flag": "DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH",
+    "malware_indicator_field": "indicator",
+    "signed_bundle_schema": "dakos.bav.security-bundle.v1",
+    "repository_policy_schema": "beelzebul.security.v1",
+    "repository_policy_rule_count": 66,
+    "shared_scanner_version": "1.1.0"
+  },
+  "capability_state": {
+    "on_demand_file_scan": "available-user-space",
+    "sha256_detection": "available-user-space",
+    "local_signature_import": "available-unsigned-manual-import",
+    "quarantine_restore": "available-explicit-user-approval",
+    "best_effort_watch": "available-user-space-nonblocking",
+    "signed_bundle_updates": "specified-not-implemented",
+    "behavioral_event_scoring": "advisory-only",
+    "on_access_blocking": "not-implemented",
+    "process_execution_control": "not-implemented",
+    "network_memory_scanning": "not-implemented",
+    "kernel_enforcement": "authorization-contract-only",
+    "self_protection": "not-implemented",
+    "trusted_source_authentication": "upstream-adapter-not-implemented"
+  },
+  "component_registry": [
+    {
+      "id": "bav-user-space-scanner",
+      "repository": "Ivan-VHS/DAK",
+      "role": "On-demand local file scanner, SHA-256, conservative heuristics, manual quarantine/restore and a best-effort watcher for explicitly selected directories.",
+      "status": "partial",
+      "path": "apps/beelzebub-av/"
+    },
+    {
+      "id": "dak-security-event-engine",
+      "repository": "Ivan-VHS/DAK",
+      "role": "Bounded native C11 event ingestion, causal/risk evaluation and capability authorization decisions.",
+      "status": "advisory",
+      "path": "foundation/security.c"
+    },
+    {
+      "id": "reaper-policy-plane",
+      "repository": "Ivan-VHS/Reaper",
+      "role": "Repository-source scan report contracts and workflow orchestration only; no endpoint malware-signature or runtime verdict authority. Red Sparrow text-context review is a separate non-malware channel.",
+      "status": "orchestrator",
+      "path": "reaper/security/"
+    },
+    {
+      "id": "pytyliki-native-mechanisms",
+      "repository": "Ivan-VHS/Pytyliki",
+      "role": "Owner of bounded native host mechanisms and future authenticated sensor adapters.",
+      "status": "mechanism-owner",
+      "path": "adapters/"
+    },
+    {
+      "id": "oplague-read-only-evidence",
+      "repository": "Ivan-VHS/OPlague",
+      "role": "Read-only driver, device and package metadata inspection; never a driver installation or enforcement path.",
+      "status": "read-only",
+      "path": "tools/"
+    },
+    {
+      "id": "ventusample-repository-guard",
+      "repository": "Ivan-VHS/VentuSample",
+      "role": "Repository/source integrity checks only; no audio-device, driver or host-security authority.",
+      "status": "repo-only",
+      "path": "security/beelzebul/"
+    }
+  ],
+  "data_flow": [
+    "A local scanner reads a file without executing it and computes a bounded SHA-256 digest.",
+    "A trusted AV adapter verifies the detection source and emits a normalized duckos.security-events.v1 file.modify event.",
+    "Only that authenticated adapter may set DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH and a non-empty indicator identifier.",
+    "The DAK C11 event engine records the event and returns an explainable advisory evaluation; it never performs process or filesystem enforcement.",
+    "Reaper policy/orchestration may consume the normalized finding, but privileged operations remain subject to DAK capability authorization.",
+    "Pytyliki supplies bounded native mechanisms; OPlague contributes read-only evidence; VentuSample retains its repository/domain guard."
+  ],
+  "safety_invariants": [
+    "The C11 event engine checks the declared source_trust enum but does not authenticate the caller; a native adapter must authenticate producer identity before any downstream action, and that adapter is not implemented in this increment.",
+    "A malicious-content flag is valid only for file.modify events and requires a non-empty indicator identifier.",
+    "A critical malware match produces a BLOCK recommendation with advisory_only set; it does not itself block, quarantine or terminate.",
+    "Untrusted, incomplete, unsupported or timed-out scans must never be reported as CLEAN.",
+    "A quarantine restore requires content verification, authenticated snapshot evidence, authorized destination and explicit human approval.",
+    "Signed bundle schema validity is not cryptographic verification; no unsigned import is promoted to a trusted signed update.",
+    "Repository scanning and host antivirus scanning are separate capabilities and must not share misleading status labels.",
+    "OPlague remains read-only and VentuSample retains its offline audio/product boundary.",
+    "No on-access prevention, execution interception, network/memory scanning or kernel enforcement is claimed without a live native sensor and verified broker."
+  ]
+}

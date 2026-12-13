@@ -108,6 +108,9 @@ duckos_security_status duckos_security_event_validate(const duckos_security_even
         !string_ok(e->indicator, sizeof(e->indicator), 0) ||
         !string_ok(e->image_name, sizeof(e->image_name), 0))
         return DUCKOS_SECURITY_INVALID_EVENT;
+    if ((e->flags & DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH) != 0u &&
+        (e->kind != (uint32_t)DUCKOS_SECURITY_FILE_MODIFY || e->indicator[0] == '\0'))
+        return DUCKOS_SECURITY_INVALID_EVENT;
     return DUCKOS_SECURITY_OK;
 }
 
@@ -163,6 +166,8 @@ duckos_security_status duckos_security_ingest(
         signal(&v, DUCKOS_SECURITY_IND_UNVERIFIED_DRIVER, 45u);
 
     if (file_kind(e->kind)) {
+        if ((e->flags & DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH) != 0u)
+            signal(&v, DUCKOS_SECURITY_IND_KNOWN_MALWARE, 80u);
         uint32_t mutations = 0u;
         for (size_t i = 0; i < engine->count; ++i) {
             const duckos_security_event_v1 *candidate;

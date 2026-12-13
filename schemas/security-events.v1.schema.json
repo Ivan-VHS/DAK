@@ -4,29 +4,149 @@
   "title": "DuckOS security event batch v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "events"],
+  "required": [
+    "schema",
+    "events"
+  ],
   "properties": {
-    "schema": {"const": "duckos.security-events.v1"},
+    "schema": {
+      "const": "duckos.security-events.v1"
+    },
     "events": {
       "type": "array",
       "maxItems": 4096,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["event_id", "timestamp_ms", "host_id", "source", "kind", "actor_id"],
+        "required": [
+          "event_id",
+          "timestamp_ms",
+          "host_id",
+          "source",
+          "kind",
+          "actor_id"
+        ],
         "properties": {
-          "schema": {"const": "duckos.security-event.v1"},
-          "event_id": {"type": "string", "minLength": 1, "maxLength": 128},
-          "timestamp_ms": {"type": "integer", "minimum": 1},
-          "host_id": {"type": "string", "minLength": 1, "maxLength": 128},
-          "source": {"type": "string", "minLength": 1, "maxLength": 128},
-          "kind": {"enum": ["process.start", "process.stop", "process.inject", "file.modify", "file.delete", "file.rename", "network.connect", "network.listen", "network.dns", "memory.read", "memory.write", "identity.access", "registry.modify", "service.modify", "integrity.change", "driver.load", "mesh.alert", "sandbox.result"]},
-          "actor_id": {"type": "string", "minLength": 1, "maxLength": 256},
-          "object_id": {"type": "string", "maxLength": 512},
-          "parent_event_id": {"type": "string", "maxLength": 128},
-          "correlation_id": {"type": "string", "maxLength": 128},
-          "action": {"type": "string", "maxLength": 128},
-          "attributes": {"type": "object", "maxProperties": 32, "additionalProperties": {"type": ["string", "integer", "number", "boolean"], "maxLength": 2048}}
+          "schema": {
+            "const": "duckos.security-event.v1"
+          },
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "timestamp_ms": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "host_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "kind": {
+            "enum": [
+              "process.start",
+              "process.stop",
+              "process.inject",
+              "file.modify",
+              "file.delete",
+              "file.rename",
+              "network.connect",
+              "network.listen",
+              "network.dns",
+              "memory.read",
+              "memory.write",
+              "identity.access",
+              "registry.modify",
+              "service.modify",
+              "integrity.change",
+              "driver.load",
+              "mesh.alert",
+              "sandbox.result"
+            ]
+          },
+          "actor_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "object_id": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "parent_event_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "correlation_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "attributes": {
+            "type": "object",
+            "maxProperties": 32,
+            "additionalProperties": {
+              "type": [
+                "string",
+                "integer",
+                "number",
+                "boolean"
+              ],
+              "maxLength": 2048
+            },
+            "description": "Normalized file-scan evidence emitted by an authenticated scanner adapter. Values are bounded metadata only; JSON shape does not authenticate the producer or a detection bundle.",
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "signature_rule_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 63
+              },
+              "scanner_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "policy_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "signature_bundle_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "signature_bundle_sequence": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "scan_complete": {
+                "type": "boolean"
+              },
+              "coverage": {
+                "enum": [
+                  "complete",
+                  "partial",
+                  "unsupported"
+                ]
+              }
+            }
+          }
         }
       }
     }
