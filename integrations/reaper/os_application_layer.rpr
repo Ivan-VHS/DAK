@@ -10,9 +10,9 @@ export craft process_admission(process_descriptor, capability_granted) {
     yield "admit-reaper-application-policy-only"
 }
 
-export craft memory_mapping_admission(base, length, page_size, permissions, capability_granted) {
+export craft memory_mapping_admission(virtual_base, physical_base, byte_count, permissions, capability_granted) {
     when kind(capability_granted) != "boolean" or capability_granted != true { yield "deny-missing-capability" }
-    when dak_core["page_mapping_admit"](base, length, page_size, permissions) != "allow-policy-only" { yield "deny-dak-memory-policy" }
+    when dak_core["page_mapping_admit"](virtual_base, physical_base, byte_count, permissions) != "allow-policy-only" { yield "deny-dak-memory-policy" }
     yield "admit-reaper-memory-request-only"
 }
 
@@ -34,8 +34,8 @@ export craft process_request_envelope(request_id, capability_id) {
     yield ["DAK_REAPER_APP_REQUEST_V1", 1, 1, request_id, capability_id, 0, 0, 0, 0, 0, 0]
 }
 
-export craft memory_map_request_envelope(request_id, capability_id, base, length, page_size, permissions) {
-    when kind(request_id) != "number" or kind(capability_id) != "number" or kind(base) != "number" or kind(length) != "number" or kind(page_size) != "number" or kind(permissions) != "number" { yield ["DENY_INVALID_REQUEST"] }
-    when request_id < 1 or capability_id < 1 or base < 0 or length < 1 or page_size < 1 { yield ["DENY_INVALID_REQUEST"] }
-    yield ["DAK_REAPER_APP_REQUEST_V1", 1, 2, request_id, capability_id, base, length, page_size, permissions, 0, 0]
+export craft memory_map_request_envelope(request_id, capability_id, virtual_base, physical_base, byte_count, page_size, permissions) {
+    when kind(request_id) != "number" or kind(capability_id) != "number" or kind(virtual_base) != "number" or kind(physical_base) != "number" or kind(byte_count) != "number" or kind(page_size) != "number" or kind(permissions) != "number" { yield ["DENY_INVALID_REQUEST"] }
+    when request_id < 1 or capability_id < 1 or virtual_base < 0 or physical_base < 0 or byte_count < 1 or page_size < 1 { yield ["DENY_INVALID_REQUEST"] }
+    yield ["DAK_REAPER_APP_REQUEST_V1", 1, 2, request_id, capability_id, virtual_base, physical_base, byte_count, page_size, permissions, 0, 0]
 }
