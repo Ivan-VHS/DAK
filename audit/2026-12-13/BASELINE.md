@@ -59,3 +59,8 @@ The CSV enumerates every tracked file in the captured tree. Owner area and role 
 ## License clearance
 
 - Root `LICENSE` is an explicit no-reuse notice, not an open-source license grant. [Issue #575](https://github.com/Ivan-VHS/DAK/issues/575) blocks redistribution and open-source release until written rights-holder permission and a complete third-party/submodule/asset rights register exist.
+
+
+## Technical debt register
+
+See [`DEBT_REGISTER.md`](DEBT_REGISTER.md) for confirmed P1 blockers, P2 follow-up work and the evidence boundary for P0/P3 classification.
