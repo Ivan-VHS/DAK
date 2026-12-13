@@ -57,6 +57,15 @@ target_include_directories(dak_event_journal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 
+# Bounded host-testable foundations; deliberately not linked into the freestanding kernel.
+add_library(dak_phantom_mesh STATIC foundation/phantom_mesh.c foundation/phantom_mesh.h)
+add_library(dak_crypto_fabric STATIC foundation/crypto_fabric.c foundation/crypto_fabric.h)
+add_library(dak_splinter STATIC foundation/splinter.c foundation/splinter.h)
+add_library(dak_power_governor STATIC foundation/power_governor.c foundation/power_governor.h)
+foreach(target dak_phantom_mesh dak_crypto_fabric dak_splinter dak_power_governor)
+    target_include_directories(${target} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+endforeach()
+
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
     kernel/core/capability_ledger.c
@@ -111,6 +120,10 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
+    dak_phantom_mesh
+    dak_crypto_fabric
+    dak_splinter
+    dak_power_governor
     dak_capability_ledger
     dak_mora_theme_contract
 )
@@ -417,6 +430,17 @@ if(BUILD_TESTING)
     add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+
+    add_executable(dak_infernal_foundations_tests tests/test_infernal_foundations.c)
+    target_link_libraries(dak_infernal_foundations_tests PRIVATE
+        dak_phantom_mesh dak_crypto_fabric dak_splinter dak_power_governor
+    )
+    if(MSVC)
+        target_compile_options(dak_infernal_foundations_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_infernal_foundations_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME dak-infernal-foundations COMMAND dak_infernal_foundations_tests)
 
     add_executable(dak_event_journal_tests tests/test_event_journal.c)
     target_link_libraries(dak_event_journal_tests PRIVATE dak_event_journal)
