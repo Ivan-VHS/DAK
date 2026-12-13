@@ -32,7 +32,25 @@ The `application` field on each catalog entry is a registry descriptor. It is no
 | `Ivan-VHS/SAM` | SAM | Linux x86_64 CLI archive, Windows x64 CLI archive, source archive | Portable CLI bundle | DEB/RPM/MSI/MSIX pending |
 | `Ivan-VHS/Kungen` | Kungen Digital Handbook | Offline static handbook ZIP, release manifest and checksums | Extract and open `index.html` | Not applicable to the handbook |
 
-A ZIP or TAR archive is a package, not a native installer. The catalog records the distinction explicitly. Installer formats remain planned until packaging, dependency collection, install/upgrade/uninstall behavior, signing and rollback are tested on their target operating systems.
+A ZIP or TAR archive is a package, not a native OS installer. The catalog records the distinction explicitly. Installer formats remain planned until packaging, dependency collection, install/upgrade/uninstall behavior, signing and rollback are tested on their target operating systems.
+
+## Common user-space installer
+
+The shared installer core is `tools/ivhs_portfolio_installer.py`. It accepts local ZIP and TAR.GZ packages, checks the caller-supplied SHA-256, rejects path traversal, symbolic links, hard links and special archive entries, then installs into a versioned directory under the user's data folder. An active-version pointer is updated atomically; older versions are preserved.
+
+Example:
+
+```bash
+python tools/ivhs_portfolio_installer.py install \
+  --archive ./Reaper-Studio-windows-x64.zip \
+  --project reaper \
+  --version 0.2.0 \
+  --sha256 <64-lowercase-hex-digest>
+```
+
+Use `python tools/ivhs_portfolio_installer.py list` to inspect installed versions and `activate --project reaper --version 0.2.0` to switch the active version. The optional `--root PATH` argument must appear before the subcommand when a custom user-space package directory is needed.
+
+The installer is deliberately unprivileged: it does not download packages, execute installed binaries, write to system directories, install drivers, modify boot media or delete previous versions. SHA-256 comparison detects corruption but does not establish publisher identity; verify the signed DAK delivery provenance before treating a package as trusted. This CLI is the common installation core; a verified Mora/Reaper Studio UI handoff still requires a separate adapter and end-to-end UI test.
 
 ## Release pipeline
 
