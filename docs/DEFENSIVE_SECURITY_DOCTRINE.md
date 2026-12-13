@@ -43,7 +43,7 @@ A context match MUST NOT increase the malware risk score, set `blocked`, trigger
 
 ## BAV integration boundary in Dak
 
-The first BAV increment is a small Java context-classification library. It loads the TSV catalog, applies Unicode NFKC normalization, uses whole-phrase boundaries, rejects oversized input and returns category/term IDs only. It does not scan binaries, inspect process memory, verify signatures or detect malware.
+The BAV context-classification library has been consolidated into the Java 17 Beelzebub AV application. Its Context Review page reads explicitly selected local text/source files, loads the packaged TSV catalog, applies Unicode NFKC normalization and whole-phrase boundaries, rejects oversized input and returns category/term IDs only. It does not scan binaries, inspect process memory, verify signatures or detect malware.
 
 The full BAV architecture must keep these components separate:
 
@@ -54,7 +54,7 @@ The full BAV architecture must keep these components separate:
 - **Policy engine:** combines evidence without allowing context tags to become malware verdicts.
 - **Native response broker:** explicit, capability-scoped and auditable actions; no browser-shell privilege.
 
-Mora/Sentinel preferences are not OS enforcement. Native process isolation, file access control, driver trust and quarantine require a real Dak service and kernel/broker enforcement.
+Mora/Sentinel preferences are not OS enforcement. Native process isolation, file access control, driver trust and system-wide quarantine enforcement require a real DAK service and kernel/broker enforcement.
 
 ## Repository-specific application
 
@@ -66,18 +66,13 @@ Mora/Sentinel preferences are not OS enforcement. Native process isolation, file
 
 ## Verification requirements
 
-The Java context module has a dependency-free self-test for all three categories, ordinary-text non-matches, whole-phrase boundaries and input-size limits. Run it from the repository root:
+The integrated Java context module has a dependency-free self-test for all three categories, ordinary-text non-matches, whole-phrase boundaries, input-size limits and classpath resource loading. Run the complete BAV test suite from the repository root:
 
 ```sh
-mkdir -p build/bav-context
-javac --release 17 -d build/bav-context \
-  bav/java/dakos/bav/context/ContextClassifier.java \
-  bav/java/dakos/bav/context/ContextClassifierSelfTest.java
-java -ea -cp build/bav-context dakos.bav.context.ContextClassifierSelfTest \
-  security/defense-context.v1.tsv
+./apps/beelzebub-av/test.sh
 ```
 
-This test validates the context classifier only. It is not a malware-detection benchmark, a sandbox certification or proof of full antivirus protection.
+The context self-test validates only descriptive tagging. The complete BAV self-test also exercises file-scanner and quarantine primitives; it is not a malware-detection benchmark, a sandbox certification or proof of full antivirus protection.
 
 
 ## Canonical location

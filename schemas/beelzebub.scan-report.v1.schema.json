@@ -42,6 +42,18 @@
     "cancelled": {
       "type": "boolean"
     },
+    "timed_out": {
+      "type": "boolean",
+      "description": "True when the scan exceeded its time budget; results are incomplete."
+    },
+    "budget_exceeded": {
+      "type": "boolean",
+      "description": "True when a configured file, byte, or archive budget stopped inspection."
+    },
+    "coverage_complete": {
+      "type": "boolean",
+      "description": "False when files were skipped, reads failed, cancellation, timeout, or a budget limit occurred."
+    },
     "duration_ms": {
       "type": "integer",
       "minimum": 0

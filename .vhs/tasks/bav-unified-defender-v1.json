@@ -1,0 +1,41 @@
+{
+  "schema": "dak.task.v1",
+  "id": "bav-unified-defender-v1",
+  "title": "Unify Beelzebub AV and defensive security surfaces under BAV",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/bav-unified-defender",
+  "status": "in_progress",
+  "languages": [
+    {
+      "name": "Java",
+      "standard": "17",
+      "role": "Existing Beelzebub AV scanner, CLI and user-space workbench"
+    },
+    {
+      "name": "C",
+      "standard": "11",
+      "role": "Existing DAK native security event and capability authorization boundary"
+    }
+  ],
+  "integration_components": [
+    "apps/beelzebub-av",
+    "apps/beelzebub-av/bridge",
+    "foundation/security.c",
+    "foundation/security.h",
+    "tools/beelzebul.py",
+    "security/bav/defender-doctrine.v1.json"
+  ],
+  "invariants": [
+    "Local-first; no automatic sample upload",
+    "No untrusted content execution",
+    "Quarantine and restore remain explicit, reversible, and audited",
+    "Unknown or incomplete scan coverage is never reported as clean",
+    "Honeypot telemetry, context classification and repository assurance never become endpoint malware verdicts",
+    "Native authorization decision is not represented as kernel enforcement"
+  ],
+  "verification": {
+    "java": "./apps/beelzebub-av/test.sh",
+    "go": "go test ./...",
+    "native": "cmake --build build --target dak_security_foundation_tests && ctest --test-dir build -R dak-security-foundation --output-on-failure"
+  }
+}

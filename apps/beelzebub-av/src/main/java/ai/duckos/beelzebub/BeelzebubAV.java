@@ -1,16 +1,24 @@
 package ai.duckos.beelzebub;
 
+import ai.duckos.beelzebub.context.ContextClassifier;
+
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.ByteBuffer;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.BufferedReader;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.time.Duration;
 
 final class BeelzebubAV {
     private static final Color BLACK = new Color(8,8,8), PANEL = new Color(21,21,21),
@@ -31,6 +39,27 @@ final class BeelzebubAV {
     private final DefaultListModel<QuarantineService.Entry> quarantineModel = new DefaultListModel<>();
     private final JList<QuarantineService.Entry> quarantineList = new JList<>(quarantineModel);
     private JTextArea intelOutput;
+    private JTextArea contextOutput;
+    private JTextArea multiEngineOutput;
+    private JLabel multiEngineStatus;
+    private JTextField repositoryRootField;
+    private JTextField pythonExecutableField;
+    private JTextArea repositoryAuditOutput;
+    private JLabel repositoryAuditStatus;
+    private boolean repositoryAuditRunning;
+    private JTextField multiTargetField;
+    private JTextField hashDbField;
+    private JTextField hashSignatureField;
+    private JTextField hashPublicKeyField;
+    private JTextField yaraBinaryField;
+    private JTextField yaraRulesField;
+    private JTextField encryptedQuarantineField;
+    private JTextField quarantineKeyField;
+    private JTextField auditLogField;
+    private JTextField clamdPortField;
+    private JCheckBox encryptedQuarantineEnabled;
+    private boolean multiEngineRunning;
+    private final ContextClassifier contextClassifier;
     private final ExecutorService workers = Executors.newFixedThreadPool(2, task -> {
         Thread thread = new Thread(task, "beelzebub-av-worker"); thread.setDaemon(true); return thread;
     });
@@ -50,6 +79,12 @@ final class BeelzebubAV {
     }
 
     private BeelzebubAV() throws Exception {
+        try (InputStream catalog = BeelzebubAV.class.getResourceAsStream("/defense-context.v1.tsv")) {
+            if (catalog == null) {
+                throw new IllegalStateException("BAV context catalog is missing from the application package.");
+            }
+            contextClassifier = ContextClassifier.load(catalog);
+        }
         signatures = new SignatureCatalog();
         engine = new ScannerEngine(signatures);
         quarantine = new QuarantineService();
@@ -86,11 +121,13 @@ final class BeelzebubAV {
         brand.add(brandText,BorderLayout.CENTER); sidebar.add(brand);
         nav(sidebar,"OVERVIEW","overview"); nav(sidebar,"SCANNER","scanner");
         nav(sidebar,"LIVE GUARD","guard"); nav(sidebar,"QUARANTINE","quarantine"); nav(sidebar,"SIGNATURES","signatures");
+        nav(sidebar,"DEFENDER MAP","defender"); nav(sidebar,"CONTEXT REVIEW","context");
+        nav(sidebar,"MULTI-ENGINE","multi-engine"); nav(sidebar,"REPOSITORY AUDIT","repository-audit");
         nav(sidebar,"HONEYPOT INTEL","intel");
         sidebar.add(Box.createVerticalGlue());
         JPanel footer = new JPanel(new GridLayout(2,1,0,6)); footer.setOpaque(false);
         footer.setBorder(BorderFactory.createEmptyBorder(18,18,22,18));
-        footer.add(label("JAVA 17+ · LOCAL ENGINE",9,MUTED)); footer.add(label("MORA BLACK / WHITE / DUCK YELLOW",8,YELLOW)); sidebar.add(footer);
+        footer.add(label("JAVA 21 · LOCAL MULTI-ENGINE",9,MUTED)); footer.add(label("MORA BLACK / WHITE / YELLOW",8,YELLOW)); sidebar.add(footer);
 
         JPanel header = new JPanel(new BorderLayout()); header.setBackground(BLACK);
         header.setBorder(BorderFactory.createEmptyBorder(20,26,16,26));
@@ -99,7 +136,10 @@ final class BeelzebubAV {
         heading.add(label("Endpoint protection · локальное сканирование",12,MUTED));
         header.add(heading,BorderLayout.WEST); header.add(state,BorderLayout.EAST);
         pages.add(overview(),"overview"); pages.add(scanner(),"scanner"); pages.add(guard(),"guard");
-        pages.add(quarantinePage(),"quarantine"); pages.add(signaturesPage(),"signatures"); pages.add(intelPage(),"intel");
+        pages.add(quarantinePage(),"quarantine"); pages.add(signaturesPage(),"signatures");
+        pages.add(defenderPage(),"defender"); pages.add(contextPage(),"context");
+        pages.add(multiEnginePage(),"multi-engine"); pages.add(repositoryAuditPage(),"repository-audit");
+        pages.add(intelPage(),"intel");
         root.add(sidebar,BorderLayout.WEST); root.add(header,BorderLayout.NORTH); root.add(pages,BorderLayout.CENTER);
         frame.setContentPane(root);
     }
@@ -199,6 +239,678 @@ final class BeelzebubAV {
         panel.add(actions,BorderLayout.SOUTH); return panel;
     }
 
+    private JPanel defenderPage() {
+        JPanel panel = content();
+        panel.setLayout(new BorderLayout(0, 12));
+        panel.add(section("BAV DEFENDER",
+                "Единая карта модулей · каждый поток сохраняет собственный смысл и уровень доверия"),
+                BorderLayout.NORTH);
+
+        JPanel modules = new JPanel(new GridLayout(0, 2, 12, 12));
+        modules.setOpaque(false);
+        modules.add(defenderCard("QUICK FILE SCAN", "LOCAL · LIMITED RULESET",
+                "SHA-256 local list, EICAR, conservative script heuristics and bounded one-level ZIP. No signed-vendor clean verdict."));
+        modules.add(defenderCard("MULTI-ENGINE SCAN", "JAVA 21 · FAIL-CLOSED",
+                "ClamAV INSTREAM + Ed25519-signed SHA-256 feed with anti-rollback; optional YARA-X. Missing required evidence means INDETERMINATE."));
+        modules.add(defenderCard("ENCRYPTED QUARANTINE / AUDIT", "AES-256-GCM · HASH CHAIN",
+                "Advanced engine writes an authenticated encrypted copy, keeps original intact and verifies append-only audit-chain integrity."));
+        modules.add(defenderCard("LIVE GUARD", "PARTIAL · SELECTED DIRECTORIES",
+                "Java WatchService monitors folders selected by the operator. It is not a system-wide filesystem filter."));
+        modules.add(defenderCard("QUARANTINE / RECOVERY", "IMPLEMENTED · USER APPROVAL",
+                "Reversible local quarantine, private storage, hash verification and restore collision protection. No auto-delete."));
+        modules.add(defenderCard("SIGNATURE INTELLIGENCE", "PARTIAL · LOCAL UNSIGNED FEED",
+                "Built-in corpus is empty. Imported SHA-256 indicators are not publisher-authenticated or auto-updated."));
+        modules.add(defenderCard("HONEYPOT TELEMETRY", "OPTIONAL · DECOY EVIDENCE",
+                "Go bridge stores redacted local events. A honeypot event is not proof of an infected host file and never triggers quarantine."));
+        modules.add(defenderCard("BEELZEBUL · 66 RULES", "INTEGRATED · READ-ONLY",
+                "Run the repository audit from the dedicated BAV tab. Findings are not endpoint malware verdicts."));
+        modules.add(defenderCard("RED SPARROW CONTEXT", "IMPLEMENTED · TAGS ONLY",
+                "Java 17 NFKC whole-phrase classifier on selected text. Context labels never become malware verdicts or block actions."));
+        modules.add(defenderCard("HOST BEHAVIOUR / CORRELATION", "C11 · ADVISORY SIGNALS",
+                "Bounded event ring, file/entropy, LOLBin and credential signals plus causal ancestry. Live kernel sensors are not active."));
+        modules.add(defenderCard("DAK APPGUARD / SANDBOX", "REAPER POLICY CONTRACTS",
+                "Capability subsets, trust, MAC and desktop/plugin admission. Policies are specified; privileged enforcement is not wired."));
+        modules.add(defenderCard("NATIVE SECURITY GATE", "C11 · AUTHORIZATION CONTRACT",
+                "Default-deny file-quarantine permission requires verified malicious evidence and user approval. No kernel broker is wired."));
+        modules.add(defenderCard("SIGNED .BAV BUNDLES", "SCHEMA SPECIFIED",
+                "Ed25519 bundle schema exists. Signature verification, trusted publisher store and anti-rollback activation remain unimplemented."));
+        modules.add(defenderCard("SYSTEM-WIDE PREVENTION", "NOT IMPLEMENTED",
+                "No kernel minifilter, process blocking, memory scan, boot scan or system-wide network enforcement is claimed."));
+
+        JScrollPane scroll = new JScrollPane(modules);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getViewport().setBackground(BLACK);
+        scroll.setBackground(BLACK);
+        panel.add(scroll, BorderLayout.CENTER);
+        panel.add(label("BAV показывает раздельные каналы evidence, coverage и enforcement. Недоступный или непроверенный модуль не отображается как защищающий систему.", 11, YELLOW),
+                BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private JPanel defenderCard(String title, String maturity, String description) {
+        JPanel panel = card();
+        panel.setLayout(new GridLayout(3, 1, 0, 7));
+        panel.add(label(title, 11, YELLOW));
+        panel.add(label(maturity, 10, WHITE));
+        panel.add(label("<html><div style='width:300px'>" + description + "</div></html>", 11, MUTED));
+        return panel;
+    }
+
+    private JPanel multiEnginePage() {
+        JPanel panel = content();
+        panel.setLayout(new BorderLayout(0, 12));
+        panel.add(section("MULTI-ENGINE SCAN",
+                "ClamAV INSTREAM + подписанная Ed25519 SHA-256 база + опциональный YARA-X · локальные инструменты"),
+                BorderLayout.NORTH);
+
+        JPanel fields = new JPanel(new GridBagLayout());
+        fields.setOpaque(false);
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.insets = new Insets(4, 0, 4, 8);
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        constraints.weightx = 0;
+
+        multiTargetField = new JTextField();
+        hashDbField = new JTextField();
+        hashSignatureField = new JTextField();
+        hashPublicKeyField = new JTextField();
+        yaraBinaryField = new JTextField();
+        yaraRulesField = new JTextField();
+        encryptedQuarantineField = new JTextField();
+        quarantineKeyField = new JTextField();
+        auditLogField = new JTextField();
+        clamdPortField = new JTextField("3310");
+        encryptedQuarantineEnabled = new JCheckBox("Создать зашифрованную копию при MALICIOUS (исходный файл не удаляется)");
+        encryptedQuarantineEnabled.setOpaque(false);
+        encryptedQuarantineEnabled.setForeground(WHITE);
+        encryptedQuarantineEnabled.setFocusPainted(false);
+        encryptedQuarantineEnabled.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+
+        int row = 0;
+        addMultiPathRow(fields, constraints, row++, "Файл или папка", multiTargetField, false, "Выбрать цель");
+        addMultiPathRow(fields, constraints, row++, "SHA-256 database", hashDbField, false, "DB");
+        addMultiPathRow(fields, constraints, row++, "Detached Ed25519 signature", hashSignatureField, false, "SIG");
+        addMultiPathRow(fields, constraints, row++, "Trusted Ed25519 public key", hashPublicKeyField, false, "KEY");
+        addMultiPathRow(fields, constraints, row++, "YARA-X executable (optional)", yaraBinaryField, false, "BIN");
+        addMultiPathRow(fields, constraints, row++, "YARA-X local rules (optional)", yaraRulesField, true, "RULES");
+        addMultiPathRow(fields, constraints, row++, "Encrypted quarantine directory", encryptedQuarantineField, true, "DIR");
+        addMultiPathRow(fields, constraints, row++, "AES-256-GCM key file", quarantineKeyField, false, "KEY");
+        addMultiPathRow(fields, constraints, row++, "Hash-chain audit log (optional)", auditLogField, false, "LOG");
+
+        constraints.gridx = 0;
+        constraints.gridy = row;
+        constraints.gridwidth = 1;
+        constraints.weightx = 0;
+        fields.add(label("ClamAV TCP port", 11, MUTED), constraints);
+        constraints.gridx = 1;
+        constraints.weightx = 1;
+        clamdPortField.setColumns(8);
+        fields.add(clamdPortField, constraints);
+        JButton generateKey = button("Generate AES-256 key", false);
+        generateKey.addActionListener(event -> generateAdvancedKey());
+        constraints.gridx = 2;
+        constraints.weightx = 0;
+        fields.add(generateKey, constraints);
+        row++;
+
+        constraints.gridx = 0;
+        constraints.gridy = row++;
+        constraints.gridwidth = 3;
+        fields.add(encryptedQuarantineEnabled, constraints);
+
+        JPanel top = new JPanel(new BorderLayout(0, 10));
+        top.setOpaque(false);
+        top.add(fields, BorderLayout.CENTER);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        actions.setOpaque(false);
+        JButton run = button("Run advanced scan", true);
+        run.addActionListener(event -> runMultiEngineScan());
+        JButton verifyAudit = button("Verify audit chain", false);
+        verifyAudit.addActionListener(event -> verifyAdvancedAudit());
+        JButton restore = button("Restore encrypted item", false);
+        restore.addActionListener(event -> restoreAdvancedQuarantine());
+        actions.add(run);
+        actions.add(verifyAudit);
+        actions.add(restore);
+        top.add(actions, BorderLayout.SOUTH);
+
+        multiEngineStatus = label("INDETERMINATE until signed hash database and required ClamAV engine are available.", 11, YELLOW);
+        multiEngineOutput = new JTextArea();
+        multiEngineOutput.setEditable(false);
+        multiEngineOutput.setLineWrap(true);
+        multiEngineOutput.setWrapStyleWord(true);
+        multiEngineOutput.setBackground(PANEL);
+        multiEngineOutput.setForeground(WHITE);
+        multiEngineOutput.setCaretColor(YELLOW);
+        multiEngineOutput.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        multiEngineOutput.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JPanel result = new JPanel(new BorderLayout(0, 8));
+        result.setOpaque(false);
+        result.add(multiEngineStatus, BorderLayout.NORTH);
+        result.add(new JScrollPane(multiEngineOutput), BorderLayout.CENTER);
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, top, result);
+        split.setResizeWeight(0.63);
+        split.setBorder(BorderFactory.createEmptyBorder());
+        split.setOpaque(false);
+        panel.add(split, BorderLayout.CENTER);
+        panel.add(label("CLEAN возможен только при валидной подписанной базе и успешном ClamAV. Ошибка/недоступность обязательного движка = INDETERMINATE.", 10, YELLOW),
+                BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private void addMultiPathRow(JPanel panel, GridBagConstraints constraints, int row,
+                                 String title, JTextField field, boolean directory, String pickerLabel) {
+        constraints.gridy = row;
+        constraints.gridx = 0;
+        constraints.gridwidth = 1;
+        constraints.weightx = 0;
+        panel.add(label(title, 11, MUTED), constraints);
+        constraints.gridx = 1;
+        constraints.weightx = 1;
+        field.setColumns(24);
+        panel.add(field, constraints);
+        JButton pick = button(pickerLabel, false);
+        pick.addActionListener(event -> chooseMultiPath(field, directory));
+        constraints.gridx = 2;
+        constraints.weightx = 0;
+        panel.add(pick, constraints);
+    }
+
+    private void chooseMultiPath(JTextField field, boolean directory) {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setFileSelectionMode(directory ? JFileChooser.DIRECTORIES_ONLY : JFileChooser.FILES_ONLY);
+        if (chooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
+            field.setText(chooser.getSelectedFile().toPath().toAbsolutePath().normalize().toString());
+        }
+    }
+
+    private java.util.List<String> advancedCommand(String command, String... arguments) throws Exception {
+        Path javaHome = Path.of(System.getProperty("java.home"));
+        String javaName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")
+                ? "java.exe" : "java";
+        Path javaExecutable = javaHome.resolve("bin").resolve(javaName).toAbsolutePath().normalize();
+        Path application = Path.of(BeelzebubAV.class.getProtectionDomain()
+                .getCodeSource().getLocation().toURI()).toAbsolutePath().normalize();
+        java.util.List<String> values = new ArrayList<>();
+        values.add(javaExecutable.toString());
+        values.add("-cp");
+        values.add(application.toString());
+        values.add("dev.ivanvhs.beelzebub.Main");
+        values.add(command);
+        values.addAll(Arrays.asList(arguments));
+        return values;
+    }
+
+    private void runAdvancedProcess(java.util.List<String> command, Duration timeout,
+                                    java.util.function.Consumer<String> completion,
+                                    String failurePrefix) {
+        Path workingDirectory = Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath().normalize();
+        new SwingWorker<dev.ivanvhs.beelzebub.engine.BoundedProcessRunner.Result, Void>() {
+            @Override
+            protected dev.ivanvhs.beelzebub.engine.BoundedProcessRunner.Result doInBackground()
+                    throws Exception {
+                return new dev.ivanvhs.beelzebub.engine.BoundedProcessRunner(2 * 1024 * 1024)
+                        .run(command, workingDirectory, timeout);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    var result = get();
+                    completion.accept("exit=" + result.exitCode() + "\n" + result.stdout()
+                            + (result.stderr().isBlank() ? "" : "\nSTDERR:\n" + result.stderr()));
+                } catch (Exception error) {
+                    completion.accept(failurePrefix + ": " + safeMessage(error));
+                }
+            }
+        }.execute();
+    }
+
+    private void generateAdvancedKey() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Save owner-only AES-256-GCM quarantine key");
+        chooser.setSelectedFile(new java.io.File("beelzebub-quarantine.key"));
+        if (chooser.showSaveDialog(frame) != JFileChooser.APPROVE_OPTION) return;
+        Path key = chooser.getSelectedFile().toPath().toAbsolutePath().normalize();
+        if (Files.exists(key, LinkOption.NOFOLLOW_LINKS)) {
+            JOptionPane.showMessageDialog(frame, "Файл уже существует. Перезапись запрещена.",
+                    "BAV key generation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            runAdvancedProcess(advancedCommand("keygen", "--output", key.toString()),
+                    Duration.ofSeconds(20), output -> {
+                        multiEngineOutput.setText(output);
+                        if (output.startsWith("exit=0")) quarantineKeyField.setText(key.toString());
+                    }, "KEYGEN FAILED");
+        } catch (Exception error) {
+            multiEngineOutput.setText("KEYGEN FAILED: " + error.getMessage());
+        }
+    }
+
+    private void runMultiEngineScan() {
+        if (multiEngineRunning) return;
+        String target = multiTargetField.getText().trim();
+        if (target.isEmpty()) {
+            JOptionPane.showMessageDialog(frame, "Выберите файл или папку.", "BAV", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String db = hashDbField.getText().trim();
+        String signature = hashSignatureField.getText().trim();
+        String publicKey = hashPublicKeyField.getText().trim();
+        if ((db.isEmpty() || signature.isEmpty() || publicKey.isEmpty())
+                && !(db.isEmpty() && signature.isEmpty() && publicKey.isEmpty())) {
+            JOptionPane.showMessageDialog(frame, "DB, signature и public key указываются вместе.",
+                    "BAV", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String yaraBinary = yaraBinaryField.getText().trim();
+        String yaraRules = yaraRulesField.getText().trim();
+        if (yaraBinary.isEmpty() != yaraRules.isEmpty()) {
+            JOptionPane.showMessageDialog(frame, "Для YARA-X нужны и executable, и локальные rules.",
+                    "BAV", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        boolean encryptedQuarantine = encryptedQuarantineEnabled.isSelected();
+        String quarantineDirectory = encryptedQuarantineField.getText().trim();
+        String quarantineKey = quarantineKeyField.getText().trim();
+        if (encryptedQuarantine && (quarantineDirectory.isEmpty() || quarantineKey.isEmpty())) {
+            JOptionPane.showMessageDialog(frame, "Для encrypted quarantine выберите каталог и AES key.",
+                    "BAV", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        final int clamPort;
+        try {
+            clamPort = Integer.parseInt(clamdPortField.getText().trim());
+            if (clamPort < 1 || clamPort > 65535) throw new NumberFormatException();
+        } catch (NumberFormatException invalid) {
+            JOptionPane.showMessageDialog(frame, "ClamAV port должен быть числом 1–65535.",
+                    "BAV", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        java.util.List<String> arguments = new ArrayList<>();
+        arguments.add(target);
+        if (!db.isEmpty()) {
+            arguments.add("--hashdb"); arguments.add(db);
+            arguments.add("--signature"); arguments.add(signature);
+            arguments.add("--public-key"); arguments.add(publicKey);
+        }
+        arguments.add("--clam-port"); arguments.add(Integer.toString(clamPort));
+        if (!yaraBinary.isEmpty()) {
+            arguments.add("--yara-bin"); arguments.add(yaraBinary);
+            arguments.add("--yara-rules"); arguments.add(yaraRules);
+        }
+        if (encryptedQuarantine) {
+            arguments.add("--quarantine");
+            arguments.add("--quarantine-dir"); arguments.add(quarantineDirectory);
+            arguments.add("--quarantine-key"); arguments.add(quarantineKey);
+        }
+        String audit = auditLogField.getText().trim();
+        if (!audit.isEmpty()) {
+            arguments.add("--audit"); arguments.add(audit);
+        }
+        arguments.add("--json");
+
+        try {
+            multiEngineRunning = true;
+            multiEngineStatus.setText("RUNNING · локальная multi-engine проверка");
+            multiEngineOutput.setText("Running ClamAV INSTREAM + signed SHA-256 database"
+                    + (yaraBinary.isEmpty() ? "" : " + YARA-X")
+                    + "\nTarget: " + target);
+            java.util.List<String> command = advancedCommand("scan", arguments.toArray(String[]::new));
+            runAdvancedProcess(command, Duration.ofMinutes(5), output -> {
+                multiEngineOutput.setText(output);
+                if (output.startsWith("exit=0")) multiEngineStatus.setText("CLEAN · все обязательные engines завершились успешно");
+                else if (output.startsWith("exit=2")) multiEngineStatus.setText("MALICIOUS · есть engine finding");
+                else if (output.startsWith("exit=3")) multiEngineStatus.setText("INDETERMINATE · недостаточно достоверных данных");
+                else multiEngineStatus.setText("ERROR · CLI invocation или runtime failure");
+                multiEngineRunning = false;
+            }, "SCAN FAILED");
+        } catch (Exception error) {
+            multiEngineRunning = false;
+            multiEngineStatus.setText("INDETERMINATE · запуск не подтверждён");
+            multiEngineOutput.setText("SCAN FAILED: " + error.getMessage());
+        }
+    }
+
+    private void verifyAdvancedAudit() {
+        String audit = auditLogField.getText().trim();
+        java.util.List<String> command;
+        try {
+            command = audit.isEmpty()
+                    ? advancedCommand("audit-verify")
+                    : advancedCommand("audit-verify", "--audit", audit);
+            multiEngineStatus.setText("VERIFYING · hash-chain audit");
+            runAdvancedProcess(command, Duration.ofSeconds(30), output -> {
+                multiEngineOutput.setText(output);
+                multiEngineStatus.setText(output.startsWith("exit=0")
+                        ? "AUDIT VALID · hash chain verified" : "AUDIT INVALID / INDETERMINATE");
+            }, "AUDIT VERIFY FAILED");
+        } catch (Exception error) {
+            multiEngineStatus.setText("AUDIT INVALID / INDETERMINATE");
+            multiEngineOutput.setText("AUDIT VERIFY FAILED: " + error.getMessage());
+        }
+    }
+
+    private void restoreAdvancedQuarantine() {
+        String id = JOptionPane.showInputDialog(frame,
+                "ID зашифрованного объекта карантина:", "BAV encrypted restore",
+                JOptionPane.QUESTION_MESSAGE);
+        if (id == null || id.isBlank()) return;
+
+        JFileChooser containerChooser = new JFileChooser();
+        containerChooser.setDialogTitle("Выбрать AES-256-GCM quarantine container");
+        if (containerChooser.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) return;
+        Path container = containerChooser.getSelectedFile().toPath().toAbsolutePath().normalize();
+
+        JFileChooser keyChooser = new JFileChooser();
+        keyChooser.setDialogTitle("Выбрать owner-managed AES-256 key");
+        if (!quarantineKeyField.getText().isBlank()) {
+            Path suggested = Path.of(quarantineKeyField.getText().trim());
+            if (Files.exists(suggested, LinkOption.NOFOLLOW_LINKS)) keyChooser.setSelectedFile(suggested.toFile());
+        }
+        if (keyChooser.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) return;
+        Path key = keyChooser.getSelectedFile().toPath().toAbsolutePath().normalize();
+
+        JFileChooser destinationChooser = new JFileChooser();
+        destinationChooser.setDialogTitle("Выбрать путь восстановления (перезапись запрещена)");
+        destinationChooser.setSelectedFile(new java.io.File(container.getFileName().toString() + ".restored"));
+        if (destinationChooser.showSaveDialog(frame) != JFileChooser.APPROVE_OPTION) return;
+        Path destination = destinationChooser.getSelectedFile().toPath().toAbsolutePath().normalize();
+        if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
+            JOptionPane.showMessageDialog(frame, "Файл уже существует. Перезапись запрещена.",
+                    "BAV encrypted restore", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        try {
+            java.util.List<String> command = advancedCommand("restore",
+                    "--id", id.trim(),
+                    "--container", container.toString(),
+                    "--destination", destination.toString(),
+                    "--key", key.toString());
+            multiEngineStatus.setText("RESTORING · encrypted quarantine object");
+            runAdvancedProcess(command, Duration.ofMinutes(2), output -> {
+                multiEngineOutput.setText(output);
+                multiEngineStatus.setText(output.startsWith("exit=0")
+                        ? "RESTORED · authenticated AES-GCM validation passed"
+                        : "RESTORE FAILED · destination was not declared restored");
+            }, "RESTORE FAILED");
+        } catch (Exception error) {
+            multiEngineStatus.setText("RESTORE FAILED");
+            multiEngineOutput.setText("RESTORE FAILED: " + error.getMessage());
+        }
+    }
+
+    private static String safeMessage(Exception error) {
+        String value = error.getMessage();
+        if (value == null || value.isBlank()) return error.getClass().getSimpleName();
+        value = value.replaceAll("[\\r\\n\\t]", " ");
+        return value.substring(0, Math.min(220, value.length()));
+    }
+
+    private JPanel repositoryAuditPage() {
+        JPanel panel = content();
+        panel.setLayout(new BorderLayout(0, 12));
+        panel.add(section("BEELZEBUL · 66-RULE REPOSITORY AUDIT",
+                "Read-only source, CI, policy and dependency assurance · отдельный результат, не malware verdict"),
+                BorderLayout.NORTH);
+
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setOpaque(false);
+        GridBagConstraints c = new GridBagConstraints();
+        c.insets = new Insets(5, 0, 5, 8);
+        c.fill = GridBagConstraints.HORIZONTAL;
+
+        repositoryRootField = new JTextField();
+        pythonExecutableField = new JTextField();
+        addAuditPathRow(form, c, 0, "Repository checkout", repositoryRootField, true);
+        addAuditPathRow(form, c, 1, "Python 3 interpreter", pythonExecutableField, false);
+
+        JButton run = button("Run read-only 66-rule audit", true);
+        run.addActionListener(event -> runBeelzebulAudit());
+        c.gridx = 0;
+        c.gridy = 2;
+        c.gridwidth = 3;
+        form.add(run, c);
+
+        repositoryAuditStatus = label("SELECT A CHECKOUT · BAV will not modify repository files.", 11, YELLOW);
+        repositoryAuditOutput = new JTextArea();
+        repositoryAuditOutput.setEditable(false);
+        repositoryAuditOutput.setLineWrap(true);
+        repositoryAuditOutput.setWrapStyleWord(true);
+        repositoryAuditOutput.setBackground(PANEL);
+        repositoryAuditOutput.setForeground(WHITE);
+        repositoryAuditOutput.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        repositoryAuditOutput.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JPanel results = new JPanel(new BorderLayout(0, 8));
+        results.setOpaque(false);
+        results.add(repositoryAuditStatus, BorderLayout.NORTH);
+        results.add(new JScrollPane(repositoryAuditOutput), BorderLayout.CENTER);
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, form, results);
+        split.setResizeWeight(0.2);
+        split.setBorder(BorderFactory.createEmptyBorder());
+        split.setOpaque(false);
+        panel.add(split, BorderLayout.CENTER);
+        panel.add(label("Beelzebul проверяет checkout и CI. Его findings не являются обнаружением malware в произвольных пользовательских файлах.", 10, YELLOW),
+                BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private void addAuditPathRow(JPanel panel, GridBagConstraints c, int row,
+                                 String title, JTextField field, boolean directory) {
+        c.gridy = row;
+        c.gridx = 0;
+        c.gridwidth = 1;
+        c.weightx = 0;
+        panel.add(label(title, 11, MUTED), c);
+        c.gridx = 1;
+        c.weightx = 1;
+        field.setColumns(28);
+        panel.add(field, c);
+        JButton pick = button("Browse", false);
+        pick.addActionListener(event -> {
+            JFileChooser chooser = new JFileChooser();
+            chooser.setFileSelectionMode(directory ? JFileChooser.DIRECTORIES_ONLY : JFileChooser.FILES_ONLY);
+            if (chooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
+                field.setText(chooser.getSelectedFile().toPath().toAbsolutePath().normalize().toString());
+            }
+        });
+        c.gridx = 2;
+        c.weightx = 0;
+        panel.add(pick, c);
+    }
+
+    private void runBeelzebulAudit() {
+        if (repositoryAuditRunning) return;
+        Path root;
+        Path python;
+        try {
+            root = Path.of(repositoryRootField.getText().trim()).toAbsolutePath().normalize();
+            python = Path.of(pythonExecutableField.getText().trim()).toAbsolutePath().normalize();
+            if (repositoryRootField.getText().isBlank() || pythonExecutableField.getText().isBlank()) {
+                throw new java.io.IOException("Выберите checkout и Python executable.");
+            }
+            if (Files.isSymbolicLink(root)
+                    || !Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)
+                    || Files.isSymbolicLink(python)
+                    || !Files.isRegularFile(python, LinkOption.NOFOLLOW_LINKS)) {
+                throw new java.io.IOException("Checkout или Python executable не является обычным доверенным путём.");
+            }
+            Path scanner = root.resolve("tools/beelzebul.py");
+            Path policy = root.resolve("security/beelzebul.v1.json");
+            if (Files.isSymbolicLink(scanner) || Files.isSymbolicLink(policy)
+                    || !Files.isRegularFile(scanner, LinkOption.NOFOLLOW_LINKS)
+                    || !Files.isRegularFile(policy, LinkOption.NOFOLLOW_LINKS)) {
+                throw new java.io.IOException("В checkout не найдены обычные tools/beelzebul.py и security/beelzebul.v1.json.");
+            }
+        } catch (Exception error) {
+            repositoryAuditStatus.setText("AUDIT NOT STARTED");
+            repositoryAuditOutput.setText("CONFIGURATION ERROR: " + safeMessage(error));
+            return;
+        }
+
+        java.util.List<String> command = List.of(
+                python.toString(), root.resolve("tools/beelzebul.py").toString(),
+                "--root", root.toString(), "--policy",
+                root.resolve("security/beelzebul.v1.json").toString(), "--json");
+        repositoryAuditRunning = true;
+        repositoryAuditStatus.setText("RUNNING · read-only repository assurance");
+        repositoryAuditOutput.setText("Beelzebul 66-rule scan\nRepository: " + root
+                + "\nMode: read-only\n");
+
+        new SwingWorker<dev.ivanvhs.beelzebub.engine.BoundedProcessRunner.Result, Void>() {
+            @Override
+            protected dev.ivanvhs.beelzebub.engine.BoundedProcessRunner.Result doInBackground()
+                    throws Exception {
+                return new dev.ivanvhs.beelzebub.engine.BoundedProcessRunner(4 * 1024 * 1024)
+                        .run(command, root, Duration.ofMinutes(3));
+            }
+
+            @Override
+            protected void done() {
+                repositoryAuditRunning = false;
+                try {
+                    var result = get();
+                    repositoryAuditOutput.setText(result.stdout()
+                            + (result.stderr().isBlank() ? "" : "\nSTDERR:\n" + result.stderr()));
+                    if (result.stdout().contains("\"verdict\": \"blocked\"")) {
+                        repositoryAuditStatus.setText("REPOSITORY POLICY BLOCK · NOT A MALWARE VERDICT");
+                    } else if (result.stdout().contains("\"verdict\": \"review\"")) {
+                        repositoryAuditStatus.setText("REVIEW REQUIRED · REPOSITORY ASSURANCE");
+                    } else if (result.stdout().contains("\"verdict\": \"clear\"") && result.exitCode() == 0) {
+                        repositoryAuditStatus.setText("NO AUTOMATED REPOSITORY FINDINGS · NOT A CERTIFICATION");
+                    } else {
+                        repositoryAuditStatus.setText("AUDIT INDETERMINATE · EXIT " + result.exitCode());
+                    }
+                } catch (Exception error) {
+                    repositoryAuditStatus.setText("AUDIT INDETERMINATE");
+                    repositoryAuditOutput.append("\n" + safeMessage(error));
+                }
+                repositoryAuditOutput.setCaretPosition(0);
+            }
+        }.execute();
+    }
+
+    private JPanel contextPage() {
+        JPanel panel = content();
+        panel.setLayout(new BorderLayout(0, 12));
+
+        JPanel header = new JPanel(new BorderLayout(12, 0));
+        header.setOpaque(false);
+        header.add(section("CONTEXT REVIEW",
+                "Локальные текстовые материалы · Red Sparrow taxonomy · только описательные метки"),
+                BorderLayout.CENTER);
+        JButton inspect = button("Проверить текстовый файл", true);
+        inspect.addActionListener(event -> inspectContextFile());
+        header.add(inspect, BorderLayout.EAST);
+        panel.add(header, BorderLayout.NORTH);
+
+        contextOutput = new JTextArea();
+        contextOutput.setEditable(false);
+        contextOutput.setLineWrap(true);
+        contextOutput.setWrapStyleWord(true);
+        contextOutput.setBackground(PANEL);
+        contextOutput.setForeground(WHITE);
+        contextOutput.setCaretColor(YELLOW);
+        contextOutput.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        contextOutput.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+        contextOutput.setText("Выберите текстовый файл для локальной контекстной классификации.\n"
+                + "Файлы не отправляются по сети и не исполняются. Совпадение не означает заражение.");
+        panel.add(new JScrollPane(contextOutput), BorderLayout.CENTER);
+        panel.add(label("Контекстные теги не влияют на malware verdict, блокировку, карантин или capabilities.", 11, YELLOW),
+                BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private void inspectContextFile() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        chooser.setFileFilter(new FileNameExtensionFilter(
+                "Локальные текстовые и исходные файлы", "txt", "md", "csv", "tsv",
+                "json", "xml", "log", "rpr", "py", "java", "c", "h", "yaml", "yml"));
+        if (chooser.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        Path file = chooser.getSelectedFile().toPath().toAbsolutePath().normalize();
+        try {
+            if (Files.isSymbolicLink(file)
+                    || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+                throw new java.io.IOException("Разрешён только обычный локальный файл без symlink.");
+            }
+
+            java.nio.file.attribute.BasicFileAttributes before = Files.readAttributes(
+                    file, java.nio.file.attribute.BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+            final int maxBytes = 4 * 1024 * 1024;
+            if (before.size() > maxBytes) {
+                throw new java.io.IOException("Файл превышает лимит 4 МиБ для Context Review.");
+            }
+
+            byte[] bytes;
+            try (InputStream input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS);
+                 ByteArrayOutputStream output = new ByteArrayOutputStream((int) before.size())) {
+                byte[] buffer = new byte[8192];
+                int read;
+                int total = 0;
+                while ((read = input.read(buffer)) != -1) {
+                    if (read > maxBytes - total) {
+                        throw new java.io.IOException("Файл превысил лимит чтения Context Review.");
+                    }
+                    output.write(buffer, 0, read);
+                    total += read;
+                }
+                bytes = output.toByteArray();
+            }
+
+            java.nio.file.attribute.BasicFileAttributes after = Files.readAttributes(
+                    file, java.nio.file.attribute.BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+            if (!after.isRegularFile()
+                    || (before.fileKey() != null && !Objects.equals(before.fileKey(), after.fileKey()))
+                    || before.size() != after.size()
+                    || !before.lastModifiedTime().equals(after.lastModifiedTime())) {
+                throw new java.io.IOException("Файл изменился во время Context Review; результат отменён.");
+            }
+
+            String text = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes))
+                    .toString();
+            ContextClassifier.ContextReport report = contextClassifier.classify(text);
+            StringBuilder display = new StringBuilder();
+            display.append("BAV CONTEXT REVIEW\n");
+            display.append("Источник: ").append(file).append("\n");
+            display.append("Символов: ").append(report.charactersScanned()).append("\n\n");
+
+            if (!report.hasSensitiveContext()) {
+                display.append("NO CONTEXT TAGS\n");
+                display.append("Это означает только отсутствие совпадений в локальном словаре. ");
+                display.append("Это не заключение о безопасности файла.\n");
+            } else {
+                display.append("MANUAL REVIEW TAGS · НЕ MALWARE VERDICT\n");
+                for (Map.Entry<ContextClassifier.Category, java.util.List<String>> entry
+                        : report.matches().entrySet()) {
+                    display.append("\n[").append(entry.getKey().id()).append("]\n");
+                    for (String term : entry.getValue()) {
+                        display.append("  · ").append(term).append("\n");
+                    }
+                }
+            }
+            display.append("\nЛокальная обработка. Текст не исполнялся, не изменялся и не отправлялся в сеть. ");
+            display.append("Контекстные метки не запускают карантин и не влияют на malware verdict.");
+            contextOutput.setText(display.toString());
+            contextOutput.setCaretPosition(0);
+        } catch (Exception error) {
+            contextOutput.setText("CONTEXT REVIEW ERROR\n" + error.getMessage()
+                    + "\nРезультат не является ни clean, ни malware verdict.");
+        }
+    }
+
     private JPanel intelPage() {
         JPanel panel=content(); panel.setLayout(new BorderLayout(0,12));
         panel.add(section("HONEYPOT INTELLIGENCE","События Go Beelzebub · локальная аналитика · отдельный поток от файлового сканера"),BorderLayout.NORTH);
@@ -228,7 +940,7 @@ final class BeelzebubAV {
             display.append("Пока нет событий. Запустите локальный Go-мост и подключите к нему Beelzebub.\n");
             intelOutput.setText(display.toString()); return;
         }
-        List<Path> logs=new ArrayList<>();
+        java.util.List<Path> logs=new ArrayList<>();
         try(var stream=Files.list(root)) {
             stream.filter(path->!Files.isSymbolicLink(path) && Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)
                     && path.getFileName().toString().matches("events-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3}\\.ndjson"))
@@ -330,10 +1042,19 @@ final class BeelzebubAV {
                 }));
                 SwingUtilities.invokeLater(()->{
                     scanning=false; progress.setIndeterminate(false); detections.setText(Long.toString(result.threatsFound()));
-                    state.setText(result.threatsFound()==0?"CLEAN · Совпадений не найдено":"ALERT · Нужна проверка");
-                    progressText.setText("Готово · "+result.filesScanned()+" файлов · "+result.threatsFound()+" находок · "+result.duration().toSeconds()+" сек.");
+                    if(!result.coverageComplete()) {
+                        state.setText("INCOMPLETE · Покрытие неполное");
+                    } else {
+                        state.setText(result.threatsFound()==0?"NO LOCAL MATCHES · LIMITED RULESET":"LOCAL FINDING · Требуется проверка");
+                    }
+                    progressText.setText((result.coverageComplete()?"Готово":"Неполная проверка")
+                            +" · "+result.filesScanned()+" файлов · "+result.threatsFound()+" находок · "
+                            +result.duration().toSeconds()+" сек. · это не vendor-grade verdict");
                     result.findings().forEach(f->{findingModel.addElement(f);append(f.severity()+" · "+f.name()+" · "+f.path()+" · "+f.reason());});
-                    if(result.cancelled()) append("SCAN · Остановлено пользователем");
+                    if(result.cancelled()) append("SCAN · Остановлено пользователем · результат неполный");
+                    if(result.timedOut()) append("SCAN · Исчерпан лимит времени · результат неполный");
+                    if(result.budgetExceeded()) append("SCAN · Исчерпан лимит ресурсов · результат неполный");
+                    if(result.skipped()>0) append("SCAN · Пропущено/не поддерживается: "+result.skipped());
                     if(result.failures()>0) append("SCAN · Ошибок чтения: "+result.failures());
                 });
             }catch(Exception error){
