@@ -137,7 +137,6 @@ foreach(target
     dak_event_journal
     dak_capability_ledger
     dak_mesh4
-    dak_mesh4_cli
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -178,7 +177,6 @@ if(DAK_ENABLE_SANITIZERS)
             dak_event_journal
             dak_capability_ledger
             dak_mesh4
-            dak_mesh4_cli
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
