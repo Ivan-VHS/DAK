@@ -54,7 +54,7 @@ new ABI version.
 The v1 record contains:
 
 - structure size and interface version;
-- boot flags;
+- a 64-bit flags field, which must be zero in v1 because no flag bits are currently assigned;
 - kernel physical base and byte length;
 - optional initramfs physical base and byte length;
 - optional framebuffer address, size, dimensions, pitch and bits per pixel;
@@ -105,7 +105,8 @@ The validator rejects:
 7. unsupported framebuffer depth, undersized pitch or undersized framebuffer extent;
 8. empty, oversized, unsorted, overlapping or malformed memory maps;
 9. unknown memory-region types;
-10. non-zero reserved fields in the v1 handoff record;
+10. boot-info v1 flags outside the currently defined (empty) supported mask;
+11. non-zero reserved fields in the v1 handoff record;
 11. a kernel or initramfs range not fully covered by reserved memory-map entries;
 12. a framebuffer range not fully covered by MMIO memory-map entries.
 
@@ -114,6 +115,8 @@ Memory-map entries must be sorted by ascending base and must not overlap. Gaps a
 ## Compatibility policy
 
 The version identifies the semantics of the record. `struct_size` allows a future compatible extension to append fields while retaining the v1 prefix. An incompatible change requires a new version and explicit negotiation in the boot protocol. The public record must not contain compiler-private pointers, C++ objects or kernel-private handles.
+
+The v1 `flags` field is reserved for future negotiated semantics: `DAK_BOOT_INFO_V1_SUPPORTED_FLAGS` is currently zero, and any nonzero bit is rejected with `DAK_BOOT_INFO_UNSUPPORTED_FLAGS`. Producers must not invent private flag meanings.
 
 The fixed v1 layout is independent of Reaper's IR and DABI64 layout. Reaper may describe and validate the boot contract, but the C handoff remains a separately versioned boundary; neither ABI may infer the other's structure layout.
 
