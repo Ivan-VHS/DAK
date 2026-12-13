@@ -159,11 +159,72 @@ static void test_scheduler_context_dispatch(void) {
     assert(fake.restore_calls >= fake.switch_calls);
 }
 
+
+static void test_weighted_workload_fairness(void) {
+    duckos_scheduler scheduler;
+    duckos_sched_thread interactive = make_thread(
+        101U, 20, 0U, UINT64_C(1), DUCKOS_THREAD_CREATED
+    );
+    duckos_sched_thread compute = make_thread(
+        102U, 20, 0U, UINT64_C(1), DUCKOS_THREAD_CREATED
+    );
+    duckos_sched_thread selected;
+    uint32_t interactive_ticks = 0U;
+    uint32_t compute_ticks = 0U;
+
+    interactive.quantum_ticks = 1U;
+    compute.quantum_ticks = 1U;
+    assert(duckos_scheduler_init(&scheduler, 1U, 1U, NULL) == DUCKOS_SCHED_OK);
+    assert(duckos_scheduler_bootstrap_cpu(&scheduler, 0U) == DUCKOS_SCHED_OK);
+    assert(duckos_scheduler_set_tuning_mode(
+        &scheduler, DAKOS_PERF_MODE_LOW_LATENCY
+    ) == DUCKOS_SCHED_OK);
+    assert(duckos_scheduler_register_thread(&scheduler, &interactive) == DUCKOS_SCHED_OK);
+    assert(duckos_scheduler_register_thread(&scheduler, &compute) == DUCKOS_SCHED_OK);
+    assert(duckos_scheduler_set_thread_workload(
+        &scheduler, 101U, DUCKOS_SCHED_WORKLOAD_INTERACTIVE, 0
+    ) == DUCKOS_SCHED_OK);
+    assert(duckos_scheduler_set_thread_workload(
+        &scheduler, 102U, DUCKOS_SCHED_WORKLOAD_COMPUTE, 0
+    ) == DUCKOS_SCHED_OK);
+    assert(duckos_scheduler_transition_thread(
+        &scheduler, 101U, DUCKOS_THREAD_READY
+    ) == DUCKOS_SCHED_OK);
+    assert(duckos_scheduler_transition_thread(
+        &scheduler, 102U, DUCKOS_THREAD_READY
+    ) == DUCKOS_SCHED_OK);
+
+    assert(duckos_scheduler_pick_next(&scheduler, 0U, 0, &selected) == DUCKOS_SCHED_OK);
+    for (uint32_t tick = 0U; tick < 400U; ++tick) {
+        int reschedule = 0;
+        if (selected.tid == 101U) ++interactive_ticks;
+        else if (selected.tid == 102U) ++compute_ticks;
+        else assert(0 && "unexpected task dispatched");
+
+        assert(duckos_scheduler_tick(&scheduler, 0U, &reschedule) == DUCKOS_SCHED_OK);
+        assert(reschedule != 0);
+        assert(duckos_scheduler_pick_next(
+            &scheduler, 0U, 1, &selected
+        ) == DUCKOS_SCHED_OK);
+    }
+
+    /* The 3x policy changes service share, while base priority/deadline stay hard gates. */
+    assert(interactive_ticks > compute_ticks * 2U);
+    assert(interactive_ticks < compute_ticks * 4U);
+    assert(duckos_scheduler_set_tuning_mode(
+        &scheduler, DAKOS_PERF_MODE_THROUGHPUT
+    ) == DUCKOS_SCHED_OK);
+    assert(duckos_scheduler_set_thread_workload(
+        &scheduler, 101U, DUCKOS_SCHED_WORKLOAD_BACKGROUND, 0
+    ) == DUCKOS_SCHED_INVALID_STATE);
+}
+
 int main(void) {
     test_scheduler_lifecycle_and_startup();
     test_scheduling_affinity_deadline_and_round_robin();
     test_core_drain_and_topology_generation();
     test_scheduler_context_dispatch();
+    test_weighted_workload_fairness();
     puts("DAK bounded SMP scheduler tests passed");
     return 0;
 }

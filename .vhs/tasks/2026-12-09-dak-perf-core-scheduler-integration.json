@@ -1,0 +1,14 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "2026-12-09-dak-perf-core-scheduler-integration",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "markdown",
+    "json"
+  ],
+  "rationale": "C11 owns the bounded freestanding SMP scheduler and weighted virtual-runtime policy; Markdown records architecture and NEXT-10 execution, while JSON records the task contract. The change preserves DAK's existing priority, deadline, affinity, CPU lifecycle and context-switch boundaries."
+}
