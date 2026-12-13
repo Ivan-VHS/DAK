@@ -71,6 +71,21 @@ set_target_properties(dak_capability_ledger PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# DAK-owned privileged platform operation broker, backed by the capability ledger.
+add_library(dak_platform_fabric STATIC
+    kernel/platform/platform_fabric.c
+    kernel/platform/platform_fabric.h
+)
+target_include_directories(dak_platform_fabric PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/platform
+)
+target_link_libraries(dak_platform_fabric PUBLIC dak_capability_ledger)
+set_target_properties(dak_platform_fabric PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 # Host-testable visual contract for the shared Mora semantic palette.
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
@@ -104,6 +119,7 @@ add_library(dakos_boot_contract ALIAS dak_boot_contract)
 target_include_directories(dak_boot_contract INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/platform
 )
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
@@ -112,6 +128,7 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_interrupt_tables
     dak_event_journal
     dak_capability_ledger
+    dak_platform_fabric
     dak_mora_theme_contract
 )
 
@@ -123,6 +140,7 @@ foreach(target
     dak_gdt_descriptor
     dak_event_journal
     dak_capability_ledger
+    dak_platform_fabric
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -162,6 +180,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_gdt_descriptor
             dak_event_journal
             dak_capability_ledger
+            dak_platform_fabric
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -435,6 +454,15 @@ if(BUILD_TESTING)
         target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dak-capability-ledger COMMAND dak_capability_ledger_tests)
+
+    add_executable(dak_platform_fabric_tests tests/test_platform_fabric.c)
+    target_link_libraries(dak_platform_fabric_tests PRIVATE dak_platform_fabric)
+    if(MSVC)
+        target_compile_options(dak_platform_fabric_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_platform_fabric_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-platform-fabric COMMAND dak_platform_fabric_tests)
 
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
