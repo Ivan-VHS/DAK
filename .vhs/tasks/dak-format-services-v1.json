@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "dak-format-services-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "reaper"
+  ],
+  "rationale": "DAK adds a C11 host service broker over the Reaper format ABI, with explicit grants and resource budgets."
+}
