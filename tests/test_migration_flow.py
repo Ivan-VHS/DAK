@@ -31,7 +31,7 @@ class UnifiedFlowTests(unittest.TestCase):
             [],
         )
 
-    def test_graph_contains_all_six_repositories_and_two_dak_components(self):
+    def test_graph_contains_all_nine_repositories_and_two_dak_components(self):
         self.assertEqual(
             {item["repository"] for item in self.graph["repositories"]},
             {
@@ -41,6 +41,9 @@ class UnifiedFlowTests(unittest.TestCase):
                 "Ivan-VHS/DAK",
                 "Ivan-VHS/OPlague",
                 "Ivan-VHS/VentuSample",
+                "Ivan-VHS/Ynifed",
+                "Ivan-VHS/MEMENTO",
+                "Ivan-VHS/SAM",
             },
         )
         self.assertEqual({item["id"] for item in self.graph["components"]}, {"mora", "portal"})
@@ -88,6 +91,11 @@ class UnifiedFlowTests(unittest.TestCase):
         altered = copy.deepcopy(self.package)
         altered["source"]["commit"] = "main"
         self.assertTrue(any("commit" in error for error in validate_package(altered, self.graph)))
+
+    def test_sha256_source_commit_is_accepted(self):
+        altered = copy.deepcopy(self.package)
+        altered["source"]["commit"] = "a" * 64
+        self.assertFalse(any("commit" in error for error in validate_package(altered, self.graph)))
 
     def test_path_traversal_is_rejected(self):
         altered = copy.deepcopy(self.package)
@@ -144,6 +152,9 @@ class UnifiedFlowTests(unittest.TestCase):
             "Ivan-VHS/DAK",
             "Ivan-VHS/OPlague",
             "Ivan-VHS/VentuSample",
+            "Ivan-VHS/Ynifed",
+            "Ivan-VHS/MEMENTO",
+            "Ivan-VHS/SAM",
         ):
             self.assertIn(f"https://github.com/{repository}", page)
         self.assertIn("federation/unified-flow.v1.json", page)
@@ -175,6 +186,9 @@ class UnifiedFlowTests(unittest.TestCase):
             "dak": "DAK",
             "oplague": "OPlague",
             "ventusample": "VentuSample",
+            "ynifed": "Ynifed",
+            "memento": "MEMENTO",
+            "sam": "SAM",
         }
         maturity_labels = {
             "documentation-reference-only": "Documentation reference",
@@ -192,6 +206,9 @@ class UnifiedFlowTests(unittest.TestCase):
             ("ventusample", "reaper", "ventusample.pack.v1"),
             ("pytyliki", "dak", "pytyliki.dak-diagnostic-profile.v1"),
             ("oplague", "dak", "oplage.dak-device-evidence.v1"),
+            ("ynifed", "reaper", "ynifed.reaper-source-migration.v1"),
+            ("memento", "reaper", "memento.reaper-source-migration.v1"),
+            ("sam", "reaper", "sam.reaper-source-migration.v1"),
         )
         for source, target, contract in visible_edges:
             edge = next(
