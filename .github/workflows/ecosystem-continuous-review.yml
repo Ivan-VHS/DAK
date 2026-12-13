@@ -57,7 +57,7 @@ jobs:
             and all(.repositories[];
               (.id | length > 0)
               and (.repository | contains("/"))
-              and (.pinned_commit | test("^[0-9a-f]{40}$"))
+              and (.pinned_commit | test("^(?:[0-9a-f]{40}|[0-9a-f]{64})$"))
               and (.auto_build == false)
               and (.auto_execute == false)
             )

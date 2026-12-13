@@ -84,14 +84,14 @@
       "maturity": "policy_only",
       "current_boundary": "Reaper process, VM, IPC and scheduler policy modules exist; no native process creation, address-space switch, user-mode transition or syscall dispatcher is claimed.",
       "current_evidence": [
-        "duckos/kernel/process.rpr",
-        "duckos/kernel/scheduler.rpr",
-        "duckos/kernel/vm.rpr",
-        "duckos/kernel/ipc.rpr"
+        "policy/specs/kernel/process.rpr",
+        "policy/specs/kernel/scheduler.rpr",
+        "policy/specs/kernel/vm.rpr",
+        "policy/specs/kernel/ipc.rpr"
       ],
       "verification": [
-        "contract_tests.rpr",
-        "core_mvp_tests.rpr"
+        "policy/tests/contract_tests.rpr",
+        "policy/tests/core_mvp_tests.rpr"
       ],
       "depends_on": [
         "memory-management",
@@ -112,14 +112,14 @@
       "maturity": "policy_only",
       "current_boundary": "VFS/history/CRDT policy modules exist; there is no kernel-mounted persistent disk filesystem or reboot-persistent user session.",
       "current_evidence": [
-        "duckos/storage/vfs.rpr",
-        "duckos/storage/history.rpr",
-        "duckos/storage/crdt.rpr",
+        "policy/specs/storage/vfs.rpr",
+        "policy/specs/storage/history.rpr",
+        "policy/specs/storage/crdt.rpr",
         "docs/IMPLEMENTATION_STATUS.md"
       ],
       "verification": [
-        "contract_tests.rpr",
-        "core_mvp_tests.rpr"
+        "policy/tests/contract_tests.rpr",
+        "policy/tests/core_mvp_tests.rpr"
       ],
       "depends_on": [
         "memory-management",
@@ -140,13 +140,13 @@
       "maturity": "policy_only",
       "current_boundary": "Driver ABI and resource-conflict policies exist; no native ACPI/PCI/USB enumeration, DMA isolation or driver loading is claimed.",
       "current_evidence": [
-        "duckos/drivers/abi.rpr",
-        "duckos/drivers/orchestrator.rpr",
+        "policy/specs/drivers/abi.rpr",
+        "policy/specs/drivers/orchestrator.rpr",
         "docs/ARCHITECTURE.md"
       ],
       "verification": [
-        "contract_tests.rpr",
-        "core_mvp_tests.rpr"
+        "policy/tests/contract_tests.rpr",
+        "policy/tests/core_mvp_tests.rpr"
       ],
       "depends_on": [
         "memory-management",
@@ -168,12 +168,12 @@
       "current_boundary": "Reaper reference and partial native host tooling are federated separately; DuckOS Reaper policy contracts are not a freestanding runtime or kernel syscall dispatcher.",
       "current_evidence": [
         "docs/REAPER_INTEGRATION.md",
-        "duckos/kernel/boot.rpr",
-        "contract_tests.rpr"
+        "policy/specs/kernel/boot.rpr",
+        "policy/tests/contract_tests.rpr"
       ],
       "verification": [
-        "contract_tests.rpr",
-        "core_mvp_tests.rpr"
+        "policy/tests/contract_tests.rpr",
+        "policy/tests/core_mvp_tests.rpr"
       ],
       "depends_on": [
         "processes-ring3-dabi64",
@@ -194,14 +194,14 @@
       "maturity": "host_only",
       "current_boundary": "Mora is a host-browser shell. Reaper desktop policies and host-native UI prototypes do not provide a kernel-launched compositor or native DuckOS session.",
       "current_evidence": [
-        "mora/index.html",
+        "mora/hardware/index.html",
         "docs/MORA_INTEGRATION.md",
-        "duckos/ui/desktop.rpr",
-        "duckos/graphics/compositor.rpr"
+        "policy/specs/ui/desktop.rpr",
+        "policy/specs/graphics/compositor.rpr"
       ],
       "verification": [
         "tests/test_desktop.py",
-        "tools/test_mora_browser.mjs"
+        "ecosystem/mora/tools/test_mora_browser.mjs"
       ],
       "depends_on": [
         "reaper-runtime-services",
@@ -223,14 +223,14 @@
       "maturity": "policy_only",
       "current_boundary": "Graphics/audio/network/platform Reaper modules are policy contracts, not GPU/audio/network drivers or power-management services.",
       "current_evidence": [
-        "duckos/graphics/compositor.rpr",
-        "duckos/audio/pipeline.rpr",
-        "duckos/network/stack.rpr",
-        "duckos/platform/targets.rpr"
+        "policy/specs/graphics/compositor.rpr",
+        "policy/specs/audio/pipeline.rpr",
+        "policy/specs/network/stack.rpr",
+        "policy/specs/platform/targets.rpr"
       ],
       "verification": [
-        "contract_tests.rpr",
-        "core_mvp_tests.rpr"
+        "policy/tests/contract_tests.rpr",
+        "policy/tests/core_mvp_tests.rpr"
       ],
       "depends_on": [
         "memory-management",
@@ -252,15 +252,15 @@
       "maturity": "host_only",
       "current_boundary": "Package/catalogue, PE/ELF inspection, compatibility planning and BAV declarative contracts exist as host/policy foundations; no kernel-enforced package sandbox or endpoint scanner is claimed.",
       "current_evidence": [
-        "duckos/manifest.py",
-        "duckos/compat/bridge.py",
+        "tools/compat/duckos/manifest.py",
+        "tools/compat/duckos/compat/bridge.py",
         "docs/BAV_SECURITY_BUNDLE_V1.md",
         "catalogs/preinstalled-applications.v1.json"
       ],
       "verification": [
         "tests/test_manifest.py",
         "tests/test_windows_compat.py",
-        "contract_tests.rpr"
+        "policy/tests/contract_tests.rpr"
       ],
       "depends_on": [
         "reaper-runtime-services",
@@ -282,7 +282,7 @@
       "maturity": "host_only",
       "current_boundary": "Release/deployment plans and archive/signature helpers exist, but the current ISO is not a disk installer, authenticated boot chain or A/B update system.",
       "current_evidence": [
-        "duckos/deployment.py",
+        "tools/compat/duckos/deployment.py",
         "docs/DEPLOYMENT.md",
         "docs/BOOTABLE_IMAGE.md",
         "schemas/deployment-plan.v1.schema.json"

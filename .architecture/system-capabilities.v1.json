@@ -70,7 +70,7 @@
       "evidence": [
         "docs/IMPLEMENTATION_STATUS.md",
         "docs/FOUNDATION_ARCHITECTURE.md",
-        "dakos/security/capabilities.rpr"
+        "policy/specs/security/capabilities.rpr"
       ],
       "verification": [
         "tests"
@@ -105,7 +105,7 @@
       "assessment": "Deterministic component bundles and deployment plans exist; a bootable installer, physical-disk deployment and complete A/B boot rollback are not claimed.",
       "evidence": [
         "docs/DEPLOYMENT.md",
-        "dakos/deployment.py"
+        "tools/compat/duckos/deployment.py"
       ],
       "verification": [
         "tests"
@@ -125,7 +125,7 @@
       "assessment": "Mora includes a Qt 6 Widgets host-native desktop application with host-managed top-level windows, a local app catalogue, native host input/focus and bounded local panels, while retaining the older browser shell as a reference preview. It is not a Dak kernel compositor, privileged launcher, Windows Explorer replacement or full OS storage stack.",
       "evidence": [
         "docs/MORA_INTEGRATION.md",
-        "MORA_DESIGN_SYSTEM.md",
+        "docs/MORA_INTEGRATION.md",
         "mora/native/main.cpp",
         "mora/apps.json",
         "CMakeLists.txt",

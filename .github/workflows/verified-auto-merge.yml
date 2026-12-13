@@ -64,10 +64,8 @@ jobs:
 
   evaluate-and-enable:
     if: >-
-      (github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository) &&
-      (github.event_name != 'pull_request_review' || github.event.pull_request.head.repo.full_name == github.repository) &&
-      (github.event_name == 'pull_request_target' || github.event_name == 'pull_request_review' ||
-       ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'))
+      (github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'pull_request_review' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -314,4 +312,39 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           PR_NUMBER_FILTER: ${{ github.event.pull_request.number || '' }}
+        run: bash .github/auto-merge-omega.sh
+  scheduled-evaluate-and-enable:
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    name: Scan eligible mainline PRs on schedule
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      checks: read
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+      PR_NUMBER_FILTER: ""
+    steps:
+      - name: Check out trusted mainline automation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Validate trusted merge policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n .github/auto-merge-omega.sh
+          jq -e '
+            .schema_version == 1 and
+            .base_branch == "main" and
+            .merge_method == "squash" and
+            .require_current_head_approval == true and
+            .require_resolved_review_threads == true and
+            (.required_workflows | type == "array" and length > 0)
+          ' .github/auto-merge-omega-policy.v1.json >/dev/null
+      - name: Evaluate all eligible open pull requests
         run: bash .github/auto-merge-omega.sh

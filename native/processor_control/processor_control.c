@@ -64,50 +64,81 @@ DakProcessorStatus dak_processor_select_next(
         return DAK_PROCESSOR_INVALID_ARGUMENT;
     *selected_index = SIZE_MAX;
 
-    size_t selected = SIZE_MAX;
     int32_t best_priority = INT32_MIN;
-    uint64_t best_deadline = UINT64_MAX;
-    uint64_t best_id_after = UINT64_MAX;
-    uint64_t best_id_wrap = UINT64_MAX;
-
     for (size_t i = 0U; i < thread_count; ++i) {
         const DakProcessorThread *thread = &threads[i];
         if (thread->thread_id == 0U || thread->state != REAPER_THREAD_READY ||
             !dak_processor_affinity_contains(thread->affinity_mask, cpu_id))
             continue;
+        if (thread->priority > best_priority) best_priority = thread->priority;
+    }
+    if (best_priority == INT32_MIN) return DAK_PROCESSOR_UNSUPPORTED;
 
-        const uint64_t deadline = effective_deadline(thread->deadline_ns);
-        if (thread->priority > best_priority ||
-            (thread->priority == best_priority && deadline < best_deadline)) {
-            selected = SIZE_MAX;
-            best_priority = thread->priority;
-            best_deadline = deadline;
-            best_id_after = UINT64_MAX;
-            best_id_wrap = UINT64_MAX;
-        }
-        if (thread->priority != best_priority || deadline != best_deadline) continue;
-
-        if (thread->thread_id > after_thread_id) {
-            if (thread->thread_id < best_id_after) {
-                best_id_after = thread->thread_id;
-                selected = i;
-            }
-        } else if (thread->thread_id < best_id_wrap) {
-            best_id_wrap = thread->thread_id;
+    /* A current thread in the highest-priority class advances round-robin
+       across that class. For a fresh/expired cursor, the earliest deadline
+       wins; zero means no deadline and sorts after finite deadlines. */
+    int cursor_in_class = 0;
+    for (size_t i = 0U; i < thread_count; ++i) {
+        const DakProcessorThread *thread = &threads[i];
+        if (thread->thread_id == after_thread_id &&
+            thread->state == REAPER_THREAD_READY &&
+            dak_processor_affinity_contains(thread->affinity_mask, cpu_id) &&
+            thread->priority == best_priority) {
+            cursor_in_class = 1;
+            break;
         }
     }
 
-    if (selected == SIZE_MAX && best_id_wrap != UINT64_MAX) {
+    size_t selected = SIZE_MAX;
+    if (cursor_in_class) {
+        uint64_t next_id = UINT64_MAX;
+        uint64_t wrap_id = UINT64_MAX;
         for (size_t i = 0U; i < thread_count; ++i) {
             const DakProcessorThread *thread = &threads[i];
-            if (thread->thread_id == best_id_wrap &&
-                thread->state == REAPER_THREAD_READY &&
-                dak_processor_affinity_contains(thread->affinity_mask, cpu_id)) {
+            if (thread->thread_id == 0U || thread->state != REAPER_THREAD_READY ||
+                thread->priority != best_priority ||
+                !dak_processor_affinity_contains(thread->affinity_mask, cpu_id))
+                continue;
+            if (thread->thread_id > after_thread_id) {
+                if (thread->thread_id < next_id) {
+                    next_id = thread->thread_id;
+                    selected = i;
+                }
+            } else if (thread->thread_id < wrap_id) {
+                wrap_id = thread->thread_id;
+            }
+        }
+        if (selected == SIZE_MAX && wrap_id != UINT64_MAX) {
+            for (size_t i = 0U; i < thread_count; ++i) {
+                const DakProcessorThread *thread = &threads[i];
+                if (thread->thread_id == wrap_id &&
+                    thread->state == REAPER_THREAD_READY &&
+                    thread->priority == best_priority &&
+                    dak_processor_affinity_contains(thread->affinity_mask, cpu_id)) {
+                    selected = i;
+                    break;
+                }
+            }
+        }
+    } else {
+        uint64_t best_deadline = UINT64_MAX;
+        uint64_t best_id = UINT64_MAX;
+        for (size_t i = 0U; i < thread_count; ++i) {
+            const DakProcessorThread *thread = &threads[i];
+            if (thread->thread_id == 0U || thread->state != REAPER_THREAD_READY ||
+                thread->priority != best_priority ||
+                !dak_processor_affinity_contains(thread->affinity_mask, cpu_id))
+                continue;
+            const uint64_t deadline = effective_deadline(thread->deadline_ns);
+            if (deadline < best_deadline ||
+                (deadline == best_deadline && thread->thread_id < best_id)) {
+                best_deadline = deadline;
+                best_id = thread->thread_id;
                 selected = i;
-                break;
             }
         }
     }
+
     if (selected == SIZE_MAX) return DAK_PROCESSOR_UNSUPPORTED;
     *selected_index = selected;
     return DAK_PROCESSOR_OK;
