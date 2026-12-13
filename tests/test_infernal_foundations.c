@@ -58,7 +58,8 @@ static void test_mesh_register_and_pn_counter(void) {
     assert(dak_mesh_pn_counter_value(&result, &value) == DAK_MESH_OK);
     assert(value == 8);
 
-    result.components[0].positive = UINT64_MAX;
+    result.components[0].positive = (uint64_t)INT64_MAX;
+    result.components[1].positive = (uint64_t)INT64_MAX;
     assert(dak_mesh_pn_counter_value(&result, &value) == DAK_MESH_OVERFLOW);
 }
 

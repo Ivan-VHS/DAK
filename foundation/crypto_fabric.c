@@ -112,7 +112,7 @@ static int sha256_update(
     size_t offset = 0u;
 
     if (context == NULL || (length > 0u && data == NULL) ||
-        length > (size_t)((UINT64_MAX - context->bit_count) / UINT64_C(8)))
+        (uintmax_t)length > (uintmax_t)((UINT64_MAX - context->bit_count) / UINT64_C(8)))
         return 0;
 
     context->bit_count += (uint64_t)length * UINT64_C(8);

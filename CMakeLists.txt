@@ -120,10 +120,6 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
-    dak_phantom_mesh
-    dak_crypto_fabric
-    dak_splinter
-    dak_power_governor
     dak_capability_ledger
     dak_mora_theme_contract
 )
@@ -135,6 +131,10 @@ foreach(target
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
+    dak_phantom_mesh
+    dak_crypto_fabric
+    dak_splinter
+    dak_power_governor
     dak_capability_ledger
 )
     if(MSVC)
@@ -174,6 +174,10 @@ if(DAK_ENABLE_SANITIZERS)
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
+            dak_phantom_mesh
+            dak_crypto_fabric
+            dak_splinter
+            dak_power_governor
             dak_capability_ledger
         )
             target_compile_options(${target} PRIVATE
