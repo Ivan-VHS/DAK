@@ -31,7 +31,7 @@ export craft atomic_order_admission(success_order, failure_order) {
 export craft process_request_envelope(request_id, capability_id) {
     when kind(request_id) != "number" or kind(capability_id) != "number" { yield ["DENY_INVALID_REQUEST"] }
     when request_id < 1 or capability_id < 1 or request_id % 1 != 0 or capability_id % 1 != 0 { yield ["DENY_INVALID_REQUEST"] }
-    yield ["DAK_REAPER_APP_REQUEST_V1", 1, 1, request_id, capability_id, 0, 0, 0, 0, 0, 0]
+    yield ["DAK_REAPER_APP_REQUEST_V1", 1, 1, request_id, capability_id, 0, 0, 0, 0, 0, 0, 0]
 }
 
 export craft memory_map_request_envelope(request_id, capability_id, virtual_base, physical_base, byte_count, page_size, permissions) {
