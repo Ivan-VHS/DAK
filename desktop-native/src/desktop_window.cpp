@@ -1024,3 +1024,191 @@ void DesktopWindow::persistNotifications()
     settings_.setValue(QStringLiteral("shell/notifications"), saved);
 }
 
+void DesktopWindow::refreshManagedWindows()
+{
+    for (QWidget *candidate : QApplication::topLevelWidgets()) {
+        if (candidate == nullptr || candidate == this || qobject_cast<QDialog *>(candidate) == nullptr
+            || candidate->parentWidget() != this || candidate->property("dak.shell.panel").toBool()) continue;
+
+        bool known = false;
+        for (const ManagedWindow &entry : managedWindows_) {
+            if (entry.window == candidate) {
+                known = true;
+                break;
+            }
+        }
+        if (known) continue;
+
+        candidate->setProperty("dak.workspace", currentWorkspace_);
+        candidate->setProperty("dak.restore_visible", true);
+        QWidget *taskHost = taskLayout_->parentWidget();
+        auto *button = dockButton(candidate->windowTitle().isEmpty() ? QStringLiteral("Окно") : candidate->windowTitle(),
+            candidate->windowTitle(), taskHost, QStringLiteral("dockTask"));
+        button->setCheckable(true);
+        button->setMaximumWidth(170);
+        button->setMinimumHeight(48);
+        const QPointer<QWidget> guarded(candidate);
+        connect(button, &QToolButton::clicked, this, [this, guarded] {
+            if (!guarded) return;
+            const int workspace = guarded->property("dak.workspace").toInt();
+            if (workspace != currentWorkspace_) switchWorkspace(workspace);
+            if (guarded->isVisible() && !guarded->isMinimized() && guarded->isActiveWindow()) {
+                guarded->showMinimized();
+            } else {
+                guarded->showNormal();
+                guarded->raise();
+                guarded->activateWindow();
+            }
+        });
+        taskLayout_->addWidget(button);
+        managedWindows_.push_back({candidate, button});
+    }
+
+    for (int index = managedWindows_.size() - 1; index >= 0; --index) {
+        ManagedWindow &entry = managedWindows_[index];
+        if (!entry.window) {
+            if (entry.taskButton) entry.taskButton->deleteLater();
+            managedWindows_.removeAt(index);
+            continue;
+        }
+        const bool visibleOnWorkspace = entry.window->property("dak.workspace").toInt() == currentWorkspace_;
+        if (entry.taskButton) {
+            entry.taskButton->setVisible(visibleOnWorkspace);
+            entry.taskButton->setText(entry.window->windowTitle().isEmpty()
+                ? QStringLiteral("Окно") : entry.window->windowTitle().left(22));
+            entry.taskButton->setChecked(visibleOnWorkspace && entry.window->isVisible()
+                && !entry.window->isMinimized() && entry.window->isActiveWindow());
+        }
+    }
+}
+
+void DesktopWindow::switchWorkspace(int workspace)
+{
+    if (workspace < 0 || workspace >= 4 || workspace == currentWorkspace_) return;
+    const int previous = currentWorkspace_;
+    for (ManagedWindow &entry : managedWindows_) {
+        if (!entry.window) continue;
+        const int assigned = entry.window->property("dak.workspace").toInt();
+        if (assigned == previous) {
+            entry.window->setProperty("dak.was_minimized", entry.window->isMinimized());
+            entry.window->setProperty("dak.restore_visible", entry.window->isVisible() || entry.window->isMinimized());
+            entry.window->hide();
+        }
+    }
+    currentWorkspace_ = workspace;
+    for (ManagedWindow &entry : managedWindows_) {
+        if (!entry.window || entry.window->property("dak.workspace").toInt() != currentWorkspace_
+            || !entry.window->property("dak.restore_visible").toBool()) continue;
+        if (entry.window->property("dak.was_minimized").toBool()) entry.window->showMinimized();
+        else entry.window->show();
+    }
+    updateWorkspaceButtons();
+    rebuildGrid();
+    refreshManagedWindows();
+    pushNotification(QStringLiteral("Рабочее пространство %1").arg(workspace + 1),
+        QStringLiteral("Активировано пространство %1 из 4.").arg(workspace + 1));
+}
+
+void DesktopWindow::updateWorkspaceButtons()
+{
+    for (int index = 0; index < 4; ++index) {
+        if (workspaceButtons_[index]) workspaceButtons_[index]->setChecked(index == currentWorkspace_);
+    }
+}
+
+void DesktopWindow::animateWindowGeometry(QWidget *window, const QRect &target, int durationMs)
+{
+    if (window == nullptr) return;
+    if (reducedMotion_ || ecoVisuals_ || durationMs <= 0) {
+        window->setGeometry(target);
+        return;
+    }
+    auto *animation = new QPropertyAnimation(window, "geometry", window);
+    animation->setDuration(durationMs);
+    animation->setStartValue(window->geometry());
+    animation->setEndValue(target);
+    animation->setEasingCurve(QEasingCurve::InOutCubic);
+    animation->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+void DesktopWindow::arrangeManagedWindows(bool cascade)
+{
+    QVector<QPointer<QWidget>> windows;
+    for (const ManagedWindow &entry : managedWindows_) {
+        if (entry.window && entry.window->property("dak.workspace").toInt() == currentWorkspace_)
+            windows.push_back(entry.window);
+    }
+    if (windows.isEmpty()) {
+        pushNotification(QStringLiteral("Управление окнами"), QStringLiteral("В текущем рабочем пространстве нет открытых окон."));
+        return;
+    }
+
+    const QRect display = screen() ? screen()->availableGeometry() : geometry();
+    dak_desktop_scene_input_v1 input{
+        static_cast<uint32_t>(sizeof(dak_desktop_scene_input_v1)), DAK_DESKTOP_SCENE_ABI_V1,
+        static_cast<uint32_t>(std::max(320, display.width())), static_cast<uint32_t>(std::max(200, display.height())),
+        static_cast<uint32_t>(std::clamp(settings_.value(QStringLiteral("interface/scale_percent"), 100).toInt(), 75, 200) * 10),
+        static_cast<uint32_t>(std::min(catalog_.applications().size(), static_cast<qsizetype>(DAK_DESKTOP_SCENE_MAX_ICONS))),
+        reducedMotion_ ? 1u : 0u, ecoVisuals_ ? 1u : 0u
+    };
+    dak_desktop_scene_metrics_v1 metrics{};
+    if (dak_desktop_scene_calculate_v1(&input, &metrics) != DAK_DESKTOP_SCENE_OK) {
+        pushNotification(QStringLiteral("Управление окнами"), QStringLiteral("Недостаточно места для безопасной раскладки."));
+        return;
+    }
+
+    const int count = windows.size();
+    const int columns = cascade ? 1 : std::max(1, static_cast<int>(std::ceil(std::sqrt(static_cast<double>(count)))));
+    const int rows = cascade ? 1 : (count + columns - 1) / columns;
+    const int margin = static_cast<int>(metrics.outer_margin_px);
+    const int top = static_cast<int>(metrics.work_area_top_px) + margin;
+    const int bottom = display.height() - static_cast<int>(metrics.dock_height_px) - margin;
+    const int availableWidth = std::max(1, display.width() - margin * 2);
+    const int availableHeight = std::max(1, bottom - top);
+    const int cellWidth = std::max(320, availableWidth / columns);
+    const int cellHeight = std::max(220, availableHeight / rows);
+    for (int index = 0; index < count; ++index) {
+        QWidget *window = windows[index].data();
+        if (!window) continue;
+        dak_desktop_scene_rect_v1 requested{};
+        if (cascade) {
+            requested = {margin + (index % 8) * 34, top + (index % 8) * 30, 780, 540};
+        } else {
+            requested = {(index % columns) * cellWidth + margin,
+                (index / columns) * cellHeight + top,
+                cellWidth - 10, cellHeight - 10};
+        }
+        dak_desktop_scene_rect_v1 clamped{};
+        if (dak_desktop_scene_clamp_window_v1(&metrics, &requested, 320u, 220u, &clamped) != DAK_DESKTOP_SCENE_OK)
+            continue;
+        const QRect target(display.left() + clamped.x, display.top() + clamped.y, clamped.width, clamped.height);
+        window->showNormal();
+        animateWindowGeometry(window, target, static_cast<int>(metrics.window_duration_ms));
+    }
+    pushNotification(QStringLiteral("Управление окнами"), cascade
+        ? QStringLiteral("Окна расположены каскадом.") : QStringLiteral("Окна разложены плиткой."));
+}
+
+void DesktopWindow::minimizeManagedWindows()
+{
+    int count = 0;
+    for (const ManagedWindow &entry : managedWindows_) {
+        if (entry.window && entry.window->property("dak.workspace").toInt() == currentWorkspace_
+            && entry.window->isVisible()) {
+            entry.window->showMinimized();
+            ++count;
+        }
+    }
+    pushNotification(QStringLiteral("Управление окнами"), QStringLiteral("Свёрнуто окон: %1.").arg(count));
+}
+
+void DesktopWindow::restoreManagedWindows()
+{
+    int count = 0;
+    for (const ManagedWindow &entry : managedWindows_) {
+        if (!entry.window || entry.window->property("dak.workspace").toInt() != currentWorkspace_) continue;
+        entry.window->showNormal();
+        ++count;
+    }
+    pushNotification(QStringLiteral("Управление окнами"), QStringLiteral("Восстановлено окон: %1.").arg(count));
+}
