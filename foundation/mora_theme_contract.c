@@ -130,3 +130,34 @@ uint32_t dak_mora_theme_validate_palette(const dak_mora_theme_palette *palette)
 
     return issues;
 }
+
+
+int dak_mora_theme_resolve_target_extent(const dak_mora_theme_palette *palette,
+                                         uint16_t preferred_logical_px,
+                                         uint16_t display_scale_milli,
+                                         uint16_t *resolved_logical_px)
+{
+    uint32_t target_milli;
+    uint32_t minimum_logical_px;
+    uint32_t result;
+
+    if (palette == NULL || resolved_logical_px == NULL
+        || palette->minimum_target_px < DAK_MORA_THEME_MIN_TARGET_PX
+        || palette->minimum_target_px > 128U
+        || preferred_logical_px == 0U || preferred_logical_px > 16384U
+        || display_scale_milli < 250U || display_scale_milli > 8000U) {
+        return 0;
+    }
+
+    target_milli = (uint32_t)palette->minimum_target_px * UINT32_C(1000);
+    minimum_logical_px = (target_milli + (uint32_t)display_scale_milli - UINT32_C(1))
+        / (uint32_t)display_scale_milli;
+    result = preferred_logical_px > minimum_logical_px
+        ? (uint32_t)preferred_logical_px : minimum_logical_px;
+
+    if (result == 0U || result > 16384U) {
+        return 0;
+    }
+    *resolved_logical_px = (uint16_t)result;
+    return 1;
+}

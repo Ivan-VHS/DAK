@@ -41,6 +41,7 @@ static const dak_mora_theme_palette warm_dark = {
 int main(void)
 {
     dak_mora_theme_palette invalid = warm_light;
+    uint16_t target_extent = 0U;
 
     assert(fabs(dak_mora_theme_contrast_ratio(
         UINT32_C(0x000000), UINT32_C(0xFFFFFF)) - 21.0) < 0.001);
@@ -48,6 +49,19 @@ int main(void)
         UINT32_C(0xFF000000), UINT32_C(0xFFFFFF)) == 0.0);
 
     assert(dak_mora_theme_validate_palette(&warm_light) == DAK_MORA_THEME_ISSUE_NONE);
+    assert(dak_mora_theme_resolve_target_extent(&warm_light, 32U, 1000U, &target_extent));
+    assert(target_extent == 44U);
+    assert(dak_mora_theme_resolve_target_extent(&warm_light, 32U, 2000U, &target_extent));
+    assert(target_extent == 32U);
+    assert(dak_mora_theme_resolve_target_extent(&warm_light, 32U, 500U, &target_extent));
+    assert(target_extent == 88U);
+    target_extent = 7U;
+    assert(!dak_mora_theme_resolve_target_extent(&warm_light, 32U, 0U, &target_extent));
+    assert(target_extent == 7U);
+    assert(!dak_mora_theme_resolve_target_extent(&warm_light, 0U, 1000U, &target_extent));
+    assert(target_extent == 7U);
+    assert(!dak_mora_theme_resolve_target_extent(NULL, 32U, 1000U, &target_extent));
+    assert(target_extent == 7U);
     assert(dak_mora_theme_validate_palette(&warm_dark) == DAK_MORA_THEME_ISSUE_NONE);
     assert(dak_mora_theme_validate_palette(NULL) == DAK_MORA_THEME_ISSUE_NULL_PALETTE);
 

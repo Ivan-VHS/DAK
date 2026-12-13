@@ -156,5 +156,13 @@ jobs:
           -DDUCKOS_ENABLE_REAPER_CONTRACT_TESTS=ON
       - name: Build the DuckOS C contract and conformance runner
         run: cmake --build build --parallel
+      - name: Execute Reaper MORA desktop shell fixture
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          python -m reaper --check mora/shell_contract.rpr
+          python -m reaper --check tests/mora_shell_contract.rpr
+          python -m reaper tests/mora_shell_contract.rpr | tee mora-shell-contract.txt
+          grep -qx "DAK_MORA_REAPER_SHELL:PASS" mora-shell-contract.txt
       - name: Run C, Reaper reference and Reaper native parity tests
         run: ctest --test-dir build --output-on-failure
