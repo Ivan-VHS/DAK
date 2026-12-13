@@ -64,6 +64,11 @@ set_target_properties(dak_mesh4 PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON 
 add_executable(dak_mesh4_cli tools/mesh4_cli.c)
 target_link_libraries(dak_mesh4_cli PRIVATE dak_mesh4)
 set_target_properties(dak_mesh4_cli PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_mesh4_cli PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_mesh4_cli PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
 
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
@@ -121,7 +126,6 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_event_journal
     dak_capability_ledger
     dak_mora_theme_contract
-    dak_mesh4
 )
 
 foreach(target
@@ -132,6 +136,8 @@ foreach(target
     dak_gdt_descriptor
     dak_event_journal
     dak_capability_ledger
+    dak_mesh4
+    dak_mesh4_cli
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -172,6 +178,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_event_journal
             dak_capability_ledger
             dak_mesh4
+            dak_mesh4_cli
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
