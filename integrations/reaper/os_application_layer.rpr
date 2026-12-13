@@ -1,0 +1,27 @@
+# DAK Reaper application layer.
+# DAK remains the owner of kernel, boot, process and memory enforcement.
+# Pytyliki owns bounded generic native mechanisms; Reaper requests policy only.
+import "../../dak/kernel/core.rpr" as dak_core
+
+export craft process_admission(process_descriptor, capability_granted) {
+    when kind(capability_granted) != "boolean" { yield "deny-invalid-capability-state" }
+    when capability_granted != true { yield "deny-missing-capability" }
+    when dak_core["process_admit"](process_descriptor) != "allow-policy-only" { yield "deny-dak-process-policy" }
+    yield "admit-reaper-application-policy-only"
+}
+
+export craft memory_mapping_admission(base, length, page_size, permissions, capability_granted) {
+    when kind(capability_granted) != "boolean" or capability_granted != true { yield "deny-missing-capability" }
+    when dak_core["page_mapping_admit"](base, length, page_size, permissions) != "allow-policy-only" { yield "deny-dak-memory-policy" }
+    yield "admit-reaper-memory-request-only"
+}
+
+export craft task_selection(ready_tasks) {
+    when kind(ready_tasks) != "list" or size(ready_tasks) > 4096 { yield "deny-invalid-ready-queue" }
+    yield dak_core["choose_ready_task"](ready_tasks)
+}
+
+export craft atomic_order_admission(success_order, failure_order) {
+    when dak_core["atomic_admit"](success_order, failure_order) != true { yield "deny-invalid-atomic-order" }
+    yield "admit-dak-atomic-contract-only"
+}
