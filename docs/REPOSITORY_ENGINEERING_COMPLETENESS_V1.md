@@ -18,6 +18,16 @@ This profile turns the repository-wide 0→100 engineering standard into a local
 
 Build and test commands remain owned by the project getting-started guide and native CI workflows. This profile deliberately does not invent replacement commands or claim that a command was run locally.
 
+## Living knowledge engine
+
+The local knowledge system consists of:
+
+- [Knowledge map](KNOWLEDGE_MAP.md) — reader-facing routes through boot, kernel, ABI and desktop documentation.
+- [Document graph](../.knowledge/graph.json), [learning paths](../.knowledge/curriculum.yaml) and [glossary](../.knowledge/glossary.toml).
+- [Knowledge CLI](../tools/repository_knowledge.py) — offline validation and local handbook search.
+
+Run `python tools/repository_knowledge.py verify` to validate document references and learning paths. The YAML curriculum is encoded as a JSON subset, so the CLI does not add a YAML dependency. Interactive memory-layout or pipeline visualizers can be introduced only when connected to real DAK contracts and clearly separated from unimplemented kernel features.
+
 ## Project map
 
 The directories below are the current architectural landmarks, not a mandate to flatten or rename the codebase:
