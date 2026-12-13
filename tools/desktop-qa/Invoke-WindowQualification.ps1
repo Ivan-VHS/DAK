@@ -24,6 +24,30 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+function Get-DescendantProcessIds {
+    param([Parameter(Mandatory = $true)][int]$RootProcessId)
+
+    # PyInstaller one-file applications create a child process for the GUI.
+    # Include descendants so the probe attaches to the process that owns HWND.
+    $records = @(Get-CimInstance -ClassName Win32_Process -ErrorAction SilentlyContinue)
+    $ids = [System.Collections.Generic.HashSet[int]]::new()
+    [void]$ids.Add($RootProcessId)
+
+    $changed = $true
+    while ($changed) {
+        $changed = $false
+        foreach ($record in $records) {
+            $childId = [int]$record.ProcessId
+            $parentId = [int]$record.ParentProcessId
+            if (-not $ids.Contains($childId) -and $ids.Contains($parentId)) {
+                [void]$ids.Add($childId)
+                $changed = $true
+            }
+        }
+    }
+    return $ids
+}
+
 $nativeSource = @"
 using System;
 using System.Collections.Generic;
@@ -213,10 +237,13 @@ $resolvedFile = (Resolve-Path -LiteralPath $FilePath).Path
 $resolvedWorkingDirectory = (Resolve-Path -LiteralPath $WorkingDirectory).Path
 $process = $null
 $window = [IntPtr]::Zero
+$windowProcessId = 0
+$launchedProcessIds = [System.Collections.Generic.HashSet[int]]::new()
 $report = [ordered]@{
     application = $resolvedFile
     status = "FAIL"
     windowFound = $false
+    windowProcessId = $null
     title = $null
     dpi = $null
     dpiAwareness = $null
@@ -238,6 +265,7 @@ try {
     }
     if ($ArgumentList.Count -gt 0) { $start.ArgumentList = $ArgumentList }
     $process = Start-Process @start
+    [void]$launchedProcessIds.Add([int]$process.Id)
 
     $deadline = (Get-Date).AddSeconds($StartupSeconds)
     while ((Get-Date) -lt $deadline) {
@@ -245,12 +273,18 @@ try {
         if ($process.HasExited) {
             throw "Application exited before creating a visible window (exit code $($process.ExitCode))."
         }
-        foreach ($handle in [DakWindowProbe]::GetVisibleTopLevelWindows($process.Id)) {
-            $title = [DakWindowProbe]::GetTitle($handle)
-            if ($title -match $WindowTitlePattern) {
-                $window = $handle
-                break
+        $candidateProcessIds = @(Get-DescendantProcessIds -RootProcessId $process.Id)
+        foreach ($candidatePid in $candidateProcessIds) {
+            [void]$launchedProcessIds.Add([int]$candidatePid)
+            foreach ($handle in [DakWindowProbe]::GetVisibleTopLevelWindows([int]$candidatePid)) {
+                $title = [DakWindowProbe]::GetTitle($handle)
+                if ($title -match $WindowTitlePattern) {
+                    $window = $handle
+                    $windowProcessId = [int]$candidatePid
+                    break
+                }
             }
+            if ($window -ne [IntPtr]::Zero) { break }
         }
         if ($window -ne [IntPtr]::Zero) { break }
         Start-Sleep -Milliseconds 200
@@ -281,6 +315,7 @@ try {
     }
 
     $report.windowFound = $true
+    $report.windowProcessId = $windowProcessId
     $report.title = $snapshot.Title
     $report.dpi = $snapshot.Dpi
     $report.dpiAwareness = $snapshot.DpiAwareness
@@ -357,8 +392,11 @@ finally {
     if ($process -ne $null) {
         try {
             if (-not $process.WaitForExit($CloseSeconds * 1000)) {
-                Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+                foreach ($processId in @($launchedProcessIds)) {
+                    Stop-Process -Id ([int]$processId) -Force -ErrorAction SilentlyContinue
+                }
                 $report.forcedClose = $true
+                $process.Refresh()
             }
             $report.exitCode = if ($process.HasExited) { $process.ExitCode } else { $null }
         } catch { }
