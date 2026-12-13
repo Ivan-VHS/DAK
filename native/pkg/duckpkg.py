@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small transactional package store for DuckOS; deliberately has no install hooks."""
+"""Small transactional package store for DAK; deliberately has no install hooks."""
 
 from __future__ import annotations
 
@@ -153,7 +153,7 @@ def _copy_verified_member(
 
 def install_package(archive_path: Path, root: Path) -> Path:
     root = root.resolve()
-    store = root / "opt" / "duckos" / "packages"
+    store = root / "opt" / "dak" / "packages"
     staging_parent = store / ".staging"
     registry_path = root / "var" / "lib" / "duckpkg" / "installed.json"
 
@@ -315,12 +315,12 @@ def remove_package(root: Path, name: str, version: str) -> None:
     if not matches:
         raise PackageError(f"package is not installed: {name} {version}")
 
-    package_path = root / "opt" / "duckos" / "packages" / name / version
+    package_path = root / "opt" / "dak" / "packages" / name / version
     if package_path.is_symlink():
         raise PackageError("refusing to remove a symlinked package directory")
     if package_path.exists():
         resolved = package_path.resolve()
-        expected_parent = (root / "opt" / "duckos" / "packages" / name).resolve()
+        expected_parent = (root / "opt" / "dak" / "packages" / name).resolve()
         if resolved.parent != expected_parent:
             raise PackageError("package path escaped the package store")
         shutil.rmtree(package_path)
@@ -334,7 +334,7 @@ def remove_package(root: Path, name: str, version: str) -> None:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(os.environ.get("DUCKOS_ROOT", "rootfs")))
+    parser.add_argument("--root", type=Path, default=Path(os.environ.get("DAK_ROOT", "rootfs")))
     commands = parser.add_subparsers(dest="action", required=True)
 
     install = commands.add_parser("install", help="verify and install a local .tar package")

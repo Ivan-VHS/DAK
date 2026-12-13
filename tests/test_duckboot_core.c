@@ -150,16 +150,16 @@ static void test_elf(void) {
 
 static void test_config(void) {
     const char valid[] =
-        "# DuckBoot configuration\r\n"
+        "# DAKBoot configuration\r\n"
         "timeout=5\n"
-        "label=duckos-main\n"
-        "kernel=\\boot\\duckos.elf\n"
+        "label=dak-main\n"
+        "kernel=\\boot\\dak.elf\n"
         "cmdline=quiet serial=on\n";
     duckboot_config config;
     CHECK(duckboot_config_parse(valid, sizeof(valid) - 1u, &config) == DUCKBOOT_CONFIG_OK);
     CHECK(config.timeout_seconds == 5u);
-    CHECK(strcmp(config.label, "duckos-main") == 0);
-    CHECK(strcmp(config.kernel_path, "\\boot\\duckos.elf") == 0);
+    CHECK(strcmp(config.label, "dak-main") == 0);
+    CHECK(strcmp(config.kernel_path, "\\boot\\dak.elf") == 0);
     CHECK(strcmp(config.command_line, "quiet serial=on") == 0);
 
     const char traversal[] = "kernel=\\boot\\..\\evil.elf\n";
@@ -184,6 +184,6 @@ int main(void) {
     test_arena();
     test_elf();
     test_config();
-    puts("DuckBoot core tests: PASS");
+    puts("DAKBoot core tests: PASS");
     return 0;
 }

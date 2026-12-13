@@ -146,7 +146,7 @@ duckboot_config_status duckboot_config_parse(
 
     if (!seen_kernel) return DUCKBOOT_CONFIG_MISSING_KERNEL;
     if (!seen_label) {
-        const char default_label[] = "DuckOS";
+        const char default_label[] = "DAK";
         for (size_t index = 0u; index < sizeof(default_label); ++index) {
             parsed.label[index] = default_label[index];
         }

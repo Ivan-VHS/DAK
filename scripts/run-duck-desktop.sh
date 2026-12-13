@@ -5,7 +5,7 @@ ROOT="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 APP="$ROOT/release/bin/duckos-desktop"
 
 if [[ ! -x "$APP" ]]; then
-    echo "Native DuckOS desktop is not built. Run the release build or build desktop-native first." >&2
+    echo "Native DAK desktop is not built. Run the release build or build desktop-native first." >&2
     exit 1
 fi
 
