@@ -778,3 +778,249 @@ void DesktopWindow::showStartMenu()
     list->setUniformItemSizes(true);
     for (const ApplicationInfo &application : catalog_.applications()) {
         auto *item = new QListWidgetItem(QIcon(iconPixmap(application, 28)), application.name, list);
+        item->setData(Qt::UserRole, application.id);
+        item->setData(Qt::UserRole + 1, application.description);
+        item->setToolTip(QStringLiteral("%1\n%2").arg(application.description, statusText(application)));
+    }
+    layout->addWidget(search);
+    layout->addWidget(list, 1);
+    auto *footer = new QLabel(QStringLiteral("Ctrl+K  ·  Поиск   /   Ctrl+Alt+← →  ·  Рабочие пространства"), panel);
+    footer->setObjectName(QStringLiteral("panelSubtitle"));
+    layout->addWidget(footer);
+    connect(search, &QLineEdit::textChanged, list, [list](const QString &query) {
+        const QString needle = query.trimmed().toCaseFolded();
+        for (int i = 0; i < list->count(); ++i) {
+            QListWidgetItem *item = list->item(i);
+            item->setHidden(!needle.isEmpty() && !item->text().toCaseFolded().contains(needle)
+                && !item->data(Qt::UserRole + 1).toString().toCaseFolded().contains(needle));
+        }
+    });
+    const auto launchSelected = [this, list] {
+        QListWidgetItem *item = list->currentItem();
+        if (item == nullptr) return;
+        const QString id = item->data(Qt::UserRole).toString();
+        closePanel(startPanel_);
+        openApplication(id);
+    };
+    connect(list, &QListWidget::itemActivated, panel, [launchSelected](QListWidgetItem *) { launchSelected(); });
+    connect(search, &QLineEdit::returnPressed, panel, launchSelected);
+    connect(search, &QLineEdit::textChanged, panel, [list](const QString &) {
+        for (int i = 0; i < list->count(); ++i) {
+            if (!list->item(i)->isHidden()) {
+                list->setCurrentRow(i);
+                break;
+            }
+        }
+    });
+    placeAndShowPanel(panel, startButton_, static_cast<int>(sceneMetrics_.menu_duration_ms));
+    search->setFocus(Qt::PopupFocusReason);
+}
+
+void DesktopWindow::showQuickSettings()
+{
+    if (quickPanel_) {
+        closePanel(quickPanel_);
+        return;
+    }
+    auto *panel = createShellPanel(this, QStringLiteral("quick-settings"), QStringLiteral("Быстрые настройки"),
+        QStringLiteral("Параметры оболочки сохраняются локально. Изменения оборудования не выполняются автоматически."));
+    quickPanel_ = panel;
+    panel->setFixedSize(420, 650);
+    auto *layout = qobject_cast<QVBoxLayout *>(panel->layout());
+
+    auto *motion = new QCheckBox(QStringLiteral("Сокращённое движение и эффекты"), panel);
+    motion->setChecked(reducedMotion_);
+    auto *eco = new QCheckBox(QStringLiteral("Эко-режим визуальных эффектов"), panel);
+    eco->setChecked(ecoVisuals_);
+    layout->addWidget(motion);
+    layout->addWidget(eco);
+    auto *separator = new QFrame(panel);
+    separator->setFrameShape(QFrame::HLine);
+    separator->setStyleSheet(QStringLiteral("color:#E1DFDF;"));
+    layout->addWidget(separator);
+
+    auto *scaleRow = new QWidget(panel);
+    auto *scaleLayout = new QHBoxLayout(scaleRow);
+    scaleLayout->setContentsMargins(0, 0, 0, 0);
+    auto *scaleLabel = new QLabel(QStringLiteral("Масштаб интерфейса"), scaleRow);
+    scaleLabel->setObjectName(QStringLiteral("panelSubtitle"));
+    auto *scale = new QComboBox(scaleRow);
+    scale->addItems({QStringLiteral("75%"), QStringLiteral("85%"), QStringLiteral("90%"),
+        QStringLiteral("100%"), QStringLiteral("110%"), QStringLiteral("125%"),
+        QStringLiteral("150%"), QStringLiteral("175%"), QStringLiteral("200%")});
+    const int savedScale = std::clamp(settings_.value(QStringLiteral("interface/scale_percent"), 100).toInt(), 75, 200);
+    const int scaleIndex = scale->findText(QStringLiteral("%1%").arg(savedScale));
+    if (scaleIndex >= 0) scale->setCurrentIndex(scaleIndex);
+    scaleLayout->addWidget(scaleLabel, 1);
+    scaleLayout->addWidget(scale);
+    layout->addWidget(scaleRow);
+    connect(scale, &QComboBox::currentTextChanged, this, [this](const QString &value) {
+        QString digits = value;
+        digits.remove('%');
+        bool ok = false;
+        const int percent = digits.toInt(&ok);
+        if (!ok || percent < 75 || percent > 200) return;
+        settings_.setValue(QStringLiteral("interface/scale_percent"), percent);
+        QFont font = QApplication::font();
+        font.setPointSizeF(10.0 * static_cast<double>(percent) / 100.0);
+        QApplication::setFont(font);
+        rebuildGrid();
+    });
+
+    const auto addAction = [layout, panel](const QString &caption, const std::function<void()> &action) {
+        auto *button = panelButton(caption, panel);
+        layout->addWidget(button);
+        QObject::connect(button, &QPushButton::clicked, panel, action);
+    };
+    addAction(QStringLiteral("Разложить окна плиткой"), [this] { arrangeManagedWindows(false); });
+    addAction(QStringLiteral("Разложить окна каскадом"), [this] { arrangeManagedWindows(true); });
+    addAction(QStringLiteral("Свернуть все окна"), [this] { minimizeManagedWindows(); });
+    addAction(QStringLiteral("Восстановить окна"), [this] { restoreManagedWindows(); });
+    addAction(QStringLiteral("Открыть системные настройки"), [this] { openApplication(QStringLiteral("setupup")); });
+    addAction(QStringLiteral("Аудио и маршрутизация"), [this] { openApplication(QStringLiteral("audio-routing")); });
+    addAction(QStringLiteral("Монитор GPU / NPU"), [this] { openApplication(QStringLiteral("hardware-monitor")); });
+    addAction(QStringLiteral("Подключённые устройства"), [this] { openApplication(QStringLiteral("driver-manager")); });
+    layout->addStretch();
+
+    connect(motion, &QCheckBox::toggled, this, [this](bool checked) {
+        reducedMotion_ = checked;
+        settings_.setValue(QStringLiteral("interface/reduced_motion"), checked);
+        rebuildGrid();
+        pushNotification(QStringLiteral("Анимация оболочки"), checked
+            ? QStringLiteral("Сокращённое движение включено.")
+            : QStringLiteral("Полная анимация оболочки включена."));
+    });
+    connect(eco, &QCheckBox::toggled, this, [this](bool checked) {
+        ecoVisuals_ = checked;
+        settings_.setValue(QStringLiteral("interface/eco_visuals"), checked);
+        rebuildGrid();
+        pushNotification(QStringLiteral("Эко-режим"), checked
+            ? QStringLiteral("Эффекты и переходы отключены.")
+            : QStringLiteral("Стандартные эффекты восстановлены."));
+    });
+    QWidget *anchor = qobject_cast<QWidget *>(sender());
+    if (anchor == nullptr) anchor = startButton_;
+    placeAndShowPanel(panel, anchor, static_cast<int>(sceneMetrics_.menu_duration_ms));
+}
+
+void DesktopWindow::showNotifications()
+{
+    if (notificationPanel_) {
+        closePanel(notificationPanel_);
+        return;
+    }
+    auto *panel = createShellPanel(this, QStringLiteral("notifications"), QStringLiteral("Уведомления"),
+        QStringLiteral("Локальные события этой оболочки. Системная доставка уведомлений ядром DAK пока не заявляется."));
+    notificationPanel_ = panel;
+    panel->setFixedSize(420, 520);
+    auto *layout = qobject_cast<QVBoxLayout *>(panel->layout());
+    auto *list = new QListWidget(panel);
+    list->setObjectName(QStringLiteral("notificationList"));
+    for (ShellNotification &notification : notifications_) {
+        const QString marker = notification.read ? QStringLiteral("○") : QStringLiteral("●");
+        const QString itemText = QStringLiteral("%1  %2\n%3\n%4")
+            .arg(marker).arg(notification.title).arg(notification.body)
+            .arg(notification.createdAt.toString(QStringLiteral("dd.MM  HH:mm")));
+        auto *item = new QListWidgetItem(itemText, list);
+        item->setData(Qt::UserRole, notification.createdAt.toString(Qt::ISODate));
+    }
+    if (notifications_.isEmpty()) {
+        auto *item = new QListWidgetItem(QStringLiteral("Пока нет уведомлений."), list);
+        item->setFlags(Qt::NoItemFlags);
+    }
+    layout->addWidget(list, 1);
+    auto *actions = new QHBoxLayout;
+    auto *markRead = panelButton(QStringLiteral("Отметить прочитанными"), panel);
+    auto *clear = panelButton(QStringLiteral("Очистить"), panel);
+    actions->addWidget(markRead);
+    actions->addWidget(clear);
+    layout->addLayout(actions);
+    connect(markRead, &QPushButton::clicked, panel, [this, list] {
+        for (ShellNotification &notification : notifications_) notification.read = true;
+        persistNotifications();
+        for (int i = 0; i < list->count(); ++i) {
+            QString text = list->item(i)->text();
+            if (text.startsWith(QStringLiteral("●"))) text.replace(0, 1, QStringLiteral("○"));
+            list->item(i)->setText(text);
+        }
+    });
+    connect(clear, &QPushButton::clicked, panel, [this, list] {
+        notifications_.clear();
+        persistNotifications();
+        list->clear();
+        list->addItem(QStringLiteral("Пока нет уведомлений."));
+    });
+    QWidget *anchor = qobject_cast<QWidget *>(sender());
+    if (anchor == nullptr) anchor = startButton_;
+    placeAndShowPanel(panel, anchor, static_cast<int>(sceneMetrics_.menu_duration_ms));
+}
+
+void DesktopWindow::showCalendar()
+{
+    if (calendarPanel_) {
+        closePanel(calendarPanel_);
+        return;
+    }
+    auto *panel = createShellPanel(this, QStringLiteral("calendar"), QStringLiteral("Календарь"),
+        QStringLiteral("Локальная дата и календарная сетка системы."));
+    calendarPanel_ = panel;
+    panel->setFixedSize(360, 410);
+    auto *layout = qobject_cast<QVBoxLayout *>(panel->layout());
+    auto *calendar = new QCalendarWidget(panel);
+    calendar->setSelectedDate(QDate::currentDate());
+    calendar->setGridVisible(true);
+    layout->addWidget(calendar, 1);
+    QWidget *anchor = qobject_cast<QWidget *>(sender());
+    if (anchor == nullptr) anchor = startButton_;
+    placeAndShowPanel(panel, anchor, static_cast<int>(sceneMetrics_.menu_duration_ms));
+}
+
+void DesktopWindow::showSystemOverview()
+{
+    openApplication(QStringLiteral("sestem"));
+}
+
+void DesktopWindow::pushNotification(const QString &title, const QString &body)
+{
+    notifications_.prepend({title.left(120), body.left(512), QDateTime::currentDateTime(), false});
+    while (notifications_.size() > 30) notifications_.removeLast();
+    persistNotifications();
+    if (status_) status_->setText(title);
+    if (notificationButton_ != nullptr && !reducedMotion_ && !ecoVisuals_ && sceneMetrics_.attention_duration_ms > 0u) {
+        auto *effect = qobject_cast<QGraphicsOpacityEffect *>(notificationButton_->graphicsEffect());
+        if (effect == nullptr) {
+            effect = new QGraphicsOpacityEffect(notificationButton_);
+            notificationButton_->setGraphicsEffect(effect);
+        }
+        const auto previous = notificationButton_->findChildren<QPropertyAnimation *>(QStringLiteral("notificationAttention"));
+        for (QPropertyAnimation *animation : previous) {
+            animation->stop();
+            animation->deleteLater();
+        }
+        auto *pulse = new QPropertyAnimation(effect, "opacity", notificationButton_);
+        pulse->setObjectName(QStringLiteral("notificationAttention"));
+        pulse->setDuration(static_cast<int>(sceneMetrics_.attention_duration_ms));
+        pulse->setKeyValueAt(0.0, 0.55);
+        pulse->setKeyValueAt(0.35, 1.0);
+        pulse->setKeyValueAt(0.65, 0.72);
+        pulse->setKeyValueAt(1.0, 1.0);
+        pulse->setEasingCurve(QEasingCurve::InOutSine);
+        pulse->start(QAbstractAnimation::DeleteWhenStopped);
+    }
+}
+
+void DesktopWindow::persistNotifications()
+{
+    QVariantList saved;
+    saved.reserve(notifications_.size());
+    for (const ShellNotification &notification : notifications_) {
+        QVariantMap item;
+        item.insert(QStringLiteral("title"), notification.title);
+        item.insert(QStringLiteral("body"), notification.body);
+        item.insert(QStringLiteral("created_at"), notification.createdAt.toString(Qt::ISODate));
+        item.insert(QStringLiteral("read"), notification.read);
+        saved.push_back(item);
+    }
+    settings_.setValue(QStringLiteral("shell/notifications"), saved);
+}
+
