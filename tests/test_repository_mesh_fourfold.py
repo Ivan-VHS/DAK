@@ -10,6 +10,7 @@ from tools.validate_repository_mesh import (
     REGISTRY_PATH,
     SCHEMA_ID,
     build_adjacency,
+    collect_four_hop_routes,
     load_registry,
     validate_registry,
 )
@@ -96,6 +97,35 @@ class RepositoryMeshFourfoldTests(unittest.TestCase):
         self.assertEqual(len(result), 8)
         self.assertTrue(any(value > 0 for row in result for value in row))
         self.assertTrue(all(len(row) == 8 for row in result))
+
+    def test_four_hop_routes_preserve_weakest_maturity_and_effect_intersection(self) -> None:
+        summary = collect_four_hop_routes(self.data)
+        self.assertGreater(summary["count"], 0)
+        self.assertTrue(summary["count_is_exact"])
+        self.assertFalse(summary["truncated"])
+        edges = {item["id"]: item for item in self.data["links"]}
+        rank = {
+            "planned": 0,
+            "specified-not-runtime-certified": 1,
+            "specified-only": 2,
+            "policy-adapter-only": 3,
+            "partial": 4,
+            "implemented-interop": 5,
+        }
+        for route in summary["examples"]:
+            self.assertEqual(len(route["link_ids"]), 4)
+            self.assertEqual(len(route["nodes"]), 5)
+            path_edges = [edges[item] for item in route["link_ids"]]
+            weakest = min(
+                (item["maturity"] for item in path_edges),
+                key=lambda value: rank[value],
+            )
+            allowed = set(path_edges[0]["effects"])
+            for edge in path_edges[1:]:
+                allowed.intersection_update(edge["effects"])
+            self.assertEqual(route["maturity"], weakest)
+            self.assertEqual(route["effects"], sorted(allowed))
+            self.assertFalse(route["runtime_authorized"])
 
     def test_mesh_paths_cannot_enable_side_effects_or_execution(self) -> None:
         policy = self.data["execution_policy"]
