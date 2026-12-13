@@ -130,6 +130,15 @@ typedef enum {
 typedef struct {
     void *context;
     uint32_t capabilities;
+    /*
+     * Must verify the concrete native adapter, target CPU and current topology
+     * generation. Return DAK_PROCESSOR_UNSUPPORTED until the adapter has a
+     * platform-specific qualification record; a capability bit alone is not
+     * sufficient to authorize a hardware write.
+     */
+    DakProcessorStatus (*qualify_power_adapter)(
+        void *context, uint32_t cpu_id, uint32_t topology_generation
+    );
     DakProcessorStatus (*set_frequency_cap)(
         void *context, uint32_t cpu_id, uint32_t minimum_khz,
         uint32_t target_khz, uint32_t maximum_khz,
