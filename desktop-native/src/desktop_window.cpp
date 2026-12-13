@@ -29,11 +29,11 @@ namespace {
 QString cardStyle()
 {
     return QStringLiteral(
-        "QFrame#appCard { background:#141414; border:1px solid #4A4A4A; border-radius:12px; }"
-        "QFrame#appCard:hover { border:1px solid #FFE600; background:#1F1F1F; }"
-        "QLabel#appName { color:#FFFFFF; font-size:15px; font-weight:700; }"
-        "QLabel#appState { color:#D4D4D4; font-size:11px; }"
-        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
+        "QFrame#appCard { background:#FFFFFF; border:1px solid #D4D4D4; border-radius:12px; }"
+        "QFrame#appCard:hover { border:2px solid #A66A00; background:#FFF9B0; }"
+        "QLabel#appName { color:#0A0A0A; font-size:15px; font-weight:700; }"
+        "QLabel#appState { color:#4A4A4A; font-size:11px; }"
+        "QPushButton#launchButton { min-height:44px; background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
 }
 }
 
@@ -44,11 +44,13 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
     resize(1440, 900);
     setMinimumSize(960, 640);
     setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; }"
-        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:#FFE600; }"
-        "QScrollArea { border:0; }"));
+        "QMainWindow, QWidget { background:#FCFBF7; color:#0A0A0A; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:#FFFFFF; color:#0A0A0A; border:1px solid #D4D4D4; border-radius:8px; padding:8px; min-height:28px; selection-background-color:#FFE600; selection-color:#0A0A0A; }"
+        "QPushButton { background:#F2F2F0; color:#0A0A0A; border:1px solid #D4D4D4; border-radius:8px; padding:9px 14px; min-height:26px; }"
+        "QPushButton:hover { border-color:#A66A00; background:#FFF9B0; }"
+        "QPushButton:focus { border:2px solid #0A0A0A; }"
+        "QPushButton:pressed { background:#FFE600; color:#0A0A0A; }"
+        "QScrollArea { border:0; background:#FCFBF7; }"));
     buildUi();
 }
 
