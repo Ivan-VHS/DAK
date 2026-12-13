@@ -137,9 +137,11 @@ def validate_registry(data: dict[str, Any]) -> list[str]:
             errors.append(f"{link_id}: explicit contract id is required")
         if not isinstance(link.get("transport"), str) or not link["transport"].strip():
             errors.append(f"{link_id}: explicit transport is required")
-        if link.get("maturity") not in VALID_MATURITIES:
+        maturity = link.get("maturity")
+        if not isinstance(maturity, str) or maturity not in VALID_MATURITIES:
             errors.append(f"{link_id}: unsupported maturity")
-        if link.get("axis") not in {"horizontal", "vertical", "diagonal", "mesh-to-mesh"}:
+        axis = link.get("axis")
+        if not isinstance(axis, str) or axis not in {"horizontal", "vertical", "diagonal", "mesh-to-mesh"}:
             errors.append(f"{link_id}: unsupported exchange axis")
         if not isinstance(link.get("source_ref"), str) or not link["source_ref"].strip():
             errors.append(f"{link_id}: source provenance is required")
