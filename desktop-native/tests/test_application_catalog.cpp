@@ -53,7 +53,7 @@ int main(int argc, char *argv[])
             || entry->launchable || !entry->nativeAction.isEmpty()
             || !entry->sourceRepository.startsWith(QStringLiteral("https://github.com/Ivan-VHS/"))) {
             std::cerr << "External workbench must remain catalogued, offline and non-launchable: "
-                      << id.toStdString() << '\\n';
+                      << id.toStdString() << '\n';
             return 12;
         }
     }
