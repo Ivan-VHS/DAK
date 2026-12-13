@@ -17,6 +17,8 @@ param(
 
     [switch]$RequireMultipleMonitors,
 
+    [switch]$RequireMixedDpi,
+
     [switch]$AllowNonPerMonitorV2
 )
 
@@ -223,6 +225,7 @@ $report = [ordered]@{
     monitors = @()
     monitorMoveChecks = @()
     multiMonitor = "NOT_RUN"
+    mixedDpi = "NOT_RUN"
     responsive = $false
 }
 
@@ -291,6 +294,7 @@ try {
     })
 
     if ($monitors.Count -ge 2) {
+        $observedDpi = @()
         foreach ($monitor in $monitors) {
             if (-not [DakWindowProbe]::MoveToMonitor($window, $monitor)) {
                 throw "Could not move the application window to display $($monitor.Device)."
@@ -312,6 +316,7 @@ try {
             if (-not $AllowNonPerMonitorV2 -and -not $afterMove.PerMonitorV2) {
                 throw "Per-Monitor-V2 awareness was lost after moving to display $($monitor.Device)."
             }
+            $observedDpi += [int]$afterMove.Dpi
             $report.monitorMoveChecks += [ordered]@{
                 device = $monitor.Device
                 dpi = $afterMove.Dpi
@@ -321,8 +326,21 @@ try {
             }
         }
         $report.multiMonitor = "PASS"
+        $distinctDpi = @($observedDpi | Sort-Object -Unique)
+        if ($distinctDpi.Count -ge 2) {
+            $report.mixedDpi = "PASS"
+        } else {
+            $report.mixedDpi = "SKIP: all active displays reported the same effective window DPI"
+            if ($RequireMixedDpi) {
+                throw "Mixed-DPI qualification requires at least two distinct GetDpiForWindow values; observed: $($distinctDpi -join ', ')."
+            }
+        }
     } else {
         $report.multiMonitor = "SKIP: only one active monitor is attached to this runner"
+        $report.mixedDpi = "SKIP: fewer than two active monitors"
+        if ($RequireMixedDpi) {
+            throw "Mixed-DPI qualification requires at least two active monitors."
+        }
     }
 
     $report.responsive = [DakWindowProbe]::IsResponsive($window)
