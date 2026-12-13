@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "build-capability-ledger-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c",
+  "selected_languages": ["c"],
+  "rationale": "DAK owns privileged OS capability enforcement. This change makes the existing bounded C11 capability ledger compile as a first-class kernel library and registers its existing contract suite; it does not claim unavailable hardware features."
+}
