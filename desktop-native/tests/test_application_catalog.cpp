@@ -42,6 +42,21 @@ int main(int argc, char *argv[])
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;
     }
+
+    for (const QString &id : {QStringLiteral("external-kaskad"),
+                              QStringLiteral("external-ynifed"),
+                              QStringLiteral("external-memento"),
+                              QStringLiteral("external-sam"),
+                              QStringLiteral("external-kungen")}) {
+        const ApplicationInfo *entry = catalog.find(id);
+        if (!entry || entry->state != QStringLiteral("panel-only")
+            || entry->launchable || !entry->nativeAction.isEmpty()
+            || !entry->sourceRepository.startsWith(QStringLiteral("https://github.com/Ivan-VHS/"))) {
+            std::cerr << "External workbench must remain catalogued, offline and non-launchable: "
+                      << id.toStdString() << '\\n';
+            return 12;
+        }
+    }
     for (const QString &id : {QStringLiteral("hardware-monitor"),
                               QStringLiteral("driver-manager"),
                               QStringLiteral("gamepad-hardware"),
