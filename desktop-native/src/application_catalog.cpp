@@ -128,14 +128,17 @@ bool ApplicationCatalog::load(const QString &rootPath, ApplicationCatalog *catal
 
     ApplicationCatalog loaded;
     loaded.rootPath_ = rootInfo.canonicalFilePath();
-    QJsonObject mora, preinstalled, workbenches, launchers;
+    QJsonObject mora, preinstalled, workbenches, launchers, externalWorkbenches;
     if (!readObject(QDir(loaded.rootPath_).filePath(QStringLiteral("mora/apps.json")), &mora, error)
         || !readObject(QDir(loaded.rootPath_).filePath(QStringLiteral("catalogs/preinstalled-applications.v1.json")), &preinstalled, error)
         || !readObject(QDir(loaded.rootPath_).filePath(QStringLiteral("federation/mora-workbenches.v1.json")), &workbenches, error)
-        || !readObject(QDir(loaded.rootPath_).filePath(QStringLiteral("catalogs/native-launchers.v1.json")), &launchers, error)) {
+        || !readObject(QDir(loaded.rootPath_).filePath(QStringLiteral("catalogs/native-launchers.v1.json")), &launchers, error)
+        || !readObject(QDir(loaded.rootPath_).filePath(QStringLiteral("federation/mora-external-workbenches.v1.json")), &externalWorkbenches, error)) {
         return false;
     }
-    if (!loaded.addBuiltIns(mora, preinstalled, error) || !loaded.addWorkbenches(workbenches, launchers, error)) return false;
+    if (!loaded.addBuiltIns(mora, preinstalled, error)
+        || !loaded.addWorkbenches(workbenches, launchers, error)
+        || !loaded.addExternalWorkbenches(externalWorkbenches, error)) return false;
     *catalog = std::move(loaded);
     return true;
 }
@@ -294,6 +297,91 @@ bool ApplicationCatalog::addWorkbenches(const QJsonObject &workbenches, const QJ
         if (app.id.isEmpty() || app.name.isEmpty()) {
             if (error) *error = QStringLiteral("A native workbench entry is missing its id or name.");
             return false;
+        }
+        applications_.push_back(std::move(app));
+    }
+    return true;
+}
+
+
+bool ApplicationCatalog::addExternalWorkbenches(const QJsonObject &externalWorkbenches, QString *error)
+{
+    if (externalWorkbenches.value(QStringLiteral("schema")).toString()
+            != QStringLiteral("mora.external-workbenches.v1")
+        || externalWorkbenches.value(QStringLiteral("version")).toInt() != 1) {
+        if (error) *error = QStringLiteral("Unsupported Mora external workbench registry schema/version.");
+        return false;
+    }
+
+    const QJsonObject policy = externalWorkbenches.value(QStringLiteral("policy")).toObject();
+    if (policy.value(QStringLiteral("source_of_truth")).toString() != QStringLiteral("upstream_repository")
+        || policy.value(QStringLiteral("remote_content_loading")).toBool(true)
+        || policy.value(QStringLiteral("browser_surface")).toString() != QStringLiteral("panel_only")
+        || policy.value(QStringLiteral("external_process_launch")).toBool(true)
+        || policy.value(QStringLiteral("auto_execute")).toBool(true)
+        || !policy.value(QStringLiteral("local_checkout_required_for_future_native_adapter")).toBool(false)) {
+        if (error) *error = QStringLiteral("External workbench policy must remain upstream-owned, offline and panel-only.");
+        return false;
+    }
+
+    const QJsonArray entries = externalWorkbenches.value(QStringLiteral("workbenches")).toArray();
+    if (entries.isEmpty()) {
+        if (error) *error = QStringLiteral("Mora external workbench registry contains no peers.");
+        return false;
+    }
+
+    QSet<QString> seen;
+    for (const QJsonValue &value : entries) {
+        const QJsonObject entry = value.toObject();
+        const QString id = entry.value(QStringLiteral("id")).toString().trimmed();
+        const QString name = entry.value(QStringLiteral("name")).toString().trimmed();
+        const QString project = entry.value(QStringLiteral("project")).toString().trimmed();
+        const QString repository = entry.value(QStringLiteral("repository")).toString().trimmed();
+        const QString mode = entry.value(QStringLiteral("integration_mode")).toString();
+        const QString maturity = entry.value(QStringLiteral("maturity")).toString();
+        if (id.isEmpty() || name.isEmpty() || project.isEmpty()
+            || repository != QStringLiteral("https://github.com/") + project
+            || !project.startsWith(QStringLiteral("Ivan-VHS/"))
+            || seen.contains(id)) {
+            if (error) *error = QStringLiteral("External workbench identity is incomplete, duplicated or inconsistent: %1").arg(id);
+            return false;
+        }
+        seen.insert(id);
+
+        // Four core peers are already represented by the native launcher contract.
+        // Only panel-only peers are added here to avoid duplicate launcher cards.
+        if (mode != QStringLiteral("panel_only")) continue;
+        if (maturity != QStringLiteral("specified_not_activated")
+            || entry.value(QStringLiteral("contract_path")).toString().isEmpty()) {
+            if (error) *error = QStringLiteral("Panel-only workbench %1 must remain specified and not activated.").arg(id);
+            return false;
+        }
+
+        ApplicationInfo app;
+        app.id = QStringLiteral("external-") + id;
+        app.name = name;
+        app.sourceRepository = repository;
+        app.nativeAction.clear();
+        app.launchable = false;
+        app.state = QStringLiteral("panel-only");
+        if (id == QStringLiteral("kaskad")) {
+            app.category = QStringLiteral("Research");
+            app.description = QStringLiteral("Offline research atlas. Open-source records remain authoritative; this descriptor is not an activated runtime panel.");
+        } else if (id == QStringLiteral("ynifed")) {
+            app.category = QStringLiteral("Productivity");
+            app.description = QStringLiteral("Decision archive descriptor. Local snapshots and transitions remain upstream-owned; no remote content or background polling.");
+        } else if (id == QStringLiteral("memento")) {
+            app.category = QStringLiteral("Productivity");
+            app.description = QStringLiteral("Local-first RIFT workspace descriptor. The panel is not activated and does not modify persisted records.");
+        } else if (id == QStringLiteral("sam")) {
+            app.category = QStringLiteral("Developer Tools");
+            app.description = QStringLiteral("Read-only merge-queue governance descriptor. No GitHub API mutation, credential use or automatic merge.");
+        } else if (id == QStringLiteral("kungen")) {
+            app.category = QStringLiteral("Education");
+            app.description = QStringLiteral("Offline educational handbook descriptor. Curriculum sources remain authoritative; no external process launch.");
+        } else {
+            app.category = QStringLiteral("External Workbenches");
+            app.description = QStringLiteral("External workbench is catalogued but not activated. A local reviewed adapter is required before use.");
         }
         applications_.push_back(std::move(app));
     }
