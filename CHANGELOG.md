@@ -6,6 +6,8 @@ The format follows Keep a Changelog. Versions follow Semantic Versioning when a 
 
 ## [Unreleased]
 
+- Added the local knowledge graph, project-specific learning paths, glossary and offline knowledge CLI; the repository-completeness workflow now validates these contracts.
+
 ### Added
 - No release entries yet.
 
