@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/DAK",
+  "purpose": "Experimental x86_64 operating-system foundation with distinct kernel, native platform contracts, desktop and mobile host surfaces.",
+  "profile_document": "docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md",
+  "verifier": "tools/verify_repository_completeness.py",
+  "validation_workflow": ".github/workflows/repository-completeness.yml",
+  "entry_points": [
+    "README.md",
+    "ARCHITECTURE.md",
+    "GETTING_STARTED.md",
+    "CHANGELOG.md",
+    "docs/UNIFIED_DOCUMENTATION_STANDARD.md"
+  ],
+  "required_directories": [
+    "docs",
+    "tools",
+    "scripts",
+    "kernel",
+    "boot",
+    "runtime",
+    "desktop",
+    "tests",
+    "assets",
+    "design-system",
+    "packaging",
+    "policy"
+  ],
+  "workflow_contracts": {
+    "verification": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/repository-quality.yml",
+      ".github/workflows/repository-structure.yml",
+      ".github/workflows/completeness-check.yml",
+      ".github/workflows/workflow-static-analysis.yml",
+      ".github/workflows/codeql.yml",
+      ".github/workflows/boot-image.yml",
+      ".github/workflows/native-contract-evidence.yml",
+      ".github/workflows/repository-completeness.yml"
+    ],
+    "documentation": [],
+    "publication": [
+      ".github/workflows/publish-delivery.yml",
+      ".github/workflows/release-iso.yml",
+      ".github/workflows/native-desktop.yml"
+    ],
+    "governance": [
+      ".github/workflows/merge-conveyor.yml",
+      ".github/workflows/independent-review-gate.yml",
+      ".github/workflows/verified-auto-merge.yml"
+    ]
+  }
+}
