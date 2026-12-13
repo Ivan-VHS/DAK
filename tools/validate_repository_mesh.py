@@ -126,7 +126,7 @@ def validate_registry(data: dict[str, Any]) -> list[str]:
 
         source = link.get("from")
         target = link.get("to")
-        if source not in node_map or target not in node_map:
+        if not isinstance(source, str) or not isinstance(target, str) or source not in node_map or target not in node_map:
             errors.append(f"{link_id}: link endpoint is not a canonical repository")
         elif source == target:
             errors.append(f"{link_id}: inter-repository links cannot be self-edges")
@@ -158,7 +158,7 @@ def validate_registry(data: dict[str, Any]) -> list[str]:
             errors.append("excluded link entries must be objects")
             continue
         source, target = item.get("from"), item.get("to")
-        if source not in node_map or target not in node_map or source == target:
+        if not isinstance(source, str) or not isinstance(target, str) or source not in node_map or target not in node_map or source == target:
             errors.append("excluded link has invalid endpoints")
         elif (source, target) in declared_pairs:
             errors.append(f"excluded pair is also admitted: {source} -> {target}")
@@ -200,7 +200,12 @@ def validate_registry(data: dict[str, Any]) -> list[str]:
             if rules.get("overflow") != "saturate-at-u64-max-and-report":
                 errors.append("matrix arithmetic must use reported saturation")
             precedence = rules.get("maturity_precedence")
-            if not isinstance(precedence, list) or set(precedence) != VALID_MATURITIES or len(precedence) != len(VALID_MATURITIES):
+            if (
+                not isinstance(precedence, list)
+                or not all(isinstance(value, str) for value in precedence)
+                or set(precedence) != VALID_MATURITIES
+                or len(precedence) != len(VALID_MATURITIES)
+            ):
                 errors.append("maturity_precedence must order every supported maturity exactly once")
 
     execution = data.get("execution_policy")
