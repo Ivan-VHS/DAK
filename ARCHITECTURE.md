@@ -1,55 +1,75 @@
-# Duck — Operating System Architecture
+# DAK — Operating System Architecture
 
-## Canonical product name
+## Product identity
 
-The operating system is named **Duck**. This repository's historical GitHub slug is `DAK`; that slug is not the product name and must not appear as the OS brand in user-facing UI, documentation or package metadata.
+**DAK** is an experimental x86_64 operating-system foundation. Its bootable kernel, native contracts, host-side desktop, browser reference shell and mobile PWA are distinct execution surfaces. A host application or browser preview is never evidence that the kernel already supports a native interactive session.
 
-**Duck is an experimental x86_64 operating-system foundation**, with a strict distinction between bootable kernel capabilities and host-side development surfaces.
+## Primary application
 
-## New organizing idea: Nest
+**Mora** is the principal DAK desktop shell and user-session centre. It owns the home screen, application catalogue, search, window/session presentation, settings and system overview. Native launch is enabled only for applications with a validated manifest, compatible runtime and an explicit capability policy. The browser preview links to project repositories; it does not claim to launch their native binaries.
 
-Duck is organized as **Nest**, a capability-first system in which every privileged operation has an explicit owner, authority and audit boundary.
+## Canonical architecture
 
-`DuckBoot → DuckKernel → Platform Services → Native Session → Mora`
+```text
+Mora — desktop shell and user-session centre
+  ├─ First-party system applications
+  ├─ Small utilities and diagnostic clients
+  └─ Project workbenches through versioned manifests
+User-space services — session, IPC, files, settings, notifications and packages
+Application frameworks — UI components, lifecycle, localization and capability SDK
+DAK native contracts — ABI, runtime, device and service interfaces
+DAK kernel — memory, interrupts, scheduling, processes, VFS and authority enforcement
+DAK boot and platform — boot protocol, architecture setup and hardware discovery
+```
 
-## Canonical component names
+## Canonical component responsibilities
 
-| Name | Responsibility |
+| Component | Responsibility |
 |---|---|
-| **DuckBoot** | Boot protocol handoff, validated boot information and early memory setup. |
-| **DuckKernel** | CPU setup, memory, interrupts, scheduler, process model, syscall dispatch and kernel invariants. |
+| **DAKBoot** | Boot protocol handoff, validated boot information and early memory setup. |
+| **DAKKernel** | CPU setup, memory, interrupts, scheduler, process model, syscall dispatch and kernel invariants. |
 | **DABI64** | Stable 64-bit native application and system-call ABI. |
-| **Capability Ledger** | Authority grants and revocations; possession of a handle is not an implicit global privilege. |
-| **Device Fabric** | Bus/device discovery and driver binding contracts. |
+| **Capability Ledger** | Explicit authority grants and revocations; a handle never implies global privilege. |
+| **Device Fabric** | Bus/device discovery and driver-binding contracts. |
 | **Service Yard** | User-space service lifecycle and IPC. |
-| **Mora** | The canonical Duck desktop shell and user session. |
-| **DuckBridge** | Compatibility and launch boundary for supported foreign applications and games. |
+| **Mora** | Canonical desktop shell and native-session experience, gated by implemented kernel capabilities. |
+| **DAKBridge** | Compatibility and launch boundary for supported foreign applications and games. |
 
-## Architectural boundaries
+## Main applications and utilities
 
-A host-side Qt shell, browser mockup or PWA is a development surface, not proof that Duck's own kernel can run a full desktop session. Documentation and release names must label these surfaces precisely. Mora becomes a native Duck session only when the kernel, graphics stack, input routing, process model and service contracts actually support it.
+Mora is the only desktop centre; it does not absorb domain logic from its applications.
 
-Kernel code owns privileged policy and mechanisms. User-space services own orchestration and presentation. Reaper owns source-language and compiler semantics; Duck owns its ABI and target runtime. Pytyliki supplies optional hardware evidence for development and diagnostics, not a privileged dependency. OPlague owns supported host driver lifecycle operations, not Duck's kernel driver policy.
+- First-party system applications are clients for files, settings, device management, network, package management, monitoring, backup/recovery and security.
+- Small utilities provide focused workflows such as log inspection, process viewing, storage analysis, terminal access and diagnostics.
+- Project workbenches remain in their own repositories. Mora discovers them through versioned manifests and launches them only through an explicit, allow-listed host/native boundary.
+- Each application declares its runtime, capabilities, permissions, data policy and maturity. Missing or incompatible metadata fails closed.
 
-## State and event model
+## Visual and interaction system
 
-Do not create one process-global `SystemNexus`. Kernel subsystems receive explicit references to the narrow capability or context they need. Kernel event records are fixed-size, bounded and safe for early boot; high-frequency telemetry must not allocate or block in interrupt context. IPC is for process boundaries, not a mandatory wrapper around in-process kernel calls.
+Use the canonical `design-system/` assets and Ivan-VHS black / white / yellow design language. UI consumes semantic tokens for page, surface, raised surface, text, muted text, border, focus, accent, warning and selection. Mora owns shared navigation, window chrome, dialogs, menus, icon sizing, spacing, keyboard behavior and app lifecycle presentation.
 
-All external inputs are validated at the boundary: boot metadata, device descriptors, ELF files, syscall arguments, IPC frames and manifests. Failure paths must remain safe before the allocator, scheduler or filesystem is available.
+Every screen defines loading, empty, error, permission-denied, unavailable, offline and recovery states. Keep yellow accents restrained and functional. Support keyboard navigation, clear focus, high contrast, high-DPI scaling, localization and reduced motion. Do not present decorative mockups as implemented system capabilities.
+
+## Security and execution boundaries
+
+Kernel code owns privileged mechanisms and enforcement. User-space services own orchestration and presentation. Applications request capabilities from services; no application receives ambient kernel authority. Every privileged request validates the caller, capability, parameters and bounded resource use. Cross-repository integration uses versioned schemas and process/IPC contracts, never private source imports.
+
+Reaper owns programming-language and compiler semantics. Pytyliki provides optional, source-attributed hardware evidence. OPlague owns supported host device/driver lifecycle operations. VentuSample owns audio and DSP. DAK owns the OS, kernel, system policy and the integration boundary.
 
 ## First vertical slice
 
-1. Establish one reproducible QEMU boot path and record its exact toolchain and boot artifacts.
-2. Verify DuckBoot handoff and early memory ownership.
-3. Define the smallest DABI64 syscall and user-entry contract that is genuinely implemented.
-4. Bring up one user process and one user-space service through the same documented ABI.
-5. Connect Mora only to capabilities that exist; visibly label host-only panels.
-6. Keep tests split into host unit tests, ABI conformance tests and QEMU boot/runtime tests.
+1. Reproduce one QEMU boot path and record toolchain and boot artifacts.
+2. Verify DAKBoot handoff and early memory ownership.
+3. Define the smallest implemented DABI64 syscall and user-entry contract.
+4. Start one user process and one user-space service through the same documented ABI.
+5. Connect Mora only to capabilities that actually exist; clearly label host-only panels.
+6. Keep host unit tests, ABI conformance tests and QEMU boot/runtime tests separate.
 
 ## Invariants
 
-- Product name is always Duck.
-- No privileged action without an explicit capability check.
+- Product and user-facing OS name is **DAK**.
+- No privileged action occurs without explicit capability enforcement.
 - Interrupt and early-boot paths are bounded and allocation-safe.
-- A host demo is never described as a kernel feature.
+- A host preview is never described as a kernel feature.
 - Each ABI change has a versioned contract and conformance fixture.
+- A feature is release-ready only with implementation, tests, documentation and target-specific evidence.
