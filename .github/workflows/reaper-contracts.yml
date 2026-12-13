@@ -66,6 +66,14 @@ jobs:
           python -m reaper "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_nexus_tests.rpr"
           python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_nexus_tests.rpr"
 
+      - name: Validate DAK GPU render and compute policy
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          python -m reaper --check "$GITHUB_WORKSPACE/Dak/policy/specs/gpu/render_compute.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/Dak/policy/specs/gpu/render_compute_tests.rpr"
+          python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/policy/specs/gpu/render_compute_tests.rpr"
+
       - name: Run system contract suite with tree-walk engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/Dak/contract_tests.rpr"
 
