@@ -277,7 +277,10 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # DAK-owned processor control plane migrated from Reaper.
-add_library(dak_processor_control STATIC native/processor_control/processor_control.c)
+add_library(dak_processor_control STATIC
+    native/processor_control/processor_control.c
+    native/processor_control/power_policy.c
+)
 target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
 set_target_properties(dak_processor_control PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
@@ -369,6 +372,24 @@ if(BUILD_TESTING)
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
     add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
+
+    add_executable(dak_power_policy_tests native/processor_control/tests/test_power_policy.c)
+    target_link_libraries(dak_power_policy_tests PRIVATE dak_processor_control)
+    set_target_properties(dak_power_policy_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_power_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_power_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_power_policy_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_power_policy_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-aether2x-power-policy COMMAND dak_power_policy_tests)
 
 
     add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
