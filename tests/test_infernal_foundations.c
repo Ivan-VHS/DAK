@@ -71,6 +71,7 @@ static void test_crypto_fabric(void) {
     char hex[DAK_CRYPTO_SHA256_HEX_CAPACITY];
     char object_id[DAK_CRYPTO_SHA256_HEX_CAPACITY];
     dak_crypto_provider provider = {NULL, trusted_key, verify_signature};
+    char invalid_digest[DAK_CRYPTO_SHA256_HEX_CAPACITY] = "short";
 
     assert(dak_crypto_sha256("abc", 3u, digest) == DAK_CRYPTO_OK);
     dak_crypto_sha256_hex(digest, hex);
@@ -86,6 +87,8 @@ static void test_crypto_fabric(void) {
         "abc", 3u, hex, signature, sizeof signature) == DAK_CRYPTO_PROVIDER_UNAVAILABLE);
     assert(dak_crypto_verify_attestation(&provider, "release-key",
         "changed", 7u, hex, signature, sizeof signature) == DAK_CRYPTO_DIGEST_MISMATCH);
+    assert(dak_crypto_verify_attestation(&provider, "release-key",
+        "abc", 3u, invalid_digest, signature, sizeof signature) == DAK_CRYPTO_INVALID_ARGUMENT);
 }
 
 static void test_splinter_ledger(void) {
@@ -99,9 +102,12 @@ static void test_splinter_ledger(void) {
     uint64_t sequence = 0u;
 
     assert(dak_splinter_init(&ledger, storage, 4u) == DAK_SPLINTER_OK);
+    assert(dak_splinter_open(&ledger, "SPL-LOW", "docs", DAK_SPLINTER_MEDIUM,
+        "non-blocking documentation debt", &sequence) == DAK_SPLINTER_OK);
+    assert(!dak_splinter_module_blocked(&ledger, "docs", NULL, 0u));
     assert(dak_splinter_open(&ledger, "SPL-1", "network", DAK_SPLINTER_HIGH,
         "offline replay has no durable receipt", &sequence) == DAK_SPLINTER_OK);
-    assert(sequence == 1u);
+    assert(sequence == 2u);
     assert(dak_splinter_module_blocked(&ledger, "network", NULL, 0u));
     assert(dak_splinter_module_blocked(&ledger, "desktop", dependencies, 1u) == 0);
     assert(dak_splinter_resolve(&ledger, "SPL-1", &evidence) == DAK_SPLINTER_OK);

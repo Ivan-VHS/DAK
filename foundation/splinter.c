@@ -134,7 +134,7 @@ static int owner_is_blocked(
     size_t dependency_count
 ) {
     size_t index;
-    if (entry->resolved != 0u) return 0;
+    if (entry->resolved != 0u || entry->severity < DAK_SPLINTER_HIGH) return 0;
     if (same_text(entry->owner, module_id)) return 1;
     for (index = 0u; index < dependency_count; ++index) {
         if (same_text(entry->owner, dependency_ids[index])) return 1;

@@ -157,6 +157,13 @@ static int parse_hex_digest(
 ) {
     size_t index;
     if (text == NULL || bytes == NULL) return 0;
+    for (index = 0u; index < DAK_CRYPTO_SHA256_HEX_CAPACITY; ++index) {
+        if (text[index] == '\\0') {
+            if (index != DAK_CRYPTO_SHA256_HEX_CAPACITY - 1u) return 0;
+            break;
+        }
+    }
+    if (index != DAK_CRYPTO_SHA256_HEX_CAPACITY - 1u) return 0;
     for (index = 0u; index < DAK_CRYPTO_SHA256_BYTES; ++index) {
         const unsigned char high = (unsigned char)text[index * 2u];
         const unsigned char low = (unsigned char)text[index * 2u + 1u];
