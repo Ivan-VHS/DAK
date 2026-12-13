@@ -4,7 +4,7 @@ Native Android companion scaffold (API 26+, target SDK 35), not an Android distr
 
 The app uses Jetpack Compose and JNI to call the shared C11 GlobalState implementation in `../native/`. Current connected native providers are limited to Pytyliki CPU topology/memory, bounded Kaskad K3 signed-int64 evaluation and the pure Reaper signed-int64 expression FFI.
 
-OPlague package evidence is not yet connected. VentuSample is connected for bounded deterministic offline PCM generation and waveform inspection through native direct-buffer pin/unpin; real-time playback/DAW hosting and live hardware routing are not provided. CPU utilization, sensor temperature, network services and kernel IPC remain unavailable/unknown.
+OPlague package evidence is not yet connected. The CHRONO-SYNAPSE module provides an explicit foreground-only accelerometer/gyroscope motion summary; it does not yet feed the resonance graph or connect to a peer. VentuSample is connected for bounded deterministic offline PCM generation and waveform inspection through native direct-buffer pin/unpin; real-time playback/DAW hosting and live hardware routing are not provided. CPU utilization, sensor temperature, network services and kernel IPC remain unavailable/unknown.
 
 Build with JDK 17, Android SDK 35, NDK 27.2.12479018, CMake 3.22.1 and Gradle 8.9:
 
@@ -13,4 +13,4 @@ gradle -p mobile-dak/android :app:testDebugUnitTest
 gradle -p mobile-dak/android :app:assembleDebug
 ```
 
-A checked-in Gradle wrapper and dependency verification/lockfiles are still required for fully reproducible local builds. The CI workflow assembles a debug APK; it does not create a production-signed release. No network, location, microphone or device-admin permission is requested by the current shell.
+A checked-in Gradle wrapper and dependency verification/lockfiles are still required for fully reproducible local builds. The CI workflow assembles a debug APK; it does not create a production-signed release. The manifest declares HIGH_SAMPLING_RATE_SENSORS for the opt-in CHRONO-SYNAPSE sampling mode. No network, location, microphone, contacts, accessibility-service or device-admin permission is requested.

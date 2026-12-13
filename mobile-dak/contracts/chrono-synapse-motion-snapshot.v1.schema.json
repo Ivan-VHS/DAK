@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/mobile-dak/contracts/chrono-synapse-motion-snapshot.v1.schema.json",
+  "title": "DAK CHRONO-SYNAPSE motion snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "session_epoch",
+    "sequence",
+    "timestamp_ns",
+    "source",
+    "acceleration_magnitude_q15",
+    "angular_velocity_magnitude_q15"
+  ],
+  "properties": {
+    "schema": { "const": "dak.chrono-synapse.motion-snapshot.v1" },
+    "version": { "const": 1 },
+    "session_epoch": { "type": "integer", "minimum": 1 },
+    "sequence": { "type": "integer", "minimum": 0 },
+    "timestamp_ns": { "type": "integer", "minimum": 1 },
+    "source": { "const": "android_foreground_motion" },
+    "acceleration_magnitude_q15": { "type": "integer", "minimum": 0, "maximum": 32768 },
+    "angular_velocity_magnitude_q15": { "type": "integer", "minimum": 0, "maximum": 32768 }
+  },
+  "privacy": {
+    "content_free": true,
+    "persistent_storage": false,
+    "network_transport": false,
+    "forbidden_fields": [
+      "key_code",
+      "typed_text",
+      "clipboard",
+      "touch_content",
+      "pointer_coordinates",
+      "location",
+      "microphone",
+      "screen_content"
+    ]
+  }
+}
