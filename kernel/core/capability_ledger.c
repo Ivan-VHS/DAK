@@ -507,6 +507,39 @@ dak_capability_status dak_capability_abort(
     return finish_reservation(ledger, ticket, caller, 0u, 0);
 }
 
+
+dak_capability_status dak_capability_consume(
+    dak_capability_ledger *ledger,
+    dak_capability_handle handle,
+    dak_capability_principal caller,
+    uint64_t required_rights,
+    uint32_t resource_type,
+    uint64_t object_id,
+    uint64_t object_generation,
+    uint64_t range_begin,
+    uint64_t reserved_bytes,
+    uint64_t actual_bytes,
+    uint64_t sequence,
+    uint64_t now
+) {
+    dak_capability_ticket ticket;
+    dak_capability_status status;
+
+    if (actual_bytes > reserved_bytes)
+        return DAK_CAPABILITY_QUOTA_EXCEEDED;
+
+    status = dak_capability_reserve(
+        ledger, handle, caller, required_rights, resource_type,
+        object_id, object_generation, range_begin, reserved_bytes,
+        sequence, now, &ticket
+    );
+    if (status != DAK_CAPABILITY_OK) return status;
+
+    /* A successful reserve consumes the sequence even if a later state
+     * transition invalidates the ticket; this prevents replay after abort. */
+    return dak_capability_commit(ledger, ticket, caller, actual_bytes);
+}
+
 static uint32_t revoke_slot_tree(
     dak_capability_ledger *ledger,
     uint32_t slot_index,
