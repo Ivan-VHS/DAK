@@ -80,30 +80,21 @@ The PWA includes touch-sized navigation, app search, local appearance preference
 
 ## Build and test
 
-Browser shell tests (Node.js 18 or newer):
+The unified local check runs the repository's supported native, kernel, Python and browser test contours through one entry point. On Linux, install Python 3.10+, Node.js 18+, CMake 3.21+, a C11 compiler, Clang, LLD and Make, then run:
 
 ~~~sh
-npm test
+make check
 ~~~
 
-Native kernel and service targets (Clang, LLD, Python 3 and Make):
+This configures/builds the root native contract libraries and runs CTest, builds the experimental freestanding kernel and initramfs before the native kernel tests, runs the Python suite and repository validators, and executes the Mora browser-shell tests. It is a consolidated verification command, not a claim that DAK already provides a complete installable operating system.
+
+Build only the kernel and initramfs artifacts with:
 
 ~~~sh
-make -C native kernel initramfs test
+make build-image
 ~~~
 
-These targets build the experimental freestanding image, create the initramfs archive and run the available native and Python checks. They do not provide a complete installable operating system.
-
-Root native contract libraries (CMake 3.21+ and a C11 compiler):
-
-~~~sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-~~~
-
-The Qt desktop is a host application and is built separately from the kernel. Consult the current desktop build guide for Qt modules and platform-specific setup.
-
+The Qt desktop remains an optional host application and is built separately from the kernel. Consult the current desktop build guide for Qt modules and platform-specific setup.
 ## Kernel status
 
 The early boot path validates boot information, initializes early structures, performs the currently implemented memory work, emits diagnostics and stops. It does not yet provide a complete user-space session.
