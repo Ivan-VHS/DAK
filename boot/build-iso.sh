@@ -120,6 +120,7 @@ compile_kernel_c kernel/boot/entry.c dakos-entry.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c foundation/boot_info.c boot-info.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
+compile_kernel_c kernel/core/ipc_ring.c kernel-ipc-ring.o
 compile_kernel_c kernel/core/capability_ledger.c capability-ledger.o
 compile_kernel_c foundation/event_journal.c event-journal.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
@@ -145,6 +146,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/frame-allocator.o" \
     "$WORK_DIR/objects/page-table.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
+    "$WORK_DIR/objects/kernel-ipc-ring.o" \
     "$WORK_DIR/objects/capability-ledger.o" \
     "$WORK_DIR/objects/event-journal.o" \
     "$WORK_DIR/objects/idt.o" \
