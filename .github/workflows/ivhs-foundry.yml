@@ -26,7 +26,7 @@ jobs:
           python design-system/type-foundry/validate_foundry.py --full
       - uses: actions/upload-artifact@v4
         with:
-          name: ivhs-foundry-133-\${{ github.sha }}
+          name: ivhs-foundry-133
           path: |
             design-system/type-foundry/font-catalog.json
             design-system/type-foundry/generated/*.woff2
