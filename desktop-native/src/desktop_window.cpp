@@ -230,6 +230,10 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
 
     reducedMotion_ = settings_.value(QStringLiteral("interface/reduced_motion"), false).toBool();
     ecoVisuals_ = settings_.value(QStringLiteral("interface/eco_visuals"), false).toBool();
+    const int savedScale = std::clamp(settings_.value(QStringLiteral("interface/scale_percent"), 100).toInt(), 75, 200);
+    QFont interfaceFont = QApplication::font();
+    interfaceFont.setPointSizeF(10.0 * static_cast<double>(savedScale) / 100.0);
+    QApplication::setFont(interfaceFont);
     const QVariantList savedNotifications = settings_.value(QStringLiteral("shell/notifications")).toList();
     for (const QVariant &entry : savedNotifications) {
         const QVariantMap item = entry.toMap();
@@ -794,6 +798,7 @@ void DesktopWindow::showStartMenu()
         auto *item = new QListWidgetItem(QIcon(iconPixmap(application, 28)), application.name, list);
         item->setData(Qt::UserRole, application.id);
         item->setData(Qt::UserRole + 1, application.description);
+        item->setData(Qt::UserRole + 2, application.category);
         item->setToolTip(QStringLiteral("%1\n%2").arg(application.description, statusText(application)));
     }
     layout->addWidget(search);
@@ -806,7 +811,9 @@ void DesktopWindow::showStartMenu()
         for (int i = 0; i < list->count(); ++i) {
             QListWidgetItem *item = list->item(i);
             item->setHidden(!needle.isEmpty() && !item->text().toCaseFolded().contains(needle)
-                && !item->data(Qt::UserRole + 1).toString().toCaseFolded().contains(needle));
+                && !item->data(Qt::UserRole).toString().toCaseFolded().contains(needle)
+                && !item->data(Qt::UserRole + 1).toString().toCaseFolded().contains(needle)
+                && !item->data(Qt::UserRole + 2).toString().toCaseFolded().contains(needle));
         }
     });
     const auto launchSelected = [this, list] {
@@ -819,12 +826,14 @@ void DesktopWindow::showStartMenu()
     connect(list, &QListWidget::itemActivated, panel, [launchSelected](QListWidgetItem *) { launchSelected(); });
     connect(search, &QLineEdit::returnPressed, panel, launchSelected);
     connect(search, &QLineEdit::textChanged, panel, [list](const QString &) {
+        int firstVisible = -1;
         for (int i = 0; i < list->count(); ++i) {
             if (!list->item(i)->isHidden()) {
-                list->setCurrentRow(i);
+                firstVisible = i;
                 break;
             }
         }
+        list->setCurrentRow(firstVisible);
     });
     placeAndShowPanel(panel, startButton_, static_cast<int>(sceneMetrics_.menu_duration_ms));
     search->setFocus(Qt::PopupFocusReason);
