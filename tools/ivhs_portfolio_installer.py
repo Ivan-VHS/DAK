@@ -85,7 +85,7 @@ def _archive_path(name: str) -> PurePosixPath | None:
 
 
 def _safe_directory(path: Path) -> None:
-    if path.exists() and path.is_symlink():
+    if path.is_symlink():
         raise InstallerError(f"installation path must not be a symbolic link: {path}")
     path.mkdir(parents=True, exist_ok=True)
     if path.is_symlink() or not path.is_dir():
@@ -254,6 +254,8 @@ def install_archive(
             record = json.loads(marker.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
             raise InstallerError("version directory exists but has no valid installer record") from error
+        if not isinstance(record, dict):
+            raise InstallerError("version directory has an invalid installer record")
         if record.get("project") != project or record.get("version") != version or record.get("archive_sha256") != actual_digest:
             raise InstallerError("version already exists with different package contents")
         if activate:
@@ -302,6 +304,8 @@ def _activate(project_dir: Path, project: str, version: str) -> None:
         record = json.loads(marker.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise InstallerError("installed version metadata is missing or invalid") from error
+    if not isinstance(record, dict):
+        raise InstallerError("installed version metadata is not an object")
     if record.get("project") != project or record.get("version") != version:
         raise InstallerError("installed version metadata does not match the requested project and version")
     pointer = {
@@ -324,15 +328,20 @@ def list_installed(root: Path | None = None) -> list[dict[str, Any]]:
     for project_dir in sorted(install_root.iterdir()):
         if project_dir.is_symlink() or not project_dir.is_dir() or not PROJECT_RE.fullmatch(project_dir.name):
             continue
-        for version_dir in sorted((project_dir / "versions").glob("*")) if (project_dir / "versions").is_dir() else []:
+        versions_dir = project_dir / "versions"
+        if versions_dir.is_symlink() or not versions_dir.is_dir():
+            continue
+        for version_dir in sorted(versions_dir.iterdir()):
             if version_dir.is_symlink() or not version_dir.is_dir():
                 continue
             marker = version_dir / INSTALL_MARKER
+            if marker.is_symlink():
+                continue
             try:
                 record = json.loads(marker.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 continue
-            if record.get("project") == project_dir.name and record.get("version") == version_dir.name:
+            if isinstance(record, dict) and record.get("project") == project_dir.name and record.get("version") == version_dir.name:
                 installed.append(record)
     return installed
 
@@ -368,7 +377,10 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "activate":
             _validate_identity(args.project, args.version, "0" * 64)
             install_root = Path(args.root).expanduser().resolve() if args.root is not None else default_install_root().resolve()
+            _safe_directory(install_root)
             project_dir = install_root / args.project
+            if project_dir.is_symlink():
+                raise InstallerError("project path must not be a symbolic link")
             _activate(project_dir, args.project, args.version)
             result = {"status": "activated", "project": args.project, "version": args.version}
         else:
