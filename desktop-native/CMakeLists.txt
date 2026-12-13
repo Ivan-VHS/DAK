@@ -40,6 +40,8 @@ add_library(duckos-desktop-core STATIC
     src/application_launcher.hpp
     src/native_hardware.cpp
     src/native_hardware.hpp
+    src/device_change_policy.c
+    src/device_change_policy.h
 )
 target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
 target_include_directories(duckos-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
@@ -157,6 +159,10 @@ if(BUILD_TESTING)
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
     add_test(NAME native-file-workbench-safety COMMAND dak-file-workbench-tests)
+
+    add_executable(dak-device-change-policy-tests tests/test_device_change_policy.c)
+    target_link_libraries(dak-device-change-policy-tests PRIVATE duckos-desktop-core)
+    add_test(NAME native-device-change-admission COMMAND dak-device-change-policy-tests)
 
     add_executable(duckos-native-hardware-tests tests/test_native_hardware.cpp)
     target_link_libraries(duckos-native-hardware-tests PRIVATE duckos-desktop-core)

@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "device-change-policy-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "cpp20",
+  "selected_languages": ["c", "cpp20"],
+  "rationale": "DAK owns the native desktop hardware integration. The C11 helper implements the shared, independently testable host-side driver-change admission predicate; existing Qt/C++ owns Windows discovery and SetupAPI invocation."
+}

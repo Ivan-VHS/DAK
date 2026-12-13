@@ -1,4 +1,5 @@
 #include "native_hardware.hpp"
+#include "device_change_policy.h"
 
 #include <algorithm>
 #include <cmath>
@@ -20,6 +21,7 @@
 #include <shellapi.h>
 #include <dinput.h>
 #include <pdh.h>
+#include <pdhmsg.h>
 #include <dxgi1_4.h>
 #include <xinput.h>
 #include <mmdeviceapi.h>
@@ -510,6 +512,7 @@ std::vector<DriverDevice> list_manageable_drivers()
 #ifdef _WIN32
     HDEVINFO set = SetupDiGetClassDevsW(nullptr, nullptr, nullptr, DIGCF_PRESENT | DIGCF_ALLCLASSES);
     if (set == INVALID_HANDLE_VALUE) return result;
+    const bool elevated = is_elevated_admin();
     for (DWORD index = 0; index < 4096; ++index) {
         SP_DEVINFO_DATA device{};
         device.cbSize = sizeof(device);
@@ -530,7 +533,8 @@ std::vector<DriverDevice> list_manageable_drivers()
             row.started = (status & DN_STARTED) != 0;
             row.has_problem = (status & DN_HAS_PROBLEM) != 0 || problem != 0;
         }
-        row.state_change_allowed = true;
+        row.state_change_allowed = dak_device_change_available(
+            1, row.instance_id.empty() ? 0 : 1, elevated ? 1 : 0) != 0;
         HKEY driver_key = SetupDiOpenDevRegKey(set, &device, DICS_FLAG_GLOBAL, 0, DIREG_DRV, KEY_READ);
         if (driver_key != INVALID_HANDLE_VALUE) {
             wchar_t version[128]{};
@@ -555,7 +559,12 @@ OperationResult set_driver_device_enabled(const std::string& instance_id,
     if (instance_id.empty()) return {false, "A device instance ID is required."};
     if (!operator_confirmed) return {false, "The device state change was not confirmed."};
 #ifdef _WIN32
-    if (!is_elevated_admin()) return {false, "Changing device state requires an elevated administrator session."};
+    const dak_device_change_denial admission = dak_device_change_check(
+        1, 1, is_elevated_admin() ? 1 : 0, 1);
+    if (admission == DAK_DEVICE_CHANGE_DENY_NOT_ELEVATED)
+        return {false, "Changing device state requires an elevated administrator session."};
+    if (admission != DAK_DEVICE_CHANGE_ALLOW)
+        return {false, "The device change request was rejected by the admission policy."};
     auto wanted = wide(instance_id);
     HDEVINFO set = SetupDiGetClassDevsW(nullptr, nullptr, nullptr, DIGCF_PRESENT | DIGCF_ALLCLASSES);
     if (set == INVALID_HANDLE_VALUE) return {false, "Windows Device Manager enumeration failed."};
