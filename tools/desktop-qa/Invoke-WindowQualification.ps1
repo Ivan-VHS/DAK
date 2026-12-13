@@ -403,5 +403,13 @@ finally {
     }
 }
 
+$report.cleanShutdown = ($report.exitCode -eq 0 -and $report.forcedClose -ne $true)
+if ($report.status -eq "PASS" -and -not $report.cleanShutdown) {
+    $report.status = "FAIL"
+    if (-not $report.error) {
+        $report.error = "The application did not exit cleanly after WM_CLOSE (exit code: $($report.exitCode); forcedClose: $($report.forcedClose -eq $true))."
+    }
+}
+
 $report | ConvertTo-Json -Depth 6 | Write-Output
 if ($report.status -ne "PASS") { exit 1 }
