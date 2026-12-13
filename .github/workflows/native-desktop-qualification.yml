@@ -1,0 +1,74 @@
+name: Native desktop window qualification
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "desktop-native/**"
+      - "foundation/**"
+      - "kernel/**"
+      - "mobile-dak/native/**"
+      - "tools/desktop-qa/**"
+      - ".github/workflows/native-desktop-qualification.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop-native/**"
+      - "foundation/**"
+      - "kernel/**"
+      - "mobile-dak/native/**"
+      - "tools/desktop-qa/**"
+      - ".github/workflows/native-desktop-qualification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-native-desktop-qualification-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-qt-live-window:
+    name: Windows x64 · Qt 6 · real HWND · DPI · monitors
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Qt 6 Widgets toolchain
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          cache: true
+
+      - name: Configure native desktop and contract tests
+        run: cmake -S desktop-native -B build/desktop-native -A x64 -DBUILD_TESTING=ON
+
+      - name: Build native desktop and tests
+        run: cmake --build build/desktop-native --config Release --parallel 2
+
+      - name: Run native contract and offscreen smoke tests
+        run: ctest --test-dir build/desktop-native -C Release --output-on-failure
+
+      - name: Deploy Qt runtime beside the executable
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "build/desktop-native/Release/duckos-desktop.exe").Path
+          $tool = Get-Command windeployqt.exe -ErrorAction Stop
+          & $tool.Source --release --compiler-runtime $exe
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt failed with exit code $LASTEXITCODE." }
+
+      - name: Inspect the real DAK desktop window, DPI and monitor transitions
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "build/desktop-native/Release/duckos-desktop.exe").Path
+          $root = (Resolve-Path ".").Path
+          & pwsh -NoProfile -File "tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -ArgumentList @("--root", $root) -WorkingDirectory $root -StartupSeconds 30
+          if ($LASTEXITCODE -ne 0) { throw "Live desktop window qualification failed." }
