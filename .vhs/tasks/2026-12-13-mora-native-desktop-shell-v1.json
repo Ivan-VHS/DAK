@@ -1,0 +1,33 @@
+{
+  "schema": "vhs.task.v1",
+  "task_id": "2026-12-13-mora-native-desktop-shell-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/mora-native-desktop-shell-v1",
+  "title": "MORA native desktop shell v1",
+  "status": "in_progress",
+  "scope": [
+    "Build a native desktop surface from the supplied black, white and yellow design reference.",
+    "Use the real DAK application catalogue and existing host-native application handlers.",
+    "Add a bounded C11 scene geometry and motion-budget contract with regression tests.",
+    "Provide start menu, quick settings, calendar, local shell notifications, taskbar window tracking and four host-shell workspaces.",
+    "Keep host-owned Qt windows and the future kernel-owned compositor explicitly separate."
+  ],
+  "languages": {
+    "primary_existing_surface": "C++20",
+    "implementation_anchor": "C11",
+    "rationale": "Extend the established Qt 6 host-native desktop in its existing C++20 target. The scale-aware geometry, bounded window placement and motion budget are implemented and tested in C11. Reaper remains the portable policy layer; this change does not introduce another policy-language implementation."
+  },
+  "contracts_preserved": [
+    "DAK boot and kernel ABI",
+    "existing Reaper UI policy modules",
+    "existing native application IDs, catalogues and launcher manifest",
+    "existing host-native Qt boundary",
+    "external processes remain managed by the host OS window manager"
+  ],
+  "verification": {
+    "c_scene_test": "PASS — strict C11 warnings with AddressSanitizer and UndefinedBehaviorSanitizer; output: DAK desktop scene contracts: PASS",
+    "qt_native_smoke": "NOT RUN — Qt6Widgets is unavailable on the current execution host; Qt 6.4+ is required",
+    "platform_matrix": "NOT RUN — requires Qt-enabled CI or Windows/Linux target devices"
+  },
+  "forecast": "docs/engineering/next10/mora-native-desktop-shell-v1.md"
+}
