@@ -19,11 +19,11 @@
   let fileView = 'list';
 
   const appDetails = {
-    'Обзор': 'Сводка рабочего пространства DAK.',
+    'Обзор': 'Сводка рабочего пространства Duck.',
     'Новости': 'Вечерний курьер — актуальные новости из открытых RSS/Atom-источников с автообновлением, поиском и избранным.',
     'Файлы': 'Локальные пространства, документы и недавние файлы.',
     'Приложения': 'Каталог приложений федерации Ivan-VHS.',
-    'Система': 'Системные метрики, диагностика и пользовательские инструменты DAK.',
+    'Система': 'Системные метрики, диагностика и пользовательские инструменты Duck.',
     'Настройки': 'Внешний вид, доступность и поведение оболочки.',
     'Pytyliki': 'Процессорная рабочая станция: CPU, память и ограниченные измерения.',
     'Reaper': 'Язык программирования, reference runtime и локальная Studio.',
@@ -37,7 +37,7 @@
     'Illidia': 'Контрольные точки настроек и рабочего пространства с проверкой целостности.',
     'Unify': 'Профили, общая конфигурация и событийная шина пользовательских служб.',
     'Профиль': 'Локальная учётная запись и настройки пользовательской сессии.',
-    'Проект DAK': 'Архитектура и пользовательская оболочка DAK.'
+    'Проект Duck': 'Архитектура и пользовательская оболочка Duck.'
   };
 
   const coreServiceApps = new Set(['Cockos', 'Kavun', 'Ka-bon', 'Gloverty', 'Po', 'Illidia', 'Unify']);
@@ -51,11 +51,11 @@
 
   function openApp(name, description) {
     if (name === 'Обзор') {
-      showToast('Вы уже на главном экране DAK.');
+      showToast('Вы уже на главном экране Duck.');
       return;
     }
 
-    const details = description || appDetails[name] || 'Локальное приложение DAK.';
+    const details = description || appDetails[name] || 'Локальное приложение Duck.';
     const isNewsroom = name === 'Новости';
     const isFileManager = name === 'Файлы';
     const genericBody = document.querySelector('#appDialog .dialog-body');
@@ -68,14 +68,14 @@
 
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
-      : isFileManager ? 'DAK Files' : name;
+      : isFileManager ? 'Duck Files' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
-      ? 'DAK Newsroom · live RSS/Atom'
+      ? 'Duck Newsroom · live RSS/Atom'
       : isFileManager
         ? 'Файловый менеджер · локальный просмотр'
         : (coreServiceApps.has(name)
-          ? 'DAK Core Services · пользовательский прототип'
-          : 'Приложение DAK');
+          ? 'Duck Core Services · пользовательский прототип'
+          : 'Приложение Duck');
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     if (isFileManager) renderLocalFiles();
@@ -295,7 +295,7 @@
         else renderFileInspector(selectedLocalFile);
       } else if (action === 'hash') hashSelectedLocalFile();
       else if (action === 'about') {
-        showToast('DAK Files · локальный просмотр выбранной папки, без записи и запуска файлов.');
+        showToast('Duck Files · локальный просмотр выбранной папки, без записи и запуска файлов.');
       }
     });
     renderLocalFiles();
@@ -341,8 +341,8 @@
   document.addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      if (window.DAKShellUX && typeof window.DAKShellUX.openPalette === 'function') {
-        window.DAKShellUX.openPalette();
+      if (window.DuckShellUX && typeof window.DuckShellUX.openPalette === 'function') {
+        window.DuckShellUX.openPalette();
       } else {
         openSearch();
       }
