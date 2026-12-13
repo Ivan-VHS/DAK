@@ -40,6 +40,18 @@
 **Maturity:** SPECIFIED ONLY. The DAK network stack and native service lifecycle are not complete; no running QUIC/mesh service or production Desktop ↔ Mobile replication is claimed.
 
 
+## OS capsule migration and system recovery — 2026-12-05
+
+- [x] Added Reaper policy contracts for versioned OS migration capsules and system restore-point descriptors.
+- [x] Enforced the policy sequence: trusted capsule admission → explicit consent/capability checks → restore-point storage preflight → durable verified restore point → payload staging → atomic commit gate → boot-health confirmation or linked rollback.
+- [x] Added capsule/generation/manifest binding and negative conformance vectors for stale, untrusted, mismatched, non-durable and unauthorized states.
+- [ ] Native capsule parsing, signature verification, system snapshot capture, durable storage/read-back, inactive-slot writes, boot integration and privileged recovery remain unimplemented.
+- [ ] Reaper policy tests and VM/CI results are pending for this revision. A policy plan is not evidence that a real system restore point has been written.
+- [ ] Illidia remains a user-session settings snapshot service and is not a system image or migration recovery provider.
+
+See [DAK System Restore Points and Capsule Migration v1](DAK_RESTORE_POINTS_V1.md).
+
+
 Updated: 2026-11-25
 
 ## Nobara-informed Mora experience — 2026-11-25

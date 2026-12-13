@@ -225,6 +225,7 @@ jobs:
           python -m reaper --engine vm contract_tests.rpr
           python -m reaper --engine vm core_mvp_tests.rpr
           python -m reaper --engine vm system_platform_tests.rpr
+          python -m reaper --engine vm tests/reaper/capsule_migration_tests.rpr
 
       - name: Run Tier 13 Reaper policy suites with the VM
         shell: bash
