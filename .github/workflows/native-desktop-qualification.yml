@@ -70,5 +70,5 @@ jobs:
         run: |
           $exe = (Resolve-Path "build/desktop-native/Release/duckos-desktop.exe").Path
           $root = (Resolve-Path ".").Path
-          & pwsh -NoProfile -File "tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -ArgumentList @("--root", $root) -WorkingDirectory $root -StartupSeconds 30
+          & pwsh -NoProfile -File "tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -ArgumentList @("--root", $root) -WorkingDirectory $root -StartupSeconds 30 -WindowTitlePattern '^Mora · DAK Native Desktop$'
           if ($LASTEXITCODE -ne 0) { throw "Live desktop window qualification failed." }
