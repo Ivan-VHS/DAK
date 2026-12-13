@@ -27,6 +27,17 @@ target_include_directories(reaper-dabi64-host-abi PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../projects/reaper/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
+
+add_library(dak-desktop-motion STATIC
+    ../foundation/dak_desktop_motion.c
+    ../foundation/dak_desktop_motion.h
+)
+target_include_directories(dak-desktop-motion PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../foundation")
+if(MSVC)
+    target_compile_options(dak-desktop-motion PRIVATE /W4)
+else()
+    target_compile_options(dak-desktop-motion PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
 if(MSVC)
     target_compile_options(reaper-dabi64-host-abi PRIVATE /W4)
 else()
@@ -132,7 +143,7 @@ add_executable(duckos-desktop WIN32
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-desktop-motion Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -183,6 +194,10 @@ if(BUILD_TESTING)
             endforeach()
         endif()
     endif()
+
+    add_executable(dak-desktop-motion-tests ../tests/test_desktop_motion.c)
+    target_link_libraries(dak-desktop-motion-tests PRIVATE dak-desktop-motion)
+    add_test(NAME native-desktop-motion-policy COMMAND dak-desktop-motion-tests)
 
     add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
     target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
