@@ -1,3 +1,16 @@
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef WINVER
+#define WINVER 0x0A00
+#endif
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0A00
+#endif
+#include <windows.h>
+#endif
+
 #include "application_catalog.hpp"
 #include "desktop_window.hpp"
 
@@ -39,6 +52,16 @@ QString discoverRoot(const QString &executablePath)
 
 int main(int argc, char *argv[])
 {
+#ifdef _WIN32
+    // Establish Per-Monitor-V2 awareness before Qt creates QApplication or
+    // any native HWND. Access denied can mean an executable manifest already
+    // selected the process context; the live-window test verifies the result.
+    if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)
+        && GetLastError() != ERROR_ACCESS_DENIED) {
+        return 10;
+    }
+#endif
+
     QApplication app(argc, argv);
     QFont interfaceFont = app.font();
     interfaceFont.setPointSize(10);
