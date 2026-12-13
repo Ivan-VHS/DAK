@@ -1,0 +1,438 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "ivan-vhs.repository-mesh.v1",
+  "version": "1.0.0",
+  "authority": "Ivan-VHS/DAK",
+  "purpose": "System-level index of owner-preserving horizontal, vertical and diagonal repository exchange.",
+  "topology": "sparse-directed-mesh",
+  "nodes": [
+    {
+      "id": "dak",
+      "repository": "Ivan-VHS/DAK",
+      "role": "Operating system, kernel, user-space service and integration-boundary owner.",
+      "local_mesh": {
+        "domains": ["kernel-and-boot", "security-and-capabilities", "user-space-services", "desktop-and-applications", "federation-adapters"],
+        "horizontal_exchange": "required-through-owner-defined-contracts",
+        "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
+      }
+    },
+    {
+      "id": "reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "role": "General-purpose language, compiler/toolchain, application policy and orchestration owner.",
+      "local_mesh": {
+        "domains": ["language-and-compiler", "runtime-and-toolchain", "ide-and-studio", "applications-and-domains", "federation-contracts"],
+        "horizontal_exchange": "required-through-owner-defined-contracts",
+        "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
+      }
+    },
+    {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "role": "Native systems mechanisms, processor, memory, ISA/SIMD and bounded ABI owner.",
+      "local_mesh": {
+        "domains": ["native-core-and-abi", "language-and-toolchain", "processor-memory-and-isa", "diagnostics-and-workbench"],
+        "horizontal_exchange": "required-through-owner-defined-contracts",
+        "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
+      }
+    },
+    {
+      "id": "oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "role": "Read-only device and driver-package evidence, with separately guarded Windows user-mode management.",
+      "local_mesh": {
+        "domains": ["opl-and-oplag", "device-inventory", "driver-package-evidence", "guarded-user-mode-management"],
+        "horizontal_exchange": "required-through-owner-defined-contracts",
+        "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
+      }
+    },
+    {
+      "id": "ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "role": "Audio-domain semantics, DSP, generation, sample packs and offline rendering.",
+      "local_mesh": {
+        "domains": ["ventu-language", "dsp-and-audio-graphs", "offline-rendering", "sample-packs-and-presets"],
+        "horizontal_exchange": "required-through-owner-defined-contracts",
+        "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
+      }
+    },
+    {
+      "id": "kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "role": "Mathematical research corpus, definitions, claims, proofs and bounded computational evidence.",
+      "local_mesh": {
+        "domains": ["mathematical-source-corpus", "claims-and-proofs", "bounded-computation", "research-provenance"],
+        "horizontal_exchange": "required-through-owner-defined-contracts",
+        "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
+      }
+    },
+    {
+      "id": "ynifed",
+      "repository": "Ivan-VHS/Ynifed",
+      "role": "Decision snapshots, alternatives, lifecycle, temporal relations, audit and read-only impact traces.",
+      "local_mesh": {
+        "domains": ["decision-snapshots", "temporal-graph", "yni-manifests-and-impact", "archive-and-audit"],
+        "horizontal_exchange": "required-through-owner-defined-contracts",
+        "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
+      }
+    },
+    {
+      "id": "memento",
+      "repository": "Ivan-VHS/MEMENTO",
+      "role": "Local-first attention workspace, RIFT lifecycle, persistence, Undo and local outbox semantics.",
+      "local_mesh": {
+        "domains": ["rift-domain-contracts", "local-persistence", "undo-and-lifecycle", "local-outbox-and-projections"],
+        "horizontal_exchange": "required-through-owner-defined-contracts",
+        "topology_evidence": "owner-policy; local-edge-export-not-yet-certified"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "dak-reaper-hardware-inventory",
+      "from": "dak",
+      "to": "reaper",
+      "contract": "dakos.hardware-inventory.v1",
+      "transport": "bounded-read-only-json",
+      "maturity": "implemented-interop",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/DAK:federation/integration-graph.v1.json#dakos.reaper.hardware-inventory.v1",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "pytyliki-reaper-cabi",
+      "from": "pytyliki",
+      "to": "reaper",
+      "contract": "pytyliki.c-abi.v1",
+      "transport": "explicit-native-abi",
+      "maturity": "implemented-interop",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#reaper-pytyliki-cabi",
+      "effects": ["bounded-native-call", "explicit-library-path"]
+    },
+    {
+      "id": "reaper-pytyliki-flow",
+      "from": "reaper",
+      "to": "pytyliki",
+      "contract": "reaper.flow-plan.v1",
+      "transport": "bounded-json",
+      "maturity": "partial",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#pytyliki-reaper-flow-plan",
+      "effects": ["artifact-only", "bounded-validation"]
+    },
+    {
+      "id": "oplague-reaper-device-snapshot",
+      "from": "oplague",
+      "to": "reaper",
+      "contract": "oplage.device-snapshot.v1",
+      "transport": "bounded-read-only-json",
+      "maturity": "implemented-interop",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#oplage-reaper-snapshot",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "reaper-oplage-expression",
+      "from": "reaper",
+      "to": "oplague",
+      "contract": "reaper.native-expression.abi.v1",
+      "transport": "explicit-native-abi",
+      "maturity": "implemented-interop",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#reaper-oplage-expression",
+      "effects": ["bounded-native-call", "explicit-library-path"]
+    },
+    {
+      "id": "oplague-dak-gpu-evidence",
+      "from": "oplague",
+      "to": "dak",
+      "contract": "oplage.gpu-telemetry.v1",
+      "transport": "trusted-normalized-record",
+      "maturity": "policy-adapter-only",
+      "axis": "diagonal",
+      "source_ref": "Ivan-VHS/DAK:federation/integration-graph.v1.json#oplague.dakos.gpu-telemetry.v1",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "ventusample-reaper-pack",
+      "from": "ventusample",
+      "to": "reaper",
+      "contract": "ventusample.pack.v1",
+      "transport": "offline-json-manifest",
+      "maturity": "implemented-interop",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/DAK:federation/integration-graph.v1.json#ventusample.reaper.pack.v1",
+      "effects": ["artifact-only", "offline-processing"]
+    },
+    {
+      "id": "reaper-ventusample-audio-request",
+      "from": "reaper",
+      "to": "ventusample",
+      "contract": "reaper.audio-graph-request.v1",
+      "transport": "bounded-json",
+      "maturity": "specified-only",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#reaper-ventu-audio-graph",
+      "effects": ["artifact-only", "offline-processing"]
+    },
+    {
+      "id": "ynifed-dak-context",
+      "from": "ynifed",
+      "to": "dak",
+      "contract": "ynifed.decision-context-reference.v1",
+      "transport": "local-artifact-reference",
+      "maturity": "specified-not-runtime-certified",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#dak",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "dak-ynifed-context",
+      "from": "dak",
+      "to": "ynifed",
+      "contract": "dak.repository-change-context.v1",
+      "transport": "local-artifact-reference",
+      "maturity": "specified-not-runtime-certified",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#dak",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "ynifed-reaper-context",
+      "from": "ynifed",
+      "to": "reaper",
+      "contract": "ynifed.source-binding-reference.v1",
+      "transport": "local-artifact-reference",
+      "maturity": "specified-not-runtime-certified",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#reaper",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "reaper-ynifed-context",
+      "from": "reaper",
+      "to": "ynifed",
+      "contract": "reaper.decision-context-reference.v1",
+      "transport": "local-artifact-reference",
+      "maturity": "specified-not-runtime-certified",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#reaper",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "ynifed-pytyliki-context",
+      "from": "ynifed",
+      "to": "pytyliki",
+      "contract": "ynifed.benchmark-provenance-reference.v1",
+      "transport": "local-artifact-reference",
+      "maturity": "specified-not-runtime-certified",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#pytyliki",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "pytyliki-ynifed-context",
+      "from": "pytyliki",
+      "to": "ynifed",
+      "contract": "pytyliki.decision-provenance-reference.v1",
+      "transport": "local-artifact-reference",
+      "maturity": "specified-not-runtime-certified",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#pytyliki",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "ynifed-oplague-context",
+      "from": "ynifed",
+      "to": "oplague",
+      "contract": "ynifed.inspection-case-reference.v1",
+      "transport": "local-artifact-reference",
+      "maturity": "specified-not-runtime-certified",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#oplague",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "oplague-ynifed-context",
+      "from": "oplague",
+      "to": "ynifed",
+      "contract": "oplage.decision-provenance-reference.v1",
+      "transport": "local-artifact-reference",
+      "maturity": "specified-not-runtime-certified",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#oplague",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "ynifed-ventusample-context",
+      "from": "ynifed",
+      "to": "ventusample",
+      "contract": "ynifed.audio-session-provenance-reference.v1",
+      "transport": "local-artifact-reference",
+      "maturity": "specified-not-runtime-certified",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#ventusample",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "ventusample-ynifed-context",
+      "from": "ventusample",
+      "to": "ynifed",
+      "contract": "ventusample.decision-provenance-reference.v1",
+      "transport": "local-artifact-reference",
+      "maturity": "specified-not-runtime-certified",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#ventusample",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "ynifed-memento-context",
+      "from": "ynifed",
+      "to": "memento",
+      "contract": "ynifed.memento-task-reference.v1",
+      "transport": "local-artifact-reference",
+      "maturity": "specified-not-runtime-certified",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#memento",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "memento-ynifed-context",
+      "from": "memento",
+      "to": "ynifed",
+      "contract": "memento.decision-context-reference.v1",
+      "transport": "local-artifact-reference",
+      "maturity": "specified-not-runtime-certified",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Ynifed:docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md#memento",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "reaper-kaskad-math",
+      "from": "reaper",
+      "to": "kaskad",
+      "contract": "reaper.kaskad.math-input.v1",
+      "transport": "mathematical-artifact",
+      "maturity": "planned",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/ivan-vhs-six-repo.v1.rpr#reaper-kaskad-math-input",
+      "effects": ["artifact-only", "read-only"]
+    },
+    {
+      "id": "kaskad-reaper-math",
+      "from": "kaskad",
+      "to": "reaper",
+      "contract": "kaskad.reaper.math-evidence.v1",
+      "transport": "mathematical-artifact",
+      "maturity": "planned",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/ivan-vhs-six-repo.v1.rpr#kaskad-reaper-math-evidence",
+      "effects": ["artifact-only", "read-only"]
+    }
+  ],
+  "excluded_links": [
+    {
+      "from": "ynifed",
+      "to": "kaskad",
+      "reason": "Ynifed ownership policy restricts Kaskad mathematical-artifact exchange to Reaper only; no direct Ynifed-Kaskad runtime, build or native-ABI path is admitted."
+    },
+    {
+      "from": "kaskad",
+      "to": "ynifed",
+      "reason": "Kaskad mathematical source, claims and proofs remain authoritative; preserve the declared Reaper-only exchange boundary."
+    }
+  ],
+  "recursion": {
+    "operator": "directed-adjacency-matrix-power",
+    "power": 4,
+    "notation": "A^4",
+    "path_semantics": "exactly-four-directed-edges",
+    "apply_same_operator_at_each_scope": true,
+    "levels": [
+      {
+        "depth": 1,
+        "scope": "component",
+        "axis": "horizontal",
+        "graph_source": "component-owner-export",
+        "current_state": "contract-defined; runtime-graph-not-yet-exported"
+      },
+      {
+        "depth": 2,
+        "scope": "subsystem",
+        "axis": "horizontal-and-diagonal",
+        "graph_source": "subsystem-owner-export",
+        "current_state": "owner-domains-catalogued; runtime-graph-not-yet-exported"
+      },
+      {
+        "depth": 3,
+        "scope": "repository",
+        "axis": "vertical-and-diagonal",
+        "graph_source": "links",
+        "current_state": "declared-edges-composed-by-native-A4-operator"
+      },
+      {
+        "depth": 4,
+        "scope": "federation-mesh",
+        "axis": "mesh-to-mesh",
+        "graph_source": "federation-peer-registries",
+        "current_state": "single-canonical-mesh; peer-mesh-import-contract-defined"
+      }
+    ],
+    "matrix_rules": {
+      "edge_weight": "count-of-explicit-declared-contract-edges",
+      "include_maturities": [
+        "implemented-interop",
+        "partial",
+        "policy-adapter-only",
+        "specified-only",
+        "specified-not-runtime-certified",
+        "planned"
+      ],
+      "weakest_edge_maturity_wins": true,
+      "preserve_every_edge_provenance": true,
+      "authority_escalation": false,
+      "runtime_execution_from_path": false,
+      "side_effects": "none",
+      "overflow": "saturate-at-u64-max-and-report"
+    }
+  },
+  "exchange_axes": {
+    "horizontal": "reciprocal exchange between components and subsystems owned by one repository.",
+    "vertical": "contracted exchange between independently owned repositories.",
+    "diagonal": "direct contract between specific components in different repositories, without requiring repository-wide coupling.",
+    "mesh_to_mesh": "composition between independently governed ecosystem meshes."
+  },
+  "exchange_cycle": [
+    "discover",
+    "declare-owner-and-contract",
+    "distill-transferable-principle",
+    "adapt-to-recipient",
+    "validate-compatibility-and-effects",
+    "integrate-behind-versioned-boundary",
+    "return-improvement-with-provenance"
+  ],
+  "governance": {
+    "source_of_truth": "owning-repository",
+    "preserve_single_owner_per_module": true,
+    "preserve_language_and_domain_ownership": true,
+    "require_versioned_contracts": true,
+    "require_exact_revision_and_provenance": true,
+    "no_mechanical_source_copy": true,
+    "no_implicit_runtime_dependency": true,
+    "peer_repositories_are_optional": true
+  },
+  "execution_policy": {
+    "default_mode": "observe-and-propose",
+    "automatic_discovery": false,
+    "automatic_source_mutation": false,
+    "automatic_build": false,
+    "automatic_execution": false,
+    "automatic_merge": false,
+    "runtime_gateway": false,
+    "kernel_authority_from_mesh": false,
+    "device_access_default": "read-only",
+    "audio_processing_default": "offline",
+    "user_state_changes_require_explicit_consent": true
+  }
+}
