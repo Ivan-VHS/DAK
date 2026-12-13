@@ -57,6 +57,14 @@ target_include_directories(dak_event_journal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 
+# Bounded, host-side repository mesh composition; never linked into the kernel.
+add_library(dak_mesh4 STATIC foundation/mesh4.c include/dak/federation/mesh4.h)
+target_include_directories(dak_mesh4 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_mesh4 PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+add_executable(dak_mesh4_cli tools/mesh4_cli.c)
+target_link_libraries(dak_mesh4_cli PRIVATE dak_mesh4)
+set_target_properties(dak_mesh4_cli PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
     kernel/core/capability_ledger.c
@@ -113,6 +121,7 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_event_journal
     dak_capability_ledger
     dak_mora_theme_contract
+    dak_mesh4
 )
 
 foreach(target
@@ -162,6 +171,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_gdt_descriptor
             dak_event_journal
             dak_capability_ledger
+            dak_mesh4
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -315,6 +325,16 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_mesh4_tests tests/test_mesh4.c)
+    target_link_libraries(dak_mesh4_tests PRIVATE dak_mesh4)
+    set_target_properties(dak_mesh4_tests PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(dak_mesh4_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_mesh4_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-repository-mesh-a4 COMMAND dak_mesh4_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
