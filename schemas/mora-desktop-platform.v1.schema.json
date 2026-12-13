@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dak.dev/schemas/mora-desktop-platform.v1.schema.json",
+  "title": "DAK MORA Desktop Platform M1-M10",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "product",
+    "shell",
+    "status_semantics",
+    "modules",
+    "integration_order",
+    "global_gates"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.mora-desktop-platform/v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "product": {
+      "const": "DAK"
+    },
+    "shell": {
+      "const": "MORA"
+    },
+    "status_semantics": {
+      "type": "array",
+      "const": [
+        "planned",
+        "implemented",
+        "integrated",
+        "verified",
+        "blocked",
+        "unsupported"
+      ]
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "depends_on",
+          "acceptance",
+          "evidence_required"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^M(10|[1-9])$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "depends_on": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^M(10|[1-9])$"
+            }
+          },
+          "acceptance": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 8
+            }
+          },
+          "evidence_required": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "unit-tests",
+                "integration-tests",
+                "build",
+                "qemu",
+                "framebuffer-capture",
+                "input-smoke",
+                "physical-hardware",
+                "recovery-test",
+                "accessibility-audit",
+                "benchmark",
+                "release-hash"
+              ]
+            }
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "implemented",
+              "integrated",
+              "verified",
+              "blocked",
+              "unsupported"
+            ]
+          }
+        }
+      }
+    },
+    "integration_order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^M(10|[1-9])$"
+      },
+      "uniqueItems": true
+    },
+    "global_gates": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 8
+      }
+    }
+  },
+  "integration_order": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9",
+    "M10"
+  ],
+  "global_gates": [
+    "Kernel and user-space privilege boundaries remain explicit",
+    "All IPC and persistent inputs are bounded and validated",
+    "Host preview, simulated backend and DAK-native session are never conflated",
+    "Every changed behavior has regression tests and exact evidence",
+    "Unverified hardware capability is reported as unknown or unsupported"
+  ]
+}

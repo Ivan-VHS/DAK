@@ -131,6 +131,24 @@ foreach(target
     endif()
 endforeach()
 
+add_library(dak_desktop_input STATIC
+    foundation/desktop_input.c
+    foundation/desktop_input.h
+)
+target_include_directories(dak_desktop_input PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_desktop_input PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_desktop_input PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_desktop_input PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_library(duckos_desktop_ipc STATIC
     foundation/desktop_ipc.c
     foundation/desktop_ipc.h
@@ -315,6 +333,24 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_desktop_input_tests tests/test_desktop_input.c)
+    target_link_libraries(dak_desktop_input_tests PRIVATE dak_desktop_input)
+    set_target_properties(dak_desktop_input_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_desktop_input_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_desktop_input_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_desktop_input_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_desktop_input_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-desktop-input-queue COMMAND dak_desktop_input_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
