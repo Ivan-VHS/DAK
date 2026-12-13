@@ -112,9 +112,10 @@ jobs:
           Copy-Item "federation\mora-workbenches.v1.json" "$package\federation\mora-workbenches.v1.json"
           Copy-Item "scripts\run-duck-desktop.ps1" "$package\scripts\run-duck-desktop.ps1"
           Copy-Item "docs\NATIVE_DESKTOP.md" "$package\NATIVE_DESKTOP.md"
-          $windeployqt = Get-Command windeployqt.exe -ErrorAction Stop
-          & $windeployqt.Source --release --no-translations "$bin\duckos-desktop.exe"
-          & $windeployqt.Source --release --no-translations "$bin\VentuSample.exe"
+          $windeployqt = Join-Path $env:QT_ROOT_DIR "bin\windeployqt.exe"
+          if (-not (Test-Path -LiteralPath $windeployqt -PathType Leaf)) { throw "windeployqt.exe was not found under QT_ROOT_DIR: $env:QT_ROOT_DIR" }
+          & $windeployqt --release --no-translations "$bin\duckos-desktop.exe"
+          & $windeployqt --release --no-translations "$bin\VentuSample.exe"
           $catalogReport = & "$bin\duckos-desktop.exe" --validate-catalog --root "$package" 2>&1
           $catalogText = $catalogReport -join "`n"
           Write-Output $catalogText
