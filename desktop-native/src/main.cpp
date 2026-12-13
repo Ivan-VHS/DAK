@@ -1,131 +1,131 @@
-#ifdef _WIN32
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef WINVER
-#define WINVER 0x0A00
-#endif
-#ifndef _WIN32_WINNT
-#define _WIN32_WINNT 0x0A00
-#endif
-#include <windows.h>
-#endif
-
-#include "application_catalog.hpp"
-#include "desktop_window.hpp"
-
-#include <dak/continuum_state.h>
-
-#include <QApplication>
-#include <QFont>
-#include <QCommandLineParser>
-#include <QDir>
-#include <QFileInfo>
-#include <QMessageBox>
-#include <QTimer>
-#include <QTextStream>
-
-
-
-#ifndef DUCKOS_SOURCE_ROOT
-#define DUCKOS_SOURCE_ROOT "."
-#endif
-
-namespace {
-QString discoverRoot(const QString &executablePath)
-{
-    const QString envRoot = qEnvironmentVariable("DUCKOS_ROOT");
-    if (!envRoot.isEmpty() && QFileInfo(QDir(envRoot).filePath(QStringLiteral("mora/apps.json"))).isFile())
-        return QFileInfo(envRoot).canonicalFilePath();
-
-    QDir candidate = QFileInfo(executablePath).absoluteDir();
-    for (int depth = 0; depth < 7; ++depth) {
-        if (QFileInfo(candidate.filePath(QStringLiteral("mora/apps.json"))).isFile()
-            && QFileInfo(candidate.filePath(QStringLiteral("catalogs/native-launchers.v1.json"))).isFile())
-            return candidate.canonicalPath();
-        if (!candidate.cdUp()) break;
-    }
-    const QString sourceRoot = QString::fromUtf8(DUCKOS_SOURCE_ROOT);
-    if (QFileInfo(QDir(sourceRoot).filePath(QStringLiteral("mora/apps.json"))).isFile())
-        return QFileInfo(sourceRoot).canonicalFilePath();
-    return {};
-}
-}
-
-int main(int argc, char *argv[])
-{
-#ifdef _WIN32
-    // Establish Per-Monitor-V2 awareness before Qt creates QApplication or
-    // any native HWND. Access denied can mean an executable manifest already
-    // selected the process context; the live-window test verifies the result.
-    if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)
-        && GetLastError() != ERROR_ACCESS_DENIED) {
-        return 10;
-    }
-#endif
-
-    QApplication app(argc, argv);
-    QFont interfaceFont = app.font();
-    interfaceFont.setPointSize(10);
-    app.setFont(interfaceFont);
-    QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
-    QApplication::setApplicationName(QStringLiteral("Mora Native Desktop"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Native Desktop"));
-
-    QCommandLineParser parser;
-    parser.setApplicationDescription(QStringLiteral("Native Qt desktop shell for DAK. It does not embed a browser or WebView."));
-    parser.addHelpOption();
-    parser.addVersionOption();
-    QCommandLineOption rootOption({QStringLiteral("r"), QStringLiteral("root")},
-        QStringLiteral("DAK package root containing mora/, catalogs/ and federation/."), QStringLiteral("path"));
-    QCommandLineOption validateOption(QStringLiteral("validate-catalog"), QStringLiteral("Load and validate the native app catalog, then exit."));
-    QCommandLineOption smokeOption(QStringLiteral("smoke-test"), QStringLiteral("Create the native shell offscreen and exit."));
-    QCommandLineOption fullscreenOption(QStringLiteral("fullscreen"), QStringLiteral("Open the desktop full-screen."));
-    parser.addOption(rootOption);
-    parser.addOption(validateOption);
-    parser.addOption(smokeOption);
-    parser.addOption(fullscreenOption);
-    parser.process(app);
-
-    const QString root = parser.isSet(rootOption)
-        ? QFileInfo(parser.value(rootOption)).canonicalFilePath()
-        : discoverRoot(QCoreApplication::applicationFilePath());
-    if (root.isEmpty()) {
-        QMessageBox::critical(nullptr, QStringLiteral("DAK"),
-            QStringLiteral("Не найден каталог DAK. Укажи --root PATH или установи приложение рядом с пакетом DAK."));
-        return 2;
-    }
-
-    ApplicationCatalog catalog;
-    QString error;
-    if (!ApplicationCatalog::load(root, &catalog, &error)) {
-        QMessageBox::critical(nullptr, QStringLiteral("DAK · Catalog error"), error);
-        return 2;
-    }
-    if (parser.isSet(validateOption)) {
-        QTextStream output(stdout);
-        output << QStringLiteral("DAK native catalog: %1 apps, %2 built-in modules, %3 external launchers.")
-            .arg(catalog.applications().size()).arg(catalog.nativeCount()).arg(catalog.launchableCount()) << Qt::endl;
-        for (const ApplicationInfo &entry : catalog.applications()) {
-            if (entry.launchKind == QStringLiteral("process") || entry.launchKind == QStringLiteral("python-script")) {
-                output << entry.id << " = " << (entry.launchable ? QStringLiteral("READY") : QStringLiteral("NOT_READY"))
-                       << " (" << entry.target << ")" << Qt::endl;
-            }
-        }
-        return 0;
-    }
-
-    dak_global_state_store *continuum = dak_global_state_create(1u);
-    if (continuum == nullptr) {
-        QMessageBox::critical(nullptr, QStringLiteral("Mora"), QStringLiteral("Не удалось создать нативное пространство состояния."));
-        return 3;
-    }
-
-    DesktopWindow window(std::move(catalog), continuum);
-    window.showMaximized();
-    if (parser.isSet(fullscreenOption)) window.showFullScreen();
-    if (parser.isSet(smokeOption)) QTimer::singleShot(250, &app, &QApplication::quit);
-    const int exitCode = app.exec();
-    dak_global_state_destroy(continuum);
-    return exitCode;
-}
+#none##nonei#nonef#noned#nonee#nonef#none #none_#noneW#noneI#noneN#none3#none2#none
+#none##nonei#nonef#nonen#noned#nonee#nonef#none #noneW#noneI#noneN#none3#none2#none_#noneL#noneE#noneA#noneN#none_#noneA#noneN#noneD#none_#noneM#noneE#noneA#noneN#none
+#none##noned#nonee#nonef#nonei#nonen#nonee#none #noneW#noneI#noneN#none3#none2#none_#noneL#noneE#noneA#noneN#none_#noneA#noneN#noneD#none_#noneM#noneE#noneA#noneN#none
+#none##nonee#nonen#noned#nonei#nonef#none
+#none##nonei#nonef#nonen#noned#nonee#nonef#none #noneW#noneI#noneN#noneV#noneE#noneR#none
+#none##noned#nonee#nonef#nonei#nonen#nonee#none #noneW#noneI#noneN#noneV#noneE#noneR#none #none0#nonex#none0#noneA#none0#none0#none
+#none##nonee#nonen#noned#nonei#nonef#none
+#none##nonei#nonef#nonen#noned#nonee#nonef#none #none_#noneW#noneI#noneN#none3#none2#none_#noneW#noneI#noneN#noneN#noneT#none
+#none##noned#nonee#nonef#nonei#nonen#nonee#none #none_#noneW#noneI#noneN#none3#none2#none_#noneW#noneI#noneN#noneN#noneT#none #none0#nonex#none0#noneA#none0#none0#none
+#none##nonee#nonen#noned#nonei#nonef#none
+#none##nonei#nonen#nonec#nonel#noneu#noned#nonee#none #none<#nonew#nonei#nonen#noned#noneo#nonew#nones#none.#noneh#none>#none
+#none##nonee#nonen#noned#nonei#nonef#none
+#none
+#none##nonei#nonen#nonec#nonel#noneu#noned#nonee#none #none"#nonea#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#none_#nonec#nonea#nonet#nonea#nonel#noneo#noneg#none.#noneh#nonep#nonep#none"#none
+#none##nonei#nonen#nonec#nonel#noneu#noned#nonee#none #none"#noned#nonee#nones#nonek#nonet#noneo#nonep#none_#nonew#nonei#nonen#noned#noneo#nonew#none.#noneh#nonep#nonep#none"#none
+#none
+#none##nonei#nonen#nonec#nonel#noneu#noned#nonee#none #none<#noned#nonea#nonek#none/#nonec#noneo#nonen#nonet#nonei#nonen#noneu#noneu#nonem#none_#nones#nonet#nonea#nonet#nonee#none.#noneh#none>#none
+#none
+#none##nonei#nonen#nonec#nonel#noneu#noned#nonee#none #none<#noneQ#noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#none>#none
+#none##nonei#nonen#nonec#nonel#noneu#noned#nonee#none #none<#noneQ#noneF#noneo#nonen#nonet#none>#none
+#none##nonei#nonen#nonec#nonel#noneu#noned#nonee#none #none<#noneQ#noneC#noneo#nonem#nonem#nonea#nonen#noned#noneL#nonei#nonen#nonee#noneP#nonea#noner#nones#nonee#noner#none>#none
+#none##nonei#nonen#nonec#nonel#noneu#noned#nonee#none #none<#noneQ#noneD#nonei#noner#none>#none
+#none##nonei#nonen#nonec#nonel#noneu#noned#nonee#none #none<#noneQ#noneF#nonei#nonel#nonee#noneI#nonen#nonef#noneo#none>#none
+#none##nonei#nonen#nonec#nonel#noneu#noned#nonee#none #none<#noneQ#noneM#nonee#nones#nones#nonea#noneg#nonee#noneB#noneo#nonex#none>#none
+#none##nonei#nonen#nonec#nonel#noneu#noned#nonee#none #none<#noneQ#noneT#nonei#nonem#nonee#noner#none>#none
+#none##nonei#nonen#nonec#nonel#noneu#noned#nonee#none #none<#noneQ#noneT#nonee#nonex#nonet#noneS#nonet#noner#nonee#nonea#nonem#none>#none
+#none
+#none
+#none##nonei#nonef#nonen#noned#nonee#nonef#none #noneD#noneU#noneC#noneK#noneO#noneS#none_#noneS#noneO#noneU#noneR#noneC#noneE#none_#noneR#noneO#noneO#noneT#none
+#none##noned#nonee#nonef#nonei#nonen#nonee#none #noneD#noneU#noneC#noneK#noneO#noneS#none_#noneS#noneO#noneU#noneR#noneC#noneE#none_#noneR#noneO#noneO#noneT#none #none"#none.#none"#none
+#none##nonee#nonen#noned#nonei#nonef#none
+#none
+#nonen#nonea#nonem#nonee#nones#nonep#nonea#nonec#nonee#none #none{#none
+#noneQ#noneS#nonet#noner#nonei#nonen#noneg#none #noned#nonei#nones#nonec#noneo#nonev#nonee#noner#noneR#noneo#noneo#nonet#none(#nonec#noneo#nonen#nones#nonet#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#none #none&#nonee#nonex#nonee#nonec#noneu#nonet#nonea#noneb#nonel#nonee#noneP#nonea#nonet#noneh#none)#none
+#none{#none
+#none #none #none #none #nonec#noneo#nonen#nones#nonet#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#none #nonee#nonen#nonev#noneR#noneo#noneo#nonet#none #none=#none #noneq#noneE#nonen#nonev#nonei#noner#noneo#nonen#nonem#nonee#nonen#nonet#noneV#nonea#noner#nonei#nonea#noneb#nonel#nonee#none(#none"#noneD#noneU#noneC#noneK#noneO#noneS#none_#noneR#noneO#noneO#noneT#none"#none)#none;#none
+#none #none #none #none #nonei#nonef#none #none(#none!#nonee#nonen#nonev#noneR#noneo#noneo#nonet#none.#nonei#nones#noneE#nonem#nonep#nonet#noney#none(#none)#none #none&#none&#none #noneQ#noneF#nonei#nonel#nonee#noneI#nonen#nonef#noneo#none(#noneQ#noneD#nonei#noner#none(#nonee#nonen#nonev#noneR#noneo#noneo#nonet#none)#none.#nonef#nonei#nonel#nonee#noneP#nonea#nonet#noneh#none(#noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#nonem#noneo#noner#nonea#none/#nonea#nonep#nonep#nones#none.#nonej#nones#noneo#nonen#none"#none)#none)#none)#none.#nonei#nones#noneF#nonei#nonel#nonee#none(#none)#none)#none
+#none #none #none #none #none #none #none #none #noner#nonee#nonet#noneu#noner#nonen#none #noneQ#noneF#nonei#nonel#nonee#noneI#nonen#nonef#noneo#none(#nonee#nonen#nonev#noneR#noneo#noneo#nonet#none)#none.#nonec#nonea#nonen#noneo#nonen#nonei#nonec#nonea#nonel#noneF#nonei#nonel#nonee#noneP#nonea#nonet#noneh#none(#none)#none;#none
+#none
+#none #none #none #none #noneQ#noneD#nonei#noner#none #nonec#nonea#nonen#noned#nonei#noned#nonea#nonet#nonee#none #none=#none #noneQ#noneF#nonei#nonel#nonee#noneI#nonen#nonef#noneo#none(#nonee#nonex#nonee#nonec#noneu#nonet#nonea#noneb#nonel#nonee#noneP#nonea#nonet#noneh#none)#none.#nonea#noneb#nones#noneo#nonel#noneu#nonet#nonee#noneD#nonei#noner#none(#none)#none;#none
+#none #none #none #none #nonef#noneo#noner#none #none(#nonei#nonen#nonet#none #noned#nonee#nonep#nonet#noneh#none #none=#none #none0#none;#none #noned#nonee#nonep#nonet#noneh#none #none<#none #none7#none;#none #none+#none+#noned#nonee#nonep#nonet#noneh#none)#none #none{#none
+#none #none #none #none #none #none #none #none #nonei#nonef#none #none(#noneQ#noneF#nonei#nonel#nonee#noneI#nonen#nonef#noneo#none(#nonec#nonea#nonen#noned#nonei#noned#nonea#nonet#nonee#none.#nonef#nonei#nonel#nonee#noneP#nonea#nonet#noneh#none(#noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#nonem#noneo#noner#nonea#none/#nonea#nonep#nonep#nones#none.#nonej#nones#noneo#nonen#none"#none)#none)#none)#none.#nonei#nones#noneF#nonei#nonel#nonee#none(#none)#none
+#none #none #none #none #none #none #none #none #none #none #none #none #none&#none&#none #noneQ#noneF#nonei#nonel#nonee#noneI#nonen#nonef#noneo#none(#nonec#nonea#nonen#noned#nonei#noned#nonea#nonet#nonee#none.#nonef#nonei#nonel#nonee#noneP#nonea#nonet#noneh#none(#noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#nonec#nonea#nonet#nonea#nonel#noneo#noneg#nones#none/#nonen#nonea#nonet#nonei#nonev#nonee#none-#nonel#nonea#noneu#nonen#nonec#noneh#nonee#noner#nones#none.#nonev#none1#none.#nonej#nones#noneo#nonen#none"#none)#none)#none)#none.#nonei#nones#noneF#nonei#nonel#nonee#none(#none)#none)#none
+#none #none #none #none #none #none #none #none #none #none #none #none #noner#nonee#nonet#noneu#noner#nonen#none #nonec#nonea#nonen#noned#nonei#noned#nonea#nonet#nonee#none.#nonec#nonea#nonen#noneo#nonen#nonei#nonec#nonea#nonel#noneP#nonea#nonet#noneh#none(#none)#none;#none
+#none #none #none #none #none #none #none #none #nonei#nonef#none #none(#none!#nonec#nonea#nonen#noned#nonei#noned#nonea#nonet#nonee#none.#nonec#noned#noneU#nonep#none(#none)#none)#none #noneb#noner#nonee#nonea#nonek#none;#none
+#none #none #none #none #none}#none
+#none #none #none #none #nonec#noneo#nonen#nones#nonet#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#none #nones#noneo#noneu#noner#nonec#nonee#noneR#noneo#noneo#nonet#none #none=#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#none:#none:#nonef#noner#noneo#nonem#noneU#nonet#nonef#none8#none(#noneD#noneU#noneC#noneK#noneO#noneS#none_#noneS#noneO#noneU#noneR#noneC#noneE#none_#noneR#noneO#noneO#noneT#none)#none;#none
+#none #none #none #none #nonei#nonef#none #none(#noneQ#noneF#nonei#nonel#nonee#noneI#nonen#nonef#noneo#none(#noneQ#noneD#nonei#noner#none(#nones#noneo#noneu#noner#nonec#nonee#noneR#noneo#noneo#nonet#none)#none.#nonef#nonei#nonel#nonee#noneP#nonea#nonet#noneh#none(#noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#nonem#noneo#noner#nonea#none/#nonea#nonep#nonep#nones#none.#nonej#nones#noneo#nonen#none"#none)#none)#none)#none.#nonei#nones#noneF#nonei#nonel#nonee#none(#none)#none)#none
+#none #none #none #none #none #none #none #none #noner#nonee#nonet#noneu#noner#nonen#none #noneQ#noneF#nonei#nonel#nonee#noneI#nonen#nonef#noneo#none(#nones#noneo#noneu#noner#nonec#nonee#noneR#noneo#noneo#nonet#none)#none.#nonec#nonea#nonen#noneo#nonen#nonei#nonec#nonea#nonel#noneF#nonei#nonel#nonee#noneP#nonea#nonet#noneh#none(#none)#none;#none
+#none #none #none #none #noner#nonee#nonet#noneu#noner#nonen#none #none{#none}#none;#none
+#none}#none
+#none}#none
+#none
+#nonei#nonen#nonet#none #nonem#nonea#nonei#nonen#none(#nonei#nonen#nonet#none #nonea#noner#noneg#nonec#none,#none #nonec#noneh#nonea#noner#none #none*#nonea#noner#noneg#nonev#none[#none]#none)#none
+#none{#none
+#none##nonei#nonef#noned#nonee#nonef#none #none_#noneW#noneI#noneN#none3#none2#none
+#none #none #none #none #none/#none/#none #noneE#nones#nonet#nonea#noneb#nonel#nonei#nones#noneh#none #noneP#nonee#noner#none-#noneM#noneo#nonen#nonei#nonet#noneo#noner#none-#noneV#none2#none #nonea#nonew#nonea#noner#nonee#nonen#nonee#nones#nones#none #noneb#nonee#nonef#noneo#noner#nonee#none #noneQ#nonet#none #nonec#noner#nonee#nonea#nonet#nonee#nones#none #noneQ#noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#none #noneo#noner#none
+#none #none #none #none #none/#none/#none #nonea#nonen#noney#none #nonen#nonea#nonet#nonei#nonev#nonee#none #noneH#noneW#noneN#noneD#none.#none #noneA#nonec#nonec#nonee#nones#nones#none #noned#nonee#nonen#nonei#nonee#noned#none #nonec#nonea#nonen#none #nonem#nonee#nonea#nonen#none #nonea#nonen#none #nonee#nonex#nonee#nonec#noneu#nonet#nonea#noneb#nonel#nonee#none #nonem#nonea#nonen#nonei#nonef#nonee#nones#nonet#none #nonea#nonel#noner#nonee#nonea#noned#noney#none
+#none #none #none #none #none/#none/#none #nones#nonee#nonel#nonee#nonec#nonet#nonee#noned#none #nonet#noneh#nonee#none #nonep#noner#noneo#nonec#nonee#nones#nones#none #nonec#noneo#nonen#nonet#nonee#nonex#nonet#none;#none #nonet#noneh#nonee#none #nonel#nonei#nonev#nonee#none-#nonew#nonei#nonen#noned#noneo#nonew#none #nonet#nonee#nones#nonet#none #nonev#nonee#noner#nonei#nonef#nonei#nonee#nones#none #nonet#noneh#nonee#none #noner#nonee#nones#noneu#nonel#nonet#none.#none
+#none #none #none #none #nonei#nonef#none #none(#none!#noneS#nonee#nonet#noneP#noner#noneo#nonec#nonee#nones#nones#noneD#nonep#nonei#noneA#nonew#nonea#noner#nonee#nonen#nonee#nones#nones#noneC#noneo#nonen#nonet#nonee#nonex#nonet#none(#noneD#noneP#noneI#none_#noneA#noneW#noneA#noneR#noneE#noneN#noneE#noneS#noneS#none_#noneC#noneO#noneN#noneT#noneE#noneX#noneT#none_#noneP#noneE#noneR#none_#noneM#noneO#noneN#noneI#noneT#noneO#noneR#none_#noneA#noneW#noneA#noneR#noneE#none_#noneV#none2#none)#none
+#none #none #none #none #none #none #none #none #none&#none&#none #noneG#nonee#nonet#noneL#nonea#nones#nonet#noneE#noner#noner#noneo#noner#none(#none)#none #none!#none=#none #noneE#noneR#noneR#noneO#noneR#none_#noneA#noneC#noneC#noneE#noneS#noneS#none_#noneD#noneE#noneN#noneI#noneE#noneD#none)#none #none{#none
+#none #none #none #none #none #none #none #none #noner#nonee#nonet#noneu#noner#nonen#none #none1#none0#none;#none
+#none #none #none #none #none}#none
+#none##nonee#nonen#noned#nonei#nonef#none
+#none
+#none #none #none #none #noneQ#noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#none #nonea#nonep#nonep#none(#nonea#noner#noneg#nonec#none,#none #nonea#noner#noneg#nonev#none)#none;#none
+#none #none #none #none #noneQ#noneF#noneo#nonen#nonet#none #nonei#nonen#nonet#nonee#noner#nonef#nonea#nonec#nonee#noneF#noneo#nonen#nonet#none #none=#none #nonea#nonep#nonep#none.#nonef#noneo#nonen#nonet#none(#none)#none;#none
+#none #none #none #none #nonei#nonen#nonet#nonee#noner#nonef#nonea#nonec#nonee#noneF#noneo#nonen#nonet#none.#nones#nonee#nonet#noneP#noneo#nonei#nonen#nonet#noneS#nonei#nonez#nonee#none(#none1#none0#none)#none;#none
+#none #none #none #none #nonea#nonep#nonep#none.#nones#nonee#nonet#noneF#noneo#nonen#nonet#none(#nonei#nonen#nonet#nonee#noner#nonef#nonea#nonec#nonee#noneF#noneo#nonen#nonet#none)#none;#none
+#none #none #none #none #noneQ#noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#none:#none:#nones#nonee#nonet#noneO#noner#noneg#nonea#nonen#nonei#nonez#nonea#nonet#nonei#noneo#nonen#noneN#nonea#nonem#nonee#none(#noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneI#nonev#nonea#nonen#none-#noneV#noneH#noneS#none"#none)#none)#none;#none
+#none #none #none #none #noneQ#noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#none:#none:#nones#nonee#nonet#noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#noneN#nonea#nonem#nonee#none(#noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneM#noneo#noner#nonea#none #noneN#nonea#nonet#nonei#nonev#nonee#none #noneD#nonee#nones#nonek#nonet#noneo#nonep#none"#none)#none)#none;#none
+#none #none #none #none #noneQ#noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#none:#none:#nones#nonee#nonet#noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#noneD#nonei#nones#nonep#nonel#nonea#noney#noneN#nonea#nonem#nonee#none(#noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneM#noneo#noner#nonea#none #none·#none #noneD#noneA#noneK#none #noneN#nonea#nonet#nonei#nonev#nonee#none #noneD#nonee#nones#nonek#nonet#noneo#nonep#none"#none)#none)#none;#none
+#none
+#none #none #none #none #noneQ#noneC#noneo#nonem#nonem#nonea#nonen#noned#noneL#nonei#nonen#nonee#noneP#nonea#noner#nones#nonee#noner#none #nonep#nonea#noner#nones#nonee#noner#none;#none
+#none #none #none #none #nonep#nonea#noner#nones#nonee#noner#none.#nones#nonee#nonet#noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#noneD#nonee#nones#nonec#noner#nonei#nonep#nonet#nonei#noneo#nonen#none(#noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneN#nonea#nonet#nonei#nonev#nonee#none #noneQ#nonet#none #noned#nonee#nones#nonek#nonet#noneo#nonep#none #nones#noneh#nonee#nonel#nonel#none #nonef#noneo#noner#none #noneD#noneA#noneK#none.#none #noneI#nonet#none #noned#noneo#nonee#nones#none #nonen#noneo#nonet#none #nonee#nonem#noneb#nonee#noned#none #nonea#none #noneb#noner#noneo#nonew#nones#nonee#noner#none #noneo#noner#none #noneW#nonee#noneb#noneV#nonei#nonee#nonew#none.#none"#none)#none)#none;#none
+#none #none #none #none #nonep#nonea#noner#nones#nonee#noner#none.#nonea#noned#noned#noneH#nonee#nonel#nonep#noneO#nonep#nonet#nonei#noneo#nonen#none(#none)#none;#none
+#none #none #none #none #nonep#nonea#noner#nones#nonee#noner#none.#nonea#noned#noned#noneV#nonee#noner#nones#nonei#noneo#nonen#noneO#nonep#nonet#nonei#noneo#nonen#none(#none)#none;#none
+#none #none #none #none #noneQ#noneC#noneo#nonem#nonem#nonea#nonen#noned#noneL#nonei#nonen#nonee#noneO#nonep#nonet#nonei#noneo#nonen#none #noner#noneo#noneo#nonet#noneO#nonep#nonet#nonei#noneo#nonen#none(#none{#noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noner#none"#none)#none,#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noner#noneo#noneo#nonet#none"#none)#none}#none,#none
+#none #none #none #none #none #none #none #none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneD#noneA#noneK#none #nonep#nonea#nonec#nonek#nonea#noneg#nonee#none #noner#noneo#noneo#nonet#none #nonec#noneo#nonen#nonet#nonea#nonei#nonen#nonei#nonen#noneg#none #nonem#noneo#noner#nonea#none/#none,#none #nonec#nonea#nonet#nonea#nonel#noneo#noneg#nones#none/#none #nonea#nonen#noned#none #nonef#nonee#noned#nonee#noner#nonea#nonet#nonei#noneo#nonen#none/#none.#none"#none)#none,#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#nonep#nonea#nonet#noneh#none"#none)#none)#none;#none
+#none #none #none #none #noneQ#noneC#noneo#nonem#nonem#nonea#nonen#noned#noneL#nonei#nonen#nonee#noneO#nonep#nonet#nonei#noneo#nonen#none #nonev#nonea#nonel#nonei#noned#nonea#nonet#nonee#noneO#nonep#nonet#nonei#noneo#nonen#none(#noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#nonev#nonea#nonel#nonei#noned#nonea#nonet#nonee#none-#nonec#nonea#nonet#nonea#nonel#noneo#noneg#none"#none)#none,#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneL#noneo#nonea#noned#none #nonea#nonen#noned#none #nonev#nonea#nonel#nonei#noned#nonea#nonet#nonee#none #nonet#noneh#nonee#none #nonen#nonea#nonet#nonei#nonev#nonee#none #nonea#nonep#nonep#none #nonec#nonea#nonet#nonea#nonel#noneo#noneg#none,#none #nonet#noneh#nonee#nonen#none #nonee#nonex#nonei#nonet#none.#none"#none)#none)#none;#none
+#none #none #none #none #noneQ#noneC#noneo#nonem#nonem#nonea#nonen#noned#noneL#nonei#nonen#nonee#noneO#nonep#nonet#nonei#noneo#nonen#none #nones#nonem#noneo#nonek#nonee#noneO#nonep#nonet#nonei#noneo#nonen#none(#noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#nones#nonem#noneo#nonek#nonee#none-#nonet#nonee#nones#nonet#none"#none)#none,#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneC#noner#nonee#nonea#nonet#nonee#none #nonet#noneh#nonee#none #nonen#nonea#nonet#nonei#nonev#nonee#none #nones#noneh#nonee#nonel#nonel#none #noneo#nonef#nonef#nones#nonec#noner#nonee#nonee#nonen#none #nonea#nonen#noned#none #nonee#nonex#nonei#nonet#none.#none"#none)#none)#none;#none
+#none #none #none #none #noneQ#noneC#noneo#nonem#nonem#nonea#nonen#noned#noneL#nonei#nonen#nonee#noneO#nonep#nonet#nonei#noneo#nonen#none #nonef#noneu#nonel#nonel#nones#nonec#noner#nonee#nonee#nonen#noneO#nonep#nonet#nonei#noneo#nonen#none(#noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#nonef#noneu#nonel#nonel#nones#nonec#noner#nonee#nonee#nonen#none"#none)#none,#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneO#nonep#nonee#nonen#none #nonet#noneh#nonee#none #noned#nonee#nones#nonek#nonet#noneo#nonep#none #nonef#noneu#nonel#nonel#none-#nones#nonec#noner#nonee#nonee#nonen#none.#none"#none)#none)#none;#none
+#none #none #none #none #nonep#nonea#noner#nones#nonee#noner#none.#nonea#noned#noned#noneO#nonep#nonet#nonei#noneo#nonen#none(#noner#noneo#noneo#nonet#noneO#nonep#nonet#nonei#noneo#nonen#none)#none;#none
+#none #none #none #none #nonep#nonea#noner#nones#nonee#noner#none.#nonea#noned#noned#noneO#nonep#nonet#nonei#noneo#nonen#none(#nonev#nonea#nonel#nonei#noned#nonea#nonet#nonee#noneO#nonep#nonet#nonei#noneo#nonen#none)#none;#none
+#none #none #none #none #nonep#nonea#noner#nones#nonee#noner#none.#nonea#noned#noned#noneO#nonep#nonet#nonei#noneo#nonen#none(#nones#nonem#noneo#nonek#nonee#noneO#nonep#nonet#nonei#noneo#nonen#none)#none;#none
+#none #none #none #none #nonep#nonea#noner#nones#nonee#noner#none.#nonea#noned#noned#noneO#nonep#nonet#nonei#noneo#nonen#none(#nonef#noneu#nonel#nonel#nones#nonec#noner#nonee#nonee#nonen#noneO#nonep#nonet#nonei#noneo#nonen#none)#none;#none
+#none #none #none #none #nonep#nonea#noner#nones#nonee#noner#none.#nonep#noner#noneo#nonec#nonee#nones#nones#none(#nonea#nonep#nonep#none)#none;#none
+#none
+#none #none #none #none #nonec#noneo#nonen#nones#nonet#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#none #noner#noneo#noneo#nonet#none #none=#none #nonep#nonea#noner#nones#nonee#noner#none.#nonei#nones#noneS#nonee#nonet#none(#noner#noneo#noneo#nonet#noneO#nonep#nonet#nonei#noneo#nonen#none)#none
+#none #none #none #none #none #none #none #none #none?#none #noneQ#noneF#nonei#nonel#nonee#noneI#nonen#nonef#noneo#none(#nonep#nonea#noner#nones#nonee#noner#none.#nonev#nonea#nonel#noneu#nonee#none(#noner#noneo#noneo#nonet#noneO#nonep#nonet#nonei#noneo#nonen#none)#none)#none.#nonec#nonea#nonen#noneo#nonen#nonei#nonec#nonea#nonel#noneF#nonei#nonel#nonee#noneP#nonea#nonet#noneh#none(#none)#none
+#none #none #none #none #none #none #none #none #none:#none #noned#nonei#nones#nonec#noneo#nonev#nonee#noner#noneR#noneo#noneo#nonet#none(#noneQ#noneC#noneo#noner#nonee#noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#none:#none:#nonea#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#noneF#nonei#nonel#nonee#noneP#nonea#nonet#noneh#none(#none)#none)#none;#none
+#none #none #none #none #nonei#nonef#none #none(#noner#noneo#noneo#nonet#none.#nonei#nones#noneE#nonem#nonep#nonet#noney#none(#none)#none)#none #none{#none
+#none #none #none #none #none #none #none #none #noneQ#noneM#nonee#nones#nones#nonea#noneg#nonee#noneB#noneo#nonex#none:#none:#nonec#noner#nonei#nonet#nonei#nonec#nonea#nonel#none(#nonen#noneu#nonel#nonel#nonep#nonet#noner#none,#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneD#noneA#noneK#none"#none)#none,#none
+#none #none #none #none #none #none #none #none #none #none #none #none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneН#noneе#none #noneн#noneа#noneй#noneд#noneе#noneн#none #noneк#noneа#noneт#noneа#noneл#noneо#noneг#none #noneD#noneA#noneK#none.#none #noneУ#noneк#noneа#noneж#noneи#none #none-#none-#noner#noneo#noneo#nonet#none #noneP#noneA#noneT#noneH#none #noneи#noneл#noneи#none #noneу#noneс#noneт#noneа#noneн#noneо#noneв#noneи#none #noneп#noneр#noneи#noneл#noneо#noneж#noneе#noneн#noneи#noneе#none #noneр#noneя#noneд#noneо#noneм#none #noneс#none #noneп#noneа#noneк#noneе#noneт#noneо#noneм#none #noneD#noneA#noneK#none.#none"#none)#none)#none;#none
+#none #none #none #none #none #none #none #none #noner#nonee#nonet#noneu#noner#nonen#none #none2#none;#none
+#none #none #none #none #none}#none
+#none
+#none #none #none #none #noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#noneC#nonea#nonet#nonea#nonel#noneo#noneg#none #nonec#nonea#nonet#nonea#nonel#noneo#noneg#none;#none
+#none #none #none #none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#none #nonee#noner#noner#noneo#noner#none;#none
+#none #none #none #none #nonei#nonef#none #none(#none!#noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#noneC#nonea#nonet#nonea#nonel#noneo#noneg#none:#none:#nonel#noneo#nonea#noned#none(#noner#noneo#noneo#nonet#none,#none #none&#nonec#nonea#nonet#nonea#nonel#noneo#noneg#none,#none #none&#nonee#noner#noner#noneo#noner#none)#none)#none #none{#none
+#none #none #none #none #none #none #none #none #noneQ#noneM#nonee#nones#nones#nonea#noneg#nonee#noneB#noneo#nonex#none:#none:#nonec#noner#nonei#nonet#nonei#nonec#nonea#nonel#none(#nonen#noneu#nonel#nonel#nonep#nonet#noner#none,#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneD#noneA#noneK#none #none·#none #noneC#nonea#nonet#nonea#nonel#noneo#noneg#none #nonee#noner#noner#noneo#noner#none"#none)#none,#none #nonee#noner#noner#noneo#noner#none)#none;#none
+#none #none #none #none #none #none #none #none #noner#nonee#nonet#noneu#noner#nonen#none #none2#none;#none
+#none #none #none #none #none}#none
+#none #none #none #none #nonei#nonef#none #none(#nonep#nonea#noner#nones#nonee#noner#none.#nonei#nones#noneS#nonee#nonet#none(#nonev#nonea#nonel#nonei#noned#nonea#nonet#nonee#noneO#nonep#nonet#nonei#noneo#nonen#none)#none)#none #none{#none
+#none #none #none #none #none #none #none #none #noneQ#noneT#nonee#nonex#nonet#noneS#nonet#noner#nonee#nonea#nonem#none #noneo#noneu#nonet#nonep#noneu#nonet#none(#nones#nonet#noned#noneo#noneu#nonet#none)#none;#none
+#none #none #none #none #none #none #none #none #noneo#noneu#nonet#nonep#noneu#nonet#none #none<#none<#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneD#noneA#noneK#none #nonen#nonea#nonet#nonei#nonev#nonee#none #nonec#nonea#nonet#nonea#nonel#noneo#noneg#none:#none #none%#none1#none #nonea#nonep#nonep#nones#none,#none #none%#none2#none #noneb#noneu#nonei#nonel#nonet#none-#nonei#nonen#none #nonem#noneo#noned#noneu#nonel#nonee#nones#none,#none #none%#none3#none #nonee#nonex#nonet#nonee#noner#nonen#nonea#nonel#none #nonel#nonea#noneu#nonen#nonec#noneh#nonee#noner#nones#none.#none"#none)#none
+#none #none #none #none #none #none #none #none #none #none #none #none #none.#nonea#noner#noneg#none(#nonec#nonea#nonet#nonea#nonel#noneo#noneg#none.#nonea#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#nones#none(#none)#none.#nones#nonei#nonez#nonee#none(#none)#none)#none.#nonea#noner#noneg#none(#nonec#nonea#nonet#nonea#nonel#noneo#noneg#none.#nonen#nonea#nonet#nonei#nonev#nonee#noneC#noneo#noneu#nonen#nonet#none(#none)#none)#none.#nonea#noner#noneg#none(#nonec#nonea#nonet#nonea#nonel#noneo#noneg#none.#nonel#nonea#noneu#nonen#nonec#noneh#nonea#noneb#nonel#nonee#noneC#noneo#noneu#nonen#nonet#none(#none)#none)#none #none<#none<#none #noneQ#nonet#none:#none:#nonee#nonen#noned#nonel#none;#none
+#none #none #none #none #none #none #none #none #nonef#noneo#noner#none #none(#nonec#noneo#nonen#nones#nonet#none #noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#noneI#nonen#nonef#noneo#none #none&#nonee#nonen#nonet#noner#noney#none #none:#none #nonec#nonea#nonet#nonea#nonel#noneo#noneg#none.#nonea#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#nones#none(#none)#none)#none #none{#none
+#none #none #none #none #none #none #none #none #none #none #none #none #nonei#nonef#none #none(#nonee#nonen#nonet#noner#noney#none.#nonel#nonea#noneu#nonen#nonec#noneh#noneK#nonei#nonen#noned#none #none=#none=#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#nonep#noner#noneo#nonec#nonee#nones#nones#none"#none)#none #none|#none|#none #nonee#nonen#nonet#noner#noney#none.#nonel#nonea#noneu#nonen#nonec#noneh#noneK#nonei#nonen#noned#none #none=#none=#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#nonep#noney#nonet#noneh#noneo#nonen#none-#nones#nonec#noner#nonei#nonep#nonet#none"#none)#none)#none #none{#none
+#none #none #none #none #none #none #none #none #none #none #none #none #none #none #none #none #noneo#noneu#nonet#nonep#noneu#nonet#none #none<#none<#none #nonee#nonen#nonet#noner#noney#none.#nonei#noned#none #none<#none<#none #none"#none #none=#none #none"#none #none<#none<#none #none(#nonee#nonen#nonet#noner#noney#none.#nonel#nonea#noneu#nonen#nonec#noneh#nonea#noneb#nonel#nonee#none #none?#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneR#noneE#noneA#noneD#noneY#none"#none)#none #none:#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneN#noneO#noneT#none_#noneR#noneE#noneA#noneD#noneY#none"#none)#none)#none
+#none #none #none #none #none #none #none #none #none #none #none #none #none #none #none #none #none #none #none #none #none #none #none #none<#none<#none #none"#none #none(#none"#none #none<#none<#none #nonee#nonen#nonet#noner#noney#none.#nonet#nonea#noner#noneg#nonee#nonet#none #none<#none<#none #none"#none)#none"#none #none<#none<#none #noneQ#nonet#none:#none:#nonee#nonen#noned#nonel#none;#none
+#none #none #none #none #none #none #none #none #none #none #none #none #none}#none
+#none #none #none #none #none #none #none #none #none}#none
+#none #none #none #none #none #none #none #none #noner#nonee#nonet#noneu#noner#nonen#none #none0#none;#none
+#none #none #none #none #none}#none
+#none
+#none #none #none #none #noned#nonea#nonek#none_#noneg#nonel#noneo#noneb#nonea#nonel#none_#nones#nonet#nonea#nonet#nonee#none_#nones#nonet#noneo#noner#nonee#none #none*#nonec#noneo#nonen#nonet#nonei#nonen#noneu#noneu#nonem#none #none=#none #noned#nonea#nonek#none_#noneg#nonel#noneo#noneb#nonea#nonel#none_#nones#nonet#nonea#nonet#nonee#none_#nonec#noner#nonee#nonea#nonet#nonee#none(#none1#noneu#none)#none;#none
+#none #none #none #none #nonei#nonef#none #none(#nonec#noneo#nonen#nonet#nonei#nonen#noneu#noneu#nonem#none #none=#none=#none #nonen#noneu#nonel#nonel#nonep#nonet#noner#none)#none #none{#none
+#none #none #none #none #none #none #none #none #noneQ#noneM#nonee#nones#nones#nonea#noneg#nonee#noneB#noneo#nonex#none:#none:#nonec#noner#nonei#nonet#nonei#nonec#nonea#nonel#none(#nonen#noneu#nonel#nonel#nonep#nonet#noner#none,#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneM#noneo#noner#nonea#none"#none)#none,#none #noneQ#noneS#nonet#noner#nonei#nonen#noneg#noneL#nonei#nonet#nonee#noner#nonea#nonel#none(#none"#noneН#noneе#none #noneу#noneд#noneа#noneл#noneо#noneс#noneь#none #noneс#noneо#noneз#noneд#noneа#noneт#noneь#none #noneн#noneа#noneт#noneи#noneв#noneн#noneо#noneе#none #noneп#noneр#noneо#noneс#noneт#noneр#noneа#noneн#noneс#noneт#noneв#noneо#none #noneс#noneо#noneс#noneт#noneо#noneя#noneн#noneи#noneя#none.#none"#none)#none)#none;#none
+#none #none #none #none #none #none #none #none #noner#nonee#nonet#noneu#noner#nonen#none #none3#none;#none
+#none #none #none #none #none}#none
+#none
+#none #none #none #none #noneD#nonee#nones#nonek#nonet#noneo#nonep#noneW#nonei#nonen#noned#noneo#nonew#none #nonew#nonei#nonen#noned#noneo#nonew#none(#nones#nonet#noned#none:#none:#nonem#noneo#nonev#nonee#none(#nonec#nonea#nonet#nonea#nonel#noneo#noneg#none)#none,#none #nonec#noneo#nonen#nonet#nonei#nonen#noneu#noneu#nonem#none)#none;#none
+#none #none #none #none #nonew#nonei#nonen#noned#noneo#nonew#none.#nones#noneh#noneo#nonew#noneM#nonea#nonex#nonei#nonem#nonei#nonez#nonee#noned#none(#none)#none;#none
+#none #none #none #none #nonei#nonef#none #none(#nonep#nonea#noner#nones#nonee#noner#none.#nonei#nones#noneS#nonee#nonet#none(#nonef#noneu#nonel#nonel#nones#nonec#noner#nonee#nonee#nonen#noneO#nonep#nonet#nonei#noneo#nonen#none)#none)#none #nonew#nonei#nonen#noned#noneo#nonew#none.#nones#noneh#noneo#nonew#noneF#noneu#nonel#nonel#noneS#nonec#noner#nonee#nonee#nonen#none(#none)#none;#none
+#none #none #none #none #nonei#nonef#none #none(#nonep#nonea#noner#nones#nonee#noner#none.#nonei#nones#noneS#nonee#nonet#none(#nones#nonem#noneo#nonek#nonee#noneO#nonep#nonet#nonei#noneo#nonen#none)#none)#none #noneQ#noneT#nonei#nonem#nonee#noner#none:#none:#nones#nonei#nonen#noneg#nonel#nonee#noneS#noneh#noneo#nonet#none(#none2#none5#none0#none,#none #none&#nonea#nonep#nonep#none,#none #none&#noneQ#noneA#nonep#nonep#nonel#nonei#nonec#nonea#nonet#nonei#noneo#nonen#none:#none:#noneq#noneu#nonei#nonet#none)#none;#none
+#none #none #none #none #nonec#noneo#nonen#nones#nonet#none #nonei#nonen#nonet#none #nonee#nonex#nonei#nonet#noneC#noneo#noned#nonee#none #none=#none #nonea#nonep#nonep#none.#nonee#nonex#nonee#nonec#none(#none)#none;#none
+#none #none #none #none #noned#nonea#nonek#none_#noneg#nonel#noneo#noneb#nonea#nonel#none_#nones#nonet#nonea#nonet#nonee#none_#noned#nonee#nones#nonet#noner#noneo#noney#none(#nonec#noneo#nonen#nonet#nonei#nonen#noneu#noneu#nonem#none)#none;#none
+#none #none #none #none #noner#nonee#nonet#noneu#noner#nonen#none #nonee#nonex#nonei#nonet#noneC#noneo#noned#nonee#none;#none
+#none}#none
+#none
