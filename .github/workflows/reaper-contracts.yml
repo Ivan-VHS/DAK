@@ -89,15 +89,20 @@ jobs:
           python -m reaper --check "$GITHUB_WORKSPACE/Dak/integrations/reaper/os_application_layer.rpr"
           python -m reaper --check "$GITHUB_WORKSPACE/Dak/tests/reaper_os_application_layer.rpr"
       - name: Execute DAK Reaper application layer on reference runtime and VM
+        shell: bash
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
-          python -m reaper "$GITHUB_WORKSPACE/Dak/tests/reaper_os_application_layer.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/Dak/tests/reaper_os_application_layer.rpr" | tee "$RUNNER_TEMP/dak-reaper-app-tests.txt"
+          grep -qx "DAK_REAPER_OS_APPLICATION_LAYER:PASS" "$RUNNER_TEMP/dak-reaper-app-tests.txt"
           python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper_os_application_layer.rpr"
 
       - name: Validate and run DAK Reaper application entry point
+        shell: bash
         run: |
+          set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
           python -m reaper --check "$GITHUB_WORKSPACE/Dak/integrations/reaper/os_application_main.rpr"
-          python -m reaper "$GITHUB_WORKSPACE/Dak/integrations/reaper/os_application_main.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/Dak/integrations/reaper/os_application_main.rpr" | tee "$RUNNER_TEMP/dak-reaper-app-main.txt"
+          grep -qx "DAK_REAPER_OS_APP:REQUEST_ONLY" "$RUNNER_TEMP/dak-reaper-app-main.txt"
           python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/integrations/reaper/os_application_main.rpr"
