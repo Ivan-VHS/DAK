@@ -239,7 +239,10 @@ def install_archive(
     if not (archive.name.lower().endswith(".zip") or archive.name.lower().endswith(".tar.gz")):
         raise InstallerError("only .zip and .tar.gz packages are supported")
 
-    install_root = Path(root).expanduser().resolve() if root is not None else default_install_root().resolve()
+    requested_root = Path(root).expanduser() if root is not None else default_install_root()
+    if requested_root.is_symlink():
+        raise InstallerError("installation root must not be a symbolic link")
+    install_root = requested_root.resolve()
     _safe_directory(install_root)
     project_dir = install_root / project
     versions_dir = project_dir / "versions"
@@ -250,6 +253,8 @@ def install_archive(
         raise InstallerError("existing version path must not be a symbolic link")
     if target.exists():
         marker = target / INSTALL_MARKER
+        if marker.is_symlink():
+            raise InstallerError("installed version metadata must not be a symbolic link")
         try:
             record = json.loads(marker.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
@@ -300,6 +305,8 @@ def _activate(project_dir: Path, project: str, version: str) -> None:
     if version_dir.is_symlink() or not version_dir.is_dir():
         raise InstallerError("requested version is not installed")
     marker = version_dir / INSTALL_MARKER
+    if marker.is_symlink():
+        raise InstallerError("installed version metadata must not be a symbolic link")
     try:
         record = json.loads(marker.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
@@ -319,7 +326,10 @@ def _activate(project_dir: Path, project: str, version: str) -> None:
 
 
 def list_installed(root: Path | None = None) -> list[dict[str, Any]]:
-    install_root = Path(root).expanduser().resolve() if root is not None else default_install_root().resolve()
+    requested_root = Path(root).expanduser() if root is not None else default_install_root()
+    if requested_root.is_symlink():
+        raise InstallerError("installation root must not be a symbolic link")
+    install_root = requested_root.resolve()
     if not install_root.exists():
         return []
     if install_root.is_symlink() or not install_root.is_dir():
@@ -376,7 +386,10 @@ def main(argv: list[str] | None = None) -> int:
             )
         elif args.command == "activate":
             _validate_identity(args.project, args.version, "0" * 64)
-            install_root = Path(args.root).expanduser().resolve() if args.root is not None else default_install_root().resolve()
+            requested_root = Path(args.root).expanduser() if args.root is not None else default_install_root()
+            if requested_root.is_symlink():
+                raise InstallerError("installation root must not be a symbolic link")
+            install_root = requested_root.resolve()
             _safe_directory(install_root)
             project_dir = install_root / args.project
             if project_dir.is_symlink():
