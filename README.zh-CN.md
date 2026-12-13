@@ -1,5 +1,8 @@
 # DAK
 
+![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** 作品集采用统一的视觉外壳；每个产品自身的用途、技术边界、成熟度与身份仍是首要准则。
 **具有独立桌面与移动界面的实验性 x86_64 操作系统基础。**
 
 DAK 将内核启动基础、原生系统契约、host-native MORA 桌面、浏览器界面和移动 PWA 作为不同工程层推进。拥有 shell 并不代表内核已经提供完整的用户会话或移动操作系统。
