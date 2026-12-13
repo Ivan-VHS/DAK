@@ -93,6 +93,11 @@ class DuckOSHub:
 
     def _register_commands(self) -> None:
         self.commands.register(
+            "kv.status", "Состояние DAK-KV",
+            "Показать протокол, границы интеграции и состояние локальных файлов DAK-KV",
+            lambda _args: self.kv_status(),
+        )
+        self.commands.register(
             "system.status", "Состояние DuckOS",
             "Проверить доступность пользовательских системных служб",
             lambda _args: self.status(),
@@ -181,6 +186,7 @@ class DuckOSHub:
                     "status": "user-space-ready",
                     "capability": "settings, event bus and service command registry",
                 },
+                "DAK-KV": self.kv_status(),
                 "Newsroom": {
                     **self.news.status(),
                     "backend": "trusted HTTPS RSS/Atom feeds",
@@ -189,6 +195,24 @@ class DuckOSHub:
             },
             "wayland_session": bool(os.environ.get("WAYLAND_DISPLAY")),
             "pipewire_cli": audio_installed,
+        }
+
+    def kv_status(self) -> dict[str, Any]:
+        directory = self.state_directory / "kv"
+        wal = directory / "dak-kv.wal"
+        snapshot = directory / "dak-kv.snapshot.json"
+        return {
+            "status": "integrated-host-user-space-service",
+            "protocol": "RESP2",
+            "default_endpoint": "127.0.0.1:6379",
+            "data_directory": str(directory),
+            "wal_bytes": wal.stat().st_size if wal.exists() else 0,
+            "snapshot_bytes": snapshot.stat().st_size if snapshot.exists() else 0,
+            "structures": ["String", "Hash", "List", "Set", "ZSet"],
+            "persistence": "CRC32 WAL + atomic checksummed snapshot",
+            "network_policy": "loopback by default; non-loopback requires password",
+            "replication": "not-implemented",
+            "kernel_ipc": "pending native service-supervisor and IPC providers",
         }
 
     def refresh_news(self) -> dict[str, Any]:
