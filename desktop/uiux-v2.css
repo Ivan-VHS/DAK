@@ -6,7 +6,7 @@
   --surface: #141414;
   --surface-strong: #1F1F1F;
   --surface-soft: #1A1A1A;
-  --line: #D4D4D4;
+  --line: #4A4A4A;
   --line-bright: rgba(166, 106, 0, .4);
   --text: #FFFFFF;
   --muted: #D4D4D4;
@@ -168,7 +168,10 @@
   color: #0A0A0A;
   background: #FFE600;
 }
-#shell .success, #shell .green, #shell .online-indicator { color: #28724F; }
+#shell[data-theme="light"] .success, #shell[data-theme="light"] .green,
+#shell[data-theme="light"] .online-indicator { color: #176B45; }
+#shell[data-theme="dark"] .success, #shell[data-theme="dark"] .green,
+#shell[data-theme="dark"] .online-indicator { color: #79C99A; }
 #shell .amber { color: #A66A00; }
 #shell .blue, #shell .violet { color: var(--text); }
 #shell .mini-track { background: var(--surface-strong); }
