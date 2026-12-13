@@ -125,6 +125,35 @@ class PortfolioInstallerTests(unittest.TestCase):
         installed = list_installed(self.root)
         self.assertEqual([(item["project"], item["version"]) for item in installed], [("reaper", "1.2.3")])
 
+    def test_rejects_symlinked_install_root(self) -> None:
+        archive = self.make_zip()
+        target = self.base / "real-user-apps"
+        target.mkdir()
+        linked = self.base / "linked-user-apps"
+        try:
+            linked.symlink_to(target, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("directory symlinks are unavailable on this runner")
+        with self.assertRaisesRegex(InstallerError, "symbolic link"):
+            install_archive(archive, "reaper", "1.2.3", self.digest(archive), linked)
+        self.assertEqual(list(target.iterdir()), [])
+
+    def test_rejects_symlinked_install_metadata(self) -> None:
+        archive = self.make_zip()
+        digest = self.digest(archive)
+        install_archive(archive, "reaper", "1.2.3", digest, self.root)
+        target = self.root / "reaper" / "versions" / "1.2.3"
+        marker = target / INSTALL_MARKER
+        external = self.base / "external-install-record.json"
+        external.write_text(marker.read_text(encoding="utf-8"), encoding="utf-8")
+        marker.unlink()
+        try:
+            marker.symlink_to(external)
+        except (OSError, NotImplementedError):
+            self.skipTest("file symlinks are unavailable on this runner")
+        with self.assertRaisesRegex(InstallerError, "symbolic link"):
+            install_archive(archive, "reaper", "1.2.3", digest, self.root)
+
 
 if __name__ == "__main__":
     unittest.main()
