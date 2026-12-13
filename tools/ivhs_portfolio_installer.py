@@ -142,7 +142,8 @@ def _extract_zip(archive: Path, destination: Path) -> tuple[int, int]:
                 if info.flag_bits & 0x1:
                     raise InstallerError("encrypted ZIP entries are not supported")
                 mode = (info.external_attr >> 16) & 0xFFFF
-                if mode and not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)):
+                entry_type = stat.S_IFMT(mode)
+                if entry_type not in (0, stat.S_IFREG, stat.S_IFDIR):
                     raise InstallerError(f"links and special ZIP entries are forbidden: {info.filename!r}")
                 if info.is_dir():
                     target.mkdir(parents=True, exist_ok=True)
