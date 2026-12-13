@@ -1,0 +1,227 @@
+{
+  "product": "DAK",
+  "primary_domain": "x86_64 boot, kernel, memory, ABI and operating-system services",
+  "architecture_mode": "operating_system",
+  "core": {
+    "name": "DAK Kernel Core / DABI64",
+    "responsibility": "Own boot handoff, privileged kernel mechanisms, process/memory contracts, syscall dispatch and native service boundaries.",
+    "owner": "local_repository"
+  },
+  "layers": [
+    {
+      "id": "foundation",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "boot/",
+        "kernel/",
+        "native/",
+        "runtime/"
+      ],
+      "responsibility": "Early boot, checked memory operations and freestanding primitives.",
+      "next_action": "Keep early boot bounded and independent of hosted libraries."
+    },
+    {
+      "id": "contracts",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "contracts/",
+        "include/",
+        "schemas/"
+      ],
+      "responsibility": "Boot metadata, DABI64, syscall, IPC and driver ABI contracts.",
+      "next_action": "Version public kernel/user boundaries and add conformance vectors."
+    },
+    {
+      "id": "systems",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "kernel/",
+        "boot/",
+        "services/"
+      ],
+      "responsibility": "Kernel, process, scheduler, memory, devices and system services.",
+      "next_action": "Tie each claimed capability to build/runtime evidence."
+    },
+    {
+      "id": "frameworks",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "runtime/",
+        "services/",
+        "foundation/"
+      ],
+      "responsibility": "User-space lifecycle and native session composition.",
+      "next_action": "Keep kernel mechanisms separate from user-space orchestration."
+    },
+    {
+      "id": "subroutines",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "native/",
+        "ops/",
+        "agent/"
+      ],
+      "responsibility": "Boot utilities, bounded host diagnostics and service helpers.",
+      "next_action": "Validate host-facing inputs and avoid hidden privileged operations."
+    },
+    {
+      "id": "applications",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "apps/",
+        "desktop/",
+        "mobile/"
+      ],
+      "responsibility": "Native applications and session tools.",
+      "next_action": "Label host shells/simulations separately from native applications."
+    },
+    {
+      "id": "tools",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "tools/",
+        "scripts/",
+        "packaging/"
+      ],
+      "responsibility": "Image, boot, ABI, diagnostics and developer tools.",
+      "next_action": "Make boot artifacts reproducible and hash-verified."
+    },
+    {
+      "id": "design",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "design-system/",
+        "assets/",
+        "mora/"
+      ],
+      "responsibility": "Mora tokens, native session visuals and asset pipeline.",
+      "next_action": "Keep visual claims separate from kernel maturity."
+    },
+    {
+      "id": "coordination",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "agent/",
+        "services/",
+        "mora/"
+      ],
+      "responsibility": "Service registration, process coordination and native session lifecycle.",
+      "next_action": "Pass narrow capabilities explicitly; avoid a global kernel singleton."
+    },
+    {
+      "id": "flagship",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "desktop/",
+        "mora/"
+      ],
+      "responsibility": "Native session composition when kernel, graphics, input and service contracts exist.",
+      "next_action": "Gate desktop claims on a bootable integrated path."
+    },
+    {
+      "id": "delivery",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "CMakeLists.txt",
+        "CMakePresets.json",
+        ".github/",
+        "tests/"
+      ],
+      "responsibility": "Cross-build, image verification, ABI tests and QEMU evidence.",
+      "next_action": "Record target profile and exact boot smoke-test evidence."
+    }
+  ],
+  "integrations": [
+    {
+      "peer": "Ivan-VHS/Pytyliki",
+      "direction": "incoming",
+      "artifact": "Bounded native mechanisms, processor facts and target primitives",
+      "transfer_mode": "versioned_contract",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "direction": "incoming",
+      "artifact": "DABI64 target code-generation and application/service policy contracts",
+      "transfer_mode": "versioned_contract",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "direction": "outgoing",
+      "artifact": "DABI64 and OS service contracts for compiler target integration",
+      "transfer_mode": "versioned_contract",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/OPlague",
+      "direction": "incoming",
+      "artifact": "Read-only device/package evidence for compatibility triage",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kaskad",
+      "direction": "incoming",
+      "artifact": "Exact arithmetic fixtures for bounded kernel calculations",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Ynifed",
+      "direction": "outgoing",
+      "artifact": "Boot, ABI and test-evidence decision records",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/MEMENTO",
+      "direction": "incoming",
+      "artifact": "Notification/service lifecycle patterns where natively supported",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/SAM",
+      "direction": "incoming",
+      "artifact": "Build, QEMU and release-evidence gate patterns",
+      "transfer_mode": "workflow",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    }
+  ],
+  "guardrails": [
+    "The exact OS/product name is DAK.",
+    "Kernel and freestanding code stay separate from host tools and user-space services.",
+    "Every privileged operation requires explicit capability and bounded contract.",
+    "A host mock or QEMU smoke test proves only the tested path."
+  ],
+  "schema": "ivan-vhs.repository-architecture.v1",
+  "version": "1.0.0",
+  "portfolio": "Ivan-VHS",
+  "repository": "Ivan-VHS/DAK",
+  "naming": {
+    "standard": "Ivan-VHS Naming Standard v1",
+    "wordmark": "Ivan-VHS",
+    "reserved_prefix": "VHS",
+    "preserve_domain_vocabulary": true
+  }
+}
