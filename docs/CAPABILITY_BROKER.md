@@ -37,7 +37,7 @@ Administrative display-mode changes, session unlock requests and GPU reset use t
 
 Delegation is explicit. The parent grant must include \`DUCKOS_CAPABILITY_BROKER_DELEGATE\`; a child can receive only a subset of parent rights and cannot widen an object-scoped grant to another object or to global scope.
 
-A parent token remains in every descendant's ancestry. Revoking that parent makes descendants fail authorization without walking or mutating the entire table. A grantee may revoke its own token; the configured authority may revoke any live token.
+A parent token remains in every descendant's ancestry. Revocation invalidates descendants immediately because authorization rechecks the full chain. To keep revocation constant-time, dead descendant slots are reclaimed lazily during the next bounded allocation scan; this prevents revoked grants from permanently consuming the fixed table. A grantee may revoke its own token; the configured authority may revoke any live token.
 
 ## Kernel boundary
 
