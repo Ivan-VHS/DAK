@@ -73,7 +73,7 @@ DakMesh4Status dak_mesh4_compute(
 
     memcpy(current, adjacency, byte_count);
 
-    for (size_t power = 0; power < 4u; ++power) {
+    for (size_t power = 0; power < 3u; ++power) {
         multiply_matrices(current, adjacency, next, node_count, &did_saturate);
 
         uint64_t *temporary = current;
