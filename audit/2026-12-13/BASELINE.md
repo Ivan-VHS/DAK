@@ -49,3 +49,8 @@ The CSV enumerates every tracked file in the captured tree. Owner area and role 
 ## Main-branch protection remediation
 
 - P1: [#573 — enforce default-branch review and required CI protection](https://github.com/Ivan-VHS/DAK/issues/573). This issue is an administrator action; branch protection/ruleset writes are not available through the connected GitHub integration in this session.
+
+
+## Rights and redistribution blocker
+
+- P1: [#575 — clear DAK / Duck content licensing before redistribution or open-source release](https://github.com/Ivan-VHS/DAK/issues/575). The current root `LICENSE` explicitly grants no reuse permission for original content; written rights-holder permission and a component-by-component submodule/asset/dependency rights register are required before redistribution.
