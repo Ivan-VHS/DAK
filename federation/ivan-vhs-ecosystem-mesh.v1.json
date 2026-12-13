@@ -159,17 +159,16 @@
       ]
     },
     {
-      "id": "reaper-pytyliki-flow",
+      "id": "reaper-pytyliki-cabi",
       "from": "reaper",
       "to": "pytyliki",
-      "contract": "reaper.flow-plan.v1",
-      "transport": "bounded-json",
-      "maturity": "partial",
+      "contract": "pytyliki.c-abi.v1",
+      "transport": "c-abi",
+      "maturity": "implemented-interop",
       "axis": "vertical",
-      "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#pytyliki-reaper-flow-plan",
+      "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#reaper-pytyliki-cabi",
       "effects": [
-        "artifact-only",
-        "bounded-validation"
+        "native-ffi-opt-in"
       ]
     },
     {
@@ -191,13 +190,12 @@
       "from": "reaper",
       "to": "oplague",
       "contract": "reaper.native-expression.abi.v1",
-      "transport": "explicit-native-abi",
+      "transport": "c-abi",
       "maturity": "implemented-interop",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#reaper-oplage-expression",
       "effects": [
-        "bounded-native-call",
-        "explicit-library-path"
+        "native-ffi-opt-in"
       ]
     },
     {
@@ -205,7 +203,7 @@
       "from": "oplague",
       "to": "dak",
       "contract": "oplage.gpu-telemetry.v1",
-      "transport": "trusted-normalized-record",
+      "transport": "trusted-ingest-normalized-record",
       "maturity": "policy-adapter-only",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/DAK:federation/integration-graph.v1.json#oplague.dakos.gpu-telemetry.v1",
@@ -233,7 +231,7 @@
       "from": "reaper",
       "to": "ventusample",
       "contract": "reaper.audio-graph-request.v1",
-      "transport": "bounded-json",
+      "transport": "json",
       "maturity": "specified-only",
       "axis": "vertical",
       "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#reaper-ventu-audio-graph",
@@ -437,18 +435,180 @@
         "artifact-only",
         "read-only"
       ]
+    },
+    {
+      "id": "pytyliki-reaper-flow-plan",
+      "from": "pytyliki",
+      "to": "reaper",
+      "contract": "reaper.flow-plan.v1",
+      "transport": "json",
+      "maturity": "partial",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#pytyliki-reaper-flow-plan",
+      "effects": [
+        "artifact-only",
+        "bounded-validation"
+      ]
+    },
+    {
+      "id": "pytyliki-oplague-iron-diagnostics",
+      "from": "pytyliki",
+      "to": "oplague",
+      "contract": "pytyliki.iron-syntax-ast.v1",
+      "transport": "source-metadata",
+      "maturity": "implemented-interop",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#pytyliki-oplage-iron-diagnostics",
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
+    },
+    {
+      "id": "oplague-pytyliki-native-ffi",
+      "from": "oplague",
+      "to": "pytyliki",
+      "contract": "pytyliki.c-abi.v1",
+      "transport": "native-ffi",
+      "maturity": "implemented-interop",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/ivan-vhs-six-repo.v1.rpr",
+      "effects": [
+        "native-ffi-opt-in"
+      ]
+    },
+    {
+      "id": "pytyliki-ventusample-primitives",
+      "from": "pytyliki",
+      "to": "ventusample",
+      "contract": "pytyliki.native-primitives.v1",
+      "transport": "c-abi",
+      "maturity": "planned",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#pytyliki-ventu-primitives",
+      "effects": [
+        "native-ffi-opt-in",
+        "bounded-primitives"
+      ]
+    },
+    {
+      "id": "ventusample-reaper-audio-chain",
+      "from": "ventusample",
+      "to": "reaper",
+      "contract": "ventu.quantum-audio-chain.v1",
+      "transport": "json",
+      "maturity": "specified-only",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#ventu-reaper-audio-chain",
+      "effects": [
+        "artifact-only",
+        "offline-processing"
+      ]
+    },
+    {
+      "id": "ventusample-oplague-pack-manifest",
+      "from": "ventusample",
+      "to": "oplague",
+      "contract": "ventusample.pack.v2",
+      "transport": "file",
+      "maturity": "specified-only",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/language-federation.v1.json#ventu-pack-manifest-oplage",
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
+    },
+    {
+      "id": "reaper-dak-toolchain",
+      "from": "reaper",
+      "to": "dak",
+      "contract": "reaper.dak-toolchain.v1",
+      "transport": "reaper-language-contract",
+      "maturity": "planned",
+      "axis": "vertical",
+      "source_ref": "Ivan-VHS/Reaper:federation/ivan-vhs-six-repo.v1.rpr",
+      "effects": [
+        "artifact-only",
+        "read-only"
+      ]
     }
   ],
   "excluded_links": [
     {
       "from": "ynifed",
       "to": "kaskad",
-      "reason": "Ynifed ownership policy restricts Kaskad mathematical-artifact exchange to Reaper only; no direct Ynifed-Kaskad runtime, build or native-ABI path is admitted."
+      "reason": "Ynifed ownership policy allows Kaskad mathematical-artifact exchange with Reaper only; no direct Ynifed-Kaskad edge is admitted."
     },
     {
       "from": "kaskad",
       "to": "ynifed",
-      "reason": "Kaskad mathematical source, claims and proofs remain authoritative; preserve the declared Reaper-only exchange boundary."
+      "reason": "Kaskad mathematical source, claims and proofs remain authoritative; preserve the Reaper-only exchange boundary."
+    },
+    {
+      "from": "dak",
+      "to": "pytyliki",
+      "reason": "The six-repository source matrix records no direct DAK-Pytyliki interface; source pinning is not an exchange contract."
+    },
+    {
+      "from": "dak",
+      "to": "oplague",
+      "reason": "No direct DAK-to-OPlague contract is declared; the supported telemetry direction is OPlague-to-DAK."
+    },
+    {
+      "from": "dak",
+      "to": "ventusample",
+      "reason": "No direct DAK-to-VentuSample interface is declared; source pins are not runtime links."
+    },
+    {
+      "from": "kaskad",
+      "to": "dak",
+      "reason": "The six-repository source matrix marks this pair not applicable; Kaskad mathematical artifacts remain Reaper-mediated."
+    },
+    {
+      "from": "dak",
+      "to": "kaskad",
+      "reason": "The six-repository source matrix marks this pair not applicable; Kaskad mathematical artifacts remain Reaper-mediated."
+    },
+    {
+      "from": "kaskad",
+      "to": "pytyliki",
+      "reason": "The six-repository source matrix marks this pair not applicable; no native dependency is allowed."
+    },
+    {
+      "from": "pytyliki",
+      "to": "kaskad",
+      "reason": "The six-repository source matrix marks this pair not applicable; no native dependency is allowed."
+    },
+    {
+      "from": "kaskad",
+      "to": "oplague",
+      "reason": "The six-repository source matrix marks this pair not applicable; device evidence is outside mathematical proof ownership."
+    },
+    {
+      "from": "oplague",
+      "to": "kaskad",
+      "reason": "The six-repository source matrix marks this pair not applicable; device evidence is outside mathematical proof ownership."
+    },
+    {
+      "from": "kaskad",
+      "to": "ventusample",
+      "reason": "The six-repository source matrix marks this pair not applicable; DSP ownership is separate from mathematical evidence."
+    },
+    {
+      "from": "ventusample",
+      "to": "kaskad",
+      "reason": "The six-repository source matrix marks this pair not applicable; DSP ownership is separate from mathematical evidence."
+    },
+    {
+      "from": "ventusample",
+      "to": "pytyliki",
+      "reason": "VentuSample owns audio-domain DSP algorithms; Pytyliki may provide only planned generic system primitives in the opposite direction."
+    },
+    {
+      "from": "oplague",
+      "to": "ventusample",
+      "reason": "Driver inventory and offline audio processing have no direct runtime dependency."
     }
   ],
   "recursion": {
