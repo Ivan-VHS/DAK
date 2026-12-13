@@ -1,7 +1,7 @@
 name: Build VHS Type Foundry 150
 on:
   push:
-    branches: [feat/vhs-type-foundry-150-20261213]
+    branches: [feat/vhs-type-foundry-150-20261213, main]
     paths:
       - 'assets/type-foundry/**'
       - '.github/workflows/build-type-foundry.yml'
