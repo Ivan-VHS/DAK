@@ -1,0 +1,14 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "dak-brutal-board-native-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "cpp",
+    "cmake"
+  ],
+  "rationale": "C11 owns the tested host-desktop palette contract; Qt 6 consumes it for native DAK application surfaces. Kernel, boot, hardware and compositor behavior are unchanged."
+}
