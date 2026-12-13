@@ -7,6 +7,10 @@
 #include <QApplication>
 #include <QCalendarWidget>
 #include <QCheckBox>
+#include <QColor>
+#include <QEasingCurve>
+#include <QEvent>
+#include <QFont>
 #include <QComboBox>
 #include <QDate>
 #include <QDateTime>
@@ -15,6 +19,7 @@
 #include <QFrame>
 #include <QGraphicsOpacityEffect>
 #include <QGridLayout>
+#include <QLayout>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QInputDevice>
@@ -27,6 +32,9 @@
 #include <QParallelAnimationGroup>
 #include <QPainter>
 #include <QPixmap>
+#include <QPen>
+#include <QPoint>
+#include <QRectF>
 #include <QPlainTextEdit>
 #include <QProcess>
 #include <QPropertyAnimation>
@@ -35,6 +43,8 @@
 #include <QScreen>
 #include <QScrollArea>
 #include <QShortcut>
+#include <QSize>
+#include <QStringList>
 #include <QTextCursor>
 #include <QTimer>
 #include <QVariantList>
@@ -560,7 +570,7 @@ void DesktopWindow::rebuildGrid()
     sceneMetrics_ = metrics;
     if (topBar_ != nullptr) topBar_->setFixedHeight(static_cast<int>(metrics.top_bar_height_px));
     if (dock_ != nullptr) dock_->setFixedHeight(static_cast<int>(metrics.dock_height_px));
-    const int columns = static_cast<int>(std::clamp(gridColumns_, 1u, 3u));
+    const int columns = static_cast<int>(std::clamp(gridColumns_, 1u, 6u));
     const int iconSize = static_cast<int>(metrics.icon_size_px);
     const int cellWidth = std::max(112, static_cast<int>(metrics.icon_cell_width_px) + 12);
     const int cellHeight = std::max(104, static_cast<int>(metrics.icon_cell_height_px));
@@ -687,9 +697,13 @@ void DesktopWindow::showApplicationInfo(const ApplicationInfo &application)
 void DesktopWindow::placeAndShowPanel(QDialog *panel, QWidget *anchor, int durationMs)
 {
     if (panel == nullptr || anchor == nullptr) return;
-    const QSize desired = panel->sizeHint().expandedTo(panel->minimumSize());
-    panel->resize(desired);
     const QRect screenBounds = screen() ? screen()->availableGeometry() : QRect(0, 0, width(), height());
+    const QSize availableSize(std::max(320, screenBounds.width() - 16),
+        std::max(240, screenBounds.height() - 16));
+    panel->setMinimumSize(QSize(320, 240));
+    panel->setMaximumSize(availableSize);
+    const QSize desired = panel->sizeHint().expandedTo(panel->minimumSize()).boundedTo(availableSize);
+    panel->resize(desired);
     const QPoint anchorTop = anchor->mapToGlobal(QPoint(0, 0));
     const QPoint anchorBottom = anchor->mapToGlobal(QPoint(0, anchor->height()));
     int x = anchorTop.x();
