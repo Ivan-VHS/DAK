@@ -39,3 +39,8 @@ The CSV enumerates every tracked file in the captured tree. Owner area and role 
 3. Merge implementation only after semantic equivalence, boundary and regression tests.
 4. Remediate failed CI gates without weakening scientific/OS safety assertions.
 5. Release only after independent review, full required checks and reproducible evidence.
+
+
+## Remediation tickets (deep CI inspection)
+
+- P1: [#571 — Duck OS kernel, boot-image, ABI and desktop gates](https://github.com/Ivan-VHS/DAK/issues/571). The observed run reports failures across boot-image, kernel, C11/ABI contracts, runtime and Mora desktop. Do not tag a Duck release until critical boot/kernel/ABI checks pass.
