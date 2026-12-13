@@ -52,6 +52,17 @@ Use `python tools/ivhs_portfolio_installer.py list` to inspect installed version
 
 The installer is deliberately unprivileged: it does not download packages, execute installed binaries, write to system directories, install drivers, modify boot media or delete previous versions. SHA-256 comparison detects corruption but does not establish publisher identity; verify the signed DAK delivery provenance before treating a package as trusted. This CLI is the common installation core; a verified Mora/Reaper Studio UI handoff still requires a separate adapter and end-to-end UI test.
 
+## Common application and consolidation layer
+
+The portfolio has two different shared surfaces, with separate responsibilities:
+
+- **Reaper Studio** is the common engineering IDE for code-oriented repositories. Each language/toolchain remains an adapter with its own compiler, diagnostics, tests and build contract; the IDE does not claim to compile every project merely because it appears in the catalog.
+- **Mora Commons inside Mora** is the desktop catalogue and user-facing workbench surface. DAK owns the external-workbench index in `federation/mora-external-workbenches.v1.json`; each upstream repository owns its `integrations/mora/workbench.v1.json` contract.
+
+The Mora registry now describes nine peer workbenches: Reaper, Pytyliki, OPlague, VentuSample, Kaskad, Ynifed, MEMENTO, SAM and Kungen. The four core code/audio workbenches have existing native integration contracts. Kaskad, Ynifed, MEMENTO, SAM and Kungen are **panel-only and not activated**. The panel contracts are offline/read-only by default, and no new external process launch, remote fetch or automatic merge permission is granted.
+
+The common installation core is available as a CLI in this PR. It is not yet a graphical Mora installer, a Reaper Studio UI integration, or a verified live launch adapter for every peer. A native adapter must be reviewed separately, resolve only to a local trusted package, require a user gesture, and pass the existing no-shell/package-boundary tests before it becomes launchable.
+
 ## Release pipeline
 
 ```text
