@@ -246,6 +246,100 @@ def build_adjacency(data: dict[str, Any]) -> list[list[int]]:
     return matrix
 
 
+MATURITY_RANK = {
+    "planned": 0,
+    "specified-not-runtime-certified": 1,
+    "specified-only": 2,
+    "policy-adapter-only": 3,
+    "partial": 4,
+    "implemented-interop": 5,
+}
+
+
+def collect_four_hop_routes(
+    data: dict[str, Any],
+    max_routes: int = 50_000,
+    example_limit: int = 20,
+) -> dict[str, Any]:
+    """Enumerate a bounded evidence ledger for exactly-four-edge paths."""
+    outgoing: dict[str, list[dict[str, Any]]] = {
+        item["id"]: [] for item in data["nodes"]
+    }
+    for edge in data["links"]:
+        if edge["maturity"] in data["recursion"]["matrix_rules"]["include_maturities"]:
+            outgoing[edge["from"]].append(edge)
+
+    count = 0
+    truncated = False
+    examples: list[dict[str, Any]] = []
+    maturity_counts: Counter[str] = Counter()
+
+    def visit(
+        start: str,
+        current: str,
+        node_path: list[str],
+        edge_path: list[dict[str, Any]],
+    ) -> None:
+        nonlocal count, truncated
+
+        if len(edge_path) == 4:
+            if count >= max_routes:
+                truncated = True
+                return
+
+            count += 1
+            weakest = min(
+                (edge["maturity"] for edge in edge_path),
+                key=lambda value: MATURITY_RANK[value],
+            )
+            maturity_counts[weakest] += 1
+            common_effects = set(edge_path[0]["effects"])
+            for edge in edge_path[1:]:
+                common_effects.intersection_update(edge["effects"])
+
+            if len(examples) < example_limit:
+                examples.append({
+                    "from": start,
+                    "to": current,
+                    "nodes": node_path,
+                    "link_ids": [edge["id"] for edge in edge_path],
+                    "maturity": weakest,
+                    "effects": sorted(common_effects),
+                    "provenance": [
+                        {
+                            "contract": edge["contract"],
+                            "source_ref": edge["source_ref"],
+                        }
+                        for edge in edge_path
+                    ],
+                    "runtime_authorized": False,
+                })
+            return
+
+        for edge in outgoing.get(current, []):
+            if truncated:
+                return
+            visit(
+                start,
+                edge["to"],
+                node_path + [edge["to"]],
+                edge_path + [edge],
+            )
+
+    for node in data["nodes"]:
+        visit(node["id"], node["id"], [node["id"]], [])
+        if truncated:
+            break
+
+    return {
+        "count": count,
+        "count_is_exact": not truncated,
+        "truncated": truncated,
+        "maturity_counts": dict(sorted(maturity_counts.items())),
+        "examples": examples,
+    }
+
+
 def matrix_input(matrix: Sequence[Sequence[int]]) -> str:
     size = len(matrix)
     rows = [str(size)]
@@ -309,6 +403,7 @@ def validate_and_compute(
         raise MeshValidationError("; ".join(errors))
 
     matrix = build_adjacency(data)
+    route_evidence = collect_four_hop_routes(data)
     result: dict[str, Any] = {
         "schema": SCHEMA_ID,
         "registry": str(registry_path),
@@ -322,6 +417,7 @@ def validate_and_compute(
         "adjacency": matrix,
         "execution_mode": "read-only architecture analysis",
         "runtime_authorized": False,
+        "four_hop_routes": route_evidence,
     }
 
     if binary is not None:
@@ -331,6 +427,12 @@ def validate_and_compute(
         result["nonzero_source_target_pairs"] = sum(
             1 for row in powered for value in row if value > 0
         )
+        native_walk_count = sum(value for row in powered for value in row)
+        result["native_four_hop_walk_count"] = native_walk_count
+        if not saturated and route_evidence["count_is_exact"] and native_walk_count != route_evidence["count"]:
+            raise MeshValidationError(
+                "native A^4 walk count does not match the contract-provenance route ledger"
+            )
 
     return result
 
