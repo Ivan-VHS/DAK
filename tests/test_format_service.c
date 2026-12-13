@@ -44,7 +44,7 @@ static void test_broker(void) {
     ReaperSqlSelectPlan plan;
     ReaperMalbolgeVm vm;
     ReaperMalbolgeIo vm_io;
-    ReaperFormatStatus engine_status;
+    DakFormatServiceStatus service_status;
     TestIo output = {{0U}, 0U};
     size_t required = 0U;
     size_t written = 0U;
@@ -76,9 +76,9 @@ static void test_broker(void) {
     config.granted_capabilities |= DAK_FORMAT_CAP_MALBOLGE_EXECUTE;
     assert(dak_format_broker_init(&broker, &config, &error) ==
            DAK_FORMAT_SERVICE_OK);
-    engine_status = (ReaperFormatStatus)dak_format_malbolge_run(
+    service_status = dak_format_malbolge_run(
         &broker, &vm, &vm_io, &written, &error);
-    assert(engine_status == REAPER_FORMAT_OK);
+    assert(service_status == DAK_FORMAT_SERVICE_OK);
     assert(written == 2U && output.output_length == 2U);
     assert(output.output[0] == (uint8_t)'4' && output.output[1] == (uint8_t)'2');
 }
