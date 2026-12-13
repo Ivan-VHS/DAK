@@ -25,3 +25,17 @@ export craft atomic_order_admission(success_order, failure_order) {
     when dak_core["atomic_admit"](success_order, failure_order) != true { yield "deny-invalid-atomic-order" }
     yield "admit-dak-atomic-contract-only"
 }
+
+# Pointer-free envelope matching DAK_REAPER_APP_REQUEST_V1 in app_request.h.
+# The native C validator checks size, version, capability, range, alignment and W^X.
+export craft process_request_envelope(request_id, capability_id) {
+    when kind(request_id) != "number" or kind(capability_id) != "number" { yield ["DENY_INVALID_REQUEST"] }
+    when request_id < 1 or capability_id < 1 or request_id % 1 != 0 or capability_id % 1 != 0 { yield ["DENY_INVALID_REQUEST"] }
+    yield ["DAK_REAPER_APP_REQUEST_V1", 1, 1, request_id, capability_id, 0, 0, 0, 0, 0]
+}
+
+export craft memory_map_request_envelope(request_id, capability_id, base, length, page_size, permissions) {
+    when kind(request_id) != "number" or kind(capability_id) != "number" or kind(base) != "number" or kind(length) != "number" or kind(page_size) != "number" or kind(permissions) != "number" { yield ["DENY_INVALID_REQUEST"] }
+    when request_id < 1 or capability_id < 1 or base < 0 or length < 1 or page_size < 1 { yield ["DENY_INVALID_REQUEST"] }
+    yield ["DAK_REAPER_APP_REQUEST_V1", 1, 2, request_id, capability_id, base, length, page_size, permissions, 0]
+}
