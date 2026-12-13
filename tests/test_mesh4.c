@@ -5,6 +5,7 @@
 #include <stdio.h>
 
 static void computes_four_step_chain(void) {
+    /* Five nodes require exactly four edges for node 0 to reach node 4. */
     const uint64_t adjacency[25] = {
         0, 1, 0, 0, 0,
         0, 0, 1, 0, 0,
