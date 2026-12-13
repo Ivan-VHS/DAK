@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0.0",
+  "contract": "ivhs.native-application.2026.v1",
+  "repository": "Ivan-VHS/DAK",
+  "product": {
+    "name": "Duck OS",
+    "role": "Duck OS platform foundation and MORA shell experience",
+    "kind": "operating-system-and-shell",
+    "primary_surface": "x86_64 boot/kernel foundations, native contracts, MORA host desktop and separate browser/mobile shells",
+    "implementation_stack": [
+      "C/C++ kernel and platform contracts",
+      "Native Qt host desktop and MORA shell",
+      "Experimental native compositor and shell components",
+      "Separate browser and mobile host surfaces"
+    ]
+  },
+  "architecture": {
+    "domain_core": "Pure domain rules, validated state transitions and versioned contracts; no UI or network dependency.",
+    "platform_abstraction": "Narrow per-OS adapters; avoid platform conditionals throughout domain code.",
+    "persistence": "Local source of truth where durable user data exists; schema versioning, atomic writes and crash recovery.",
+    "privileged_host": "Separate least-privilege service for privileged operations; keep policy and user presentation out of the kernel.",
+    "presentation": "Native surfaces, host shells and browser shells are separate execution targets with explicit maturity.",
+    "concurrency": [
+      "UI event loop handles input, layout and frame submission only.",
+      "Storage, indexing and diagnostics run on bounded workers or async I/O.",
+      "Publish immutable snapshots rather than sharing mutable UI state.",
+      "Prefer OS event delivery over background polling."
+    ]
+  },
+  "maturity": {
+    "native_ui": {
+      "status": "PARTIAL",
+      "note": "Native Qt host desktop and experimental native shell components exist; README keeps host and kernel sessions distinct.",
+      "evidence": [
+        "README.md",
+        "native/kernel/",
+        "native/desktop/compositor/main.c",
+        "native/desktop/shell/main.c",
+        "desktop/shell-ux.js",
+        "mora/native/main.cpp"
+      ]
+    },
+    "local_first": {
+      "status": "PARTIAL",
+      "note": "MORA preferences and host-shell state are local; a system-wide transactional settings service is not yet established.",
+      "evidence": [
+        "README.md",
+        "native/kernel/",
+        "native/desktop/compositor/main.c",
+        "native/desktop/shell/main.c",
+        "desktop/shell-ux.js",
+        "mora/native/main.cpp"
+      ]
+    },
+    "command_palette": {
+      "status": "PARTIAL",
+      "note": "The browser MORA shell includes a keyboard command palette; native global hotkey integration is not established.",
+      "evidence": [
+        "README.md",
+        "native/kernel/",
+        "native/desktop/compositor/main.c",
+        "native/desktop/shell/main.c",
+        "desktop/shell-ux.js",
+        "mora/native/main.cpp"
+      ]
+    },
+    "shell_integration": {
+      "status": "PARTIAL",
+      "note": "MORA shell surfaces and native shell/compositor foundations exist; OS-level tray, file verbs and service contracts remain staged.",
+      "evidence": [
+        "README.md",
+        "native/kernel/",
+        "native/desktop/compositor/main.c",
+        "native/desktop/shell/main.c",
+        "desktop/shell-ux.js",
+        "mora/native/main.cpp"
+      ]
+    },
+    "gpu_materials": {
+      "status": "PLANNED",
+      "note": "GPU compositing/material effects remain a target until a verified renderer and frame-pacing tests exist.",
+      "evidence": [
+        "README.md",
+        "native/kernel/",
+        "native/desktop/compositor/main.c",
+        "native/desktop/shell/main.c",
+        "desktop/shell-ux.js",
+        "mora/native/main.cpp"
+      ]
+    },
+    "accessibility": {
+      "status": "PARTIAL",
+      "note": "Reduced-motion and high-contrast preferences exist in the host shell; full accessibility-tree coverage remains unverified.",
+      "evidence": [
+        "README.md",
+        "native/kernel/",
+        "native/desktop/compositor/main.c",
+        "native/desktop/shell/main.c",
+        "desktop/shell-ux.js",
+        "mora/native/main.cpp"
+      ]
+    }
+  },
+  "graphics": {
+    "tokens": "design-system/native-application-2026.tokens.json",
+    "illustration": "assets/native-2026/duck-mark.svg",
+    "glass_policy": "Glass is non-content chrome only; use opaque fallback under high-contrast and reduced-transparency modes.",
+    "content_policy": "Kernel logs, code, tables, scientific plots and settings content remain high-contrast and opaque."
+  },
+  "shell": {
+    "principles": [
+      "Shell features are modular and opt-in.",
+      "Quick overlays restore the previously focused surface.",
+      "Context verbs are shown only for supported object types.",
+      "Notifications respect focus/full-screen state.",
+      "Deep links validate identifiers and confirm destructive operations."
+    ],
+    "applicable_scope": "Implement native shell services only when the kernel, service manager and host API actually provide the required contract."
+  },
+  "performance_targets": {
+    "cold_start_first_usable_ms": 250,
+    "idle_average_cpu_percent_max": 0.1,
+    "search_p95_ms": 50,
+    "frame_pacing": "Match active display refresh up to 240 Hz where supported.",
+    "memory_idle_mb": null,
+    "measurement_status": "TARGET_ONLY_NOT_MEASURED",
+    "qualification": "These are acceptance goals, not measured results. Add pinned-hardware baselines before making them release gates."
+  },
+  "security": {
+    "secret_storage": "Use platform credential stores; never store credentials in plain preferences.",
+    "transport": "TLS 1.3 and strict certificate validation where network features exist.",
+    "artifact_integrity": "Verify signatures and SHA-256 or BLAKE3 before accepting artifacts.",
+    "ipc": "Authenticate clients, validate bounded messages and enforce capability/path boundaries.",
+    "privacy": "No hidden telemetry; local anonymization and explicit opt-in before upload."
+  },
+  "accessibility": {
+    "contrast_body_min": 4.5,
+    "contrast_enhanced_target": 7,
+    "minimum_pointer_target_css_px": 44,
+    "text_scale_max_percent": 200,
+    "keyboard_complete": true,
+    "focus_visible": true,
+    "reduced_motion": "Honor platform setting and remove spatial movement.",
+    "semantic_tree": "Expose role, name, value, state and actions via platform accessibility interfaces."
+  },
+  "verification": {
+    "required": [
+      "Positive, negative, malformed-input and boundary tests.",
+      "Deterministic replay and persistence recovery tests where applicable.",
+      "Light/dark/high-contrast/reduced-motion visual snapshots for GUI surfaces.",
+      "Measured startup, idle CPU, search and frame pacing on pinned reference hardware.",
+      "Offline, interrupted I/O, full-disk, permission-denied and rollback tests where applicable."
+    ],
+    "evidence_paths": [
+      "README.md",
+      "native/kernel/",
+      "native/desktop/compositor/main.c",
+      "native/desktop/shell/main.c",
+      "desktop/shell-ux.js",
+      "mora/native/main.cpp"
+    ],
+    "non_goals": [
+      "A host desktop or browser shell is not a booted Duck kernel session",
+      "An experimental compositor is not proof of a complete GPU-accelerated desktop",
+      "Unimplemented services must not be implied by shell mockups or policy files"
+    ]
+  }
+}
