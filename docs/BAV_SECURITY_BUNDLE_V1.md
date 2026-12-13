@@ -18,10 +18,10 @@ This document specifies the package contract and service boundaries. It does not
 |---|---|---|
 | .bav bundle format v1 | specified | JSON contract and schema only |
 | Bundle signature verification | planned | Requires a native verifier and pinned trust store |
-| Offline file hashing and static inspection | planned | No scanner implementation is introduced by this contract |
-| Heuristic analysis | planned | Must be separately versioned, bounded and explainable |
-| User-space scan worker | planned | Requires a supported Reaper execution target and service supervisor |
-| Quarantine and restore | planned | Requires persistent storage, atomic operations and access controls |
+| Offline file hashing and static inspection | partial implementation | \`apps/beelzebub-av\` provides bounded directory scanning, streaming SHA-256, EICAR, local hash matching and exact 2–128-byte patterns through a bounded Aho–Corasick matcher; local feeds remain unsigned and signed-bundle-driven rules are not active |
+| Heuristic analysis | partial implementation | Conservative script indicators and bounded PE structure/section-entropy checks; heuristic signals remain review-only |
+| User-space scan worker | partial implementation | Java 17 CLI/Swing scanner and best-effort WatchService for selected directories; not a separately isolated worker |
+| Quarantine and restore | implemented with limits | AES-256-GCM authenticated storage, local key, digest verification and collision-safe restore; not protection against same-user compromise |
 | On-access protection | planned | Requires filesystem event integration and kernel-enforced capabilities |
 | Execution/install blocking | planned | Requires a trusted native policy broker; Mora UI cannot enforce it |
 | Mora BAV panel | planned | Presentation and user approval only; no privileged enforcement |
@@ -92,6 +92,8 @@ Reaper also defines `dakos.bav.defense-context.v1` and `security/defense-context
 The Reaper defensive-security doctrine describes a Java context-classification library and self-test. The named Java source paths were not independently retrievable from the current default-branch file view during this integration audit; therefore the Dak integration MUST treat the TSV taxonomy as the confirmed data contract and the Java classifier implementation as requiring source/CI re-verification before it is called delivered.
 
 Dak may later ingest Beelzebul reports and context tags only through explicit versioned, bounded schemas. Do not import Reaper Python modules into a native Dak service or use a context-tag result as a privileged decision.
+
+The selected-directory WatchService is advisory event monitoring, not a complete on-access enforcement mechanism. Events may be coalesced, overflowed or missed; an event loss or unavailable watcher must be shown as degraded coverage. It does not block process execution.
 
 ### 4.2 Scan worker trust boundary
 
