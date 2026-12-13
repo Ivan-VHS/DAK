@@ -326,7 +326,8 @@
   "integration": {
     "manifest_schema": "mora/app-manifest.schema.json",
     "external_launch": "native_allowlisted_user_confirmed",
-    "execution_rule": "Browser panels remain panel-only. The native Qt desktop uses a hard-coded allowlist, resolves executables under the trusted DAK root, launches with QProcess without a shell, and requires an explicit user confirmation for opening a workbench. No manifest command is executed and auto_execute remains false."
+    "execution_rule": "Browser panels remain panel-only. The native Qt desktop uses a hard-coded allowlist, resolves executables under the trusted DAK root, launches with QProcess without a shell, and requires an explicit user confirmation for opening a workbench. No manifest command is executed and auto_execute remains false.",
+    "standalone_app_rule": "Standalone host applications are installed and started separately by the user. Registry metadata does not install, auto-launch, grant privileges to or imply kernel-process integration for an application."
   },
   "system_services": [
     {
@@ -526,6 +527,22 @@
       "id": "local-ai-inference",
       "maturity": "optional_native_runtime",
       "scope": "ONNX Runtime CPU session by optional SDK; optional DirectML and ORT 1.22+ plugin EP selection for GPU/NPU with explicit trust prompt and CPU fallback"
+    }
+  ],
+  "standalone_host_apps": [
+    {
+      "id": "kontexa",
+      "name": "Kontexa",
+      "category": "Documents & translation",
+      "path": "mora/apps/kontexa",
+      "manifest": "mora/apps/kontexa/kontexa/jora.manifest.json",
+      "package": "mora/apps/kontexa/pyproject.toml",
+      "runtime": "Python >=3.10",
+      "execution_surface": "standalone-user-space-process",
+      "launch": "user-installed `kontexa` console command or `python -m kontexa` from the application directory",
+      "auto_execute": false,
+      "maturity": "implemented_user_space_application",
+      "description": "Local-first context-preserving translation workspace with Markdown protection, terminology contracts, structural/numeric checks and reviewable cognitive analysis."
     }
   ]
 }
