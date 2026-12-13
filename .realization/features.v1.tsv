@@ -1,0 +1,12 @@
+id	state	implementation	verification	evidence	next_action_or_blocker
+realization-gate	IMPLEMENTED	tools/realization_gate.c	tools/realization_gate.c	.github/workflows/realization-audit.yml	Await green audit CI on this branch before promoting to VERIFIED
+repo-inventory-completeness	BLOCKED	-	-	README.md	Exhaustively reconcile all implementation status sections roadmap gates kernel layers Mora apps APIs source exports and target tests
+kernel-process-session	BLOCKED	-	-	docs/IMPLEMENTATION_STATUS.md	Implement process creation user mode service manager filesystem and a booted interactive session; Stage 1 currently validates handoff then halts
+native-virtual-memory-smp	BLOCKED	-	-	docs/IMPLEMENTATION_STATUS.md	Confirm PR 162 merge state then finish demand paging copy-on-write SMP TLB shootdown and per-process address spaces with QEMU evidence
+ring3-syscall-interrupt-scheduler	BLOCKED	-	-	docs/IMPLEMENTATION_STATUS.md	Implement ring 3 entry and return syscall stack switching external interrupt routing timer scheduling and AP startup
+native-mora-kernel-session	BLOCKED	-	-	README.md	Launch the native Mora shell inside an actual DAK user session and compositor; host-native and browser previews are not kernel integration
+package-update-recovery	BLOCKED	-	-	docs/IMPLEMENTATION_STATUS.md	Implement signed package repository package executor updater transactional rollback installer and recovery tests
+device-graphics-audio-input-services	BLOCKED	-	-	docs/IMPLEMENTATION_STATUS.md	Implement qualified device enumeration driver lifecycle graphics audio input and controller services for declared targets
+bav-security-enforcement	PARTIAL	-	-	docs/IMPLEMENTATION_STATUS.md	Move beyond the JSON schema and plan-only contracts with signature verification scanner quarantine and enforcement plus adversarial tests
+aether-pulse-native-daemon	DECLARED	-	-	README.md	Implement native platform collectors and opt-in daemon; architecture and policy documents alone do not ship the service
+dabi64-kernel-syscall-integration	BLOCKED	-	-	docs/IMPLEMENTATION_STATUS.md	Connect the capability ledger and ABI to process-owned handles syscall dispatch scheduler and device callsites
