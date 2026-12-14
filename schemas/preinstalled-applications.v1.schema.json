@@ -264,7 +264,7 @@
           ]
         },
         "runtime": {
-          "const": "pyside6"
+          "const": "tkinter"
         },
         "storage": {
           "type": "array",
