@@ -79,6 +79,26 @@
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
       "maturity": "specified_not_activated"
+    },
+    {
+      "id": "sam",
+      "name": "SAM Merge Queue Workbench",
+      "project": "Ivan-VHS/SAM",
+      "repository": "https://github.com/Ivan-VHS/SAM",
+      "contract_path": "integrations/mora/workbench.v1.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated"
+    },
+    {
+      "id": "kungen",
+      "name": "Kungen Digital Handbook",
+      "project": "Ivan-VHS/Kungen",
+      "repository": "https://github.com/Ivan-VHS/Kungen",
+      "contract_path": "integrations/mora/workbench.v1.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated"
     }
   ],
   "distinction": {
