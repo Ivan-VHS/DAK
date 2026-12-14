@@ -129,18 +129,11 @@ add_executable(duckos-desktop WIN32
     src/desktop_window.hpp
     src/native_apps.cpp
     src/native_apps.hpp
-    src/clipvault_desktop.cpp
-    src/clipvault_desktop.hpp
-    ../foundation/clipvault.c
-    ../foundation/clipvault.h
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
 )
 target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
-target_include_directories(duckos-desktop PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/src"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
-)
+target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
     DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."

@@ -1,35 +1,62 @@
-# ClipVault v1
+# ClipVault v1 — Reaper-native DAK contracts
 
-ClipVault is the DAK text-fragment vault. A user explicitly saves a selected text fragment, can retrieve it later, edit its title or body, copy it back to the system clipboard, pin it, unpin it, or delete it.
+**Source language:** Reaper (.rpr) only.  
+**Status:** executable Reaper reference-runtime and VM contracts; privileged kernel, durable-media and MORA host execution remain separate gates.
 
-## Shared core
+ClipVault is the local DAK library for text fragments explicitly selected by the user. The system must never capture every clipboard change automatically.
 
-The allocation-free C11 core lives in foundation/clipvault.h and foundation/clipvault.c. It is shared by the freestanding kernel service and native desktop.
+## Reaper source map
 
-The bounded core supports 128 entries. Each title is limited to 96 UTF-8 bytes and each text body to 4096 UTF-8 bytes. Pinned entries are never selected for automatic eviction. When the store is full and every entry is pinned, an add operation returns DAK_CLIPVAULT_FULL.
+| Reaper source | Responsibility |
+|---|---|
+| kernel/reaper-heritage/clipvault_kernel.rpr | Bounded record model, profile ownership, revisions, access decisions, pinning, tombstones, deterministic eviction and durable-receipt-gated state application |
+| kernel/reaper-heritage/clipvault_storage.rpr | Ordered write/flush/prepare/commit phases, journal validation, recovery, checkpoint/compaction decisions, read-only degradation and tombstone GC |
+| kernel/reaper-heritage/clipvault_ipc.rpr | DABI64 request checks, trusted caller context, capabilities, sequence/replay checks, queue limits and backpressure |
+| desktop-native/reaper/clipvault_desktop.rpr | MORA desktop view-model contract, explicit clipboard import, action mapping and unsaved-draft rules |
+| tests/reaper/clipvault_tests.rpr | Positive/negative, persistence protocol, profile isolation, capacity and pressure fixtures |
+| mora/reaper/clipvault.v1.json | Versioned MORA/Reaper integration descriptor and implementation maturity |
 
-## Kernel integration status
+## Bounded workload contract
 
-The early boot kernel links the shared core and initializes duckos_kernel_clipvault_* during boot. These entry points are kernel-internal only. They are not exposed as system calls: this kernel image does not yet implement a user-mode process boundary, caller capabilities for this service, or SMP synchronization.
+The initial policy profile supports at most 512 live records, 16 KiB per text payload, 8 MiB of aggregate live text payload, a 4,096-event journal, 128 queued requests, a 1 MiB aggregate IPC mailbox and 16 outstanding requests per client.
 
-The kernel instance is RAM-backed. The current kernel has no writable block-device driver or persistent filesystem path, so its in-memory entries do not survive a reboot. The desktop's persistent file must not be described as kernel-disk persistence.
+Pinned entries are never selected for eviction. If all capacity is pinned or protected, the service must return backpressure instead of discarding user data. Tombstones are reclaimed only after a durable checkpoint covers their revision and older readers have moved past it.
 
-## Native MORA desktop
+## Durable write and recovery protocol
 
-The native Qt desktop exposes ClipVault in the application catalogue and dock, with Ctrl+Shift+V as an in-window shortcut. The manager supports:
+A mutation is not visible merely because a client requested it. The storage adapter must confirm these ordered phases:
 
-- explicit import from the current system clipboard;
-- editing and saving a title and text body;
-- search by title or content;
-- copy-back to the system clipboard;
-- pin/unpin and delete operations.
+1. Write the payload and verify its digest.
+2. Flush the payload to stable media.
+3. Append and flush the prepare record.
+4. Append and flush the commit marker.
+5. Return a generation-bound durable commit receipt.
+6. Only then publish the new entry revision to readers.
 
-Clipboard contents are not monitored or saved automatically. This is deliberate: passwords, tokens, and other sensitive copied text should not be retained without an explicit user action.
+Recovery restores a verified checkpoint and replays only transactions with a complete, ordered, durable payload/prepare/commit chain. Uncommitted tails remain invisible. Invalid sequence, digest or volume-generation data is quarantined. Compaction is deferred while transactions, readers or writers are active; it requires a flushed checkpoint and retention of the previous checkpoint until the atomic slot switch is complete.
 
-Desktop data is stored locally as clipvault.v1.json under Qt's per-user AppDataLocation. Writes use QSaveFile so a completed save replaces the previous file atomically. The file is local to the host desktop profile and is not synchronized to a cloud service. It normally survives application and host restarts, but it is not a guarantee against profile deletion, disk failure, or uninstall cleanup.
+The digest is an integrity value supplied and verified by a trusted storage adapter. The Reaper policy does not pretend to implement a cryptographic hash or a physical flush.
 
-## Build and verification
+## Security and IPC
 
-The root CMake build adds dak_clipvault_core and the dak-clipvault-core test. The freestanding kernel build links the same source into native/kernel. The native desktop adds the ClipVault dialog and its shared core to the Qt executable.
+DABI64 request frames contain no trusted process identity or self-issued capability mask. The kernel must derive PID, process generation, profile and capability grants from its own task/handle tables. Each request is checked for ABI version, operation, reserved flags, payload size, request identity and sequence freshness.
 
-A full kernel-to-desktop persistent data path requires the later DAK storage stack: writable block-device support, a filesystem, a secured syscall/service boundary, and kernel/user-space IPC. Until those exist, kernel RAM state and desktop file state are separate instances.
+Identical retries may return a cached response without repeating the mutation. Reusing a request ID with changed content is rejected. Full queues return backpressure; they do not grow without bound. A disconnect never converts an uncommitted operation into a committed one.
+
+## MORA desktop contract
+
+The desktop model provides a Ctrl+Shift+V open action, explicit import of selected text, title/body editing, search, list/read, copy-back, pin/unpin and delete command mapping. A clipboard change alone does nothing. If the transport disappears while an editor draft is dirty, the draft remains local and the UI must clearly say that it is not saved.
+
+The descriptor uses provisional operation identifiers until they are registered in the authoritative Reaper System Runtime catalogue. A MORA renderer and trusted host transport must bind those requests to the future kernel service.
+
+## Verification
+
+The dedicated GitHub Actions workflow runs tests/reaper/clipvault_tests.rpr on both the existing Reaper reference runtime and Reaper VM. These checks exercise deterministic policy behavior and synthetic adapter receipts; they are not physical disk, QEMU, SMP or GUI evidence.
+
+## Hard implementation boundary
+
+This increment authors the ClipVault subsystem in Reaper only. It does not add C, C++, Python or JavaScript implementation source.
+
+The current Reaper native AOT backend supports only a scalar subset and does not natively compile the lists, modules and service effects used here into an ELF kernel module. The active DAK boot kernel also lacks the complete user-mode execution boundary, writable block-device/filesystem stack, authenticated DABI64 IPC transport and a running MORA Reaper renderer. Therefore these .rpr sources are executable reference/VM contracts, not a claim that the present boot kernel already executes ClipVault or persists data to a physical disk.
+
+The next native milestones must be implemented in Reaper itself: typed ownership and storage effects, a verified native IR for bounded collections and message passing, a freestanding Reaper backend/object emitter, and target-checked syscall/driver bindings. Only after those stages and hardware/VM evidence can this contract be promoted to an active persistent kernel service.

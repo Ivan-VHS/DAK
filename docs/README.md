@@ -63,7 +63,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Text-fragment retention
 
-- [ClipVault v1](CLIPVAULT_V1.md) — kernel-internal bounded text store, native MORA manager and the explicit RAM-versus-disk persistence boundary.
+- [ClipVault v1](CLIPVAULT_V1.md) — Reaper-native kernel, durable-storage, DABI64/IPC and MORA client contracts, including current runtime boundaries.
 
 ## System services
 

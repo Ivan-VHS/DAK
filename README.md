@@ -140,7 +140,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 - [Documentation control](docs/DOCUMENTATION_CONTROL.md) — publication, evidence and naming rules.
 - [Documentation application matrix](docs/DOCUMENTATION_APPLICATION_MATRIX_V1.md) — canonical topic owners and consolidation boundaries across all ten Ivan-VHS repositories.
 - [Compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
-- [ClipVault v1](docs/CLIPVAULT_V1.md) — shared kernel text-fragment core and persistent local MORA vault.
+- [ClipVault v1](docs/CLIPVAULT_V1.md) — Reaper-only kernel/storage/IPC policies, durability and MORA client contracts; native execution gates are stated explicitly.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)

@@ -73,7 +73,6 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("mora-boost"), QStringLiteral("gaming-center")},
         {QStringLiteral("files"), QStringLiteral("file-manager")},
         {QStringLiteral("notes"), QStringLiteral("notes")},
-        {QStringLiteral("clipvault"), QStringLiteral("clipvault")},
         {QStringLiteral("calculator"), QStringLiteral("calculator")},
         {QStringLiteral("clock"), QStringLiteral("clock")},
         {QStringLiteral("hardware-monitor"), QStringLiteral("hardware-monitor")},

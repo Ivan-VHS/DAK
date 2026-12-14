@@ -1,6 +1,5 @@
 #include <QAbstractItemView>
 #include "native_apps.hpp"
-#include "clipvault_desktop.hpp"
 #include "native_hardware_panels.hpp"
 #include "file_workbench.hpp"
 
@@ -75,8 +74,6 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         showFileInspector(parent, true);
     } else if (action == QStringLiteral("notes")) {
         showNotes(appId, appName, parent);
-    } else if (action == QStringLiteral("clipvault")) {
-        openClipVaultDesktop(parent);
     } else if (action == QStringLiteral("local-collection")) {
         showLocalCollection(appId, appName, parent);
     } else if (action == QStringLiteral("calculator")) {

@@ -273,14 +273,16 @@ The existing implemented/partial boundary list above remains authoritative. This
 The ledger is a kernel-core authority mechanism, not a cryptographic token system. Raw slot/generation/epoch handles must remain kernel-internal until a process-owned DABI64 handle table is implemented. Reaper policy checks do not prove native hardware enforcement. Stage 1 boot evidence remains separate from these host-side contract tests.
 
 
-## ClipVault text-fragment retention — 2026-12-14
+## ClipVault Reaper-native subsystem — 2026-12-14
 
-- [x] Added a bounded, allocation-free C11 text-fragment store shared by the boot kernel and native desktop.
-- [x] Initialized the kernel-internal ClipVault service in the current Limine boot path; the early kernel store is RAM-backed.
-- [x] Added a native MORA manager with explicit clipboard import, title/body editing, search, copy-back, pin/unpin and delete.
-- [x] Added atomic local file persistence through Qt QSaveFile under the current user's application-data directory. Clipboard contents are not monitored automatically.
-- [x] Added native contract tests for CRUD, pinning, bounded capacity and unpinned-entry eviction.
-- [ ] Kernel-to-desktop IPC/syscall integration and disk-backed kernel persistence remain blocked on the user-mode boundary, capability checks, writable block-device driver and persistent filesystem.
-- [ ] Execute the new root CMake tests, freestanding kernel build and Qt desktop build in CI and on supported host platforms before release.
+- [x] Added Reaper .rpr kernel policy for bounded entries, profile ownership, generation checks, revisions, pinning, tombstones and deterministic unpinned-entry eviction.
+- [x] Added Reaper .rpr storage protocol for payload/prepare/commit flush ordering, append-journal validation, crash-recovery replay, checkpoint retention, quiescent compaction and safe tombstone reclamation.
+- [x] Added Reaper .rpr DABI64/IPC admission for trusted kernel-derived caller context, capabilities, sequence freshness, idempotent retries, bounded mailboxes and explicit backpressure.
+- [x] Added a Reaper .rpr MORA client/view-model contract for explicit text import, search, copy/pin/delete action mapping, draft preservation and disabled automatic clipboard capture.
+- [x] Added 512-entry / 16 KiB-per-entry / 8 MiB live-payload policy limits and reference/VM load-conformance fixtures.
+- [x] Added a dedicated GitHub Actions workflow that checks and runs the Reaper sources on both the reference runtime and Reaper VM.
+- [ ] Reaper native AOT does not yet compile the collection/module/effect features used by these contracts or emit a kernel ELF object; the current active kernel does not execute these .rpr modules.
+- [ ] Writable block-device and filesystem drivers, durable kernel VFS integration, real DABI64 syscall/IPC transport, authenticated process handles and MORA host renderer binding are not implemented by this Reaper-only increment.
+- [ ] Run the dedicated ClipVault Reaper contracts workflow and require both reference-runtime and VM results before merging.
 
-The native desktop's local JSON file normally survives application and host restarts. This is host-side persistence, not kernel-disk persistence. Kernel RAM entries are lost on reboot. See [ClipVault v1](CLIPVAULT_V1.md).
+**Evidence boundary:** these are executable Reaper reference/VM policy contracts and deterministic test fixtures. They specify what the future kernel, storage adapter and MORA host must enforce; they do not claim that data is already being written to physical media or that the current boot kernel provides a running ClipVault service. See [ClipVault v1](CLIPVAULT_V1.md).
