@@ -127,6 +127,11 @@ void DesktopWindow::buildUi()
     addDockButton(QStringLiteral("Calculator"), QStringLiteral("calculator"));
     addDockButton(QStringLiteral("Settings"), QStringLiteral("setupup"));
     addDockButton(QStringLiteral("Sestem"), QStringLiteral("sestem"));
+    addDockButton(QStringLiteral("GPU / NPU"), QStringLiteral("hardware-monitor"));
+    addDockButton(QStringLiteral("Drivers"), QStringLiteral("driver-manager"));
+    addDockButton(QStringLiteral("Gamepad"), QStringLiteral("gamepad-hardware"));
+    addDockButton(QStringLiteral("Audio"), QStringLiteral("audio-routing"));
+    addDockButton(QStringLiteral("Local AI"), QStringLiteral("ai-inference"));
     dock->addStretch();
     layout->addLayout(dock);
 
