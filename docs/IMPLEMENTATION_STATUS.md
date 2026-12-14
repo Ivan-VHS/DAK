@@ -271,3 +271,18 @@ The existing implemented/partial boundary list above remains authoritative. This
 - [ ] Ring-3 isolation, AP startup, preemptive SMP scheduling, full virtual memory, VFS, network stack and native device drivers remain unimplemented.
 
 The ledger is a kernel-core authority mechanism, not a cryptographic token system. Raw slot/generation/epoch handles must remain kernel-internal until a process-owned DABI64 handle table is implemented. Reaper policy checks do not prove native hardware enforcement. Stage 1 boot evidence remains separate from these host-side contract tests.
+
+
+## ClipVault Reaper-native subsystem — 2026-12-14
+
+- [x] Added Reaper .rpr kernel policy for bounded entries, profile ownership, generation checks, revisions, pinning, tombstones and deterministic unpinned-entry eviction.
+- [x] Added Reaper .rpr storage protocol for payload/prepare/commit flush ordering, append-journal validation, crash-recovery replay, checkpoint retention, quiescent compaction and safe tombstone reclamation.
+- [x] Added Reaper .rpr DABI64/IPC admission for trusted kernel-derived caller context, capabilities, sequence freshness, idempotent retries, bounded mailboxes and explicit backpressure.
+- [x] Added a Reaper .rpr MORA client/view-model contract for explicit text import, search, copy/pin/delete action mapping, draft preservation and disabled automatic clipboard capture.
+- [x] Added 512-entry / 16 KiB-per-entry / 8 MiB live-payload policy limits and reference/VM load-conformance fixtures.
+- [x] Added a dedicated GitHub Actions workflow that checks and runs the Reaper sources on both the reference runtime and Reaper VM.
+- [ ] Reaper native AOT does not yet compile the collection/module/effect features used by these contracts or emit a kernel ELF object; the current active kernel does not execute these .rpr modules.
+- [ ] Writable block-device and filesystem drivers, durable kernel VFS integration, real DABI64 syscall/IPC transport, authenticated process handles and MORA host renderer binding are not implemented by this Reaper-only increment.
+- [ ] Run the dedicated ClipVault Reaper contracts workflow and require both reference-runtime and VM results before merging.
+
+**Evidence boundary:** these are executable Reaper reference/VM policy contracts and deterministic test fixtures. They specify what the future kernel, storage adapter and MORA host must enforce; they do not claim that data is already being written to physical media or that the current boot kernel provides a running ClipVault service. See [ClipVault v1](CLIPVAULT_V1.md).
