@@ -5,8 +5,20 @@ PYTHON ?= python3
 CC = clang
 LD = ld.lld
 
-.PHONY: all kernel initramfs compositor shell iso test security-test clean
+.PHONY: all kernel initramfs compositor shell iso test security-test clean cloud-core cloud-core-test
 all: kernel initramfs
+
+# First-party Reaper-governed cloud service host (C11 + SQLite).
+CLOUD_SOURCE := $(ROOT)/services/ivhs_cloud
+CLOUD_BUILD := $(ROOT)/../build/ivhs-cloud-core
+
+cloud-core:
+	cmake -S $(CLOUD_SOURCE) -B $(CLOUD_BUILD) -DCMAKE_BUILD_TYPE=Release
+	cmake --build $(CLOUD_BUILD) --parallel
+
+cloud-core-test: cloud-core
+	ctest --test-dir $(CLOUD_BUILD) --output-on-failure
+
 
 kernel:
 	$(MAKE) -C kernel CC=$(CC) LD=$(LD)
