@@ -8,8 +8,8 @@ CFLAGS := --target=x86_64-unknown-none-elf -std=c11 -O2 -Wall -Wextra -Werror \
 	-mno-red-zone -mcmodel=kernel -mno-mmx -mno-sse -mno-sse2
 LDFLAGS := -nostdlib -static -no-pie -z max-page-size=0x1000 -T linker.ld
 
-SOURCES := src/kernel.c src/serial.c src/initramfs.c
-OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) $(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o
+SOURCES := src/kernel.c src/serial.c src/initramfs.c src/clipvault_service.c
+OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) $(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o $(BUILD_DIR)/clipvault.o
 
 .PHONY: all clean
 all: $(BUILD_DIR)/kernel.elf
@@ -24,6 +24,9 @@ $(BUILD_DIR)/security-foundation.o: ../../foundation/security.c ../../foundation
 	$(CC) $(CFLAGS) -fno-builtin -DDUCKOS_SECURITY_FREESTANDING $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/security-api.o: src/security.c include/security_api.h ../../foundation/security.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -fno-builtin $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/clipvault.o: ../../foundation/clipvault.c ../../foundation/clipvault.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -fno-builtin $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/kernel.elf: $(OBJECTS) linker.ld

@@ -271,3 +271,16 @@ The existing implemented/partial boundary list above remains authoritative. This
 - [ ] Ring-3 isolation, AP startup, preemptive SMP scheduling, full virtual memory, VFS, network stack and native device drivers remain unimplemented.
 
 The ledger is a kernel-core authority mechanism, not a cryptographic token system. Raw slot/generation/epoch handles must remain kernel-internal until a process-owned DABI64 handle table is implemented. Reaper policy checks do not prove native hardware enforcement. Stage 1 boot evidence remains separate from these host-side contract tests.
+
+
+## ClipVault text-fragment retention — 2026-12-14
+
+- [x] Added a bounded, allocation-free C11 text-fragment store shared by the boot kernel and native desktop.
+- [x] Initialized the kernel-internal ClipVault service in the current Limine boot path; the early kernel store is RAM-backed.
+- [x] Added a native MORA manager with explicit clipboard import, title/body editing, search, copy-back, pin/unpin and delete.
+- [x] Added atomic local file persistence through Qt QSaveFile under the current user's application-data directory. Clipboard contents are not monitored automatically.
+- [x] Added native contract tests for CRUD, pinning, bounded capacity and unpinned-entry eviction.
+- [ ] Kernel-to-desktop IPC/syscall integration and disk-backed kernel persistence remain blocked on the user-mode boundary, capability checks, writable block-device driver and persistent filesystem.
+- [ ] Execute the new root CMake tests, freestanding kernel build and Qt desktop build in CI and on supported host platforms before release.
+
+The native desktop's local JSON file normally survives application and host restarts. This is host-side persistence, not kernel-disk persistence. Kernel RAM entries are lost on reboot. See [ClipVault v1](CLIPVAULT_V1.md).

@@ -123,6 +123,7 @@ void DesktopWindow::buildUi()
     };
     addDockButton(QStringLiteral("Files"), QStringLiteral("files"));
     addDockButton(QStringLiteral("Notes"), QStringLiteral("notes"));
+    addDockButton(QStringLiteral("ClipVault"), QStringLiteral("clipvault"));
     addDockButton(QStringLiteral("Calculator"), QStringLiteral("calculator"));
     addDockButton(QStringLiteral("Settings"), QStringLiteral("setupup"));
     addDockButton(QStringLiteral("Sestem"), QStringLiteral("sestem"));
@@ -154,6 +155,10 @@ void DesktopWindow::buildUi()
     connect(commandPaletteSpace, &QShortcut::activated, this, focusSearch);
     auto *commandPaletteMeta = new QShortcut(QKeySequence(Qt::META | Qt::Key_K), this);
     connect(commandPaletteMeta, &QShortcut::activated, this, focusSearch);
+    auto *clipVaultShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V), this);
+    connect(clipVaultShortcut, &QShortcut::activated, this, [this] {
+        openApplication(QStringLiteral("clipvault"));
+    });
 
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {

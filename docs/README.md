@@ -61,6 +61,10 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 - [Architectural restructuring v1](ARCHITECTURAL_RESTRUCTURING_V1.md) — module ownership, allowed dependency direction, staged extraction and parity gates.
 
+## Text-fragment retention
+
+- [ClipVault v1](CLIPVAULT_V1.md) — kernel-internal bounded text store, native MORA manager and the explicit RAM-versus-disk persistence boundary.
+
 ## System services
 
 - [AETHER-PULSE v1 — opt-in desktop/mobile performance coordination](AETHER_PULSE_ARCHITECTURE_V1.md) — explicit consent, local aggregate metrics, bounded profile recommendations and RMSP-based bilateral sync; architecture/policy only, no release binaries.

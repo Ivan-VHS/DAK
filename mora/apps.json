@@ -292,6 +292,17 @@
       "domain": "file-security",
       "execution_surface": "mora-panel",
       "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "clipvault",
+      "name": "ClipVault",
+      "category": "productivity",
+      "panel": "mora/app.js#clipvault",
+      "description": "Local library of text fragments explicitly saved by the user.",
+      "maturity": "native_desktop_v1_kernel_runtime_contract",
+      "data_policy": "local_only_explicit_user_save_no_automatic_clipboard_capture",
+      "execution_surface": "native-desktop",
+      "native_process_launch": "implemented"
     }
   ],
   "widgets": [

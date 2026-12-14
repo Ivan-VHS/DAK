@@ -553,3 +553,33 @@ if(DAK_BUILD_NATIVE_MORA)
         message(STATUS "No C++ compiler was found; the optional native Mora target is skipped.")
     endif()
 endif()
+
+
+# Shared allocation-free ClipVault data model; linked by the kernel and native desktop.
+add_library(dak_clipvault_core STATIC
+    foundation/clipvault.c
+    foundation/clipvault.h
+)
+target_include_directories(dak_clipvault_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+if(MSVC)
+    target_compile_options(dak_clipvault_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_clipvault_core PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(dak_clipvault_tests tests/test_clipvault.c)
+    target_link_libraries(dak_clipvault_tests PRIVATE dak_clipvault_core)
+    if(MSVC)
+        target_compile_options(dak_clipvault_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_clipvault_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-clipvault-core COMMAND dak_clipvault_tests)
+endif()
