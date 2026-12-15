@@ -84,3 +84,23 @@ A future `dak.sched.status.v1` response should contain session/profile IDs, gene
 The Reaper suite covers profile arithmetic and malformed input, duplicate roles, topology trust, P-core fallback, consent, mandatory restoration, optional capability degradation, topology staleness, telemetry session/sequence validity, hysteresis and plan-only KAPI behavior. CI is configured to run it with both the Reaper reference engine and VM.
 
 Native completion still requires a versioned KAPI ABI, authenticated caller/capability grants, topology-generation binding, native affinity/quota enforcement, device-specific VRAM/I/O/interrupt/input/network providers, durable snapshots, idempotent restoration and physical-device measurements. QEMU smoke evidence is deferred until a native KAPI provider and kernel endpoint exist; a policy-only run in QEMU would not verify scheduler execution. A new Python contract test and shell-program QEMU test are omitted because DAK's engineering agreement requires new executable policy/tests to use Reaper or Pytyliki.
+
+
+## Hybrid CPU placement extension
+
+The placement planner now emits the seven-field candidate tuple:
+
+`[status, mode, critical_role_masks, background_cpu_ids, online_cpu_ids, generation, reason]`
+
+- Critical render, physics, input and audio roles prefer the verified online performance-core set when the profile requests it.
+- Background work prefers online efficiency and standard cores. This is a candidate CPU pool, not an exclusive reservation or a promise that those cores are lower-power on every processor.
+- If either side of the partition is missing, the planner emits a degraded shared-pool fallback. A missing P-core set never aborts game launch.
+- A read-only topology emits observe-only pools and cannot authorize native affinity.
+- The topology generation is carried through the KAPI plan. A stale generation is denied.
+- Explicit consent, a before-state snapshot, mandatory apply/restore capabilities and native caller authentication remain required.
+
+The DAK-owned C11 provider primitive is `native/gaming/`. Its CPU masks are caller-sized arrays of 64-bit words, sized from the highest sparse logical CPU ID in the validated topology. The new interface does not impose the legacy processor-control 64-bit affinity mask on a whole topology. The input record count remains bounded by the existing 1,024-record topology contract.
+
+The C helper is not a scheduler, kernel syscall, driver or hardware controller. It validates provider data, prepares candidate masks and calculates frames-per-joule from valid energy windows. Pytyliki/KAPI must still authenticate and enforce any affinity request, and the kernel must return the applied state.
+
+See [Duck gaming efficiency qualification](DUCK_GAMING_EFFICIENCY_V1.md) for the fourfold target and benchmark rules.
