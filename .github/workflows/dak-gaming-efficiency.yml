@@ -7,8 +7,6 @@ on:
       - "native/gaming/**"
       - "kernel/processor/**"
       - "tests/test_processor_scheduler.c"
-      - "kernel/processor/**"
-      - "tests/test_processor_scheduler.c"
       - "services/game-loop-scheduler/**"
       - "tests/reaper/game_loop_policy_tests.rpr"
       - "docs/DAK_GAME_LOOP_SCHEDULER_V1.md"
@@ -18,6 +16,8 @@ on:
   pull_request:
     paths:
       - "native/gaming/**"
+      - "kernel/processor/**"
+      - "tests/test_processor_scheduler.c"
       - "services/game-loop-scheduler/**"
       - "tests/reaper/game_loop_policy_tests.rpr"
       - "docs/DAK_GAME_LOOP_SCHEDULER_V1.md"
