@@ -115,7 +115,7 @@ For every architecture/platform pair, the release record must include:
 - user-mode entry, syscall ABI and one user-space service;
 - a hardware validation record for at least one real device before production support.
 
-Cross-compilation is a build result, not a boot result. A QEMU boot is evidence only for its named QEMU machine/profile. Physical hardware, firmware and driver coverage must be reported separately.
+The CI compile-only matrix also checks i386, ARMv7-A, RV32 and MIPS32 common contracts; this does not promote them to DAK kernel targets or native DABI64 support. Cross-compilation is a build result, not a boot result. A QEMU boot is evidence only for its named QEMU machine/profile. Physical hardware, firmware and driver coverage must be reported separately.
 
 ## Rollout order
 
