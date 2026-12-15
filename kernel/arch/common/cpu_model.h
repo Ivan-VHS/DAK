@@ -160,6 +160,9 @@ int dak_cpu_feature_bitmap_clear(dak_cpu_feature_bitmap *bitmap, uint64_t featur
 int dak_cpu_feature_bitmap_test(const dak_cpu_feature_bitmap *bitmap, uint64_t feature_id);
 int dak_cpu_feature_bitmap_clear_all(dak_cpu_feature_bitmap *bitmap);
 
+/* Returns 1 only for an architecture identifier in the stable catalogue. */
+int dak_cpu_architecture_is_known(dak_cpu_architecture architecture);
+
 /* Structural validation only; architecture backends validate their own fields. */
 int dak_cpu_descriptor_validate(const dak_cpu_descriptor *descriptor);
 
