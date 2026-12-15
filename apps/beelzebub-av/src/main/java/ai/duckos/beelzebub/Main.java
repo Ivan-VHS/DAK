@@ -1,4 +1,4 @@
-package ai.duckos.beelzebub;
+package ai.dak.beelzebub;
 
 import java.nio.file.*;
 import java.security.MessageDigest;
@@ -53,8 +53,8 @@ public final class Main {
     }
     private static void selfTest() throws Exception {
         Path temp = Files.createTempDirectory("beelzebub-self-test-");
-        String previousData = System.getProperty("duckos.beelzebub.data");
-        System.setProperty("duckos.beelzebub.data", temp.resolve("data").toString());
+        String previousData = System.getProperty("dak.beelzebub.data");
+        System.setProperty("dak.beelzebub.data", temp.resolve("data").toString());
         try {
             String eicar = "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*";
             Path test = temp.resolve("eicar.com"); Files.writeString(test, "x".repeat(65536) + eicar);
@@ -82,8 +82,8 @@ public final class Main {
             catch (java.io.IOException expected) {}
             System.out.println("Beelzebub AV self-test: PASS (EICAR, SHA-256, script heuristics, symlink policy, quarantine, restore collision)");
         } finally {
-            if (previousData == null) System.clearProperty("duckos.beelzebub.data");
-            else System.setProperty("duckos.beelzebub.data", previousData);
+            if (previousData == null) System.clearProperty("dak.beelzebub.data");
+            else System.setProperty("dak.beelzebub.data", previousData);
             try (var paths = Files.walk(temp)) {
                 paths.sorted(Comparator.reverseOrder()).forEach(p -> { try { Files.deleteIfExists(p); } catch (Exception ignored) {} });
             }
