@@ -40,6 +40,41 @@ static int hyr_ranges_overlap(DakGameHyrMemoryRange left,
     return left.begin < right.end && right.begin < left.end;
 }
 
+static int hyr_snapshot_descriptor_separate(const DakGameWorld *world,
+                                             const DakGameHyrSnapshot *snapshot) {
+    DakGameHyrMemoryRange descriptor;
+    DakGameHyrMemoryRange source;
+    size_t i;
+    const void *source_pointers[4] = {
+        world, world->entities, world->inputs, world->events
+    };
+    const size_t source_sizes[4] = {
+        sizeof(*world),
+        (size_t)world->entity_capacity * sizeof(*world->entities),
+        (size_t)world->input_capacity * sizeof(*world->inputs),
+        (size_t)world->event_capacity * sizeof(*world->events)
+    };
+    const size_t source_alignments[4] = {
+        _Alignof(DakGameWorld),
+        _Alignof(DakGameEntitySlot),
+        _Alignof(DakGameInputEvent),
+        _Alignof(DakGameEvent)
+    };
+
+    if (!hyr_range_make(snapshot, 1U, sizeof(*snapshot),
+                        _Alignof(DakGameHyrSnapshot), &descriptor)) {
+        return 0;
+    }
+    for (i = 0U; i < 4U; ++i) {
+        if (!hyr_range_make(source_pointers[i], 1U, source_sizes[i],
+                            source_alignments[i], &source) ||
+            hyr_ranges_overlap(descriptor, source)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static int hyr_snapshot_arrays_valid(const DakGameWorld *world,
                                      const DakGameHyrSnapshot *snapshot) {
     DakGameHyrMemoryRange outputs[7];
@@ -166,6 +201,12 @@ DakGameStatus dak_game_world_build_hyr_snapshot(
 
     status = hyr_world_validate(world);
     if (status != DAK_GAME_OK) return status;
+    if (!hyr_snapshot_descriptor_separate(world, snapshot)) {
+        return DAK_GAME_INVALID_ARGUMENT;
+    }
+    if (snapshot->capacity > (size_t)DAK_GAME_HYR_MAX_RENDER_ENTITIES) {
+        return DAK_GAME_CAPACITY;
+    }
 
     /* Count and validate before touching caller-owned output arrays. */
     for (slot_index = 0U; slot_index < world->entity_capacity; ++slot_index) {
