@@ -75,7 +75,7 @@ void dak_installer_render_graphical(
 
     if (model == NULL || canvas == NULL || canvas->fill_rect == NULL ||
         canvas->draw_text == NULL || canvas->width < 320 ||
-        canvas->height < 240) {
+        canvas->height < 432) {
         return;
     }
 
@@ -131,4 +131,70 @@ void dak_installer_render_graphical(
         safe_text(model->status_message,
                   "No physical-disk writes are enabled in this build."),
         UINT32_C(0xffdddddd));
+}
+
+
+dak_installer_status dak_installer_frontend_step(
+    dak_installer_frontend_state *state,
+    dak_installer_frontend_action action
+) {
+    if (state == NULL) {
+        return DAK_INSTALLER_INVALID_ARGUMENT;
+    }
+    if (state->cancelled) {
+        return DAK_INSTALLER_CANCELLED;
+    }
+    if (action == DAK_INSTALLER_ACTION_QUIT) {
+        state->cancelled = true;
+        return DAK_INSTALLER_CANCELLED;
+    }
+    if (action == DAK_INSTALLER_ACTION_BACK) {
+        if (state->page <= DAK_INSTALLER_PAGE_WELCOME ||
+            state->page >= DAK_INSTALLER_PAGE_PROGRESS) {
+            return DAK_INSTALLER_INVALID_ARGUMENT;
+        }
+        state->page = (dak_installer_page)((unsigned)state->page - 1u);
+        return DAK_INSTALLER_OK;
+    }
+    if (action != DAK_INSTALLER_ACTION_NEXT) {
+        return DAK_INSTALLER_INVALID_ARGUMENT;
+    }
+
+    switch (state->page) {
+        case DAK_INSTALLER_PAGE_WELCOME:
+            state->page = DAK_INSTALLER_PAGE_STORAGE;
+            return DAK_INSTALLER_OK;
+        case DAK_INSTALLER_PAGE_STORAGE:
+            if (!state->target_selected) {
+                return DAK_INSTALLER_DISK_UNAVAILABLE;
+            }
+            state->page = DAK_INSTALLER_PAGE_LAYOUT;
+            return DAK_INSTALLER_OK;
+        case DAK_INSTALLER_PAGE_LAYOUT:
+            if (!state->layout_valid) {
+                return DAK_INSTALLER_INVALID_LAYOUT;
+            }
+            state->page = DAK_INSTALLER_PAGE_SOURCE;
+            return DAK_INSTALLER_OK;
+        case DAK_INSTALLER_PAGE_SOURCE:
+            if (!state->source_verified) {
+                return DAK_INSTALLER_UNTRUSTED_IMAGE;
+            }
+            state->page = DAK_INSTALLER_PAGE_REVIEW;
+            return DAK_INSTALLER_OK;
+        case DAK_INSTALLER_PAGE_REVIEW:
+            if (!state->backup_verified) {
+                return DAK_INSTALLER_BACKUP_REQUIRED;
+            }
+            if (!state->recovery_ready) {
+                return DAK_INSTALLER_RECOVERY_REQUIRED;
+            }
+            if (!state->explicit_consent) {
+                return DAK_INSTALLER_CONSENT_REQUIRED;
+            }
+            state->page = DAK_INSTALLER_PAGE_PROGRESS;
+            return DAK_INSTALLER_OK;
+        default:
+            return DAK_INSTALLER_INVALID_ARGUMENT;
+    }
 }

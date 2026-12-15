@@ -24,6 +24,8 @@ authority.
 - dak/system/installer_frontends.rpr — Reaper policy for boot-mode admission,
   destructive confirmation and transaction transitions.
 
+A shared frontend controller governs Back / Next / Quit transitions. It will not pass the Storage, Layout, Source and Review gates until the target, plan, source verification, backup, recovery path and explicit consent are ready. The console and framebuffer adapters use the same state contract.
+
 The default layout uses GPT. It reserves GPT metadata and aligns partitions to
 1 MiB. UEFI receives an EFI System Partition; Legacy BIOS receives a BIOS Boot
 partition. Both layouts include System A, System B and Recovery. User Data is

@@ -34,7 +34,8 @@ typedef enum dak_installer_status {
     DAK_INSTALLER_CONSENT_REQUIRED = -12,
     DAK_INSTALLER_CONFIRMATION_MISMATCH = -13,
     DAK_INSTALLER_BACKEND_UNAVAILABLE = -14,
-    DAK_INSTALLER_BACKEND_FAILED = -15
+    DAK_INSTALLER_BACKEND_FAILED = -15,
+    DAK_INSTALLER_CANCELLED = -16
 } dak_installer_status;
 
 typedef enum dak_installer_firmware {
@@ -82,6 +83,23 @@ typedef enum dak_installer_page {
     DAK_INSTALLER_PAGE_COMPLETE,
     DAK_INSTALLER_PAGE_RECOVERY
 } dak_installer_page;
+
+typedef enum dak_installer_frontend_action {
+    DAK_INSTALLER_ACTION_BACK = 1,
+    DAK_INSTALLER_ACTION_NEXT = 2,
+    DAK_INSTALLER_ACTION_QUIT = 3
+} dak_installer_frontend_action;
+
+typedef struct dak_installer_frontend_state {
+    dak_installer_page page;
+    bool target_selected;
+    bool layout_valid;
+    bool source_verified;
+    bool backup_verified;
+    bool recovery_ready;
+    bool explicit_consent;
+    bool cancelled;
+} dak_installer_frontend_state;
 
 typedef struct dak_installer_disk {
     char stable_id[DAK_INSTALLER_DISK_ID_BYTES];
@@ -274,6 +292,10 @@ dak_installer_status dak_installer_preflight(
 dak_installer_result dak_installer_execute(
     const dak_installer_request *request,
     const dak_installer_backend *backend
+);
+dak_installer_status dak_installer_frontend_step(
+    dak_installer_frontend_state *state,
+    dak_installer_frontend_action action
 );
 
 void dak_installer_render_text(

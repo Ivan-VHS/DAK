@@ -628,6 +628,7 @@ const char *dak_installer_status_name(dak_installer_status status) {
         case DAK_INSTALLER_CONFIRMATION_MISMATCH: return "disk confirmation does not match";
         case DAK_INSTALLER_BACKEND_UNAVAILABLE: return "privileged storage backend unavailable";
         case DAK_INSTALLER_BACKEND_FAILED: return "installation backend failed";
+        case DAK_INSTALLER_CANCELLED: return "cancelled";
         default: return "unknown installer status";
     }
 }

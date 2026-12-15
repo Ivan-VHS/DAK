@@ -54,7 +54,7 @@
     ".vhs/tasks/dak-installer-v1.json"
   ],
   "verification": {
-    "native_contract_tests": "added; pending execution",
+    "native_contract_tests": "added; pending CI execution",
     "full_repository_build": "pending execution",
     "physical_disk_writes": "not implemented; fail-closed backend boundary",
     "bootable_installer_image": "not implemented; Stage 1 currently halts before user-space and storage services"

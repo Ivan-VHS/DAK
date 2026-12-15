@@ -443,6 +443,66 @@ static void test_text_and_graphical_frontends(void) {
     assert(capture.labels >= 5u);
 }
 
+
+static void test_frontend_navigation_gates(void) {
+    dak_installer_frontend_state state = {
+        DAK_INSTALLER_PAGE_WELCOME,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+    };
+
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_NEXT) ==
+           DAK_INSTALLER_OK);
+    assert(state.page == DAK_INSTALLER_PAGE_STORAGE);
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_NEXT) ==
+           DAK_INSTALLER_DISK_UNAVAILABLE);
+
+    state.target_selected = true;
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_NEXT) ==
+           DAK_INSTALLER_OK);
+    assert(state.page == DAK_INSTALLER_PAGE_LAYOUT);
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_NEXT) ==
+           DAK_INSTALLER_INVALID_LAYOUT);
+
+    state.layout_valid = true;
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_NEXT) ==
+           DAK_INSTALLER_OK);
+    assert(state.page == DAK_INSTALLER_PAGE_SOURCE);
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_NEXT) ==
+           DAK_INSTALLER_UNTRUSTED_IMAGE);
+
+    state.source_verified = true;
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_NEXT) ==
+           DAK_INSTALLER_OK);
+    assert(state.page == DAK_INSTALLER_PAGE_REVIEW);
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_NEXT) ==
+           DAK_INSTALLER_BACKUP_REQUIRED);
+
+    state.backup_verified = true;
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_NEXT) ==
+           DAK_INSTALLER_RECOVERY_REQUIRED);
+    state.recovery_ready = true;
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_NEXT) ==
+           DAK_INSTALLER_CONSENT_REQUIRED);
+    state.explicit_consent = true;
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_NEXT) ==
+           DAK_INSTALLER_OK);
+    assert(state.page == DAK_INSTALLER_PAGE_PROGRESS);
+
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_BACK) ==
+           DAK_INSTALLER_INVALID_ARGUMENT);
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_QUIT) ==
+           DAK_INSTALLER_CANCELLED);
+    assert(state.cancelled);
+    assert(dak_installer_frontend_step(&state, DAK_INSTALLER_ACTION_NEXT) ==
+           DAK_INSTALLER_CANCELLED);
+}
+
 int main(void) {
     test_storage_provider_and_inventory();
     test_disk_eligibility_and_invalid_sector_size();
@@ -451,6 +511,7 @@ int main(void) {
     test_preflight_requires_exact_target_trust_and_recovery();
     test_engine_commit_rollback_and_recovery();
     test_text_and_graphical_frontends();
+    test_frontend_navigation_gates();
     (void)puts("DAK installer contracts passed");
     return 0;
 }
