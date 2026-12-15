@@ -49,6 +49,7 @@
     "native/installer/tests/test_installer.c",
     "tests/installer_frontends.rpr",
     "dak/system/installer_frontends.rpr",
+    "dak/system/installer.rpr",
     "CMakeLists.txt",
     ".github/workflows/reaper-contracts.yml",
     "docs/DAK_INSTALLER_V1.md",
