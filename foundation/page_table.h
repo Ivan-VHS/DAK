@@ -10,6 +10,7 @@ extern "C" {
 #define DUCKOS_PAGE_TABLE_PAGE_SIZE 4096u
 #define DUCKOS_PAGE_TABLE_ENTRIES 512u
 #define DUCKOS_PAGE_TABLE_LEVELS 4u
+#define DUCKOS_PAGE_TABLE_MAX_LEVELS 5u
 
 #define DUCKOS_PAGE_PRESENT  (UINT64_C(1) << 0)
 #define DUCKOS_PAGE_WRITABLE (UINT64_C(1) << 1)
@@ -55,17 +56,31 @@ typedef struct duckos_page_table_space {
     uint8_t supports_nx;
     uint8_t active;
     uint8_t reserved;
+    uint8_t levels;
     duckos_page_table_ops ops;
 } duckos_page_table_space;
 
-/* Four-level, 48-bit canonical x86_64 address-space operations. */
+/* Four-level compatibility check and hardware-depth-aware canonical check. */
 int duckos_page_table_is_canonical(uint64_t virtual_address);
+int duckos_page_table_is_canonical_for_levels(
+    uint64_t virtual_address,
+    uint8_t levels
+);
 
-/* Create an empty PML4 or clone the currently active hierarchy into owned pages. */
+/* The compatibility constructors retain the original four-level behavior. */
 duckos_page_table_status duckos_page_table_create(
     duckos_page_table_space *space,
     uint8_t physical_address_bits,
     int supports_nx,
+    const duckos_page_table_ops *ops
+);
+
+/* Create a four- or five-level x86-64 hierarchy. */
+duckos_page_table_status duckos_page_table_create_levels(
+    duckos_page_table_space *space,
+    uint8_t physical_address_bits,
+    int supports_nx,
+    uint8_t levels,
     const duckos_page_table_ops *ops
 );
 
@@ -74,6 +89,16 @@ duckos_page_table_status duckos_page_table_clone(
     uint64_t source_root_physical,
     uint8_t physical_address_bits,
     int supports_nx,
+    const duckos_page_table_ops *ops
+);
+
+/* Clone an active four- or five-level x86-64 hierarchy into owned pages. */
+duckos_page_table_status duckos_page_table_clone_levels(
+    duckos_page_table_space *space,
+    uint64_t source_root_physical,
+    uint8_t physical_address_bits,
+    int supports_nx,
+    uint8_t levels,
     const duckos_page_table_ops *ops
 );
 
