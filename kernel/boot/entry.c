@@ -12,6 +12,7 @@
 #include "../graphics/framebuffer_compositor.h"
 #include "../arch/x86_64/gdt.h"
 #include "../arch/x86_64/paging.h"
+#include "../arch/x86_64/address_space.h"
 #include "../../foundation/rule_epoch.h"
 #include "../../foundation/predictive_guard.h"
 
@@ -567,6 +568,175 @@ static int verify_live_page_mapping(void) {
     return mapping_valid && unmapped == DUCKOS_PAGE_TABLE_OK && absent && released;
 }
 
+static int verify_128_level_process_address_spaces(void) {
+    dak_x86_address_space process_a = {0};
+    dak_x86_address_space process_b = {0};
+    dak_address_path shared_key = {{0u}, 0u};
+    dak_address_path private_key;
+    dak_address_path byte_key;
+    const uint64_t baseline_pages = early_frame_allocator.allocated_pages;
+    const uint64_t hhdm = hhdm_request.response != NULL ?
+        hhdm_request.response->offset : 0u;
+    const uint64_t user_flags =
+        DAK_ADDRESS_READ | DAK_ADDRESS_USER |
+        (kernel_page_tables.supports_nx != 0u ?
+            DAK_ADDRESS_WRITE : DAK_ADDRESS_EXEC);
+    uint64_t address_a = 0u;
+    uint64_t address_b = 0u;
+    uint64_t address_private = 0u;
+    uint64_t physical_a = 0u;
+    uint64_t physical_b = 0u;
+    uint64_t kernel_physical = 0u;
+    uint64_t process_kernel_physical = 0u;
+    uint64_t resolved_address = 0u;
+    uint64_t resolved_physical = 0u;
+    uint64_t user_effective = 0u;
+    uint64_t pte_flags = 0u;
+    const uint64_t kernel_text =
+        (uint64_t)(uintptr_t)__text_start;
+    int process_a_ready = 0;
+    int process_b_ready = 0;
+    int success = 0;
+
+    for (uint32_t depth = 0u; depth < DAK_ADDRESS_FABRIC_LEVELS; ++depth) {
+        shared_key.index[depth] =
+            (uint16_t)((depth * 29u + 11u) % DAK_ADDRESS_FABRIC_FANOUT);
+    }
+    private_key = shared_key;
+    private_key.index[DAK_ADDRESS_FABRIC_LEVELS - 1u] =
+        (uint16_t)((private_key.index[DAK_ADDRESS_FABRIC_LEVELS - 1u] + 1u) %
+                   DAK_ADDRESS_FABRIC_FANOUT);
+
+    if (hhdm == 0u ||
+        dak_x86_address_space_init(
+            &process_a, &kernel_page_tables, &early_frame_allocator, hhdm, 8u
+        ) != DAK_X86_ADDRESS_SPACE_OK) {
+        goto cleanup;
+    }
+    process_a_ready = 1;
+    if (dak_x86_address_space_init(
+            &process_b, &kernel_page_tables, &early_frame_allocator, hhdm, 8u
+        ) != DAK_X86_ADDRESS_SPACE_OK) {
+        goto cleanup;
+    }
+    process_b_ready = 1;
+
+    if (process_a.hardware.root_physical == process_b.hardware.root_physical ||
+        !duckos_page_table_root_slot_available(
+            &kernel_page_tables, DAK_X86_ADDRESS_SPACE_BASE
+        )) {
+        goto cleanup;
+    }
+
+    /* The same 1,164-bit logical key gets the same linear slot but private frames. */
+    if (dak_x86_address_space_map(
+            &process_a, &shared_key, user_flags, &address_a
+        ) != DAK_X86_ADDRESS_SPACE_OK ||
+        dak_x86_address_space_map(
+            &process_b, &shared_key, user_flags, &address_b
+        ) != DAK_X86_ADDRESS_SPACE_OK ||
+        address_a != address_b) {
+        goto cleanup;
+    }
+
+    byte_key = shared_key;
+    byte_key.offset = 0x345u;
+    if (dak_x86_address_space_resolve(
+            &process_a, &byte_key, &resolved_address, &physical_a,
+            &user_effective
+        ) != DAK_X86_ADDRESS_SPACE_OK ||
+        resolved_address != address_a + byte_key.offset ||
+        dak_x86_address_space_resolve(
+            &process_b, &byte_key, &resolved_address, &physical_b, NULL
+        ) != DAK_X86_ADDRESS_SPACE_OK ||
+        physical_a == physical_b ||
+        (user_effective & DAK_ADDRESS_USER) == 0u) {
+        goto cleanup;
+    }
+
+    if (duckos_page_table_translate(
+            &process_a.hardware, address_a, &resolved_physical, &pte_flags
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        resolved_physical !=
+            (physical_a & ~(uint64_t)(DAK_FRAME_PAGE_SIZE - 1u)) ||
+        (pte_flags & DUCKOS_PAGE_USER) == 0u ||
+        (((user_effective & DAK_ADDRESS_WRITE) != 0u) !=
+         ((pte_flags & DUCKOS_PAGE_WRITABLE) != 0u)) ||
+        (kernel_page_tables.supports_nx != 0u &&
+         (((user_effective & DAK_ADDRESS_EXEC) == 0u) !=
+          ((pte_flags & DUCKOS_PAGE_NX) != 0u)))) {
+        goto cleanup;
+    }
+
+    /* The supervisor kernel mapping is shared and remains supervisor-only. */
+    if (duckos_page_table_translate(
+            &kernel_page_tables, kernel_text, &kernel_physical, NULL
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        duckos_page_table_translate(
+            &process_a.hardware, kernel_text, &process_kernel_physical, &pte_flags
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        process_kernel_physical != kernel_physical ||
+        (pte_flags & DUCKOS_PAGE_USER) != 0u ||
+        duckos_page_table_translate(
+            &process_b.hardware, kernel_text, &process_kernel_physical, &pte_flags
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        process_kernel_physical != kernel_physical ||
+        (pte_flags & DUCKOS_PAGE_USER) != 0u) {
+        goto cleanup;
+    }
+
+    /* A mapping created in A is absent from B and from the kernel root. */
+    if (dak_x86_address_space_map(
+            &process_a, &private_key,
+            DAK_ADDRESS_READ | DAK_ADDRESS_USER, &address_private
+        ) != DAK_X86_ADDRESS_SPACE_OK ||
+        dak_x86_address_space_resolve(
+            &process_b, &private_key, &resolved_address, &resolved_physical, NULL
+        ) != DAK_X86_ADDRESS_SPACE_NOT_MAPPED ||
+        duckos_page_table_translate(
+            &process_b.hardware, address_private, &resolved_physical, NULL
+        ) != DUCKOS_PAGE_TABLE_NOT_MAPPED ||
+        duckos_page_table_translate(
+            &kernel_page_tables, address_a, &resolved_physical, NULL
+        ) != DUCKOS_PAGE_TABLE_NOT_MAPPED ||
+        dak_x86_address_space_unmap(&process_a, &private_key) !=
+            DAK_X86_ADDRESS_SPACE_OK) {
+        goto cleanup;
+    }
+
+    /* Exercise real CR3 transitions without changing DABI64 pointer layout. */
+    if (dak_x86_address_space_activate(&process_a) != DAK_X86_ADDRESS_SPACE_OK ||
+        (duckos_x86_paging_read_cr3() & process_a.hardware.physical_address_mask) != process_a.hardware.root_physical ||
+        dak_x86_address_space_activate(&process_b) != DAK_X86_ADDRESS_SPACE_OK ||
+        (duckos_x86_paging_read_cr3() & process_b.hardware.physical_address_mask) != process_b.hardware.root_physical ||
+        !duckos_x86_paging_activate_space(&kernel_page_tables) ||
+        (duckos_x86_paging_read_cr3() & kernel_page_tables.physical_address_mask) != kernel_page_tables.root_physical) {
+        goto cleanup;
+    }
+
+    success = 1;
+
+cleanup:
+    /* Never free an address space while its CR3 is active. */
+    if (kernel_page_tables.active == 0u &&
+        !duckos_x86_paging_activate_space(&kernel_page_tables)) {
+        success = 0;
+    }
+    if (process_a_ready != 0 &&
+        dak_x86_address_space_destroy(&process_a) != DAK_X86_ADDRESS_SPACE_OK) {
+        success = 0;
+    }
+    if (process_b_ready != 0 &&
+        dak_x86_address_space_destroy(&process_b) != DAK_X86_ADDRESS_SPACE_OK) {
+        success = 0;
+    }
+    if (early_frame_allocator.allocated_pages != baseline_pages ||
+        !dakos_frame_allocator_accounting_valid(&early_frame_allocator)) {
+        success = 0;
+    }
+    return success;
+}
+
 static int append_boot_event(uint16_t code, uint8_t severity, const char *message) {
     dak_event_input event = {0};
     size_t length = 0u;
@@ -794,6 +964,10 @@ void _start(void) {
     if (!verify_live_page_mapping()) {
         boot_failure("live page-table map/protect/unmap smoke test failed");
     }
+    if (!verify_128_level_process_address_spaces()) {
+        boot_failure("128-level logical address-space isolation verification failed");
+    }
+    serial_write("[vm] logical-depth=128 private-user-roots=2 shared-kernel-supervisor=verified\\n");
 
     serial_write("paging=owned-cr3 root=");
     serial_hex(kernel_page_tables.root_physical);
@@ -802,7 +976,7 @@ void _start(void) {
     serial_write(" write_protect=enabled vm=map-protect-unmap-verified\n");
     record_boot_milestone(
         DAK_BOOT_EVENT_PAGING_READY,
-        "owned page tables and live mapping checks passed");
+        "owned page tables and isolated 128-level logical address spaces verified");
 
     serial_write("firmware=");
     serial_decimal(info.flags);

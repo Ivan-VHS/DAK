@@ -8,11 +8,6 @@
 extern "C" {
 #endif
 
-/*
- * DAK's logical address fabric is deliberately independent of the CPU's
- * hardware page-table depth. Each logical address contains 128 radix-512
- * components followed by a 4 KiB page offset.
- */
 #define DAK_ADDRESS_FABRIC_LEVELS 128u
 #define DAK_ADDRESS_FABRIC_INDEX_BITS 9u
 #define DAK_ADDRESS_FABRIC_PATH_BITS \
@@ -74,10 +69,8 @@ typedef enum dak_address_fabric_status {
     DAK_ADDRESS_FABRIC_CORRUPT = -8
 } dak_address_fabric_status;
 
-/*
- * The fabric must be zero-initialized before its first initialization.
- * node_limit includes the root and bounds all metadata allocated by the fabric.
- */
+/* The fabric is zero-initialized before first use. node_limit bounds live
+ * Patricia/radix nodes, not virtual-address depth. */
 dak_address_fabric_status dak_address_fabric_init(
     dak_address_fabric *fabric,
     uint8_t physical_address_bits,
@@ -85,10 +78,10 @@ dak_address_fabric_status dak_address_fabric_init(
     const dak_address_fabric_ops *ops
 );
 
-/* Frees only fabric metadata. Mapped physical frames remain caller-owned. */
+/* Frees fabric metadata only. Physical frames remain caller-owned. */
 void dak_address_fabric_destroy(dak_address_fabric *fabric);
 
-/* Map one 4 KiB physical frame at a page-aligned 128-component path. */
+/* Compatibility mapping: the mapping binding is zero. */
 dak_address_fabric_status dak_address_fabric_map(
     dak_address_fabric *fabric,
     const dak_address_path *path,
@@ -96,20 +89,37 @@ dak_address_fabric_status dak_address_fabric_map(
     uint64_t flags
 );
 
-/* Remove one leaf and prune now-empty logical nodes. */
+/* Bind a logical key to a frame and a backend-owned token (for example a CPU
+ * virtual mapping-window address). The binding is opaque to the fabric. */
+dak_address_fabric_status dak_address_fabric_map_bound(
+    dak_address_fabric *fabric,
+    const dak_address_path *path,
+    uint64_t physical_address,
+    uint64_t flags,
+    uint64_t binding
+);
+
 dak_address_fabric_status dak_address_fabric_unmap(
     dak_address_fabric *fabric,
     const dak_address_path *path
 );
 
-/* Change permissions without changing the physical frame. */
 dak_address_fabric_status dak_address_fabric_protect(
     dak_address_fabric *fabric,
     const dak_address_path *path,
     uint64_t flags
 );
 
-/* Resolve the logical path and preserve its 4 KiB in-page offset. */
+/* Lookup returns the physical address plus in-page offset. binding and flags
+ * are optional outputs. */
+dak_address_fabric_status dak_address_fabric_lookup(
+    const dak_address_fabric *fabric,
+    const dak_address_path *path,
+    uint64_t *physical_address,
+    uint64_t *effective_flags,
+    uint64_t *binding);
+
+/* Legacy translate entry point. */
 dak_address_fabric_status dak_address_fabric_translate(
     const dak_address_fabric *fabric,
     const dak_address_path *path,

@@ -55,6 +55,8 @@ typedef struct duckos_page_table_space {
     uint8_t supports_nx;
     uint8_t active;
     uint8_t reserved;
+    /* Root entries borrowed from the immutable supervisor kernel map. */
+    uint64_t borrowed_root_entries[DUCKOS_PAGE_TABLE_ENTRIES / 64u];
     duckos_page_table_ops ops;
 } duckos_page_table_space;
 
@@ -77,6 +79,24 @@ duckos_page_table_status duckos_page_table_clone(
     uint8_t physical_address_bits,
     int supports_nx,
     const duckos_page_table_ops *ops
+);
+
+/* Copy the PML4 root and share supervisor-only subtrees. Reject templates
+ * with user-accessible root entries: copying PTE metadata alone would still
+ * alias the same data frames. Shared kernel page-table pages remain owned by
+ * the kernel root and are never released or modified by the clone. */
+duckos_page_table_status duckos_page_table_clone_kernel_shared(
+    duckos_page_table_space *space,
+    uint64_t source_root_physical,
+    uint8_t physical_address_bits,
+    int supports_nx,
+    const duckos_page_table_ops *ops
+);
+
+/* True only when the PML4 slot used by virtual_address is currently empty. */
+int duckos_page_table_root_slot_available(
+    const duckos_page_table_space *space,
+    uint64_t virtual_address
 );
 
 /* Release owned page-table pages only after the space is inactive. This is a no-op while active != 0; mapped data frames are never released. */
