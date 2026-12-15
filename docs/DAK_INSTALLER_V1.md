@@ -24,7 +24,7 @@ authority.
 - dak/system/installer_frontends.rpr — Reaper policy for boot-mode admission,
   destructive confirmation and transaction transitions.
 
-A shared frontend controller governs Back / Next / Quit transitions. It will not pass the Storage, Layout, Source and Review gates until the target, plan, source verification, backup, recovery path and explicit consent are ready. The console and framebuffer adapters use the same state contract. Reaper's canonical dak/system/installer.rpr imports and re-exports the frontend boot, consent and transaction gates so native and policy paths do not drift.
+A shared frontend controller governs Back / Next / Quit transitions. It will not pass the Storage, Layout, Source and Review gates until the target, plan, source verification, backup, recovery path and explicit consent are ready. The console and framebuffer adapters use the same state contract. Reaper's canonical dak/system/installer.rpr imports and re-exports the frontend boot, consent and transaction gates. tests/installer_frontends.rpr exercises those Reaper contracts.
 
 The default layout uses GPT. It reserves GPT metadata and aligns partitions to
 1 MiB. UEFI receives an EFI System Partition; Legacy BIOS receives a BIOS Boot
