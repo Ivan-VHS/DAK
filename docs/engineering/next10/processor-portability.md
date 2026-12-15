@@ -30,7 +30,7 @@
 |---|---|---|---|---|---|
 | 1 | Inventory x86-only assumptions across boot, linker, MMU, interrupts, scheduler, ABI and CMake | Repository paths and code inspected | More assumptions may surface in submodules; extend inventory when code search is available | High | Verified |
 | 2 | Define ISA/platform support matrix and port acceptance gate | Stage 1; reviewed portability contract and machine-readable matrix | Avoid claiming support based on compiler targets alone | High | In progress |
-| 3 | Add common CPU descriptor, stable feature IDs and caller-sized feature bitmap | C11 API, CMake target and regression test cover large feature IDs and sparse 64-bit topology IDs | Keep feature storage caller-owned for freestanding use | High | Implemented; CI pending |
+| 3 | Add common CPU descriptor, stable namespaced feature IDs and caller-sized bitmap | C11 API, CMake target and regression test cover large feature IDs and sparse 64-bit topology IDs | Keep feature storage caller-owned for freestanding use | High | Implemented; CI pending |
 | 4 | Adapt x86-64 CPU probe to populate common descriptor | Adapter maps legacy CPUID results, widths, vendor/model and namespaced features; host CPUID test is wired into CTest | CPUID test and x86 build still require CI confirmation | High | Implemented; CI pending |
 | 5 | Define HAL contracts for MMU, interrupts, timers, atomics, context and SMP | Stage 3; no architecture-specific register layouts leak into core headers | Avoid an oversized generic ops table; split by subsystem boundary | Medium | Predicted |
 | 6 | Split CMake, toolchain, linker and boot profiles per target | Stages 4–5; x86-64 build remains unchanged and target selection is explicit | Boot protocols and firmware differ; use separate platform profiles | Medium | Predicted |
@@ -44,4 +44,5 @@
 - Reconnaissance confirmed x86-64 is the only existing kernel architecture directory and the boot image script is explicitly x86-64-specific.
 - Added the common CPU metadata/feature contract, stable feature IDs and host-testable C11 regression test, wired into CMake/CTest.
 - Added an x86-64 adapter that preserves the legacy CPUID API while populating the common descriptor; its host test is wired into CTest. CI is still pending.
+- Added versioned shared HAL operation groups for CPU control, page translation, interrupts, timers and SMP, including capability validation and mock regression tests.
 - New ISA ports remain planned until they pass boot and runtime gates.
