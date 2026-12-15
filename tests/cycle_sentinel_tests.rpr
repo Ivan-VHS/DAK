@@ -69,6 +69,6 @@ assert(sentinel["recommendation"]([boot, observe]) == [true, 0, "watching", "con
 assert(sentinel["recommendation"]([boot, bad_sequence])[0] == false, "invalid evidence fails closed")
 
 assert(sentinel["retention_decision"](63, false) == "retain-in-bounded-window", "partial journal remains in the volatile window")
-assert(sentinel["retention_decision"](64, false) == "retain-window-and-request-authorized-export", "full journal requires an authorized export")
-assert(sentinel["retention_decision"](64, true) == "allow-explicit-authorized-export", "archive export remains explicit")
+assert(sentinel["retention_decision"](64, false) == "rolling-window-overwrites-oldest-export-not-authorized", "full volatile ring cannot claim durable retention")
+assert(sentinel["retention_decision"](64, true) == "allow-explicit-export-request", "authorized export remains an explicit request")
 assert(sentinel["retention_decision"](65, true) == "deny-invalid-count", "history count cannot exceed capacity")
