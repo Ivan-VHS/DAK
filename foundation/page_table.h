@@ -87,6 +87,14 @@ duckos_page_table_status duckos_page_table_map(
     uint64_t flags
 );
 
+/* Map one aligned 2 MiB leaf without allocating a 4 KiB page-table page. */
+duckos_page_table_status duckos_page_table_map_2m(
+    duckos_page_table_space *space,
+    uint64_t virtual_address,
+    uint64_t physical_address,
+    uint64_t flags
+);
+
 duckos_page_table_status duckos_page_table_unmap(
     duckos_page_table_space *space,
     uint64_t virtual_address
