@@ -1,10 +1,10 @@
 .intel_syntax noprefix
 .text
-.globl duckboot_enter_kernel
-.globl duckboot_enter_kernel_end
+.globl dakboot_enter_kernel
+.globl dakboot_enter_kernel_end
 
 /* Microsoft x64 ABI: RCX=entry, RDX=handoff, R8=stack_top, R9=cr3. */
-duckboot_enter_kernel:
+dakboot_enter_kernel:
     cli
     mov r10, rcx
     mov r11, rdx
@@ -26,4 +26,4 @@ duckboot_enter_kernel:
     xor rsi, rsi
     jmp r10
 
-duckboot_enter_kernel_end:
+dakboot_enter_kernel_end:
