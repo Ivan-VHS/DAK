@@ -1,0 +1,83 @@
+{
+  "schema": "ivan-vhs.repo-lang-symbiosis.profile.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "duck",
+    "full_name": "Ivan-VHS/DAK",
+    "project_name": "Duck OS"
+  },
+  "role": "Experimental x86_64 operating-system foundation and host desktop surfaces",
+  "language_surfaces": [
+    {
+      "name": "C",
+      "kind": "native-language",
+      "maturity": "implemented",
+      "role": "Kernel and native platform foundations"
+    },
+    {
+      "name": "C++ / Qt",
+      "kind": "native-application",
+      "maturity": "implemented",
+      "role": "Host desktop and workbench"
+    },
+    {
+      "name": "HTML / CSS / JavaScript",
+      "kind": "host-ui",
+      "maturity": "implemented",
+      "role": "Browser and mobile shell surfaces"
+    },
+    {
+      "name": "Reaper policy",
+      "kind": "policy-source",
+      "maturity": "partial",
+      "role": "User-space source and contract checks"
+    }
+  ],
+  "domain": {
+    "id": "duck-os-platform",
+    "summary": "Kernel foundations, native platform contracts and MORA desktop/mobile host surfaces."
+  },
+  "language_to_repository": {
+    "status": "partial",
+    "contracts": [
+      {
+        "id": "duck.native-system-contracts.v1",
+        "summary": "Represent bounded boot, memory, capability and audit facts through native contracts.",
+        "binding": "native-c-abi",
+        "maturity": "partial",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "repository_to_language": {
+    "status": "partial",
+    "target_surfaces": [
+      "Reaper policy source",
+      "C/C++ system contracts"
+    ],
+    "exports": [
+      {
+        "id": "repo.duck.boot-audit",
+        "summary": "Expose boot and system-contract metadata as bounded user-space evidence; no kernel authority is granted.",
+        "binding": "bounded-json",
+        "maturity": "partial",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "task_evolution": {
+    "mode": "proposal-first",
+    "live_grammar_mutation": false,
+    "apply_stage": "reviewed-build-time",
+    "required_evidence": [
+      "base_revision",
+      "patch_sha256",
+      "conformance_test_ids",
+      "review_evidence_id"
+    ]
+  }
+}
