@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "2026-12-15-la57-page-table-expansion",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "kernel-memory-architecture",
+  "primary_language": "c",
+  "selected_languages": ["c"],
+  "rationale": "The change extends the DAK-owned freestanding C11 page-table manager and x86-64 boot bridge, with C11 host regression tests. It does not alter the Reaper language, Pytyliki toolchain, assembly entry path, syscall ABI, DABI64, or on-disk contracts."
+}
