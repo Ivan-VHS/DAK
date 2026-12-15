@@ -48,6 +48,10 @@ int dak_cycle_sentinel_state_valid(const dak_cycle_sentinel *sentinel)
     if (sentinel->count == 0u) {
         return sentinel->next_slot == 0u && sentinel->last_logical_tick == 0u;
     }
+    if (sentinel->count < DAK_CYCLE_SENTINEL_HISTORY_CAPACITY &&
+        sentinel->next_slot != sentinel->count) {
+        return 0;
+    }
 
     const uint32_t oldest =
         (sentinel->next_slot + DAK_CYCLE_SENTINEL_HISTORY_CAPACITY - sentinel->count) %
