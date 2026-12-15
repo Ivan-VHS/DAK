@@ -48,3 +48,13 @@ fonts-dejavu-core
 fonts-noto-color-emoji
 linux-image-amd64
 passwd
+# DAK Setup privileged installer dependencies and installed-system boot chain
+grub-common
+grub-efi-amd64-bin
+dosfstools
+e2fsprogs
+mokutil
+openssl
+sudo
+locales
+initramfs-tools
