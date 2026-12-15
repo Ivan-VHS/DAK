@@ -40,7 +40,7 @@ The portability target is a family of independently verified processor ports—n
 
 ## Processor portability
 
-The current bootable kernel path is x86-64-specific. DAK is being structured as one common kernel core plus independently implemented ISA and platform ports. The first additional targets are AArch64, RISC-V 64 and LoongArch 64, followed by PowerPC 64, s390x and E2K. Legacy 32-bit families require explicit ABI profiles and are not implicit fallbacks.
+The current bootable kernel path is x86-64-specific. DAK is being structured as one common kernel core plus independently implemented ISA and platform ports. The first shared contracts are in `kernel/arch/common/cpu_model.h` and `arch_hal.h`; per-ISA backends populate CPU metadata and implement the versioned HAL operation groups. The first additional targets are AArch64, RISC-V 64 and LoongArch 64, followed by PowerPC 64, s390x and E2K. Legacy 32-bit families require explicit ABI profiles and are not implicit fallbacks.
 
 CPU vendors and models are handled through runtime capability discovery. Each logical CPU has independent topology and feature data so heterogeneous systems can be scheduled safely. Optional SIMD, crypto and virtualization extensions are never assumed by common code. Page sizes, address widths, endianness, interrupt controllers and boot protocols are platform/architecture properties—not global constants.
 
