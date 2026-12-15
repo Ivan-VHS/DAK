@@ -23,6 +23,33 @@ target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
+# Architecture-neutral CPU inventory and extensible feature catalogue.
+add_library(dak_cpu_model STATIC
+    kernel/arch/common/cpu_model.c
+    kernel/arch/common/cpu_model.h
+)
+target_include_directories(dak_cpu_model PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/common
+)
+set_target_properties(dak_cpu_model PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_cpu_model PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_cpu_model PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_cpu_model PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_cpu_model INTERFACE -fsanitize=address,undefined)
+endif()
+
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
     foundation/frame_allocator.h
@@ -315,6 +342,28 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_cpu_model_tests tests/test_cpu_model.c)
+    target_link_libraries(dak_cpu_model_tests PRIVATE dak_cpu_model)
+    set_target_properties(dak_cpu_model_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_cpu_model_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_cpu_model_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_cpu_model_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_cpu_model_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-cpu-model-contracts COMMAND dak_cpu_model_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
