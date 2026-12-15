@@ -191,3 +191,8 @@ New DAK-owned files:
 - `policy/tests/extended_kernel_core_tests.rpr` — positive, negative and boundary policy fixtures.
 
 The Reaper policy suite is checked and executed in both reference and VM lanes by `.github/workflows/reaper-os-heritage.yml`. These tests establish policy behavior only. They do not change the kernel maturity register for user processes, DABI64 syscall enforcement, VFS/block drivers, native network stack, device broker or GPU/display service.
+
+
+## Capability ownership and contract boundary
+
+The bounded authority ledger is the only active capability-grant implementation. Its source and public C11 contract live under `kernel/security/`; the former `foundation/capability_broker` prototype duplicated grant/delegation semantics while depending on Reaper's system-operation ABI and was not part of the build graph. It is removed. Kernel services consume the ledger through explicit, generation-checked handles and resource-scoped grants; the host-test executable exercises attenuation, quotas, replay rejection, reservation/commit/abort and revocation semantics.
