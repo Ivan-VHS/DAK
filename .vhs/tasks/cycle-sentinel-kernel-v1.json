@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "cycle-sentinel-kernel-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/cycle-sentinel-kernel-v1",
+  "goal": "Translate the supplied cyclic-machine concept into a passive, bounded kernel reliability sentinel with Reaper policy and a freestanding C11 core.",
+  "primary_workstream": "Domain & Integration Engineering",
+  "implementation_languages": [
+    {
+      "language": "Reaper",
+      "standard": "DAK Cycle Sentinel v1 contract",
+      "role": "Event validation, risk aggregation, advisory state and explicit retention/export policy.",
+      "rationale": "DAK assigns system policy, service contracts and orchestration to Reaper; the .rpr source remains DAK-owned."
+    },
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Freestanding bounded event ring, monotonic sequence/time enforcement and deterministic risk assessment used by early kernel boot.",
+      "rationale": "The Stage-1 kernel is C11/freestanding; the repository requires a real C implementation anchor and regression tests for executable changes."
+    },
+    {
+      "language": "CMake",
+      "role": "Integrate the host-testable kernel contract into the existing native build and CTest graph.",
+      "rationale": "Extends the established DAK build target without introducing another build system."
+    },
+    {
+      "language": "Markdown",
+      "role": "NEXT-10 forecast and kernel feature boundary documentation.",
+      "rationale": "Records implementation scope, evidence, dependencies and maturity."
+    },
+    {
+      "language": "JSON",
+      "role": "DAK task routing and verification manifest.",
+      "rationale": "Required task-local machine-readable language and artifact inventory."
+    }
+  ],
+  "excluded_implementation_languages": ["Python", "C++", "JavaScript", "TypeScript", "Rust", "Go"],
+  "changed_artifacts": [
+    "kernel/cycle_sentinel.rpr",
+    "kernel/core/cycle_sentinel.h",
+    "kernel/core/cycle_sentinel.c",
+    "kernel/system.rpr",
+    "tests/cycle_sentinel_tests.rpr",
+    "tests/test_cycle_sentinel.c",
+    "tests/smoke.rpr",
+    "native/kernel/src/kernel.c",
+    "native/kernel/Makefile",
+    "CMakeLists.txt",
+    ".github/workflows/reaper-contracts.yml",
+    "docs/CYCLE_SENTINEL_V1.md",
+    "docs/engineering/next10/cycle-sentinel-kernel.md"
+  ],
+  "verification": {
+    "strict_standalone_c11_compile": "passed with clang -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
+    "standalone_c_contract_tests": "passed; DAK Cycle Sentinel contracts passed",
+    "full_root_cmake_build": "pending",
+    "freestanding_x86_64_kernel_build": "pending",
+    "reaper_reference_and_vm_contracts": "pending CI",
+    "qemu_boot_smoke": "pending; no boot claim made",
+    "runtime_sensors_and_persistent_archive": "not connected; explicitly outside v1 scope"
+  }
+}
