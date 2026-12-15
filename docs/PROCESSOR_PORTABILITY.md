@@ -79,7 +79,7 @@ The first shared CPU descriptor and caller-sized feature bitmap live in kernel/a
 
 - Use uintptr_t for in-process pointers and size_t for object sizes; use explicit physical/virtual address types for kernel address domains.
 - Physical addresses, CPU identifiers, topology IDs, counters and resource quantities use widths that can represent the target and are range-checked before arithmetic.
-- Treat page size, page-table depth, leaf sizes, address canonicality, access bits, execute-disable behavior, cacheability and TLB maintenance as architecture properties.
+- Treat page size, page-table depth, leaf sizes, address canonicality, access bits, execute-disable behavior, cacheability and TLB maintenance as architecture properties. The physical frame allocator accepts an explicit power-of-two page granule per allocator instance; its legacy initializer retains the x86-64 4 KiB default, while architecture ports can select their own granule.
 - Support all page granules actually offered by a declared port (including 4 KiB, 16 KiB or 64 KiB where applicable); do not encode 4 KiB or x86-64 PML4 assumptions in generic VM code.
 - Do not hard-code an x86 physical-address mask, the x86 CR3 format, a fixed 48-bit virtual address, or a single memory-map ceiling in common code.
 - Keep DMA addresses distinct from CPU physical addresses. Add IOMMU and cache-coherency rules to the platform/device contracts.
