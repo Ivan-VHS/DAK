@@ -53,8 +53,11 @@
   "verification": {
     "strict_standalone_c11_compile": "passed with clang -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
     "standalone_c_contract_tests": "passed; DAK Cycle Sentinel contracts passed",
-    "full_root_cmake_build": "pending",
-    "freestanding_x86_64_kernel_build": "pending",
+    "address_undefined_sanitizers": "passed",
+    "freestanding_x86_64_core_compile": "passed with Stage-1 flags; no unresolved runtime helper symbols",
+    "isolated_cmake_ctest_fixture": "passed; configure, build and CTest",
+    "full_root_cmake_build": "pending CI",
+    "freestanding_x86_64_kernel_image": "pending CI",
     "reaper_reference_and_vm_contracts": "pending CI",
     "qemu_boot_smoke": "pending; no boot claim made",
     "runtime_sensors_and_persistent_archive": "not connected; explicitly outside v1 scope"
