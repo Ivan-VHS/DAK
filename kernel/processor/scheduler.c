@@ -28,8 +28,60 @@ static void scheduler_unlock_keep_interrupts(duckos_scheduler *scheduler) {
     atomic_flag_clear_explicit(&scheduler->lock, memory_order_release);
 }
 
-static uint64_t valid_cpu_mask(uint32_t cpu_count) {
-    return cpu_count == 64U ? UINT64_MAX : ((UINT64_C(1) << cpu_count) - UINT64_C(1));
+static size_t affinity_word_count(uint32_t cpu_count) {
+    return ((size_t)cpu_count + DUCKOS_SCHEDULER_AFFINITY_WORD_BITS - 1U) /
+           DUCKOS_SCHEDULER_AFFINITY_WORD_BITS;
+}
+
+static uint64_t valid_affinity_word_mask(uint32_t cpu_count, size_t word_index) {
+    const size_t first_slot = word_index * DUCKOS_SCHEDULER_AFFINITY_WORD_BITS;
+    if (first_slot >= (size_t)cpu_count) return UINT64_C(0);
+
+    const size_t remaining = (size_t)cpu_count - first_slot;
+    if (remaining >= DUCKOS_SCHEDULER_AFFINITY_WORD_BITS) return UINT64_MAX;
+    return (UINT64_C(1) << (unsigned)remaining) - UINT64_C(1);
+}
+
+static int affinity_contains_slot(
+    const duckos_sched_thread *thread, uint32_t slot
+) {
+    if (thread == NULL || slot >= DUCKOS_PROCESSOR_MAX_CPUS) return 0;
+    const size_t word_index = (size_t)slot / DUCKOS_SCHEDULER_AFFINITY_WORD_BITS;
+    const unsigned bit_index = slot % DUCKOS_SCHEDULER_AFFINITY_WORD_BITS;
+    return (thread->affinity_mask[word_index] &
+            (UINT64_C(1) << bit_index)) != 0U;
+}
+
+static int affinity_valid(
+    const duckos_sched_thread *thread, uint32_t cpu_count
+) {
+    if (thread == NULL || cpu_count == 0U ||
+        cpu_count > DUCKOS_PROCESSOR_MAX_CPUS) return 0;
+
+    int has_cpu = 0;
+    for (size_t i = 0U; i < DUCKOS_SCHEDULER_AFFINITY_WORDS; ++i) {
+        const uint64_t word = thread->affinity_mask[i];
+        const uint64_t valid_mask = valid_affinity_word_mask(cpu_count, i);
+        if ((word & ~valid_mask) != 0U) return 0;
+        if (word != 0U) has_cpu = 1;
+    }
+    return has_cpu;
+}
+
+static int affinity_only_slot(
+    const duckos_sched_thread *thread, uint32_t cpu_count, uint32_t slot
+) {
+    if (slot >= cpu_count || !affinity_contains_slot(thread, slot)) return 0;
+
+    const size_t target_word = (size_t)slot / DUCKOS_SCHEDULER_AFFINITY_WORD_BITS;
+    const unsigned target_bit = slot % DUCKOS_SCHEDULER_AFFINITY_WORD_BITS;
+    for (size_t i = 0U; i < DUCKOS_SCHEDULER_AFFINITY_WORDS; ++i) {
+        const uint64_t expected = i == target_word
+            ? (UINT64_C(1) << target_bit)
+            : UINT64_C(0);
+        if (thread->affinity_mask[i] != expected) return 0;
+    }
+    return 1;
 }
 
 static size_t find_thread(const duckos_scheduler *scheduler, uint64_t tid) {
@@ -78,9 +130,22 @@ static int core_transition_valid(duckos_cpu_state current, duckos_cpu_state next
     return 0;
 }
 
-static duckos_cpu_local *cpu_at(duckos_scheduler *scheduler, uint32_t logical_id) {
-    if (logical_id >= scheduler->cpu_count) return NULL;
-    return &scheduler->cpus[logical_id];
+static size_t cpu_slot(
+    const duckos_scheduler *scheduler, uint32_t logical_id
+) {
+    if (scheduler == NULL) return 0U;
+    for (size_t i = 0U; i < scheduler->cpu_count; ++i) {
+        if (scheduler->cpus[i].logical_id == logical_id) return i;
+    }
+    return scheduler->cpu_count;
+}
+
+static duckos_cpu_local *cpu_at(
+    duckos_scheduler *scheduler, uint32_t logical_id
+) {
+    const size_t slot = cpu_slot(scheduler, logical_id);
+    if (scheduler == NULL || slot >= scheduler->cpu_count) return NULL;
+    return &scheduler->cpus[slot];
 }
 
 duckos_sched_status duckos_scheduler_init(
