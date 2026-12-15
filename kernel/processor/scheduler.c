@@ -248,7 +248,9 @@ duckos_sched_status duckos_scheduler_bootstrap_cpu(
     if (scheduler == NULL) return DUCKOS_SCHED_INVALID_ARGUMENT;
     duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
     const size_t slot = cpu_slot(scheduler, logical_id);
-    duckos_cpu_local *cpu = cpu_at(scheduler, logical_id);
+    duckos_cpu_local *cpu = cpu_index < scheduler->cpu_count
+        ? &scheduler->cpus[cpu_index]
+        : NULL;
     if (slot != 0U || cpu == NULL || cpu->state != DUCKOS_CPU_OFFLINE) {
         scheduler_unlock(scheduler, lock_state);
         return DUCKOS_SCHED_INVALID_STATE;
@@ -263,7 +265,9 @@ duckos_sched_status duckos_scheduler_begin_cpu_start(
 ) {
     if (scheduler == NULL) return DUCKOS_SCHED_INVALID_ARGUMENT;
     duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
-    duckos_cpu_local *cpu = cpu_at(scheduler, logical_id);
+    duckos_cpu_local *cpu = cpu_index < scheduler->cpu_count
+        ? &scheduler->cpus[cpu_index]
+        : NULL;
     const size_t slot = cpu_slot(scheduler, logical_id);
     if (cpu == NULL || slot == 0U || slot >= scheduler->cpu_count ||
         scheduler->cpus[0].state != DUCKOS_CPU_ONLINE ||
