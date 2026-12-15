@@ -19,6 +19,7 @@ int duckos_x86_paging_takeover(
 
 uint64_t duckos_x86_paging_read_cr3(void);
 int duckos_x86_paging_nx_enabled(void);
+uint8_t duckos_x86_paging_levels(void);
 
 /* Protect a page-aligned half-open virtual-address range. */
 int duckos_x86_paging_protect_range(

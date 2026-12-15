@@ -9,7 +9,11 @@ extern "C" {
 
 #define DUCKOS_PAGE_TABLE_PAGE_SIZE 4096u
 #define DUCKOS_PAGE_TABLE_ENTRIES 512u
-#define DUCKOS_PAGE_TABLE_LEVELS 4u
+#define DUCKOS_PAGE_TABLE_DEFAULT_LEVELS 4u
+#define DUCKOS_PAGE_TABLE_MIN_LEVELS 4u
+#define DUCKOS_PAGE_TABLE_MAX_LEVELS 5u
+/* Source-compatibility alias: legacy callers create four-level tables. */
+#define DUCKOS_PAGE_TABLE_LEVELS DUCKOS_PAGE_TABLE_DEFAULT_LEVELS
 
 #define DUCKOS_PAGE_PRESENT  (UINT64_C(1) << 0)
 #define DUCKOS_PAGE_WRITABLE (UINT64_C(1) << 1)
@@ -54,17 +58,29 @@ typedef struct duckos_page_table_space {
     uint8_t physical_address_bits;
     uint8_t supports_nx;
     uint8_t active;
-    uint8_t reserved;
+    uint8_t paging_levels;
     duckos_page_table_ops ops;
 } duckos_page_table_space;
 
-/* Four-level, 48-bit canonical x86_64 address-space operations. */
+/* Four- and five-level x86-64 canonical address-space operations (48/57 bits). */
 int duckos_page_table_is_canonical(uint64_t virtual_address);
+int duckos_page_table_is_canonical_for_levels(
+    uint64_t virtual_address,
+    uint8_t paging_levels
+);
 
-/* Create an empty PML4 or clone the currently active hierarchy into owned pages. */
+/* Create an empty PML4/PML5 root or clone the currently active hierarchy into owned pages. */
 duckos_page_table_status duckos_page_table_create(
     duckos_page_table_space *space,
     uint8_t physical_address_bits,
+    int supports_nx,
+    const duckos_page_table_ops *ops
+);
+
+duckos_page_table_status duckos_page_table_create_with_levels(
+    duckos_page_table_space *space,
+    uint8_t physical_address_bits,
+    uint8_t paging_levels,
     int supports_nx,
     const duckos_page_table_ops *ops
 );
@@ -73,6 +89,15 @@ duckos_page_table_status duckos_page_table_clone(
     duckos_page_table_space *space,
     uint64_t source_root_physical,
     uint8_t physical_address_bits,
+    int supports_nx,
+    const duckos_page_table_ops *ops
+);
+
+duckos_page_table_status duckos_page_table_clone_with_levels(
+    duckos_page_table_space *space,
+    uint64_t source_root_physical,
+    uint8_t physical_address_bits,
+    uint8_t paging_levels,
     int supports_nx,
     const duckos_page_table_ops *ops
 );
