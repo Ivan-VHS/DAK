@@ -120,6 +120,7 @@ target_include_directories(dak_boot_contract INTERFACE
 )
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
+    dak_page_table
     dak_frame_allocator
     dak_kernel_invariants
     dak_interrupt_tables
