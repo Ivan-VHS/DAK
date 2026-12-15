@@ -45,7 +45,7 @@ Thresholds only select advisory output. They do not confer capability or directl
 - Event sequence values are strictly increasing; logical ticks may stay equal or advance but cannot move backward.
 - Invalid event codes, invalid impact, zero subject identifiers for incident events, corrupted state and reversed time are rejected.
 - Once the ring is full, the oldest volatile record is overwritten by the next event. Persistent archival is not yet implemented.
-- The Reaper retention contract requires explicit export authorization at capacity. It does not itself write storage.
+- The Reaper policy can permit an explicit export request when the caller has export authority. It does not write storage or stop the volatile C ring from overwriting the oldest record. A durable archive service must be implemented separately.
 - The initial Stage-1 boot path records a boot event and a failed Limine/initramfs integrity event when those checks fail. In this stage the logical tick is a monotonic event ordinal, not a hardware clock reading. No general sensor fabric or SMP synchronization is connected yet.
 
 ## Files and verification
