@@ -129,8 +129,18 @@ static size_t cpu_slot(
     const duckos_scheduler *scheduler, uint32_t logical_id
 ) {
     if (scheduler == NULL) return 0U;
-    for (size_t i = 0U; i < scheduler->cpu_count; ++i) {
-        if (scheduler->cpus[i].logical_id == logical_id) return i;
+
+    size_t low = 0U;
+    size_t high = scheduler->cpu_count;
+    while (low < high) {
+        const size_t middle = low + ((high - low) / 2U);
+        const uint32_t candidate =
+            scheduler->cpu_slot_map[middle].logical_id;
+        if (candidate == logical_id) {
+            return scheduler->cpu_slot_map[middle].slot;
+        }
+        if (candidate < logical_id) low = middle + 1U;
+        else high = middle;
     }
     return scheduler->cpu_count;
 }
@@ -162,6 +172,8 @@ duckos_sched_status duckos_scheduler_init(
     scheduler->generation = generation;
     for (uint32_t i = 0U; i < cpu_count; ++i) {
         scheduler->cpus[i].logical_id = i;
+        scheduler->cpu_slot_map[i].logical_id = i;
+        scheduler->cpu_slot_map[i].slot = (uint16_t)i;
         scheduler->cpus[i].generation = generation;
         scheduler->cpus[i].state = DUCKOS_CPU_OFFLINE;
     }
@@ -195,6 +207,20 @@ duckos_sched_status duckos_scheduler_init_topology(
 
     for (uint32_t i = 0U; i < cpu_count; ++i) {
         scheduler->cpus[i].logical_id = logical_ids[i];
+        scheduler->cpu_slot_map[i].logical_id = logical_ids[i];
+        scheduler->cpu_slot_map[i].slot = (uint16_t)i;
+    }
+
+    /* Sort the compact map once; scheduler hot paths use binary search. */
+    for (uint32_t i = 1U; i < cpu_count; ++i) {
+        const duckos_cpu_slot_map_entry key = scheduler->cpu_slot_map[i];
+        uint32_t j = i;
+        while (j > 0U &&
+               scheduler->cpu_slot_map[j - 1U].logical_id > key.logical_id) {
+            scheduler->cpu_slot_map[j] = scheduler->cpu_slot_map[j - 1U];
+            --j;
+        }
+        scheduler->cpu_slot_map[j] = key;
     }
     return DUCKOS_SCHED_OK;
 }
