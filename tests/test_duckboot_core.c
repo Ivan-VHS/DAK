@@ -1,6 +1,6 @@
-#include "duckboot/arena.h"
-#include "duckboot/config.h"
-#include "duckboot/elf64.h"
+#include "dakboot/arena.h"
+#include "dakboot/config.h"
+#include "dakboot/elf64.h"
 
 #include <stdlib.h>
 #include <stdint.h>
@@ -54,7 +54,7 @@ static void make_elf(uint8_t *file, size_t size) {
 
     memset(&program, 0, sizeof(program));
     program.type = 1;
-    program.flags = DUCKBOOT_ELF64_PF_R | DUCKBOOT_ELF64_PF_X;
+    program.flags = DAKBOOT_ELF64_PF_R | DAKBOOT_ELF64_PF_X;
     program.offset = 0x1000;
     program.vaddr = UINT64_C(0xffffffff80000000);
     program.paddr = 0x200000;
@@ -66,37 +66,37 @@ static void make_elf(uint8_t *file, size_t size) {
 
 static void test_arena(void) {
     uint8_t storage[128];
-    duckboot_arena arena;
-    CHECK(duckboot_arena_init(&arena, storage, sizeof(storage)) == DUCKBOOT_ARENA_OK);
-    void *first = duckboot_arena_allocate(&arena, 3u, 1u);
-    size_t checkpoint = duckboot_arena_checkpoint(&arena);
-    void *aligned = duckboot_arena_allocate(&arena, 16u, 16u);
+    dakboot_arena arena;
+    CHECK(dakboot_arena_init(&arena, storage, sizeof(storage)) == DAKBOOT_ARENA_OK);
+    void *first = dakboot_arena_allocate(&arena, 3u, 1u);
+    size_t checkpoint = dakboot_arena_checkpoint(&arena);
+    void *aligned = dakboot_arena_allocate(&arena, 16u, 16u);
     CHECK(first == storage);
     CHECK(((uintptr_t)aligned & 15u) == 0u);
-    CHECK(duckboot_arena_allocate(&arena, 8u, 3u) == NULL);
-    CHECK(duckboot_arena_rewind(&arena, checkpoint, true) == DUCKBOOT_ARENA_OK);
+    CHECK(dakboot_arena_allocate(&arena, 8u, 3u) == NULL);
+    CHECK(dakboot_arena_rewind(&arena, checkpoint, true) == DAKBOOT_ARENA_OK);
     CHECK(arena.used == checkpoint);
-    CHECK(duckboot_arena_rewind(&arena, checkpoint + 1u, false) ==
-          DUCKBOOT_ARENA_INVALID_CHECKPOINT);
-    CHECK(duckboot_arena_allocate(&arena, 200u, 8u) == NULL);
-    duckboot_arena_reset(&arena, true);
+    CHECK(dakboot_arena_rewind(&arena, checkpoint + 1u, false) ==
+          DAKBOOT_ARENA_INVALID_CHECKPOINT);
+    CHECK(dakboot_arena_allocate(&arena, 200u, 8u) == NULL);
+    dakboot_arena_reset(&arena, true);
     CHECK(arena.used == 0u);
 }
 
 static void test_elf(void) {
     uint8_t file[8192];
-    duckboot_elf_image image;
+    dakboot_elf_image image;
     make_elf(file, sizeof(file));
-    CHECK(duckboot_elf64_inspect(file, sizeof(file), &image) == DUCKBOOT_ELF_OK);
+    CHECK(dakboot_elf64_inspect(file, sizeof(file), &image) == DAKBOOT_ELF_OK);
     CHECK(image.entry == UINT64_C(0xffffffff80000000));
     CHECK(image.physical_base == 0x200000u);
     CHECK(image.physical_end == 0x201000u);
     CHECK(image.segment_count == 1u);
 
     file[0] = 0u;
-    CHECK(duckboot_elf64_inspect(file, sizeof(file), &image) == DUCKBOOT_ELF_BAD_MAGIC);
+    CHECK(dakboot_elf64_inspect(file, sizeof(file), &image) == DAKBOOT_ELF_BAD_MAGIC);
     make_elf(file, sizeof(file));
-    CHECK(duckboot_elf64_inspect(file, 32u, &image) == DUCKBOOT_ELF_TRUNCATED);
+    CHECK(dakboot_elf64_inspect(file, 32u, &image) == DAKBOOT_ELF_TRUNCATED);
 
     make_elf(file, sizeof(file));
     test_program_header bad;
@@ -104,14 +104,14 @@ static void test_elf(void) {
     bad.offset = UINT64_MAX - 8u;
     bad.filesz = 64u;
     memcpy(file + sizeof(test_elf_header), &bad, sizeof(bad));
-    CHECK(duckboot_elf64_inspect(file, sizeof(file), &image) == DUCKBOOT_ELF_INVALID_SEGMENT);
+    CHECK(dakboot_elf64_inspect(file, sizeof(file), &image) == DAKBOOT_ELF_INVALID_SEGMENT);
 
     make_elf(file, sizeof(file));
     memcpy(&bad, file + sizeof(test_elf_header), sizeof(bad));
-    bad.flags |= DUCKBOOT_ELF64_PF_W;
+    bad.flags |= DAKBOOT_ELF64_PF_W;
     memcpy(file + sizeof(test_elf_header), &bad, sizeof(bad));
-    CHECK(duckboot_elf64_inspect(file, sizeof(file), &image) ==
-          DUCKBOOT_ELF_WRITABLE_EXECUTABLE);
+    CHECK(dakboot_elf64_inspect(file, sizeof(file), &image) ==
+          DAKBOOT_ELF_WRITABLE_EXECUTABLE);
 
     make_elf(file, sizeof(file));
     test_elf_header header;
@@ -125,8 +125,8 @@ static void test_elf(void) {
     overlap.filesz = 0u;
     memcpy(file + sizeof(test_elf_header) + sizeof(test_program_header),
            &overlap, sizeof(overlap));
-    CHECK(duckboot_elf64_inspect(file, sizeof(file), &image) ==
-          DUCKBOOT_ELF_OVERLAPPING_SEGMENTS);
+    CHECK(dakboot_elf64_inspect(file, sizeof(file), &image) ==
+          DAKBOOT_ELF_OVERLAPPING_SEGMENTS);
 
     make_elf(file, sizeof(file));
     memcpy(&header, file, sizeof(header));
@@ -136,7 +136,7 @@ static void test_elf(void) {
         test_program_header extra;
         memset(&extra, 0, sizeof(extra));
         extra.type = 1u;
-        extra.flags = DUCKBOOT_ELF64_PF_R;
+        extra.flags = DAKBOOT_ELF64_PF_R;
         extra.vaddr = UINT64_C(0xffffffff80000000) + (uint64_t)index * 0x1000u;
         extra.paddr = 0x200000u + (uint64_t)index * 0x1000u;
         extra.memsz = 0x1000u;
@@ -144,39 +144,39 @@ static void test_elf(void) {
         memcpy(file + sizeof(test_elf_header) + (size_t)index * sizeof(test_program_header),
                &extra, sizeof(extra));
     }
-    CHECK(duckboot_elf64_inspect(file, sizeof(file), &image) ==
-          DUCKBOOT_ELF_TOO_MANY_SEGMENTS);
+    CHECK(dakboot_elf64_inspect(file, sizeof(file), &image) ==
+          DAKBOOT_ELF_TOO_MANY_SEGMENTS);
 }
 
 static void test_config(void) {
     const char valid[] =
-        "# DuckBoot configuration\r\n"
+        "# DAKBoot configuration\r\n"
         "timeout=5\n"
-        "label=duckos-main\n"
-        "kernel=\\boot\\duckos.elf\n"
+        "label=dak-main\n"
+        "kernel=\\boot\\dak.elf\n"
         "cmdline=quiet serial=on\n";
-    duckboot_config config;
-    CHECK(duckboot_config_parse(valid, sizeof(valid) - 1u, &config) == DUCKBOOT_CONFIG_OK);
+    dakboot_config config;
+    CHECK(dakboot_config_parse(valid, sizeof(valid) - 1u, &config) == DAKBOOT_CONFIG_OK);
     CHECK(config.timeout_seconds == 5u);
-    CHECK(strcmp(config.label, "duckos-main") == 0);
-    CHECK(strcmp(config.kernel_path, "\\boot\\duckos.elf") == 0);
+    CHECK(strcmp(config.label, "dak-main") == 0);
+    CHECK(strcmp(config.kernel_path, "\\boot\\dak.elf") == 0);
     CHECK(strcmp(config.command_line, "quiet serial=on") == 0);
 
     const char traversal[] = "kernel=\\boot\\..\\evil.elf\n";
-    CHECK(duckboot_config_parse(traversal, sizeof(traversal) - 1u, &config) ==
-          DUCKBOOT_CONFIG_INVALID_VALUE);
+    CHECK(dakboot_config_parse(traversal, sizeof(traversal) - 1u, &config) ==
+          DAKBOOT_CONFIG_INVALID_VALUE);
     const char duplicate[] = "kernel=\\boot\\a.elf\nkernel=\\boot\\b.elf\n";
-    CHECK(duckboot_config_parse(duplicate, sizeof(duplicate) - 1u, &config) ==
-          DUCKBOOT_CONFIG_DUPLICATE_KEY);
+    CHECK(dakboot_config_parse(duplicate, sizeof(duplicate) - 1u, &config) ==
+          DAKBOOT_CONFIG_DUPLICATE_KEY);
     const char unknown[] = "kernel=\\boot\\a.elf\nscript=run\n";
-    CHECK(duckboot_config_parse(unknown, sizeof(unknown) - 1u, &config) ==
-          DUCKBOOT_CONFIG_UNKNOWN_KEY);
+    CHECK(dakboot_config_parse(unknown, sizeof(unknown) - 1u, &config) ==
+          DAKBOOT_CONFIG_UNKNOWN_KEY);
     const char excessive_timeout[] = "timeout=31\nkernel=\\boot\\a.elf\n";
-    CHECK(duckboot_config_parse(excessive_timeout, sizeof(excessive_timeout) - 1u, &config) ==
-          DUCKBOOT_CONFIG_INVALID_VALUE);
+    CHECK(dakboot_config_parse(excessive_timeout, sizeof(excessive_timeout) - 1u, &config) ==
+          DAKBOOT_CONFIG_INVALID_VALUE);
     const char default_timeout[] = "kernel=\\boot\\a.elf\n";
-    CHECK(duckboot_config_parse(default_timeout, sizeof(default_timeout) - 1u, &config) ==
-          DUCKBOOT_CONFIG_OK);
+    CHECK(dakboot_config_parse(default_timeout, sizeof(default_timeout) - 1u, &config) ==
+          DAKBOOT_CONFIG_OK);
     CHECK(config.timeout_seconds == 5u);
 }
 
@@ -184,6 +184,6 @@ int main(void) {
     test_arena();
     test_elf();
     test_config();
-    puts("DuckBoot core tests: PASS");
+    puts("DAKBoot core tests: PASS");
     return 0;
 }
