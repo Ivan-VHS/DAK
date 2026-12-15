@@ -283,7 +283,6 @@ void DesktopWindow::buildUi()
 
     auto *notifications = new QPushButton(QStringLiteral("◌"), topBar);
     notifications->setObjectName(QStringLiteral("notificationsButton"));
-    notifications->setObjectName(QStringLiteral("notificationsButton"));
     notifications->setToolTip(QStringLiteral("Центр уведомлений"));
     notifications->setFixedWidth(38);
     notifications->setStyleSheet(QStringLiteral("font-size:16pt;"));
@@ -415,7 +414,7 @@ void DesktopWindow::buildUi()
         {QStringLiteral("Творчество"), QStringLiteral("creative")},
         {QStringLiteral("Игры"), QStringLiteral("play")}
     };
-    const int totalApps = std::max(1, catalog_.applications().size());
+    const int totalApps = std::max(1, static_cast<int>(catalog_.applications().size()));
     for (const auto &group : categoryGroups) {
         int count = 0;
         for (const ApplicationInfo &application : catalog_.applications()) {
@@ -455,7 +454,6 @@ void DesktopWindow::buildUi()
     auto *startButton = new QPushButton(QStringLiteral("Открыть Start"), startCard);
     startButton->setObjectName(QStringLiteral("orbitStartButton"));
     startButton->setMinimumHeight(42);
-    startButton->setObjectName(QStringLiteral("orbitStartButton"));
     connect(startButton, &QPushButton::clicked, this, [this] { showLauncher(); });
     startLayout->addWidget(newNote);
     startLayout->addWidget(startButton);
