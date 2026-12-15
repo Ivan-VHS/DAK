@@ -27,7 +27,7 @@ static duckos_sched_thread make_thread(
     thread.pid = 1U;
     thread.priority = priority;
     thread.deadline_ns = deadline;
-    thread.affinity_mask = affinity;
+    thread.affinity_mask[0] = affinity;
     thread.stack_bytes = 32768U;
     thread.quantum_ticks = 2U;
     thread.state = state;
@@ -83,7 +83,7 @@ static void test_core_drain_and_topology_generation(void) {
     assert(!duckos_scheduler_core_offline_allowed(&scheduler, 1U));
     assert(duckos_scheduler_update_cpu_critical(&scheduler, 1U, 0U, 0U, 0U, 0U) == DUCKOS_SCHED_OK);
     assert(!duckos_scheduler_core_offline_allowed(&scheduler, 1U));
-    scheduler.threads[0].affinity_mask |= UINT64_C(1);
+    scheduler.threads[0].affinity_mask[0] |= UINT64_C(1);
     assert(duckos_scheduler_core_offline_allowed(&scheduler, 1U));
     assert(duckos_scheduler_release_cpu(&scheduler, 1U) == DUCKOS_SCHED_OK);
     assert(scheduler.generation == 8U);
