@@ -58,7 +58,9 @@ typedef struct duckos_page_table_space {
     duckos_page_table_ops ops;
 } duckos_page_table_space;
 
-/* Four-level, 48-bit canonical x86_64 address-space operations. */
+/* Four-level, 48-bit canonical x86_64 hardware page-table operations.
+ * DAK's 128-level logical address descriptor is defined in
+ * dak_address_fabric.h and is not a CPU hardware page-table depth. */
 int duckos_page_table_is_canonical(uint64_t virtual_address);
 
 /* Create an empty PML4 or clone the currently active hierarchy into owned pages. */

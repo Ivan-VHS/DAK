@@ -35,6 +35,19 @@ target_link_libraries(dak_frame_allocator PRIVATE
     dak_kernel_invariants
 )
 
+add_library(dak_address_fabric STATIC
+    foundation/dak_address_fabric.c
+    foundation/dak_address_fabric.h
+)
+target_include_directories(dak_address_fabric PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_address_fabric PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 add_library(dak_idt STATIC
     foundation/idt.c
     foundation/idt.h
@@ -108,6 +121,7 @@ target_include_directories(dak_boot_contract INTERFACE
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
     dak_frame_allocator
+    dak_address_fabric
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
@@ -119,6 +133,7 @@ foreach(target
     dak_boot_info
     dak_kernel_invariants
     dak_frame_allocator
+    dak_address_fabric
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
@@ -158,6 +173,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_boot_info
             dak_kernel_invariants
             dak_frame_allocator
+            dak_address_fabric
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
@@ -315,6 +331,24 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_address_fabric_tests tests/test_dak_address_fabric.c)
+    target_link_libraries(dak_address_fabric_tests PRIVATE dak_address_fabric)
+    set_target_properties(dak_address_fabric_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_address_fabric_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_address_fabric_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_address_fabric_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_address_fabric_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-address-fabric-128-level COMMAND dak_address_fabric_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)

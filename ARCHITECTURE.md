@@ -22,6 +22,14 @@ DAK kernel — memory, interrupts, scheduling, processes, VFS and authority enfo
 DAK boot and platform — boot protocol, architecture setup and hardware discovery
 ```
 
+## 128-Level Logical Address Fabric
+
+DAK's software address namespace uses a 128-level radix-512 hierarchy. Each logical key contains 128 nine-bit components (1,152 path bits) and a 12-bit offset within a 4 KiB page, for a 1,164-bit logical descriptor. This descriptor is a structured key, not a machine pointer.
+
+The native C11 contract is implemented by `foundation/dak_address_fabric.*`. Its sparse tree supports bounded node allocation, physical-frame mapping, offset-preserving translation, permission changes, branch pruning and transactional rollback on allocation failure. Reaper declares the canonical depth, index width, fanout and offset contract in `kernel/address_fabric.rpr`.
+
+The logical depth is intentionally independent of hardware page-walk depth. x86-64 processors use four-level paging for 48-bit linear addresses or optional five-level paging (LA57) for 57-bit linear addresses. A platform adapter resolves a DAK logical key to a physical frame and then maps that frame through the native page tables supported and enabled by the processor. The existing four-level x86-64 helper and early PML4/PDPT/PD/PT boot walk remain hardware-specific; this change does not yet route the boot kernel's raw-pointer address space through the 1,164-bit descriptor. DABI64 pointer layout remains unchanged.
+
 ## Component responsibilities
 
 | Component | Responsibility |

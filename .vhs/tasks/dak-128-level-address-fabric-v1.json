@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "dak-128-level-address-fabric-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feature/dak-128-level-address-fabric",
+  "goal": "Introduce a bounded 128-level radix-512 logical address fabric while preserving native CPU page-table and DABI64 pointer boundaries.",
+  "control_language": "Reaper",
+  "primary_implementation_language": "C11",
+  "implementation_languages": [
+    {
+      "language": "Reaper",
+      "role": "Canonical OS-level addressing policy and scalar contract constants.",
+      "rationale": "The checked-in Reaper contract exposes the 128-level depth, 9-bit indices, 512-way fanout, 4 KiB page size and 12-bit offset for the rest of DAK."
+    },
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Native sparse-tree address resolver and host-testable implementation anchor.",
+      "rationale": "DAK owns the native memory contract; callback-based allocation, explicit bounds and stable C ABI are implemented without heap or processor-specific assumptions inside the core."
+    },
+    {
+      "language": "Markdown",
+      "role": "Architecture contract, hardware-boundary explanation and NEXT-10 execution forecast.",
+      "rationale": "Documents the 1,164-bit logical descriptor and separates it from physical CPU page-walk depth."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "JavaScript",
+    "TypeScript",
+    "Python",
+    "C++",
+    "Rust",
+    "Go",
+    "Java",
+    "C#"
+  ],
+  "changed_artifacts": [
+    "foundation/dak_address_fabric.h",
+    "foundation/dak_address_fabric.c",
+    "foundation/page_table.h",
+    "tests/test_dak_address_fabric.c",
+    "kernel/address_fabric.rpr",
+    "CMakeLists.txt",
+    "ARCHITECTURE.md",
+    "docs/DAK_128_LEVEL_ADDRESS_FABRIC_V1.md",
+    "docs/engineering/next10/dak-128-level-address-fabric.md",
+    "docs/engineering/next10/dak-128-level-address-fabric.md"
+  ],
+  "verification": {
+    "standalone_c11_compile": "passed with -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
+    "standalone_contract_tests": "passed; DAK 128-level address fabric tests passed",
+    "address_sanitizer": "passed; AddressSanitizer/UndefinedBehaviorSanitizer with leak detection reported no errors",
+    "minimal_cmake_fixture": "passed; sanitizer-enabled CMake configure/build succeeded and CTest reported 1/1 passing",
+    "full_repository_build": "not run; full repository checkout/build and repository CI were not available in this execution",
+    "hardware_boot_integration": "not implemented in this task; boot kernel still uses its existing hardware-specific PML4 walk",
+    "x86_hardware_limit": "four-level/48-bit linear addressing, optional five-level/57-bit LA57; never represented as 128 hardware levels",
+    "reaper_parser": "not run; the Reaper contract source was added but the Reaper compiler was not available in this execution",
+    "commands": [
+      "cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I/mnt/data/dak128work /mnt/data/dak128work/dak_address_fabric.c /mnt/data/dak128work/test_dak_address_fabric.c -o /mnt/data/dak128work/test_dak_address_fabric",
+      "/mnt/data/dak128work/test_dak_address_fabric",
+      "cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -I/mnt/data/dak128work /mnt/data/dak128work/dak_address_fabric.c /mnt/data/dak128work/test_dak_address_fabric.c -o /mnt/data/dak128work/test_dak_address_fabric_san",
+      "ASAN_OPTIONS=detect_leaks=1 /mnt/data/dak128work/test_dak_address_fabric_san",
+      "cmake -S /mnt/data/dak128work/cmake-fixture -B /mnt/data/dak128work/build -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug",
+      "cmake --build /mnt/data/dak128work/build --clean-first --parallel",
+      "ASAN_OPTIONS=detect_leaks=1 ctest --test-dir /mnt/data/dak128work/build --output-on-failure"
+    ]
+  },
+  "specialized_language_routes": [
+    {
+      "language": "Pytyliki",
+      "status": "deferred to follow-on hardware-adapter stage",
+      "rationale": "The 128-level software tree is architecture-neutral; processor-specific page-table activation and LA57/ISA discovery are explicitly outside this commit."
+    }
+  ],
+  "language_inventory": {
+    "attempted": "https://api.github.com/repos/Ivan-VHS/DAK/languages",
+    "result": "The connected GitHub fetch policy rejected this endpoint; no Linguist byte counts are claimed.",
+    "source_of_routing": "AGENTS.md and .vhs/language-profile.v1.json"
+  }
+}
