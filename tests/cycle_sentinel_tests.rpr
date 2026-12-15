@@ -1,5 +1,6 @@
 # Reaper policy conformance for DAK Cycle Sentinel v1.
 import "../kernel/cycle_sentinel.rpr" as sentinel
+import "../kernel/system.rpr" as system
 
 make boot := [1, 0, 0, "boot", 0]
 make observe := [2, 1, 0, "observation", 0]
@@ -9,6 +10,11 @@ make invalid_code := [3, 2, 41, "mind-control", 1000]
 make bad_sequence := [4, 2, 41, "access-denied", 1000]
 make reversed_tick := [3, 0, 41, "access-denied", 1000]
 
+assert(system["name"]() == "DAK", "system identity is DAK")
+assert(system["cycle_sentinel_report"]()[0] == "dak.cycle-sentinel.v1", "system exposes the sentinel report")
+assert(sentinel["event_code_id"]("boot") == 1, "boot event keeps the native event code")
+assert(sentinel["event_code_id"]("recovery-verified") == 7, "recovery event keeps the native event code")
+assert(sentinel["event_code_id"]("unknown") == nothing, "unknown event has no native code")
 assert(sentinel["event_valid"](boot), "boot event is valid")
 assert(sentinel["event_valid"](observe), "observation event is valid")
 assert(not sentinel["event_valid"](invalid_impact), "incident impact must be positive")
