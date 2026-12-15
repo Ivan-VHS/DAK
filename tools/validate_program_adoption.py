@@ -28,7 +28,7 @@ def validate_manifest(data: Any) -> list[str]:
         "schema_version": "1.0.0",
         "owner": "Ivan-VHS",
         "catalogue_size": 1000,
-        "integration_host": "DAKOS",
+        "integration_host": "DAK",
     }
     for key, expected in expected_top_level.items():
         if data.get(key) != expected:
@@ -116,8 +116,8 @@ def validate_manifest(data: Any) -> list[str]:
                 )
         elif project_id == "dakos":
             dakos_found = True
-            if repository != "Ivan-VHS/DAKOS":
-                errors.append("dakos: repository must be Ivan-VHS/DAKOS")
+            if repository != "Ivan-VHS/DAK":
+                errors.append("dakos: repository must be Ivan-VHS/DAK")
             if normalized or project_count != 0 or declared_count != 0:
                 errors.append("dakos: integration host must not own catalogue IDs")
         else:
@@ -174,7 +174,7 @@ def main() -> int:
 
     print("Valid adoption manifest: 1,000 IDs assigned exactly once.")
     print("Ownership counts: Pytyliki 200, Reaper 250, OPlague 200, VentuSample 350.")
-    print("DAKOS is the integration host and owns no catalogue IDs.")
+    print("DAK is the integration host and owns no catalogue IDs.")
     return 0
 
 
