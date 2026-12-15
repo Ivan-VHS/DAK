@@ -19,15 +19,15 @@ Each event is represented as:
 
 The C API stores sequence, logical tick and subject identifiers as unsigned 64-bit values. Impact is bounded to 0–1000 permille. The Reaper policy contract uses the safe-integer range supported by the current language runtime; this is not a narrowing of the C kernel record format.
 
-| Event | Weight | Validation |
-|---|---:|---|
-| `boot` | 0 | Impact must be zero |
-| `observation` | 0 | Impact must be zero |
-| `access-denied` | 250 | Non-zero subject and impact |
-| `replay-detected` | 1250 | Non-zero subject and impact |
-| `integrity-failure` | 2500 | Non-zero subject and impact |
-| `resource-pressure` | 750 | Non-zero subject and impact |
-| `recovery-verified` | 0 | Impact must be zero; evidence is retained |
+| Event | C code | Weight | Validation |
+|---|---:|---:|---|
+| `boot` | 1 | 0 | Impact must be zero |
+| `observation` | 2 | 0 | Impact must be zero |
+| `access-denied` | 3 | 250 | Non-zero subject and impact |
+| `replay-detected` | 4 | 1250 | Non-zero subject and impact |
+| `integrity-failure` | 5 | 2500 | Non-zero subject and impact |
+| `resource-pressure` | 6 | 750 | Non-zero subject and impact |
+| `recovery-verified` | 7 | 0 | Impact must be zero; evidence is retained |
 
 Risk points for one event are `weight × impact_permille / 1000`. The score is calculated over the latest 64 events.
 
@@ -46,7 +46,7 @@ Thresholds only select advisory output. They do not confer capability or directl
 - Invalid event codes, invalid impact, zero subject identifiers for incident events, corrupted state and reversed time are rejected.
 - Once the ring is full, the oldest volatile record is overwritten by the next event. Persistent archival is not yet implemented.
 - The Reaper retention contract requires explicit export authorization at capacity. It does not itself write storage.
-- The initial Stage-1 boot path records a boot event and a failed Limine/initramfs integrity event when those checks fail. No general sensor fabric or SMP synchronization is connected yet.
+- The initial Stage-1 boot path records a boot event and a failed Limine/initramfs integrity event when those checks fail. In this stage the logical tick is a monotonic event ordinal, not a hardware clock reading. No general sensor fabric or SMP synchronization is connected yet.
 
 ## Files and verification
 
