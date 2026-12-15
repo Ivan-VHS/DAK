@@ -64,3 +64,8 @@ The current root kernel remains an early experimental foundation. Contract tests
 ## Safety and recovery
 
 No automatic overclocking, undervolting, firmware changes, driver replacement, anti-cheat bypass, security-service shutdown or persistent host power-profile mutation is part of this qualification. Any future hardware-affecting profile must be user-consented, capability-gated, based on a captured before-state, bounded by thermal/power limits and restored on session exit or failure.
+
+
+## Topology identifier and resource bounds
+
+The existing `dak.hardware-topology.v1` contract accepts up to 1,024 logical CPU records and logical/core IDs from 0 through 65,535. The C11 helper mirrors those bounds and builds caller-owned bitsets sized to the highest validated logical ID. This supports sparse topology IDs above 64 without allocating memory or silently truncating affinity. The upper bound is the current versioned topology contract, not a universal CPU count limit.
