@@ -21,6 +21,19 @@ else()
     )
 endif()
 
+if(DAK_ENABLE_SANITIZERS)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_gaming_native PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_gaming_native INTERFACE
+            -fsanitize=address,undefined
+        )
+    else()
+        message(FATAL_ERROR "DAK_ENABLE_SANITIZERS requires GCC or Clang")
+    endif()
+endif()
+
 if(BUILD_TESTING)
     add_executable(dak_gaming_native_tests tests/test_placement.c)
     target_link_libraries(dak_gaming_native_tests PRIVATE dak_gaming_native)
@@ -35,6 +48,15 @@ if(BUILD_TESTING)
     else()
         target_compile_options(dak_gaming_native_tests PRIVATE
             -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_gaming_native_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_gaming_native_tests PRIVATE
+            -fsanitize=address,undefined
         )
     endif()
 
