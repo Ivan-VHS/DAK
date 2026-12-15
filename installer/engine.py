@@ -578,3 +578,104 @@ def _partuuid(path: str, *, runner: CommandRunner = subprocess.run) -> str:
     if not value:
         raise InstallerError(f"Partition UUID is missing for {path}")
     return value
+def _journal(path: Path, event: str, **details: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    record = {
+        "time_unix_ns": time.time_ns(),
+        "event": event,
+        "details": details,
+    }
+    data = (json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_CLOEXEC, 0o600)
+    try:
+        os.write(descriptor, data)
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def _recovery_dir_is_external(path: Path, target: Disk, *, runner: CommandRunner = subprocess.run) -> Path:
+    candidate = path.resolve(strict=True)
+    if not candidate.is_dir():
+        raise InstallerError("Recovery destination must be an existing directory on an external mounted volume")
+    result = _run(["findmnt", "--json", "--target", str(candidate), "--output", "SOURCE,TARGET,FSTYPE"], runner=runner)
+    try:
+        record = json.loads(result.stdout)["filesystems"][0]
+        source = str(record["source"])
+        mount_target = str(record["target"])
+    except (KeyError, IndexError, TypeError, json.JSONDecodeError) as error:
+        raise InstallerError("Cannot identify the recovery destination's mounted filesystem") from error
+    if mount_target in {"/", "/run/live/medium", "/lib/live/mount/medium"}:
+        raise InstallerError("Recovery journal must be stored on a separate persistent volume")
+    if os.path.realpath(source) == os.path.realpath(target.path):
+        raise InstallerError("Recovery destination is on the target disk")
+    # Resolve the source's parent disk so a partition of the target cannot pass.
+    source_name = os.path.basename(os.path.realpath(source))
+    source_parent = _run(["lsblk", "--noheadings", "--output", "PKNAME", source], check=False, runner=runner).stdout.strip()
+    if source_name == os.path.basename(target.path) or source_parent == os.path.basename(target.path):
+        raise InstallerError("Recovery destination is on the target disk")
+    return candidate
+
+
+def _write_metadata_backup(target: Disk, recovery_root: Path, journal: Path, *, runner: CommandRunner) -> Path:
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    serial = re.sub(r"[^A-Za-z0-9._-]", "_", target.serial or "no-serial")
+    backup = recovery_root / "dak-installer" / f"{serial}-{stamp}"
+    backup.mkdir(parents=True, mode=0o700, exist_ok=False)
+    dump = _run(["sfdisk", "--dump", target.path], check=False, runner=runner)
+    (backup / "partition-table.sfdisk").write_text(dump.stdout, encoding="utf-8")
+    (backup / "partition-table.sfdisk").chmod(0o600)
+    if shutil.which("sgdisk"):
+        _run(["sgdisk", "--backup=" + str(backup / "partition-table.gpt"), target.path], check=False, runner=runner)
+    _run(["dd", f"if={target.path}", f"of={backup / 'disk-head-16MiB.bin'}", "bs=1M", "count=16", "iflag=fullblock", "status=none"], runner=runner)
+    tail_offset = max(0, target.size_bytes - 16 * MIB)
+    _run(["dd", f"if={target.path}", f"of={backup / 'disk-tail-16MiB.bin'}", f"skip={tail_offset}", "iflag=skip_bytes,count_bytes", "bs=1M", "count=16M", "status=none"], runner=runner)
+    _journal(journal, "metadata-backup-complete", backup_dir=str(backup))
+    return backup
+
+
+def _mount(source: str, target: Path, *, options: str | None = None, runner: CommandRunner = subprocess.run) -> None:
+    target.mkdir(parents=True, exist_ok=True)
+    args = ["mount"]
+    if options:
+        args += ["-o", options]
+    args += [source, str(target)]
+    _run(args, runner=runner)
+
+
+def _umount(target: Path, *, runner: CommandRunner = subprocess.run) -> None:
+    _run(["umount", "--recursive", str(target)], check=False, runner=runner)
+
+
+def _safe_username(value: str) -> str:
+    if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,30}\$?", value) or value in {"root", "daemon", "bin", "sys", "sync", "nobody"}:
+        raise InstallerError("Username must be a valid non-system Linux account name")
+    return value
+
+
+def _rootfs_kernel(target_root: Path) -> tuple[str, str]:
+    boot = target_root / "boot"
+    kernels = sorted(path.name for path in boot.glob("vmlinuz-*"))
+    initrds = sorted(path.name for path in boot.glob("initrd.img-*"))
+    if not kernels or not initrds:
+        raise InstallerError("Installed root filesystem has no versioned kernel/initramfs pair")
+    matching = sorted(set(kernels).intersection(name.removeprefix("initrd.img-") for name in initrds))
+    if not matching:
+        raise InstallerError("Installed kernel and initramfs versions do not match")
+    version = matching[-1]
+    return f"/boot/vmlinuz-{version}", f"/boot/initrd.img-{version}"
+
+
+def _configure_system(
+    root: Path,
+    *,
+    root_uuid: str,
+    efi_uid: str | None,
+    data_uuid: str | None,
+    recovery_uuid: str,
+    language: str,
+    timezone: str,
+    keyboard: str,
+    username: str,
+    password: str,
+    runner: CommandRunner,
