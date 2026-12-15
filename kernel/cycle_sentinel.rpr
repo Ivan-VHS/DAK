@@ -111,8 +111,8 @@ export craft recommendation(events) {
 export craft retention_decision(event_count, archive_capability) {
     when not valid_integer(event_count, 0, CYCLE_SENTINEL_WINDOW) { yield "deny-invalid-count" }
     when event_count < CYCLE_SENTINEL_WINDOW { yield "retain-in-bounded-window" }
-    when archive_capability != true { yield "retain-window-and-request-authorized-export" }
-    yield "allow-explicit-authorized-export"
+    when archive_capability != true { yield "rolling-window-overwrites-oldest-export-not-authorized" }
+    yield "allow-explicit-export-request"
 }
 
 export craft boot_report() {
