@@ -18,6 +18,8 @@ target_include_directories(dak_boot_info PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foun
 add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
+    kernel/core/cycle_sentinel.c
+    kernel/core/cycle_sentinel.h
 )
 target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
@@ -435,6 +437,22 @@ if(BUILD_TESTING)
         target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dak-capability-ledger COMMAND dak_capability_ledger_tests)
+
+    add_executable(dak_cycle_sentinel_tests tests/test_cycle_sentinel.c)
+    target_link_libraries(dak_cycle_sentinel_tests PRIVATE dak_kernel_invariants)
+    set_target_properties(dak_cycle_sentinel_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_cycle_sentinel_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_cycle_sentinel_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-cycle-sentinel-contracts COMMAND dak_cycle_sentinel_tests)
 
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
