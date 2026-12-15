@@ -55,7 +55,7 @@ int main(int argc, char *argv[])
         ApplicationLauncher reaperLauncher(root);
         if (reaperLauncher.resolveTarget(*reaperStudio, &error).isEmpty()) {
             std::cerr << "Reaper Studio entry point failed package-boundary validation: "
-                      << error.toStdString() << '\\n';
+                      << error.toStdString() << '\n';
             return 13;
         }
     }
