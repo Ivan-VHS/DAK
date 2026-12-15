@@ -122,6 +122,7 @@ static void test_five_level_map_protect_unmap_and_clone(void) {
     uint64_t physical = 0u;
     uint64_t flags = 0u;
     const uint64_t virtual_address = 0x0001000000001000ULL;
+    const uint64_t upper_virtual_address = 0xff00000000001000ULL;
 
     assert(duckos_page_table_create_with_levels(
         &source, 48u, 5u, 1, &ops) == DUCKOS_PAGE_TABLE_OK);
@@ -135,6 +136,14 @@ static void test_five_level_map_protect_unmap_and_clone(void) {
     ) == DUCKOS_PAGE_TABLE_OK);
     assert(physical == 0x300234u);
     assert((flags & DUCKOS_PAGE_WRITABLE) != 0u);
+    assert(duckos_page_table_map(
+        &source, upper_virtual_address, 0x301000u,
+        DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE | DUCKOS_PAGE_NX
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(duckos_page_table_translate(
+        &source, upper_virtual_address + 0x123u, &physical, NULL
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(physical == 0x301123u);
 
     assert(duckos_page_table_protect(
         &source, virtual_address, DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_NX
@@ -153,6 +162,10 @@ static void test_five_level_map_protect_unmap_and_clone(void) {
         &clone, virtual_address + 0x234u, &physical, NULL
     ) == DUCKOS_PAGE_TABLE_OK);
     assert(physical == 0x300234u);
+    assert(duckos_page_table_translate(
+        &clone, upper_virtual_address + 0x123u, &physical, NULL
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(physical == 0x301123u);
 
     assert(duckos_page_table_unmap(
         &source, virtual_address) == DUCKOS_PAGE_TABLE_OK);
