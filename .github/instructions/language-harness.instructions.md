@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.c,**/*.h,**/*.cpp,**/*.hpp,**/*.py,**/*.rpr,**/*.go,**/*.java,**/*.kt,**/*.kts,**/*.js,**/*.mjs,**/*.ts,**/*.sh,**/*.ps1,**/*.hcl,**/*.sql,**/*.html,**/*.css,**/*.s,**/*.S,**/*.asm"
+applyTo: "**/*.c,**/*.h,**/*.cpp,**/*.hpp,**/*.py,**/*.rpr,**/*.go,**/*.java,**/*.kt,**/*.kts,**/*.js,**/*.mjs,**/*.sh,**/*.ps1,**/*.hcl,**/*.sql,**/*.html,**/*.css,**/*.s,**/*.S,**/*.asm"
 ---
 
 # DAK — language-aware engineering harness
