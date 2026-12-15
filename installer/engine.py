@@ -679,3 +679,97 @@ def _configure_system(
     username: str,
     password: str,
     runner: CommandRunner,
+    fstab = [f"UUID={root_uuid} / ext4 defaults,errors=remount-ro 0 1"]
+    if efi_uid:
+        fstab.append(f"UEID={efi_uuid} /boot/efi vfat umask=0077 0 1")
+    if data_uuid:
+        fstab.append(f"UUID={data_uuid} /home ext4 defaults,nofail 0 2")
+    fstab.append(f"UUID={recovery_uuid} /recovery ext4 defaults,nofail,ro 0 2")
+    (etc / "fstab").write_text("\n".join(fstab) + "\n", encoding="utf-8")
+
+    user_exists = _run(["chroot", str(root), "id", "-u", username], check=False, runner=runner).returncode == 0
+    if not user_exists:
+        sudo_group = _run(["chroot", str(root), "getent", "group", "sudo"], check=False, runner=runner)
+        if sudo_group.returncode != 0:
+            _run(["chroot", str(root), "groupadd", "sudo"], runner=runner)
+        _run(["chroot", str(root), "useradd", "--create-home", "--shell", "/bin/bash", "--groups", "sudo", username], runner=runner)
+    else:
+        _run(["chroot", str(root), "usermod", "--append", "--groups", "sudo", username], check=False, runner=runner)
+    chpasswd = f"{username}:{password}\n"
+    _run(["chroot", str(root), "chpasswd"], input_text=chpasswd, runner=runner)
+    # Disable direct root password login; retain the image's original locked state.
+    _run(["chroot", str(root), "passwd", "--lock", "root"], check=False, runner=runner)
+    _run(["chroot", str(root), "locale-gen"], check=False, runner=runner)
+    _run(["chroot", str(root), "update-initramfs", "-u", "-k", "all"], runner=runner, timeout=600)
+
+
+def _configure_grub(
+    root: Path,
+    *,
+    firmware: str,
+    disk_path: str,
+    root_a_uuid: str,
+    root_b_uuid: str,
+    efi_uuid: str,
+    efi_mount: Path | None,
+    runner: CommandRunner,
+        "}\n"
+        "menuentry 'DAK · System B (recovery slot)' --id dak-system-b {\n"
+        f"    search --no-floppy --fs-uuid --set=root {root_b_uuid}\n"
+        f"    linux {kernel_b} root=UUID={root_b_uuid} ro quiet\n"
+        f"    initrd {initrd_b}\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    # This file is deliberately only a tiny redirect. The real menu and the
+    # GRUB modules remain on the ESP, independent of the active root slot.
+    stub = root / "boot/grub/grub.cfg"
+    stub.parent.mkdir(parents=True, exist_ok=True)
+    stub.write_text(
+        "search --no-floppy --fs-uuid --set=esp " + efi_uuid + "\n"
+        "configfile ($esp)/DAK-BOOT/grub/grub.cfg\n",
+        encoding="utf-8",
+    )
+
+
+def _bind_mounts(root: Path, *, runner: CommandRunner) -> list[Path]:
+    mounted: list[Path] = []
+    for name in ("dev", "dev/pts", "proc", "sys", "run"):
+        source = Path("/") / name
+        target = root / name
+        target.mkdir(parents=True, exist_ok=True)
+        _run(["mount", "--bind", str(source), str(target)], runner=runner)
+        mounted.append(target)
+    return mounted
+
+
+def install_system(
+    plan: InstallPlan,
+    image: ImageManifest,
+    *,
+    recovery_dir: Path,
+    username: str,
+    password: str,
+    typed_confirmation: str,
+    progress: ProgressCallback | None = None,
+    runner: CommandRunner = subprocess.run,
+) -> Path:
+    """Destructively install a signed rootfs to a selected whole disk.
+
+    A successful return means filesystems, rootfs contents, bootloader and
+    configuration have been verified on disk. It does NOT mean the native DAK
+    kernel/runtime has booted; first boot must be tested separately.
+    """
+    validate_install_plan(plan)
+    # Re-open and re-verify the signed manifest at the privileged boundary so
+    # a forged in-memory ImageManifest cannot bypass the trust checks.
+    verified_image = verify_install_image(image.manifest_path, trusted_key=image.trusted_key_path, runner=runner)
+    if verified_image.payload_sha256 != image.payload_sha256 or verified_image.payload_path != image.payload_path:
+        raise InstallerError("Signed installation image changed after source verification")
+    image = verified_image
+    username = _safe_username(username)
+    if len(password) < 12 or "\n" in password or "\x00" in password or ":" in password:
+        raise InstallerError("Account password must be at least 12 characters and contain no colon or newline")
+    if plan.firmware not in image.firmware:
+        raise InstallerError("Signed installation image does not support the selected firmware mode")
+    if plan.firmware != "uefi":
