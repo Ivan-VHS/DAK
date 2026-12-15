@@ -42,6 +42,16 @@ int main(int argc, char *argv[])
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;
     }
+    const ApplicationInfo *reaperStudio = catalog.find(QStringLiteral("reaper-workbench"));
+    if (!reaperStudio
+        || reaperStudio->launchKind != QStringLiteral("python-script")
+        || reaperStudio->target != QStringLiteral("projects/reaper/reaper_desktop.py")
+        || reaperStudio->workingDirectory != QStringLiteral("projects/reaper")
+        || !reaperStudio->pythonArguments.isEmpty()) {
+        std::cerr << "Reaper must resolve to the Studio entry point, not the C17 capability CLI.\\n";
+        return 12;
+    }
+
     for (const QString &id : {QStringLiteral("hardware-monitor"),
                               QStringLiteral("driver-manager"),
                               QStringLiteral("gamepad-hardware"),
