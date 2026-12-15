@@ -2,7 +2,7 @@
 
 **Task:** `dak-game-efficiency-placement-v1`  
 **Repository:** `Ivan-VHS/DAK`  
-**Branch:** `feat/dak-game-efficiency-placement-v1`  
+**Branch:** `feat/duck-game-efficiency-placement-v1`  
 **Goal:** establish a verifiable, hardware-aware gaming placement foundation that protects frame-critical work while moving background work to energy-efficient CPU classes, and define an honest fourfold energy-efficiency qualification target.
 
 ## Known / Inferred / Unknown
