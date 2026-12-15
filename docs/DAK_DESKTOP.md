@@ -100,3 +100,10 @@ The Qt desktop is a native **host application**. The host OS currently owns top-
 The DAK kernel boot path, native contracts, Reaper policy, host-native MORA desktop and browser reference UI are separate layers. A successful host desktop build must never be presented as a completed kernel desktop session.
 
 For backend API limits and safety guarantees, see [DAK Native Shell Backend](DAK_SHELL_BACKEND.md). For the consolidated product specification, see [MORA Shell Specification](DAK_MORA_SHELL_CONSOLIDATED_V1.md). For real-window/DPI qualification, see [Native Desktop Qualification](NATIVE_DESKTOP_QUALIFICATION.md).
+
+
+## Reaper Studio integration
+
+The `reaper-workbench` launcher now opens the actual `projects/reaper/reaper_desktop.py` Studio entry point with the local Python reference runtime. It is not routed to the C17 `--capabilities` diagnostic command anymore. The launcher is a fixed `python-script` manifest entry; `ApplicationLauncher` verifies the script and working directory remain inside the DAK package, selects the host Python interpreter and starts it with `QProcess` without a shell. Reaper Studio's existing native Tk desktop provides the project explorer, editor, diagnostics, run output, language services and debug tooling described in the [Reaper IDE guide](../projects/reaper/docs/REAPER_IDE.md).
+
+Reaper Studio requires Python 3.10–3.12 and Tkinter on the host. The native C17 `reaper-c` target remains separately built and shipped as an experimental command-line tool; it is not presented as feature-equivalent to the Python reference runtime.
