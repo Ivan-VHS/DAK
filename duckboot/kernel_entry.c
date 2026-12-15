@@ -4,13 +4,13 @@
 
 #include "boot_info.h"
 #include "frame_allocator.h"
-#include "duckboot/handoff.h"
+#include "dakboot/handoff.h"
 
 #define SERIAL_PORT 0x3f8u
 #define PAGE_SIZE 4096u
 
-static duckos_memory_region boot_regions[DUCKOS_BOOT_MAX_MEMORY_REGIONS];
-static duckos_frame_allocator early_frame_allocator;
+static dak_memory_region boot_regions[DUCKOS_BOOT_MAX_MEMORY_REGIONS];
+static dak_frame_allocator early_frame_allocator;
 static uint64_t first_frame_phys;
 
 static inline void port_out8(uint16_t port, uint8_t value) {
@@ -71,7 +71,7 @@ static void halt_forever(void) {
 
 static void boot_failure(const char *reason) __attribute__((noreturn));
 static void boot_failure(const char *reason) {
-    serial_write("DUCKOS_BOOT_ERROR loader=duckboot ");
+    serial_write("DUCKOS_BOOT_ERROR loader=dakboot ");
     serial_write(reason);
     serial_write("\n");
     halt_forever();
@@ -119,8 +119,8 @@ static void draw_rect(
     }
 }
 
-static void draw_boot_screen(const duckboot_handoff_v1 *handoff,
-                             const duckos_boot_info_v1 *info) {
+static void draw_boot_screen(const dakboot_handoff_v1 *handoff,
+                             const dak_boot_info_v1 *info) {
     if (handoff->framebuffer_virtual == 0u || info->framebuffer_bpp != 32u) return;
     volatile uint8_t *fb = (volatile uint8_t *)(uintptr_t)handoff->framebuffer_virtual;
     draw_rect(fb, info->framebuffer_pitch, info->framebuffer_width,
@@ -145,14 +145,14 @@ static void draw_boot_screen(const duckboot_handoff_v1 *handoff,
         3u, 255u, 212u, 0u);
 }
 
-void _start(const duckboot_handoff_v1 *handoff) __attribute__((noreturn));
-void _start(const duckboot_handoff_v1 *handoff) {
+void _start(const dakboot_handoff_v1 *handoff) __attribute__((noreturn));
+void _start(const dakboot_handoff_v1 *handoff) {
     serial_init();
-    serial_write("\nDUCKOS_BOOT begin loader=duckboot handoff=v1\n");
+    serial_write("\nDUCKOS_BOOT begin loader=dakboot handoff=v1\n");
 
     if (handoff == NULL ||
-        handoff->magic != DUCKBOOT_HANDOFF_MAGIC ||
-        handoff->version != DUCKBOOT_HANDOFF_VERSION ||
+        handoff->magic != DAKBOOT_HANDOFF_MAGIC ||
+        handoff->version != DAKBOOT_HANDOFF_VERSION ||
         handoff->struct_size < (uint32_t)sizeof(*handoff) ||
         !is_canonical((uint64_t)(uintptr_t)handoff) ||
         handoff->boot_info_virtual == 0u ||
@@ -161,24 +161,24 @@ void _start(const duckboot_handoff_v1 *handoff) {
         handoff->hhdm_offset > (uint64_t)UINTPTR_MAX ||
         !is_canonical(handoff->boot_info_virtual) ||
         !is_canonical(handoff->memory_map_virtual)) {
-        boot_failure("invalid DuckBoot handoff envelope");
+        boot_failure("invalid DAKBoot handoff envelope");
     }
 
-    const duckos_boot_info_v1 *info =
-        (const duckos_boot_info_v1 *)(uintptr_t)handoff->boot_info_virtual;
-    const duckos_memory_region *regions =
-        (const duckos_memory_region *)(uintptr_t)handoff->memory_map_virtual;
+    const dak_boot_info_v1 *info =
+        (const dak_boot_info_v1 *)(uintptr_t)handoff->boot_info_virtual;
+    const dak_memory_region *regions =
+        (const dak_memory_region *)(uintptr_t)handoff->memory_map_virtual;
     if (info == NULL || regions == NULL ||
         info->memory_region_count == 0u ||
         info->memory_region_count > DUCKOS_BOOT_MAX_MEMORY_REGIONS) {
         boot_failure("invalid Boot Info v1 addresses or memory map size");
     }
 
-    const duckos_boot_info_status validation = duckos_boot_info_validate(
+    const dak_boot_info_status validation = dak_boot_info_validate(
         info, regions, (size_t)info->memory_region_count);
     if (validation != DUCKOS_BOOT_INFO_OK) {
         serial_write("boot-info status=");
-        serial_write(duckos_boot_info_status_name(validation));
+        serial_write(dak_boot_info_status_name(validation));
         serial_write("\n");
         boot_failure("Boot Info v1 validation failed");
     }
@@ -187,14 +187,14 @@ void _start(const duckboot_handoff_v1 *handoff) {
         boot_regions[index] = regions[index];
     }
 
-    if (duckos_frame_allocator_init(
+    if (dak_frame_allocator_init(
             &early_frame_allocator,
             boot_regions,
             info->memory_region_count,
             0x00100000u) != DUCKOS_FRAME_ALLOCATOR_OK) {
         boot_failure("early physical frame allocator rejected memory map");
     }
-    if (duckos_frame_allocator_allocate(
+    if (dak_frame_allocator_allocate(
             &early_frame_allocator, &first_frame_phys) != DUCKOS_FRAME_ALLOCATOR_OK) {
         boot_failure("early physical frame allocation failed");
     }
@@ -216,6 +216,6 @@ void _start(const duckboot_handoff_v1 *handoff) {
     serial_write(" frame_phys=");
     serial_hex(first_frame_phys);
     serial_write("\n");
-    serial_write("DUCKOS_BOOT_OK stage=1 loader=duckboot handoff=v1 frames=1\n");
+    serial_write("DUCKOS_BOOT_OK stage=1 loader=dakboot handoff=v1 frames=1\n");
     halt_forever();
 }
