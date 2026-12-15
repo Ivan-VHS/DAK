@@ -582,7 +582,7 @@ def make_parser() -> argparse.ArgumentParser:
     propose.add_argument("--tool-root", default=None, help="checkout containing the trusted C policy build")
     propose.add_argument("--base-ref", required=True, help="base commit or ref for three-dot diff")
     propose.add_argument("--output", default="neuro-proposal.json", help="proposal JSON output path")
-    propose.add_argument("--endpoint", default=None, help="OpenAI-compatible chat completions URL")
+    propose.add_argument("--endpoint", default=None, help="Chat Completions endpoint URL")
     propose.add_argument("--model", default=None, help="provider model identifier")
     propose.add_argument("--api-key", default=None, help="provider key; prefer DAK_NEURO_API_KEY environment variable")
     propose.add_argument("--gate-library", default=None, help="path to dak_neuro_policy shared library")
