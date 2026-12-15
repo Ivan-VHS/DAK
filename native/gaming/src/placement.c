@@ -61,7 +61,9 @@ DakGamingStatus dak_gaming_placement_build(
 
     for (size_t i = 0U; i < topology->cpu_count; ++i) {
         const DakGamingCpuRecord *cpu = &topology->cpus[i];
-        if (!cpu_class_valid(cpu->cpu_class) ||
+        if (cpu->logical_id > UINT32_C(65535) ||
+            cpu->core_id > UINT32_C(65535) ||
+            !cpu_class_valid(cpu->cpu_class) ||
             cpu->online > 1U || cpu->capacity == 0U ||
             cpu->capacity > UINT32_C(1000000000)) {
             return DAK_GAMING_INVALID_TOPOLOGY;
