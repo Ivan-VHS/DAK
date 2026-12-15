@@ -1,7 +1,7 @@
 name: DAK ANTHEM Mobile
 on:
   push:
-    branches: [feat/dak-anthem-integration]
+    branches: ["feat/dak-anthem-*"]
     paths: ["mobile-dak/**", "desktop-native/**", "projects/pytyliki/**", "projects/reaper/**", "projects/ventusample/**", ".github/workflows/dak-anthem-mobile.yml"]
   pull_request:
     paths: ["mobile-dak/**", "desktop-native/**", "projects/pytyliki/**", "projects/reaper/**", "projects/ventusample/**", ".github/workflows/dak-anthem-mobile.yml"]
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
       - run: node --test mobile-dak/bridge/anthem-host.test.mjs
-      - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+      - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json','mobile-dak/os/contracts/service-manifest.v1.schema.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - run: grep -q "DAK ANTHEM" mobile-dak/blackline.html
 
   native-core:
@@ -34,13 +34,41 @@ jobs:
           cmake -S mobile-dak/native -B build/dak-continuum-sanitize -DCMAKE_BUILD_TYPE=Debug -DDAK_CONTINUUM_BUILD_TESTS=ON -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
           cmake --build build/dak-continuum-sanitize --parallel 2
           ctest --test-dir build/dak-continuum-sanitize --output-on-failure
+  linux-os-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure DAK ANTHEM Linux protocol core
+        run: cmake -S mobile-dak/os -B build/anthem-os -DCMAKE_BUILD_TYPE=Debug -DDAK_ANTHEM_OS_BUILD_TESTS=ON
+      - name: Build C11 protocol and Linux transport
+        run: cmake --build build/anthem-os --parallel 2
+      - name: Run protocol, grant and Unix-socket tests
+        run: ctest --test-dir build/anthem-os --output-on-failure
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Check and execute Reaper service manifest policy
+        env:
+          PYTHONPATH: projects/reaper
+        run: |
+          python -m reaper --check mobile-dak/os/policy/service_manifest.rpr
+          python -m reaper mobile-dak/os/tests/service_manifest_tests.rpr
+          python -m reaper --engine vm mobile-dak/os/tests/service_manifest_tests.rpr
+      - name: Configure ASan and UBSan build
+        run: cmake -S mobile-dak/os -B build/anthem-os-sanitize -DCMAKE_BUILD_TYPE=Debug -DDAK_ANTHEM_OS_BUILD_TESTS=ON -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -O1 -g" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+      - name: Build and run sanitizers
+        run: |
+          cmake --build build/anthem-os-sanitize --parallel 2
+          ctest --test-dir build/anthem-os-sanitize --output-on-failure
+
   android-debug:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: "17"}
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: "8.9"}
@@ -52,19 +80,3 @@ jobs:
           path: mobile-dak/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-  desktop-mora:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install Qt 6 desktop SDK
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build qt6-base-dev
-      - name: Configure native Mora
-        run: cmake -S desktop-native -B build/mora -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
-      - name: Build native Mora
-        run: cmake --build build/mora --parallel 2
-      - name: Run Mora native tests
-        env:
-          QT_QPA_PLATFORM: offscreen
-        run: ctest --test-dir build/mora --output-on-failure

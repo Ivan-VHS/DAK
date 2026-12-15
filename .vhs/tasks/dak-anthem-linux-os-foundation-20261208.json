@@ -1,0 +1,97 @@
+{
+  "schema": "vhs.task-manifest.v1",
+  "version": "1.0.0",
+  "task_id": "dak-anthem-linux-os-foundation-20261208",
+  "repository": "Ivan-VHS/DAK",
+  "base": {
+    "ref": "main",
+    "sha": "341fce330b8a74b48ddf6d2276dff9ac2c2d733e"
+  },
+  "branch": "feat/dak-anthem-linux-os-foundation-20261208",
+  "objective": "Integrate a separately gated Linux-based DAK ANTHEM OS foundation into the existing DAK repository without overstating Android companion or hardware readiness.",
+  "languages": {
+    "primary": "C11",
+    "rationale": "AnthemBus wire framing, bounded packet validation, exact capability-grant checks and Linux AF_UNIX/SOCK_SEQPACKET boundary are executable native OS mechanisms owned by DAK.",
+    "supporting": [
+      "CMake",
+      "Markdown",
+      "JSON",
+      "YAML"
+    ],
+    "github_linguist_inventory": {
+      "endpoint": "https://api.github.com/repos/Ivan-VHS/DAK/languages",
+      "status": "unavailable-through-connected-github-fetch",
+      "counts_asserted": false
+    }
+  },
+  "delivered": [
+    "mobile-dak/os/CMakeLists.txt",
+    "mobile-dak/os/include/dak_anthem_bus.h",
+    "mobile-dak/os/src/anthem_bus.c",
+    "mobile-dak/os/tests/test_anthem_bus.c",
+    "mobile-dak/os/README.md",
+    "mobile-dak/os/ARCHITECTURE.md",
+    "mobile-dak/os/docs/NEXT10.md",
+    "mobile-dak/README.md",
+    "mobile-dak/ROADMAP.md",
+    ".github/workflows/dak-anthem-mobile.yml",
+    "mobile-dak/os/contracts/service-manifest.v1.schema.json",
+    "mobile-dak/os/policy/service_manifest.rpr",
+    "mobile-dak/os/tests/service_manifest_tests.rpr",
+    "mobile-dak/docs/DEVICE_VERIFICATION_REPORT.md",
+    "mobile-dak/android/device-smoke.sh"
+  ],
+  "implementation_scope": {
+    "implemented": [
+      "AnthemBus v1 40-byte network-byte-order frame header",
+      "16 KiB bounded payload framing and exact packet-length validation",
+      "ABI, flags, request ID, session epoch, capability ID and reserved-field validation",
+      "Exact UID/capability/session-epoch/expiry grant evaluation with bounded grant count",
+      "Linux SO_PEERCRED identity retrieval",
+      "Linux AF_UNIX SOCK_SEQPACKET send/receive helpers",
+      "Malformed-input, grant, socket transport and peer credential regression tests",
+      "Mobile CI job for Debug and ASan/UBSan configure/build/test",
+      "Versioned DAK ANTHEM service manifest schema with bounded service/restart/readiness/resource fields",
+      "Reaper service descriptor/catalog validation, dependency edge construction and dependency-first startup planning",
+      "Pure start/restart/readiness/shutdown policy reusing existing Reaper init, supervisor and kernel graph contracts"
+    ],
+    "not_implemented": [
+      "anthem-bus daemon/listener/dispatch",
+      "anthem-init/PID 1 service manager",
+      "Linux arm64 kernel and device tree for a phone",
+      "Hardware bridge/HAL, compositor and native Linux shell",
+      "anthem-guard, anthem-power, anthem-context and anthem-update production services",
+      ".anthem package runtime/signature verifier/sandbox",
+      "A/B system image and verified boot integration",
+      "QEMU arm64 phone boot or physical phone installation",
+      "Native supervisor process spawn, readiness probe execution, restart timer and persistent lifecycle state"
+    ]
+  },
+  "verification": {
+    "compiler": "GCC 14.2",
+    "standard": "C11",
+    "debug_ctest": "passed: 1/1",
+    "asan_ubsan_ctest": "passed: 1/1",
+    "github_actions": "configured; no status check result observed yet",
+    "android_ndk": "not run",
+    "aarch64_cross_build": "not run",
+    "qemu_arm64_boot": "not run",
+    "physical_device": "not run: no ADB binary, Android SDK or attached physical device in task environment",
+    "reaper_policy": "import path fix committed; tree-walk/VM rerun queued, result not observed",
+    "android_gradle": "previous job stopped before Gradle at obsolete setup-android v3 tools package; workflow updated to setup-android v4; rerun queued, no APK build result observed",
+    "device_smoke_script": "added; shell syntax checked; not executed because no ADB/device or APK",
+    "native_core": "GitHub Actions native-core job passed on commit a5bb141271a71cb9c66dd550ce7194988d3bff41: CTest 2/2 and ASan/UBSan CTest 2/2",
+    "web_bridge": "GitHub Actions web-contract job passed on commit f99921e1e353446c7d0d03eed6d6dcecf1900587: Node tests 9/9",
+    "anthem_bus": "GitHub Actions linux-os-core job built C11 protocol core and CTest 1/1 passed on commit f99921e1e353446c7d0d03eed6d6dcecf1900587"
+  },
+  "blockers": [
+    "No exact phone model/codename, SoC, board revision or bootloader/recovery state selected",
+    "No target-specific kernel/device-tree/vendor firmware and licence matrix available",
+    "No universal flash/image scripts exist at the paths shown in the supplied architecture guide"
+  ],
+  "safety": {
+    "no_flash_operations_performed": true,
+    "no_host_system_mutations_performed": true,
+    "no_release_or_merge_performed": true
+  }
+}
