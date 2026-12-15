@@ -101,9 +101,15 @@ typedef struct {
 } duckos_sched_platform;
 
 typedef struct {
+    uint32_t logical_id;
+    uint16_t slot;
+} duckos_cpu_slot_map_entry;
+
+typedef struct {
     atomic_flag lock;
     duckos_sched_platform platform;
     duckos_cpu_local cpus[DUCKOS_PROCESSOR_MAX_CPUS];
+    duckos_cpu_slot_map_entry cpu_slot_map[DUCKOS_PROCESSOR_MAX_CPUS];
     duckos_sched_thread threads[DUCKOS_SCHEDULER_MAX_THREADS];
     uint64_t last_selected_tid[DUCKOS_PROCESSOR_MAX_CPUS];
     uint32_t cpu_count;
