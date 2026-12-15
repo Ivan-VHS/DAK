@@ -22,6 +22,16 @@ DAK kernel — memory, interrupts, scheduling, processes, VFS and authority enfo
 DAK boot and platform — boot protocol, architecture setup and hardware discovery
 ```
 
+## 128-Level Logical Address Fabric and Runtime VM
+
+DAK's logical address namespace is a path-compressed radix-512 tree with 128 nine-bit components plus a 12-bit page offset (1,164 bits total). It is a structured logical key, not a pointer or an integer that can be cast to `uintptr_t`. The C11 resolver is in `foundation/dak_address_fabric.*`; branches occur only where full 128-component keys diverge, so a single mapping uses one leaf metadata node.
+
+The active x86-64 address-space manager is `kernel/arch/x86_64/address_space.*`. It binds each logical key to a 4 KiB physical frame and a normal 64-bit CPU virtual address in a per-process mapping window beginning at 64 TiB. The default window is bounded to 4,096 pages (16 MiB). Map zeroes the frame, installs a PTE in that process's private page-table root, then commits the logical binding. Resolve cross-checks the logical record against the hardware PTE before returning the linear address.
+
+Each process owns a distinct four-level PML4 root. Supervisor-only kernel PML4 subtrees are borrowed from the kernel root; process operations cannot mutate or free them. The kernel remains their owner and may update shared supervisor mappings. User PML4 slot 128 is reserved for the private mapping window and must be empty in the kernel template. The same logical key in different process roots may use the same CPU virtual slot but resolves to a different physical frame. W+X is denied; when NX is unavailable, writable user mappings are denied rather than silently becoming executable.
+
+The x86-64 hardware backend still walks four levels and 48-bit canonical addresses. It detects and rejects active LA57 rather than pretending the logical 128 levels are hardware page levels. CR3 activation switches roots; the current activation tracker is single-CPU and serialized. SMP per-CPU root tracking, TLB shootdown, scheduler context-switch wiring and user CPL3 launch are follow-on work. DABI64 pointer layout remains unchanged.
+
 ## Component responsibilities
 
 | Component | Responsibility |

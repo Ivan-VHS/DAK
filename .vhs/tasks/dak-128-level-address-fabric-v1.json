@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "dak-128-level-address-fabric-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feature/dak-128-level-address-fabric",
+  "goal": "Connect the 128-level logical address fabric to DAK's active x86-64 physical-frame allocator, PTE hierarchy and per-process address-space roots while preserving kernel mappings, DABI64 and W^X.",
+  "control_language": "Reaper",
+  "primary_implementation_language": "C11",
+  "implementation_languages": [
+    {
+      "language": "Reaper",
+      "role": "Canonical DAK logical-address contract and address-policy constants.",
+      "rationale": "Reaper defines the stable 128/9/512/4096 logical contract; no compiler/runtime changes are required."
+    },
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Path-compressed logical resolver, physical-frame/PTE manager, x86 CR3 adapter, freestanding boot integration and tests.",
+      "rationale": "The VM mechanism is DAK-owned native kernel code and must retain the declared freestanding C11 ABI and hardware boundaries."
+    },
+    {
+      "language": "Bash",
+      "role": "Build-image source graph and QEMU smoke-test gates.",
+      "rationale": "Existing DAK boot infrastructure owns the exact freestanding source list and BIOS/UEFI smoke runner."
+    },
+    {
+      "language": "Markdown",
+      "role": "Architecture, security invariants, NEXT-10 and verification boundary.",
+      "rationale": "Records actual support and the still-open scheduler/SMP work."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "JavaScript",
+    "TypeScript",
+    "Python",
+    "C++",
+    "Rust",
+    "Go",
+    "Java",
+    "C#"
+  ],
+  "changed_artifacts": [
+    "foundation/dak_address_fabric.h",
+    "foundation/dak_address_fabric.c",
+    "foundation/page_table.h",
+    "foundation/page_table.c",
+    "kernel/arch/x86_64/paging.h",
+    "kernel/arch/x86_64/paging.c",
+    "kernel/arch/x86_64/address_space.h",
+    "kernel/arch/x86_64/address_space.c",
+    "kernel/boot/entry.c",
+    "boot/build-iso.sh",
+    "CMakeLists.txt",
+    "tests/test_dak_address_fabric.c",
+    "tests/test_page_table.c",
+    "tests/test_x86_address_space.c",
+    "tests/qemu/run-stage1-smoke.sh",
+    "kernel/address_fabric.rpr",
+    "ARCHITECTURE.md",
+    "docs/DAK_128_LEVEL_ADDRESS_FABRIC_V1.md",
+    "docs/engineering/next10/dak-128-level-address-fabric.md"
+  ],
+  "verification": {
+    "logical_fabric": "passed locally; strict C11 compile, 128-level compressed-tree tests, ASan/UBSan and leak detection",
+    "address_space_source": "strict C11 -fsyntax-only passed against declared kernel interfaces",
+    "integration_test_source": "strict C11 -fsyntax-only passed against declared kernel interfaces",
+    "page_table_full_tests": "added to CTest; not executed locally because the working container could not resolve github.com to obtain a complete branch checkout",
+    "full_repository_cmake": "not run locally; repository CI is the verification gate",
+    "freestanding_iso_link": "not run locally; boot/build-iso.sh source graph was updated",
+    "qemu_bios_uefi": "not run locally; tests/qemu/run-stage1-smoke.sh now requires the 128-level isolation marker",
+    "scheduler_context_switch": "not integrated; Stage 1 currently has no runnable-process/CPL3 launch path",
+    "smp_tlb_shootdown": "not implemented; active root tracker is serialized single-CPU",
+    "la57": "explicitly rejected by the active x86 takeover until a versioned five-level backend exists",
+    "abi": "DABI64 pointer layout unchanged"
+  },
+  "specialized_language_routes": [
+    {
+      "language": "Pytyliki",
+      "status": "not introduced in this patch",
+      "rationale": "The current DAK kernel build's established x86 mechanism is C11. A Pytyliki adapter requires a verified native runtime/ABI route before it can replace or wrap the freestanding paging implementation."
+    }
+  ],
+  "language_inventory": {
+    "attempted": "https://api.github.com/repos/Ivan-VHS/DAK/languages",
+    "result": "The connected GitHub fetch policy rejected this endpoint; no Linguist byte counts are claimed.",
+    "source_of_routing": "AGENTS.md and .vhs/language-profile.v1.json"
+  },
+  "architecture_limits": [
+    "128 levels exist only in the logical key/trie; x86-64 hardware remains four-level and 48-bit in this backend.",
+    "The kernel template must have an empty PML4 slot 128 for the process window and no inherited user-accessible root entries.",
+    "Process address-space operations require external serialization on one CPU.",
+    "A process root shares supervisor-only page-table subtrees by immutable ownership; user data frames and user PTE branches are private.",
+    "With NX unavailable, writable user pages are denied."
+  ]
+}
