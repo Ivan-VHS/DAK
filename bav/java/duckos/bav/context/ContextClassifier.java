@@ -1,4 +1,4 @@
-package duckos.bav.context;
+package dak.bav.context;
 
 import java.io.BufferedReader;
 import java.io.IOException;
