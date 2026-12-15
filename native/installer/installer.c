@@ -299,6 +299,9 @@ dak_installer_status dak_installer_validate_layout(
         return DAK_INSTALLER_INVALID_LAYOUT;
     }
 
+    if (total_lbas <= DAK_INSTALLER_GPT_RESERVED_LBAS + 1u) {
+        return DAK_INSTALLER_INVALID_LAYOUT;
+    }
     alignment_lbas = sectors_per_alignment(disk->logical_sector_bytes);
     for (i = 0u; i < layout->partition_count; ++i) {
         const dak_installer_partition *part = &layout->partitions[i];
@@ -314,6 +317,38 @@ dak_installer_status dak_installer_validate_layout(
             end_lba > total_lbas - DAK_INSTALLER_GPT_RESERVED_LBAS ||
             part->first_lba < previous_end) {
             return DAK_INSTALLER_INVALID_LAYOUT;
+        }
+
+        {
+            uint64_t partition_bytes;
+            uint64_t minimum_bytes = 0u;
+            if (!multiply_u64(part->sector_count, disk->logical_sector_bytes,
+                              &partition_bytes)) {
+                return DAK_INSTALLER_INVALID_LAYOUT;
+            }
+            switch (part->kind) {
+                case DAK_INSTALLER_PARTITION_EFI:
+                    minimum_bytes = DAK_INSTALLER_EFI_BYTES;
+                    break;
+                case DAK_INSTALLER_PARTITION_BIOS_BOOT:
+                    minimum_bytes = DAK_INSTALLER_BIOS_BOOT_BYTES;
+                    break;
+                case DAK_INSTALLER_PARTITION_SYSTEM_A:
+                case DAK_INSTALLER_PARTITION_SYSTEM_B:
+                    minimum_bytes = DAK_INSTALLER_SYSTEM_BYTES;
+                    break;
+                case DAK_INSTALLER_PARTITION_RECOVERY:
+                    minimum_bytes = DAK_INSTALLER_RECOVERY_BYTES;
+                    break;
+                case DAK_INSTALLER_PARTITION_USERDATA:
+                    minimum_bytes = DAK_INSTALLER_USERDATA_MIN_BYTES;
+                    break;
+                default:
+                    return DAK_INSTALLER_INVALID_LAYOUT;
+            }
+            if (partition_bytes < minimum_bytes) {
+                return DAK_INSTALLER_INVALID_LAYOUT;
+            }
         }
 
         for (j = i + 1u; j < layout->partition_count; ++j) {
@@ -521,7 +556,8 @@ dak_installer_result dak_installer_execute(
     DAK_RUN_STEP(verify_source, DAK_INSTALLER_PHASE_VERIFYING_SOURCE,
                  "Verify signed installation image", request->image);
     DAK_RUN_STEP(create_backup, DAK_INSTALLER_PHASE_BACKING_UP,
-                 "Create target recovery backup", request->target);
+                 "Create target recovery backup", request->target,
+                 request->backup_disk_id);
     DAK_RUN_STEP(verify_backup, DAK_INSTALLER_PHASE_BACKUP_VERIFICATION,
                  "Verify recovery backup", request->backup_disk_id);
 

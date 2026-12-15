@@ -238,9 +238,11 @@ static dak_installer_status mock_verify_source(
 }
 
 static dak_installer_status mock_backup(
-    void *context, const dak_installer_disk *disk
+    void *context, const dak_installer_disk *disk,
+    const char *backup_disk_id
 ) {
     (void)disk;
+    assert(backup_disk_id != NULL && backup_disk_id[0] != '\0');
     return mock_result(context, DAK_INSTALLER_PHASE_BACKING_UP);
 }
 

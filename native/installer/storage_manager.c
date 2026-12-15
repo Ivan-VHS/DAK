@@ -18,6 +18,7 @@ dak_installer_status dak_installer_storage_snapshot(
     *written = 0u;
     status = provider->enumerate(provider->context, disks, capacity, written);
     if (status != DAK_INSTALLER_OK) {
+        *written = 0u;
         return status;
     }
     if (*written > capacity) {

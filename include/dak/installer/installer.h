@@ -190,7 +190,8 @@ typedef struct dak_installer_backend {
         void *context, const dak_installer_image *image
     );
     dak_installer_status (*create_backup)(
-        void *context, const dak_installer_disk *target
+        void *context, const dak_installer_disk *target,
+        const char *backup_disk_id
     );
     dak_installer_status (*verify_backup)(
         void *context, const char *backup_disk_id
