@@ -147,6 +147,27 @@ static void test_output_capacity_and_invalid_topology(void) {
     invalid.cpu_count = 1U;
     assert(dak_gaming_placement_build(&invalid, 1, &placement) ==
            DAK_GAMING_INVALID_TOPOLOGY);
+
+    const DakGamingCpuRecord highest_supported_ids[] = {
+        {65535U, 0U, 1000U, DAK_GAMING_CPU_PERFORMANCE, 1U},
+        {0U, 1U, 600U, DAK_GAMING_CPU_EFFICIENCY, 1U}
+    };
+    const DakGamingTopology maximum_topology = {
+        11U, DAK_GAMING_TOPOLOGY_NATIVE_VERIFIED,
+        highest_supported_ids, 2U
+    };
+    static uint64_t online_max[1024];
+    static uint64_t critical_max[1024];
+    static uint64_t background_max[1024];
+    placement.online = (DakGamingCpuMask){online_max, 1024U};
+    placement.critical = (DakGamingCpuMask){critical_max, 1024U};
+    placement.background = (DakGamingCpuMask){background_max, 1024U};
+    assert(dak_gaming_placement_build(&maximum_topology, 1, &placement) ==
+           DAK_GAMING_OK);
+    assert(placement.required_word_count == 1024U);
+    assert(contains(online_max, 65535U));
+    assert(contains(critical_max, 65535U));
+    assert(contains(background_max, 0U));
 }
 
 static void test_energy_efficiency_measurement(void) {
