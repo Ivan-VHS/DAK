@@ -3,7 +3,28 @@
 #include "invariants.h"
 
 #include <stddef.h>
-#include <string.h>
+
+/*
+ * Local overlap-safe byte move for the freestanding kernel build. All current
+ * call sites move entries within one allocator-owned array; no libc is needed.
+ */
+static void *move_bytes(void *destination, const void *source, size_t length) {
+    unsigned char *target = (unsigned char *)destination;
+    const unsigned char *origin = (const unsigned char *)source;
+
+    if (target < origin) {
+        for (size_t index = 0U; index < length; ++index) {
+            target[index] = origin[index];
+        }
+    } else if (target > origin) {
+        while (length != 0U) {
+            --length;
+            target[length] = origin[length];
+        }
+    }
+
+    return destination;
+}
 
 static int add_u64(uint64_t left, uint64_t right, uint64_t *result) {
     if (result == NULL || left > UINT64_MAX - right) return 0;
@@ -94,7 +115,7 @@ static int insert_free_range(
         return 0;
     }
 
-    memmove(
+    move_bytes(
         &allocator->ranges[first + 1u],
         &allocator->ranges[last],
         (size_t)(allocator->range_count - last) * sizeof(allocator->ranges[0])
@@ -165,7 +186,7 @@ static int insert_allocation(
         return 0;
     }
 
-    memmove(
+    move_bytes(
         &allocator->allocations[first + 1u],
         &allocator->allocations[last],
         (size_t)(allocator->allocation_count - last) *
@@ -181,7 +202,7 @@ static int insert_allocation(
 
 static void erase_free_range(dakos_frame_allocator *allocator, uint32_t index) {
     if (allocator == NULL || index >= allocator->range_count) return;
-    memmove(
+    move_bytes(
         &allocator->ranges[index],
         &allocator->ranges[index + 1u],
         (size_t)(allocator->range_count - index - 1u) *
@@ -215,7 +236,7 @@ static int remove_allocation(
                 DAK_FRAME_ALLOCATOR_MAX_ALLOCATIONS) {
                 return 0;
             }
-            memmove(
+            move_bytes(
                 &allocator->allocations[index + 2u],
                 &allocator->allocations[index + 1u],
                 (size_t)(allocator->allocation_count - index - 1u) *
@@ -233,7 +254,7 @@ static int remove_allocation(
             allocator->allocations[index].base = end;
             allocator->allocations[index].page_count = suffix_pages;
         } else {
-            memmove(
+            move_bytes(
                 &allocator->allocations[index],
                 &allocator->allocations[index + 1u],
                 (size_t)(allocator->allocation_count - index - 1u) *
