@@ -1,19 +1,11 @@
 {
   "schema_version": "1.4.0",
   "shell": {
-    "id": "ivan-vhs.duckos.mora",
+    "id": "ivan-vhs.dak.mora",
     "name": "Mora",
     "data_policy": "fictional_demo_data"
   },
   "built_in_apps": [
-    {
-      "id": "cockos",
-      "name": "Cockos",
-      "category": "audio",
-      "panel": "mora/app.js#cockos",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
-    },
     {
       "id": "kavun",
       "name": "Kavun",
@@ -111,15 +103,6 @@
       "name": "Olaab",
       "category": "multimedia",
       "panel": "mora/app.js#olaab",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
-    },
-    {
-      "id": "concrete-thump",
-      "name": "Concrete Thump",
-      "category": "audio",
-      "panel": "mora/app.js#concrete-thump",
       "maturity": "partial_local_workspace",
       "execution_surface": "mora-panel",
       "native_process_launch": "not-implemented"
@@ -276,7 +259,7 @@
     },
     {
       "id": "desktop",
-      "name": "Duck Desktop",
+      "name": "DAK Desktop",
       "category": "workspace",
       "panel": "mora/app.js#desktop",
       "maturity": "partial_native_userland_tool",
@@ -452,15 +435,57 @@
     {
       "id": "kaskad-k3-workbench",
       "name": "Kaskad K3",
-      "project": "pytyliki",
-      "path": "projects/pytyliki",
-      "panel": "mora/app.js#kaskad-k3-workbench",
-      "documentation": "projects/pytyliki/docs/KASKAD_K3_BOUNDED_NATIVE_V1.md",
+      "project": "kaskad",
+      "path": "projects/kaskad",
+      "panel": "desktop/app.js#Kaskad",
+      "documentation": "projects/kaskad/README.md",
       "license": "Apache-2.0",
-      "runtime_boundary": "bounded-exact radix-1000 host CLI; signed-int64 domain; native calculator in Mora",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "executable": "release/bin/pytyliki-k3",
-      "interface": "pytyliki.k3.result.v1",
+      "runtime_boundary": "exact K3 mathematics and reproducible computation owned by the Kaskad repository",
+      "external_launch": "repository_link_only",
+      "auto_execute": false
+    },
+    {
+      "id": "ynifed-workbench",
+      "name": "Ynifed",
+      "project": "ynifed",
+      "path": "projects/ynifed",
+      "panel": "desktop/app.js#Ynifed",
+      "documentation": "projects/ynifed/README.md",
+      "runtime_boundary": "local-first decision ledger; current desktop surface is a Reaper catalogue preview",
+      "external_launch": "repository_link_only",
+      "auto_execute": false
+    },
+    {
+      "id": "memento-workbench",
+      "name": "MEMENTO",
+      "project": "memento",
+      "path": "projects/memento",
+      "panel": "desktop/app.js#MEMENTO",
+      "documentation": "projects/memento/README.md",
+      "runtime_boundary": "local-first RIFT/Capsule desktop; launcher starts a previously built Qt target only",
+      "external_launch": "repository_link_only",
+      "auto_execute": false
+    },
+    {
+      "id": "sam-gatehouse",
+      "name": "SAM / Gatehouse",
+      "project": "sam",
+      "path": "projects/sam",
+      "panel": "desktop/app.js#SAM",
+      "documentation": "projects/sam/README.md",
+      "runtime_boundary": "local Go merge-policy prototype; no autonomous merge",
+      "external_launch": "repository_link_only",
+      "auto_execute": false
+    },
+    {
+      "id": "kungen-handbook",
+      "name": "Kungen Handbook",
+      "project": "kungen",
+      "path": "projects/kungen",
+      "panel": "desktop/app.js#Kungen",
+      "documentation": "projects/kungen/README.md",
+      "runtime_boundary": "published learning handbook and curriculum; no native application claimed",
+      "external_launch": "repository_link_only",
       "auto_execute": false
     }
   ],
