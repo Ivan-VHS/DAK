@@ -51,6 +51,14 @@ int main(int argc, char *argv[])
         std::cerr << "Reaper must resolve to the Studio entry point, not the C17 capability CLI.\\n";
         return 12;
     }
+    if (reaperStudio->launchable) {
+        ApplicationLauncher reaperLauncher(root);
+        if (reaperLauncher.resolveTarget(*reaperStudio, &error).isEmpty()) {
+            std::cerr << "Reaper Studio entry point failed package-boundary validation: "
+                      << error.toStdString() << '\\n';
+            return 13;
+        }
+    }
 
     for (const QString &id : {QStringLiteral("hardware-monitor"),
                               QStringLiteral("driver-manager"),
