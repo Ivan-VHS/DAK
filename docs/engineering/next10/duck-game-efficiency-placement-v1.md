@@ -19,10 +19,10 @@
 |---|---|---|---|---|---|---|
 | 1 | Inspect repository policy, gaming contracts, native scheduler and build | Required before design | Source files, Reaper grammar, topology schema and ownership boundary inspected | Hardware provider evidence remains unknown | High | Verified |
 | 2 | Define P/E/standard placement and fourfold efficiency benchmark gates | Must precede implementation | Hybrid placement, matched-run frames/J and quality gates documented | Hardware-specific thresholds still need qualification | High | Verified |
-| 3 | Add a C11 native helper with caller-sized CPU bitsets and validated energy-window math | C implementation anchor and >64 CPU support | Source and regression cases added; standalone compile/CTest pending | Must mirror v1 schema bounds exactly | High | In progress |
-| 4 | Extend Reaper planner with separate critical/background CPU sets | Reaper owns orchestration policy | Seven-field plan added; critical P set, E/standard background pool, observe-only and degraded fallbacks | Reaper engine verification pending | High | In progress |
+| 3 | Add C11 gaming helper plus 1,024-slot kernel scheduler affinity | C implementation anchor and >64 CPU support | Source and regression cases added; standalone compile/CTest pending | Must mirror v1 schema bounds exactly | High | In progress |
+| 4 | Extend Reaper and kernel scheduler with separate critical/background candidate pools | Reaper owns orchestration policy | Seven-field plan added; critical P set, E/standard background pool, observe-only and degraded fallbacks | Reaper engine verification pending | High | In progress |
 | 5 | Update KAPI plan contract and Reaper conformance tests | Consumers must agree on placement tuple | KAPI plan carries both pools and checks topology generation; policy test extended | Reference engine and VM runs pending | High | In progress |
-| 6 | Integrate the new C11 target and test into the existing CMake/CTest graph | Make helper buildable in normal CI | `native/gaming` target and root add_subdirectory registered; CI workflow added | Build result not yet available | High | In progress |
+| 6 | Integrate gaming helper and kernel scheduler C11 tests into the root CMake/CTest graph | Make helper buildable in normal CI | `native/gaming` target and root add_subdirectory registered; CI workflow added | Build result not yet available | High | In progress |
 | 7 | Add benchmark protocol and operator-facing maturity notes | Quantify rather than claim | Fourfold frames/J target, matched-run design, frame quality gates, current maturity and 65,535 topology ID limit documented | No hardware sensors in this environment | High | In progress |
 | 8 | Run CI and policy engines; repair regressions | Verification gate | New `dak-gaming-efficiency.yml` and root CI passing on branch | GitHub run not yet returned | Medium | Ready |
 | 9 | Audit changed files, ABI, overflow and failure behavior | Prevent hidden regression | Diff review; exact schema bounds mirrored; no device writes or KAPI mutation; CI required | Full static and runtime checks pending | High | Predicted |
@@ -39,4 +39,4 @@
 
 ## Change log
 
-- 2026-12-15: created a branch-local C11 topology/energy primitive, hybrid Reaper CPU pools, seven-field KAPI plan, tests, CMake target, CI workflow and qualification documentation. All execution checks remain pending; no hardware benchmark has run.
+- 2026-12-15: created a branch-local C11 topology/energy primitive, hybrid Reaper CPU pools, seven-field KAPI plan, 1,024-slot/16-word kernel scheduler affinity with sparse logical-ID mapping, scheduler tests, root CMake/CTest registration, CI workflow and qualification documentation. Execution checks remain pending; no hardware benchmark has run.
