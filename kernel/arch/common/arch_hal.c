@@ -106,7 +106,7 @@ int dak_arch_hal_validate(const dak_arch_hal *hal) {
             hal->abi_version, hal->struct_size, sizeof(*hal))) {
         return 0;
     }
-    if (hal->architecture == DAK_CPU_ARCH_UNKNOWN) return 0;
+    if (!dak_cpu_architecture_is_known(hal->architecture)) return 0;
     if (hal->byte_order != DAK_CPU_BYTE_ORDER_LITTLE &&
         hal->byte_order != DAK_CPU_BYTE_ORDER_BIG) {
         return 0;
