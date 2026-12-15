@@ -89,6 +89,23 @@ dakos_frame_allocator_status dakos_frame_allocator_allocate(
     uint64_t *physical_address
 );
 
+/* Allocates a bounded contiguous run below an exclusive physical-address limit. */
+dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous_below(
+    dakos_frame_allocator *allocator,
+    uint64_t page_count,
+    uint64_t alignment_pages,
+    uint64_t max_address,
+    uint64_t *physical_address
+);
+
+/* Convenience allocator for devices limited to 32-bit DMA addresses. */
+dakos_frame_allocator_status dakos_frame_allocator_allocate_dma32(
+    dakos_frame_allocator *allocator,
+    uint64_t page_count,
+    uint64_t alignment_pages,
+    uint64_t *physical_address
+);
+
 /* Allocates a bounded, contiguous run with power-of-two page alignment. */
 dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous(
     dakos_frame_allocator *allocator,
