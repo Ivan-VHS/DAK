@@ -10,7 +10,7 @@ DAK has one installation state machine. The classic text interface and the Mora 
 |---|---|---|
 | 1. Boot and inspect | Boot from a verified USB or optical image; identify firmware mode and available controllers | Image digest and signature are verified by a trusted verifier; firmware and hardware inventory are captured |
 | 2. License and language | Select locale, keyboard layout and accept the license | Acceptance is explicit and recorded for this installation session |
-| 3. Select target | Show every detected device with stable ID, model, controller, capacity, sector geometry and removable status | Selected target is re-read; it is not the installer source or running boot device |
+| 3. Select target | Show every detected device with its stable ID, controller, capacity, sector geometry and removable status; a friendly model label may be shown as display-only metadata | Selected target is re-read; it is not the installer source or running boot device |
 | 4. Protect data | Identify whether the target contains existing data; confirm a verified backup or verified empty target | Data-safety evidence is explicit; no default "continue" |
 | 5. Review layout | Show firmware-matched EFI/BIOS boot, system A, system B, recovery and optional user-data partitions | 64-bit LBA ranges, alignment, overlap, capacity and required partition roles pass validation |
 | 6. Confirm destructive action | Display the exact target identity and the proposed changes; ask for ERASE followed by the stable target ID | Typed phrase matches the currently re-read target; no index-only confirmation |
