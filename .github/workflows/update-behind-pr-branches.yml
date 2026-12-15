@@ -7,10 +7,10 @@ on:
       - ".github/workflows/update-behind-pr-branches.yml"
       - ".github/auto-merge-omega-policy.v1.json"
   schedule:
-    - cron: "*/20 * * * *"
+    - cron: "17 * * * *"
   pull_request_target:
     branches: [main]
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
 
 # This workflow updates only same-repository, non-draft PR branches.
@@ -22,7 +22,7 @@ permissions:
 
 concurrency:
   group: update-behind-pr-branches-${{ github.repository }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   update:
