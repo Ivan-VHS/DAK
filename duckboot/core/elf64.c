@@ -1,4 +1,4 @@
-#include "duckboot/elf64.h"
+#include "dakboot/elf64.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -92,54 +92,54 @@ static bool align_range(
 ) {
     uint64_t end;
     if (!add_u64(base, length, &end)) return false;
-    *aligned_base = base & ~(uint64_t)(DUCKBOOT_ELF64_PAGE_SIZE - 1u);
-    if (end > UINT64_MAX - (DUCKBOOT_ELF64_PAGE_SIZE - 1u)) return false;
-    *aligned_end = (end + DUCKBOOT_ELF64_PAGE_SIZE - 1u) &
-        ~(uint64_t)(DUCKBOOT_ELF64_PAGE_SIZE - 1u);
+    *aligned_base = base & ~(uint64_t)(DAKBOOT_ELF64_PAGE_SIZE - 1u);
+    if (end > UINT64_MAX - (DAKBOOT_ELF64_PAGE_SIZE - 1u)) return false;
+    *aligned_end = (end + DAKBOOT_ELF64_PAGE_SIZE - 1u) &
+        ~(uint64_t)(DAKBOOT_ELF64_PAGE_SIZE - 1u);
     return *aligned_end > *aligned_base;
 }
 
-duckboot_elf_status duckboot_elf64_inspect(
+dakboot_elf_status dakboot_elf64_inspect(
     const void *file_data,
     size_t file_size,
-    duckboot_elf_image *image
+    dakboot_elf_image *image
 ) {
     const uint8_t *bytes = (const uint8_t *)file_data;
     elf64_header header;
-    duckboot_elf_image parsed = {0};
+    dakboot_elf_image parsed = {0};
     uint64_t program_table_size;
     uint64_t program_table_end;
     uint64_t physical_base = UINT64_MAX;
     uint64_t physical_end = 0u;
     bool entry_is_executable = false;
 
-    if (file_data == NULL || image == NULL) return DUCKBOOT_ELF_INVALID_ARGUMENT;
-    if (file_size < ELF_HEADER_SIZE) return DUCKBOOT_ELF_TRUNCATED;
+    if (file_data == NULL || image == NULL) return DAKBOOT_ELF_INVALID_ARGUMENT;
+    if (file_size < ELF_HEADER_SIZE) return DAKBOOT_ELF_TRUNCATED;
 
     copy_bytes(&header, bytes, sizeof(header));
     if (header.ident[0] != 0x7fu || header.ident[1] != 'E' ||
         header.ident[2] != 'L' || header.ident[3] != 'F') {
-        return DUCKBOOT_ELF_BAD_MAGIC;
+        return DAKBOOT_ELF_BAD_MAGIC;
     }
-    if (header.ident[4] != ELF_CLASS_64) return DUCKBOOT_ELF_UNSUPPORTED_CLASS;
+    if (header.ident[4] != ELF_CLASS_64) return DAKBOOT_ELF_UNSUPPORTED_CLASS;
     if (header.ident[5] != ELF_DATA_LSB || header.ident[6] != ELF_VERSION_CURRENT) {
-        return DUCKBOOT_ELF_UNSUPPORTED_ENDIANNESS;
+        return DAKBOOT_ELF_UNSUPPORTED_ENDIANNESS;
     }
-    if (header.machine != ELF_EM_X86_64) return DUCKBOOT_ELF_UNSUPPORTED_MACHINE;
-    if (header.type != ELF_ET_EXEC) return DUCKBOOT_ELF_UNSUPPORTED_TYPE;
+    if (header.machine != ELF_EM_X86_64) return DAKBOOT_ELF_UNSUPPORTED_MACHINE;
+    if (header.type != ELF_ET_EXEC) return DAKBOOT_ELF_UNSUPPORTED_TYPE;
     if (header.version != ELF_VERSION_CURRENT || header.header_size < ELF_HEADER_SIZE ||
         header.header_size > file_size ||
         header.program_entry_size < ELF_PROGRAM_HEADER_SIZE ||
         header.program_count == 0u) {
-        return DUCKBOOT_ELF_INVALID_HEADER;
+        return DAKBOOT_ELF_INVALID_HEADER;
     }
     if (!multiply_u64(header.program_entry_size, header.program_count,
                       &program_table_size) ||
         !add_u64(header.program_offset, program_table_size, &program_table_end) ||
         program_table_end > (uint64_t)file_size) {
-        return DUCKBOOT_ELF_INVALID_PROGRAM_TABLE;
+        return DAKBOOT_ELF_INVALID_PROGRAM_TABLE;
     }
-    if (!canonical_x86_64(header.entry)) return DUCKBOOT_ELF_INVALID_ENTRY;
+    if (!canonical_x86_64(header.entry)) return DAKBOOT_ELF_INVALID_ENTRY;
 
     parsed.entry = header.entry;
 
@@ -157,16 +157,16 @@ duckboot_elf_status duckboot_elf64_inspect(
 
         copy_bytes(&program, bytes + (size_t)offset, sizeof(program));
         if (program.type != ELF_PT_LOAD) continue;
-        if (parsed.segment_count >= DUCKBOOT_ELF64_MAX_SEGMENTS) {
-            return DUCKBOOT_ELF_TOO_MANY_SEGMENTS;
+        if (parsed.segment_count >= DAKBOOT_ELF64_MAX_SEGMENTS) {
+            return DAKBOOT_ELF_TOO_MANY_SEGMENTS;
         }
         if (program.memory_size == 0u || program.file_size > program.memory_size ||
-            (program.flags & DUCKBOOT_ELF64_PF_R) == 0u ||
-            ((program.flags & (DUCKBOOT_ELF64_PF_W | DUCKBOOT_ELF64_PF_X)) ==
-                (DUCKBOOT_ELF64_PF_W | DUCKBOOT_ELF64_PF_X))) {
-            return (program.flags & (DUCKBOOT_ELF64_PF_W | DUCKBOOT_ELF64_PF_X)) ==
-                (DUCKBOOT_ELF64_PF_W | DUCKBOOT_ELF64_PF_X) ?
-                DUCKBOOT_ELF_WRITABLE_EXECUTABLE : DUCKBOOT_ELF_INVALID_SEGMENT;
+            (program.flags & DAKBOOT_ELF64_PF_R) == 0u ||
+            ((program.flags & (DAKBOOT_ELF64_PF_W | DAKBOOT_ELF64_PF_X)) ==
+                (DAKBOOT_ELF64_PF_W | DAKBOOT_ELF64_PF_X))) {
+            return (program.flags & (DAKBOOT_ELF64_PF_W | DAKBOOT_ELF64_PF_X)) ==
+                (DAKBOOT_ELF64_PF_W | DAKBOOT_ELF64_PF_X) ?
+                DAKBOOT_ELF_WRITABLE_EXECUTABLE : DAKBOOT_ELF_INVALID_SEGMENT;
         }
         if (!add_u64(program.offset, program.file_size, &file_end) ||
             file_end > (uint64_t)file_size ||
@@ -174,7 +174,7 @@ duckboot_elf_status duckboot_elf64_inspect(
             !add_u64(program.physical_address, program.memory_size, &physical_segment_end) ||
             !canonical_range(program.virtual_address, virtual_end) ||
             program.physical_address == 0u) {
-            return DUCKBOOT_ELF_INVALID_SEGMENT;
+            return DAKBOOT_ELF_INVALID_SEGMENT;
         }
         if (program.alignment > 1u) {
             if (!power_of_two_u64(program.alignment) ||
@@ -182,22 +182,22 @@ duckboot_elf_status duckboot_elf64_inspect(
                     (program.offset % program.alignment) ||
                 (program.physical_address % program.alignment) !=
                     (program.offset % program.alignment)) {
-                return DUCKBOOT_ELF_INVALID_SEGMENT;
+                return DAKBOOT_ELF_INVALID_SEGMENT;
             }
         }
-        if ((program.virtual_address & (DUCKBOOT_ELF64_PAGE_SIZE - 1u)) !=
-            (program.physical_address & (DUCKBOOT_ELF64_PAGE_SIZE - 1u))) {
-            return DUCKBOOT_ELF_INVALID_SEGMENT;
+        if ((program.virtual_address & (DAKBOOT_ELF64_PAGE_SIZE - 1u)) !=
+            (program.physical_address & (DAKBOOT_ELF64_PAGE_SIZE - 1u))) {
+            return DAKBOOT_ELF_INVALID_SEGMENT;
         }
         if (!align_range(program.virtual_address, program.memory_size,
                          &virtual_page_base, &virtual_page_end) ||
             !align_range(program.physical_address, program.memory_size,
                          &physical_page_base, &physical_page_end)) {
-            return DUCKBOOT_ELF_INVALID_SEGMENT;
+            return DAKBOOT_ELF_INVALID_SEGMENT;
         }
 
         for (size_t prior = 0u; prior < parsed.segment_count; ++prior) {
-            const duckboot_elf_segment *existing = &parsed.segments[prior];
+            const dakboot_elf_segment *existing = &parsed.segments[prior];
             uint64_t existing_virtual_base;
             uint64_t existing_virtual_end;
             uint64_t existing_physical_base;
@@ -206,17 +206,17 @@ duckboot_elf_status duckboot_elf64_inspect(
                              &existing_virtual_base, &existing_virtual_end) ||
                 !align_range(existing->physical_address, existing->memory_size,
                              &existing_physical_base, &existing_physical_end)) {
-                return DUCKBOOT_ELF_INVALID_SEGMENT;
+                return DAKBOOT_ELF_INVALID_SEGMENT;
             }
             if (ranges_overlap(virtual_page_base, virtual_page_end,
                                existing_virtual_base, existing_virtual_end) ||
                 ranges_overlap(physical_page_base, physical_page_end,
                                existing_physical_base, existing_physical_end)) {
-                return DUCKBOOT_ELF_OVERLAPPING_SEGMENTS;
+                return DAKBOOT_ELF_OVERLAPPING_SEGMENTS;
             }
         }
 
-        duckboot_elf_segment *segment = &parsed.segments[parsed.segment_count++];
+        dakboot_elf_segment *segment = &parsed.segments[parsed.segment_count++];
         segment->file_offset = program.offset;
         segment->virtual_address = program.virtual_address;
         segment->physical_address = program.physical_address;
@@ -227,7 +227,7 @@ duckboot_elf_status duckboot_elf64_inspect(
 
         if (program.physical_address < physical_base) physical_base = program.physical_address;
         if (physical_segment_end > physical_end) physical_end = physical_segment_end;
-        if ((program.flags & DUCKBOOT_ELF64_PF_X) != 0u &&
+        if ((program.flags & DAKBOOT_ELF64_PF_X) != 0u &&
             header.entry >= program.virtual_address && header.entry < virtual_end) {
             entry_is_executable = true;
         }
@@ -235,32 +235,32 @@ duckboot_elf_status duckboot_elf64_inspect(
 
     if (parsed.segment_count == 0u || !entry_is_executable ||
         physical_base == UINT64_MAX || physical_end <= physical_base) {
-        return DUCKBOOT_ELF_INVALID_ENTRY;
+        return DAKBOOT_ELF_INVALID_ENTRY;
     }
 
     parsed.physical_base = physical_base;
     parsed.physical_end = physical_end;
     *image = parsed;
-    return DUCKBOOT_ELF_OK;
+    return DAKBOOT_ELF_OK;
 }
 
-const char *duckboot_elf_status_name(duckboot_elf_status status) {
+const char *dakboot_elf_status_name(dakboot_elf_status status) {
     switch (status) {
-        case DUCKBOOT_ELF_OK: return "ok";
-        case DUCKBOOT_ELF_INVALID_ARGUMENT: return "invalid-argument";
-        case DUCKBOOT_ELF_TRUNCATED: return "truncated";
-        case DUCKBOOT_ELF_BAD_MAGIC: return "bad-magic";
-        case DUCKBOOT_ELF_UNSUPPORTED_CLASS: return "unsupported-class";
-        case DUCKBOOT_ELF_UNSUPPORTED_ENDIANNESS: return "unsupported-endianness";
-        case DUCKBOOT_ELF_UNSUPPORTED_MACHINE: return "unsupported-machine";
-        case DUCKBOOT_ELF_UNSUPPORTED_TYPE: return "unsupported-type";
-        case DUCKBOOT_ELF_INVALID_HEADER: return "invalid-header";
-        case DUCKBOOT_ELF_INVALID_PROGRAM_TABLE: return "invalid-program-table";
-        case DUCKBOOT_ELF_INVALID_SEGMENT: return "invalid-segment";
-        case DUCKBOOT_ELF_TOO_MANY_SEGMENTS: return "too-many-segments";
-        case DUCKBOOT_ELF_OVERLAPPING_SEGMENTS: return "overlapping-segments";
-        case DUCKBOOT_ELF_INVALID_ENTRY: return "invalid-entry";
-        case DUCKBOOT_ELF_WRITABLE_EXECUTABLE: return "writable-executable";
+        case DAKBOOT_ELF_OK: return "ok";
+        case DAKBOOT_ELF_INVALID_ARGUMENT: return "invalid-argument";
+        case DAKBOOT_ELF_TRUNCATED: return "truncated";
+        case DAKBOOT_ELF_BAD_MAGIC: return "bad-magic";
+        case DAKBOOT_ELF_UNSUPPORTED_CLASS: return "unsupported-class";
+        case DAKBOOT_ELF_UNSUPPORTED_ENDIANNESS: return "unsupported-endianness";
+        case DAKBOOT_ELF_UNSUPPORTED_MACHINE: return "unsupported-machine";
+        case DAKBOOT_ELF_UNSUPPORTED_TYPE: return "unsupported-type";
+        case DAKBOOT_ELF_INVALID_HEADER: return "invalid-header";
+        case DAKBOOT_ELF_INVALID_PROGRAM_TABLE: return "invalid-program-table";
+        case DAKBOOT_ELF_INVALID_SEGMENT: return "invalid-segment";
+        case DAKBOOT_ELF_TOO_MANY_SEGMENTS: return "too-many-segments";
+        case DAKBOOT_ELF_OVERLAPPING_SEGMENTS: return "overlapping-segments";
+        case DAKBOOT_ELF_INVALID_ENTRY: return "invalid-entry";
+        case DAKBOOT_ELF_WRITABLE_EXECUTABLE: return "writable-executable";
         default: return "unknown";
     }
 }
