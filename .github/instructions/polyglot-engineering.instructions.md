@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.asm,**/*.c,**/*.cpp,**/*.css,**/*.go,**/*.h,**/*.hpp,**/*.html,**/*.js,**/*.kt,**/*.kts,**/*.lua,**/*.mjs,**/*.py,**/*.rpr,**/*.s,**/*.sh,**/*.sql,**/*.swift"
+applyTo: "**/*.asm,**/*.c,**/*.cpp,**/*.css,**/*.go,**/*.h,**/*.hpp,**/*.html,**/*.js,**/*.kt,**/*.kts,**/*.lua,**/*.mjs,**/*.py,**/*.rpr,**/*.s,**/*.sh,**/*.sql,**/*.swift,**/*.qss"
 ---
 
 # Polyglot engineering instructions — 2026
@@ -98,6 +98,12 @@ Document ISA, privilege level, register clobbers and stack alignment; verify eac
 **Canonical owner:** Mora, portals and documentation UI.
 
 Use semantic structure, accessible focus states, reduced-motion support and truthful separation of host shell from kernel capability.
+
+### Qt Style Sheets (.qss)
+
+**Canonical owner:** Shared Qt design system.
+
+Keep QSS selectors scoped to stable widget/object names. Preserve keyboard focus visibility, contrast, high-DPI scaling and reduced visual noise. Test dark/light surfaces and disabled, hover, pressed and focus states; do not encode application behavior in stylesheets.
 
 ## 2026 quality bar
 
