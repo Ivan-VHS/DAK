@@ -29,11 +29,11 @@ namespace {
 QString cardStyle()
 {
     return QStringLiteral(
-        "QFrame#appCard { background:#141414; border:1px solid #4A4A4A; border-radius:12px; }"
-        "QFrame#appCard:hover { border:1px solid #FFE600; background:#1F1F1F; }"
-        "QLabel#appName { color:#FFFFFF; font-size:15px; font-weight:700; }"
-        "QLabel#appState { color:#D4D4D4; font-size:11px; }"
-        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
+        "QFrame#appCard { background:#FFFFFF; border:1px solid #D4D4D4; border-radius:12px; }"
+        "QFrame#appCard:hover { border:2px solid #A66A00; background:#FFF9B0; }"
+        "QLabel#appName { color:#0A0A0A; font-size:15px; font-weight:700; }"
+        "QLabel#appState { color:#4A4A4A; font-size:11px; }"
+        "QPushButton#launchButton { min-height:44px; background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
 }
 }
 
@@ -44,11 +44,13 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
     resize(1440, 900);
     setMinimumSize(960, 640);
     setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; }"
-        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:#FFE600; }"
-        "QScrollArea { border:0; }"));
+        "QMainWindow, QWidget { background:#FCFBF7; color:#0A0A0A; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:#FFFFFF; color:#0A0A0A; border:1px solid #D4D4D4; border-radius:8px; padding:8px; min-height:28px; selection-background-color:#FFE600; selection-color:#0A0A0A; }"
+        "QPushButton { background:#F2F2F0; color:#0A0A0A; border:1px solid #D4D4D4; border-radius:8px; padding:9px 14px; min-height:26px; }"
+        "QPushButton:hover { border-color:#A66A00; background:#FFF9B0; }"
+        "QPushButton:focus { border:2px solid #0A0A0A; }"
+        "QPushButton:pressed { background:#FFE600; color:#0A0A0A; }"
+        "QScrollArea { border:0; background:#FCFBF7; }"));
     buildUi();
 }
 
@@ -61,12 +63,12 @@ void DesktopWindow::buildUi()
 
     auto *top = new QHBoxLayout;
     auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
-    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:#FFE600;"));
+    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:#0A0A0A;"));
     continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
-    continuumStatus_->setStyleSheet(QStringLiteral("font-size:11px; color:#D4D4D4;"));
+    continuumStatus_->setStyleSheet(QStringLiteral("font-size:11px; color:#4A4A4A;"));
     clock_ = new QLabel(root);
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    clock_->setStyleSheet(QStringLiteral("font-size:13px; color:#F5EED6;"));
+    clock_->setStyleSheet(QStringLiteral("font-size:13px; color:#0A0A0A;"));
     top->addWidget(brand);
     top->addStretch();
     top->addWidget(continuumStatus_);
@@ -75,9 +77,9 @@ void DesktopWindow::buildUi()
     layout->addLayout(top);
 
     auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
-    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; color:#F5EED6;"));
+    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; color:#0A0A0A;"));
     auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
-    subtitle->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
+    subtitle->setStyleSheet(QStringLiteral("color:#4A4A4A;"));
     layout->addWidget(headline);
     layout->addWidget(subtitle);
 
@@ -94,9 +96,9 @@ void DesktopWindow::buildUi()
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
-    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:#FFE600;"));
+    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:#0A0A0A;"));
     status_ = new QLabel(root);
-    status_->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
+    status_->setStyleSheet(QStringLiteral("color:#4A4A4A;"));
     catalogHeading->addWidget(catalogLabel);
     catalogHeading->addStretch();
     catalogHeading->addWidget(status_);
