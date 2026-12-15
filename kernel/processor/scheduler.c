@@ -321,20 +321,20 @@ duckos_sched_status duckos_scheduler_update_cpu_critical(
 static int core_offline_allowed_locked(
     const duckos_scheduler *scheduler, uint32_t logical_id
 ) {
-    if (logical_id >= scheduler->cpu_count) return 0;
-    const duckos_cpu_local *cpu = &scheduler->cpus[logical_id];
+    const size_t slot = cpu_slot(scheduler, logical_id);
+    if (slot == 0U || slot >= scheduler->cpu_count) return 0;
+    const duckos_cpu_local *cpu = &scheduler->cpus[slot];
     if (cpu->state != DUCKOS_CPU_DRAINING || cpu->current_tid != 0U ||
         cpu->interrupt_depth != 0U || cpu->lock_depth != 0U ||
         cpu->preempt_depth != 0U || cpu->dma_leases != 0U)
         return 0;
 
-    const uint64_t cpu_bit = UINT64_C(1) << logical_id;
     for (size_t i = 0U; i < scheduler->thread_count; ++i) {
         const duckos_sched_thread *thread = &scheduler->threads[i];
         const int terminal = thread->state == DUCKOS_THREAD_ZOMBIE;
-        const int exclusively_pinned =
-            (thread->affinity_mask & cpu_bit) != 0U &&
-            (thread->affinity_mask & ~cpu_bit) == 0U;
+        const int exclusively_pinned = affinity_only_slot(
+            thread, scheduler->cpu_count, (uint32_t)slot
+        );
         if (!terminal && exclusively_pinned) return 0;
     }
     return 1;
@@ -343,7 +343,9 @@ static int core_offline_allowed_locked(
 int duckos_scheduler_core_offline_allowed(
     duckos_scheduler *scheduler, uint32_t logical_id
 ) {
-    if (scheduler == NULL || logical_id == 0U || logical_id >= scheduler->cpu_count) return 0;
+    if (scheduler == NULL) return 0;
+    const size_t slot = cpu_slot(scheduler, logical_id);
+    if (slot == 0U || slot >= scheduler->cpu_count) return 0;
     duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
     const int allowed = core_offline_allowed_locked(scheduler, logical_id);
     scheduler_unlock(scheduler, lock_state);
@@ -355,8 +357,10 @@ duckos_sched_status duckos_scheduler_release_cpu(
 ) {
     if (scheduler == NULL) return DUCKOS_SCHED_INVALID_ARGUMENT;
     duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
+    const size_t slot = cpu_slot(scheduler, logical_id);
     duckos_cpu_local *cpu = cpu_at(scheduler, logical_id);
-    if (cpu == NULL || logical_id == 0U || cpu->state != DUCKOS_CPU_DRAINING) {
+    if (cpu == NULL || slot == 0U || slot >= scheduler->cpu_count ||
+        cpu->state != DUCKOS_CPU_DRAINING) {
         scheduler_unlock(scheduler, lock_state);
         return DUCKOS_SCHED_INVALID_STATE;
     }
@@ -382,8 +386,7 @@ duckos_sched_status duckos_scheduler_register_thread(
     if (scheduler == NULL || thread == NULL || thread->tid == 0U ||
         thread->pid == 0U || thread->priority < 0 || thread->priority > 255 ||
         thread->stack_bytes < 16384U || thread->stack_bytes > 16777216U ||
-        thread->affinity_mask == 0U ||
-        (thread->affinity_mask & ~valid_cpu_mask(scheduler->cpu_count)) != 0U ||
+        !affinity_valid(thread, scheduler->cpu_count) ||
         thread->state != DUCKOS_THREAD_CREATED)
         return DUCKOS_SCHED_INVALID_ARGUMENT;
 
@@ -397,9 +400,9 @@ duckos_sched_status duckos_scheduler_register_thread(
         return DUCKOS_SCHED_DUPLICATE_ID;
     }
     int online_target = 0;
-    for (uint32_t cpu_id = 0U; cpu_id < scheduler->cpu_count; ++cpu_id) {
-        if (scheduler->cpus[cpu_id].state == DUCKOS_CPU_ONLINE &&
-            (thread->affinity_mask & (UINT64_C(1) << cpu_id)) != 0U) {
+    for (uint32_t slot = 0U; slot < scheduler->cpu_count; ++slot) {
+        if (scheduler->cpus[slot].state == DUCKOS_CPU_ONLINE &&
+            affinity_contains_slot(thread, slot)) {
             online_target = 1;
             break;
         }
