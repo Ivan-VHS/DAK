@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "duck-game-efficiency-placement-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/duck-game-efficiency-placement-v1",
+  "goal": "Build verifiable energy-aware game placement foundations for Duck, prioritizing frame-critical work on verified performance CPUs and background work on efficiency/standard CPUs, while defining a measured fourfold frames-per-joule qualification target.",
+  "implementation_languages": [
+    {
+      "language": "Reaper",
+      "standard": "VHS Reaper",
+      "role": "Game-session and placement orchestration policy.",
+      "rationale": "Reaper owns DAK OS policy and services; it selects candidates and emits capability-bound plans only."
+    },
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Native provider-independent topology validation, caller-sized CPU placement masks and energy-window metric calculations.",
+      "rationale": "The repository requires a meaningful C anchor for executable changes. The C helper is a bounded native primitive, not privileged enforcement or a replacement for the Pytyliki provider."
+    },
+    {
+      "language": "Markdown",
+      "role": "NEXT-10 forecast, benchmark methodology and maturity record.",
+      "rationale": "Engineering and evidence documentation only."
+    },
+    {
+      "language": "CMake",
+      "role": "Native target and CTest wiring.",
+      "rationale": "Build integration only."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "C++",
+    "Rust",
+    "Go",
+    "Java",
+    "C#"
+  ],
+  "changed_artifacts": [
+    "native/gaming/include/dak/gaming/placement.h",
+    "native/gaming/src/placement.c",
+    "native/gaming/tests/test_placement.c",
+    "native/gaming/CMakeLists.txt",
+    "CMakeLists.txt",
+    "services/game-loop-scheduler/affinity_planner.rpr",
+    "services/game-loop-scheduler/kapi_bridge.rpr",
+    "tests/reaper/game_loop_policy_tests.rpr",
+    "docs/DAK_GAME_LOOP_SCHEDULER_V1.md",
+    "docs/DUCK_GAMING_EFFICIENCY_V1.md",
+    "docs/engineering/next10/duck-game-efficiency-placement-v1.md",
+    ".vhs/tasks/duck-game-efficiency-placement-v1.json"
+  ],
+  "verification": {
+    "repository_reconnaissance": "completed; AGENTS.md, architecture, language profile, gaming runtime docs, Reaper scheduler, native processor control and tests inspected",
+    "C11_standalone_compile": "pending",
+    "native_gaming_CTest": "pending",
+    "Reaper_policy_engine": "pending",
+    "full_repository_CMake_CTest": "pending",
+    "hardware_energy_and_frame_time_comparison": "not available in this environment; no fourfold performance claim"
+  },
+  "constraints": {
+    "native_execution": "KAPI remains plan-only until authenticated Pytyliki provider and kernel mechanism are implemented and verified",
+    "power_controls": "no voltage, firmware, driver, clock or security-service mutation",
+    "CPU_masks": "caller-sized multiword masks; do not rely on a uint64_t mask for the new API",
+    "benchmark": "frames_per_joule >= 4.0x baseline at matched settings, with p99 and 0.1%-low frame-time quality gates; target only"
+  }
+}
