@@ -19,6 +19,8 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScreen>
+#include <QSizePolicy>
+#include <QPair>
 #include <QSettings>
 #include <QShortcut>
 #include <QTextCursor>
@@ -448,7 +450,7 @@ void DesktopWindow::buildUi()
     auto *startTitle = new QLabel(QStringLiteral("Быстрый старт"), startCard);
     startTitle->setObjectName(QStringLiteral("cardTitle"));
     startLayout->addWidget(startTitle);
-    auto *newNote = new QPushButton(QStringLiteral("＋  Новая заметка"), startCard);
+    auto *newNote = new QPushButton(QStringLiteral("Открыть Poi"), startCard);
     newNote->setMinimumHeight(42);
     connect(newNote, &QPushButton::clicked, this, [this] { openApplication(QStringLiteral("poi")); });
     auto *startButton = new QPushButton(QStringLiteral("Открыть Start"), startCard);
@@ -893,8 +895,13 @@ void DesktopWindow::refreshContinuumContext()
     }
 
     dak_global_state_view view{};
-    if (dak_global_state_acquire(continuumStore_, &view) != DAK_CONTINUUM_OK || view.snapshot == nullptr) {
+    if (dak_global_state_acquire(continuumStore_, &view) != DAK_CONTINUUM_OK) {
         continuumStatus_->setText(QStringLiteral("CONTINUUM / SNAPSHOT UNAVAILABLE"));
+        return;
+    }
+    if (view.snapshot == nullptr) {
+        (void)dak_global_state_release(&view);
+        continuumStatus_->setText(QStringLiteral("CONTINUUM / EMPTY SNAPSHOT"));
         return;
     }
 
