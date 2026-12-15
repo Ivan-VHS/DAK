@@ -50,6 +50,7 @@
     "tests/installer_frontends.rpr",
     "dak/system/installer_frontends.rpr",
     "CMakeLists.txt",
+    ".github/workflows/reaper-contracts.yml",
     "docs/DAK_INSTALLER_V1.md",
     "docs/engineering/next10/dak-installer-v1.md",
     ".vhs/tasks/dak-installer-v1.json"
