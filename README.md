@@ -7,7 +7,7 @@
 
 ![DAK — Boot Deck](docs/uiux/hero.svg)
 
-**Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg).
+**Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg) · [Tooling Map (SVG)](docs/visual-atlas/TOOLING.svg).
 
 
 **An experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
