@@ -10,11 +10,11 @@ import unittest
 from pathlib import Path
 
 
-MODULE_PATH = Path(__file__).parents[1] / "pkg" / "duckpkg.py"
-SPEC = importlib.util.spec_from_file_location("duckos_duckpkg", MODULE_PATH)
+MODULE_PATH = Path(__file__).parents[1] / "pkg" / "dakpkg.py"
+SPEC = importlib.util.spec_from_file_location("dakpkg", MODULE_PATH)
 assert SPEC is not None and SPEC.loader is not None
-duckpkg = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(duckpkg)
+dakpkg = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(dakpkg)
 
 
 def make_package(path: Path, payload: bytes = b"hello\n") -> None:
@@ -43,13 +43,13 @@ class PackageManagerTests(unittest.TestCase):
             archive = Path(temporary) / "hello.tar.gz"
             make_package(archive)
 
-            installed = duckpkg.install_package(archive, root)
+            installed = dakpkg.install_package(archive, root)
             self.assertEqual((installed / "usr/bin/hello").read_bytes(), b"hello\n")
-            self.assertEqual(duckpkg.verify_package(root, "hello"), [])
-            self.assertEqual(len(duckpkg.list_packages(root)), 1)
+            self.assertEqual(dakpkg.verify_package(root, "hello"), [])
+            self.assertEqual(len(dakpkg.list_packages(root)), 1)
 
-            duckpkg.remove_package(root, "hello", "1.0.0")
-            self.assertEqual(duckpkg.list_packages(root), [])
+            dakpkg.remove_package(root, "hello", "1.0.0")
+            self.assertEqual(dakpkg.list_packages(root), [])
 
     def test_rejects_payload_digest_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -71,12 +71,12 @@ class PackageManagerTests(unittest.TestCase):
                 item.size = len(payload)
                 output.addfile(item, io.BytesIO(payload))
 
-            with self.assertRaises(duckpkg.PackageError):
-                duckpkg.install_package(archive, root)
+            with self.assertRaises(dakpkg.PackageError):
+                dakpkg.install_package(archive, root)
 
     def test_rejects_path_traversal(self) -> None:
-        with self.assertRaises(duckpkg.PackageError):
-            duckpkg.safe_relative_path("../escape")
+        with self.assertRaises(dakpkg.PackageError):
+            dakpkg.safe_relative_path("../escape")
 
 
 if __name__ == "__main__":
