@@ -107,6 +107,15 @@ static void test_rejects_stale_and_malformed_telemetry(void) {
     request.affinity_mask = 0U;
     assert(dak_processor_placement_select(cpus, telemetry, 4U, &topology,
         &request, &placement) == DAK_PLACEMENT_INVALID_ARGUMENT);
+
+    request = make_request((DakProcessorWorkloadClass)-1);
+    assert(dak_processor_placement_select(cpus, telemetry, 4U, &topology,
+        &request, &placement) == DAK_PLACEMENT_INVALID_ARGUMENT);
+
+    request = make_request(DAK_PROCESSOR_WORKLOAD_INTERACTIVE);
+    telemetry[0].core_class = (DakProcessorCoreClass)-1;
+    assert(dak_processor_placement_select(cpus, telemetry, 4U, &topology,
+        &request, &placement) == DAK_PLACEMENT_INVALID_TELEMETRY);
 }
 
 static void test_full_existing_affinity_width(void) {
