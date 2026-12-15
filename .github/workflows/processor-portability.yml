@@ -1,10 +1,12 @@
-name: Processor portability common-HAL cross-build
+name: Processor portability common-kernel cross-build
 
 on:
   pull_request:
     paths:
       - "kernel/arch/common/**"
       - "kernel/arch/x86_64/cpu.*"
+      - "foundation/frame_allocator.*"
+      - "tests/test_frame_allocator.c"
       - "tests/test_cpu_model.c"
       - "tests/test_arch_hal.c"
       - "CMakeLists.txt"
@@ -18,7 +20,7 @@ permissions:
 
 jobs:
   common-hal-cross-build:
-    name: Common CPU/HAL compile (${{ matrix.name }})
+    name: Common CPU/HAL/memory compile (${{ matrix.name }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -56,7 +58,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y clang
 
-      - name: Compile architecture-neutral C11 contracts
+      - name: Compile freestanding C11 CPU, HAL and frame allocator contracts
         env:
           TARGET_TRIPLE: ${{ matrix.target }}
         run: |
