@@ -50,20 +50,21 @@
     "docs/DAK_GAME_LOOP_SCHEDULER_V1.md",
     "docs/DUCK_GAMING_EFFICIENCY_V1.md",
     "docs/engineering/next10/duck-game-efficiency-placement-v1.md",
-    ".vhs/tasks/duck-game-efficiency-placement-v1.json"
+    ".vhs/tasks/duck-game-efficiency-placement-v1.json",
+    ".github/workflows/dak-gaming-efficiency.yml"
   ],
   "verification": {
     "repository_reconnaissance": "completed; AGENTS.md, architecture, language profile, gaming runtime docs, Reaper scheduler, native processor control and tests inspected",
-    "C11_standalone_compile": "pending",
-    "native_gaming_CTest": "pending",
-    "Reaper_policy_engine": "pending",
-    "full_repository_CMake_CTest": "pending",
+    "C11_standalone_compile": "pending; source and regression tests committed, but local compiler/runner unavailable",
+    "native_gaming_CTest": "pending; CMake target and CI workflow committed; no workflow result available yet",
+    "Reaper_policy_engine": "pending; planner, KAPI bridge and reference/VM conformance cases updated; execution result unavailable",
+    "full_repository_CMake_CTest": "pending; no full build result available",
     "hardware_energy_and_frame_time_comparison": "not available in this environment; no fourfold performance claim"
   },
   "constraints": {
     "native_execution": "KAPI remains plan-only until authenticated Pytyliki provider and kernel mechanism are implemented and verified",
     "power_controls": "no voltage, firmware, driver, clock or security-service mutation",
-    "CPU_masks": "caller-sized multiword masks; do not rely on a uint64_t mask for the new API",
+    "CPU_masks": "caller-sized multiword masks; supports sparse logical IDs above 64; mirrors topology v1 bounds (logical/core IDs 0..65535, <=1024 records)",
     "benchmark": "frames_per_joule >= 4.0x baseline at matched settings, with p99 and 0.1%-low frame-time quality gates; target only"
   }
 }
