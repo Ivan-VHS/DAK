@@ -19,6 +19,19 @@ done
 mkdir -p "$WORKDIR"
 cd "$WORKDIR"
 mkdir -p config/includes.chroot/usr/share/duckos/source
+
+SIGNING_KEY=${DAK_INSTALLER_SIGNING_KEY_FILE:-}
+if [ -n "$SIGNING_KEY" ]; then
+    if [ ! -f "$SIGNING_KEY" ]; then
+        echo "DAK_INSTALLER_SIGNING_KEY_FILE does not point to a private key file." >&2
+        exit 1
+    fi
+    command -v openssl >/dev/null 2>&1 || { echo "openssl is required for image signing." >&2; exit 1; }
+    install -d -m 0755 config/includes.chroot/usr/share/dak/keys
+    openssl pkey -in "$SIGNING_KEY" -pubout \
+        -out config/includes.chroot/usr/share/dak/keys/installer-release.pem
+    chmod 0644 config/includes.chroot/usr/share/dak/keys/installer-release.pem
+fi
 rsync -a --delete --exclude .git --exclude build --exclude .venv --exclude Reaper "$ROOT/" \
     config/includes.chroot/usr/share/duckos/source/
 if [ -n "$REAPER_SOURCE" ]; then
@@ -45,4 +58,42 @@ lb config \
     --bootappend-live "boot=live components hostname=duckos username=duckos"
 lb build
 
-echo "DuckOS Live ISO build completed in $WORKDIR"
+if [ -n "$SIGNING_KEY" ]; then
+    ROOTFS_DIR="$WORKDIR/chroot"
+    if [ ! -d "$ROOTFS_DIR/etc" ] || [ ! -d "$ROOTFS_DIR/boot" ]; then
+        echo "Live-build did not retain its chroot tree; cannot export a signed installable rootfs." >&2
+        exit 1
+    fi
+    PAYLOAD_DIR="$WORKDIR/installer-payload"
+    rm -rf "$PAYLOAD_DIR"
+    mkdir -p "$PAYLOAD_DIR"
+    ROOTFS_ARCHIVE="$PAYLOAD_DIR/rootfs.tar.gz"
+    echo "Exporting signed DAK userspace root filesystem..."
+    tar --numeric-owner --xattrs --acls \
+        --exclude='./dev/*' --exclude='./proc/*' --exclude='./sys/*' \
+        --exclude='./run/*' --exclude='./tmp/*' --exclude='./mnt/*' \
+        --exclude='./media/*' --exclude='./var/cache/apt/archives/*' \
+        --exclude='./var/lib/apt/lists/*' \
+        -C "$ROOTFS_DIR" -czf "$ROOTFS_ARCHIVE" .
+    PAYLOAD_SHA256=$(sha256sum "$ROOTFS_ARCHIVE" | awk '{print $1}')
+    VERSION=$(git -C "$ROOT" describe --tags --always 2>/dev/null || git -C "$ROOT" rev-parse --short HEAD)
+    cat > "$PAYLOAD_DIR/manifest.json" <<EOF
+{
+  "schema": "dak.install-rootfs/v1",
+  "version": "$VERSION",
+  "architecture": "x86_64",
+  "firmware": ["uefi"],
+  "payload": "rootfs.tar.gz",
+  "sha256": "$PAYLOAD_SHA256",
+  "signature": "manifest.sig"
+}
+EOF
+    openssl dgst -sha256 -sign "$SIGNING_KEY" \
+        -out "$PAYLOAD_DIR/manifest.sig" "$PAYLOAD_DIR/manifest.json"
+    chmod 0644 "$PAYLOAD_DIR/manifest.json" "$PAYLOAD_DIR/manifest.sig" "$ROOTFS_ARCHIVE"
+    echo "Signed DAK installer rootfs bundle: $PAYLOAD_DIR"
+else
+    echo "No DAK_INSTALLER_SIGNING_KEY_FILE supplied; no trusted install rootfs bundle was produced."
+fi
+
+echo "DAK Live ISO build completed in $WORKDIR"
