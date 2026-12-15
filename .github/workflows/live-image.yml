@@ -50,18 +50,14 @@ jobs:
           DAK_INSTALLER_SIGNING_KEY_FILE: ${{ runner.temp }}/dak-installer-signing.pem
         run: |
           set -euo pipefail
-          if [[ "${{ inputs.include_reaper }}" == "true" ]]; then
-            sudo env \
-              DUCKOS_LIVE_WORKDIR="$RUNNER_TEMP/duckos-live" \
-              REAPER_SOURCE_DIR="$GITHUB_WORKSPACE/Reaper" \
-              DAK_INSTALLER_SIGNING_KEY_FILE="$DAK_INSTALLER_SIGNING_KEY_FILE" \
-              "$GITHUB_WORKSPACE/tools/build-live-image.sh"
-          else
-            sudo env \
-              DUCKOS_LIVE_WORKDIR="$RUNNER_TEMP/duckos-live" \
-              DAK_INSTALLER_SIGNING_KEY_FILE="$DAK_INSTALLER_SIGNING_KEY_FILE" \
-              "$GITHUB_WORKSPACE/tools/build-live-image.sh"
+          build_env=("DUCKOS_LIVE_WORKDIR=$RUNNER_TEMP/duckos-live")
+          if [[ -f "$DAK_INSTALLER_SIGNING_KEY_FILE" ]]; then
+            build_env+=("DAK_INSTALLER_SIGNING_KEY_FILE=$DAK_INSTALLER_SIGNING_KEY_FILE")
           fi
+          if [[ "${{ inputs.include_reaper }}" == "true" ]]; then
+            build_env+=("REAPER_SOURCE_DIR=$GITHUB_WORKSPACE/Reaper")
+          fi
+          sudo env "${build_env[@]}" "$GITHUB_WORKSPACE/tools/build-live-image.sh"
       - name: Publish ISO artifact
         uses: actions/upload-artifact@v4
         with:
