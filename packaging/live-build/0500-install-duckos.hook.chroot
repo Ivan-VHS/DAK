@@ -18,6 +18,17 @@ install -d -m 0755 /usr/share/duckos/mora /usr/share/duckos/docs /etc/duckos
 cp -a "$SOURCE/mora/." /usr/share/duckos/mora/
 cp -a "$SOURCE/docs/." /usr/share/duckos/docs/
 
+# Install the privileged DAK Setup engine and the native Tk front end.
+install -d -m 0755 /usr/share/dak/installer /usr/share/applications
+cp -a "$SOURCE/installer/." /usr/share/dak/installer/
+install -D -m 0755 "$SOURCE/packaging/dak-installer" /usr/bin/dak-installer
+install -D -m 0755 "$SOURCE/packaging/dak-installer-ui" /usr/bin/dak-installer-ui
+install -D -m 0644 "$SOURCE/packaging/dak-installer.desktop" /usr/share/applications/dak-installer.desktop
+install -D -m 0644 "$SOURCE/docs/DAK_INSTALLER_ENGINE_V2.md" /usr/share/dak/docs/DAK_INSTALLER_ENGINE_V2.md
+if [ -f /usr/share/dak/keys/installer-release.pem ]; then
+    chmod 0644 /usr/share/dak/keys/installer-release.pem
+fi
+
 install -D -m 0755 "$SOURCE/packaging/live-build/duckos-session" /usr/bin/duckos-session
 install -D -m 0644 "$SOURCE/packaging/live-build/duckos.desktop" /usr/share/xsessions/duckos.desktop
 install -D -m 0644 "$SOURCE/systemd/duckos-hostd.service" /lib/systemd/system/duckos-hostd.service
