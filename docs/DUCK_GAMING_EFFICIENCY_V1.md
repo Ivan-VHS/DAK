@@ -69,3 +69,10 @@ No automatic overclocking, undervolting, firmware changes, driver replacement, a
 ## Topology identifier and resource bounds
 
 The existing `dak.hardware-topology.v1` contract accepts up to 1,024 logical CPU records and logical/core IDs from 0 through 65,535. The C11 helper mirrors those bounds and builds caller-owned bitsets sized to the highest validated logical ID. This supports sparse topology IDs above 64 without allocating memory or silently truncating affinity. The upper bound is the current versioned topology contract, not a universal CPU count limit.
+
+
+## Kernel placement capacity
+
+The kernel scheduler has been extended from a fixed 64-CPU representation to up to 1,024 topology slots, with per-thread affinity in sixteen 64-bit words. A raw logical CPU ID (0–65,535, potentially sparse) is mapped during topology initialization to a dense scheduler slot; the sorted lookup map avoids treating raw IDs as array offsets. The helper that adds affinity by raw logical ID rejects IDs absent from the current topology. Masks with no CPU or bits past the configured topology are invalid.
+
+This increases representational capacity; it does not itself produce a performance gain. The scheduler still requires platform startup/context-switch wiring and real hardware qualification, and the game-session KAPI still emits plans only.
