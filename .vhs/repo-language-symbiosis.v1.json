@@ -1,0 +1,74 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/Reaper/blob/main/schemas/repo-language-symbiosis.v1.schema.json",
+  "schema": "repo-language-symbiosis.repository.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "role": "duck-operating-system-and-platform",
+  "primary_workstream": "hardware-native-engineering",
+  "surfaces": [
+    {
+      "id": "duck-platform",
+      "kind": "os-platform",
+      "maturity": "partial",
+      "execution": "freestanding",
+      "owner": "dak",
+      "summary": "Duck OS platform and early x86_64 boot/kernel foundation; host desktop and PWA surfaces are not kernel capabilities.",
+      "evidence": [
+        "README.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "id": "dak-reaper-pytyliki-bridge",
+      "kind": "data-contract",
+      "maturity": "specified_only",
+      "execution": "data-only",
+      "owner": "dak",
+      "summary": "Contract-only Reaper Plan IR and Pytyliki target-layout bridge; source producer, validator and end-to-end fixture gates remain open.",
+      "evidence": [
+        "contracts/reaper-pytyliki-bridge.v1.json"
+      ]
+    },
+    {
+      "id": "dak-reaper-heritage",
+      "kind": "native-runtime",
+      "maturity": "partial",
+      "execution": "native-host",
+      "owner": "dak",
+      "summary": "Adapted Reaper-origin OS heritage with build wiring; integration and qualification remain incomplete for some imported components.",
+      "evidence": [
+        "contracts/reaper-os-heritage-import.v1.json"
+      ]
+    }
+  ],
+  "provides": [
+    "dak.hardware-inventory.v1"
+  ],
+  "consumes": [
+    "dak.reaper-os-heritage.v1",
+    "dak.reaper-pytyliki-bridge.v1",
+    "pytyliki.dak-target-layout.v1",
+    "reaper.dak-toolchain.v1"
+  ],
+  "extension_policy": {
+    "proposal": "task-scoped-source-change",
+    "task_local_registration": "proposal-only",
+    "live_grammar_mutation": false,
+    "runtime_code_loading": "verified-adapter-only",
+    "activation": "after-merge-and-qualified-build",
+    "unsupported_constructs": "preserve-opaque-or-reject",
+    "required_gates": [
+      "single canonical owner and repository scope",
+      "versioned source, semantic, ABI or data contract",
+      "static validation and explicit effect/capability declaration",
+      "positive, negative, malformed-input and boundary conformance",
+      "backend-specific execution evidence and resource-budget validation",
+      "reviewed commit and successful required CI"
+    ]
+  },
+  "preservation": [
+    "The operating system product name is Duck; the repository identifier remains Ivan-VHS/DAK.",
+    "DAK owns OS-specific boot, kernel, drivers, services and platform integration.",
+    "Keep freestanding kernel, host applications and policy contracts separate; revalidate capabilities at execution."
+  ]
+}
