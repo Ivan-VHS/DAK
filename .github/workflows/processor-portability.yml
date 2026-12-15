@@ -65,7 +65,8 @@ jobs:
           mkdir -p build/processor-portability
           for source in \
             kernel/arch/common/cpu_model.c \
-            kernel/arch/common/arch_hal.c
+            kernel/arch/common/arch_hal.c \
+            foundation/frame_allocator.c
           do
             object="build/processor-portability/$(basename "${source%.c}").o"
             clang \
@@ -77,6 +78,8 @@ jobs:
               -isystem "${RESOURCE_DIR}/include" \
               -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
               -Ikernel/arch/common \
+              -Ifoundation \
+              -Ikernel/core \
               -c "${source}" \
               -o "${object}"
           done
