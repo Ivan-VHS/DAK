@@ -12,6 +12,7 @@ extern "C" {
 #define DUCKOS_PAGE_TABLE_DEFAULT_LEVELS 4u
 #define DUCKOS_PAGE_TABLE_MIN_LEVELS 4u
 #define DUCKOS_PAGE_TABLE_MAX_LEVELS 5u
+/* Source-compatibility alias: legacy callers create four-level tables. */
 #define DUCKOS_PAGE_TABLE_LEVELS DUCKOS_PAGE_TABLE_DEFAULT_LEVELS
 
 #define DUCKOS_PAGE_PRESENT  (UINT64_C(1) << 0)
@@ -68,7 +69,7 @@ int duckos_page_table_is_canonical_for_levels(
     uint8_t paging_levels
 );
 
-/* Create an empty PML4 or clone the currently active hierarchy into owned pages. */
+/* Create an empty PML4/PML5 root or clone the currently active hierarchy into owned pages. */
 duckos_page_table_status duckos_page_table_create(
     duckos_page_table_space *space,
     uint8_t physical_address_bits,
