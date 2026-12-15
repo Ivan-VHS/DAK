@@ -82,6 +82,20 @@ static void test_read_only_and_missing_partition_degrade(void) {
            DAK_GAMING_DEGRADED);
     assert(placement.can_apply_native_request == 0U);
     assert(placement.degraded == 1U);
+
+    const DakGamingCpuRecord hybrid[] = {
+        {0U, 0U, 1000U, DAK_GAMING_CPU_PERFORMANCE, 1U},
+        {1U, 1U, 600U, DAK_GAMING_CPU_EFFICIENCY, 1U}
+    };
+    topology = (DakGamingTopology){
+        9U, DAK_GAMING_TOPOLOGY_NATIVE_VERIFIED, hybrid, 2U
+    };
+    assert(dak_gaming_placement_build(&topology, 0, &placement) ==
+           DAK_GAMING_OK);
+    assert(placement.critical_cpu_count == 2U);
+    assert(placement.background_cpu_count == 1U);
+    assert(contains(critical, 0U) && contains(critical, 1U));
+    assert(contains(background, 1U));
 }
 
 static void test_output_capacity_and_invalid_topology(void) {
@@ -163,6 +177,11 @@ static void test_energy_efficiency_measurement(void) {
     invalid = baseline_window;
     invalid.provider_id = "";
     assert(dak_gaming_efficiency_calculate(&invalid, &baseline) ==
+           DAK_GAMING_INVALID_ENERGY_WINDOW);
+
+    DakGamingEfficiency malformed = {0.0, 0.1};
+    baseline.frames_per_joule = 10.0;
+    assert(dak_gaming_efficiency_ratio(&malformed, &baseline, &ratio) ==
            DAK_GAMING_INVALID_ENERGY_WINDOW);
 }
 
