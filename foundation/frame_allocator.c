@@ -390,7 +390,7 @@ dakos_frame_allocator_status dakos_frame_allocator_init_with_page_size(
                 begin = aligned_end;
             } else if (!align_up(
                            min_address,
-                           (uint64_t)DAK_FRAME_PAGE_SIZE,
+                           page_size,
                            &begin)) {
                 return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
             }
