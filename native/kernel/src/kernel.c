@@ -65,7 +65,7 @@ static void cycle_sentinel_record(uint64_t subject_id, uint32_t event_code, uint
 {
     dak_cycle_assessment assessment;
     if (cycle_sentinel_logical_tick == UINT64_MAX) {
-        serial_write("[cycle-sentinel] logical event counter exhausted\\n");
+        serial_write("[cycle-sentinel] logical event counter exhausted\n");
         return;
     }
     ++cycle_sentinel_logical_tick;
