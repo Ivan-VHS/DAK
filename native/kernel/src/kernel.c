@@ -50,6 +50,7 @@ __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
 
 static dak_cycle_sentinel cycle_sentinel;
+static uint64_t cycle_sentinel_logical_tick;
 
 static noreturn void halt_forever(void)
 {
@@ -63,8 +64,13 @@ static noreturn void halt_forever(void)
 static void cycle_sentinel_record(uint64_t subject_id, uint32_t event_code, uint32_t impact)
 {
     dak_cycle_assessment assessment;
+    if (cycle_sentinel_logical_tick == UINT64_MAX) {
+        serial_write("[cycle-sentinel] logical event counter exhausted\\n");
+        return;
+    }
+    ++cycle_sentinel_logical_tick;
     const dak_cycle_status status = dak_cycle_sentinel_record(
-        &cycle_sentinel, 0u, subject_id, event_code, impact
+        &cycle_sentinel, cycle_sentinel_logical_tick, subject_id, event_code, impact
     );
 
     if (status != DAK_CYCLE_STATUS_OK) {
