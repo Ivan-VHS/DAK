@@ -1,4 +1,4 @@
-name: DuckOS ABI contract
+name: DAK ABI contract
 on:
   push:
     branches: ["main", "feat/**"]
@@ -12,7 +12,9 @@ jobs:
   abi-contract:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Configure DABI64 contract tests
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
       - name: Build ABI library and tests
