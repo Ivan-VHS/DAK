@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "dak-classic-installer-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "installer-policy-and-native-safety",
+  "primary_language": "reaper",
+  "selected_languages": [
+    "reaper",
+    "c"
+  ],
+  "rationale": "Reaper owns the shared OS installer workflow, target/data-safety gates and phase policy. C11 supplies the host-testable native validation boundary for stable device snapshots, checked LBA layout, typed destructive confirmation and backend readiness. No disk-writing or filesystem operation is introduced."
+}

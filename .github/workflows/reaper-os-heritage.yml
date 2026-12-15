@@ -28,10 +28,11 @@ jobs:
           dak_reaper_dabi64_desktop_tests dak_reaper_dabi64_process_tests
           dak_system_runtime_tests dak_reaper_dabi64_program_tests
           dak_reaper_codegen_tests dak_processor_control_tests
+          dak_installer_safety_tests
       - name: Run migrated contract and runtime tests
         run: >
           ctest --test-dir build --output-on-failure
-          -R "dak-reaper-dabi64|dak-system-runtime|dak-processor-control"
+          -R "dak-reaper-dabi64|dak-system-runtime|dak-processor-control|dak-installer-safety"
 
   reaper-language-source:
     runs-on: ubuntu-latest
@@ -69,3 +70,7 @@ jobs:
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/tests/extended_kernel_core_tests.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper policy/tests/extended_kernel_core_tests.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm policy/tests/extended_kernel_core_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check dak/system/classic_installer.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/tests/classic_installer_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper policy/tests/classic_installer_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm policy/tests/classic_installer_tests.rpr
