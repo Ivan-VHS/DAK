@@ -71,6 +71,25 @@ set_target_properties(dak_capability_ledger PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# Reaper application request envelope: pure native validation before DAK policy dispatch.
+add_library(dak_reaper_app_request STATIC
+    integrations/reaper/app_request.c
+    integrations/reaper/app_request.h
+)
+target_include_directories(dak_reaper_app_request PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/integrations/reaper
+)
+set_target_properties(dak_reaper_app_request PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_reaper_app_request PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_reaper_app_request PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 # Host-testable visual contract for the shared Mora semantic palette.
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
@@ -315,6 +334,20 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_reaper_app_request_tests tests/test_reaper_app_request.c)
+    target_link_libraries(dak_reaper_app_request_tests PRIVATE dak_reaper_app_request)
+    set_target_properties(dak_reaper_app_request_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_reaper_app_request_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_reaper_app_request_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-reaper-app-request-contracts COMMAND dak_reaper_app_request_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
