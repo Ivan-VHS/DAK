@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main, "feat/**", "feature/**", "architecture/**"]
+  schedule:
+    - cron: "8 08 * * 0"
   workflow_dispatch:
 
 permissions:
@@ -15,6 +17,7 @@ concurrency:
 
 jobs:
   changed-file-quality:
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     name: Changed-file lint and policy
     runs-on: ubuntu-latest
     timeout-minutes: 20
