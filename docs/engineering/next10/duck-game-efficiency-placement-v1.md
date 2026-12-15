@@ -17,16 +17,16 @@
 
 | # | Deliverable | Reason / dependency | Acceptance evidence | Risk / contingency | Confidence | Status |
 |---|---|---|---|---|---|---|
-| 1 | Inspect repository policy, gaming contracts, native scheduler and build | Required before design | Source files and ownership boundary inspected | Incomplete provider evidence; keep unknowns explicit | High | Verified |
-| 2 | Define P/E/standard placement and fourfold efficiency benchmark gates | Must precede implementation | Versioned semantics; no hardware-side effects | Avoid implying universal results | High | Ready |
-| 3 | Add a C11 native helper with caller-sized CPU bitsets and validated energy-window math | C implementation anchor and >64 CPU support | Standalone tests cover sparse IDs above 64, malformed topology, degraded paths and frames/J | C helper is a provider primitive, not scheduler enforcement | High | Ready |
-| 4 | Extend Reaper planner with separate critical/background CPU sets | Reaper owns orchestration policy | P-core set for critical roles; E/standard pool for background; stale/read-only fallback | Preserve current profile/session gates | High | Predicted |
-| 5 | Update KAPI plan contract and Reaper conformance tests | Consumers must agree on placement tuple | Updated tuple shape, generation binding, degraded and observe-only cases | Keep versioned contracts explicit | High | Predicted |
-| 6 | Integrate the new C11 target and test into the existing CMake/CTest graph | Make helper buildable in normal CI | Target builds with warnings; CTest registration | Full build may be host-limited | High | Predicted |
-| 7 | Add benchmark protocol and operator-facing maturity notes | Quantify rather than claim | FPS/J, J/frame, p99 and 0.1%-low rules documented | No hardware sensors in current environment | High | Predicted |
-| 8 | Run CI and policy engines; repair regressions | Verification gate | Passing C11, CTest and Reaper checks on branch | Remote runner availability | Medium | Predicted |
-| 9 | Audit changed files, ABI, overflow and failure behavior | Prevent hidden regression | Diff review; no 64-bit mask truncation in new API; no device writes | Native hardware qualification still unavailable | High | Predicted |
-| 10 | Open review PR and refresh remaining work from CI/hardware evidence | Deliver reversible reviewable change | PR link, commit and exact check outcomes; residual gaps recorded | No merge or performance claim without evidence | High | Predicted |
+| 1 | Inspect repository policy, gaming contracts, native scheduler and build | Required before design | Source files, Reaper grammar, topology schema and ownership boundary inspected | Hardware provider evidence remains unknown | High | Verified |
+| 2 | Define P/E/standard placement and fourfold efficiency benchmark gates | Must precede implementation | Hybrid placement, matched-run frames/J and quality gates documented | Hardware-specific thresholds still need qualification | High | Verified |
+| 3 | Add a C11 native helper with caller-sized CPU bitsets and validated energy-window math | C implementation anchor and >64 CPU support | Source and regression cases added; standalone compile/CTest pending | Must mirror v1 schema bounds exactly | High | In progress |
+| 4 | Extend Reaper planner with separate critical/background CPU sets | Reaper owns orchestration policy | Seven-field plan added; critical P set, E/standard background pool, observe-only and degraded fallbacks | Reaper engine verification pending | High | In progress |
+| 5 | Update KAPI plan contract and Reaper conformance tests | Consumers must agree on placement tuple | KAPI plan carries both pools and checks topology generation; policy test extended | Reference engine and VM runs pending | High | In progress |
+| 6 | Integrate the new C11 target and test into the existing CMake/CTest graph | Make helper buildable in normal CI | `native/gaming` target and root add_subdirectory registered; CI workflow added | Build result not yet available | High | In progress |
+| 7 | Add benchmark protocol and operator-facing maturity notes | Quantify rather than claim | Fourfold frames/J target, matched-run design, frame quality gates, current maturity and 65,535 topology ID limit documented | No hardware sensors in this environment | High | In progress |
+| 8 | Run CI and policy engines; repair regressions | Verification gate | New `dak-gaming-efficiency.yml` and root CI passing on branch | GitHub run not yet returned | Medium | Ready |
+| 9 | Audit changed files, ABI, overflow and failure behavior | Prevent hidden regression | Diff review; exact schema bounds mirrored; no device writes or KAPI mutation; CI required | Full static and runtime checks pending | High | Predicted |
+| 10 | Open review PR and refresh remaining work from CI/hardware evidence | Deliver reversible reviewable change | PR and exact CI status; residual provider/kernel/hardware work recorded | No merge or performance claim without evidence | High | Predicted |
 
 ## Implementation invariants
 
@@ -39,4 +39,4 @@
 
 ## Change log
 
-- 2026-12-15: initial evidence-backed horizon created after repository reconnaissance; implementation not yet verified.
+- 2026-12-15: created a branch-local C11 topology/energy primitive, hybrid Reaper CPU pools, seven-field KAPI plan, tests, CMake target, CI workflow and qualification documentation. All execution checks remain pending; no hardware benchmark has run.
