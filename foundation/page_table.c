@@ -445,7 +445,7 @@ duckos_page_table_status duckos_page_table_map_2m(
     virtual_end = virtual_address + span - 1u;
     physical_end = physical_address + span - 1u;
     if (!duckos_page_table_is_canonical(virtual_end) ||
-        (physical_end & ~space->physical_address_mask) != 0u) {
+        (physical_end >> space->physical_address_bits) != 0u) {
         return DUCKOS_PAGE_TABLE_INVALID_ADDRESS;
     }
     if (!flags_valid(space, flags)) return DUCKOS_PAGE_TABLE_INVALID_FLAGS;
