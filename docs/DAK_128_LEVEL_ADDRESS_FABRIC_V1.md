@@ -54,7 +54,7 @@ If a later step fails, the new PTE, frame and virtual slot are rolled back. The 
 
 ## Kernel sharing and process isolation
 
-`duckos_page_table_clone_kernel_shared` creates a private PML4 root while sharing supervisor-only kernel PML4 subtrees as borrowed, immutable page-table metadata. It does not duplicate kernel page-table pages for every process. Kernel root entries are marked borrowed; process map/protect/unmap operations reject attempts to mutate those entries, and destroying the process root never frees shared kernel tables.
+`duckos_page_table_clone_kernel_shared` creates a private PML4 root while borrowing supervisor-only kernel PML4 subtrees. Child-root map/protect/unmap operations cannot mutate those branches, and destroying a process root never frees shared kernel tables. The kernel remains the owner and may update shared supervisor mappings, which are visible through every process root.
 
 The kernel template must not contain inherited user-accessible root entries. Copying page-table metadata would still point to the same physical data frames, so the clone rejects such a template instead of silently sharing user memory. The reserved user window is checked to be empty before the process address space is created.
 

@@ -284,7 +284,7 @@ duckos_page_table_status duckos_page_table_clone_kernel_shared(
             return DUCKOS_PAGE_TABLE_UNSUPPORTED;
         }
 
-        /* Supervisor-only kernel subtrees are immutable shared metadata. */
+        /* Kernel-owned supervisor subtrees are borrowed; child roots cannot mutate them. */
         target_root[index] = entry;
         space->borrowed_root_entries[index >> 6u] |=
             UINT64_C(1) << (index & 63u);
