@@ -197,6 +197,13 @@ if(BUILD_TESTING)
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
         TIMEOUT 15
     )
+
+    add_test(NAME native-desktop-layout
+        COMMAND duckos-desktop --verify-shell --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
+    set_tests_properties(native-desktop-layout PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 15
+    )
 endif()
 
 if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
