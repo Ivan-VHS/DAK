@@ -211,8 +211,8 @@ DakGamingStatus dak_gaming_efficiency_ratio(
     }
     *ratio = 0.0;
 
-    if (candidate->frames_per_joule <= 0.0 ||
-        baseline->frames_per_joule <= 0.0) {
+    if (!(candidate->frames_per_joule > 0.0) ||
+        !(baseline->frames_per_joule > 0.0)) {
         return DAK_GAMING_INVALID_ENERGY_WINDOW;
     }
 
