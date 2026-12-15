@@ -364,3 +364,101 @@ def _sha256(path: Path) -> str:
                 digest.update(chunk)
     except OSError as error:
         raise InstallerError(
+        raise InstallerError(f"Cannot parse installation manifest: {error}") from error
+    if not isinstance(document, dict) or document.get("schema") != ROOTFS_SCHEMA:
+        raise InstallerError("Unsupported installation image manifest")
+    payload_rel = _safe_relative_path(document.get("payload"), "payload")
+    signature_rel = _safe_relative_path(document.get("signature"), "signature")
+    digest = document.get("sha256")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+        raise InstallerError("Manifest must contain a SHA-256 payload digest")
+    if document.get("architecture") != "x86_64":
+        raise InstallerError("This installer build accepts x86_64 root filesystems only")
+    firmware = document.get("firmware")
+    if not isinstance(firmware, list) or not firmware or any(item not in ("uefi", "bios") for item in firmware):
+        raise InstallerError("Manifest firmware list is invalid")
+    version = document.get("version")
+    if not isinstance(version, str) or not version.strip():
+        raise InstallerError("Manifest version is missing")
+
+    payload_path = manifest_path.parent.joinpath(*payload_rel.parts).resolve(strict=True)
+    signature_path = manifest_path.parent.joinpath(*signature_rel.parts).resolve(strict=True)
+    source_root = manifest_path.parent.resolve()
+    if source_root not in payload_path.parents or source_root not in signature_path.parents:
+        raise InstallerError("Manifest paths escaped the installation source")
+    if not payload_path.is_file() or not signature_path.is_file():
+        raise InstallerError("Payload or detached signature is not a regular file")
+
+    _require_tools(["openssl", "tar"])
+    _run(
+        ["openssl", "dgst", "-sha256", "-verify", str(trusted_key), "-signature", str(signature_path), str(manifest_path)],
+        runner=runner,
+    )
+    actual_digest = _sha256(payload_path)
+    if actual_digest.lower() != digest.lower():
+        raise InstallerError("Root filesystem SHA-256 does not match the signed manifest")
+    unpacked_bytes = _validate_rootfs_archive(payload_path)
+    return ImageManifest(
+        manifest_path=manifest_path,
+        payload_path=payload_path,
+        payload_sha256=actual_digest.lower(),
+        payload_unpacked_bytes=unpacked_bytes,
+        architecture="x86_64",
+        firmware=tuple(firmware),
+        product_version=version.strip(),
+        signature_path=signature_path,
+        trusted_key_path=trusted_key,
+    )
+
+
+def _validate_rootfs_archive(archive_path: Path) -> int:
+    """Reject path traversal/special files and require a bootable Linux rootfs."""
+    required = {
+        "etc/os-release", "usr/sbin/grub-install", "usr/sbin/grub-mkconfig",
+        "usr/sbin/update-initramfs", "usr/sbin/useradd", "usr/sbin/usermod",
+        "usr/sbin/chpasswd", "usr/sbin/locale-gen", "usr/bin/sudo",
+    }
+    total_regular_bytes = 0
+    kernel_found = False
+    initrd_found = False
+    init_found = False
+    seen = 0
+    try:
+        with tarfile.open(archive_path, mode="r:*") as archive:
+            for member in archive:
+                seen += 1
+                if seen > MAX_ARCHIVE_MEMBERS:
+                    raise InstallerError("Root filesystem archive contains too many entries")
+                name = member.name
+                if not isinstance(name, str) or not name or len(name.encode("utf-8")) > MAX_PATH_BYTES:
+                    raise InstallerError("Root filesystem contains an invalid path")
+                path = PurePosixPath(name)
+                if path.is_absolute() or any(piece == ".." for piece in path.parts):
+                    raise InstallerError("Root filesystem path escapes target: "+ name)
+                if member.isfile():
+                    total_regular_bytes += member.size
+                normalized = str(path).lstrip("./")
+                if normalized in required:
+                    required.remove(normalized)
+                if normalized.startswith("boot/vmlinuz") and member.isfile():
+                    kernel_found = True
+                if normalized.startswith("boot/initrd") and member.isfile():
+                    initrd_found = True
+                if normalized in {"sbin/init", "usr/lib/systemd/systemd", "lib/systemd/systemd"} and (member.isfile() or member.issym()):
+                    init_found = True
+    except (tarfile.TarError, OSError) as error:
+        raise InstallerError(f"Cannot inspect root filesystem archive: {error}") from error
+    if required or not kernel_found or not initrd_found or not init_found:
+        missing = sorted(required)
+        if not kernel_found:
+            missing.append("boot/vmlinuz-*")
+        if not initrd_found:
+            missing.append("boot/initrd.img-*")
+        if not init_found:
+            missing.append("sbin/init or systemd")
+        raise InstallerError("Root filesystem is not bootable; missing: " + ", ".join(missing))
+    return total_regular_bytes
+
+
+def _is_root() -> bool:
+    return hasattr(os, "geteuid") and os.geteuid() == 0
