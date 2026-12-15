@@ -471,7 +471,9 @@ duckos_sched_status duckos_scheduler_pick_next(
         return DUCKOS_SCHED_INVALID_ARGUMENT;
     duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
     const size_t cpu_index = cpu_slot(scheduler, logical_id);
-    duckos_cpu_local *cpu = cpu_at(scheduler, logical_id);
+    duckos_cpu_local *cpu = cpu_index < scheduler->cpu_count
+        ? &scheduler->cpus[cpu_index]
+        : NULL;
     if (cpu == NULL || cpu_index >= scheduler->cpu_count ||
         cpu->state != DUCKOS_CPU_ONLINE) {
         scheduler_unlock(scheduler, lock_state);
@@ -563,7 +565,9 @@ duckos_sched_status duckos_scheduler_switch(
 
     duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
     const size_t cpu_index = cpu_slot(scheduler, logical_id);
-    duckos_cpu_local *cpu = cpu_at(scheduler, logical_id);
+    duckos_cpu_local *cpu = cpu_index < scheduler->cpu_count
+        ? &scheduler->cpus[cpu_index]
+        : NULL;
     if (cpu == NULL || cpu_index >= scheduler->cpu_count ||
         cpu->state != DUCKOS_CPU_ONLINE) {
         scheduler_unlock(scheduler, lock_state);
