@@ -341,6 +341,33 @@ include(CTest)
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
+add_library(dak_arch_hal STATIC
+    kernel/arch/common/arch_hal.c
+    kernel/arch/common/arch_hal.h
+)
+target_include_directories(dak_arch_hal PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/common
+)
+target_link_libraries(dak_arch_hal PUBLIC dak_cpu_model)
+set_target_properties(dak_arch_hal PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_arch_hal PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_arch_hal PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_arch_hal PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_arch_hal INTERFACE -fsanitize=address,undefined)
+endif()
+
 if(BUILD_TESTING)
 
     add_executable(dak_cpu_model_tests tests/test_cpu_model.c)
@@ -364,6 +391,28 @@ if(BUILD_TESTING)
         target_link_options(dak_cpu_model_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-cpu-model-contracts COMMAND dak_cpu_model_tests)
+
+    add_executable(dak_arch_hal_tests tests/test_arch_hal.c)
+    target_link_libraries(dak_arch_hal_tests PRIVATE dak_arch_hal)
+    set_target_properties(dak_arch_hal_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_arch_hal_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_arch_hal_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_arch_hal_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_arch_hal_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-architecture-hal-contracts COMMAND dak_arch_hal_tests)
 
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
         add_library(dak_x86_64_cpu_probe STATIC
