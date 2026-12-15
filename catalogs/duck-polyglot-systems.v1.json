@@ -1,0 +1,164 @@
+{
+  "schema": "duckos.polyglot-systems.v1",
+  "version": "1.0.0",
+  "operating_system": "Duck",
+  "canonical_language": "Reaper",
+  "canonical_ir": "vhs.ir.v2",
+  "target": {
+    "architecture": "x86_64",
+    "abi": "DABI64",
+    "native_emission": "not-connected-for-these-frontends"
+  },
+  "maturity": "host_intake_partial",
+  "policy": {
+    "default_mode": "inspect",
+    "unknown_adapter": "deny_execution",
+    "foreign_source_execution": false,
+    "capability_catalogue_grants_authority": false,
+    "max_source_bytes": 1048576,
+    "max_nesting": 64,
+    "max_tokens": 65536
+  },
+  "applications": [
+    {
+      "id": "duck.html-studio",
+      "name": "HTML Studio",
+      "category": "system_ui",
+      "purpose": "Design and inspect declarative Duck/Mora UI documents without embedding executable browser behavior.",
+      "source_formats": [
+        "html",
+        "htm"
+      ],
+      "frontend": "duck-html-static-intake-v1",
+      "semantic_bridge": "html-dom-to-declarative-ui-scene",
+      "ir_domain": "duck.ui.document.v1",
+      "required_capabilities": [
+        "ui.render"
+      ],
+      "declared_effects": [
+        "ui.render"
+      ],
+      "execution_policy": "source_never_executed",
+      "maturity": "host_intake_partial",
+      "mora_surface": "not_connected",
+      "native_process": "not_connected"
+    },
+    {
+      "id": "duck.sql-workbench",
+      "name": "SQL Workbench",
+      "category": "system_data",
+      "purpose": "Inspect and prepare explicitly dialect-bound read-only data queries for Duck user-space services.",
+      "source_formats": [
+        "sql"
+      ],
+      "frontend": "duck-sql-read-intake-v1",
+      "semantic_bridge": "dialect-aware-sql-to-relational-plan",
+      "ir_domain": "duck.data.read-query.v1",
+      "required_capabilities": [
+        "database.read"
+      ],
+      "declared_effects": [
+        "database.read"
+      ],
+      "execution_policy": "read_only_transaction_required",
+      "dialect": "unbound",
+      "maturity": "lexical_intake_only",
+      "mora_surface": "not_connected",
+      "native_process": "not_connected"
+    },
+    {
+      "id": "duck.json-forge",
+      "name": "JSON Forge",
+      "category": "system_configuration",
+      "purpose": "Validate structured data and prepare typed configuration and service-contract values.",
+      "source_formats": [
+        "json"
+      ],
+      "frontend": "duck-json-rfc8259-intake-v1",
+      "semantic_bridge": "json-value-to-typed-config-records",
+      "ir_domain": "duck.data.value-tree.v1",
+      "required_capabilities": [
+        "config.read"
+      ],
+      "declared_effects": [
+        "data.read"
+      ],
+      "execution_policy": "data_only_no_execution",
+      "maturity": "syntax_intake_partial",
+      "mora_surface": "not_connected",
+      "native_process": "not_connected"
+    },
+    {
+      "id": "duck.malbolge-vault",
+      "name": "Malbolge Vault",
+      "category": "language_archive",
+      "purpose": "Preserve, identify and inspect Malbolge source; a strict decoder and bounded reference VM remain future work.",
+      "source_formats": [
+        "malbolge"
+      ],
+      "frontend": "duck-malbolge-archive-intake-v1",
+      "semantic_bridge": "strict-decoder-and-bounded-vm-pending",
+      "ir_domain": "duck.esoteric.machine-state.v1",
+      "required_capabilities": [
+        "archive.read"
+      ],
+      "declared_effects": [],
+      "execution_policy": "inspect_only_never_execute",
+      "maturity": "alphabet_inspection_only",
+      "mora_surface": "not_connected",
+      "native_process": "not_connected"
+    }
+  ],
+  "subsystems": [
+    {
+      "id": "polyglot-source-intake",
+      "owner": "Duck",
+      "implementation": "C11 host-side library",
+      "maturity": "host_native_partial_cmake_target_registered",
+      "path": "native/polyglot/intake.c",
+      "boundary": "Bounded source classification and structural intake; no source execution, database I/O, asset fetch or system writes."
+    },
+    {
+      "id": "polyglot-policy",
+      "owner": "Reaper in Duck",
+      "implementation": "Reaper source contract",
+      "maturity": "policy_contract",
+      "path": "policy/specs/runtime/polyglot_systems.rpr",
+      "boundary": "Format profiles, capability requests, effects and admission decisions; not a parser or machine-code backend."
+    },
+    {
+      "id": "vhs-ir-v2",
+      "owner": "Reaper",
+      "implementation": "Canonical shared typed IR contract",
+      "maturity": "contract_existing_producer_pending",
+      "path": "https://github.com/Ivan-VHS/Reaper/tree/main/language-fabric/v2",
+      "boundary": "These four source adapters do not yet emit or verify complete vhs.ir.v2 modules."
+    },
+    {
+      "id": "duck-dabi64-foreign-backend",
+      "owner": "Duck",
+      "implementation": "Existing partial DABI64 toolchain",
+      "maturity": "not_connected_for_these_frontends",
+      "path": "native/reaper",
+      "boundary": "No native object or executable is emitted from HTML, SQL, JSON or Malbolge by this change."
+    },
+    {
+      "id": "polyglot-mora-workbenches",
+      "owner": "Duck",
+      "implementation": "Application catalogue descriptors",
+      "maturity": "catalogue_only",
+      "path": "catalogs/duck-polyglot-systems.v1.json",
+      "boundary": "Four system application profiles are registered as product contracts; no Mora panel or native process is connected yet."
+    }
+  ],
+  "security_invariants": [
+    "No imported source is executed by the intake API.",
+    "SQL is never sent to a database by the intake API; a later provider must use a declared dialect and read-only transaction.",
+    "HTML is a restricted static profile; a separate renderer sanitizer is mandatory before display.",
+    "JSON duplicate-key handling and domain validation belong to an explicit versioned schema layer.",
+    "Malbolge remains inspect-only until a strict decoder, deterministic step-limited VM, sandbox and conformance suite are qualified.",
+    "Requested capabilities are declarations only; the Duck capability broker independently authorizes every real operation.",
+    "A valid source buffer or IR candidate is not proof of IR verification, native compilation or kernel execution.",
+    "The host-side intake library is not linked into the freestanding kernel image."
+  ]
+}

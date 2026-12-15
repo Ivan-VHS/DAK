@@ -82,3 +82,21 @@ jobs:
 
       - name: Run core MVP contract suite with VM engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/core_mvp_tests.rpr"
+
+      - name: Check Duck polyglot Reaper policy contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          cd "$GITHUB_WORKSPACE/Dak"
+          python -m reaper --check policy/specs/runtime/polyglot_systems.rpr
+          python -m reaper --check policy/tests/polyglot_systems_tests.rpr
+
+      - name: Execute Duck polyglot policy contracts on reference runtime and VM
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          cd "$GITHUB_WORKSPACE/Dak"
+          python -m reaper policy/tests/polyglot_systems_tests.rpr
+          python -m reaper --engine vm policy/tests/polyglot_systems_tests.rpr
