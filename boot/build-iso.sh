@@ -182,12 +182,12 @@ if [[ -n "$PAYLOAD_DIR" ]]; then
 fi
 
 rm -f "$OUTPUT"
-echo "[4/6] Create hybrid ISO: Limine BIOS fallback + DuckBoot UEFI ESP"
+echo "[4/6] Create hybrid ISO: Limine BIOS fallback + DAKBoot UEFI ESP"
 xorriso -as mkisofs \
     -R -r -J -V "$VOLUME_ID" \
     -b boot/limine-bios-cd.bin \
     -no-emul-boot -boot-load-size 4 -boot-info-table \
-    --efi-boot boot/duckboot-esp.img \
+    --efi-boot boot/dakboot-esp.img \
     -efi-boot-part --efi-boot-image --protective-msdos-label \
     "$iso_root" -o "$OUTPUT"
 "$LIMINE_BIN" bios-install "$OUTPUT"
