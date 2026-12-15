@@ -173,14 +173,62 @@ duckos_sched_status duckos_scheduler_init(
     return DUCKOS_SCHED_OK;
 }
 
+duckos_sched_status duckos_scheduler_init_topology(
+    duckos_scheduler *scheduler, const uint32_t *logical_ids,
+    uint32_t cpu_count, uint32_t generation,
+    const duckos_sched_platform *platform
+) {
+    if (scheduler == NULL || logical_ids == NULL ||
+        cpu_count == 0U || cpu_count > DUCKOS_PROCESSOR_MAX_CPUS) {
+        return DUCKOS_SCHED_INVALID_ARGUMENT;
+    }
+
+    for (uint32_t i = 0U; i < cpu_count; ++i) {
+        if (logical_ids[i] > DUCKOS_PROCESSOR_MAX_LOGICAL_ID) {
+            return DUCKOS_SCHED_INVALID_ARGUMENT;
+        }
+        for (uint32_t previous = 0U; previous < i; ++previous) {
+            if (logical_ids[previous] == logical_ids[i]) {
+                return DUCKOS_SCHED_DUPLICATE_ID;
+            }
+        }
+    }
+
+    const duckos_sched_status status =
+        duckos_scheduler_init(scheduler, cpu_count, generation, platform);
+    if (status != DUCKOS_SCHED_OK) return status;
+
+    for (uint32_t i = 0U; i < cpu_count; ++i) {
+        scheduler->cpus[i].logical_id = logical_ids[i];
+    }
+    return DUCKOS_SCHED_OK;
+}
+
+duckos_sched_status duckos_scheduler_affinity_add_cpu(
+    const duckos_scheduler *scheduler, duckos_sched_thread *thread,
+    uint32_t logical_id
+) {
+    if (scheduler == NULL || thread == NULL) {
+        return DUCKOS_SCHED_INVALID_ARGUMENT;
+    }
+    const size_t slot = cpu_slot(scheduler, logical_id);
+    if (slot >= scheduler->cpu_count) return DUCKOS_SCHED_INVALID_ARGUMENT;
+
+    const size_t word_index = slot / DUCKOS_SCHEDULER_AFFINITY_WORD_BITS;
+    const unsigned bit_index =
+        (unsigned)(slot % DUCKOS_SCHEDULER_AFFINITY_WORD_BITS);
+    thread->affinity_mask[word_index] |= UINT64_C(1) << bit_index;
+    return DUCKOS_SCHED_OK;
+}
+
 duckos_sched_status duckos_scheduler_bootstrap_cpu(
     duckos_scheduler *scheduler, uint32_t logical_id
 ) {
-    if (scheduler == NULL || logical_id != 0U)
-        return DUCKOS_SCHED_INVALID_ARGUMENT;
+    if (scheduler == NULL) return DUCKOS_SCHED_INVALID_ARGUMENT;
     duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
+    const size_t slot = cpu_slot(scheduler, logical_id);
     duckos_cpu_local *cpu = cpu_at(scheduler, logical_id);
-    if (cpu == NULL || cpu->state != DUCKOS_CPU_OFFLINE) {
+    if (slot != 0U || cpu == NULL || cpu->state != DUCKOS_CPU_OFFLINE) {
         scheduler_unlock(scheduler, lock_state);
         return DUCKOS_SCHED_INVALID_STATE;
     }
@@ -195,7 +243,8 @@ duckos_sched_status duckos_scheduler_begin_cpu_start(
     if (scheduler == NULL) return DUCKOS_SCHED_INVALID_ARGUMENT;
     duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
     duckos_cpu_local *cpu = cpu_at(scheduler, logical_id);
-    if (cpu == NULL || logical_id == 0U ||
+    const size_t slot = cpu_slot(scheduler, logical_id);
+    if (cpu == NULL || slot == 0U || slot >= scheduler->cpu_count ||
         scheduler->cpus[0].state != DUCKOS_CPU_ONLINE ||
         !core_transition_valid(cpu->state, DUCKOS_CPU_STARTING)) {
         scheduler_unlock(scheduler, lock_state);
@@ -220,7 +269,8 @@ duckos_sched_status duckos_scheduler_complete_cpu_start(
 
     duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
     duckos_cpu_local *cpu = cpu_at(scheduler, logical_id);
-    if (cpu == NULL || logical_id == 0U ||
+    const size_t slot = cpu_slot(scheduler, logical_id);
+    if (cpu == NULL || slot == 0U || slot >= scheduler->cpu_count ||
         scheduler->cpus[0].state != DUCKOS_CPU_ONLINE ||
         cpu->state != DUCKOS_CPU_STARTING) {
         scheduler_unlock(scheduler, lock_state);
@@ -237,7 +287,8 @@ duckos_sched_status duckos_scheduler_begin_cpu_drain(
     if (scheduler == NULL) return DUCKOS_SCHED_INVALID_ARGUMENT;
     duckos_sched_lock_state lock_state = scheduler_lock(scheduler);
     duckos_cpu_local *cpu = cpu_at(scheduler, logical_id);
-    if (cpu == NULL || logical_id == 0U ||
+    const size_t slot = cpu_slot(scheduler, logical_id);
+    if (cpu == NULL || slot == 0U || slot >= scheduler->cpu_count ||
         !core_transition_valid(cpu->state, DUCKOS_CPU_DRAINING)) {
         scheduler_unlock(scheduler, lock_state);
         return DUCKOS_SCHED_INVALID_STATE;
