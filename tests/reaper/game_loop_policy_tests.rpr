@@ -57,7 +57,7 @@ assert(not loader["profile_valid"](["dak.game-profile.v1"]),"truncated profile i
 assert(not loader["critical_threads_valid"](["render","render"]),"duplicate critical role is rejected")
 
 make placement := affinity["plan_affinity"](profile,topology)
-assert(placement[0] == "OK" and placement[1] == "performance-core-set","native-verified P-core set is selected")
+assert(placement[0] == "OK" and placement[1] == "hybrid-p-e-partition","native-verified P-core set is selected")
 assert(placement[2][0][1] == [0,1],"role CPU set includes only online P-core logical IDs")
 assert(placement[3] == [2],"background CPU pool prefers online efficiency/standard cores")
 assert(placement[4] == [0,1,2] and placement[5] == 7,"placement carries complete online pool and topology generation")
