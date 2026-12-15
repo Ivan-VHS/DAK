@@ -122,6 +122,35 @@ static int test_ring_retention_and_readback(void)
     return 1;
 }
 
+static int test_sequence_exhaustion_and_corrupt_state(void)
+{
+    dak_cycle_sentinel sentinel;
+    dak_cycle_assessment assessment;
+
+    CHECK(dak_cycle_sentinel_init(&sentinel) == DAK_CYCLE_STATUS_OK);
+    sentinel.history[0].sequence = UINT64_MAX - 1u;
+    sentinel.history[0].logical_tick = 0u;
+    sentinel.history[0].subject_id = 0u;
+    sentinel.history[0].code = DAK_CYCLE_EVENT_BOOT;
+    sentinel.history[0].impact = 0u;
+    sentinel.count = 1u;
+    sentinel.next_slot = 1u;
+    sentinel.next_sequence = UINT64_MAX;
+    CHECK(dak_cycle_sentinel_state_valid(&sentinel));
+    CHECK(dak_cycle_sentinel_record(
+        &sentinel, 1u, 0u, DAK_CYCLE_EVENT_OBSERVATION, 0u
+    ) == DAK_CYCLE_STATUS_SEQUENCE_EXHAUSTED);
+
+    CHECK(dak_cycle_sentinel_init(&sentinel) == DAK_CYCLE_STATUS_OK);
+    CHECK(dak_cycle_sentinel_record(
+        &sentinel, 1u, 0u, DAK_CYCLE_EVENT_BOOT, 0u
+    ) == DAK_CYCLE_STATUS_OK);
+    sentinel.history[0].impact = 1001u;
+    CHECK(!dak_cycle_sentinel_state_valid(&sentinel));
+    CHECK(dak_cycle_sentinel_assess(&sentinel, &assessment) == DAK_CYCLE_STATUS_CORRUPT_STATE);
+    return 1;
+}
+
 static int test_recovery_signal_is_non_destructive(void)
 {
     dak_cycle_sentinel sentinel;
@@ -150,6 +179,7 @@ int main(void)
     CHECK(test_bounded_event_validation_and_time());
     CHECK(test_advisory_thresholds_without_side_effects());
     CHECK(test_ring_retention_and_readback());
+    CHECK(test_sequence_exhaustion_and_corrupt_state());
     CHECK(test_recovery_signal_is_non_destructive());
     puts("DAK Cycle Sentinel contracts passed");
     return 0;
