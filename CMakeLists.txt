@@ -50,6 +50,33 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_cpu_model INTERFACE -fsanitize=address,undefined)
 endif()
 
+add_library(dak_arch_hal STATIC
+    kernel/arch/common/arch_hal.c
+    kernel/arch/common/arch_hal.h
+)
+target_include_directories(dak_arch_hal PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/common
+)
+target_link_libraries(dak_arch_hal PUBLIC dak_cpu_model)
+set_target_properties(dak_arch_hal PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_arch_hal PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_arch_hal PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_arch_hal PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_arch_hal INTERFACE -fsanitize=address,undefined)
+endif()
+
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
     foundation/frame_allocator.h
@@ -341,33 +368,6 @@ include(CTest)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
-
-add_library(dak_arch_hal STATIC
-    kernel/arch/common/arch_hal.c
-    kernel/arch/common/arch_hal.h
-)
-target_include_directories(dak_arch_hal PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/common
-)
-target_link_libraries(dak_arch_hal PUBLIC dak_cpu_model)
-set_target_properties(dak_arch_hal PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_arch_hal PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_arch_hal PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    )
-endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_arch_hal PRIVATE
-        -fsanitize=address,undefined -fno-omit-frame-pointer
-    )
-    target_link_options(dak_arch_hal INTERFACE -fsanitize=address,undefined)
-endif()
 
 if(BUILD_TESTING)
 
