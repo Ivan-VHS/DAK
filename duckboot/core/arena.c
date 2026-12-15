@@ -1,4 +1,4 @@
-#include "duckboot/arena.h"
+#include "dakboot/arena.h"
 
 #include <stdint.h>
 
@@ -6,23 +6,23 @@ static bool is_power_of_two(size_t value) {
     return value != 0u && (value & (value - 1u)) == 0u;
 }
 
-duckboot_arena_status duckboot_arena_init(
-    duckboot_arena *arena,
+dakboot_arena_status dakboot_arena_init(
+    dakboot_arena *arena,
     void *storage,
     size_t capacity
 ) {
     if (arena == NULL || storage == NULL || capacity == 0u) {
-        return DUCKBOOT_ARENA_INVALID_ARGUMENT;
+        return DAKBOOT_ARENA_INVALID_ARGUMENT;
     }
 
     arena->base = (uint8_t *)storage;
     arena->capacity = capacity;
     arena->used = 0u;
-    return DUCKBOOT_ARENA_OK;
+    return DAKBOOT_ARENA_OK;
 }
 
-void *duckboot_arena_allocate(
-    duckboot_arena *arena,
+void *dakboot_arena_allocate(
+    dakboot_arena *arena,
     size_t size,
     size_t alignment
 ) {
@@ -51,21 +51,21 @@ void *duckboot_arena_allocate(
     return (void *)aligned_address;
 }
 
-size_t duckboot_arena_checkpoint(const duckboot_arena *arena) {
+size_t dakboot_arena_checkpoint(const dakboot_arena *arena) {
     if (arena == NULL || arena->base == NULL || arena->used > arena->capacity) {
         return SIZE_MAX;
     }
     return arena->used;
 }
 
-duckboot_arena_status duckboot_arena_rewind(
-    duckboot_arena *arena,
+dakboot_arena_status dakboot_arena_rewind(
+    dakboot_arena *arena,
     size_t checkpoint,
     bool clear_released_memory
 ) {
-    if (arena == NULL || arena->base == NULL) return DUCKBOOT_ARENA_INVALID_ARGUMENT;
+    if (arena == NULL || arena->base == NULL) return DAKBOOT_ARENA_INVALID_ARGUMENT;
     if (checkpoint > arena->used || arena->used > arena->capacity) {
-        return DUCKBOOT_ARENA_INVALID_CHECKPOINT;
+        return DAKBOOT_ARENA_INVALID_CHECKPOINT;
     }
 
     if (clear_released_memory) {
@@ -74,10 +74,10 @@ duckboot_arena_status duckboot_arena_rewind(
         }
     }
     arena->used = checkpoint;
-    return DUCKBOOT_ARENA_OK;
+    return DAKBOOT_ARENA_OK;
 }
 
-void duckboot_arena_reset(duckboot_arena *arena, bool clear_memory) {
+void dakboot_arena_reset(dakboot_arena *arena, bool clear_memory) {
     if (arena == NULL || arena->base == NULL || arena->used > arena->capacity) return;
     if (clear_memory) {
         for (size_t index = 0u; index < arena->used; ++index) arena->base[index] = 0u;
