@@ -957,7 +957,8 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
     }
 
     bool guiProcess = application.id == QStringLiteral("ventusample-workbench")
-        || application.id == QStringLiteral("oplague-workbench");
+        || application.id == QStringLiteral("oplague-workbench")
+        || application.id == QStringLiteral("reaper-workbench");
 #ifdef Q_OS_WIN
     guiProcess = guiProcess || application.id == QStringLiteral("pytyliki-workbench");
 #endif
