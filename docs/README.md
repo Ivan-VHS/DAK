@@ -1,5 +1,9 @@
 # DAK documentation
 
+## Controlled architecture
+
+- [Controlled Implosion Standard v1 — Duck](CONTROLLED_IMPLOSION_V1.md) — minimum kernel nucleus, privilege boundaries and recoverable boot evolution.
+
 ## Documentation governance
 
 - [Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared terminology, status, evidence and consolidation rules.
