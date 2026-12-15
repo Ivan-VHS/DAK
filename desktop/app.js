@@ -29,7 +29,11 @@
     'Reaper': 'Язык программирования, reference runtime и локальная Studio.',
     'OPlague': 'Read-only инвентаризация устройств и проверка метаданных драйверов.',
     'VentuSample': 'Генерация сэмплов и офлайн-обработка аудио.',
-    'Cockos': 'Системный граф аудио: обнаружение портов PipeWire и безопасное соединение потоков.',
+    'Kaskad': 'Точная математическая среда K3: вычисления, конечные эксперименты и воспроизводимые результаты.',
+    'Ynifed': 'Локальная система решений и доказательств: альтернативы, источники и пересмотр решений.',
+    'MEMENTO': 'Локальная рабочая станция задач, заметок, напоминаний и восстановления.',
+    'SAM': 'Gatehouse: проверка политик pull request, планирование очередей и подтверждённые действия.',
+    'Kungen': 'Цифровой учебник Kungen: kihon, kata, bunkai, kumite и аттестация.',
     'Kavun': 'Планировщик тайловых, сеточных и плавающих геометрий окон.',
     'Ka-bon': 'Контекстные сочетания клавиш и маршрутизация разрешённых действий.',
     'Gloverty': 'Семантические палитры и аудит контрастности интерфейса.',
@@ -40,7 +44,19 @@
     'Проект DAK': 'Архитектура и пользовательская оболочка DAK.'
   };
 
-  const coreServiceApps = new Set(['Cockos', 'Kavun', 'Ka-bon', 'Gloverty', 'Po', 'Illidia', 'Unify']);
+  const projectRepositories = {
+    Pytyliki: 'https://github.com/Ivan-VHS/Pytyliki',
+    Reaper: 'https://github.com/Ivan-VHS/Reaper',
+    OPlague: 'https://github.com/Ivan-VHS/OPlague',
+    VentuSample: 'https://github.com/Ivan-VHS/VentuSample',
+    Kaskad: 'https://github.com/Ivan-VHS/Kaskad',
+    Ynifed: 'https://github.com/Ivan-VHS/Ynifed',
+    MEMENTO: 'https://github.com/Ivan-VHS/MEMENTO',
+    SAM: 'https://github.com/Ivan-VHS/SAM',
+    Kungen: 'https://github.com/Ivan-VHS/Kungen'
+  };
+
+  const coreServiceApps = new Set(['Kavun', 'Ka-bon', 'Gloverty', 'Po', 'Illidia', 'Unify']);
 
   function showToast(message) {
     toast.textContent = message;
@@ -78,6 +94,13 @@
           : 'Приложение DAK');
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
+    const projectRepoLink = document.getElementById('projectRepoLink');
+    const projectUrl = projectRepositories[name];
+    if (projectRepoLink) {
+      projectRepoLink.hidden = !projectUrl;
+      if (projectUrl) projectRepoLink.href = projectUrl;
+      else projectRepoLink.removeAttribute('href');
+    }
     if (isFileManager) renderLocalFiles();
     if (typeof appDialog.showModal === 'function' && !appDialog.open) appDialog.showModal();
 
