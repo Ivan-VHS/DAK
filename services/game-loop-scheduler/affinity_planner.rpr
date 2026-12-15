@@ -42,7 +42,8 @@ export craft plan_affinity(profile, topology) {
             change online_ids := push(online_ids, cpu[0])
             when cpu[2] == "performance" {
                 change performance_ids := push(performance_ids, cpu[0])
-            } else {
+            }
+            when cpu[2] != "performance" {
                 change background_ids := push(background_ids, cpu[0])
             }
         }
