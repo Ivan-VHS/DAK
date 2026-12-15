@@ -24,7 +24,7 @@ export craft has_capability(items, requested) {
 }
 export craft optional_gaps(profile, caps, placement) {
     vary gaps := []
-    when profile[9] == true and placement[1] == "performance-core-set" and not has_capability(caps, "sched.affinity.apply") { change gaps := push(gaps, "sched.affinity.apply") }
+    when profile[9] == true and placement[1] == "hybrid-p-e-partition" and not has_capability(caps, "sched.affinity.apply") { change gaps := push(gaps, "sched.affinity.apply") }
     when profile[10] != "allow" and not has_capability(caps, "sched.background.policy") { change gaps := push(gaps, "sched.background.policy") }
     when profile[10] == "cap-cpu" and not has_capability(caps, "sched.background.cap") { change gaps := push(gaps, "sched.background.cap") }
     when profile[12] > 0 and not has_capability(caps, "memory.vram.prefetch") { change gaps := push(gaps, "memory.vram.prefetch") }
