@@ -109,9 +109,10 @@ DakGamingStatus dak_gaming_placement_build(
 
     const int native_verified =
         topology->authority == DAK_GAMING_TOPOLOGY_NATIVE_VERIFIED;
+    const int has_background_class = background_class_count > 0U;
     const int can_partition =
         native_verified && prefer_performance_cores != 0 &&
-        performance_count > 0U && background_class_count > 0U;
+        performance_count > 0U && has_background_class;
 
     for (size_t i = 0U; i < topology->cpu_count; ++i) {
         const DakGamingCpuRecord *cpu = &topology->cpus[i];
@@ -128,10 +129,19 @@ DakGamingStatus dak_gaming_placement_build(
                 mask_set(&placement->background, cpu->logical_id);
                 ++placement->background_cpu_count;
             }
+        } else {
+            mask_set(&placement->critical, cpu->logical_id);
+            ++placement->critical_cpu_count;
+
+            if (native_verified && has_background_class &&
+                cpu->cpu_class != DAK_GAMING_CPU_PERFORMANCE) {
+                mask_set(&placement->background, cpu->logical_id);
+                ++placement->background_cpu_count;
+            }
         }
     }
 
-    if (!can_partition) {
+    if (!native_verified) {
         (void)memcpy(placement->critical.words, placement->online.words,
                      mask_bytes);
         (void)memcpy(placement->background.words, placement->online.words,
@@ -139,12 +149,18 @@ DakGamingStatus dak_gaming_placement_build(
         placement->critical_cpu_count = online_count;
         placement->background_cpu_count = online_count;
         placement->degraded = 1U;
+    } else if (!has_background_class) {
+        (void)memcpy(placement->background.words, placement->online.words,
+                     mask_bytes);
+        placement->background_cpu_count = online_count;
+        placement->degraded = 1U;
+    }
+
+    if (prefer_performance_cores != 0 && performance_count == 0U) {
+        placement->degraded = 1U;
     }
 
     placement->can_apply_native_request = native_verified ? 1U : 0U;
-    if (!native_verified) {
-        placement->degraded = 1U;
-    }
 
     return placement->degraded != 0U
         ? DAK_GAMING_DEGRADED
