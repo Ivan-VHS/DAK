@@ -61,6 +61,8 @@ target_include_directories(dak_event_journal PUBLIC
 add_library(dak_capability_ledger STATIC
     kernel/core/capability_ledger.c
     kernel/core/capability_ledger.h
+    kernel/core/effect_policy.c
+    kernel/core/effect_policy.h
 )
 target_include_directories(dak_capability_ledger PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
@@ -329,6 +331,20 @@ if(BUILD_TESTING)
         target_compile_options(dak_mora_theme_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-mora-theme-contract COMMAND dak_mora_theme_contract_tests)
+
+    add_executable(dak_effect_policy_tests tests/test_effect_policy.c)
+    target_link_libraries(dak_effect_policy_tests PRIVATE dak_capability_ledger)
+    set_target_properties(dak_effect_policy_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_effect_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_effect_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-effect-capability-enforcement COMMAND dak_effect_policy_tests)
 
     add_executable(dak_kavun_photo_search_tests tests/test_kavun_photo_search.c)
     target_link_libraries(dak_kavun_photo_search_tests PRIVATE dak_kavun_photo_search)
