@@ -5,6 +5,10 @@ on:
     branches: ["**"]
     paths:
       - "native/gaming/**"
+      - "kernel/processor/**"
+      - "tests/test_processor_scheduler.c"
+      - "kernel/processor/**"
+      - "tests/test_processor_scheduler.c"
       - "services/game-loop-scheduler/**"
       - "tests/reaper/game_loop_policy_tests.rpr"
       - "docs/DAK_GAME_LOOP_SCHEDULER_V1.md"
@@ -41,9 +45,9 @@ jobs:
           -DBUILD_TESTING=ON -DDAK_ENABLE_SANITIZERS=ON
           -DDAK_BUILD_NATIVE_MORA=OFF
       - name: Build the gaming native contract target
-        run: cmake --build build --target dak_gaming_native_tests --parallel 2
+        run: cmake --build build --target dak_gaming_native_tests dak_kernel_processor_scheduler_tests --parallel 2
       - name: Run C11 gaming contract tests
-        run: ctest --test-dir build --output-on-failure -R dak-gaming-native-contracts
+        run: ctest --test-dir build --output-on-failure -R "dak-gaming-native-contracts|dak-kernel-processor-scheduler"
 
   reaper-placement:
     name: Reaper placement policy on reference runtime and VM
