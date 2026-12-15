@@ -140,6 +140,7 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_event_journal
     dak_capability_ledger
     dak_mora_theme_contract
+    dak_arch_hal
 )
 
 foreach(target
