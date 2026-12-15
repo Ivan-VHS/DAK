@@ -12,7 +12,7 @@ static int add_u64(uint64_t left, uint64_t right, uint64_t *result) {
 }
 
 static int page_size_is_valid(uint64_t page_size) {
-    return page_size >= (uint64_t)DAK_FRAME_PAGE_SIZE &&
+    return page_size != 0U &&
         (page_size & (page_size - UINT64_C(1))) == 0U;
 }
 
