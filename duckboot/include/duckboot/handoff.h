@@ -1,13 +1,13 @@
-#ifndef DUCKBOOT_HANDOFF_H
-#define DUCKBOOT_HANDOFF_H
+#ifndef DAKBOOT_HANDOFF_H
+#define DAKBOOT_HANDOFF_H
 
 #include <stdint.h>
 #include "boot_info.h"
 
-#define DUCKBOOT_HANDOFF_MAGIC UINT64_C(0x31464f484b434444)
-#define DUCKBOOT_HANDOFF_VERSION 1u
+#define DAKBOOT_HANDOFF_MAGIC UINT64_C(0x31464f484b434444)
+#define DAKBOOT_HANDOFF_VERSION 1u
 
-typedef struct duckboot_handoff_v1 {
+typedef struct dakboot_handoff_v1 {
     uint64_t magic;
     uint32_t struct_size;
     uint32_t version;
@@ -23,6 +23,6 @@ typedef struct duckboot_handoff_v1 {
     uint32_t blue_mask_size;
     uint32_t blue_mask_shift;
     uint32_t reserved[4];
-} duckboot_handoff_v1;
+} dakboot_handoff_v1;
 
 #endif
