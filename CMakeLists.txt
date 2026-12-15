@@ -218,6 +218,36 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_game_engine INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Deterministic bridge from the authoritative DAK simulation snapshot to HopeYouRise render SoA.
+add_library(dak_game_hope_you_rise_bridge STATIC
+    src/game_hope_you_rise_bridge.c
+    include/dak/game/hope_you_rise_bridge.h
+)
+target_include_directories(dak_game_hope_you_rise_bridge
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_link_libraries(dak_game_hope_you_rise_bridge PUBLIC dak_game_engine)
+set_target_properties(dak_game_hope_you_rise_bridge PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_game_hope_you_rise_bridge PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_game_hope_you_rise_bridge PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_game_hope_you_rise_bridge PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_game_hope_you_rise_bridge INTERFACE
+        -fsanitize=address,undefined
+    )
+endif()
+
 # Bounded user-space services adjacent to the deterministic world core.
 add_library(dak_game_runtime_services STATIC
     src/game_render_graph.c
@@ -285,6 +315,36 @@ if(BUILD_TESTING)
         target_link_options(dak_game_engine_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-game-engine-core COMMAND dak_game_engine_tests)
+
+    add_executable(dak_game_hope_you_rise_bridge_tests
+        tests/test_game_hope_you_rise_bridge.c
+    )
+    target_link_libraries(dak_game_hope_you_rise_bridge_tests
+        PRIVATE dak_game_hope_you_rise_bridge
+    )
+    set_target_properties(dak_game_hope_you_rise_bridge_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_hope_you_rise_bridge_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_hope_you_rise_bridge_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_hope_you_rise_bridge_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_game_hope_you_rise_bridge_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(NAME dak-game-hope-you-rise-bridge
+        COMMAND dak_game_hope_you_rise_bridge_tests
+    )
 
     add_executable(dak_game_runtime_services_tests tests/test_game_runtime_services.c)
     target_link_libraries(dak_game_runtime_services_tests PRIVATE dak_game_runtime_services)
