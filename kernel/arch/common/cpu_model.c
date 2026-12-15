@@ -1,7 +1,5 @@
 #include "cpu_model.h"
 
-#include <limits.h>
-
 static int bitmap_is_well_formed(const dak_cpu_feature_bitmap *bitmap) {
     if (bitmap == NULL) return 0;
     if (bitmap->word_count == 0U) return bitmap->words == NULL;
@@ -16,7 +14,9 @@ static int bitmap_word_index(
     if (!bitmap_is_well_formed(bitmap) || out_index == NULL) return 0;
 
     const uint64_t word_index = feature_id / UINT64_C(64);
+#if SIZE_MAX < UINT64_MAX
     if (word_index > (uint64_t)SIZE_MAX) return 0;
+#endif
 
     const size_t index = (size_t)word_index;
     if (index >= bitmap->word_count) return 0;
@@ -34,7 +34,9 @@ int dak_cpu_feature_bitmap_required_words(
     const uint64_t words = feature_count / UINT64_C(64) +
         ((feature_count % UINT64_C(64)) != 0U ? UINT64_C(1) : UINT64_C(0));
 
+#if SIZE_MAX < UINT64_MAX
     if (words > (uint64_t)SIZE_MAX) return 0;
+#endif
 
     *out_word_count = (size_t)words;
     return 1;
