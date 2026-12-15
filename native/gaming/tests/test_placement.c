@@ -139,6 +139,14 @@ static void test_output_capacity_and_invalid_topology(void) {
     invalid.cpus = NULL;
     assert(dak_gaming_placement_build(&invalid, 1, &placement) ==
            DAK_GAMING_INVALID_ARGUMENT);
+
+    const DakGamingCpuRecord out_of_schema_range[] = {
+        {65536U, 0U, 1000U, DAK_GAMING_CPU_PERFORMANCE, 1U}
+    };
+    invalid.cpus = out_of_schema_range;
+    invalid.cpu_count = 1U;
+    assert(dak_gaming_placement_build(&invalid, 1, &placement) ==
+           DAK_GAMING_INVALID_TOPOLOGY);
 }
 
 static void test_energy_efficiency_measurement(void) {
