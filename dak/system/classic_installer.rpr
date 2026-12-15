@@ -122,6 +122,11 @@ export craft commit_admission(evidence) {
 }
 
 export craft phase_transition_valid(current, next) {
+    when next == "failed" and current != "complete" and
+         current != "rolled_back" and current != "aborted" and
+         current != "failed" {
+        yield true
+    }
     when current == "discovered" and next == "source_verified" {
         yield true
     }
