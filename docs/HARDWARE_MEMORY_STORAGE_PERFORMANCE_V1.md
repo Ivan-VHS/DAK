@@ -22,6 +22,14 @@ Consequently, Stage 1 can be optimized and tested for memory-frame management, b
 4. Add benchmark coverage for allocation/free throughput, contiguous-run search, fragmented maps, zero-fill bandwidth, page-table construction, page-fault cost, and memory-copy bandwidth.
 5. Profile cache locality, TLB behavior, huge-page coverage, DMA mapping overhead, and NUMA placement before adopting more complex allocators.
 
+## Physical-level primitives now present on the working branch
+
+- **DMA32 frame allocation:** `dakos_frame_allocator_allocate_dma32` returns a contiguous run whose complete physical extent stays below 4 GiB. The general allocator remains able to use frames above 4 GiB. This is a buffer-allocation primitive for legacy 32-bit DMA devices, not proof of a working device driver.
+- **2 MiB page mapping:** `duckos_page_table_map_2m` creates a large-page leaf without allocating a 4 KiB leaf table. A later 4 KiB map/protect/unmap can split that large mapping while preserving neighboring translations. The API is opt-in; the kernel's general memory policy must still identify aligned, contiguous, eligible ranges and select large mappings.
+- **Allocator hot path:** allocation/free no longer clone the full allocator struct; the deep accounting checker uses a linear cross-ledger walk.
+
+These primitives are deliberately capability-scoped. A 2 MiB mapping is not automatically suitable for DMA, device memory, write-combining, or executable mappings. Cache attributes, ownership, IOMMU translation, pinning and device-specific address limits remain explicit responsibilities of the eventual mapping/driver layer.
+
 ## Storage workstream
 
 Bring up and qualify independent backends for NVMe, AHCI/SATA, USB mass-storage (BOT/UASP), and virtio-blk where the platform exposes them. Keep device-specific behavior behind one block-I/O contract.
