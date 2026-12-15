@@ -53,6 +53,15 @@ Suggested source layout:
 
 A directory or descriptor is not a supported port. Do not add empty architecture stubs and call them support.
 
+## Implemented shared contracts
+
+The current portability foundation has two freestanding C11 contracts:
+
+- `kernel/arch/common/cpu_model.h` / `cpu_model.c`: stable ISA identifiers, explicit register and address widths, byte order, 64-bit sparse topology IDs and a caller-sized CPU feature bitmap. Feature identifiers are namespaced by ISA; storage is supplied by the caller.
+- `kernel/arch/common/arch_hal.h` / `arch_hal.c`: versioned capability groups for CPU control, memory translation, interrupts, timers and SMP. The validator rejects incomplete groups—for example, SMP without interrupt IPIs or TLB shootdown—and validates the target's page-size catalogue.
+
+The x86-64 CPUID adapter now populates the shared CPU descriptor while retaining the legacy probe interface. Host tests are registered in CMake/CTest. These contracts establish the seam for future ports; they do not yet provide AArch64, RISC-V, LoongArch, PowerPC, s390x or E2K boot implementations.
+
 ## CPU inventory and feature discovery
 
 - Enumerate logical processors from firmware/platform topology and architecture-specific discovery. IDs are sparse hardware identifiers, not array offsets.
