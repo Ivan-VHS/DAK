@@ -263,3 +263,104 @@ def disk_identity(disk: Disk) -> DiskIdentity:
 def build_install_plan(
     disk: Disk,
     *,
+    allocation_bytes: int,
+    firmware: str,
+    language: str,
+    timezone: str,
+    keyboard: str,
+) -> InstallPlan:
+    if not disk.safe_for_preview:
+        raise InstallerError("Selected disk is mounted or read-only")
+    if disk.logical_sector_bytes not in (512, 4096):
+        raise InstallerError("Unsupported logical sector geometry")
+    validate_language(language)
+    validate_timezone(timezone)
+    if keyboard not in {"us", "ua", "ru", "uk,us", "us,ua"}:
+        raise InstallerError("Unsupported keyboard layout")
+    if firmware not in {"uefi", "bios"}:
+        raise InstallerError("Firmware mode must be uefi or bios")
+    usable_bytes = (disk.size_bytes - GPT_RESERVE_BYTES) // MIB * MIB
+    if allocation_bytes > usable_bytes:
+        raise InstallerError("Selected allocation leaves no room for backup GPT metadata")
+    partitions = tuple(build_partition_layout(usable_bytes, allocation_bytes, firmware))
+    for part in partitions:
+        if part.start_byte % disk.logical_sector_bytes or part.length_bytes % disk.logical_sector_bytes:
+            raise InstallerError("Partition plan is not aligned to this disk's logical sectors")
+    result = InstallPlan(
+        disk=disk_identity(disk),
+        allocation_bytes=allocation_bytes,
+        firmware=firmware,
+        language=language,
+        timezone=timezone,
+        keyboard=keyboard,
+        partitions=partitions,
+    )
+    validate_install_plan(result)
+    return result
+
+
+def validate_install_plan(plan: InstallPlan) -> None:
+    if plan.schema != "dak.install-plan/v1":
+        raise InstallerError("Unsupported plan schema")
+    if not plan.disk.path.startswith("/dev/") or plan.disk.size_bytes <= 0:
+        raise InstallerError("Plan has an invalid disk identity")
+    if plan.disk.logical_sector_bytes not in (512, 4096):
+        raise InstallerError("Plan has an unsupported sector size")
+    if plan.disk.read_only:
+        raise InstallerError("The target disk is read-only")
+    if not re.fullmatch(r"[0-9]+:[0-9]+", plan.disk.major_minor):
+        raise InstallerError("Plan is missing the stable major/minor device identity")
+    if plan.allocation_bytes < 48 * GIB or plan.allocation_bytes > plan.disk.size_bytes - GPT_RESERVE_BYTES:
+        raise InstallerError("Plan allocation is outside the supported disk range")
+    if plan.firmware not in {"uefi", "bios"}:
+        raise InstallerError("Unsupported firmware mode")
+    validate_language(plan.language)
+    validate_timezone(plan.timezone)
+    if plan.keyboard not in {"us", "ua", "ru", "uk,us", "us,ua"}:
+        raise InstallerError("Unsupported keyboard layout")
+    if not 4 <= len(plan.partitions) <= 5:
+        raise InstallerError("The partition plan must contain four or five partitions")
+    expected_boot = "efi" if plan.firmware == "uefi" else "bios_boot"
+    expected_ids = {expected_boot, "system_a", "system_b", "recovery"}
+    actual_ids = {part.identifier for part in plan.partitions}
+    if actual_ids - expected_ids - {"userdata"} or not expected_ids.issubset(actual_ids):
+        raise InstallerError("Partition identifiers do not match the DAK A/B layout")
+    if plan.partitions[0].identifier != expected_boot or plan.partitions[0].kind != expected_boot:
+        raise InstallerError("Partition plan does not match firmware mode")
+    previous_end = MIB
+    seen: set[str] = set()
+    expected_kinds = {expected_boot: expected_boot, "system_a": "system", "system_b": "system", "recovery": "recovery", "userdata": "userdata"}
+    for part in plan.partitions:
+        if part.identifier in seen:
+            raise InstallerError("Duplicate partition identifier")
+        seen.add(part.identifier)
+        if part.kind != expected_kinds.get(part.identifier):
+            raise InstallerError("Partition type does not match identifier")
+        if part.start_byte % MIB ~ part.length_bytes <= 0 or part.length_bytes % MIB:
+            raise InstallerError("Partition extents must be positive and MiB-aligned")
+        if part.start_byte < previous_end or part.end_byte > min(plan.disk.size_bytes - GPT_RESERVE_BYTES, plan.allocation_bytes):
+            raise InstallerError("Partition extent overlaps metadata or exceeds the selected allocation")
+        previous_end = part.end_byte
+    if plan.firmware == "uefi" and plan.partitions[0].length_bytes != 512 * MIB:
+        raise InstallerError("UEFI system partition must be exactly 512 MiB")
+    if plan.firmware == "bios" and plan.partitions[0].length_bytes != 2 * MIB:
+        raise InstallerError("BIOS boot partition must be exactly 2 MiB")
+
+
+def _safe_relative_path(value: object, label: str) -> PurePosixPath:
+    if not isinstance(value, str) or not value or len(value.encode("utf-8")) > MAX_PATH_BYTES:
+        raise InstallerError(f"Manifest {label} path is invalid")
+    path = PurePosixPath(value)
+    if path.is_absolute() or any(part in ("", ".", "..") for part in path.parts):
+        raise InstallerError(f"Manifest {label} path must stay inside its source directory")
+    return path
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    try:
+        with path.open("rb") as stream:
+            while chunk := stream.read(4 * MIB):
+                digest.update(chunk)
+    except OSError as error:
+        raise InstallerError(
