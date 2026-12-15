@@ -14,7 +14,7 @@
     {
       "language": "C",
       "standard": "C11",
-      "role": "Native provider-independent topology validation, caller-sized CPU placement masks and energy-window metric calculations.",
+      "role": "Native gaming topology helper, multiword per-thread scheduler affinity and energy-window calculations.",
       "rationale": "The repository requires a meaningful C anchor for executable changes. The C helper is a bounded native primitive, not privileged enforcement or a replacement for the Pytyliki provider."
     },
     {
@@ -51,20 +51,26 @@
     "docs/DUCK_GAMING_EFFICIENCY_V1.md",
     "docs/engineering/next10/duck-game-efficiency-placement-v1.md",
     ".vhs/tasks/duck-game-efficiency-placement-v1.json",
-    ".github/workflows/dak-gaming-efficiency.yml"
+    ".github/workflows/dak-gaming-efficiency.yml",
+    "kernel/processor/CMakeLists.txt",
+    "kernel/processor/scheduler.h",
+    "kernel/processor/scheduler.c",
+    "tests/test_processor_scheduler.c"
   ],
   "verification": {
     "repository_reconnaissance": "completed; AGENTS.md, architecture, language profile, gaming runtime docs, Reaper scheduler, native processor control and tests inspected",
-    "C11_standalone_compile": "pending; source and regression tests committed, but local compiler/runner unavailable",
-    "native_gaming_CTest": "pending; CMake target and CI workflow committed; no workflow result available yet",
-    "Reaper_policy_engine": "pending; planner, KAPI bridge and reference/VM conformance cases updated; execution result unavailable",
+    "C11_standalone_compile": "pending; no local build environment; CI workflow will compile gaming and kernel scheduler C11 targets with ASan/UBSan",
+    "native_gaming_CTest": "pending; gaming placement and energy CTest added to focused workflow",
+    "Reaper_policy_engine": "pending; planner, KAPI bridge and reference/VM conformance cases updated; CI result pending",
     "full_repository_CMake_CTest": "pending; no full build result available",
-    "hardware_energy_and_frame_time_comparison": "not available in this environment; no fourfold performance claim"
+    "hardware_energy_and_frame_time_comparison": "not available in this environment; no fourfold performance claim",
+    "kernel_scheduler_expansion": "source and 1,024-slot/16-word/sparse-ID host tests added; CMake and CTest wired; CI result pending",
+    "kernel_scheduler_CTest": "pending; 1,024-slot and sparse logical-ID scheduler tests added to focused workflow"
   },
   "constraints": {
     "native_execution": "KAPI remains plan-only until authenticated Pytyliki provider and kernel mechanism are implemented and verified",
     "power_controls": "no voltage, firmware, driver, clock or security-service mutation",
-    "CPU_masks": "caller-sized multiword masks; supports sparse logical IDs above 64; mirrors topology v1 bounds (logical/core IDs 0..65535, <=1024 records)",
+    "CPU_masks": "caller-sized multiword gaming masks; kernel affinity has 16 x 64-bit words for up to 1024 topology slots; sparse raw logical IDs 0..65535 map to dense slots",
     "benchmark": "frames_per_joule >= 4.0x baseline at matched settings, with p99 and 0.1%-low frame-time quality gates; target only"
   }
 }
