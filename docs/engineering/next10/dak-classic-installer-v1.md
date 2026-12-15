@@ -37,7 +37,7 @@ Provide one installation workflow for the classic text mode and the Mora graphic
 - Never select by enumeration index alone. Reject the current boot medium and the medium carrying the installer source.
 - Removable targets require a separate explicit opt-in.
 - Require an exact target-specific erase phrase, a reviewed layout and either a verified backup or independently verified empty-target evidence.
-- Use 64-bit byte/LBA accounting and checked subtraction before range addition; allow at most 128 partition descriptors in the bounded host-side validator.
+- Use 64-bit byte/LBA accounting and checked subtraction before range addition; allow at most 4096 partition descriptors in the bounded host-side validator.
 - Require UEFI/BIOS layout parity with the selected boot mode, exact A/B system slots and one recovery partition; user data remains optional.
 - Return `backend-not-ready` until block writes, a write-capable filesystem, durable recovery journal and boot-entry service are all qualified.
 - The core only validates and returns policy decisions. It never opens block devices, formats filesystems, writes sectors or modifies firmware.
@@ -60,3 +60,12 @@ Provide one installation workflow for the classic text mode and the Mora graphic
 ## Safety / maturity boundary
 
 A valid plan is not an installed system. Until the backend dependencies above are verified, the installer may enumerate, inspect, preview and explain; it must not mutate a physical disk. The first implementation does not alter the boot protocol, filesystem ABI, partition-table format or kernel storage ABI.
+
+
+## Latest execution snapshot — 2026-12-15
+
+- Implemented: C11 host safety API/core, native regression test source, Reaper installer policy, Reaper policy test, documentation, language task manifest and CI integration.
+- Additional boundary coverage added after initial implementation: valid BIOS layout alongside UEFI, maximum descriptor-count rejection, and terminal/failure phase parity.
+- Pull request: [#610](https://github.com/Ivan-VHS/DAK/pull/610), open as a draft.
+- Latest relevant GitHub Actions runs are queued/pending for head `c01de8bf2b12c9cd7cdccc9de63aafde791b085a`; no passing build, test or runtime result is claimed yet.
+- No physical disk, firmware boot entry or filesystem was modified.
