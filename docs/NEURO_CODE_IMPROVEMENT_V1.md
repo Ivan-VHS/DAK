@@ -6,7 +6,7 @@
 
 ## Purpose
 
-DAK Neuro Improve reviews committed source changes through an explicitly configured OpenAI-compatible chat-completions endpoint. It returns structured findings and, where justified, a unified diff proposal. It never executes model-generated commands, writes files during analysis, commits, approves pull requests or merges branches.
+DAK Neuro Improve reviews committed source changes through an explicitly configured Chat Completions endpoint. It returns structured findings and, where justified, a unified diff proposal. It never executes model-generated commands, writes files during analysis, commits, approves pull requests or merges branches.
 
 The implementation has three parts:
 
@@ -44,7 +44,7 @@ The shared library is placed under build/neuro/lib on Linux/macOS and build/neur
 
 Set these variables in a local shell or in the repository's GitHub Actions settings:
 
-- **DAK_NEURO_ENDPOINT:** complete OpenAI-compatible chat-completions URL, such as https://api.openai.com/v1/chat/completions or a loopback model-server URL.
+- **DAK_NEURO_ENDPOINT:** complete Chat Completions endpoint URL, such as https://provider.example/v1/chat/completions or a loopback model-server URL.
 - **DAK_NEURO_MODEL:** provider model identifier.
 - **DAK_NEURO_API_KEY:** provider credential. Store it in a secret manager; never commit it or put it in workflow YAML or shell history.
 
