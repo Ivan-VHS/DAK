@@ -3,10 +3,26 @@
 # Records are [sequence, logical_tick, subject_id, event_code, impact_permille].
 
 export make CYCLE_SENTINEL_SCHEMA := "dak.cycle-sentinel.v1"
+export make CYCLE_SENTINEL_VERSION := 1
 export make CYCLE_SENTINEL_WINDOW := 64
 export make CYCLE_SENTINEL_MAX_IMPACT := 1000
 export make CYCLE_SENTINEL_REVIEW_THRESHOLD := 2000
 export make CYCLE_SENTINEL_CONTAINMENT_THRESHOLD := 5000
+
+export craft event_code_id(code) {
+    each item in [
+        ["boot", 1],
+        ["observation", 2],
+        ["access-denied", 3],
+        ["replay-detected", 4],
+        ["integrity-failure", 5],
+        ["resource-pressure", 6],
+        ["recovery-verified", 7]
+    ] {
+        when item[0] == code { yield item[1] }
+    }
+    yield nothing
+}
 
 export craft event_weight(code) {
     when code == "boot" or code == "observation" or code == "recovery-verified" {
@@ -31,6 +47,7 @@ export craft event_valid(event) {
     when not valid_integer(event[1], 0, 9007199254740991) { yield false }
     when not valid_integer(event[2], 0, 9007199254740991) { yield false }
     when kind(event[3]) != "text" { yield false }
+    when event_code_id(event[3]) == nothing { yield false }
     make weight := event_weight(event[3])
     when weight == nothing { yield false }
     when not valid_integer(event[4], 0, CYCLE_SENTINEL_MAX_IMPACT) { yield false }
@@ -99,6 +116,6 @@ export craft retention_decision(event_count, archive_capability) {
 }
 
 export craft boot_report() {
-    yield [CYCLE_SENTINEL_SCHEMA, 1, CYCLE_SENTINEL_WINDOW,
+    yield [CYCLE_SENTINEL_SCHEMA, CYCLE_SENTINEL_VERSION, CYCLE_SENTINEL_WINDOW,
         "advisory-only", "no-hidden-sensors", "no-autonomous-enforcement"]
 }
