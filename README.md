@@ -74,7 +74,7 @@ The PWA includes touch-sized navigation, app search, local appearance preference
 
 ## Neuro code improvement
 
-DAK includes an optional host-side AI reviewer for committed source changes. It produces bounded findings and reviewable patch proposals; it does not execute model output, modify the kernel, commit, approve or merge changes. Build the native policy gate and configure an OpenAI-compatible provider as described in [DAK Neuro Code Improvement v1](docs/NEURO_CODE_IMPROVEMENT_V1.md).
+DAK includes an optional host-side AI reviewer for committed source changes. It produces bounded findings and reviewable patch proposals; it does not execute model output, modify the kernel, commit, approve or merge changes. Build the native policy gate and configure an Chat Completions provider as described in [DAK Neuro Code Improvement v1](docs/NEURO_CODE_IMPROVEMENT_V1.md).
 
 ```sh
 cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF
