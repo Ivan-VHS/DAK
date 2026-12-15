@@ -43,6 +43,18 @@ int duckos_x86_64_cpu_probe(duckos_x86_64_cpu_info *out) {
     for (size_t i = 0U; i < sizeof(*out); ++i) bytes[i] = 0U;
     return 0;
 }
+
+int dak_x86_64_cpu_probe_descriptor(
+    dak_cpu_descriptor *out,
+    uint64_t *feature_storage,
+    size_t feature_word_count
+) {
+    (void)feature_storage;
+    (void)feature_word_count;
+    if (out == NULL) return 0;
+    zero_bytes(out, sizeof(*out));
+    return 0;
+}
 #endif
 
 #if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
@@ -193,4 +205,120 @@ int duckos_x86_64_cpu_probe(duckos_x86_64_cpu_info *out) {
 
     return 1;
 }
+
+
+int dak_x86_64_cpu_probe_descriptor(
+    dak_cpu_descriptor *out,
+    uint64_t *feature_storage,
+    size_t feature_word_count
+) {
+    if (out == NULL || feature_storage == NULL) return 0;
+
+    size_t required_words = 0U;
+    if (!dak_cpu_feature_bitmap_required_words(
+            (uint64_t)DAK_CPU_FEATURE_X86_MCA + UINT64_C(1),
+            &required_words)) {
+        return 0;
+    }
+    if (feature_word_count < required_words) return 0;
+
+    zero_bytes(out, sizeof(*out));
+    if (!dak_cpu_feature_bitmap_bind(
+            &out->features, feature_storage, feature_word_count)) {
+        return 0;
+    }
+
+    duckos_x86_64_cpu_info native_info;
+    if (!duckos_x86_64_cpu_probe(&native_info)) return 0;
+
+    out->architecture = DAK_CPU_ARCH_X86_64;
+    out->byte_order = DAK_CPU_BYTE_ORDER_LITTLE;
+    out->register_bits = 64U;
+    out->processor_id = (uint64_t)native_info.initial_apic_id;
+    out->family_id = (uint64_t)native_info.family;
+    out->model_id = (uint64_t)native_info.model;
+    out->stepping = (uint64_t)native_info.stepping;
+
+    out->topology.logical_id = (uint64_t)native_info.initial_apic_id;
+    out->topology.package_id = DAK_CPU_TOPOLOGY_UNKNOWN_ID;
+    out->topology.die_id = DAK_CPU_TOPOLOGY_UNKNOWN_ID;
+    out->topology.cluster_id = DAK_CPU_TOPOLOGY_UNKNOWN_ID;
+    out->topology.core_id = DAK_CPU_TOPOLOGY_UNKNOWN_ID;
+    out->topology.thread_id = DAK_CPU_TOPOLOGY_UNKNOWN_ID;
+
+    for (size_t index = 0U; index < 12U; ++index) {
+        out->vendor[index] = native_info.vendor[index];
+    }
+    out->vendor[12] = '\0';
+
+    if (native_info.max_extended_leaf >= UINT32_C(0x80000004)) {
+        size_t offset = 0U;
+        for (uint32_t leaf = UINT32_C(0x80000002);
+             leaf <= UINT32_C(0x80000004); ++leaf) {
+            uint32_t a = 0U;
+            uint32_t b = 0U;
+            uint32_t c = 0U;
+            uint32_t d = 0U;
+            cpuid_query(leaf, 0U, &a, &b, &c, &d);
+            const uint32_t registers[4] = {a, b, c, d};
+            for (size_t register_index = 0U; register_index < 4U; ++register_index) {
+                for (unsigned int byte_index = 0U; byte_index < 4U; ++byte_index) {
+                    if (offset + 1U >= sizeof(out->model)) break;
+                    out->model[offset++] = (char)(
+                        (registers[register_index] >> (byte_index * 8U)) & 0xffU
+                    );
+                }
+            }
+        }
+    }
+    out->model[sizeof(out->model) - 1U] = '\0';
+
+    if (native_info.max_basic_leaf >= 1U) {
+        uint32_t a = 0U;
+        uint32_t b = 0U;
+        uint32_t c = 0U;
+        uint32_t d = 0U;
+        cpuid_query(1U, 0U, &a, &b, &c, &d);
+        out->cache_line_bytes = (uint64_t)((b >> 8) & 0xffU) * UINT64_C(8);
+    }
+
+    if (native_info.max_extended_leaf >= UINT32_C(0x80000008)) {
+        uint32_t a = 0U;
+        uint32_t b = 0U;
+        uint32_t c = 0U;
+        uint32_t d = 0U;
+        cpuid_query(UINT32_C(0x80000008), 0U, &a, &b, &c, &d);
+        out->physical_address_bits = (uint16_t)(a & 0xffU);
+        out->virtual_address_bits = (uint16_t)((a >> 8) & 0xffU);
+    }
+
+#define DAK_X86_MAP_FEATURE(legacy_flag, shared_id) \
+    do { \
+        if ((native_info.features & (legacy_flag)) != 0U && \
+            !dak_cpu_feature_bitmap_set(&out->features, (uint64_t)(shared_id))) { \
+            return 0; \
+        } \
+    } while (0)
+
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_SSE2, DAK_CPU_FEATURE_X86_SSE2);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_SSE42, DAK_CPU_FEATURE_X86_SSE42);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_AES, DAK_CPU_FEATURE_X86_AES);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_AVX, DAK_CPU_FEATURE_X86_AVX);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_AVX2, DAK_CPU_FEATURE_X86_AVX2);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_AVX512F, DAK_CPU_FEATURE_X86_AVX512F);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_FMA, DAK_CPU_FEATURE_X86_FMA);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_XSAVE, DAK_CPU_FEATURE_X86_XSAVE);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_OSXSAVE, DAK_CPU_FEATURE_X86_OSXSAVE);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_INVARIANT_TSC, DAK_CPU_FEATURE_X86_INVARIANT_TSC);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_VMX, DAK_CPU_FEATURE_X86_VMX);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_SVM, DAK_CPU_FEATURE_X86_SVM);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_HYPERVISOR, DAK_CPU_FEATURE_X86_HYPERVISOR);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_MCE, DAK_CPU_FEATURE_X86_MCE);
+    DAK_X86_MAP_FEATURE(DUCKOS_CPU_FEATURE_MCA, DAK_CPU_FEATURE_X86_MCA);
+
+#undef DAK_X86_MAP_FEATURE
+
+    return dak_cpu_descriptor_validate(out);
+}
+
 #endif

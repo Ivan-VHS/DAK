@@ -128,6 +128,9 @@ compile_kernel_c foundation/idt.c idt.o
 compile_kernel_c foundation/gdt_descriptor.c gdt-descriptor.o
 compile_kernel_c foundation/rule_epoch.c rule-epoch.o
 compile_kernel_c foundation/predictive_guard.c predictive-guard.o
+compile_kernel_c kernel/arch/common/cpu_model.c cpu-model.o
+compile_kernel_c kernel/arch/common/arch_hal.c arch-hal.o
+compile_kernel_c kernel/arch/x86_64/cpu.c x86-cpu.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
@@ -145,6 +148,9 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/frame-allocator.o" \
     "$WORK_DIR/objects/page-table.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
+    "$WORK_DIR/objects/cpu-model.o" \
+    "$WORK_DIR/objects/arch-hal.o" \
+    "$WORK_DIR/objects/x86-cpu.o" \
     "$WORK_DIR/objects/capability-ledger.o" \
     "$WORK_DIR/objects/event-journal.o" \
     "$WORK_DIR/objects/idt.o" \

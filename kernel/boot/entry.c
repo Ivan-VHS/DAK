@@ -10,6 +10,8 @@
 #include "limine.h"
 #include "interrupts.h"
 #include "../graphics/framebuffer_compositor.h"
+#include "../arch/common/cpu_model.h"
+#include "../arch/x86_64/cpu.h"
 #include "../arch/x86_64/gdt.h"
 #include "../arch/x86_64/paging.h"
 #include "../../foundation/rule_epoch.h"
@@ -99,6 +101,8 @@ static volatile uint64_t requests_end[2] = LIMINE_REQUESTS_END_MARKER;
 static dakos_memory_region boot_regions[MAX_BOOT_REGIONS];
 static struct limine_framebuffer *active_framebuffer;
 static dakos_frame_allocator early_frame_allocator;
+static dak_cpu_descriptor boot_cpu_descriptor;
+static uint64_t boot_cpu_feature_words[8];
 static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
 static dak_rule_registry active_rule_models;
@@ -172,6 +176,39 @@ static void serial_decimal(uint64_t value) {
         value /= 10u;
     } while (value != 0u && length < sizeof(buffer));
     while (length != 0u) serial_putc(buffer[--length]);
+}
+
+static int initialize_boot_cpu_profile(void) {
+    if (!dak_x86_64_cpu_probe_descriptor(
+            &boot_cpu_descriptor,
+            boot_cpu_feature_words,
+            sizeof(boot_cpu_feature_words) / sizeof(boot_cpu_feature_words[0])
+        )) {
+        return 0;
+    }
+    if (!dak_cpu_descriptor_validate(&boot_cpu_descriptor)) return 0;
+
+    serial_write("cpu_arch=x86_64 vendor=");
+    serial_write(boot_cpu_descriptor.vendor);
+    serial_write(" model=");
+    serial_write(boot_cpu_descriptor.model);
+    serial_write(" register_bits=");
+    serial_decimal(boot_cpu_descriptor.register_bits);
+    serial_write(" physical_address_bits=");
+    serial_decimal(boot_cpu_descriptor.physical_address_bits);
+    serial_write(" virtual_address_bits=");
+    serial_decimal(boot_cpu_descriptor.virtual_address_bits);
+    serial_write(" logical_cpu_id=");
+    serial_decimal(boot_cpu_descriptor.topology.logical_id);
+    serial_write(" features[sse2,avx2,avx512f]=");
+    serial_putc(dak_cpu_feature_bitmap_test(
+        &boot_cpu_descriptor.features, DAK_CPU_FEATURE_X86_SSE2) == 1 ? '1' : '0');
+    serial_putc(dak_cpu_feature_bitmap_test(
+        &boot_cpu_descriptor.features, DAK_CPU_FEATURE_X86_AVX2) == 1 ? '1' : '0');
+    serial_putc(dak_cpu_feature_bitmap_test(
+        &boot_cpu_descriptor.features, DAK_CPU_FEATURE_X86_AVX512F) == 1 ? '1' : '0');
+    serial_write("\n");
+    return 1;
 }
 
 static void halt_forever(void) __attribute__((noreturn));
@@ -722,6 +759,9 @@ void _start(void) {
         boot_failure("could not initialize boot capability ledger and audit journal");
     }
     serial_write("security=capability-ledger-v1 audit=bounded-memory-journal\n");
+    if (!initialize_boot_cpu_profile()) {
+        boot_failure("could not enumerate and validate the current CPU");
+    }
     if (!dakos_x86_gdt_init()) {
         boot_failure("could not install owned x86_64 GDT/TSS");
     }

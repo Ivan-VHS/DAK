@@ -3,6 +3,8 @@
 
 #include <stdint.h>
 
+#include "../common/cpu_model.h"
+
 enum {
     DUCKOS_CPU_FEATURE_SSE2 = UINT32_C(1) << 0,
     DUCKOS_CPU_FEATURE_SSE42 = UINT32_C(1) << 1,
@@ -38,5 +40,16 @@ typedef struct {
 } duckos_x86_64_cpu_info;
 
 int duckos_x86_64_cpu_probe(duckos_x86_64_cpu_info *out);
+
+/*
+ * Populate the architecture-neutral CPU model from CPUID.
+ * The feature storage is caller-owned and must hold all x86 feature IDs
+ * defined by dak_cpu_feature_id. The legacy probe remains available.
+ */
+int dak_x86_64_cpu_probe_descriptor(
+    dak_cpu_descriptor *out,
+    uint64_t *feature_storage,
+    size_t feature_word_count
+);
 
 #endif
