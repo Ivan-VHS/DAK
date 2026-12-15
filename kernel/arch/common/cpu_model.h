@@ -47,6 +47,59 @@ typedef enum {
 } dak_cpu_byte_order;
 
 /*
+ * Shared feature catalogue. Numeric ranges are stable namespaces:
+ * generic architectural capabilities, then ISA-specific extensions.
+ * Additions are append-only; a bitmap may represent IDs beyond this catalogue.
+ */
+typedef enum {
+    DAK_CPU_FEATURE_GENERIC_MMU = 0,
+    DAK_CPU_FEATURE_GENERIC_ATOMICS = 1,
+    DAK_CPU_FEATURE_GENERIC_FPU = 2,
+    DAK_CPU_FEATURE_GENERIC_VECTOR = 3,
+    DAK_CPU_FEATURE_GENERIC_CRYPTO = 4,
+    DAK_CPU_FEATURE_GENERIC_VIRTUALIZATION = 5,
+    DAK_CPU_FEATURE_GENERIC_HYPERVISOR = 6,
+
+    DAK_CPU_FEATURE_X86_SSE2 = 64,
+    DAK_CPU_FEATURE_X86_SSE42 = 65,
+    DAK_CPU_FEATURE_X86_AES = 66,
+    DAK_CPU_FEATURE_X86_AVX = 67,
+    DAK_CPU_FEATURE_X86_AVX2 = 68,
+    DAK_CPU_FEATURE_X86_AVX512F = 69,
+    DAK_CPU_FEATURE_X86_FMA = 70,
+    DAK_CPU_FEATURE_X86_XSAVE = 71,
+    DAK_CPU_FEATURE_X86_OSXSAVE = 72,
+    DAK_CPU_FEATURE_X86_INVARIANT_TSC = 73,
+    DAK_CPU_FEATURE_X86_VMX = 74,
+    DAK_CPU_FEATURE_X86_SVM = 75,
+    DAK_CPU_FEATURE_X86_HYPERVISOR = 76,
+    DAK_CPU_FEATURE_X86_MCE = 77,
+    DAK_CPU_FEATURE_X86_MCA = 78,
+
+    DAK_CPU_FEATURE_ARM_NEON = 128,
+    DAK_CPU_FEATURE_ARM_SVE = 129,
+    DAK_CPU_FEATURE_ARM_SVE2 = 130,
+    DAK_CPU_FEATURE_ARM_AES = 131,
+    DAK_CPU_FEATURE_ARM_SHA2 = 132,
+
+    DAK_CPU_FEATURE_RISCV_M = 192,
+    DAK_CPU_FEATURE_RISCV_A = 193,
+    DAK_CPU_FEATURE_RISCV_F = 194,
+    DAK_CPU_FEATURE_RISCV_D = 195,
+    DAK_CPU_FEATURE_RISCV_V = 196,
+    DAK_CPU_FEATURE_RISCV_ZICBOM = 197,
+
+    DAK_CPU_FEATURE_POWER_ALTIVEC = 256,
+    DAK_CPU_FEATURE_POWER_VSX = 257,
+    DAK_CPU_FEATURE_POWER_CRYPTO = 258,
+
+    DAK_CPU_FEATURE_LOONGARCH_LSX = 320,
+    DAK_CPU_FEATURE_LOONGARCH_LASX = 321,
+
+    DAK_CPU_FEATURE_E2K_VECTOR = 384
+} dak_cpu_feature_id;
+
+/*
  * Feature storage is caller-owned. Capacity is word_count * 64 bits; the
  * kernel interface imposes no fixed feature-count ceiling. Feature IDs are
  * stable catalogue indices shared by architecture backends.
