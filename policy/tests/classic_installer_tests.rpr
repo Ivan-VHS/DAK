@@ -78,6 +78,8 @@ assert(installer["phase_transition_valid"]("layout_reviewed", "ready_to_stage"),
 assert(not installer["phase_transition_valid"]("discovered", "staging"), "installer cannot skip directly to media staging")
 assert(installer["phase_transition_valid"]("staging", "rolling_back"), "installer can enter rollback after staging starts")
 assert(installer["phase_transition_valid"]("rolling_back", "rolled_back"), "installer records a completed rollback")
+assert(installer["phase_transition_valid"]("staging", "failed"), "installer records an interrupted staging failure")
+assert(not installer["phase_transition_valid"]("complete", "failed"), "installer cannot replace completion with failure")
 assert(not installer["phase_transition_valid"]("complete", "aborted"), "installer cannot abort after completion")
 
 emit "DAK_CLASSIC_INSTALLER_POLICY_OK"
