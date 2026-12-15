@@ -39,15 +39,15 @@ jobs:
 
       - name: Analyze changed source files with the configured model
         env:
-          DAK_NEURO_ENDPOINT: ${{ vars.DAK_NEURO_ENDPOINT || 'https://api.openai.com/v1/chat/completions' }}
+          DAK_NEURO_ENDPOINT: ${{ vars.DAK_NEURO_ENDPOINT }}
           DAK_NEURO_MODEL: ${{ vars.DAK_NEURO_MODEL }}
           DAK_NEURO_API_KEY: ${{ secrets.DAK_NEURO_API_KEY }}
           EVENT_BEFORE: ${{ github.event.before }}
           MANUAL_BASE_REF: ${{ inputs.base_ref }}
         run: |
           set -euo pipefail
-          if [[ -z "${DAK_NEURO_API_KEY:-}" ]]; then
-            echo "DAK Neuro Improve skipped: configure DAK_NEURO_API_KEY to enable provider calls." >> "$GITHUB_STEP_SUMMARY"
+          if [[ -z "${DAK_NEURO_API_KEY:-}" || -z "${DAK_NEURO_ENDPOINT:-}" || -z "${DAK_NEURO_MODEL:-}" ]]; then
+            echo "DAK Neuro Improve skipped: configure DAK_NEURO_ENDPOINT, DAK_NEURO_MODEL and DAK_NEURO_API_KEY to enable provider calls." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           BASE_REF="${MANUAL_BASE_REF:-${EVENT_BEFORE:-}}"
