@@ -70,28 +70,28 @@ int main(void) {
     };
 
     const dak_arch_cpu_ops cpu = {
-        DAK_ARCH_HAL_ABI_VERSION, sizeof(dak_arch_cpu_ops), NULL,
+        DAK_ARCH_HAL_ABI_VERSION, (uint32_t)sizeof(dak_arch_cpu_ops), NULL,
         mock_cpu_id, mock_relax, mock_irq_save, mock_irq_restore, mock_barrier
     };
     dak_arch_memory_ops memory = {
-        DAK_ARCH_HAL_ABI_VERSION, sizeof(dak_arch_memory_ops), NULL,
+        DAK_ARCH_HAL_ABI_VERSION, (uint32_t)sizeof(dak_arch_memory_ops), NULL,
         page_sizes, sizeof(page_sizes) / sizeof(page_sizes[0]),
         mock_map, mock_unmap, mock_protect, mock_tlb_local, mock_tlb_shootdown
     };
     dak_arch_interrupt_ops interrupts = {
-        DAK_ARCH_HAL_ABI_VERSION, sizeof(dak_arch_interrupt_ops), NULL,
+        DAK_ARCH_HAL_ABI_VERSION, (uint32_t)sizeof(dak_arch_interrupt_ops), NULL,
         mock_init_interrupts, mock_vector, mock_vector, mock_vector, mock_ipi
     };
     const dak_arch_timer_ops timer = {
-        DAK_ARCH_HAL_ABI_VERSION, sizeof(dak_arch_timer_ops), NULL,
+        DAK_ARCH_HAL_ABI_VERSION, (uint32_t)sizeof(dak_arch_timer_ops), NULL,
         mock_read_counter, mock_read_frequency, mock_program_deadline
     };
     const dak_arch_smp_ops smp = {
-        DAK_ARCH_HAL_ABI_VERSION, sizeof(dak_arch_smp_ops), NULL,
+        DAK_ARCH_HAL_ABI_VERSION, (uint32_t)sizeof(dak_arch_smp_ops), NULL,
         mock_start_cpu, mock_stop_cpu
     };
     dak_arch_hal hal = {
-        DAK_ARCH_HAL_ABI_VERSION, sizeof(dak_arch_hal),
+        DAK_ARCH_HAL_ABI_VERSION, (uint32_t)sizeof(dak_arch_hal),
         DAK_CPU_ARCH_AARCH64, DAK_CPU_BYTE_ORDER_LITTLE,
         DAK_ARCH_CAP_MMU | DAK_ARCH_CAP_INTERRUPTS |
         DAK_ARCH_CAP_TIMER | DAK_ARCH_CAP_SMP | DAK_ARCH_CAP_CPU_HOTPLUG,
@@ -123,6 +123,10 @@ int main(void) {
     hal.abi_version = DAK_ARCH_HAL_ABI_VERSION + 1U;
     assert(dak_arch_hal_validate(&hal) == 0);
     hal.abi_version = DAK_ARCH_HAL_ABI_VERSION;
+
+    hal.architecture = (dak_cpu_architecture)UINT32_C(999);
+    assert(dak_arch_hal_validate(&hal) == 0);
+    hal.architecture = DAK_CPU_ARCH_AARCH64;
 
     hal.capabilities = 0U;
     hal.memory = NULL;
