@@ -496,10 +496,11 @@ dakos_frame_allocator_status dakos_frame_allocator_init(
     return DAK_FRAME_ALLOCATOR_OK;
 }
 
-dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous(
+dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous_below(
     dakos_frame_allocator *allocator,
     uint64_t page_count,
     uint64_t alignment_pages,
+    uint64_t max_address,
     uint64_t *physical_address
 ) {
     uint64_t bytes;
@@ -531,7 +532,7 @@ dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous(
 
         if (!align_up(range.next, alignment_bytes, &candidate) ||
             !add_u64(candidate, bytes, &candidate_end) ||
-            candidate_end > range.end) {
+            candidate_end > range.end || candidate_end > max_address) {
             continue;
         }
 
@@ -585,6 +586,29 @@ dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous(
     }
 
     return DAK_FRAME_ALLOCATOR_EXHAUSTED;
+}
+
+dakos_frame_allocator_status dakos_frame_allocator_allocate_dma32(
+    dakos_frame_allocator *allocator,
+    uint64_t page_count,
+    uint64_t alignment_pages,
+    uint64_t *physical_address
+) {
+    return dakos_frame_allocator_allocate_contiguous_below(
+        allocator, page_count, alignment_pages,
+        UINT64_C(0x100000000), physical_address
+    );
+}
+
+dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous(
+    dakos_frame_allocator *allocator,
+    uint64_t page_count,
+    uint64_t alignment_pages,
+    uint64_t *physical_address
+) {
+    return dakos_frame_allocator_allocate_contiguous_below(
+        allocator, page_count, alignment_pages, UINT64_MAX, physical_address
+    );
 }
 
 dakos_frame_allocator_status dakos_frame_allocator_allocate(
