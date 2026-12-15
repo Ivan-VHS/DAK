@@ -50,4 +50,4 @@ SECTIONS
     }
 }
 
-ASSERT((__kernel_end - __kernel_start) > 0, "empty DuckBoot kernel image");
+ASSERT((__kernel_end - __kernel_start) > 0, "empty DAKBoot kernel image");
