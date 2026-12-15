@@ -28,11 +28,6 @@ static void scheduler_unlock_keep_interrupts(duckos_scheduler *scheduler) {
     atomic_flag_clear_explicit(&scheduler->lock, memory_order_release);
 }
 
-static size_t affinity_word_count(uint32_t cpu_count) {
-    return ((size_t)cpu_count + DUCKOS_SCHEDULER_AFFINITY_WORD_BITS - 1U) /
-           DUCKOS_SCHEDULER_AFFINITY_WORD_BITS;
-}
-
 static uint64_t valid_affinity_word_mask(uint32_t cpu_count, size_t word_index) {
     const size_t first_slot = word_index * DUCKOS_SCHEDULER_AFFINITY_WORD_BITS;
     if (first_slot >= (size_t)cpu_count) return UINT64_C(0);
