@@ -2,8 +2,13 @@ name: Verified Mainline Auto-Merge
 
 on:
   schedule:
-    - cron: "17,47 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to evaluate manually
+        required: true
+        type: string
   pull_request_review:
     types: [submitted, edited, dismissed]
   pull_request:
@@ -12,27 +17,19 @@ on:
       - ".github/auto-merge-omega*"
       - ".github/AUTO_MERGE_OMEGA.md"
       - ".github/dependabot.yml"
-      - ".github/scripts/validate_automation_contract.py"
+      - ".github/scripts/validate_automation_contract.sh"
       - ".github/workflows/**"
 
-  workflow_run:
-    workflows:
-      - "DuckOS CI"
-      - "Repository completeness gate"
-      - "Repository automation contract"
-      - "Workflow Static Analysis"
-      - "Automatic Copilot code review"
-      - "Reaper contract tests"
-      - "Native kernel contract and boot ISO evidence"
-      - "DAK Native Static Analysis"
-    types: [completed]
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
 permissions:
   contents: read
 
 concurrency:
   group: verified-mainline-auto-merge-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   validate-policy:
@@ -44,6 +41,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Load required workflows from the repository policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_workflows="$(jq -c '.required_workflows' .github/auto-merge-omega-policy.v1.json)"
+          printf 'REQUIRED_WORKFLOWS=%s\\n' "$required_workflows" >> "$GITHUB_ENV"
       - name: Validate shell syntax and policy schema
         run: |
           set -euo pipefail
@@ -62,12 +65,33 @@ jobs:
       - name: Validate complete automation contract
         run: bash .github/scripts/validate_automation_contract.sh
 
+  scheduled-sweep:
+    if: github.event_name == 'schedule'
+    name: Sweep all eligible PRs using the exact-head merge guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      checks: read
+      contents: write
+      pull-requests: write
+      statuses: read
+    steps:
+      - name: Check out trusted mainline automation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Evaluate current PR heads against every required gate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/auto-merge-omega.sh
   evaluate-and-enable:
     if: >-
       (github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository) &&
       (github.event_name != 'pull_request_review' || github.event.pull_request.head.repo.full_name == github.repository) &&
       (github.event_name == 'pull_request_target' || github.event_name == 'pull_request_review' ||
-       ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'))
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.pr_number != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -77,9 +101,8 @@ jobs:
       pull-requests: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number || '' }}
       EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
-      REQUIRED_WORKFLOWS: '["Dak CI","Dak bootstrap validation","CodeQL","Repository completeness gate","Reaper contract tests","Reaper system platform contracts","System capability profile","Prose quality"]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
