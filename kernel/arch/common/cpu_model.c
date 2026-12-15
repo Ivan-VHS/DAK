@@ -104,7 +104,7 @@ int dak_cpu_feature_bitmap_clear_all(dak_cpu_feature_bitmap *bitmap) {
     return 1;
 }
 
-static int architecture_is_known(dak_cpu_architecture architecture) {
+int dak_cpu_architecture_is_known(dak_cpu_architecture architecture) {
     switch (architecture) {
     case DAK_CPU_ARCH_I386:
     case DAK_CPU_ARCH_X86_64:
@@ -138,7 +138,7 @@ static int architecture_is_known(dak_cpu_architecture architecture) {
 
 int dak_cpu_descriptor_validate(const dak_cpu_descriptor *descriptor) {
     if (descriptor == NULL) return 0;
-    if (!architecture_is_known(descriptor->architecture)) return 0;
+    if (!dak_cpu_architecture_is_known(descriptor->architecture)) return 0;
     if (descriptor->byte_order != DAK_CPU_BYTE_ORDER_LITTLE &&
         descriptor->byte_order != DAK_CPU_BYTE_ORDER_BIG) return 0;
     if (descriptor->register_bits == 0U) return 0;
