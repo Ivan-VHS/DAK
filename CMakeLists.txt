@@ -330,6 +330,9 @@ else()
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     )
 endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_installer_core PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+endif()
 
 add_executable(dak-installer-tui native/installer/tui_main.c)
 target_link_libraries(dak-installer-tui PRIVATE dak_installer_core)
@@ -338,6 +341,9 @@ set_target_properties(dak-installer-tui PROPERTIES
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_link_options(dak-installer-tui PRIVATE -fsanitize=address,undefined)
+endif()
 
 include(CTest)
 
@@ -519,6 +525,10 @@ if(BUILD_TESTING)
         )
     endif()
     add_test(NAME dak-installer-contracts COMMAND dak_installer_tests)
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_installer_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_installer_tests PRIVATE -fsanitize=address,undefined)
+    endif()
 
 endif()
 

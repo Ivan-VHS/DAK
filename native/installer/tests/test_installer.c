@@ -363,6 +363,14 @@ static void test_engine_commit_rollback_and_recovery(void) {
     assert(!result.write_attempted);
 
     backend = make_backend(&mock);
+    mock.fail_at = DAK_INSTALLER_PHASE_VERIFYING_SOURCE;
+    result = dak_installer_execute(&request, &backend);
+    assert(result.status == DAK_INSTALLER_BACKEND_FAILED);
+    assert(result.phase == DAK_INSTALLER_PHASE_VERIFYING_SOURCE);
+    assert(!result.write_attempted && !result.rollback_attempted);
+    assert(mock.writes == 0u);
+
+    mock.fail_at = DAK_INSTALLER_PHASE_IDLE;
     result = dak_installer_execute(&request, &backend);
     assert(result.status == DAK_INSTALLER_OK);
     assert(result.phase == DAK_INSTALLER_PHASE_COMMITTED);
@@ -378,6 +386,12 @@ static void test_engine_commit_rollback_and_recovery(void) {
     result = dak_installer_execute(&request, &backend);
     assert(result.status == DAK_INSTALLER_RECOVERY_REQUIRED);
     assert(result.phase == DAK_INSTALLER_PHASE_RECOVERY_REQUIRED);
+
+    mock.fail_rollback = false;
+    mock.fail_rollback_verify = true;
+    result = dak_installer_execute(&request, &backend);
+    assert(result.status == DAK_INSTALLER_RECOVERY_REQUIRED);
+    assert(!result.rollback_verified);
 }
 
 typedef struct render_capture {

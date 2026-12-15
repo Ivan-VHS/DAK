@@ -14,7 +14,7 @@ authority.
   images, GPT layouts, storage providers, frontends and transaction callbacks.
 - native/installer/installer.c — UEFI/Legacy-BIOS GPT layout planning, 1 MiB
   alignment, sector and overflow checks, exact-target preflight, ordered install
-  orchestration, rollback and recovery-required outcomes.
+  orchestration, pre-write abort, rollback and recovery-required outcomes. Sanitizer flags are inherited when DAK_ENABLE_SANITIZERS is enabled.
 - native/installer/storage_manager.c — storage-provider snapshot validation,
   duplicate stable-ID rejection and stable-ID lookup.
 - native/installer/ui.c — text and graphical renderers over injected output and
@@ -24,7 +24,7 @@ authority.
 - dak/system/installer_frontends.rpr — Reaper policy for boot-mode admission,
   destructive confirmation and transaction transitions.
 
-A shared frontend controller governs Back / Next / Quit transitions. It will not pass the Storage, Layout, Source and Review gates until the target, plan, source verification, backup, recovery path and explicit consent are ready. The console and framebuffer adapters use the same state contract.
+A shared frontend controller governs Back / Next / Quit transitions. It will not pass the Storage, Layout, Source and Review gates until the target, plan, source verification, backup, recovery path and explicit consent are ready. The console and framebuffer adapters use the same state contract. Reaper's canonical dak/system/installer.rpr imports and re-exports the frontend boot, consent and transaction gates so native and policy paths do not drift.
 
 The default layout uses GPT. It reserves GPT metadata and aligns partitions to
 1 MiB. UEFI receives an EFI System Partition; Legacy BIOS receives a BIOS Boot
