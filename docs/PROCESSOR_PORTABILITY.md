@@ -60,7 +60,7 @@ The current portability foundation has two freestanding C11 contracts:
 - `kernel/arch/common/cpu_model.h` / `cpu_model.c`: stable ISA identifiers, explicit register and address widths, byte order, 64-bit sparse topology IDs and a caller-sized CPU feature bitmap. Feature identifiers are namespaced by ISA; storage is supplied by the caller.
 - `kernel/arch/common/arch_hal.h` / `arch_hal.c`: versioned capability groups for CPU control, memory translation, interrupts, timers and SMP. The validator rejects incomplete groups—for example, SMP without interrupt IPIs or TLB shootdown—and validates the target's page-size catalogue.
 
-The x86-64 CPUID adapter now populates the shared CPU descriptor while retaining the legacy probe interface. Host tests are registered in CMake/CTest. These contracts establish the seam for future ports; they do not yet provide AArch64, RISC-V, LoongArch, PowerPC, s390x or E2K boot implementations.
+The x86-64 CPUID adapter now populates the shared CPU descriptor while retaining the legacy probe interface. The Stage-1 boot image links the common CPU model, HAL validator and x86 adapter; early boot reports the detected vendor/model, register and address widths, logical CPU identifier and selected SIMD capabilities. Host tests are registered in CMake/CTest. These contracts establish the seam for future ports; they do not yet provide AArch64, RISC-V, LoongArch, PowerPC, s390x or E2K boot implementations.
 
 ## CPU inventory and feature discovery
 
