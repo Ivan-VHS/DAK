@@ -115,6 +115,12 @@ int main(void) {
     memory.supported_page_sizes = NULL;
     assert(dak_arch_hal_validate(&hal) == 0);
     memory.supported_page_sizes = page_sizes;
+    static const uint64_t invalid_page_sizes[] = {UINT64_C(4096), UINT64_C(3000)};
+    memory.supported_page_sizes = invalid_page_sizes;
+    memory.supported_page_size_count = 2U;
+    assert(dak_arch_hal_validate(&hal) == 0);
+    memory.supported_page_sizes = page_sizes;
+    memory.supported_page_size_count = sizeof(page_sizes) / sizeof(page_sizes[0]);
 
     hal.capabilities |= UINT64_C(1) << 63;
     assert(dak_arch_hal_validate(&hal) == 0);
