@@ -3,9 +3,9 @@
 #include <stdint.h>
 
 #include "boot_info.h"
-#include "duckboot/config.h"
-#include "duckboot/elf64.h"
-#include "duckboot/handoff.h"
+#include "dakboot/config.h"
+#include "dakboot/elf64.h"
+#include "dakboot/handoff.h"
 
 #define EFIAPI __attribute__((ms_abi))
 #define EFI_SUCCESS 0u
@@ -28,10 +28,10 @@
 #define EFI_RUNTIME_SERVICES_DATA 6u
 #define EFI_RESERVED_MEMORY_TYPE 0u
 #define EFI_PAGE_SIZE UINT64_C(4096)
-#define DUCKBOOT_HHDM_OFFSET UINT64_C(0xffff800000000000)
-#define DUCKBOOT_MAX_KERNEL_BYTES (32u * 1024u * 1024u)
-#define DUCKBOOT_MEMORY_MAP_BYTES (512u * 1024u)
-#define DUCKBOOT_STACK_PAGES 64u
+#define DAKBOOT_HHDM_OFFSET UINT64_C(0xffff800000000000)
+#define DAKBOOT_MAX_KERNEL_BYTES (32u * 1024u * 1024u)
+#define DAKBOOT_MEMORY_MAP_BYTES (512u * 1024u)
+#define DAKBOOT_STACK_PAGES 64u
 #define PTE_PRESENT UINT64_C(0x001)
 #define PTE_WRITE UINT64_C(0x002)
 #define PTE_PWT UINT64_C(0x008)
@@ -232,7 +232,7 @@ typedef struct EFI_GRAPHICS_OUTPUT_PROTOCOL {
     EFI_GRAPHICS_OUTPUT_PROTOCOL_MODE *mode;
 } EFI_GRAPHICS_OUTPUT_PROTOCOL;
 
-typedef struct DUCKBOOT_FRAMEBUFFER {
+typedef struct DAKBOOT_FRAMEBUFFER {
     uint64_t physical_base;
     uint64_t size;
     uint64_t virtual_base;
@@ -246,7 +246,7 @@ typedef struct DUCKBOOT_FRAMEBUFFER {
     uint32_t green_shift;
     uint32_t blue_size;
     uint32_t blue_shift;
-} DUCKBOOT_FRAMEBUFFER;
+} DAKBOOT_FRAMEBUFFER;
 
 static const EFI_GUID gLoadedImageGuid = {
     0x5b1b31a1u, 0x9562u, 0x11d2u,
@@ -264,19 +264,19 @@ static const EFI_GUID gGraphicsOutputGuid = {
 static EFI_SYSTEM_TABLE *gSystemTable;
 static EFI_BOOT_SERVICES *gBootServices;
 static EFI_HANDLE gImageHandle;
-static uint8_t gMemoryMapBuffer[DUCKBOOT_MEMORY_MAP_BYTES];
-static duckos_memory_region gMemoryRegions[DUCKOS_BOOT_MAX_MEMORY_REGIONS];
-static duckos_boot_info_v1 gBootInfo;
-static duckboot_handoff_v1 gHandoff;
-static char gCommandLine[DUCKBOOT_CONFIG_CMDLINE_CAPACITY];
+static uint8_t gMemoryMapBuffer[DAKBOOT_MEMORY_MAP_BYTES];
+static dak_memory_region gMemoryRegions[DUCKOS_BOOT_MAX_MEMORY_REGIONS];
+static dak_boot_info_v1 gBootInfo;
+static dakboot_handoff_v1 gHandoff;
+static char gCommandLine[DAKBOOT_CONFIG_CMDLINE_CAPACITY];
 static uint64_t gPageTableRoot;
 static uint64_t gKernelStackTop;
-static DUCKBOOT_FRAMEBUFFER gFramebuffer;
+static DAKBOOT_FRAMEBUFFER gFramebuffer;
 
-extern void duckboot_enter_kernel(uint64_t entry, uint64_t handoff,
+extern void dakboot_enter_kernel(uint64_t entry, uint64_t handoff,
                                   uint64_t stack_top, uint64_t cr3)
     __attribute__((ms_abi, noreturn));
-extern void duckboot_enter_kernel_end(void);
+extern void dakboot_enter_kernel_end(void);
 
 static void zero_bytes(void *memory, uint64_t length) {
     volatile uint8_t *bytes = (volatile uint8_t *)memory;
@@ -359,7 +359,7 @@ static void console_ascii(const char *text) {
 
 static void fail(const char *message) __attribute__((noreturn));
 static void fail(const char *message) {
-    serial_write("DUCKBOOT_ERROR ");
+    serial_write("DAKBOOT_ERROR ");
     serial_write(message);
     serial_write("\r\n");
     for (;;) __asm__ volatile ("cli; hlt");
@@ -494,7 +494,7 @@ static bool ascii_to_efi_path(const char *path, CHAR16 *destination, size_t capa
     return length != 0u;
 }
 
-static bool load_config(EFI_FILE_PROTOCOL *root, duckboot_config *config) {
+static bool load_config(EFI_FILE_PROTOCOL *root, dakboot_config *config) {
     static CHAR16 config_path[] = {
         '\\','b','o','o','t','\\','d','u','c','k','b','o','o','t','.','c','f','g',0
     };
@@ -504,14 +504,14 @@ static bool load_config(EFI_FILE_PROTOCOL *root, duckboot_config *config) {
     if (EFI_ERROR(status)) {
         if (status != EFI_NOT_FOUND) return false;
         static const char default_config[] =
-            "kernel=\\boot\\duckos.elf\ncmdline=duckos.bootloader=duckboot\n";
-        return duckboot_config_parse(
-            default_config, sizeof(default_config) - 1u, config) == DUCKBOOT_CONFIG_OK;
+            "kernel=\\boot\\dak.elf\ncmdline=dak.bootloader=dakboot\n";
+        return dakboot_config_parse(
+            default_config, sizeof(default_config) - 1u, config) == DAKBOOT_CONFIG_OK;
     }
-    const duckboot_config_status parse_status =
-        duckboot_config_parse((const char *)data, (size_t)length, config);
+    const dakboot_config_status parse_status =
+        dakboot_config_parse((const char *)data, (size_t)length, config);
     gBootServices->free_pool(data);
-    return parse_status == DUCKBOOT_CONFIG_OK;
+    return parse_status == DAKBOOT_CONFIG_OK;
 }
 
 static EFI_STATUS allocate_physical(uint64_t physical_base, uint64_t size) {
@@ -547,9 +547,9 @@ static EFI_STATUS allocate_any_pages(UINTN pages, uint64_t *physical_address) {
     return EFI_SUCCESS;
 }
 
-static EFI_STATUS load_kernel(EFI_FILE_PROTOCOL *root, const duckboot_config *config,
-                              duckboot_elf_image *image) {
-    CHAR16 path[DUCKBOOT_CONFIG_KERNEL_CAPACITY];
+static EFI_STATUS load_kernel(EFI_FILE_PROTOCOL *root, const dakboot_config *config,
+                              dakboot_elf_image *image) {
+    CHAR16 path[DAKBOOT_CONFIG_KERNEL_CAPACITY];
     void *file_data = NULL;
     UINTN file_length = 0u;
     EFI_STATUS status;
@@ -557,15 +557,15 @@ static EFI_STATUS load_kernel(EFI_FILE_PROTOCOL *root, const duckboot_config *co
                            sizeof(path) / sizeof(path[0]))) {
         return UINT64_C(0x8000000000000002);
     }
-    status = read_file(root, path, DUCKBOOT_MAX_KERNEL_BYTES, &file_data, &file_length);
+    status = read_file(root, path, DAKBOOT_MAX_KERNEL_BYTES, &file_data, &file_length);
     if (EFI_ERROR(status)) return status;
 
-    const duckboot_elf_status elf_status =
-        duckboot_elf64_inspect(file_data, (size_t)file_length, image);
-    if (elf_status != DUCKBOOT_ELF_OK) {
+    const dakboot_elf_status elf_status =
+        dakboot_elf64_inspect(file_data, (size_t)file_length, image);
+    if (elf_status != DAKBOOT_ELF_OK) {
         gBootServices->free_pool(file_data);
         serial_write("ELF_REJECT ");
-        serial_write(duckboot_elf_status_name(elf_status));
+        serial_write(dakboot_elf_status_name(elf_status));
         serial_write("\r\n");
         return UINT64_C(0x8000000000000002);
     }
@@ -576,7 +576,7 @@ static EFI_STATUS load_kernel(EFI_FILE_PROTOCOL *root, const duckboot_config *co
         return status;
     }
     for (size_t index = 0u; index < image->segment_count; ++index) {
-        const duckboot_elf_segment *segment = &image->segments[index];
+        const dakboot_elf_segment *segment = &image->segments[index];
         uint8_t *destination = (uint8_t *)(uintptr_t)segment->physical_address;
         if (segment->file_size != 0u) {
             copy_bytes(destination,
@@ -595,7 +595,7 @@ static EFI_STATUS load_kernel(EFI_FILE_PROTOCOL *root, const duckboot_config *co
 static bool append_memory_region(uint64_t base, uint64_t length, uint32_t type) {
     if (length == 0u) return true;
     if (gBootInfo.memory_region_count != 0u) {
-        duckos_memory_region *previous =
+        dak_memory_region *previous =
             &gMemoryRegions[gBootInfo.memory_region_count - 1u];
         if (previous->base <= UINT64_MAX - previous->length &&
             previous->base + previous->length == base && previous->type == type &&
@@ -605,7 +605,7 @@ static bool append_memory_region(uint64_t base, uint64_t length, uint32_t type) 
         }
     }
     if (gBootInfo.memory_region_count >= DUCKOS_BOOT_MAX_MEMORY_REGIONS) return false;
-    duckos_memory_region *region = &gMemoryRegions[gBootInfo.memory_region_count++];
+    dak_memory_region *region = &gMemoryRegions[gBootInfo.memory_region_count++];
     region->base = base;
     region->length = length;
     region->type = type;
@@ -613,7 +613,7 @@ static bool append_memory_region(uint64_t base, uint64_t length, uint32_t type) 
     return true;
 }
 
-static uint32_t duckos_memory_type_from_efi(uint32_t efi_type) {
+static uint32_t dak_memory_type_from_efi(uint32_t efi_type) {
     switch (efi_type) {
         case EFI_CONVENTIONAL_MEMORY:
         case EFI_BOOT_SERVICES_CODE:
@@ -670,7 +670,7 @@ static bool append_split_region(uint64_t base, uint64_t length, uint32_t type) {
 static void sort_and_validate_memory_map(void) {
     const uint32_t count = gBootInfo.memory_region_count;
     for (uint32_t index = 1u; index < count; ++index) {
-        duckos_memory_region value = gMemoryRegions[index];
+        dak_memory_region value = gMemoryRegions[index];
         uint32_t position = index;
         while (position > 0u && gMemoryRegions[position - 1u].base > value.base) {
             gMemoryRegions[position] = gMemoryRegions[position - 1u];
@@ -679,8 +679,8 @@ static void sort_and_validate_memory_map(void) {
         gMemoryRegions[position] = value;
     }
     for (uint32_t index = 1u; index < count; ++index) {
-        const duckos_memory_region *previous = &gMemoryRegions[index - 1u];
-        const duckos_memory_region *current = &gMemoryRegions[index];
+        const dak_memory_region *previous = &gMemoryRegions[index - 1u];
+        const dak_memory_region *current = &gMemoryRegions[index];
         if (previous->base > UINT64_MAX - previous->length ||
             current->base < previous->base + previous->length) {
             fail("firmware memory map contains an overlap");
@@ -708,7 +708,7 @@ static void ensure_framebuffer_mmio_coverage(void) {
     cursor = gFramebuffer.physical_base;
 
     for (uint32_t index = 0u; index < original_count && cursor < framebuffer_end; ++index) {
-        const duckos_memory_region *region = &gMemoryRegions[index];
+        const dak_memory_region *region = &gMemoryRegions[index];
         uint64_t region_end;
         if (region->base > UINT64_MAX - region->length) {
             fail("memory region overflow while covering framebuffer");
@@ -720,7 +720,7 @@ static void ensure_framebuffer_mmio_coverage(void) {
             const uint64_t gap_end =
                 region->base < framebuffer_end ? region->base : framebuffer_end;
             if (!append_memory_region(cursor, gap_end - cursor, DUCKOS_MEMORY_MMIO)) {
-                fail("DuckOS Boot Info memory-map capacity exceeded by framebuffer MMIO");
+                fail("DAK Boot Info memory-map capacity exceeded by framebuffer MMIO");
             }
             cursor = gap_end;
             if (cursor >= framebuffer_end) break;
@@ -736,7 +736,7 @@ static void ensure_framebuffer_mmio_coverage(void) {
 
     if (cursor < framebuffer_end &&
         !append_memory_region(cursor, framebuffer_end - cursor, DUCKOS_MEMORY_MMIO)) {
-        fail("DuckOS Boot Info memory-map capacity exceeded by framebuffer MMIO");
+        fail("DAK Boot Info memory-map capacity exceeded by framebuffer MMIO");
     }
 
     sort_and_validate_memory_map();
@@ -791,8 +791,8 @@ static void build_memory_map(const EFI_MEMORY_DESCRIPTOR *descriptors,
             fail("EFI memory range overflow");
         }
         if (!append_split_region(descriptor->physical_start, length,
-                                 duckos_memory_type_from_efi(descriptor->type))) {
-            fail("DuckOS Boot Info memory-map capacity exceeded");
+                                 dak_memory_type_from_efi(descriptor->type))) {
+            fail("DAK Boot Info memory-map capacity exceeded");
         }
     }
     sort_and_validate_memory_map();
@@ -890,28 +890,28 @@ static bool map_hhdm_and_identity(uint64_t *root, uint64_t maximum_physical_end)
     uint64_t end;
     if (!align_up(maximum_physical_end, PAGE_2M, &end) ||
         end >= UINT64_C(0x0000800000000000) ||
-        DUCKBOOT_HHDM_OFFSET > UINT64_MAX - end) return false;
+        DAKBOOT_HHDM_OFFSET > UINT64_MAX - end) return false;
     for (uint64_t physical = 0u; physical < end; physical += PAGE_2M) {
         if (!map_2m(root, physical, physical, PTE_NX)) return false;
-        if (!map_2m(root, DUCKBOOT_HHDM_OFFSET + physical, physical,
+        if (!map_2m(root, DAKBOOT_HHDM_OFFSET + physical, physical,
                     PTE_WRITE | PTE_NX)) return false;
     }
     return true;
 }
 
 static bool map_trampoline(uint64_t *root) {
-    const uint64_t begin = (uint64_t)(uintptr_t)duckboot_enter_kernel;
-    const uint64_t end = (uint64_t)(uintptr_t)duckboot_enter_kernel_end;
+    const uint64_t begin = (uint64_t)(uintptr_t)dakboot_enter_kernel;
+    const uint64_t end = (uint64_t)(uintptr_t)dakboot_enter_kernel_end;
     if (end <= begin || end - begin > 4096u) return false;
     const uint64_t page = align_down(begin, EFI_PAGE_SIZE);
     if (align_down(end - 1u, EFI_PAGE_SIZE) != page) return false;
     return set_4k_mapping(root, page, page, 0u) &&
-        set_4k_mapping(root, DUCKBOOT_HHDM_OFFSET + page, page, PTE_NX);
+        set_4k_mapping(root, DAKBOOT_HHDM_OFFSET + page, page, PTE_NX);
 }
 
-static bool map_kernel_segments(uint64_t *root, const duckboot_elf_image *image) {
+static bool map_kernel_segments(uint64_t *root, const dakboot_elf_image *image) {
     for (size_t index = 0u; index < image->segment_count; ++index) {
-        const duckboot_elf_segment *segment = &image->segments[index];
+        const dakboot_elf_segment *segment = &image->segments[index];
         uint64_t virtual_end;
         uint64_t aligned_virtual_end;
         uint64_t virtual_page;
@@ -922,12 +922,12 @@ static bool map_kernel_segments(uint64_t *root, const duckboot_elf_image *image)
         if (!align_up(virtual_end, EFI_PAGE_SIZE, &aligned_virtual_end)) return false;
         virtual_page = align_down(segment->virtual_address, EFI_PAGE_SIZE);
         physical_page = align_down(segment->physical_address, EFI_PAGE_SIZE);
-        if ((segment->flags & DUCKBOOT_ELF64_PF_W) != 0u) flags |= PTE_WRITE;
-        if ((segment->flags & DUCKBOOT_ELF64_PF_X) == 0u) flags |= PTE_NX;
+        if ((segment->flags & DAKBOOT_ELF64_PF_W) != 0u) flags |= PTE_WRITE;
+        if ((segment->flags & DAKBOOT_ELF64_PF_X) == 0u) flags |= PTE_NX;
         while (virtual_page < aligned_virtual_end) {
             if (!map_4k(root, virtual_page, physical_page, flags)) return false;
-            if ((segment->flags & DUCKBOOT_ELF64_PF_W) == 0u &&
-                !set_4k_mapping(root, DUCKBOOT_HHDM_OFFSET + physical_page,
+            if ((segment->flags & DAKBOOT_ELF64_PF_W) == 0u &&
+                !set_4k_mapping(root, DAKBOOT_HHDM_OFFSET + physical_page,
                                 physical_page, PTE_NX)) return false;
             virtual_page += EFI_PAGE_SIZE;
             physical_page += EFI_PAGE_SIZE;
@@ -946,14 +946,14 @@ static bool map_framebuffer_uncached(uint64_t *root) {
     if (gFramebuffer.physical_base > UINT64_MAX - gFramebuffer.size) return false;
     framebuffer_end = gFramebuffer.physical_base + gFramebuffer.size;
     if (!align_up(framebuffer_end, EFI_PAGE_SIZE, &aligned_end) ||
-        DUCKBOOT_HHDM_OFFSET > UINT64_MAX - aligned_end) return false;
+        DAKBOOT_HHDM_OFFSET > UINT64_MAX - aligned_end) return false;
 
     physical_page = align_down(gFramebuffer.physical_base, EFI_PAGE_SIZE);
     while (physical_page < aligned_end) {
         if (!set_4k_mapping(
                 root, physical_page, physical_page, cache_flags)) return false;
         if (!set_4k_mapping(
-                root, DUCKBOOT_HHDM_OFFSET + physical_page, physical_page,
+                root, DAKBOOT_HHDM_OFFSET + physical_page, physical_page,
                 cache_flags | PTE_WRITE)) return false;
         physical_page += EFI_PAGE_SIZE;
     }
@@ -964,8 +964,8 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
     EFI_LOADED_IMAGE_PROTOCOL *loaded_image = NULL;
     EFI_SIMPLE_FILE_SYSTEM_PROTOCOL *simple_fs = NULL;
     EFI_FILE_PROTOCOL *root = NULL;
-    duckboot_config config;
-    duckboot_elf_image kernel_image;
+    dakboot_config config;
+    dakboot_elf_image kernel_image;
     EFI_STATUS status;
     uint64_t maximum_physical_end;
     uint64_t kernel_stack_base;
@@ -981,8 +981,8 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
     }
 
     serial_init();
-    serial_write("\r\nDUCKBOOT_START version=0.1.0 platform=uefi-x64\r\n");
-    console_ascii("\r\nDuckBoot Core 0.1.0\r\nPreparing DuckOS...\r\n");
+    serial_write("\r\nDAKBOOT_START version=0.1.0 platform=uefi-x64\r\n");
+    console_ascii("\r\nDAKBoot Core 0.1.0\r\nPreparing DAK...\r\n");
 
     if (!get_nx_support()) fail("CPU does not report NX support");
     if (!four_level_paging_active()) fail("UEFI entered with unsupported five-level paging");
@@ -1002,7 +1002,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
         fail("could not open the boot volume root directory");
     }
 
-    if (!load_config(root, &config)) fail("duckboot.cfg is invalid or incomplete");
+    if (!load_config(root, &config)) fail("dakboot.cfg is invalid or incomplete");
     copy_bytes(gCommandLine, config.command_line, sizeof(gCommandLine));
     gCommandLine[sizeof(gCommandLine) - 1u] = '\0';
     status = load_kernel(root, &config, &kernel_image);
@@ -1011,9 +1011,9 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
     console_ascii("ELF64 kernel loaded\r\n");
 
     if (!discover_framebuffer()) fail("UEFI GOP returned invalid framebuffer metadata");
-    status = allocate_any_pages(DUCKBOOT_STACK_PAGES, &kernel_stack_base);
-    if (EFI_ERROR(status)) fail("could not allocate the DuckOS kernel stack");
-    gKernelStackTop = kernel_stack_base + DUCKBOOT_STACK_PAGES * EFI_PAGE_SIZE;
+    status = allocate_any_pages(DAKBOOT_STACK_PAGES, &kernel_stack_base);
+    if (EFI_ERROR(status)) fail("could not allocate the DAK kernel stack");
+    gKernelStackTop = kernel_stack_base + DAKBOOT_STACK_PAGES * EFI_PAGE_SIZE;
 
     UINTN map_size = sizeof(gMemoryMapBuffer);
     UINTN map_key = 0u;
@@ -1033,7 +1033,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
         maximum_physical_end = gFramebuffer.physical_base + gFramebuffer.size;
     }
     if (maximum_physical_end >= UINT64_C(0x0000800000000000)) {
-        fail("physical address range exceeds the DuckOS HHDM window");
+        fail("physical address range exceeds the DAK HHDM window");
     }
 
     status = allocate_any_pages(1u, &gPageTableRoot);
@@ -1066,19 +1066,19 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
     gBootInfo.framebuffer_bpp = gFramebuffer.bpp;
 
     zero_bytes(&gHandoff, sizeof(gHandoff));
-    gHandoff.magic = DUCKBOOT_HANDOFF_MAGIC;
+    gHandoff.magic = DAKBOOT_HANDOFF_MAGIC;
     gHandoff.struct_size = (uint32_t)sizeof(gHandoff);
-    gHandoff.version = DUCKBOOT_HANDOFF_VERSION;
+    gHandoff.version = DAKBOOT_HANDOFF_VERSION;
     gHandoff.boot_info_virtual =
-        DUCKBOOT_HHDM_OFFSET + (uint64_t)(uintptr_t)&gBootInfo;
+        DAKBOOT_HHDM_OFFSET + (uint64_t)(uintptr_t)&gBootInfo;
     gHandoff.memory_map_virtual =
-        DUCKBOOT_HHDM_OFFSET + (uint64_t)(uintptr_t)gMemoryRegions;
-    gHandoff.hhdm_offset = DUCKBOOT_HHDM_OFFSET;
+        DAKBOOT_HHDM_OFFSET + (uint64_t)(uintptr_t)gMemoryRegions;
+    gHandoff.hhdm_offset = DAKBOOT_HHDM_OFFSET;
     gHandoff.command_line_virtual =
-        DUCKBOOT_HHDM_OFFSET + (uint64_t)(uintptr_t)gCommandLine;
+        DAKBOOT_HHDM_OFFSET + (uint64_t)(uintptr_t)gCommandLine;
     if (gFramebuffer.size != 0u) {
         gHandoff.framebuffer_virtual =
-            DUCKBOOT_HHDM_OFFSET + gFramebuffer.physical_base;
+            DAKBOOT_HHDM_OFFSET + gFramebuffer.physical_base;
         gHandoff.red_mask_size = gFramebuffer.red_size;
         gHandoff.red_mask_shift = gFramebuffer.red_shift;
         gHandoff.green_mask_size = gFramebuffer.green_size;
@@ -1094,12 +1094,12 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
     if (EFI_ERROR(status)) fail("final GetMemoryMap failed");
     if (descriptor_version != 1u) fail("unsupported EFI memory descriptor version");
     build_memory_map((EFI_MEMORY_DESCRIPTOR *)gMemoryMapBuffer, map_size, descriptor_size);
-    const duckos_boot_info_status boot_info_status =
-        duckos_boot_info_validate(&gBootInfo, gMemoryRegions,
+    const dak_boot_info_status boot_info_status =
+        dak_boot_info_validate(&gBootInfo, gMemoryRegions,
                                   gBootInfo.memory_region_count);
     if (boot_info_status != DUCKOS_BOOT_INFO_OK) {
-        serial_write("DUCKBOOT_BOOTINFO_REJECT status=");
-        serial_write(duckos_boot_info_status_name(boot_info_status));
+        serial_write("DAKBOOT_BOOTINFO_REJECT status=");
+        serial_write(dak_boot_info_status_name(boot_info_status));
         serial_write(" regions=");
         serial_hex(gBootInfo.memory_region_count);
         serial_write(" kernel_phys=");
@@ -1112,7 +1112,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
         serial_hex(gBootInfo.framebuffer_size);
         serial_write("\r\n");
         for (uint32_t index = 0u; index < gBootInfo.memory_region_count; ++index) {
-            serial_write("DUCKBOOT_MEMORY_REGION type=");
+            serial_write("DAKBOOT_MEMORY_REGION type=");
             serial_hex(gMemoryRegions[index].type);
             serial_write(" base=");
             serial_hex(gMemoryRegions[index].base);
@@ -1120,7 +1120,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
             serial_hex(gMemoryRegions[index].length);
             serial_write("\r\n");
         }
-        fail("constructed DuckOS Boot Info v1 did not validate");
+        fail("constructed DAK Boot Info v1 did not validate");
     }
 
     status = gBootServices->exit_boot_services(gImageHandle, map_key);
@@ -1132,7 +1132,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
         if (EFI_ERROR(status)) fail("GetMemoryMap retry failed");
         if (descriptor_version != 1u) fail("unsupported EFI memory descriptor version");
         build_memory_map((EFI_MEMORY_DESCRIPTOR *)gMemoryMapBuffer, map_size, descriptor_size);
-        if (duckos_boot_info_validate(&gBootInfo, gMemoryRegions,
+        if (dak_boot_info_validate(&gBootInfo, gMemoryRegions,
                                       gBootInfo.memory_region_count) != DUCKOS_BOOT_INFO_OK) {
             fail("Boot Info v1 invalid after memory-map refresh");
         }
@@ -1140,10 +1140,10 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
         if (EFI_ERROR(status)) fail("ExitBootServices retry failed");
     }
 
-    serial_write("DUCKBOOT_HANDOFF_READY v1\r\n");
-    duckboot_enter_kernel(
+    serial_write("DAKBOOT_HANDOFF_READY v1\r\n");
+    dakboot_enter_kernel(
         kernel_image.entry,
-        DUCKBOOT_HHDM_OFFSET + (uint64_t)(uintptr_t)&gHandoff,
-        DUCKBOOT_HHDM_OFFSET + gKernelStackTop,
+        DAKBOOT_HHDM_OFFSET + (uint64_t)(uintptr_t)&gHandoff,
+        DAKBOOT_HHDM_OFFSET + gKernelStackTop,
         gPageTableRoot);
 }
