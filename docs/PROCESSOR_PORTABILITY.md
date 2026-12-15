@@ -115,7 +115,7 @@ For every architecture/platform pair, the release record must include:
 - user-mode entry, syscall ABI and one user-space service;
 - a hardware validation record for at least one real device before production support.
 
-The CI compile-only matrix also checks i386, ARMv7-A, RV32 and MIPS32 common contracts; this does not promote them to DAK kernel targets or native DABI64 support. Cross-compilation is a build result, not a boot result. A QEMU boot is evidence only for its named QEMU machine/profile. Physical hardware, firmware and driver coverage must be reported separately.
+The CI compile-only matrix also checks i386, ARMv7-A, RV32 and MIPS32 common contracts; this does not promote them to DAK kernel targets or native DABI64 support. The workflow `.github/workflows/processor-portability.yml` compiles the common C11 CPU/HAL layer for x86-64, AArch64, RV64, LoongArch64, PowerPC64 in both byte orders, s390x, i386, ARMv7-A, RV32 and MIPS32. E2K remains on a vendor-toolchain track. This is compile-only evidence, not a kernel boot or release-support declaration. Cross-compilation is a build result, not a boot result. A QEMU boot is evidence only for its named QEMU machine/profile. Physical hardware, firmware and driver coverage must be reported separately.
 
 ## Rollout order
 
