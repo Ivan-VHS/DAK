@@ -1,4 +1,4 @@
-name: Duck gaming efficiency contracts
+name: DAK gaming efficiency contracts
 
 on:
   push:
@@ -10,7 +10,7 @@ on:
       - "services/game-loop-scheduler/**"
       - "tests/reaper/game_loop_policy_tests.rpr"
       - "docs/DAK_GAME_LOOP_SCHEDULER_V1.md"
-      - "docs/DUCK_GAMING_EFFICIENCY_V1.md"
+      - "docs/DAK_GAMING_EFFICIENCY_V1.md"
       - "CMakeLists.txt"
       - ".github/workflows/dak-gaming-efficiency.yml"
   pull_request:
@@ -21,7 +21,7 @@ on:
       - "services/game-loop-scheduler/**"
       - "tests/reaper/game_loop_policy_tests.rpr"
       - "docs/DAK_GAME_LOOP_SCHEDULER_V1.md"
-      - "docs/DUCK_GAMING_EFFICIENCY_V1.md"
+      - "docs/DAK_GAMING_EFFICIENCY_V1.md"
       - "CMakeLists.txt"
       - ".github/workflows/dak-gaming-efficiency.yml"
   workflow_dispatch:
