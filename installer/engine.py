@@ -118,3 +118,123 @@ class InstallPlan:
     @classmethod
     def from_json(cls, payload: str) -> "InstallPlan":
         try:
+            raw = json.loads(payload)
+            if not isinstance(raw, dict) or raw.get("schema") != "dak.install-plan/v1":
+                raise ValueError("wrong plan schema")
+            disk = DiskIdentity(**raw["disk"])
+            parts = tuple(Partition(**part) for part in raw["partitions"])
+            result = cls(
+                disk=disk,
+                allocation_bytes=int(raw["allocation_bytes"]),
+                firmware=str(raw["firmware"]),
+                language=str(raw["language"]),
+                timezone=str(raw["timezone"]),
+                keyboard=str(raw["keyboard"]),
+                partitions=parts,
+            )
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+            raise InstallerError(f"Invalid installation plan: {error}") from error
+        validate_install_plan(result)
+        return result
+
+
+def _run(
+    args: Sequence[str],
+    *,
+    input_text: str | None = None,
+    check: bool = True,
+    runner: CommandRunner = subprocess.run,
+    timeout: int = 120,
+) -> subprocess.CompletedProcess[str]:
+    try:
+        result = runner(
+            list(args),
+            input=input_text,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+            timeout=timeout,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise InstallerError(f"Cannot run {args[0]}: {error}") from error
+    if check and result.returncode != 0:
+        detail = (result.stderr or result.stdout or "no diagnostic").strip()
+        raise InstallerError(f"{args[0]} failed ({result.returncode}): {detail[-2000:]}")
+    return result
+
+
+def _require_tools(names: Iterable[str]) -> None:
+    missing = [name for name in names if shutil.which(name) is None]
+    if missing:
+        raise InstallerError("Missing live-environment tools: " + ", ".join(missing))
+
+
+def _str(value: object) -> str:
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _collect_mountpoints(node: dict) -> tuple[str, ...]:
+    values: set[str] = set()
+    raw = node.get("mountpoints")
+    if isinstance(raw, list):
+        values.update(value for value in raw if isinstance(value, str) and value)
+    elif isinstance(raw, str) and raw:
+        values.add(raw)
+    point = node.get("mountpoint")
+    if isinstance(point, str) and point:
+        values.add(point)
+    children = node.get("children")
+    if isinstance(children, list):
+        for child in children:
+            if isinstance(child, dict):
+                values.update(_collect_mountpoints(child))
+    return tuple(sorted(values))
+
+
+def _disk_from_lsblk(node: dict) -> Disk:
+    size = node.get("size")
+    sector = node.get("log-sec", node.get("log_sec", 512))
+    if isinstance(size, bool) or not isinstance(size, int) or size <= 0:
+        raise PlanError("lsblk returned an invalid disk capacity")
+    if isinstance(sector, bool) or not isinstance(sector, int) or sector not in (512, 4096):
+        raise PlanError("Disk logical sector size must be 512 or 4096 bytes")
+    path = _str(node.get("path")) or _str(node.get("name"))
+    if not path.startswith("/"):
+        raise PlanError("lsblk returned a non-absolute disk path")
+    return Disk(
+        path=path,
+        size_bytes=size,
+        model=_str(node.get("model")) or "Unknown device",
+        transport=_str(node.get("tran")).lower(),
+        removable=bool(node.get("rm", False)),
+        read_only=bool(node.get("ro", False)),
+        mountpoints=_collect_mountpoints(node),
+        serial=_str(node.get("serial")),
+        wwn=_str(node.get("wwn")),
+        major_minor=_str(node.get("maj:min")),
+        logical_sector_bytes=sector,
+    )
+
+
+def discover_disks(*, runner: CommandRunner = subprocess.run) -> list[Disk]:
+    """Return real whole-disk devices; no synthetic or UI-derived devices."""
+    result = _run(
+        [
+            "lsblk", "--json", "--bytes", "--paths",
+            "--output", "NAME,PATH,TYPE,SIZE,MODEL,SERIAL,WWN,TRAN,RM,RO,MAJ:MIN,LOG-SEC,MOUNTPOINTS,PKNAME,FSTYPE,PTTYPE",
+        ],
+        runner=runner,
+    )
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError as error:
+        raise InstallerError("lsblk returned malformed JSON") from error
+    nodes = payload.get("blockdevices") if isinstance(payload, dict) else None
+    if not isinstance(nodes, list):
+        raise InstallerError("lsblk response has no blockdevices list")
+    disks: list[Disk] = []
+    for node in nodes:
+        if not isinstance(node, dict) or node.get("type") != "disk":
+            continue
