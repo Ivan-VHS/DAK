@@ -104,3 +104,6 @@ The DAK-owned C11 provider primitive is `native/gaming/`. Its CPU masks are call
 The C helper is not a scheduler, kernel syscall, driver or hardware controller. It validates provider data, prepares candidate masks and calculates frames-per-joule from valid energy windows. Pytyliki/KAPI must still authenticate and enforce any affinity request, and the kernel must return the applied state.
 
 See [Duck gaming efficiency qualification](DUCK_GAMING_EFFICIENCY_V1.md) for the fourfold target and benchmark rules.
+
+
+The v1 topology schema bounds logical CPU and core identifiers to the inclusive range 0–65,535 while allowing up to 1,024 records. The native C11 placement helper mirrors this exact contract. Its dynamically sized mask therefore supports up to 1,024 64-bit words (65,536 possible logical IDs) for this schema version; it removes the old 64-CPU limit without inventing a larger unsupported wire range. A future wider hardware-ID range requires a versioned schema and adapter change.
