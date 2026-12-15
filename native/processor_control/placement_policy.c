@@ -98,7 +98,7 @@ static DakProcessorPlacementStatus validate_inputs(
     if (dak_processor_topology_validate(cpus, cpu_count, topology) != DAK_PROCESSOR_OK)
         return DAK_PLACEMENT_INVALID_TOPOLOGY;
 
-    if (request->workload > DAK_PROCESSOR_WORKLOAD_ENERGY_SAVING ||
+    if ((unsigned)request->workload > (unsigned)DAK_PROCESSOR_WORKLOAD_ENERGY_SAVING ||
         request->affinity_mask == 0U ||
         request->maximum_utilization_permille == 0U ||
         request->maximum_utilization_permille > DAK_PROCESSOR_MAX_UTILIZATION_PERMILLE ||
@@ -124,7 +124,7 @@ static DakProcessorPlacementStatus validate_inputs(
         if (sample->capacity == 0U || sample->capacity > DAK_PROCESSOR_MAX_CAPACITY ||
             sample->utilization_permille > DAK_PROCESSOR_MAX_UTILIZATION_PERMILLE ||
             sample->estimated_power_cost_mw == 0U ||
-            sample->core_class > DAK_PROCESSOR_CORE_EFFICIENCY) {
+            (unsigned)sample->core_class > (unsigned)DAK_PROCESSOR_CORE_EFFICIENCY) {
             return DAK_PLACEMENT_INVALID_TELEMETRY;
         }
     }
