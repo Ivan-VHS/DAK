@@ -311,6 +311,9 @@ endif()
 
 include(CTest)
 
+# Gaming placement and energy measurement primitives (C11).
+add_subdirectory(native/gaming)
+
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
