@@ -462,3 +462,119 @@ def _validate_rootfs_archive(archive_path: Path) -> int:
 
 def _is_root() -> bool:
     return hasattr(os, "geteuid") and os.geteuid() == 0
+
+def _require_secure_boot_disabled(*, runner: CommandRunner = subprocess.run) -> None:
+    """Refuse unsigned GRUB installation while Secure Boot is enabled or unknown."""
+    if shutil.which("mokutil") is None:
+        raise InstallerError("mokutil is required to verify the Secure Boot state")
+    result = _run(["mokutil", "--sb-state"], check=False, runner=runner)
+    state = (result.stdout + "\n" + result.stderr).lower()
+    if "secureboot disabled" in state or "secure boot disabled" in state:
+        return
+    if "secureboot enabled" in state or "secure boot enabled" in state:
+        raise InstallerError("UEFI Secure Boot is enabled; this release does not yet install a signed shim/GRUB chain")
+    raise InstallerError("Secure Boot state could not be verified; refusing to install an unsigned boot chain")
+
+
+def _block_dev_numbers(path: str) -> tuple[int, int]:
+    try:
+        info = os.stat(path)
+    except OSError as error:
+        raise InstallerError(f"Cannot inspect target device {path}: {error}") from error
+    if not stat.S_ISBLK(info.st_mode):
+        raise InstallerError(f"Target is not a block device: {path}")
+    return os.major(info.st_rdev), os.minor(info.st_rdev)
+
+
+def _device_by_path(path: str, *, runner: CommandRunner = subprocess.run) -> Disk:
+    resolved = os.path.realpath(path)
+    candidates = discover_disks(runner=runner)
+    for disk in candidates:
+        if os.path.realpath(disk.path) == resolved:
+            return disk
+    raise InstallerError("Selected path is not a discovered whole-disk device")
+
+
+def _find_live_media(disk: Disk, *, runner: CommandRunner = subprocess.run) -> bool:
+    protected = {"/", "/boot", "/boot/efi", "/run/live/medium", "/lib/live/mount/medium"}
+    if any(point in protected or point.startswith("/run/live/medium/") for point in disk.mountpoints):
+        return True
+    for mountpoint in ("/run/live/medium", "/lib/live/mount/medium"):
+        result = _run(["findmnt", "--noheadings", "--output", "SOURCE", "--target", mountpoint], check=False, runner=runner)
+        source = result.stdout.strip()
+        if not source:
+            continue
+        resolved_source = os.path.realpath(source)
+        if resolved_source == os.path.realpath(disk.path):
+            return True
+        parent = _run(["lsblk", "--noheadings", "--output", "PKNAME", source], check=False, runner=runner).stdout.strip()
+        if parent == os.path.basename(disk.path):
+            return True
+    return False
+
+
+def _assert_target_unchanged(plan: InstallPlan, *, runner: CommandRunner = subprocess.run) -> Disk:
+    current = _device_by_path(plan.disk.path, runner=runner)
+    identity = disk_identity(current)
+    if identity != plan.disk:
+        raise InstallerError("Target device identity changed after the plan was created; rescan and review")
+    if current.mountpoints:
+        raise InstallerError("Target or one of its partitions is mounted")
+    if current.read_only:
+        raise InstallerError("Target device is read-only")
+    if _find_live_media(current, runner=runner):
+        raise InstallerError("The live installation medium cannot be used as the target")
+    if not re.fullmatch(r"[0-9]+:[0-9]+", current.major_minor):
+        raise InstallerError("lsblk did not provide a stable major/minor device identity")
+    if _block_dev_numbers(current.path) != tuple(int(value) for value in current.major_minor.split(":", 1)):
+        raise InstallerError("Device major/minor identity does not match lsblk")
+    return current
+
+
+def _partition_path(disk_path: str, index: int) -> str:
+    base = os.path.basename(disk_path)
+    separator = "p" if base[-1:].isdigit() else ""
+    return f"{disk_path}{separator}{index}"
+
+
+def _wait_for_path(path: str, timeout: float = 10.0) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if os.path.exists(path):
+            return
+        time.sleep(0.1)
+    raise InstallerError(f"Partition device did not appear: {path}")
+
+
+def _partition_script(plan: InstallPlan) -> str:
+    lines = ["label: gpt", "unit: sectors", "sector-size: " + str(plan.disk.logical_sector_bytes)]
+    if plan.firmware == "uefi":
+        boot_guid = EFI_TYPE_GUID
+        boot_name = "DAK_EFI"
+    else:
+        boot_guid = BIOS_BOOT_TYPE_GUID
+        boot_name = "DAK_BIOS"
+    names = {"system_a": "DAK_SYSTEM_A", "system_b": "DAK_SYSTEM_B", "recovery": "DAK_RECOVERY", "userdata": "DAK_DATA"}
+    for index, part in enumerate(plan.partitions, 1):
+        start = part.start_byte // plan.disk.logical_sector_bytes = part.length_bytes // plan.disk.logical_sector_bytes = part.kind in {"efi", "bios_boot"}:
+            kind = boot_guid
+            name = boot_name
+        else:
+            kind = LINUX_TYPE_GUID
+            name = names[part.identifier]
+        lines.append(f"start={start}, size={size}, type={type}, name=\"{name}\"")
+    return "\n".join(lines) + "\n"
+
+
+def _uuid(path: str, *, runner: CommandRunner = subprocess.run) -> str:
+    value = _run(["blkid", "-s", "UUID", "-o", "value", path], runner=runner).stdout.strip()
+    if not value:
+        raise InstallerError(f"Filesystem UUID is missing for {path}")
+    return value
+
+
+def _partuuid(path: str, *, runner: CommandRunner = subprocess.run) -> str:
+    value = _run(["blkid", "-s", "PARTUUID", "-o", "value", path], runner=runner).stdout.strip()
+    if not value:
+        raise InstallerError(f"Partition UUID is missing for {path}")
+    return value
