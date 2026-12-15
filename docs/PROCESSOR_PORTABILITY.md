@@ -53,6 +53,8 @@ Suggested source layout:
 
 A directory or descriptor is not a supported port. Do not add empty architecture stubs and call them support.
 
+The existing `foundation/page_table.c` and `page_table.h` are specifically a four-level, 48-bit-canonical x86-64 PML4 implementation despite their historical `foundation/` location. They are not the generic MMU. New architecture ports must implement their own page-table mechanics behind the HAL memory operations; the x86 page-table code stays confined to the x86-64 profile during the build-layout split.
+
 ## Implemented shared contracts
 
 The current portability foundation has two freestanding C11 contracts:
@@ -115,7 +117,7 @@ For every architecture/platform pair, the release record must include:
 - user-mode entry, syscall ABI and one user-space service;
 - a hardware validation record for at least one real device before production support.
 
-The CI compile-only matrix also checks i386, ARMv7-A, RV32 and MIPS32 common contracts; this does not promote them to DAK kernel targets or native DABI64 support. The workflow `.github/workflows/processor-portability.yml` compiles the common C11 CPU/HAL layer for x86-64, AArch64, RV64, LoongArch64, PowerPC64 in both byte orders, s390x, i386, ARMv7-A, RV32 and MIPS32. E2K remains on a vendor-toolchain track. This is compile-only evidence, not a kernel boot or release-support declaration. Cross-compilation is a build result, not a boot result. A QEMU boot is evidence only for its named QEMU machine/profile. Physical hardware, firmware and driver coverage must be reported separately.
+The CI compile-only matrix also checks i386, ARMv7-A, RV32 and MIPS32 common contracts; this does not promote them to DAK kernel targets or native DABI64 support. The workflow `.github/workflows/processor-portability.yml` compiles the freestanding C11 CPU model, HAL validator and physical frame allocator for x86-64, AArch64, RV64, LoongArch64, PowerPC64 in both byte orders, s390x, i386, ARMv7-A, RV32 and MIPS32. E2K remains on a vendor-toolchain track. This is compile-only evidence, not a kernel boot or release-support declaration. Cross-compilation is a build result, not a boot result. A QEMU boot is evidence only for its named QEMU machine/profile. Physical hardware, firmware and driver coverage must be reported separately.
 
 ## Rollout order
 
