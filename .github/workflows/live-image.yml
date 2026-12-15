@@ -30,24 +30,50 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y live-build rsync
-      - name: Build the bootable Linux-based DuckOS userspace image
+      - name: Check whether the signed installer payload can be produced
+        id: installer-signing
+        env:
+          DAK_INSTALLER_SIGNING_KEY: ${{ secrets.DAK_INSTALLER_SIGNING_KEY }}
         shell: bash
+        run: |
+          if [[ -n "$DAK_INSTALLER_SIGNING_KEY" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            printf '%s' "$DAK_INSTALLER_SIGNING_KEY" > "$RUNNER_TEMP/dak-installer-signing.pem"
+            chmod 600 "$RUNNER_TEMP/dak-installer-signing.pem"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "DAK_INSTALLER_SIGNING_KEY is not configured; live ISO will build without an installable signed rootfs bundle."
+          fi
+      - name: Build the bootable Linux-based DAK userspace image
+        shell: bash
+        env:
+          DAK_INSTALLER_SIGNING_KEY_FILE: ${{ runner.temp }}/dak-installer-signing.pem
         run: |
           set -euo pipefail
           if [[ "${{ inputs.include_reaper }}" == "true" ]]; then
             sudo env \
               DUCKOS_LIVE_WORKDIR="$RUNNER_TEMP/duckos-live" \
               REAPER_SOURCE_DIR="$GITHUB_WORKSPACE/Reaper" \
+              DAK_INSTALLER_SIGNING_KEY_FILE="$DAK_INSTALLER_SIGNING_KEY_FILE" \
               "$GITHUB_WORKSPACE/tools/build-live-image.sh"
           else
             sudo env \
               DUCKOS_LIVE_WORKDIR="$RUNNER_TEMP/duckos-live" \
+              DAK_INSTALLER_SIGNING_KEY_FILE="$DAK_INSTALLER_SIGNING_KEY_FILE" \
               "$GITHUB_WORKSPACE/tools/build-live-image.sh"
           fi
       - name: Publish ISO artifact
         uses: actions/upload-artifact@v4
         with:
-          name: duckos-live-amd64
+          name: dak-live-amd64
           path: ${{ runner.temp }}/duckos-live/*.iso
+          if-no-files-found: error
+          compression-level: 0
+      - name: Publish signed installable rootfs bundle
+        if: steps.installer-signing.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dak-installer-rootfs-amd64
+          path: ${{ runner.temp }}/duckos-live/installer-payload/
           if-no-files-found: error
           compression-level: 0
