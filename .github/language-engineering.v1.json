@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/DAK",
+  "purpose": "Path-specific agent harness with explicit language ownership and eval evidence requirements",
+  "languages": [
+    {
+      "name": "Reaper",
+      "extensions": [
+        "rpr"
+      ],
+      "owner": "Canonical policy, system contracts and orchestration",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Python",
+      "extensions": [
+        "py"
+      ],
+      "owner": "Host tooling, validation and developer automation",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "C11/C17",
+      "extensions": [
+        "c",
+        "h"
+      ],
+      "owner": "Kernel, boot, drivers and native mechanisms",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "C++",
+      "extensions": [
+        "cpp",
+        "hpp"
+      ],
+      "owner": "Native desktop and user-space services",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "JavaScript",
+      "extensions": [
+        "js",
+        "mjs"
+      ],
+      "owner": "Mora, Control Center and tooling",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Go",
+      "extensions": [
+        "go"
+      ],
+      "owner": "Concurrent tooling and services",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "SQL",
+      "extensions": [
+        "sql"
+      ],
+      "owner": "Persistent system metadata and integrations",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Swift",
+      "extensions": [
+        "swift"
+      ],
+      "owner": "Native interoperability examples",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Kotlin",
+      "extensions": [
+        "kt",
+        "kts"
+      ],
+      "owner": "Native/mobile application surfaces",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Lua",
+      "extensions": [
+        "lua"
+      ],
+      "owner": "Application and host integration",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Shell",
+      "extensions": [
+        "sh"
+      ],
+      "owner": "Boot, image and host automation",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Assembly",
+      "extensions": [
+        "s",
+        "asm"
+      ],
+      "owner": "Boot and architecture-specific routines",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "HTML/CSS",
+      "extensions": [
+        "html",
+        "css"
+      ],
+      "owner": "Mora, portals and documentation UI",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    }
+  ]
+}
