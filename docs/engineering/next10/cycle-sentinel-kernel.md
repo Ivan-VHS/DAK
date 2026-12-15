@@ -21,11 +21,11 @@
 | 3 | Implement freestanding C11 event journal and scoring | 64-entry ring, monotonic time, sequence validation, bounded impact, deterministic assessment | Caller serialization required for SMP; API documents early single-writer use | High | Verified locally |
 | 4 | Add native regression coverage | Valid, malformed, time reversal, risk thresholds and ring rollover | Sanitizers / architecture toolchain may be environment-dependent | High | Verified locally |
 | 5 | Implement Reaper policy module and fixtures | Validates source event shape/order and produces advisory-only recommendations | Reaper backend parity must be established in CI | Medium | Added; CI pending |
-| 6 | Connect C core to the real Stage-1 kernel boot path | Boot initializes journal and records startup; integrity failures are recorded without taking privileged action | No runtime sensor fleet yet; report passive scope explicitly | High | In progress |
-| 7 | Wire root CMake and Reaper contract workflow | Native C target is built/tested and `.rpr` fixtures run in reference + VM | Full repo may require submodules/tooling | High | Added; CI pending |
+| 6 | Connect C core to the real Stage-1 kernel boot path | Boot initializes journal and records startup; Limine and Initramfs integrity failures are recorded without taking privileged action | No runtime sensor fleet yet; report passive scope explicitly | High | Implemented in branch; image check pending |
+| 7 | Wire root CMake and Reaper contract workflow | Native C target is built/tested and `.rpr` fixtures run in reference + VM | Full repo may require submodules/tooling | High | Implemented; CI pending |
 | 8 | Add task manifest and operational documentation | Scope, language ownership, maturity and limits are machine-readable | Avoid claiming persistent archives or live sensors | High | Added |
-| 9 | Run security and integration review | Strict C11 warnings, CTest and Reaper checks are green; boot smoke is target-specific | CI needed for complete repository/toolchain validation | Medium | Pending |
-| 10 | Submit focused PR and capture evidence | PR contains only task-owned files; no self-merge or bypass | Integration remains subject to review and CI | High | Pending |
+| 9 | Run security and integration review | Strict C11, ASan/UBSan, freestanding object and isolated CMake/CTest are green; full repository and Reaper CI are still pending | CI needed for complete repository/toolchain validation | Medium | Partial; CI queued |
+| 10 | Submit focused PR and capture evidence | PR #620 contains the task-owned files; no self-merge or bypass | Integration remains subject to review and CI | High | Open; CI queued |
 
 ## Safety and compatibility invariants
 
@@ -42,4 +42,7 @@
 
 - Standalone strict C11 compile (`-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`): passed.
 - Standalone C contract tests: passed (`DAK Cycle Sentinel contracts passed`).
-- Full root CMake / QEMU / Reaper CI: pending until the branch workflow runs.
+- AddressSanitizer + UndefinedBehaviorSanitizer: passed.
+- Freestanding x86_64 compile of the core with Stage-1 flags: passed; no unresolved runtime helper symbols.
+- Isolated CMake configure/build/CTest fixture: passed.
+- Full root CMake / QEMU / Reaper CI: queued or pending; not yet claimed as passed.
