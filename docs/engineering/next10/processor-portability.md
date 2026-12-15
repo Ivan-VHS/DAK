@@ -45,4 +45,5 @@
 - Added the common CPU metadata/feature contract, stable feature IDs and host-testable C11 regression test, wired into CMake/CTest.
 - Added an x86-64 adapter that preserves the legacy CPUID API while populating the common descriptor; its host test is wired into CTest. The freestanding Stage-1 build now links the common CPU model and HAL validator and prints the detected CPU profile. CI is still pending.
 - Added versioned shared HAL operation groups for CPU control, page translation, interrupts, timers and SMP, including capability validation and mock regression tests.
+- Made the generic physical frame allocator's page granule an instance parameter; the old initializer remains a 4 KiB compatibility wrapper. Added 16 KiB and 64 KiB allocation/free regression coverage.
 - New ISA ports remain planned until they pass boot and runtime gates.
