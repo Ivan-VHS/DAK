@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "dak-installer-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/dak-installer-v1",
+  "goal": "Implement a shared DAK installer core, stable-ID storage planning, transactional installation orchestration and text/graphical frontends while retaining a fail-closed boundary until a privileged platform backend exists.",
+  "implementation_languages": [
+    {
+      "language": "Reaper",
+      "role": "Canonical install policy, boot admission, frontend selection, destructive consent and transaction state contracts.",
+      "rationale": "DAK repository policy assigns Reaper ownership of OS policy, service contracts and orchestration."
+    },
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Native storage inventory, aligned GPT planner, preflight, transaction engine, text/graphics renderers and regression tests.",
+      "rationale": "DAK native contracts use C11; this adds a bounded host-testable mechanism without introducing a new product language."
+    },
+    {
+      "language": "CMake",
+      "role": "Native build target and CTest integration.",
+      "rationale": "Existing repository build system."
+    },
+    {
+      "language": "Markdown",
+      "role": "Installer architecture and NEXT-10 evidence/limitations.",
+      "rationale": "Project documentation."
+    },
+    {
+      "language": "JSON",
+      "role": "Task language-routing and implementation record.",
+      "rationale": "Required task metadata."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "C++",
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "Rust",
+    "Go"
+  ],
+  "changed_artifacts": [
+    "include/dak/installer/installer.h",
+    "native/installer/installer.c",
+    "native/installer/storage_manager.c",
+    "native/installer/ui.c",
+    "native/installer/tui_main.c",
+    "native/installer/tests/test_installer.c",
+    "dak/system/installer_frontends.rpr",
+    "CMakeLists.txt",
+    "docs/DAK_INSTALLER_V1.md",
+    "docs/engineering/next10/dak-installer-v1.md",
+    ".vhs/tasks/dak-installer-v1.json"
+  ],
+  "verification": {
+    "native_contract_tests": "added; pending execution",
+    "full_repository_build": "pending execution",
+    "physical_disk_writes": "not implemented; fail-closed backend boundary",
+    "bootable_installer_image": "not implemented; Stage 1 currently halts before user-space and storage services"
+  }
+}
