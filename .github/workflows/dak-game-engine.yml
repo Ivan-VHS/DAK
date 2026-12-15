@@ -5,6 +5,9 @@ on:
     paths:
       - "include/dak/game/**"
       - "src/game_engine.c"
+      - "include/dak/game/hope_you_rise_bridge.h"
+      - "src/game_hope_you_rise_bridge.c"
+      - "tests/test_game_hope_you_rise_bridge.c"
       - "src/game_render_graph.c"
       - "src/game_assets.c"
       - "src/game_replay.c"
@@ -64,6 +67,9 @@ on:
     paths:
       - "include/dak/game/**"
       - "src/game_engine.c"
+      - "include/dak/game/hope_you_rise_bridge.h"
+      - "src/game_hope_you_rise_bridge.c"
+      - "tests/test_game_hope_you_rise_bridge.c"
       - "src/game_render_graph.c"
       - "src/game_assets.c"
       - "src/game_replay.c"
@@ -158,6 +164,6 @@ jobs:
       - name: Configure C17 engine with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
       - name: Build game engine contract tests
-        run: cmake --build build --target dak_game_engine_tests dak_game_runtime_services_tests dak_game_scene_tests dak_game_input_router_tests dak_game_network_tests dak_game_editor_tests dak_game_animation_tests --parallel
+        run: cmake --build build --target dak_game_engine_tests dak_game_runtime_services_tests dak_game_scene_tests dak_game_input_router_tests dak_game_network_tests dak_game_editor_tests dak_game_animation_tests dak_game_hope_you_rise_bridge_tests --parallel
       - name: Run game engine contract tests
-        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-runtime-services|dak-game-scene|dak-game-input-router|dak-game-network|dak-game-editor-model|dak-game-animation"
+        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-runtime-services|dak-game-scene|dak-game-input-router|dak-game-network|dak-game-editor-model|dak-game-animation|dak-game-hope-you-rise-bridge"
