@@ -1,4 +1,4 @@
-package ai.duckos.beelzebub;
+package ai.dak.beelzebub;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
