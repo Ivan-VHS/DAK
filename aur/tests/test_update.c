@@ -76,7 +76,7 @@ static dak_aur_manifest manifest(void) {
     m.sequence = 14u;
     m.payload_size = 1024u;
     memset(m.sha256, 'a', DAK_AUR_DIGEST_HEX_LENGTH);
-    m.sha256[DAK_AUR_DIGEST_HEX_LENGTH] = '\\0';
+    m.sha256[DAK_AUR_DIGEST_HEX_LENGTH] = '\0';
     m.format_version = 1u;
     m.security_epoch = 2u;
     return m;
@@ -115,6 +115,10 @@ int main(void) {
     assert(dak_aur_compare_version(&m.version, &p.installed_version) == 1);
     assert(dak_aur_inactive_slot(DAK_AUR_SLOT_A) == DAK_AUR_SLOT_B);
     assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_OK);
+
+    p.architecture = "";
+    assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_INVALID_ARGUMENT);
+    p = policy();
 
     assert(dak_aur_stage_and_arm(&m, &p, &o, 55u, &r) == DAK_AUR_OK);
     assert(r.phase == DAK_AUR_PHASE_BOOT_PENDING);

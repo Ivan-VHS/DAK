@@ -141,8 +141,9 @@ export craft select_peer(
     minimum_trust, minimum_cpu, minimum_memory,
     remote_consent, signature_verified
 ) {
+    vary empty_candidates := []
     when not peer_registry_valid(peers, capacity) {
-        yield ["invalid-registry", []]
+        yield ["invalid-registry", empty_candidates]
     }
     vary selected := []
     each peer in peers {
@@ -160,7 +161,7 @@ export craft select_peer(
         }
     }
     when size(selected) == 0 {
-        yield ["no-eligible-peer", []]
+        yield ["no-eligible-peer", empty_candidates]
     }
     yield ["selected-policy-candidate", selected]
 }

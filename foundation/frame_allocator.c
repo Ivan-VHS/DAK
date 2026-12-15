@@ -3,7 +3,33 @@
 #include "invariants.h"
 
 #include <stddef.h>
-#include <string.h>
+#include <stdint.h>
+
+static void copy_bytes(void *destination, const void *source, size_t length) {
+    unsigned char *out = (unsigned char *)destination;
+    const unsigned char *in = (const unsigned char *)source;
+    for (size_t index = 0u; index < length; ++index) {
+        out[index] = in[index];
+    }
+}
+
+static void move_bytes(void *destination, const void *source, size_t length) {
+    unsigned char *out = (unsigned char *)destination;
+    const unsigned char *in = (const unsigned char *)source;
+
+    if (out == in || length == 0u) return;
+    if ((uintptr_t)out < (uintptr_t)in) {
+        for (size_t index = 0u; index < length; ++index) {
+            out[index] = in[index];
+        }
+    } else {
+        while (length != 0u) {
+            --length;
+            out[length] = in[length];
+        }
+    }
+}
+
 
 static int add_u64(uint64_t left, uint64_t right, uint64_t *result) {
     if (result == NULL || left > UINT64_MAX - right) return 0;
@@ -83,7 +109,7 @@ static int insert_free_range(
         return 0;
     }
 
-    memmove(
+    move_bytes(
         &allocator->ranges[first + 1u],
         &allocator->ranges[last],
         (size_t)(allocator->range_count - last) * sizeof(allocator->ranges[0])
@@ -153,7 +179,7 @@ static int insert_allocation(
         return 0;
     }
 
-    memmove(
+    move_bytes(
         &allocator->allocations[first + 1u],
         &allocator->allocations[last],
         (size_t)(allocator->allocation_count - last) *
@@ -169,7 +195,7 @@ static int insert_allocation(
 
 static void erase_free_range(dakos_frame_allocator *allocator, uint32_t index) {
     if (allocator == NULL || index >= allocator->range_count) return;
-    memmove(
+    move_bytes(
         &allocator->ranges[index],
         &allocator->ranges[index + 1u],
         (size_t)(allocator->range_count - index - 1u) *
@@ -203,7 +229,7 @@ static int remove_allocation(
                 DAK_FRAME_ALLOCATOR_MAX_ALLOCATIONS) {
                 return 0;
             }
-            memmove(
+            move_bytes(
                 &allocator->allocations[index + 2u],
                 &allocator->allocations[index + 1u],
                 (size_t)(allocator->allocation_count - index - 1u) *
@@ -221,7 +247,7 @@ static int remove_allocation(
             allocator->allocations[index].base = end;
             allocator->allocations[index].page_count = suffix_pages;
         } else {
-            memmove(
+            move_bytes(
                 &allocator->allocations[index],
                 &allocator->allocations[index + 1u],
                 (size_t)(allocator->allocation_count - index - 1u) *
@@ -398,7 +424,7 @@ dakos_frame_allocator_status dakos_frame_allocator_init(
         return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
     }
 
-    *allocator = next;
+    copy_bytes(allocator, &next, sizeof(next));
     return DAK_FRAME_ALLOCATOR_OK;
 }
 
@@ -430,7 +456,7 @@ dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous(
         return DAK_FRAME_ALLOCATOR_CAPACITY_EXHAUSTED;
     }
 
-    next = *allocator;
+    copy_bytes(&next, allocator, sizeof(next));
     for (uint32_t index = 0u; index < next.range_count; ++index) {
         const dakos_frame_range range = next.ranges[index];
         uint64_t candidate;
@@ -458,7 +484,7 @@ dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous(
             return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
         }
 
-        *allocator = next;
+        copy_bytes(allocator, &next, sizeof(next));
         *physical_address = candidate;
         return DAK_FRAME_ALLOCATOR_OK;
     }
@@ -495,7 +521,7 @@ dakos_frame_allocator_status dakos_frame_allocator_free(
         return DAK_FRAME_ALLOCATOR_INVALID_FREE;
     }
 
-    next = *allocator;
+    copy_bytes(&next, allocator, sizeof(next));
     if (!remove_allocation(&next, physical_address, end)) {
         return DAK_FRAME_ALLOCATOR_INVALID_FREE;
     }
@@ -509,7 +535,7 @@ dakos_frame_allocator_status dakos_frame_allocator_free(
         return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
     }
 
-    *allocator = next;
+    copy_bytes(allocator, &next, sizeof(next));
     return DAK_FRAME_ALLOCATOR_OK;
 }
 

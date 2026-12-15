@@ -175,6 +175,27 @@ bool ApplicationCatalog::addBuiltIns(const QJsonObject &mora, const QJsonObject 
         applications_.push_back(std::move(app));
     }
 
+    // Preserve every declared app identity even before its native port exists.
+    // Catalog presence is descriptive only; unported entries remain non-launchable.
+    for (auto it = specs.cbegin(); it != specs.cend(); ++it) {
+        if (seen.contains(it.key())) continue;
+        const QJsonObject &spec = it.value();
+        ApplicationInfo app;
+        app.id = it.key();
+        app.name = spec.value(QStringLiteral("name")).toString().trimmed();
+        if (app.id.isEmpty() || app.name.isEmpty()) continue;
+        app.category = categoryFor(spec.value(QStringLiteral("domain")).toString());
+        const QJsonArray boundaries = spec.value(QStringLiteral("boundaries")).toArray();
+        if (!boundaries.isEmpty()) app.description = boundaries.first().toString();
+        if (app.description.isEmpty())
+            app.description = QStringLiteral("Product identity only; native feature port is not available.");
+        app.nativeAction = nativeActionFor(app.id);
+        app.state = app.nativeAction.isEmpty() ? QStringLiteral("not-ported") : QStringLiteral("native");
+        app.launchable = !app.nativeAction.isEmpty();
+        seen.insert(app.id);
+        applications_.push_back(std::move(app));
+    }
+
     // Keep host hardware panels separate from Mora's browser/PWA registry.
     const QJsonArray nativeHostApps = mora.value(QStringLiteral("native_host_apps")).toArray();
     for (const QJsonValue &value : nativeHostApps) {
