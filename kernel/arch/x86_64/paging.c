@@ -117,7 +117,6 @@ int duckos_x86_paging_takeover(
 ) {
     uint64_t cr4 = 0u;
     __asm__ volatile ("mov %%cr4, %0" : "=r"(cr4));
-    if ((cr4 & (UINT64_C(1) << 12u)) != 0u) return 0; /* Five-level paging is not enabled yet. */
     if (space == NULL || frames == NULL ||
         hhdm_offset > (uint64_t)UINTPTR_MAX) {
         return 0;
@@ -140,8 +139,10 @@ int duckos_x86_paging_takeover(
         ((UINT64_C(1) << physical_bits) - 1u) & ~UINT64_C(0xfff);
     const uint64_t source_root = duckos_x86_paging_read_cr3() & physical_mask;
 
-    if (duckos_page_table_clone(
-            space, source_root, physical_bits, nx_enabled, &ops
+    const uint8_t levels =
+        (cr4 & (UINT64_C(1) << 12u)) != 0u ? 5u : 4u;
+    if (duckos_page_table_clone_levels(
+            space, source_root, physical_bits, nx_enabled, levels, &ops
         ) != DUCKOS_PAGE_TABLE_OK) {
         return 0;
     }
