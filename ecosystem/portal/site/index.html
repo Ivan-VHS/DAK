@@ -273,6 +273,68 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       .fade-in { opacity: 1; transform: none; }
     }
+  
+/* Human-scale typography pass: the previous px values were 10× too large. */
+body { font-size: 16px; }
+.brand-mark { font-size: 1.1rem; }
+.brand-copy strong { font-size: .9rem; letter-spacing: .14em; }
+.brand-copy span { font-size: .62rem; letter-spacing: .16em; }
+.nav a { font-size: .9rem; }
+.lang-switch button { font-size: .78rem; }
+.github-link, .button-primary, .button-quiet { font-size: .82rem; }
+.eyebrow, .section-kicker { font-size: .7rem; letter-spacing: .18em; }
+h1 { font-size: clamp(2.7rem, 5.6vw, 5.1rem); letter-spacing: -.075em; }
+.hero-copy { font-size: 1rem; line-height: 1.75; }
+.meta-item { font-size: .76rem; }
+.core-top { font-size: .7rem; letter-spacing: .2em; }
+.core-mark { font-size: 2.1rem; letter-spacing: -.12em; }
+.core-card h2 { font-size: 1.6rem; letter-spacing: -.06em; }
+.core-card p { font-size: .88rem; }
+.core-link { font-size: .76rem; }
+.core-link strong { font-size: .86rem; }
+h2.section-title { font-size: clamp(2rem, 4vw, 3.7rem); letter-spacing: -.07em; }
+.section-note { font-size: .94rem; line-height: 1.7; }
+.filter { font-size: .76rem; }
+.search { font-size: .9rem; }
+.project-index { font-size: .7rem; }
+.project-visual-name strong { font-size: clamp(2rem, 4.2vw, 3.6rem); letter-spacing: -.08em; }
+.project-visual-name span { font-size: .68rem; }
+.project-role { font-size: .68rem; }
+.status { font-size: .72rem; }
+.project-card h3 { font-size: 1.35rem; letter-spacing: -.05em; }
+.project-desc { font-size: .9rem; line-height: 1.7; }
+.tag { font-size: .68rem; }
+.project-actions a { font-size: .82rem; }
+.empty-state { font-size: .95rem; }
+.architecture-copy h3 { font-size: 1.5rem; letter-spacing: -.06em; }
+.architecture-copy p { font-size: .94rem; line-height: 1.75; }
+.architecture-copy .small-link { font-size: .82rem; }
+.map-label { font-size: .7rem; letter-spacing: .18em; }
+.map-icon { font-size: 1rem; }
+.map-node strong { font-size: .95rem; }
+.map-node small { font-size: .76rem; }
+.map-kind { font-size: .66rem; }
+.boundary-note { font-size: .86rem; line-height: 1.7; }
+.principle-number { font-size: .7rem; }
+.principle h3 { font-size: 1.15rem; letter-spacing: -.045em; }
+.principle p { font-size: .86rem; line-height: 1.7; }
+.resource-icon { font-size: 1rem; }
+.resource strong { font-size: 1rem; }
+.resource span { font-size: .86rem; line-height: 1.65; }
+.resource .resource-arrow { font-size: .82rem; }
+.closing-box h2 { font-size: clamp(1.8rem, 3.7vw, 3.1rem); letter-spacing: -.07em; }
+.closing-box p { font-size: .92rem; line-height: 1.7; }
+.footer-brand, .footer-links { font-size: .8rem; }
+.footer-note { font-size: .75rem; line-height: 1.7; }
+@media (max-width: 700px) {
+  .nav a { font-size: .9rem; }
+  h1 { font-size: clamp(2.5rem, 10vw, 4.1rem); }
+  h2.section-title { font-size: clamp(2rem, 8vw, 3rem); }
+  .hero-copy { font-size: .98rem; }
+  .project-visual-name strong { font-size: clamp(1.8rem, 8vw, 3rem); }
+  .section-note { font-size: .9rem; }
+}
+
   </style>
 </head>
 <body>
