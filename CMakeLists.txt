@@ -311,6 +311,21 @@ endif()
 
 include(CTest)
 
+# The privileged installer core is Python, but its planning, image-validation
+# and inventory contracts are exercised in the same repository test graph.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+    add_test(
+        NAME dak-installer-engine-unit
+        COMMAND ${Python3_EXECUTABLE} -m unittest discover
+            -s ${CMAKE_CURRENT_SOURCE_DIR}/installer/tests
+            -v
+    )
+    set_tests_properties(dak-installer-engine-unit PROPERTIES
+        ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}"
+    )
+endif()
+
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
