@@ -40,6 +40,24 @@ static void make_uefi_layout(DakInstallerPartition *parts) {
     };
 }
 
+static void make_bios_layout(DakInstallerPartition *parts) {
+    parts[0] = (DakInstallerPartition){
+        UINT64_C(2048), UINT64_C(2048), DAK_INSTALLER_PARTITION_BIOS_BOOT
+    };
+    parts[1] = (DakInstallerPartition){
+        UINT64_C(4096), UINT64_C(16777216), DAK_INSTALLER_PARTITION_SYSTEM_A
+    };
+    parts[2] = (DakInstallerPartition){
+        UINT64_C(16781312), UINT64_C(16777216), DAK_INSTALLER_PARTITION_SYSTEM_B
+    };
+    parts[3] = (DakInstallerPartition){
+        UINT64_C(33558528), UINT64_C(8388608), DAK_INSTALLER_PARTITION_RECOVERY
+    };
+    parts[4] = (DakInstallerPartition){
+        UINT64_C(41947136), UINT64_C(91748352), DAK_INSTALLER_PARTITION_USER_DATA
+    };
+}
+
 static DakInstallerEvidence make_ready_evidence(void) {
     DakInstallerEvidence evidence = {
         true, true, true, true, true, false, true,
@@ -117,6 +135,12 @@ static void test_layout_validation(void) {
         &target, parts, 5U, DAK_INSTALLER_FIRMWARE_BIOS
     ) == DAK_INSTALLER_INVALID_LAYOUT);
 
+    make_bios_layout(parts);
+    assert(dak_installer_validate_layout(
+        &target, parts, 5U, DAK_INSTALLER_FIRMWARE_BIOS
+    ) == DAK_INSTALLER_OK);
+
+    make_uefi_layout(parts);
     parts[2].start_lba = parts[1].start_lba;
     assert(dak_installer_validate_layout(
         &target, parts, 5U, DAK_INSTALLER_FIRMWARE_UEFI
@@ -134,6 +158,15 @@ static void test_layout_validation(void) {
     assert(dak_installer_validate_layout(
         &target, parts, 5U, DAK_INSTALLER_FIRMWARE_UEFI
     ) == DAK_INSTALLER_INVALID_LAYOUT);
+
+    {
+        DakInstallerPartition too_many[DAK_INSTALLER_MAX_PARTITIONS + 1U];
+        memset(too_many, 0, sizeof(too_many));
+        assert(dak_installer_validate_layout(
+            &target, too_many, DAK_INSTALLER_MAX_PARTITIONS + 1U,
+            DAK_INSTALLER_FIRMWARE_UEFI
+        ) == DAK_INSTALLER_INVALID_ARGUMENT);
+    }
 }
 
 static void test_commit_admission_fails_closed(void) {
