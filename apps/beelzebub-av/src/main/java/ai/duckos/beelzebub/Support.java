@@ -1,4 +1,4 @@
-package ai.duckos.beelzebub;
+package ai.dak.beelzebub;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -14,14 +14,14 @@ import java.util.regex.Pattern;
 final class AppPaths {
     private AppPaths() {}
     static Path dataDirectory() {
-        String override = System.getProperty("duckos.beelzebub.data");
+        String override = System.getProperty("dak.beelzebub.data");
         if (override == null || override.isBlank()) override = System.getenv("BAV_DATA_DIR");
         if (override != null && !override.isBlank()) return Path.of(override).toAbsolutePath().normalize();
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         if (os.contains("win")) {
             String base = System.getenv("LOCALAPPDATA");
             return Path.of(base == null || base.isBlank() ? System.getProperty("user.home") + "/AppData/Local" : base,
-                    "DuckOS", "BeelzebubAV");
+                    "DAK", "BeelzebubAV");
         }
         String base = System.getenv("XDG_DATA_HOME");
         return Path.of(base == null || base.isBlank() ? System.getProperty("user.home") + "/.local/share" : base,
@@ -104,7 +104,7 @@ final class SignatureCatalog {
         if (merged.size() + newHashes > MAX_INDICATORS) throw new IOException("Объединённая база превышает 250 000 индикаторов.");
         merged.putAll(imported);
         Path temporary = Files.createTempFile(AppPaths.dataDirectory(), "signatures-", ".tmp");
-        StringBuilder body = new StringBuilder("# DuckOS Beelzebub AV local SHA-256 indicators v1\n");
+        StringBuilder body = new StringBuilder("# DAK Beelzebub AV local SHA-256 indicators v1\n");
         merged.values().forEach(item -> body.append(item.sha256()).append('|').append(item.severity()).append('|')
                 .append(item.label().replace('\n', ' ')).append('\n'));
         Files.writeString(temporary, body, StandardCharsets.UTF_8);
