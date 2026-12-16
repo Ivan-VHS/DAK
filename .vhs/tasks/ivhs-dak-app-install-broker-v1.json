@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "ivhs-dak-app-install-broker-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "reaper",
+  "selected_languages": ["c", "python", "reaper"],
+  "rationale": "Reaper owns the portable install policy contract, DAK owns host enforcement and transaction integration, C11 validates the native admission boundary, and Python implements the host compatibility adapter."
+}
