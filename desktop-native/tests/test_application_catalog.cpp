@@ -93,7 +93,7 @@ int main(int argc, char *argv[])
     safe.launchable = true;
     ApplicationLauncher safeLauncher(packageRoot.path());
     if (safeLauncher.resolveTarget(safe, &error).isEmpty()) {
-        std::cerr << "Package-contained path was incorrectly rejected: " << error.toStdString() << '\\n';
+        std::cerr << "Package-contained path was incorrectly rejected: " << error.toStdString() << '\n';
         return 10;
     }
 
