@@ -14,7 +14,7 @@ The synchronized v1.1.0 shell replaces only:
 - `control-center/app.js`
 - `control-center/validate.py`
 
-The per-repository `control-center/catalog.json`, main application entry point, CSS, HTML and product sources remain local. The tenth? No: the eleventh repository, `Ponble`, has no Control Center directory in the inspected default-branch tree.
+The per-repository `control-center/catalog.json`, main application entry point, CSS, HTML and product sources remain local. The remaining repository, `Ponble`, has no Control Center directory in the inspected default-branch tree.
 
 ## Confirmed duplicate implementation clusters
 
@@ -59,9 +59,9 @@ Pytyliki's migration documentation says portable DSP ownership moved to VentuSam
 
 **Do not delete those files blindly.** The next migration must inventory every include, target, test and example; compare the C ABI and numerical behavior against VentuSample; move any still-needed analysis contract/tests to VentuSample; then remove the Pytyliki targets and sources in a separate reviewed PR. Until that parity check is complete, the discrepancy is recorded as unresolved rather than silently masking it.
 
-## Completed in the v1.1.0 synchronization
+## Prepared in the v1.1.0 PR set
 
-- One hardened Control Center renderer and validator were distributed to ten repositories.
+- One hardened Control Center renderer and validator were synchronized across ten review branches.
 - Catalog link validation is constrained to HTTPS links inside the owning GitHub repository.
 - Catalog source paths must be safe repository-relative paths and resolve inside the checkout.
 - HTML is rendered with DOM text nodes; external links use `noopener noreferrer`.
