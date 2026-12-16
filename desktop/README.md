@@ -63,4 +63,7 @@ RSS/Atom responses and are not represented as host telemetry.
 - Ctrl+K / Cmd+K opens the unified command palette; Ctrl+Space is an alternative.
 - Right-click an app shortcut for contextual actions. Closing an app panel offers a short Undo action.
 - The quick-control strip exposes local appearance, focus, motion, zoom, dock and workspace-preview settings.
+- Modal sheets announce dialog semantics, contain Tab/Shift+Tab focus and restore focus to the launch control when closed.
+- In the command palette, ArrowDown enters results; ArrowUp/ArrowDown, Home and End move through actions; Escape returns to search, then closes the palette.
+- The browser shell respects the operating system's `prefers-reduced-motion` setting and keeps a visible keyboard focus indicator.
 - The mobile service and native kernel APIs are not implied by this browser preview. See docs/DAK_SHELL_UX_STANDARD_V1.md for the 55-item feature ledger and native gates.
