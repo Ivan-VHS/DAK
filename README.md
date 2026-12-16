@@ -30,8 +30,18 @@ DAK develops a bootable kernel foundation, native platform contracts and the MOR
 The release package contains the native Qt host desktop, its configured launcher tree and bundled Qt runtime dependencies. It runs under the host operating system; it is not a DAK kernel desktop session. Version tags (v*) build and attach DAK-Native-Desktop-Windows-x64.zip.
 
 
-## System surfaces
+## IVHS application installation
 
+DAK includes a user-space application broker for verified IVHS releases. It is separate from the AUR A/B system-image updater. The broker requires the C11 native admission library, a GitHub artifact attestation for the exact publishing repository, and explicit user approval before installing an immutable version.
+
+- [DAK IVHS application broker](docs/IVHS_APP_INSTALLER_V1.md)
+- Build policy: `cmake -S native/pkg -B build/app-policy -DBUILD_TESTING=ON`
+- CLI: `dak-app install`, `list`, `verify`, `rollback`, `launch`
+- MORA discovers verified installed packages and asks before launching them.
+
+Only applications with a matching build, smoke test and provenance attestation are supported on a platform. macOS CI attestation is not Apple Developer ID signing or notarization.
+
+## System surfaces
 | Layer | Current scope | Boundary |
 |---|---|---|
 | x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
