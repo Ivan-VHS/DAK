@@ -117,7 +117,7 @@ class AppBrokerTests(unittest.TestCase):
                 )
             self.assertEqual(called, [])
 
-    def test_archive_traversal_and_symlinks_are_rejected(self) -> None:
+    def test_archive_traversal_and_only_internal_symlinks_are_allowed(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
             traversal = base / "unsafe.zip"
@@ -127,14 +127,31 @@ class AppBrokerTests(unittest.TestCase):
                 broker.extract_archive(traversal, base / "unpacked", "zip")
             self.assertFalse((base / "outside.txt").exists())
 
-            link_archive = base / "link.zip"
-            link = zipfile.ZipInfo("bin/escape")
+            bundle = base / "framework.zip"
+            link = zipfile.ZipInfo("Contents/Frameworks/QtCore.framework/Versions/Current")
             link.create_system = 3
             link.external_attr = (0o120777 << 16)
-            with zipfile.ZipFile(link_archive, "w") as archive:
-                archive.writestr(link, "target")
+            with zipfile.ZipFile(bundle, "w") as archive:
+                archive.writestr("Contents/Frameworks/QtCore.framework/Versions/A/QtCore", b"framework-binary")
+                archive.writestr(link, "A")
+            unpacked = base / "framework"
+            extracted = broker.extract_archive(bundle, unpacked, "zip")
+            self.assertIn("Contents/Frameworks/QtCore.framework/Versions/Current", extracted["symlinks"])
+            self.assertEqual(
+                (unpacked / "Contents/Frameworks/QtCore.framework/Versions/Current/QtCore").read_bytes(),
+                b"framework-binary",
+            )
+
+            escape_archive = base / "escape.zip"
+            escape = zipfile.ZipInfo("Contents/Frameworks/escape")
+            escape.create_system = 3
+            escape.external_attr = (0o120777 << 16)
+            with zipfile.ZipFile(escape_archive, "w") as archive:
+                archive.writestr("Contents/Frameworks/QtCore", b"framework-binary")
+                archive.writestr(escape, "../../../../../../outside")
             with self.assertRaises(broker.AppInstallError):
-                broker.extract_archive(link_archive, base / "link-unpacked", "zip")
+                broker.extract_archive(escape_archive, base / "escape-unpacked", "zip")
+            self.assertFalse((base / "outside").exists())
 
     def test_install_upgrade_verify_list_and_rollback(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
