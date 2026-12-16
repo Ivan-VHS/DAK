@@ -6,12 +6,111 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonParseError>
+#include <QCryptographicHash>
+#include <QProcessEnvironment>
+#include <QRegularExpression>
+#include <QSysInfo>
 #include <QMap>
 #include <QSet>
 #include <QStandardPaths>
 
 namespace {
+bool safeRelativePackagePath(const QString &value)
+{
+    if (value.isEmpty() || value.startsWith(QLatin1Char('/'))
+        || value.startsWith(QStringLiteral("//"))
+        || value.contains(QLatin1Char('\\'))
+        || value.contains(QLatin1Char(':'))
+        || value.contains(QChar::Null)) return false;
+    const QStringList parts = value.split(QLatin1Char('/'), Qt::KeepEmptyParts);
+    if (parts.isEmpty()) return false;
+    for (const QString &part : parts) {
+        if (part.isEmpty() || part == QStringLiteral(".") || part == QStringLiteral("..")) return false;
+    }
+    return true;
+}
+
+bool validDigest(const QString &value)
+{
+    static const QRegularExpression pattern(QStringLiteral("^[0-9a-f]{64}$"));
+    return pattern.match(value).hasMatch();
+}
+
+QString hostTarget()
+{
+#ifdef Q_OS_WIN
+    const QString os = QStringLiteral("windows");
+#elif defined(Q_OS_MACOS)
+    const QString os = QStringLiteral("macos");
+#else
+    const QString os = QStringLiteral("linux");
+#endif
+    QString arch = QSysInfo::currentCpuArchitecture().toLower();
+    if (arch == QStringLiteral("amd64") || arch == QStringLiteral("x64")) arch = QStringLiteral("x86_64");
+    if (arch == QStringLiteral("arm64")) arch = QStringLiteral("aarch64");
+    if (arch == QStringLiteral("i386") || arch == QStringLiteral("i686")) arch = QStringLiteral("x86");
+    return os + QLatin1Char('-') + arch;
+}
+
+QString installedAppsRoot()
+{
+    const QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    const QString overrideRoot = env.value(QStringLiteral("DAK_APPLICATION_ROOT")).trimmed();
+    if (!overrideRoot.isEmpty()) return QDir::cleanPath(overrideRoot);
+#ifdef Q_OS_WIN
+    const QString local = env.value(QStringLiteral("LOCALAPPDATA"));
+    const QString base = local.isEmpty()
+        ? QDir::home().filePath(QStringLiteral("AppData/Local"))
+        : local;
+    return QDir(base).filePath(QStringLiteral("DAK/Applications"));
+#elif defined(Q_OS_MACOS)
+    return QDir::home().filePath(QStringLiteral("Library/Application Support/DAK/Applications"));
+#else
+    QString dataHome = env.value(QStringLiteral("XDG_DATA_HOME"));
+    if (dataHome.isEmpty() || !QDir::isAbsolutePath(dataHome))
+        dataHome = QDir::home().filePath(QStringLiteral(".local/share"));
+    return QDir(dataHome).filePath(QStringLiteral("DAK/applications"));
+#endif
+}
+
+bool isInsideRoot(const QString &root, const QString &candidate)
+{
+    const QString canonicalRoot = QFileInfo(root).canonicalFilePath();
+    const QString canonicalCandidate = QFileInfo(candidate).canonicalFilePath();
+    if (canonicalRoot.isEmpty() || canonicalCandidate.isEmpty()) return false;
+    const QString relative = QDir::fromNativeSeparators(
+        QDir::cleanPath(QDir(canonicalRoot).relativeFilePath(canonicalCandidate)));
+    return relative == QStringLiteral(".")
+        || (relative != QStringLiteral("..")
+            && !relative.startsWith(QStringLiteral("../"))
+            && !QDir::isAbsolutePath(relative));
+}
+
+bool sha256FileMatches(const QString &path, const QString &expected, QString *error)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        if (error) *error = QStringLiteral("Cannot read installed package file %1: %2").arg(path, file.errorString());
+        return false;
+    }
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    while (!file.atEnd()) {
+        const QByteArray block = file.read(1024 * 1024);
+        if (block.isEmpty() && file.error() != QFileDevice::NoError) {
+            if (error) *error = QStringLiteral("Failed while hashing %1: %2").arg(path, file.errorString());
+            return false;
+        }
+        hash.addData(block);
+    }
+    if (QString::fromLatin1(hash.result().toHex()) != expected) {
+        if (error) *error = QStringLiteral("SHA-256 mismatch for installed package file: %1").arg(path);
+        return false;
+    }
+    return true;
+}
+
 bool readObject(const QString &path, QJsonObject *object, QString *error)
+
 {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
@@ -28,18 +127,6 @@ bool readObject(const QString &path, QJsonObject *object, QString *error)
     return true;
 }
 
-bool isInsideRoot(const QString &root, const QString &candidate)
-{
-    const QString canonicalRoot = QFileInfo(root).canonicalFilePath();
-    const QString canonicalCandidate = QFileInfo(candidate).canonicalFilePath();
-    if (canonicalRoot.isEmpty() || canonicalCandidate.isEmpty()) return false;
-    const QString relative = QDir::fromNativeSeparators(
-        QDir::cleanPath(QDir(canonicalRoot).relativeFilePath(canonicalCandidate)));
-    return relative == QStringLiteral(".")
-        || (relative != QStringLiteral("..")
-            && !relative.startsWith(QStringLiteral("../"))
-            && !QDir::isAbsolutePath(relative));
-}
 
 QString nativeActionFor(const QString &id)
 {
@@ -136,6 +223,7 @@ bool ApplicationCatalog::load(const QString &rootPath, ApplicationCatalog *catal
         return false;
     }
     if (!loaded.addBuiltIns(mora, preinstalled, error) || !loaded.addWorkbenches(workbenches, launchers, error)) return false;
+    if (!loaded.addInstalledPackages(error)) return false;
     *catalog = std::move(loaded);
     return true;
 }
@@ -295,6 +383,222 @@ bool ApplicationCatalog::addWorkbenches(const QJsonObject &workbenches, const QJ
             if (error) *error = QStringLiteral("A native workbench entry is missing its id or name.");
             return false;
         }
+        applications_.push_back(std::move(app));
+    }
+    return true;
+}
+
+
+bool ApplicationCatalog::addInstalledPackages(QString *error)
+{
+    const QString rootCandidate = installedAppsRoot();
+    const QFileInfo rootInfo(rootCandidate);
+    if (!rootInfo.exists()) return true;
+    if (!rootInfo.isDir() || rootInfo.isSymLink()) {
+        if (error) *error = QStringLiteral("DAK application data root must be a regular directory.");
+        return false;
+    }
+    const QString appRoot = rootInfo.canonicalFilePath();
+    if (appRoot.isEmpty()) {
+        if (error) *error = QStringLiteral("DAK application data root cannot be canonicalized.");
+        return false;
+    }
+
+    const QString registryPath = QDir(appRoot).filePath(QStringLiteral(".dak/installed-apps.v1.json"));
+    const QFileInfo registryInfo(registryPath);
+    if (!registryInfo.exists()) return true;
+    if (!registryInfo.isFile() || registryInfo.isSymLink() || registryInfo.size() > 4 * 1024 * 1024) {
+        if (error) *error = QStringLiteral("DAK installed-app registry is not a bounded regular file.");
+        return false;
+    }
+    QJsonObject registry;
+    if (!readObject(registryPath, &registry, error)) return false;
+    if (registry.value(QStringLiteral("schema")).toString() != QStringLiteral("dak.ivhs.app-install-state.v1")
+        || !registry.value(QStringLiteral("packages")).isArray()) {
+        if (error) *error = QStringLiteral("DAK installed-app registry has an unsupported schema.");
+        return false;
+    }
+
+    const QString expectedTarget = hostTarget();
+    const QJsonArray packages = registry.value(QStringLiteral("packages")).toArray();
+    if (packages.size() > 256) {
+        if (error) *error = QStringLiteral("DAK installed-app registry exceeds the app-count limit.");
+        return false;
+    }
+
+    for (const QJsonValue &packageValue : packages) {
+        if (!packageValue.isObject()) {
+            if (error) *error = QStringLiteral("DAK installed-app registry contains a non-object package.");
+            return false;
+        }
+        const QJsonObject package = packageValue.toObject();
+        const QString id = package.value(QStringLiteral("package_id")).toString();
+        const QString name = package.value(QStringLiteral("name")).toString();
+        const QString currentVersion = package.value(QStringLiteral("current_version")).toString();
+        if (id.isEmpty() || name.isEmpty() || currentVersion.isEmpty()) {
+            if (error) *error = QStringLiteral("DAK installed-app registry contains an incomplete package record.");
+            return false;
+        }
+
+        QJsonObject selectedVersion;
+        const QJsonArray versions = package.value(QStringLiteral("versions")).toArray();
+        for (const QJsonValue &versionValue : versions) {
+            const QJsonObject version = versionValue.toObject();
+            if (version.value(QStringLiteral("version")).toString() == currentVersion) {
+                selectedVersion = version;
+                break;
+            }
+        }
+        if (selectedVersion.isEmpty()) {
+            if (error) *error = QStringLiteral("Current version %1 for %2 is absent from its registry.").arg(currentVersion, id);
+            return false;
+        }
+        if (selectedVersion.value(QStringLiteral("target")).toString() != expectedTarget) continue;
+
+        const QString relativePackagePath = selectedVersion.value(QStringLiteral("path")).toString();
+        if (!safeRelativePackagePath(relativePackagePath)) {
+            if (error) *error = QStringLiteral("Installed package %1 has an unsafe registry path.").arg(id);
+            return false;
+        }
+        const QString packagePath = QDir(appRoot).filePath(relativePackagePath);
+        const QFileInfo packageInfo(packagePath);
+        const QString packageRoot = packageInfo.canonicalFilePath();
+        if (!packageInfo.isDir() || packageRoot.isEmpty() || !isInsideRoot(appRoot, packageRoot)) {
+            if (error) *error = QStringLiteral("Installed package %1 resolves outside the DAK application root.").arg(id);
+            return false;
+        }
+
+        const QString markerPath = QDir(packageRoot).filePath(QStringLiteral(".dak-app-package.json"));
+        const QFileInfo markerInfo(markerPath);
+        if (!markerInfo.isFile() || markerInfo.isSymLink() || markerInfo.size() > 4 * 1024 * 1024) {
+            if (error) *error = QStringLiteral("Installed package %1 has an unsafe marker file.").arg(id);
+            return false;
+        }
+        QJsonObject marker;
+        if (!readObject(markerPath, &marker, error)) return false;
+        const QString repository = marker.value(QStringLiteral("repository")).toString();
+        const QString digest = marker.value(QStringLiteral("sha256")).toString();
+        const QString markerTarget = marker.value(QStringLiteral("target")).toString();
+        const QString markerEntrypoint = marker.value(QStringLiteral("entrypoint")).toString();
+        const QString provenance = marker.value(QStringLiteral("provenance")).toString();
+        const double releaseSequence = marker.value(QStringLiteral("release_sequence")).toDouble(-1.0);
+        if (marker.value(QStringLiteral("schema")).toString() != QStringLiteral("dak.ivhs.installed-package.v1")
+            || marker.value(QStringLiteral("package_id")).toString() != id
+            || marker.value(QStringLiteral("version")).toString() != currentVersion
+            || repository.isEmpty() || !repository.startsWith(QStringLiteral("Ivan-VHS/"))
+            || !validDigest(digest) || markerTarget != expectedTarget
+            || provenance != QStringLiteral("github-artifact-attestation-verified")
+            || releaseSequence <= 0.0
+            || static_cast<quint64>(releaseSequence) != static_cast<quint64>(selectedVersion.value(QStringLiteral("release_sequence")).toDouble(-2.0))
+            || digest != selectedVersion.value(QStringLiteral("sha256")).toString()
+            || repository != selectedVersion.value(QStringLiteral("repository")).toString()) {
+            if (error) *error = QStringLiteral("Installed package %1 failed identity, host or provenance validation.").arg(id);
+            return false;
+        }
+
+        const QJsonObject files = marker.value(QStringLiteral("files")).toObject();
+        const QJsonObject symlinks = marker.value(QStringLiteral("symlinks")).toObject();
+        if (files.isEmpty() || files.size() > 100000 || symlinks.size() > 100000) {
+            if (error) *error = QStringLiteral("Installed package %1 has an invalid file manifest.").arg(id);
+            return false;
+        }
+        quint64 totalBytes = 0;
+        for (auto it = files.constBegin(); it != files.constEnd(); ++it) {
+            if (!safeRelativePackagePath(it.key()) || !validDigest(it.value().toString())) {
+                if (error) *error = QStringLiteral("Installed package %1 has an invalid file hash entry.").arg(id);
+                return false;
+            }
+            const QString filePath = QDir(packageRoot).filePath(it.key());
+            const QFileInfo fileInfo(filePath);
+            const QString canonicalFile = fileInfo.canonicalFilePath();
+            if (!fileInfo.isFile() || fileInfo.isSymLink() || canonicalFile.isEmpty() || !isInsideRoot(packageRoot, canonicalFile)) {
+                if (error) *error = QStringLiteral("Installed package %1 contains a missing or unsafe file: %2").arg(id, it.key());
+                return false;
+            }
+            if (fileInfo.size() < 0 || static_cast<quint64>(fileInfo.size()) > 512ULL * 1024ULL * 1024ULL) {
+                if (error) *error = QStringLiteral("Installed package %1 exceeds the per-file verification bound.").arg(id);
+                return false;
+            }
+            totalBytes += static_cast<quint64>(fileInfo.size());
+            if (totalBytes > 2ULL * 1024ULL * 1024ULL * 1024ULL) {
+                if (error) *error = QStringLiteral("Installed package %1 exceeds the total verification bound.").arg(id);
+                return false;
+            }
+            if (!sha256FileMatches(canonicalFile, it.value().toString(), error)) return false;
+        }
+        for (auto it = symlinks.constBegin(); it != symlinks.constEnd(); ++it) {
+            const QString relativeTarget = it.value().toString();
+            if (!safeRelativePackagePath(it.key()) || !safeRelativePackagePath(relativeTarget)) {
+                if (error) *error = QStringLiteral("Installed package %1 has an invalid symlink manifest.").arg(id);
+                return false;
+            }
+            const QString linkPath = QDir(packageRoot).filePath(it.key());
+            const QFileInfo linkInfo(linkPath);
+            const QString resolvedTarget = linkInfo.canonicalFilePath();
+            if (!linkInfo.isSymLink() || resolvedTarget.isEmpty() || !isInsideRoot(packageRoot, resolvedTarget)) {
+                if (error) *error = QStringLiteral("Installed package %1 contains a missing or external symlink: %2").arg(id, it.key());
+                return false;
+            }
+            const QString expectedTargetPath = QDir(packageRoot).filePath(relativeTarget);
+            const QString expectedResolvedTarget = QFileInfo(expectedTargetPath).canonicalFilePath();
+            if (expectedResolvedTarget.isEmpty() || expectedResolvedTarget != resolvedTarget) {
+                if (error) *error = QStringLiteral("Installed package %1 symlink target does not match its verified marker.").arg(id);
+                return false;
+            }
+        }
+
+        if (!safeRelativePackagePath(markerEntrypoint)
+            || markerEntrypoint != selectedVersion.value(QStringLiteral("entrypoint")).toString()) {
+            if (error) *error = QStringLiteral("Installed package %1 has an invalid launch entrypoint.").arg(id);
+            return false;
+        }
+        const QString executablePath = QDir(packageRoot).filePath(markerEntrypoint);
+        const QFileInfo executableInfo(executablePath);
+        const QString canonicalExecutable = executableInfo.canonicalFilePath();
+        if (!executableInfo.isFile() || canonicalExecutable.isEmpty()
+            || !isInsideRoot(packageRoot, canonicalExecutable)) {
+            if (error) *error = QStringLiteral("Installed package %1 has no safe executable entrypoint.").arg(id);
+            return false;
+        }
+#ifndef Q_OS_WIN
+        if (!executableInfo.isExecutable()) {
+            if (error) *error = QStringLiteral("Installed package %1 entrypoint is not executable.").arg(id);
+            return false;
+        }
+#endif
+
+        const QJsonArray argumentArray = marker.value(QStringLiteral("arguments")).toArray();
+        if (argumentArray.size() > 32) {
+            if (error) *error = QStringLiteral("Installed package %1 has too many launch arguments.").arg(id);
+            return false;
+        }
+        QStringList arguments;
+        for (const QJsonValue &argument : argumentArray) {
+            if (!argument.isString() || argument.toString().size() > 512) {
+                if (error) *error = QStringLiteral("Installed package %1 has an invalid launch argument.").arg(id);
+                return false;
+            }
+            arguments.push_back(argument.toString());
+        }
+
+        ApplicationInfo app;
+        app.id = id;
+        app.name = name;
+        app.category = QStringLiteral("Applications");
+        app.description = QStringLiteral("%1 · %2 · verified build from %3 · SHA-256 %4")
+            .arg(currentVersion, expectedTarget, repository, digest.left(12));
+        app.state = QStringLiteral("installed · verified");
+        app.launchKind = QStringLiteral("process");
+        app.target = markerEntrypoint;
+        app.arguments = arguments;
+        app.packageRoot = packageRoot;
+        app.packageVersion = currentVersion;
+        app.packageRepository = repository;
+        app.packageTarget = expectedTarget;
+        app.packageSha256 = digest;
+        app.installedPackage = true;
+        app.launchable = true;
+        if (find(app.id) != nullptr) continue;
         applications_.push_back(std::move(app));
     }
     return true;

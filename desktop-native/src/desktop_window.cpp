@@ -325,6 +325,7 @@ void DesktopWindow::rebuildGrid()
 QString DesktopWindow::statusText(const ApplicationInfo &application) const
 {
     if (!application.nativeAction.isEmpty()) return QStringLiteral("NATIVE · встроенный модуль");
+    if (application.installedPackage) return QStringLiteral("INSTALLED · VERIFIED · %1").arg(application.packageVersion);
     if (application.launchable) return QStringLiteral("READY · подключённый процесс");
     return QStringLiteral("NOT PORTED · спецификация / прототип");
 }
@@ -346,6 +347,18 @@ void DesktopWindow::openApplication(const QString &id)
 
 void DesktopWindow::launchProcess(const ApplicationInfo &application)
 {
+    if (application.installedPackage) {
+        const QString details = QStringLiteral(
+            "Запустить %1 версии %2?\n\nИздатель: %3\nЦелевая платформа: %4\nSHA-256: %5\n\n"
+            "Программа будет запущена с правами текущего пользователя без shell и без повышения привилегий.")
+            .arg(application.name, application.packageVersion, application.packageRepository,
+                 application.packageTarget, application.packageSha256);
+        if (QMessageBox::question(this, QStringLiteral("DAK · Подтверждение запуска"),
+                                  details, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
+            != QMessageBox::Yes) {
+            return;
+        }
+    }
     QString error;
     QProcess *process = launcher_.start(application, &error);
     if (!process) {
@@ -353,7 +366,8 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
         return;
     }
 
-    bool guiProcess = application.id == QStringLiteral("ventusample-workbench")
+    bool guiProcess = application.installedPackage
+        || application.id == QStringLiteral("ventusample-workbench")
         || application.id == QStringLiteral("oplague-workbench");
 #ifdef Q_OS_WIN
     guiProcess = guiProcess || application.id == QStringLiteral("pytyliki-workbench");

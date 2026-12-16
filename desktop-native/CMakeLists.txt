@@ -123,7 +123,7 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_executable(duckos-desktop WIN32
+set(DAK_DESKTOP_SOURCES
     src/main.cpp
     src/desktop_window.cpp
     src/desktop_window.hpp
@@ -132,6 +132,16 @@ add_executable(duckos-desktop WIN32
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
 )
+if(APPLE)
+    add_executable(duckos-desktop MACOSX_BUNDLE ${DAK_DESKTOP_SOURCES})
+    set_target_properties(duckos-desktop PROPERTIES
+        MACOSX_BUNDLE_BUNDLE_NAME "DAK Desktop"
+        MACOSX_BUNDLE_BUNDLE_IDENTIFIER "com.ivan-vhs.dak.desktop"
+        OUTPUT_NAME "duckos-desktop"
+    )
+else()
+    add_executable(duckos-desktop WIN32 ${DAK_DESKTOP_SOURCES})
+endif()
 target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
