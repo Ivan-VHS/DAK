@@ -15,6 +15,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  web-shell-tests:
+    name: Browser shell interaction tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Run Node.js browser-shell tests
+        run: npm test
+
   python-3-10:
     name: Python 3.10
     runs-on: ubuntu-latest
