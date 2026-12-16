@@ -41,7 +41,7 @@ Installation defaults to the current user's data directory. It does not call sud
 - `gh attestation verify <archive> --repo Ivan-VHS/<project>` must pass for the exact repository before the broker stages the package.
 - The interactive approval phrase includes the exact package ID, version and target. Non-interactive installation is denied unless an embedding host supplies its own explicit approval callback.
 - C11 admission rejects wrong host targets, non-monotonic release sequences, lower security epochs and over-limit archives.
-- ZIP/TAR extraction rejects traversal, absolute paths, links, devices, special files, duplicate/case-colliding entries, oversized files and excessive compression ratios.
+- ZIP/TAR extraction rejects traversal, absolute paths, external/escaping/cyclic/dangling symlinks, hardlinks, devices, special files, duplicate/case-colliding entries, oversized files and excessive compression ratios. Relative symlinks are allowed only when their resolved target remains inside the same package, for example Qt framework `Versions/Current` links.
 - The registry is replaced atomically only after the version directory has been staged; previous immutable versions are retained for rollback.
 - Launch is a separate, user-confirmed action using an argument array with `shell=False`.
 
@@ -49,16 +49,16 @@ Installation defaults to the current user's data directory. It does not call sud
 
 The DAK broker itself uses the Python standard library plus the C11 native policy library and GitHub CLI for attestation verification. Its host target is discovered at runtime. That does not imply that every IVHS application has a native build for every host. A package is supported only when its own release workflow builds, tests, publishes and attests the matching target artifact.
 
-The current DAK host build matrix already validates Linux x86_64 and Windows x64 for Reaper, Pytyliki, VentuSample and OPlague host surfaces. It does not establish a DAK-kernel user-space ABI. macOS and additional CPU architectures must remain unlisted until their individual package builds pass.
+The DAK host matrix includes Linux x86_64 and Windows x64 native desktop validation; a macOS arm64 MORA/Qt job is now added in the feature branch. Individual app artifacts remain available only for targets whose publishing workflow has built, smoke-tested and attested the package. The DAK kernel remains outside this user-space ABI. macOS bundles are not Apple-notarized until a publisher configures its Developer ID signing and notarization credentials; GitHub build attestation is separate provenance.
 
 ## DAK / MORA launch integration
 
-The initial broker supplies a verified app registry and a separately approved `dak-app launch` command. MORA's existing native Qt launcher remains an independent allowlist: no web panel, package manifest or downloaded argument string gains automatic process-launch authority. A later MORA integration must read the broker's verified registry and still require explicit user-initiated launch.
+MORA's native Qt catalog now reads the DAK installed-app registry. It verifies the current version marker, exact repository/target/provenance fields, all file hashes, internal symlink targets and entrypoint containment before showing an installed-app card. Launch remains a separate action: the desktop prompts with version, repository, host target and SHA-256, then launches the verified path through QProcess with an argument array and no shell. Browser panels and downloaded manifests cannot launch host processes.
 
 ## Current maturity
 
 - C11 admission library and regression tests: implemented in the feature branch; CI verification pending.
 - Per-user host broker, provenance gate, atomic version registry, file verification and rollback: implemented in the feature branch; CI verification pending.
-- MORA registry discovery: not yet integrated.
-- Publisher attestations and macOS application builds: not yet enabled for all projects.
+- MORA installed-app discovery, file-hash validation, per-version launch-root resolution and explicit launch prompt: implemented in the feature branch; native desktop CI verification pending.
+- Publisher attestations and multi-platform release jobs are being added per application; successful publication remains pending on each project's CI. macOS notarization/signing credentials are not configured.
 - DAK kernel user-space package runtime: not implemented; host packages must not be labelled kernel-native.
