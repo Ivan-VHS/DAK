@@ -1,0 +1,6 @@
+#include "anthem_palette_contract.h"
+#include <assert.h>
+#include <math.h>
+static const dak_anthem_palette dark={0x07182BU,0xF4F9FFU,0xD3E5F7U,0xA9C0D8U,0x2864E8U,0x91C6FFU,44U};
+static const dak_anthem_palette light={0xF2F8FFU,0x09233DU,0x244867U,0x55738EU,0x174F91U,0x2364D8U,44U};
+int main(void){dak_anthem_palette bad=dark;assert(fabs(dak_anthem_palette_contrast(0U,0xFFFFFFU)-21.0)<.001);assert(dak_anthem_palette_contrast(0xFF000000U,0xFFFFFFU)==0.0);assert(dak_anthem_palette_validate(NULL)==DAK_ANTHEM_PALETTE_NULL);assert(dak_anthem_palette_validate(&dark)==DAK_ANTHEM_PALETTE_OK);assert(dak_anthem_palette_validate(&light)==DAK_ANTHEM_PALETTE_OK);bad.minimum_touch_px=32U;assert(dak_anthem_palette_validate(&bad)&DAK_ANTHEM_PALETTE_TOUCH_TARGET);bad=dark;bad.muted=0x203246U;assert(dak_anthem_palette_validate(&bad)&DAK_ANTHEM_PALETTE_MUTED_CONTRAST);bad=dark;bad.focus=bad.surface;assert(dak_anthem_palette_validate(&bad)&DAK_ANTHEM_PALETTE_FOCUS_CONTRAST);bad=dark;bad.surface=0xFF07182BU;assert(dak_anthem_palette_validate(&bad)==DAK_ANTHEM_PALETTE_INVALID_COLOR);return 0;}

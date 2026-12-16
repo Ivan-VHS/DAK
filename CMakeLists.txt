@@ -88,6 +88,22 @@ if(UNIX)
     target_link_libraries(dak_mora_theme_contract PUBLIC m)
 endif()
 
+add_library(dak_anthem_palette_contract STATIC
+    foundation/anthem_palette_contract.c
+    foundation/anthem_palette_contract.h
+)
+target_include_directories(dak_anthem_palette_contract PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_anthem_palette_contract PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(UNIX)
+    target_link_libraries(dak_anthem_palette_contract PUBLIC m)
+endif()
+
 # Keep the established umbrella names as interface-only compatibility aliases.
 add_library(dak_interrupt_tables INTERFACE)
 target_include_directories(dak_interrupt_tables INTERFACE
@@ -329,6 +345,15 @@ if(BUILD_TESTING)
         target_compile_options(dak_mora_theme_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-mora-theme-contract COMMAND dak_mora_theme_contract_tests)
+    add_executable(dak_anthem_palette_contract_tests tests/test_anthem_palette_contract.c)
+    target_link_libraries(dak_anthem_palette_contract_tests PRIVATE dak_anthem_palette_contract)
+    set_target_properties(dak_anthem_palette_contract_tests PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(dak_anthem_palette_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_anthem_palette_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-anthem-palette-contract COMMAND dak_anthem_palette_contract_tests)
 
     add_executable(dak_kavun_photo_search_tests tests/test_kavun_photo_search.c)
     target_link_libraries(dak_kavun_photo_search_tests PRIVATE dak_kavun_photo_search)
