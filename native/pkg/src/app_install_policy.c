@@ -23,7 +23,9 @@ static int valid_token(const char *value, size_t capacity, int allow_upper, int 
         const int dash = allow_dash && (ch == '-' || ch == '_');
         if (!(lower || digit || upper || dot || dash)) return 0;
     }
-    if (!(value[0] >= 'a' && value[0] <= 'z') && !(value[0] >= '0' && value[0] <= '9')) return 0;
+    if (!(value[0] >= 'a' && value[0] <= 'z') &&
+        !(allow_upper && value[0] >= 'A' && value[0] <= 'Z') &&
+        !(value[0] >= '0' && value[0] <= '9')) return 0;
     return 1;
 }
 
