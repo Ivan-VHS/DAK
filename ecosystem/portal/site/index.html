@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080909">
-  <meta name="description" content="The Ivan-VHS open-source ecosystem: DAKOS, Reaper, Pytyliki, OPlague and VentuSample. Five focused projects with a shared engineering direction.">
+  <meta name="description" content="The Ivan-VHS open-source ecosystem: DAK, Reaper, Pytyliki, OPlague and VentuSample. Five focused projects with a shared engineering direction.">
   <meta property="og:title" content="Ivan-VHS — Systems Ecosystem">
   <meta property="og:description" content="Five focused projects. One connected engineering ecosystem.">
   <meta property="og:type" content="website">
@@ -273,7 +273,72 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       .fade-in { opacity: 1; transform: none; }
     }
-  </style>
+  
+/* Human-scale typography pass: the previous px values were 10× too large. */
+body { font-size: 16px; }
+.brand-mark { font-size: 1.1rem; }
+.brand-copy strong { font-size: .9rem; letter-spacing: .14em; }
+.brand-copy span { font-size: .62rem; letter-spacing: .16em; }
+.nav a { font-size: .9rem; }
+.lang-switch button { font-size: .78rem; }
+.github-link, .button-primary, .button-quiet { font-size: .82rem; }
+.eyebrow, .section-kicker { font-size: .7rem; letter-spacing: .18em; }
+h1 { font-size: clamp(2.7rem, 5.6vw, 5.1rem); letter-spacing: -.075em; }
+.hero-copy { font-size: 1rem; line-height: 1.75; }
+.meta-item { font-size: .76rem; }
+.core-top { font-size: .7rem; letter-spacing: .2em; }
+.core-mark { font-size: 2.1rem; letter-spacing: -.12em; }
+.core-card h2 { font-size: 1.6rem; letter-spacing: -.06em; }
+.core-card p { font-size: .88rem; }
+.core-link { font-size: .76rem; }
+.core-link strong { font-size: .86rem; }
+h2.section-title { font-size: clamp(2rem, 4vw, 3.7rem); letter-spacing: -.07em; }
+.section-note { font-size: .94rem; line-height: 1.7; }
+.filter { font-size: .76rem; }
+.search { font-size: .9rem; }
+.project-index { font-size: .7rem; }
+.project-visual-name strong { font-size: clamp(2rem, 4.2vw, 3.6rem); letter-spacing: -.08em; }
+.project-visual-name span { font-size: .68rem; }
+.project-role { font-size: .68rem; }
+.status { font-size: .72rem; }
+.project-card h3 { font-size: 1.35rem; letter-spacing: -.05em; }
+.project-desc { font-size: .9rem; line-height: 1.7; }
+.tag { font-size: .68rem; }
+.project-actions a { font-size: .82rem; }
+.empty-state { font-size: .95rem; }
+.architecture-copy h3 { font-size: 1.5rem; letter-spacing: -.06em; }
+.architecture-copy p { font-size: .94rem; line-height: 1.75; }
+.architecture-copy .small-link { font-size: .82rem; }
+.map-label { font-size: .7rem; letter-spacing: .18em; }
+.map-icon { font-size: 1rem; }
+.map-node strong { font-size: .95rem; }
+.map-node small { font-size: .76rem; }
+.map-kind { font-size: .66rem; }
+.boundary-note { font-size: .86rem; line-height: 1.7; }
+.principle-number { font-size: .7rem; }
+.principle h3 { font-size: 1.15rem; letter-spacing: -.045em; }
+.principle p { font-size: .86rem; line-height: 1.7; }
+.resource-icon { font-size: 1rem; }
+.resource strong { font-size: 1rem; }
+.resource span { font-size: .86rem; line-height: 1.65; }
+.resource .resource-arrow { font-size: .82rem; }
+.closing-box h2 { font-size: clamp(1.8rem, 3.7vw, 3.1rem); letter-spacing: -.07em; }
+.closing-box p { font-size: .92rem; line-height: 1.7; }
+.footer-brand, .footer-links { font-size: .8rem; }
+.footer-note { font-size: .75rem; line-height: 1.7; }
+@media (max-width: 700px) {
+  .nav a { font-size: .9rem; }
+  h1 { font-size: clamp(2.5rem, 10vw, 4.1rem); }
+  h2.section-title { font-size: clamp(2rem, 8vw, 3rem); }
+  .hero-copy { font-size: .98rem; }
+  .project-visual-name strong { font-size: clamp(1.8rem, 8vw, 3rem); }
+  .section-note { font-size: .9rem; }
+}
+
+      .map-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
+    .map-node::after { display: none; }
+    @media (max-width: 700px) { .map-stack { grid-template-columns: 1fr; } }
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -317,10 +382,10 @@
           <p class="hero-copy" data-i18n="heroText">An independent collection of systems software, language tooling and creative workbenches. Each project has a clear job. Shared contracts and careful boundaries connect the work.</p>
           <div class="hero-ctas">
             <a class="button-primary" href="#projects"><span data-i18n="exploreProjects">Explore projects</span><span aria-hidden="true">↘</span></a>
-            <a class="button-quiet" href="https://github.com/Ivan-VHS/DAKOS" target="_blank" rel="noopener noreferrer"><span data-i18n="viewSource">View source</span><span aria-hidden="true">↗</span></a>
+            <a class="button-quiet" href="https://github.com/Ivan-VHS/DAK" target="_blank" rel="noopener noreferrer"><span data-i18n="viewSource">View source</span><span aria-hidden="true">↗</span></a>
           </div>
           <div class="hero-meta">
-            <div class="meta-item"><span class="meta-dot"></span><span data-i18n="metaRepos">06 public repositories</span></div>
+            <div class="meta-item"><span class="meta-dot"></span><span data-i18n="metaRepos">10 public repositories</span></div>
             <div class="meta-item"><span class="meta-dot"></span><span data-i18n="metaTarget">x86_64 primary target</span></div>
             <div class="meta-item"><span class="meta-dot"></span><span data-i18n="metaMode">Local-first by design</span></div>
           </div>
@@ -330,13 +395,17 @@
           <div class="core-card">
             <div class="core-top"><span>ECOSYSTEM / 001</span><span>OPEN SOURCE</span></div>
             <div class="core-mark">V</div>
-            <h2>DAKOS</h2>
+            <h2>DAK</h2>
             <p data-i18n="coreCaption">A systems foundation with a federated toolchain</p>
             <div class="core-links">
               <a class="core-link" href="https://github.com/Ivan-VHS/Reaper" target="_blank" rel="noopener noreferrer"><strong>Reaper</strong><span data-i18n="coreLang">Language</span></a>
               <a class="core-link" href="https://github.com/Ivan-VHS/Pytyliki" target="_blank" rel="noopener noreferrer"><strong>Pytyliki</strong><span data-i18n="coreCpu">CPU tools</span></a>
               <a class="core-link" href="https://github.com/Ivan-VHS/OPlague" target="_blank" rel="noopener noreferrer"><strong>OPlague</strong><span data-i18n="coreDevices">Devices</span></a>
               <a class="core-link" href="https://github.com/Ivan-VHS/VentuSample" target="_blank" rel="noopener noreferrer"><strong>VentuSample</strong><span data-i18n="coreAudio">Audio</span></a>
+              <a class="core-link" href="https://github.com/Ivan-VHS/Ynifed" target="_blank" rel="noopener noreferrer"><strong>Ynifed</strong><span data-i18n="coreDecision">Decisions</span></a>
+              <a class="core-link" href="https://github.com/Ivan-VHS/MEMENTO" target="_blank" rel="noopener noreferrer"><strong>MEMENTO</strong><span data-i18n="coreWorkspace">Workspace</span></a>
+              <a class="core-link" href="https://github.com/Ivan-VHS/SAM" target="_blank" rel="noopener noreferrer"><strong>SAM</strong><span data-i18n="coreMerge">Merge queue</span></a>
+              <a class="core-link" href="https://github.com/Ivan-VHS/Kungen" target="_blank" rel="noopener noreferrer"><strong>Kungen</strong><span data-i18n="corePractice">Practice</span></a>
               <a class="core-link" href="https://github.com/Ivan-VHS/Kaskad" target="_blank" rel="noopener noreferrer"><strong>Kaskad</strong><span data-i18n="coreResearch">Mathematics</span></a>
             </div>
           </div>
@@ -348,8 +417,8 @@
       <div class="shell">
         <div class="section-head fade-in">
           <div>
-            <div class="section-kicker" data-i18n="projectsKicker">The project line-up / 01—06</div>
-            <h2 class="section-title" data-i18n="projectsTitle">Six projects.<br>Six well-defined roles.</h2>
+            <div class="section-kicker" data-i18n="projectsKicker">The project line-up / 01—10</div>
+            <h2 class="section-title" data-i18n="projectsTitle">Ten projects.<br>Ten clear roles.</h2>
           </div>
           <p class="section-note" data-i18n="projectsNote">Start with the area you care about: the operating-system foundation, the language, hardware analysis, device tooling or audio creation.</p>
         </div>
@@ -361,6 +430,7 @@
             <button class="filter" type="button" data-filter="systems" aria-pressed="false" data-i18n="filterSystems">Systems tools</button>
             <button class="filter" type="button" data-filter="creative" aria-pressed="false" data-i18n="filterCreative">Creative</button>
             <button class="filter" type="button" data-filter="research" data-i18n="filterResearch">Research</button>
+            <button class="filter" type="button" data-filter="knowledge" data-i18n="filterKnowledge">Knowledge & practice</button>
           </div>
           <label class="search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
@@ -384,15 +454,15 @@
         <div class="architecture-grid fade-in">
           <div class="architecture-copy">
             <h3 data-i18n="archCardTitle">One direction. Separate responsibilities.</h3>
-            <p data-i18n="archCardText">DAKOS is the ecosystem's operating-system track. Reaper supplies language and policy tooling. The other repositories are focused workbenches with their own runtimes and release boundaries.</p>
+            <p data-i18n="archCardText">DAK is the ecosystem's operating-system track. Reaper supplies language and policy tooling. The other repositories are focused workbenches with their own runtimes and release boundaries.</p>
             <p data-i18n="archCardText2">The distinction matters: a documented integration point is not the same as a component already running inside the kernel. The portal keeps that line visible.</p>
-            <a class="small-link" href="https://github.com/Ivan-VHS/DAKOS/blob/main/federation/repositories.v1.json" target="_blank" rel="noopener noreferrer"><span data-i18n="federationManifest">Open federation manifest</span><span aria-hidden="true">↗</span></a>
+            <a class="small-link" href="https://github.com/Ivan-VHS/DAK/blob/main/federation/repositories.v1.json" target="_blank" rel="noopener noreferrer"><span data-i18n="federationManifest">Open federation manifest</span><span aria-hidden="true">↗</span></a>
           </div>
           <div class="map-panel">
-            <div class="map-label"><span data-i18n="mapLabel">Project relationship map</span><span>V1 / 6 NODES</span></div>
+            <div class="map-label"><span data-i18n="mapLabel">Project relationship map</span><span>V1 / 10 NODES</span></div>
             <div class="map-stack">
-              <a class="map-node primary" href="https://github.com/Ivan-VHS/DAKOS" target="_blank" rel="noopener noreferrer">
-                <span class="map-icon">D</span><span><strong>DAKOS</strong><small data-i18n="mapDAK">OS foundation · boot and desktop tracks</small></span><span class="map-kind" data-i18n="mapCore">Foundation</span>
+              <a class="map-node primary" href="https://github.com/Ivan-VHS/DAK" target="_blank" rel="noopener noreferrer">
+                <span class="map-icon">D</span><span><strong>DAK</strong><small data-i18n="mapDAK">OS foundation · boot and desktop tracks</small></span><span class="map-kind" data-i18n="mapCore">Foundation</span>
               </a>
               <a class="map-node" href="https://github.com/Ivan-VHS/Reaper" target="_blank" rel="noopener noreferrer">
                 <span class="map-icon">R</span><span><strong>Reaper</strong><small data-i18n="mapReaper">Systems language · compiler and contracts</small></span><span class="map-kind" data-i18n="mapLang">Language</span>
@@ -409,8 +479,20 @@
               <a class="map-node" href="https://github.com/Ivan-VHS/Kaskad" target="_blank" rel="noopener noreferrer">
                 <span class="map-icon">K</span><span><strong>Kaskad</strong><small data-i18n="mapKaskad">Mathematics · proofs and reference vectors</small></span><span class="map-kind" data-i18n="mapResearch">Research</span>
               </a>
+              <a class="map-node" href="https://github.com/Ivan-VHS/Ynifed" target="_blank" rel="noopener noreferrer">
+                <span class="map-icon">Y</span><span><strong>Ynifed</strong><small data-i18n="mapYnifed">Decision archive · federation contracts</small></span><span class="map-kind" data-i18n="mapTools">Workbench</span>
+              </a>
+              <a class="map-node" href="https://github.com/Ivan-VHS/MEMENTO" target="_blank" rel="noopener noreferrer">
+                <span class="map-icon">M</span><span><strong>MEMENTO</strong><small data-i18n="mapMemento">Local-first tasks · memos and alerts</small></span><span class="map-kind" data-i18n="mapTools">Workbench</span>
+              </a>
+              <a class="map-node" href="https://github.com/Ivan-VHS/SAM" target="_blank" rel="noopener noreferrer">
+                <span class="map-icon">S</span><span><strong>SAM</strong><small data-i18n="mapSam">Merge policy · protected queue orchestration</small></span><span class="map-kind" data-i18n="mapTools">Workbench</span>
+              </a>
+              <a class="map-node" href="https://github.com/Ivan-VHS/Kungen" target="_blank" rel="noopener noreferrer">
+                <span class="map-icon">K</span><span><strong>Kungen</strong><small data-i18n="mapKungen">Karate handbook · practice and safety</small></span><span class="map-kind" data-i18n="mapKnowledge">Knowledge</span>
+              </a>
             </div>
-            <div class="boundary-note" data-i18n="boundaryNote">Integration boundary: the repositories are linked by explicit source pins and documented interfaces. This map does not claim every workbench is already a native DAKOS application.</div>
+            <div class="boundary-note" data-i18n="boundaryNote">Integration boundary: the repositories are linked by explicit source pins and documented interfaces. This map does not claim every workbench is already a native DAK application.</div>
           </div>
         </div>
       </div>
@@ -444,13 +526,17 @@
           <p class="section-note" data-i18n="resourcesNote">Each repository owns its implementation details, build instructions, architecture notes and current limitations.</p>
         </div>
         <div class="resources-grid fade-in">
-          <a class="resource" href="https://github.com/Ivan-VHS/DAKOS/blob/main/docs/IMPLEMENTATION_STATUS.md" target="_blank" rel="noopener noreferrer"><span class="resource-icon">01</span><strong data-i18n="resourceStatus">Implementation status</strong><span data-i18n="resourceStatusText">What is implemented, experimental or still pending in DAKOS.</span><span class="resource-arrow" data-i18n="readDocument">Read document ↗</span></a>
-          <a class="resource" href="https://github.com/Ivan-VHS/DAKOS/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer"><span class="resource-icon">02</span><strong data-i18n="resourceArch">Architecture</strong><span data-i18n="resourceArchText">System structure, boundaries, subsystem roles and integration strategy.</span><span class="resource-arrow" data-i18n="readDocument">Read document ↗</span></a>
-          <a class="resource" href="https://github.com/Ivan-VHS/DAKOS/blob/main/docs/IMPLEMENTATION_ROADMAP.md" target="_blank" rel="noopener noreferrer"><span class="resource-icon">03</span><strong data-i18n="resourceRoadmap">Roadmap</strong><span data-i18n="resourceRoadmapText">The next engineering layers and the work required to reach them.</span><span class="resource-arrow" data-i18n="readDocument">Read document ↗</span></a>
+          <a class="resource" href="https://github.com/Ivan-VHS/DAK/blob/main/docs/IMPLEMENTATION_STATUS.md" target="_blank" rel="noopener noreferrer"><span class="resource-icon">01</span><strong data-i18n="resourceStatus">Implementation status</strong><span data-i18n="resourceStatusText">What is implemented, experimental or still pending in DAK.</span><span class="resource-arrow" data-i18n="readDocument">Read document ↗</span></a>
+          <a class="resource" href="https://github.com/Ivan-VHS/DAK/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer"><span class="resource-icon">02</span><strong data-i18n="resourceArch">Architecture</strong><span data-i18n="resourceArchText">System structure, boundaries, subsystem roles and integration strategy.</span><span class="resource-arrow" data-i18n="readDocument">Read document ↗</span></a>
+          <a class="resource" href="https://github.com/Ivan-VHS/DAK/blob/main/docs/IMPLEMENTATION_ROADMAP.md" target="_blank" rel="noopener noreferrer"><span class="resource-icon">03</span><strong data-i18n="resourceRoadmap">Roadmap</strong><span data-i18n="resourceRoadmapText">The next engineering layers and the work required to reach them.</span><span class="resource-arrow" data-i18n="readDocument">Read document ↗</span></a>
           <a class="resource" href="https://github.com/Ivan-VHS/Reaper/tree/main/docs" target="_blank" rel="noopener noreferrer"><span class="resource-icon">04</span><strong data-i18n="resourceReaper">Reaper documentation</strong><span data-i18n="resourceReaperText">Language design, compiler tooling, hardware contracts and roadmap.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
           <a class="resource" href="https://github.com/Ivan-VHS/Pytyliki/tree/main/docs" target="_blank" rel="noopener noreferrer"><span class="resource-icon">05</span><strong data-i18n="resourcePytyliki">Processor workstation</strong><span data-i18n="resourcePytylikiText">C11 core, analysis features, report format and build guides.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
           <a class="resource" href="https://github.com/Ivan-VHS/OPlague/tree/main/docs" target="_blank" rel="noopener noreferrer"><span class="resource-icon">06</span><strong data-i18n="resourceOplague">Device workbench</strong><span data-i18n="resourceOplagueText">Read-only inspection, compatibility evidence and telemetry boundaries.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
           <a class="resource" href="https://github.com/Ivan-VHS/Kaskad/tree/main/docs" target="_blank" rel="noopener noreferrer"><span class="resource-icon">07</span><strong data-i18n="resourceKaskad">Kaskad mathematics</strong><span data-i18n="resourceKaskadText">Canonical theory, proof records and reference vectors.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
+          <a class="resource" href="https://github.com/Ivan-VHS/Ynifed" target="_blank" rel="noopener noreferrer"><span class="resource-icon">09</span><strong>Ynifed</strong><span>Decision archive, YNI federation contracts and bounded graph evidence.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
+          <a class="resource" href="https://github.com/Ivan-VHS/MEMENTO" target="_blank" rel="noopener noreferrer"><span class="resource-icon">10</span><strong>MEMENTO</strong><span>Local-first RIFT records, task lifecycle and deterministic projections.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
+          <a class="resource" href="https://github.com/Ivan-VHS/SAM" target="_blank" rel="noopener noreferrer"><span class="resource-icon">11</span><strong>SAM</strong><span>Review-gated auto-merge policy and queue-control adapters.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
+          <a class="resource" href="https://github.com/Ivan-VHS/Kungen" target="_blank" rel="noopener noreferrer"><span class="resource-icon">12</span><strong>Kungen</strong><span>Karate learning notes, practice method, safety and source-backed research.</span><span class="resource-arrow" data-i18n="openRepository">Open repository ↗</span></a>
           <a class="resource" href="https://github.com/Ivan-VHS/DAK/blob/main/federation/unified-flow.v1.json" target="_blank" rel="noopener noreferrer"><span class="resource-icon">08</span><strong data-i18n="resourceFlow">Unified Flow graph</strong><span data-i18n="resourceFlowText">Repository ownership, directed interfaces, release stages and maturity.</span><span class="resource-arrow" data-i18n="readDocument">Read document ↗</span></a>
         </div>
       </div>
@@ -476,7 +562,7 @@
         <div class="footer-brand">© <span id="year"></span> IVAN-VHS · SYSTEMS ECOSYSTEM</div>
         <div class="footer-links">
           <a href="https://github.com/Ivan-VHS" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          <a href="https://github.com/Ivan-VHS/DAKOS" target="_blank" rel="noopener noreferrer">DAKOS ↗</a>
+          <a href="https://github.com/Ivan-VHS/DAK" target="_blank" rel="noopener noreferrer">DAK ↗</a>
           <a href="#overview" data-i18n="backTop">Back to top ↑</a>
         </div>
       </div>
@@ -492,7 +578,7 @@
         en: {
           navFlow: "Unified Flow",
           coreResearch: "Mathematics",
-          filterResearch: "Research",
+          filterResearch: "Research", filterKnowledge: "Knowledge & practice",
           mapKaskad: "Mathematics · proofs and reference vectors",
           mapResearch: "Research",
           resourceKaskad: "Kaskad mathematics",
@@ -516,21 +602,21 @@
           flowBoundary: "Implemented interoperability, specified-only and planned links remain distinct. A declared edge is not evidence that a feature has shipped.",
           siteTitle: "Ivan-VHS — Systems Ecosystem", navOverview: "Overview", navProjects: "Projects", navArchitecture: "Architecture", navPrinciples: "Principles", navResources: "Resources", github: "GitHub",
           heroEyebrow: "Independent engineering ecosystem", heroTitle: "Build close to the", heroAccent: "metal.", heroText: "An independent collection of systems software, language tooling and creative workbenches. Each project has a clear job. Shared contracts and careful boundaries connect the work.",
-          exploreProjects: "Explore projects", viewSource: "View source", metaRepos: "06 public repositories", metaTarget: "x86_64 primary target", metaMode: "Local-first by design", coreCaption: "A systems foundation with a federated toolchain", coreLang: "Language", coreCpu: "CPU tools", coreDevices: "Devices", coreAudio: "Audio",
-          projectsKicker: "The project line-up / 01—06", projectsTitle: "Six projects.<br>Six well-defined roles.", projectsNote: "Start with the area you care about: the operating-system foundation, the language, hardware analysis, device tooling or audio creation.",
+          exploreProjects: "Explore projects", viewSource: "View source", metaRepos: "10 public repositories", metaTarget: "x86_64 primary target", metaMode: "Local-first by design", coreCaption: "A systems foundation with a federated toolchain", coreLang: "Language", coreCpu: "CPU tools", coreDevices: "Devices", coreAudio: "Audio", coreDecision: "Decisions", coreWorkspace: "Workspace", coreMerge: "Merge queue", corePractice: "Practice",
+          projectsKicker: "The project line-up / 01—10", projectsTitle: "Ten projects.<br>Ten clear roles.", projectsNote: "Start with the area you care about: the operating-system foundation, the language, hardware analysis, device tooling or audio creation.",
           filterAll: "All projects", filterFoundation: "Foundation", filterLanguage: "Language", filterSystems: "Systems tools", filterCreative: "Creative", searchPlaceholder: "Find a project...", emptyState: "No projects match this search.",
           archKicker: "How the pieces relate / 02", archTitle: "A federation, not a monolith.", archNote: "Projects stay independently buildable and maintainable. Integration is described through explicit repository pins, contracts and documented interfaces.",
-          archCardTitle: "One direction. Separate responsibilities.", archCardText: "DAKOS is the ecosystem's operating-system track. Reaper supplies language and policy tooling. The other repositories are focused workbenches with their own runtimes and release boundaries.",
+          archCardTitle: "One direction. Separate responsibilities.", archCardText: "DAK is the ecosystem's operating-system track. Reaper supplies language and policy tooling. The other repositories are focused workbenches with their own runtimes and release boundaries.",
           archCardText2: "The distinction matters: a documented integration point is not the same as a component already running inside the kernel. The portal keeps that line visible.", federationManifest: "Open federation manifest", mapLabel: "Project relationship map",
-          mapDAK: "OS foundation · boot and desktop tracks", mapCore: "Foundation", mapReaper: "Systems language · compiler and contracts", mapLang: "Language", mapPytyliki: "CPU topology · profiling and inspection", mapTools: "Workbench", mapOplague: "Device evidence · driver and gaming diagnostics", mapVentu: "Procedural sound · offline audio processing", mapCreative: "Creative",
-          boundaryNote: "Integration boundary: the repositories are linked by explicit source pins and documented interfaces. This map does not claim every workbench is already a native DAKOS application.",
+          mapDAK: "OS foundation · boot and desktop tracks", mapCore: "Foundation", mapReaper: "Systems language · compiler and contracts", mapLang: "Language", mapPytyliki: "CPU topology · profiling and inspection", mapTools: "Workbench", mapOplague: "Device evidence · driver and gaming diagnostics", mapVentu: "Procedural sound · offline audio processing", mapCreative: "Creative", mapYnifed: "Decision archive · federation contracts", mapMemento: "Local-first tasks · memos and alerts", mapSam: "Merge policy · protected queue orchestration", mapKungen: "Karate handbook · practice and safety", mapKnowledge: "Knowledge",
+          boundaryNote: "Integration boundary: the repositories are linked by explicit source pins and documented interfaces. This map does not claim every workbench is already a native DAK application.",
           principlesKicker: "Engineering approach / 03", principlesTitle: "Clarity is a feature.", principlesNote: "The same standard runs through the project descriptions: state what exists, keep boundaries explicit and make local work predictable.",
           principle1Title: "Local by default", principle1Text: "Prefer offline workflows and user-controlled data paths. No hidden cloud dependency is implied by a project card.",
           principle2Title: "Explicit boundaries", principle2Text: "Keep hardware access, privileged actions, runtime adapters and experimental tracks clearly separated.",
           principle3Title: "Evidence over hype", principle3Text: "A passing contract test proves the tested contract—not a complete kernel, driver, compiler or production system.",
           principle4Title: "Tools for people", principle4Text: "Readable interfaces, practical documentation, accessibility and predictable recovery belong in the engineering work.",
           resourcesKicker: "Go deeper / 04", resourcesTitle: "Read the source.<br>Follow the evidence.", resourcesNote: "Each repository owns its implementation details, build instructions, architecture notes and current limitations.",
-          resourceStatus: "Implementation status", resourceStatusText: "What is implemented, experimental or still pending in DAKOS.", resourceArch: "Architecture", resourceArchText: "System structure, boundaries, subsystem roles and integration strategy.",
+          resourceStatus: "Implementation status", resourceStatusText: "What is implemented, experimental or still pending in DAK.", resourceArch: "Architecture", resourceArchText: "System structure, boundaries, subsystem roles and integration strategy.",
           resourceRoadmap: "Roadmap", resourceRoadmapText: "The next engineering layers and the work required to reach them.", resourceReaper: "Reaper documentation", resourceReaperText: "Language design, compiler tooling, hardware contracts and roadmap.",
           resourcePytyliki: "Processor workstation", resourcePytylikiText: "C11 core, analysis features, report format and build guides.", resourceOplague: "Device workbench", resourceOplagueText: "Read-only inspection, compatibility evidence and telemetry boundaries.",
           readDocument: "Read document ↗", openRepository: "Open repository ↗", closingKicker: "Open source / open work", closingTitle: "The best way to understand a project is to open it.",
@@ -540,7 +626,7 @@
         uk: {
           navFlow: "Єдиний потік",
           coreResearch: "Математика",
-          filterResearch: "Дослідження",
+          filterResearch: "Дослідження", filterKnowledge: "Знання й практика",
           mapKaskad: "Математика · доведення та еталонні вектори",
           mapResearch: "Дослідження",
           resourceKaskad: "Математика Kaskad",
@@ -564,21 +650,21 @@
           flowBoundary: "Реалізована взаємодія, лише специфікація та заплановані зв'язки чітко розрізняються. Наявність ребра не доводить, що функцію вже випущено.",
           siteTitle: "Ivan-VHS — Екосистема системного ПЗ", navOverview: "Огляд", navProjects: "Проєкти", navArchitecture: "Архітектура", navPrinciples: "Принципи", navResources: "Документація", github: "GitHub",
           heroEyebrow: "Незалежна інженерна екосистема", heroTitle: "Ближче до", heroAccent: "заліза.", heroText: "Незалежна добірка системного ПЗ, інструментів для мов програмування та творчих робочих станцій. Кожен проєкт має чітку роль, а спільні контракти й межі пов'язують їх між собою.",
-          exploreProjects: "Переглянути проєкти", viewSource: "Відкрити код", metaRepos: "06 публічних репозиторіїв", metaTarget: "x86_64 — основна ціль", metaMode: "Локальна робота насамперед", coreCaption: "Системна основа зі федеративним набором інструментів", coreLang: "Мова", coreCpu: "Інструменти CPU", coreDevices: "Пристрої", coreAudio: "Аудіо",
-          projectsKicker: "Добірка проєктів / 01—06", projectsTitle: "Шість проєктів.<br>Шість чітких ролей.", projectsNote: "Оберіть напрям: основа операційної системи, мова програмування, аналіз обладнання, інструменти пристроїв або створення аудіо.",
+          exploreProjects: "Переглянути проєкти", viewSource: "Відкрити код", metaRepos: "10 публічних репозиторіїв", metaTarget: "x86_64 — основна ціль", metaMode: "Локальна робота насамперед", coreCaption: "Системна основа зі федеративним набором інструментів", coreLang: "Мова", coreCpu: "Інструменти CPU", coreDevices: "Пристрої", coreAudio: "Аудіо", coreDecision: "Рішення", coreWorkspace: "Робочий простір", coreMerge: "Черга злиття", corePractice: "Практика",
+          projectsKicker: "Добірка проєктів / 01—10", projectsTitle: "Десять проєктів.<br>Десять чітких ролей.", projectsNote: "Оберіть напрям: основа операційної системи, мова програмування, аналіз обладнання, інструменти пристроїв або створення аудіо.",
           filterAll: "Усі проєкти", filterFoundation: "Основа", filterLanguage: "Мова", filterSystems: "Системні інструменти", filterCreative: "Творчість", searchPlaceholder: "Знайти проєкт...", emptyState: "За цим запитом нічого не знайдено.",
           archKicker: "Як пов'язані компоненти / 02", archTitle: "Федерація, а не моноліт.", archNote: "Проєкти залишаються незалежними для збирання та супроводу. Інтеграція описується через точні посилання на джерела, контракти й документовані інтерфейси.",
-          archCardTitle: "Спільний напрям. Окремі обов'язки.", archCardText: "DAKOS — напрям операційної системи. Reaper надає мову та інструменти політик. Інші репозиторії — спеціалізовані робочі станції з власними середовищами виконання та межами випуску.",
+          archCardTitle: "Спільний напрям. Окремі обов'язки.", archCardText: "DAK — напрям операційної системи. Reaper надає мову та інструменти політик. Інші репозиторії — спеціалізовані робочі станції з власними середовищами виконання та межами випуску.",
           archCardText2: "Це важливе розрізнення: задокументована точка інтеграції не означає, що компонент уже працює всередині ядра. Портал чітко показує цю межу.", federationManifest: "Відкрити маніфест федерації", mapLabel: "Мапа зв'язків проєктів",
-          mapDAK: "Основа ОС · завантаження та робоче середовище", mapCore: "Основа", mapReaper: "Системна мова · компілятор і контракти", mapLang: "Мова", mapPytyliki: "Топологія CPU · профілювання й аналіз", mapTools: "Робоча станція", mapOplague: "Докази щодо пристроїв · діагностика драйверів та ігор", mapVentu: "Процедурний звук · офлайн-обробка аудіо", mapCreative: "Творчість",
-          boundaryNote: "Межа інтеграції: репозиторії пов'язані точними посиланнями на вихідний код і документованими інтерфейсами. Ця схема не стверджує, що кожна робоча станція вже є нативним застосунком DAKOS.",
+          mapDAK: "Основа ОС · завантаження та робоче середовище", mapCore: "Основа", mapReaper: "Системна мова · компілятор і контракти", mapLang: "Мова", mapPytyliki: "Топологія CPU · профілювання й аналіз", mapTools: "Робоча станція", mapOplague: "Докази щодо пристроїв · діагностика драйверів та ігор", mapVentu: "Процедурний звук · офлайн-обробка аудіо", mapCreative: "Творчість", mapYnifed: "Архів рішень · контракти федерації", mapMemento: "Локальні задачі · нотатки й сповіщення", mapSam: "Політика злиття · захищена черга", mapKungen: "Підручник карате · практика й безпека", mapKnowledge: "Знання",
+          boundaryNote: "Межа інтеграції: репозиторії пов'язані точними посиланнями на вихідний код і документованими інтерфейсами. Ця схема не стверджує, що кожна робоча станція вже є нативним застосунком DAK.",
           principlesKicker: "Інженерний підхід / 03", principlesTitle: "Ясність — це функція.", principlesNote: "Єдиний стандарт опису: показувати реальний стан, явно визначати межі та робити локальну роботу передбачуваною.",
           principle1Title: "Локальність насамперед", principle1Text: "Перевага офлайн-процесам і даним під контролем користувача. Картки проєктів не передбачають прихованих хмарних залежностей.",
           principle2Title: "Чіткі межі", principle2Text: "Доступ до обладнання, привілейовані дії, адаптери середовища виконання та експериментальні напрями мають бути розділені.",
           principle3Title: "Докази замість гучних заяв", principle3Text: "Успішний тест контракту підтверджує саме цей контракт, а не повноцінне ядро, драйвер, компілятор чи промислову систему.",
           principle4Title: "Інструменти для людей", principle4Text: "Зрозумілі інтерфейси, практична документація, доступність і передбачуване відновлення — частина інженерної роботи.",
           resourcesKicker: "Дослідити глибше / 04", resourcesTitle: "Читайте код.<br>Перевіряйте докази.", resourcesNote: "Кожен репозиторій визначає власні деталі реалізації, інструкції зі збирання, архітектуру та поточні обмеження.",
-          resourceStatus: "Стан реалізації", resourceStatusText: "Що в DAKOS реалізовано, що експериментальне, а що ще попереду.", resourceArch: "Архітектура", resourceArchText: "Структура системи, межі, ролі підсистем і стратегія інтеграції.",
+          resourceStatus: "Стан реалізації", resourceStatusText: "Що в DAK реалізовано, що експериментальне, а що ще попереду.", resourceArch: "Архітектура", resourceArchText: "Структура системи, межі, ролі підсистем і стратегія інтеграції.",
           resourceRoadmap: "Дорожня карта", resourceRoadmapText: "Наступні інженерні рівні та робота, потрібна для їх досягнення.", resourceReaper: "Документація Reaper", resourceReaperText: "Дизайн мови, інструменти компілятора, апаратні контракти та план розвитку.",
           resourcePytyliki: "Робоча станція процесора", resourcePytylikiText: "Ядро C11, функції аналізу, формат звітів та інструкції зі збирання.", resourceOplague: "Інструменти пристроїв", resourceOplagueText: "Перевірка лише для читання, докази сумісності та межі телеметрії.",
           readDocument: "Читати документ ↗", openRepository: "Відкрити репозиторій ↗", closingKicker: "Відкритий код / відкрита робота", closingTitle: "Найкращий спосіб зрозуміти проєкт — відкрити його.",
@@ -588,7 +674,7 @@
         ru: {
           navFlow: "Единый поток",
           coreResearch: "Математика",
-          filterResearch: "Исследования",
+          filterResearch: "Исследования", filterKnowledge: "Знания и практика",
           mapKaskad: "Математика · доказательства и эталонные векторы",
           mapResearch: "Исследования",
           resourceKaskad: "Математика Kaskad",
@@ -612,21 +698,21 @@
           flowBoundary: "Реализованная взаимосвязь, только спецификация и запланированные связи явно различаются. Наличие ребра не доказывает, что функция выпущена.",
           siteTitle: "Ivan-VHS — Экосистема системного ПО", navOverview: "Обзор", navProjects: "Проекты", navArchitecture: "Архитектура", navPrinciples: "Принципы", navResources: "Документация", github: "GitHub",
           heroEyebrow: "Независимая инженерная экосистема", heroTitle: "Ближе к", heroAccent: "железу.", heroText: "Независимая коллекция системного ПО, инструментов для языков программирования и творческих рабочих станций. У каждого проекта своя чёткая роль; общие контракты и границы связывают их в единую экосистему.",
-          exploreProjects: "Посмотреть проекты", viewSource: "Открыть исходники", metaRepos: "06 публичных репозиториев", metaTarget: "x86_64 — основная цель", metaMode: "Локальная работа прежде всего", coreCaption: "Системная основа с федеративным набором инструментов", coreLang: "Язык", coreCpu: "Инструменты CPU", coreDevices: "Устройства", coreAudio: "Аудио",
-          projectsKicker: "Линейка проектов / 01—06", projectsTitle: "Шесть проектов.<br>Шесть чётких ролей.", projectsNote: "Выберите направление: основа операционной системы, язык программирования, анализ оборудования, инструменты устройств или создание аудио.",
+          exploreProjects: "Посмотреть проекты", viewSource: "Открыть исходники", metaRepos: "10 публичных репозиториев", metaTarget: "x86_64 — основная цель", metaMode: "Локальная работа прежде всего", coreCaption: "Системная основа с федеративным набором инструментов", coreLang: "Язык", coreCpu: "Инструменты CPU", coreDevices: "Устройства", coreAudio: "Аудио", coreDecision: "Решения", coreWorkspace: "Рабочее пространство", coreMerge: "Очередь слияния", corePractice: "Практика",
+          projectsKicker: "Линейка проектов / 01—10", projectsTitle: "Десять проектов.<br>Десять ясных ролей.", projectsNote: "Выберите направление: основа операционной системы, язык программирования, анализ оборудования, инструменты устройств или создание аудио.",
           filterAll: "Все проекты", filterFoundation: "Основа", filterLanguage: "Язык", filterSystems: "Системные инструменты", filterCreative: "Творчество", searchPlaceholder: "Найти проект...", emptyState: "По этому запросу ничего не найдено.",
           archKicker: "Как связаны компоненты / 02", archTitle: "Федерация, а не монолит.", archNote: "Проекты остаются независимыми для сборки и сопровождения. Интеграция описывается через точные ссылки на исходники, контракты и документированные интерфейсы.",
-          archCardTitle: "Общее направление. Разные задачи.", archCardText: "DAKOS — направление операционной системы. Reaper предоставляет язык и инструменты политик. Остальные репозитории — специализированные рабочие станции со своими средами выполнения и границами выпуска.",
+          archCardTitle: "Общее направление. Разные задачи.", archCardText: "DAK — направление операционной системы. Reaper предоставляет язык и инструменты политик. Остальные репозитории — специализированные рабочие станции со своими средами выполнения и границами выпуска.",
           archCardText2: "Это важное различие: документированная точка интеграции не означает, что компонент уже работает внутри ядра. Портал сохраняет эту границу видимой.", federationManifest: "Открыть манифест федерации", mapLabel: "Карта связей проектов",
-          mapDAK: "Основа ОС · загрузка и рабочее окружение", mapCore: "Основа", mapReaper: "Системный язык · компилятор и контракты", mapLang: "Язык", mapPytyliki: "Топология CPU · профилирование и анализ", mapTools: "Рабочая станция", mapOplague: "Данные об устройствах · диагностика драйверов и игр", mapVentu: "Процедурный звук · офлайн-обработка аудио", mapCreative: "Творчество",
-          boundaryNote: "Граница интеграции: репозитории связаны точными ссылками на исходный код и документированными интерфейсами. Эта схема не утверждает, что каждая рабочая станция уже является нативным приложением DAKOS.",
+          mapDAK: "Основа ОС · загрузка и рабочее окружение", mapCore: "Основа", mapReaper: "Системный язык · компилятор и контракты", mapLang: "Язык", mapPytyliki: "Топология CPU · профилирование и анализ", mapTools: "Рабочая станция", mapOplague: "Данные об устройствах · диагностика драйверов и игр", mapVentu: "Процедурный звук · офлайн-обработка аудио", mapCreative: "Творчество", mapYnifed: "Архив решений · контракты федерации", mapMemento: "Локальные задачи · заметки и оповещения", mapSam: "Политика слияния · защищённая очередь", mapKungen: "Учебник карате · практика и безопасность", mapKnowledge: "Знания",
+          boundaryNote: "Граница интеграции: репозитории связаны точными ссылками на исходный код и документированными интерфейсами. Эта схема не утверждает, что каждая рабочая станция уже является нативным приложением DAK.",
           principlesKicker: "Инженерный подход / 03", principlesTitle: "Ясность — это функция.", principlesNote: "Единый стандарт описания: показывать фактическое состояние, явно обозначать границы и делать локальную работу предсказуемой.",
           principle1Title: "Локальность прежде всего", principle1Text: "Приоритет офлайн-процессам и данным под контролем пользователя. Карточки проектов не подразумевают скрытых облачных зависимостей.",
           principle2Title: "Явные границы", principle2Text: "Доступ к оборудованию, привилегированные действия, адаптеры среды выполнения и экспериментальные направления должны быть разделены.",
           principle3Title: "Доказательства вместо громких заявлений", principle3Text: "Успешный тест контракта подтверждает именно этот контракт, а не полноценное ядро, драйвер, компилятор или промышленную систему.",
           principle4Title: "Инструменты для людей", principle4Text: "Понятные интерфейсы, практичная документация, доступность и предсказуемое восстановление — часть инженерной работы.",
           resourcesKicker: "Изучить глубже / 04", resourcesTitle: "Читайте код.<br>Проверяйте факты.", resourcesNote: "Каждый репозиторий определяет собственные детали реализации, инструкции по сборке, архитектуру и текущие ограничения.",
-          resourceStatus: "Статус реализации", resourceStatusText: "Что в DAKOS реализовано, что экспериментально, а что ещё впереди.", resourceArch: "Архитектура", resourceArchText: "Структура системы, границы, роли подсистем и стратегия интеграции.",
+          resourceStatus: "Статус реализации", resourceStatusText: "Что в DAK реализовано, что экспериментально, а что ещё впереди.", resourceArch: "Архитектура", resourceArchText: "Структура системы, границы, роли подсистем и стратегия интеграции.",
           resourceRoadmap: "Дорожная карта", resourceRoadmapText: "Следующие инженерные уровни и работа, необходимая для их достижения.", resourceReaper: "Документация Reaper", resourceReaperText: "Дизайн языка, инструменты компилятора, аппаратные контракты и план развития.",
           resourcePytyliki: "Рабочая станция процессора", resourcePytylikiText: "Ядро C11, функции анализа, формат отчётов и инструкции по сборке.", resourceOplague: "Инструменты устройств", resourceOplagueText: "Проверка только для чтения, доказательства совместимости и границы телеметрии.",
           readDocument: "Читать документ ↗", openRepository: "Открыть репозиторий ↗", closingKicker: "Открытый код / открытая работа", closingTitle: "Лучший способ понять проект — открыть его.",
@@ -636,7 +722,7 @@
         zh: {
           navFlow: "统一迁移流",
           coreResearch: "数学",
-          filterResearch: "研究",
+          filterResearch: "研究", filterKnowledge: "知识与实践",
           mapKaskad: "数学 · 证明与参考向量",
           mapResearch: "研究",
           resourceKaskad: "Kaskad 数学",
@@ -660,21 +746,21 @@
           flowBoundary: "已实现互操作、仅规范定义和计划中的连接明确区分。声明了接口并不代表功能已发布。",
           siteTitle: "Ivan-VHS — 系统软件生态", navOverview: "概览", navProjects: "项目", navArchitecture: "架构", navPrinciples: "原则", navResources: "文档", github: "GitHub",
           heroEyebrow: "独立工程生态", heroTitle: "深入", heroAccent: "系统底层。", heroText: "由系统软件、编程语言工具和创意工作台组成的独立项目集合。每个项目都有明确职责，并通过共享契约与清晰边界相互连接。",
-          exploreProjects: "浏览项目", viewSource: "查看源码", metaRepos: "06 个公开仓库", metaTarget: "主要目标平台：x86_64", metaMode: "本地优先设计", coreCaption: "具有联邦工具链的系统基础", coreLang: "语言", coreCpu: "CPU 工具", coreDevices: "设备", coreAudio: "音频",
-          projectsKicker: "项目阵容 / 01—06", projectsTitle: "六个项目。<br>六种明确职责。", projectsNote: "从你关心的方向开始：操作系统基础、编程语言、硬件分析、设备工具或音频创作。",
+          exploreProjects: "浏览项目", viewSource: "查看源码", metaRepos: "10 个公开仓库", metaTarget: "主要目标平台：x86_64", metaMode: "本地优先设计", coreCaption: "具有联邦工具链的系统基础", coreLang: "语言", coreCpu: "CPU 工具", coreDevices: "设备", coreAudio: "音频", coreDecision: "决策", coreWorkspace: "工作区", coreMerge: "合并队列", corePractice: "练习",
+          projectsKicker: "项目阵容 / 01—10", projectsTitle: "十个项目。<br>十种明确职责。", projectsNote: "从你关心的方向开始：操作系统基础、编程语言、硬件分析、设备工具或音频创作。",
           filterAll: "全部项目", filterFoundation: "基础系统", filterLanguage: "语言", filterSystems: "系统工具", filterCreative: "创意工具", searchPlaceholder: "搜索项目...", emptyState: "没有符合条件的项目。",
           archKicker: "组件关系 / 02", archTitle: "联邦协作，而非单体。", archNote: "每个项目都可以独立构建和维护。集成通过明确的仓库固定版本、契约和文档化接口描述。",
-          archCardTitle: "一个方向。各司其职。", archCardText: "DAKOS 是生态中的操作系统方向。Reaper 提供语言和策略工具。其他仓库是具有各自运行环境与发布边界的专用工作台。",
+          archCardTitle: "一个方向。各司其职。", archCardText: "DAK 是生态中的操作系统方向。Reaper 提供语言和策略工具。其他仓库是具有各自运行环境与发布边界的专用工作台。",
           archCardText2: "这一区别很重要：有文档说明的集成点，并不意味着组件已经在内核中运行。门户会明确展示这一边界。", federationManifest: "查看联邦清单", mapLabel: "项目关系图",
-          mapDAK: "操作系统基础 · 启动与桌面方向", mapCore: "基础", mapReaper: "系统语言 · 编译器与契约", mapLang: "语言", mapPytyliki: "CPU 拓扑 · 性能分析与检测", mapTools: "工作台", mapOplague: "设备证据 · 驱动与游戏诊断", mapVentu: "程序化声音 · 离线音频处理", mapCreative: "创意",
-          boundaryNote: "集成边界：仓库通过明确的源码固定版本和文档化接口连接。此图并不声称所有工作台都已成为 DAKOS 原生应用。",
+          mapDAK: "操作系统基础 · 启动与桌面方向", mapCore: "基础", mapReaper: "系统语言 · 编译器与契约", mapLang: "语言", mapPytyliki: "CPU 拓扑 · 性能分析与检测", mapTools: "工作台", mapOplague: "设备证据 · 驱动与游戏诊断", mapVentu: "程序化声音 · 离线音频处理", mapCreative: "创意", mapYnifed: "决策档案 · 联邦契约", mapMemento: "本地任务 · 备忘与提醒", mapSam: "合并策略 · 受保护的队列编排", mapKungen: "空手道手册 · 练习与安全", mapKnowledge: "知识",
+          boundaryNote: "集成边界：仓库通过明确的源码固定版本和文档化接口连接。此图并不声称所有工作台都已成为 DAK 原生应用。",
           principlesKicker: "工程方法 / 03", principlesTitle: "清晰本身就是功能。", principlesNote: "项目描述遵循同一标准：说明真实状态、明确边界，并让本地工作具有可预测性。",
           principle1Title: "默认本地运行", principle1Text: "优先采用离线工作流和用户可控的数据路径。项目卡片不会暗示存在隐藏的云依赖。",
           principle2Title: "明确的边界", principle2Text: "硬件访问、特权操作、运行时适配器和实验性方向必须清楚分离。",
           principle3Title: "证据胜于宣传", principle3Text: "契约测试通过，只能证明被测试的契约，而不是完整内核、驱动、编译器或生产系统。",
           principle4Title: "以人为本的工具", principle4Text: "易读界面、实用文档、无障碍设计和可预测恢复都属于工程工作的一部分。",
           resourcesKicker: "深入了解 / 04", resourcesTitle: "阅读源码。<br>追踪证据。", resourcesNote: "每个仓库都维护自己的实现细节、构建说明、架构文档和当前限制。",
-          resourceStatus: "实现状态", resourceStatusText: "DAKOS 中已实现、实验中或仍待完成的内容。", resourceArch: "系统架构", resourceArchText: "系统结构、边界、子系统职责和集成策略。",
+          resourceStatus: "实现状态", resourceStatusText: "DAK 中已实现、实验中或仍待完成的内容。", resourceArch: "系统架构", resourceArchText: "系统结构、边界、子系统职责和集成策略。",
           resourceRoadmap: "路线图", resourceRoadmapText: "下一阶段的工程层级以及实现它们所需的工作。", resourceReaper: "Reaper 文档", resourceReaperText: "语言设计、编译器工具、硬件契约和路线图。",
           resourcePytyliki: "处理器工作台", resourcePytylikiText: "C11 核心、分析功能、报告格式和构建指南。", resourceOplague: "设备工作台", resourceOplagueText: "只读检测、兼容性证据和遥测边界。",
           readDocument: "阅读文档 ↗", openRepository: "打开仓库 ↗", closingKicker: "开源 / 开放开发", closingTitle: "理解项目的最好方式，就是亲自打开它。",
@@ -685,8 +771,8 @@
 
       const projects = [
         {
-          id: "dakos", number: "01", name: "DAKOS", category: "foundation", image: "https://raw.githubusercontent.com/Ivan-VHS/DAKOS/main/assets/readme/dakos-overview.svg",
-          repo: "https://github.com/Ivan-VHS/DAKOS", docs: "https://github.com/Ivan-VHS/DAKOS/blob/main/docs/IMPLEMENTATION_STATUS.md",
+          id: "dak", number: "01", name: "DAK", category: "foundation", image: "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/assets/readme/dak-overview.svg",
+          repo: "https://github.com/Ivan-VHS/DAK", docs: "https://github.com/Ivan-VHS/DAK/blob/main/docs/IMPLEMENTATION_STATUS.md",
           tags: ["x86_64", "Stage 1 kernel", "Mora", "Reaper-first"],
           en: { role: "Operating system", desc: "A Reaper-first OS project with a local-first desktop shell, federated host tools and an experimental x86_64 Stage 1 boot path.", status: "Stage 1 · QEMU verified" },
           uk: { role: "Операційна система", desc: "ОС із пріоритетом Reaper, локальним робочим середовищем, федеративними інструментами та експериментальним завантаженням x86_64 Stage 1.", status: "Stage 1 · перевірено в QEMU" },
@@ -738,6 +824,44 @@
           ru: { role: "Математические исследования", desc: "Математический источник истины для определений, доказательств, предположений и эталонных векторов. Продуктовые репозитории используют ссылки на свидетельства без runtime-зависимости от Kaskad.", status: "Канонический математический источник" },
           zh: { role: "数学研究", desc: "定义、证明记录、假设和参考向量的数学权威来源。产品仓库仅使用证据引用，不引入 Kaskad 运行时依赖。", status: "规范数学来源" }
         }
+,
+
+        {
+          id: "ynifed", number: "07", name: "Ynifed", category: "systems", image: "https://raw.githubusercontent.com/Ivan-VHS/Ynifed/main/docs/uiux/hero.svg",
+          repo: "https://github.com/Ivan-VHS/Ynifed", docs: "https://github.com/Ivan-VHS/Ynifed/blob/main/README.md",
+          tags: ["Decision archive", "YNI", "Federation contracts", "C11"],
+          en: { role: "Decision context archive", desc: "A durable decision archive and bounded declarative YNI language for repository identities, typed relationships, evidence maturity and read-only impact traces.", status: "C11 YNI · local archive adapter" },
+          uk: { role: "Архів контексту рішень", desc: "Архів рішень і декларативна мова YNI для ідентичностей репозиторіїв, типізованих зв’язків, зрілості доказів та трасування впливу лише для читання.", status: "C11 YNI · локальний адаптер архіву" },
+          ru: { role: "Архив контекста решений", desc: "Архив решений и декларативный язык YNI для идентификаторов репозиториев, типизированных связей, зрелости доказательств и трассировки влияния только для чтения.", status: "C11 YNI · локальный адаптер архива" },
+          zh: { role: "决策上下文档案", desc: "用于保存决策以及描述仓库身份、类型化关系、证据成熟度和只读影响路径的受限声明式 YNI 语言。", status: "C11 YNI · 本地档案适配器" }
+        },
+        {
+          id: "memento", number: "08", name: "MEMENTO", category: "systems", image: "https://raw.githubusercontent.com/Ivan-VHS/MEMENTO/main/docs/uiux/hero.svg",
+          repo: "https://github.com/Ivan-VHS/MEMENTO", docs: "https://github.com/Ivan-VHS/MEMENTO/blob/main/README.md",
+          tags: ["RIFT", "Local-first", "Tasks and memos", "C11"],
+          en: { role: "Local-first workspace", desc: "Typed task, memo and alert records with explicit lifecycle, local persistence, deterministic notification projections and safe snapshot recovery.", status: "C11 RIFT · Qt 6 host app" },
+          uk: { role: "Локальний робочий простір", desc: "Типізовані задачі, нотатки й сповіщення з явним життєвим циклом, локальним збереженням, детермінованими проєкціями та безпечним відновленням знімків.", status: "C11 RIFT · host-застосунок Qt 6" },
+          ru: { role: "Локальное рабочее пространство", desc: "Типизированные задачи, заметки и оповещения с явным жизненным циклом, локальным хранением, детерминированными проекциями и безопасным восстановлением снимков.", status: "C11 RIFT · host-приложение Qt 6" },
+          zh: { role: "本地优先工作区", desc: "具有明确生命周期、本地持久化、确定性通知投影和安全快照恢复的类型化任务、备忘与提醒记录。", status: "C11 RIFT · Qt 6 主机应用" }
+        },
+        {
+          id: "sam", number: "09", name: "SAM", category: "systems", image: "https://raw.githubusercontent.com/Ivan-VHS/SAM/main/docs/uiux/hero.svg",
+          repo: "https://github.com/Ivan-VHS/SAM", docs: "https://github.com/Ivan-VHS/SAM/blob/main/README.md",
+          tags: ["Safe auto-merge", "Review gates", "Queue control", "Reaper policy"],
+          en: { role: "Merge policy control plane", desc: "A review-gated auto-merge policy and queue-control system. Reaper owns the canonical decision contract; only the GitHub adapter performs network-side effects.", status: "Policy + adapters · checks remain authoritative" },
+          uk: { role: "Контрольна площина злиття", desc: "Політика автоматичного злиття з перевірками рецензій і керуванням чергою. Reaper володіє канонічним контрактом; мережеві дії виконує лише адаптер GitHub.", status: "Політика й адаптери · перевірки мають пріоритет" },
+          ru: { role: "Контрольная плоскость слияния", desc: "Политика автоматического слияния с проверками ревью и управлением очередью. Reaper владеет каноническим контрактом; сетевые действия выполняет только адаптер GitHub.", status: "Политика и адаптеры · проверки главнее" },
+          zh: { role: "合并策略控制平面", desc: "带人工评审门禁和队列控制的自动合并策略。Reaper 拥有规范决策契约；只有 GitHub 适配器执行网络副作用。", status: "策略与适配器 · 检查结果优先" }
+        },
+        {
+          id: "kungen", number: "10", name: "Kungen", category: "knowledge", image: "https://raw.githubusercontent.com/Ivan-VHS/Kungen/main/docs/visual-atlas/assets/kungen-hero.svg",
+          repo: "https://github.com/Ivan-VHS/Kungen", docs: "https://github.com/Ivan-VHS/Kungen/blob/main/README.md",
+          tags: ["Karate handbook", "Practice notes", "Safety", "Research"],
+          en: { role: "Karate learning handbook", desc: "A personal learning corpus for karate practice, method, training notes, source-backed history and safeguarding. Working ideas remain distinct from verified guidance.", status: "Personal work in progress" },
+          uk: { role: "Навчальний підручник з карате", desc: "Особиста навчальна база з практики карате, методики, тренувальних нотаток, історії з джерелами та безпеки учасників. Робочі ідеї відокремлено від перевірених рекомендацій.", status: "Особиста робота в розвитку" },
+          ru: { role: "Учебник по карате", desc: "Личная база обучения карате: практика, методика, тренировочные заметки, история с источниками и безопасность участников. Рабочие идеи отделены от проверенных рекомендаций.", status: "Личная работа в развитии" },
+          zh: { role: "空手道学习手册", desc: "关于空手道练习、方法、训练笔记、有来源的历史资料和参与者安全的个人学习资料库。工作中的构想与经过验证的指导明确区分。", status: "个人持续完善中" }
+        }
       ];
 
       const grid = document.getElementById("projectGrid");
@@ -758,7 +882,7 @@
         const tags = project.tags.map(function (tag) { return '<span class="tag">' + safeText(tag) + '</span>'; }).join("");
         return '<article class="project-card" data-id="' + safeText(project.id) + '" data-category="' + safeText(project.category) + '">' +
           '<div class="project-visual"><img src="' + safeText(project.image) + '" alt="" loading="lazy" decoding="async">' +
-          '<span class="project-index">' + safeText(project.number) + ' / 06</span><div class="project-visual-name"><strong>' + safeText(project.name) + '</strong><span>' + safeText(item.role) + '</span></div></div>' +
+          '<span class="project-index">' + safeText(project.number) + ' / 10</span><div class="project-visual-name"><strong>' + safeText(project.name) + '</strong><span>' + safeText(item.role) + '</span></div></div>' +
           '<div class="project-body"><div class="project-meta"><span class="project-role">' + safeText(item.role) + '</span><span class="status">' + safeText(item.status) + '</span></div>' +
           '<h3>' + safeText(project.name) + '</h3><p class="project-desc">' + safeText(item.desc) + '</p><div class="project-tags">' + tags + '</div>' +
           '<div class="project-actions"><a href="' + safeText(project.repo) + '" target="_blank" rel="noopener noreferrer">' + safeText(language === "uk" ? "Відкрити GitHub" : language === "ru" ? "Открыть GitHub" : language === "zh" ? "打开 GitHub" : "Explore repository") + ' <span aria-hidden="true">↗</span></a>' +

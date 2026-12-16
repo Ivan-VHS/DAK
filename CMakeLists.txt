@@ -35,6 +35,19 @@ target_link_libraries(dak_frame_allocator PRIVATE
     dak_kernel_invariants
 )
 
+add_library(dak_page_table STATIC
+    foundation/page_table.c
+    foundation/page_table.h
+)
+target_include_directories(dak_page_table PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_page_table PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 add_library(dak_idt STATIC
     foundation/idt.c
     foundation/idt.h
@@ -113,6 +126,7 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_event_journal
     dak_capability_ledger
     dak_mora_theme_contract
+    dak_page_table
 )
 
 foreach(target
@@ -123,6 +137,7 @@ foreach(target
     dak_gdt_descriptor
     dak_event_journal
     dak_capability_ledger
+    dak_page_table
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -417,6 +432,19 @@ if(BUILD_TESTING)
     add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+
+    add_executable(dak_page_table_tests tests/test_page_table.c)
+    target_link_libraries(dak_page_table_tests PRIVATE dak_page_table)
+    if(MSVC)
+        target_compile_options(dak_page_table_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_page_table_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_page_table_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_page_table_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-x86-64-page-table-four-and-five-level COMMAND dak_page_table_tests)
 
     add_executable(dak_event_journal_tests tests/test_event_journal.c)
     target_link_libraries(dak_event_journal_tests PRIVATE dak_event_journal)

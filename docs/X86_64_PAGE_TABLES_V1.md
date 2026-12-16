@@ -1,10 +1,10 @@
 # x86-64 page-table manager v1
 
-**Status:** implemented and host-tested page-table structure management. The active kernel address space is not replaced.
+**Status:** implemented and host-tested four- and five-level page-table structure management. Active kernel takeover clones the hierarchy selected by the boot environment.
 
 ## Scope
 
-The native boundary manages four-level x86-64 page tables with 48-bit canonical virtual addresses and 4 KiB leaf mappings. It can create missing intermediate tables, map and unmap pages, and translate virtual addresses through the supplied resolver.
+The native boundary manages four-level (48-bit canonical) and five-level (57-bit canonical) x86-64 page tables with 4 KiB leaf mappings. The compatibility constructors still create four-level tables; the explicit `*_levels` constructors accept four or five levels. Kernel takeover detects CR4.LA57 and clones the matching active hierarchy. It can create missing intermediate tables, map and unmap pages, and translate virtual addresses through the supplied resolver.
 
 The mapper is deliberately separate from Reaper policy. Reaper decides whether a mapping request is admissible; this native module constructs the hardware-defined page-table entries after the kernel supplies an allocator and a writable mapping of each table page.
 
@@ -33,6 +33,6 @@ duckos_x86_64_page_unmap_4k removes the leaf entry and requests invalidation thr
 
 ## Deliberate non-claims
 
-This module does not load CR3, turn on paging, create a ring-3 task, copy data to/from user memory, handle page faults, flush remote CPU TLBs, free empty page-table levels, implement 2 MiB/1 GiB pages, or manage MMIO/DMA. The current Limine-provided address space remains active.
+This module does not load CR3, turn on paging, create a ring-3 task, copy data to/from user memory, handle page faults, flush remote CPU TLBs, free empty page-table levels, implement 2 MiB/1 GiB pages, or manage MMIO/DMA. The current Limine-provided address space remains active unless the kernel takeover path successfully clones and activates the matching four- or five-level hierarchy.
 
-Those features require explicit architecture gates and QEMU coverage before the kernel can claim a running user process.
+Those features require explicit architecture gates and QEMU coverage before the kernel can claim a running user process. x86-64 hardware page-table depth is four or five levels in this implementation profile; a 128-level logical address model would need a separate software indirection layer above these hardware tables.
