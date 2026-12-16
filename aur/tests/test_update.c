@@ -134,6 +134,20 @@ int main(void) {
     assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_WRONG_ARCHITECTURE);
 
     m = manifest();
+    m.sha256[0] = 'z';
+    assert(dak_aur_validate_manifest(&m) == DAK_AUR_INVALID_MANIFEST);
+
+    m = manifest();
+    p.maximum_payload_size = 512u;
+    assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_RESOURCE_LIMIT);
+    p.maximum_payload_size = 4096u;
+
+    m = manifest();
+    p.minimum_security_epoch = 3u;
+    assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_DOWNGRADE);
+    p.minimum_security_epoch = 2u;
+
+    m = manifest();
     ctx.arm_ok = false;
     assert(dak_aur_stage_and_arm(&m, &p, &o, 56u, &r) ==
            DAK_AUR_BOOT_CONTROL_FAILED);
