@@ -41,7 +41,7 @@ QString ApplicationLauncher::resolveTarget(const ApplicationInfo &application, Q
     const QFileInfo info(QDir(packageRoot).filePath(application.target));
     const QString canonicalTarget = info.canonicalFilePath();
     if (!info.isFile() || canonicalTarget.isEmpty() || !isInsidePackage(packageRoot, canonicalTarget)) {
-        if (error) *error = QStringLiteral("The configured executable is missing or resolves outside the DuckOS package.");
+        if (error) *error = QStringLiteral("The configured executable is missing or resolves outside the DAK application package.");
         return {};
     }
 #ifndef Q_OS_WIN
@@ -92,7 +92,7 @@ QProcess *ApplicationLauncher::start(const ApplicationInfo &application, QString
     const QString canonicalWorking = workingInfo.canonicalFilePath();
     if (!workingInfo.isDir() || canonicalWorking.isEmpty() || !isInsidePackage(packageRoot, canonicalWorking)
         || (!application.installedPackage && canonicalWorking == QFileInfo(rootPath_).canonicalFilePath())) {
-        if (error) *error = QStringLiteral("The configured working directory is outside the DuckOS package.");
+        if (error) *error = QStringLiteral("The configured working directory is outside the DAK application package.");
         process->deleteLater();
         return nullptr;
     }
