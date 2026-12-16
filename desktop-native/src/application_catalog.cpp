@@ -470,7 +470,7 @@ bool ApplicationCatalog::addInstalledPackages(QString *error)
 
         const QString markerPath = QDir(packageRoot).filePath(QStringLiteral(".dak-app-package.json"));
         const QFileInfo markerInfo(markerPath);
-        if (!markerInfo.isFile() || markerInfo.isSymLink()) {
+        if (!markerInfo.isFile() || markerInfo.isSymLink() || markerInfo.size() > 4 * 1024 * 1024) {
             if (error) *error = QStringLiteral("Installed package %1 has an unsafe marker file.").arg(id);
             return false;
         }
@@ -539,9 +539,10 @@ bool ApplicationCatalog::addInstalledPackages(QString *error)
                 if (error) *error = QStringLiteral("Installed package %1 contains a missing or external symlink: %2").arg(id, it.key());
                 return false;
             }
-            const QString resolvedRelative = QDir::fromNativeSeparators(QDir(packageRoot).relativeFilePath(resolvedTarget));
-            if (QDir::cleanPath(resolvedRelative) != QDir::cleanPath(relativeTarget)) {
-                if (error) *error = QStringLiteral("Installed package %1 symlink target does not match its signed marker.").arg(id);
+            const QString expectedTargetPath = QDir(packageRoot).filePath(relativeTarget);
+            const QString expectedResolvedTarget = QFileInfo(expectedTargetPath).canonicalFilePath();
+            if (expectedResolvedTarget.isEmpty() || expectedResolvedTarget != resolvedTarget) {
+                if (error) *error = QStringLiteral("Installed package %1 symlink target does not match its verified marker.").arg(id);
                 return false;
             }
         }
