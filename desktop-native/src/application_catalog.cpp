@@ -598,6 +598,7 @@ bool ApplicationCatalog::addInstalledPackages(QString *error)
         app.packageRoot = packageRoot;
         app.packageVersion = currentVersion;
         app.packageRepository = repository;
+        app.packageTarget = expectedTarget;
         app.packageSha256 = digest;
         app.installedPackage = true;
         app.launchable = true;
