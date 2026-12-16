@@ -18,6 +18,7 @@ struct ApplicationInfo {
     QString packageRoot;
     QString packageVersion;
     QString packageRepository;
+    QString packageTarget;
     QString packageSha256;
     bool installedPackage = false;
     QStringList arguments;
