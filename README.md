@@ -41,8 +41,18 @@ DAK includes a user-space application broker for verified IVHS releases. It is s
 
 Only applications with a matching build, smoke test and provenance attestation are supported on a platform. macOS CI attestation is not Apple Developer ID signing or notarization.
 
-## System surfaces
-| Layer | Current scope | Boundary |
+## IVHS application installation
+
+DAK includes a user-space application broker for verified IVHS releases. It is separate from the AUR A/B system-image updater. The broker requires the C11 native admission library, a GitHub artifact attestation for the exact publishing repository, and explicit user approval before installing an immutable version.
+
+- [DAK IVHS application broker](docs/IVHS_APP_INSTALLER_V1.md)
+- Build policy: `cmake -S native/pkg -B build/app-policy -DBUILD_TESTING=ON`
+- CLI: `dak-app install`, `list`, `verify`, `rollback`, `launch`
+- MORA discovers verified installed packages and asks before launching them.
+
+Only applications with a matching build, smoke test and provenance attestation are supported on a platform. macOS CI attestation is not Apple Developer ID signing or notarization.
+
+## System surfaces| Layer | Current scope | Boundary |
 |---|---|---|
 | x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
 | Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
