@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/dak.ivhs.app-install-request.v1.schema.json",
+  "title": "DAK IVHS Application Install Request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "package_id", "name", "version", "repository", "target",
+    "sha256", "release_sequence", "security_epoch", "archive_format",
+    "entrypoint", "arguments"
+  ],
+  "properties": {
+    "schema": {"const": "dak.ivhs.app-install-request.v1"},
+    "package_id": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{0,63}$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 160},
+    "version": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}$"},
+    "repository": {"type": "string", "pattern": "^Ivan-VHS/[A-Za-z0-9._-]+$"},
+    "target": {"type": "string", "pattern": "^[a-z0-9]+-[a-z0-9_]+$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "release_sequence": {"type": "integer", "minimum": 1},
+    "security_epoch": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "archive_format": {"enum": ["zip", "tar.gz", "tar.xz", "tar.bz2"]},
+    "entrypoint": {"type": "string", "minLength": 1, "maxLength": 512, "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+    "arguments": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {"type": "string", "minLength": 1, "maxLength": 512}
+    }
+  }
+}
