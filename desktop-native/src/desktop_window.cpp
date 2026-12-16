@@ -352,7 +352,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
             "Запустить %1 версии %2?\n\nИздатель: %3\nЦелевая платформа: %4\nSHA-256: %5\n\n"
             "Программа будет запущена с правами текущего пользователя без shell и без повышения привилегий.")
             .arg(application.name, application.packageVersion, application.packageRepository,
-                 hostTarget(), application.packageSha256);
+                 application.packageTarget, application.packageSha256);
         if (QMessageBox::question(this, QStringLiteral("DAK · Подтверждение запуска"),
                                   details, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
             != QMessageBox::Yes) {
