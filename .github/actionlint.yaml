@@ -1,4 +1,5 @@
-# Custom runner labels used by this repository's GitHub Actions workflows.
+# Custom runner labels used by the repository's verified Elbrus runner.
+# Keep this list exact; normal hosted runner labels continue to be checked by actionlint.
 self-hosted-runner:
   labels:
-    - ubuntu-26.04
+    - e2k
