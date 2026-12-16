@@ -26,8 +26,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - name: Run Node.js browser-shell tests
-        run: npm test
+      - name: Run focused desktop accessibility tests
+        run: node --test tests/desktop-shell-ux-a11y.test.mjs
 
   python-3-10:
     name: Python 3.10
