@@ -132,6 +132,9 @@ jobs:
             cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDAK_ENABLE_SANITIZERS=ON -DDAK_BUILD_NATIVE_DESKTOP=OFF
             cmake --build build --parallel 2
             ctest --test-dir build --output-on-failure
+            policy_lib="$(find build -type f -name 'libdak_app_install_policy.so' -print -quit)"
+            test -n "$policy_lib"
+            DAK_APP_INSTALL_POLICY_LIBRARY="$policy_lib" python -m unittest tests.test_dak_app_install -v
           elif find src include -type f -name '*.c' -print -quit 2>/dev/null | grep -q . || find src include -type f -name '*.cc' -print -quit 2>/dev/null | grep -q . || find src include -type f -name '*.cpp' -print -quit 2>/dev/null | grep -q .; then
             echo "::error::Native source exists but no CMakeLists.txt build contract is defined."
             exit 1
