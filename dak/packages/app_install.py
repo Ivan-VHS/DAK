@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import platform
+import posixpath
 import re
 import shutil
 import stat
@@ -348,54 +349,70 @@ def acquire_lock(root: Path, package_id: str) -> Path:
     return lock
 
 
-def extract_archive(archive_path: Path, destination: Path, archive_format: str) -> dict[str, str]:
-    """Extract only regular files/directories with strict path and size limits."""
+def extract_archive(archive_path: Path, destination: Path, archive_format: str) -> dict[str, dict[str, str]]:
+    """Extract regular files and safe internal relative symlinks only.
+
+    MacOS framework bundles and Qt/Linux AppDirs use relative symlinks. Absolute
+    links, escaping links, dangling links, links used as parent directories and
+    hardlinks/special files remain forbidden. All links are created only after
+    regular files/directories have been staged.
+    """
     destination.mkdir(parents=True, exist_ok=False)
     entries = 0
     total_bytes = 0
-    files: dict[str, str] = {}
-    seen: set[str] = set()
+    file_rows: list[tuple[str, int, Any]] = []
+    directory_rows: set[str] = set()
+    symlink_targets: dict[str, str] = {}
+    entry_kinds: dict[str, str] = {}
+    folded_names: set[str] = set()
 
-    def destination_for(name: str, directory: bool, size: int) -> Path:
+    def normalize_link_target(link_name: str, raw_target: str) -> str:
+        if (
+            not isinstance(raw_target, str)
+            or not raw_target
+            or len(raw_target) > 4096
+            or "\x00" in raw_target
+            or "\\" in raw_target
+            or raw_target.startswith(("/", "//"))
+            or re.match(r"^[A-Za-z]:", raw_target)
+            or any(ord(char) < 32 for char in raw_target)
+        ):
+            raise AppInstallError(f"unsafe or absolute symlink target for {link_name}")
+        normalized = posixpath.normpath(posixpath.join(posixpath.dirname(link_name), raw_target))
+        if normalized in {"", ".", ".."} or normalized.startswith("../") or normalized.startswith("/"):
+            raise AppInstallError(f"symlink escapes the package root: {link_name} -> {raw_target}")
+        return normalized
+
+    def register(name: str, kind: str, size: int = 0, link_target: str | None = None) -> str:
         nonlocal entries, total_bytes
         entries += 1
         if entries > MAX_ENTRIES:
             raise AppInstallError("archive contains too many entries")
-        path = safe_relative_path(name.rstrip("/") if directory else name)
+        path = safe_relative_path(name.rstrip("/") if kind == "directory" else name)
         relative = path.as_posix()
-        key = relative.casefold()
-        if key in seen:
+        folded = relative.casefold()
+        if folded in folded_names:
             raise AppInstallError(f"archive contains duplicate or case-colliding path: {relative}")
-        seen.add(key)
-        if key in {".dak-app-package.json", ".dak-app-install.json"}:
+        folded_names.add(folded)
+        if folded in {".dak-app-package.json", ".dak-app-install.json"}:
             raise AppInstallError("archive contains a reserved DAK metadata path")
-        if not directory:
+        entry_kinds[relative] = kind
+        if kind == "file":
             if size < 0 or size > MAX_FILE_BYTES:
                 raise AppInstallError("archive entry exceeds the per-file size limit")
             total_bytes += size
             if total_bytes > MAX_UNPACKED_BYTES:
                 raise AppInstallError("archive exceeds the 2 GiB unpacked size limit")
-        return destination.joinpath(*path.parts)
-
-    def copy_stream(stream: Any, target: Path, size: int) -> str:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        digest = hashlib.sha256()
-        copied = 0
-        with target.open("xb") as output:
-            while True:
-                block = stream.read(CHUNK_SIZE)
-                if not block:
-                    break
-                copied += len(block)
-                if copied > size or copied > MAX_FILE_BYTES:
-                    raise AppInstallError("archive entry expanded beyond its declared size")
-                digest.update(block)
-                output.write(block)
-            output.flush()
-            os.fsync(output.fileno())
-        if copied != size:
-            raise AppInstallError("archive entry size does not match its declared size")
-        return digest.hexdigest()
+            file_rows.append((relative, size, link_target))
+        elif kind == "directory":
+            directory_rows.add(relative)
+        elif kind == "symlink":
+            if link_target is None:
+                raise AppInstallError("symlink entry is missing its target")
+            symlink_targets[relative] = normalize_link_target(relative, link_target)
+        else:
+            raise AppInstallError(f"unsupported package entry type: {kind}")
+        return relative
 
     if archive_format == "zip":
         try:
@@ -403,26 +420,67 @@ def extract_archive(archive_path: Path, destination: Path, archive_format: str) 
                 infos = package.infolist()
                 if len(infos) > MAX_ENTRIES:
                     raise AppInstallError("archive contains too many entries")
+                parsed: list[tuple[zipfile.ZipInfo, str, str | None]] = []
                 for info in infos:
                     directory = info.is_dir()
                     mode = (info.external_attr >> 16) & 0xFFFF
                     kind = stat.S_IFMT(mode)
-                    if kind not in {0, stat.S_IFREG, stat.S_IFDIR}:
-                        raise AppInstallError("ZIP archive contains a link or special file")
+                    if directory:
+                        if kind not in {0, stat.S_IFDIR}:
+                            raise AppInstallError("ZIP directory entry has an inconsistent file type")
+                        relative = register(info.filename, "directory")
+                        parsed.append((info, relative, None))
+                        continue
+                    if kind == stat.S_IFLNK:
+                        if info.file_size <= 0 or info.file_size > 4096:
+                            raise AppInstallError("ZIP symlink target is empty or too large")
+                        with package.open(info, "r") as stream:
+                            raw_target = stream.read(4097)
+                        if len(raw_target) > 4096:
+                            raise AppInstallError("ZIP symlink target exceeds 4096 bytes")
+                        try:
+                            link_target = raw_target.decode("utf-8")
+                        except UnicodeDecodeError as error:
+                            raise AppInstallError("ZIP symlink target must be UTF-8") from error
+                        relative = register(info.filename, "symlink", link_target=link_target)
+                        parsed.append((info, relative, link_target))
+                        continue
+                    if kind not in {0, stat.S_IFREG}:
+                        raise AppInstallError("ZIP archive contains a special file")
                     if info.file_size and (
                         info.compress_size == 0
                         or info.file_size > max(info.compress_size, 1) * MAX_COMPRESSION_RATIO
                     ):
                         raise AppInstallError("ZIP entry exceeds the compression-ratio limit")
-                    target = destination_for(info.filename, directory, info.file_size)
-                    if directory:
-                        target.mkdir(parents=True, exist_ok=True)
+                    relative = register(info.filename, "file", info.file_size)
+                    parsed.append((info, relative, None))
+
+                for info, relative, link_target in parsed:
+                    if info.is_dir() or (link_target is not None):
                         continue
-                    with package.open(info, "r") as stream:
-                        files[target.relative_to(destination).as_posix()] = copy_stream(stream, target, info.file_size)
-                    permissions = mode & 0o777
+                    target = destination.joinpath(*safe_relative_path(relative).parts)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    digest = hashlib.sha256()
+                    copied = 0
+                    with package.open(info, "r") as stream, target.open("xb") as output:
+                        while True:
+                            block = stream.read(CHUNK_SIZE)
+                            if not block:
+                                break
+                            copied += len(block)
+                            if copied > info.file_size or copied > MAX_FILE_BYTES:
+                                raise AppInstallError("archive entry expanded beyond its declared size")
+                            digest.update(block)
+                            output.write(block)
+                        output.flush()
+                        os.fsync(output.fileno())
+                    if copied != info.file_size:
+                        raise AppInstallError("archive entry size does not match its declared size")
+                    permissions = mode = (info.external_attr >> 16) & 0xFFFF
+                    permissions &= 0o777
                     if permissions:
                         target.chmod(permissions & 0o755)
+                    file_rows[file_rows.index((relative, info.file_size, None))] = (relative, info.file_size, digest.hexdigest())
         except zipfile.BadZipFile as error:
             raise AppInstallError("package is not a valid ZIP archive") from error
     elif archive_format in {"tar.gz", "tar.xz", "tar.bz2"}:
@@ -431,29 +489,109 @@ def extract_archive(archive_path: Path, destination: Path, archive_format: str) 
                 members = package.getmembers()
                 if len(members) > MAX_ENTRIES:
                     raise AppInstallError("archive contains too many entries")
+                regular_members: list[tuple[tarfile.TarInfo, str]] = []
                 for member in members:
-                    if not (member.isdir() or member.isfile()):
-                        raise AppInstallError("TAR archive contains a link or special file")
-                    target = destination_for(member.name, member.isdir(), member.size)
                     if member.isdir():
-                        target.mkdir(parents=True, exist_ok=True)
-                        continue
+                        register(member.name, "directory")
+                    elif member.isfile():
+                        regular_members.append((member, register(member.name, "file", member.size)))
+                    elif member.issym():
+                        register(member.name, "symlink", link_target=member.linkname)
+                    else:
+                        raise AppInstallError("TAR archive contains a hardlink or special file")
+                for member, relative in regular_members:
+                    target = destination.joinpath(*safe_relative_path(relative).parts)
+                    target.parent.mkdir(parents=True, exist_ok=True)
                     stream = package.extractfile(member)
                     if stream is None:
                         raise AppInstallError("TAR archive contains an unreadable file entry")
-                    with stream:
-                        files[target.relative_to(destination).as_posix()] = copy_stream(stream, target, member.size)
+                    digest = hashlib.sha256()
+                    copied = 0
+                    with stream, target.open("xb") as output:
+                        while True:
+                            block = stream.read(CHUNK_SIZE)
+                            if not block:
+                                break
+                            copied += len(block)
+                            if copied > member.size or copied > MAX_FILE_BYTES:
+                                raise AppInstallError("archive entry expanded beyond its declared size")
+                            digest.update(block)
+                            output.write(block)
+                        output.flush()
+                        os.fsync(output.fileno())
+                    if copied != member.size:
+                        raise AppInstallError("archive entry size does not match its declared size")
                     permissions = member.mode & 0o777
                     if permissions:
                         target.chmod(permissions & 0o755)
+                    file_rows[file_rows.index((relative, member.size, None))] = (relative, member.size, digest.hexdigest())
         except tarfile.TarError as error:
             raise AppInstallError("package is not a valid TAR archive") from error
     else:
         raise AppInstallError(f"unsupported package format: {archive_format}")
 
+    # A symlink may not be an ancestor of another archive entry: no extraction
+    # write is ever permitted to traverse a link, even if its target is in-root.
+    for link_name in symlink_targets:
+        prefix = link_name + "/"
+        if any(name.startswith(prefix) for name in entry_kinds):
+            raise AppInstallError(f"symlink may not be used as a parent directory: {link_name}")
+
+    def resolve_link(name: str, chain: set[str]) -> str:
+        if name in chain:
+            raise AppInstallError(f"symlink cycle detected at {name}")
+        if name in symlink_targets:
+            return resolve_link(symlink_targets[name], chain | {name})
+        if name in entry_kinds:
+            return name
+        if any(candidate.startswith(name + "/") for candidate in entry_kinds):
+            return name
+        raise AppInstallError(f"symlink target is missing from package: {name}")
+
+    for link_name, target_name in symlink_targets.items():
+        resolve_link(target_name, {link_name})
+
+    # Create real directories and files before any symlink becomes visible.
+    for relative in sorted(directory_rows, key=lambda item: (item.count("/"), item)):
+        destination.joinpath(*safe_relative_path(relative).parts).mkdir(parents=True, exist_ok=True)
+
+    # Validate all parent paths are real directories and never traverse links.
+    for relative, _, digest in file_rows:
+        target = destination.joinpath(*safe_relative_path(relative).parts)
+        parent = target.parent
+        parent.mkdir(parents=True, exist_ok=True)
+        current = destination
+        for component in safe_relative_path(relative).parts[:-1]:
+            current = current / component
+            if current.is_symlink() or not current.is_dir():
+                raise AppInstallError(f"archive entry parent is not a real directory: {relative}")
+
+    # Resolve symlink chains dependency-first; every link is relative and its
+    # final destination was proved to be an archive file or directory.
+    created_links: set[str] = set()
+
+    def create_link(relative: str) -> None:
+        if relative in created_links:
+            return
+        target_name = symlink_targets[relative]
+        if target_name in symlink_targets:
+            create_link(target_name)
+        link_path = destination.joinpath(*safe_relative_path(relative).parts)
+        link_path.parent.mkdir(parents=True, exist_ok=True)
+        target_path = destination.joinpath(*safe_relative_path(target_name).parts)
+        try:
+            os.symlink(posixpath.relpath(target_name, posixpath.dirname(relative) or "."), link_path, target_is_directory=target_path.is_dir())
+        except (OSError, NotImplementedError) as error:
+            raise AppInstallError(f"cannot create safe package symlink {relative}: {error}") from error
+        created_links.add(relative)
+
+    for relative in sorted(symlink_targets):
+        create_link(relative)
+
+    files = {relative: digest for relative, _, digest in file_rows if digest is not None}
     if not files:
         raise AppInstallError("package contains no regular files")
-    return files
+    return {"files": files, "symlinks": dict(symlink_targets)}
 
 
 def find_package(state: dict[str, Any], package_id: str) -> dict[str, Any] | None:
@@ -551,7 +689,8 @@ def install_archive(
             "security_epoch": request["security_epoch"],
             "entrypoint": request["entrypoint"],
             "arguments": request["arguments"],
-            "files": file_hashes,
+            "files": file_hashes["files"],
+            "symlinks": file_hashes["symlinks"],
             "provenance": "github-artifact-attestation-verified",
             "installed_at": int(time.time()),
         }
@@ -592,7 +731,9 @@ def install_archive(
             "status": "installed", "package_id": request["package_id"],
             "version": request["version"], "target": request["target"],
             "install_path": str(published), "sha256": request["sha256"],
-            "provenance": "verified", "files": len(file_hashes),
+            "provenance": "verified",
+            "files": len(file_hashes["files"]),
+            "symlinks": len(file_hashes["symlinks"]),
         }
     except OSError as error:
         raise AppInstallError(f"DAK application installation transaction failed: {error}") from error
@@ -618,14 +759,33 @@ def _read_marker(package_root: Path, package_id: str, version: str) -> dict[str,
     if marker.get("package_id") != package_id or marker.get("version") != version:
         raise AppInstallError("installed application marker does not match registry")
     files = marker.get("files")
+    symlinks = marker.get("symlinks", {})
     if not isinstance(files, dict) or not files:
         raise AppInstallError("installed application marker has no file hashes")
+    if not isinstance(symlinks, dict):
+        raise AppInstallError("installed application marker has an invalid symlink map")
+    root_resolved = package_root.resolve(strict=True)
     for relative, expected in files.items():
         target = package_root.joinpath(*safe_relative_path(relative).parts)
         if target.is_symlink() or not target.is_file() or not isinstance(expected, str) or not _SHA256_RE.fullmatch(expected):
             raise AppInstallError(f"installed file is missing or unsafe: {relative}")
+        try:
+            target.resolve(strict=True).relative_to(root_resolved)
+        except (OSError, ValueError) as error:
+            raise AppInstallError(f"installed file resolves outside the package: {relative}") from error
         if sha256_file(target) != expected:
             raise AppInstallError(f"installed file hash mismatch: {relative}")
+    for relative, expected_target in symlinks.items():
+        link_path = package_root.joinpath(*safe_relative_path(relative).parts)
+        if not link_path.is_symlink() or os.readlink(link_path) != posixpath.relpath(
+            symlinks[relative],
+            posixpath.dirname(relative) or ".",
+        ):
+            raise AppInstallError(f"installed symlink is missing or changed: {relative}")
+        try:
+            link_path.resolve(strict=True).relative_to(root_resolved)
+        except (OSError, ValueError) as error:
+            raise AppInstallError(f"installed symlink resolves outside the package: {relative}") from error
     return marker
 
 
