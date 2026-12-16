@@ -8,6 +8,7 @@
 #include <QJsonParseError>
 #include <QCryptographicHash>
 #include <QProcessEnvironment>
+#include <QRegularExpression>
 #include <QSysInfo>
 #include <QMap>
 #include <QSet>
@@ -126,18 +127,6 @@ bool readObject(const QString &path, QJsonObject *object, QString *error)
     return true;
 }
 
-bool isInsideRoot(const QString &root, const QString &candidate)
-{
-    const QString canonicalRoot = QFileInfo(root).canonicalFilePath();
-    const QString canonicalCandidate = QFileInfo(candidate).canonicalFilePath();
-    if (canonicalRoot.isEmpty() || canonicalCandidate.isEmpty()) return false;
-    const QString relative = QDir::fromNativeSeparators(
-        QDir::cleanPath(QDir(canonicalRoot).relativeFilePath(canonicalCandidate)));
-    return relative == QStringLiteral(".")
-        || (relative != QStringLiteral("..")
-            && !relative.startsWith(QStringLiteral("../"))
-            && !QDir::isAbsolutePath(relative));
-}
 
 QString nativeActionFor(const QString &id)
 {
@@ -479,8 +468,14 @@ bool ApplicationCatalog::addInstalledPackages(QString *error)
             return false;
         }
 
+        const QString markerPath = QDir(packageRoot).filePath(QStringLiteral(".dak-app-package.json"));
+        const QFileInfo markerInfo(markerPath);
+        if (!markerInfo.isFile() || markerInfo.isSymLink()) {
+            if (error) *error = QStringLiteral("Installed package %1 has an unsafe marker file.").arg(id);
+            return false;
+        }
         QJsonObject marker;
-        if (!readObject(QDir(packageRoot).filePath(QStringLiteral(".dak-app-package.json")), &marker, error)) return false;
+        if (!readObject(markerPath, &marker, error)) return false;
         const QString repository = marker.value(QStringLiteral("repository")).toString();
         const QString digest = marker.value(QStringLiteral("sha256")).toString();
         const QString markerTarget = marker.value(QStringLiteral("target")).toString();
