@@ -477,8 +477,7 @@ def extract_archive(archive_path: Path, destination: Path, archive_format: str) 
                         os.fsync(output.fileno())
                     if copied != info.file_size:
                         raise AppInstallError("archive entry size does not match its declared size")
-                    permissions = mode = (info.external_attr >> 16) & 0xFFFF
-                    permissions &= 0o777
+                    permissions = ((info.external_attr >> 16) & 0xFFFF) & 0o777
                     if permissions:
                         target.chmod(permissions & 0o755)
                     file_hashes[relative] = digest.hexdigest()
