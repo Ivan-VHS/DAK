@@ -361,6 +361,7 @@ def extract_archive(archive_path: Path, destination: Path, archive_format: str) 
     entries = 0
     total_bytes = 0
     file_rows: list[tuple[str, int, Any]] = []
+    file_hashes: dict[str, str] = {}
     directory_rows: set[str] = set()
     symlink_targets: dict[str, str] = {}
     entry_kinds: dict[str, str] = {}
@@ -480,7 +481,7 @@ def extract_archive(archive_path: Path, destination: Path, archive_format: str) 
                     permissions &= 0o777
                     if permissions:
                         target.chmod(permissions & 0o755)
-                    file_rows[file_rows.index((relative, info.file_size, None))] = (relative, info.file_size, digest.hexdigest())
+                    file_hashes[relative] = digest.hexdigest()
         except zipfile.BadZipFile as error:
             raise AppInstallError("package is not a valid ZIP archive") from error
     elif archive_format in {"tar.gz", "tar.xz", "tar.bz2"}:
@@ -524,7 +525,7 @@ def extract_archive(archive_path: Path, destination: Path, archive_format: str) 
                     permissions = member.mode & 0o777
                     if permissions:
                         target.chmod(permissions & 0o755)
-                    file_rows[file_rows.index((relative, member.size, None))] = (relative, member.size, digest.hexdigest())
+                    file_hashes[relative] = digest.hexdigest()
         except tarfile.TarError as error:
             raise AppInstallError("package is not a valid TAR archive") from error
     else:
@@ -556,7 +557,7 @@ def extract_archive(archive_path: Path, destination: Path, archive_format: str) 
         destination.joinpath(*safe_relative_path(relative).parts).mkdir(parents=True, exist_ok=True)
 
     # Validate all parent paths are real directories and never traverse links.
-    for relative, _, digest in file_rows:
+    for relative, _, _ in file_rows:
         target = destination.joinpath(*safe_relative_path(relative).parts)
         parent = target.parent
         parent.mkdir(parents=True, exist_ok=True)
@@ -588,7 +589,7 @@ def extract_archive(archive_path: Path, destination: Path, archive_format: str) 
     for relative in sorted(symlink_targets):
         create_link(relative)
 
-    files = {relative: digest for relative, _, digest in file_rows if digest is not None}
+    files = file_hashes
     if not files:
         raise AppInstallError("package contains no regular files")
     return {"files": files, "symlinks": dict(symlink_targets)}
