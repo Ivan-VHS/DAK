@@ -314,6 +314,9 @@ include(CTest)
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
+# User-space IVHS app install policy is separate from system-image A/B updates.
+add_subdirectory(native/pkg)
+
 if(BUILD_TESTING)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
