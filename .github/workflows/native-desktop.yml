@@ -2,7 +2,7 @@ name: DAK native desktop
 
 on:
   pull_request:
-    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
+    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "native/pkg/**", "dak/packages/**", "tests/test_dak_app_install.py", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
   push:
     branches: [main]
     tags: ["v*"]
@@ -44,6 +44,45 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+  macos:
+    name: macOS arm64 DAK native desktop and MORA package registry
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Checkout pinned source graph
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install Qt 6 and native build tools
+        run: brew install qt@6 cmake ninja
+      - name: Configure, build and test MORA native desktop
+        run: |
+          export CMAKE_PREFIX_PATH="$(brew --prefix qt@6)"
+          cmake -S desktop-native -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build/desktop --parallel 2
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build/desktop --output-on-failure
+          QT_QPA_PLATFORM=offscreen build/desktop/duckos-desktop.app/Contents/MacOS/duckos-desktop --validate-catalog --root "$PWD"
+      - name: Deploy Qt frameworks and smoke-test MORA bundle
+        run: |
+          "$(brew --prefix qt@6)/bin/macdeployqt" build/desktop/duckos-desktop.app
+          open -n build/desktop/duckos-desktop.app
+          sleep 8
+          pgrep -f 'duckos-desktop.app/Contents/MacOS/duckos-desktop' >/dev/null
+          pkill -f 'duckos-desktop.app/Contents/MacOS/duckos-desktop' || true
+      - name: Build and test DAK C11 app-install admission library
+        run: |
+          cmake -S native/pkg -B build/app-policy -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build/app-policy --parallel 2
+          ctest --test-dir build/app-policy --output-on-failure
+      - name: Package native DAK desktop bundle
+        run: ditto -c -k --sequesterRsrc --keepParent build/desktop/duckos-desktop.app DAK-Native-Desktop-macos-arm64.zip
+      - name: Publish macOS native desktop artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DAK-Native-Desktop-macos-arm64
+          path: DAK-Native-Desktop-macos-arm64.zip
+          if-no-files-found: error
+          retention-days: 90
   windows:
     name: Windows 11 DAK native desktop bundle
     runs-on: windows-2022
