@@ -76,7 +76,7 @@ static dak_aur_manifest manifest(void) {
     m.sequence = 14u;
     m.payload_size = 1024u;
     memset(m.sha256, 'a', DAK_AUR_DIGEST_HEX_LENGTH);
-    m.sha256[DAK_AUR_DIGEST_HEX_LENGTH] = '\\0';
+    m.sha256[DAK_AUR_DIGEST_HEX_LENGTH] = '\0';
     m.format_version = 1u;
     m.security_epoch = 2u;
     return m;
@@ -132,6 +132,20 @@ int main(void) {
     ctx.signature_ok = true;
     m.architecture[0] = 'a';
     assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_WRONG_ARCHITECTURE);
+
+    m = manifest();
+    m.sha256[0] = 'z';
+    assert(dak_aur_validate_manifest(&m) == DAK_AUR_INVALID_MANIFEST);
+
+    m = manifest();
+    p.maximum_payload_size = 512u;
+    assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_RESOURCE_LIMIT);
+    p.maximum_payload_size = 4096u;
+
+    m = manifest();
+    p.minimum_security_epoch = 3u;
+    assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_DOWNGRADE);
+    p.minimum_security_epoch = 2u;
 
     m = manifest();
     ctx.arm_ok = false;

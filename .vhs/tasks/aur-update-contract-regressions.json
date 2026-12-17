@@ -1,0 +1,12 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "aur-update-contract-regressions",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "boot-update-integrity",
+  "primary_language": "c",
+  "selected_languages": [
+    "c"
+  ],
+  "rationale": "Focused C contract-test hardening for authenticated update manifests, payload admission limits and minimum security epochs. The change adds test evidence only and does not alter boot, storage or package-installation behavior."
+}
