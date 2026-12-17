@@ -1,0 +1,455 @@
+{
+  "schema_version": "1.4.0",
+  "shell": {
+    "id": "ivan-vhs.dakos.mora",
+    "name": "Mora",
+    "data_policy": "demo_content_with_local_hardware_reports"
+  },
+  "built_in_apps": [
+    {
+      "id": "cockos",
+      "name": "Cockos",
+      "category": "media-processing",
+      "panel": "mora/app.js#cockos",
+      "domain": "audio",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "kavun",
+      "name": "Kavun",
+      "category": "media-processing",
+      "panel": "mora/app.js#kavun",
+      "domain": "photos",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "kabon",
+      "name": "Ka-bon",
+      "category": "utilities",
+      "panel": "mora/app.js#kabon",
+      "domain": "finance",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "gloverty",
+      "name": "Gloverty",
+      "category": "utilities",
+      "panel": "mora/app.js#gloverty",
+      "domain": "automation",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "po",
+      "name": "Po",
+      "category": "network-communication",
+      "panel": "mora/app.js#po",
+      "domain": "compass",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "illidia",
+      "name": "Illidia",
+      "category": "utilities",
+      "panel": "mora/app.js#illidia",
+      "domain": "games",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "unify",
+      "name": "Unify",
+      "category": "devices",
+      "panel": "mora/app.js#unify",
+      "maturity": "policy_only_no_live_device_service"
+    },
+    {
+      "id": "sestem",
+      "name": "Sestem",
+      "category": "system-core",
+      "panel": "mora/app.js#sestem",
+      "maturity": "partial_host_shell_status_center"
+    },
+    {
+      "id": "setupup",
+      "name": "SetupUP",
+      "category": "system-core",
+      "panel": "mora/app.js#setupup",
+      "maturity": "partial_host_shell_preferences"
+    },
+    {
+      "id": "orriganize",
+      "name": "ORGze",
+      "category": "mora-shell",
+      "panel": "mora/app.js#orriganize",
+      "maturity": "partial_local_workspace",
+      "domain": "productivity",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "abriganza",
+      "name": "Abriganza",
+      "category": "mora-shell",
+      "panel": "mora/app.js#abriganza",
+      "maturity": "partial_local_workspace",
+      "domain": "files",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "olaab",
+      "name": "Olaab",
+      "category": "media-processing",
+      "panel": "mora/app.js#olaab",
+      "maturity": "partial_local_workspace",
+      "domain": "multimedia",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "concrete-thump",
+      "name": "Concrete Thump",
+      "category": "media-processing",
+      "panel": "mora/app.js#concrete-thump",
+      "maturity": "partial_local_workspace",
+      "domain": "audio",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "seu-beu",
+      "name": "Seu-Beu",
+      "category": "network-communication",
+      "panel": "mora/app.js#seu-beu",
+      "maturity": "partial_local_workspace",
+      "domain": "privacy",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "love-il",
+      "name": "Love-IL",
+      "category": "mora-shell",
+      "panel": "mora/app.js#love-il",
+      "maturity": "partial_local_workspace",
+      "domain": "journal",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "poi",
+      "name": "Poi",
+      "category": "mora-shell",
+      "panel": "mora/app.js#poi",
+      "maturity": "partial_local_workspace",
+      "domain": "notes",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "poi-2",
+      "name": "Poi-2",
+      "category": "mora-shell",
+      "panel": "mora/app.js#poi-2",
+      "maturity": "partial_local_workspace",
+      "domain": "knowledge",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "po-2",
+      "name": "Po-2",
+      "category": "utilities",
+      "panel": "mora/app.js#po-2",
+      "maturity": "partial_local_workspace",
+      "domain": "navigation",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "gamecharager",
+      "name": "GameCharager",
+      "category": "utilities",
+      "panel": "mora/app.js#gamecharager",
+      "maturity": "partial_local_game_preferences"
+    },
+    {
+      "id": "exedotexe",
+      "name": "EXEdotEXE",
+      "category": "security-contracts",
+      "panel": "mora/app.js#exedotexe",
+      "maturity": "partial_local_workspace",
+      "domain": "compatibility",
+      "required_capabilities": [
+        "duckos.security.contracts.audit"
+      ],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "denied-until-native-capability-broker"
+    },
+    {
+      "id": "red-sparrow",
+      "name": "Red Sparrow / 赤雀",
+      "category": "media-processing",
+      "panel": "mora/app.js#red-sparrow",
+      "maturity": "partial_local_workspace",
+      "data_policy": "local_only_user_notes",
+      "locale_profiles": [
+        "ru-RU",
+        "zh-CN"
+      ],
+      "domain": "creative",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "mora-ai",
+      "name": "Mora AI",
+      "category": "mora-shell",
+      "panel": "mora/app.js#mora-ai",
+      "maturity": "partial_local_rules",
+      "domain": "system",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "security",
+      "name": "Sentinel",
+      "category": "security-contracts",
+      "panel": "mora/app.js#security",
+      "maturity": "shell_policy_only",
+      "domain": "security",
+      "required_capabilities": [
+        "duckos.security.contracts.audit"
+      ],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "denied-until-native-capability-broker"
+    },
+    {
+      "id": "updates",
+      "name": "Restore",
+      "category": "mora-shell",
+      "panel": "mora/app.js#updates",
+      "maturity": "shell_snapshot_only",
+      "domain": "recovery",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "runtime",
+      "name": "Bridge",
+      "category": "utilities",
+      "panel": "mora/app.js#runtime",
+      "maturity": "partial_pe_cli_and_prefix_foundation",
+      "domain": "compatibility",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "workspace",
+      "name": "Control",
+      "category": "mora-shell",
+      "panel": "mora/app.js#workspace",
+      "maturity": "shell_preferences",
+      "domain": "workspace",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "provenance",
+      "name": "Proof",
+      "category": "security-contracts",
+      "panel": "mora/app.js#provenance",
+      "maturity": "sha256_only",
+      "domain": "provenance",
+      "required_capabilities": [
+        "duckos.security.contracts.audit"
+      ],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "denied-until-native-capability-broker"
+    },
+    {
+      "id": "mora-boost",
+      "name": "Mora Boost",
+      "category": "utilities",
+      "panel": "mora/app.js#mora-boost",
+      "maturity": "partial_local_game_preferences"
+    },
+    {
+      "id": "desktop",
+      "name": "DAK Desktop",
+      "category": "workspace",
+      "panel": "mora/app.js#desktop",
+      "maturity": "partial_native_userland_tool",
+      "domain": "workspace",
+      "required_capabilities": [],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "mora-commons",
+      "name": "Jora",
+      "category": "application_store",
+      "panel": "mora/app.js#mora-commons",
+      "maturity": "local_catalog_and_request_composer"
+    }
+  ],
+  "widgets": [
+    {
+      "id": "kabon.expenses_today",
+      "app_id": "kabon",
+      "kind": "expenses_summary"
+    },
+    {
+      "id": "unify.device_status",
+      "app_id": "unify",
+      "kind": "device_status"
+    }
+  ],
+  "integration": {
+    "manifest_schema": "mora/app-manifest.schema.json",
+    "external_launch": "implemented_loopback_allowlist_launcher",
+    "execution_rule": "The browser submits only a registered app ID. The loopback host selects a fixed, reviewed entry point. Manifest strings are descriptive metadata and are never executed."
+  },
+  "system_services": [
+    {
+      "id": "intent-planner",
+      "maturity": "partial",
+      "scope": "whitelisted local actions; approval required"
+    },
+    {
+      "id": "capability-broker",
+      "maturity": "specified",
+      "scope": "UI preferences only; no process enforcement"
+    },
+    {
+      "id": "atomic-updater",
+      "maturity": "planned",
+      "scope": "no native updater or OS images connected"
+    },
+    {
+      "id": "compat-runtime",
+      "maturity": "partial",
+      "scope": "PE32/PE32+ inspection, isolated metadata prefixes and CLI diagnostics; Proton/Lutris/Bottles/CrossOver host adapters for read-only discovery, selection and explicit launch; no native DuckOS NT/Win32 process runtime"
+    },
+    {
+      "id": "provenance-verifier",
+      "maturity": "partial",
+      "scope": "local SHA-256 only; no C2PA validation"
+    },
+    {
+      "id": "resource-scheduler",
+      "maturity": "planned",
+      "scope": "no kernel or device scheduling integration"
+    },
+    {
+      "id": "pwa-shell",
+      "maturity": "partial",
+      "scope": "scoped offline cache for Mora web assets; no OS installation"
+    },
+    {
+      "id": "theme-adapter",
+      "maturity": "implemented",
+      "scope": "shared dark/light semantic tokens in Mora shell"
+    },
+    {
+      "id": "extension-local-store",
+      "maturity": "partial",
+      "scope": "Namespaced local browser collections for the extended Mora panels; no system VFS or cross-device synchronization."
+    },
+    {
+      "id": "browser-file-inspector",
+      "maturity": "partial",
+      "scope": "User-selected archive metadata and PE/ELF inspection in the browser; no extraction or executable launch."
+    },
+    {
+      "id": "rhythm-profile-store",
+      "maturity": "partial",
+      "scope": "Validated local BPM/swing profiles and 16-step sequence, bounded in-browser audio sample preview/chopping, synthesized kick/snare/hi-hat/808 playback, four-bar WAV rendering, sample provenance metadata, 500-character production prompt export, and Reaper timing-helper export; no native audio driver, system mixer, MIDI routing or multitrack DAW."
+    },
+    {
+      "id": "setup-preferences",
+      "maturity": "partial",
+      "scope": "Mora first-run preferences only; no OS installer or boot configuration."
+    },
+    {
+      "id": "desktop-optimizer",
+      "maturity": "partial_native_userland",
+      "scope": "read-only local desktop/process audit, reversible current-user startup controls, confirmed move-to-Inbox operation and native Tk maintenance window; no compositor or kernel enforcement"
+    }
+  ],
+  "ecosystem_workbenches": [
+    {
+      "id": "reaper-workbench",
+      "name": "Reaper",
+      "project": "reaper",
+      "path": "projects/reaper",
+      "panel": "mora/app.js#reaper-workbench",
+      "documentation": "projects/reaper/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "user-space toolchain",
+      "external_launch": "user_managed_not_enabled",
+      "auto_execute": false
+    },
+    {
+      "id": "pytyliki-workbench",
+      "name": "Pytyliki",
+      "project": "pytyliki",
+      "path": "projects/pytyliki",
+      "panel": "mora/app.js#pytyliki-workbench",
+      "documentation": "projects/pytyliki/README.md",
+      "license": "MIT",
+      "runtime_boundary": "user-space compute and read-only host inspection",
+      "external_launch": "user_managed_not_enabled",
+      "auto_execute": false
+    },
+    {
+      "id": "oplague-workbench",
+      "name": "OPlague",
+      "project": "oplague",
+      "path": "projects/oplague",
+      "panel": "mora/app.js#oplague-workbench",
+      "documentation": "projects/oplague/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "read-only user-space device and driver evidence",
+      "external_launch": "user_managed_not_enabled",
+      "auto_execute": false
+    },
+    {
+      "id": "ventusample-workbench",
+      "name": "VentuSample",
+      "project": "ventusample",
+      "path": "projects/ventusample",
+      "panel": "mora/app.js#ventusample-workbench",
+      "documentation": "projects/ventusample/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "offline-by-default user-space audio and DSP",
+      "external_launch": "user_managed_not_enabled",
+      "auto_execute": false
+    }
+  ]
+}
