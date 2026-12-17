@@ -1,0 +1,8 @@
+#include "anthem_palette_contract.h"
+#include <math.h>
+static int valid(uint32_t c){return (c&UINT32_C(0xFF000000))==0U;}
+static double channel(uint32_t c,unsigned s){double x=(double)((c>>s)&UINT32_C(255))/255.0;return x<=0.04045?x/12.92:pow((x+0.055)/1.055,2.4);}
+static double luminance(uint32_t c){return .2126*channel(c,16U)+.7152*channel(c,8U)+.0722*channel(c,0U);}
+double dak_anthem_palette_contrast(uint32_t f,uint32_t b){double a,z;if(!valid(f)||!valid(b))return 0.0;a=luminance(f);z=luminance(b);return ((a>z?a:z)+.05)/((a>z?z:a)+.05);}
+static int text_ok(uint32_t f,uint32_t b){return dak_anthem_palette_contrast(f,b)>=DAK_ANTHEM_TEXT_CONTRAST;}
+uint32_t dak_anthem_palette_validate(const dak_anthem_palette *p){uint32_t e=0U;if(!p)return DAK_ANTHEM_PALETTE_NULL;if(!valid(p->surface)||!valid(p->primary)||!valid(p->secondary)||!valid(p->muted)||!valid(p->accent)||!valid(p->focus))return DAK_ANTHEM_PALETTE_INVALID_COLOR;if(!text_ok(p->primary,p->surface))e|=DAK_ANTHEM_PALETTE_PRIMARY_CONTRAST;if(!text_ok(p->secondary,p->surface))e|=DAK_ANTHEM_PALETTE_SECONDARY_CONTRAST;if(!text_ok(p->muted,p->surface))e|=DAK_ANTHEM_PALETTE_MUTED_CONTRAST;if(!text_ok(p->primary,p->accent))e|=DAK_ANTHEM_PALETTE_ACCENT_CONTRAST;if(dak_anthem_palette_contrast(p->focus,p->surface)<DAK_ANTHEM_FOCUS_CONTRAST)e|=DAK_ANTHEM_PALETTE_FOCUS_CONTRAST;if(p->minimum_touch_px<DAK_ANTHEM_MIN_TOUCH_PX)e|=DAK_ANTHEM_PALETTE_TOUCH_TARGET;return e;}
