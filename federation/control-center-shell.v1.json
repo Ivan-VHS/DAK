@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "ivan-vhs.control-center-shell.v1",
+  "version": "1.1.0",
+  "publisher": "Ivan-VHS/DAK",
+  "reference_implementation": {
+    "repository": "Ivan-VHS/DAK",
+    "branch": "main",
+    "directory": "control-center",
+    "shared_files": [
+      "control-center/app.js",
+      "control-center/validate.py"
+    ]
+  },
+  "consumers": [
+    "Ivan-VHS/DAK",
+    "Ivan-VHS/Pytyliki",
+    "Ivan-VHS/Reaper",
+    "Ivan-VHS/OPlague",
+    "Ivan-VHS/VentuSample",
+    "Ivan-VHS/Kaskad",
+    "Ivan-VHS/Ynifed",
+    "Ivan-VHS/MEMENTO",
+    "Ivan-VHS/SAM",
+    "Ivan-VHS/Kungen"
+  ],
+  "local_contract": {
+    "catalog_path": "control-center/catalog.json",
+    "catalog_is_repository_owned": true,
+    "main_application_is_repository_owned": true,
+    "runtime_cross_repository_fetch": false,
+    "status_values": [
+      "primary",
+      "host",
+      "partial",
+      "docs",
+      "tool"
+    ],
+    "catalog_links_must_stay_inside_repository": true,
+    "source_paths_must_be_repository_relative": true
+  },
+  "synchronization": {
+    "branch": "chore/control-center-shell-v1-1-20261216",
+    "changed_files": [
+      "control-center/app.js",
+      "control-center/validate.py"
+    ],
+    "catalogs_replaced": false,
+    "product_sources_replaced": false,
+    "main_branch_modified": false
+  }
+}
