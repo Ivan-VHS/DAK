@@ -31,6 +31,14 @@
       "native_process_launch": "not-implemented"
     },
     {
+      "id": "cockos",
+      "name": "Cockos",
+      "category": "multimedia",
+      "panel": "mora/app.js#cockos",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
       "id": "gloverty",
       "name": "Gloverty",
       "category": "automation",
