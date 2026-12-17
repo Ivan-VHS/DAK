@@ -1,0 +1,147 @@
+name: Six-repository experience-shell federation
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/experience-shell-federation.yml"
+      - "federation/experience-shell-federation.v1.json"
+      - "schemas/experience-shell-federation.v1.schema.json"
+      - "duckos/ui/experience_shell.rpr"
+      - "tests/reaper/desktop_2026_experience_shell.rpr"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/experience-shell-federation.yml"
+      - "federation/experience-shell-federation.v1.json"
+      - "schemas/experience-shell-federation.v1.schema.json"
+      - "duckos/ui/experience_shell.rpr"
+      - "tests/reaper/desktop_2026_experience_shell.rpr"
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ivhs-experience-shell-federation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  manifest:
+    name: Validate immutable six-shell snapshot
+    runs-on: ubuntu-24.04
+    outputs:
+      shell_matrix: ${{ steps.load.outputs.shell_matrix }}
+      policy_commit: ${{ steps.load.outputs.policy_commit }}
+    steps:
+      - name: Check out federation manifest
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate schema and exact repository inventory
+        id: load
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq empty schemas/experience-shell-federation.v1.schema.json
+          jq -e '
+            .schema == "ivan-vhs.experience-shell-federation.v1" and
+            .version == 1 and
+            .coordinator == "Ivan-VHS/DAK" and
+            .policy.repository == "Ivan-VHS/Reaper" and
+            .policy.path == "federation/ivan-vhs-six-repo.v1.rpr" and
+            (.policy.commit | type == "string" and test("^[0-9a-f]{40}$")) and
+            .policy.expected_result == "IVAN_VHS_FEDERATION_V1:PASS" and
+            .execution.language == "Reaper" and
+            .execution.model == "reference-runtime" and
+            .execution.native_backend_parity_claimed == false and
+            ([.shells[].id] | sort) == ["dak", "kaskad", "oplague", "pytyliki", "reaper", "ventusample"] and
+            ([.shells[].repository] | sort) == ["Ivan-VHS/DAK", "Ivan-VHS/Kaskad", "Ivan-VHS/OPlague", "Ivan-VHS/Pytyliki", "Ivan-VHS/Reaper", "Ivan-VHS/VentuSample"] and
+            all(.shells[];
+              (.commit | type == "string" and test("^[0-9a-f]{40}$")) and
+              (.role | type == "string" and length >= 3 and length <= 96) and
+              (.source | type == "string" and test("^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*[.]rpr$") and (test("(^|/)[.][.]?(/|$)") | not)) and
+              (.test | type == "string" and test("^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*[.]rpr$") and (test("(^|/)[.][.]?(/|$)") | not)) and
+              (.success_marker | type == "string" and test("^[A-Z0-9_]+:PASS$"))
+            )
+          ' federation/experience-shell-federation.v1.json >/dev/null
+          echo "shell_matrix=$(jq -c '.shells' federation/experience-shell-federation.v1.json)" >> "$GITHUB_OUTPUT"
+          echo "policy_commit=$(jq -r '.policy.commit' federation/experience-shell-federation.v1.json)" >> "$GITHUB_OUTPUT"
+
+  federation-policy:
+    name: Verify Reaper six-repository policy
+    needs: manifest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the exact Reaper policy revision
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: ${{ needs.manifest.outputs.policy_commit }}
+          path: reaper-toolchain
+          persist-credentials: false
+      - name: Set up Reaper reference runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check and execute federation policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd reaper-toolchain
+          python -m reaper --check federation/ivan-vhs-six-repo.v1.rpr
+          python -m reaper federation/ivan-vhs-six-repo.v1.rpr | tee "$GITHUB_WORKSPACE/federation-policy.txt"
+          grep -qx "IVAN_VHS_FEDERATION_V1:PASS" "$GITHUB_WORKSPACE/federation-policy.txt"
+
+  shell-contracts:
+    name: ${{ matrix.shell.id }} experience shell
+    needs: [manifest, federation-policy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: ${{ fromJSON(needs.manifest.outputs.shell_matrix) }}
+    steps:
+      - name: Check out the exact Reaper runtime revision
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: ${{ needs.manifest.outputs.policy_commit }}
+          path: reaper-toolchain
+          persist-credentials: false
+      - name: Check out the exact shell source revision
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.shell.repository }}
+          ref: ${{ matrix.shell.commit }}
+          path: shell-project
+          persist-credentials: false
+      - name: Set up Reaper reference runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check and execute shell conformance fixture
+        env:
+          SHELL_SOURCE: ${{ matrix.shell.source }}
+          SHELL_TEST: ${{ matrix.shell.test }}
+          SUCCESS_MARKER: ${{ matrix.shell.success_marker }}
+          PROJECT_ID: ${{ matrix.shell.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "shell-project/$SHELL_SOURCE"
+          test -f "shell-project/$SHELL_TEST"
+          cd shell-project
+          export PYTHONPATH="$GITHUB_WORKSPACE/reaper-toolchain"
+          python -m reaper --check "$SHELL_SOURCE"
+          python -m reaper --check "$SHELL_TEST"
+          python -m reaper "$SHELL_TEST" | tee "$GITHUB_WORKSPACE/$PROJECT_ID-shell.txt"
+          grep -qx "$SUCCESS_MARKER" "$GITHUB_WORKSPACE/$PROJECT_ID-shell.txt"
+          {
+            echo "### $PROJECT_ID"
+            echo
+            echo "Source and conformance fixture passed under the exact pinned Reaper reference runtime."
+          } >> "$GITHUB_STEP_SUMMARY"

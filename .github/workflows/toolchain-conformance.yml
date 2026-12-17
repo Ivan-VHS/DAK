@@ -1,0 +1,37 @@
+name: Toolchain conformance adoption contract
+
+on:
+  pull_request:
+    paths:
+      - "federation/toolchain-conformance.v1.json"
+      - "schemas/toolchain-conformance.v1.schema.json"
+      - "docs/TOOLCHAIN_CONFORMANCE_V1.md"
+      - "tools/validate_toolchain_conformance.mjs"
+      - "tests/toolchain-conformance.test.mjs"
+      - ".github/workflows/toolchain-conformance.yml"
+  push:
+    branches: [main]
+    paths:
+      - "federation/toolchain-conformance.v1.json"
+      - "schemas/toolchain-conformance.v1.schema.json"
+      - "docs/TOOLCHAIN_CONFORMANCE_V1.md"
+      - "tools/validate_toolchain_conformance.mjs"
+      - "tests/toolchain-conformance.test.mjs"
+      - ".github/workflows/toolchain-conformance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  adoption:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate target, ABI, authority and Repository OS contracts
+        run: node tools/validate_toolchain_conformance.mjs
+      - name: Run adoption regression tests
+        run: node --test tests/toolchain-conformance.test.mjs
