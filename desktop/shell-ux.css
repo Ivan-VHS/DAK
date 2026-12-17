@@ -31,3 +31,24 @@
 #shell[data-theme="dark"] .ux-action:hover, #shell[data-theme="dark"] .ux-action:focus-visible { border-color: rgba(208,154,133,.4); background: #5C4539; }
 #shell[data-theme="dark"] .ux-empty { color: #BFA690; }
 #shell[data-theme="dark"] .ux-undo { color: #E1DAC8; }
+
+
+/* Keyboard visibility and operating-system motion preferences. */
+#shell :is(button,input,a,[tabindex]):focus-visible {
+  outline: 3px solid #612D22;
+  outline-offset: 3px;
+}
+#shell[data-theme="dark"] :is(button,input,a,[tabindex]):focus-visible {
+  outline-color: #E2B67A;
+}
+.ux-sheet {
+  overscroll-behavior: contain;
+}
+@media (prefers-reduced-motion: reduce) {
+  #shell *, #shell *::before, #shell *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
