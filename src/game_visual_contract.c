@@ -8,7 +8,10 @@
      DAK_GAME_VISUAL_REDUCED_SHAKE | DAK_GAME_VISUAL_HUD_16_9 | \
      DAK_GAME_VISUAL_HUD_16_10 | DAK_GAME_VISUAL_HUD_21_9 | \
      DAK_GAME_VISUAL_SELECTIVE_OUTLINE | DAK_GAME_VISUAL_CANONICAL_WHITE | \
-     DAK_GAME_VISUAL_MINIMAL_HUD)
+     DAK_GAME_VISUAL_MINIMAL_HUD | DAK_GAME_VISUAL_HEADLESS | \
+     DAK_GAME_VISUAL_FACELESS | DAK_GAME_VISUAL_LIMBLESS | \
+     DAK_GAME_VISUAL_NON_BILATERAL | DAK_GAME_VISUAL_NO_SKIN_OR_HAIR | \
+     DAK_GAME_VISUAL_NO_PHOTOGRAPHIC_LIKENESS | DAK_GAME_VISUAL_NO_HUMAN_CLOTHING)
 
 #define DAK_GAME_VISUAL_REQUIRED_FLAGS \
     (DAK_GAME_VISUAL_NEAREST_NEIGHBOR | DAK_GAME_VISUAL_PIXEL_SNAP | \
@@ -17,7 +20,11 @@
      DAK_GAME_VISUAL_REDUCED_FLASH | DAK_GAME_VISUAL_REDUCED_SHAKE | \
      DAK_GAME_VISUAL_HUD_16_9 | DAK_GAME_VISUAL_HUD_16_10 | \
      DAK_GAME_VISUAL_HUD_21_9 | DAK_GAME_VISUAL_SELECTIVE_OUTLINE | \
-     DAK_GAME_VISUAL_CANONICAL_WHITE | DAK_GAME_VISUAL_MINIMAL_HUD)
+     DAK_GAME_VISUAL_CANONICAL_WHITE | DAK_GAME_VISUAL_MINIMAL_HUD | \
+     DAK_GAME_VISUAL_HEADLESS | DAK_GAME_VISUAL_FACELESS | \
+     DAK_GAME_VISUAL_LIMBLESS | DAK_GAME_VISUAL_NON_BILATERAL | \
+     DAK_GAME_VISUAL_NO_SKIN_OR_HAIR | DAK_GAME_VISUAL_NO_PHOTOGRAPHIC_LIKENESS | \
+     DAK_GAME_VISUAL_NO_HUMAN_CLOTHING)
 
 DakGameVisualStatus dak_game_visual_profile_validate(const DakGameVisualProfile *profile) {
     if (profile == 0) return DAK_GAME_VISUAL_INVALID_ARGUMENT;
@@ -38,15 +45,16 @@ DakGameVisualStatus dak_game_visual_profile_validate(const DakGameVisualProfile 
     if (profile->atlas_padding_px < 2U || profile->atlas_padding_px > 4U)
         return DAK_GAME_VISUAL_INVALID_ATLAS_PADDING;
     if (profile->outline_width_px != 1U) return DAK_GAME_VISUAL_INVALID_OUTLINE;
-    if (profile->head_count_tenths < 55U || profile->head_count_tenths > 65U)
-        return DAK_GAME_VISUAL_INVALID_PROPORTION;
-    if (profile->skin_ramp_stops != 4U) return DAK_GAME_VISUAL_INVALID_SKIN_RAMP;
+    if (profile->shape_modules < 3U || profile->shape_modules > 8U)
+        return DAK_GAME_VISUAL_INVALID_SHAPE_MODULES;
+    if (profile->material_ramp_stops < 2U || profile->material_ramp_stops > 4U)
+        return DAK_GAME_VISUAL_INVALID_MATERIAL_RAMP;
     if (profile->logic_fps != 60U) return DAK_GAME_VISUAL_INVALID_FRAME_RATE;
     if (profile->main_light_sources != 1U) return DAK_GAME_VISUAL_INVALID_LIGHTING;
     if (profile->vfx_occlusion_frames > 3U) return DAK_GAME_VISUAL_INVALID_VFX_OCCLUSION;
     if (profile->hit_reaction_archetypes < 4U || profile->hit_reaction_archetypes > 6U)
         return DAK_GAME_VISUAL_INVALID_HIT_REACTIONS;
-    if ((profile->visual_flags & (uint16_t)~DAK_GAME_VISUAL_KNOWN_FLAGS) != 0U)
+    if ((profile->visual_flags & ~((uint32_t)DAK_GAME_VISUAL_KNOWN_FLAGS)) != 0U)
         return DAK_GAME_VISUAL_UNKNOWN_FLAGS;
     if ((profile->visual_flags & DAK_GAME_VISUAL_BILINEAR_FILTER) != 0U)
         return DAK_GAME_VISUAL_BILINEAR_FOR_PIXEL_ART;
@@ -67,8 +75,8 @@ const char *dak_game_visual_status_name(DakGameVisualStatus status) {
         case DAK_GAME_VISUAL_INVALID_HUD_MARGIN: return "invalid HUD safe margin";
         case DAK_GAME_VISUAL_INVALID_ATLAS_PADDING: return "atlas padding must be 2-4 pixels";
         case DAK_GAME_VISUAL_INVALID_OUTLINE: return "outline must be one base pixel";
-        case DAK_GAME_VISUAL_INVALID_PROPORTION: return "fighter proportion must be 5.5-6.5 heads";
-        case DAK_GAME_VISUAL_INVALID_SKIN_RAMP: return "skin ramp must have four stops";
+        case DAK_GAME_VISUAL_INVALID_PROPORTION: return "nonhuman silhouette must use 3-8 separated shape modules";
+        case DAK_GAME_VISUAL_INVALID_SKIN_RAMP: return "nonhuman material ramp must use 2-4 stops";
         case DAK_GAME_VISUAL_INVALID_FRAME_RATE: return "logic frame rate must be 60 FPS";
         case DAK_GAME_VISUAL_INVALID_LIGHTING: return "scene must declare one main light source";
         case DAK_GAME_VISUAL_INVALID_VFX_OCCLUSION: return "VFX may occlude the fighter for at most three frames";
