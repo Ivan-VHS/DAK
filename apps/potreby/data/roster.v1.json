@@ -1,10 +1,14 @@
 {
   "schema": "potreby.roster.v1",
+  "version": 1,
+  "roster_state": "seven-fighter-visual-roster; five new visual concepts pending deterministic combat data",
   "screenshot_policy": {
     "display_callsigns_only": true,
     "show_internal_roster_names": false,
     "photographic_portraits": false,
-    "real_person_likeness": false
+    "photographic_textures": false,
+    "real_person_likeness": false,
+    "human_silhouette": false
   },
   "fighters": [
     {
@@ -12,6 +16,7 @@
       "internal_name": "Ivan",
       "public_callsign": "AXIS-7",
       "creature_profile": "data/creature-identities.v1.json#ivan",
+      "combat_state": "existing-combat-contract",
       "asset_state": "vector-source-ready-atlas-not-built",
       "sprite_atlas": null,
       "portrait": null,
@@ -22,10 +27,112 @@
       "internal_name": "Mora",
       "public_callsign": "LOOM-3",
       "creature_profile": "data/creature-identities.v1.json#mora",
+      "combat_state": "existing-combat-contract",
       "asset_state": "vector-source-ready-atlas-not-built",
       "sprite_atlas": null,
       "portrait": null,
       "sprite_svg": "art/mora-loom-3.svg"
+    },
+    {
+      "id": "ember",
+      "public_callsign": "EMBER-4",
+      "creature_profile": "data/creature-identities.v1.json#ember",
+      "combat_state": "visual-concept-only; move-data-pending",
+      "asset_state": "vector-source-ready-atlas-not-built",
+      "sprite_svg": "art/ember-4.svg",
+      "source_images": [
+        "Спрайт-лист бойца Кайто: 16 кадров.png",
+        "Четыре бойца: уличный стиль и восточная грация.png"
+      ],
+      "source_use": "abstract-motion-and-color-reference-only"
+    },
+    {
+      "id": "veil",
+      "public_callsign": "VEIL-2",
+      "creature_profile": "data/creature-identities.v1.json#veil",
+      "combat_state": "visual-concept-only; move-data-pending",
+      "asset_state": "vector-source-ready-atlas-not-built",
+      "sprite_svg": "art/veil-2.svg",
+      "source_images": [
+        "Четыре бойца: уличный стиль и восточная грация.png"
+      ],
+      "source_use": "abstract-crescent-and-flow-reference-only"
+    },
+    {
+      "id": "bastion",
+      "public_callsign": "BASTION-8",
+      "creature_profile": "data/creature-identities.v1.json#bastion",
+      "combat_state": "visual-concept-only; move-data-pending",
+      "asset_state": "vector-source-ready-atlas-not-built",
+      "sprite_svg": "art/bastion-8.svg",
+      "source_images": [
+        "Четыре бойца: уличный стиль и восточная грация.png"
+      ],
+      "source_use": "abstract-mass-and-armor-shape-reference-only"
+    },
+    {
+      "id": "lance",
+      "public_callsign": "LANCE-5",
+      "creature_profile": "data/creature-identities.v1.json#lance",
+      "combat_state": "visual-concept-only; move-data-pending",
+      "asset_state": "vector-source-ready-atlas-not-built",
+      "sprite_svg": "art/lance-5.svg",
+      "source_images": [
+        "Четыре бойца: уличный стиль и восточная грация.png"
+      ],
+      "source_use": "abstract-vector-and-color-reference-only"
+    },
+    {
+      "id": "echo",
+      "public_callsign": "ECHO-9",
+      "creature_profile": "data/creature-identities.v1.json#echo",
+      "combat_state": "visual-concept-only; move-data-pending",
+      "asset_state": "vector-source-ready-atlas-not-built",
+      "sprite_svg": "art/echo-9.svg",
+      "source_images": [
+        "Комиксный бой Понла и Рэйвен на крыше.png"
+      ],
+      "source_use": "abstract-ribbon-and-energy-reference-only"
+    }
+  ],
+  "archived_source_rosters": [
+    {
+      "source_branch": "feat/potreby-reaper-combat-runtime-v1",
+      "state": "separate-experimental-combat-prototype; not merged into active visual roster",
+      "fighters": [
+        "Arven",
+        "Neris",
+        "Mael",
+        "Droma",
+        "Siven",
+        "Orna",
+        "Rauk",
+        "Tessa"
+      ],
+      "note": "Separate C17 combat branch with a distinct ABI and IDs."
+    },
+    {
+      "source_branch": "integration/potreby-duck-host",
+      "state": "recovered-legacy-ponble-roster; migration-reference-only",
+      "fighters": [
+        "Kaito",
+        "Akira",
+        "Valkor",
+        "Seira",
+        "Ren",
+        "Mira",
+        "Drago",
+        "Zero-9",
+        "Chronos",
+        "Kaguya",
+        "Iron Hans",
+        "Nyx",
+        "Aurelia",
+        "Vector-7",
+        "Ignis",
+        "Oracle"
+      ],
+      "note": "Recovered 0.2.0 legacy build; not automatically current Potreby release content."
     }
   ]
 }
