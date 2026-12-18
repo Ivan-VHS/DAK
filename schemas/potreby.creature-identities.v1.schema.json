@@ -70,196 +70,224 @@
       "type": "array",
       "minItems": 2,
       "maxItems": 2,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "public_callsign",
-          "display_name_policy",
-          "archetype",
-          "silhouette",
-          "topology",
-          "core",
-          "face",
-          "head",
-          "limbs",
-          "torso",
-          "body_material",
-          "surface_language",
-          "locomotion",
-          "idle_motion",
-          "movement_motion",
-          "attack_language",
-          "guard_language",
-          "signature",
-          "shape_modules",
-          "photographic_texture",
-          "real_person_likeness",
-          "human_anatomy"
-        ],
-        "properties": {
-          "id": {
-            "enum": [
-              "ivan",
-              "mora"
-            ]
-          },
-          "public_callsign": {
-            "enum": [
-              "AXIS-7",
-              "LOOM-3"
-            ]
-          },
-          "display_name_policy": {
-            "const": "callsign-only"
-          },
-          "archetype": {
-            "type": "string",
-            "minLength": 1
-          },
-          "silhouette": {
-            "type": "string",
-            "minLength": 1
-          },
-          "topology": {
-            "type": "string",
-            "minLength": 1
-          },
-          "core": {
-            "type": "string",
-            "minLength": 1
-          },
-          "face": {
-            "const": "none"
-          },
-          "head": {
-            "const": "none"
-          },
-          "limbs": {
-            "const": "none"
-          },
-          "torso": {
-            "const": "none"
-          },
-          "body_material": {
-            "type": "string",
-            "minLength": 1
-          },
-          "surface_language": {
-            "type": "string",
-            "minLength": 1
-          },
-          "locomotion": {
-            "type": "string",
-            "minLength": 1
-          },
-          "idle_motion": {
-            "type": "string",
-            "minLength": 1
-          },
-          "movement_motion": {
-            "type": "string",
-            "minLength": 1
-          },
-          "attack_language": {
-            "type": "string",
-            "minLength": 1
-          },
-          "guard_language": {
-            "type": "string",
-            "minLength": 1
-          },
-          "signature": {
-            "type": "string",
-            "minLength": 1
-          },
-          "shape_modules": {
-            "type": "integer",
-            "minimum": 3,
-            "maximum": 8
-          },
-          "photographic_texture": {
-            "const": false
-          },
-          "real_person_likeness": {
-            "const": false
-          },
-          "human_anatomy": {
-            "const": false
+      "uniqueItems": true,
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "public_callsign",
+            "display_name_policy",
+            "archetype",
+            "silhouette",
+            "topology",
+            "core",
+            "face",
+            "head",
+            "limbs",
+            "torso",
+            "body_material",
+            "surface_language",
+            "locomotion",
+            "idle_motion",
+            "movement_motion",
+            "attack_language",
+            "guard_language",
+            "signature",
+            "shape_modules",
+            "photographic_texture",
+            "real_person_likeness",
+            "human_anatomy"
+          ],
+          "properties": {
+            "id": {
+              "const": "ivan"
+            },
+            "public_callsign": {
+              "const": "AXIS-7"
+            },
+            "display_name_policy": {
+              "const": "callsign-only"
+            },
+            "archetype": {
+              "type": "string",
+              "minLength": 1
+            },
+            "silhouette": {
+              "const": "vertical-offset-fragment-stack"
+            },
+            "topology": {
+              "const": "five-separated-asymmetric-mineral-plates"
+            },
+            "core": {
+              "type": "string",
+              "minLength": 1
+            },
+            "face": {
+              "const": "none"
+            },
+            "head": {
+              "const": "none"
+            },
+            "limbs": {
+              "const": "none"
+            },
+            "torso": {
+              "const": "none"
+            },
+            "body_material": {
+              "const": "basalt-ceramic-void-metal"
+            },
+            "surface_language": {
+              "type": "string",
+              "minLength": 1
+            },
+            "locomotion": {
+              "const": "magnetic-drift-and-axis-shear"
+            },
+            "idle_motion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "movement_motion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "attack_language": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guard_language": {
+              "type": "string",
+              "minLength": 1
+            },
+            "signature": {
+              "const": "three-slab-orbit-and-offset-core"
+            },
+            "shape_modules": {
+              "const": 5
+            },
+            "photographic_texture": {
+              "const": false
+            },
+            "real_person_likeness": {
+              "const": false
+            },
+            "human_anatomy": {
+              "const": false
+            }
           }
-        }
-      }
-    }
-  },
-  "allOf": [
-    {
-      "properties": {
-        "fighters": {
-          "items": {
-            "properties": {
-              "id": {
-                "const": "ivan"
-              },
-              "public_callsign": {
-                "const": "AXIS-7"
-              },
-              "silhouette": {
-                "const": "vertical-offset-fragment-stack"
-              },
-              "topology": {
-                "const": "five-separated-asymmetric-mineral-plates"
-              },
-              "body_material": {
-                "const": "basalt-ceramic-void-metal"
-              },
-              "locomotion": {
-                "const": "magnetic-drift-and-axis-shear"
-              },
-              "signature": {
-                "const": "three-slab-orbit-and-offset-core"
-              },
-              "shape_modules": {
-                "const": 5
-              }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "public_callsign",
+            "display_name_policy",
+            "archetype",
+            "silhouette",
+            "topology",
+            "core",
+            "face",
+            "head",
+            "limbs",
+            "torso",
+            "body_material",
+            "surface_language",
+            "locomotion",
+            "idle_motion",
+            "movement_motion",
+            "attack_language",
+            "guard_language",
+            "signature",
+            "shape_modules",
+            "photographic_texture",
+            "real_person_likeness",
+            "human_anatomy"
+          ],
+          "properties": {
+            "id": {
+              "const": "mora"
+            },
+            "public_callsign": {
+              "const": "LOOM-3"
+            },
+            "display_name_policy": {
+              "const": "callsign-only"
+            },
+            "archetype": {
+              "type": "string",
+              "minLength": 1
+            },
+            "silhouette": {
+              "const": "horizontal-ribbon-torus-knot"
+            },
+            "topology": {
+              "const": "continuous-folded-loop-with-three-orbiting-prisms"
+            },
+            "core": {
+              "type": "string",
+              "minLength": 1
+            },
+            "face": {
+              "const": "none"
+            },
+            "head": {
+              "const": "none"
+            },
+            "limbs": {
+              "const": "none"
+            },
+            "torso": {
+              "const": "none"
+            },
+            "body_material": {
+              "const": "opaline-liquid-glass-and-dark-prism"
+            },
+            "surface_language": {
+              "type": "string",
+              "minLength": 1
+            },
+            "locomotion": {
+              "const": "phase-glide-and-loop-inversion"
+            },
+            "idle_motion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "movement_motion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "attack_language": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guard_language": {
+              "type": "string",
+              "minLength": 1
+            },
+            "signature": {
+              "const": "tri-prism-orbit-and-ribbon-collapse"
+            },
+            "shape_modules": {
+              "const": 4
+            },
+            "photographic_texture": {
+              "const": false
+            },
+            "real_person_likeness": {
+              "const": false
+            },
+            "human_anatomy": {
+              "const": false
             }
           }
         }
-      }
-    },
-    {
-      "properties": {
-        "fighters": {
-          "items": {
-            "properties": {
-              "id": {
-                "const": "mora"
-              },
-              "public_callsign": {
-                "const": "LOOM-3"
-              },
-              "silhouette": {
-                "const": "horizontal-ribbon-torus-knot"
-              },
-              "topology": {
-                "const": "continuous-folded-loop-with-three-orbiting-prisms"
-              },
-              "body_material": {
-                "const": "opaline-liquid-glass-and-dark-prism"
-              },
-              "locomotion": {
-                "const": "phase-glide-and-loop-inversion"
-              },
-              "signature": {
-                "const": "tri-prism-orbit-and-ribbon-collapse"
-              },
-              "shape_modules": {
-                "const": 4
-              }
-            }
-          }
-        }
-      }
+      ],
+      "items": false
     }
-  ]
+  }
 }
