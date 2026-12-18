@@ -112,10 +112,14 @@ static void test_hitstop_freezes_timer_and_hitstun_keeps_full_frame_count(void) 
     assert(match.hitstop_remaining == 3U);
     {
         const uint32_t timer_before_hitstop = match.timer_frames;
+        const uint64_t simulation_frame_before_hitstop = match.frame_index;
+        const uint64_t host_step_before_hitstop = match.step_index;
         for (uint32_t frame = 0U; frame < 3U; ++frame) {
             assert(potreby_match_step(&match) == POTREBY_OK);
         }
         assert(match.timer_frames == timer_before_hitstop);
+        assert(match.frame_index == simulation_frame_before_hitstop);
+        assert(match.step_index == host_step_before_hitstop + 3U);
     }
     for (uint32_t frame = 0U; frame < 16U; ++frame) {
         assert(potreby_match_step(&match) == POTREBY_OK);
