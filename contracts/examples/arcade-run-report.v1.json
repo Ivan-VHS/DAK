@@ -1,0 +1,16 @@
+{
+  "repo": "Ivan-VHS/DAK",
+  "account": "Ivan-VHS",
+  "gameId": "01",
+  "seed": "example-seed-0001",
+  "phase": "loopA",
+  "loopIndex": 1,
+  "score": 1200,
+  "combo": 8,
+  "fuelOrTimer": 24.5,
+  "p95FrameMs": 6.8,
+  "p99FrameMs": 7.1,
+  "taskName": "arcade-run",
+  "author": "ecosystem-contract-example",
+  "timestampUtc": "2026-12-18T20:00:00Z"
+}
