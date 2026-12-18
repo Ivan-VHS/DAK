@@ -65,6 +65,16 @@ static int state_valid(const DakArcade1BState *state) {
         !profile_valid(&state->profile)) {
         return 0;
     }
+    if (state->status.player_hp < 0 ||
+        state->status.player_hp > (int32_t)state->profile.base_hp ||
+        state->status.opponent_hp < 0 ||
+        state->status.opponent_hp > (int32_t)state->profile.opponent_hp ||
+        state->pulse_last_action_tick > state->tick_index ||
+        (state->pulse_seen_action == 0U && state->pulse_last_action_tick != 0U) ||
+        (state->status.game_over == 0U &&
+         (state->status.player_hp == 0 || state->status.opponent_hp == 0))) {
+        return 0;
+    }
     for (i = 0U; i < state->queue_count; ++i) {
         if (state->action_queue[i] < (uint32_t)DAK_ARCADE1B_PUNCH ||
             state->action_queue[i] > (uint32_t)DAK_ARCADE1B_BLOCK) return 0;
@@ -265,6 +275,16 @@ DakArcade1BResult dak_arcade1b_step(
     }
     if (state->status.game_over != 0U) return DAK_ARCADE1B_GAME_OVER;
     if (state->tick_index == UINT64_MAX) return DAK_ARCADE1B_NUMERIC_OVERFLOW;
+    if (state->game_kind == (uint32_t)DAK_ARCADE1B_PENDULUM_LATCH &&
+        (input->held & DAK_ARCADE1B_HELD_ACTION) != 0U &&
+        ((uint64_t)input->hold_duration_ticks * NS_PER_SECOND <=
+         PENDULUM_BRAKE_NUMERATOR * (uint64_t)DAK_ARCADE1B_TICK_HZ)) {
+        const int64_t acceleration =
+            ((int64_t)Q16_ACCELERATION * modifiers->speed_scale_q16) >> 16U;
+        if ((int64_t)state->pendulum_speed_q16 + acceleration > INT32_MAX) {
+            return DAK_ARCADE1B_NUMERIC_OVERFLOW;
+        }
+    }
 
     ++state->tick_index;
     state->status.completed_loop = 0U;
@@ -284,7 +304,6 @@ DakArcade1BResult dak_arcade1b_step(
                 const int64_t acceleration =
                     ((int64_t)Q16_ACCELERATION * modifiers->speed_scale_q16) >> 16U;
                 const int64_t next_speed = (int64_t)state->pendulum_speed_q16 + acceleration;
-                if (next_speed > INT32_MAX) return DAK_ARCADE1B_NUMERIC_OVERFLOW;
                 state->pendulum_speed_q16 = (int32_t)next_speed;
                 state->pendulum_held_ticks = input->hold_duration_ticks;
             }
