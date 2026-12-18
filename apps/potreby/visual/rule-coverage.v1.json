@@ -152,5 +152,36 @@
       "evidence": "roster/profile separation and debug-overlay declaration; atlas CI, golden frames and visual diff await the asset pipeline"
     }
   ],
-  "claim_boundary": "Reaper/C validators check metadata and declarations only. They do not inspect rendered pixels or prove art quality."
+  "claim_boundary": "Reaper/C validators check metadata and declarations only. They do not inspect rendered pixels or prove art quality.",
+  "nonhuman_identity_override": {
+    "purpose": "The source 100 rules are preserved verbatim; human-specific illustration guidance is overridden by the explicit nonhuman creature standard.",
+    "rule_overrides": [
+      {
+        "rule": 2,
+        "reason": "Head-to-body ratios do not apply; use unique silhouette topology and nonhuman shape-module ratios."
+      },
+      {
+        "rule": 20,
+        "reason": "Skin ramps are forbidden; shade only the declared mineral, ceramic and refractive materials."
+      },
+      {
+        "rule": 29,
+        "reason": "Human skin/hair contrast checks are replaced by material-edge and negative-space contrast checks."
+      },
+      {
+        "rule": 52,
+        "reason": "Follow-through belongs to detached plates, continuous ribbon folds and orbiting prisms; no human hair or clothing."
+      }
+    ],
+    "screenshot_invariants": [
+      "no face",
+      "no head",
+      "no limbs",
+      "no torso",
+      "no photographic texture",
+      "no source-photo projection",
+      "no real-person likeness",
+      "callsigns only; hide internal roster names"
+    ]
+  }
 }
