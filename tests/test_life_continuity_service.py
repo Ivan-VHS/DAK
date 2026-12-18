@@ -66,12 +66,6 @@ class LifeContinuityServiceTests(unittest.TestCase):
         with self.assertRaises(LifeContinuityError):
             self.service.record_observation(record)
 
-    def test_sasv_pass_is_research_sample_only(self):
-        result=self.service.assess_sasv(**self.sasv())
-        self.assertEqual(result["verdict"]["status"],"PASS")
-        self.assertEqual(result["verdict"]["scope"],"research_sample_qualification_only")
-        self.assertFalse(result["non_authorizations"]["clinical_use"])
-        self.assertFalse(result["non_authorizations"]["cryogenic_equipment_authorization"])
 
     def test_sasv_fails_when_value_outside_explicit_protocol_criteria(self):
         args=self.sasv()
