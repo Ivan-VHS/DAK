@@ -184,12 +184,18 @@ if(BUILD_TESTING)
         endif()
     endif()
 
-    add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
-    target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
-    add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
-    add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
-    target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
-    add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
+    # These cross-component regression sources are optional while their
+    # canonical test implementations are maintained outside this repository.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_ipc.c")
+        add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
+        target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
+        add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_capability.c")
+        add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
+        target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
+        add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
+    endif()
 
     add_test(NAME native-desktop-smoke
         COMMAND duckos-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
