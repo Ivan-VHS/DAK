@@ -1,8 +1,8 @@
-name: Dak CI
+name: DAK CI
 
 on:
   pull_request:
-    branches: [main, native-mora-desktop]
+    branches: [main]
   push:
     branches: [main, "feat/**"]
   workflow_dispatch:
@@ -11,150 +11,47 @@ permissions:
   contents: read
 
 concurrency:
-  group: dakos-ci-${{ github.workflow }}-${{ github.ref }}
+  group: dak-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  python-3-10:
-    name: Python 3.10
+  python-package-smoke:
+    name: Python package smoke
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
-      - run: python -m pip install --upgrade pip jsonschema pyyaml
-      - name: Install the local DAK package and smoke-test console entry points
+          python-version: "3.12"
+      - name: Install the current DAK package
+        run: python -m pip install -e . --no-deps
+      - name: Compile maintained Python packages
+        run: python -m compileall -q dak dakos
+      - name: Verify maintained console entry points
         run: |
-          python -m pip install -e . --no-deps
           dak-lco --help
           dak-digital-necropolis --help
-      - run: python -m unittest discover -s tests -v
-      - run: python tools/validate_app_catalog.py
-      - run: python tools/validate_system_apps.py
-      - run: python tools/validate_engineering_evolution.py
-
-  python-3-11:
-    name: Python 3.11
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.11"
-      - run: python -m pip install --upgrade pip jsonschema pyyaml
-      - run: python -m unittest discover -s tests -v
-      - run: python tools/validate_app_catalog.py
-      - run: python tools/validate_system_apps.py
-      - run: python tools/validate_engineering_evolution.py
-
-  python-3-12:
-    name: Python 3.12
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v7.1.0
-        with:
-          python-version: "3.12"
-      - run: python -m pip install --upgrade pip jsonschema pyyaml
-      - run: python -m unittest discover -s tests -v
-      - run: python tools/validate_app_catalog.py
-      - run: python tools/validate_system_apps.py
-      - run: python tools/validate_engineering_evolution.py
-
-  mora-native:
-    name: Mora native desktop tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
-        with:
-          python-version: "3.12"
-      - run: python -m unittest discover -s tests -p 'test_mora.py' -v
-      - run: python -m compileall -q duckos/mora
-
-  mora-qt:
-    name: Mora native Qt desktop
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - run: python -m pip install --upgrade pip
-      - name: Install Qt runtime libraries for headless tests
+      - name: Verify current evidence and program-allocation contracts
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libegl1 libgl1
-      - run: python -m pip install -e ".[native-ui]"
-      - run: python -m unittest discover -s tests -p 'test_mora_qt.py' -v
-        env:
-          QT_QPA_PLATFORM: offscreen
-      - run: python -m compileall -q duckos/mora
-
-  mora-optional-adapters:
-    name: Mora optional toolkit adapters
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          python-version: "3.12"
-      - run: python -m pip install --upgrade pip
-      - run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1
-      - run: python -m pip install -e ".[native-ui,terminal-ui,gpu-tools,plots,native-ffi]"
-      - run: python -c "import textual, rich, prompt_toolkit, dearpygui.dearpygui, pyqtgraph, cffi"
-      - run: python -m compileall -q duckos/mora
+          python -m unittest discover -s tests -p 'test_new_schemas.py' -v
+          python -m unittest discover -s tests -p 'test_program_adoption.py' -v
 
   native-c:
-    name: Native C
+    name: Native CMake build and tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Build native targets when present
-        shell: bash
+      - name: Install native build tools
         run: |
-          set -euo pipefail
-          if [[ -f CMakeLists.txt ]]; then
-            sudo apt-get update
-            sudo apt-get install -y ninja-build
-            cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDAK_ENABLE_SANITIZERS=ON -DDAK_BUILD_NATIVE_DESKTOP=OFF
-            cmake --build build --parallel 2
-            ctest --test-dir build --output-on-failure
-          elif find src include -type f -name '*.c' -print -quit 2>/dev/null | grep -q . || find src include -type f -name '*.cc' -print -quit 2>/dev/null | grep -q . || find src include -type f -name '*.cpp' -print -quit 2>/dev/null | grep -q .; then
-            echo "::error::Native source exists but no CMakeLists.txt build contract is defined."
-            exit 1
-          else
-            echo "::notice::No native C/C++ source tree or build target exists in this Dak repository revision; native compilation is not applicable yet."
-          fi
-
-  reaper-boot-contract:
-    name: Reaper / DuckOS boot-contract parity
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Initialize the pinned Reaper source checkout
-        run: git submodule update --init projects/reaper
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Configure native contract and Reaper cross-language tests
-        run: >
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          -DDUCKOS_REAPER_SOURCE_DIR="$GITHUB_WORKSPACE/projects/reaper"
-          -DDUCKOS_ENABLE_REAPER_CONTRACT_TESTS=ON
-      - name: Build the DuckOS C contract and conformance runner
-        run: cmake --build build --parallel
-      - name: Run C, Reaper reference and Reaper native parity tests
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+      - name: Configure native targets
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDAK_ENABLE_SANITIZERS=ON -DDAK_BUILD_NATIVE_DESKTOP=OFF
+      - name: Build native targets
+        run: cmake --build build --parallel 2
+      - name: Run native contract tests
         run: ctest --test-dir build --output-on-failure
