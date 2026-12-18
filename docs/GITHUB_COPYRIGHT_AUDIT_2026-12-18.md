@@ -7,7 +7,7 @@
 
 Two repositories contained externally authored media/source which this requested cleanup replaces rather than relying only on third-party licenses:
 
-1. **DAK:** copied Limine protocol headers (0BSD) and a Beelzebub downstream patch. The Beelzebub upstream LICENSE at the patch's recorded base is GPL-3.0. This PR removes both header copies and the Beelzebub patch, replaces the ABI header with a narrow DuckOS-maintained declaration, and records that the Limine bootloader binary remains an explicit build-time dependency.
+1. **DAK:** copied Limine protocol headers (0BSD) and a Beelzebub downstream patch. The Beelzebub upstream LICENSE at the patch's recorded base is GPL-3.0. This PR removes both header copies and the Beelzebub patch, replaces the full header with a reduced, explicitly attributed 0BSD-compatible ABI declaration, and records that the Limine bootloader binary remains an explicit build-time dependency.
 2. **Kungen:** eight externally hosted Wikimedia Commons photographs were embedded in the live visual-atlas document. Their credits/licenses were recorded (CC BY-SA 4.0, CC BY-SA 2.5 Colombia, CC0 1.0); these were not established as infringements. This PR replaces them with Kungen-authored SVG diagrams and keeps the former credit ledger as an archival provenance record.
 
 The other eight repositories had no obvious externally copied source/assets in the tracked-path inventory. Internal snapshots or ports between repositories under the same `Ivan-VHS` owner were retained with their existing project notices.
@@ -20,7 +20,7 @@ The other eight repositories had no obvious externally copied source/assets in t
 | Reaper | Apache-2.0 | No obvious third-party vendor/source or externally hosted image/audio payload found in tracked-path inventory. |
 | OPlague | Apache-2.0 | No obvious third-party vendor/source or external media payload found in tracked-path inventory. |
 | VentuSample | Apache-2.0 | No obvious third-party vendor/source or external media payload found in tracked-path inventory. |
-| DAK | No general reuse license for original repository content | External Limine source header copies and GPL-3.0-targeted Beelzebub patch removed; Limine bootloader binary remains an explicit build-time dependency. Internal submodules/snapshots retained. |
+| DAK | No general reuse license for original repository content | Full Limine header copies and GPL-3.0-targeted Beelzebub patch removed; the reduced protocol ABI subset remains explicitly attributed under 0BSD, and the Limine bootloader binary remains an external build-time dependency. Internal submodules/snapshots retained. |
 | Kaskad | Apache-2.0 | `docs/ATTRIBUTION_AND_RIGHTS.md` distinguishes original research materials from cited external works; no obvious third-party vendored source/media path found. |
 | Ynifed | MIT | No obvious third-party vendor/source or external media payload found in tracked-path inventory. |
 | MEMENTO | Apache-2.0 | No obvious third-party vendor/source or external media payload found in tracked-path inventory. |

@@ -10,7 +10,7 @@
 
 | Material | Provenance / terms found | Action in this PR |
 |---|---|---|
-| `third_party/limine-protocol/limine.h` | Limine protocol header, pinned to upstream commit `877c2d4c50e170575f8b8e7fbf7b8fa89b1dc157`, SPDX 0BSD, reproduced unchanged | Removed the copied header. Added the narrow, independently maintained DuckOS ABI declaration in `include/duck/limine_abi.h`. |
+| `third_party/limine-protocol/limine.h` | Limine protocol header, pinned to upstream commit `877c2d4c50e170575f8b8e7fbf7b8fa89b1dc157`, SPDX 0BSD, reproduced unchanged | Removed the full copied header. Replaced it with a minimized ABI declaration in `include/duck/limine_abi.h`; protocol identifiers/layouts remain a reduced, attributed 0BSD-compatible interface subset, recorded in `docs/THIRD_PARTY_NOTICES.md`. |
 | `native/kernel/include/limine.h` | Second copy of the Limine protocol header, retaining Mintsuki/contributors notice and 0BSD terms | Removed; native prototype now consumes the DuckOS ABI declaration. |
 | `apps/beelzebub-av/upstream/beelzebub-v3/0001-bav-event-forwarder.patch` | Patch against `beelzebub-labs/beelzebub` at the recorded base commit. Upstream LICENSE at that commit is GNU GPL-3.0; patch hunks include upstream source context and edits. | Removed the patch rather than redistributing a derivative patch in this repository. Replaced its README with an integration boundary and licensing note. |
 
@@ -29,9 +29,9 @@ The Stage 1 image still downloads Limine bootloader binary v12.11.1 at build tim
 ## License and risk notes
 
 - DAK's root license does not grant general reuse rights for original DAK content. Do not infer permissions from sibling-project licenses.
-- Public protocol values and ABI layouts are interoperability data. The new header contains only the narrow declarations consumed by DAK, project-written descriptions and compile-time layout assertions; it includes no Limine implementation code or upstream explanatory text.
+- The new header is not represented as wholly original: its required request identifiers and ABI field layouts follow the published Limine protocol under the recorded 0BSD provenance. It removes the full upstream header, implementation-independent sections not used by DAK, and upstream explanatory text. DuckOS-specific include structure, comments and compile-time layout assertions are project-maintained.
 - The Beelzebub patch has been removed. A future integration should be implemented as an independent adapter against a documented/public boundary and reviewed against the upstream license before distribution.
-- This is a repository-tree provenance audit, not a legal opinion or a similarity scan of every historical commit, binary, remote dependency or external website.
+- The full Limine binary remains an external build dependency; the protocol ABI declaration is still attributable to the upstream interface. This is a repository-tree provenance audit, not a legal opinion or a similarity scan of every historical commit, binary, remote dependency or external website.
 
 ## Verification to run
 

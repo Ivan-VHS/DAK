@@ -3,11 +3,30 @@
 
 /*
  * DuckOS boot ABI declarations.
+ * DuckOS-specific include structure, comments and layout assertions:
  * Copyright (c) 2026 Ivan-VHS.
  *
- * Independently maintained declarations for the narrow public boot protocol
- * surface consumed by DuckOS. This file contains no upstream implementation
- * or copied explanatory text.
+ * The request identifiers, marker values and binary field layouts below are
+ * a reduced compatibility declaration based on the public Limine protocol
+ * header. The full upstream header is not included in this repository.
+ *
+ * Protocol source:
+ * https://github.com/Limine-Bootloader/limine-protocol
+ * Commit: 877c2d4c50e170575f8b8e7fbf7b8fa89b1dc157
+ * File: include/limine.h (blob 7fc9df9f358cf98f5f5a97e7c6daa5a9054df015)
+ * Copyright (C) 2022-2026 Mintsuki and contributors.
+ * SPDX-License-Identifier: 0BSD for the protocol declaration material.
+ *
+ * Permission to use, copy, modify, and/or distribute this software for any
+ * purpose with or without fee is hereby granted.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
+ * SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION
+ * OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+ * CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 
 #include <stddef.h>
