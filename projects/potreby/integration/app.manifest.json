@@ -1,0 +1,13 @@
+{
+  "app_id": "org.duck.potreby",
+  "display_name": "Potreby",
+  "version": "0.1.0",
+  "entry_point": "potreby_native",
+  "working_dir": "%DUCK_APPS%/Potreby",
+  "min_resolution": [800, 450],
+  "supported_aspects": ["16:9", "16:10", "21:9"],
+  "input_devices": ["keyboard"],
+  "network_mode": "offline",
+  "data_dir": "%DUCK_USER_DATA%/Potreby",
+  "roster": ["ivan", "mora"]
+}
