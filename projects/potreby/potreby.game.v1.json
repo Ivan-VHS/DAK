@@ -8,13 +8,16 @@
     "Pondl"
   ],
   "genre": "2d-tactical-fighting-game",
-  "product_status": "playable-alpha-documented; source-consolidation-pending",
+  "product_status": "playable-recovered-compatibility-build; 0.5.0-alpha-upgrade-pending",
   "documented_baseline": "0.5.0-alpha",
   "source_provenance": {
-    "available_full_source": "Ponble 0.2.0 C++20/X11 in user Library",
+    "available_full_source": "Ponble 0.2.0 C++20/X11 source snapshot, recovered and included as a hash-pinned source archive",
+    "active_source_baseline": "Potreby 0.2.0-recovered",
+    "active_source_archive": "source/potreby-0.2.0-recovered.tar.gz",
+    "active_source_archive_sha256": "64f1760da65e6fa886112b922a2af0d9559691e6fa96113d183a537c6edf66fe",
     "latest_documented_source": "0.5.0-alpha",
     "latest_full_source_in_repository": false,
-    "build_status": "blocked-until-authoritative-0.5.0-source-is-restored"
+    "build_status": "buildable-linux-x11; 0.5.0-alpha-source-restoration-pending"
   },
   "gameplay": {
     "modes": [
@@ -75,40 +78,72 @@
       3,
       6
     ],
-    "replay_schema": "ponble.replay.v2"
+    "replay_schema": "potreby.match.v2",
+    "active_code_baseline": {
+      "inputs": [
+        "P",
+        "K",
+        "G",
+        "F"
+      ],
+      "raw_inputs_per_plan": 10,
+      "resolved_cells_per_plan": 8,
+      "modes": [
+        "arcade",
+        "story",
+        "local-versus",
+        "training",
+        "fighter-gallery"
+      ],
+      "deterministic_resolver": true,
+      "stamina_momentum_overdrive": false,
+      "dodge_parry": false,
+      "perfect_guard": false,
+      "clash": false,
+      "arena_hazards": false
+    },
+    "documented_0_5_target_features": [
+      "Dodge",
+      "Parry",
+      "stamina",
+      "Momentum",
+      "Overdrive",
+      "Perfect Guard",
+      "Clash",
+      "arena hazards",
+      "replay v2",
+      "Inkbound visuals",
+      "gameplay audio pack"
+    ]
   },
   "presentation": {
-    "visual_pass": "Inkbound 0.4.1",
-    "hand_inked_fighters": [
-      "Kaito",
-      "Akira",
-      "Valkor",
-      "Seira"
-    ],
-    "cel_shaded_fallback_for_remaining_fighters": true,
-    "arenas_with_layered_backgrounds": 9,
-    "procedural_render_fallback": true,
+    "active_code_baseline": "procedural 2D presentation from recovered source",
+    "documented_target": "Inkbound 0.4.1",
+    "hand_inked_fighters_restored": false,
+    "cel_shaded_fallback_restored": false,
+    "arenas_with_procedural_backgrounds": 9,
     "game_type_remains_fighting_game": true
   },
   "audio": {
     "owner": "Potreby process",
     "scope": "game-only",
-    "legacy_mp3_count": 4,
-    "additional_verified_mp3_count": 6,
-    "legacy_sfx_count_from_latest_build_report": 41,
-    "codec_policy": "preserve-original-mp3-and-pcm16-wav",
-    "music_default_enabled": false,
-    "toggle": "F2",
-    "historical_optional_player": "ffplay",
-    "audio_affects_combat_result": false,
-    "manifest": "assets/music/music-library.v1.json"
+    "active_runtime_audio": false,
+    "documented_legacy_mp3_count": 4,
+    "documented_additional_mp3_count": 6,
+    "documented_sfx_count": 41,
+    "asset_import_status": "metadata-only; audio binaries not included in recovered source baseline",
+    "planned_codec_policy": "preserve-original-mp3-and-pcm16-wav",
+    "audio_affects_combat_result": false
   },
   "runtime": {
     "primary_language": "C++20",
-    "audio_writer_abi": "C11",
+    "build_system": "CMake",
     "linux_backend": "X11",
-    "windows_backend": "Win32/GDI build-kit; actual Windows compile not verified",
-    "macos_backend": "unsupported-unverified"
+    "supported_platforms": [
+      "linux-x11"
+    ],
+    "windows_backend": "not-included-in-recovered-source",
+    "macos_backend": "not-included-in-recovered-source"
   },
   "user_data": {
     "legacy_paths": [
@@ -126,13 +161,13 @@
   },
   "dak": {
     "workbench_id": "potreby",
-    "launcher_manifest": "catalogs/native-launchers.v1.json",
+    "app_manifest": "duckos.app.v1.json",
+    "launcher_manifest": "../../catalogs/native-launchers.v1.json",
     "executable_unix": "projects/potreby/release/bin/potreby",
-    "executable_windows": "projects/potreby/release/bin/potreby.exe",
     "launch_transport": "QProcess",
     "execution_policy": "user-initiated-package-contained-no-shell-no-elevation",
-    "current_state": "needs-build",
-    "runtime_boundary": "host-user-space",
+    "current_state": "needs-build-until-package-binary-exists",
+    "runtime_boundary": "native-user-space-application",
     "kernel_game_session_implemented": false
   }
 }
