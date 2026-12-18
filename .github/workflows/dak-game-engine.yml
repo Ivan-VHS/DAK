@@ -30,6 +30,7 @@ on:
       - "CMakeLists.txt"
       - "projects/potreby/**"
       - "tests/test_potreby_roster.py"
+      - "tests/test_potreby_runtime_contract.py"
       - ".github/workflows/dak-game-engine.yml"
   workflow_dispatch:
 
@@ -66,21 +67,21 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
         run: |
           set -euo pipefail
-          python -m reaper --check games/potreby/policy/combat_policy.rpr
-          python -m reaper --check games/potreby/policy/combat_policy_tests.rpr
+          python -m reaper --check projects/potreby/policy/combat_policy.rpr
+          python -m reaper --check projects/potreby/policy/combat_policy_tests.rpr
       - name: Run Potreby Reaper policy on reference runtime
         env:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
         run: |
           set -euo pipefail
-          python -m reaper games/potreby/policy/combat_policy_tests.rpr | tee potreby-policy.txt
+          python -m reaper projects/potreby/policy/combat_policy_tests.rpr | tee potreby-policy.txt
           grep -qx "POTREBY_COMBAT_POLICY_V1:PASS" potreby-policy.txt
       - name: Run Potreby Reaper policy on bytecode VM
         env:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
         run: |
           set -euo pipefail
-          python -m reaper --engine vm games/potreby/policy/combat_policy_tests.rpr | tee potreby-policy-vm.txt
+          python -m reaper --engine vm projects/potreby/policy/combat_policy_tests.rpr | tee potreby-policy-vm.txt
           grep -qx "POTREBY_COMBAT_POLICY_V1:PASS" potreby-policy-vm.txt
       - name: Run Reaper command policy on reference runtime
         env:

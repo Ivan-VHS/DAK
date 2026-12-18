@@ -66,13 +66,13 @@ static int event_valid(const PotrebyReplayEvent *event, uint64_t *last_input, ui
     }
     if (event->kind == POTREBY_REPLAY_EVENT_STEP) {
         if (event->player_index != POTREBY_REPLAY_NO_PLAYER || event->buttons != 0U ||
-            event->sequence <= *last_step || event->state_digest == 0U) return 0;
+            event->sequence <= *last_step) return 0;
         *last_step = event->sequence;
         return 1;
     }
     if (event->kind == POTREBY_REPLAY_EVENT_ROUND_TRANSITION) {
         if (event->player_index != POTREBY_REPLAY_NO_PLAYER || event->buttons != 0U ||
-            event->sequence != (uint64_t)(*last_round + 1U) || event->state_digest == 0U ||
+            event->sequence != (uint64_t)(*last_round + 1U) ||
             *last_round == UINT16_MAX) return 0;
         *last_round = (uint16_t)event->sequence;
         return 1;
@@ -91,6 +91,8 @@ static int replay_valid(const PotrebyReplay *replay) {
         replay->round_seconds == 0U || replay->round_seconds > POTREBY_MAX_ROUND_SECONDS ||
         replay->event_count > replay->event_capacity ||
         (replay->event_count > 0U && replay->events == NULL) ||
+        memchr(replay->fighter_ids[0], '\\0', POTREBY_REPLAY_FIGHTER_ID_CAPACITY) == NULL ||
+        memchr(replay->fighter_ids[1], '\\0', POTREBY_REPLAY_FIGHTER_ID_CAPACITY) == NULL ||
         !supported_fighter(replay->fighter_ids[0]) || !supported_fighter(replay->fighter_ids[1]) ||
         strcmp(replay->fighter_ids[0], replay->fighter_ids[1]) == 0) return 0;
     for (uint32_t i = 0U; i < replay->event_count; ++i) {
@@ -124,6 +126,8 @@ PotrebyReplayStatus potreby_replay_init(
         initial_match == NULL || initial_match->magic != POTREBY_MATCH_MAGIC ||
         initial_match->frame_index != 0U || initial_match->step_index != 0U ||
         initial_match->round_index != 1U ||
+        initial_match->fighters[0].definition == NULL ||
+        initial_match->fighters[1].definition == NULL ||
         initial_match->fighters[0].definition == initial_match->fighters[1].definition) {
         return POTREBY_REPLAY_INVALID_ARGUMENT;
     }
