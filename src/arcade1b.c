@@ -456,11 +456,14 @@ static uint64_t xxh64_merge(uint64_t accumulator, uint64_t value) {
 }
 
 uint64_t dak_arcade1b_xxhash64(const void *data, size_t size, uint64_t seed) {
-    const uint8_t *cursor = (const uint8_t *)data;
-    const uint8_t *const end = cursor + size;
+    static const uint8_t empty_byte = 0U;
+    const uint8_t *cursor;
+    const uint8_t *end;
     uint64_t hash;
     size_t remaining = size;
     if (data == NULL && size != 0U) return 0U;
+    cursor = data == NULL ? &empty_byte : (const uint8_t *)data;
+    end = cursor + size;
 
     if (remaining >= 32U) {
         const uint8_t *const limit = end - 32;
