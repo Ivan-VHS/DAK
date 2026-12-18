@@ -26,6 +26,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake g++ libx11-dev
+      - name: Verify source bundle integrity
+        run: echo "53085088d7ce3caeabddde5ca91ef59c2e3ae79da9fc44c700e01369a26c9b7e  projects/potreby/source-package-v0.4.0.tar.xz" | sha256sum --check
       - name: Expand canonical source bundle
         run: tar -xJf projects/potreby/source-package-v0.4.0.tar.xz -C projects/potreby
       - name: Validate canonical content
