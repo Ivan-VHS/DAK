@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "workbook": "Ponble_Upgrade_Plan_2026.xlsx",
+    "sheet": "Ростер_16_Персонажей",
+    "ids": "CH-01..CH-16"
+  },
+  "fighters": [
+    {
+      "id": "CH-01",
+      "name": "Kaito",
+      "hp": 1000,
+      "punch": 65,
+      "kick": 80,
+      "speed": 5,
+      "signature": "PKP"
+    },
+    {
+      "id": "CH-02",
+      "name": "Akira",
+      "hp": 920,
+      "punch": 55,
+      "kick": 70,
+      "speed": 9,
+      "signature": "PPKP"
+    },
+    {
+      "id": "CH-03",
+      "name": "Valkor",
+      "hp": 1150,
+      "punch": 85,
+      "kick": 85,
+      "speed": 3,
+      "signature": "KKP"
+    },
+    {
+      "id": "CH-04",
+      "name": "Seira",
+      "hp": 960,
+      "punch": 50,
+      "kick": 95,
+      "speed": 6,
+      "signature": "KGK"
+    },
+    {
+      "id": "CH-05",
+      "name": "Ren",
+      "hp": 1000,
+      "punch": 60,
+      "kick": 85,
+      "speed": 7,
+      "signature": "GPK"
+    },
+    {
+      "id": "CH-06",
+      "name": "Mira",
+      "hp": 940,
+      "punch": 65,
+      "kick": 75,
+      "speed": 8,
+      "signature": "KPGK"
+    },
+    {
+      "id": "CH-07",
+      "name": "Drago",
+      "hp": 1030,
+      "punch": 75,
+      "kick": 90,
+      "speed": 6,
+      "signature": "KKK"
+    },
+    {
+      "id": "CH-08",
+      "name": "Zero-9",
+      "hp": 1060,
+      "punch": 80,
+      "kick": 85,
+      "speed": 7,
+      "signature": "PKPK"
+    },
+    {
+      "id": "CH-09",
+      "name": "Chronos",
+      "hp": 980,
+      "punch": 60,
+      "kick": 80,
+      "speed": 8,
+      "signature": "GGPK"
+    },
+    {
+      "id": "CH-10",
+      "name": "Kaguya",
+      "hp": 930,
+      "punch": 55,
+      "kick": 85,
+      "speed": 9,
+      "signature": "PKKP"
+    },
+    {
+      "id": "CH-11",
+      "name": "Iron Hans",
+      "hp": 1180,
+      "punch": 90,
+      "kick": 70,
+      "speed": 2,
+      "signature": "PPGP"
+    },
+    {
+      "id": "CH-12",
+      "name": "Nyx",
+      "hp": 910,
+      "punch": 70,
+      "kick": 75,
+      "speed": 9,
+      "signature": "PGPK"
+    },
+    {
+      "id": "CH-13",
+      "name": "Aurelia",
+      "hp": 1040,
+      "punch": 65,
+      "kick": 90,
+      "speed": 5,
+      "signature": "GKPK"
+    },
+    {
+      "id": "CH-14",
+      "name": "Vector-7",
+      "hp": 950,
+      "punch": 75,
+      "kick": 80,
+      "speed": 6,
+      "signature": "PPKK"
+    },
+    {
+      "id": "CH-15",
+      "name": "Ignis",
+      "hp": 990,
+      "punch": 85,
+      "kick": 85,
+      "speed": 7,
+      "signature": "KPKP"
+    },
+    {
+      "id": "CH-16",
+      "name": "Oracle",
+      "hp": 970,
+      "punch": 60,
+      "kick": 85,
+      "speed": 7,
+      "signature": "GPGK"
+    }
+  ]
+}
