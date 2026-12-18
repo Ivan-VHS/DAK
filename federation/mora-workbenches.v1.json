@@ -55,6 +55,20 @@
       "build": "cmake -S projects/ventusample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/projects/reaper",
       "test": "ctest --test-dir build/ventusample --output-on-failure",
       "documentation": "projects/ventusample/README.md"
+    },
+    {
+      "id": "potreby",
+      "name": "Potreby",
+      "project": "potreby",
+      "path": "projects/potreby",
+      "entrypoint": "release/bin/potreby",
+      "license": "UNLICENSED",
+      "category": "Games",
+      "runtime_boundary": "Native user-space 2D fighting game; recovered C++20/X11 build, launched by Mora. No kernel graphics/audio/input authority is implied.",
+      "build": "cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && cmake --build build/potreby --parallel",
+      "test": "ctest --test-dir build/potreby --output-on-failure",
+      "documentation": "projects/potreby/README_RU.md",
+      "artwork_manifest": "projects/potreby/assets/artwork/visual-modkit-release.v1.json"
     }
   ]
 }

@@ -1,0 +1,50 @@
+name: Potreby Linux build
+
+on:
+  push:
+    paths:
+      - 'projects/potreby/**'
+      - '.github/workflows/potreby.yml'
+  pull_request:
+    paths:
+      - 'projects/potreby/**'
+      - '.github/workflows/potreby.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: ${{ matrix.compiler }} / C++20 / X11
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: GCC
+            cxx: g++
+          - compiler: Clang
+            cxx: clang++
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libx11-dev g++ clang xvfb x11-utils
+      - name: Configure
+        run: cmake -S projects/potreby -B build/potreby -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+      - name: Build
+        run: cmake --build build/potreby --parallel
+      - name: Test
+        run: ctest --test-dir build/potreby --output-on-failure
+      - name: GUI window smoke test
+        run: |
+          xvfb-run -a sh -c '
+            projects/potreby/release/bin/potreby >/tmp/potreby-gui.log 2>&1 &
+            app_pid=$!
+            trap "kill $app_pid 2>/dev/null || true" EXIT
+            sleep 1
+            xwininfo -root -tree | grep -F "Potreby — Tactical Manga Fighting Game"
+          '
