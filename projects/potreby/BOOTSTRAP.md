@@ -1,9 +1,16 @@
-# Potreby source bundle
+# Potreby source bundle — import and build
 
-The checked-in `source-package-v0.3.0.tar.gz` is the complete text-source bundle (C++20/X11 host, Reaper `.rpr` sources/tests, JSON content data, docs, and CMake project). No compiled binary or build directory is included.
+The complete v0.3.0 source snapshot is supplied as the `Potreby_0.3.0_source.zip` attachment and archived in ChatGPT Library at `/Potreby/Source 0.3.0`.
 
-1. From the DAK repository root, run `sh projects/potreby/bootstrap.sh`.
-2. Build using the three commands printed by the script.
-3. Mora's native allowlisted launcher resolves `projects/potreby/release/bin/potreby` only after a local build. It asks the user to start the app; there is no auto-execution.
+The archive contains the source tree at its root. From the DAK repository root, place the archive there and run:
 
-The native host currently targets Linux/X11. The Reaper 60 Hz combat core is included as source but is not yet bound to the native host renderer/input. Its acceptance tests still require the Reaper runtime. See the project README and status document for exact limits.
+```sh
+unzip Potreby_0.3.0_source.zip -d projects/potreby
+cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/potreby --parallel
+ctest --test-dir build/potreby --output-on-failure
+```
+
+The repository branch currently carries the project identity, content manifests, Duck/Mora registry integration and status/roadmap documents. The ZIP is the complete 28-file source snapshot; it has not yet been mirrored as individual source files in the Git tree. Import it before attempting a local build.
+
+The current native host is Linux/X11. The Reaper 60 Hz combat core and acceptance tests are in the source bundle but require the Reaper runtime and are not yet connected to native renderer/input. No compiled binary is bundled. Mora's QProcess launcher remains user-initiated and resolves only to a path within the Potreby package.
