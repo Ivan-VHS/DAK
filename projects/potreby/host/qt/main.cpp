@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QColor>
 #include <QElapsedTimer>
+#include <QFocusEvent>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -252,8 +253,8 @@ public:
 
         clock_.start();
         last_ns_ = clock_.nsecsElapsed();
-        if (start_timer) timer_.start(1);
         connect(&timer_, &QTimer::timeout, this, [this]() { advance_simulation(); });
+        if (start_timer) timer_.start(16);
     }
 
     bool valid() const { return error_.isEmpty(); }
@@ -330,6 +331,12 @@ protected:
     {
         if (!event->isAutoRepeat()) pressed_keys_.remove(event->key());
         event->accept();
+    }
+
+    void focusOutEvent(QFocusEvent *event) override
+    {
+        pressed_keys_.clear();
+        QWidget::focusOutEvent(event);
     }
 
 private:
@@ -429,6 +436,7 @@ private:
         if (elapsed < 0) elapsed = 0;
         if (elapsed > INT64_C(250000000)) elapsed = INT64_C(250000000);
         if (match_.winner >= 0) {
+            timer_.stop();
             update();
             return;
         }
@@ -447,6 +455,7 @@ private:
             }
             ++steps;
         }
+        if (match_.winner >= 0) timer_.stop();
         update();
     }
 
@@ -459,7 +468,12 @@ private:
         pressed_keys_.clear();
         accumulator_ = 0U;
         const PotrebyStatus status = potreby_match_init(&match_, definitions, stage_width_px);
-        if (status != POTREBY_OK) error_ = QString::fromLatin1(potreby_status_name(status));
+        if (status != POTREBY_OK) {
+            error_ = QString::fromLatin1(potreby_status_name(status));
+            timer_.stop();
+        } else if (!timer_.isActive()) {
+            timer_.start(16);
+        }
         last_ns_ = clock_.nsecsElapsed();
         update();
     }
