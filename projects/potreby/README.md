@@ -1,6 +1,6 @@
 # Potreby
 
-**Potreby is the local-versus fighting game for Duck, integrated into Ivan-VHS/DAK.** The canonical project path is `projects/potreby/`. The playable roster is deliberately limited to **Ivan** and **Mora**.
+**Potreby is the local-versus fighting game for Duck, integrated into Ivan-VHS/DAK.** The canonical project path is `projects/potreby/`. The current combat runtime admits **Ivan** and **Mora**; the visual roster now contains seven identities, with five new concept-only slots pending deterministic combat data.
 
 ## Implementation stack
 
@@ -18,7 +18,7 @@ The Reaper file records the numeric match contract. The current Reaper compiler 
 
 ## Current vertical slice
 
-- Exactly two definitions are admitted, in canonical player order: `ivan` then `mora`.
+- The executable combat baseline still admits `ivan` and `mora` in canonical player order. The seven-entry visual roster is documented in `data/roster.v1.json`; its five new concepts are not yet admitted by the C17 runtime.
 - The simulation advances one fixed tick per call at 60 Hz.
 - Simulation state uses signed Q16.16 integers; no floating-point arithmetic or dynamic allocation occurs in the combat hot path.
 - Move timing, damage, hurtbox dimensions and hitbox geometry are loaded from fighter JSON by the Qt host, not hard-coded in the combat core.
@@ -46,6 +46,10 @@ projects/potreby/
 ├── src/combat.c
 ├── tests/test_combat.c
 ├── host/qt/main.cpp
+├── data/roster.v1.json
+├── data/creature-identities.v1.json
+├── assets/fighters/ (seven nonhuman vector sources)
+├── assets/lineup.v1.svg
 ├── data/fighters/
 │   ├── ivan/{fighter,moves,hitboxes,palette}.json
 │   └── mora/{fighter,moves,hitboxes,palette}.json
