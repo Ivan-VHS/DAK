@@ -116,16 +116,6 @@
           "program": "projects/potreby/release/bin/potreby",
           "arguments": [],
           "working_directory": "projects/potreby"
-        },
-        "windows": {
-          "program": "projects/potreby/release/bin/potreby.exe",
-          "arguments": [],
-          "working_directory": "projects/potreby"
-        },
-        "macos": {
-          "program": "projects/potreby/release/bin/potreby",
-          "arguments": [],
-          "working_directory": "projects/potreby"
         }
       }
     }
