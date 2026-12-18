@@ -1,0 +1,16 @@
+{
+  "schema": "dak.app-manifest.v1",
+  "id": "dak.potreby",
+  "name": "Potreby",
+  "kind": "fighting-game",
+  "owner": "DAK",
+  "status": "foundation-integrated",
+  "policy_language": "Reaper",
+  "visual_standard": "visual/standard.v1.ru.md",
+  "visual_profile": "visual/profile.v1.json",
+  "roster": "data/roster.v1.json",
+  "fighters": ["ivan", "mora"],
+  "native_contract": "dak_game_visual_contract",
+  "renderer_status": "not-integrated",
+  "asset_pipeline_status": "not-integrated"
+}
