@@ -1,0 +1,11 @@
+{
+  "schema": "vhs.task.v1",
+  "task_id": "potreby-visual-standard-v1",
+  "repository": "Ivan-VHS/DAK",
+  "primary_language": "reaper",
+  "implementation_anchor_language": "c17",
+  "scope": "Preserve the 100-rule standard and add Potreby style/roster policy plus native metadata validation.",
+  "non_goals": ["No renderer or sprite pipeline claim", "No fabricated fighter art, hitboxes, statistics or frame data", "No kernel or privileged device changes"],
+  "changed_paths": ["apps/potreby/**", "policy/specs/gaming/potreby_visual_standard.rpr", "policy/tests/potreby_visual_standard_v1.rpr", "include/dak/game/visual_contract.h", "src/game_visual_contract.c", "tests/test_game_visual_contract.c", "CMakeLists.txt"],
+  "status": "in_progress"
+}
