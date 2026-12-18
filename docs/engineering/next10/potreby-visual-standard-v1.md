@@ -9,9 +9,9 @@
 | 3 | Implement Reaper validators and conformance cases | Reference runtime and VM print PASS | Medium | In progress |
 | 4 | Add native C17 profile validator | Warning-clean build and negative tests under sanitizers | High | In progress |
 | 5 | Add Potreby package and two-fighter roster | Manifest lists Ivan and Mora; public callsigns and original SVG source shapes are present | High | Verified |
-| 6 | Run remote CI on exact branch head | All workflow jobs green | Medium | Predicted |
+| 6 | Run remote CI on exact branch head | All workflow jobs green | Medium | In progress |
 | 7 | Build raster atlas from the new SVG creature sources | Atlas size, padding, palette and bleed checks execute in CI | Medium | Ready |
-| 8 | Import actual fighter and arena artwork | Source atlases, portraits and provenance are present | Low | Blocked |
+| 8 | Create raster atlases from SVG creature sources and add an arena source | Atlas files, padding, palette and provenance checks pass | Medium | Predicted |
 | 9 | Integrate renderer, HUD, animation and golden-frame visual regression | Match screenshots and frame captures pass visual diff | Low | Predicted |
 | 10 | Qualify a playable Potreby build | Reproducible match, performance, accessibility and rollback evidence | Low | Predicted |
 
