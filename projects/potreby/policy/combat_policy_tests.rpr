@@ -23,9 +23,9 @@ assert(combat["potreby_match_profile_valid"](60, 16, 12, 2, 99), "canonical matc
 assert(not combat["potreby_match_profile_valid"](59, 16, 12, 2, 99), "non-60Hz simulation is rejected")
 assert(not combat["potreby_match_profile_valid"](60, 32, 12, 2, 99), "oversized input buffer is rejected")
 assert(combat["potreby_replay_event_valid"]([1, 0, 4, 100]), "valid replay input is accepted")
-assert(combat["potreby_replay_event_valid"]([2, 1, 0, 101]), "valid replay step is accepted")
-assert(combat["potreby_replay_event_valid"]([3, 1, 0, 102]), "valid replay round transition is accepted")
+assert(combat["potreby_replay_event_valid"]([2, 2, 0, 1]), "valid replay step is accepted")
+assert(combat["potreby_replay_event_valid"]([3, 2, 0, 2]), "valid replay round transition is accepted")
 assert(not combat["potreby_replay_event_valid"]([1, 2, 4, 100]), "invalid replay player is rejected")
-assert(not combat["potreby_replay_event_valid"]([3, 1, 4, 102]), "round transition cannot carry input")
+assert(not combat["potreby_replay_event_valid"]([3, 1, 4, 2]), "round transition cannot carry input")
 
 emit "POTREBY_COMBAT_POLICY_V1:PASS"

@@ -91,8 +91,8 @@ static int replay_valid(const PotrebyReplay *replay) {
         replay->round_seconds == 0U || replay->round_seconds > POTREBY_MAX_ROUND_SECONDS ||
         replay->event_count > replay->event_capacity ||
         (replay->event_count > 0U && replay->events == NULL) ||
-        memchr(replay->fighter_ids[0], '\\0', POTREBY_REPLAY_FIGHTER_ID_CAPACITY) == NULL ||
-        memchr(replay->fighter_ids[1], '\\0', POTREBY_REPLAY_FIGHTER_ID_CAPACITY) == NULL ||
+        memchr(replay->fighter_ids[0], '\0', POTREBY_REPLAY_FIGHTER_ID_CAPACITY) == NULL ||
+        memchr(replay->fighter_ids[1], '\0', POTREBY_REPLAY_FIGHTER_ID_CAPACITY) == NULL ||
         !supported_fighter(replay->fighter_ids[0]) || !supported_fighter(replay->fighter_ids[1]) ||
         strcmp(replay->fighter_ids[0], replay->fighter_ids[1]) == 0) return 0;
     for (uint32_t i = 0U; i < replay->event_count; ++i) {
@@ -128,6 +128,8 @@ PotrebyReplayStatus potreby_replay_init(
         initial_match->round_index != 1U ||
         initial_match->fighters[0].definition == NULL ||
         initial_match->fighters[1].definition == NULL ||
+        initial_match->fighters[0].definition->id == NULL ||
+        initial_match->fighters[1].definition->id == NULL ||
         initial_match->fighters[0].definition == initial_match->fighters[1].definition) {
         return POTREBY_REPLAY_INVALID_ARGUMENT;
     }
