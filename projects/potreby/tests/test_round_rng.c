@@ -47,7 +47,7 @@ static void test_seed_derivation_is_order_sensitive_and_repeatable(void) {
     assert(potreby_round_derive_seed(55U, 2U, 7U, 1U, 2U, &first) == POTREBY_ROUND_OK);
     assert(potreby_round_derive_seed(55U, 2U, 7U, 1U, 2U, &replay) == POTREBY_ROUND_OK);
     assert(potreby_round_derive_seed(55U, 2U, 7U, 2U, 1U, &swapped) == POTREBY_ROUND_OK);
-    assert(first != 0U);
+    assert(first == UINT32_C(1956314201));
     assert(first == replay);
     assert(first != swapped);
 }
@@ -113,6 +113,12 @@ static void test_weighted_pick_rejects_invalid_or_unbounded_pools(void) {
            POTREBY_ROUND_INVALID_ARGUMENT);
     assert(potreby_round_weighted_pick(&rng, empty, 3U, NULL) ==
            POTREBY_ROUND_INVALID_ARGUMENT);
+    {
+        PotrebyRoundRng invalid_rng = {0U};
+        const uint32_t one_candidate[] = {1U};
+        assert(potreby_round_weighted_pick(&invalid_rng, one_candidate, 1U, &selected) ==
+               POTREBY_ROUND_INVALID_ARGUMENT);
+    }
 }
 
 static void test_invalid_rng_state_is_rejected(void) {
