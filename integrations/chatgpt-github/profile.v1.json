@@ -1,0 +1,59 @@
+{
+  "schema": "vhs.chatgpt-github-profile.v1",
+  "repository": "Ivan-VHS/DAK",
+  "domain": "Duck_OS_kernel_boot_services_and_native_system_contracts",
+  "language": "Reaper",
+  "modules": [
+    "repo_sentinel",
+    "pr_reviewer",
+    "issue_triage",
+    "ci_failure_diagnoser",
+    "boot_contract_auditor",
+    "kernel_boundary_reviewer",
+    "abi_compatibility_guard",
+    "memory_safety_auditor",
+    "driver_manifest_inspector",
+    "security_boundary_auditor",
+    "package_integrity_guard",
+    "release_readiness",
+    "architecture_drift",
+    "portfolio_digest",
+    "interactive_repository_assistant"
+  ],
+  "triggers": [
+    "pull_request",
+    "issues",
+    "issue_comment",
+    "workflow_run",
+    "workflow_dispatch",
+    "schedule"
+  ],
+  "allowed_actions": [
+    "read.repository",
+    "read.pull_requests",
+    "read.issues",
+    "read.workflow_runs",
+    "read.pull_request_files",
+    "write.issue_comment",
+    "write.step_summary"
+  ],
+  "denied_actions": [
+    "write.repository_content",
+    "push.branch",
+    "merge.pull_request",
+    "enable.auto_merge",
+    "bypass.branch_protection",
+    "change.repository_settings",
+    "change.actions_secrets",
+    "deploy.release",
+    "delete.branch",
+    "write.device",
+    "write.firmware",
+    "load.driver",
+    "write.mmio",
+    "write.dma",
+    "change.host_services",
+    "write.remote_memory"
+  ],
+  "domain_guidance": "DAK owns Duck OS kernel, boot, memory, process, VFS, device and system-service contracts. Review privilege boundaries, boot protocol, ELF structures, checked arithmetic, address/size/alignment limits, syscall and driver ABI, capability validation, resource ceilings and freestanding/hosted separation. Host diagnostics are read-only by default. Never alter firmware, devices, mounts, services, packages, host security settings, MMIO or DMA. Do not invent boot or hardware test evidence. Preserve existing public ABIs, image formats and on-disk structures."
+}
