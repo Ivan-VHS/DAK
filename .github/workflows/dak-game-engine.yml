@@ -5,12 +5,19 @@ on:
     paths:
       - "include/dak/game/**"
       - "src/game_engine.c"
+      - "src/potreby_combat.c"
+      - "include/dak/game/potreby_combat.h"
+      - "tests/test_potreby_combat.c"
       - "tests/test_game_engine.c"
       - "tests/test_game_engine_contract.py"
       - "schemas/dak.game-engine-command.v1.schema.json"
       - "contracts/game-engine/**"
       - "policy/specs/gaming/engine_commands.rpr"
       - "policy/tests/game_engine_commands_v1.rpr"
+      - "policy/specs/gaming/potreby.rpr"
+      - "policy/tests/potreby_game_policy_v1.rpr"
+      - "apps/potreby/**"
+      - "schemas/dak.potreby-*.schema.json"
       - "CMakeLists.txt"
       - ".github/workflows/dak-game-engine.yml"
   push:
@@ -56,6 +63,8 @@ jobs:
           set -euo pipefail
           python -m reaper --check policy/specs/gaming/engine_commands.rpr
           python -m reaper --check policy/tests/game_engine_commands_v1.rpr
+          python -m reaper --check policy/specs/gaming/potreby.rpr
+          python -m reaper --check policy/tests/potreby_game_policy_v1.rpr
       - name: Run Reaper command policy on reference runtime
         env:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
@@ -70,6 +79,10 @@ jobs:
           set -euo pipefail
           python -m reaper --engine vm policy/tests/game_engine_commands_v1.rpr | tee game-engine-policy-vm.txt
           grep -qx "DAK_GAME_ENGINE_COMMANDS_V1:PASS" game-engine-policy-vm.txt
+          python -m reaper policy/tests/potreby_game_policy_v1.rpr | tee potreby-policy.txt
+          grep -qx "POTREBY_REAPER_POLICY_V1:PASS" potreby-policy.txt
+          python -m reaper --engine vm policy/tests/potreby_game_policy_v1.rpr | tee potreby-policy-vm.txt
+          grep -qx "POTREBY_REAPER_POLICY_V1:PASS" potreby-policy-vm.txt
 
   native-runtime:
     name: C17 game engine core with ASan and UBSan
@@ -83,6 +96,6 @@ jobs:
       - name: Configure C17 engine with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
       - name: Build game engine contract tests
-        run: cmake --build build --target dak_game_engine_tests --parallel
+        run: cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests --parallel
       - name: Run game engine contract tests
-        run: ctest --test-dir build --output-on-failure -R dak-game-engine-core
+        run: ctest --test-dir build --output-on-failure -R "dak-(game-engine-core|potreby-combat-core)"
