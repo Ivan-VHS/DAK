@@ -35,6 +35,7 @@ var report = new RunReport(
     TaskId: "DAK-ARCADE1B-DX-ABI",
     Status: "PASS",
     FinalStateCrc32: 0U,
+    FinalStateXxHash64: 0UL,
     FinalTick: 0UL);
 
 if (string.IsNullOrWhiteSpace(report.Author) ||
