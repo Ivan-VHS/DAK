@@ -18,9 +18,9 @@ export craft visual_profile_valid(profile) {
     when kind(profile[6]) != "number" or profile[6] < 8 or profile[6] > 128 { yield false }
     when kind(profile[7]) != "number" or profile[7] < 2 or profile[7] > 4 { yield false }
     when profile[8] != 1 { yield false }
-    when kind(profile[9]) != "number" or profile[9] < 55 or profile[9] > 65 { yield false }
+    when kind(profile[9]) != "number" or profile[9] < 3 or profile[9] > 8 { yield false }
     when kind(profile[10]) != "number" or kind(profile[11]) != "number" or kind(profile[12]) != "number" { yield false }
-    when profile[10] < 3 or profile[10] > 8 or profile[11] < 2 or profile[11] > 4 or profile[12] != 1 { yield false }
+    when profile[10] < 2 or profile[10] > 4 or profile[11] != 60 or profile[12] != 1 { yield false }
     when kind(profile[13]) != "number" or profile[13] < 0 or profile[13] > 3 { yield false }
     when kind(profile[14]) != "number" or profile[14] < 4 or profile[14] > 6 { yield false }
     vary index := 15
