@@ -1,0 +1,116 @@
+{
+  "schema": "potreby.roster.v1",
+  "version": 1,
+  "roster_state": "seven visual identities; two existing combat definitions; five concepts awaiting combat implementation",
+  "screenshot_policy": {
+    "display_callsigns_only": true,
+    "photographic_portraits": false,
+    "real_person_likeness": false,
+    "human_silhouette": false
+  },
+  "fighters": [
+    {
+      "id": "ivan",
+      "public_callsign": "AXIS-7",
+      "combat_state": "existing-combat-contract",
+      "sprite_svg": "assets/fighters/ivan-axis-7.svg",
+      "data_path": "data/fighters/ivan"
+    },
+    {
+      "id": "mora",
+      "public_callsign": "LOOM-3",
+      "combat_state": "existing-combat-contract",
+      "sprite_svg": "assets/fighters/mora-loom-3.svg",
+      "data_path": "data/fighters/mora"
+    },
+    {
+      "id": "ember",
+      "public_callsign": "EMBER-4",
+      "combat_state": "visual-concept-only; move-data-pending",
+      "sprite_svg": "assets/fighters/ember-4.svg",
+      "source_images": [
+        "Спрайт-лист бойца Кайто: 16 кадров.png",
+        "Четыре бойца: уличный стиль и восточная грация.png"
+      ],
+      "source_use": "abstract-motion-and-color-reference-only"
+    },
+    {
+      "id": "veil",
+      "public_callsign": "VEIL-2",
+      "combat_state": "visual-concept-only; move-data-pending",
+      "sprite_svg": "assets/fighters/veil-2.svg",
+      "source_images": [
+        "Четыре бойца: уличный стиль и восточная грация.png"
+      ],
+      "source_use": "abstract-crescent-and-flow-reference-only"
+    },
+    {
+      "id": "bastion",
+      "public_callsign": "BASTION-8",
+      "combat_state": "visual-concept-only; move-data-pending",
+      "sprite_svg": "assets/fighters/bastion-8.svg",
+      "source_images": [
+        "Четыре бойца: уличный стиль и восточная грация.png"
+      ],
+      "source_use": "abstract-mass-and-armor-shape-reference-only"
+    },
+    {
+      "id": "lance",
+      "public_callsign": "LANCE-5",
+      "combat_state": "visual-concept-only; move-data-pending",
+      "sprite_svg": "assets/fighters/lance-5.svg",
+      "source_images": [
+        "Четыре бойца: уличный стиль и восточная грация.png"
+      ],
+      "source_use": "abstract-vector-and-color-reference-only"
+    },
+    {
+      "id": "echo",
+      "public_callsign": "ECHO-9",
+      "combat_state": "visual-concept-only; move-data-pending",
+      "sprite_svg": "assets/fighters/echo-9.svg",
+      "source_images": [
+        "Комиксный бой Понла и Рэйвен на крыше.png"
+      ],
+      "source_use": "abstract-ribbon-and-energy-reference-only"
+    }
+  ],
+  "archived_source_rosters": [
+    {
+      "source_branch": "feat/potreby-reaper-combat-runtime-v1",
+      "state": "separate-experimental-combat-prototype",
+      "fighters": [
+        "Arven",
+        "Neris",
+        "Mael",
+        "Droma",
+        "Siven",
+        "Orna",
+        "Rauk",
+        "Tessa"
+      ]
+    },
+    {
+      "source_branch": "integration/potreby-duck-host",
+      "state": "recovered-legacy-ponble-roster; migration-reference-only",
+      "fighters": [
+        "Kaito",
+        "Akira",
+        "Valkor",
+        "Seira",
+        "Ren",
+        "Mira",
+        "Drago",
+        "Zero-9",
+        "Chronos",
+        "Kaguya",
+        "Iron Hans",
+        "Nyx",
+        "Aurelia",
+        "Vector-7",
+        "Ignis",
+        "Oracle"
+      ]
+    }
+  ]
+}
