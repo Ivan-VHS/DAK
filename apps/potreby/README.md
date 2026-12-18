@@ -6,7 +6,10 @@ Potreby is the DAK fighting-game package. This increment adds the 100-rule visua
 
 - The complete 100-rule source standard in `visual/standard.v1.ru.md`.
 - A machine-readable baseline in `visual/profile.v1.json`: 480×270 logical canvas, integer 3× scale, 24-color fighter palette budget, 800‰ background saturation, 60 Hz logic, one key light, and a readable HUD profile.
-- A roster containing only Ivan and Mora. Their art paths are deliberately null and marked `awaiting-source-art`.
+- A roster containing only Ivan and Mora, redesigned as fully nonhuman entities. Public screenshots show callsigns only (`AXIS-7`, `LOOM-3`); internal roster names are not rendered.
+- Ivan is **Obelisk Drift**: five asymmetric basalt/ceramic plates orbit an empty offset axis; no head, face, limbs or torso.
+- Mora is **Tidal Lattice**: a continuous horizontal torus-knot ribbon with three orbiting prisms; no head, face, limbs or torso.
+- Photographic portraits, skin/hair/clothing, source-photo projection and real-person likeness are prohibited.
 - Reaper contracts for global style, fighter, roster, arena, HUD, animation and VFX profiles.
 - A native C17 validator for the measured numeric render profile, with regression coverage.
 - CI checks for Reaper's reference runtime and VM, JSON profile data and native C17 tests.
