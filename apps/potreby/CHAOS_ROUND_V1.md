@@ -4,7 +4,7 @@
 
 A seeded scene director starts with the first simulation tick and schedules continuous short action chains. Each chain contains **3–8 beats**, with a small bounded pause between beats. Ivan and Mora alternate as the scene actor so neither fighter becomes a permanently scripted spectator.
 
-The director mixes dashes, vaults, slides, side switches, arena-zone rebounds, thrown stage props, lucky strikes and linked follow-up strikes. Every chain contains a movement beat, a linked strike and a prop interaction. Longer chains add a lucky strike and a zone rebound; remaining beats are selected from the complete action set.
+The director mixes dashes, vaults, slides, side switches, arena-zone rebounds, thrown stage props, lucky strikes and two-hit linked follow-up bursts. Every chain contains a movement beat, a linked strike and a prop interaction. Longer chains add a lucky strike and a zone rebound; remaining beats are selected from the complete action set.
 
 Lucky strikes have a deterministic chance to connect. A successful scene strike still uses the same fighter health, guard, stamina, hitstun and combo accounting as ordinary combat. Combo credit is capped at eight links. Props have fixed identities, bounded lifetimes and cooldowns; they cannot create unbounded entities or allocate memory during a round.
 
