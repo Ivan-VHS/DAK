@@ -1,13 +1,18 @@
 # Potreby status — 0.3.0
 
-- Approved playable roster: Ivan and Mora only.
-- Native C++20/X11 tactical host builds; CTest: 3/3 passed.
-- Native self-test: two fighters, nine arenas, fighter passives, signature routes, comeback routes, Fake-Out, Just Guard, Wall-Splat and anti-spam checks.
-- GUI smoke was launched under Xvfb and inspected. This is not a target Duck desktop release certification.
-- Reaper 60 Hz simulation modules and acceptance tests are present in the source bundle. The Reaper runtime was unavailable during this build, so those tests are authored but not executed.
-- Reaper simulation is not yet wired to native rendering/input.
-- Final pixel-art sprite sheets, atlas automation and visual-regression snapshots remain open work.
-- Online rollback, campaign persistence and final sound implementation are not claimed.
+- Canonical project: `projects/potreby/` in `Ivan-VHS/DAK`.
+- Approved roster: Ivan and Mora only.
+- Nine canonical arenas are in the versioned content data.
+- Complete 28-file source bundle is committed at `projects/potreby/source-package-v0.3.0.tar.xz` and archived in ChatGPT Library at `/Potreby/Source 0.3.0`.
+- Clean archive extraction + native CMake build: PASS.
+- CTest: 3/3 PASS.
+- Native self-test: PASS; two fighters, nine arenas, signature/comeback routes, fighter passives, Fake-Out, Just Guard, Wall-Splat and anti-spam checks.
+- Native GUI smoke launched under Xvfb and inspected; this is not a Duck desktop release certification.
+- DAK Mora catalog and QProcess launcher registration are integrated in this branch; the full DAK desktop build/test has not yet been run for this PR.
+- Reaper 60 Hz simulation modules and acceptance tests are present. Reaper runtime was unavailable during this validation, so the tests are authored but not executed.
+- Reaper simulation is not yet bound to native rendering/input.
+- Final pixel-art atlases and automated visual-regression baselines remain open.
+- Online rollback and arcade/campaign persistence are not claimed.
 
-## Source bundle
-The complete 28-file source snapshot is available in the delivered `Potreby_0.3.0_source.zip` and is also archived in ChatGPT Library under `/Potreby/Source 0.3.0`. The repository index and Mora integration are submitted on the Potreby feature branch; the compressed source snapshot is not yet mirrored as individual GitHub files.
+## Build
+See `README.md` and `BOOTSTRAP.md`. CI expands the committed archive and runs native configure, build, CTest and self-test. Reaper runtime tests remain a separate gate until the reference runtime is available.
