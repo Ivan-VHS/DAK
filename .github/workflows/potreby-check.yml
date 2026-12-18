@@ -27,7 +27,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cmake g++ libx11-dev
       - name: Expand canonical source bundle
-        run: tar -xJf projects/potreby/source-package-v0.3.0.tar.xz -C projects/potreby
+        run: tar -xJf projects/potreby/source-package-v0.4.0.tar.xz -C projects/potreby
       - name: Validate canonical content
         run: |
           python3 - <<'PY'
@@ -36,10 +36,11 @@ jobs:
           project = json.loads(Path("projects/potreby/project.json").read_text(encoding="utf-8"))
           fighters = json.loads(Path("projects/potreby/data/fighters.v1.json").read_text(encoding="utf-8"))["fighters"]
           arenas = json.loads(Path("projects/potreby/data/arenas.v1.json").read_text(encoding="utf-8"))["arenas"]
-          assert project["roster"] == ["ivan", "mora"]
-          assert [fighter["id"] for fighter in fighters] == ["ivan", "mora"]
+          assert project["roster"] == ["ivan", "mora", "shcherbaty"]
+          assert [fighter["id"] for fighter in fighters] == ["ivan", "mora", "shcherbaty"]
           assert len(arenas) == 9
-          print("Potreby canonical content: PASS")
+          assert project["release"]["version"] == "0.4.0"
+          print("Potreby canonical content: PASS (3 fighters, 9 arenas)")
           PY
       - name: Configure
         run: cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
