@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duckos.dev/schemas/dak.potreby-combat.v1.schema.json",
+  "title": "Potreby combat profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "tick_rate_hz",
+    "round_seconds",
+    "rounds_to_win",
+    "fixed_point",
+    "actions",
+    "archetypes",
+    "rules"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.potreby-combat.v1"
+    },
+    "tick_rate_hz": {
+      "const": 60
+    },
+    "round_seconds": {
+      "const": 99
+    },
+    "rounds_to_win": {
+      "const": 2
+    },
+    "fixed_point": {
+      "const": "Q16.16"
+    },
+    "actions": {
+      "const": [
+        "neutral",
+        "light",
+        "heavy",
+        "special",
+        "guard"
+      ]
+    },
+    "archetypes": {
+      "const": [
+        "accelerator",
+        "zoner",
+        "counter",
+        "berserk",
+        "trickster",
+        "tank",
+        "street-boxer",
+        "grappler"
+      ]
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "simultaneous_resolution",
+        "guard",
+        "stamina",
+        "combo_window_ticks",
+        "anti_spam"
+      ],
+      "properties": {
+        "simultaneous_resolution": {
+          "const": true
+        },
+        "guard": {
+          "const": "20-percent chip damage if guard stamina threshold is met"
+        },
+        "stamina": {
+          "const": "attacks spend stamina; neutral and guard actions regenerate stamina"
+        },
+        "combo_window_ticks": {
+          "const": 45
+        },
+        "anti_spam": {
+          "const": "damage reduction after three consecutive same-action attacks"
+        }
+      }
+    }
+  }
+}
