@@ -1,0 +1,7 @@
+{
+  "schema": "potreby.roster.v1",
+  "fighters": [
+    {"id": "ivan", "name": "Ivan", "asset_state": "awaiting-source-art", "sprite_atlas": null, "portrait": null},
+    {"id": "mora", "name": "Mora", "asset_state": "awaiting-source-art", "sprite_atlas": null, "portrait": null}
+  ]
+}
