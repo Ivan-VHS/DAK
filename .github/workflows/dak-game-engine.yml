@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - "include/dak/game/**"
+      - "include/dak/arcade1b/**"
+      - "src/arcade1b.c"
+      - "tests/test_arcade1b.c"
+      - "projects/arcade1b-dx/**"
       - "src/game_engine.c"
       - "tests/test_game_engine.c"
       - "tests/test_game_engine_contract.py"
@@ -82,7 +86,13 @@ jobs:
           submodules: recursive
       - name: Configure C17 engine with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-      - name: Build game engine contract tests
-        run: cmake --build build --target dak_game_engine_tests --parallel
-      - name: Run game engine contract tests
-        run: ctest --test-dir build --output-on-failure -R dak-game-engine-core
+      - name: Build game engine and Arcade1B DX contract tests
+        run: cmake --build build --target dak_game_engine_tests dak_arcade1b_dx_tests --parallel
+      - name: Run game engine and Arcade1B DX contract tests
+        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-arcade1b-dx-core"
+      - name: Set up .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - name: Verify Arcade1B managed ABI and roster
+        run: dotnet run --project projects/arcade1b-dx/contracts/Arcade1B.Contracts.csproj --configuration Release
