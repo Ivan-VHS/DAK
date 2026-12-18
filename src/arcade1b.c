@@ -161,6 +161,8 @@ static int hold_exceeds_ticks(uint32_t hold_ticks, uint32_t threshold_ticks,
 }
 
 static void advance_phase(DakArcade1BState *state) {
+    const int completed_full_loop =
+        state->phase == (uint32_t)DAK_ARCADE1B_LOOP_B;
     state->status.completed_loop = 1U;
     if (state->phase == (uint32_t)DAK_ARCADE1B_LOOP_A) {
         state->phase = (uint32_t)DAK_ARCADE1B_FEVER;
@@ -171,7 +173,8 @@ static void advance_phase(DakArcade1BState *state) {
         if (state->status.loop_index < UINT32_MAX) ++state->status.loop_index;
     }
     state->status.phase = (uint8_t)state->phase;
-    if (state->profile.regen_per_loop > 0U &&
+    if (completed_full_loop != 0 &&
+        state->profile.regen_per_loop > 0U &&
         state->status.player_hp < (int32_t)state->profile.base_hp) {
         const int32_t room = (int32_t)state->profile.base_hp - state->status.player_hp;
         const uint32_t healing = state->profile.regen_per_loop;
@@ -263,6 +266,7 @@ DakArcade1BResult dak_arcade1b_step(
     const DakArcade1BLoopModifiers *modifiers
 ) {
     uint32_t action_pressed;
+    const int lockout_was_active = state != NULL && state->status.lockout_remaining > 0U;
     if (!state_valid(state) || input == NULL || modifiers == NULL) {
         return DAK_ARCADE1B_INVALID_ARGUMENT;
     }
@@ -354,7 +358,7 @@ DakArcade1BResult dak_arcade1b_step(
             }
         }
     } else {
-        if (action_pressed != 0U && state->status.lockout_remaining == 0U) {
+        if (action_pressed != 0U && lockout_was_active == 0) {
             const uint32_t anti_spam = scale_ticks(state->profile.pulse_anti_spam_ticks,
                                                    modifiers->window_scale_q16);
             const uint32_t lockout = scale_ticks(state->profile.pulse_lockout_ticks,
@@ -412,6 +416,100 @@ uint32_t dak_arcade1b_crc32(const void *data, size_t size) {
     return ~crc;
 }
 
+#define XXH64_P1 UINT64_C(11400714785074694791)
+#define XXH64_P2 UINT64_C(14029467366897019727)
+#define XXH64_P3 UINT64_C(1609587929392839161)
+#define XXH64_P4 UINT64_C(9650029242287828579)
+#define XXH64_P5 UINT64_C(2870177450012600261)
+
+static uint64_t rotate_left64(uint64_t value, uint32_t count) {
+    return (value << count) | (value >> (64U - count));
+}
+
+static uint64_t read_u64_le(const uint8_t *bytes) {
+    return (uint64_t)bytes[0] |
+           ((uint64_t)bytes[1] << 8U) |
+           ((uint64_t)bytes[2] << 16U) |
+           ((uint64_t)bytes[3] << 24U) |
+           ((uint64_t)bytes[4] << 32U) |
+           ((uint64_t)bytes[5] << 40U) |
+           ((uint64_t)bytes[6] << 48U) |
+           ((uint64_t)bytes[7] << 56U);
+}
+
+static uint32_t read_u32_le(const uint8_t *bytes) {
+    return (uint32_t)bytes[0] |
+           ((uint32_t)bytes[1] << 8U) |
+           ((uint32_t)bytes[2] << 16U) |
+           ((uint32_t)bytes[3] << 24U);
+}
+
+static uint64_t xxh64_round(uint64_t accumulator, uint64_t input) {
+    accumulator += input * XXH64_P2;
+    accumulator = rotate_left64(accumulator, 31U);
+    return accumulator * XXH64_P1;
+}
+
+static uint64_t xxh64_merge(uint64_t accumulator, uint64_t value) {
+    accumulator ^= xxh64_round(0U, value);
+    return accumulator * XXH64_P1 + XXH64_P4;
+}
+
+uint64_t dak_arcade1b_xxhash64(const void *data, size_t size, uint64_t seed) {
+    const uint8_t *cursor = (const uint8_t *)data;
+    const uint8_t *const end = cursor + size;
+    uint64_t hash;
+    size_t remaining = size;
+    if (data == NULL && size != 0U) return 0U;
+
+    if (remaining >= 32U) {
+        const uint8_t *const limit = end - 32;
+        uint64_t v1 = seed + XXH64_P1 + XXH64_P2;
+        uint64_t v2 = seed + XXH64_P2;
+        uint64_t v3 = seed;
+        uint64_t v4 = seed - XXH64_P1;
+        do {
+            v1 = xxh64_round(v1, read_u64_le(cursor)); cursor += 8;
+            v2 = xxh64_round(v2, read_u64_le(cursor)); cursor += 8;
+            v3 = xxh64_round(v3, read_u64_le(cursor)); cursor += 8;
+            v4 = xxh64_round(v4, read_u64_le(cursor)); cursor += 8;
+        } while (cursor <= limit);
+        hash = rotate_left64(v1, 1U) + rotate_left64(v2, 7U) +
+               rotate_left64(v3, 12U) + rotate_left64(v4, 18U);
+        hash = xxh64_merge(hash, v1);
+        hash = xxh64_merge(hash, v2);
+        hash = xxh64_merge(hash, v3);
+        hash = xxh64_merge(hash, v4);
+    } else {
+        hash = seed + XXH64_P5;
+    }
+
+    hash += (uint64_t)size;
+    while ((size_t)(end - cursor) >= 8U) {
+        const uint64_t lane = xxh64_round(0U, read_u64_le(cursor));
+        hash ^= lane;
+        hash = rotate_left64(hash, 27U) * XXH64_P1 + XXH64_P4;
+        cursor += 8;
+    }
+    if ((size_t)(end - cursor) >= 4U) {
+        hash ^= (uint64_t)read_u32_le(cursor) * XXH64_P1;
+        hash = rotate_left64(hash, 23U) * XXH64_P2 + XXH64_P3;
+        cursor += 4;
+    }
+    while (cursor < end) {
+        hash ^= (uint64_t)(*cursor) * XXH64_P5;
+        hash = rotate_left64(hash, 11U) * XXH64_P1;
+        ++cursor;
+    }
+
+    hash ^= hash >> 33U;
+    hash *= XXH64_P2;
+    hash ^= hash >> 29U;
+    hash *= XXH64_P3;
+    hash ^= hash >> 32U;
+    return hash;
+}
+
 DakArcade1BResult dak_arcade1b_snapshot_capture(
     const DakArcade1BState *state, DakArcade1BSnapshot *snapshot_out
 ) {
@@ -438,6 +536,19 @@ DakArcade1BResult dak_arcade1b_snapshot_restore(
         return DAK_ARCADE1B_SNAPSHOT_CORRUPT;
     }
     *state = snapshot->state;
+    return DAK_ARCADE1B_OK;
+}
+
+DakArcade1BResult dak_arcade1b_state_digest64(
+    const DakArcade1BState *state, uint64_t *digest_out
+) {
+    DakArcade1BSnapshot snapshot;
+    DakArcade1BResult result;
+    if (digest_out == NULL) return DAK_ARCADE1B_INVALID_ARGUMENT;
+    result = dak_arcade1b_snapshot_capture(state, &snapshot);
+    if (result != DAK_ARCADE1B_OK) return result;
+    *digest_out = dak_arcade1b_xxhash64(&snapshot.state,
+                                        sizeof(snapshot.state), 0U);
     return DAK_ARCADE1B_OK;
 }
 
