@@ -1,0 +1,10 @@
+{
+  "schema": "potreby.fighter.v1",
+  "id": "mora",
+  "display_name": "Mora",
+  "max_health": 100,
+  "hitstun_frames": 12,
+  "walk_speed_q16": 65536,
+  "body_width_px": 28,
+  "body_height_px": 48
+}

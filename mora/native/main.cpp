@@ -8,11 +8,17 @@
 #include <QListWidget>
 #include <QMainWindow>
 #include <QMessageBox>
+#include <QFileInfo>
+#include <QProcess>
 #include <QVBoxLayout>
 #include <QWidget>
 
 #ifndef DAK_MORA_CATALOG_PATH
 #define DAK_MORA_CATALOG_PATH "mora/apps.json"
+#endif
+
+#ifndef DAK_POTREBY_EXECUTABLE_PATH
+#define DAK_POTREBY_EXECUTABLE_PATH ""
 #endif
 
 namespace {
@@ -99,6 +105,32 @@ int main(int argc, char *argv[])
         for (int index = 0; index < list->count(); ++index) {
             QListWidgetItem *item = list->item(index);
             item->setHidden(!item->text().contains(query, Qt::CaseInsensitive));
+        }
+    });
+
+    QObject::connect(list, &QListWidget::itemDoubleClicked, &window,
+                     [&window](QListWidgetItem *item) {
+        if (item == nullptr
+            || item->data(Qt::UserRole).toString() != QStringLiteral("potreby")) {
+            return;
+        }
+
+        const QString executable = QString::fromUtf8(DAK_POTREBY_EXECUTABLE_PATH);
+        const QFileInfo binary(executable);
+        if (executable.isEmpty() || !binary.exists() || !binary.isFile()) {
+            QMessageBox::warning(&window, QStringLiteral("Potreby"),
+                                 QStringLiteral("Potreby is not built in this DAK build."));
+            return;
+        }
+        if (QMessageBox::question(&window, QStringLiteral("Launch Potreby"),
+                                  QStringLiteral("Start Ivan versus Mora?"),
+                                  QMessageBox::Yes | QMessageBox::No,
+                                  QMessageBox::No) != QMessageBox::Yes) {
+            return;
+        }
+        if (!QProcess::startDetached(executable, {}, binary.absolutePath())) {
+            QMessageBox::critical(&window, QStringLiteral("Potreby"),
+                                  QStringLiteral("The game process could not be started."));
         }
     });
 

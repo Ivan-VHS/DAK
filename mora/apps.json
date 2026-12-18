@@ -63,6 +63,17 @@
       "native_process_launch": "not-implemented"
     },
     {
+      "id": "potreby",
+      "name": "Potreby",
+      "category": "games",
+      "panel": "mora/app.js#illidia",
+      "maturity": "native_host_playable_local_versus_v1",
+      "execution_surface": "native_host_app",
+      "data_policy": "local_only",
+      "native_process_launch": "native_allowlisted_user_confirmed",
+      "roster": ["ivan", "mora"]
+    },
+    {
       "id": "unify",
       "name": "Unify",
       "category": "devices",
