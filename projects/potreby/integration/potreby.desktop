@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Potreby
+Comment=Ivan versus Mora local fighting game
+Exec=potreby_native
+Terminal=false
+Categories=Game;ArcadeGame;
