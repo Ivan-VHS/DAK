@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "potreby-quasi-random-round-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/potreby-quasi-random-round-v1",
+  "goal": "Create the canonical Potreby quasi-random round director contract and a deterministic, bounded RNG/weighted-selection foundation for 3–8 beat cinematic phrases.",
+  "implementation_languages": [
+    {
+      "language": "Reaper",
+      "standard": "current DAK Reaper profile",
+      "role": "Portable round-director policy predicates and orchestration contract.",
+      "rationale": "Reaper is the canonical DAK language for application policy and orchestration; the .rpr module owns phrase, bonus-tail, Opening Event and telegraph eligibility rules."
+    },
+    {
+      "language": "C",
+      "standard": "C17",
+      "role": "Bounded host-callable deterministic RNG, round-seed derivation and integer-weighted picker.",
+      "rationale": "The DAK game host needs a small native implementation anchor with defined integer behavior, strict resource bounds and regression vectors. It does not duplicate combat policy or rendering."
+    },
+    {
+      "language": "JSON",
+      "role": "Versioned round profile and JSON Schema.",
+      "rationale": "Static tuning data and machine-readable configuration only."
+    },
+    {
+      "language": "Markdown",
+      "role": "Normative gameplay contract and NEXT-10 execution record.",
+      "rationale": "Architecture, fairness, replay, rendering and verification documentation."
+    },
+    {
+      "language": "CMake",
+      "role": "Native library and regression-test integration.",
+      "rationale": "Build integration for the C17 module and focused test executable."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "C++",
+    "Rust",
+    "Go",
+    "Java",
+    "C#"
+  ],
+  "changed_artifacts": [
+    "projects/potreby/README.md",
+    "projects/potreby/CMakeLists.txt",
+    "projects/potreby/docs/QUASI_RANDOM_ROUND_V1.md",
+    "projects/potreby/data/round-profile.v1.json",
+    "projects/potreby/schemas/round-profile.v1.schema.json",
+    "projects/potreby/include/potreby/round_rng.h",
+    "projects/potreby/native/round_rng.c",
+    "projects/potreby/simulation/round_director.rpr",
+    "projects/potreby/tests/test_round_rng.c",
+    "projects/potreby/tests/round_director_tests.rpr",
+    "CMakeLists.txt",
+    ".github/workflows/dak-game-engine.yml",
+    ".github/workflows/reaper-contracts.yml",
+    "docs/engineering/next10/potreby-quasi-random-round.md"
+  ],
+  "verification": {
+    "standalone_c17_compile": "passed with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
+    "standalone_rng_contract_tests": "passed; Potreby round RNG contracts passed",
+    "minimal_cmake_fixture": "passed; configure, build and CTest all succeeded using the project C17 source and test target",
+    "full_repository_cmake_build": "not run in this environment; only the minimal project fixture was available locally",
+    "reaper_policy_tests": "source and CI steps added for reference runtime and VM; execution result pending workflow",
+    "native_reaper_runtime_bridge": "not implemented; must be versioned and cross-runtime vector tested",
+    "combat_candidate_pipeline_and_rendering": "not implemented; follow-on stages"
+  }
+}
