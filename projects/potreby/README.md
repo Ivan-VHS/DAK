@@ -1,48 +1,49 @@
-# Potreby — канонический файтинг Duck
+# Potreby — файтинг Duck
 
-**Potreby — файтинг Duck.** Каноническая точка проекта — `projects/potreby/` в репозитории `Ivan-VHS/DAK`. Не создавай второй репозиторий и не переспрашивай, что такое Potreby или где он находится.
+Potreby — файтинг Duck с детерминированным Reaper-ядром на 60 логических тиков/с и нативным C++20/X11 host-прототипом. Каноническая точка проекта: `projects/potreby/` в репозитории `Ivan-VHS/DAK`.
 
-## Канон
+## Ростер 0.4.0
 
-- Играбельный ростер закрыт: **Иван и Мора**.
-- Целевая игровая логика — Reaper `.rpr`, детерминированная симуляция на 60 тиков/с.
-- Утверждённые данные: `data/fighters.v1.json` и `data/arenas.v1.json`.
-- Девять арен: Factory Yard, Night Bridge, Arcade Hall, Harbor Crane, Underground Ring, Tower Rooftop, Neon Dock, 16-Bit Rooftop и Metro Depot.
-- Визуальная система: чёрно-белая основа, жёлтый акцент Potreby и фиолетовый акцент Моры.
-- Не превращать placeholder-имена из рабочих таблиц в бойцов.
+| Боец | Архетип | Фирменный приём | Механика |
+|---|---|---|---|
+| Иван | контр-боксёр / давление | Жёлтая линия (`PKP`) | приоритет связок, усиленный comeback |
+| Мора | уклонение / контроль | Фиолетовый сдвиг (`KPGK`) | фазовый сдвиг и отражение ближнего блока |
+| Щербатый — GAPJACK | контр-вор / ловушка | Плод упущения (`KPGPK`) | крадёт следующую клетку за повтор хода; ближний блок отражает 12 HP |
 
-## Что сохранено в source bundle 0.3.0
+### Щербатый / GAPJACK — The Missing Tooth
 
-- C++20/X11 host-прототип с меню, Versus, Training, Gallery, результатом матча и проверками боевых механик.
-- Reaper combat core: движение, startup/active/recovery, попадания, блок, hit/block stun, meter/stamina, combo scaling и hitstop.
-- Раздельные данные Ивана/Моры, signature routes и уникальные пассивные механики.
-- CPU AI и девятиступенчатая arcade route.
-- Reaper acceptance tests и host-adapter contract.
-- JSON-контент бойцов и девяти арен, документация, visual-standard checklist и roadmap.
+Бывший карманник из банды «Ряд». Он планирует бой как бухгалтерскую книгу: считает строки действий, замечает повторения и забирает то, что соперник оставил без присмотра. Из украденных деталей собрал улучшенную броню и механическое правое предплечье. У него щербатая улыбка, три отметки Ряда на плаще и медальон-плод на груди. Палитра: чёрный металл, пыльный серый и ржаво-янтарный `#DA8E3D`.
 
-Полный 28-файловый исходный комплект хранится прямо в Git: `projects/potreby/source-package-v0.3.0.tar.xz`. Recovery-копия также находится в ChatGPT Library: `/Potreby/Source 0.3.0`.
+**Пассивка — «Рядовой долг» (Row Ledger).** Если соперник повторяет действие в соседней клетке, Щербатый помечает следующую клетку противника как украденную: следующий ход превращается в пустой такт. Текущий удар не отменяется; эффект срабатывает один раз на повтор и виден как янтарная отметка.
 
-## Сборка
+**Защита — «Карманный блок».** Успешный ближний блок возвращает противнику 12 урона. Это не дальняя контратака: эффект работает только на короткой дистанции.
 
-Из корня DAK:
+**Супер — «Плод упущения» (`KPGPK`).** Усиленный рывок с пробитием обычной защиты и повышенным уроном. В Reaper-ядре попадание дополнительно похищает до 8 единиц meter у цели. Стоимость — 48 meter. Комбинация comeback — `GPKPG`.
+
+## Архитектура и сборка
+
+- `data/fighters.v1.json` — характеристики и описания всех трёх бойцов.
+- `data/arenas.v1.json` — девять арен.
+- `source/main.cpp` — нативный host: меню, выбор бойца, бой, Training, Gallery и процедурный силуэт Щербатого.
+- `reaper/source/` — целевые игровые данные, детерминированная симуляция, CPU и arcade-кампания.
+- `reaper/tests/test_potreby.rpr` и `--self-test` — проверки механик и ростера.
+
+Исходный пакет 0.4.0: `projects/potreby/source-package-v0.4.0.tar.xz`. Пакет 0.3.0 сохранён отдельно как неизменяемый recovery snapshot.
+
+Сборка из корня DAK:
 
 ```sh
-tar -xJf projects/potreby/source-package-v0.3.0.tar.xz -C projects/potreby
+tar -xJf projects/potreby/source-package-v0.4.0.tar.xz -C projects/potreby
 cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/potreby --parallel
 ctest --test-dir build/potreby --output-on-failure
+projects/potreby/release/bin/potreby --self-test
 ```
 
-Проверено на чистой распаковке архива: native build прошёл, CTest — **3/3**, self-test подтвердил `fighters=2`, `arenas=9`.
+Требуются CMake 3.20+, компилятор C++20 и X11 development headers. Локальная чистая сборка: CTest **3/3 passed**; self-test: **3 fighters, 9 arenas**. Reaper acceptance tests написаны, но требуют установленного reference runtime и пока имеют статус authored-not-run.
 
-## Границы текущего билда
+## Границы готовности
 
-Две реализации пока разделены намеренно: `source/main.cpp` — рабочий тактический C++/X11-прототип; `reaper/source/` — целевое Reaper-ядро real-time боя. Reaper runtime tests написаны, но здесь не запускались, а симуляция ещё не подключена к нативным renderer/input adapters. GUI smoke проверен в Xvfb, но это не сертификация Duck desktop runtime.
+Reaper combat core и нативный tactical host пока остаются разными реализациями: Reaper runtime ещё не подключён к renderer/input. Финальные sprite atlases, rollback netcode, online PvP и сохранение кампании не заявляются готовыми. Текущий native host рассчитан на Linux/X11.
 
-Финальные пиксельные атласы, rollback netcode и сохранение кампании не готовы. Native host на данном этапе Linux/X11; Windows/macOS launch targets описаны в схеме и останутся needs-build, пока их не реализуют и не проверят.
-
-Полный пользовательский стандарт `POTREBY_CANON_v1.md` остаётся нормативным. `docs/visual-standard.md` — инженерный контрольный конспект, а не замена оригинала.
-
-## Продолжение разработки
-
-Продолжай в `projects/potreby/` внутри DAK. Ростер — строго Ivan + Mora. Держи Reaper simulation отделённой от renderer/input до появления протестированного адаптера. Не добавляй audio-production модули или сторонние генераторы в игру.
+Полный пользовательский визуальный стандарт Potreby остаётся нормативным; инженерный checklist в `docs/visual-standard.md` не заменяет оригинал.
