@@ -8,10 +8,11 @@ set(CMAKE_C_EXTENSIONS OFF)
 option(DAK_ARCADE1B_ENABLE_SANITIZERS
        "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
-add_library(dak_arcade1b_dx STATIC
+add_library(dak_arcade1b_dx SHARED
     ../../../src/arcade1b.c
     ../../../include/dak/arcade1b/arcade1b.h
 )
+target_compile_definitions(dak_arcade1b_dx PRIVATE DAK_ARCADE1B_BUILD_DLL)
 target_include_directories(dak_arcade1b_dx PUBLIC
     ${CMAKE_CURRENT_LIST_DIR}/../../../include
 )
