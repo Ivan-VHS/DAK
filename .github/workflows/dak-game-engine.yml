@@ -21,6 +21,10 @@ on:
     branches: ["**"]
     paths:
       - "include/dak/game/**"
+      - "include/dak/arcade1b/**"
+      - "src/arcade1b.c"
+      - "tests/test_arcade1b.c"
+      - "projects/arcade1b-dx/**"
       - "src/game_engine.c"
       - "tests/test_game_engine.c"
       - "tests/test_game_engine_contract.py"
