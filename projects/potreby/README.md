@@ -59,11 +59,13 @@ From the DAK repository root:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=ON
-cmake --build build --target potreby_combat_tests potreby_native dak_mora_native --parallel
+cmake --build build --target potreby_combat_tests --parallel
 ctest --test-dir build --output-on-failure -R potreby
+# Optional host window and Mora launcher (requires Qt 6 Widgets):
+cmake --build build --target potreby_native dak_mora_native --parallel
 ```
 
-The C17 combat test target is available without Qt. The native game window and Mora launch integration are built only when Qt 6 Widgets is found. The build uses DAK's Qt 6 / C++17 toolchain; no Python interpreter, package or test runner is added to Potreby.
+The C17 combat test target is available without Qt. The native game window and Mora launch integration are built only when Qt 6 Widgets is found. The first host renderer uses geometric pixel-grid stand-ins; importing final fighter sprite sheets, frame animation, arena art and golden-frame visual regression is a separate asset pass. The build uses DAK's Qt 6 / C++17 toolchain; no Python interpreter, package or test runner is added to Potreby.
 
 ## Integration boundary
 
