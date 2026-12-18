@@ -1,0 +1,31 @@
+{
+  "schema": "potreby.roster.v1",
+  "screenshot_policy": {
+    "display_callsigns_only": true,
+    "show_internal_roster_names": false,
+    "photographic_portraits": false,
+    "real_person_likeness": false
+  },
+  "fighters": [
+    {
+      "id": "ivan",
+      "internal_name": "Ivan",
+      "public_callsign": "AXIS-7",
+      "creature_profile": "data/creature-identities.v1.json#ivan",
+      "asset_state": "vector-source-ready-atlas-not-built",
+      "sprite_atlas": null,
+      "portrait": null,
+      "sprite_svg": "art/ivan-axis-7.svg"
+    },
+    {
+      "id": "mora",
+      "internal_name": "Mora",
+      "public_callsign": "LOOM-3",
+      "creature_profile": "data/creature-identities.v1.json#mora",
+      "asset_state": "vector-source-ready-atlas-not-built",
+      "sprite_atlas": null,
+      "portrait": null,
+      "sprite_svg": "art/mora-loom-3.svg"
+    }
+  ]
+}

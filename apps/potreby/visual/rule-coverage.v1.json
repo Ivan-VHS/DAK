@@ -1,0 +1,187 @@
+{
+  "schema": "potreby.visual-rule-coverage.v1",
+  "total_rules": 100,
+  "groups": [
+    {
+      "name": "grid-proportions-pixel-discipline",
+      "rule_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "validation": "partial-metadata",
+      "evidence": "canvas, integer scale, pivot, pixel snap, outline and atlas padding"
+    },
+    {
+      "name": "palette-color-contrast",
+      "rule_numbers": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "validation": "partial-metadata",
+      "evidence": "palette size, background saturation, selective outline and canonical white"
+    },
+    {
+      "name": "lighting-shadows-atmosphere",
+      "rule_numbers": [
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ],
+      "validation": "partial-metadata",
+      "evidence": "single key light, rim light and contact-shadow declarations; scene review remains manual"
+    },
+    {
+      "name": "animation-timing-framedata",
+      "rule_numbers": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62
+      ],
+      "validation": "partial-metadata",
+      "evidence": "60 Hz logic, reaction archetypes and mirroring declaration; actual move frame data remains pending"
+    },
+    {
+      "name": "vfx-impact",
+      "rule_numbers": [
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75
+      ],
+      "validation": "partial-metadata",
+      "evidence": "VFX occlusion cap and accessibility declarations; visual balance remains manual"
+    },
+    {
+      "name": "hud-menus-readability",
+      "rule_numbers": [
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88
+      ],
+      "validation": "partial-metadata",
+      "evidence": "safe margin, canonical white, aspect-ratio declarations and minimal HUD"
+    },
+    {
+      "name": "pipeline-modding-qa",
+      "rule_numbers": [
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100
+      ],
+      "validation": "manual-and-future-pipeline",
+      "evidence": "roster/profile separation and debug-overlay declaration; atlas CI, golden frames and visual diff await the asset pipeline"
+    }
+  ],
+  "claim_boundary": "Reaper/C validators check metadata and declarations only. They do not inspect rendered pixels or prove art quality.",
+  "nonhuman_identity_override": {
+    "purpose": "The source 100 rules are preserved verbatim; human-specific illustration guidance is overridden by the explicit nonhuman creature standard.",
+    "rule_overrides": [
+      {
+        "rule": 2,
+        "reason": "Head-to-body ratios do not apply; use unique silhouette topology and nonhuman shape-module ratios."
+      },
+      {
+        "rule": 20,
+        "reason": "Skin ramps are forbidden; shade only the declared mineral, ceramic and refractive materials."
+      },
+      {
+        "rule": 29,
+        "reason": "Human skin/hair contrast checks are replaced by material-edge and negative-space contrast checks."
+      },
+      {
+        "rule": 52,
+        "reason": "Follow-through belongs to detached plates, continuous ribbon folds and orbiting prisms; no human hair or clothing."
+      }
+    ],
+    "screenshot_invariants": [
+      "no face",
+      "no head",
+      "no limbs",
+      "no torso",
+      "no photographic texture",
+      "no source-photo projection",
+      "no real-person likeness",
+      "callsigns only; hide internal roster names"
+    ]
+  }
+}

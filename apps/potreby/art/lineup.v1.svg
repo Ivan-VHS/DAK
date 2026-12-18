@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 180" shape-rendering="crispEdges" role="img" aria-labelledby="title desc">
+  <title id="title">Potreby — abstract creature lineup</title>
+  <desc id="desc">AXIS-7, five asymmetrically orbiting mineral shards, and LOOM-3, a toroidal ribbon-knot with three orbiting prisms. Both are fully nonhuman and contain no real-person likeness.</desc>
+  <rect width="480" height="180" fill="#101923"/>
+  <path d="M0 143H480" stroke="#394D5D" stroke-width="2"/>
+  <g transform="translate(105 16) scale(1.05)">
+    <g stroke="#101923" stroke-width="3" stroke-linejoin="miter">
+      <path d="M36 6 56 0 49 26 31 34 25 24Z" fill="#334A5D"/>
+      <path d="M65 17 88 27 74 46 56 38 53 27Z" fill="#6D8B9A"/>
+      <path d="M8 42 29 31 34 55 17 68 4 60Z" fill="#243646"/>
+      <path d="M43 47 61 39 68 62 54 78 39 69Z" fill="#8AB8C8"/>
+      <path d="M24 83 46 73 43 99 27 119 13 108Z" fill="#435E70"/>
+    </g>
+    <g fill="none" stroke="#D5EDF2" stroke-width="2"><path d="m37 9 12-4-6 17"/><path d="m66 21 15 7-10 12"/><path d="m9 45 15-8"/><path d="m46 51 10-5"/><path d="m27 88 13-7"/></g>
+    <g fill="#E6B65B"><path d="m49 31 4-6 3 7-4 5Z"/><path d="m33 66 4-5 3 6-4 4Z"/></g>
+  </g>
+  <g transform="translate(263 23) scale(1.15)">
+    <path d="M12 59 C10 27 34 11 56 27 C77 43 84 11 105 23 C125 35 118 70 97 77 C75 84 88 105 62 103 C39 101 42 77 25 84 C11 90 1 76 12 59Z" fill="none" stroke="#080F17" stroke-width="22" stroke-linejoin="round"/>
+    <path d="M12 59 C10 27 34 11 56 27 C77 43 84 11 105 23 C125 35 118 70 97 77 C75 84 88 105 62 103 C39 101 42 77 25 84 C11 90 1 76 12 59Z" fill="none" stroke="#84B8C7" stroke-width="13" stroke-linejoin="round"/>
+    <g stroke="#101923" stroke-width="3"><path d="m13 10 13 6-7 15-13-5Z" fill="#D7A95A"/><path d="m104 4 16 9-8 17-16-8Z" fill="#566F86"/><path d="m52 88 16 6-8 16-16-7Z" fill="#9A7BAA"/></g>
+  </g>
+  <g fill="#F2F6F7" font-family="monospace" font-size="14" letter-spacing="2">
+    <text x="93" y="165">AXIS-7</text>
+    <text x="315" y="165">LOOM-3</text>
+  </g>
+</svg>
