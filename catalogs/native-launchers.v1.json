@@ -14,27 +14,21 @@
   "applications": [
     {
       "id": "reaper-workbench",
-      "kind": "process",
+      "kind": "python-script",
       "platforms": {
         "unix": {
-          "program": "release/bin/reaper-c",
-          "arguments": [
-            "--capabilities"
-          ],
+          "program": "projects/reaper/reaper_desktop.py",
+          "python_arguments": [],
           "working_directory": "projects/reaper"
         },
         "windows": {
-          "program": "release/bin/reaper-c.exe",
-          "arguments": [
-            "--capabilities"
-          ],
+          "program": "projects/reaper/reaper_desktop.py",
+          "python_arguments": [],
           "working_directory": "projects/reaper"
         },
         "macos": {
-          "program": "release/bin/reaper-c",
-          "arguments": [
-            "--capabilities"
-          ],
+          "program": "projects/reaper/reaper_desktop.py",
+          "python_arguments": [],
           "working_directory": "projects/reaper"
         }
       }

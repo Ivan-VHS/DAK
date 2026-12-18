@@ -19,7 +19,7 @@ catalogs/native-launchers.v1.json is the allowlist for Reaper, Pytyliki, OPlague
 
 Before launch, program and working directory must resolve to files/directories inside the DuckOS package root. Path traversal and package-external symlink resolution are rejected. The shell does not request administrator rights or install drivers.
 
-- **Reaper:** launches the native C17 CLI capability registry in a native output window. This is a developer workbench, not the complete Reaper compiler/runtime.
+- **Reaper Studio:** launches the actual Tk desktop IDE from `projects/reaper/reaper_desktop.py` using the local Python reference runtime. It provides the project explorer, editable source tabs, editor tooling, static checks, execution output and debugger services implemented by Reaper. Python 3.10–3.12 with Tkinter is required. The experimental native C17 `reaper-c` executable remains a separate CLI tool and is not yet feature-equivalent to the reference runtime.
 - **Pytyliki:** launches the Windows native GUI when present; on Unix it opens the native C11 CLI profile report in an output window.
 - **OPlague:** opens the existing read-only Python/Tk workbench with the host Python runtime.
 - **VentuSample:** opens its native Qt 6 desktop application.
@@ -54,7 +54,7 @@ ctest --test-dir build/desktop -C Release --output-on-failure
 .\build\desktop\Release\duckos-desktop.exe --root $PWD
 ~~~
 
-The Windows Native Desktop workflow publishes a portable bundle containing the shell, deployed Qt runtime, supported host app binaries and pinned project payload. Run scripts/run-duck-desktop.ps1 from the extracted package root. Python 3 with Tcl/Tk is needed only for OPlague.
+The Windows Native Desktop workflow publishes a portable bundle containing the shell, deployed Qt runtime, supported host app binaries and pinned project payload. Run scripts/run-duck-desktop.ps1 from the extracted package root. Python 3.10–3.12 with Tk/Tcl is required for Reaper Studio and OPlague.
 
 ## Catalog maturity
 

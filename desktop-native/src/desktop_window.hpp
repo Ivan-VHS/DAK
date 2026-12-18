@@ -21,26 +21,33 @@ public:
         dak_global_state_store *continuumStore,
         QWidget *parent = nullptr);
 
+    bool shellContractSatisfied() const;
+
 private:
     void buildUi();
-    void rebuildGrid();
+    void rebuildPinnedApps();
     void refreshContinuumContext();
+    void showLauncher(const QString &initialQuery = QString());
+    void showQuickSettings();
+    void showNotifications();
+    void setWorkspace(const QString &workspaceId);
+    void updateGreeting();
     void openApplication(const QString &id);
     void launchProcess(const ApplicationInfo &application);
     void showProcessOutput(const ApplicationInfo &application, QProcess *process);
     void showApplicationInfo(const ApplicationInfo &application);
     QString statusText(const ApplicationInfo &application) const;
+    QString workspaceName() const;
 
     ApplicationCatalog catalog_;
     ApplicationLauncher launcher_;
     dak_global_state_store *continuumStore_ = nullptr;
-    uint32_t gridColumns_ = 4u;
-    QString layoutLabel_ = QStringLiteral("DESKTOP");
-    QLineEdit *search_ = nullptr;
-    QComboBox *category_ = nullptr;
-    QGridLayout *grid_ = nullptr;
-    QWidget *gridHost_ = nullptr;
+    QString activeWorkspace_ = QStringLiteral("home");
+
+    QGridLayout *pinnedGrid_ = nullptr;
+    QComboBox *workspaceSelector_ = nullptr;
     QLabel *clock_ = nullptr;
     QLabel *status_ = nullptr;
     QLabel *continuumStatus_ = nullptr;
+    QLabel *workspaceHeading_ = nullptr;
 };

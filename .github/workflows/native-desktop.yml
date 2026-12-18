@@ -119,7 +119,7 @@ jobs:
           $catalogText = $catalogReport -join "`n"
           Write-Output $catalogText
           if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches." }
-          "DAK Native Desktop. Run scripts\run-duck-desktop.ps1. Python 3 with Tcl/Tk is required for OPlague." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
+          "DAK Native Desktop. Run scripts\run-duck-desktop.ps1. Python 3.10-3.12 with Tcl/Tk is required for Reaper Studio and OPlague." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Compress-Archive -Path "$package\*" -DestinationPath "dist\DAK-Native-Desktop-Windows-x64.zip" -Force
       - name: Publish portable Windows desktop bundle
