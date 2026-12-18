@@ -9,8 +9,14 @@
   "visual_standard": "visual/standard.v1.ru.md",
   "visual_profile": "visual/profile.v1.json",
   "roster": "data/roster.v1.json",
-  "fighters": ["ivan", "mora"],
+  "fighters": [
+    "ivan",
+    "mora"
+  ],
   "native_contract": "dak_game_visual_contract",
   "renderer_status": "not-integrated",
-  "asset_pipeline_status": "not-integrated"
+  "asset_pipeline_status": "not-integrated",
+  "creature_identities": "data/creature-identities.v1.json",
+  "screenshot_identity_policy": "callsign-only",
+  "character_art_direction": "fully-nonhuman-abstract-creatures"
 }
