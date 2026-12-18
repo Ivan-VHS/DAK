@@ -18,7 +18,7 @@ craft lucky_break_is_eligible(counter_confirmed, defender_recovery_ticks, attack
 }
 
 craft telegraph_is_readable(startup_ticks, minimum_ticks, fighter_silhouette_visible, hit_effect_occludes_startup) {
-    yield startup_ticks >= minimum_ticks and fighter_silhouette_visible and not hit_effect_occludes_startup
+    yield startup_ticks >= 0 and minimum_ticks >= 0 and startup_ticks >= minimum_ticks and fighter_silhouette_visible and not hit_effect_occludes_startup
 }
 
 craft environment_action_is_legal(object_exists, object_available, within_interaction_range, phrase_item_budget_available) {
@@ -26,5 +26,9 @@ craft environment_action_is_legal(object_exists, object_available, within_intera
 }
 
 craft candidate_weight(base_weight, zone_factor_permille, distance_factor_permille, resource_factor_permille) {
-    yield (base_weight * zone_factor_permille * distance_factor_permille * resource_factor_permille) / 1000000000
+    when base_weight >= 0 and base_weight <= 1000000 and zone_factor_permille >= 0 and zone_factor_permille <= 1000 and distance_factor_permille >= 0 and distance_factor_permille <= 1000 and resource_factor_permille >= 0 and resource_factor_permille <= 1000 {
+        yield (base_weight * zone_factor_permille * distance_factor_permille * resource_factor_permille) / 1000000000
+    } otherwise {
+        yield 0
+    }
 }
