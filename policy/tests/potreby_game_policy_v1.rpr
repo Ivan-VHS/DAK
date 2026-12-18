@@ -1,0 +1,21 @@
+import "../specs/gaming/potreby.rpr" as potreby
+
+assert(potreby["potreby_action_valid"](0), "neutral accepted")
+assert(potreby["potreby_action_valid"](4), "guard accepted")
+assert(not potreby["potreby_action_valid"](5), "unknown action rejected")
+assert(not potreby["potreby_action_valid"](1.5), "fractional action rejected")
+assert(potreby["potreby_archetype_valid"](7), "last archetype accepted")
+assert(not potreby["potreby_archetype_valid"](8), "unknown archetype rejected")
+assert(potreby["potreby_input_valid"]([1, nothing]), "valid input accepted")
+assert(not potreby["potreby_input_valid"]([99, nothing]), "invalid action rejected")
+assert(potreby["potreby_cpu_action"](0, 0, 900, 70, 800, 65536, 0) == 1,
+    "novice selects a readable light attack")
+assert(potreby["potreby_cpu_action"](5, 1, 900, 70, 800, 65536, 0) == 2,
+    "tank selects a heavy close-range attack")
+assert(potreby["potreby_cpu_action"](1, 1, 900, 70, 800, 196608, 0) == 3,
+    "zoner can select a ranged special")
+assert(potreby["potreby_cpu_action"](0, 1, 900, 70, 800, 65536, 3) == 4,
+    "CPU guards a predicted special")
+assert(potreby["potreby_cpu_action"](99, 2, 900, 70, 800, 65536, 0) == 0,
+    "invalid archetype fails closed")
+emit("POTREBY_REAPER_POLICY_V1:PASS")
