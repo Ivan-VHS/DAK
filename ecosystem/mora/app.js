@@ -24,6 +24,7 @@ const appDefinitions = {
   gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DAK_ACCENT, glyph: "ϟ" },
   po: { name: "Po", subtitle: "Компас", color: DAK_ACCENT, glyph: "⌖" },
   illidia: { name: "Illidia", subtitle: "Игры", color: DAK_ACCENT, glyph: "⌘" },
+  potreby: { name: "Potreby", subtitle: "Авторский файтинг", color: DAK_ACCENT, glyph: "⚔" },
   unify: { name: "Unify", subtitle: "Устройства", color: DAK_ACCENT, glyph: "∞" },
   sestem: { name: "Sestem", subtitle: "Статус системы", color: DAK_ACCENT, glyph: "♟" },
   setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DAK_ACCENT, glyph: "✳" },
@@ -78,7 +79,7 @@ const BLADE_CHANNELS = Object.freeze({
     label: "Создание",
     appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "poi", "poi-2", "love-il"]
   },
-  games: { label: "Игры", appIds: ["illidia", "gamecharager", "mora-boost"] },
+  games: { label: "Игры", appIds: ["illidia", "potreby", "gamecharager", "mora-boost"] },
   media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos"] },
   tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe"] },
   system: {
@@ -851,6 +852,14 @@ function panelMarkup(appId) {
       return '<p class="window-kicker">ОРИЕНТИР · ДЕМО</p><h2 class="window-heading">Компас и направления</h2>' +
         '<div class="compass-layout"><div class="compass-rose"><span class="compass-north">N</span><span class="compass-needle">✦</span></div><div class="compass-details"><strong data-direction>Северо-восток</strong><span data-bearing>Азимут 045°</span><div class="compass-tabs"><button class="compass-tab active" data-direction-tab="Северо-восток" data-bearing-value="045">Северо-восток</button><button class="compass-tab" data-direction-tab="Юго-восток" data-bearing-value="135">Юго-восток</button><button class="compass-tab" data-direction-tab="Юго-запад" data-bearing-value="225">Юго-запад</button><button class="compass-tab" data-direction-tab="Северо-запад" data-bearing-value="315">Северо-запад</button></div></div></div>' +
         '<p class="window-copy">Направления иллюстративные. Геолокация и датчики компаса не используются.</p>';
+    case "potreby":
+      return '<p class="window-kicker">POTREBY · DAK GAMEWORKS</p>' +
+        '<h2 class="window-heading">Авторская боевая система</h2>' +
+        '<div class="game-list">' +
+        '<div class="game-card"><div class="game-top"><strong>8 оригинальных архетипов</strong><span>ROSTER v1</span></div><div class="game-bottom"><span>Arven · Neris · Mael · Droma</span><span>Siven · Orna · Rauk · Tessa</span></div></div>' +
+        '<div class="game-card"><div class="game-top"><strong>Тактическое боевое ядро</strong><span>60 Гц · Q16.16</span></div><div class="game-bottom"><span>Startup / recovery · stamina · guard</span><span>Combos · anti-spam · first-to-two</span></div></div>' +
+        '</div>' +
+        '<p class="window-copy">Reaper проверяет команды и тактические решения; C17 разрешает бой через общий DAK Game Engine. Эта панель пока является карточкой продукта: нативный запуск, игровое окно, графический рендерер, аудиобэкенд и онлайн-сервисы ещё не подключены. Внешние процессы отсюда не запускаются.</p>';
     case "illidia":
       return '<p class="window-kicker">БИБЛИОТЕКА · ДЕМО</p><h2 class="window-heading">Продолжить приключение</h2>' +
         '<div class="game-list">' +
