@@ -48,11 +48,17 @@ static void scene_emit(
     event->actor = actor;
     event->target = target;
     event->object_id = object_id;
-    event->chain_index = match->chaos_chain_active != 0U &&
-        match->chaos_chain_cursor < match->chaos_chain_length ?
-        match->chaos_chain_cursor + 1U : 0U;
-    event->chain_length = match->chaos_chain_active != 0U ?
-        match->chaos_chain_length : 0U;
+    if (kind >= POTREBY_SCENE_EVENT_PROP_IMPACT) {
+        /* Physics follow-through is a tick event, not a numbered chain beat. */
+        event->chain_index = 0U;
+        event->chain_length = 0U;
+    } else {
+        event->chain_index = match->chaos_chain_active != 0U &&
+            match->chaos_chain_cursor < match->chaos_chain_length ?
+            match->chaos_chain_cursor + 1U : 0U;
+        event->chain_length = match->chaos_chain_active != 0U ?
+            match->chaos_chain_length : 0U;
+    }
     event->damage = damage;
     event->flags = flags;
     event->x_q16 = x;
@@ -397,7 +403,15 @@ void potreby_scene_step(
                     scene_throw_prop(match, actor_index, actor, target, tick, report);
                     break;
                 case POTREBY_SCENE_LUCKY_STRIKE:
+                    scene_strike(match, actor_index, action, actor, target,
+                        defender, tick, report, damage_out);
+                    break;
                 case POTREBY_SCENE_CHAIN_STRIKE:
+                    /* The linked-strike beat is a readable two-hit burst. */
+                    scene_strike(match, actor_index, action, actor, target,
+                        defender, tick, report, damage_out);
+                    actor->x_q16 = scene_add_i32(actor->x_q16,
+                        (int64_t)direction * (SCENE_ONE / 5));
                     scene_strike(match, actor_index, action, actor, target,
                         defender, tick, report, damage_out);
                     break;

@@ -113,7 +113,7 @@ static void stale_handle_test(void) {
 static void cinematic_chaos_test(void) {
     Fixture left, right;
     uint32_t tick_index, saw_move=0U, saw_zone=0U, saw_throw=0U;
-    uint32_t saw_lucky=0U, saw_chain=0U;
+    uint32_t saw_lucky=0U, saw_chain=0U, saw_multihit=0U;
     setup(&left,1001U,1002U);
     setup(&right,1001U,1002U);
     assert(left.match.chaos_seed==right.match.chaos_seed);
@@ -145,7 +145,9 @@ static void cinematic_chaos_test(void) {
         assert(dak_game_entity_get_transform(&right.world,right.p2,&right_p2)==DAK_GAME_OK);
         assert(memcmp(&left_p1,&right_p1,sizeof(left_p1))==0);
         assert(memcmp(&left_p2,&right_p2,sizeof(left_p2))==0);
-        for(i=0U;i<left.report.scene_event_count;++i) {
+        {
+            uint32_t chain_strikes_this_tick=0U;
+            for(i=0U;i<left.report.scene_event_count;++i) {
             const PotrebySceneEvent *event=&left.report.scene_events[i];
             assert(event->chain_length==0U ||
                 (event->chain_length>=POTREBY_CHAOS_CHAIN_MIN &&
@@ -155,11 +157,16 @@ static void cinematic_chaos_test(void) {
             if(event->kind==POTREBY_SCENE_EVENT_ZONE_REBOUND) saw_zone=1U;
             if(event->kind==POTREBY_SCENE_EVENT_PROP_THROW) saw_throw=1U;
             if(event->kind==POTREBY_SCENE_EVENT_LUCKY_STRIKE) saw_lucky=1U;
-            if(event->kind==POTREBY_SCENE_EVENT_CHAIN_STRIKE) saw_chain=1U;
+            if(event->kind==POTREBY_SCENE_EVENT_CHAIN_STRIKE) {
+                saw_chain=1U;
+                ++chain_strikes_this_tick;
+            }
+            }
+            if(chain_strikes_this_tick>=2U) saw_multihit=1U;
         }
     }
     assert(saw_move!=0U && saw_zone!=0U && saw_throw!=0U);
-    assert(saw_lucky!=0U && saw_chain!=0U);
+    assert(saw_lucky!=0U && saw_chain!=0U && saw_multihit!=0U);
     assert(left.match.props[0].object_id==1U && left.match.props[1].object_id==2U);
 }
 

@@ -16,7 +16,7 @@ The DAK-owned C17 simulation remains shared-engine code:
 
 Each round starts with a seeded 3–8 action chain. Ivan and Mora alternate as
 the active scene actor. Action types include dash, vault, slide, side switch,
-zone rebound, thrown prop, lucky strike and linked strike. Combo credit is
+zone rebound, thrown prop, lucky strike and a two-hit linked-strike burst. Combo credit is
 bounded to eight links; two props and eight render cues per simulation tick
 are fixed-capacity.
 
