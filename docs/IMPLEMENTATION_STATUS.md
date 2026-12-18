@@ -271,3 +271,17 @@ The existing implemented/partial boundary list above remains authoritative. This
 - [ ] Ring-3 isolation, AP startup, preemptive SMP scheduling, full virtual memory, VFS, network stack and native device drivers remain unimplemented.
 
 The ledger is a kernel-core authority mechanism, not a cryptographic token system. Raw slot/generation/epoch handles must remain kernel-internal until a process-owned DABI64 handle table is implemented. Reaper policy checks do not prove native hardware enforcement. Stage 1 boot evidence remains separate from these host-side contract tests.
+
+
+## HopeYouRise / HYR Duck host bridge v1 — 2026-12-18
+
+- [x] Added the bounded C11 host-adapter library and versioned callback ABI in `native/services/hyr_host` and `include/dak/hyr/host.h`.
+- [x] Added session-generation and authority-epoch checks, monotonic frame validation, bounded input batches, strict input sequence validation, fixed-step budget checks and ARGB8888 surface bounds checks.
+- [x] Added CTest coverage for authorized/denied frames, input sequence gaps, invalid surfaces, clock regression and long pauses.
+- [x] Added the host API v1 JSON contract and integration boundary documentation.
+- [ ] Connect the authorize callback to a live process-owned capability broker.
+- [ ] Connect real controller/input routing, native window/surface acquisition and the compositor presentation provider.
+- [ ] Pin the merged Reaper/HYR source in the Duck workbench graph and add a real user-space application/session launcher.
+- [ ] Qualify the end-to-end game session on supported host platforms.
+
+**Maturity:** TESTED HOST-ADAPTER CORE ONLY. This is not a running Duck-native game session, a kernel game runtime, a driver, a process launcher or a completed GPU path. HYR remains an unprivileged standalone engine dependency; no game code is added to the Duck kernel image.
