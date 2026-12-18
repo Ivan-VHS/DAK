@@ -1,7 +1,7 @@
 {
   "id": "potreby",
   "name": "Potreby",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "domain": "fighting-game",
   "category": "Games",
   "engine": {
@@ -18,7 +18,8 @@
   },
   "roster": [
     "ivan",
-    "mora"
+    "mora",
+    "shcherbaty"
   ],
   "arenas": [
     "factory-yard",
@@ -40,7 +41,7 @@
   "verification": {
     "native_build": "passed from clean archive extraction",
     "native_ctest": "3/3 passed",
-    "native_self_test": "passed; fighters=2; arenas=9",
+    "native_self_test": "passed; fighters=3; arenas=9; Row Ledger, Pickpocket Guard and guard-break tested",
     "native_gui_smoke": "Xvfb inspected locally",
     "reaper_runtime_tests": "authored-not-run",
     "duck_mora_launcher": "registry-wired; native DAK integration build not yet run"
@@ -55,10 +56,10 @@
   "source_of_truth": "README.md",
   "source_delivery": {
     "git_tree": "complete-source-bundle-committed",
-    "archive": "projects/potreby/source-package-v0.3.0.tar.xz",
+    "archive": "projects/potreby/source-package-v0.4.0.tar.xz",
     "format": "tar.xz",
     "source_file_count": 28,
-    "recovery_library_path": "/Potreby/Source 0.3.0",
+    "recovery_library_path": "/Potreby/Source 0.3.0 (previous release)",
     "extract_before_build": true
   }
 }
