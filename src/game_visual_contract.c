@@ -2,7 +2,7 @@
 
 #define DAK_GAME_VISUAL_KNOWN_FLAGS \
     (DAK_GAME_VISUAL_NEAREST_NEIGHBOR | DAK_GAME_VISUAL_BILINEAR_FILTER | \
-     DAK_GAME_VISUAL_PIXEL_SNAP | DAK_GAME_VISUAL_FLOOR_CENTER_PIVOT | \
+     DAK_GAME_VISUAL_PIXEL_SNAP | DAK_GAME_VISUAL_ROOT_CENTER_PIVOT | \
      DAK_GAME_VISUAL_RIM_LIGHT | DAK_GAME_VISUAL_CONTACT_SHADOW | \
      DAK_GAME_VISUAL_DEBUG_OVERLAY | DAK_GAME_VISUAL_REDUCED_FLASH | \
      DAK_GAME_VISUAL_REDUCED_SHAKE | DAK_GAME_VISUAL_HUD_16_9 | \
@@ -15,7 +15,7 @@
 
 #define DAK_GAME_VISUAL_REQUIRED_FLAGS \
     (DAK_GAME_VISUAL_NEAREST_NEIGHBOR | DAK_GAME_VISUAL_PIXEL_SNAP | \
-     DAK_GAME_VISUAL_FLOOR_CENTER_PIVOT | DAK_GAME_VISUAL_RIM_LIGHT | \
+     DAK_GAME_VISUAL_ROOT_CENTER_PIVOT | DAK_GAME_VISUAL_RIM_LIGHT | \
      DAK_GAME_VISUAL_CONTACT_SHADOW | DAK_GAME_VISUAL_DEBUG_OVERLAY | \
      DAK_GAME_VISUAL_REDUCED_FLASH | DAK_GAME_VISUAL_REDUCED_SHAKE | \
      DAK_GAME_VISUAL_HUD_16_9 | DAK_GAME_VISUAL_HUD_16_10 | \
@@ -75,8 +75,8 @@ const char *dak_game_visual_status_name(DakGameVisualStatus status) {
         case DAK_GAME_VISUAL_INVALID_HUD_MARGIN: return "invalid HUD safe margin";
         case DAK_GAME_VISUAL_INVALID_ATLAS_PADDING: return "atlas padding must be 2-4 pixels";
         case DAK_GAME_VISUAL_INVALID_OUTLINE: return "outline must be one base pixel";
-        case DAK_GAME_VISUAL_INVALID_PROPORTION: return "nonhuman silhouette must use 3-8 separated shape modules";
-        case DAK_GAME_VISUAL_INVALID_SKIN_RAMP: return "nonhuman material ramp must use 2-4 stops";
+        case DAK_GAME_VISUAL_INVALID_SHAPE_MODULES: return "nonhuman silhouette must use 3-8 separated shape modules";
+        case DAK_GAME_VISUAL_INVALID_MATERIAL_RAMP: return "nonhuman material ramp must use 2-4 stops";
         case DAK_GAME_VISUAL_INVALID_FRAME_RATE: return "logic frame rate must be 60 FPS";
         case DAK_GAME_VISUAL_INVALID_LIGHTING: return "scene must declare one main light source";
         case DAK_GAME_VISUAL_INVALID_VFX_OCCLUSION: return "VFX may occlude the fighter for at most three frames";
