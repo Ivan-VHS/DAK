@@ -63,13 +63,13 @@
       "path": "projects/potreby",
       "entrypoint": "release/bin/potreby",
       "license": "NOASSERTION",
-      "runtime_boundary": "Native C++20/X11 tactical prototype; source bundle v0.3.0 is archived separately in ChatGPT Library at /Potreby/Source 0.3.0 and supplied as a ZIP attachment. Import the bundle into projects/potreby before building. Reaper 60 Hz source is authored but not runtime-validated or connected to the native renderer/input.",
-      "build": "unzip Potreby_0.3.0_source.zip -d projects/potreby && cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && cmake --build build/potreby --parallel",
+      "runtime_boundary": "Native C++20/X11 tactical fighting-game prototype. Complete text-source bundle is committed at projects/potreby/source-package-v0.3.0.tar.xz. Reaper 60 Hz combat source is included but its runtime tests are not yet executed and the simulation is not connected to native renderer/input.",
+      "build": "tar -xJf projects/potreby/source-package-v0.3.0.tar.xz -C projects/potreby && cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && cmake --build build/potreby --parallel",
       "test": "ctest --test-dir build/potreby --output-on-failure",
       "documentation": "projects/potreby/README.md",
       "domain": "fighting-game",
       "category": "Games",
-      "source_bundle": "Potreby_0.3.0_source.zip (conversation attachment); permanent Library copy: /Potreby/Source 0.3.0"
+      "source_bundle": "projects/potreby/source-package-v0.3.0.tar.xz"
     }
   ]
 }
