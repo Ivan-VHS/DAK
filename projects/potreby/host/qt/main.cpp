@@ -139,7 +139,7 @@ bool load_fighter(const QString &directory, const QString &expected_id, HostFigh
 
     HostFighter loaded;
     std::memcpy(loaded.definition.id, id_bytes.constData(), static_cast<size_t>(id_bytes.size()));
-    loaded.definition.id[id_bytes.size()] = '\0';
+    loaded.definition.id[static_cast<size_t>(id_bytes.size())] = '\0';
     loaded.display_name = fighter_json.value(QStringLiteral("display_name")).toString();
     if (loaded.display_name.isEmpty()) {
         *error = QStringLiteral("Missing display_name for %1").arg(expected_id);
