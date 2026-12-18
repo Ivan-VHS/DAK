@@ -1,0 +1,105 @@
+{
+  "schema": "potreby.creature-identities.v1",
+  "screenshot_policy": {
+    "display_callsigns_only": true,
+    "photographic_portraits": false,
+    "photographic_textures": false,
+    "real_person_likeness": false,
+    "human_silhouette": false
+  },
+  "shared_prohibitions": [
+    "head",
+    "face",
+    "eyes-nose-mouth arrangement",
+    "arms",
+    "hands",
+    "legs",
+    "feet",
+    "torso",
+    "human bilateral anatomy",
+    "skin",
+    "hair",
+    "human clothing",
+    "photographic texture",
+    "real-person likeness"
+  ],
+  "fighters": [
+    {
+      "id": "ivan",
+      "public_callsign": "AXIS-7",
+      "archetype": "Obelisk Drift",
+      "silhouette": "vertical-offset-fragment-stack",
+      "topology": "asymmetric mineral plates around empty off-axis shaft",
+      "material": "basalt-ceramic-void-metal",
+      "face": "none",
+      "limbs": "none",
+      "human_anatomy": false
+    },
+    {
+      "id": "mora",
+      "public_callsign": "LOOM-3",
+      "archetype": "Tidal Lattice",
+      "silhouette": "horizontal-ribbon-torus-knot",
+      "topology": "folded loop with orbiting prisms",
+      "material": "opaline-glass-and-dark-prism",
+      "face": "none",
+      "limbs": "none",
+      "human_anatomy": false
+    },
+    {
+      "id": "ember",
+      "public_callsign": "EMBER-4",
+      "archetype": "Ember Vector",
+      "silhouette": "red-shard-comet",
+      "topology": "floating ceramic fragments with trailing orbits",
+      "material": "oxidized-red-ceramic-and-ember-glass",
+      "face": "none",
+      "limbs": "none",
+      "human_anatomy": false
+    },
+    {
+      "id": "veil",
+      "public_callsign": "VEIL-2",
+      "archetype": "Violet Phase",
+      "silhouette": "broken-crescent-wisp",
+      "topology": "open violet arc and offset prisms",
+      "material": "violet-smoked-glass",
+      "face": "none",
+      "limbs": "none",
+      "human_anatomy": false
+    },
+    {
+      "id": "bastion",
+      "public_callsign": "BASTION-8",
+      "archetype": "Basalt Mass",
+      "silhouette": "wide-stacked-monolith",
+      "topology": "heavy mineral plates around hollow core",
+      "material": "basalt-and-slate-metal",
+      "face": "none",
+      "limbs": "none",
+      "human_anatomy": false
+    },
+    {
+      "id": "lance",
+      "public_callsign": "LANCE-5",
+      "archetype": "Tidal Spear",
+      "silhouette": "diagonal-vector-prism",
+      "topology": "axial rail, floating spearhead and open ring",
+      "material": "teal-glass-and-gold-metal",
+      "face": "none",
+      "limbs": "none",
+      "human_anatomy": false
+    },
+    {
+      "id": "echo",
+      "public_callsign": "ECHO-9",
+      "archetype": "Afterimage Coil",
+      "silhouette": "curled-ribbon-loop",
+      "topology": "violet ribbon and floating energy shards",
+      "material": "violet-resonance-glass-and-magenta-energy",
+      "face": "none",
+      "limbs": "none",
+      "human_anatomy": false
+    }
+  ]
+}
