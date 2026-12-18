@@ -138,7 +138,7 @@
   <text x="110" y="132" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, Segoe UI, sans-serif" font-size="53" font-weight="800" letter-spacing="-4">DAK</text>
   <path d="M73 151h74" stroke="#FFE600" stroke-width="6"/>
 </svg>
-            <div class="orb-caption">DUCK ASSIST <span>LOCAL PREVIEW</span></div>
+            <div class="orb-caption">DAK ASSIST <span>LOCAL PREVIEW</span></div>
           </div>
           <div class="orb-label label-left"><span class="label-pulse"></span><span>СИСТЕМА ГОТОВА</span></div>
           <div class="orb-label label-right"><span>01 / 04</span><span>FEDERATION</span></div>
@@ -224,7 +224,7 @@
           <div class="panel-heading"><div><span class="panel-icon">♧</span><div><h3>Уведомления</h3><small>События рабочей сессии</small></div></div><button class="quiet-button" id="clearNotifications">Очистить</button></div>
           <div class="notification-list">
             <div class="notification-row"><span class="notice-icon success">✓</span><div><strong>DAK Shell готова</strong><small>Оболочка открыта в режиме preview</small></div><time>сейчас</time></div>
-            <div class="notification-row"><span class="notice-icon blue">↗</span><div><strong>Федерация подключена</strong><small>4 проекта доступны как submodules</small></div><time>сегодня</time></div>
+            <div class="notification-row"><span class="notice-icon blue">↗</span><div><strong>Федерация подключена</strong><small>9 продуктовых репозиториев доступны в каталоге</small></div><time>сегодня</time></div>
             <div class="notification-row"><span class="notice-icon amber">!</span><div><strong>Телеметрия — demo</strong><small>Показания хоста не подключены</small></div><time>сегодня</time></div>
           </div>
         </article>
@@ -250,7 +250,7 @@
 
   <dialog class="app-dialog" id="appDialog" aria-labelledby="dialogTitle">
     <div class="dialog-top"><span class="dialog-mark">DAK</span><div><strong id="dialogTitle">DAK</strong><small id="dialogSubtitle">Приложение</small></div><button class="dialog-close" id="dialogClose" aria-label="Закрыть">×</button></div>
-    <div class="dialog-body"><div class="dialog-illustration">◈</div><h2 id="dialogHeading">Рабочее пространство</h2><p id="dialogDescription">Локальный запуск приложения.</p><div class="dialog-note">Эта сборка показывает оболочку и точки интеграции. Запуск нативного приложения выполняется установленной системой, а не браузерным preview.</div><button class="primary-button dialog-ok" id="projectRepoLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Открыть репозиторий ↗</a><button class="primary-button dialog-ok" id="dialogOk">Понятно <b>✓</b></button></div>
+    <div class="dialog-body"><div class="dialog-illustration">◈</div><h2 id="dialogHeading">Рабочее пространство</h2><p id="dialogDescription">Локальный запуск приложения.</p><div class="dialog-note">Эта сборка показывает оболочку и точки интеграции. Запуск нативного приложения выполняется установленной системой, а не браузерным preview.</div><a class="primary-button dialog-ok" id="projectRepoLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Открыть репозиторий ↗</a><button class="primary-button dialog-ok" id="dialogOk">Понятно <b>✓</b></button></div>
     <section class="file-workbench" id="fileWorkbench" aria-label="Файловый менеджер DAK" hidden>
       <nav class="fm-menu-bar" aria-label="Меню файлового менеджера">
         <details class="fm-menu">
@@ -318,20 +318,18 @@
     <div class="command-label" id="commandTitle">БЫСТРЫЙ ПОИСК</div>
     <div class="command-results" id="commandResults">
       <button data-app="Новости" data-description="Вечерний курьер — живая лента новостей"><span>📰</span><strong>Вечерний курьер</strong><small>Открытые RSS/Atom-источники</small><kbd>↵</kbd></button>
-      <button data-app="Файлы" data-description="Файловое пространство"><span>▤</span><strong>Файлы</strong><small>Открыть приложение</small><kbd>↵</kbd></button>
-      <button data-app="Система" data-description="Диагностика системы"><span>◈</span><strong>Система</strong><small>Открыть приложение</small><kbd>↵</kbd></button>
-      <button data-app="Настройки" data-description="Настройки DAK"><span>⚙</span><strong>Настройки</strong><small>Открыть приложение</small><kbd>↵</kbd></button>
-      <button data-app="Pytyliki" data-description="Процессорная диагностика"><span>P</span><strong>Pytyliki</strong><small>Федерация Ivan-VHS</small><kbd>↵</kbd></button>
-      <button data-app="Reaper" data-description="Язык программирования и Studio"><span>R</span><strong>Reaper</strong><small>Федерация Ivan-VHS</small><kbd>↵</kbd></button>
-      <button data-app="OPlague" data-description="Инвентаризация устройств"><span>O</span><strong>OPlague</strong><small>Федерация Ivan-VHS</small><kbd>↵</kbd></button>
-      <button data-app="VentuSample" data-description="Сэмплы и офлайн-DSP"><span>V</span><strong>VentuSample</strong><small>Федерация Ivan-VHS</small><kbd>↵</kbd></button>
-      <button data-app="Cockos" data-description="PipeWire audio graph"><span>C</span><strong>Cockos</strong><small>Системное аудио · user space</small><kbd>↵</kbd></button>
-      <button data-app="Kavun" data-description="Window layout planner"><span>K</span><strong>Kavun</strong><small>Геометрия окон · user space</small><kbd>↵</kbd></button>
-      <button data-app="Ka-bon" data-description="Contextual input routing"><span>⌨</span><strong>Ka-bon</strong><small>Ввод и аккорды · user space</small><kbd>↵</kbd></button>
-      <button data-app="Gloverty" data-description="Themes and contrast audit"><span>G</span><strong>Gloverty</strong><small>Темы и контраст · user space</small><kbd>↵</kbd></button>
-      <button data-app="Po" data-description="Safe command registry"><span>›</span><strong>Po</strong><small>Поиск команд · user space</small><kbd>↵</kbd></button>
-      <button data-app="Illidia" data-description="Session checkpoints"><span>I</span><strong>Illidia</strong><small>Состояния сессии · user space</small><kbd>↵</kbd></button>
-      <button data-app="Unify" data-description="Profiles and event routing"><span>U</span><strong>Unify</strong><small>Интеграция служб · user space</small><kbd>↵</kbd></button>
+      <button data-app="Файлы" data-description="Файловое пространство"><span>▤</span><strong>Файлы</strong><small>Локальный просмотр · только чтение</small><kbd>↵</kbd></button>
+      <button data-app="Система" data-description="Диагностика системы"><span>◈</span><strong>Система</strong><small>Состояние и доступные инструменты</small><kbd>↵</kbd></button>
+      <button data-app="Настройки" data-description="Настройки DAK"><span>⚙</span><strong>Настройки</strong><small>Внешний вид и доступность оболочки</small><kbd>↵</kbd></button>
+      <button data-app="Pytyliki" data-description="Процессорный профиль и ограниченные измерения"><span>P</span><strong>Pytyliki</strong><small>Processor Workbench</small><kbd>↵</kbd></button>
+      <button data-app="Reaper" data-description="Язык программирования, компилятор и Studio"><span>R</span><strong>Reaper</strong><small>Language Studio</small><kbd>↵</kbd></button>
+      <button data-app="OPlague" data-description="Инвентаризация устройств и анализ пакетов драйверов"><span>O</span><strong>OPlague</strong><small>Device Workbench</small><kbd>↵</kbd></button>
+      <button data-app="VentuSample" data-description="Генерация сэмплов и офлайн-аудиопроизводство"><span>V</span><strong>VentuSample</strong><small>Audio Workstation</small><kbd>↵</kbd></button>
+      <button data-app="Kaskad" data-description="Точная математика K3 и исследовательские записи"><span>K</span><strong>Kaskad</strong><small>K3 Research Workbench</small><kbd>↵</kbd></button>
+      <button data-app="Ynifed" data-description="Локальный реестр решений и доказательств"><span>Y</span><strong>Ynifed</strong><small>Decision Workbench</small><kbd>↵</kbd></button>
+      <button data-app="MEMENTO" data-description="Локальные задачи, заметки, напоминания и архив"><span>M</span><strong>MEMENTO</strong><small>RIFT Workbench</small><kbd>↵</kbd></button>
+      <button data-app="SAM" data-description="Gatehouse — политика и планирование merge queue"><span>S</span><strong>SAM / Gatehouse</strong><small>Merge operations · CLI-first</small><kbd>↵</kbd></button>
+      <button data-app="Kungen" data-description="Цифровой учебник и методика Kungen"><span>K</span><strong>Kungen</strong><small>Digital Handbook</small><kbd>↵</kbd></button>
     </div>
   </dialog>
 
