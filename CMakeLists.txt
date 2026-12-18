@@ -311,6 +311,9 @@ endif()
 
 include(CTest)
 
+# Potreby owns its deterministic local-versus fighting-game core.
+add_subdirectory(projects/potreby)
+
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
@@ -523,6 +526,34 @@ if(DAK_BUILD_NATIVE_MORA)
 
         find_package(Qt6 6.4 COMPONENTS Widgets QUIET)
         if(Qt6_FOUND)
+            add_executable(potreby_native
+                projects/potreby/host/qt/main.cpp
+            )
+            target_include_directories(potreby_native PRIVATE
+                ${CMAKE_CURRENT_SOURCE_DIR}/projects/potreby/include
+            )
+            target_link_libraries(potreby_native PRIVATE Qt6::Widgets potreby_combat)
+            target_compile_definitions(potreby_native PRIVATE
+                POTREBY_DATA_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/projects/potreby/data\"
+            )
+            set_target_properties(potreby_native PROPERTIES
+                CXX_STANDARD 17
+                CXX_STANDARD_REQUIRED ON
+                CXX_EXTENSIONS OFF
+            )
+            if(MSVC)
+                target_compile_options(potreby_native PRIVATE /W4 /permissive-)
+            else()
+                target_compile_options(potreby_native PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+            endif()
+
+            if(BUILD_TESTING)
+                add_test(NAME potreby-native-assets COMMAND potreby_native --self-test)
+                set_tests_properties(potreby-native-assets PROPERTIES
+                    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+                )
+            endif()
+
             add_executable(dak_mora_native
                 mora/native/main.cpp
             )
@@ -530,7 +561,9 @@ if(DAK_BUILD_NATIVE_MORA)
             target_compile_definitions(dak_mora_native PRIVATE
                 DAK_MORA_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
+                DAK_POTREBY_EXECUTABLE_PATH=\"$<TARGET_FILE:potreby_native>\"
             )
+            add_dependencies(dak_mora_native potreby_native)
             if(MSVC)
                 target_compile_options(dak_mora_native PRIVATE /W4 /permissive-)
             else()
