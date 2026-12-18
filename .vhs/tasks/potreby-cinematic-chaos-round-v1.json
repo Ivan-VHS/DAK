@@ -1,0 +1,37 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "potreby-cinematic-chaos-round-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "potreby-gameplay-scene-director",
+  "primary_language": "reaper",
+  "selected_languages": ["reaper", "c", "json", "markdown"],
+  "rationale": "Reaper owns bounded scene/action policy and 3–8 beat validation; the DAK C17 host simulation applies deterministic fixed-point movement, combat, zone and prop interactions; JSON records the two-fighter roster and Markdown documents the host-render contract.",
+  "implementation_anchor": "policy/specs/gaming/potreby.rpr",
+  "native_runtime_anchor": "src/potreby_scene.c",
+  "combat_anchor": "src/potreby_combat.c",
+  "tests": [
+    "policy/tests/potreby_game_policy_v1.rpr",
+    "tests/test_potreby_combat.c"
+  ],
+  "acceptance": [
+    "only Ivan and Mora are selectable",
+    "every generated scene chain is bounded to 3–8 beats",
+    "the same scene seed and input stream reproduce the same scene events and transforms",
+    "movement, zone rebound, prop throw, lucky strike and linked strike paths are covered",
+    "scene event output is fixed-capacity and reports overflow",
+    "host renderer consumes render cues without owning combat authority"
+  ],
+  "next10": [
+    "Run Reaper policy checks on the reference runtime and VM.",
+    "Build the C17 combat target with GCC and Clang warnings enabled.",
+    "Run the focused Potreby combat test with ASan and UBSan.",
+    "Verify same-seed replay equality across long rounds and round resets.",
+    "Add property checks for all 3–8 chain lengths and all eight action kinds.",
+    "Wire scene events and prop state into the host renderer.",
+    "Add animation frame-data fixtures for each scene action and hit reaction.",
+    "Add golden-frame and visual-diff fixtures for the two-fighter matchup.",
+    "Validate reduced-flash, reduced-shake and VFX occlusion limits in rendered matches.",
+    "Add end-to-end Mora launch/session smoke tests once the native session service exists."
+  ]
+}

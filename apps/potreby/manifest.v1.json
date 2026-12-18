@@ -26,12 +26,17 @@
     "native_session_service": "not-implemented",
     "renderer": "not-implemented",
     "audio_service": "intent-only",
-    "online_services": "not-implemented"
+    "online_services": "not-implemented",
+    "scene_director": "source-integrated",
+    "scene_chain": "deterministic-seeded-3-to-8-actions"
   },
   "originality": {
     "characters": "original-roster-v1",
     "visual_assets": "not-included",
     "third_party_game_assets": "prohibited",
     "third_party_code": "license-and-provenance-required"
-  }
+  },
+  "roster": "apps/potreby/data/roster.v1.json",
+  "scene_policy": "policy/specs/gaming/potreby.rpr",
+  "scene_contract": "dak.potreby.combat.v1"
 }

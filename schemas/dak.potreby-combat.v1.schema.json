@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://duckos.dev/schemas/dak.potreby-combat.v1.schema.json",
-  "title": "Potreby combat profile",
+  "title": "Potreby combat and cinematic scene profile",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,7 +12,8 @@
     "fixed_point",
     "actions",
     "archetypes",
-    "rules"
+    "rules",
+    "scene"
   ],
   "properties": {
     "schema": {
@@ -41,14 +42,8 @@
     },
     "archetypes": {
       "const": [
-        "accelerator",
-        "zoner",
-        "counter",
-        "berserk",
-        "trickster",
-        "tank",
-        "street-boxer",
-        "grappler"
+        "ivan",
+        "mora"
       ]
     },
     "rules": {
@@ -59,7 +54,8 @@
         "guard",
         "stamina",
         "combo_window_ticks",
-        "anti_spam"
+        "anti_spam",
+        "max_combo_links"
       ],
       "properties": {
         "simultaneous_resolution": {
@@ -76,6 +72,50 @@
         },
         "anti_spam": {
           "const": "damage reduction after three consecutive same-action attacks"
+        },
+        "max_combo_links": {
+          "const": 8
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain_min_actions",
+        "chain_max_actions",
+        "scene_event_capacity",
+        "throwable_props",
+        "seeded_determinism",
+        "actions"
+      ],
+      "properties": {
+        "chain_min_actions": {
+          "const": 3
+        },
+        "chain_max_actions": {
+          "const": 8
+        },
+        "scene_event_capacity": {
+          "const": 8
+        },
+        "throwable_props": {
+          "const": 2
+        },
+        "seeded_determinism": {
+          "const": true
+        },
+        "actions": {
+          "const": [
+            "dash",
+            "vault",
+            "slide",
+            "side-switch",
+            "zone-rebound",
+            "throw-prop",
+            "lucky-strike",
+            "chain-strike"
+          ]
         }
       }
     }

@@ -1,4 +1,5 @@
 #include "dak/game/potreby_combat.h"
+#include "dak/game/potreby_scene.h"
 
 #include <limits.h>
 #include <stddef.h>
@@ -6,14 +7,10 @@
 
 /* Original Potreby identities and move data. Ranges are Q16.16 world units. */
 static const PotrebyFighterDefinition FIGHTERS[POTREBY_ARCHETYPE_COUNT] = {
- {1001U,POTREBY_ACCELERATOR,"Arven","Accelerator",930U,100U,{2U,7U,7U,52U,81920},{5U,11U,15U,86U,95027},{3U,17U,28U,124U,114688}},
- {1002U,POTREBY_ZONER,"Neris","Zoner",960U,100U,{3U,8U,7U,46U,127795},{6U,13U,15U,78U,167117},{7U,20U,28U,118U,206438}},
- {1003U,POTREBY_COUNTER,"Mael","Counter",990U,110U,{2U,7U,7U,51U,85197},{5U,10U,14U,84U,101581},{2U,18U,25U,112U,111411}},
- {1004U,POTREBY_BERSERK,"Droma","Berserk",1010U,105U,{3U,9U,8U,60U,85197},{6U,14U,15U,108U,101581},{5U,20U,30U,146U,121242}},
- {1005U,POTREBY_TRICKSTER,"Siven","Trickster",940U,110U,{2U,7U,7U,48U,88474},{4U,10U,13U,75U,108134},{3U,18U,25U,116U,127795}},
- {1006U,POTREBY_TANK,"Orna","Tank",1120U,120U,{3U,10U,8U,58U,81920},{7U,15U,16U,116U,104858},{6U,22U,32U,152U,124518}},
- {1007U,POTREBY_STREET_BOXER,"Rauk","Street Boxer",1000U,105U,{2U,7U,7U,55U,85197},{5U,11U,14U,91U,101581},{4U,18U,28U,132U,117965}},
- {1008U,POTREBY_GRAPPLER,"Tessa","Grappler",1080U,115U,{3U,8U,8U,56U,78643},{6U,13U,15U,103U,95027},{5U,20U,30U,154U,91750}}
+ {1001U,POTREBY_IVAN,"Ivan","Momentum Striker",1000U,112U,
+  {2U,7U,7U,56U,88474},{5U,12U,14U,92U,101581},{3U,18U,26U,128U,121242}},
+ {1002U,POTREBY_MORA,"Mora","Counter Trickster",985U,120U,
+  {3U,8U,7U,52U,101581},{5U,11U,14U,86U,111411},{4U,18U,25U,122U,144179}}
 };
 
 typedef struct PotrebyIntent {
@@ -42,6 +39,9 @@ static int match_valid(const PotrebyMatch *m) {
         m->abi_major == POTREBY_COMBAT_ABI_MAJOR &&
         m->abi_minor <= POTREBY_COMBAT_ABI_MINOR && m->initialized == 1U &&
         m->world_generation != 0U &&
+        m->chaos_seed != 0U && m->chaos_rng_state != 0U &&
+        m->chaos_chain_length <= POTREBY_CHAOS_CHAIN_MAX &&
+        m->chaos_chain_cursor <= m->chaos_chain_length &&
         m->player1.archetype < POTREBY_ARCHETYPE_COUNT &&
         m->player2.archetype < POTREBY_ARCHETYPE_COUNT;
 }
@@ -65,6 +65,7 @@ const char *potreby_status_name(PotrebyStatus s) {
         case POTREBY_TICK_ORDER: return "world tick must advance exactly once";
         case POTREBY_ROUND_OVER: return "round over";
         case POTREBY_MATCH_OVER: return "match over";
+        case POTREBY_ENGINE_ERROR: return "shared game engine error";
         default: return "unknown Potreby status";
     }
 }
@@ -82,14 +83,14 @@ const PotrebyFighterDefinition *potreby_fighter_by_id(uint32_t id) {
     return NULL;
 }
 
-PotrebyStatus potreby_match_init(
+PotrebyStatus potreby_match_init_seeded(
     PotrebyMatch *m, const DakGameWorld *w, DakGameEntity p1, uint32_t f1_id,
-    DakGameEntity p2, uint32_t f2_id
+    DakGameEntity p2, uint32_t f2_id, uint64_t scene_seed
 ) {
     const PotrebyFighterDefinition *f1 = potreby_fighter_by_id(f1_id);
     const PotrebyFighterDefinition *f2 = potreby_fighter_by_id(f2_id);
     DakGameTransform t;
-    if (m == NULL || w == NULL || f1 == NULL || f2 == NULL ||
+    if (m == NULL || w == NULL || f1 == NULL || f2 == NULL || scene_seed == 0U ||
         (p1.index == p2.index && p1.generation == p2.generation)) return POTREBY_INVALID_ARGUMENT;
     if (w->initialized != 1U || w->struct_size != (uint32_t)sizeof(*w) ||
         w->abi_major != DAK_GAME_ENGINE_ABI_MAJOR || w->abi_minor > DAK_GAME_ENGINE_ABI_MINOR)
@@ -110,7 +111,23 @@ PotrebyStatus potreby_match_init(
     m->last_engine_tick = w->tick_index;
     fighter_reset(&m->player1, p1, f1->archetype);
     fighter_reset(&m->player2, p2, f2->archetype);
+    potreby_scene_reset(m, scene_seed);
     return POTREBY_OK;
+}
+
+PotrebyStatus potreby_match_init(
+    PotrebyMatch *m, const DakGameWorld *w, DakGameEntity p1, uint32_t f1_id,
+    DakGameEntity p2, uint32_t f2_id
+) {
+    uint64_t seed = UINT64_C(0x9E3779B97F4A7C15);
+    if (w != NULL) {
+        seed ^= w->world_generation * UINT64_C(0xD6E8FEB86659FD93);
+        seed ^= ((uint64_t)p1.index << 32U) | (uint64_t)p1.generation;
+        seed ^= ((uint64_t)p2.index << 32U) | (uint64_t)p2.generation;
+        seed ^= ((uint64_t)f1_id << 32U) | (uint64_t)f2_id;
+    }
+    if (seed == 0U) seed = UINT64_C(1);
+    return potreby_match_init_seeded(m, w, p1, f1_id, p2, f2_id, seed);
 }
 
 static int input_valid(PotrebyInput i) {
@@ -217,7 +234,7 @@ static void apply_hit(PotrebyFighterState *attacker, PotrebyFighterState *defend
     if (damage == 0U) return;
     defender->health = defender->health <= (int32_t)damage ? 0 : defender->health - (int32_t)damage;
     defender->hitstun_ticks = blocked != 0U ? 3U : 9U;
-    if (attacker->combo_hits < UINT32_MAX) ++attacker->combo_hits;
+    if (attacker->combo_hits < POTREBY_CHAOS_CHAIN_MAX) ++attacker->combo_hits;
     attacker->combo_age_ticks = 0U;
 }
 
@@ -232,12 +249,13 @@ static void finish_round(PotrebyMatch *m) {
         m->match_over = 1U;
 }
 
-PotrebyStatus potreby_match_step(PotrebyMatch *m, const DakGameWorld *w,
+PotrebyStatus potreby_match_step(PotrebyMatch *m, DakGameWorld *w,
                                  PotrebyInput in1, PotrebyInput in2,
                                  PotrebyStepReport *out) {
     PotrebyMatch next;
-    DakGameTransform t1, t2;
+    DakGameTransform t1, t2, original_t1, original_t2;
     PotrebyIntent a1, a2;
+    PotrebySceneDamage scene_damage;
     uint32_t started1, started2, blocked1, blocked2, damage1, damage2;
     if (!match_valid(m) || w == NULL || out == NULL || !input_valid(in1) || !input_valid(in2))
         return POTREBY_INVALID_ARGUMENT;
@@ -250,11 +268,20 @@ PotrebyStatus potreby_match_step(PotrebyMatch *m, const DakGameWorld *w,
     if (dak_game_entity_get_transform(w, m->player1.entity, &t1) != DAK_GAME_OK ||
         dak_game_entity_get_transform(w, m->player2.entity, &t2) != DAK_GAME_OK)
         return POTREBY_STALE_ENTITY;
+    original_t1 = t1;
+    original_t2 = t2;
 
     next = *m;
     memset(out, 0, sizeof(*out));
     fighter_tick(&next.player1, in1, &a1, &started1);
     fighter_tick(&next.player2, in2, &a2, &started2);
+    potreby_scene_step(&next, &t1, &t2, w->tick_index, out, &scene_damage);
+    if (dak_game_entity_set_transform(w, next.player1.entity, &t1) != DAK_GAME_OK)
+        return POTREBY_ENGINE_ERROR;
+    if (dak_game_entity_set_transform(w, next.player2.entity, &t2) != DAK_GAME_OK) {
+        (void)dak_game_entity_set_transform(w, next.player1.entity, &original_t1);
+        return POTREBY_ENGINE_ERROR;
+    }
     if (started1 != 0U) out->flags |= POTREBY_P1_STARTED;
     if (started2 != 0U) out->flags |= POTREBY_P2_STARTED;
 
@@ -263,6 +290,20 @@ PotrebyStatus potreby_match_step(PotrebyMatch *m, const DakGameWorld *w,
     damage1 = resolve_damage(&next.player2, &next.player1, &a2, &t2, &t1, &blocked1);
     apply_hit(&next.player1, &next.player2, damage2, blocked2);
     apply_hit(&next.player2, &next.player1, damage1, blocked1);
+    if (scene_damage.damage_to_p1 != 0U) {
+        apply_hit(&next.player2, &next.player1, scene_damage.damage_to_p1,
+                  scene_damage.blocked_to_p1);
+        damage1 += scene_damage.damage_to_p1;
+        out->flags |= POTREBY_P2_SCENE_HIT;
+        if (scene_damage.blocked_to_p1 != 0U) out->flags |= POTREBY_P2_BLOCKED;
+    }
+    if (scene_damage.damage_to_p2 != 0U) {
+        apply_hit(&next.player1, &next.player2, scene_damage.damage_to_p2,
+                  scene_damage.blocked_to_p2);
+        damage2 += scene_damage.damage_to_p2;
+        out->flags |= POTREBY_P1_SCENE_HIT;
+        if (scene_damage.blocked_to_p2 != 0U) out->flags |= POTREBY_P1_BLOCKED;
+    }
 
     if (damage2 != 0U) {
         out->flags |= POTREBY_P1_HIT;
@@ -310,5 +351,7 @@ PotrebyStatus potreby_match_next_round(PotrebyMatch *m) {
     m->round_ticks_remaining = POTREBY_ROUND_SECONDS * POTREBY_COMBAT_TICK_HZ;
     m->round_over = 0U;
     m->winner = 0U;
+    potreby_scene_reset(m, m->chaos_seed +
+        UINT64_C(0x9E3779B97F4A7C15) + (uint64_t)m->round_index);
     return POTREBY_OK;
 }

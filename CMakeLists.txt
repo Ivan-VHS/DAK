@@ -277,7 +277,12 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # Potreby combat domain: Reaper-governed policy over the shared DAK world.
-add_library(dak_potreby_combat STATIC src/potreby_combat.c include/dak/game/potreby_combat.h)
+add_library(dak_potreby_combat STATIC
+    src/potreby_combat.c
+    src/potreby_scene.c
+    include/dak/game/potreby_combat.h
+    include/dak/game/potreby_scene.h
+)
 target_include_directories(dak_potreby_combat PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(dak_potreby_combat PUBLIC dak_game_engine)
 set_target_properties(dak_potreby_combat PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
