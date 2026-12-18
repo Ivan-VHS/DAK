@@ -15,6 +15,7 @@ assert(visual["roster_valid"]([ivan,mora]),"roster contains Ivan and Mora")
 assert(visual["roster_valid"]([mora,ivan]),"roster order is not significant")
 assert(not visual["roster_valid"]([ivan,ivan]),"duplicate fighter identity is rejected")
 assert(not visual["roster_valid"]([ivan,mora,ivan]),"third fighter is not silently admitted")
+assert(not visual["fighter_profile_valid"](["potreby.fighter-profile.v1","ivan",24,60,"four",3,1,"floor-center","explicit",5]),"nonnumeric fighter metadata is rejected")
 assert(not visual["fighter_profile_valid"](["potreby.fighter-profile.v1","ivan",24,60,4,3,1,"floating","explicit",5]),"floating pivot is rejected")
 
 make arena := ["potreby.arena-profile.v1","dojo-night",800,1,true,false,true,true,true]
@@ -24,6 +25,7 @@ assert(not visual["arena_profile_valid"](["potreby.arena-profile.v1","dojo-night
 
 make hud := ["potreby.hud-profile.v1",16,"#F4F6F9",true,true,true,true,true,true]
 assert(visual["hud_profile_valid"](hud),"HUD safe zone and aspect-ratio rules are valid")
+assert(not visual["hud_profile_valid"](["potreby.hud-profile.v1","sixteen","#F4F6F9",true,true,true,true,true,true]),"nonnumeric HUD margins are rejected")
 assert(not visual["hud_profile_valid"](["potreby.hud-profile.v1",16,"#FFFFFF",true,true,true,true,true,true]),"flash white must use canonical token")
 
 make animation := ["potreby.animation-profile.v1",60,true,true,true,true,true,5]
