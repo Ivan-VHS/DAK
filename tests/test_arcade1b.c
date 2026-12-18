@@ -164,6 +164,7 @@ static void test_pulse_vault_four_latches_master_lock_and_antispam(void) {
         if (index < 3U) {
             frame = input_make(0U, 0U, 0U);
             assert(dak_arcade1b_step(&state, &frame, &modifiers) == DAK_ARCADE1B_OK);
+            assert(dak_arcade1b_step(&state, &frame, &modifiers) == DAK_ARCADE1B_OK);
         }
     }
     assert(state.pulse_latches == 4U);
