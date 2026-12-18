@@ -12,6 +12,7 @@ on:
       - "policy/specs/gaming/engine_commands.rpr"
       - "policy/tests/game_engine_commands_v1.rpr"
       - "CMakeLists.txt"
+      - "projects/potreby/**"
       - ".github/workflows/dak-game-engine.yml"
   push:
     branches: ["**"]
@@ -82,7 +83,7 @@ jobs:
           submodules: recursive
       - name: Configure C17 engine with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-      - name: Build game engine contract tests
-        run: cmake --build build --target dak_game_engine_tests --parallel
-      - name: Run game engine contract tests
-        run: ctest --test-dir build --output-on-failure -R dak-game-engine-core
+      - name: Build game and Potreby contract tests
+        run: cmake --build build --target dak_game_engine_tests potreby_round_rng_tests --parallel
+      - name: Run game and Potreby contract tests
+        run: ctest --test-dir build --output-on-failure -R '^(dak-game-engine-core|potreby-round-rng-contracts)
