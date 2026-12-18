@@ -1,0 +1,39 @@
+{
+  "schema": "vhs.task.v1",
+  "task_id": "potreby-ivan-mora-combat-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feature/potreby-ivan-mora-combat-v1",
+  "product": "Potreby",
+  "scope": "First executable 2D combat slice for Ivan and Mora only.",
+  "language_selection": {
+    "primary_policy_language": "Reaper",
+    "native_implementation_language": "C17",
+    "rationale": "DAK .vhs language profile routes game/application policy to Reaper and requires a meaningful C implementation anchor. The generic DAK game engine is a C17 host/user-space library. No new C++ UI surface is included in this increment.",
+    "supporting_validation": "Python unittest is used only for the repository's existing JSON Schema/data-parity test convention; it is not product runtime logic.",
+    "language_inventory_note": "The authenticated GitHub fetch path did not expose the repository Languages API endpoint. The explicit DAK language profile and existing CMake target standard were used as the authoritative ownership/runtime evidence."
+  },
+  "implementation": [
+    "games/potreby/include/potreby/combat.h",
+    "games/potreby/src/combat.c",
+    "games/potreby/data/fighters.v1.json",
+    "games/potreby/schemas/fighters.v1.schema.json",
+    "games/potreby/policy/combat_policy.rpr",
+    "games/potreby/policy/combat_policy_tests.rpr"
+  ],
+  "tests": [
+    "games/potreby/tests/test_combat.c",
+    "tests/test_potreby_roster.py"
+  ],
+  "verification_commands": [
+    "cmake --build build --target dak_potreby_combat_tests --parallel",
+    "ctest --test-dir build --output-on-failure -R dak-potreby-combat",
+    "python -m unittest tests.test_potreby_roster -v",
+    "PYTHONPATH=projects/reaper python -m reaper --engine vm games/potreby/policy/combat_policy_tests.rpr"
+  ],
+  "status": "implementation_branch_pending_ci",
+  "limitations": [
+    "No sprite artwork or atlas was supplied; logical sprite keys require host asset resolution.",
+    "No standalone window, animation graph, jump/gravity, throw/parry, audio playback, replay recorder or rollback networking is claimed.",
+    "Move values are provisional v1 balance defaults and need matchup/playtest evidence."
+  ]
+}

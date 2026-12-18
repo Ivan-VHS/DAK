@@ -311,6 +311,9 @@ endif()
 
 include(CTest)
 
+# Potreby fighter combat rules built on the DAK C17 game engine.
+add_subdirectory(games/potreby)
+
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
