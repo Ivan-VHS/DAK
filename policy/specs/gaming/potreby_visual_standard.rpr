@@ -3,7 +3,7 @@
 
 # Visual profile:
 # [schema,width,height,scale,palette,bgSat,hudMargin,atlasPad,outline,shapeModules,materialRamp,
-#  logicFps,keyLights,vfxOcclusion,reactions,nearest,bilinear,pixelSnap,floorPivot,
+#  logicFps,keyLights,vfxOcclusion,reactions,nearest,bilinear,pixelSnap,rootPivot,
 #  rimLight,contactShadow,debugOverlay,reducedFlash,reducedShake,hud169,hud1610,
 #  hud219,selectiveOutline,canonicalWhite,minimalHud,headless,faceless,limbless,\
 #  nonBilateral,noSkinOrHair,noPhotoLikeness,noHumanClothes].
