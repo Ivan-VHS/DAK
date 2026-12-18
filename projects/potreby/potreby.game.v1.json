@@ -1,0 +1,138 @@
+{
+  "schema": "potreby.game.v1",
+  "version": 1,
+  "id": "potreby",
+  "name": "Potreby",
+  "former_names": [
+    "Ponble",
+    "Pondl"
+  ],
+  "genre": "2d-tactical-fighting-game",
+  "product_status": "playable-alpha-documented; source-consolidation-pending",
+  "documented_baseline": "0.5.0-alpha",
+  "source_provenance": {
+    "available_full_source": "Ponble 0.2.0 C++20/X11 in user Library",
+    "latest_documented_source": "0.5.0-alpha",
+    "latest_full_source_in_repository": false,
+    "build_status": "blocked-until-authoritative-0.5.0-source-is-restored"
+  },
+  "gameplay": {
+    "modes": [
+      "arcade",
+      "story",
+      "local-versus",
+      "training",
+      "fighter-gallery"
+    ],
+    "fighters": [
+      "Kaito",
+      "Akira",
+      "Valkor",
+      "Seira",
+      "Ren",
+      "Mira",
+      "Drago",
+      "Zero-9",
+      "Chronos",
+      "Kaguya",
+      "Iron Hans",
+      "Nyx",
+      "Aurelia",
+      "Vector-7",
+      "Ignis",
+      "Oracle"
+    ],
+    "arenas": [
+      "Neon Tokyo",
+      "Kyoto Rooftops",
+      "Industrial Dock",
+      "Floating Temples",
+      "Roman Colosseum",
+      "Mars Wasteland",
+      "Forgotten Volcano",
+      "Helios Station",
+      "Time Fracture"
+    ],
+    "day_night_palettes_per_arena": 2,
+    "planned_inputs": [
+      "P",
+      "K",
+      "G",
+      "F",
+      "D",
+      "R"
+    ],
+    "raw_inputs_per_plan": 10,
+    "resolved_cells_per_plan": 8,
+    "stamina_start": 100,
+    "momentum_overdrive_threshold": 100,
+    "overdrive_damage_bonus_percent": 25,
+    "overdrive_priority_bonus": 1,
+    "momentum_after_overdrive": 35,
+    "perfect_guard_window_ms": 200,
+    "clash_damage_percent_each": 82,
+    "arena_hazard_cells": [
+      3,
+      6
+    ],
+    "replay_schema": "ponble.replay.v2"
+  },
+  "presentation": {
+    "visual_pass": "Inkbound 0.4.1",
+    "hand_inked_fighters": [
+      "Kaito",
+      "Akira",
+      "Valkor",
+      "Seira"
+    ],
+    "cel_shaded_fallback_for_remaining_fighters": true,
+    "arenas_with_layered_backgrounds": 9,
+    "procedural_render_fallback": true,
+    "game_type_remains_fighting_game": true
+  },
+  "audio": {
+    "owner": "Potreby process",
+    "scope": "game-only",
+    "legacy_mp3_count": 4,
+    "additional_verified_mp3_count": 6,
+    "legacy_sfx_count_from_latest_build_report": 41,
+    "codec_policy": "preserve-original-mp3-and-pcm16-wav",
+    "music_default_enabled": false,
+    "toggle": "F2",
+    "historical_optional_player": "ffplay",
+    "audio_affects_combat_result": false,
+    "manifest": "assets/music/music-library.v1.json"
+  },
+  "runtime": {
+    "primary_language": "C++20",
+    "audio_writer_abi": "C11",
+    "linux_backend": "X11",
+    "windows_backend": "Win32/GDI build-kit; actual Windows compile not verified",
+    "macos_backend": "unsupported-unverified"
+  },
+  "user_data": {
+    "legacy_paths": [
+      "$XDG_DATA_HOME/ponble",
+      "$HOME/.local/share/ponble",
+      "$HOME/.ponble",
+      "%APPDATA%/Ponble"
+    ],
+    "target_paths": [
+      "$XDG_DATA_HOME/potreby",
+      "$HOME/.local/share/potreby",
+      "%APPDATA%/Potreby"
+    ],
+    "migration_policy": "idempotent-copy-verify-preserve-source-no-overwrite"
+  },
+  "dak": {
+    "workbench_id": "potreby",
+    "launcher_manifest": "catalogs/native-launchers.v1.json",
+    "executable_unix": "projects/potreby/release/bin/potreby",
+    "executable_windows": "projects/potreby/release/bin/potreby.exe",
+    "launch_transport": "QProcess",
+    "execution_policy": "user-initiated-package-contained-no-shell-no-elevation",
+    "current_state": "needs-build",
+    "runtime_boundary": "host-user-space",
+    "kernel_game_session_implemented": false
+  }
+}

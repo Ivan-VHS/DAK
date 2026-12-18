@@ -31,7 +31,7 @@ int main(int argc, char *argv[])
                               QStringLiteral("orriganize"), QStringLiteral("red-sparrow"),
                               QStringLiteral("mora-ai"), QStringLiteral("reaper-workbench"),
                               QStringLiteral("pytyliki-workbench"), QStringLiteral("oplague-workbench"),
-                              QStringLiteral("ventusample-workbench"), QStringLiteral("files"),
+                              QStringLiteral("ventusample-workbench"), QStringLiteral("potreby"), QStringLiteral("files"),
                               QStringLiteral("notes"), QStringLiteral("calculator")}) {
         if (!catalog.find(id)) {
             std::cerr << "Missing app registry entry: " << id.toStdString() << '\n';
@@ -41,6 +41,14 @@ int main(int argc, char *argv[])
     if (catalog.nativeCount() < 30) {
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;
+    }
+    const ApplicationInfo *potreby = catalog.find(QStringLiteral("potreby"));
+    if (!potreby || potreby->name != QStringLiteral("Potreby")
+        || potreby->category != QStringLiteral("Games")
+        || potreby->state != QStringLiteral("needs-build")
+        || potreby->launchable) {
+        std::cerr << "Potreby must be a Games entry and remain blocked until its binary is packaged.\n";
+        return 12;
     }
     for (const QString &id : {QStringLiteral("hardware-monitor"),
                               QStringLiteral("driver-manager"),
