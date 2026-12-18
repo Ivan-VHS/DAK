@@ -64,9 +64,9 @@
       "entrypoint": "release/bin/potreby",
       "license": "UNLICENSED",
       "category": "Games",
-      "runtime_boundary": "Native user-space 2D tactical fighting game. DAK host launcher only; kernel-owned graphics, audio and input are not implied.",
-      "build": "BLOCKED: restore the authoritative Potreby 0.5.0-alpha source tree before configuring a build.",
-      "test": "BLOCKED: restore the source tree, then run the project's CTest and platform smoke suites.",
+      "runtime_boundary": "Native user-space 2D fighting game; recovered C++20/X11 build, launched by Mora. No kernel graphics/audio/input authority is implied.",
+      "build": "cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && cmake --build build/potreby --parallel",
+      "test": "ctest --test-dir build/potreby --output-on-failure",
       "documentation": "projects/potreby/README_RU.md"
     }
   ]
