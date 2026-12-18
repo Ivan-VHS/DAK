@@ -105,7 +105,7 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/kernel/core"
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/graphics"
-    -I "$ROOT/third_party/limine-protocol"
+    -I "$ROOT/include"
 )
 
 compile_kernel_c() {

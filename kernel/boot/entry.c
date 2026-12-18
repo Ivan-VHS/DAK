@@ -7,7 +7,7 @@
 #include "invariants.h"
 #include "capability_ledger.h"
 #include "event_journal.h"
-#include "limine.h"
+#include "duck/limine_abi.h"
 #include "interrupts.h"
 #include "../graphics/framebuffer_compositor.h"
 #include "../arch/x86_64/gdt.h"
