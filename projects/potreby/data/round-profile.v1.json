@@ -1,0 +1,91 @@
+{
+  "schema": "potreby.round-profile.v1",
+  "version": 1,
+  "game": {
+    "id": "potreby",
+    "roster": [
+      { "id": "ivan", "fighter_id": 1 },
+      { "id": "mora", "fighter_id": 2 }
+    ]
+  },
+  "simulation": {
+    "tick_rate_hz": 60,
+    "fixed_point": "Q16.16",
+    "randomness_source": "round_seed_only",
+    "forbidden_random_inputs": [
+      "wall_clock",
+      "render_delta",
+      "camera_state",
+      "audio_callback_order",
+      "network_arrival_order"
+    ]
+  },
+  "phrase": {
+    "minimum_beats": 3,
+    "maximum_beats": 8,
+    "normal_base_minimum": 3,
+    "normal_base_maximum": 5,
+    "bonus_tail_maximum": 3,
+    "bonus_tails_per_phrase": 1,
+    "completed_long_phrase_breath_threshold": 6,
+    "anti_repeat_history": 2
+  },
+  "candidate_pool": {
+    "maximum_candidates": 32,
+    "maximum_total_weight": 1000000,
+    "weight_factor_scale": 1000,
+    "weight_arithmetic": "integer",
+    "empty_pool_policy": "authored_safe_neutral_or_end_phrase"
+  },
+  "rng": {
+    "algorithm": "park_miller_48271",
+    "multiplier": 48271,
+    "modulus": 2147483647,
+    "minimum_state": 1,
+    "maximum_state": 2147483646,
+    "seed_zero_policy": "normalize_to_one",
+    "bounded_sampling": "rejection_sampling",
+    "maximum_bounded_attempts": 16
+  },
+  "fairness": {
+    "player_input_override": false,
+    "director_selects_only_ai_actions": true,
+    "random_hitboxes": false,
+    "random_damage": false,
+    "random_frame_data": false,
+    "random_recovery_cancellation": false,
+    "telegraph_may_be_hidden_by_vfx": false,
+    "camera_affects_collision": false
+  },
+  "arena": {
+    "zone_tags": ["center", "structure", "edge", "dust"],
+    "physical_prop_interactions_per_phrase": 1,
+    "objects_must_be_stage_registered": true,
+    "dust_may_hide_gameplay_telegraph": false
+  },
+  "opening_event": {
+    "requires_confirmed_counter": true,
+    "requires_defender_recovery_positive": true,
+    "requires_attacker_recovery_zero": true,
+    "requires_legal_followup_range": true,
+    "adds_damage": false,
+    "guarantees_followup_hit": false
+  },
+  "presentation": {
+    "renderer_is_simulation_authority": false,
+    "camera_can_change_collision": false,
+    "preserve_both_fighters": true,
+    "preserve_hud_safe_area": true,
+    "presentation_events_are_seed_replayable": true
+  },
+  "implementation_status": {
+    "native_rng_and_weighted_picker": "implemented",
+    "reaper_policy_predicates": "implemented_source_unverified_runtime",
+    "native_reaper_bridge": "not_implemented",
+    "combat_candidate_pipeline": "not_implemented",
+    "fighter_move_catalogues": "not_implemented",
+    "arena_physics_and_stage_objects": "not_implemented",
+    "host_presentation_adapter": "not_implemented",
+    "round_replay_recorder": "not_implemented"
+  }
+}

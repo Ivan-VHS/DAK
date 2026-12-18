@@ -311,6 +311,9 @@ endif()
 
 include(CTest)
 
+# Potreby deterministic round director and bounded RNG contracts.
+add_subdirectory(projects/potreby)
+
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
