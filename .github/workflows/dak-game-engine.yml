@@ -26,6 +26,7 @@ on:
       - "policy/specs/gaming/engine_commands.rpr"
       - "policy/tests/game_engine_commands_v1.rpr"
       - "CMakeLists.txt"
+      - "projects/potreby/**"
       - ".github/workflows/dak-game-engine.yml"
   workflow_dispatch:
 
