@@ -1,0 +1,24 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "potreby-reaper-combat-runtime-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "game-runtime",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "reaper",
+    "javascript",
+    "json"
+  ],
+  "rationale": "Reaper owns action admission and CPU policy; DAK C17 resolves deterministic combat on the shared DAK Game Engine; Mora exposes discovery only until the native process capability broker exists.",
+  "implementation_anchor": "src/potreby_combat.c",
+  "policy_source": "policy/specs/gaming/potreby.rpr",
+  "tests": [
+    "tests/test_potreby_combat.c",
+    "policy/tests/potreby_game_policy_v1.rpr"
+  ],
+  "application_manifest": "apps/potreby/manifest.v1.json",
+  "capabilities": [],
+  "native_process_launch": "not-implemented"
+}
