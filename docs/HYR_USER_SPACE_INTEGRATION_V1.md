@@ -10,7 +10,7 @@ HYR simulation and Reaper game policy remain unprivileged libraries. Duck owns t
 
 1. The caller supplies a monotonic timestamp. Clock regression or a pause larger than 250 ms faults the session instead of simulating an unbounded catch-up.
 2. The adapter asks the host capability provider for INPUT | SIMULATE.
-3. It reads at most 128 input events, checks strict sequence continuity, device generations, event kinds and target-tick bounds, then submits the complete batch atomically.
+3. It reads at most 128 input events, checks strict sequence continuity, nondecreasing target-tick order, device generations, event kinds and tick bounds, then submits the complete batch atomically.
 4. It calls the engine bridge with a bounded fixed-step budget of 1–64 ticks. The returned tick must match the previous tick plus the committed step count.
 5. It rechecks RENDER | PRESENT, acquires one ARGB8888 surface, validates dimensions, pitch and buffer byte length, renders, presents and always releases the acquired surface.
 6. Any malformed input, provider/engine failure, discontinuity or invalid surface faults the session. The caller must create a new session generation after recovery; old input sequences are not silently reused.
