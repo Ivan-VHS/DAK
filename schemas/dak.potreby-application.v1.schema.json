@@ -21,7 +21,10 @@
     "capabilities",
     "execution",
     "maturity",
-    "originality"
+    "originality",
+    "roster",
+    "scene_policy",
+    "scene_contract"
   ],
   "properties": {
     "schema": {
@@ -104,7 +107,9 @@
         "native_session_service",
         "renderer",
         "audio_service",
-        "online_services"
+        "online_services",
+        "scene_director",
+        "scene_chain"
       ],
       "properties": {
         "combat_core": {
@@ -127,6 +132,12 @@
         },
         "online_services": {
           "const": "not-implemented"
+        },
+        "scene_director": {
+          "const": "source-integrated"
+        },
+        "scene_chain": {
+          "const": "deterministic-seeded-3-to-8-actions"
         }
       }
     },
@@ -153,6 +164,17 @@
           "const": "license-and-provenance-required"
         }
       }
+    },
+    "roster": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scene_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scene_contract": {
+      "const": "dak.potreby.combat.v1"
     }
   }
 }
