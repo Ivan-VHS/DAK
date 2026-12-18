@@ -61,14 +61,15 @@
       "name": "Potreby",
       "project": "potreby",
       "path": "projects/potreby",
-      "entrypoint": "projects/potreby/release/bin/potreby",
+      "entrypoint": "release/bin/potreby",
       "license": "NOASSERTION",
-      "runtime_boundary": "User-space Linux/X11 fighting-game prototype. The C++20 tactical host is built and tested; deterministic 60 Hz Reaper combat source is included but is not yet wired to the native renderer/input layer.",
-      "build": "tar -xzf projects/potreby/source-package-v0.3.0.tar.gz -C projects/potreby && cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && cmake --build build/potreby --parallel",
+      "runtime_boundary": "Native C++20/X11 tactical prototype; source bundle v0.3.0 is archived separately in ChatGPT Library at /Potreby/Source 0.3.0 and supplied as a ZIP attachment. Import the bundle into projects/potreby before building. Reaper 60 Hz source is authored but not runtime-validated or connected to the native renderer/input.",
+      "build": "unzip Potreby_0.3.0_source.zip -d projects/potreby && cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && cmake --build build/potreby --parallel",
       "test": "ctest --test-dir build/potreby --output-on-failure",
       "documentation": "projects/potreby/README.md",
       "domain": "fighting-game",
-      "category": "Games"
+      "category": "Games",
+      "source_bundle": "Potreby_0.3.0_source.zip (conversation attachment); permanent Library copy: /Potreby/Source 0.3.0"
     }
   ]
 }
