@@ -1,0 +1,54 @@
+{
+  "schema": "dak.arcade-dx-host.v1",
+  "version": 1,
+  "product": "DAK",
+  "package": "Arcade DX Triple Pack",
+  "status": "external-host-reference",
+  "games": [
+    { "id": "01", "title": "Pendulum Latch DX", "mechanics": ["pendulum-inertia", "risk-brake-hold", "just-window", "loop-b-reverse"] },
+    { "id": "12", "title": "Phase Shift DX", "mechanics": ["solid-echo-layers", "resonance-shield", "fever-boost", "loop-b-layer-inversion"] },
+    { "id": "22", "title": "Pulse Vault DX", "mechanics": ["rhythm-gate", "bolt-cascade", "anti-spam-jam", "master-lock"] }
+  ],
+  "managed_runtime": {
+    "language": "C#",
+    "frameworks": ["net8.0", "net9.0", "net10.0"],
+    "execution_scope": "external-host-only",
+    "duck_runtime_execution": "denied-until-versioned-dotnet-adapter-is-qualified"
+  },
+  "render": {
+    "width": 320,
+    "height": 240,
+    "pixel_format": "ARGB8888",
+    "scaling": "nearest-neighbor",
+    "native_bridge": "dak.arcade.frame-buffer.v1",
+    "maximum_width": 1280,
+    "maximum_height": 720,
+    "maximum_bytes": 4194304,
+    "ownership": "caller-owned"
+  },
+  "input": {
+    "primary_action": "one-button",
+    "events": ["pressed", "held", "released"],
+    "maximum_delta_seconds": 0.05
+  },
+  "persistence": {
+    "schema_version": 1,
+    "format": "json",
+    "maximum_bytes": 32768,
+    "write_strategy": "temporary-file-then-replace"
+  },
+  "runtime_adapter_gate": [
+    "compatible-clr-build-and-runtime-on-declared-duck-target",
+    "versioned-native-interop-and-source-map-diagnostic-bridge",
+    "bounded-conformance-suite-for-each-framework-version",
+    "process-sandbox-and-explicit-capability-policy",
+    "startup-shutdown-cancellation-and-fault-isolation-tests",
+    "native-render-and-input-provider-verification"
+  ],
+  "claims": {
+    "duck_in_os_execution_verified": false,
+    "gpu_backend_integrated": false,
+    "audio_backend_integrated": false,
+    "performance_hardware_qualified": false
+  }
+}

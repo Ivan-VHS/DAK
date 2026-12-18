@@ -1,0 +1,112 @@
+name: DAK Arcade DX triple pack
+
+on:
+  pull_request:
+    paths:
+      - "C#/**"
+      - "include/dak/game/arcade_bridge.h"
+      - "src/arcade_bridge.c"
+      - "tests/test_arcade_bridge.c"
+      - "CMakeLists.txt"
+      - ".github/workflows/dak-arcade-dx.yml"
+  push:
+    branches: ["**"]
+    paths:
+      - "C#/**"
+      - "include/dak/game/arcade_bridge.h"
+      - "src/arcade_bridge.c"
+      - "tests/test_arcade_bridge.c"
+      - "CMakeLists.txt"
+      - ".github/workflows/dak-arcade-dx.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  managed-host-tests:
+    name: .NET ${{ matrix.framework }} managed game tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sdk: "8.0.x"
+            framework: net8.0
+          - sdk: "9.0.x"
+            framework: net9.0
+          - sdk: "10.0.x"
+            framework: net10.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack managed source bundles
+        run: |
+          tar -xzf "C#/ArcadeDX.Base.tar.gz" -C .
+          tar -xzf "C#/ArcadeDX.Games.tar.gz" -C .
+          tar -xzf "C#/ArcadeDX.Hosts.tar.gz" -C .
+          tar -xzf "C#/ArcadeDX.Docs.tar.gz" -C .
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ matrix.sdk }}
+      - name: Run managed regression suite
+        run: >-
+          dotnet run --project C#/Arcade.Tests/Arcade.Tests.csproj
+          --configuration Release --framework ${{ matrix.framework }}
+          -p:TargetFrameworks=${{ matrix.framework }}
+      - name: Build cross-platform terminal host
+        run: >-
+          dotnet build C#/Arcade.Host/Arcade.Host.csproj
+          --configuration Release --framework ${{ matrix.framework }}
+          -p:TargetFrameworks=${{ matrix.framework }}
+      - name: Produce deterministic headless frame
+        run: >-
+          dotnet run --project C#/Arcade.Host/Arcade.Host.csproj
+          --configuration Release --framework ${{ matrix.framework }}
+          -p:TargetFrameworks=${{ matrix.framework }} --no-build --
+          --game 22 --frames 240 --tap-interval 31 --out arcade-dx-${{ matrix.framework }}.ppm
+
+  windows-host-build:
+    name: WinForms host / .NET ${{ matrix.framework }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sdk: "8.0.x"
+            framework: net8.0-windows
+          - sdk: "9.0.x"
+            framework: net9.0-windows
+          - sdk: "10.0.x"
+            framework: net10.0-windows
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack managed source bundles
+        shell: pwsh
+        run: |
+          tar -xzf "C#/ArcadeDX.Base.tar.gz" -C .
+          tar -xzf "C#/ArcadeDX.Games.tar.gz" -C .
+          tar -xzf "C#/ArcadeDX.Hosts.tar.gz" -C .
+          tar -xzf "C#/ArcadeDX.Docs.tar.gz" -C .
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ matrix.sdk }}
+      - name: Build Windows pixel renderer host
+        run: >-
+          dotnet build C#/Arcade.Host.WinForms/Arcade.Host.WinForms.csproj
+          --configuration Release --framework ${{ matrix.framework }}
+          -p:TargetFrameworks=${{ matrix.framework }}
+
+  native-frame-bridge:
+    name: C17 frame bridge / ASan + UBSan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure native bridge tests
+        run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+      - name: Build native bridge tests
+        run: cmake --build build --target dak_arcade_dx_bridge_tests --parallel
+      - name: Run native bridge contract tests
+        run: ctest --test-dir build --output-on-failure -R dak-arcade-dx-bridge
