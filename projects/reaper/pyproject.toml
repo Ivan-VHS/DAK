@@ -9,8 +9,30 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Ivan-VHS" }]
-keywords = ["systems-programming", "embedded", "firmware", "hardware", "compiler", "native-code", "mmio", "qcs", "interpreter", "dataflow"]
-classifiers = ["Development Status :: 3 - Alpha","Environment :: Console","Intended Audience :: Developers","License :: OSI Approved :: Apache Software License","Programming Language :: Python :: 3","Programming Language :: Python :: 3.10","Programming Language :: Python :: 3.11","Programming Language :: Python :: 3.12","Topic :: Software Development :: Interpreters","Topic :: Software Development :: Compilers"]
+keywords = [
+  "systems-programming",
+  "embedded",
+  "firmware",
+  "hardware",
+  "compiler",
+  "native-code",
+  "mmio",
+  "qcs",
+  "interpreter",
+  "dataflow",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Interpreters",
+  "Topic :: Software Development :: Compilers",
+]
 [project.scripts]
 reaper = "reaper.cli:main"
 reaper-lsp = "reaper.lsp:serve"
@@ -27,5 +49,10 @@ reaper-studio = "reaper.desktop:main"
 [tool.setuptools]
 packages = ["reaper", "reaper.kora"]
 [tool.setuptools.package-data]
-"reaper" = ["systems_architectures.json", "systems_languages.json", "token_catalog.json", "atomic_quantum_catalogue.v1.json"]
+"reaper" = [
+  "systems_architectures.json",
+  "systems_languages.json",
+  "token_catalog.json",
+  "atomic_quantum_catalogue.v1.json",
+]
 "reaper.kora" = ["manifest.json"]

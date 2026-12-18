@@ -69,6 +69,7 @@ DakProcessorStatus dak_processor_select_next(
     uint64_t best_deadline = UINT64_MAX;
     uint64_t best_id_after = UINT64_MAX;
     uint64_t best_id_wrap = UINT64_MAX;
+    const int deadline_ordering = after_thread_id == 0U;
 
     for (size_t i = 0U; i < thread_count; ++i) {
         const DakProcessorThread *thread = &threads[i];
@@ -78,14 +79,16 @@ DakProcessorStatus dak_processor_select_next(
 
         const uint64_t deadline = effective_deadline(thread->deadline_ns);
         if (thread->priority > best_priority ||
-            (thread->priority == best_priority && deadline < best_deadline)) {
+            (deadline_ordering && thread->priority == best_priority &&
+             deadline < best_deadline)) {
             selected = SIZE_MAX;
             best_priority = thread->priority;
             best_deadline = deadline;
             best_id_after = UINT64_MAX;
             best_id_wrap = UINT64_MAX;
         }
-        if (thread->priority != best_priority || deadline != best_deadline) continue;
+        if (thread->priority != best_priority ||
+            (deadline_ordering && deadline != best_deadline)) continue;
 
         if (thread->thread_id > after_thread_id) {
             if (thread->thread_id < best_id_after) {

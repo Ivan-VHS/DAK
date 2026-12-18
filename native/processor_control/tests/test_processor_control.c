@@ -39,6 +39,7 @@ static void test_scheduler_order_and_round_robin(void) {
     assert(threads[selected].thread_id == 14U);
     threads[2].state = REAPER_THREAD_BLOCKED;
     threads[0].state = REAPER_THREAD_BLOCKED;
+    threads[1].state = REAPER_THREAD_BLOCKED;
     assert(dak_processor_select_next(threads, 4U, 0U, 0U, &selected) == DAK_PROCESSOR_UNSUPPORTED);
 }
 
