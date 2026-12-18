@@ -65,6 +65,8 @@ static void test_ten_action_queue_and_seeded_resolution(void) {
     DakArcade1BFrameInput empty = input_make(0U, 0U, 0U);
     uint32_t digest_left = 0U;
     uint32_t digest_right = 0U;
+    uint64_t digest64_left = 0U;
+    uint64_t digest64_right = 0U;
     uint32_t index;
 
     assert(dak_arcade1b_state_init(&left, DAK_ARCADE1B_PENDULUM_LATCH, 12345U,
@@ -89,7 +91,10 @@ static void test_ten_action_queue_and_seeded_resolution(void) {
     assert(left.rng_state == right.rng_state);
     assert(dak_arcade1b_state_digest(&left, &digest_left) == DAK_ARCADE1B_OK);
     assert(dak_arcade1b_state_digest(&right, &digest_right) == DAK_ARCADE1B_OK);
+    assert(dak_arcade1b_state_digest64(&left, &digest64_left) == DAK_ARCADE1B_OK);
+    assert(dak_arcade1b_state_digest64(&right, &digest64_right) == DAK_ARCADE1B_OK);
     assert(digest_left == digest_right);
+    assert(digest64_left == digest64_right);
     assert(dak_arcade1b_queue_reset(&left) == DAK_ARCADE1B_OK);
     assert(left.queue_count == 0U && left.queue_cursor == 0U);
 }
@@ -280,9 +285,46 @@ static void test_fixed_timestep_and_input_delay_phase_sweep(void) {
     }
 }
 
-static void test_crc32_reference_vector(void) {
+static void test_regeneration_only_after_full_loop(void) {
+    DakArcade1BState state;
+    DakArcade1BProfile profile = profile_make();
+    DakArcade1BLoopModifiers modifiers = modifiers_default();
+    DakArcade1BFrameInput complete = input_make(DAK_ARCADE1B_COMPLETE_LOOP, 0U, 0U);
+
+    assert(dak_arcade1b_state_init(&state, DAK_ARCADE1B_PENDULUM_LATCH, 81U,
+                                  &profile) == DAK_ARCADE1B_OK);
+    state.status.player_hp = 45;
+    assert(dak_arcade1b_step(&state, &complete, &modifiers) == DAK_ARCADE1B_OK);
+    assert(state.phase == DAK_ARCADE1B_FEVER && state.status.player_hp == 45);
+    assert(dak_arcade1b_step(&state, &complete, &modifiers) == DAK_ARCADE1B_OK);
+    assert(state.phase == DAK_ARCADE1B_LOOP_B && state.status.player_hp == 45);
+    assert(dak_arcade1b_step(&state, &complete, &modifiers) == DAK_ARCADE1B_OK);
+    assert(state.phase == DAK_ARCADE1B_LOOP_A);
+    assert(state.status.loop_index == 1U && state.status.player_hp == 47);
+}
+
+static void test_pendulum_overflow_is_atomic(void) {
+    DakArcade1BState state;
+    DakArcade1BProfile profile = profile_make();
+    DakArcade1BLoopModifiers modifiers = modifiers_default();
+    DakArcade1BFrameInput held = input_make(0U, DAK_ARCADE1B_HELD_ACTION, 0U);
+
+    assert(dak_arcade1b_state_init(&state, DAK_ARCADE1B_PENDULUM_LATCH, 82U,
+                                  &profile) == DAK_ARCADE1B_OK);
+    state.pendulum_speed_q16 = INT32_MAX - 10;
+    modifiers.speed_scale_q16 = DAK_ARCADE1B_Q16_ONE * 4;
+    assert(dak_arcade1b_step(&state, &held, &modifiers) ==
+           DAK_ARCADE1B_NUMERIC_OVERFLOW);
+    assert(state.tick_index == 0U);
+    assert(state.pendulum_speed_q16 == INT32_MAX - 10);
+}
+
+static void test_crc_and_xxhash_reference_vectors(void) {
     static const char value[] = "123456789";
+    static const char empty[] = "";
     assert(dak_arcade1b_crc32(value, sizeof(value) - 1U) == UINT32_C(0xCBF43926));
+    assert(dak_arcade1b_xxhash64(empty, 0U, 0U) == UINT64_C(0xEF46DB3751D8E999));
+    assert(dak_arcade1b_xxhash64(NULL, 0U, 0U) == UINT64_C(0xEF46DB3751D8E999));
 }
 
 int main(void) {
@@ -293,7 +335,9 @@ int main(void) {
     test_pulse_vault_four_latches_master_lock_and_antispam();
     test_rollback_snapshot_roundtrip_crc_and_resimulation();
     test_fixed_timestep_and_input_delay_phase_sweep();
-    test_crc32_reference_vector();
+    test_regeneration_only_after_full_loop();
+    test_pendulum_overflow_is_atomic();
+    test_crc_and_xxhash_reference_vectors();
     puts("DAK_ARCADE1B_DX_V1:PASS");
     return 0;
 }
