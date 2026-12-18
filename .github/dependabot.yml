@@ -4,23 +4,29 @@ updates:
     directory: /
     schedule:
       interval: weekly
-      day: monday
-    open-pull-requests-limit: 10
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
     commit-message:
       prefix: chore(actions)
-  - package-ecosystem: npm
+  - package-ecosystem: pip
     directory: /
     schedule:
       interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
     commit-message:
       prefix: "build(deps-python)"
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
     commit-message:
       prefix: chore(npm)
