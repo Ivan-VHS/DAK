@@ -1,4 +1,5 @@
 #include "potreby/combat.h"
+#include "potreby/replay.h"
 
 #ifdef NDEBUG
 #undef NDEBUG
@@ -254,6 +255,67 @@ static void test_render_snapshot_publishes_into_dak_game_engine(void) {
     assert(items[0].transform.x_q16 < items[1].transform.x_q16);
 }
 
+static void test_seeded_rng_and_render_interpolation(void) {
+    PotrebyMatch first;
+    PotrebyMatch second;
+    PotrebyMatchSnapshot snapshot;
+    int32_t x0;
+    int32_t x1;
+    assert(potreby_match_init_seeded(&first, "ivan", "mora", 960U, 99U, UINT64_C(12345)) == POTREBY_OK);
+    assert(potreby_match_init_seeded(&second, "ivan", "mora", 960U, 99U, UINT64_C(12345)) == POTREBY_OK);
+    for (uint32_t i = 0U; i < 64U; ++i) {
+        assert(potreby_match_random_u32(&first) == potreby_match_random_u32(&second));
+    }
+    assert(potreby_match_state_digest(&first) == potreby_match_state_digest(&second));
+    assert(potreby_match_submit_input(&first, 0U, 1U, POTREBY_BUTTON_RIGHT) == POTREBY_OK);
+    assert(potreby_match_step(&first) == POTREBY_OK);
+    assert(potreby_match_snapshot(&first, &snapshot) == POTREBY_OK);
+    assert(potreby_match_interpolated_x_q16(&snapshot, 0U, 0U, &x0) == POTREBY_OK);
+    assert(potreby_match_interpolated_x_q16(&snapshot, 0U, POTREBY_INTERPOLATION_ONE, &x1) == POTREBY_OK);
+    assert(x0 == snapshot.fighters[0].previous_x_px * DAK_GAME_ENGINE_Q16_ONE);
+    assert(x1 == snapshot.fighters[0].x_px * DAK_GAME_ENGINE_Q16_ONE);
+}
+
+static void test_replay_round_trip_and_digest_verification(void) {
+    PotrebyMatch live;
+    PotrebyMatch playback_match;
+    PotrebyReplay replay;
+    PotrebyReplay decoded;
+    PotrebyReplayPlayback playback;
+    PotrebyReplayEvent events[160];
+    PotrebyReplayEvent decoded_events[160];
+    uint8_t bytes[POTREBY_REPLAY_HEADER_BYTES + 160U * POTREBY_REPLAY_EVENT_BYTES + POTREBY_REPLAY_TRAILER_BYTES];
+    size_t written = 0U;
+    uint64_t sequence[POTREBY_FIGHTER_COUNT] = {0U, 0U};
+    assert(potreby_match_init_seeded(&live, "ivan", "mora", 960U, 99U, UINT64_C(0xC0FFEE)) == POTREBY_OK);
+    assert(potreby_replay_init(&replay, events, 160U, &live) == POTREBY_REPLAY_OK);
+    for (uint32_t frame = 0U; frame < 20U; ++frame) {
+        const uint16_t p1 = frame == 1U ? (uint16_t)POTREBY_BUTTON_LIGHT :
+            (frame == 2U ? 0U : 0U);
+        const uint16_t p2 = frame >= 8U && frame < 12U ? (uint16_t)POTREBY_BUTTON_GUARD : 0U;
+        ++sequence[0];
+        ++sequence[1];
+        assert(potreby_match_submit_input(&live, 0U, sequence[0], p1) == POTREBY_OK);
+        assert(potreby_replay_record_input(&replay, 0U, sequence[0], p1) == POTREBY_REPLAY_OK);
+        assert(potreby_match_submit_input(&live, 1U, sequence[1], p2) == POTREBY_OK);
+        assert(potreby_replay_record_input(&replay, 1U, sequence[1], p2) == POTREBY_REPLAY_OK);
+        assert(potreby_match_step(&live) == POTREBY_OK);
+        assert(potreby_replay_record_step(&replay, &live) == POTREBY_REPLAY_OK);
+    }
+    assert(potreby_replay_encode(&replay, bytes, sizeof(bytes), &written) == POTREBY_REPLAY_OK);
+    assert(written == potreby_replay_encoded_size(&replay));
+    assert(potreby_replay_decode(bytes, written, &decoded, decoded_events, 160U) == POTREBY_REPLAY_OK);
+    assert(potreby_replay_playback_start(&decoded, &playback_match, &playback) == POTREBY_REPLAY_OK);
+    for (;;) {
+        const PotrebyReplayStatus status = potreby_replay_playback_step(&decoded, &playback, &playback_match);
+        if (status == POTREBY_REPLAY_COMPLETE) break;
+        assert(status == POTREBY_REPLAY_OK);
+    }
+    assert(potreby_match_state_digest(&live) == potreby_match_state_digest(&playback_match));
+    bytes[written - 1U] ^= UINT8_C(0x01);
+    assert(potreby_replay_decode(bytes, written, &decoded, decoded_events, 160U) == POTREBY_REPLAY_CORRUPT);
+}
+
 static void test_digest_is_deterministic_for_same_input_stream(void) {
     PotrebyMatch first;
     PotrebyMatch second;
@@ -283,6 +345,8 @@ int main(void) {
     test_timer_uses_time_over_and_double_ko_is_draw();
     test_render_snapshot_publishes_into_dak_game_engine();
     test_digest_is_deterministic_for_same_input_stream();
+    test_seeded_rng_and_render_interpolation();
+    test_replay_round_trip_and_digest_verification();
     puts("POTREBY_COMBAT_V1:PASS");
     return 0;
 }

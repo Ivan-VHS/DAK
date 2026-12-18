@@ -95,6 +95,7 @@ static void fighter_initialize(
     memset(fighter, 0, sizeof(*fighter));
     fighter->definition = definition;
     fighter->x_px = x_px;
+    fighter->previous_x_px = x_px;
     fighter->facing = facing;
     fighter->health = definition->max_health;
     fighter->state = POTREBY_STATE_IDLE;
@@ -106,6 +107,18 @@ PotrebyStatus potreby_match_init(
     const char *player_two_fighter_id,
     uint16_t arena_width_px,
     uint16_t round_seconds
+) {
+    return potreby_match_init_seeded(match, player_one_fighter_id, player_two_fighter_id,
+        arena_width_px, round_seconds, POTREBY_DEFAULT_SEED);
+}
+
+PotrebyStatus potreby_match_init_seeded(
+    PotrebyMatch *match,
+    const char *player_one_fighter_id,
+    const char *player_two_fighter_id,
+    uint16_t arena_width_px,
+    uint16_t round_seconds,
+    uint64_t seed
 ) {
     const PotrebyFighterDefinition *player_one;
     const PotrebyFighterDefinition *player_two;
@@ -128,6 +141,8 @@ PotrebyStatus potreby_match_init(
 
     memset(match, 0, sizeof(*match));
     match->magic = POTREBY_MATCH_MAGIC;
+    match->seed = seed;
+    match->rng_state = seed + UINT64_C(0x9E3779B97F4A7C15);
     match->arena_width_px = arena_width_px;
     match->round_index = 1U;
     match->rounds_to_win = 2U;
@@ -143,6 +158,19 @@ static int match_valid(const PotrebyMatch *match) {
     return match != NULL && match->magic == POTREBY_MATCH_MAGIC &&
            match->arena_width_px >= POTREBY_MIN_ARENA_WIDTH_PX &&
            match->fighters[0].definition != NULL && match->fighters[1].definition != NULL;
+}
+
+static uint32_t pcg32_next(uint64_t *state) {
+    const uint64_t old_state = *state;
+    const uint32_t value = (uint32_t)(((old_state >> 18U) ^ old_state) >> 27U);
+    const uint32_t rotation = (uint32_t)(old_state >> 59U);
+    *state = old_state * UINT64_C(6364136223846793005) + UINT64_C(1442695040888963407);
+    return (value >> rotation) | (value << ((0U - rotation) & 31U));
+}
+
+uint32_t potreby_match_random_u32(PotrebyMatch *match) {
+    if (!match_valid(match)) return 0U;
+    return pcg32_next(&match->rng_state);
 }
 
 static int attack_button_move(uint16_t pressed_buttons, PotrebyMoveKind *move_out) {
@@ -467,7 +495,12 @@ static void adjudicate_round(PotrebyMatch *match) {
 PotrebyStatus potreby_match_step(PotrebyMatch *match) {
     if (!match_valid(match)) return POTREBY_INVALID_ARGUMENT;
     if (match->state != POTREBY_ROUND_FIGHTING) return POTREBY_MATCH_FINISHED;
+    if (match->step_index == UINT64_MAX) return POTREBY_INVALID_ARGUMENT;
     if (match->hitstop_remaining > 0U) {
+        ++match->step_index;
+        for (uint8_t index = 0U; index < POTREBY_FIGHTER_COUNT; ++index) {
+            match->fighters[index].previous_x_px = match->fighters[index].x_px;
+        }
         --match->hitstop_remaining;
         return POTREBY_OK;
     }
@@ -475,6 +508,10 @@ PotrebyStatus potreby_match_step(PotrebyMatch *match) {
         return POTREBY_INVALID_ARGUMENT;
     }
 
+    ++match->step_index;
+    for (uint8_t index = 0U; index < POTREBY_FIGHTER_COUNT; ++index) {
+        match->fighters[index].previous_x_px = match->fighters[index].x_px;
+    }
     ++match->frame_index;
     ++match->round_frame;
     if (match->timer_frames > 0U) --match->timer_frames;
@@ -547,6 +584,7 @@ PotrebyStatus potreby_match_snapshot(const PotrebyMatch *match, PotrebyMatchSnap
         snapshot->fighter_id = fighter->definition->id;
         snapshot->display_name = fighter->definition->display_name;
         snapshot->x_px = fighter->x_px;
+        snapshot->previous_x_px = fighter->previous_x_px;
         snapshot->facing = fighter->facing;
         snapshot->health = fighter->health;
         snapshot->max_health = fighter->definition->max_health;
@@ -621,9 +659,36 @@ static uint64_t hash_text(uint64_t hash, const char *value) {
     return hash_byte(hash, 0U);
 }
 
+PotrebyStatus potreby_match_interpolated_x_q16(
+    const PotrebyMatchSnapshot *snapshot,
+    uint8_t fighter_index,
+    uint32_t alpha_q16,
+    int32_t *x_q16_out
+) {
+    int64_t previous_q16;
+    int64_t delta_q16;
+    int64_t result_q16;
+    if (snapshot == NULL || x_q16_out == NULL || fighter_index >= POTREBY_FIGHTER_COUNT ||
+        alpha_q16 > POTREBY_INTERPOLATION_ONE) {
+        return POTREBY_INVALID_ARGUMENT;
+    }
+    previous_q16 = (int64_t)snapshot->fighters[fighter_index].previous_x_px *
+        DAK_GAME_ENGINE_Q16_ONE;
+    delta_q16 = ((int64_t)snapshot->fighters[fighter_index].x_px -
+        snapshot->fighters[fighter_index].previous_x_px) * DAK_GAME_ENGINE_Q16_ONE;
+    result_q16 = previous_q16 +
+        (delta_q16 * (int64_t)alpha_q16) / POTREBY_INTERPOLATION_ONE;
+    if (result_q16 < INT32_MIN || result_q16 > INT32_MAX) return POTREBY_INVALID_ARGUMENT;
+    *x_q16_out = (int32_t)result_q16;
+    return POTREBY_OK;
+}
+
 uint64_t potreby_match_state_digest(const PotrebyMatch *match) {
     uint64_t hash = UINT64_C(14695981039346656037);
     if (!match_valid(match)) return 0U;
+    hash = hash_u64(hash, match->seed);
+    hash = hash_u64(hash, match->rng_state);
+    hash = hash_u64(hash, match->step_index);
     hash = hash_u64(hash, match->frame_index);
     hash = hash_u64(hash, match->round_frame);
     hash = hash_u64(hash, match->round_duration_frames);
@@ -638,6 +703,7 @@ uint64_t potreby_match_state_digest(const PotrebyMatch *match) {
         const PotrebyFighter *fighter = &match->fighters[index];
         hash = hash_text(hash, fighter->definition->id);
         hash = hash_u64(hash, (uint32_t)fighter->x_px);
+        hash = hash_u64(hash, (uint32_t)fighter->previous_x_px);
         hash = hash_u64(hash, (uint16_t)fighter->facing);
         hash = hash_u64(hash, fighter->health);
         hash = hash_u64(hash, fighter->state);

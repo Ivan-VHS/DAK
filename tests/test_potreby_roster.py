@@ -8,7 +8,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
-ROSTER_PATH = ROOT / "games" / "potreby" / "data" / "fighters.v1.json"
+ROSTER_PATH = ROOT / "projects" / "potreby" / "data" / "fighters.v1.json"
 SCHEMA_PATH = ROOT / "games" / "potreby" / "schemas" / "fighters.v1.schema.json"
 SOURCE_PATH = ROOT / "games" / "potreby" / "src" / "combat.c"
 

@@ -1,22 +1,34 @@
-# Potreby v1 — NEXT-10 forecast
+# Potreby — delivery status and next gates
 
-**Outcome:** integrate the first executable two-fighter combat slice into DAK, using the repository's Reaper + C17 language routing. Scope is Ivan and Mora only.
+**Scope:** DAK-owned module at `projects/potreby/`; playable roster: Ivan and Mora only; application policy: Reaper; deterministic native mechanism: C17.
 
-| # | Stage / outcome | Dependency and acceptance gate | Risk / confidence | Status |
-|---:|---|---|---|---|
-| 1 | Confirm DAK ownership, language routing and existing game-engine seam | Existing C17 engine, Reaper policy layer and `.vhs/language-profile.v1.json` inspected | No standalone Potreby repository was found / High | Verified |
-| 2 | Define combat contracts and roster | 60 Hz, 16-slot/12-frame input buffer, state phases, boxes and Ivan/Mora profiles | Provisional balance values need later playtesting / High | Verified |
-| 3 | Implement C17 deterministic combat core | Startup/active/recovery, hit/block, pushbox/hurtbox/hitbox, round rules, digest and DAK render-intent bridge | Bounds and integer overflow; covered by native tests / High | Implemented |
-| 4 | Add executable regression tests | CTest covers input bounds, phases, hit/block, trades, hitstop, rounds, double KO and render publication | Full repository CI still required / High | Implemented locally |
-| 5 | Add roster schema and parity validation | Draft 2020-12 schema; Python unittest compares manifest values to C defaults | Validator tool must be present in CI / High | Implemented |
-| 6 | Add Reaper command policy and conformance fixture | Reference and VM runtimes must print the same PASS marker | Remote Reaper runtime required / Medium | Implemented; CI pending |
-| 7 | Integrate CMake and game-engine workflow | Target builds with C17, ASan/UBSan; CI path filters include Potreby | Existing root workflow may need path updates / High | Implemented |
-| 8 | Connect a host presentation surface and licensed sprite assets | Renderer resolves `sprite_key` to opaque DAK asset IDs; both fighters display at integer scale | No sprite artwork/atlas was supplied in this code increment / Low | Planned |
-| 9 | Add training overlays and replay fixtures | Frame data, input history, collision boxes and repeatable state digests visible in a host surface | Depends on renderer/input surface / Medium | Planned |
-| 10 | Run matchup, soak and release qualification | 60 Hz traces, p99 frame-time, resource soak, golden frames and release checklist | Requires playable host UI and target hardware evidence / Low | Planned |
+| Workstream | Implemented evidence | Status |
+|---|---|---|
+| Repository ownership | DAK host game engine and language profile reviewed; module moved to canonical projects path | Complete |
+| Combat foundation | 60 Hz integer-step combat, bounded input buffer, hit/hurt/push boxes, states and round rules | Implemented; CI qualification pending |
+| Determinism | Seeded PCG32, seed/RNG in digest, monotonic host-step counter | Implemented |
+| Presentation timing | Previous/current snapshot coordinates and Q16.16 interpolation helper | Implemented; live host integration pending |
+| Replay | Caller-owned recording, ordered input events, versioned .rpl, CRC32, digest-checked playback | Implemented; host recording hook must call the documented API |
+| Reaper | Input/move and replay event policy plus reference/VM conformance workflow | Implemented; CI pending |
+| Asset pipeline | Strict sprite manifest and visual grid contract for Ivan/Mora | Contract implemented; source art and atlas missing |
+| Duck package contract | Strict app manifest, .pak + SHA-256 build target, install metadata | Package implemented; actual shell registrar/updater missing |
+| Playable host | Existing render snapshot bridge | Window, controller host, audio and lifecycle integration pending |
+| Release qualification | CTest, schema/policy tests and package build in workflow | Remote CI, 500-round soak, p99 and target hardware gates pending |
 
-## Known / Inferred / Unknown
+## Verified boundaries
 
-- **Known:** DAK owns a host-side C17 game engine core and the repository routes policy to Reaper. Potreby did not exist as a game directory in the inspected tree. The current roster request names Ivan and Mora.
-- **Inferred:** `games/potreby/` is the correct DAK-owned integration point because the DAK repository owns OS/game-runtime integration and already contains the generic game engine.
-- **Unknown:** Final sprite artwork, exact intended visual appearance, matchup targets, controller mapping, final move balance and target renderer availability. These are not fabricated by this increment.
+- No third fighter is selectable.
+- Replay storage is caller-owned; replay recording/serialization does not allocate in the frame loop.
+- Every accepted input sample must be recorded in order; every host step including hitstop must be recorded.
+- CRC32 detects accidental corruption; it is not a digital signature. The state digest is not anti-cheat evidence.
+- Sprite assets remain explicitly `awaiting_source_art`.
+- The Duck manifest is a host integration contract. No unavailable shell API is represented as implemented.
+- `.fmod` and `.fpal` associations remain disabled until safe import/validation exists.
+
+## Release gates
+
+1. Supply approved art and animation data; implement atlas generation, palette LUTs, and visual regression.
+2. Implement the Duck shell registrar and interactive window host, then wire real lifecycle, controller, rendering, audio, and package rollback services.
+3. Add jump/gravity, throw/parry and rollback netplay only from reviewed gameplay contracts.
+4. Run 500 seeded soak matches, native allocation instrumentation, p99 frametime and host-change tests on target hardware.
+5. Review and tune provisional frame data with actual matchup evidence.

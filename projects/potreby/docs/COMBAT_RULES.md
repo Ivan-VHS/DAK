@@ -48,3 +48,18 @@ The canonical executable profiles are in `src/combat.c`; `data/fighters.v1.json`
 | Mora | Special | 12 | 4 | 27 | 160 |
 
 These are provisional v1 balance values. The implementation provides the data and deterministic rules, not matchup certification or visual timing evidence from a final sprite atlas.
+
+
+## Replay and presentation determinism
+
+- The seeded PCG32 state and seed are part of the match digest.
+- The host-step counter advances for every successful step call, including hitstop; the logical simulation-frame counter remains frozen during hitstop.
+- Snapshots include previous/current positions. Hosts may interpolate with Q16.16 alpha for presentation only; the interpolated value must never feed back into the simulation.
+- Replays contain ordered accepted input samples, step markers with expected state digests, and explicit round-transition markers. Playback stops on the first digest mismatch.
+- Replay buffers are caller-owned and bounded. The `.rpl` format is fixed-width little-endian with CRC32 corruption detection.
+
+## Release and host integration
+
+- CMake target `potreby-package` creates a ZIP-compatible `.pak` module bundle and SHA-256 sidecar.
+- `os/app.manifest.v1.json` describes the Duck host contract and associates only `.rpl`; mod and palette extensions remain disabled until their validators exist.
+- The manifest does not implement a Duck shell registrar or a standalone game window. Those remain host-side release gates.

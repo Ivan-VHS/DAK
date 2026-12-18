@@ -13,24 +13,25 @@
     "language_inventory_note": "The authenticated GitHub fetch path did not expose the repository Languages API endpoint. The explicit DAK language profile and existing CMake target standard were used as the authoritative ownership/runtime evidence."
   },
   "implementation": [
-    "games/potreby/include/potreby/combat.h",
-    "games/potreby/src/combat.c",
-    "games/potreby/data/fighters.v1.json",
-    "games/potreby/schemas/fighters.v1.schema.json",
-    "games/potreby/policy/combat_policy.rpr",
-    "games/potreby/policy/combat_policy_tests.rpr"
+    "projects/potreby/include/potreby/combat.h",
+    "projects/potreby/src/combat.c",
+    "projects/potreby/data/fighters.v1.json",
+    "projects/potreby/schemas/fighters.v1.schema.json",
+    "projects/potreby/policy/combat_policy.rpr",
+    "projects/potreby/policy/combat_policy_tests.rpr"
   ],
   "tests": [
-    "games/potreby/tests/test_combat.c",
-    "tests/test_potreby_roster.py"
+    "projects/potreby/tests/test_combat.c",
+    "tests/test_potreby_roster.py",
+    "tests/test_potreby_runtime_contract.py"
   ],
   "verification_commands": [
     "cmake --build build --target dak_potreby_combat_tests --parallel",
     "ctest --test-dir build --output-on-failure -R dak-potreby-combat",
     "python -m unittest tests.test_potreby_roster -v",
-    "PYTHONPATH=projects/reaper python -m reaper --engine vm games/potreby/policy/combat_policy_tests.rpr"
+    "PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/combat_policy_tests.rpr"
   ],
-  "status": "implementation_branch_pending_ci",
+  "status": "extended_implementation_pending_ci",
   "limitations": [
     "No sprite artwork or atlas was supplied; logical sprite keys require host asset resolution.",
     "No standalone window, animation graph, jump/gravity, throw/parry, audio playback, replay recorder or rollback networking is claimed.",

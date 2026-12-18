@@ -1,6 +1,8 @@
 add_library(dak_potreby_combat STATIC
     src/combat.c
+    src/replay.c
     include/potreby/combat.h
+    include/potreby/replay.h
 )
 target_include_directories(dak_potreby_combat PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -41,3 +43,20 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-potreby-combat COMMAND dak_potreby_combat_tests)
 endif()
+
+set(POTREBY_PACKAGE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/packages" CACHE PATH "Potreby package output directory")
+add_custom_target(potreby-package
+    COMMAND ${CMAKE_COMMAND}
+        -DLIBRARY=$<TARGET_FILE:dak_potreby_combat>
+        -DSTAGING_DIR=${CMAKE_CURRENT_BINARY_DIR}/package-staging
+        -DOUTPUT_DIR=${POTREBY_PACKAGE_OUTPUT_DIR}
+        -DAPP_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/os/app.manifest.v1.json
+        -DASSET_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.v1.json
+        -DROSTER=${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
+    DEPENDS dak_potreby_combat
+    VERBATIM
+)
+install(TARGETS dak_potreby_combat ARCHIVE DESTINATION lib)
+install(DIRECTORY include/ DESTINATION include)
+install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json DESTINATION share/potreby)

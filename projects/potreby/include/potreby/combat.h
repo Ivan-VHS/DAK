@@ -11,7 +11,7 @@ extern "C" {
 #endif
 
 #define POTREBY_ABI_MAJOR 1U
-#define POTREBY_ABI_MINOR 0U
+#define POTREBY_ABI_MINOR 1U
 #define POTREBY_FRAME_RATE_HZ 60U
 #define POTREBY_INPUT_BUFFER_CAPACITY 16U
 #define POTREBY_INPUT_BUFFER_WINDOW_FRAMES 12U
@@ -24,6 +24,8 @@ extern "C" {
 #define POTREBY_FIGHTER_COUNT 2U
 #define POTREBY_MOVE_COUNT 3U
 #define POTREBY_MATCH_MAGIC UINT32_C(0x50545259)
+#define POTREBY_INTERPOLATION_ONE UINT32_C(65536)
+#define POTREBY_DEFAULT_SEED UINT64_C(0x504F545245425931)
 
 typedef enum PotrebyStatus {
     POTREBY_OK = 0,
@@ -116,6 +118,7 @@ typedef struct PotrebyBufferedMove {
 typedef struct PotrebyFighter {
     const PotrebyFighterDefinition *definition;
     int32_t x_px;
+    int32_t previous_x_px;
     int16_t facing;
     uint16_t health;
     PotrebyFighterState state;
@@ -137,6 +140,9 @@ typedef struct PotrebyFighter {
 typedef struct PotrebyMatch {
     uint32_t magic;
     uint64_t frame_index;
+    uint64_t step_index;
+    uint64_t seed;
+    uint64_t rng_state;
     uint32_t round_frame;
     uint32_t round_duration_frames;
     uint32_t timer_frames;
@@ -154,6 +160,7 @@ typedef struct PotrebyFighterSnapshot {
     const char *fighter_id;
     const char *display_name;
     int32_t x_px;
+    int32_t previous_x_px;
     int16_t facing;
     uint16_t health;
     uint16_t max_health;
@@ -187,6 +194,15 @@ PotrebyStatus potreby_match_init(
     uint16_t arena_width_px,
     uint16_t round_seconds
 );
+PotrebyStatus potreby_match_init_seeded(
+    PotrebyMatch *match,
+    const char *player_one_fighter_id,
+    const char *player_two_fighter_id,
+    uint16_t arena_width_px,
+    uint16_t round_seconds,
+    uint64_t seed
+);
+uint32_t potreby_match_random_u32(PotrebyMatch *match);
 PotrebyStatus potreby_match_submit_input(
     PotrebyMatch *match,
     uint8_t player_index,
@@ -201,6 +217,12 @@ PotrebyStatus potreby_match_publish_render_snapshot(
     DakGameWorld *render_world,
     const DakGameEntity render_entities[POTREBY_FIGHTER_COUNT],
     const uint64_t sprite_asset_ids[POTREBY_FIGHTER_COUNT]
+);
+PotrebyStatus potreby_match_interpolated_x_q16(
+    const PotrebyMatchSnapshot *snapshot,
+    uint8_t fighter_index,
+    uint32_t alpha_q16,
+    int32_t *x_q16_out
 );
 uint64_t potreby_match_state_digest(const PotrebyMatch *match);
 const char *potreby_status_name(PotrebyStatus status);
