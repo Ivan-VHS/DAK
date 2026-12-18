@@ -256,6 +256,31 @@ static void test_sequence_gap_faults_session(void)
     assert(host.advance_calls == 0u);
 }
 
+
+static void test_target_ticks_must_be_nondecreasing(void)
+{
+    FakeHost host;
+    DakHyrHostSession session;
+    DakHyrFrameReport report;
+
+    memset(&host, 0, sizeof(host));
+    host.allowed = 1;
+    host.event_count = 2u;
+    host.events[0] = (DakHyrInputEvent){
+        1u, 2u, 1u, 1u, DAK_HYR_INPUT_KEY, 30u, 1, 0u
+    };
+    host.events[1] = (DakHyrInputEvent){
+        2u, 1u, 1u, 1u, DAK_HYR_INPUT_KEY, 31u, 1, 0u
+    };
+    assert(start_session(&session, &host) == DAK_HYR_HOST_OK);
+    assert(dak_hyr_host_frame(
+        &session, TEST_NS_PER_SECOND + UINT64_C(16666667), 4u, &report
+    ) == DAK_HYR_HOST_INVALID_INPUT);
+    assert(session.faulted == 1u);
+    assert(host.submit_calls == 0u);
+    assert(host.advance_calls == 0u);
+}
+
 static void test_invalid_surface_is_released_and_faulted(void)
 {
     FakeHost host;
@@ -307,6 +332,7 @@ int main(void)
     test_successful_frame_and_input_order();
     test_denied_capability_has_no_side_effects();
     test_sequence_gap_faults_session();
+    test_target_ticks_must_be_nondecreasing();
     test_invalid_surface_is_released_and_faulted();
     test_clock_regression_and_long_pause_fault();
     puts("DAK HYR host adapter tests: PASS");
