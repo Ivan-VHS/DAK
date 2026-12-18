@@ -136,81 +136,63 @@ jobs:
           output-file: build/release/SBOM.cdx.json
           upload-artifact: false
 
-      - name: Generate bootable ISO release manifest and checksums
+      - name: Assemble release evidence directory
         shell: bash
-        env:
-          SOURCE_COMMIT: \${{ github.sha }}
-          SOURCE_REF: \${{ github.ref }}
         run: |
           set -euo pipefail
+          mkdir -p build/release-assets
+          cp build/Dak-Release-x86_64.iso build/release-assets/
+          cp build/Dak-Release-x86_64.iso.sha256 build/release-assets/
+          cp build/release/payload/dakos/SHA256SUMS build/release-assets/DuckOS-SHA256SUMS
+          cp build/release/payload/dakos/release/BUILD-INFO.txt build/release-assets/
+          cp build/release/SBOM.cdx.json build/release-assets/
+          cp build/release/qemu/*.log build/release-assets/
           python - <<'PY'
           import hashlib, json, os
           from datetime import datetime, timezone
           from pathlib import Path
-          root = Path("build")
-          candidates = [
-              root / "Dak-Release-x86_64.iso",
-              root / "Dak-Release-x86_64.iso.sha256",
-              root / "release" / "payload" / "dakos" / "SHA256SUMS",
-              root / "release" / "payload" / "dakos" / "release" / "BUILD-INFO.txt",
-              root / "release" / "SBOM.cdx.json",
-          ]
-          candidates.extend(sorted((root / "release" / "qemu").glob("*.log")))
-          files = [path for path in candidates if path.is_file()]
-          if not any(path.suffix == ".iso" for path in files):
-              raise SystemExit("The bootable ISO is missing; refusing to create a manifest.")
+          root = Path("build/release-assets")
+          files = sorted(p for p in root.iterdir() if p.is_file())
           manifest = {
               "schema": "ivan-vhs.duck-release-manifest.v1",
               "schema_version": 1,
               "repository": os.environ["GITHUB_REPOSITORY"],
-              "source_ref": os.environ["SOURCE_REF"],
-              "source_commit": os.environ["SOURCE_COMMIT"],
+              "source_ref": os.environ["GITHUB_REF"],
+              "source_commit": os.environ["GITHUB_SHA"],
               "created_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
               "target": "x86_64 BIOS + UEFI bootable Duck ecosystem image",
               "artifacts": [
-                  {"path": path.relative_to(root).as_posix(),
-                   "size_bytes": path.stat().st_size,
-                   "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
-                  for path in files
+                  {"path": p.name, "size_bytes": p.stat().st_size,
+                   "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+                  for p in files
               ],
           }
-          (root / "release" / "RELEASE-MANIFEST.json").write_text(
+          (root / "RELEASE-MANIFEST.json").write_text(
               json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
           )
           PY
           (
-            cd build
-            sha256sum Dak-Release-x86_64.iso release/Dak-Release-x86_64.iso.sha256 release/SHA256SUMS 2>/dev/null || true
-            find release -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > release/SHA256SUMS.txt
-            sha256sum --check release/SHA256SUMS.txt
+            cd build/release-assets
+            find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+            sha256sum --check SHA256SUMS.txt
           )
 
       - name: Attest the bootable ISO and release evidence
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: |
-            build/Dak-Release-x86_64.iso
-            build/release/RELEASE-MANIFEST.json
-            build/release/SBOM.cdx.json
-            build/release/SHA256SUMS.txt
+            build/release-assets/*.iso
+            build/release-assets/RELEASE-MANIFEST.json
+            build/release-assets/SBOM.cdx.json
+            build/release-assets/SHA256SUMS.txt
 
       - name: Publish release ISO, checksums and boot evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: Dak-Ecosystem-Release-x86_64
-          path: |
-            build/Dak-Release-x86_64.iso
-            build/Dak-Release-x86_64.iso.sha256
-            build/release/payload/dakos/SHA256SUMS
-            build/release/payload/dakos/release/BUILD-INFO.txt
-            build/release/RELEASE-MANIFEST.json
-            build/release/SBOM.cdx.json
-            build/release/SHA256SUMS.txt
-            build/release/qemu/*.log
-            build/release/mora-http.log
+          path: build/release-assets/*
           if-no-files-found: error
           retention-days: 90
-
 
   publish-draft-release:
     name: Create Draft GitHub release for bootable Duck ISO
