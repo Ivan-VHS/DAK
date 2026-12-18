@@ -7,7 +7,7 @@
 | Layer | Language / tool | Responsibility |
 |---|---|---|
 | Deterministic combat core | C17 | Fixed 60 Hz simulation, Q16.16 positions, bounded move tables, hit detection, blocking and state digest |
-| Host renderer | C++20 / Qt 6 Widgets | Pixel-grid presentation, keyboard input, HUD and local-versus window |
+| Host renderer | C++17 / Qt 6 Widgets | Pixel-grid presentation, keyboard input, HUD and local-versus window |
 | Gameplay contract | Reaper `.rpr` | Human-authored numeric match rules and versioned contract |
 | Fighter content | JSON | Fighter stats, moves, hitboxes and palette data outside the C/C++ source |
 | Build and tests | CMake / CTest, Bash and PowerShell-compatible CMake commands | Native build and deterministic regression tests |
@@ -63,7 +63,7 @@ cmake --build build --target potreby_combat_tests potreby_native dak_mora_native
 ctest --test-dir build --output-on-failure -R potreby
 ```
 
-The C17 combat test target is available without Qt. The native game window and Mora launch integration are built only when Qt 6 Widgets is found.
+The C17 combat test target is available without Qt. The native game window and Mora launch integration are built only when Qt 6 Widgets is found. The build uses DAK's Qt 6 / C++17 toolchain; no Python interpreter, package or test runner is added to Potreby.
 
 ## Integration boundary
 
