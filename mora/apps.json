@@ -63,6 +63,14 @@
       "native_process_launch": "not-implemented"
     },
     {
+      "id": "potreby",
+      "name": "Potreby",
+      "category": "games",
+      "panel": "ecosystem/mora/app.js#potreby",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
       "id": "unify",
       "name": "Unify",
       "category": "devices",
