@@ -39,7 +39,8 @@
     "dak.game.resource_lease.v1",
     "dak.game.device_capability.v1",
     "dak.game.frame_trace.v1",
-    "dak.game.compatibility_profile.v1"
+    "dak.game.compatibility_profile.v1",
+    "dak.potreby.combat.v1"
   ],
   "modules": [
     {
@@ -262,6 +263,20 @@
       ],
       "native_backend": "host-c17-partial",
       "notes": "Bounded host/user-space 2D ECS substrate with fixed-point simulation, input/event queues and render/audio intents; not a kernel game runtime or GPU/audio device backend."
+    },
+    {
+      "id": "potreby-combat-domain",
+      "owner": "DAK",
+      "target": "src/potreby_combat.c",
+      "maturity": "bootstrap-partial",
+      "current_sources": [
+        "include/dak/game/potreby_combat.h",
+        "src/potreby_combat.c",
+        "tests/test_potreby_combat.c",
+        "policy/specs/gaming/potreby.rpr"
+      ],
+      "native_backend": "host-c17-domain-core",
+      "notes": "Potreby uses the shared dak_game_engine world and Reaper action-admission policy. Mora native process launch, renderer, audio device backend and online services remain not implemented."
     }
   ],
   "delivery_gates": [
