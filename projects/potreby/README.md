@@ -1,73 +1,47 @@
 # Potreby — канонический файтинг Duck
 
-**Potreby — это файтинг Duck.** Канонический проект находится здесь: `projects/potreby/` в репозитории `Ivan-VHS/DAK`. Это основной адрес проекта для всех последующих изменений. Не создавать второй Potreby-репозиторий и не спрашивать заново, что это за игра или где она находится.
+**Potreby — файтинг Duck.** Каноническая точка проекта — `projects/potreby/` в репозитории `Ivan-VHS/DAK`. Не создавай второй репозиторий и не переспрашивай, что такое Potreby или где он находится.
 
-## Канон проекта
+## Канон
 
-- **Играбельный ростер закрыт:** только Иван и Мора. Любые другие имена из старых экспериментов и шаблонных таблиц не являются бойцами Potreby.
-- **Основная игровая логика пишется на Reaper:** исходники `.rpr` в `reaper/source/`; боевой мир детерминирован и рассчитан на 60 логических тиков в секунду.
-- **Единый справочник контента:** `data/fighters.v1.json` и `data/arenas.v1.json`.
-- **Девять канонических арен:** Двор Завода, Ночной Мост, Зал Аркад, Портовый Кран, Подземный Ринг, Крыша Башни, Неоновый Док, Крыша 16-Бит, Метро Депо.
-- **Визуальная система:** чёрно-белая основа с жёлтым акцентом Potreby и отдельным фиолетовым акцентом Моры; полный контрольный конспект находится в `docs/visual-standard.md`.
-- Не переносить в игру сгенерированные строки вида `Имя Бойца_001`, случайные числовые параметры таблиц и неподтверждённые ростеры.
+- Играбельный ростер закрыт: **Иван и Мора**.
+- Основная боевая логика — Reaper `.rpr`, детерминированная симуляция на 60 тиков/с.
+- Утверждённые данные бойцов и арен — `data/fighters.v1.json` и `data/arenas.v1.json`.
+- Девять арен: Factory Yard, Night Bridge, Arcade Hall, Harbor Crane, Underground Ring, Tower Rooftop, Neon Dock, 16-Bit Rooftop и Metro Depot.
+- Базовая идентичность: чёрно-белая система с жёлтым акцентом Potreby и фиолетовым акцентом Моры.
+- Не использовать placeholder-имена из рабочих таблиц в игровом ростере.
 
-## Что уже входит
+## Что сохранено
 
-| Контур | Содержимое | Состояние |
-|---|---|---|
-| Reaper combat core | Состояния бойцов, движение, startup/active/recovery, попадание, блок, stun, meter/stamina, combo scaling, hitstop | Исходники собраны; Reaper acceptance tests подготовлены, но ещё не запускались в этом окружении |
-| Бойцы | Иван: rhythm/counter pressure, `Yellow Line`; Мора: phase-shift/control, `Violet Shift`, отражение блока | Зафиксированы в данных Reaper и JSON; баланс — стартовый playtest baseline |
-| CPU | Три уровня сложности и выбор действий по расстоянию/состоянию | Реализован в `reaper/source/potreby_ai.rpr` |
-| Arcade | Девять уровней, сложность и награда растут; соперник всегда второй канонический боец | Реализовано в `reaper/source/potreby_arcade.rpr` |
-| Native tactical prototype | Старый тактический режим «10 вводов / 8 клеток», меню, Versus, Training, Gallery, сохранение результата и X11-графика | Собирается на C++20; 3/3 локальных тестов проходят |
-| Mora / Duck registry | Запись Games-категории и ограниченный QProcess launcher внутри пакета | Подготовлено к добавлению в реестр DAK в этом изменении |
+- Reaper combat core: движение, startup/active/recovery, блок, hit/block stun, meter/stamina, combo scaling и hitstop.
+- Раздельные данные Ивана/Моры, signature routes и пассивные механики.
+- CPU AI и девятиступенчатая arcade route.
+- Восстановленный C++20/X11 тактический host: меню, Versus, Training, Gallery, профили и детерминированные проверки. Это работающий прототип презентации, а не финальная real-time боёвка.
+- Запись в каталоге приложений Mora/Duck: Games-категория и ограниченный QProcess запуск только по инициативе пользователя.
 
-**Важно о двух реализациях боя:** `reaper/` — целевая real-time логика игры. `source/main.cpp` — восстановленный тактический playable-прототип, который помогает сохранить работающий экранный контур и старую механику. Он пока не вызывает Reaper runtime. Не выдавать их за одну уже соединённую реализацию: связывание Reaper simulation с native renderer/input — отдельный integration gate.
+## Расположение исходников
+
+Текущий Git-branch содержит project identity, контентные JSON, документацию и интеграцию реестров. Полный исходный снимок **Potreby 0.3.0** (28 текстовых файлов, включая C++20 host, Reaper `.rpr`-модули и тесты) выдан отдельно ZIP-вложением и архивирован в ChatGPT Library: `/Potreby/Source 0.3.0`. ZIP пока не зеркалирован пофайлово в Git tree. Перед сборкой импортируй его по инструкции в `BOOTSTRAP.md`.
 
 ## Сборка native-прототипа
 
-Требуются CMake 3.20+, компилятор C++20 и X11 development headers.
+После импорта ZIP из корня DAK:
 
 ```sh
+unzip Potreby_0.3.0_source.zip -d projects/potreby
 cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/potreby --parallel
 ctest --test-dir build/potreby --output-on-failure
 ```
 
-Выходной файл: `projects/potreby/release/bin/potreby`.
+В локальном рабочем окружении сборка прошла, CTest — **3/3**. Бинарник не включён в исходный архив.
 
-Проверки без запуска графического окна:
+## Важные границы
 
-```sh
-projects/potreby/release/bin/potreby --self-test
-projects/potreby/release/bin/potreby --version
-```
+Reaper acceptance tests подготовлены, но ещё не были запущены штатным Reaper runtime. Reaper-симуляция пока не соединена с нативными рендерером и вводом. X11 host пока использует прототипную графику; финальные спрайт-атласы, rollback netcode и сохранение кампании не готовы. Текущая сборка проверена в Linux/X11, но это не сертификация Duck desktop runtime.
 
-## Reaper acceptance tests
-
-При наличии установленного reference runtime Reaper из `projects/reaper`:
-
-```sh
-cd projects/potreby/reaper
-./run_tests.sh
-```
-
-В текущем рабочем окружении модуль `reaper` не установлен, поэтому эти тесты сохранены в репозитории, но их выполнение ещё не подтверждено. Не считать их прошедшими до запуска в штатном Reaper runtime.
-
-## Структура
-
-```text
-projects/potreby/
-  project.json                # неизменяемая идентичность, границы и source-of-truth
-  data/                       # утверждённый ростер и арены
-  source/main.cpp             # native tactical prototype / X11 host
-  reaper/source/              # основной Reaper game core
-  reaper/tests/               # Reaper acceptance tests
-  reaper/docs/                # runtime/host contracts and workbook map
-  assets/                     # asset pipeline requirements; финальные спрайты ещё не импортированы
-  docs/                       # визуальный стандарт, история сборки, статус, roadmap
-```
+Полный пользовательский стандарт из `POTREBY_CANON_v1.md` остаётся нормативным; `docs/visual-standard.md` содержит его инженерный контрольный конспект, а не подменяет исходный документ.
 
 ## Правила продолжения
 
-При работе с Potreby начинать с этого README и `project.json`, проверять существующие исходники и вносить изменения в этот проект внутри DAK. Ростер остаётся `Ivan + Mora`, если пользователь явно не изменит это решение. Не добавлять внешние аудио-инструменты/генераторы в Potreby; игра может только получать звуковые события через отдельный host adapter. Не заявлять о готовых спрайтах, онлайн-схватках, rollback, рейтинге или полном real-time GUI, пока эти контуры реально не реализованы и не протестированы.
+Продолжай изменения в `projects/potreby/` внутри DAK. Не расширяй ростер без прямого решения пользователя. Не смешивай Reaper simulation и host-rendering, пока не реализован и не протестирован адаптер. Не добавляй аудио-production инструменты/модули в Potreby.
