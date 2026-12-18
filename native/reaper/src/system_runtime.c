@@ -200,6 +200,7 @@ static int parse_decimal(const char **cursor, unsigned maximum, unsigned *value)
 static int parse_cron_item(const char **cursor, unsigned minimum, unsigned maximum) {
     unsigned start = minimum, end = maximum, step = 1U;
     int wildcard = 0;
+    int has_step = 0;
     if (**cursor == '*') {
         wildcard = 1;
         ++*cursor;
@@ -212,6 +213,7 @@ static int parse_cron_item(const char **cursor, unsigned minimum, unsigned maxim
         }
     }
     if (**cursor == '/') {
+        has_step = 1;
         ++*cursor;
         if (!parse_decimal(cursor, maximum, &step) || step == 0U) return 0;
         if (wildcard) {
@@ -221,6 +223,7 @@ static int parse_cron_item(const char **cursor, unsigned minimum, unsigned maxim
             end = maximum;
         }
     }
+    if (has_step && step > end - start) return 0;
     return start >= minimum && end <= maximum && start <= end &&
            (**cursor == '\0' || **cursor == ',');
 }
