@@ -14,7 +14,10 @@ class PotrebyVisualProfileTests(unittest.TestCase):
         cls.schema = json.loads((ROOT / "schemas/dak.potreby-visual-profile.v1.schema.json").read_text(encoding="utf-8"))
         cls.profile = json.loads((ROOT / "apps/potreby/visual/profile.v1.json").read_text(encoding="utf-8"))
         cls.roster = json.loads((ROOT / "apps/potreby/data/roster.v1.json").read_text(encoding="utf-8"))
+        cls.creature_schema = json.loads((ROOT / "schemas/potreby.creature-identities.v1.schema.json").read_text(encoding="utf-8"))
+        cls.creatures = json.loads((ROOT / "apps/potreby/data/creature-identities.v1.json").read_text(encoding="utf-8"))
         cls.validator = Draft202012Validator(cls.schema)
+        cls.creature_validator = Draft202012Validator(cls.creature_schema)
 
     def test_visual_profile_matches_schema(self) -> None:
         self.assertEqual([], list(self.validator.iter_errors(self.profile)))
@@ -31,7 +34,27 @@ class PotrebyVisualProfileTests(unittest.TestCase):
 
     def test_roster_contains_only_ivan_and_mora(self) -> None:
         self.assertEqual(["ivan", "mora"], [fighter["id"] for fighter in self.roster["fighters"]])
-        self.assertTrue(all(fighter["asset_state"] == "awaiting-source-art" for fighter in self.roster["fighters"]))
+        self.assertEqual(["AXIS-7", "LOOM-3"], [fighter["public_callsign"] for fighter in self.roster["fighters"]])
+        self.assertTrue(all(fighter["asset_state"] == "awaiting-original-creature-art" for fighter in self.roster["fighters"]))
+        self.assertFalse(self.roster["screenshot_policy"]["show_internal_roster_names"])
+
+    def test_creature_profiles_are_distinct_and_fully_nonhuman(self) -> None:
+        self.assertEqual([], list(self.creature_validator.iter_errors(self.creatures)))
+        self.assertEqual(["ivan", "mora"], [fighter["id"] for fighter in self.creatures["fighters"]])
+        for fighter in self.creatures["fighters"]:
+            self.assertEqual("none", fighter["face"])
+            self.assertEqual("none", fighter["head"])
+            self.assertEqual("none", fighter["limbs"])
+            self.assertEqual("none", fighter["torso"])
+            self.assertFalse(fighter["photographic_texture"])
+            self.assertFalse(fighter["real_person_likeness"])
+            self.assertFalse(fighter["human_anatomy"])
+
+    def test_profile_requires_nonhuman_visual_guards(self) -> None:
+        self.assertEqual([], list(self.validator.iter_errors(self.profile)))
+        invalid = json.loads(json.dumps(self.profile))
+        invalid["nonhuman_visual_guards"]["no_head"] = False
+        self.assertTrue(list(self.validator.iter_errors(invalid)))
 
     def test_source_standard_preserves_all_one_hundred_rules(self) -> None:
         standard = (ROOT / "apps/potreby/visual/standard.v1.ru.md").read_text(encoding="utf-8")
