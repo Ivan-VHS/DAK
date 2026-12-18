@@ -49,6 +49,9 @@
 - Strict standalone compile passed with cc -std=c17 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror.
 - Native RNG contract tests passed: Potreby round RNG contracts passed.
 - Minimal CMake fixture configured, built the target and passed CTest (1/1).
+- A separate CMake fixture with DAK_ENABLE_SANITIZERS=ON passed ASan/UBSan and CTest (1/1).
+- The round-profile JSON Schema validates the profile, exact two-fighter roster and 3–8 phrase limits.
+- Clang strict C17 compilation and the native RNG contracts also passed.
 - The repository root CMake and existing Reaper/game-engine CI workflows are updated on this branch.
 - Reaper runtime execution, full DAK configure/build, live combat integration, renderer regression and replay recorder are not yet verified or implemented.
 
