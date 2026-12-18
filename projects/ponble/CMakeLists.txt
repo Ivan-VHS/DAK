@@ -32,6 +32,8 @@ if(NOT EXISTS "${PONBLE_UPSTREAM_SOURCE_DIR}/CMakeLists.txt")
     )
 endif()
 
+include(CTest)
+
 if(NOT DAK_PONBLE_BUILD_TESTS)
     set(BUILD_TESTING OFF CACHE BOOL "Disable upstream Ponble tests" FORCE)
 endif()
@@ -41,5 +43,4 @@ endif()
 add_subdirectory(
     "${PONBLE_UPSTREAM_SOURCE_DIR}"
     "${CMAKE_CURRENT_BINARY_DIR}/ponble-upstream"
-    EXCLUDE_FROM_ALL
 )
