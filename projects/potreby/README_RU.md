@@ -1,75 +1,71 @@
-# Potreby
+# Potreby — нативный файтинг Duck
 
-**Potreby** — нативный 2D-тактический файтинг. Это официальное имя объединённого продукта. **Ponble** и **Pondl** сохраняются только как исторические псевдонимы исходных материалов.
+**Рабочая основа:** 0.2.0-recovered · **цель развития:** документированная версия 0.5.0-alpha и дальнейшая программа · **стек:** C++20 / X11 / CMake / Linux x86-64.
 
-> Жанр не меняется: это файтинг. Не превращать продукт в платформер, beat-'em-up, ритм-игру или аудиоплеер.
+Potreby — самостоятельное игровое приложение категории **Games** в настольной среде Duck/Mora. Это файтинг: игровая логика, бойцы, арены, сохранения и будущие игровые ресурсы принадлежат Potreby; Duck/Mora отвечает за обнаружение приложения, установку его пакета и явный запуск пользовательского процесса.
 
-## Состояние объединения
+## Что реально включено в рабочую основу
 
-| Область | Каноническая база |
-|---|---|
-| Последняя документированная игровая версия | Ponble 0.5.0-alpha |
-| Доступный полный исходный файл из Library | Ponble 0.2.0 C++20/X11 — исторический reference snapshot |
-| Поздняя боевая спецификация | 0.5.0-alpha: 16 бойцов, 9 арен, D/R, stamina, Momentum, Overdrive, Perfect Guard, Clash и arena hazards |
-| Музыка | Четыре legacy MP3 из 0.4.0 плюс отдельный пакет из шести уникальных MP3 с SHA-256 |
-| Звуковые эффекты | Поздний build report указывает 41 WAV PCM16/48 kHz |
-| Визуальный слой | Inkbound 0.4.1: четыре hand-inked спрайта, cel-shaded fallback, девять арен и fighting HUD |
-| DAK | Native launcher зарегистрирован; до восстановления актуального исходного дерева приложение имеет состояние `needs-build` |
+- 16 бойцов с индивидуальными параметрами, сигнатурными атаками и пассивными особенностями;
+- 9 арен с процедурной 2D-отрисовкой;
+- Arcade/Story, Local Versus, Training Dojo и Fighter Gallery;
+- планирование до 10 входов с разрешением в 8 тактических ячеек;
+- детерминированный combat resolver и встроенный `--self-test`;
+- профиль побед/поражений и журнал последнего матча;
+- перенос старого `ponble/profile.dat` в новый каталог Potreby без удаления старого файла и без перезаписи существующего профиля.
 
-**Старый файл 0.2.0 не выдаётся за объединённый исходник 0.5.0.** В доступной библиотеке есть ранняя реализация и поздние спецификации/отчёты, но полного исходного дерева 0.5.0-alpha нет. Сборка поэтому заблокирована: поздний код нельзя честно реконструировать по changelog-описаниям.
+Это запускаемая игровая основа, собранная из доступного полного исходного снимка 0.2.0. Полного исходного дерева 0.5.0-alpha в подключённых материалах не оказалось. Поэтому Dodge/Parry, Stamina/Momentum/Overdrive, Perfect Guard, Clash, hazards, Inkbound sprites, музыкальные треки и SFX не выдаются за функции текущей сборки.
 
-## Канонический состав
+## Сборка
 
-- **16 бойцов:** Kaito, Akira, Valkor, Seira, Ren, Mira, Drago, Zero-9, Chronos, Kaguya, Iron Hans, Nyx, Aurelia, Vector-7, Ignis, Oracle.
-- **9 арен:** Neon Tokyo, Kyoto Rooftops, Industrial Dock, Floating Temples, Roman Colosseum, Mars Wasteland, Forgotten Volcano, Helios Station, Time Fracture.
-- **18 палитровых вариантов:** Day/Night для девяти арен.
-- **Режимы:** Arcade/Story, Local Versus, Training, Fighter Gallery.
-- **План боя:** до десяти сырых входов упаковываются в восемь тактических ячеек.
-- **Команды:** P — Punch, K — Kick, G — Guard, F — одноразовый Fake-Out, D — Dodge, R — Parry.
-- **Механики:** stamina, Momentum, Overdrive, timed Perfect Guard, Clash, arena hazards, comeback routes, Wall-Splat и пассивки бойцов.
+Требуются CMake 3.20+, компилятор C++20 и X11 development headers/libraries.
 
-Точные боевые значения должны оставаться согласованными с roster JSON и Combat Spec. Не придумывать frame data там, где текущая ячеечная модель использует приближение.
+```sh
+cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/potreby --parallel
+ctest --test-dir build/potreby --output-on-failure
+```
 
-## Музыка и SFX
+CMake проверяет SHA-256 исходного архива, распаковывает его в каталог сборки и создаёт исполняемый файл:
 
-Музыка — часть игрового процесса и контента Potreby, а не системный пакет DAK. Все MP3 остаются в пользовательском пространстве игры, без установки в ядро, системный образ или общий аудиоплеер.
+```text
+projects/potreby/release/bin/potreby
+```
 
-- Legacy-набор 0.4.0: `music_arcade.mp3`, `music_championship.mp3`, `music_tactical.mp3`, `music_arcade_alt.mp3`.
-- Дополнительный игровой пакет: шесть уникальных треков с длительностями, параметрами аудио и SHA-256 в `assets/music/music-library.v1.json`.
-- Поздний build report: 41 WAV-эффект; эффекты не участвуют в боевой математике.
-- Музыка выключена по умолчанию; F2 — переключатель. Исторический host fallback — необязательный `ffplay`.
+Бинарный файл не хранится в Git — его создаёт сборка на целевой системе.
 
-Legacy-четвёрка и новый шеститрековый пакет не объединяются по имени. Дедупликация выполняется только после сравнения SHA-256 оригинальных файлов.
+## Запуск
 
-## Визуальная идентичность
+```sh
+projects/potreby/release/bin/potreby
+```
 
-Potreby наследует fighting-game направление: выразительные силуэты бойцов, hand-inked контуры, cel shading, драматические арены, портретные медальоны, health/stamina/Momentum HUD и читаемые боевые эффекты.
+Диагностика: `--help`, `--version`, `--self-test`.
 
-Отдельные Pondl-концепты платформера/городского приключения **не** относятся к файтингу и не должны автоматически переноситься в Potreby. Используются только fighting-game материалы.
+## Управление
 
-## DAK integration
+**Главное меню:** `1` — Arcade/Story, `2` — Local Versus, `3` — Training, `4` — Fighter Gallery. `Enter` подтверждает выбор, `Esc` возвращает назад или завершает приложение.
 
-Potreby зарегистрирован как отдельное приложение в native desktop catalog:
+**Выбор бойцов:** игрок 1 — `A`/`D`, игрок 2 — `J`/`L`; арена — `W`/`S`; `1`–`3` задают уровень CPU; `Tab` меняет Day/Night.
 
-- ID: `potreby`, категория: `Games`;
-- executable target: `projects/potreby/release/bin/potreby` (Windows: `potreby.exe`);
-- запуск через QProcess, только по действию пользователя;
-- фиксированные аргументы, package-contained executable/working directory, без shell и elevation.
+**Планирование боя:** игрок 1 — `Z` Punch, `X` Kick, `C` Guard, `Space` Fake-Out. В Local Versus игрок 2 — `N` Punch, `M` Kick, `,` Guard, `.` Fake-Out. `Backspace` удаляет последний вход, `Enter` запускает разрешение плана, `Esc` возвращает к выбору.
 
-Пока бинарный файл не собран и не установлен в package path, каталог обязан показывать `needs-build`; запуск не имитируется. Текущая интеграция — host/user-space, а не kernel-owned game session. См. [DAK_INTEGRATION.md](DAK_INTEGRATION.md).
+## Интеграция в Duck/Mora
 
-## Миграция сохранений
+- ID приложения: `potreby`; раздел: `Games`.
+- Mora запускает игровой процесс только по явному действию пользователя.
+- Исполняемый файл и рабочий каталог должны находиться внутри пакета приложения.
+- Запуск идёт через QProcess с фиксированными аргументами; без shell, повышения привилегий и установки драйверов.
+- Для этой восстановленной версии поддерживается Linux/X11.
+- До сборки Mora показывает `needs-build`; после появления бинарного файла по package path и успешной проверки границ — `ready`.
+- Potreby работает как пользовательское приложение. Это не означает, что графика, звук, GPU или ввод уже реализованы в ядре Duck.
 
-Исторические пути: `$XDG_DATA_HOME/ponble`, `$HOME/.local/share/ponble`, `$HOME/.ponble`, `%APPDATA%/Ponble`.
+Подробности: [DAK_INTEGRATION.md](DAK_INTEGRATION.md).
 
-Целевой путь: `$XDG_DATA_HOME/potreby` или `$HOME/.local/share/potreby` (Windows: `%APPDATA%/Potreby`). Перенос должен быть идемпотентным, не удалять исходные каталоги, не перезаписывать конфликты и сохранять replay/profile данные. Реальный мигратор добавляется с актуальным исходным кодом; launcher manifest сам по себе миграцию не запускает.
+## Данные пользователя
 
-## Source/build gate
+Профиль хранится в `$XDG_DATA_HOME/potreby`, либо в `$HOME/.local/share/potreby`, если XDG_DATA_HOME не задан. При первом старте приложение копирует старый профиль из известного каталога Ponble только при отсутствии нового профиля. Старые файлы не удаляются.
 
-Для source-level консолидации нужен полный исходный пакет 0.5.0-alpha (CMake, src, data, audio, sprites, tests, schemas) и Windows build kit. До его импорта:
-1. 0.2.0 остаётся reference snapshot в Library;
-2. поздние функции являются целевым merge baseline, а не кодом, уже слитым в DAK;
-3. executable и release не объявляются готовыми;
-4. после импорта обновляются namespaces, executable names, replay schemas, profile paths, resource lookup, CI и installer scripts.
+## Поддержка платформ
 
-Исторические тестовые результаты 0.5.0-alpha не являются результатом тестирования этого DAK integration change.
+В этом recovered baseline поддерживается Linux/X11. Windows и macOS не объявляются поддержанными: описанный ранее Windows build kit ещё не прошёл фактическую сборку и runtime-проверку.
