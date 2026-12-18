@@ -38,14 +38,24 @@
   },
   "status": "prototype",
   "verification": {
-    "native_ctest": "3/3 passed",
-    "native_gui_smoke": "Xvfb inspected",
-    "reaper_runtime_tests": "authored-not-run"
+    "native_ctest": "3/3 passed locally",
+    "native_gui_smoke": "Xvfb inspected locally",
+    "reaper_runtime_tests": "authored-not-run",
+    "duck_mora_launcher": "registry-wired-not-yet-built-or-runtime-tested"
   },
   "limitations": [
-    "Reaper combat core is not yet connected to the native renderer/input",
-    "final sprite atlases remain placeholders",
-    "no online rollback or campaign persistence"
+    "Source bundle must be imported from the separately supplied ZIP before a fresh repository checkout can build",
+    "Reaper combat core is not yet connected to native renderer/input",
+    "Reaper runtime acceptance tests are authored but not run",
+    "Final sprite atlases remain placeholders",
+    "No online rollback or campaign persistence"
   ],
-  "source_of_truth": "README.md"
+  "source_of_truth": "README.md",
+  "source_delivery": {
+    "git_tree": "metadata-and-registry-committed",
+    "full_source_bundle": "conversation-zip-and-chatgpt-library",
+    "library_path": "/Potreby/Source 0.3.0",
+    "mirrored_into_git": false,
+    "build_requires_import": true
+  }
 }
