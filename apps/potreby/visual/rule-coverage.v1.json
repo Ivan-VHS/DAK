@@ -1,0 +1,14 @@
+{
+  "schema": "potreby.visual-rule-coverage.v1",
+  "total_rules": 100,
+  "groups": [
+    {"name": "grid-proportions-pixel-discipline", "rules": [1,15], "validation": "partial-metadata", "evidence": "canvas bounds, integer scale, pivot, pixel snap, outline and atlas padding"},
+    {"name": "palette-color-contrast", "rules": [16,32], "validation": "partial-metadata", "evidence": "palette size, background saturation, selective outline and canonical white"},
+    {"name": "lighting-shadows-atmosphere", "rules": [33,45], "validation": "partial-metadata", "evidence": "single key light, rim light and contact-shadow declarations; scene review remains manual"},
+    {"name": "animation-timing-framedata", "rules": [46,62], "validation": "partial-metadata", "evidence": "60 Hz logic, reaction archetypes and mirroring declaration; actual move frame data remains pending"},
+    {"name": "vfx-impact", "rules": [63,75], "validation": "partial-metadata", "evidence": "VFX occlusion cap and accessibility declarations; visual balance remains manual"},
+    {"name": "hud-menus-readability", "rules": [76,88], "validation": "partial-metadata", "evidence": "safe margin, canonical white, aspect-ratio declarations and minimal HUD"},
+    {"name": "pipeline-modding-qa", "rules": [89,100], "validation": "manual-and-future-pipeline", "evidence": "roster/profile separation and debug-overlay declaration; atlas CI, golden frames and visual diff await the asset pipeline"}
+  ],
+  "claim_boundary": "The Reaper/C validators check metadata and declarations only. They do not inspect rendered pixels or prove art quality."
+}
