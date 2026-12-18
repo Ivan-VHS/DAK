@@ -10,7 +10,10 @@
     DAK_GAME_VISUAL_FLOOR_CENTER_PIVOT | DAK_GAME_VISUAL_RIM_LIGHT | DAK_GAME_VISUAL_CONTACT_SHADOW | \
     DAK_GAME_VISUAL_DEBUG_OVERLAY | DAK_GAME_VISUAL_REDUCED_FLASH | DAK_GAME_VISUAL_REDUCED_SHAKE | \
     DAK_GAME_VISUAL_HUD_16_9 | DAK_GAME_VISUAL_HUD_16_10 | DAK_GAME_VISUAL_HUD_21_9 | \
-    DAK_GAME_VISUAL_SELECTIVE_OUTLINE | DAK_GAME_VISUAL_CANONICAL_WHITE | DAK_GAME_VISUAL_MINIMAL_HUD)
+    DAK_GAME_VISUAL_SELECTIVE_OUTLINE | DAK_GAME_VISUAL_CANONICAL_WHITE | DAK_GAME_VISUAL_MINIMAL_HUD | \
+    DAK_GAME_VISUAL_HEADLESS | DAK_GAME_VISUAL_FACELESS | DAK_GAME_VISUAL_LIMBLESS | \
+    DAK_GAME_VISUAL_NON_BILATERAL | DAK_GAME_VISUAL_NO_SKIN_OR_HAIR | \
+    DAK_GAME_VISUAL_NO_PHOTOGRAPHIC_LIKENESS | DAK_GAME_VISUAL_NO_HUMAN_CLOTHING)
 
 static DakGameVisualProfile make_profile(void) {
     DakGameVisualProfile p;
@@ -20,9 +23,9 @@ static DakGameVisualProfile make_profile(void) {
     p.abi_minor = DAK_GAME_VISUAL_ABI_MINOR;
     p.logical_width = 480U; p.logical_height = 270U; p.integer_scale = 3U;
     p.palette_colors = 24U; p.background_saturation_permille = 800U;
-    p.hud_safe_margin_px = 16U; p.visual_flags = (uint16_t)REQUIRED_FLAGS;
-    p.atlas_padding_px = 3U; p.outline_width_px = 1U; p.head_count_tenths = 60U;
-    p.skin_ramp_stops = 4U; p.logic_fps = 60U; p.main_light_sources = 1U;
+    p.hud_safe_margin_px = 16U; p.visual_flags = (uint32_t)REQUIRED_FLAGS;
+    p.atlas_padding_px = 3U; p.outline_width_px = 1U; p.shape_modules = 5U;
+    p.material_ramp_stops = 4U; p.logic_fps = 60U; p.main_light_sources = 1U;
     p.vfx_occlusion_frames = 3U; p.hit_reaction_archetypes = 5U;
     return p;
 }
@@ -40,11 +43,17 @@ int main(void) {
     assert(dak_game_visual_profile_validate(&p) == DAK_GAME_VISUAL_INVALID_VFX_OCCLUSION);
     p = make_profile(); p.logic_fps = 59U;
     assert(dak_game_visual_profile_validate(&p) == DAK_GAME_VISUAL_INVALID_FRAME_RATE);
-    p = make_profile(); p.visual_flags = (uint16_t)(p.visual_flags | DAK_GAME_VISUAL_BILINEAR_FILTER);
+    p = make_profile(); p.visual_flags |= DAK_GAME_VISUAL_BILINEAR_FILTER;
     assert(dak_game_visual_profile_validate(&p) == DAK_GAME_VISUAL_BILINEAR_FOR_PIXEL_ART);
-    p = make_profile(); p.visual_flags = (uint16_t)(p.visual_flags & (uint16_t)~DAK_GAME_VISUAL_REDUCED_FLASH);
+    p = make_profile(); p.visual_flags &= ~((uint32_t)DAK_GAME_VISUAL_REDUCED_FLASH);
     assert(dak_game_visual_profile_validate(&p) == DAK_GAME_VISUAL_MISSING_REQUIRED_FLAG);
-    p = make_profile(); p.visual_flags = (uint16_t)(p.visual_flags | (UINT16_C(1) << 15));
+    p = make_profile(); p.shape_modules = 2U;
+    assert(dak_game_visual_profile_validate(&p) == DAK_GAME_VISUAL_INVALID_SHAPE_MODULES);
+    p = make_profile(); p.material_ramp_stops = 1U;
+    assert(dak_game_visual_profile_validate(&p) == DAK_GAME_VISUAL_INVALID_MATERIAL_RAMP);
+    p = make_profile(); p.visual_flags &= ~((uint32_t)DAK_GAME_VISUAL_HEADLESS);
+    assert(dak_game_visual_profile_validate(&p) == DAK_GAME_VISUAL_MISSING_REQUIRED_FLAG);
+    p = make_profile(); p.visual_flags |= (UINT32_C(1) << 22);
     assert(dak_game_visual_profile_validate(&p) == DAK_GAME_VISUAL_UNKNOWN_FLAGS);
     puts("DAK_POTREBY_VISUAL_CONTRACT_V1:PASS");
     return 0;
