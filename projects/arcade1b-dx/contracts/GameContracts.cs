@@ -125,6 +125,7 @@ public sealed record RunReport(
     string TaskId,
     string Status,
     uint FinalStateCrc32,
+    ulong FinalStateXxHash64,
     ulong FinalTick);
 
 public static class Arcade1BAbi
@@ -172,6 +173,10 @@ public static class NativeArcade1B
         ref Arcade1BState state,
         in FrameInput input,
         in LoopModifiers modifiers);
+
+    [DllImport(LibraryName, EntryPoint = "dak_arcade1b_state_digest64",
+        CallingConvention = CallingConvention.Cdecl)]
+    public static extern int StateDigest64(in Arcade1BState state, out ulong digest);
 
     [DllImport(LibraryName, EntryPoint = "dak_arcade1b_snapshot_capture",
         CallingConvention = CallingConvention.Cdecl)]
