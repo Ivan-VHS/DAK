@@ -1,0 +1,39 @@
+name: Potreby Native
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "CMakeLists.txt"
+      - "projects/potreby/**"
+      - ".github/workflows/potreby-native.yml"
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "projects/potreby/**"
+      - ".github/workflows/potreby-native.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  combat-core:
+    name: C17 combat core and no-Python guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject Python files in Potreby
+        shell: bash
+        run: |
+          set -euo pipefail
+          if find projects/potreby -type f \\( -name '*.py' -o -name '*.pyc' \\) -print -quit | grep -q .; then
+            echo "::error::Potreby must not add Python source or bytecode."
+            exit 1
+          fi
+      - name: Configure native DAK build
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
+      - name: Build Potreby combat tests
+        run: cmake --build build --target potreby_combat_tests --parallel 2
+      - name: Run deterministic combat tests
+        run: ctest --test-dir build --output-on-failure -R '^potreby-combat-determinism$'
