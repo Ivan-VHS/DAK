@@ -20,6 +20,7 @@ assert(not director["lucky_break_is_eligible"](true, 5, 0, 1801, 1800))
 
 assert(director["telegraph_is_readable"](10, 8, true, false))
 assert(not director["telegraph_is_readable"](7, 8, true, false))
+assert(not director["telegraph_is_readable"](-1, 0, true, false))
 assert(not director["telegraph_is_readable"](10, 8, false, false))
 assert(not director["telegraph_is_readable"](10, 8, true, true))
 
@@ -31,5 +32,7 @@ assert(not director["environment_action_is_legal"](true, true, true, false))
 
 assert(director["candidate_weight"](1000, 1000, 1000, 1000) == 1000)
 assert(director["candidate_weight"](0, 1000, 1000, 1000) == 0)
+assert(director["candidate_weight"](-1, 1000, 1000, 1000) == 0)
+assert(director["candidate_weight"](1000, 1001, 1000, 1000) == 0)
 
 emit "Potreby Reaper round director contracts passed."
