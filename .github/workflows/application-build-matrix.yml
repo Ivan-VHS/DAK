@@ -33,15 +33,15 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout exact federated sources
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           submodules: recursive
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
 
@@ -111,7 +111,7 @@ jobs:
           tar --exclude=.git -czf build/packages/oplague-linux-x86_64-source.tar.gz -C projects/oplague .
           printf 'Host artifacts only; not Duck-native executables.\n' > build/packages/BUILD-CLASS.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: reaper-linux-x86_64-package
@@ -119,7 +119,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: pytyliki-linux-x86_64-package
@@ -127,7 +127,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: ventusample-linux-x86_64-package
@@ -135,7 +135,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: oplague-linux-x86_64-source
@@ -143,7 +143,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: duck-host-linux-x86_64
@@ -157,11 +157,11 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout exact federated sources
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           submodules: recursive
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
 
@@ -235,7 +235,7 @@ jobs:
           Compress-Archive -Path "projects/oplague/*" -DestinationPath "build/packages/oplague-windows-x64-source.zip" -Force
           Set-Content build/packages/BUILD-CLASS.txt "Host artifacts only; not Duck-native executables."
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: reaper-windows-x64-package
@@ -243,7 +243,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: pytyliki-windows-x64-package
@@ -251,7 +251,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: ventusample-windows-x64-package
@@ -259,7 +259,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: oplague-windows-x64-source
@@ -267,7 +267,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: duck-host-windows-x64
@@ -275,11 +275,60 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+
+  macos-host:
+    name: macOS host-side native contract build
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - name: Check out pinned source graph
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Install host build tools
+        run: |
+          brew update
+          brew install ninja pkg-config
+      - name: Validate source graph and web shell contracts
+        run: |
+          python3 tools/federate_repositories.py validate --json
+          python3 tools/federate_repositories.py status --json
+          npm test
+      - name: Configure native host contracts
+        run: cmake -S . -B build/macos-host -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_DESKTOP=OFF
+      - name: Build native host libraries and test targets
+        run: cmake --build build/macos-host --parallel 2
+      - name: Run host conformance tests
+        run: ctest --test-dir build/macos-host --output-on-failure
+      - name: Run repository Python validators
+        run: |
+          python3 -m compileall -q tools tests
+          python3 tools/validate_app_catalog.py
+          python3 tools/validate_system_apps.py
+      - name: Record host artifact classification
+        run: |
+          mkdir -p build/macos-host/evidence
+          cat > build/macos-host/evidence/BUILD-CLASS.txt <<'EOF'
+          Target: macOS host-side native contract build
+          Architecture: host runner architecture
+          Duck-native: no
+          This artifact qualifies portable host-side libraries and tests only.
+          It is not a Duck kernel image, user-mode executable, or bootable ISO.
+          EOF
+          shasum -a 256 build/macos-host/evidence/BUILD-CLASS.txt > build/macos-host/evidence/SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: duck-host-macos-contract-evidence
+          path: build/macos-host/evidence/
+          if-no-files-found: error
+          retention-days: 90
+
   duck-native-readiness:
     name: Duck-native application target readiness
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Report native target prerequisites
         run: |
@@ -298,7 +347,7 @@ jobs:
           EOF
           cat build/native-readiness/STATUS.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: duck-native-readiness
           path: build/native-readiness/STATUS.txt
