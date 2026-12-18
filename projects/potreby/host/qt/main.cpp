@@ -75,7 +75,7 @@ bool read_unsigned(
 
 bool pixels_to_q16(uint32_t pixels, int32_t *value)
 {
-    if (value == nullptr || pixels == 0U || pixels > 30000U) return false;
+    if (value == nullptr || pixels > 30000U) return false;
     const uint64_t converted = static_cast<uint64_t>(pixels)
         * static_cast<uint64_t>(POTREBY_Q16_ONE);
     if (converted > static_cast<uint64_t>(std::numeric_limits<int32_t>::max())) return false;
@@ -147,20 +147,24 @@ bool load_fighter(const QString &directory, const QString &expected_id, HostFigh
 
     uint32_t body_width = 0U;
     uint32_t body_height = 0U;
+    uint32_t walk_speed_q16 = 0U;
     if (!read_unsigned(fighter_json, QStringLiteral("max_health"), 65535U,
                        &loaded.definition.max_health, error)
         || !read_unsigned(fighter_json, QStringLiteral("hitstun_frames"), 600U,
                           &loaded.definition.hitstun_frames, error)
         || !read_unsigned(fighter_json, QStringLiteral("walk_speed_q16"),
                           static_cast<uint32_t>(std::numeric_limits<int32_t>::max()),
-                          reinterpret_cast<uint32_t *>(&loaded.definition.walk_speed_q16), error)
+                          &walk_speed_q16, error)
         || !read_unsigned(fighter_json, QStringLiteral("body_width_px"), 30000U, &body_width, error)
         || !read_unsigned(fighter_json, QStringLiteral("body_height_px"), 30000U, &body_height, error)
+        || body_width == 0U || body_height == 0U
         || !pixels_to_q16(body_width, &loaded.definition.body_width_q16)
         || !pixels_to_q16(body_height, &loaded.definition.body_height_q16)) {
         if (error->isEmpty()) *error = QStringLiteral("Invalid body dimensions for %1").arg(expected_id);
         return false;
     }
+
+    loaded.definition.walk_speed_q16 = static_cast<int32_t>(walk_speed_q16);
 
     const QJsonArray moves = moves_json.value(QStringLiteral("moves")).toArray();
     const QJsonArray hitboxes = hitboxes_json.value(QStringLiteral("hitboxes")).toArray();
@@ -424,6 +428,10 @@ private:
         last_ns_ = now;
         if (elapsed < 0) elapsed = 0;
         if (elapsed > INT64_C(250000000)) elapsed = INT64_C(250000000);
+        if (match_.winner >= 0) {
+            update();
+            return;
+        }
         accumulator_ += static_cast<quint64>(elapsed) * static_cast<quint64>(POTREBY_TICK_RATE_HZ);
 
         uint32_t steps = 0U;
