@@ -50,7 +50,7 @@ static void test_roster_is_exact(void)
 
     make_definitions(definitions);
     (void)strncpy(definitions[0].id, "boxer", sizeof(definitions[0].id) - 1U);
-    assert(potreby_match_init(&match, definitions, 780U) == POTREBY_ROSTER_MISMATCH);
+    assert(potreby_match_init(&match, definitions, 360U) == POTREBY_ROSTER_MISMATCH);
 }
 
 static void test_repeated_inputs_have_identical_digests(void)
@@ -98,7 +98,7 @@ static void test_attack_deals_one_deterministic_hit(void)
     const PotrebyFighterState *mora;
 
     make_definitions(definitions);
-    assert(potreby_match_init(&match, definitions, 780U) == POTREBY_OK);
+    assert(potreby_match_init(&match, definitions, 360U) == POTREBY_OK);
     approach_to_range(&match);
     set_inputs(&match, POTREBY_BUTTON_ATTACK, 0U);
     assert(potreby_match_step(&match) == POTREBY_OK);
@@ -118,7 +118,7 @@ static void test_block_prevents_damage(void)
     const PotrebyFighterState *mora;
 
     make_definitions(definitions);
-    assert(potreby_match_init(&match, definitions, 780U) == POTREBY_OK);
+    assert(potreby_match_init(&match, definitions, 360U) == POTREBY_OK);
     approach_to_range(&match);
     set_inputs(&match, POTREBY_BUTTON_ATTACK, POTREBY_BUTTON_BLOCK);
     assert(potreby_match_step(&match) == POTREBY_OK);
@@ -133,7 +133,7 @@ static void test_invalid_button_bits_are_rejected(void)
     PotrebyMatch match;
 
     make_definitions(definitions);
-    assert(potreby_match_init(&match, definitions, 780U) == POTREBY_OK);
+    assert(potreby_match_init(&match, definitions, 360U) == POTREBY_OK);
     assert(potreby_match_set_input(&match, 0U, UINT32_C(0x80000000)) == POTREBY_INVALID_ARGUMENT);
 }
 
