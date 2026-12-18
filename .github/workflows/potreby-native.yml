@@ -23,17 +23,23 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Reject Python files in Potreby
         shell: bash
         run: |
           set -euo pipefail
-          if find projects/potreby -type f \\( -name '*.py' -o -name '*.pyc' \\) -print -quit | grep -q .; then
+          if find projects/potreby -type f \( -name '*.py' -o -name '*.pyc' \) -print -quit | grep -q .; then
             echo "::error::Potreby must not add Python source or bytecode."
             exit 1
           fi
-      - name: Configure native DAK build
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
-      - name: Build Potreby combat tests
-        run: cmake --build build --target potreby_combat_tests --parallel 2
-      - name: Run deterministic combat tests
-        run: ctest --test-dir build --output-on-failure -R '^potreby-combat-determinism$'
+      - name: Install Qt 6 Widgets and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build qt6-base-dev
+      - name: Configure native DAK and Mora build
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=ON
+      - name: Build Potreby and Mora native applications
+        run: cmake --build build --target potreby_combat_tests potreby_native dak_mora_native --parallel 2
+      - name: Run Potreby and Mora smoke tests
+        run: ctest --test-dir build --output-on-failure -R 'potreby|dak-mora-native-smoke'
