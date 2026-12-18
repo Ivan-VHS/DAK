@@ -309,12 +309,54 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
+
+# HYR / HopeYouRise host bridge. This is a user-space adapter only:
+# the engine is supplied by Reaper and is never linked into the kernel image.
+add_library(dak_hyr_host STATIC
+    native/services/hyr_host/hyr_host.c
+    include/dak/hyr/host.h
+)
+target_include_directories(dak_hyr_host PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_hyr_host PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_hyr_host PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_hyr_host PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_hyr_host PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_hyr_host INTERFACE -fsanitize=address,undefined)
+endif()
+
 include(CTest)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_hyr_host_tests tests/test_hyr_host.c)
+    target_link_libraries(dak_hyr_host_tests PRIVATE dak_hyr_host)
+    set_target_properties(dak_hyr_host_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_hyr_host_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_hyr_host_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_hyr_host_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_hyr_host_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-hyr-host-adapter COMMAND dak_hyr_host_tests)
+
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
