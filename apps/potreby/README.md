@@ -9,6 +9,7 @@ Potreby is the DAK fighting-game package. This increment adds the 100-rule visua
 - A roster containing only Ivan and Mora, redesigned as fully nonhuman entities. Public screenshots show callsigns only (`AXIS-7`, `LOOM-3`); internal roster names are not rendered.
 - Ivan is **Obelisk Drift**: five asymmetric basalt/ceramic plates orbit an empty offset axis; no head, face, limbs or torso.
 - Mora is **Tidal Lattice**: a continuous horizontal torus-knot ribbon with three orbiting prisms; no head, face, limbs or torso.
+- Original geometric SVG source art is included in `art/`; `art/lineup.v1.svg` shows the two silhouettes. These are abstract vector creature sources, not yet rasterized sprite atlases.
 - Photographic portraits, skin/hair/clothing, source-photo projection and real-person likeness are prohibited.
 - Reaper contracts for global style, fighter, roster, arena, HUD, animation and VFX profiles.
 - A native C17 validator for the measured numeric render profile, with regression coverage.
@@ -35,4 +36,4 @@ Both Reaper executions must print `POTREBY_VISUAL_STANDARD_V1:PASS`.
 
 ## Delivery boundary
 
-DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or sprite/animation asset pipeline. This integration validates style declarations and numeric metadata; it does not create the fighter art, arenas, animation frames, HUD renderer, hitboxes, move data or a playable match. The supplied source contains visual rules, not the actual assets needed to implement those elements. Pixel-level checks, atlas import/build, golden frames, visual diffs and real-match qualification remain later stages.
+DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or sprite/animation asset pipeline. This integration validates style declarations and numeric metadata; it does not yet create raster sprite atlases, arenas, animation frames, a HUD renderer, hitboxes, move data or a playable match. The two original vector creature sources are present, but the renderer and atlas pipeline are still not integrated. Pixel-level checks, atlas import/build, golden frames, visual diffs and real-match qualification remain later stages.
