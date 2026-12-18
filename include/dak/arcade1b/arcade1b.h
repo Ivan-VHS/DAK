@@ -177,6 +177,12 @@ DAK_ARCADE1B_API DakArcade1BResult dak_arcade1b_snapshot_capture(
 DAK_ARCADE1B_API DakArcade1BResult dak_arcade1b_snapshot_restore(
     DakArcade1BState *state, const DakArcade1BSnapshot *snapshot
 );
+DAK_ARCADE1B_API uint64_t dak_arcade1b_xxhash64(
+    const void *data, size_t size, uint64_t seed
+);
+DAK_ARCADE1B_API DakArcade1BResult dak_arcade1b_state_digest64(
+    const DakArcade1BState *state, uint64_t *digest_out
+);
 DAK_ARCADE1B_API DakArcade1BResult dak_arcade1b_state_digest(
     const DakArcade1BState *state, uint32_t *digest_out
 );
