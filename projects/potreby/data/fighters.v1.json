@@ -1,0 +1,64 @@
+{
+  "schema": "potreby.fighters.v1",
+  "roster_closed": true,
+  "fighters": [
+    {
+      "id": "ivan",
+      "name": "Иван",
+      "alias": "Yellow Line",
+      "role": "pressure / counter boxer",
+      "native": {
+        "hp": 1000,
+        "punch": 68,
+        "kick": 82,
+        "speed": 7,
+        "guard": 100,
+        "signature": "PKP",
+        "signature_damage": 252,
+        "comeback": "PGKPK"
+      },
+      "reaper": {
+        "hp": 1000,
+        "stamina": 100,
+        "speed": 8,
+        "power": 92,
+        "guard": 100,
+        "meter": 42,
+        "special": "Жёлтая линия",
+        "passives": [
+          "rhythm priority",
+          "last stand"
+        ]
+      }
+    },
+    {
+      "id": "mora",
+      "name": "Мора",
+      "alias": "Mora Shift",
+      "role": "evasion / control",
+      "native": {
+        "hp": 960,
+        "punch": 62,
+        "kick": 85,
+        "speed": 8,
+        "guard": 98,
+        "signature": "KPGK",
+        "signature_damage": 268,
+        "comeback": "GPKKP"
+      },
+      "reaper": {
+        "hp": 960,
+        "stamina": 110,
+        "speed": 9,
+        "power": 86,
+        "guard": 98,
+        "meter": 46,
+        "special": "Фиолетовый сдвиг",
+        "passives": [
+          "phase shift",
+          "guard reflection"
+        ]
+      }
+    }
+  ]
+}

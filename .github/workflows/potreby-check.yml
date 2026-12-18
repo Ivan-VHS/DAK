@@ -1,0 +1,36 @@
+name: Potreby source validation
+
+on:
+  pull_request:
+    paths:
+      - "projects/potreby/**"
+      - "federation/mora-workbenches.v1.json"
+      - "catalogs/native-launchers.v1.json"
+      - "desktop-native/src/application_catalog.cpp"
+      - "desktop-native/tests/test_application_catalog.cpp"
+      - ".github/workflows/potreby-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "projects/potreby/**"
+      - ".github/workflows/potreby-check.yml"
+
+jobs:
+  native-build-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install X11 build headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libx11-dev
+      - name: Expand canonical source package
+        run: tar -xzf projects/potreby/source-package-v0.3.0.tar.gz -C projects/potreby
+      - name: Configure
+        run: cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build/potreby --parallel 2
+      - name: Test
+        run: ctest --test-dir build/potreby --output-on-failure
+      - name: Reaper runtime availability note
+        run: echo "Reaper .rpr acceptance tests are maintained in the project bundle and require the Reaper runtime; this job validates the native host only."

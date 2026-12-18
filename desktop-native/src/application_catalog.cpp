@@ -249,7 +249,8 @@ bool ApplicationCatalog::addWorkbenches(const QJsonObject &workbenches, const QJ
         ApplicationInfo app;
         app.id = entry.value(QStringLiteral("id")).toString();
         app.name = entry.value(QStringLiteral("name")).toString();
-        app.category = QStringLiteral("Developer Tools");
+        app.category = entry.value(QStringLiteral("category")).toString(
+            categoryFor(entry.value(QStringLiteral("domain")).toString()));
         app.description = entry.value(QStringLiteral("runtime_boundary")).toString();
         app.launchKind = QStringLiteral("process");
 

@@ -1,0 +1,51 @@
+{
+  "id": "potreby",
+  "name": "Potreby",
+  "version": "0.3.0",
+  "domain": "fighting-game",
+  "category": "Games",
+  "engine": {
+    "primary": "Reaper",
+    "source": "reaper/source",
+    "logic_hz": 60,
+    "deterministic": true
+  },
+  "native_host": {
+    "language": "C++20",
+    "platform": "Linux/X11",
+    "source": "source/main.cpp",
+    "role": "playable tactical prototype"
+  },
+  "roster": [
+    "ivan",
+    "mora"
+  ],
+  "arenas": [
+    "factory-yard",
+    "night-bridge",
+    "arcade-hall",
+    "harbor-crane",
+    "underground-ring",
+    "tower-rooftop",
+    "neon-dock",
+    "16-bit-rooftop",
+    "metro-depot"
+  ],
+  "visual_standard": {
+    "name": "Potreby 100-rule visual standard",
+    "document": "docs/visual-standard.md",
+    "full_reference": "POTREBY_CANON_v1.md"
+  },
+  "status": "prototype",
+  "verification": {
+    "native_ctest": "3/3 passed",
+    "native_gui_smoke": "Xvfb inspected",
+    "reaper_runtime_tests": "authored-not-run"
+  },
+  "limitations": [
+    "Reaper combat core is not yet connected to the native renderer/input",
+    "final sprite atlases remain placeholders",
+    "no online rollback or campaign persistence"
+  ],
+  "source_of_truth": "README.md"
+}
