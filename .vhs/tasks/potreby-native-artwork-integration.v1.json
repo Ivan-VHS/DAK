@@ -1,0 +1,32 @@
+{
+  "schema": "dak.vhs.task.v1",
+  "id": "potreby-native-artwork-integration",
+  "title": "Integrate Potreby key art and visual ModKit into the native Duck game package",
+  "repository": "Ivan-VHS/DAK",
+  "package_root": "projects/potreby",
+  "branch": "integration/potreby-duck-host",
+  "pull_request": 648,
+  "status": "artwork-manifest-and-provenance-added; review-and-native-build-pending",
+  "implementation": [
+    "Preserve first-party Games registration and native QProcess launcher contract.",
+    "Add a versioned artwork/ModKit provenance manifest with SHA-256 values.",
+    "Document the eight visual concept profiles separately from the recovered playable roster.",
+    "Record Ivan and Mora as target custom fighters, not already implemented fighters."
+  ],
+  "ci_evidence_before_art_update": {
+    "native_desktop_build_and_ui_smoke_test": "success",
+    "repository_ctest": "failure",
+    "failed_test": "dak-game-engine-core / test_input_queue_is_bounded_and_monotonic",
+    "scope": "existing DAK game-engine assertion outside the Potreby C++20 package build",
+    "note": "Re-run CI on the updated PR head before marking it ready."
+  },
+  "not_claimed": [
+    "Ivan/Mora playable in recovered 0.2.0",
+    "sprite atlases or animation sets exported",
+    "static key art is a sprite atlas",
+    "package binary built",
+    "native launcher ready",
+    "Windows/macOS/online/kernel graphics"
+  ],
+  "next10": "docs/engineering/next10/potreby-visual-assets-and-roster-integration.md"
+}

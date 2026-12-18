@@ -1,0 +1,97 @@
+{
+  "schema": "potreby.artwork-release.v1",
+  "version": 1,
+  "game_id": "potreby",
+  "asset_policy": {
+    "key_art_is_static": true,
+    "key_art_is_gameplay_screenshot": false,
+    "key_art_is_sprite_atlas": false,
+    "concept_profiles_are_playable_fighters": false,
+    "sprite_atlases_included": false
+  },
+  "repository_assets": [],
+  "delivery_assets": [
+    {
+      "filename": "Arcade_Fighter_Final_Key_Art.png",
+      "media_type": "image/png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "d2ac215d3a9ab4f253132aed9b4a1c3f108b64ed765ab824544fae9f5d4abd9a",
+      "role": "full-resolution-static-key-art",
+      "repository_copy": false
+    },
+    {
+      "filename": "Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx",
+      "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "sheets": 90,
+      "sha256": "2e46a792517201e74e11ee199ba8060cf9e4e217e5857fedefff81b794df206a",
+      "role": "visual-production-mod-kit",
+      "repository_copy": false
+    },
+    {
+      "filename": "Arcade_Fighter_Final_Art_Package.zip",
+      "media_type": "application/zip",
+      "sha256": "ba02edfd2185a2417e74c022b0526e87998ff32ca2f88fae452ac00a3bd09cc9",
+      "role": "combined-delivery-package",
+      "repository_copy": false
+    }
+  ],
+  "concept_profiles": [
+    {
+      "id": "boxer",
+      "workbook_sheet_prefix": "F1_Boxer",
+      "status": "concept-only"
+    },
+    {
+      "id": "nerd",
+      "workbook_sheet_prefix": "F2_Nerd",
+      "status": "concept-only"
+    },
+    {
+      "id": "sailor",
+      "workbook_sheet_prefix": "F3_Sailor",
+      "status": "concept-only"
+    },
+    {
+      "id": "cadet",
+      "workbook_sheet_prefix": "F4_Cadet",
+      "status": "concept-only"
+    },
+    {
+      "id": "robot",
+      "workbook_sheet_prefix": "F5_Robot",
+      "status": "concept-only"
+    },
+    {
+      "id": "afro",
+      "workbook_sheet_prefix": "F6_Afro",
+      "status": "concept-only"
+    },
+    {
+      "id": "glitch",
+      "workbook_sheet_prefix": "F7_Glitch",
+      "status": "concept-only"
+    },
+    {
+      "id": "batgirl",
+      "workbook_sheet_prefix": "F8_BatGirl",
+      "status": "concept-only"
+    }
+  ],
+  "custom_fighters": {
+    "target_ids": [
+      "ivan",
+      "mora"
+    ],
+    "recovered_0_2_0_status": "not-in-legacy-executable",
+    "required_before_playable": [
+      "individual sprite atlases",
+      "animation frame sequences",
+      "pivot and hitbox/hurtbox metadata",
+      "move and frame data",
+      "combat integration",
+      "HUD portraits",
+      "regression tests"
+    ]
+  }
+}

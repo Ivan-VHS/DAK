@@ -1,0 +1,141 @@
+{
+  "schema": "potreby.music-library.v1",
+  "version": 1,
+  "game": "Potreby",
+  "historical_game_aliases": [
+    "Ponble",
+    "Pondl"
+  ],
+  "scope": "game-only",
+  "playback_policy": {
+    "default_state": "available_not_autoplayed",
+    "music_enabled_by_default": false,
+    "toggle": "F2",
+    "loop": "per-track-configurable",
+    "audio_affects_combat": false,
+    "decode_or_output_failure": "fail-silent-without-blocking-game-loop"
+  },
+  "legacy_tracks": [
+    {
+      "id": "music_arcade",
+      "title": "Arcade",
+      "file": "assets/music/music_arcade.mp3",
+      "format": "mp3",
+      "role": "main menu; arenas 1,4,7",
+      "sha256": null,
+      "integrity_status": "hash-not-present-in-0.4-report"
+    },
+    {
+      "id": "music_championship",
+      "title": "Championship",
+      "file": "assets/music/music_championship.mp3",
+      "format": "mp3",
+      "role": "fighter select; result; arenas 3,6,9",
+      "sha256": null,
+      "integrity_status": "hash-not-present-in-0.4-report"
+    },
+    {
+      "id": "music_tactical",
+      "title": "Tactical",
+      "file": "assets/music/music_tactical.mp3",
+      "format": "mp3",
+      "role": "planning; defeat; arenas 2,5,8",
+      "sha256": null,
+      "integrity_status": "hash-not-present-in-0.4-report"
+    },
+    {
+      "id": "music_arcade_alt",
+      "title": "Arcade Alternate",
+      "file": "assets/music/music_arcade_alt.mp3",
+      "format": "mp3",
+      "role": "final cells 7-8; elevated battle pressure",
+      "sha256": null,
+      "integrity_status": "hash-not-present-in-0.4-report"
+    }
+  ],
+  "verified_upload_pack": {
+    "source_manifest": "pondl.music-library.v1.json",
+    "audio_profile": {
+      "codec": "MP3",
+      "sample_rate_hz": 48000,
+      "channels": 2
+    },
+    "tracks": [
+      {
+        "id": "boss_stage_protocol",
+        "title": "Boss Stage Protocol (Remastered)",
+        "file": "assets/music/boss_stage_protocol.mp3",
+        "duration_ms": 197232,
+        "format": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 2,
+        "bit_rate_bps": 197252,
+        "sha256": "6c987ce3e58fdecb1c215846963ac2132a89368f8f30d880c47d057b15715b09"
+      },
+      {
+        "id": "boss_stage_protocol_2",
+        "title": "Boss Stage Protocol 2",
+        "file": "assets/music/boss_stage_protocol_2.mp3",
+        "duration_ms": 181632,
+        "format": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 2,
+        "bit_rate_bps": 198023,
+        "sha256": "1d43a444e4f6071b9ebb16e3b16bfb8b2f0c681752d72c45070e66f9c6f92d6a"
+      },
+      {
+        "id": "terminal_knockout",
+        "title": "Terminal Knockout (Remastered)",
+        "file": "assets/music/terminal_knockout.mp3",
+        "duration_ms": 173232,
+        "format": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 2,
+        "bit_rate_bps": 196294,
+        "sha256": "6c7796b3234e6a6024aad3964e4f19d1e47cf39aff35e8d4af088a513b26ffc5"
+      },
+      {
+        "id": "terminal_knockout_2",
+        "title": "Terminal Knockout 2 (Remastered)",
+        "file": "assets/music/terminal_knockout_2.mp3",
+        "duration_ms": 177480,
+        "format": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 2,
+        "bit_rate_bps": 196963,
+        "sha256": "bf9749422360e854e4493010c3257beff2fbedeb7321bc6eabc4876be02aac67"
+      },
+      {
+        "id": "sambo_arcade_fighting_anthem",
+        "title": "SAMBO — Arcade Fighting Anthem (Remastered)",
+        "file": "assets/music/sambo_arcade_fighting_anthem.mp3",
+        "duration_ms": 156840,
+        "format": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 2,
+        "bit_rate_bps": 192184,
+        "sha256": "5947575129b1d742581f7eab7477f13d64a0f0328b4d90a06c539adb14747bfe"
+      },
+      {
+        "id": "slavic_raijin",
+        "title": "Slavic Raijin (Remastered)",
+        "file": "assets/music/slavic_raijin.mp3",
+        "duration_ms": 190440,
+        "format": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 2,
+        "bit_rate_bps": 194947,
+        "sha256": "01475a6d92d29df83d7a81518cdc8fd92f81ed3ebad0d80f8060dfb2a50dacdf"
+      }
+    ],
+    "duplicate_uploads": [
+      {
+        "source_file": "Terminal Knockout 2 (Remastered)(1).mp3",
+        "duplicate_of": "Terminal Knockout 2 (Remastered) (1)(1).mp3",
+        "sha256": "bf9749422360e854e4493010c3257beff2fbedeb7321bc6eabc4876be02aac67",
+        "runtime_action": "keep-one-copy"
+      }
+    ]
+  },
+  "asset_import_status": "manifest-imported; original-audio-binary-copy-pending"
+}
