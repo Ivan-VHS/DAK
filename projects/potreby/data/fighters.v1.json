@@ -59,6 +59,59 @@
           "guard reflection"
         ]
       }
+    },
+    {
+      "id": "shcherbaty",
+      "name": "Щербатый",
+      "alias": "GAPJACK / THE MISSING TOOTH",
+      "role": "counter thief / setup trap",
+      "origin": "бывший карманник из банды «Ряд», который превратил украденные детали в усиленную броню и боевую систему учёта ходов",
+      "appearance": {
+        "silhouette": "короткий капюшон с асимметричным верхом, рваный плащ, щербатая улыбка, усиленная механическая правая рука",
+        "palette": {
+          "ink": "#1F1F23",
+          "accent": "#DA8E3D",
+          "metal": "#73777C"
+        },
+        "motifs": [
+          "три отметки Ряда",
+          "медальон-плод",
+          "разомкнутый зубчатый ряд"
+        ]
+      },
+      "native": {
+        "hp": 980,
+        "punch": 70,
+        "kick": 78,
+        "speed": 8,
+        "guard": 94,
+        "signature": "KPGPK",
+        "signature_damage": 286,
+        "comeback": "GPKPG"
+      },
+      "reaper": {
+        "hp": 980,
+        "stamina": 104,
+        "speed": 8,
+        "power": 88,
+        "guard": 94,
+        "meter": 48,
+        "special": "Плод упущения",
+        "passives": [
+          "Row Ledger: повторённое действие противника крадёт его следующую клетку",
+          "Pickpocket Guard: ближний блок отражает 12 урона"
+        ]
+      },
+      "combat": {
+        "signature_input": "KPGPK",
+        "signature_effect": "guard break; +12% damage; steals up to 8 special meter in Reaper runtime",
+        "row_ledger": "when the opponent repeats the previous action in adjacent cells, their next action cell is replaced by an empty beat",
+        "pickpocket_guard": {
+          "range": 270,
+          "reflected_damage": 12
+        },
+        "just_guard_counter": 130
+      }
     }
   ]
 }
