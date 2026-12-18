@@ -300,6 +300,16 @@
       "domain": "file-security",
       "execution_surface": "mora-panel",
       "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "ponble",
+      "name": "Ponble",
+      "category": "games",
+      "panel": "mora/app.js#illidia",
+      "maturity": "host_profile_registered_optional_game",
+      "host_manifest": "projects/ponble/ponble-host-profile.v1.json",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     }
   ],
   "widgets": [
