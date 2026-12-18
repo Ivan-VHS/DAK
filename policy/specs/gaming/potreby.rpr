@@ -1,5 +1,6 @@
 # Potreby combat policy v1. Reaper admits actions; DAK C17 resolves combat.
 import "engine_commands.rpr" as engine
+import "../../../projects/potreby/policy/cinematic_chaos_v1.rpr" as chaos
 
 export make POTREBY_POLICY_SCHEMA := "dak.potreby-combat-policy.v1"
 export make POTREBY_NEUTRAL := 0
@@ -9,16 +10,6 @@ export make POTREBY_SPECIAL := 3
 export make POTREBY_GUARD := 4
 export make POTREBY_IVAN := 0
 export make POTREBY_MORA := 1
-export make POTREBY_SCENE_DASH := 1
-export make POTREBY_SCENE_VAULT := 2
-export make POTREBY_SCENE_SLIDE := 3
-export make POTREBY_SCENE_SIDE_SWITCH := 4
-export make POTREBY_SCENE_ZONE_REBOUND := 5
-export make POTREBY_SCENE_THROW_PROP := 6
-export make POTREBY_SCENE_LUCKY_STRIKE := 7
-export make POTREBY_SCENE_CHAIN_STRIKE := 8
-export make POTREBY_SCENE_CHAIN_MIN := 3
-export make POTREBY_SCENE_CHAIN_MAX := 8
 
 export craft potreby_action_valid(action) {
     yield engine["game_engine_integer_between"](action, POTREBY_NEUTRAL, POTREBY_GUARD)
@@ -29,22 +20,15 @@ export craft potreby_archetype_valid(archetype) {
 }
 
 export craft potreby_scene_action_valid(action) {
-    yield engine["game_engine_integer_between"](
-        action, POTREBY_SCENE_DASH, POTREBY_SCENE_CHAIN_STRIKE)
+    yield chaos["potreby_scene_action_valid"](action)
 }
 
 export craft potreby_scene_chain_length_valid(length) {
-    yield engine["game_engine_integer_between"](
-        length, POTREBY_SCENE_CHAIN_MIN, POTREBY_SCENE_CHAIN_MAX)
+    yield chaos["potreby_scene_chain_length_valid"](length)
 }
 
 export craft potreby_scene_plan_valid(actions) {
-    when kind(actions) != "list" or
-         not potreby_scene_chain_length_valid(size(actions)) { yield false }
-    each action in actions {
-        when not potreby_scene_action_valid(action) { yield false }
-    }
-    yield true
+    yield chaos["potreby_scene_plan_valid"](actions)
 }
 
 export craft potreby_input_valid(input) {
