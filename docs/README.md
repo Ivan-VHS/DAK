@@ -186,3 +186,7 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 - [Repository structure profile](REPOSITORY_STRUCTURE_PROFILE.md) — canonical directory map, ownership boundaries and safe migration rules.
 - [Unified repository structure standard](REPOSITORY_STRUCTURE_STANDARD.md) — shared rules for files, branches, history and CI.
+
+## Repository reorganization
+
+- [Repository-specific reorganization plan](REPOSITORY_REORGANIZATION_PLAN.md) — concrete migration priorities, canonical paths, safety boundaries and acceptance checks.
