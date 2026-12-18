@@ -16,6 +16,14 @@ extern "C" {
 #define DAK_ARCADE1B_LEGACY_MULTIPLIER_Q16 INT32_C(88474)
 #define DAK_ARCADE1B_SNAPSHOT_MAGIC UINT32_C(0x31425844)
 
+#if defined(_WIN32) && defined(DAK_ARCADE1B_BUILD_DLL)
+#define DAK_ARCADE1B_API __declspec(dllexport)
+#elif defined(_WIN32) && defined(DAK_ARCADE1B_USE_DLL)
+#define DAK_ARCADE1B_API __declspec(dllimport)
+#else
+#define DAK_ARCADE1B_API
+#endif
+
 typedef enum DakArcade1BResult {
     DAK_ARCADE1B_OK = 0,
     DAK_ARCADE1B_INVALID_ARGUMENT = 1,
@@ -145,31 +153,31 @@ typedef struct DakArcade1BSnapshot {
 } DakArcade1BSnapshot;
 #pragma pack(pop)
 
-const char *dak_arcade1b_result_name(DakArcade1BResult result);
-void dak_arcade1b_legacy_profile(DakArcade1BProfile *profile_out);
-DakArcade1BResult dak_arcade1b_state_init(
+DAK_ARCADE1B_API const char *dak_arcade1b_result_name(DakArcade1BResult result);
+DAK_ARCADE1B_API void dak_arcade1b_legacy_profile(DakArcade1BProfile *profile_out);
+DAK_ARCADE1B_API DakArcade1BResult dak_arcade1b_state_init(
     DakArcade1BState *state,
     DakArcade1BGameKind game_kind,
     uint64_t seed,
     const DakArcade1BProfile *profile
 );
-DakArcade1BResult dak_arcade1b_queue_action(
+DAK_ARCADE1B_API DakArcade1BResult dak_arcade1b_queue_action(
     DakArcade1BState *state, DakArcade1BAction action
 );
-DakArcade1BResult dak_arcade1b_queue_reset(DakArcade1BState *state);
-DakArcade1BResult dak_arcade1b_step(
+DAK_ARCADE1B_API DakArcade1BResult dak_arcade1b_queue_reset(DakArcade1BState *state);
+DAK_ARCADE1B_API DakArcade1BResult dak_arcade1b_step(
     DakArcade1BState *state,
     const DakArcade1BFrameInput *input,
     const DakArcade1BLoopModifiers *modifiers
 );
-uint32_t dak_arcade1b_crc32(const void *data, size_t size);
-DakArcade1BResult dak_arcade1b_snapshot_capture(
+DAK_ARCADE1B_API uint32_t dak_arcade1b_crc32(const void *data, size_t size);
+DAK_ARCADE1B_API DakArcade1BResult dak_arcade1b_snapshot_capture(
     const DakArcade1BState *state, DakArcade1BSnapshot *snapshot_out
 );
-DakArcade1BResult dak_arcade1b_snapshot_restore(
+DAK_ARCADE1B_API DakArcade1BResult dak_arcade1b_snapshot_restore(
     DakArcade1BState *state, const DakArcade1BSnapshot *snapshot
 );
-DakArcade1BResult dak_arcade1b_state_digest(
+DAK_ARCADE1B_API DakArcade1BResult dak_arcade1b_state_digest(
     const DakArcade1BState *state, uint32_t *digest_out
 );
 
