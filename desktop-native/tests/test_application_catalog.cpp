@@ -4,6 +4,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include <iostream>
 
@@ -44,11 +45,17 @@ int main(int argc, char *argv[])
     }
     const ApplicationInfo *potreby = catalog.find(QStringLiteral("potreby"));
     if (!potreby || potreby->name != QStringLiteral("Potreby")
-        || potreby->category != QStringLiteral("Games")
-        || potreby->state != QStringLiteral("needs-build")
-        || potreby->launchable) {
-        std::cerr << "Potreby must be a Games entry and remain blocked until its binary is packaged.\n";
+        || potreby->category != QStringLiteral("Games")) {
+        std::cerr << "Potreby must be registered in the Games category.\n";
         return 12;
+    }
+    const bool packagedPotrebyBinary = !potreby->target.isEmpty()
+        && QFileInfo(QDir(root).filePath(potreby->target)).isFile();
+    const QString expectedPotrebyState = packagedPotrebyBinary
+        ? QStringLiteral("ready") : QStringLiteral("needs-build");
+    if (potreby->launchable != packagedPotrebyBinary || potreby->state != expectedPotrebyState) {
+        std::cerr << "Potreby catalog readiness must follow the real package-contained executable.\n";
+        return 13;
     }
     for (const QString &id : {QStringLiteral("hardware-monitor"),
                               QStringLiteral("driver-manager"),
