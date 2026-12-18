@@ -38,24 +38,27 @@
   },
   "status": "prototype",
   "verification": {
-    "native_ctest": "3/3 passed locally",
+    "native_build": "passed from clean archive extraction",
+    "native_ctest": "3/3 passed",
+    "native_self_test": "passed; fighters=2; arenas=9",
     "native_gui_smoke": "Xvfb inspected locally",
     "reaper_runtime_tests": "authored-not-run",
-    "duck_mora_launcher": "registry-wired-not-yet-built-or-runtime-tested"
+    "duck_mora_launcher": "registry-wired; native DAK integration build not yet run"
   },
   "limitations": [
-    "Source bundle must be imported from the separately supplied ZIP before a fresh repository checkout can build",
     "Reaper combat core is not yet connected to native renderer/input",
     "Reaper runtime acceptance tests are authored but not run",
-    "Final sprite atlases remain placeholders",
+    "Final sprite atlases and automated visual regression baselines are not complete",
+    "Current native host targets Linux/X11 only",
     "No online rollback or campaign persistence"
   ],
   "source_of_truth": "README.md",
   "source_delivery": {
-    "git_tree": "metadata-and-registry-committed",
-    "full_source_bundle": "conversation-zip-and-chatgpt-library",
-    "library_path": "/Potreby/Source 0.3.0",
-    "mirrored_into_git": false,
-    "build_requires_import": true
+    "git_tree": "complete-source-bundle-committed",
+    "archive": "projects/potreby/source-package-v0.3.0.tar.xz",
+    "format": "tar.xz",
+    "source_file_count": 28,
+    "recovery_library_path": "/Potreby/Source 0.3.0",
+    "extract_before_build": true
   }
 }
