@@ -27,7 +27,7 @@ craft environment_action_is_legal(object_exists, object_available, within_intera
 
 craft candidate_weight(base_weight, zone_factor_permille, distance_factor_permille, resource_factor_permille) {
     when base_weight >= 0 and base_weight <= 1000000 and zone_factor_permille >= 0 and zone_factor_permille <= 1000 and distance_factor_permille >= 0 and distance_factor_permille <= 1000 and resource_factor_permille >= 0 and resource_factor_permille <= 1000 {
-        yield (base_weight * zone_factor_permille * distance_factor_permille * resource_factor_permille) / 1000000000
+        yield quotient(base_weight * zone_factor_permille * distance_factor_permille * resource_factor_permille, 1000000000)
     } otherwise {
         yield 0
     }
