@@ -1,0 +1,26 @@
+{
+  "schema": "ecosystem.adapter.v1",
+  "repository": "Ivan-VHS/DAK",
+  "account": "Ivan-VHS",
+  "controlPlane": "Ivan-VHS/SAM",
+  "adapter": "duckos-run-report-and-frame-abi",
+  "role": "Duck OS telemetry intake, ABI conformance, Arcade1B URI contract",
+  "inputs": [
+    "FrameInput",
+    "LoopModifiers",
+    "RunReport",
+    "dak.frame-telemetry.v1",
+    "dak.game-profile.v1"
+  ],
+  "outputs": [
+    "dak.arcade-run-report.v1",
+    "P95/P99 evidence",
+    "same-seed frame-budget decision"
+  ],
+  "nativeStandard": [
+    "C11",
+    "C17"
+  ],
+  "runtimeStatus": "contract-and-abi-added",
+  "contractsVersion": "1.0.0"
+}
