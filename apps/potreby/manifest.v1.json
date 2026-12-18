@@ -15,8 +15,13 @@
   ],
   "native_contract": "dak_game_visual_contract",
   "renderer_status": "not-integrated",
-  "asset_pipeline_status": "not-integrated",
+  "asset_pipeline_status": "svg-source-ready-raster-atlas-not-built",
   "creature_identities": "data/creature-identities.v1.json",
   "screenshot_identity_policy": "callsign-only",
-  "character_art_direction": "fully-nonhuman-abstract-creatures"
+  "character_art_direction": "fully-nonhuman-abstract-creatures",
+  "vector_art_sources": [
+    "art/ivan-axis-7.svg",
+    "art/mora-loom-3.svg",
+    "art/lineup.v1.svg"
+  ]
 }
