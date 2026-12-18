@@ -110,12 +110,14 @@
         "game_clip_capture",
         "user_controlled_clip_sharing",
         "achievement_profile",
-        "session_do_not_disturb"
+        "session_do_not_disturb",
+        "ponble_optional_host_game_profile"
       ],
       "boundaries": [
         "Cloud saves require a compatible provider and conflict handling",
         "Clip capture and sharing require user control",
-        "Do Not Disturb must be reversible"
+        "Do Not Disturb must be reversible",
+        "Ponble 0.6.1-alpha is an optional Linux x86_64/X11 host-game profile; it is not a bundled kernel component, and launch remains pending a confirmed native launcher adapter."
       ]
     },
     {
