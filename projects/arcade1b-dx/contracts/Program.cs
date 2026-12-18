@@ -33,7 +33,7 @@ if (!ids.SetEquals(expectedIds))
 var report = new RunReport(
     Author: "Ivan-VHS",
     TaskId: "DAK-ARCADE1B-DX-ABI",
-    Status: "PASS",
+    Status: "ABI_AND_ROSTER_PASS",
     FinalStateCrc32: 0U,
     FinalStateXxHash64: 0UL,
     FinalTick: 0UL);
@@ -44,3 +44,4 @@ if (string.IsNullOrWhiteSpace(report.Author) ||
 
 Console.WriteLine("ARCADE1B_DX_DOTNET9_ABI:PASS");
 Console.WriteLine("ARCADE1B_DX_ROSTER_16:PASS");
+RunReportWriter.WriteAtomic(Path.Combine(AppContext.BaseDirectory, "arcade1b-run-report.json"), report);
