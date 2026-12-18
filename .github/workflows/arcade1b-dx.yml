@@ -62,3 +62,10 @@ jobs:
 
       - name: Verify C# ABI layout and task report contract
         run: dotnet run --project projects/arcade1b-dx/contracts/Arcade1B.Contracts.csproj --configuration Release
+      - name: Upload managed ABI and roster evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade1b-dx-contract-report-${{ matrix.os }}
+          path: projects/arcade1b-dx/contracts/bin/Release/net9.0/arcade1b-run-report.json
+          if-no-files-found: warn
