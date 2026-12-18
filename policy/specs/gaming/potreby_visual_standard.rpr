@@ -39,6 +39,8 @@ export craft fighter_profile_valid(fighter) {
     when kind(fighter[1]) != "text" or size(fighter[1]) == 0 or size(fighter[1]) > 64 { yield false }
     when kind(fighter[2]) != "number" or fighter[2] < 16 or fighter[2] > 32 { yield false }
     when kind(fighter[3]) != "number" or fighter[3] < 55 or fighter[3] > 65 { yield false }
+    when kind(fighter[4]) != "number" or kind(fighter[5]) != "number" or kind(fighter[6]) != "number" or kind(fighter[9]) != "number" { yield false }
+    when kind(fighter[7]) != "text" or kind(fighter[8]) != "text" { yield false }
     when fighter[4] != 4 or fighter[5] < 2 or fighter[5] > 4 or fighter[6] != 1 { yield false }
     when fighter[7] != "floor-center" { yield false }
     when fighter[8] != "explicit" and fighter[8] != "symmetric-safe" { yield false }
@@ -61,6 +63,7 @@ export craft arena_profile_valid(arena) {
     when kind(arena) != "list" or size(arena) != 9 { yield false }
     when arena[0] != "potreby.arena-profile.v1" { yield false }
     when kind(arena[1]) != "text" or size(arena[1]) == 0 or size(arena[1]) > 64 { yield false }
+    when kind(arena[2]) != "number" or kind(arena[3]) != "number" { yield false }
     when arena[2] < 750 or arena[2] > 850 or arena[3] != 1 { yield false }
     when kind(arena[4]) != "boolean" or kind(arena[5]) != "boolean" or kind(arena[6]) != "boolean" or kind(arena[7]) != "boolean" or kind(arena[8]) != "boolean" { yield false }
     when not arena[4] or arena[5] or not arena[6] or not arena[7] or not arena[8] { yield false }
@@ -71,6 +74,7 @@ export craft arena_profile_valid(arena) {
 export craft hud_profile_valid(hud) {
     when kind(hud) != "list" or size(hud) != 9 { yield false }
     when hud[0] != "potreby.hud-profile.v1" { yield false }
+    when kind(hud[1]) != "number" or kind(hud[2]) != "text" { yield false }
     when hud[1] < 8 or hud[1] > 128 or hud[2] != "#F4F6F9" { yield false }
     vary index := 3
     loop while index < 9 {
@@ -83,20 +87,20 @@ export craft hud_profile_valid(hud) {
 # Animation: [schema,fps,distinctHitstun,distinctBlockstun,anticipation,followThrough,mirrorPolicy,reactionCount].
 export craft animation_profile_valid(animation) {
     when kind(animation) != "list" or size(animation) != 8 { yield false }
-    when animation[0] != "potreby.animation-profile.v1" or animation[1] != 60 { yield false }
+    when animation[0] != "potreby.animation-profile.v1" or kind(animation[1]) != "number" or animation[1] != 60 { yield false }
     vary index := 2
     loop while index < 7 {
         when kind(animation[index]) != "boolean" or not animation[index] { yield false }
         change index := index + 1
     }
-    when animation[7] < 4 or animation[7] > 6 { yield false }
+    when kind(animation[7]) != "number" or animation[7] < 4 or animation[7] > 6 { yield false }
     yield true
 }
 
 # VFX: [schema,maxOcclusion,damageScaledHitstop,boundedShake,reducedFlash,superFlashLayer,noTextBloom,materialColors].
 export craft vfx_profile_valid(vfx) {
     when kind(vfx) != "list" or size(vfx) != 8 { yield false }
-    when vfx[0] != "potreby.vfx-profile.v1" or vfx[1] < 0 or vfx[1] > 3 { yield false }
+    when vfx[0] != "potreby.vfx-profile.v1" or kind(vfx[1]) != "number" or vfx[1] < 0 or vfx[1] > 3 { yield false }
     vary index := 2
     loop while index < 8 {
         when kind(vfx[index]) != "boolean" or not vfx[index] { yield false }
