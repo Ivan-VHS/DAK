@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/contracts/hyr/host-api.v1.json",
+  "title": "Duck HYR Host API v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "runtime_boundary",
+    "rights",
+    "limits",
+    "input_event",
+    "surface",
+    "failure_policy"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.hyr.host-api.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "runtime_boundary": {
+      "const": "unprivileged-user-space"
+    },
+    "rights": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "input",
+          "simulate",
+          "render",
+          "present"
+        ]
+      },
+      "minItems": 1
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_events_per_frame",
+        "max_steps_per_frame",
+        "max_frame_delta_ns",
+        "max_surface_dimension"
+      ],
+      "properties": {
+        "input_events_per_frame": {
+          "const": 128
+        },
+        "max_steps_per_frame": {
+          "const": 64
+        },
+        "max_frame_delta_ns": {
+          "const": 250000000
+        },
+        "max_surface_dimension": {
+          "const": 16384
+        }
+      }
+    },
+    "input_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "target_tick",
+        "device_slot",
+        "device_generation",
+        "kind",
+        "code",
+        "value",
+        "reserved"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target_tick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "device_slot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "kind": {
+          "enum": [
+            "key",
+            "button",
+            "axis",
+            "touch",
+            "system_nav"
+          ]
+        },
+        "code": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "value": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "reserved": {
+          "const": 0
+        }
+      }
+    },
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pixel_format",
+        "width",
+        "height",
+        "pitch_pixels",
+        "buffer_bytes"
+      ],
+      "properties": {
+        "pixel_format": {
+          "const": "argb8888"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "pitch_pixels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "buffer_bytes": {
+          "type": "integer",
+          "minimum": 4
+        }
+      }
+    },
+    "failure_policy": {
+      "const": "fault-session-and-require-new-generation"
+    }
+  }
+}
