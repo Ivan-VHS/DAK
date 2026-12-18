@@ -35,7 +35,7 @@ class PotrebyVisualProfileTests(unittest.TestCase):
     def test_roster_contains_only_ivan_and_mora(self) -> None:
         self.assertEqual(["ivan", "mora"], [fighter["id"] for fighter in self.roster["fighters"]])
         self.assertEqual(["AXIS-7", "LOOM-3"], [fighter["public_callsign"] for fighter in self.roster["fighters"]])
-        self.assertTrue(all(fighter["asset_state"] == "awaiting-original-creature-art" for fighter in self.roster["fighters"]))
+        self.assertTrue(all(fighter["asset_state"] == "vector-source-ready-atlas-not-built" for fighter in self.roster["fighters"]))
         self.assertFalse(self.roster["screenshot_policy"]["show_internal_roster_names"])
 
     def test_creature_profiles_are_distinct_and_fully_nonhuman(self) -> None:
