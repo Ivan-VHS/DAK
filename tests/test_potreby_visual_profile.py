@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -55,6 +56,25 @@ class PotrebyVisualProfileTests(unittest.TestCase):
         invalid = json.loads(json.dumps(self.profile))
         invalid["nonhuman_visual_guards"]["no_head"] = False
         self.assertTrue(list(self.validator.iter_errors(invalid)))
+
+    def test_vector_art_sources_are_standalone_geometry_not_photographs(self) -> None:
+        for filename in ("ivan-axis-7.svg", "mora-loom-3.svg"):
+            path = ROOT / "apps/potreby/art" / filename
+            root = ET.parse(path).getroot()
+            self.assertTrue(root.tag.endswith("svg"))
+            self.assertFalse(any(element.tag.endswith("image") for element in root.iter()))
+            self.assertFalse(any(element.tag.endswith("script") for element in root.iter()))
+            self.assertFalse(any("href" in element.attrib or "{http://www.w3.org/1999/xlink}href" in element.attrib for element in root.iter()))
+            visible_source = path.read_text(encoding="utf-8")
+            self.assertNotIn("Ivan", visible_source)
+            self.assertNotIn("Mora", visible_source)
+
+    def test_lineup_preview_uses_public_callsigns_only(self) -> None:
+        lineup = (ROOT / "apps/potreby/art/lineup.v1.svg").read_text(encoding="utf-8")
+        self.assertIn("AXIS-7", lineup)
+        self.assertIn("LOOM-3", lineup)
+        self.assertNotIn(">Ivan<", lineup)
+        self.assertNotIn(">Mora<", lineup)
 
     def test_source_standard_preserves_all_one_hundred_rules(self) -> None:
         standard = (ROOT / "apps/potreby/visual/standard.v1.ru.md").read_text(encoding="utf-8")
