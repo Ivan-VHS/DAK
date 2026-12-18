@@ -79,6 +79,7 @@ static DakHyrHostStatus validate_input_batch(
     uint64_t *out_last_sequence)
 {
     uint64_t expected_sequence;
+    uint64_t previous_target_tick;
     uint64_t max_tick;
     uint32_t index;
 
@@ -96,6 +97,7 @@ static DakHyrHostStatus validate_input_batch(
         return DAK_HYR_HOST_OVERFLOW;
     }
     expected_sequence = session->last_input_sequence + 1u;
+    previous_target_tick = session->current_tick;
 
     for (index = 0u; index < count; ++index) {
         const DakHyrInputEvent *event = &events[index];
@@ -110,10 +112,11 @@ static DakHyrHostStatus validate_input_batch(
             event->kind < (uint32_t)DAK_HYR_INPUT_KEY ||
             event->kind > (uint32_t)DAK_HYR_INPUT_SYSTEM_NAV ||
             event->reserved != 0u ||
-            event->target_tick < session->current_tick ||
+            event->target_tick < previous_target_tick ||
             event->target_tick > max_tick) {
             return DAK_HYR_HOST_INVALID_INPUT;
         }
+        previous_target_tick = event->target_tick;
         ++expected_sequence;
     }
 
