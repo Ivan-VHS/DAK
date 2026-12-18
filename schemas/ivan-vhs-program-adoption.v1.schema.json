@@ -22,7 +22,7 @@
       "const": 1000
     },
     "integration_host": {
-      "const": "Dak"
+      "const": "DAK"
     },
     "projects": {
       "type": "array",
