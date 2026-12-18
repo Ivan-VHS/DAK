@@ -15,7 +15,9 @@
     "hud",
     "rendering",
     "accessibility",
-    "qa"
+    "qa",
+    "nonhuman_visual_guards",
+    "screenshot_policy"
   ],
   "properties": {
     "schema": {
@@ -53,26 +55,18 @@
       "additionalProperties": false,
       "required": [
         "palette_colors",
-        "head_count_tenths",
-        "skin_ramp_stops",
         "atlas_padding_px",
         "outline_width_px",
         "pivot",
-        "hit_reaction_archetypes"
+        "hit_reaction_archetypes",
+        "shape_modules",
+        "material_ramp_stops"
       ],
       "properties": {
         "palette_colors": {
           "type": "integer",
           "minimum": 16,
           "maximum": 32
-        },
-        "head_count_tenths": {
-          "type": "integer",
-          "minimum": 55,
-          "maximum": 65
-        },
-        "skin_ramp_stops": {
-          "const": 4
         },
         "atlas_padding_px": {
           "type": "integer",
@@ -83,12 +77,22 @@
           "const": 1
         },
         "pivot": {
-          "const": "floor-center"
+          "const": "root-center"
         },
         "hit_reaction_archetypes": {
           "type": "integer",
           "minimum": 4,
           "maximum": 6
+        },
+        "shape_modules": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 8
+        },
+        "material_ramp_stops": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4
         }
       }
     },
@@ -317,6 +321,90 @@
         },
         "exception_register": {
           "const": true
+        }
+      }
+    },
+    "nonhuman_visual_guards": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "no_head",
+        "no_face",
+        "no_eyes_nose_mouth_layout",
+        "no_limbs",
+        "no_torso",
+        "no_bilateral_human_silhouette",
+        "no_skin_or_hair",
+        "no_human_clothing_or_accessories",
+        "no_photographic_assets",
+        "no_real_person_likeness",
+        "callsign_only_on_screenshots"
+      ],
+      "properties": {
+        "no_head": {
+          "const": true
+        },
+        "no_face": {
+          "const": true
+        },
+        "no_eyes_nose_mouth_layout": {
+          "const": true
+        },
+        "no_limbs": {
+          "const": true
+        },
+        "no_torso": {
+          "const": true
+        },
+        "no_bilateral_human_silhouette": {
+          "const": true
+        },
+        "no_skin_or_hair": {
+          "const": true
+        },
+        "no_human_clothing_or_accessories": {
+          "const": true
+        },
+        "no_photographic_assets": {
+          "const": true
+        },
+        "no_real_person_likeness": {
+          "const": true
+        },
+        "callsign_only_on_screenshots": {
+          "const": true
+        }
+      }
+    },
+    "screenshot_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "display_callsigns_only",
+        "show_internal_roster_names",
+        "photographic_portraits",
+        "facial_geometry",
+        "real_person_likeness",
+        "source_photo_projection"
+      ],
+      "properties": {
+        "display_callsigns_only": {
+          "const": true
+        },
+        "show_internal_roster_names": {
+          "const": false
+        },
+        "photographic_portraits": {
+          "const": false
+        },
+        "facial_geometry": {
+          "const": false
+        },
+        "real_person_likeness": {
+          "const": false
+        },
+        "source_photo_projection": {
+          "const": false
         }
       }
     }
