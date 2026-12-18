@@ -27,7 +27,7 @@ On Linux x86_64 with X11 development files, CMake 3.16+, C11/C++20 compilers and
 
 ```sh
 cmake -S projects/ponble -B build/ponble -DCMAKE_BUILD_TYPE=Release
-cmake --build build/ponble --target ponble --parallel
+cmake --build build/ponble --parallel
 ctest --test-dir build/ponble --output-on-failure
 ```
 
