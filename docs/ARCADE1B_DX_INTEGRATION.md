@@ -58,9 +58,9 @@ The profile exposes health regeneration and life-steal. Their exact old rates we
 
 ## Snapshot, rollback, and ABI
 
-- Snapshot is a fixed POD payload (244 bytes) containing the full 228-byte state, version, magic, and CRC32.
+- Snapshot is a fixed POD payload (244 bytes) containing the full 228-byte state, version, magic, and CRC32. A separate seeded-independent XXHash64 state digest is available for long replay comparisons.
 - Capture/restore is allocation-free. Restore verifies magic, version, exact size, CRC32, ABI fields, profile bounds, and queue invariants before mutating live state.
-- The C test covers snapshot round-trip, CRC corruption rejection, deterministic replay parity, corrected-input replay from T, fixed-step rejection, and input-delay sweeps at 0/1/2/4 ticks across LoopA/Fever/LoopB.
+- The C test covers snapshot round-trip, CRC corruption rejection, CRC32/XXHash64 parity, corrected-input replay from T, fixed-step rejection, and input-delay sweeps at 0/1/2/4 ticks across LoopA/Fever/LoopB.
 - C compile-time assertions verify sizes and offsets. The .NET 9 contract independently checks the same layout using StructLayout.Sequential with Pack = 4.
 
 ## C# host and reporting
