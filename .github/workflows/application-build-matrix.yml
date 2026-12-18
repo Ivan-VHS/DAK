@@ -278,7 +278,7 @@ jobs:
 
   macos-host:
     name: macOS host-side native contract build
-    runs-on: macos-14
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - name: Check out pinned source graph
