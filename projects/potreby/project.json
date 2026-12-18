@@ -1,65 +1,60 @@
 {
+  "schema": "potreby.project.v1",
+  "version": 1,
   "id": "potreby",
   "name": "Potreby",
-  "version": "0.4.0",
-  "domain": "fighting-game",
+  "product": "Duck",
   "category": "Games",
-  "engine": {
-    "primary": "Reaper",
-    "source": "reaper/source",
-    "logic_hz": 60,
-    "deterministic": true
-  },
-  "native_host": {
-    "language": "C++20",
-    "platform": "Linux/X11",
-    "source": "source/main.cpp",
-    "role": "playable tactical prototype"
+  "kind": "2d-fighting-game",
+  "project_root": "projects/potreby",
+  "source_of_truth": {
+    "fighter_roster": "data/fighters.v1.json",
+    "arenas": "data/arenas.v1.json",
+    "reaper_public_api": "reaper/source/potreby.rpr",
+    "reaper_combat_engine": "reaper/source/potreby_engine.rpr",
+    "reaper_game_data": "reaper/source/potreby_data.rpr",
+    "reaper_cpu": "reaper/source/potreby_ai.rpr",
+    "reaper_campaign": "reaper/source/potreby_arcade.rpr",
+    "visual_standard": "docs/visual-standard.md",
+    "implementation_status": "docs/status.md"
   },
   "roster": [
     "ivan",
     "mora",
     "shcherbaty"
   ],
-  "arenas": [
-    "factory-yard",
-    "night-bridge",
-    "arcade-hall",
-    "harbor-crane",
-    "underground-ring",
-    "tower-rooftop",
-    "neon-dock",
-    "16-bit-rooftop",
-    "metro-depot"
-  ],
-  "visual_standard": {
-    "name": "Potreby 100-rule visual standard",
-    "document": "docs/visual-standard.md",
-    "full_reference": "POTREBY_CANON_v1.md"
+  "stage_count": 9,
+  "canonical_runtime": {
+    "language": "Reaper",
+    "source_extension": ".rpr",
+    "simulation_rate_hz": 60,
+    "network_authority": "deterministic-local-simulation"
   },
-  "status": "prototype",
+  "host_prototype": {
+    "language": "C++20",
+    "backend": "X11",
+    "mode": "legacy-tactical-presentation",
+    "entrypoint": "source/main.cpp",
+    "build_target": "potreby"
+  },
+  "content_policy": {
+    "allow_unapproved_roster_entries": false,
+    "allow_workbook_placeholders_as_game_content": false,
+    "allow_audio_production_modules": false,
+    "online_pvp_claimed": false,
+    "final_sprite_assets_claimed": false
+  },
+  "release": {
+    "version": "0.4.0",
+    "previous_archive": "source-package-v0.3.0.tar.xz",
+    "archive_role": "immutable-0.3.0-recovery-snapshot"
+  },
   "verification": {
-    "native_build": "passed from clean archive extraction",
+    "native_build": "passed local CMake Release build",
     "native_ctest": "3/3 passed",
-    "native_self_test": "passed; fighters=3; arenas=9; Row Ledger, Pickpocket Guard and guard-break tested",
-    "native_gui_smoke": "Xvfb inspected locally",
-    "reaper_runtime_tests": "authored-not-run",
-    "duck_mora_launcher": "registry-wired; native DAK integration build not yet run"
-  },
-  "limitations": [
-    "Reaper combat core is not yet connected to native renderer/input",
-    "Reaper runtime acceptance tests are authored but not run",
-    "Final sprite atlases and automated visual regression baselines are not complete",
-    "Current native host targets Linux/X11 only",
-    "No online rollback or campaign persistence"
-  ],
-  "source_of_truth": "README.md",
-  "source_delivery": {
-    "git_tree": "complete-source-bundle-committed",
-    "archive": "projects/potreby/source-package-v0.4.0.tar.xz",
-    "format": "tar.xz",
-    "source_file_count": 28,
-    "recovery_library_path": "/Potreby/Source 0.3.0 (previous release)",
-    "extract_before_build": true
+    "native_self_test": "passed; fighters=3; arenas=9; row-ledger theft, pickpocket guard and guard-break tested",
+    "reaper_runtime_tests": "authored-not-run; reference runtime unavailable",
+    "native_fighter_count": 3,
+    "arena_count": 9
   }
 }
