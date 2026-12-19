@@ -220,7 +220,7 @@ def build_parser() -> argparse.ArgumentParser:
     register = app_commands.add_parser("register")
     register.add_argument("--name", required=True)
     register.add_argument("--redirect-uri", required=True)
-    register.add_argument("--scope", nargs="+", default=["openid", "profile", "offline_access"])
+    register.add_argument("--scope", nargs="+", default=["openid", "profile"])
     app_commands.add_parser("list")
     revoke = app_commands.add_parser("revoke")
     revoke.add_argument("client_id")
