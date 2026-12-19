@@ -58,7 +58,23 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "CLI help command failed." }
           & "dist/BeelzebubAV/BAVCLI.exe" --self-test
           if ($LASTEXITCODE -ne 0) { throw "Packaged CLI self-test failed." }
+          @(
+            "Beelzebub AV 0.2.0-preview.1 — Duck OS security workbench"
+            "GUI: BeelzebubAV.exe"
+            "CLI: BAVCLI.exe"
+            "This portable app-image includes its bundled Java runtime."
+            "Use the GUI for desktop scanning; use BAVCLI.exe --help for command-line usage."
+            "The scanner is user-space and does not provide kernel-level enforcement."
+          ) | Set-Content -Path "dist/BeelzebubAV/README.txt" -Encoding utf8
+          Copy-Item "apps/beelzebub-av/build/beelzebub-av.jar" "dist/BeelzebubAV-Core.jar"
           Compress-Archive -Path "dist/BeelzebubAV" -DestinationPath "dist/BeelzebubAV-Windows-x64.zip" -Force
+      - name: Publish tested Java engine core
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Core-JAR
+          path: dist/BeelzebubAV-Core.jar
+          if-no-files-found: error
+          retention-days: 30
       - name: Publish verified Windows package
         uses: actions/upload-artifact@v4
         with:
