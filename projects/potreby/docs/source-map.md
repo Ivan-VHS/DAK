@@ -1,16 +1,11 @@
-# Source map
+# Potreby source map — 0.5.0
 
-The complete source bundle is stored at `source-package-v0.3.0.tar.xz` (extract into this directory). Its 28 source/document files include:
-
-- `source/main.cpp` — native C++20/X11 tactical prototype.
-- `CMakeLists.txt` — native build and CTest setup.
-- `data/fighters.v1.json` — exactly two approved fighters with separate native/Reaper stats.
+- `source/main.cpp` — native host, unlocked 15-fighter select/gallery, tactical resolver, procedural Shcherbaty art, PCG32 and native regression self-test.
+- `data/fighters.v1.json` — all 15 stable fighter IDs and combat/profile data; slots 1–14 map to the Library atlas and slot 15 is procedural.
 - `data/arenas.v1.json` — nine canonical arenas.
-- `reaper/source/potreby_data.rpr` — fighter/stage data and arcade progression.
-- `reaper/source/potreby_engine.rpr` — deterministic combat simulation.
-- `reaper/source/potreby_ai.rpr` — CPU decision logic.
-- `reaper/source/potreby_arcade.rpr` — nine-stage arcade flow.
-- `reaper/tests/test_potreby.rpr` — Reaper acceptance tests.
-- `docs/` — controls, status, visual standard, integration, provenance, roadmap and GDD traceability.
-
-The legacy C++/X11 game prototype and Reaper simulation are distinct implementations. The old Ponble/16-character roster and unrelated placeholder fighter names are not canonical. The two approved playable characters remain Ivan and Mora.
+- `assets/fighters/fighters_atlas.png` and `fighter-art-index.json` — 14 named Library portraits; no anonymous board tiles are promoted to characters.
+- `reaper/source/potreby_data.rpr` — 15 Reaper fighter definitions and move data.
+- `reaper/source/potreby_engine.rpr` — deterministic 60 Hz combat, hit/block/meter and Shcherbaty signature/guard behavior.
+- `reaper/source/potreby_arcade.rpr` — nine-stage arcade rotation across 15 fighters.
+- `reaper/tests/test_potreby.rpr` — runtime acceptance suite (requires Reaper reference runtime).
+- `docs/roadmap.md` — verified follow-on gates for rollback, arenas, DSL bytecode, art and Duck host integration.
