@@ -270,7 +270,9 @@ DakGameStatus dak_game_render_timeline_catalog_validate(
                 return DAK_GAME_NUMERIC_OVERFLOW;
             frame_ticks += (uint64_t)frame->duration_ticks;
         }
-        if (frame_ticks != clip->total_duration_ticks) return DAK_GAME_INVALID_ARGUMENT;
+        if (frame_ticks != clip->total_duration_ticks ||
+            part_cursor - (size_t)clip->first_part != (size_t)clip->part_count)
+            return DAK_GAME_INVALID_ARGUMENT;
 
         for (local_entry = 0U; local_entry < clip->entry_count; ++local_entry) {
             size_t expected_local_frame;
@@ -347,6 +349,7 @@ DakGameStatus dak_game_render_timeline_resolve(
 
     clip = &catalog->clips[track->clip_index];
     if (clip->entry_count == 0U || clip->cycle_duration_ticks == 0U ||
+        !loop_mode_valid(clip->loop_mode) ||
         clip->first_entry > catalog->entry_count ||
         clip->entry_count > catalog->entry_count - clip->first_entry ||
         clip->first_frame > catalog->frame_count ||
@@ -392,7 +395,9 @@ DakGameStatus dak_game_render_timeline_resolve(
     local_entry = low == 0U ? 0U : low - 1U;
     resolved_out->frame_index =
         catalog->entries[(size_t)clip->first_entry + local_entry].frame_index;
-    if (resolved_out->frame_index >= catalog->frame_count)
+    if (resolved_out->frame_index >= catalog->frame_count ||
+        resolved_out->frame_index < clip->first_frame ||
+        resolved_out->frame_index >= clip->first_frame + clip->frame_count)
         return DAK_GAME_INVALID_ARGUMENT;
     resolved_out->local_time_q16 = position_q16;
     return DAK_GAME_OK;
@@ -494,6 +499,41 @@ DakGameStatus dak_game_render_expand_pose(const DakGameRenderSprite *actor,
         else if (pose->palette_id != 0U) s->palette_id = pose->palette_id;
     }
     return valid ? DAK_GAME_OK : DAK_GAME_NUMERIC_OVERFLOW;
+}
+
+
+DakGameStatus dak_game_render_expand_timeline_frame(
+    const DakGameRenderTimelineCatalog *catalog, uint32_t frame_index,
+    const DakGameRenderSprite *actor, DakGameRenderSprite *output,
+    size_t output_capacity, size_t *required_count_out) {
+    const DakGameRenderTimelineFrame *frame;
+    DakGameAnimationPose pose;
+    if (catalog == NULL || catalog->frames == NULL ||
+        frame_index >= catalog->frame_count || required_count_out == NULL)
+        return DAK_GAME_INVALID_ARGUMENT;
+    frame = &catalog->frames[frame_index];
+    if (frame->part_count > 0U &&
+        (catalog->parts == NULL || frame->first_part > catalog->part_count ||
+         frame->part_count > catalog->part_count - frame->first_part))
+        return DAK_GAME_INVALID_ARGUMENT;
+    memset(&pose, 0, sizeof(pose));
+    pose.struct_size = (uint32_t)sizeof(pose);
+    pose.abi_major = DAK_GAME_ANIMATION_ABI_MAJOR;
+    pose.abi_minor = DAK_GAME_ANIMATION_ABI_MINOR;
+    pose.frame_index = frame_index;
+    pose.asset_id = frame->asset_id;
+    pose.parts = frame->part_count == 0U ? NULL : &catalog->parts[frame->first_part];
+    pose.part_count = frame->part_count;
+    pose.palette_id = frame->palette_id;
+    pose.support_x_q16 = frame->support_x_q16;
+    pose.support_y_q16 = frame->support_y_q16;
+    pose.draw_offset_x_q16 = frame->draw_offset_x_q16;
+    pose.draw_offset_y_q16 = frame->draw_offset_y_q16;
+    pose.layer = frame->layer;
+    pose.phase = frame->phase;
+    pose.flags = frame->flags;
+    return dak_game_render_expand_pose(actor, &pose, output, output_capacity,
+                                       required_count_out);
 }
 
 static DakGameStatus resolve_sprite(const DakGameRenderCatalog *catalog,
