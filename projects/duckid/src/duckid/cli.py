@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Sequence
 
 from duckid.errors import DuckIDError, ProviderError
+from duckid.bootstrap import run_github_app_bootstrap
 from duckid.github import begin_device_authorization, fetch_user, wait_for_device_token
 from duckid.github_app import fetch_installation
 from duckid.sdk import get_access_token
@@ -89,8 +90,10 @@ def _status() -> int:
     vault = CredentialVault()
     app_configured = vault.get("github-app") is not None
     user_connected = vault.get("github") is not None
-    if app_configured:
+    if app_configured and (vault.get("github-app") or {}).get("installation_id"):
         print("GitHub: connected via GitHub App (non-interactive installation identity)")
+    elif app_configured:
+        print("GitHub: App created; installation still pending")
     elif user_connected:
         print("GitHub: connected via user OAuth")
     else:
@@ -105,9 +108,15 @@ def _whoami(provider: str) -> int:
     vault = CredentialVault()
     app_config = vault.get("github-app")
     if app_config is not None:
+        installation_id = app_config.get("installation_id")
+        if not isinstance(installation_id, str) or not installation_id.isdigit():
+            raise ProviderError(
+                "The GitHub App exists but is not installed yet. "
+                "Finish 'duckid bootstrap github-app' in the waiting terminal."
+            )
         installation = fetch_installation(
             str(app_config["app_id"]),
-            str(app_config["installation_id"]),
+            installation_id,
             str(app_config["private_key"]),
         )
         account = installation.get("account") or {}
@@ -163,6 +172,11 @@ def build_parser() -> argparse.ArgumentParser:
     github_app.add_argument("--installation-id", required=True)
     github_app.add_argument("--private-key-file", required=True)
 
+    bootstrap = commands.add_parser("bootstrap", help="Create and install the DuckID GitHub App.")
+    bootstrap.add_subparsers(dest="bootstrap_provider", required=True).add_parser(
+        "github-app", help="Create the private GitHub App and install it on selected repositories."
+    )
+
     login = commands.add_parser("login", help="Connect a provider as a user.")
     login.add_argument("provider", choices=("github",))
 
@@ -184,6 +198,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.command_name == "bootstrap" and args.bootstrap_provider == "github-app":
+            return run_github_app_bootstrap()
         if args.command_name == "configure" and args.configure_provider == "github-app":
             return _configure_github_app(args)
         if args.command_name == "login":

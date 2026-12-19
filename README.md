@@ -1,6 +1,6 @@
 # DAK
 
-> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
+> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
 
 **Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
 
@@ -39,6 +39,7 @@ The release package contains the native Qt host desktop, its configured launcher
 | MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
+| DuckID identity broker | Shared host-side GitHub App/OAuth identity, OS credential vault, Git HTTPS credential helper, and native-service SDK | Requires a one-time owner-approved GitHub App installation; not a kernel authentication subsystem |
 | Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
 
 ## Architecture
@@ -124,6 +125,8 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 
 | Path | Responsibility |
 |---|---|
+| projects/duckid/ | Shared provider identity and OS credential broker |
+| native/services/ | DuckOS host-side services, including the DuckID integration bridge |
 | kernel/ | Early kernel source and boot path |
 | foundation/ | Boot metadata and low-level contracts |
 | native/ | Native kernel, initramfs, platform services and utilities |

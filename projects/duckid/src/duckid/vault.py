@@ -52,6 +52,10 @@ class CredentialVault:
             raise ValueError("Invalid provider identifier.")
         return provider
 
+    def check_available(self) -> None:
+        """Fail before a setup flow starts if no secure OS credential store is ready."""
+        self._keyring()
+
     def get(self, provider: str) -> dict[str, Any] | None:
         provider = self._validate_provider(provider)
         keyring = self._keyring()

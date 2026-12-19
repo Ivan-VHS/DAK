@@ -10,32 +10,63 @@ DuckID does **not** bypass provider authentication, impersonate users, scrape br
 
 The preferred mode is a **GitHub App installation**. Install the App once on the account and select only the repositories it needs. DuckID then signs short-lived app JWTs, exchanges them for installation access tokens, caches the tokens in the OS credential manager, and renews them automatically. Normal CLI and SDK use does not require a GitHub user login.
 
-### One-time setup
+### One-command setup
 
-1. Create a GitHub App and enable only the permissions your automation needs. Start with read-only permissions; add Contents: write, Pull requests: write, or Issues: write only when required.
-2. Install it on the specific repositories it should control, not every repository by default.
-3. Generate a private key for the App and note the App ID and installation ID.
-4. On the Duck machine, run:
+From the repository root, install DuckID and run the local setup wizard:
 
 ~~~powershell
-py -m pip install .
-duckid configure github-app --app-id 123456 --installation-id 789012 --private-key-file "$HOME\Downloads\duckid-app.private-key.pem"
-duckid status
-duckid whoami github
+py -3.11 -m pip install ./projects/duckid
+py -3.11 -m duckid.cli bootstrap github-app
 ~~~
 
-Linux/macOS:
+On Linux/macOS:
 
 ~~~sh
-python3 -m pip install .
-duckid configure github-app --app-id 123456 --installation-id 789012 --private-key-file "$HOME/Downloads/duckid-app.private-key.pem"
-duckid status
-duckid whoami github
+python3.11 -m pip install ./projects/duckid
+python3.11 -m duckid.cli bootstrap github-app
 ~~~
 
-The private key is read once and copied into the OS credential manager. DuckID does not keep a private-key file in the project or repository; protect and remove the import copy according to your key-management policy.
+The wizard opens GitHub's App Manifest flow, asks you to approve the requested permissions, and lets you choose the repositories for installation. It exchanges the one-time registration code locally and stores the generated private key and installation ID directly in the OS credential manager. The key is not written to the repository or printed in the terminal.
 
-After setup, every duckid run github -- <command> and get_access_token("github") call uses the GitHub App installation identity by default. Installation tokens expire after one hour and are renewed on demand.
+The wizard binds its callback server only to `127.0.0.1`, validates a random one-time state value, disables webhooks, and stops after the installation callback. Do not forward the local callback port to another machine.
+
+The App requests repository access for contents, pull requests, issues, workflows, and read-only Actions/check/status metadata. GitHub still displays and controls the exact requested permissions; you may adjust them before creating the App. Install it only on repositories it should control.
+
+After setup:
+
+~~~powershell
+py -3.11 -m duckid.cli status
+py -3.11 -m duckid.cli whoami github
+git config --global --replace-all credential.helper "!py -3.11 -m duckid.git_credential"
+~~~
+
+The manual `duckid configure github-app` command remains available for existing GitHub Apps and managed deployments.
+
+After setup, every `duckid run github -- <command>` and `get_access_token("github")` call uses the GitHub App installation identity by default. Installation tokens expire after one hour and are renewed on demand. GitHub documents the one-hour token lifetime and the App JWT's maximum ten-minute lifetime. [Installation token docs](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app) · [JWT docs](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/obtaining-a-json-web-token-jwt-for-a-github-app).
+
+### Use DuckID for ordinary Git HTTPS operations
+
+After installing the package, configure Git once:
+
+```sh
+git config --global --replace-all credential.helper duckid
+```
+
+Git will invoke the DuckID helper for HTTPS requests to `github.com`. On Windows use:
+
+~~~powershell
+git config --global --replace-all credential.helper "!py -3.11 -m duckid.git_credential"
+~~~
+
+On Linux/macOS:
+
+~~~sh
+git config --global --replace-all credential.helper "!python3.11 -m duckid.git_credential"
+~~~
+
+The helper supplies the short-lived installation token through Git's standard credential pipe, and ignores `store` / `erase` calls so Git does not persist the token itself. This helper intentionally does not handle SSH remotes or GitHub Enterprise hosts.
+
+To restore your previous credential helper, remove the DuckID setting and configure your preferred helper again.
 
 ## Optional: act as the human GitHub user
 
