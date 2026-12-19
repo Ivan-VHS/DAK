@@ -30,6 +30,7 @@ public:
                                       DakGameRenderSprite *sprites,
                                       std::size_t sprite_capacity,
                                       std::size_t &required_count_out) const noexcept;
+    DakGameStatus validateRenderCatalog(const DakGameRenderCatalog &catalog) const noexcept;
 
     bool initialized() const noexcept;
     const DakGameAnimationPlayer &player() const noexcept;
