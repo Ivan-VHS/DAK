@@ -34,3 +34,10 @@ This is still the backend-neutral packet/ABI layer. The packaged X11 host must c
 Use prefetch() before the anticipated frame transition. It returns asset identities only; the host asset service schedules bounded loading, cache residency, eviction and decode. Never block a simulation tick waiting for storage or a GPU upload.
 
 This adapter and its standalone C++ link-test are integrated into the DAK repository and CI. The source package used by the current Potreby X11 prototype is still a compressed snapshot; binding the adapter into that packaged executable's render loop is explicitly not claimed complete by this integration increment.
+
+## GLX host backend and frame entry point
+
+The DAK X11 renderer creates an OpenGL 3.3 core GLX context, an X11 window and fixed-capacity instance storage. Its atlas upload accepts immutable page metadata plus mip payloads. RGBA8 uses premultiplied colour; INDEX8 uses integer nearest sampling followed by a palette-array lookup. Layer streaming and eviction operate on preallocated texture-array layers and update the renderer's resident set. A failed upload/eviction fails closed so the CPU packet builder must use a resident fallback.
+
+The packaged Potreby 0.6.0 executable still has a separate Xlib Pixmap renderer. The GLX backend is wired to the shared DAK frame packet API through `buildAndDrawFrame()`, but the final migration of the package's `Game::run()/drawFight()` loop to the GLX window remains open. Do not count the backend component alone as the complete game-host hookup.
+
