@@ -1,0 +1,57 @@
+{
+  "task_id": "dak-reproducible-build-20261219",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "chatgpt/agent/dak-reproducible-build-20261219",
+  "base_ref": "main",
+  "base_sha": "c4151c61760093f71040a6702823329ec35997dc",
+  "intent": "Restore DAK build, test, image, boot and installer reproducibility without merging or publishing a public release.",
+  "languages": [
+    {
+      "language": "C",
+      "standard": "preserve target standard (C11/C17)",
+      "role": "DAK native foundation, scheduler and system-runtime contracts; meaningful native implementation anchor where executable code changes."
+    },
+    {
+      "language": "C++",
+      "standard": "preserve C++17/C++20 target standards",
+      "role": "host desktop and federated native workbench builds only where existing source ownership requires it."
+    },
+    {
+      "language": "JavaScript",
+      "runtime": "Node.js >=18; CI uses Node.js 22",
+      "role": "repository and Mora contract tests, path/manifest validators."
+    },
+    {
+      "language": "Python",
+      "role": "bounded host tooling and Reaper patch-proposal validation tests; no new OS runtime ownership."
+    },
+    {
+      "language": "Reaper",
+      "role": "DAK-owned OS policy and contract fixtures; source remains within DAK."
+    },
+    {
+      "language": "Bash",
+      "role": "existing ISO build and QEMU verification orchestration."
+    }
+  ],
+  "ownership_constraints": [
+    "DAK owns all OS-specific architecture, policy, tests and release evidence.",
+    "Reaper owns the programming language and general toolchain.",
+    "Pytyliki owns qualified bounded native mechanisms; DAK owns OS integration."
+  ],
+  "acceptance_gates": [
+    "Focused regression checks pass on the repair branch.",
+    "Full npm, CMake/CTest, federation and host-workbench checks pass.",
+    "Release ISO builds from pinned inputs and its SHA256 manifest verifies.",
+    "BIOS and UEFI QEMU smoke markers pass for the tested profile.",
+    "Installer/package validation passes in a disposable non-privileged environment.",
+    "All other nine repos are individually audited and either verified or explicitly blocked."
+  ],
+  "non_goals": [
+    "No writes to main.",
+    "No merge or auto-merge.",
+    "No public release replacement or external deployment from the repair branch.",
+    "No credential, secret, branch-protection or security-permission changes.",
+    "No host disk, firmware or driver mutation."
+  ]
+}
