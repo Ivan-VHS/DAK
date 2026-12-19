@@ -27,3 +27,9 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - Supported presentation data: once/loop/ping-pong playback, Q16.16 time scale and hitstop, move-phase tags, support anchors, draw offsets, root-motion deltas, independent palettes, composite image parts and silhouette flags.
 - The host receives bounded prefetch asset-ID hints; actual asynchronous package I/O, cache eviction, decode and GPU uploads remain host responsibilities.
 - Potreby has a C++20 bridge and standalone CI link-test. This proves the ABI boundary, not a completed render-loop or artwork integration.
+
+## Source maintenance
+
+- The release bundle remains the verified v0.5.0 baseline.
+- The Potreby CI job expands the checksum-verified bundle to `unpacked-source-v0.5.0/` after the package build, test and self-test gates.
+- Subsequent implementation work should modify the editable source tree and roll changes into a new versioned package only after repeatable build evidence exists.
