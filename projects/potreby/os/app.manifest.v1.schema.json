@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/projects/potreby/os/app.manifest.v1.schema.json",
+  "title": "Duck Game Module Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "app_id", "display_name", "module", "install", "capabilities", "file_associations", "updates", "scheduling"],
+  "properties": {
+    "schema": {"const": "duck.game-module-manifest.v1"},
+    "version": {"const": 1},
+    "app_id": {"const": "org.ivanhvs.potreby"},
+    "display_name": {"const": "Potreby"},
+    "module": {
+      "type": "object", "additionalProperties": false,
+      "required": ["runtime", "cmake_target", "abi_major", "abi_minor"],
+      "properties": {"runtime": {"const": "dak-game-host"}, "cmake_target": {"const": "dak_potreby_combat"}, "abi_major": {"const": 1}, "abi_minor": {"const": 1}}
+    },
+    "install": {
+      "type": "object", "additionalProperties": false,
+      "required": ["system_root", "user_data_root"],
+      "properties": {"system_root": {"const": "%SYSTEM_APPS%/Potreby/"}, "user_data_root": {"const": "%USER_DATA%/Potreby/"}}
+    },
+    "capabilities": {"type": "array", "uniqueItems": true, "items": {"enum": ["controller.input", "render.snapshot", "audio.events"]}},
+    "file_associations": {
+      "type": "array", "maxItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["extension", "operation"],
+        "properties": {"extension": {"const": ".rpl"}, "operation": {"const": "replay.load"}}
+      }
+    },
+    "updates": {
+      "type": "object", "additionalProperties": false,
+      "required": ["container_format", "integrity", "activation", "rollback"],
+      "properties": {"container_format": {"const": "pak"}, "integrity": {"const": "sha256"}, "activation": {"const": "atomic-slot-switch"}, "rollback": {"const": true}}
+    },
+    "scheduling": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "tick_rate_hz", "elevate_privileges"],
+      "properties": {"mode": {"const": "foreground-interactive-hint"}, "tick_rate_hz": {"const": 60}, "elevate_privileges": {"const": false}}
+    }
+  }
+}

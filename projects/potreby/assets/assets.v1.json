@@ -1,0 +1,17 @@
+{
+  "schema": "potreby.asset-manifest.v1",
+  "version": 1,
+  "grid": {
+    "unit": "px",
+    "atlas_padding_min_px": 2,
+    "atlas_padding_max_px": 4,
+    "pivot": "feet_center",
+    "palette_colors_min": 16,
+    "palette_colors_max": 32
+  },
+  "sprites": [
+    {"key": "potreby.ivan.body", "fighter_id": "ivan", "status": "awaiting_source_art"},
+    {"key": "potreby.mora.body", "fighter_id": "mora", "status": "awaiting_source_art"}
+  ],
+  "palettes": []
+}

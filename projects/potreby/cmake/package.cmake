@@ -1,0 +1,27 @@
+foreach(required_var IN ITEMS LIBRARY STAGING_DIR OUTPUT_DIR APP_MANIFEST ASSET_MANIFEST ROSTER)
+    if(NOT DEFINED ${required_var})
+        message(FATAL_ERROR "Missing Potreby package variable: ${required_var}")
+    endif()
+endforeach()
+foreach(input IN ITEMS "${LIBRARY}" "${APP_MANIFEST}" "${ASSET_MANIFEST}" "${ROSTER}")
+    if(NOT EXISTS "${input}")
+        message(FATAL_ERROR "Missing Potreby package input: ${input}")
+    endif()
+endforeach()
+file(REMOVE_RECURSE "${STAGING_DIR}")
+file(MAKE_DIRECTORY "${STAGING_DIR}/lib" "${STAGING_DIR}/metadata" "${OUTPUT_DIR}")
+file(COPY "${LIBRARY}" DESTINATION "${STAGING_DIR}/lib")
+file(COPY "${APP_MANIFEST}" "${ASSET_MANIFEST}" "${ROSTER}" DESTINATION "${STAGING_DIR}/metadata")
+set(package_file "${OUTPUT_DIR}/Potreby-v1.pak")
+execute_process(
+    COMMAND "${CMAKE_COMMAND}" -E tar cf "${package_file}" --format=zip .
+    WORKING_DIRECTORY "${STAGING_DIR}"
+    RESULT_VARIABLE pack_result
+    ERROR_VARIABLE pack_error
+)
+if(NOT pack_result EQUAL 0)
+    message(FATAL_ERROR "Potreby package creation failed: ${pack_error}")
+endif()
+file(SHA256 "${package_file}" package_sha256)
+file(WRITE "${package_file}.sha256" "${package_sha256}  Potreby-v1.pak\n")
+message(STATUS "Potreby package SHA-256: ${package_sha256}")
