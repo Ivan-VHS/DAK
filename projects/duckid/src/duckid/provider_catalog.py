@@ -85,7 +85,7 @@ class ProviderCatalog:
     def get(self, name: str) -> dict[str, Any] | None:
         if not isinstance(name, str) or not _PROVIDER.fullmatch(name):
             return None
-        record = self.vault.get("oidc-provider-" + name)
+        record = self.vault.get(provider_record_key(name))
         if not record or record.get("enabled") is not True:
             return None
         return record
@@ -110,5 +110,5 @@ class ProviderCatalog:
             return False
         # A removed provider is not recoverable from a stale keyring record.
         self.vault.delete(provider_token_key(name))
-        self.vault.delete("oidc-provider-" + name)
+        self.vault.delete(provider_record_key(name))
         return True
