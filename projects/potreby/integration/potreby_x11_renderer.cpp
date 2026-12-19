@@ -1274,6 +1274,41 @@ bool PotrebyX11Renderer::drawFrame(
     return true;
 }
 
+bool PotrebyX11Renderer::buildAndDrawFrame(
+    const DakGameRenderCatalog &catalog,
+    const DakGameRenderConfig &config,
+    const DakGameRenderSprite *sprites,
+    std::size_t sprite_count,
+    DakGameRenderSortKey *sort_keys,
+    std::size_t sort_capacity,
+    DakGameRenderSortKey *sort_scratch,
+    std::size_t scratch_capacity,
+    DakGameSpriteInstance *instances,
+    std::size_t instance_capacity,
+    DakGameRenderBatch *batches,
+    std::size_t batch_capacity,
+    DakGameRenderReport &report_out,
+    const X11Camera &camera,
+    DakGameStatus &game_status_out,
+    std::string &error) {
+    game_status_out = dak_game_render_build_frame(
+        &catalog, &config, sprites, sprite_count,
+        sort_keys, sort_capacity,
+        sort_scratch, scratch_capacity,
+        instances, instance_capacity,
+        batches, batch_capacity,
+        &report_out
+    );
+    if (game_status_out != DAK_GAME_OK) return false;
+
+    return drawFrame(
+        std::span<const DakGameSpriteInstance>(instances, report_out.instance_count),
+        std::span<const DakGameRenderBatch>(batches, report_out.batch_count),
+        camera,
+        error
+    );
+}
+
 bool PotrebyX11Renderer::captureRgba(std::span<std::uint8_t> output, std::string &error) const {
     if (!impl_ || !impl_->open) {
         error = "X11 renderer is not open";
