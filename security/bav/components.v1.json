@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "ivanvhs.bav.component-registry.v1",
+  "version": "1.1.0",
+  "product": "BAV — Ivan-VHS Unified Security Suite",
+  "canonical_repository": "Ivan-VHS/DAK",
+  "report_contracts": {
+    "endpoint_file_scan": "beelzebub.scan-report.v1",
+    "repository_scan": "bav.security.report.v1",
+    "red_sparrow_triage": "bav.red-sparrow-report.v1",
+    "appguard_policy": "veelsevul.policy.v1"
+  },
+  "components": [
+    {
+      "id": "bav.endpoint.java",
+      "repository": "Ivan-VHS/DAK",
+      "paths": [
+        "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/ScannerEngine.java",
+        "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/PeInspector.java",
+        "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/BytePatternMatcher.java",
+        "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/Support.java",
+        "security/beelzebub-av-source.parts/"
+      ],
+      "scope": "local filesystem files and selected-directory event monitoring",
+      "runtime": "Java 21",
+      "status": "limited_implementation",
+      "evidence": [
+        "streaming SHA-256 indicator matching",
+        "EICAR test-pattern detection, including chunk-boundary matches",
+        "bounded Aho-Corasick byte signatures with 64 KiB boundary continuity",
+        "bounded PE/COFF header validation and section-table bounds checks",
+        "executable-section entropy and packer-section review signals",
+        "bounded ZIP inspection and explicit incomplete-coverage outcomes",
+        "bounded script heuristics",
+        "encrypted AES-256-GCM quarantine in the advanced engine with digest-checked restore",
+        "selected-directory event monitoring",
+        "integrated Java 21 Swing workbench with Brutalist Core, Neon Glass and Nature Tech themes"
+      ],
+      "limitations": [
+        "no kernel filesystem filter or guaranteed on-access blocking",
+        "no process-memory, boot, network or rootkit inspection",
+        "no signed .bav bundle activation or publisher trust-store yet",
+        "local imported SHA-256 and byte-pattern feeds are unsigned",
+        "PE entropy and packer-section indicators are review signals, not proof of malware"
+      ]
+    },
+    {
+      "id": "bav.repository.reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "paths": [
+        "reaper/bav.py",
+        "reaper/java/src/main/java/org/ivanvhs/bav/Bav.java",
+        "tools/beelzebul.py",
+        "security/beelzebul.v1.json"
+      ],
+      "scope": "repository source, configuration, workflow and Java security-pattern inspection",
+      "runtime": "Python 3 and Java 17",
+      "status": "implemented_read_only",
+      "report_schema": "bav.security.report.v1",
+      "rule_sets": {
+        "beelzebul_repository_rules": 66,
+        "java_guard_rules": 8
+      },
+      "limitations": [
+        "does not inspect arbitrary endpoint files as an antivirus",
+        "does not enforce host process or kernel policy"
+      ]
+    },
+    {
+      "id": "bav.appguard.veelsevul",
+      "repositories": [
+        "Ivan-VHS/Pytyliki",
+        "Ivan-VHS/Reaper",
+        "Ivan-VHS/VentuSample",
+        "Ivan-VHS/OPlague"
+      ],
+      "paths": [
+        ".veelsevul/policy.v1.json",
+        ".veelsevul/guard.py",
+        ".veelsevul/runtime/appguard.c",
+        ".veelsevul/runtime/appguard.h"
+      ],
+      "scope": "application-level input, path, collection, identifier and capability guardrails",
+      "runtime": "C11 runtime plus repository policy validators",
+      "status": "policy_registry_with_selected_wired_boundaries",
+      "rule_sets": {
+        "repository_rules": 66,
+        "appguard_levels": 666
+      },
+      "limitations": [
+        "registry entries are not proof that all 666 controls are wired",
+        "does not classify arbitrary files as malware",
+        "does not replace OS sandboxing or kernel enforcement"
+      ]
+    },
+    {
+      "id": "bav.content.red-sparrow",
+      "repository": "Ivan-VHS/OPlague",
+      "paths": [
+        "tools/red_sparrow_guard.py",
+        "security/red_sparrow.v1.json"
+      ],
+      "scope": "read-only content/context triage",
+      "runtime": "Python 3",
+      "status": "implemented_manual_review",
+      "report_schema": "bav.red-sparrow-report.v1",
+      "limitations": [
+        "findings require human review",
+        "automatic block and automatic quarantine are disabled",
+        "not a malware scanner"
+      ]
+    },
+    {
+      "id": "bav.runtime.careguard",
+      "repositories": [
+        "Ivan-VHS/Pytyliki",
+        "Ivan-VHS/Reaper",
+        "Ivan-VHS/VentuSample",
+        "Ivan-VHS/OPlague"
+      ],
+      "scope": "application fault containment and safe runtime degradation",
+      "status": "specialist_runtime_component",
+      "limitations": [
+        "must not be represented as a malware signature engine",
+        "only wired call sites with tests count as active protection"
+      ]
+    },
+    {
+      "id": "bav.telemetry.honeypot",
+      "repository": "Ivan-VHS/DAK",
+      "paths": [
+        "apps/beelzebub-av/bridge"
+      ],
+      "scope": "loopback-only honeypot event intake and local event storage",
+      "status": "implemented_separate_service",
+      "limitations": [
+        "observed honeypot requests are telemetry evidence, not an endpoint malware verdict",
+        "the bridge does not scan or execute received payloads"
+      ]
+    },
+    {
+      "id": "bav.context.classifier",
+      "repository": "Ivan-VHS/DAK",
+      "paths": [
+        "bav/java/duckos/bav/context/ContextClassifier.java",
+        "bav/java/duckos/bav/context/ContextClassifierSelfTest.java",
+        "security/defense-context.v1.tsv"
+      ],
+      "scope": "descriptive metadata tags from the separate context taxonomy",
+      "status": "limited_metadata_only",
+      "limitations": [
+        "context tags never raise malware confidence",
+        "context tags never cause block, quarantine or capability revocation",
+        "the context classifier is not part of the file-malware scan pipeline"
+      ]
+    },
+    {
+      "id": "bav.native.c11",
+      "repository": "Ivan-VHS/DAK",
+      "paths": [
+        "foundation/security.c",
+        "foundation/security.h",
+        "native/tests/test_security_foundation.c"
+      ],
+      "scope": "native authorization and quarantine-decision contract used as a default-deny security boundary",
+      "runtime": "C11",
+      "status": "implemented_advisory_contract",
+      "evidence": [
+        "typed authorization decision",
+        "default-deny behavior for unknown or unsupported action",
+        "native regression tests"
+      ],
+      "limitations": [
+        "not a kernel driver or filesystem minifilter",
+        "does not intercept process execution or file opens",
+        "must not be described as an active host enforcement service"
+      ]
+    }
+  ],
+  "verdict_isolation": {
+    "malware_file_verdict": "Only endpoint file-scanner evidence and verified malware rules may determine a malware verdict.",
+    "repository_verdict": "Repository source and CI findings remain a separate repository-security verdict.",
+    "appguard_decision": "Application policy decisions are evaluated only at the call sites that actually invoke AppGuard.",
+    "content_review": "Red Sparrow produces manual-review evidence only.",
+    "context_tags": "Descriptive context tags are never threat evidence.",
+    "telemetry": "Honeypot events are observations, not proof that a local file is malicious."
+  },
+  "integration_status": {
+    "component_inventory": "mapped in security/bav/components.v1.json",
+    "shared_endpoint_engine": "Java 21 user-space engine in Ivan-VHS/DAK",
+    "unified_desktop_workbench": "Swing UI with three switchable themes and shared scanning/quarantine/report surfaces",
+    "native_authorization_contract": "C11 default-deny authorization contract with regression tests",
+    "cross_repository_security_components": "mapped across DAK, Pytyliki, Reaper and OPlague with explicit runtime boundaries",
+    "cross_repository_report_aggregator": "not fully implemented; connected repository audit and specialist reports remain distinct evidence types",
+    "signed_bundle_activation": "not implemented",
+    "kernel_enforcement": "not implemented"
+  }
+}
