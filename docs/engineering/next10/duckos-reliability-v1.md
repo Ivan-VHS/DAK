@@ -2,46 +2,46 @@
 
 **Task:** `duckos-reliability-v1`  
 **Branch:** `feat/duckos-reliability-v1`  
-**Status:** implementation in progress; this record is a rolling forecast, not evidence of completed runtime behavior.
+**Status:** implementation prepared; CI and target qualification are pending.
 
 ## Outcome
 
-Translate the eight requested reliability areas into executable Reaper policy gates, a tested C11 crash-record integrity primitive and A/B slot decision helper, CI coverage, and an operator-facing maturity matrix. Preserve the DAK ownership boundary: Reaper expresses OS policy; C11 supplies a bounded native integrity primitive; no hardware action is triggered by host tests.
+Deliver executable Reaper reliability decision gates for all eight requested areas, a bounded C11 crash-record integrity primitive, integration into existing DAK CTest and Reaper CI, and an operator-facing maturity/runbook document. Reuse the existing AUR A/B transaction engine rather than create a competing updater.
 
 ## Ten stages
 
-| # | Stage / outcome | Dependency and acceptance gate | Risk / contingency | Confidence | Status |
+| # | Stage / outcome | Acceptance gate | Risk / contingency | Confidence | Status |
 |---|---|---|---|---|---|
-| 1 | Inspect DAK architecture, language routing, existing boot/kernel contracts, tests and CI. | Read `AGENTS.md`, NEXT-10, Continuity Doctrine, quality standard, Reaper/C contracts and current workflow. | Existing policy overlaps may require extension rather than duplicate APIs. | High | Verified — repository inspection complete. |
-| 2 | Freeze reliability contract shape and known maturity boundaries. | Map all eight user areas to explicit Reaper functions and negative fixtures; distinguish policy-only from native effects. | A contract must not imply real device, filesystem or network execution. | High | In progress |
-| 3 | Implement Reaper reliability policy module. | Parse and execute all functions with the repository-pinned Reaper reference runtime. | Current grammar/runtime may expose unsupported syntax; use established policy idioms. | Medium | Predicted |
-| 4 | Implement C11 crash-record sealing/validation and A/B boot-slot decision primitive. | Strict warning build; stable little-endian CRC input; no allocation; negative/tamper tests. | CRC is corruption detection, not cryptographic authenticity; persistence remains separate. | High | Predicted |
-| 5 | Add Reaper and C regression suites. | Positive, boundary and fail-closed cases for boot, recovery, resource accounting, IPC, storage, network, privilege, drivers, slots, telemetry and release. | Avoid fixtures that merely mirror implementation branches without checking invariants. | High | Predicted |
-| 6 | Integrate C tests into existing CMake target graph and Reaper tests into existing workflow. | CTest registers the C11 test; workflow checks and runs Reaper suite on reference and VM engines. | Do not create duplicate generic CI workflows. | High | Predicted |
-| 7 | Publish reliability standard, test/evidence map and operator runbook. | Every requested capability is labelled implemented, policy-only, host-tested, target-unverified or planned. | No unsupported P0/P1-zero or production-readiness claims. | High | Predicted |
-| 8 | Run focused local C11 checks and syntax/consistency checks available in this execution. | Record exact commands and observed exit codes; unavailable reference runtime or toolchain remains NOT RUN. | GitHub/network/host toolchain availability may constrain local verification. | Medium | Predicted |
-| 9 | Review entire diff and reconcile architecture, task manifest and evidence ledger. | No unrelated changes; all new paths linked; contracts remain backward compatible. | Branch can change while work is in flight; update with expected-head protection. | High | Predicted |
-| 10 | Commit on this feature branch and open a reviewable PR; inspect CI state. | PR targets `main`; report exact head SHA, run status and unresolved hardware-duration tests. | CI may still be queued or require target hardware. | High | Predicted |
+| 1 | Inspect DAK architecture, language routing, contracts, native tests and CI. | Repository ownership and applicable rules inspected; source owners and CI entry points identified. | Overlapping policy may need reuse. | High | Verified |
+| 2 | Freeze scope and maturity boundaries across the eight areas. | Every user requirement maps to a real owner and an explicit policy/native/target boundary. | Avoid turning policy booleans into claimed hardware evidence. | High | Verified |
+| 3 | Add Reaper reliability module and positive/negative conformance suite. | Parser/runtime executes the module and emits `DAK_KERNEL_RELIABILITY_V1:PASS` on reference and VM. | Grammar/runtime incompatibility; revise to established Reaper idioms. | Medium | Implemented; CI pending |
+| 4 | Add deterministic C11 crash-record sealing and validation. | Strict C11 warning build; canonical field encoding; tamper, invalid CPU/reason/sequence tests. | CRC is corruption detection only, not authentication or persistence. | High | Implemented; CTest pending |
+| 5 | Reuse the existing AUR A/B updater, DABI64 and kernel invariant contracts. | No duplicate updater or breaking ABI change; AUR callback boundary and current tests documented. | Real durable adapters are outside host policy. | High | Verified by source inspection |
+| 6 | Register C test and Reaper suite in existing build/CI. | CTest target exists; current Reaper workflow checks/runs suite on reference and VM. | Do not create a duplicate generic workflow. | High | Implemented; CI pending |
+| 7 | Publish maturity map and operational runbook. | Each requested area has implementation status, evidence boundary and recovery instructions. | Keep target/unrun checks explicitly unknown. | High | Implemented |
+| 8 | Run focused C compile/CTest and Reaper reference/VM checks. | Exact commands and results captured; unavailable tools labeled NOT RUN. | Host toolchain or Reaper runtime may be unavailable in this execution. | Medium | Ready |
+| 9 | Review full diff, refresh task manifest and evidence ledger. | Paths, CMake, workflow, tests and docs agree; no unrelated edits or public ABI changes. | Update branch using expected-head checks. | High | Ready |
+| 10 | Commit changes and open reviewable PR; inspect CI results. | PR targets `main`; include exact commit and CI status; never merge automatically. | GitHub Actions can remain queued or need external hardware. | High | Ready |
 
 ## Known / Inferred / Unknown
 
 ### Known
-- DAK owns OS architecture and DAK-specific Reaper policy; Reaper language/compiler ownership remains in the Reaper repository.
-- Root CMake declares C11 and already builds `kernel/core/invariants.c`.
-- Existing policy modules cover ordered boot phases, bounded telemetry, update admission and many kernel/network/storage contracts.
-- Existing `policy/tests/system_platform_tests.rpr` is already executed by the Reaper system-platform workflow on reference and VM engines.
-- Existing kernel invariant C tests are present in `tests/test_kernel_invariants.c`.
+- DAK owns OS-specific Reaper source and integration; Reaper owns the language/compiler, Pytyliki the qualified hardware mechanisms.
+- The root build uses C11 and already builds `kernel/core/invariants.c`.
+- Existing `aur/` provides a native C11 A/B transaction core with explicit platform callbacks and tests. Its README says callback adapters must supply durable WAL, inactive-slot IO, slot readback and boot-control operations.
+- Existing boot, telemetry, patch, DABI64, IPC and system-platform contracts are already present.
+- Existing Reaper system-platform workflow runs policy tests on reference and VM engines.
 
 ### Inferred
-- A dedicated reliability module and focused suite can be integrated into the existing system-platform workflow without changing public syscall, driver ABI or on-disk formats.
-- The new C record primitive can reuse the repository's CRC-32 implementation and remain freestanding-safe.
+- The new bounded C crash record can reuse the existing CRC-32 primitive without heap allocation or ABI changes.
+- A focused suite can be added to the existing Reaper workflow without replacing system-platform checks.
 
 ### Unknown
-- Whether the Reaper runtime at the checked-out repository revision parses and executes every new contract until CI/local interpreter execution completes.
-- Whether the current DAK kernel persists crash records, uses A/B boot slots, enforces process isolation, implements a journaled/CoW filesystem, or integrates the policy with hardware drivers.
-- Real BIOS/UEFI, ACPI, DMA, hot-plug, power-management, network under-load, sudden-power-loss and 24–72+ hour stress outcomes on named hardware profiles.
-- Release P0/P1 state and reproducible binary equivalence until an actual tagged release build and vulnerability triage are run.
+- Reaper runtime pass status until the updated workflow runs.
+- CTest/compiler pass status until the targeted build is executed.
+- Crash-record persistence/panic-handler integration, physical boot/recovery behavior, power-loss guarantees and driver/network device coverage.
+- 24–72+ hour stress results, a zero-P0/P1 state and reproducible tagged-release evidence.
 
 ## Evidence discipline
 
-A policy decision is not hardware enforcement. A successful host test proves only the tested C function or Reaper engine at that revision. CRC-32 detects accidental corruption but does not authenticate a crash record. The C slot helper does not write a boot record or select a boot image. Hardware, persistence, long-duration and release gates remain unverified until their corresponding target runs produce evidence.
+A Reaper policy result is not hardware enforcement. A passing C test proves only the crash-record helper. CRC-32 is not a signature. AUR's state machine is implemented, while durable/platform callbacks still require qualification. Do not claim production readiness or release cleanliness from this task alone.

@@ -55,6 +55,19 @@ jobs:
       - name: Run system platform contracts with the Reaper VM
         run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/policy/tests/system_platform_tests.rpr"
 
+      - name: Check and execute DuckOS reliability contracts on reference and VM engines
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m reaper --check policy/specs/kernel/reliability.rpr
+          python -m reaper --check policy/tests/kernel_reliability_tests.rpr
+          python -m reaper policy/tests/kernel_reliability_tests.rpr | tee kernel-reliability-reference.txt
+          grep -qx "DAK_KERNEL_RELIABILITY_V1:PASS" kernel-reliability-reference.txt
+          python -m reaper --engine vm policy/tests/kernel_reliability_tests.rpr | tee kernel-reliability-vm.txt
+          grep -qx "DAK_KERNEL_RELIABILITY_V1:PASS" kernel-reliability-vm.txt
+
   game-first-schemas:
     name: Validate DAK game-first schema fixtures
     runs-on: ubuntu-latest

@@ -13,14 +13,41 @@
     "yaml",
     "json"
   ],
-  "rationale": "Reaper owns the DAK operating-system reliability policies, explicit decisions and orchestration contracts. C11 adds a real freestanding-safe native crash-record integrity and boot-slot decision primitive with regression tests. CMake and YAML only integrate the existing native test target and Reaper contract workflow; Markdown and JSON carry the runbook, NEXT-10 evidence and task metadata.",
+  "rationale": "Reaper owns the DAK operating-system reliability policies, explicit decisions and orchestration contracts. C11 adds a real freestanding-safe native crash-record integrity primitive with regression tests. CMake and YAML integrate the existing native test target and Reaper contract workflow; Markdown and JSON carry the runbook, NEXT-10 evidence and task metadata.",
   "language_boundaries": {
     "reaper": "OS policy contracts and executable policy conformance fixtures stored in DAK.",
-    "c": "Bounded native crash-record checksum validation and deterministic slot decision primitive; no host I/O or hardware side effects.",
+    "c": "Bounded native crash-record checksum validation; no host IO or hardware side effects.",
     "cmake": "Register the C11 tests in the existing DAK build graph.",
     "yaml": "Extend the existing Reaper system-platform workflow; do not add a duplicate workflow.",
     "markdown": "Document maturity, evidence, runbook and unresolved target qualification.",
     "json": "Task-language and execution metadata only."
+  },
+  "changed_artifacts": [
+    "policy/specs/kernel/reliability.rpr",
+    "policy/tests/kernel_reliability_tests.rpr",
+    "kernel/core/invariants.h",
+    "kernel/core/invariants.c",
+    "tests/test_kernel_invariants.c",
+    "CMakeLists.txt",
+    ".github/workflows/reaper-system-platform.yml",
+    "docs/DUCKOS_RELIABILITY_STANDARD_V1.md",
+    "docs/engineering/next10/duckos-reliability-v1.md"
+  ],
+  "reused_existing_components": [
+    "policy/specs/kernel/boot.rpr",
+    "policy/specs/kernel/telemetry.rpr",
+    "policy/specs/kernel/patch.rpr",
+    "policy/tests/system_platform_tests.rpr",
+    "aur/src/update.c",
+    "aur/tests/test_update.c"
+  ],
+  "verification": {
+    "reaper_reference_engine": "Added syntax and execution steps to .github/workflows/reaper-system-platform.yml; pending CI run.",
+    "reaper_vm": "Added VM execution step with exact PASS marker; pending CI run.",
+    "c11_crash_record": "Added C11 unit tests for canonical CRC sealing, corruption detection and invalid records; pending CTest run.",
+    "target_hardware": "Not run; no named physical target/firmware profile was available in this task.",
+    "long_duration_stress": "Not run; no 24-72 hour soak evidence is claimed.",
+    "production_update_adapters": "Existing AUR state machine is reused; durable WAL, inactive-slot IO and boot-control adapters require target qualification."
   },
   "non_goals": [
     "Claiming a production-ready OS or guaranteed absence of crashes.",

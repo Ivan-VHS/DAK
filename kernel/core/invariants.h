@@ -13,6 +13,11 @@ extern "C" {
 #define DUCKOS_KERNEL_MAX_IDS 512u
 #define DUCKOS_KERNEL_CACHE_LINE_BYTES 64u
 
+#define DUCKOS_KERNEL_CRASH_MAGIC UINT32_C(0x44435248)
+#define DUCKOS_KERNEL_CRASH_VERSION 1u
+#define DUCKOS_KERNEL_MAX_CRASH_CPUS 64u
+
+
 typedef struct duckos_kernel_wait_edge {
     uint16_t from;
     uint16_t to;
@@ -30,6 +35,22 @@ typedef enum duckos_kernel_transition_result {
     DUCKOS_KERNEL_TRANSITION_APPLIED,
     DUCKOS_KERNEL_TRANSITION_ALREADY_APPLIED
 } duckos_kernel_transition_result;
+
+/* Fixed-width crash metadata; checksum covers canonical LE fields, not padding. */
+typedef struct duckos_kernel_crash_record {
+    uint32_t magic;
+    uint16_t version;
+    uint16_t cpu_id;
+    uint32_t reason_code;
+    uint32_t flags;
+    uint64_t sequence;
+    uint64_t timestamp_ticks;
+    uint64_t instruction_pointer;
+    uint64_t stack_pointer;
+    uint64_t fault_address;
+    uint32_t checksum;
+} duckos_kernel_crash_record;
+
 
 /* Exact page/resource conservation: free + allocated + reserved == total. */
 int duckos_kernel_memory_accounting_valid(
@@ -109,6 +130,11 @@ int duckos_kernel_average_step(
 
 /* CRC-32/ISO-HDLC for accidental corruption detection, not authentication. */
 uint32_t duckos_kernel_crc32(const void *data, size_t length);
+
+/* Seal detects accidental corruption; it is not a digital signature. */
+int duckos_kernel_crash_record_seal(duckos_kernel_crash_record *record);
+int duckos_kernel_crash_record_valid(const duckos_kernel_crash_record *record);
+
 
 #ifdef __cplusplus
 }
