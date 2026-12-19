@@ -124,8 +124,8 @@ typedef struct DakGameRenderSortKey {
     uint16_t sampler;
     uint16_t pass;
     uint16_t reserved;
-    int32_t layer;
-    int32_t depth_q16;
+    int32_t layer; /* lower layers are submitted first (background to foreground) */
+    int32_t depth_q16; /* larger values are farther away within a layer */
     uint64_t stable_order;
 } DakGameRenderSortKey;
 
