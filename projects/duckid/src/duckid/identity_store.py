@@ -130,7 +130,7 @@ class IdentityStore:
                     changed = True
             if changed:
                 self.vault.put("oidc-clients", {"schema_version": 1, "items": items})
-                session_key = "oidc-session-" + hashlib.sha256(client_id.encode("utf-8")).hexdigest()[:24]
+                session_key = "oidcs-" + hashlib.sha256(client_id.encode("utf-8")).hexdigest()[:24]
                 self.vault.delete(session_key)
                 refresh = self.get_refresh_tokens()
                 refresh_items = refresh.get("items", {})
