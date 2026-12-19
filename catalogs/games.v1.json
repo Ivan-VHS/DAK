@@ -1,0 +1,78 @@
+{
+  "schema": "dak.game-catalog.v1",
+  "version": 1,
+  "games": [
+    {
+      "id": "potreby",
+      "name": "Potreby",
+      "genre": "2D-файтинг · тактический бой",
+      "collection": "Основные игры DAK",
+      "status": "in_review",
+      "status_label": "Черновой PR · на проверке",
+      "summary": "Канонический файтинг Ивана и Моры. Тактический раунд с 8 ячейками и непрерывным боем развивается в PR #659. Канонический игровой ростер остаётся Иван и Мора; расширение из черновика не считается утверждённым.",
+      "source_url": "https://github.com/Ivan-VHS/DAK/pull/659/files",
+      "tracking_url": "https://github.com/Ivan-VHS/DAK/pull/659",
+      "launchable": false
+    },
+    {
+      "id": "pendulum-latch-dx",
+      "name": "Pendulum Latch DX",
+      "genre": "Однокнопочная аркада · инерция и тайминг",
+      "collection": "Arcade DX Triple Pack · Arcade1B core",
+      "status": "in_review",
+      "status_label": "Исходники в PR · запуск не подключён",
+      "summary": "Инерционный маятник, тормоз с риском перегрева, окно JUST, щит и разворот направления в Loop B. Хост-пакет находится в PR #663.",
+      "source_url": "https://github.com/Ivan-VHS/DAK/pull/663/files",
+      "tracking_url": "https://github.com/Ivan-VHS/DAK/pull/663",
+      "launchable": false
+    },
+    {
+      "id": "phase-shift-dx",
+      "name": "Phase Shift DX",
+      "genre": "Однокнопочная аркада · смена слоёв",
+      "collection": "Arcade DX Triple Pack · Arcade1B core",
+      "status": "in_review",
+      "status_label": "Исходники в PR · запуск не подключён",
+      "summary": "Переключение слоёв Solid/Echo, резонансный щит, импульс FEVER и инверсия слоя в Loop B. Хост-пакет находится в PR #663.",
+      "source_url": "https://github.com/Ivan-VHS/DAK/pull/663/files",
+      "tracking_url": "https://github.com/Ivan-VHS/DAK/pull/663",
+      "launchable": false
+    },
+    {
+      "id": "pulse-vault-dx",
+      "name": "Pulse Vault DX",
+      "genre": "Однокнопочная аркада · ритм и последовательности",
+      "collection": "Arcade DX Triple Pack · Arcade1B core",
+      "status": "in_review",
+      "status_label": "Исходники в PR · запуск не подключён",
+      "summary": "Ритмический курсор, каскад замков, антиспам-блокировка и шестишаговый Master Lock в Loop B. Хост-пакет находится в PR #663.",
+      "source_url": "https://github.com/Ivan-VHS/DAK/pull/663/files",
+      "tracking_url": "https://github.com/Ivan-VHS/DAK/pull/663",
+      "launchable": false
+    },
+    {
+      "id": "ponble",
+      "name": "Ponble",
+      "genre": "Внешняя host-игра · C++ / X11",
+      "collection": "Illidia · внешние игры",
+      "status": "external_pending",
+      "status_label": "Внешний источник · интеграция ожидает",
+      "summary": "Отдельная игра с подготовленным Linux/X11 host-профилем. Большой исходный архив передаётся отдельно; выбор игры ещё не запускает процесс. Интеграция описана в PR #646.",
+      "source_url": "https://github.com/Ivan-VHS/DAK/pull/646/files",
+      "tracking_url": "https://github.com/Ivan-VHS/DAK/pull/646",
+      "launchable": false
+    },
+    {
+      "id": "orbital-breach",
+      "name": "ORBITAL BREACH",
+      "genre": "Однокнопочный космический bullet-hell · extraction",
+      "collection": "Новые проекты",
+      "status": "planned",
+      "status_label": "Концепт · исходники ещё не внесены",
+      "summary": "Орбитальная extraction-аркада в гравитационном колодце. Карточка сохраняет проект в общей библиотеке; исходного кода и проверяемой сборки в DAK пока нет.",
+      "source_url": null,
+      "tracking_url": null,
+      "launchable": false
+    }
+  ]
+}
