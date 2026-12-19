@@ -38,6 +38,7 @@
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QTabWidget>
+#include <QStringList>
 #include <QTimer>
 #include <QUrl>
 #include <QTreeView>
