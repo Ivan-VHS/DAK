@@ -77,7 +77,7 @@ Web sites, project workbenches and launchable applications
   only through their declared host/runtime targets
 ```
 
-The stack is a dependency order, not a status claim. The existing full-system roadmap remains the subsystem-level maturity authority: ` .architecture/full-system-roadmap.v1.json` (without the leading space in the path). It currently distinguishes native partial, policy-only, host-only and planned work. Do not collapse those states.
+The stack is a dependency order, not a status claim. The existing full-system roadmap remains the subsystem-level maturity authority: `.architecture/full-system-roadmap.v1.json`. It currently distinguishes native partial, policy-only, host-only and planned work. Do not collapse those states.
 
 ### 3.1 Boot and kernel
 
