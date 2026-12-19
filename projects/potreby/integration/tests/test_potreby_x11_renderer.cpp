@@ -168,6 +168,8 @@ int main(int argc, char **argv) {
     };
     sprites[1].scale_x_q16 = 20 * kQ16;
     sprites[1].scale_y_q16 = 20 * kQ16;
+    sprites[1].world_x_q16 = 12 * kQ16;
+    sprites[1].world_y_q16 = 12 * kQ16;
     DakGameRenderSortKey sort_keys[2]{};
     DakGameRenderSortKey sort_scratch[2]{};
     DakGameSpriteInstance instances[2]{};
