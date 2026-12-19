@@ -71,7 +71,6 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
         "QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical { height:0; }"
         "QToolTip { background:#202020; color:#FFFFFF; border:1px solid #8C7414; padding:7px 9px; }"
         "QComboBox QAbstractItemView { background:#161616; color:#FFFFFF; selection-background-color:#FFE600; selection-color:#080808; border:1px solid #4A4A4A; }"
-        "QPushButton:focus-visible,QLineEdit:focus-visible,QComboBox:focus-visible { outline:2px solid #FFE600; outline-offset:2px; }"
         "QScrollArea { border:0; background:transparent; }"));
     buildUi();
 }
