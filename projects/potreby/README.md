@@ -22,8 +22,8 @@ Potreby использует общий animation ABI DAK вместо собс�
 Сборка и проверки общего runtime:
 ```sh
 cmake -S . -B build/game -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-cmake --build build/game --target dak_game_engine_tests dak_game_animation_tests --parallel
-ctest --test-dir build/game --output-on-failure -R 'dak-game-engine-core|dak-game-animation-stream'
+cmake --build build/game --target dak_game_engine_tests dak_game_animation_tests dak_game_render_tests potreby_animation_render_bridge_tests --parallel
+ctest --test-dir build/game --output-on-failure -R 'dak-game-engine-core|dak-game-animation-stream|dak-game-live-sprite-rendering|potreby-animation-render-bridge'
 ```
 
 В renderer-контуре добавлен backend-neutral API `dak/game/render.h`: оно раскрывает animation pose в draw records, разрешает atlas frame/page IDs, готовит GPU instance records, сохраняет layer order, группирует texture-array layers в batches, выбирает nearest для pixel art и PMA для прозрачных кадров, а при отсутствии резидентной страницы использует fallback asset. Полный каталог проверяется при загрузке/смене версии, а не в каждом кадре; runtime буферы принадлежат host и не требуют аллокаций в frame loop.
