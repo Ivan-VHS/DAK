@@ -32,17 +32,29 @@ class CredentialVault:
         try:
             backend = keyring.get_keyring()
             priority = float(backend.priority)
+            backend_module = type(backend).__module__
         except Exception as exc:
             raise VaultUnavailable(
                 "The operating-system credential store is unavailable. "
                 "Configure Windows Credential Manager, macOS Keychain, "
-                "or a Linux Secret Service backend."
+                "or a Linux Secret Service/KWallet backend."
             ) from exc
 
-        if priority <= 0:
+        secure_backend_prefixes = (
+            "keyring.backends.Windows",
+            "keyring.backends.macOS",
+            "keyring.backends.SecretService",
+            "keyring.backends.libsecret",
+            "keyring.backends.kwallet",
+        )
+        is_native_secure_backend = any(
+            backend_module.startswith(prefix) for prefix in secure_backend_prefixes
+        )
+        if priority <= 0 or not is_native_secure_backend:
             raise VaultUnavailable(
-                "No secure OS credential backend is configured. "
-                "DuckID will not store secrets in plaintext."
+                "DuckID requires a native OS credential backend "
+                "(Windows Credential Manager, macOS Keychain, Linux Secret Service or KWallet). "
+                "File-based and plaintext keyring backends are deliberately refused."
             )
         return keyring
 
