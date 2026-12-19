@@ -11,7 +11,7 @@
 # state, validate payload pointers, reserve resources, perform the effect and journal it.
 
 import "processor/processor_control.rpr" as processor
-import "reaper-heritage/dabi64.rpr" as dabi64
+import "reaper-heritage/dabi64_api.rpr" as dabi64
 import "vfs.rpr" as vfs
 import "../policy/specs/kernel/elf64_exec.rpr" as elf
 import "../policy/specs/kernel/user_exec.rpr" as user_exec
