@@ -93,14 +93,14 @@
   }
   function exportState(){
     const payload={contract:STORE_KEY,exportedAt:new Date().toISOString(),revision:state.revision,activeProfile:state.activeProfile,pinned:state.pinned,activity:state.activity};
-    const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"})),link=make("a");link.href=url;link.download="mora-unify-workspace.json";link.click();URL.revokeObjectURL(url);log("Экспортировано локальное рабочее пространство");notify("Экспорт JSON подготовлен");
+    const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"})),link=make("a");link.href=url;link.download="mora-unify-workspace.json";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);log("Экспортировано локальное рабочее пространство");notify("Экспорт JSON подготовлен");
   }
   function importState(){
     const input=make("input");input.type="file";input.accept="application/json,.json";
     input.addEventListener("change",async()=>{const file=input.files&&input.files[0];if(!file)return;if(file.size>131072){notify("Импорт отклонён: максимум 128 КиБ");return;}
       try{const d=JSON.parse(await file.text());if(d.contract!==STORE_KEY||!Array.isArray(d.pinned)||!Array.isArray(d.activity)||!profiles.some(p=>p.id===d.activeProfile))throw new Error("schema");
         state={contract:STORE_KEY,revision:Math.max(1,Number(d.revision)||1),activeProfile:d.activeProfile,pinned:d.pinned.filter(n=>projects.some(p=>p[0]===n)).slice(0,10),activity:d.activity.filter(x=>x&&typeof x.message==="string"&&typeof x.at==="string").slice(-60)};
-        persist();const p=profiles.find(x=>x.id===state.activeProfile),shell=document.getElementById("shell");if(p&&shell){shell.dataset.theme=p.theme;shell.dataset.reducedMotion=String(p.reducedMotion);shell.dataset.highContrast=String(p.highContrast);shell.style.setProperty("--ux-shell-zoom",String(p.zoom));}
+        persist();const p=profiles.find(x=>x.id===state.activeProfile),shell=document.getElementById("shell");if(p){try{const old=JSON.parse(localStorage.getItem(PREFS_KEY)||"null")||{version:1};localStorage.setItem(PREFS_KEY,JSON.stringify(Object.assign({},old,{version:1,theme:p.theme,zoom:p.zoom,reducedMotion:p.reducedMotion,highContrast:p.highContrast})));}catch(_){}if(shell){shell.dataset.theme=p.theme;shell.dataset.reducedMotion=String(p.reducedMotion);shell.dataset.highContrast=String(p.highContrast);shell.style.setProperty("--ux-shell-zoom",String(p.zoom));}}
         render();notify("Рабочее пространство восстановлено");
       }catch(_){notify("Импорт отклонён: неверная схема или данные");}
     });input.click();
