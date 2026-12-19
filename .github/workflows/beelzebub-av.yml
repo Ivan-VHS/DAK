@@ -169,7 +169,7 @@ jobs:
           @"
           win-console=true
           "@ | Set-Content -Encoding ascii "dist/BAVCLI.properties"
-          jpackage --type app-image --name BeelzebubAV --app-version 0.1.0 --input dist/input --main-jar beelzebub-av.jar --main-class ai.duckos.beelzebub.Main --dest dist --vendor Ivan-VHS --description "DAK BAV local-first security workbench" --add-launcher "BAVCLI=dist/BAVCLI.properties"
+          jpackage --type app-image --name BeelzebubAV --app-version 0.2.0 --input dist/input --main-jar beelzebub-av.jar --main-class ai.duckos.beelzebub.Main --dest dist --vendor Ivan-VHS --description "DAK BAV local-first security workbench" --add-launcher "BAVCLI=dist/BAVCLI.properties"
           if (-not (Test-Path "dist/BeelzebubAV/BeelzebubAV.exe")) { throw "GUI launcher was not produced." }
           if (-not (Test-Path "dist/BeelzebubAV/BAVCLI.exe")) { throw "CLI launcher was not produced." }
           Compress-Archive -Path "dist/BeelzebubAV" -DestinationPath "dist/BeelzebubAV-Windows-x64.zip" -Force
