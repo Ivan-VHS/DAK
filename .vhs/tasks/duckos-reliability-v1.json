@@ -1,0 +1,32 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "duckos-reliability-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "kernel-reliability-and-recovery",
+  "primary_language": "reaper",
+  "selected_languages": [
+    "reaper",
+    "c",
+    "cmake",
+    "markdown",
+    "yaml",
+    "json"
+  ],
+  "rationale": "Reaper owns the DAK operating-system reliability policies, explicit decisions and orchestration contracts. C11 adds a real freestanding-safe native crash-record integrity and boot-slot decision primitive with regression tests. CMake and YAML only integrate the existing native test target and Reaper contract workflow; Markdown and JSON carry the runbook, NEXT-10 evidence and task metadata.",
+  "language_boundaries": {
+    "reaper": "OS policy contracts and executable policy conformance fixtures stored in DAK.",
+    "c": "Bounded native crash-record checksum validation and deterministic slot decision primitive; no host I/O or hardware side effects.",
+    "cmake": "Register the C11 tests in the existing DAK build graph.",
+    "yaml": "Extend the existing Reaper system-platform workflow; do not add a duplicate workflow.",
+    "markdown": "Document maturity, evidence, runbook and unresolved target qualification.",
+    "json": "Task-language and execution metadata only."
+  },
+  "non_goals": [
+    "Claiming a production-ready OS or guaranteed absence of crashes.",
+    "Claiming real BIOS/UEFI, ACPI, DMA, hot-plug, network or filesystem qualification without target evidence.",
+    "Claiming 24-72 hour stress-test completion without recorded runs.",
+    "Changing stable DABI64, driver ABI, syscall or on-disk formats.",
+    "Performing privileged host, firmware, disk or physical-device operations."
+  ]
+}
