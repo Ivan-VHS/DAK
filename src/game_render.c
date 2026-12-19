@@ -93,7 +93,7 @@ static int timeline_part_valid(const DakGameAnimationPart *part) {
 
 static size_t timeline_entry_count_for_clip(const DakGameAnimationClip *clip) {
     if (clip->loop_mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG &&
-        clip->frame_count > 1U) return (clip->frame_count * 2U) - 2U;
+        clip->frame_count > 1U) return (clip->frame_count - 1U) * 2U;
     return clip->frame_count;
 }
 
@@ -120,7 +120,7 @@ DakGameStatus dak_game_render_timeline_build(const DakGameAnimationClip *clips,
         if (status != DAK_GAME_OK) return status;
         if (clips[i].frame_count > (size_t)UINT32_MAX ||
             (clips[i].loop_mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG &&
-             clips[i].frame_count > ((size_t)UINT32_MAX + 2U) / 2U))
+             clips[i].frame_count > ((size_t)UINT32_MAX / 2U) + 1U))
             return DAK_GAME_NUMERIC_OVERFLOW;
         if (required_frames > (size_t)UINT32_MAX - clips[i].frame_count)
             return DAK_GAME_NUMERIC_OVERFLOW;
@@ -129,7 +129,8 @@ DakGameStatus dak_game_render_timeline_build(const DakGameAnimationClip *clips,
             timeline_entry_count_for_clip(&clips[i])) return DAK_GAME_NUMERIC_OVERFLOW;
         required_entries += timeline_entry_count_for_clip(&clips[i]);
         for (j = 0U; j < clips[i].frame_count; ++j) {
-            if (required_parts > (size_t)UINT32_MAX - clips[i].frames[j].part_count)
+            if (clips[i].frames[j].part_count > (size_t)UINT32_MAX ||
+                required_parts > (size_t)UINT32_MAX - clips[i].frames[j].part_count)
                 return DAK_GAME_NUMERIC_OVERFLOW;
             required_parts += clips[i].frames[j].part_count;
         }
@@ -244,9 +245,9 @@ DakGameStatus dak_game_render_timeline_catalog_validate(
             !loop_mode_valid(clip->loop_mode))
             return DAK_GAME_INVALID_ARGUMENT;
         if (clip->loop_mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG &&
-            clip->frame_count > SIZE_MAX / 2U) return DAK_GAME_NUMERIC_OVERFLOW;
+            clip->frame_count > (SIZE_MAX / 2U) + 1U) return DAK_GAME_NUMERIC_OVERFLOW;
         expected_entries = clip->loop_mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG &&
-            clip->frame_count > 1U ? (clip->frame_count * 2U) - 2U : clip->frame_count;
+            clip->frame_count > 1U ? (clip->frame_count - 1U) * 2U : clip->frame_count;
         if (clip->entry_count != expected_entries) return DAK_GAME_INVALID_ARGUMENT;
 
         for (local_frame = 0U; local_frame < clip->frame_count; ++local_frame) {
