@@ -96,6 +96,38 @@ static void test_translucency_premult_and_uv_centres(void) {
     assert(report.translucent_count == 2U && report.batch_count == 1U);
 }
 
+static void test_layer_order_survives_texture_batching(void) {
+    DakGameRenderPage pages[2] = {
+        page_make(1U, 0U, DAK_RENDER_ALPHA_OPAQUE, 1U),
+        page_make(2U, 0U, DAK_RENDER_ALPHA_OPAQUE, 1U)
+    };
+    DakGameRenderFrame frames[3] = {
+        frame_make(10U, 1U, 0U, 0U),
+        frame_make(20U, 2U, 24U, 0U),
+        frame_make(99U, 1U, 48U, 0U)
+    };
+    DakGameRenderCatalog cat = {frames, 3U, pages, 2U, 99U};
+    DakGameRenderConfig cfg = config_make();
+    DakGameRenderSprite sprites[2] = {
+        sprite_make(10U, DAK_RENDER_OPAQUE, 0, 1U),
+        sprite_make(20U, DAK_RENDER_OPAQUE, 0, 2U)
+    };
+    DakGameRenderSortKey keys[2], scratch[2];
+    DakGameSpriteInstance instances[2];
+    DakGameRenderBatch batches[2];
+    DakGameRenderReport report;
+
+    pages[0].texture_set_id = 9U;
+    pages[1].texture_set_id = 2U;
+    sprites[0].layer = 5;
+    sprites[1].layer = 1;
+    assert(dak_game_render_build_frame(&cat, &cfg, sprites, 2U, keys, 2U,
+        scratch, 2U, instances, 2U, batches, 2U, &report) == DAK_GAME_OK);
+    /* Earlier authored layer must render first, even across texture arrays. */
+    assert(instances[0].layer == 1 && instances[1].layer == 5);
+    assert(report.batch_count == 2U);
+}
+
 static void test_missing_page_uses_fallback_and_reports_capacity(void) {
     DakGameRenderPage pages[2] = {
         page_make(1U, 0U, DAK_RENDER_ALPHA_PREMULTIPLIED, 0U),
@@ -118,6 +150,7 @@ static void test_missing_page_uses_fallback_and_reports_capacity(void) {
 int main(void) {
     test_array_layers_batch_and_pixel_art();
     test_translucency_premult_and_uv_centres();
+    test_layer_order_survives_texture_batching();
     test_missing_page_uses_fallback_and_reports_capacity();
     puts("DAK_GAME_RENDER_V1:PASS");
     return 0;
