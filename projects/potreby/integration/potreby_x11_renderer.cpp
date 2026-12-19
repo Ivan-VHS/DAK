@@ -59,9 +59,11 @@ struct TextureArray {
 };
 
 struct PageLayout {
+    std::uint32_t page_id{};
     std::uint32_t width{};
     std::uint32_t height{};
     std::uint16_t mip_levels{};
+    std::uint16_t alpha_mode{};
     std::uint16_t pixel_format{};
 };
 
@@ -800,7 +802,8 @@ bool PotrebyX11Renderer::uploadCatalog(
         const DakGameRenderPage &page = catalog.pages[index];
         const auto key = std::make_pair(page.texture_set_id, page.texture_layer);
         state.page_layouts.emplace(key, PageLayout{
-            page.width, page.height, page.mip_levels, page.pixel_format
+            page.page_id, page.width, page.height, page.mip_levels,
+            page.alpha_mode, page.pixel_format
         });
         if (page.resident != 0U) state.resident_pages.insert(key);
     }
@@ -839,6 +842,150 @@ bool PotrebyX11Renderer::uploadCatalog(
         return false;
     }
     glBindTexture(GL_TEXTURE_2D_ARRAY, 0U);
+    return true;
+}
+
+bool PotrebyX11Renderer::streamPage(
+    const DakGameRenderPage &page,
+    std::span<const MipLevelPixels> levels,
+    std::string &error) {
+    if (!impl_ || !impl_->open) {
+        error = "X11 renderer is not open";
+        return false;
+    }
+    Impl &state = *impl_;
+    if (!state.makeCurrent(error)) return false;
+    if (page.resident == 0U) {
+        error = "streamPage requires a page metadata snapshot marked resident";
+        return false;
+    }
+
+    const auto key = std::make_pair(page.texture_set_id, page.texture_layer);
+    const auto layout_it = state.page_layouts.find(key);
+    const TextureArray *texture = state.findTextureArray(page.texture_set_id);
+    if (layout_it == state.page_layouts.end() || texture == nullptr ||
+        layout_it->second.page_id != page.page_id ||
+        layout_it->second.width != page.width ||
+        layout_it->second.height != page.height ||
+        layout_it->second.mip_levels != page.mip_levels ||
+        layout_it->second.alpha_mode != page.alpha_mode ||
+        layout_it->second.pixel_format != page.pixel_format ||
+        page.texture_layer >= texture->depth) {
+        error = "streamed atlas page does not match the immutable GPU catalog layout";
+        return false;
+    }
+    if (levels.size() != page.mip_levels) {
+        error = "streamed page mip count does not match the catalog";
+        return false;
+    }
+
+    const std::size_t channels =
+        page.pixel_format == DAK_RENDER_PIXEL_INDEX8 ? 1U : 4U;
+    for (std::size_t level = 0U; level < levels.size(); ++level) {
+        const MipLevelPixels &mip = levels[level];
+        const std::uint32_t expected_width = std::max(1U, page.width >> level);
+        const std::uint32_t expected_height = std::max(1U, page.height >> level);
+        std::size_t expected_bytes = 0U;
+        if (mip.width != expected_width || mip.height != expected_height ||
+            !multiplyFits(expected_width, expected_height, expected_bytes) ||
+            !multiplyFits(expected_bytes, channels, expected_bytes) ||
+            mip.bytes.size() != expected_bytes) {
+            error = "streamed mip has invalid dimensions or byte length";
+            return false;
+        }
+    }
+
+    const GLenum external_format = page.pixel_format == DAK_RENDER_PIXEL_INDEX8
+        ? GL_RED_INTEGER : GL_RGBA;
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, texture->texture);
+    for (std::uint16_t level = 0U; level < page.mip_levels; ++level) {
+        const MipLevelPixels &mip = levels[level];
+        glTexSubImage3D(
+            GL_TEXTURE_2D_ARRAY, static_cast<GLint>(level),
+            0, 0, static_cast<GLint>(page.texture_layer),
+            static_cast<GLsizei>(mip.width), static_cast<GLsizei>(mip.height), 1,
+            external_format, GL_UNSIGNED_BYTE, mip.bytes.data()
+        );
+    }
+    glBindTexture(GL_TEXTURE_2D_ARRAY, 0U);
+    const GLenum result = glGetError();
+    if (result != GL_NO_ERROR) {
+        std::ostringstream message;
+        message << "streamed atlas upload failed with OpenGL error 0x"
+                << std::hex << result;
+        error = message.str();
+        return false;
+    }
+
+    state.resident_pages.insert(key);
+    return true;
+}
+
+bool PotrebyX11Renderer::evictPage(
+    std::uint32_t texture_set_id,
+    std::uint32_t texture_layer,
+    std::string &error) {
+    if (!impl_ || !impl_->open) {
+        error = "X11 renderer is not open";
+        return false;
+    }
+    Impl &state = *impl_;
+    if (!state.makeCurrent(error)) return false;
+
+    const auto key = std::make_pair(texture_set_id, texture_layer);
+    const auto layout_it = state.page_layouts.find(key);
+    const TextureArray *texture = state.findTextureArray(texture_set_id);
+    if (layout_it == state.page_layouts.end() || texture == nullptr ||
+        texture_layer >= texture->depth) {
+        error = "cannot evict an atlas layer that is not part of this catalog";
+        return false;
+    }
+    if (state.resident_pages.find(key) == state.resident_pages.end()) return true;
+
+    const PageLayout &layout = layout_it->second;
+    const std::size_t channels =
+        layout.pixel_format == DAK_RENDER_PIXEL_INDEX8 ? 1U : 4U;
+    const GLenum external_format = layout.pixel_format == DAK_RENDER_PIXEL_INDEX8
+        ? GL_RED_INTEGER : GL_RGBA;
+
+    try {
+        glBindTexture(GL_TEXTURE_2D_ARRAY, texture->texture);
+        for (std::uint16_t level = 0U; level < layout.mip_levels; ++level) {
+            const std::uint32_t mip_width = std::max(1U, layout.width >> level);
+            const std::uint32_t mip_height = std::max(1U, layout.height >> level);
+            std::size_t byte_count = 0U;
+            if (!multiplyFits(mip_width, mip_height, byte_count) ||
+                !multiplyFits(byte_count, channels, byte_count)) {
+                glBindTexture(GL_TEXTURE_2D_ARRAY, 0U);
+                error = "atlas mip byte count overflows during eviction";
+                return false;
+            }
+            const std::vector<std::uint8_t> zero_layer(byte_count, 0U);
+            glTexSubImage3D(
+                GL_TEXTURE_2D_ARRAY, static_cast<GLint>(level),
+                0, 0, static_cast<GLint>(texture_layer),
+                static_cast<GLsizei>(mip_width), static_cast<GLsizei>(mip_height), 1,
+                external_format, GL_UNSIGNED_BYTE, zero_layer.data()
+            );
+        }
+    } catch (const std::bad_alloc &) {
+        glBindTexture(GL_TEXTURE_2D_ARRAY, 0U);
+        error = "not enough host memory to scrub the evicted atlas layer";
+        return false;
+    }
+    glBindTexture(GL_TEXTURE_2D_ARRAY, 0U);
+
+    const GLenum result = glGetError();
+    if (result != GL_NO_ERROR) {
+        std::ostringstream message;
+        message << "atlas layer eviction failed with OpenGL error 0x"
+                << std::hex << result;
+        error = message.str();
+        return false;
+    }
+
+    state.resident_pages.erase(key);
     return true;
 }
 
