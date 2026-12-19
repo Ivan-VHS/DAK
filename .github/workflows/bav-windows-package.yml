@@ -1,0 +1,61 @@
+name: BAV Windows portable package
+
+on:
+  push:
+    branches: [feat/bav-unified-defender, main]
+    paths:
+      - "apps/beelzebub-av/**"
+      - "security/beelzebub-av-source.parts/**"
+      - "scripts/unpack-beelzebub-av-source.sh"
+      - ".github/workflows/bav-windows-package.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/beelzebub-av/**"
+      - "security/beelzebub-av-source.parts/**"
+      - "scripts/unpack-beelzebub-av-source.sh"
+      - ".github/workflows/bav-windows-package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bav-windows-package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-portable:
+    name: Build and test Windows x64 GUI and CLI executables
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Verify pinned advanced Java core
+        shell: bash
+        run: ./scripts/unpack-beelzebub-av-source.sh
+      - name: Compile and run complete BAV regression suite
+        shell: bash
+        run: ./apps/beelzebub-av/test.sh
+      - name: Build portable Windows application image
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path "dist/input" | Out-Null
+          Copy-Item "apps/beelzebub-av/build/beelzebub-av.jar" "dist/input/beelzebub-av.jar"
+          Set-Content -Path "dist/BAVCLI.properties" -Value "win-console=true" -Encoding ascii
+          jpackage --type app-image --name BeelzebubAV --app-version 0.1.0 --input dist/input --main-jar beelzebub-av.jar --main-class ai.duckos.beelzebub.Main --dest dist --vendor Ivan-VHS --description "DAK BAV local-first security workbench" --add-launcher "BAVCLI=dist/BAVCLI.properties"
+          if (-not (Test-Path "dist/BeelzebubAV/BeelzebubAV.exe")) { throw "GUI launcher was not produced." }
+          if (-not (Test-Path "dist/BeelzebubAV/BAVCLI.exe")) { throw "CLI launcher was not produced." }
+          Compress-Archive -Path "dist/BeelzebubAV" -DestinationPath "dist/BeelzebubAV-Windows-x64.zip" -Force
+      - name: Publish verified Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Windows-x64
+          path: dist/BeelzebubAV-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
