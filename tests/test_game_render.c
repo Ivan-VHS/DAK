@@ -197,11 +197,13 @@ static void test_missing_page_uses_fallback_and_reports_capacity(void) {
     DakGameRenderCatalog cat = {frames, 2U, pages, 2U, 99U};
     DakGameRenderConfig cfg = config_make();
     DakGameRenderSprite s = sprite_make(10U, DAK_RENDER_PREMULTIPLIED, 0, 1U);
+    DakGameRenderSortKey key[1], scratch[1];
     DakGameRenderReport report;
     cfg.allow_unknown_placeholder = 1U;
-    assert(dak_game_render_build_frame(&cat, &cfg, &s, 1U, NULL, 0U, NULL, 0U,
+    assert(dak_game_render_build_frame(&cat, &cfg, &s, 1U, key, 1U, scratch, 1U,
         NULL, 0U, NULL, 0U, &report) == DAK_GAME_BUFFER_TOO_SMALL);
     assert(report.placeholder_count == 1U && report.required_instances == 1U);
+    assert(report.required_batches == 1U);
 }
 
 static void test_large_instance_stream_batches_without_growth(void) {
