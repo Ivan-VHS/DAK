@@ -41,3 +41,29 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - The release bundle remains the verified v0.5.0 baseline.
 - The Potreby CI job expands the checksum-verified bundle to `unpacked-source-v0.5.0/` after the package build, test and self-test gates.
 - Subsequent implementation work should modify the editable source tree and roll changes into a new versioned package only after repeatable build evidence exists.
+
+## Verified 0.6.0 source snapshot (local clean extraction)
+
+- SHA-256: `6c1cd977d89c0e862bf965e340909715d9ea509e6d601dda3ceff34a6175bfc0`.
+- Native C++20/X11 Release build: passed.
+- Package CTest: 4/4 passed (including Xvfb PNG atlas asset self-test).
+- Native `--self-test`: passed, 15 fighters and 9 arenas.
+- Asset check: four 1280×1152 RGBA action atlases, 15 full-body fighter PNGs, mirrored X11 masks.
+- The 15 visual presentation steps use runtime interpolation over one authored pose per action; not hand-authored full move cels.
+- Nine arena visuals remain procedural, with no separate five-layer stage packs.
+
+## GLX X11 renderer increment
+
+- Added a C++20 OpenGL 3.3/GLX backend that consumes `DakGameSpriteInstance` and `DakGameRenderBatch` directly.
+- Added RGBA8 and integer INDEX8 texture arrays, 256-colour palette array upload, nearest/linear/mipmap samplers, PMA blend modes, top-left atlas UV conversion and bounds validation.
+- Added immutable page-layout registration, per-layer `streamPage`/`evictPage` operations and fail-closed residency checks. A nonresident page must be replaced by the CPU packet builder's resident fallback.
+- `buildAndDrawFrame` is the single host entry point: DAK CPU packet build followed by GLX batch submission.
+- Added Xvfb GLX regression with atlas upload/stream/evict, rendered PMA pixel assertions, PPM screenshot capture and JSON p50/p95/p99 measurements.
+- CI now runs the pixel/metrics verifier and uploads both screenshot and metrics JSON. These checks have not been reported green until they pass on the final PR SHA.
+
+## Remaining release gates
+
+- Bind the GLX renderer to the packaged 0.6.0 Xlib `Game::run()/drawFight()` loop. The backend and frame entry point exist, but the packaged loop still uses its legacy Xlib Pixmap path.
+- Replace runtime pose interpolation with frame-authored cels and align each cel to Reaper move/hit/hurt-box frame data.
+- Create five layered artwork assets for all nine stages.
+- Execute Reaper reference runtime acceptance tests and its native conformance build; authored test files alone are not execution evidence.
