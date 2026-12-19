@@ -16,14 +16,14 @@ From the repository root, install DuckID and run the local setup wizard:
 
 ~~~powershell
 py -3.11 -m pip install ./projects/duckid
-duckid bootstrap github-app
+py -3.11 -m duckid.cli bootstrap github-app
 ~~~
 
 On Linux/macOS:
 
 ~~~sh
 python3.11 -m pip install ./projects/duckid
-duckid bootstrap github-app
+python3.11 -m duckid.cli bootstrap github-app
 ~~~
 
 The wizard opens GitHub's App Manifest flow, asks you to approve the requested permissions, and lets you choose the repositories for installation. It exchanges the one-time registration code locally and stores the generated private key and installation ID directly in the OS credential manager. The key is not written to the repository or printed in the terminal.
@@ -35,9 +35,9 @@ The App requests repository access for contents, pull requests, issues, workflow
 After setup:
 
 ~~~powershell
-duckid status
-duckid whoami github
-git config --global --replace-all credential.helper duckid
+py -3.11 -m duckid.cli status
+py -3.11 -m duckid.cli whoami github
+git config --global --replace-all credential.helper "!py -3.11 -m duckid.git_credential"
 ~~~
 
 The manual `duckid configure github-app` command remains available for existing GitHub Apps and managed deployments.
@@ -52,7 +52,19 @@ After installing the package, configure Git once:
 git config --global --replace-all credential.helper duckid
 ```
 
-Git will invoke `git-credential-duckid` for HTTPS requests to `github.com`. The helper supplies the short-lived installation token through Git's standard credential pipe, and ignores `store`/ `erase` calls so Git does not persist the token itself. This helper intentionally does not handle SSH remotes or GitHub Enterprise hosts.
+Git will invoke the DuckID helper for HTTPS requests to `github.com`. On Windows use:
+
+~~~powershell
+git config --global --replace-all credential.helper "!py -3.11 -m duckid.git_credential"
+~~~
+
+On Linux/macOS:
+
+~~~sh
+git config --global --replace-all credential.helper "!python3.11 -m duckid.git_credential"
+~~~
+
+The helper supplies the short-lived installation token through Git's standard credential pipe, and ignores `store` / `erase` calls so Git does not persist the token itself. This helper intentionally does not handle SSH remotes or GitHub Enterprise hosts.
 
 To restore your previous credential helper, remove the DuckID setting and configure your preferred helper again.
 
