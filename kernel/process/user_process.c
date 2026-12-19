@@ -360,9 +360,6 @@ DakDabi64ProcessStatus dak_dabi64_process_frame_validate(
         return DAK_DABI64_PROCESS_UNSUPPORTED_ABI;
     if (frame_size != sizeof(*frame))
         return DAK_DABI64_PROCESS_MALFORMED_FRAME;
-    if (frame->rax != DAK_DABI64_SYSCALL_WRITE &&
-        frame->rax != DAK_DABI64_SYSCALL_EXIT)
-        return DAK_DABI64_PROCESS_UNKNOWN_SYSCALL;
     if (!dak_dabi64_process_user_range_valid(frame->user_rip, 1u) ||
         !dak_dabi64_process_user_range_valid(frame->user_rsp, 1u)) {
         return DAK_DABI64_PROCESS_INVALID_USER_RANGE;
