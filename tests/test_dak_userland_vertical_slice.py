@@ -8,18 +8,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from validate_duck_userland_vertical_slice import (
+from validate_dak_userland_vertical_slice import (
     read_json,
     validate_data,
     validate_repository,
 )
 
 
-class DuckUserlandVerticalSliceTests(unittest.TestCase):
+class DAKUserlandVerticalSliceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.data = read_json(ROOT / ".architecture" / "duck-userland-vertical-slice.v1.json")
-        cls.schema = read_json(ROOT / ".architecture" / "duck-userland-vertical-slice.v1.schema.json")
+        cls.data = read_json(ROOT / ".architecture" / "dak-userland-vertical-slice.v1.json")
+        cls.schema = read_json(ROOT / ".architecture" / "dak-userland-vertical-slice.v1.schema.json")
 
     def test_current_vertical_slice_record_and_paths_are_valid(self) -> None:
         self.assertEqual(validate_repository(ROOT), [])
@@ -42,9 +42,9 @@ class DuckUserlandVerticalSliceTests(unittest.TestCase):
         errors = validate_data(data, self.schema, ROOT)
         self.assertTrue(any("ring3_entry_verified is true" in item for item in errors))
 
-    def test_host_mora_cannot_be_misreported_as_duck_native_session(self) -> None:
+    def test_host_mora_cannot_be_misreported_as_dak_native_session(self) -> None:
         data = copy.deepcopy(self.data)
-        data["stages"][4]["status"] = "duck_native_session"
+        data["stages"][4]["status"] = "dak_native_session"
         errors = validate_data(data, self.schema, ROOT)
         self.assertTrue(any("claims a verified native state" in item for item in errors))
 

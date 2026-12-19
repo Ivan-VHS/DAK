@@ -1,4 +1,4 @@
-"""Unify: the shared configuration, event and command layer for DuckOS."""
+"""Unify: the shared configuration, event and command layer for DAK."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ _DEFAULT_SETTINGS = {
 }
 
 
-class DuckOSHub:
+class DAKHub:
     """Coordinates service APIs without pretending to be a kernel supervisor."""
 
     def __init__(self, state_directory: Path | None = None) -> None:
@@ -60,7 +60,7 @@ class DuckOSHub:
     def _load_settings(self) -> dict[str, Any]:
         settings = read_json(self.state_directory / "settings.json", {})
         if not isinstance(settings, dict):
-            raise ServiceError("DuckOS settings must be a JSON object")
+            raise ServiceError("DAK settings must be a JSON object")
 
         merged = dict(_DEFAULT_SETTINGS)
         merged.update({key: value for key, value in settings.items() if key in _DEFAULT_SETTINGS})
@@ -93,7 +93,7 @@ class DuckOSHub:
 
     def _register_commands(self) -> None:
         self.commands.register(
-            "system.status", "Состояние DuckOS",
+            "system.status", "Состояние DAK",
             "Проверить доступность пользовательских системных служб",
             lambda _args: self.status(),
         )
@@ -289,3 +289,7 @@ class DuckOSHub:
             and result.get("status") == "confirmation-required",
         })
         return result
+
+
+# Compatibility alias for code importing the pre-migration class name.
+DuckOSHub = DakHub

@@ -1,6 +1,6 @@
-# NEXT-10 — Duck first DABI64 process hardening
+# NEXT-10 — DAK first DABI64 process hardening
 
-Task: `duck-ring3-first-process-hardening-v1`  
+Task: `dak-ring3-first-process-hardening-v1`  
 Repository: `Ivan-VHS/DAK`  
 Branch: `feat/duck-ring3-dabi64-first-process-20261219`  
 Pull request: [#681 — first DABI64 Ring 3 process](https://github.com/Ivan-VHS/DAK/pull/681)
@@ -25,7 +25,7 @@ Pull request: [#681 — first DABI64 Ring 3 process](https://github.com/Ivan-VHS
 | 2 | Add a freestanding byte runtime | The no-CRT kernel currently lacks memory symbols used by security code. | C11 implementation supplies byte copy, overlap-safe move, fill and compare plus standard shims in the freestanding build. | Volatile accesses prevent compiler loop-to-libcall recursion. | High | Implemented |
 | 3 | Add regression coverage | Memory primitives are kernel-wide runtime dependencies. | CTest checks copy, both overlap directions, fill, comparison order and zero-length behavior. | Keep host tests on prefixed symbols to avoid replacing the host CRT. | High | Implemented; exact-head CI pending |
 | 4 | Re-run configure, contract tests and native kernel link | Prove both observed build failures are gone. | Root CMake configure, full CTest and `make -C native/kernel clean all` pass on the exact PR head. | If another undefined runtime symbol appears, add only a needed, tested primitive. | High | Ready |
-| 5 | Qualify the first process in BIOS and UEFI | Linking is not proof of user-mode execution. | Both QEMU modes report the kernel audit markers, `DUCK_DABI64_RING3_OK` and clean `process.exit(0)`; no panic/triple fault. | Preserve serial logs and exact image/toolchain hashes. | Medium | Predicted |
+| 5 | Qualify the first process in BIOS and UEFI | Linking is not proof of user-mode execution. | Both QEMU modes report the kernel audit markers, `DAK_DABI64_RING3_OK` and clean `process.exit(0)`; no panic/triple fault. | Preserve serial logs and exact image/toolchain hashes. | Medium | Predicted |
 | 6 | Make process exit and faults lifecycle-safe | Current smoke launcher is one-shot and BSP-only. | Exit status, process generation, user-copy faults and cleanup are validated with bounded frame reclamation tests. | Do not reuse a PID or address-space root while stale handles exist. | Medium | Predicted |
 | 7 | Implement timer-driven scheduling and context ownership | A boot-launched process is not a general userland. | Timer interrupt, saved register frame, CR3/TSS stack switch and at least two runnable isolated processes pass QEMU tests. | Start with single-core cooperative/preemptive scheduling before SMP. | Low | Predicted |
 | 8 | Add interrupt-controller, AP and SMP memory safety | Multi-core support depends on stable per-CPU state and address-space lifecycle. | AP startup, per-CPU GDT/TSS, interrupt routing and acknowledged TLB shootdowns pass multicore QEMU tests. | Keep SMP disabled until remote invalidation and locking are proven. | Low | Predicted |

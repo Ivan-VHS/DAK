@@ -30,7 +30,7 @@ write_failed:
     jmp 1b
 
 message:
-    .ascii "DUCK_DABI64_RING3_OK\n"
+    .ascii "DAK_DABI64_RING3_OK\n"
 message_end:
 .size _start,.-_start
 

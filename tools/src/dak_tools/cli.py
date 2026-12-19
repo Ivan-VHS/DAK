@@ -9,8 +9,8 @@ from . import filesystem, system
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="duckos",
-        description="DuckOS — компактные пользовательские системные инструменты.",
+        prog="dak-tools",
+        description="DAK — компактные пользовательские системные инструменты.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -118,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
         print("\nОстановлено пользователем.", file=sys.stderr)
         return 130
     except (OSError, RuntimeError, ValueError) as error:
-        print(f"duckos: {error}", file=sys.stderr)
+        print(f"dak-tools: {error}", file=sys.stderr)
         return 2
 
 

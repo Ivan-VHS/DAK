@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/.architecture/duck-userland-vertical-slice.v1.schema.json",
-  "title": "Duck userland vertical slice readiness v1",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/.architecture/dak-userland-vertical-slice.v1.schema.json",
+  "title": "DAK userland vertical slice readiness v1",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,13 +17,13 @@
   ],
   "properties": {
     "schema": {
-      "const": "ivan-vhs.duck-userland-vertical-slice.v1"
+      "const": "ivan-vhs.dak-userland-vertical-slice.v1"
     },
     "version": {
       "const": 1
     },
     "project": {
-      "const": "Duck"
+      "const": "DAK"
     },
     "repository": {
       "const": "Ivan-VHS/DAK"
@@ -108,8 +108,8 @@
               "catalogue_only",
               "kernel_dispatcher_verified",
               "native_user_mode_tested",
-              "duck_native_session",
-              "duck_native_app_launch",
+              "dak_native_session",
+              "dak_native_app_launch",
               "kernel_dispatcher_source_pending_qemu",
               "ring3_loader_source_pending_qemu"
             ]

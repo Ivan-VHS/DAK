@@ -5,7 +5,7 @@
 #include "gdt.h"
 #include "interrupts.h"
 #include "dak/reaper/dabi64_process.h"
-#include "duckboot/elf64.h"
+#include "dakboot/elf64.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -195,7 +195,7 @@ static int map_user_page(
 static int map_elf_load_segments(
     const uint8_t *file,
     size_t file_size,
-    const duckboot_elf_image *image,
+    const dakboot_elf_image *image,
     uint32_t *mapped_pages,
     uint64_t *entry_out
 )
@@ -212,7 +212,7 @@ static int map_elf_load_segments(
     for (size_t segment_index = 0u;
          segment_index < image->segment_count;
          ++segment_index) {
-        const duckboot_elf_segment *segment = &image->segments[segment_index];
+        const dakboot_elf_segment *segment = &image->segments[segment_index];
         uint64_t segment_end;
         uint64_t aligned_end;
         uint64_t page_count;
@@ -234,9 +234,9 @@ static int map_elf_load_segments(
             return 0;
 
         uint64_t permissions = DAK_ADDRESS_READ | DAK_ADDRESS_USER;
-        if ((segment->flags & DUCKBOOT_ELF64_PF_W) != 0u)
+        if ((segment->flags & DAKBOOT_ELF64_PF_W) != 0u)
             permissions |= DAK_ADDRESS_WRITE;
-        if ((segment->flags & DUCKBOOT_ELF64_PF_X) != 0u)
+        if ((segment->flags & DAKBOOT_ELF64_PF_X) != 0u)
             permissions |= DAK_ADDRESS_EXEC;
         if ((permissions & (DAK_ADDRESS_WRITE | DAK_ADDRESS_EXEC)) ==
             (DAK_ADDRESS_WRITE | DAK_ADDRESS_EXEC)) {
@@ -290,7 +290,7 @@ static int map_elf_load_segments(
             ++slot;
         }
 
-        if ((segment->flags & DUCKBOOT_ELF64_PF_X) != 0u &&
+        if ((segment->flags & DAKBOOT_ELF64_PF_X) != 0u &&
             image->entry >= segment->virtual_address &&
             image->entry < segment_end) {
             entry_executable = 1;
@@ -507,7 +507,7 @@ dak_user_process_status dak_user_process_run_smoke(
     uint64_t hhdm_offset
 )
 {
-    duckboot_elf_image image = {0};
+    dakboot_elf_image image = {0};
     uint32_t code_pages = 0u;
     uint64_t entry = 0u;
     uint64_t stack_linear = 0u;
@@ -518,7 +518,7 @@ dak_user_process_status dak_user_process_run_smoke(
         frames == NULL || process_space_ready != 0) {
         return DAK_USER_PROCESS_INVALID_ARGUMENT;
     }
-    if (duckboot_elf64_inspect(elf_image, elf_size, &image) != DUCKBOOT_ELF_OK) {
+    if (dakboot_elf64_inspect(elf_image, elf_size, &image) != DAKBOOT_ELF_OK) {
         return DAK_USER_PROCESS_BAD_ELF;
     }
     if (dak_x86_address_space_init(
@@ -559,7 +559,7 @@ dak_user_process_status dak_user_process_run_smoke(
 
     current_process.pid = UINT64_C(1);
     current_process.generation = UINT64_C(1);
-    current_process.name = "duck-init";
+    current_process.name = "dak-init";
     current_process.capabilities =
         DAK_USER_CAP_CONSOLE_WRITE | DAK_USER_CAP_PROCESS_EXIT;
     current_process.exit_status = 0;

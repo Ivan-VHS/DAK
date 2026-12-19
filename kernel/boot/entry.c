@@ -1025,7 +1025,7 @@ void _start(void) {
         DAK_BOOT_EVENT_STAGE1_READY,
         "Stage 1 boot handoff ready");
     serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only\n");
-    serial_write("DAK_USERLAND_BOOTSTRAP image=embedded-elf64 entry=duck-init\n");
+    serial_write("DAK_USERLAND_BOOTSTRAP image=embedded-elf64 entry=dak-init\n");
     if (dak_user_process_run_smoke(
             _binary_dabi64_smoke_elf_start,
             (size_t)(_binary_dabi64_smoke_elf_end -

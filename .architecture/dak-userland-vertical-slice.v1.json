@@ -1,7 +1,7 @@
 {
-  "schema": "ivan-vhs.duck-userland-vertical-slice.v1",
+  "schema": "ivan-vhs.dak-userland-vertical-slice.v1",
   "version": 1,
-  "project": "Duck",
+  "project": "DAK",
   "repository": "Ivan-VHS/DAK",
   "updated": "2026-12-19",
   "global_state": {
@@ -16,7 +16,7 @@
     {
       "id": "limine-boot",
       "order": 1,
-      "name": "Firmware → Limine → Duck Stage 1",
+      "name": "Firmware → Limine → DAK Stage 1",
       "owner": "DAK",
       "status": "partial_native_target",
       "boundary": "The active Limine entry validates Boot Info, initializes early native state and the kernel memory/paging base, then builds an image containing a separate embedded DABI64 ELF64 user payload. The exact boot and user-process execution remain pending the BIOS/UEFI QEMU run.",
@@ -37,7 +37,7 @@
           "path": "boot/test-qemu.sh",
           "kind": "test",
           "execution_boundary": "qemu-bios-uefi",
-          "claim": "Runs the shared BIOS and UEFI harness; the success marker is emitted only after duck-init exits from Ring 3."
+          "claim": "Runs the shared BIOS and UEFI harness; the success marker is emitted only after dak-init exits from Ring 3."
         },
         {
           "path": ".github/workflows/boot-image.yml",
@@ -49,14 +49,14 @@
       "depends_on": [],
       "acceptance_gates": [
         "Build a reproducible ISO from the exact PR head and record the kernel/ISO checksums.",
-        "Boot BIOS and UEFI QEMU and require boot ledger markers plus DABI64 user-process write/exit markers from embedded duck-init.",
+        "Boot BIOS and UEFI QEMU and require boot ledger markers plus DABI64 user-process write/exit markers from embedded dak-init.",
         "Attach exact-head QEMU serial logs and CTest output as CI evidence."
       ]
     },
     {
       "id": "kernel-bootstrap",
       "order": 2,
-      "name": "Duck kernel bootstrap → memory and CPU setup",
+      "name": "DAK kernel bootstrap → memory and CPU setup",
       "owner": "DAK",
       "status": "partial_native_target",
       "boundary": "The active Limine kernel now owns a private per-process four-level PML4 backend with supervisor-only kernel subtrees borrowed from the kernel root, private USER mappings, W^X validation, CR3 switching and INVLPG on the active root. It remains a single-BSP mechanism: no preemptive scheduler, AP startup or SMP TLB shootdown.",
@@ -233,10 +233,10 @@
       "name": "ELF64 loader → isolated Ring 3 process",
       "owner": "DAK / Reaper",
       "status": "ring3_loader_source_pending_qemu",
-      "boundary": "The active Limine path now embeds a bounded static ELF64 ET_EXEC test image, validates it with DuckBoot's ELF64 inspector, maps its page-aligned RX PT_LOAD into a private process root, creates a zeroed RW user stack page and transfers CPL0→CPL3 with iretq. The hand-written assembly smoke program invokes int 0x80 write and exit. This is a narrow single-image smoke subset; argv/envp, general multi-segment loading, demand paging, process scheduling and QEMU execution evidence remain pending.",
+      "boundary": "The active Limine path now embeds a bounded static ELF64 ET_EXEC test image, validates it with DAKBoot's ELF64 inspector, maps its page-aligned RX PT_LOAD into a private process root, creates a zeroed RW user stack page and transfers CPL0→CPL3 with iretq. The hand-written assembly smoke program invokes int 0x80 write and exit. This is a narrow single-image smoke subset; argv/envp, general multi-segment loading, demand paging, process scheduling and QEMU execution evidence remain pending.",
       "current_evidence": [
         {
-          "path": "duckboot/core/elf64.c",
+          "path": "dakboot/core/elf64.c",
           "kind": "source",
           "execution_boundary": "kernel-elf64-inspection",
           "claim": "Validates ELF64 ET_EXEC headers, x86-64 PT_LOAD bounds, alignment, canonical addresses, overlap, entry point and W^X before the kernel maps the supported subset."
@@ -296,10 +296,10 @@
     {
       "id": "mora-kernel-session",
       "order": 5,
-      "name": "Mora → native Duck user session",
+      "name": "Mora → native DAK user session",
       "owner": "DAK",
       "status": "host_only",
-      "boundary": "Mora exists as a host-native Qt application and a browser shell. Neither is launched by the Duck kernel; there is no kernel user session, native compositor, window manager, input service or supervised desktop process tree.",
+      "boundary": "Mora exists as a host-native Qt application and a browser shell. Neither is launched by the DAK kernel; there is no kernel user session, native compositor, window manager, input service or supervised desktop process tree.",
       "current_evidence": [
         {
           "path": "mora/native/main.cpp",
@@ -311,13 +311,13 @@
           "path": "ecosystem/mora/index.html",
           "kind": "source",
           "execution_boundary": "browser-shell",
-          "claim": "Provides the browser-based Mora shell and does not run as a Duck kernel process."
+          "claim": "Provides the browser-based Mora shell and does not run as a DAK kernel process."
         },
         {
           "path": ".github/workflows/native-mora.yml",
           "kind": "workflow",
           "execution_boundary": "host-qt-ci",
-          "claim": "Builds and tests the host-native Qt Mora application; it does not boot Mora inside Duck."
+          "claim": "Builds and tests the host-native Qt Mora application; it does not boot Mora inside DAK."
         },
         {
           "path": "docs/MORA_INTEGRATION.md",
@@ -332,17 +332,17 @@
       "acceptance_gates": [
         "Implement a user-space framebuffer/display service, input service and multi-client compositor API.",
         "Launch a native login/session supervisor as a DABI64 user process.",
-        "Start Mora from the Duck session and prove window creation, focus, input routing, shutdown and crash recovery under QEMU.",
+        "Start Mora from the DAK session and prove window creation, focus, input routing, shutdown and crash recovery under QEMU.",
         "Keep the host Qt and browser implementations as separate targets and label them accordingly."
       ]
     },
     {
       "id": "system-app-launch",
       "order": 6,
-      "name": "Mora catalogue → Duck-native system application",
+      "name": "Mora catalogue → DAK-native system application",
       "owner": "DAK",
       "status": "catalogue_only",
-      "boundary": "The app catalogue and versioned application-manifest schema exist, and host launch surfaces exist. No first-party system application has been launched as a Duck-native DABI64 process through Mora.",
+      "boundary": "The app catalogue and versioned application-manifest schema exist, and host launch surfaces exist. No first-party system application has been launched as a DAK-native DABI64 process through Mora.",
       "current_evidence": [
         {
           "path": "mora/apps.json",
@@ -360,7 +360,7 @@
           "path": "ecosystem/mora/manifest.webmanifest",
           "kind": "manifest",
           "execution_boundary": "browser-pwa",
-          "claim": "Declares the browser application manifest, not a Duck-native executable."
+          "claim": "Declares the browser application manifest, not a DAK-native executable."
         },
         {
           "path": "ecosystem/mora/tools/test_mora_browser.mjs",
@@ -373,20 +373,20 @@
         "mora-kernel-session"
       ],
       "acceptance_gates": [
-        "Publish a signed/verified Duck-native application package with exact target triple, ABI version, runtime requirements and dependency manifest.",
+        "Publish a signed/verified DAK-native application package with exact target triple, ABI version, runtime requirements and dependency manifest.",
         "Resolve an application identity to a verified executable artifact; never execute untrusted command strings from a catalogue.",
         "Request least-privilege DABI64 capabilities and create a supervised process through the kernel process service.",
         "Launch a first native system application from Mora, exchange service IPC, close it cleanly and recover it after a crash."
       ]
     }
   ],
-  "completion_rule": "The vertical slice is complete only when the active Limine path launches a Reaper-built ELF64 program in an isolated Ring 3 process, that program reaches a kernel DABI64 syscall dispatcher, Mora runs inside a supervised Duck user session and a first system application launches from Mora with least-privilege capabilities. Every gate must pass on the exact same recorded source/artifact target; host tests, policy fixtures, ELF inspection and host-native Mora do not satisfy this rule.",
+  "completion_rule": "The vertical slice is complete only when the active Limine path launches a Reaper-built ELF64 program in an isolated Ring 3 process, that program reaches a kernel DABI64 syscall dispatcher, Mora runs inside a supervised DAK user session and a first system application launches from Mora with least-privilege capabilities. Every gate must pass on the exact same recorded source/artifact target; host tests, policy fixtures, ELF inspection and host-native Mora do not satisfy this rule.",
   "invariants": [
     "The active boot path is kernel/boot/entry.c and the Limine Stage 1 image; separate Multiboot/cooperative prototypes are not silently substituted.",
     "DABI64 host frame validation or reference interpretation does not prove a kernel syscall dispatcher.",
     "ELF64 inspection does not prove ELF loading or process launch.",
-    "A host Qt or browser Mora build is not a Duck kernel desktop session.",
-    "An application catalogue or manifest schema is not proof of a launchable Duck-native application.",
+    "A host Qt or browser Mora build is not a DAK kernel desktop session.",
+    "An application catalogue or manifest schema is not proof of a launchable DAK-native application.",
     "No stage can be promoted by documentation, schema validity or a host-only test alone.",
     "Every evidence path is repository-relative and every integration edge preserves its execution boundary."
   ]

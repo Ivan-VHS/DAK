@@ -1,4 +1,4 @@
-"""DuckOS Newsroom: cached, source-attributed RSS/Atom news aggregation.
+"""DAK Newsroom: cached, source-attributed RSS/Atom news aggregation.
 
 Only the built-in, reviewed HTTPS feeds can be fetched. The API binds to loopback;
 it does not expose arbitrary URL fetching or command execution.
@@ -32,7 +32,7 @@ REFRESH_SECONDS = 300
 MAX_FEED_BYTES = 2 * 1024 * 1024
 MAX_ITEMS = 120
 REQUEST_TIMEOUT = 8
-USER_AGENT = "DuckOS-Newsroom/0.1 (+https://github.com/Ivan-VHS/DuckOS)"
+USER_AGENT = "DAK-Newsroom/0.1 (+https://github.com/Ivan-VHS/DAK)"
 
 
 @dataclass(frozen=True)
@@ -495,7 +495,7 @@ def _is_local_origin(origin: str) -> bool:
 class NewsAPIHandler(BaseHTTPRequestHandler):
     """Loopback-only JSON API handler; NewsService is attached by the server factory."""
 
-    server_version = "DuckOSNews/0.1"
+    server_version = "DAKNews/0.1"
     sys_version = ""
 
     @property
@@ -588,7 +588,7 @@ class NewsAPIHandler(BaseHTTPRequestHandler):
 def serve_api(service: NewsService, host: str = "127.0.0.1", port: int = 8765) -> None:
     """Run the JSON API on loopback only."""
     if host not in {"127.0.0.1", "localhost", "::1"}:
-        raise ServiceError("DuckOS News API may only bind to a loopback address")
+        raise ServiceError("DAK News API may only bind to a loopback address")
     if isinstance(port, bool) or not isinstance(port, int) or not 1024 <= port <= 65535:
         raise ServiceError("news API port must be between 1024 and 65535")
 
@@ -599,11 +599,11 @@ def serve_api(service: NewsService, host: str = "127.0.0.1", port: int = 8765) -
     server = NewsHTTPServer((host, port), NewsAPIHandler)
     server.news_service = service  # type: ignore[attr-defined]
     service.start_auto_refresh()
-    print(f"DuckOS Newsroom API listening on http://{host}:{port}")
+    print(f"DAK Newsroom API listening on http://{host}:{port}")
     try:
         server.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:
-        print("\nDuckOS Newsroom API stopped.")
+        print("\nDAK Newsroom API stopped.")
     finally:
         service.stop_auto_refresh()
         server.server_close()

@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "task_id": "duck-ring3-first-process-hardening-v1",
+  "task_id": "dak-ring3-first-process-hardening-v1",
   "repository": "Ivan-VHS/DAK",
   "branch": "feat/duck-ring3-dabi64-first-process-20261219",
   "pull_request": 681,
-  "goal": "Remove two evidenced build blockers in the first Duck DABI64 Ring 3 vertical slice and add a real, tested freestanding memory runtime.",
+  "goal": "Remove two evidenced build blockers in the first DAK DABI64 Ring 3 vertical slice and add a real, tested freestanding memory runtime.",
   "implementation_languages": [
     {
       "language": "C",
@@ -39,9 +39,9 @@
     "native/kernel/include/runtime_memory.h",
     "native/kernel/src/memory.c",
     "tests/test_freestanding_memory.c",
-    "docs/DUCK_DABI64_RING3_BOOTSTRAP_V1.md",
-    "docs/engineering/next10/duck-ring3-first-process-hardening.md",
-    ".vhs/tasks/duck-ring3-first-process-hardening-v1.json"
+    "docs/DAK_DABI64_RING3_BOOTSTRAP_V1.md",
+    "docs/engineering/next10/dak-ring3-first-process-hardening.md",
+    ".vhs/tasks/dak-ring3-first-process-hardening-v1.json"
   ],
   "verification": {
     "local_c11_contract_tests": "passed; strict C11 compile with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror and all regression cases passed",

@@ -66,11 +66,11 @@ target_link_libraries(dak_x86_address_space
 target_compile_definitions(dak_x86_address_space PRIVATE DAK_X86_ADDRESS_SPACE_HOST_TEST=1)
 
 add_library(dakboot_elf64 STATIC
-    duckboot/core/elf64.c
-    duckboot/include/duckboot/elf64.h
+    dakboot/core/elf64.c
+    dakboot/include/dakboot/elf64.h
 )
 target_include_directories(dakboot_elf64 PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/duckboot/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/dakboot/include
 )
 
 add_library(dak_kernel_dabi64_frame STATIC
@@ -430,7 +430,30 @@ if(BUILD_TESTING)
 
     add_executable(dakboot_elf64_tests tests/test_elf64.c)
     target_link_libraries(dakboot_elf64_tests PRIVATE dakboot_elf64)
-    add_test(NAME duckboot-elf64-pt-load-contracts COMMAND dakboot_elf64_tests)
+    add_test(NAME dakboot-elf64-pt-load-contracts COMMAND dakboot_elf64_tests)
+
+    add_executable(dakboot_core_tests
+        tests/test_dakboot_core.c
+        dakboot/core/arena.c
+        dakboot/core/config.c
+    )
+    target_link_libraries(dakboot_core_tests PRIVATE dakboot_elf64)
+    target_include_directories(dakboot_core_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/dakboot/include
+    )
+    set_target_properties(dakboot_core_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dakboot_core_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dakboot_core_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dakboot-core-contracts COMMAND dakboot_core_tests)
 
     add_executable(dak_kernel_dabi64_frame_tests tests/test_dabi64_frame.c)
     target_link_libraries(dak_kernel_dabi64_frame_tests PRIVATE dak_kernel_dabi64_frame)
@@ -597,25 +620,25 @@ if(BUILD_TESTING)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(dakos-boot-iso
+    add_custom_target(dak-boot-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-iso.sh"
-            --work-dir "${CMAKE_BINARY_DIR}/dakos-boot"
+            --work-dir "${CMAKE_BINARY_DIR}/dak-boot"
             --output "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
         BYPRODUCTS
             "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
             "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the Dak x86_64 BIOS/UEFI stage-1 ISO"
+        COMMENT "Building the DAK x86_64 BIOS/UEFI stage-1 ISO"
     )
-    # Preserve historic target names while the canonical owner is dakos-boot-iso.
-    add_custom_target(dak-boot-iso DEPENDS dakos-boot-iso)
-    add_custom_target(duckos-boot-iso DEPENDS dakos-boot-iso)
+    # Retain the old target spellings as compatibility aliases to dak-boot-iso.
+    add_custom_target(dakos-boot-iso DEPENDS dak-boot-iso)
+    add_custom_target(duckos-boot-iso DEPENDS dak-boot-iso)
 endif()
 
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(dakos-release-iso
+    add_custom_target(dak-release-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-release-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/release"
             --output "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso"
@@ -626,9 +649,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
         USES_TERMINAL
         COMMENT "Building the Dak ecosystem release ISO and testing federated projects"
     )
-    # Compatibility aliases; the canonical owner is dakos-release-iso.
-    add_custom_target(dak-release-iso DEPENDS dakos-release-iso)
-    add_custom_target(duckos-release-iso DEPENDS dakos-release-iso)
+    # Retain the old release target spellings as compatibility aliases.
+    add_custom_target(dakos-release-iso DEPENDS dak-release-iso)
+    add_custom_target(duckos-release-iso DEPENDS dak-release-iso)
 endif()
 
 option(DAK_BUILD_NATIVE_MORA "Build the host-native Mora desktop shell when Qt 6 Widgets is available" ON)

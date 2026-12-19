@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the Duck userland vertical-slice maturity contract and its evidence paths."""
+"""Validate the DAK userland vertical-slice maturity contract and its evidence paths."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST_PATH = ROOT / ".architecture" / "duck-userland-vertical-slice.v1.json"
-SCHEMA_PATH = ROOT / ".architecture" / "duck-userland-vertical-slice.v1.schema.json"
+MANIFEST_PATH = ROOT / ".architecture" / "dak-userland-vertical-slice.v1.json"
+SCHEMA_PATH = ROOT / ".architecture" / "dak-userland-vertical-slice.v1.schema.json"
 STAGE_ORDER = [
     "limine-boot",
     "kernel-bootstrap",
@@ -23,11 +23,11 @@ STAGE_ORDER = [
     "system-app-launch",
 ]
 SUCCESS_STATUS = {
-    "kernel_dabi64_dispatcher_verified": ("dabi64-kernel-boundary", {"kernel_dispatcher_verified", "native_user_mode_tested", "duck_native_session", "duck_native_app_launch"}),
-    "ring3_entry_verified": ("user-mode-process", {"native_user_mode_tested", "duck_native_session", "duck_native_app_launch"}),
-    "elf64_loader_verified": ("user-mode-process", {"native_user_mode_tested", "duck_native_session", "duck_native_app_launch"}),
-    "mora_kernel_session_verified": ("mora-kernel-session", {"duck_native_session", "duck_native_app_launch"}),
-    "system_app_duck_launch_verified": ("system-app-launch", {"duck_native_app_launch"}),
+    "kernel_dabi64_dispatcher_verified": ("dabi64-kernel-boundary", {"kernel_dispatcher_verified", "native_user_mode_tested", "dak_native_session", "dak_native_app_launch"}),
+    "ring3_entry_verified": ("user-mode-process", {"native_user_mode_tested", "dak_native_session", "dak_native_app_launch"}),
+    "elf64_loader_verified": ("user-mode-process", {"native_user_mode_tested", "dak_native_session", "dak_native_app_launch"}),
+    "mora_kernel_session_verified": ("mora-kernel-session", {"dak_native_session", "dak_native_app_launch"}),
+    "system_app_duck_launch_verified": ("system-app-launch", {"dak_native_app_launch"}),
 }
 
 
@@ -106,9 +106,9 @@ def validate_data(data: dict[str, Any], schema: dict[str, Any], root: Path = ROO
         errors.append("vertical_slice_complete requires every native vertical-slice evidence flag")
     if global_state.get("vertical_slice_complete") is True:
         final_stage = stage_by_id.get("system-app-launch", {})
-        if final_stage.get("status") != "duck_native_app_launch":
-            errors.append("vertical_slice_complete requires a Duck-native system application launch")
-    if global_state.get("vertical_slice_complete") is False and stage_by_id.get("system-app-launch", {}).get("status") == "duck_native_app_launch":
+        if final_stage.get("status") != "dak_native_app_launch":
+            errors.append("vertical_slice_complete requires a DAK-native system application launch")
+    if global_state.get("vertical_slice_complete") is False and stage_by_id.get("system-app-launch", {}).get("status") == "dak_native_app_launch":
         errors.append("system-app-launch cannot be promoted while vertical_slice_complete is false")
 
     return errors
@@ -116,8 +116,8 @@ def validate_data(data: dict[str, Any], schema: dict[str, Any], root: Path = ROO
 
 def validate_repository(root: Path = ROOT) -> list[str]:
     try:
-        data = read_json(root / ".architecture" / "duck-userland-vertical-slice.v1.json")
-        schema = read_json(root / ".architecture" / "duck-userland-vertical-slice.v1.schema.json")
+        data = read_json(root / ".architecture" / "dak-userland-vertical-slice.v1.json")
+        schema = read_json(root / ".architecture" / "dak-userland-vertical-slice.v1.schema.json")
     except ValueError as exc:
         return [str(exc)]
     if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
@@ -131,7 +131,7 @@ def main() -> int:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
         return 1
-    print("Duck userland vertical slice: ordered evidence valid; native process and app-launch gates remain honestly pending.")
+    print("DAK userland vertical slice: ordered evidence valid; native process and app-launch gates remain honestly pending.")
     return 0
 
 

@@ -35,7 +35,7 @@ validate_userland_markers() {
     local serial_log="$1"
     local marker
     local -a required_markers=(
-        "DUCK_DABI64_RING3_OK"
+        "DAK_DABI64_RING3_OK"
         "DAK_PROCESS_BOOTSTRAP pid=1 generation=1 caps=console.write,process.exit state=running"
         "DABI64_DISPATCHER vector=0x80 dpl=3 state=ready"
         "DAK_USER_PROCESS_EXIT status=0"
@@ -102,7 +102,7 @@ run_mode() {
     local qemu_status=0
     # BIOS firmware may legitimately trigger page faults while probing hardware;
     # kernel-originated exceptions are identified by the kernel's serial dispatcher.
-    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DAK_BOOT_ERROR|DUCKOS_BOOT_ERROR|DAK_EXCEPTION|DUCKOS_EXCEPTION'
+    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DAK_BOOT_ERROR|DAK_BOOT_ERROR|DAK_EXCEPTION|DUCKOS_EXCEPTION'
     local qemu_failure_pattern='TRIPLE[[:space:]_-]*FAULT'
     local -a qemu_args=(
         "$QEMU_BIN"

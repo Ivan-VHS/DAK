@@ -1,11 +1,11 @@
-# Duck DABI64 Ring 3 bootstrap v1
+# DAK DABI64 Ring 3 bootstrap v1
 
 **Target:** active Limine x86-64 kernel, single BSP  
 **Status:** source-integrated in `feat/duck-ring3-dabi64-first-process-20261219`; exact BIOS/UEFI QEMU evidence pending.
 
 ## Active boot path
 
-`kernel/boot/entry.c` remains the entry path for the Stage 1 ISO. It takes ownership of the kernel page tables, verifies two private address spaces, records the boot handoff and starts `duck-init` through `dak_user_process_run_smoke`. The separate cooperative prototype under `kernel/src` is not used.
+`kernel/boot/entry.c` remains the entry path for the Stage 1 ISO. It takes ownership of the kernel page tables, verifies two private address spaces, records the boot handoff and starts `dak-init` through `dak_user_process_run_smoke`. The separate cooperative prototype under `kernel/src` is not used.
 
 ## Address spaces
 
@@ -31,9 +31,9 @@ Unknown IDs return `-ENOSYS`; invalid handles, lengths, ranges or missing write 
 
 ## ELF64 and first user process
 
-The builder creates a separate ELF64 x86-64 `ET_EXEC`. DuckBoot validates its bounded `PT_LOAD` metadata. The current loader supports a small page-aligned, contiguous, non-overlapping, non-W+X image within the reserved 64 TiB user window. It maps the load segment into private pages, copies file bytes through HHDM, allocates one RW user stack page, updates TSS.RSP0 and enters CPL3 with `iretq`.
+The builder creates a separate ELF64 x86-64 `ET_EXEC`. DAKBoot validates its bounded `PT_LOAD` metadata. The current loader supports a small page-aligned, contiguous, non-overlapping, non-W+X image within the reserved 64 TiB user window. It maps the load segment into private pages, copies file bytes through HHDM, allocates one RW user stack page, updates TSS.RSP0 and enters CPL3 with `iretq`.
 
-The embedded hand-written assembly `duck-init` smoke process calls `console.write` to print `DUCK_DABI64_RING3_OK`, checks the returned byte count and calls `process.exit(0)`. A Reaper-compiler-produced ELF64 application is not yet wired into this loader. The QEMU harness requires both supervisor and user output/exit markers for BIOS and UEFI before it reports Ring 3 smoke success.
+The embedded hand-written assembly `dak-init` smoke process calls `console.write` to print `DAK_DABI64_RING3_OK`, checks the returned byte count and calls `process.exit(0)`. A Reaper-compiler-produced ELF64 application is not yet wired into this loader. The QEMU harness requires both supervisor and user output/exit markers for BIOS and UEFI before it reports Ring 3 smoke success.
 
 ## Freestanding memory runtime
 
