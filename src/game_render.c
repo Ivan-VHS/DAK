@@ -169,8 +169,9 @@ DakGameStatus dak_game_render_expand_pose(const DakGameRenderSprite *actor,
         s->layer = add_checked(add_checked(actor->layer, pose->layer, &valid), p->layer, &valid);
         s->support_x_q16 = 0;
         s->support_y_q16 = 0;
-        s->draw_offset_x_q16 = 0;
-        s->draw_offset_y_q16 = 0;
+        /* Frame-level visual offset applies to every component of the pose. */
+        s->draw_offset_x_q16 = pose->draw_offset_x_q16;
+        s->draw_offset_y_q16 = pose->draw_offset_y_q16;
         s->flags &= ~(uint32_t)DAK_RENDER_SPRITE_HAS_SUPPORT;
         s->blend_mode = (uint16_t)(p->blend_mode + 1U);
         if (p->palette_id != 0U) s->palette_id = p->palette_id;
