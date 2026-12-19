@@ -139,7 +139,7 @@ def test_pkce_code_is_one_time_and_refresh_token_rotates(store):
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
         query = urllib.parse.urlencode({
             "client_id": app["client_id"], "redirect_uri": app["redirect_uri"],
-            "response_type": "code", "scope": "openid profile", "state": "state-1",
+            "response_type": "code", "scope": "openid profile offline_access", "state": "state-1",
             "nonce": "nonce-1", "code_challenge": challenge, "code_challenge_method": "S256",
         })
         request = urllib.request.Request(
