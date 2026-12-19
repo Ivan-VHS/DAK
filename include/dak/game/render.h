@@ -138,6 +138,7 @@ typedef struct DakGameRenderTimelineTrack {
     uint32_t clip_index;
     uint32_t reserved;
     uint64_t start_time_q16; /* same monotonic simulation-time domain as current_time_q16 */
+    uint64_t local_time_offset_q16; /* accumulated local time at this anchor; lets tracks pause/rebase */
     uint32_t playback_rate_q16;
     uint32_t world_time_scale_q16; /* zero pauses this presentation track */
 } DakGameRenderTimelineTrack;
