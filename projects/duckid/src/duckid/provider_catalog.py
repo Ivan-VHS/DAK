@@ -1,6 +1,7 @@
 """External OpenID Connect provider configuration and discovery."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import urllib.error
@@ -12,6 +13,14 @@ from duckid.errors import DuckIDError
 from duckid.vault import CredentialVault
 
 _PROVIDER = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
+
+
+def provider_record_key(name: str) -> str:
+    return "oidcp-" + hashlib.sha256(name.encode("utf-8")).hexdigest()[:24]
+
+
+def provider_token_key(name: str) -> str:
+    return "oidct-" + hashlib.sha256(name.encode("utf-8")).hexdigest()[:24]
 
 
 def _https_or_loopback(url: str) -> bool:
@@ -69,7 +78,7 @@ class ProviderCatalog:
             "metadata": metadata,
             "enabled": True,
         }
-        self.vault.put("oidc-provider-" + name, record)
+        self.vault.put(provider_record_key(name), record)
         self.add_to_index(name)
         return {"name": name, "issuer": record["issuer"], "client_id": record["client_id"], "redirect_uri": redirect_uri, "scopes": selected, "enabled": True}
 
@@ -100,6 +109,6 @@ class ProviderCatalog:
         if not record:
             return False
         # A removed provider is not recoverable from a stale keyring record.
-        self.vault.delete("provider-token-" + name)
+        self.vault.delete(provider_token_key(name))
         self.vault.delete("oidc-provider-" + name)
         return True
