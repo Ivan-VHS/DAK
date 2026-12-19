@@ -38,4 +38,4 @@ The DAK Mora page (`ecosystem/mora/index.html`) is the host and is not embedded 
 
 ## Verification
 
-The routing table is checked against the repository's current file layout. Runtime behavior still depends on opening the Mora shell in a browser/WebView-capable host. The native DAK OS target remains a separate native implementation surface.
+The routing table is checked against the repository's current file layout. Runtime behavior still depends on opening the Mora shell in a browser/WebView-capable host. The native Duck OS target remains a separate native implementation surface.
