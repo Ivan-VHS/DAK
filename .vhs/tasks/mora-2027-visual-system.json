@@ -1,0 +1,30 @@
+{
+  "task_id": "mora-2027-visual-system",
+  "title": "Mora 2027 visual system and original wallpaper library",
+  "branch": "feat/mora-2027-visual-system",
+  "primary_language": "C and C++ for native semantic theme contract and Qt adapters; CSS/HTML/JavaScript for shell presentation; JSON/SVG for design tokens and wallpaper assets.",
+  "source_languages": {
+    "C": "Immutable accessible semantic palettes and native theme contract.",
+    "C++": "Qt host adapters consume the shared C palette.",
+    "CSS": "Browser/mobile presentation tokens and component adapters.",
+    "HTML": "Desktop/mobile entry points load local versioned styles.",
+    "JavaScript": "Validated local wallpaper selection and persistence.",
+    "JSON": "Theme/wallpaper/task contracts.",
+    "SVG": "Twelve original abstract 16:9 wallpapers."
+  },
+  "invariants": [
+    "no character or person imagery",
+    "no copied third-party glyph system",
+    "44px minimum targets",
+    "4.5:1 normal-text contrast",
+    "reduced-motion support",
+    "no remote fonts or images",
+    "preview does not imply kernel compositor readiness"
+  ],
+  "acceptance": [
+    "12 unique SVG files and manifest",
+    "local persistent desktop wallpaper selection",
+    "shared palette across desktop/mobile/native Qt",
+    "C and Node regression tests pass"
+  ]
+}

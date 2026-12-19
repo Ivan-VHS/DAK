@@ -1,0 +1,103 @@
+{
+  "schema": "dak.mora.wallpapers.v1",
+  "version": 1,
+  "default": "quiet-orbit",
+  "resolution": {
+    "width": 1920,
+    "height": 1080,
+    "format": "SVG"
+  },
+  "license": "Original DAK repository-owned vector artwork; no third-party imagery or character likenesses.",
+  "rules": [
+    "abstract-only",
+    "no people or character silhouettes",
+    "no copied fictional glyph systems",
+    "local assets only"
+  ],
+  "wallpapers": [
+    {
+      "id": "quiet-orbit",
+      "file": "./wallpapers/01-quiet-orbit.svg",
+      "name": "Тихая орбита",
+      "role": "Большие орбиты и мягкое золотое ядро.",
+      "description": "Большие орбиты и мягкое золотое ядро."
+    },
+    {
+      "id": "soft-eclipse",
+      "file": "./wallpapers/02-soft-eclipse.svg",
+      "name": "Мягкое затмение",
+      "role": "Теневая сфера и тонкий горизонтальный световой пояс.",
+      "description": "Теневая сфера и тонкий горизонтальный световой пояс."
+    },
+    {
+      "id": "asteroid-survey",
+      "file": "./wallpapers/03-asteroid-survey.svg",
+      "name": "Карта астероидов",
+      "role": "Астероидные формы, координатная сетка и траектории.",
+      "description": "Астероидные формы, координатная сетка и траектории."
+    },
+    {
+      "id": "deep-field",
+      "file": "./wallpapers/04-deep-field.svg",
+      "name": "Глубокое поле",
+      "role": "Абстрактная спираль звёздного поля.",
+      "description": "Абстрактная спираль звёздного поля."
+    },
+    {
+      "id": "monolith-geometry",
+      "file": "./wallpapers/05-monolith-geometry.svg",
+      "name": "Геометрия монолита",
+      "role": "Каменные плоскости и оригинальные абстрактные метки.",
+      "description": "Каменные плоскости и оригинальные абстрактные метки."
+    },
+    {
+      "id": "lunar-contours",
+      "file": "./wallpapers/06-lunar-contours.svg",
+      "name": "Лунные контуры",
+      "role": "Топографические линии и открытое пространство.",
+      "description": "Топографические линии и открытое пространство."
+    },
+    {
+      "id": "binary-horizon",
+      "file": "./wallpapers/07-binary-horizon.svg",
+      "name": "Двойной горизонт",
+      "role": "Две планетарные формы над спокойным горизонтом.",
+      "description": "Две планетарные формы над спокойным горизонтом."
+    },
+    {
+      "id": "navigation-mesh",
+      "file": "./wallpapers/08-navigation-mesh.svg",
+      "name": "Навигационная сетка",
+      "role": "Координатная сетка с маршрутными узлами.",
+      "description": "Координатная сетка с маршрутными узлами."
+    },
+    {
+      "id": "signal-circuit",
+      "file": "./wallpapers/09-signal-circuit.svg",
+      "name": "Тихая схема",
+      "role": "Упорядоченные электронные дорожки и точки сигнала.",
+      "description": "Упорядоченные электронные дорожки и точки сигнала."
+    },
+    {
+      "id": "nebula-drift",
+      "file": "./wallpapers/10-nebula-drift.svg",
+      "name": "Туманность",
+      "role": "Мягкие облачные слои и диагональные формы.",
+      "description": "Мягкие облачные слои и диагональные формы."
+    },
+    {
+      "id": "solar-compass",
+      "file": "./wallpapers/11-solar-compass.svg",
+      "name": "Солнечный компас",
+      "role": "Геометрический компас и меридианные линии.",
+      "description": "Геометрический компас и меридианные линии."
+    },
+    {
+      "id": "dark-matter",
+      "file": "./wallpapers/12-dark-matter.svg",
+      "name": "Тёмная материя",
+      "role": "Асимметричный поток частиц и широкие дуги.",
+      "description": "Асимметричный поток частиц и широкие дуги."
+    }
+  ]
+}
