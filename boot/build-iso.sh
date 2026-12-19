@@ -157,6 +157,7 @@ compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
 compile_kernel_c duckboot/core/elf64.c duckboot-elf64.o
+compile_kernel_c kernel/process/dabi64_frame.c dabi64-frame.o
 compile_kernel_c kernel/process/user_process.c user-process.o
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
@@ -178,6 +179,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/dak-address-fabric.o" \
     "$WORK_DIR/objects/address-space.o" \
     "$WORK_DIR/objects/duckboot-elf64.o" \
+    "$WORK_DIR/objects/dabi64-frame.o" \
     "$WORK_DIR/objects/user-process.o" \
     "$WORK_DIR/objects/dabi64-syscall.o" \
     "$WORK_DIR/objects/user-entry.o" \
