@@ -63,6 +63,7 @@ target_link_libraries(dak_x86_address_space
     PUBLIC dak_address_fabric dak_page_table
     PRIVATE dak_frame_allocator
 )
+target_compile_definitions(dak_x86_address_space PRIVATE DAK_X86_ADDRESS_SPACE_HOST_TEST=1)
 
 add_library(dakboot_elf64 STATIC
     duckboot/core/elf64.c
