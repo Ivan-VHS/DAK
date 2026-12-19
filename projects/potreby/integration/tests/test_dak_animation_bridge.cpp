@@ -43,5 +43,25 @@ int main() {
     assert(required == 1U);
     assert(render_sprites[0].asset_id == 102U);
     assert(render_sprites[0].layer == 0);
+
+    DakGameRenderFrame render_frames[1]{};
+    render_frames[0].asset_id = 102U;
+    render_frames[0].page_id = 1U;
+    render_frames[0].width = 16U;
+    render_frames[0].height = 16U;
+    render_frames[0].pivot_x_q16 = 8 * DAK_GAME_RENDER_Q16_ONE;
+    render_frames[0].pivot_y_q16 = 16 * DAK_GAME_RENDER_Q16_ONE;
+    DakGameRenderPage render_pages[1]{};
+    render_pages[0].page_id = 1U;
+    render_pages[0].texture_set_id = 1U;
+    render_pages[0].width = 32U;
+    render_pages[0].height = 32U;
+    render_pages[0].mip_levels = 1U;
+    render_pages[0].alpha_mode = DAK_RENDER_ALPHA_OPAQUE;
+    render_pages[0].resident = 1U;
+    const DakGameRenderCatalog render_catalog{
+        render_frames, 1U, render_pages, 1U, 102U
+    };
+    assert(bridge.validateRenderCatalog(render_catalog) == DAK_GAME_OK);
     return 0;
 }
