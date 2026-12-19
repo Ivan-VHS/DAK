@@ -148,14 +148,27 @@ assert(not manager["application_manifest_valid"]([
     "x86_64", 1, [], 4194304, 16384, 0, true
 ]), "path traversal is rejected before application launch")
 make launch := manager["application_launch_decision"](
-    manifest, evidence, launcher, elf_header, segments, 16777216,
-    user_base, user_limit, exec_context, 4096, 4096, 1048576, 4096, 64,
-    90, 1, [manager["DABI64_PROCESS_SPAWN"]]
+    manifest, evidence, launcher, child_registration[1], child_registration[2],
+    elf_header, segments, 16777216, user_base, user_limit, exec_context,
+    4096, 4096, 1048576, 4096, 64, 90, 1,
+    [manager["DABI64_PROCESS_SPAWN"]]
 )
 assert(launch[0] == "dispatch-native-adapter-required",
     "signed static ELF and valid user context produce a DABI64 launch request")
 assert(launch[1][2] == manager["DABI64_PROCESS_SPAWN"],
     "application launch is bound to the process-spawn syscall")
+make stale_exec_context := [
+    4, 1, 3, 1, 4194304, 805306368, 16384, user_base, user_limit,
+    64, 2, "rw", "created", ["process.exec"]
+]
+make stale_launch := manager["application_launch_decision"](
+    manifest, evidence, launcher, reaped[1], child_registration[2],
+    elf_header, segments, 16777216, user_base, user_limit, stale_exec_context,
+    4096, 4096, 1048576, 4096, 64, 91, 2,
+    [manager["DABI64_PROCESS_SPAWN"]]
+)
+assert(stale_launch[0] == "deny" and stale_launch[1] == "stale-or-invalid-new-process-generation",
+    "application loader cannot resurrect a reaped PID with an old generation")
 
 make service := ["mora-shell", 0, 0, true, 0, 3, 10, 1000, "failed", ["dbus"], "unhealthy"]
 assert(manager["service_descriptor_valid"](service), "service supervisor descriptor is valid")
