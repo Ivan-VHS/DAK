@@ -100,6 +100,7 @@ class Lexer:
         self.line = 1
         self.column = 1
         self.tokens: list[Token] = []
+        self._delimiter_stack: list[str] = []
 
     def tokenize(self) -> list[Token]:
         if len(self.source) > MAX_SOURCE_CHARS:
@@ -149,9 +150,15 @@ class Lexer:
                 f"{self.filename}:{self.line}:{self.column}: "
                 f"token limit ({MAX_TOKEN_COUNT}) exceeded"
             )
+        if token.kind in {"(", "[", "{"}:
+            self._delimiter_stack.append(token.kind)
+        elif token.kind in {")", "]", "}"}:
+            matching = {")": "(", "]": "[", "}": "{"}
+            if self._delimiter_stack and self._delimiter_stack[-1] == matching[token.kind]:
+                self._delimiter_stack.pop()
         self.tokens.append(token)
 
-    def _token(self, kind: str, value: str) -> None:
+    def _token(self, kind: str, value: str) -> None
         self._append_token(Token(kind, value, self.line, self.column))
 
     def _skip_comment(self) -> None:
@@ -206,10 +213,26 @@ class Lexer:
         )
         self._append_token(Token(kind, value, start_line, start_column))
 
+    def _triplet_is_balanced_delimiters(self, value: str) -> bool:
+        """Prevent reserved lexemes from consuming delimiters opened earlier."""
+        openers = {"(": ")", "[": "]", "{": "}"}
+        closers = {")": "(", "]": "[", "}": "{"}
+        stack = list(self._delimiter_stack)
+        base_depth = len(stack)
+        for char in value:
+            if char in openers:
+                stack.append(char)
+            elif char in closers and stack and stack[-1] == closers[char]:
+                if len(stack) <= base_depth:
+                    return False
+                stack.pop()
+        return True
+
     def _operator_or_punctuation(self) -> None:
         start_line, start_column = self.line, self.column
         triplet = self.source[self.index:self.index + 3]
-        if token_is_reserved(triplet):
+        # Do not let catalogue tokens swallow a list/call/block terminator.
+        if token_is_reserved(triplet) and self._triplet_is_balanced_delimiters(triplet):
             for _ in range(3):
                 self._advance()
             self._append_token(Token("CATALOG_OPERATOR", triplet, start_line, start_column))
