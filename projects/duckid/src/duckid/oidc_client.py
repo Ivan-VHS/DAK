@@ -106,7 +106,7 @@ class LocalOIDCClient:
             raise DuckIDError("DuckID did not return a complete local app session.")
         self.store.vault.put(key, {
             "access_token": tokens["access_token"],
-            "refresh_token": tokens["refresh_token"],
+            "refresh_token": refresh_token,
             "expires_at": time.time() + int(tokens.get("expires_in", 600)),
             "scope": tokens.get("scope", "openid profile"),
         })
@@ -150,7 +150,7 @@ class LocalOIDCClient:
             "client_id": self.client_id,
             "redirect_uri": self.redirect_uri,
             "response_type": "code",
-            "scope": "openid profile",
+            "scope": " ".join(client.get("scope", ["openid", "profile"])),
             "state": expected_state,
             "nonce": nonce,
             "code_challenge": challenge,
