@@ -19,37 +19,37 @@
       "name": "Firmware → Limine → Duck Stage 1",
       "owner": "DAK",
       "status": "partial_native_target",
-      "boundary": "The active Limine entry validates Boot Info, initializes early native state and emits the Stage 1 boot marker. The kernel halts after the validated boot handoff; this is not a user session.",
+      "boundary": "The active Limine entry validates Boot Info, initializes early native state and the kernel memory/paging base, then builds an image containing a separate embedded DABI64 ELF64 user payload. The exact boot and user-process execution remain pending the BIOS/UEFI QEMU run.",
       "current_evidence": [
         {
           "path": "kernel/boot/entry.c",
           "kind": "source",
           "execution_boundary": "limine-stage1",
-          "claim": "Native Limine _start validates Boot Info, initializes early boot security, GDT/TSS/IDT, physical memory and owned page-table setup before the Stage 1 handoff."
+          "claim": "Native Limine _start validates Boot Info, takes ownership of page tables, verifies isolated process address-space mechanics and then calls the first-process launcher instead of halting at Stage 1."
         },
         {
           "path": "boot/build-iso.sh",
           "kind": "build",
           "execution_boundary": "freestanding-x86_64-image",
-          "claim": "Builds the pinned Limine BIOS/UEFI Stage 1 ISO and ELF kernel image."
+          "claim": "Builds a separate static ELF64 DABI64 smoke executable, embeds it read-only into the kernel ELF and packages the pinned Limine BIOS/UEFI image."
         },
         {
           "path": "boot/test-qemu.sh",
           "kind": "test",
           "execution_boundary": "qemu-bios-uefi",
-          "claim": "Checks the Stage 1 marker and boot security initialization under BIOS and UEFI QEMU paths."
+          "claim": "Runs the shared BIOS and UEFI harness; the success marker is emitted only after duck-init exits from Ring 3."
         },
         {
           "path": ".github/workflows/boot-image.yml",
           "kind": "workflow",
           "execution_boundary": "github-actions-qemu",
-          "claim": "Builds the Stage 1 image and runs the shared BIOS/UEFI QEMU smoke harness."
+          "claim": "Builds host contracts and the freestanding image, then records BIOS/UEFI serial logs and checksums."
         }
       ],
       "depends_on": [],
       "acceptance_gates": [
         "Build a reproducible ISO from the exact PR head and record the kernel/ISO checksums.",
-        "Boot BIOS and UEFI QEMU and require DAK_BOOT_OK stage=1 plus the audit/capability-ledger marker.",
+        "Boot BIOS and UEFI QEMU and require boot ledger markers plus DABI64 user-process write/exit markers from embedded duck-init.",
         "Attach exact-head QEMU serial logs and CTest output as CI evidence."
       ]
     },
@@ -59,7 +59,7 @@
       "name": "Duck kernel bootstrap → memory and CPU setup",
       "owner": "DAK",
       "status": "partial_native_target",
-      "boundary": "Stage 1 installs an owned GDT/TSS with RSP0 and IST stacks, exception IDT vectors 0–31, and owned kernel page tables with kernel section permissions. External IRQ routing, AP startup, timer/preemption, per-process address spaces and SMP TLB shootdown remain incomplete.",
+      "boundary": "The active Limine kernel now owns a private per-process four-level PML4 backend with supervisor-only kernel subtrees borrowed from the kernel root, private USER mappings, W^X validation, CR3 switching and INVLPG on the active root. It remains a single-BSP mechanism: no preemptive scheduler, AP startup or SMP TLB shootdown.",
       "current_evidence": [
         {
           "path": "kernel/arch/x86_64/gdt.c",
@@ -108,16 +108,57 @@
           "kind": "test",
           "execution_boundary": "host-native-contract",
           "claim": "Checks early physical frame allocator ownership and range invariants."
+        },
+        {
+          "path": "foundation/page_table.c",
+          "kind": "source",
+          "execution_boundary": "kernel-vm-native-and-host",
+          "claim": "Clones private PML4 roots with borrowed supervisor kernel branches and prevents process roots from mutating borrowed mappings."
+        },
+        {
+          "path": "foundation/dak_address_fabric.c",
+          "kind": "source",
+          "execution_boundary": "kernel-logical-address-fabric",
+          "claim": "Provides the bounded 128-component logical-address key tree used to bind pages to each private hardware address space."
+        },
+        {
+          "path": "kernel/arch/x86_64/address_space.c",
+          "kind": "source",
+          "execution_boundary": "limine-kernel-address-spaces",
+          "claim": "Allocates zeroed user frames, binds logical pages, enforces W^X and supports current-CPU address-space activation and destruction."
+        },
+        {
+          "path": "kernel/arch/x86_64/paging.c",
+          "kind": "source",
+          "execution_boundary": "limine-kernel-tlb",
+          "claim": "Switches CR3 roots on the current CPU and invalidates changed active virtual pages."
+        },
+        {
+          "path": "tests/test_page_table.c",
+          "kind": "test",
+          "execution_boundary": "host-native-vm-contract",
+          "claim": "Covers private root ownership, borrowed supervisor mappings, rollback and permission invariants."
+        },
+        {
+          "path": "tests/test_x86_address_space.c",
+          "kind": "test",
+          "execution_boundary": "host-native-vm-integration",
+          "claim": "Covers separate process roots, private user frames, shared supervisor kernel pages and root activation lifecycle."
+        },
+        {
+          "path": "tests/test_dak_address_fabric.c",
+          "kind": "test",
+          "execution_boundary": "host-logical-vm-contract",
+          "claim": "Covers logical key insert, lookup, protection, unmap and tree branch collapse."
         }
       ],
       "depends_on": [
         "limine-boot"
       ],
       "acceptance_gates": [
-        "Add a reusable physical allocator/free path and per-process address-space objects.",
-        "Add user/supervisor page permissions, W^X, guard pages and validated user-copy primitives.",
-        "Add APIC/IOAPIC and timer routing, per-CPU TSS/IST, SMP startup and TLB shootdown acknowledgements.",
-        "Keep interrupt top halves bounded and add QEMU negative/fault-injection tests."
+        "Preserve independent per-process PML4 roots and private user mappings while sharing only supervisor kernel mappings.",
+        "Keep W^X, user/supervisor checks, rollback, resource release and current-CPU CR3/invlpg lifecycle passing in host tests.",
+        "Add APIC/IOAPIC and timer routing, per-CPU TSS/IST, SMP startup and acknowledged cross-CPU TLB shootdown before multi-core scheduling."
       ]
     },
     {
@@ -125,48 +166,47 @@
       "order": 3,
       "name": "Kernel syscall entry → DABI64 dispatcher",
       "owner": "DAK / Reaper",
-      "status": "host_contract_only",
-      "boundary": "DABI64 process-frame validation, program execution and code-generation contracts exist in native/host test surfaces. kernel/src/syscall.c belongs to a separate cooperative prototype. None is connected to the active Limine Stage 1 as a privilege-changing syscall dispatcher.",
+      "status": "kernel_dispatcher_source_pending_qemu",
+      "boundary": "The active Limine image now installs a DPL3 interrupt gate at vector 0x80, enters a kernel assembly trap stub, converts the hardware CPL3 frame into the canonical Reaper DABI64 process-frame v1 layout and dispatches bounded console.write and process.exit operations against kernel-owned per-process capabilities. This is one boot-time process, not a general syscall service or scheduled multi-process runtime; exact QEMU confirmation is pending.",
       "current_evidence": [
         {
-          "path": "native/reaper/src/dabi64_process.c",
+          "path": "kernel/arch/x86_64/interrupts.c",
           "kind": "source",
-          "execution_boundary": "host-contract",
-          "claim": "Validates the DABI64 process frame, user return selectors, flags and bounded user address ranges in a host-side native library."
+          "execution_boundary": "limine-kernel-idt",
+          "claim": "Installs a present DPL3 interrupt gate at vector 0x80 before loading the owned IDT."
         },
         {
-          "path": "native/reaper/src/dabi64_program.c",
+          "path": "kernel/arch/x86_64/dabi64_syscall.S",
           "kind": "source",
-          "execution_boundary": "host-reference-runtime",
-          "claim": "Executes the bounded DABI64 reference program format in a host runtime; it is not kernel execution."
+          "execution_boundary": "cpl3-to-cpl0-trap",
+          "claim": "Saves the general registers, preserves the hardware CPL3 return frame, calls the kernel dispatcher and restores the register frame before iretq."
         },
         {
-          "path": "native/reaper/tests/test_dabi64_process.c",
+          "path": "kernel/process/user_process.c",
+          "kind": "source",
+          "execution_boundary": "limine-kernel-dabi64-dispatch",
+          "claim": "Converts the processor hardware frame to Reaper DABI64 v1, validates ABI/version/user ranges and gates write/exit by kernel-owned capability bits."
+        },
+        {
+          "path": "native/reaper/include/dak/reaper/dabi64_process.h",
+          "kind": "documentation",
+          "execution_boundary": "shared-dabi64-frame-contract",
+          "claim": "Defines DABI64 process-frame v1, user address limit and user selectors consumed by the native dispatcher."
+        },
+        {
+          "path": "tests/qemu/run-stage1-smoke.sh",
           "kind": "test",
-          "execution_boundary": "host-native-contract",
-          "claim": "Exercises DABI64 process-frame contract validation without a Ring 3 transition."
-        },
-        {
-          "path": "native/reaper/tests/test_dabi64_program.c",
-          "kind": "test",
-          "execution_boundary": "host-native-contract",
-          "claim": "Exercises the DABI64 program verifier/reference interpreter."
-        },
-        {
-          "path": "kernel/src/syscall.c",
-          "kind": "source",
-          "execution_boundary": "separate-cooperative-prototype",
-          "claim": "Contains an int 0x80 cooperative prototype outside the active Limine Stage 1 path; it is not evidence of Ring 3 or an isolated DABI64 dispatcher."
+          "execution_boundary": "qemu-bios-uefi-ring3",
+          "claim": "Requires DABI64 user-process output, DPL3 dispatcher readiness and successful SYS_EXIT before accepting a BIOS or UEFI run."
         }
       ],
       "depends_on": [
         "kernel-bootstrap"
       ],
       "acceptance_gates": [
-        "Define one DABI64 syscall-entry ABI and wire its entry stub into the active Limine kernel image.",
-        "Bind every syscall to process-generation handles and kernel capability admission.",
-        "Validate ABI version, request size, user address range, alignment, direction, handle generation and resource budget.",
-        "Add allow/deny, malformed-request, invalid-pointer, stale-handle, privilege and return-frame tests under QEMU."
+        "Pass BIOS and UEFI QEMU tests for the active Limine DPL3 vector-0x80 gate and canonical DABI64 v1 hardware-frame conversion.",
+        "Add negative QEMU tests for malformed frames, wrong CS/SS, privileged RFLAGS, invalid user buffers, missing capabilities and unknown syscall IDs.",
+        "Bind future syscall operations to generation-bound process handles and the native capability ledger; the current smoke has only kernel-owned console.write/process.exit capability bits."
       ]
     },
     {
@@ -174,37 +214,65 @@
       "order": 4,
       "name": "ELF64 loader → isolated Ring 3 process",
       "owner": "DAK / Reaper",
-      "status": "not_implemented",
-      "boundary": "The current ELF64 path inspects and validates image metadata; no ELF segment loader, per-process address space, user stack, Ring 3 entry or process exit isolation is connected to the active kernel. kernel/src/process.c is a cooperative kernel-resident prototype, not user mode.",
+      "status": "ring3_loader_source_pending_qemu",
+      "boundary": "The active Limine path now embeds a bounded static ELF64 ET_EXEC test image, validates it with DuckBoot's ELF64 inspector, maps its page-aligned RX PT_LOAD into a private process root, creates a zeroed RW user stack page and transfers CPL0→CPL3 with iretq. The Reaper-oriented user program invokes int 0x80 write and exit. This is a narrow single-image smoke subset; argv/envp, general multi-segment loading, demand paging, process scheduling and QEMU execution evidence remain pending.",
       "current_evidence": [
         {
           "path": "duckboot/core/elf64.c",
           "kind": "source",
-          "execution_boundary": "elf-inspection-only",
-          "claim": "Inspects ELF64 header and program-header constraints; it does not map segments or start an executable."
+          "execution_boundary": "kernel-elf64-inspection",
+          "claim": "Validates ELF64 ET_EXEC headers, x86-64 PT_LOAD bounds, alignment, canonical addresses, overlap, entry point and W^X before the kernel maps the supported subset."
         },
         {
-          "path": "duckboot/include/duckboot/elf64.h",
+          "path": "kernel/process/user_process.c",
           "kind": "source",
-          "execution_boundary": "elf-inspection-only",
-          "claim": "Declares the bounded ELF64 inspection API."
+          "execution_boundary": "limine-kernel-elf-loader",
+          "claim": "Maps the bounded load segment into a private user address space, copies file bytes through HHDM, allocates a writable user stack and prepares Ring 3 entry."
         },
         {
-          "path": "kernel/src/process.c",
+          "path": "kernel/arch/x86_64/user_entry.S",
           "kind": "source",
-          "execution_boundary": "separate-cooperative-prototype",
-          "claim": "Contains kernel-resident cooperative task mechanics; it does not create isolated Ring 3 processes or per-process page tables."
+          "execution_boundary": "cpl0-to-cpl3-entry",
+          "claim": "Builds a constrained iretq return frame with user CS/SS selectors and IF disabled for the first BSP-only smoke process."
+        },
+        {
+          "path": "boot/user/dabi64_smoke.S",
+          "kind": "source",
+          "execution_boundary": "freestanding-dabi64-user-program",
+          "claim": "Contains the first user-mode executable, which writes its success line and exits through DABI64 int 0x80 calls."
+        },
+        {
+          "path": "boot/user/dabi64_smoke.ld",
+          "kind": "build",
+          "execution_boundary": "elf64-et-exec-link",
+          "claim": "Produces a small static ET_EXEC test image at the reserved user virtual base with an RX PT_LOAD."
+        },
+        {
+          "path": "boot/build-iso.sh",
+          "kind": "build",
+          "execution_boundary": "kernel-user-payload-embedding",
+          "claim": "Builds the user ELF independently, embeds it as read-only kernel data and links the loader/entry/syscall objects into the active Limine ELF."
+        },
+        {
+          "path": "tests/test_elf64.c",
+          "kind": "test",
+          "execution_boundary": "host-elf-admission-contract",
+          "claim": "Covers accepted RX PT_LOAD, W+X rejection and truncated load-segment rejection."
+        },
+        {
+          "path": "tests/qemu/run-stage1-smoke.sh",
+          "kind": "test",
+          "execution_boundary": "qemu-bios-uefi-ring3",
+          "claim": "Requires the user program output and successful exit status before reporting Ring 3 smoke success."
         }
       ],
       "depends_on": [
         "dabi64-kernel-boundary"
       ],
       "acceptance_gates": [
-        "Implement a bounded ELF64 PT_LOAD loader with overflow, alignment, overlap, canonical-address and W^X checks.",
-        "Create per-process page tables, a guarded user stack, argv/envp and process-generation handles.",
-        "Enter Ring 3 through an audited iretq/sysretq path with user-controlled flags and selectors constrained.",
-        "Run a minimal Reaper-built user program under QEMU and prove syscall output, exit status and process isolation.",
-        "Reject malformed ELF, invalid entry point, executable-writable segments, bad user pointers and stale process handles."
+        "Pass BIOS and UEFI QEMU with the exact embedded ET_EXEC image: verify DABI64 write output, exit status 0 and isolation from supervisor mappings.",
+        "Add malformed ELF, wrong entry, overlapping PT_LOAD, invalid pointer, W+X and user/supervisor permission negative tests.",
+        "Expand the bounded loader to verified segment layouts, guarded user stacks, argv/envp and generation-bound process lifecycle before general applications."
       ]
     },
     {
