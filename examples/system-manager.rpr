@@ -14,7 +14,7 @@ make root := [
 ]
 make launcher_caps := [
     "process.inspect", "process.spawn", "process.wait", "process.signal", "process.kill",
-    "app.launch", "kernel.inspect", "processor.inspect", "processor.core-control",
+    "app.launch", "kernel.inspect", "kernel.update", "processor.inspect", "processor.core-control",
     "service.restart", "fs.read"
 ]
 make launcher := [
@@ -171,7 +171,7 @@ make audit := manager["audit_append"]([], [1, 1, 3, 1, "process.spawn", "admitte
 assert(audit[0] == "OK", "audit journal accepts the first monotonic event")
 assert(manager["audit_append"](audit[1], [3, 2, 3, 1, "process.kill", "denied", 1])[0] == "ERR",
     "audit journal rejects sequence gaps")
-assert(manager["manager_capability_surfaces"]().length > 0,
+assert(size(manager["manager_capability_surfaces"]()) > 0,
     "manager publishes explicit capability surfaces")
 assert(size(manager["maturity_boundary"]()) >= 7,
     "manager reports the boundary between policy and privileged native effects")
