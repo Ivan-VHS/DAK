@@ -29,11 +29,12 @@ namespace {
 QString cardStyle()
 {
     return QStringLiteral(
-        "QFrame#appCard { background:#141414; border:1px solid #4A4A4A; border-radius:12px; }"
-        "QFrame#appCard:hover { border:1px solid #FFE600; background:#1F1F1F; }"
-        "QLabel#appName { color:#FFFFFF; font-size:15px; font-weight:700; }"
-        "QLabel#appState { color:#D4D4D4; font-size:11px; }"
-        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
+        "QFrame#appCard { background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #242424,stop:0.55 #171717,stop:1 #101010); border:1px solid #454545; border-top:1px solid #696969; border-bottom:2px solid #070707; border-radius:14px; }"
+        "QFrame#appCard:hover { border:1px solid #B99B17; background:#24220F; }"
+        "QLabel#appName { color:#FFFFFF; font-size:15px; font-weight:750; letter-spacing:0.2px; }"
+        "QLabel#appState { color:#FFE600; font-size:10px; font-weight:650; }"
+        "QPushButton#launchButton { background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #FFF17A,stop:0.5 #FFE600,stop:1 #D9A900); color:#080808; border:1px solid #D7AE00; border-top:1px solid #FFF6B8; border-bottom:2px solid #856500; border-radius:8px; padding:9px 15px; font-weight:800; }"
+        "QPushButton#launchButton:hover { background:#FFF07A; border-color:#FFF6B8; }");
 }
 }
 
