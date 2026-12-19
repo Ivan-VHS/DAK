@@ -273,6 +273,19 @@ export craft process_reap(registry, caller_pid, caller_generation, target_pid, t
     yield ["OK", updated, decision[1]]
 }
 
+export craft process_inspect(registry, caller_pid, caller_generation, target_pid, target_generation) {
+    make caller_location := process_find(registry, caller_pid, caller_generation)
+    make target_location := process_find(registry, target_pid, target_generation)
+    when caller_location[0] != "OK" or target_location[0] != "OK" {
+        yield ["ERR", "unknown-process"]
+    }
+    make caller := registry[caller_location[1]]
+    when caller[6] != "running" or not has_capability(caller[10], "process.inspect") {
+        yield ["ERR", "inspection-capability-or-state-denied"]
+    }
+    yield ["OK", registry[target_location[1]]]
+}
+
 export craft process_signal_decision(registry, caller_pid, caller_generation, target_pid, target_generation, signal, sequence, request_id, operation_grants) {
     when not integer_in_range(sequence, 1, 4294967295) or not integer_in_range(request_id, 1, 4294967295) {
         yield ["deny", "invalid-request-sequence-or-id"]
