@@ -119,7 +119,19 @@ export craft process_registry_valid(registry) {
         change outer := outer + 1
     }
     when size(registry) == 0 { yield true }
-    yield root_count == 1
+    when root_count != 1 { yield false }
+    each record in registry {
+        when record[2] > 0 {
+            vary parent_found := false
+            each parent in registry {
+                when parent[0] == record[2] and parent[1] == record[3] {
+                    change parent_found := true
+                }
+            }
+            when not parent_found { yield false }
+        }
+    }
+    yield true
 }
 
 export craft process_find(registry, pid, generation) {
@@ -445,6 +457,10 @@ export craft application_launch_decision(manifest, evidence, launcher, registry,
     when not has_capability(exec_context[13], "process.exec") {
         yield ["deny", "process-exec-capability-required"]
     }
+    when not capabilities_are_subset(exec_context[13], launcher[10]) or
+         not capabilities_are_subset(manifest[8], exec_context[13]) {
+        yield ["deny", "requested-process-capabilities-not-granted"]
+    }
     make image_decision := elf["elf64_image_decision"](
         elf_header, program_headers, maximum_file_bytes, user_base, user_limit
     )
@@ -525,6 +541,7 @@ export craft service_restart_decision(service, now_tick, healthy_dependencies, g
     }
     when not has_capability(grants, "service.restart") { yield "deny-capability" }
     when service[8] == "running" and service[10] == "healthy" { yield "already-healthy" }
+    when service[8] == "starting" or service[8] == "stopping" { yield "deny-invalid-restart-state" }
     when service[4] >= service[5] { yield "deny-restart-limit" }
     when now_tick < service[6] { yield "defer-backoff" }
     each dependency in service[9] {
@@ -573,6 +590,9 @@ export craft audit_append(journal, event) {
             yield ["ERR", "corrupt-existing-audit-sequence"]
         }
         change index := index + 1
+    }
+    when size(journal) == 0 and event[0] != 1 {
+        yield ["ERR", "audit-journal-must-start-at-sequence-one"]
     }
     when size(journal) > 0 and event[0] != journal[size(journal) - 1][0] + 1 {
         yield ["ERR", "audit-sequence-gap-or-replay"]
