@@ -5,11 +5,11 @@
 .extern dakos_dabi64_syscall_dispatch
 
 /*
- * DABI64 process-frame v1 layout:
+ * CPL3 INT 0x80 hardware stack image:
  * r15..r8, rdi, rsi, rbp, rdx, rcx, rbx, rax,
- * user RIP, CS, RFLAGS, RSP, SS.
- * The first 15 slots are pushed here; the final five are the CPU's CPL3
- * interrupt frame. Keep the C layout statically asserted against this order.
+ * hardware RIP, CS, RFLAGS, RSP, SS.
+ * The first 15 slots are pushed here; the final five are the CPU's frame.
+ * Kernel C explicitly converts CS/RFLAGS into the canonical Reaper DABI64 v1 order.
  */
 dakos_x86_dabi64_syscall_entry:
     cld
