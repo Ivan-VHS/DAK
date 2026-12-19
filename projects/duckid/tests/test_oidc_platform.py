@@ -79,12 +79,22 @@ def test_native_client_redirects_are_loopback_only(store):
 
 
 def test_local_identity_is_stable_and_app_revocation_is_persistent(store):
+    import hashlib
     before = store.profile()["sub"]
     app = store.register_client("Mora", "http://127.0.0.1:43123/callback")
     assert store.profile()["sub"] == before
     assert store.get_client(app["client_id"])["client_name"] == "Mora"
+
+    session_key = "oidc-session-" + hashlib.sha256(app["client_id"].encode("utf-8")).hexdigest()[:24]
+    store.vault.put(session_key, {"access_token": "local-access", "refresh_token": "local-refresh"})
+    store.save_refresh_tokens({"items": {"refresh-hash": {
+        "client_id": app["client_id"], "sub": before, "scope": ["openid", "offline_access"], "expires_at": 9999999999
+    }}})
+
     assert store.revoke_client(app["client_id"])
     assert store.get_client(app["client_id"]) is None
+    assert store.vault.get(session_key) is None
+    assert store.get_refresh_tokens()["items"] == {}
 
 
 def test_jwks_exposes_only_public_ed25519_key(store):
