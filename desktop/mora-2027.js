@@ -37,7 +37,7 @@
     }catch(_){}
     return defaults();
   }
-  let state=load(),activeTab="overview",minimized=new Set(),suppressClose=false,toastTimer=0;
+  let state=load(),activeTab="overview",activeApp="",minimized=new Set(),suppressClose=false,toastTimer=0;
   const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   function notify(message){toast.textContent=message;toast.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("visible"),2800);}
   function persist(){state.revision+=1;try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(_){notify("Хранилище недоступно: изменения доступны только в этой сессии.");}}
@@ -68,7 +68,7 @@
     main.append(pageHead("UNIFY / HOME","Общее пространство","Единая локальная точка обзора существующих репозиториев Ivan‑VHS. Здесь хранятся только пользовательские ссылки, профили и история рабочего пространства."));
     const grid=make("div","unify-grid");grid.append(stat("Проектов в каталоге",String(projects.length),"Репозитории владельца"),stat("Закреплено",String(state.pinned.length),"Локальные быстрые ссылки"),stat("Записей истории",String(state.activity.length),"События этой оболочки"));main.append(grid,section("Закреплённые проекты","Открывают страницу репозитория"));
     const list=make("div","unify-service-list"),pinned=projects.filter(p=>state.pinned.includes(p[0]));
-    if(!pinned.length)list.append(make("div","unify-empty","","Пока ничего не закреплено. Добавьте проект в каталоге."));
+    if(!pinned.length)list.append(make("div","unify-empty","Пока ничего не закреплено. Добавьте проект в каталоге."));
     pinned.forEach(p=>list.append(repoCard(p)));main.append(list);boundary(main);
   }
   function catalog(main){
@@ -87,7 +87,7 @@
     const clear=button("Очистить журнал",()=>{state.activity=[];persist();render();notify("Локальный журнал очищен");},"ghost");
     main.append(pageHead("UNIFY / ACTIVITY","Журнал действий","Локальная история профилей и изменений каталога. Очистка не затрагивает проекты GitHub.",clear));
     const list=make("div","unify-log");
-    if(!state.activity.length)list.append(make("div","unify-empty","","История пока пуста."));
+    if(!state.activity.length)list.append(make("div","unify-empty","История пока пуста."));
     state.activity.slice().reverse().forEach(item=>{const row=make("div","unify-log-row"),date=new Date(item.at),stamp=Number.isNaN(date.getTime())?"—":date.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});row.append(make("time","",stamp),make("p","",item.message));list.append(row);});
     main.append(list);boundary(main);
   }
@@ -114,7 +114,7 @@
     card.append(note,actions);main.append(card);boundary(main);
   }
   function render(){
-    body.replaceChildren();const root=make("section","unify-shell"),nav=make("nav","unify-nav");nav.setAttribute("aria-label","Навигация Unify");nav.append(make("span","unify-eyebrow","","UNIFY"));
+    body.replaceChildren();const root=make("section","unify-shell"),nav=make("nav","unify-nav");nav.setAttribute("aria-label","Навигация Unify");nav.append(make("span","unify-eyebrow","UNIFY"));
     const tabs=[["overview","⌂","Обзор"],["catalog","▦","Каталог"],["profiles","◷","Профили"],["activity","↻","История"],["settings","⚙","Настройки"]];
     tabs.forEach(([id,mark,label])=>{const b=make("button","unify-tab");b.type="button";b.setAttribute("aria-current",activeTab===id?"page":"false");b.append(make("span","unify-tab-mark",mark),make("span","",label));b.addEventListener("click",()=>{activeTab=id;render();});nav.append(b);});
     const main=make("main","unify-main");if(activeTab==="catalog")catalog(main);else if(activeTab==="profiles")profilePage(main);else if(activeTab==="activity")activity(main);else if(activeTab==="settings")settings(main);else overview(main);
@@ -124,7 +124,7 @@
     if(header.querySelector(".wm-window-actions"))return;
     const group=make("div","wm-window-actions"),min=make("button","wm-window-control","—"),max=make("button","wm-window-control","□"),close=document.getElementById("dialogClose");
     min.type=max.type="button";min.title="Свернуть";min.setAttribute("aria-label","Свернуть окно");max.title="Развернуть / восстановить";max.setAttribute("aria-label","Развернуть или восстановить окно");
-    min.addEventListener("click",minimizeWindow);max.addEventListener("click",()=>{dialog.classList.toggle("is-maximized");max.setAttribute("aria-pressed",String(dialog.classList.contains("is-maximized")));});
+    min.addEventListener("click",minimizeWindow);max.addEventListener("click",()=>{const wasMaximized=dialog.classList.contains("is-maximized");if(wasMaximized){dialog.classList.remove("is-maximized");dialog.style.position=dialog.dataset.restorePosition||"";dialog.style.left=dialog.dataset.restoreLeft||"";dialog.style.top=dialog.dataset.restoreTop||"";dialog.style.margin=dialog.dataset.restoreMargin||"";dialog.style.transform=dialog.dataset.restoreTransform||"";}else{dialog.dataset.restorePosition=dialog.style.position||"";dialog.dataset.restoreLeft=dialog.style.left||"";dialog.dataset.restoreTop=dialog.style.top||"";dialog.dataset.restoreMargin=dialog.style.margin||"";dialog.dataset.restoreTransform=dialog.style.transform||"";dialog.style.position="";dialog.style.left="";dialog.style.top="";dialog.style.margin="";dialog.style.transform="";dialog.classList.add("is-maximized");}max.setAttribute("aria-pressed",String(!wasMaximized));});
     group.append(min,max);header.insertBefore(group,close);
   }
   function renderMinimized(){
@@ -132,7 +132,7 @@
     minimized.forEach(name=>{const b=make("button","mora-window-chip",name);b.type="button";b.addEventListener("click",()=>{minimized.delete(name);renderMinimized();const target=Array.from(document.querySelectorAll("[data-app]")).find(n=>n.dataset.app===name);if(target)target.click();else notify("Точка запуска приложения не найдена");});strip.append(b);});
   }
   function minimizeWindow(){
-    const name=(title&&title.textContent||"Приложение").trim();if(!name)return;minimized.add(name);renderMinimized();suppressClose=true;dialog.close();suppressClose=false;
+    const name=(activeApp||(title&&title.textContent)||"Приложение").trim();if(!name)return;minimized.add(name);renderMinimized();suppressClose=true;dialog.close();suppressClose=false;
     dialog.classList.remove("is-maximized","is-dragging");dialog.style.left="";dialog.style.top="";dialog.style.position="";dialog.style.margin="";dialog.style.transform="";notify("Окно «"+name+"» свёрнуто");
   }
   function restoreBody(){body.innerHTML=baseBody;}
@@ -145,14 +145,14 @@
   }
   dialog.addEventListener("close",e=>{
     if(suppressClose){e.stopImmediatePropagation();dialog.classList.remove("newsroom-open","file-workbench-open","is-maximized","is-dragging");const frame=document.getElementById("newsroomFrame"),files=document.getElementById("fileWorkbench");if(frame)frame.hidden=true;if(files)files.hidden=true;body.hidden=false;restoreBody();}
-    else{dialog.classList.remove("is-maximized","is-dragging");dialog.style.left="";dialog.style.top="";dialog.style.position="";dialog.style.margin="";dialog.style.transform="";restoreBody();}
+    else{dialog.classList.remove("is-maximized","is-dragging");dialog.style.left="";dialog.style.top="";dialog.style.position="";dialog.style.margin="";dialog.style.transform="";restoreBody();activeApp="";}
   },true);
   document.addEventListener("click",e=>{
-    const trigger=e.target.closest("[data-app]");if(!trigger)return;const name=trigger.dataset.app;
+    const trigger=e.target.closest("[data-app]");if(!trigger)return;const name=trigger.dataset.app;activeApp=name;
     if(name!=="Unify"){restoreBody();return;}
     setTimeout(()=>{if(dialog.open&&title&&title.textContent==="Unify")render();},0);
   },true);
-  document.getElementById("dialogClose")?.addEventListener("click",()=>minimized.delete(title?.textContent||""));
+  document.getElementById("dialogClose")?.addEventListener("click",()=>{minimized.delete(activeApp);renderMinimized();});
   document.addEventListener("keydown",e=>{if(e.altKey&&e.key==="F4"&&dialog.open){e.preventDefault();dialog.close();}});
   installWindowControls();installDrag();
 })();
