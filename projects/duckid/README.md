@@ -27,7 +27,7 @@ py -3.11 -m duckid.cli status
 Register a native app with its exact callback address:
 
 ~~~powershell
-py -3.11 -m duckid.cli app register --name Mora --redirect-uri http://127.0.0.1:43123/callback --scope openid profile
+py -3.11 -m duckid.cli app register --name Mora --redirect-uri http://127.0.0.1:43123/callback --scope openid profile offline_access
 ~~~
 
 DuckID prints a client_id (it is not a secret). Store it in the app's normal configuration. First sign-in can be tested from the CLI:
@@ -48,7 +48,7 @@ token = get_local_access_token(
 # Keep the token in memory. Never print or persist it.
 ~~~
 
-The first call starts DuckID if needed and requests local user approval. Later calls reuse the app's OS-vault session and silently rotate its refresh token. Revoke an app and its stored refresh grants with:
+The first call starts DuckID if needed and requests local user approval. The `offline_access` scope explicitly asks DuckID for a rotating refresh session valid for up to 30 days. Omit that scope when the app should receive only a short-lived access token and request approval again later. Later calls reuse an approved OS-vault session and rotate the refresh token silently. Revoke an app and its stored refresh grants with:
 
 ~~~powershell
 py -3.11 -m duckid.cli app list
