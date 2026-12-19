@@ -11,22 +11,139 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class Main {
     private Main() {}
-    public static void main(String[] args) throws Exception {
-        if (args.length > 0 && args[0].equals("advanced")) {
-            int status = dev.ivanvhs.beelzebub.BavAdvanced.run(Arrays.copyOfRange(args, 1, args.length));
+    private static final String VERSION = "0.2.0-preview.1";
+
+    public static void main(String[] args) {
+        try {
+            int status = run(args);
             if (status != 0) System.exit(status);
-            return;
+        } catch (IOException | IllegalArgumentException failure) {
+            System.err.println("BAV: " + safeMessage(failure));
+            System.exit(2);
+        } catch (Exception failure) {
+            System.err.println("BAV: unexpected failure: " + safeMessage(failure));
+            System.exit(2);
         }
-        if (args.length > 0 && args[0].equals("--self-test")) { selfTest(); return; }
-        if (args.length > 1 && args[0].equals("--scan")) {
-            ScanResult result = new ScannerEngine(new SignatureCatalog()).scan(Path.of(args[1]), new AtomicBoolean(), null);
-            System.out.println(json(result));
-            if (!result.coverageComplete()) System.exit(2);
-            if (result.threatsFound() > 0) System.exit(1);
-            return;
-        }
-        BeelzebubAV.open();
     }
+
+    private static int run(String[] args) throws Exception {
+        if (args.length == 0) {
+            BeelzebubAV.open();
+            return 0;
+        }
+        if (args[0].equals("advanced")) {
+            int status = dev.ivanvhs.beelzebub.BavAdvanced.run(Arrays.copyOfRange(args, 1, args.length));
+            return status;
+        }
+        return switch (args[0]) {
+            case "--help", "-h", "help" -> { requireCount(args, 1); printHelp(); yield 0; }
+            case "--version", "version" -> {
+                requireCount(args, 1);
+                System.out.println("Beelzebub AV " + VERSION + " (Duck OS / Java 21)");
+                yield 0;
+            }
+            case "--self-test" -> { requireCount(args, 1); selfTest(); yield 0; }
+            case "--scan" -> scanCommand(args);
+            case "--import-signatures" -> importCommand(args);
+            case "--quarantine" -> quarantineCommand(args);
+            case "--quarantine-list" -> listQuarantineCommand(args);
+            case "--restore" -> restoreCommand(args);
+            default -> throw new IllegalArgumentException("unknown command '" + args[0] + "'; run --help");
+        };
+    }
+
+    private static void requireCount(String[] args, int count) {
+        if (args.length != count) throw new IllegalArgumentException("invalid argument count; run --help");
+    }
+
+    private static String safeMessage(Exception failure) {
+        String message = failure.getMessage();
+        return message == null || message.isBlank() ? failure.getClass().getSimpleName() : message;
+    }
+
+    private static void printHelp() {
+        System.out.println("""
+                BAV — Duck OS endpoint security workbench
+
+                Usage:
+                  java -jar beelzebub-av.jar                 Open the desktop UI
+                  java -jar beelzebub-av.jar --version       Print product version
+                  java -jar beelzebub-av.jar --scan DIR      Scan a directory (JSON report)
+                  java -jar beelzebub-av.jar --import-signatures FILE
+                                                            Import an unsigned local feed
+                  java -jar beelzebub-av.jar --quarantine FILE
+                                                            Encrypt and quarantine one file
+                  java -jar beelzebub-av.jar --quarantine-list
+                                                            List encrypted quarantine entries
+                  java -jar beelzebub-av.jar --restore UUID  Restore one entry without overwrite
+                  java -jar beelzebub-av.jar advanced ...    Run the advanced multi-engine CLI
+                  java -jar beelzebub-av.jar --self-test     Run the endpoint self-test
+                  java -jar beelzebub-av.jar --help          Show this help
+
+                Feed formats:
+                  SHA256|HIGH|label
+                  SHA256|CRITICAL|label
+                  hex:HEX_BYTES|HIGH|label
+                  hex:HEX_BYTES|CRITICAL|label
+
+                Exact byte patterns are 2–128 bytes. Imported local feeds are unsigned.
+                Scan exit status: 0=no findings in completed limited scan, 1=findings, 2=incomplete/error.
+                """);
+    }
+
+    private static int scanCommand(String[] args) throws IOException {
+        requireCount(args, 2);
+        ScanResult result = new ScannerEngine(new SignatureCatalog())
+                .scan(Path.of(args[1]), new AtomicBoolean(), null);
+        System.out.println(json(result));
+        if (!result.coverageComplete()) return 2;
+        return result.threatsFound() > 0 ? 1 : 0;
+    }
+
+    private static int importCommand(String[] args) throws IOException {
+        requireCount(args, 2);
+        SignatureCatalog catalog = new SignatureCatalog();
+        int imported = catalog.importFile(Path.of(args[1]));
+        System.out.println("{\"schema\":\"bav.signature-import.v1\",\"imported\":" + imported
+                + ",\"active_indicators\":" + catalog.size()
+                + ",\"feed_integrity\":\"unsigned-local-import\"}");
+        return 0;
+    }
+
+    private static int quarantineCommand(String[] args) throws IOException {
+        requireCount(args, 2);
+        QuarantineService.Entry entry = new QuarantineService().quarantine(Path.of(args[1]));
+        System.out.println("{\"schema\":\"bav.quarantine-entry.v1\",\"id\":\""
+                + escape(entry.id()) + "\",\"name\":\"" + escape(entry.name())
+                + "\",\"sha256\":\"" + escape(entry.sha256())
+                + "\",\"size\":" + entry.size() + ",\"encrypted\":true}");
+        return 0;
+    }
+
+    private static int listQuarantineCommand(String[] args) throws IOException {
+        requireCount(args, 1);
+        List<QuarantineService.Entry> entries = new QuarantineService().list();
+        StringBuilder output = new StringBuilder("{\"schema\":\"bav.quarantine-list.v1\",\"entries\":[");
+        for (int index = 0; index < entries.size(); index++) {
+            QuarantineService.Entry entry = entries.get(index);
+            if (index > 0) output.append(',');
+            output.append("{\"id\":\"").append(escape(entry.id()))
+                    .append("\",\"name\":\"").append(escape(entry.name()))
+                    .append("\",\"sha256\":\"").append(escape(entry.sha256()))
+                    .append("\",\"size\":").append(entry.size()).append('}');
+        }
+        System.out.println(output.append("]}"));
+        return 0;
+    }
+
+    private static int restoreCommand(String[] args) throws IOException {
+        requireCount(args, 2);
+        Path restored = new QuarantineService().restore(args[1]);
+        System.out.println("{\"schema\":\"bav.quarantine-restore.v1\",\"restored\":true,\"path\":\""
+                + escape(restored.toString()) + "\"}");
+        return 0;
+    }
+
     private static String escape(String value) {
         StringBuilder out = new StringBuilder(value.length() + 16);
         for (int index = 0; index < value.length(); index++) {
@@ -47,23 +164,34 @@ public final class Main {
         }
         return out.toString();
     }
-    private static String json(ScanResult r) {
-        StringBuilder out = new StringBuilder("{\"schema\":\"beelzebub.scan-report.v1\",\"target\":\"")
-                .append(escape(r.target().toString())).append("\",\"files_scanned\":").append(r.filesScanned())
-                .append(",\"bytes_scanned\":").append(r.bytesScanned()).append(",\"skipped\":").append(r.skipped())
-                .append(",\"failures\":").append(r.failures()).append(",\"cancelled\":").append(r.cancelled())
-                .append(",\"timed_out\":").append(r.timedOut())
-                .append(",\"budget_exceeded\":").append(r.budgetExceeded())
-                .append(",\"coverage_complete\":").append(r.coverageComplete())
-                .append(",\"duration_ms\":").append(r.duration().toMillis()).append(",\"findings\":[");
-        for (int i=0;i<r.findings().size();i++) {
-            var f=r.findings().get(i); if(i>0) out.append(',');
-            out.append("{\"path\":\"").append(escape(f.path().toString())).append("\",\"sha256\":\"").append(f.sha256())
-                    .append("\",\"name\":\"").append(escape(f.name())).append("\",\"severity\":\"").append(f.severity())
-                    .append("\",\"reason\":\"").append(escape(f.reason())).append("\",\"size\":").append(f.size()).append('}');
+    private static String json(ScanResult result) {
+        StringBuilder output = new StringBuilder("{\"schema\":\"bav.endpoint.scan-report.v1\",\"engine_version\":\"")
+                .append(VERSION).append("\",\"target\":\"").append(escape(result.target().toString()))
+                .append("\",\"files_scanned\":").append(result.filesScanned())
+                .append(",\"bytes_scanned\":").append(result.bytesScanned())
+                .append(",\"skipped\":").append(result.skipped())
+                .append(",\"failures\":").append(result.failures())
+                .append(",\"cancelled\":").append(result.cancelled())
+                .append(",\"timed_out\":").append(result.timedOut())
+                .append(",\"budget_exceeded\":").append(result.budgetExceeded())
+                .append(",\"coverage_complete\":").append(result.coverageComplete())
+                .append(",\"duration_ms\":").append(result.duration().toMillis())
+                .append(",\"verdict\":\"").append(result.threatsFound() > 0 ? "review" : "no-finding")
+                .append("\",\"scope\":\"user-space-limited-ruleset\"")
+                .append(",\"findings\":[");
+        for (int index = 0; index < result.findings().size(); index++) {
+            ScanResult.Finding finding = result.findings().get(index);
+            if (index > 0) output.append(',');
+            output.append("{\"path\":\"").append(escape(finding.path().toString()))
+                    .append("\",\"sha256\":\"").append(finding.sha256())
+                    .append("\",\"name\":\"").append(escape(finding.name()))
+                    .append("\",\"severity\":\"").append(finding.severity())
+                    .append("\",\"reason\":\"").append(escape(finding.reason()))
+                    .append("\",\"size\":").append(finding.size()).append('}');
         }
-        return out.append("]}").toString();
+        return output.append("]}").toString();
     }
+
     private static void selfTest() throws Exception {
         Path temp = Files.createTempDirectory("beelzebub-self-test-");
         String previousData = System.getProperty("duckos.beelzebub.data");
