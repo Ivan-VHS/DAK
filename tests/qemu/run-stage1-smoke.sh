@@ -36,7 +36,7 @@ validate_userland_markers() {
     local marker
     local -a required_markers=(
         "DUCK_DABI64_RING3_OK"
-        "DAK_PROCESS_SUPERVISOR service=duck-init pid=1 generation=1 caps=console.write,process.exit state=running"
+        "DAK_PROCESS_BOOTSTRAP pid=1 generation=1 caps=console.write,process.exit state=running"
         "DABI64_DISPATCHER vector=0x80 dpl=3 state=ready"
         "DAK_USER_PROCESS_EXIT status=0"
     )
