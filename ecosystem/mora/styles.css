@@ -955,6 +955,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .app-window-embedded .window-body {
   display: flex;
+  flex-direction: column;
   min-height: 0;
   padding: 14px;
   overflow: hidden;
