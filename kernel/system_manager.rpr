@@ -87,7 +87,9 @@ export craft process_record_valid(record) {
     when record[12] != true and record[12] != false { yield false }
     when not integer_in_range(record[13], 0, 9223372036854775807) { yield false }
     when not integer_in_range(record[14], -2147483648, 2147483647) { yield false }
-    when record[12] and record[0] != 1 { yield false }
+    when record[12] and (record[0] != 1 or record[2] != 0 or record[3] != 0 or record[6] != "running") {
+        yield false
+    }
     yield true
 }
 
@@ -228,6 +230,9 @@ export craft process_register(registry, candidate, generation_history) {
 export craft process_transition(registry, pid, generation, next_state, exit_code) {
     make location := process_find(registry, pid, generation)
     when location[0] != "OK" { yield location }
+    when registry[location[1]][12] {
+        yield ["ERR", "protected-process-transition-denied"]
+    }
     when not process_transition_valid(registry[location[1]][6], next_state) {
         yield ["ERR", "invalid-process-state-transition", registry[location[1]][6], next_state]
     }
@@ -530,6 +535,9 @@ export craft service_descriptor_valid(service) {
     when service[8] != "stopped" and service[8] != "starting" and service[8] != "running" and
          service[8] != "failed" and service[8] != "stopping" { yield false }
     when kind(service[9]) != "list" or list_has_duplicates(service[9]) { yield false }
+    each dependency in service[9] {
+        when kind(dependency) != "text" or size(dependency) == 0 or size(dependency) > 64 { yield false }
+    }
     when service[10] != "healthy" and service[10] != "unhealthy" and service[10] != "unknown" { yield false }
     yield true
 }
