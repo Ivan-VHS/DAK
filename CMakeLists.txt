@@ -81,6 +81,24 @@ target_include_directories(dak_kernel_dabi64_frame PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
 )
 
+# Host-testable form of the freestanding kernel byte primitives.
+add_library(dak_freestanding_memory STATIC
+    native/kernel/src/memory.c
+    native/kernel/include/runtime_memory.h
+)
+target_include_directories(dak_freestanding_memory PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/kernel/include
+)
+# Do not override the host C runtime in CTest executables.
+target_compile_definitions(dak_freestanding_memory PRIVATE
+    DAK_RUNTIME_MEMORY_NO_LIBC_SHIMS=1
+)
+set_target_properties(dak_freestanding_memory PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 add_library(dak_idt STATIC
     foundation/idt.c
     foundation/idt.h
@@ -175,6 +193,7 @@ foreach(target
     dak_x86_address_space
     dakboot_elf64
     dak_kernel_dabi64_frame
+    dak_freestanding_memory
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
@@ -219,6 +238,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_x86_address_space
             dakboot_elf64
             dak_kernel_dabi64_frame
+            dak_freestanding_memory
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
@@ -372,26 +392,29 @@ endif()
 
 include(CTest)
 
-# One canonical freestanding build target for the pinned Limine image and
-# embedded DABI64 Ring 3 smoke process.
-add_custom_target(dak-boot-iso
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/dakos-boot"
-    COMMAND ${CMAKE_COMMAND} -E env "TMPDIR=${CMAKE_BINARY_DIR}/tmp"
-        bash "${CMAKE_SOURCE_DIR}/boot/build-iso.sh"
-        --work-dir "${CMAKE_BINARY_DIR}/dakos-boot"
-        --output "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
-    BYPRODUCTS
-        "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
-        "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso.sha256"
-    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
-    COMMENT "Build the Duck Limine image with the DABI64 Ring 3 smoke process"
-    VERBATIM
-)
+# The platform-gated ISO target and compatibility alias are declared below.
+
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_freestanding_memory_tests tests/test_freestanding_memory.c)
+    target_link_libraries(dak_freestanding_memory_tests PRIVATE dak_freestanding_memory)
+    set_target_properties(dak_freestanding_memory_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_freestanding_memory_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_freestanding_memory_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-freestanding-memory-runtime COMMAND dak_freestanding_memory_tests)
 
     add_executable(dak_address_fabric_tests tests/test_dak_address_fabric.c)
     target_link_libraries(dak_address_fabric_tests PRIVATE dak_address_fabric)

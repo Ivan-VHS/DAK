@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "duck-ring3-first-process-hardening-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/duck-ring3-dabi64-first-process-20261219",
+  "pull_request": 681,
+  "goal": "Remove two evidenced build blockers in the first Duck DABI64 Ring 3 vertical slice and add a real, tested freestanding memory runtime.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Freestanding byte runtime and host regression tests.",
+      "rationale": "The existing native kernel is a freestanding C11 target; the missing memory operations are a native runtime boundary and are tested independently without a hosted CRT."
+    },
+    {
+      "language": "CMake",
+      "role": "Own the host contract library/test target and remove duplicate ISO target declaration.",
+      "rationale": "The repository already uses root CMake as the canonical host contract build; preserve the Linux-only ISO target alias."
+    },
+    {
+      "language": "Make",
+      "role": "Compile the runtime into the freestanding native kernel image.",
+      "rationale": "native/kernel/Makefile owns the affected no-CRT kernel source graph."
+    },
+    {
+      "language": "Markdown",
+      "role": "NEXT-10 forecast and exact implementation/readiness boundaries.",
+      "rationale": "Required repository engineering evidence."
+    },
+    {
+      "language": "JSON",
+      "role": "Task-local implementation and verification manifest.",
+      "rationale": "Required task traceability metadata."
+    }
+  ],
+  "changed_artifacts": [
+    "CMakeLists.txt",
+    "native/kernel/Makefile",
+    "native/kernel/include/runtime_memory.h",
+    "native/kernel/src/memory.c",
+    "tests/test_freestanding_memory.c",
+    "docs/DUCK_DABI64_RING3_BOOTSTRAP_V1.md",
+    "docs/engineering/next10/duck-ring3-first-process-hardening.md",
+    ".vhs/tasks/duck-ring3-first-process-hardening-v1.json"
+  ],
+  "verification": {
+    "local_c11_contract_tests": "passed; strict C11 compile with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror and all regression cases passed",
+    "freestanding_object_symbols": "passed; freestanding object has no undefined symbols and defines memcpy, memmove, memset and memcmp",
+    "sanitizers": "passed; AddressSanitizer and UndefinedBehaviorSanitizer run completed with no findings",
+    "full_repository_cmake_and_ctest": "pending exact-head GitHub Actions",
+    "native_kernel_link": "pending exact-head GitHub Actions",
+    "bios_uefi_ring3_qemu": "pending exact-head GitHub Actions; no user-mode boot claim made before logs"
+  }
+}

@@ -35,6 +35,18 @@ The builder creates a separate ELF64 x86-64 `ET_EXEC`. DuckBoot validates its bo
 
 The embedded hand-written assembly `duck-init` smoke process calls `console.write` to print `DUCK_DABI64_RING3_OK`, checks the returned byte count and calls `process.exit(0)`. A Reaper-compiler-produced ELF64 application is not yet wired into this loader. The QEMU harness requires both supervisor and user output/exit markers for BIOS and UEFI before it reports Ring 3 smoke success.
 
+## Freestanding memory runtime
+
+The native kernel build includes `native/kernel/src/memory.c` for bounded byte-wise
+`memcpy`, `memmove`, `memset` and `memcmp` support. Volatile byte accesses prevent
+the compiler from turning the implementation back into recursive libc calls.
+The host CMake target builds the same implementation with the standard-symbol
+shims disabled and exercises overlap direction, byte ordering and zero-length
+operations through CTest.
+
+This supplies a missing freestanding runtime primitive; it does not add a
+general C library, heap, process runtime or VFS.
+
 ## Explicit limits
 
 This first process starts directly at kernel boot, not from Mora. It is not preemptively scheduled and does not prove a package manager or application catalogue. General dynamic ELF loading, relocations, TLS, argv/envp, VFS, IPC, process reaping, multi-process scheduling, SMP TLB shootdown, user-mode service supervisor, display/input services, compositor, Mora session and Mora-launched system application remain subsequent gates.
