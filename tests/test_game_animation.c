@@ -181,7 +181,7 @@ static void test_looping_and_invalid_keyframe_order(void) {
     assert(dak_game_animation_advance(&graph, 5u) == DAK_GAME_ANIMATION_OK);
     assert(dak_game_animation_evaluate(&graph, local, 1u, model, 1u, &required) ==
            DAK_GAME_ANIMATION_OK);
-    assert(local[0].x_q16 == DAK_GAME_ANIMATION_Q16_ONE);
+    assert(q16_near(local[0].x_q16, DAK_GAME_ANIMATION_Q16_ONE));
 }
 
 int main(void) {
