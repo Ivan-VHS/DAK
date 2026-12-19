@@ -8,6 +8,7 @@ from typing import Any
 
 from duckid.errors import ProviderError
 from duckid.github import refresh_access_token
+from duckid.github_app import create_installation_token
 from duckid.vault import CredentialVault
 
 
@@ -22,15 +23,44 @@ def _expiry_timestamp(payload: dict[str, Any]) -> float | None:
     return time.time() + max(0, seconds)
 
 
+def _github_app_token(vault: CredentialVault, app_config: dict[str, Any]) -> str:
+    cached = vault.get("github-installation")
+    if cached is not None:
+        try:
+            if float(cached.get("expires_at", 0)) > time.time() + 120:
+                token = cached.get("access_token")
+                if isinstance(token, str) and token:
+                    return token
+        except (TypeError, ValueError):
+            pass
+
+    app_id = str(app_config.get("app_id", "")).strip()
+    installation_id = str(app_config.get("installation_id", "")).strip()
+    private_key = app_config.get("private_key")
+    if not app_id.isdigit() or not installation_id.isdigit() or not isinstance(private_key, str):
+        raise ProviderError("The saved GitHub App configuration is invalid. Configure it again.")
+
+    token_record = create_installation_token(app_id, installation_id, private_key)
+    vault.put("github-installation", token_record)
+    return str(token_record["access_token"])
+
+
 def get_access_token(provider: str) -> str:
-    """Return a valid provider token in memory, refreshing it when possible."""
+    """Return a valid provider token, preferring non-interactive App credentials."""
     if provider != "github":
         raise ProviderError(f"Provider '{provider}' is not connected yet.")
 
+    vault = CredentialVault()
+    app_config = vault.get("github-app")
+    if app_config is not None:
+        return _github_app_token(vault, app_config)
+
     client_id = os.environ.get("DUCKID_GITHUB_CLIENT_ID", "").strip()
-    credential = CredentialVault().get(provider)
+    credential = vault.get("github")
     if credential is None:
-        raise ProviderError("GitHub is not connected. Run 'duckid login github' first.")
+        raise ProviderError(
+            "GitHub is not connected. Configure a GitHub App or run 'duckid login github'."
+        )
 
     expires_at = credential.get("expires_at")
     if expires_at is not None:
@@ -53,7 +83,7 @@ def get_access_token(provider: str) -> str:
                 "token_type": refreshed.get("token_type", "bearer"),
                 "scope": refreshed.get("scope", credential.get("scope", "")),
             }
-            CredentialVault().put(provider, credential)
+            vault.put(provider, credential)
 
     token = credential.get("access_token")
     if not isinstance(token, str) or not token:
