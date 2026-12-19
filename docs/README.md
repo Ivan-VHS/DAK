@@ -1,5 +1,6 @@
 # DAK documentation
 
+- [Duck DABI64 Ring 3 bootstrap v1](DUCK_DABI64_RING3_BOOTSTRAP_V1.md) — active Limine process path, DPL3 syscall gate, bounded ELF loader and first `duck-init` smoke process.
 - [Duck userland vertical slice v1](DUCK_USERLAND_VERTICAL_SLICE_V1.md) — exact Boot → Kernel → DABI64 → Ring 3 → Mora → system-app gates and current host/native maturity boundaries.
 
 
