@@ -5,7 +5,7 @@ PYTHON ?= python3
 CC = clang
 LD = ld.lld
 
-.PHONY: all kernel initramfs compositor shell iso test security-test clean
+.PHONY: all kernel initramfs compositor shell iso test security-test readiness-build readiness-test clean
 all: kernel initramfs
 
 kernel:
@@ -36,13 +36,22 @@ shell:
 iso:
 	bash scripts/build-iso.sh
 
-test: security-test
+test: security-test readiness-test
 	$(PYTHON) -m unittest discover -s tests -v
 
 security-test:
 	mkdir -p $(BUILD)
 	clang -std=c11 -Wall -Wextra -Werror -I../foundation ../foundation/security.c tests/test_security_foundation.c -o $(BUILD)/security-test
 	$(BUILD)/security-test
+
+READINESS_BUILD := $(BUILD)/production-readiness
+
+readiness-build:
+	cmake -S production_readiness -B $(READINESS_BUILD) -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+	cmake --build $(READINESS_BUILD) --parallel
+
+readiness-test: readiness-build
+	ctest --test-dir $(READINESS_BUILD) --output-on-failure
 
 clean:
 	$(MAKE) -C kernel clean
