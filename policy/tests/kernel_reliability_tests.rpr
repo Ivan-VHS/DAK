@@ -89,6 +89,10 @@ assert(reliability["privilege_admission"](
     "driver", ["dma.map"], ["dma.map"], true, true, true, false, false
 ) == "deny-writable-executable-memory", "W+X is rejected")
 assert(reliability["privilege_admission"](
+    "service", ["security.admin.audit"], ["security.admin.audit"],
+    true, true, false, false, false
+) == "deny-role-exceeds-privilege-ceiling", "service cannot request administrator-only security capabilities")
+assert(reliability["privilege_admission"](
     "service", ["fs.read"], ["fs.read"], true, false, false, false, false
 ) == "deny-nx-not-enabled", "NX requirement is explicit")
 assert(reliability["privilege_admission"](
