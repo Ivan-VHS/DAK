@@ -1,6 +1,6 @@
 import "policy/specs/gaming/engine_commands.rpr" as game
 
-make create := ["dak.game-engine-command.v1", 41, 1, 0, "entity.create", nothing, []]
+make create := ["dak.game-engine-command.v1", 41, 1, 0, "entity.create", nothing, [] ]
 make transform := ["dak.game-engine-command.v1", 41, 2, 1, "transform.set", [3, 2], [65536, 131072, 0, 65536, 65536]]
 make velocity := ["dak.game-engine-command.v1", 41, 3, 1, "velocity.set", [3, 2], [65536, -65536]]
 make sprite := ["dak.game-engine-command.v1", 41, 4, 1, "sprite.set", [3, 2], [9001, 4294967295, 0]]
@@ -14,9 +14,9 @@ assert(game["game_engine_command_valid"](audio, 41), "audio intent is valid")
 assert(game["game_engine_command_stream_valid"]([create, transform, velocity, sprite, audio], 41, 0, 0), "ordered command stream is valid")
 
 assert(not game["game_engine_command_valid"](transform, 42), "cross-world command is rejected")
-assert(not game["game_engine_command_valid"](["dak.game-engine-command.v1", 0, 1, 0, "entity.create", nothing, []], 41), "zero generation is rejected")
-assert(not game["game_engine_command_valid"](["dak.game-engine-command.v1", 41, 0, 0, "entity.create", nothing, []], 41), "zero sequence is rejected")
-assert(not game["game_engine_command_valid"](["dak.game-engine-command.v1", 41, 1, 0, "unknown.op", nothing, []], 41), "unknown command is rejected")
+assert(not game["game_engine_command_valid"](["dak.game-engine-command.v1", 0, 1, 0, "entity.create", nothing, [] ], 41), "zero generation is rejected")
+assert(not game["game_engine_command_valid"](["dak.game-engine-command.v1", 41, 0, 0, "entity.create", nothing, [] ], 41), "zero sequence is rejected")
+assert(not game["game_engine_command_valid"](["dak.game-engine-command.v1", 41, 1, 0, "unknown.op", nothing, [] ], 41), "unknown command is rejected")
 assert(not game["game_engine_command_valid"](["dak.game-engine-command.v1", 41, 1, 0, "transform.set", [3, 2], [65536.5, 0, 0, 65536, 65536]], 41), "fractional fixed-point value is rejected")
 assert(not game["game_engine_command_valid"](["dak.game-engine-command.v1", 41, 1, 0, "transform.set", [3, 2], [2147483648, 0, 0, 65536, 65536]], 41), "Q16.16 overflow is rejected")
 assert(not game["game_engine_command_valid"](["dak.game-engine-command.v1", 41, 1, 0, "sprite.set", [3, 2], [0, 0, 0]], 41), "zero resource identity is rejected")
@@ -25,7 +25,7 @@ assert(not game["game_engine_command_valid"](["dak.game-engine-command.v1", 41, 
 
 assert(not game["game_engine_command_stream_valid"]([create, transform], 41, 2, 0), "replayed sequence is rejected")
 assert(not game["game_engine_command_stream_valid"]([transform, create], 41, 0, 0), "decreasing sequence is rejected")
-assert(not game["game_engine_command_stream_valid"]([create, ["dak.game-engine-command.v1", 41, 2, 0, "entity.destroy", [3, 2], []]], 41, 0, 1), "tick regression is rejected")
+assert(not game["game_engine_command_stream_valid"]([create, ["dak.game-engine-command.v1", 41, 2, 0, "entity.destroy", [3, 2], [] ]], 41, 0, 1), "tick regression is rejected")
 assert(game["game_engine_world_generation_advance"](41, 42), "session generation advances")
 assert(not game["game_engine_world_generation_advance"](41, 41), "reused generation is rejected")
 assert(game["game_engine_profile_valid"](60, 4, 8, 250000000), "bounded engine profile is valid")
