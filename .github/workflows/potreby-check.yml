@@ -17,6 +17,9 @@ on:
       - "catalogs/native-launchers.v1.json"
       - ".github/workflows/potreby-check.yml"
 
+permissions:
+  contents: write
+
 jobs:
   native-build-and-tests:
     runs-on: ubuntu-latest
@@ -61,3 +64,38 @@ jobs:
         run: projects/potreby/release/bin/potreby --self-test
       - name: Whitespace check
         run: git diff --check
+      - name: Materialize editable source snapshot
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/potreby-canonical-game'
+        shell: bash
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          destination="projects/potreby/unpacked-source-v0.5.0"
+          if [ -f "$destination/CMakeLists.txt" ] || [ -f "$destination/source/CMakeLists.txt" ]; then
+            echo "Editable source snapshot already exists."
+            exit 0
+          fi
+          mkdir -p "$destination"
+          tar -xJf projects/potreby/source-package-v0.5.0.tar.xz.b64 --warning=no-unknown-keyword -C "$destination" 2>/dev/null || true
+          if [ ! -f "$destination/CMakeLists.txt" ]; then
+            echo "The canonical source archive is Base64; decode it first."
+            base64 --decode projects/potreby/source-package-v0.5.0.tar.xz.b64 > "$RUNNER_TEMP/potreby-source.tar.xz"
+            echo "2e1d193ea169747325a1d9607a26e880722b5fd94c4c4373b265f96f3e8d688d  $RUNNER_TEMP/potreby-source.tar.xz" | sha256sum --check
+            rm -rf "$destination"
+            mkdir -p "$destination"
+            tar -xJf "$RUNNER_TEMP/potreby-source.tar.xz" -C "$destination"
+          fi
+          cmake_file="$(find "$destination" -maxdepth 4 -type f -name CMakeLists.txt -print -quit)"
+          test -n "$cmake_file"
+          printf 'Materialized source entry: %s\n' "$cmake_file"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$destination"
+          if git diff --cached --quiet; then
+            echo "No new files to commit."
+            exit 0
+          fi
+          git commit -m "build(potreby): materialize editable v0.5.0 source tree"
+          git push origin "HEAD:$TARGET_BRANCH"
