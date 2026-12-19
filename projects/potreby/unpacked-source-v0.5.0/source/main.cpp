@@ -239,7 +239,7 @@ class Game{
   const Fighter&fighter=FIGHTERS[who];
   if(choice=='M'){
    Move move{"M","ANGLE BREAK / REPOSITION",0,8,7};
-   move.evade=true;move.range=0;return move;
+   move.evade=true;move.fakeOut=true;move.range=270;return move;
   }
   if(choice=='G'){
    Move move{"G","MOBILE GUARD / FOOTWORK",0,10,0};
@@ -461,9 +461,9 @@ class Game{
   if(burnNextP1){a={"—","INITIATIVE LOST",0,0,8,0};burnNextP1=false;addLog("P1 LOSES ONE INITIATIVE CELL");}
   if(burnNextP2){b={"—","INITIATIVE LOST",0,0,8,0};burnNextP2=false;addLog("P2 LOSES ONE INITIATIVE CELL");}
   applyPassive(a,p1,true,hp1);applyPassive(b,p2,false,hp2);
-  if(a.fakeOut&&b.kind==0){burnNextP2=true;addLog("P1 FAKE-OUT: P2 INITIATIVE BURNED");}
-  if(b.fakeOut&&a.kind==0){burnNextP1=true;addLog("P2 FAKE-OUT: P1 INITIATIVE BURNED");}
   const int spacing=std::abs(p1X-p2X);
+  if(a.fakeOut&&b.kind==0&&spacing<=a.range){burnNextP2=true;addLog("P1 MANEUVER FEINT: P2 NEXT CELL DISRUPTED");}
+  if(b.fakeOut&&a.kind==0&&spacing<=b.range){burnNextP1=true;addLog("P2 MANEUVER FEINT: P1 NEXT CELL DISRUPTED");}
   const bool p1Dodge=a.kind==7&&isAttack(b)&&b.priority<9&&spacing<=b.range;
   const bool p2Dodge=b.kind==7&&isAttack(a)&&a.priority<9&&spacing<=a.range;
   if(p1Dodge){
@@ -860,7 +860,7 @@ class Game{
    wallTest.moves1.assign(8,barrage);wallTest.moves2.assign(8,Move{"K","KICK",75,4,1,1,true});
    wallTest.resolveCell();
    if(wallTest.hp2>=FIGHTERS[1].hp||std::none_of(wallTest.log.begin(),wallTest.log.end(),[](const std::string&entry){return entry.find("WALL-SPLAT")!=std::string::npos;}))return 15;
-   Game fakeTest(true);fakeTest.p1=0;fakeTest.p2=1;fakeTest.hp1=FIGHTERS[0].hp;fakeTest.hp2=FIGHTERS[1].hp;
+   Game fakeTest(true);fakeTest.p1=0;fakeTest.p2=1;fakeTest.hp1=FIGHTERS[0].hp;fakeTest.hp2=FIGHTERS[1].hp;fakeTest.p1X=400;fakeTest.p2X=500;
    fakeTest.moves1.assign(8,guard);fakeTest.moves2.assign(8,guard);
    fakeTest.moves1[0]=Move{"F","FAKE-OUT",0,1,6,1,false,false,true};
    fakeTest.resolveCell();if(!fakeTest.burnNextP2)return 16;
@@ -881,7 +881,11 @@ class Game{
    std::array<char,8> sampleChoices={'A','M','G','A','M','G','A','G'};
    int planMeter=0,planCounter=0;
    auto planned=planTest.buildMoves(sampleChoices,0,FIGHTERS[0].hp,planMeter,planCounter);
-   if(planned.size()!=8||planned[0].kind==7||planned[1].kind!=7||planned[2].kind!=0)return 28;
+   if(planned.size()!=8||planned[0].kind==7||planned[1].kind!=7||!planned[1].fakeOut||planned[2].kind!=0)return 28;
+   Game feintTest(true);feintTest.p1=0;feintTest.p2=1;feintTest.hp1=FIGHTERS[0].hp;feintTest.hp2=FIGHTERS[1].hp;feintTest.p1X=400;feintTest.p2X=500;
+   Move angleFeint{"M","ANGLE FEINT",0,8,7};angleFeint.fakeOut=true;
+   feintTest.moves1.assign(8,angleFeint);feintTest.moves2.assign(8,guard);feintTest.resolveCell();
+   if(!feintTest.burnNextP2)return 31;
    Game movementTest(true);movementTest.p1=0;movementTest.p2=1;movementTest.p1X=420;movementTest.p2X=720;
    movementTest.moves1.assign(8,Move{"G","MOBILE GUARD",0,10,0});
    movementTest.moves2.assign(8,Move{"A","PRESSURE STRIKE",60,5,1,1});

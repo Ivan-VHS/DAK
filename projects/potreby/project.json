@@ -111,7 +111,8 @@
       "evasion against threatened attacks",
       "counter windows",
       "mobile guard and meter gain",
-      "wall-splat pressure"
+      "wall-splat pressure",
+      "close-range maneuver feint disrupts the opponent's next guard cell"
     ],
     "cpu": "context-aware response to repeated attacks, guards, movement, spacing, fighter speed and health",
     "integration_boundary": "native C++20 host combat and the standalone Reaper 60 Hz ruleset remain separate until a versioned authority adapter is implemented"

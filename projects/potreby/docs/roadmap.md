@@ -9,7 +9,7 @@ Keep the approved roster at 15 fighters (14 named Library fighters at IDs 1–14
 - Eight mandatory action cells, each with Attack, Maneuver or Mobile Guard.
 - Continuous frame-loop movement, footwork, spacing, approach and retreat.
 - Range-aware attacks and whiff resolution.
-- Threat-based evasion, counter windows and mobile guard.
+- Threat-based evasion, counter windows, mobile guard and close-range feints against guard.
 - Context-sensitive CPU behaviour, meter economy and fighter-specific signatures.
 - Dynamic attack/evasion/guard poses and existing arena VFX.
 

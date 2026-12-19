@@ -5,7 +5,7 @@
 - Сохранены 15 бойцов, стабильные ID и 9 арен.
 - Tactical setup: ровно 8 ячеек, в каждой один выбор из Attack / Maneuver / Mobile Guard; Enter начинает раунд только после заполнения всех ячеек.
 - Native combat movement в frame-loop: подход, retreat, контроль дистанции, footwork и смена боковой линии.
-- Range-aware strikes: промах при выходе за радиус; mobile guard с отступлением; maneuver с уклонением и окном контратаки.
+- Range-aware strikes: промах при выходе за радиус; mobile guard с отступлением; maneuver с уклонением, окном контратаки и close-range feint против защиты.
 - Meter за успешный контакт, защиту и уклонение; фирменные приёмы доступны при накоплении meter.
 - CPU адаптирует действия к повторным атакам/защите, движению, дистанции, скорости бойца и низкому HP.
 - Native renderer добавляет action poses для удара/уклонения/защиты и сохраняет частицы, hitstop, slow motion, flash, shake и wall-splat.
