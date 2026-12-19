@@ -519,11 +519,26 @@ if(BUILD_TESTING)
                     -s "-screen 0 1280x720x24 +extension GLX"
                     $<TARGET_FILE:potreby_x11_renderer_tests>
                     ${CMAKE_BINARY_DIR}/potreby-x11-renderer-regression.ppm
+                    ${CMAKE_BINARY_DIR}/potreby-x11-renderer-metrics.json
             )
             set_tests_properties(potreby-x11-glx-renderer PROPERTIES
                 ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;MESA_GL_VERSION_OVERRIDE=3.3"
                 TIMEOUT 90
             )
+
+            find_package(Python3 COMPONENTS Interpreter QUIET)
+            if(Python3_Interpreter_FOUND)
+                add_test(NAME potreby-x11-visual-regression
+                    COMMAND ${Python3_EXECUTABLE}
+                        ${CMAKE_CURRENT_SOURCE_DIR}/projects/potreby/tools/verify_glx_regression.py
+                        ${CMAKE_BINARY_DIR}/potreby-x11-renderer-regression.ppm
+                        ${CMAKE_BINARY_DIR}/potreby-x11-renderer-metrics.json
+                )
+                set_tests_properties(potreby-x11-visual-regression PROPERTIES
+                    DEPENDS potreby-x11-glx-renderer
+                    TIMEOUT 15
+                )
+            endif()
         else()
             message(WARNING "xvfb-run was not found; the GLX screenshot regression is not registered.")
         endif()
