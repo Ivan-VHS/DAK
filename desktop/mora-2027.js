@@ -37,7 +37,7 @@
     }catch(_){}
     return defaults();
   }
-  let state=load(),activeTab="overview",activeApp="",minimized=new Set(),suppressClose=false,toastTimer=0;
+  let state=load(),activeTab="overview",activeApp="",minimized=new Set(),skipCloseRestore=false,toastTimer=0;
   const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   function notify(message){toast.textContent=message;toast.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("visible"),2800);}
   function persist(){state.revision+=1;try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(_){notify("Хранилище недоступно: изменения доступны только в этой сессии.");}}
@@ -132,7 +132,7 @@
     minimized.forEach(name=>{const b=make("button","mora-window-chip",name);b.type="button";b.addEventListener("click",()=>{minimized.delete(name);renderMinimized();const target=Array.from(document.querySelectorAll("[data-app]")).find(n=>n.dataset.app===name);if(target)target.click();else notify("Точка запуска приложения не найдена");});strip.append(b);});
   }
   function minimizeWindow(){
-    const name=(activeApp||(title&&title.textContent)||"Приложение").trim();if(!name)return;minimized.add(name);renderMinimized();suppressClose=true;dialog.close();suppressClose=false;
+    const name=(activeApp||(title&&title.textContent)||"Приложение").trim();if(!name)return;minimized.add(name);renderMinimized();skipCloseRestore=true;dialog.close();
     dialog.classList.remove("is-maximized","is-dragging");dialog.style.left="";dialog.style.top="";dialog.style.position="";dialog.style.margin="";dialog.style.transform="";notify("Окно «"+name+"» свёрнуто");
   }
   function restoreBody(){body.innerHTML=baseBody;}
@@ -144,7 +144,7 @@
     const stop=()=>{drag=null;dialog.classList.remove("is-dragging");};header.addEventListener("pointerup",stop);header.addEventListener("pointercancel",stop);
   }
   dialog.addEventListener("close",e=>{
-    if(suppressClose){e.stopImmediatePropagation();dialog.classList.remove("newsroom-open","file-workbench-open","is-maximized","is-dragging");const frame=document.getElementById("newsroomFrame"),files=document.getElementById("fileWorkbench");if(frame)frame.hidden=true;if(files)files.hidden=true;body.hidden=false;restoreBody();}
+    if(skipCloseRestore){skipCloseRestore=false;e.stopImmediatePropagation();dialog.classList.remove("newsroom-open","file-workbench-open","is-maximized","is-dragging");const frame=document.getElementById("newsroomFrame"),files=document.getElementById("fileWorkbench");if(frame)frame.hidden=true;if(files)files.hidden=true;body.hidden=false;restoreBody();}
     else{dialog.classList.remove("is-maximized","is-dragging");dialog.style.left="";dialog.style.top="";dialog.style.position="";dialog.style.margin="";dialog.style.transform="";restoreBody();activeApp="";}
   },true);
   document.addEventListener("click",e=>{
