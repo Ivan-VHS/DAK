@@ -34,12 +34,12 @@
     'MEMENTO': 'Локальная рабочая станция задач, заметок, напоминаний и восстановления.',
     'SAM': 'Gatehouse: проверка политик pull request, планирование очередей и подтверждённые действия.',
     'Kungen': 'Цифровой учебник Kungen: kihon, kata, bunkai, kumite и аттестация.',
-    'Kavun': 'Планировщик тайловых, сеточных и плавающих геометрий окон.',
-    'Ka-bon': 'Контекстные сочетания клавиш и маршрутизация разрешённых действий.',
-    'Gloverty': 'Семантические палитры и аудит контрастности интерфейса.',
-    'Po': 'Поиск зарегистрированных системных команд без выполнения произвольной shell-строки.',
-    'Illidia': 'Контрольные точки настроек и рабочего пространства с проверкой целостности.',
-    'Unify': 'Профили, общая конфигурация и событийная шина пользовательских служб.',
+    'Kavun': 'Фотогалерея и библиотека воспоминаний: альбомы, визуальный поиск и недеструктивная обработка.',
+    'Ka-bon': 'Локальный учёт доходов и расходов, категории, квитанции и планирование бюджета; финансовые действия не выполняются.',
+    'Gloverty': 'Автоматизация и жесты: правила if/then, триггеры, макросы и явные границы разрешений.',
+    'Po': 'Браузер и рабочее пространство веб-навигации: вертикальные вкладки, чтение и контроль разрешений сайтов.',
+    'Illidia': 'Игровая библиотека и DuckBridge: запуск совместимых игр зависит от установленных провайдеров и слоёв совместимости.',
+    'Unify': 'Связь устройств: аутентифицированное сопряжение, передача файлов и выборочная синхронизация.',
     'Профиль': 'Локальная учётная запись и настройки пользовательской сессии.',
     'Проект DAK': 'Архитектура и пользовательская оболочка DAK.'
   };
@@ -57,6 +57,26 @@
   };
 
   const coreServiceApps = new Set(['Kavun', 'Ka-bon', 'Gloverty', 'Po', 'Illidia', 'Unify']);
+  const productThemes = {
+    Duck: 'mora',
+    Reaper: 'reaper',
+    Pytyliki: 'pytyliki',
+    OPlague: 'security',
+    VentuSample: 'ventusample',
+    Kaskad: 'kaskad',
+    Ynifed: 'ledger',
+    MEMENTO: 'memento',
+    SAM: 'sam',
+    Kungen: 'kungen',
+    Potreby: 'potreby',
+    Kavun: 'kavun',
+    'Ka-bon': 'finance',
+    Gloverty: 'automation',
+    Po: 'browser',
+    Illidia: 'gaming',
+    Unify: 'connectivity'
+  };
+
 
   function showToast(message) {
     toast.textContent = message;
@@ -72,6 +92,8 @@
     }
 
     const details = description || appDetails[name] || 'Локальное приложение DAK.';
+    const productTheme = productThemes[name] || 'mora';
+    appDialog.dataset.productTheme = productTheme;
     const isNewsroom = name === 'Новости';
     const isFileManager = name === 'Файлы';
     const genericBody = document.querySelector('#appDialog .dialog-body');
