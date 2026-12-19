@@ -86,5 +86,16 @@
     "derived_portrait_crops": 14,
     "library_artwork_fighters": 14,
     "original_additions": 1
+  },
+  "animation_runtime": {
+    "contract": "dak.game-animation-runtime/v1",
+    "owner": "DAK",
+    "api_header": "include/dak/game/animation.h",
+    "native_library": "dak_game_engine",
+    "host_adapter": "integration/potreby_dak_animation_bridge.hpp",
+    "authoritative_tick_source": "Reaper/Potreby 60 Hz simulation",
+    "asset_catalog_owner": "Potreby host",
+    "streaming_policy": "bounded host cache; deterministic prefetch hints",
+    "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
   }
 }
