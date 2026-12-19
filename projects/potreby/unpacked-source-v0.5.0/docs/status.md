@@ -1,20 +1,26 @@
-# Potreby status — 0.5.0
+# Potreby status — 0.6.0
 
-- Ростер открыт: 15 playable fighters; 14 портретов из Library `/Potreby/Character Art` + Щербатый/GAPJACK из уже существующей ветки проекта.
-- Все 14 library fighter IDs 1–14 сохранены без перестановки; Shcherbaty — ID 15 и получает процедурную графику, не подменяющую чужой портрет.
-- Select/Gallery: раскладка 5×3; вертикальный шаг выбора равен пяти; title/training/HUD тексты обновлены.
-- Reaper fighter data и Arcade opponent rotation используют 15 именованных бойцов.
-- Щербатый: Row Ledger, Pickpocket Guard (12 reflect, range 270), Lost Fruit guard-break, +12% damage, Reaper meter theft до 8.
-- Native combat regression tests расширены для signature, guard break, close reflect и Row Ledger.
-- Native RNG переведён на PCG32; начальный seed включается в match trace.
-- Сохранены девять арен, Иванов rhythm/last stand и Морин phase shift/guard reflection.
+## Реализовано в исходниках
+
+- Сохранены 15 бойцов, стабильные ID и 9 арен.
+- Tactical setup: ровно 8 ячеек, в каждой один выбор из Attack / Maneuver / Mobile Guard; Enter начинает раунд только после заполнения всех ячеек.
+- Native combat movement в frame-loop: подход, retreat, контроль дистанции, footwork и смена боковой линии.
+- Range-aware strikes: промах при выходе за радиус; mobile guard с отступлением; maneuver с уклонением и окном контратаки.
+- Meter за успешный контакт, защиту и уклонение; фирменные приёмы доступны при накоплении meter.
+- CPU адаптирует действия к повторным атакам/защите, движению, дистанции, скорости бойца и низкому HP.
+- Native renderer добавляет action poses для удара/уклонения/защиты и сохраняет частицы, hitstop, slow motion, flash, shake и wall-splat.
+- Reaper CPU стал контекстным; Reaper step_fighter сохраняет осевое движение во время атаки и мобильной защиты.
+- Добавлены native self-test assertions для mapping трёх вариантов, восьми ячеек, движения, адаптации CPU и существующих уникальных механик бойцов.
 
 ## Verification
 
-This document records intended v0.5.0 checks. Build/test results are published only after a clean package extraction, Release build, CTest and `--self-test`. Reaper acceptance tests are authored but require the Reaper reference runtime; they are not claimed as executed.
+Новая версия ожидает Release build, CTest и --self-test через .github/workflows/potreby-check.yml. До появления результата для нового commit CI status не маркируется PASS. Reaper acceptance suite написан, но для исполнения всё ещё требует Reaper reference runtime.
 
 ## Integration boundaries
 
-- Reaper core contract: deterministic 60 Hz logic.
-- Native host: C++20/X11 tactical presentation and input; still a separate adapter.
-- Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, complete animation atlases, online PvP and Duck shell atomic-update wiring remain unqualified.
+- Native C++20/X11 host: живой восьмиячеечный тактический combat path.
+- Reaper: отдельная deterministic 60 Hz combat simulation и adaptive CPU.
+- Versioned host adapter между native host и Reaper authority не подключён.
+- Shared DAK animation/render packet API не равен законченному GPU backend.
+- Full-body fighter sprite sheets, async asset streaming, screenshot visual regression, measured p50/p95/p99 and zero-allocation hot loop remain unqualified.
+- Production rollback/replay, online PvP и Duck shell updater остаются отдельными gates.

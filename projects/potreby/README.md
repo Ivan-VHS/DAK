@@ -1,54 +1,56 @@
-# Potreby — файтинг Duck 0.5.0
+# Potreby — файтинг Duck 0.6.0
 
-Ростер открыт: **15 играбельных бойцов** — 14 именованных персонажей из библиотеки `/Potreby/Character Art` и сохранённый оригинальный боец Щербатый/GAPJACK. Все доступны в Character Select, Arcade, Training и Gallery. Девять арен и прежние механики Ивана и Моры сохранены.
+Potreby 0.6.0 превращает старый пошаговый ввод в **живой тактический раунд**: перед стартом игрок заполняет восемь ячеек, выбирая в каждой один из трёх вариантов — Attack, Maneuver или Mobile Guard. В исполнении бойцы непрерывно перемещаются, меняют дистанцию, реагируют на действия соперника и разыгрывают контратаки.
 
-## Что изменено
+Ростер сохранён: **15 играбельных бойцов**, включая Ивана, Мору и Щербатого/GAPJACK; доступны девять арен. Все прежние идентификаторы, профили и уникальные приёмы остаются на месте.
 
-- Слоты выбора и галерея перестроены в сетку 5×3, вертикальная навигация и карточки соответствуют пятнадцати бойцам.
-- ID 1–14 и 14 библиотечных портретов сохранены без перенумерации; Щербатый добавлен как ID 15 с отдельной процедурной графикой.
-- Щербатый: Row Ledger крадёт следующую ячейку за повтор атаки в соседних ячейках; Pickpocket Guard отражает 12 урона на дистанции до 270; Lost Fruit (`KPGPK`) пробивает защиту и усиливает урон на 12%.
-- В Reaper добавлены его профиль, стоимость суперприёма 48 meter, guard-break и кража до 8 meter при попадании.
-- Native host использует PCG32 с фиксированным seed; seed попадает в запись матча.
-- Валидация ростера, native self-test и Reaper acceptance tests расширены до 15 бойцов.
+## Новый боевой цикл
 
-## Единый animation runtime
+1. Выбери бойца и арену.
+2. Заполни **8 ячеек**. Для каждой выбери Attack, Maneuver или Mobile Guard.
+3. Нажми Enter — начнётся раунд.
+4. Восемь действий исполняются в реальном времени. Между разрешениями ячеек симуляция продолжает движение и footwork.
 
-Potreby использует общий animation ABI DAK вместо собственного фиксированного списка клипов. C17-модуль описывает одноразовое, циклическое и ping-pong воспроизведение, независимые palette IDs, фазы удара, опорную точку стоп, визуальные offsets, root motion и составные кадры из нескольких asset IDs.
+**Attack** сближает бойца и наносит удар с проверкой дальности. Если соперник вне радиуса — будет промах, а не условное попадание. При накопленном meter и подходящей ячейке обычная атака превращается в фирменный приём.
 
-Каталог кадров и кэш остаются во владении игрового хоста: движок не ограничивает число клипов статической таблицей и не загружает весь архив в RAM. Предсказатель prefetch возвращает IDs следующих кадров в ограниченный буфер; асинхронная загрузка, eviction и GPU upload выполняет host asset service.
+**Maneuver** меняет угол и дистанцию, отступает от близкой атаки и при успешном уклонении открывает окно усиленной контратаки.
 
-Для C++20-хоста добавлен адаптер в `integration/potreby_dak_animation_bridge.hpp`. Он принимает authoritative simulation ticks от Reaper/Potreby, а hitstop передаёт как нулевой world-time scale. Адаптер раскрывает составную animation pose в draw records и предоставляет `validateRenderCatalog`, которую host вызывает один раз при загрузке/смене версии атласного каталога. Боевые решения и hitbox data остаются на стороне Reaper, не выводятся из визуального кадра.
+**Mobile Guard** не превращает бойца в неподвижную стену: он продолжает работать ногами, отходит под давлением, сохраняет дистанцию и накапливает meter.
 
-Сборка и проверки общего runtime:
-```sh
-cmake -S . -B build/game -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-cmake --build build/game --target dak_game_engine_tests dak_game_animation_tests dak_game_render_tests potreby_animation_render_bridge_tests --parallel
-ctest --test-dir build/game --output-on-failure -R 'dak-game-engine-core|dak-game-animation-stream|dak-game-live-sprite-rendering|potreby-animation-render-bridge'
-```
+CPU анализирует выбранный игроком рисунок действий: серию атак, повтор защиты, манёвры, расстояние между бойцами, скорость архетипа и критический уровень здоровья. Уровень сложности меняет глубину адаптации и готовность использовать фирменный приём.
 
-В renderer-контуре добавлен backend-neutral API `dak/game/render.h`: оно раскрывает animation pose в draw records, разрешает atlas frame/page IDs, готовит GPU instance records, сохраняет layer order, группирует texture-array layers в batches, выбирает nearest для pixel art и PMA для прозрачных кадров, а при отсутствии резидентной страницы использует fallback asset. Полный каталог проверяется при загрузке/смене версии, а не в каждом кадре; runtime буферы принадлежат host и не требуют аллокаций в frame loop.
+## Движок боя и визуальная подача
 
-C++20 bridge умеет преобразовать pose в draw records, а C17 tests покрывают пакетирование, порядок слоёв, UV-границы, alpha/sampler contract и streaming fallback. Но это пока packet builder, а не оконченное рисование: финальное подключение к render loop упакованного X11 host, GPU context/shaders/texture uploads, асинхронный streamer, реальные fighter sheets и GPU screenshot/performance gates остаются отдельной работой. Наличие API и тестов не выдаётся за завершённый GPU backend.
+Нативный C++20/X11 host ведёт непрерывный frame-loop движения, плавные изменения дистанции и боковой линии, боевые позы для атаки/уклонения/защиты, частицы контакта, hitstop, slow motion, вспышки и screen shake. Проверка дальности, мобильная защита, уклонение, контратаки, wall-splat и meter участвуют в разрешении действий, а не являются только визуальными эффектами.
 
-## Editable source tree
+В Reaper сохранён отдельный детерминированный ruleset с логическим тиком 60 Hz. Он получил адаптивный CPU и движение по оси во время атаки и защиты. При этом **versioned adapter между Reaper authority и native C++ host ещё не подключён**: эти два исполнения пока не объявляются единой доказанной симуляцией.
 
-The v0.5.0 release bundle remains the checksum-verified source snapshot. The Potreby validation workflow now expands that exact archive into `unpacked-source-v0.5.0/` after package validation, so the native game implementation can be reviewed and maintained as ordinary files. The expanded tree is a faithful snapshot of v0.5.0, not a claim that the remaining renderer, artwork, rollback or online-play gates are complete.
+## Ростер и существующие механики
 
-## Сборка
+- 15 именных бойцов и 9 арен; ID 1–14 и ID 15 Щербатого сохранены.
+- Иван сохраняет rhythm/last-stand механику; Мора — phase shift и отражение защиты.
+- Щербатый сохраняет Row Ledger, Pickpocket Guard и guard-break Lost Fruit.
+- PCG32 и фиксируемый seed сохраняют воспроизводимость native match trace.
 
-Архив хранится в Git как текстовый Base64-файл, а CI декодирует его перед сборкой. Локальная распаковка:
+## Управление
 
-```sh
-base64 --decode projects/potreby/source-package-v0.5.0.tar.xz.b64 > projects/potreby/source-package-v0.5.0.tar.xz
-tar -xJf projects/potreby/source-package-v0.5.0.tar.xz -C projects/potreby
-cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/potreby --parallel 2
-ctest --test-dir build/potreby --output-on-failure
-projects/potreby/release/bin/potreby --self-test
-```
+- P1: A/D или стрелки — выбор ячейки; 1/2/3 либо Z/X/C — Attack / Maneuver / Mobile Guard.
+- P2 в Local Versus: J/L — выбор ячейки; N/M/, — вариант.
+- Enter — старт после заполнения всех восьми ячеек; Backspace и Delete — очистить текущую ячейку; Esc — назад/пауза.
 
-Зависимости: CMake 3.20+, C++20, X11 и libpng development headers.
+Подробности: unpacked-source-v0.5.0/docs/controls.md.
 
-## Честные границы
+## Сборка и тесты
 
-Reaper combat simulation использует логический тик 60 Hz. Нативный X11 host остаётся отдельным tactical presentation/input adapter. PCG32 seed и native regression tests уже добавлены, но production rollback netcode, replay playback/rollback, zero-allocation hot loop, Reaper DSL bytecode compiler, полные анимационные spritesheets и Duck shell file associations/atomic updater остаются следующими release gates. Reaper acceptance tests написаны, но требуют Reaper reference runtime и пока не отмечаются как выполненные. Безымянные портреты с board «Roster 22» не повышаются до бойцов без подтверждённой идентичности.
+Активный исходный код находится в projects/potreby/unpacked-source-v0.5.0/. Архив 0.5.0 остаётся проверяемым историческим snapshot, не перезаписывает текущую реализацию.
+
+    cmake -S projects/potreby/unpacked-source-v0.5.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+    cmake --build build/potreby --parallel 2
+    ctest --test-dir build/potreby --output-on-failure
+    projects/potreby/unpacked-source-v0.5.0/release/bin/potreby --self-test
+
+Нужны CMake 3.20+, C++20, X11 и libpng. Reaper acceptance tests остаются авторитетными контрактными проверками, но для их исполнения необходим Reaper reference runtime.
+
+## Границы релиза
+
+Обновлённый X11 host пока использует процедурные силуэты и action-pose overlays; полные кадровые листы бойцов, production GPU backend/streaming, frame-by-frame visual regression и p50/p95/p99 qualification не заявляются готовыми. Также отдельными gates остаются подключение Reaper authority через версионированный host adapter, rollback/replay и online PvP. CI должен подтвердить Release build, CTest и native self-test на текущем исходнике перед признанием этого инкремента проверенным.

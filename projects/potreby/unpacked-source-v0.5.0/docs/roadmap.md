@@ -1,20 +1,24 @@
-# Potreby roadmap 0.5.0
+# Potreby roadmap 0.6.0
 
-## Completed in this increment
+## Delivered in 0.6.0 source
 
-- Unified 15-fighter identity: 14 named Library fighters plus retained Shcherbaty/GAPJACK.
-- Unlocked select/gallery, 5×3 grid, stable IDs and data-driven profiles.
-- Native Shcherbaty mechanics: Row Ledger, close-range 12-point Pickpocket Guard reflection and guard-breaking Lost Fruit.
-- Reaper data/action integration for fighter 15, meter theft and arcade opponent pool.
-- Native deterministic PCG32 seed and seed capture in match trace.
+- Eight tactical cells, each with three explicit choices: Attack, Maneuver, Mobile Guard.
+- Live frame-loop footwork and spacing: fighters approach, retreat, angle out and respond during the round instead of waiting motionless between actions.
+- Range-aware hit resolution, whiff handling, threat-based evasion, counter windows and mobile guard.
+- Adaptive CPU reads repeated attacks/guards, player movement, spacing, fighter speed and health; higher difficulty reacts more deeply.
+- Meter is earned by pressure, defense and evasion and enables fighter-specific signatures.
+- Dynamic attack/evasion/guard pose overlays and continued arena effects.
+- Reaper standalone AI and engine improvements for adaptive movement during attack and guard.
+- Native self-test coverage extended for action mapping, movement and opponent adaptation.
 
-## Next engineering gates from the attached engine specification
+## Next engineering gates
 
-1. Replace dynamic containers in the authoritative hot simulation with permanent arena, frame scratch and fixed pools; instrument zero allocations per logical tick.
-2. Connect the native host to the Reaper 60 Hz authority via a versioned adapter; test pause, hitstop, input loss and frame pacing.
-3. Add caller-owned replay buffers, snapshot/restore and corrected-input rollback, then compare deterministic state digests over 500 seeded rounds.
-4. Build a verified Reaper/MOST compile pipeline: lexer/parser, semantic validation against fighter/move/frame-data schemas, then flat bytecode; do not interpret source strings during combat.
-5. Expand art validation: atlas dimensions/padding/pivots, per-fighter palette LUTs, frame-data/hitbox authoring and deterministic visual regression. The current 64×64 atlas contains portraits, not full-body animation clips.
-6. Integrate Duck app manifest, user-data boundaries, file associations, atomic package activation and rollback only through a real host/updater interface.
+1. Add a versioned adapter that makes Reaper's deterministic 60 Hz state authoritative for the native X11 host; test input, pause, hitstop, action timing and frame pacing end-to-end.
+2. Connect immutable animation clips and draw packets to the actual host render loop; implement GPU backend, bounded texture streaming and real full-body fighter clips.
+3. Add visual regression for every fighter/action/arena, and measure p50/p95/p99 frame time and GPU time on supported systems.
+4. Replace remaining dynamic allocation in combat hot paths with caller-owned arenas/fixed pools; instrument allocation counts per logical simulation tick.
+5. Add caller-owned replay buffers, snapshot/restore and corrected-input rollback; compare deterministic state digests over seeded soak rounds.
+6. Build and verify the Reaper/MOST compiler pipeline and bytecode path; do not interpret source strings during combat.
+7. Wire Duck shell app manifest, file associations and atomic update/rollback through the actual host/updater interface.
 
-Release claims require concrete evidence per gate; a documented contract or CI workflow alone is not proof of runtime completion.
+Release claims require executable evidence for each gate. A documented API, a source change or a queued CI run alone is not proof of completed runtime integration.

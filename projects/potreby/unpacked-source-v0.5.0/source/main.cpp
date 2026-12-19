@@ -1,4 +1,4 @@
-// Potreby 0.5.0 — 15-fighter native fighting-game presentation.
+// Potreby 0.6.0 — live tactical fighting runtime with eight 3-choice action cells.
 // C++20 / X11 host with a shared pixel portrait atlas; Reaper remains the deterministic 60 Hz action target.
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -23,7 +23,7 @@
 #include <unistd.h>
 
 #ifndef POTREBY_VERSION
-#define POTREBY_VERSION "0.5.0"
+#define POTREBY_VERSION "0.6.0"
 #endif
 
 namespace potreby {
@@ -46,7 +46,7 @@ struct Arena{const char* name; const char* era; Color sky,ground,glow; const cha
 struct Move{
  std::string code,label; int damage,priority,kind;
  int inputCount=1; int spamPenalty=0; bool unblockable=false; bool fakeOut=false;
- bool lowAttack=false; bool evade=false;
+ bool lowAttack=false; bool evade=false; int range=180;
 };
 struct Particle{float x,y,vx,vy,life; int kind;};
 enum class Screen{Title,Select,Plan,Fight,Result,Training,Gallery};
@@ -89,8 +89,12 @@ class Game{
  Screen screen=Screen::Title; Mode mode=Mode::Arcade;
  int p1=0,p2=1,arena=0; int round=1,cell=0,wins=0,losses=0,storyStage=0;
  int hp1=1000,hp2=1000; bool p1Won=false,paused=false,player2Local=false;
- std::array<char,10> seq1{},seq2{}; int n1=0,n2=0;
+ std::array<char,10> seq1{},seq2{}; int n1=0,n2=0; // retained by the legacy resolver regression fixtures
+ std::array<char,8> choices1{},choices2{}; int focus1=0,focus2=0;
  std::vector<Move> moves1,moves2; std::vector<Particle> particles; std::vector<std::string> log;
+ int p1Meter=0,p2Meter=0,counterReadyP1=0,counterReadyP2=0;
+ float p1Lane=0.0f,p2Lane=0.0f,p1MoveRemainder=0.0f,p2MoveRemainder=0.0f,footstepClock=0.0f;
+ std::string planHint="CHOOSE ATTACK / MANEUVER / GUARD IN ALL 8 CELLS";
  bool burnNextP1=false,burnNextP2=false;
  std::string lastActionP1,lastActionP2;
  int arenaDamageStage=0,p1X=360,p2X=920,cpuDifficulty=1;
@@ -181,13 +185,13 @@ class Game{
  void saveProfile(){std::filesystem::create_directories(savePath.parent_path());auto tmp=savePath;tmp+=".tmp";{std::ofstream f(tmp);f<<wins<<" "<<losses<<"\n";}std::filesystem::rename(tmp,savePath);}
  void addLog(const std::string&s){log.push_back(s);if(log.size()>6)log.erase(log.begin());}
  int maxHp(int who)const{return FIGHTERS[who].hp;}
- void makeParticles(float x,float y,int count,int kind){for(int i=0;i<count;i++){float a=(float)(rng()%628)/100.f;float speed=1.2f+static_cast<float>(rng()%50)/10.f;particles.push_back({x,y,std::cos(a)*speed,std::sin(a)*speed,0.55f+static_cast<float>(rng()%45)/100.f,kind});}}
+ void makeParticles(float x,float y,int count,int kind){for(int i=0;i<count;i++){float a=(float)(rng()%628)/100.f;float speed=1.2f+static_cast<float>(rng()%50)/10.f;particles.push_back({x,y,std::cos(a)*speed,std::sin(a)*speed,0.55f+static_cast<float>(rng()%45)/100.f,kind});}if(particles.size()>320)particles.erase(particles.begin(),particles.begin()+static_cast<std::ptrdiff_t>(particles.size()-320));}
  void resetRoundMechanics(){
   burnNextP1=burnNextP2=false;lastActionP1.clear();lastActionP2.clear();
  }
- void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};resetRoundMechanics();addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — TEN INPUTS. EIGHT CELLS.");screen=Screen::Plan;fightClock=Clock::now();}
- static bool isAttack(const Move&m){return m.kind!=0&&m.kind!=6&&m.kind!=7;}
- static bool isJustGuard(const Move&defender,const Move&attacker){return defender.kind==0&&isAttack(attacker)&&!attacker.unblockable&&attacker.inputCount==4;}
+ void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);choices1.fill(0);choices2.fill(0);focus1=focus2=0;moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;p1Meter=p2Meter=0;counterReadyP1=counterReadyP2=0;p1Lane=p2Lane=0.0f;p1MoveRemainder=p2MoveRemainder=footstepClock=0.0f;slowMoUntil=Clock::time_point{};resetRoundMechanics();planHint="CHOOSE ATTACK / MANEUVER / GUARD IN ALL 8 CELLS";addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT TACTICAL CELLS.");screen=Screen::Plan;fightClock=Clock::now();}
+ static bool isAttack(const Move&m){return m.kind!=0&&m.kind!=6&&m.kind!=7&&m.kind!=8;}
+ static bool isJustGuard(const Move&defender,const Move&attacker){return defender.kind==0&&isAttack(attacker)&&!attacker.unblockable&&attacker.priority>=9;}
  std::vector<Move> resolve(const std::array<char,10>&s,int who,int currentHp){
   std::array<int,10> heat{};int streak=0;char previous=0;
   for(int k=0;k<10;k++){
@@ -229,18 +233,134 @@ class Game{
   while(out.size()<8)out.push_back({"G","GUARD",0,10,0,0});
   return out;
  }
- void cpuPlan(){
-  std::array<char,10>s{};for(int i=0;i<10;i++){int r=(int)(rng()%100);s[i]=(r<43?'P':r<78?'K':'G');}
-  if(cpuDifficulty>=1){int counts[3]={0,0,0};for(int i=0;i<n1;i++){if(seq1[i]=='P')counts[0]++;else if(seq1[i]=='K')counts[1]++;else if(seq1[i]=='G')counts[2]++;}int dominant=(int)(std::max_element(counts,counts+3)-counts);char most=dominant==0?'P':dominant==1?'K':'G';
-   for(int i=0;i<10;i++){if(seq1[i]==most){if(most=='G')s[i]='F';else s[i]='G';}}
+ bool validChoice(char choice)const{return choice=='A'||choice=='M'||choice=='G';}
+ int signatureCost(int who)const{return who==0?42:who==1?46:who==14?48:40;}
+ Move makeChoiceMove(char choice,int who,int slot,int currentHp,int&meter){
+  const Fighter&fighter=FIGHTERS[who];
+  if(choice=='M'){
+   Move move{"M","ANGLE BREAK / REPOSITION",0,8,7};
+   move.evade=true;move.range=0;return move;
   }
-  if(cpuDifficulty>=2){for(int i=0;i<10;i++){if(i<9&&seq1[i]=='G'&&seq1[i+1]=='G')s[i]='P';if(i<8&&seq1[i]=='P'&&seq1[i+1]=='K'&&seq1[i+2]=='P')s[i]='G';}}
-  if((rng()%3)==0){s[0]='P';s[1]='K';s[2]='P';s[3]='K';}
-  if((rng()%4)==0){s[4]='G';s[5]='K';}
-  bool fakeUsed=false;for(char&action:s){if(action=='F'){if(fakeUsed)action='G';else fakeUsed=true;}}
-  seq2=s;n2=10;moves2=resolve(seq2,p2,hp2);
+  if(choice=='G'){
+   Move move{"G","MOBILE GUARD / FOOTWORK",0,10,0};
+   move.inputCount=1;move.range=0;return move;
+  }
+  const int cost=signatureCost(who);
+  const bool signatureReady=meter>=cost&&(slot%4==3||currentHp*100<maxHp(who)*55);
+  if(signatureReady){
+   meter-=cost;
+   Move move{fighter.signature,fighter.signatureName,fighter.signatureDamage,fighter.signaturePriority,4};
+   move.inputCount=static_cast<int>(std::char_traits<char>::length(fighter.signature));
+   move.unblockable=who==14;move.range=250;
+   return move;
+  }
+  const bool low=(slot%2)==1;
+  Move move{low?"K":"P",low?"LOW KICK":"JAB",low?fighter.kick:fighter.punch,low?4:5,1};
+  move.inputCount=1;move.lowAttack=low;move.range=low?218:188;
+  return move;
  }
- void startResolution(){if(n1<10){while(n1<10)seq1[n1++]='G';}if(player2Local){if(n2<10)while(n2<10)seq2[n2++]='G';moves2=resolve(seq2,p2,hp2);}else cpuPlan();moves1=resolve(seq1,p1,hp1);cell=0;screen=Screen::Fight;fightClock=Clock::now();log.clear();addLog("ROUND " + std::to_string(round) + " — FIGHT!");}
+ std::vector<Move> buildMoves(const std::array<char,8>&choices,int who,int currentHp,int&meter,int&counterReady){
+  std::vector<Move> result;result.reserve(8);
+  for(int slot=0;slot<8;slot++){
+   Move move=makeChoiceMove(choices[static_cast<std::size_t>(slot)],who,slot,currentHp,meter);
+   if(counterReady>0&&isAttack(move)){
+    move.priority=std::min(11,move.priority+2);move.damage=move.damage*110/100;
+    move.label+=" / COUNTER WINDOW";counterReady=0;
+   }
+   result.push_back(std::move(move));
+  }
+  return result;
+ }
+ void cpuPlan(){
+  choices2.fill('G');
+  int playerAttackRun=0,playerGuardRun=0;
+  const int initialDistance=std::abs(p2X-p1X);
+  for(int slot=0;slot<8;slot++){
+   const char human=choices1[static_cast<std::size_t>(slot)];
+   const int roll=static_cast<int>(rng()%100);
+   char choice=roll<48?'A':roll<73?'M':'G';
+   if(cpuDifficulty>=1){
+    if(human=='A'&&initialDistance<300)choice=(cpuDifficulty>=2&&roll<72)?'M':'G';
+    else if(human=='G')choice=initialDistance>220?'M':(roll<72?'A':'M');
+    else if(human=='M')choice=initialDistance<255?'A':'M';
+    if(hp2*100<maxHp(p2)*38&&initialDistance<260)choice='G';
+   }
+   if(cpuDifficulty>=2){
+    if(playerAttackRun>=2)choice='M';
+    if(playerGuardRun>=2)choice='M';
+    if(human=='M'&&initialDistance>170)choice='A';
+    if(FIGHTERS[p2].speed>=8&&human=='A'&&roll<88)choice='M';
+    if(FIGHTERS[p2].speed<=5&&initialDistance>235)choice='M';
+   }
+   if(initialDistance>370&&choice=='A')choice='M';
+   choices2[static_cast<std::size_t>(slot)]=choice;
+   playerAttackRun=human=='A'?playerAttackRun+1:0;
+   playerGuardRun=human=='G'?playerGuardRun+1:0;
+  }
+  int meter=p2Meter;
+  moves2=buildMoves(choices2,p2,hp2,meter,counterReadyP2);
+  p2Meter=meter;
+ }
+ void startResolution(){
+  const bool playerOneReady=std::all_of(choices1.begin(),choices1.end(),[&](char value){return validChoice(value);});
+  const bool playerTwoReady=!player2Local||std::all_of(choices2.begin(),choices2.end(),[&](char value){return validChoice(value);});
+  if(!playerOneReady||!playerTwoReady){planHint="COMPLETE ALL 8 CELLS BEFORE STARTING THE ROUND";return;}
+  int meter=p1Meter;
+  moves1=buildMoves(choices1,p1,hp1,meter,counterReadyP1);
+  p1Meter=meter;
+  if(player2Local){
+   meter=p2Meter;moves2=buildMoves(choices2,p2,hp2,meter,counterReadyP2);p2Meter=meter;
+  }else cpuPlan();
+  cell=0;screen=Screen::Fight;fightClock=Clock::now();log.clear();
+  addLog("ROUND "+std::to_string(round)+" — LIVE TACTICAL FIGHT!");
+ }
+ void updateCombatMovement(float dt){
+  if(moves1.size()!=8||moves2.size()!=8||dt<=0.0f)return;
+  const Move&a=moves1[static_cast<std::size_t>(std::min(cell,7))];
+  const Move&b=moves2[static_cast<std::size_t>(std::min(cell,7))];
+  const float distance=static_cast<float>(std::abs(p2X-p1X));
+  auto drive=[&](const Move&self,const Move&opponent,bool left,float speed,float phase){
+   const float toward=left?1.0f:-1.0f;
+   float intent=0.0f;
+   if(self.kind==7){
+    if(isAttack(opponent)&&distance<300.0f)intent=-toward*0.95f;
+    else if(distance>235.0f)intent=toward*0.95f;
+    else intent=(cell%2==0?-toward:toward)*0.62f;
+   }else if(isAttack(self)){
+    if(distance>static_cast<float>(self.range-14))intent=toward;
+    else if(distance<112.0f)intent=-toward*0.24f;
+    else intent=toward*0.14f;
+   }else if(self.kind==0){
+    if(isAttack(opponent)&&distance<270.0f)intent=-toward*0.58f;
+    else if(distance>235.0f)intent=toward*0.68f;
+    else intent=toward*0.12f;
+   }
+   const float footwork=std::sin(anim*4.2f+phase)*0.24f;
+   return (intent+footwork)*speed;
+  };
+  const float p1Speed=static_cast<float>(FIGHTERS[p1].speed)*19.0f;
+  const float p2Speed=static_cast<float>(FIGHTERS[p2].speed)*19.0f;
+  p1MoveRemainder+=drive(a,b,true,p1Speed,0.7f)*dt;
+  p2MoveRemainder+=drive(b,a,false,p2Speed,2.1f)*dt;
+  const int p1Step=static_cast<int>(p1MoveRemainder);
+  const int p2Step=static_cast<int>(p2MoveRemainder);
+  p1MoveRemainder-=static_cast<float>(p1Step);
+  p2MoveRemainder-=static_cast<float>(p2Step);
+  p1X=std::clamp(p1X+p1Step,150,W-170);
+  p2X=std::clamp(p2X+p2Step,150,W-170);
+  if(p2X-p1X<104){
+   const int mid=(p1X+p2X)/2;
+   p1X=std::max(150,mid-52);p2X=std::min(W-170,mid+52);
+  }
+  p1Lane=std::sin(anim*4.0f+0.4f)*(a.kind==7?18.0f:7.0f);
+  p2Lane=std::sin(anim*4.0f+2.2f)*(b.kind==7?18.0f:7.0f);
+  footstepClock+=dt;
+  if(footstepClock>=0.28f){
+   footstepClock=0.0f;
+   if(a.kind==7||isAttack(a))makeParticles(static_cast<float>(p1X),498.0f,2,1);
+   if(b.kind==7||isAttack(b))makeParticles(static_cast<float>(p2X),498.0f,2,1);
+  }
+ }
  void recordMatch(){std::filesystem::create_directories(savePath.parent_path());std::ofstream f(savePath.parent_path()/"last_match.log");f<<"potreby.match.v4\nseed="<<seed<<"\n"<<FIGHTERS[p1].name<<" vs "<<FIGHTERS[p2].name<<"\n"<<ARENAS[arena].name<<"\n";for(int i=0;i<8;i++)f<<i+1<<": "<<moves1[i].code<<" / "<<moves2[i].code<<"\n";f<<"winner="<<(p1Won?FIGHTERS[p1].name:FIGHTERS[p2].name)<<"\n";}
  void finish(bool playerWin){p1Won=playerWin;screen=Screen::Result;if(playerWin)wins++;else losses++;saveProfile();recordMatch();}
  void successfulBlock(bool defenderLeft,const Move&incoming){
@@ -258,6 +378,7 @@ class Game{
    addLog("SHCHERBATY: PICKPOCKET GUARD / 12 REFLECT");
    makeParticles(static_cast<float>(defenderLeft?defenderX+40:defenderX-40),430.0f,8,0);
   }
+  if(defenderLeft)p1Meter=std::min(100,p1Meter+4);else p2Meter=std::min(100,p2Meter+4);
   (void)incoming;
  }
  void applyPassive(Move&m,int fighter,bool left,int currentHp){
@@ -277,6 +398,12 @@ class Game{
   int&target=left?hp2:hp1;
   int source=left?p1:p2;
   int victim=left?p2:p1;
+  const int attackerX=left?p1X:p2X;
+  const int defenderX=left?p2X:p1X;
+  if(std::abs(attackerX-defenderX)>m.range){
+   addLog(std::string(FIGHTERS[source].name)+"  "+m.label+"  WHIFF");
+   makeParticles(static_cast<float>(attackerX),450.0f,4,1);return;
+  }
   if(defenderMove.kind==0&&!m.unblockable){
    addLog("BLOCK! NO DAMAGE");
    makeParticles(left?860:420,425,9,1);
@@ -309,6 +436,8 @@ class Game{
   int guard=FIGHTERS[victim].guard;
   if(!m.unblockable)dmg=dmg*100/(100+std::max(0,guard-90)/4);
   target=std::max(0,target-std::max(1,dmg));
+  if(left){p1Meter=std::min(100,p1Meter+8);p2Meter=std::min(100,p2Meter+2);}
+  else{p2Meter=std::min(100,p2Meter+8);p1Meter=std::min(100,p1Meter+2);}
   shake=std::max(shake,12.0f);hitFlash=.8f;
   makeParticles(static_cast<float>(left?std::max(0,p2X-60):std::min(W,p1X+60)),420.0f,18,m.kind);
   const int freeze=(m.kind>=3?145:80);
@@ -329,31 +458,48 @@ class Game{
  void resolveCell(){
   if(cell>=8)return;
   Move a=moves1[cell],b=moves2[cell];
-  if(burnNextP1){a={"—","INITIATIVE LOST",0,0,7,0};burnNextP1=false;addLog("P1 LOSES ONE INITIATIVE CELL");}
-  if(burnNextP2){b={"—","INITIATIVE LOST",0,0,7,0};burnNextP2=false;addLog("P2 LOSES ONE INITIATIVE CELL");}
+  if(burnNextP1){a={"—","INITIATIVE LOST",0,0,8,0};burnNextP1=false;addLog("P1 LOSES ONE INITIATIVE CELL");}
+  if(burnNextP2){b={"—","INITIATIVE LOST",0,0,8,0};burnNextP2=false;addLog("P2 LOSES ONE INITIATIVE CELL");}
   applyPassive(a,p1,true,hp1);applyPassive(b,p2,false,hp2);
   if(a.fakeOut&&b.kind==0){burnNextP2=true;addLog("P1 FAKE-OUT: P2 INITIATIVE BURNED");}
   if(b.fakeOut&&a.kind==0){burnNextP1=true;addLog("P2 FAKE-OUT: P1 INITIATIVE BURNED");}
-  if(isJustGuard(a,b)){successfulBlock(true,b);justGuard(true);}
-  else if(isJustGuard(b,a)){successfulBlock(false,a);justGuard(false);}
+  const int spacing=std::abs(p1X-p2X);
+  const bool p1Dodge=a.kind==7&&isAttack(b)&&b.priority<9&&spacing<=b.range;
+  const bool p2Dodge=b.kind==7&&isAttack(a)&&a.priority<9&&spacing<=a.range;
+  if(p1Dodge){
+   counterReadyP1=1;p1Meter=std::min(100,p1Meter+5);makeParticles(static_cast<float>(p1X),420.0f,12,0);
+   addLog("P1 ANGLE BREAK — ATTACK EVADED / COUNTER WINDOW");
+  }else if(p2Dodge){
+   counterReadyP2=1;p2Meter=std::min(100,p2Meter+5);makeParticles(static_cast<float>(p2X),420.0f,12,0);
+   addLog("P2 ANGLE BREAK — ATTACK EVADED / COUNTER WINDOW");
+  }else if(a.kind==7&&b.kind==7){
+   p1Meter=std::min(100,p1Meter+2);p2Meter=std::min(100,p2Meter+2);addLog("DOUBLE REPOSITION — BOTH FIGHTERS RESET THE ANGLE");
+  }else if(a.kind==7&&isAttack(b)){hit(false,b,a);}
+  else if(b.kind==7&&isAttack(a)){hit(true,a,b);}
+  else if(a.kind==7||b.kind==7){
+   if(a.kind==7)p1Meter=std::min(100,p1Meter+3);
+   if(b.kind==7)p2Meter=std::min(100,p2Meter+3);
+   addLog("FOOTWORK — DISTANCE AND ANGLE CHANGED");
+  }else if(isJustGuard(a,b)&&spacing<=b.range){successfulBlock(true,b);justGuard(true);}
+  else if(isJustGuard(b,a)&&spacing<=a.range){successfulBlock(false,a);justGuard(false);}
   else if(isAttack(a)&&a.unblockable&&b.kind==0){hit(true,a,b);}
   else if(isAttack(b)&&b.unblockable&&a.kind==0){hit(false,b,a);}
-  else if(a.kind==0&&isAttack(b)){successfulBlock(true,b);addLog("P1 GUARD / BLOCK");}
-  else if(b.kind==0&&isAttack(a)){successfulBlock(false,a);addLog("P2 GUARD / BLOCK");}
-  else if(a.evade&&isAttack(b)){hit(true,a,b);addLog("P1 EVADE / COUNTER");}
-  else if(b.evade&&isAttack(a)){hit(false,b,a);addLog("P2 EVADE / COUNTER");}
-  else if(a.kind==0&&b.kind==0){addLog("DOUBLE GUARD — STALEMATE");}
+  else if(a.kind==0&&isAttack(b)&&spacing<=b.range){successfulBlock(true,b);addLog("P1 MOBILE GUARD / BLOCK");}
+  else if(b.kind==0&&isAttack(a)&&spacing<=a.range){successfulBlock(false,a);addLog("P2 MOBILE GUARD / BLOCK");}
+  else if(a.kind==0&&b.kind==0){p1Meter=std::min(100,p1Meter+2);p2Meter=std::min(100,p2Meter+2);addLog("DOUBLE GUARD — CONSTANT FOOTWORK, NO STALEMATE");}
   else if(a.priority>b.priority){hit(true,a,b);}
   else if(b.priority>a.priority){hit(false,b,a);}
   else{hit(true,a,b);if(hp1>0&&hp2>0)hit(false,b,a);}
   if(FIGHTERS[p1].passive==Passive::Shcherbaty&&isAttack(b)&&!lastActionP2.empty()&&b.code==lastActionP2){burnNextP2=true;addLog("ROW LEDGER: P2 REPEATED ACTION / NEXT CELL STOLEN");}
   if(FIGHTERS[p2].passive==Passive::Shcherbaty&&isAttack(a)&&!lastActionP1.empty()&&a.code==lastActionP1){burnNextP1=true;addLog("ROW LEDGER: P1 REPEATED ACTION / NEXT CELL STOLEN");}
+  if(a.kind==0)p1Meter=std::min(100,p1Meter+1);
+  if(b.kind==0)p2Meter=std::min(100,p2Meter+1);
   lastActionP1=isAttack(a)?a.code:std::string{};
   lastActionP2=isAttack(b)?b.code:std::string{};
   if(hp1<=0||hp2<=0){if(hp1<=0&&hp2<=0)finish(false);else finish(hp1>0);return;}
   cell++;if(cell>=8){if(hp1==hp2){if(round%3==0&&arenaDamageStage<3)++arenaDamageStage;round++;addLog("DRAW — NEXT ROUND");initNextRound();}else finish(hp1>hp2);}
  }
- void initNextRound(){n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();resetRoundMechanics();cell=0;screen=Screen::Plan;fightClock=Clock::now();}
+ void initNextRound(){n1=n2=0;seq1.fill(0);seq2.fill(0);choices1.fill(0);choices2.fill(0);focus1=focus2=0;moves1.clear();moves2.clear();counterReadyP1=counterReadyP2=0;resetRoundMechanics();cell=0;planHint="CHOOSE ATTACK / MANEUVER / GUARD IN ALL 8 CELLS";screen=Screen::Plan;fightClock=Clock::now();}
 
  void drawPaper(){
   rect(0,0,W,H,{9,11,14});
@@ -410,9 +556,42 @@ class Game{
   text(55,652,"P1 "+std::string(FIGHTERS[p1].signatureName)+"  ["+FIGHTERS[p1].signature+"]",FIGHTERS[p1].accent);
   text(650,652,"P2 "+std::string(FIGHTERS[p2].signatureName)+"  ["+FIGHTERS[p2].signature+"]",FIGHTERS[p2].accent);
  }
- void drawPlan(){drawPaper();label(52,48,"TACTICAL INPUT / 10 MOVES");text(52,79,"P = JAB     K = LOW KICK     G = GUARD     SPACE = ONE-SHOT FAKE-OUT     ENTER = RESOLVE",{60,58,50});text(52,128,(player2Local?"PLAYER ONE":"PLAYER")+std::string("  ")+FIGHTERS[p1].name+"     "+std::to_string(n1)+" / 10",{174,48,37});drawInput(52,150,seq1,n1,{238,195,174});if(player2Local){text(52,275,"PLAYER TWO  "+std::string(FIGHTERS[p2].name)+"     "+std::to_string(n2)+" / 10",{45,78,120});drawInput(52,300,seq2,n2,{185,204,222});}else{panel(52,280,520,94);text(76,317,"CPU TACTICS: ADAPTIVE RHYTHM",{33,33,33});text(76,346,"Opponent plan is hidden until the first impact.",{91,83,73});}
-  panel(650,126,570,300);text(678,162,"MOVE RESOLVER / PRIORITY TABLE",{33,33,33});text(678,198,"P  JAB                 60 DMG     PRI 3",{125,47,40});text(678,226,"K  LOW KICK            75 DMG     PRI 4",{45,75,125});text(678,254,"G  ABSOLUTE GUARD       0 DMG     PRI 10",{59,102,58});text(678,282,"PP BOXER RHYTHM       145 DMG     PRI 5",{33,33,33});text(678,310,"KP SWEEP & STRIKE     165 DMG     PRI 6",{33,33,33});text(678,338,"GK EVADE              110 DMG     PRI 8",{33,33,33});text(678,366,"PKK AERIAL DIVE       230 DMG     PRI 7",{33,33,33});text(678,394,"PKPK BARRAGE          340 DMG     PRI 9",{33,33,33});text(678,420,"4-BEAT JUST GUARD: G COUNTERS PKPK FOR 120",{170,53,42});
-  panel(650,454,570,150);text(678,490,"10 INPUTS ARE GREEDILY COMPOSED INTO 8 CELLS.",{33,33,33});text(678,521,"LAST CELLS AUTO-FILL WITH GUARD IF YOU STOP EARLY.",{85,77,65});text(678,556,"P1: Z / X / C / SPACE   P2: N / M / , / PERIOD",{174,48,37});text(678,584,"ESC: BACK TO SELECT",{85,77,65});}
+ void drawChoiceBoard(int x,int y,const std::array<char,8>&choices,int focus,Color tint){
+  for(int i=0;i<8;i++){
+   const int bx=x+i*68;const char value=choices[static_cast<std::size_t>(i)];
+   Color fill=value=='A'?Color{231,177,155}:value=='M'?Color{164,196,226}:value=='G'?Color{178,211,164}:Color{220,214,197};
+   rect(bx,y,60,68,fill);rect(bx,y,60,68,i==focus?Color{255,210,0}:Color{43,41,38},false);
+   text(bx+23,y+20,std::to_string(i+1),{40,39,36});
+   text(bx+22,y+48,value=='A'?"A":value=='M'?"M":value=='G'?"G":"—",{32,32,31});
+   if(i==focus)rect(bx+3,y+3,54,62,tint,false);
+  }
+ }
+ void drawPlan(){
+  drawPaper();label(48,45,"ROUND SETUP / 8 TACTICAL CELLS");
+  text(48,76,"ONE CHOICE PER CELL: 1 ATTACK   2 MANEUVER   3 MOBILE GUARD",{60,58,50});
+  text(48,111,(player2Local?"PLAYER ONE  ":"PLAYER  ")+std::string(FIGHTERS[p1].name)+"  —  "+std::to_string(std::count_if(choices1.begin(),choices1.end(),[&](char c){return validChoice(c);}))+"/8",{174,48,37});
+  drawChoiceBoard(48,132,choices1,focus1,FIGHTERS[p1].accent);
+  if(player2Local){
+   text(48,252,"PLAYER TWO  "+std::string(FIGHTERS[p2].name)+"  —  "+std::to_string(std::count_if(choices2.begin(),choices2.end(),[&](char c){return validChoice(c);}))+"/8",{45,78,120});
+   drawChoiceBoard(48,273,choices2,focus2,FIGHTERS[p2].accent);
+  }else{
+   panel(48,252,560,92);text(72,288,"CPU: CONTEXT-AWARE TACTICS",{33,33,33});
+   text(72,318,"Reads your repeated attacks, guards and movement.",{91,83,73});
+  }
+  panel(640,118,590,354);
+  text(668,154,"THE THREE OPTIONS",{33,33,33});
+  text(668,194,"1  ATTACK",{164,57,43});text(820,194,"Strike, chase, or spend meter on a signature.",{55,52,48});
+  text(668,238,"2  MANEUVER",{47,96,145});text(820,238,"Close distance, angle-break, evade and counter.",{55,52,48});
+  text(668,282,"3  GUARD",{62,111,61});text(820,282,"Mobile defence, retreat under pressure, build meter.",{55,52,48});
+  line(668,310,1198,310,{112,104,88},1);
+  text(668,344,"LIVE ROUND",{33,33,33});text(668,374,"Each cell runs in real time; fighters keep moving.",{55,52,48});
+  text(668,402,"CPU adapts to pressure, spacing and repeated choices.",{55,52,48});
+  panel(48,486,1182,145);
+  text(72,522,planHint,{170,53,42});
+  text(72,555,"P1: LEFT/RIGHT OR A/D TO PICK A CELL; 1/2/3 OR Z/X/C TO CHOOSE.",{33,33,33});
+  text(72,584,"P2: J/L TO PICK A CELL; N/M/, TO CHOOSE. ENTER: START ROUND.",{33,33,33});
+  text(72,613,"BACKSPACE CLEARS P1 CELL; DELETE CLEARS P2 CELL; ESC: BACK.",{85,77,65});
+ }
  void drawInput(int x,int y,const std::array<char,10>&s,int n,Color bg){for(int i=0;i<10;i++){int xx=x+i*61;rect(xx,y,52,70,i<n?(s[i]=='P'?Color{239,195,175}:s[i]=='K'?Color{188,207,229}:s[i]=='F'?Color{221,184,225}:Color{202,219,186}):bg);rect(xx,y,52,70,{32,32,32},false);text(xx+19,y+43,i<n?std::string(1,s[i]):"-",{35,35,35});}text(x,y+92,"INPUT SEQUENCE",{96,86,72});}
  void drawArenaBackground(){drawScene(0,0,W,H,arena);if(arenaDamageStage>0){for(int i=0;i<arenaDamageStage*3;i++){int x=180+(i*137)%900;int y=515+(i*23)%145;line(x,y,x+18+(i%3)*8,y-9-(i%2)*8,{38,35,38},2);}if(arenaDamageStage>=2){for(int i=0;i<arenaDamageStage;i++)circle(260+i*370,535+i*11,12+i*4,{27,27,30},false);}}}
  void drawScene(int x,int y,int ww,int hh,int id){
@@ -431,7 +610,9 @@ class Game{
   if(id==7){for(int i=0;i<4;i++)circle(x+ww/5+i*ww/5,y+hh/2,22,{90,165,192},false);}
   if(id==8){for(int i=0;i<7;i++)line(x+i*ww/6,y+hh/3,x+ww/2,y+hh,{240,95,145},1);}
  }
- void drawFighterArt(int x,int y,int idx,bool faceRight,float scale){
+ void drawFighterArt(int x,int y,int idx,bool faceRight,float scale,int pose=0,float phase=0.0f,float lane=0.0f){
+  x+=static_cast<int>(std::sin(phase*2.8f+static_cast<float>(idx))*2.0f);
+  y+=static_cast<int>(lane+std::sin(phase*5.0f+static_cast<float>(idx))*3.0f);
   const Fighter&f=FIGHTERS[idx];
   const int dir=faceRight?1:-1;
   auto S=[&](int value){return std::max(1,static_cast<int>(static_cast<float>(value)*scale));};
@@ -454,6 +635,19 @@ class Game{
   line(x-S(36),y-S(66),x-S(51),y-S(26),skin,S(12));
   line(x+S(35),y-S(66),x+S(48),y-S(26),skin,S(12));
   circle(x-S(52),y-S(24),S(10),accent);circle(x+S(49),y-S(24),S(10),accent);
+  // Action pose overlay: strike extension, evasive sweep, or compact mobile guard.
+  if(pose==1){
+   line(x+dir*S(23),y-S(62),x+dir*S(88),y-S(49),skin,S(13));
+   circle(x+dir*S(94),y-S(47),S(12),accent);
+   line(x+dir*S(58),y-S(51),x+dir*S(116),y-S(42),accent,S(3));
+  }else if(pose==2){
+   line(x-dir*S(12),y-S(60),x+dir*S(70),y-S(37),skin,S(11));
+   circle(x+dir*S(75),y-S(35),S(10),accent);
+   line(x-dir*S(45),y-S(38),x-dir*S(78),y-S(23),accent,S(3));
+  }else if(pose==3){
+   line(x-dir*S(22),y-S(78),x+dir*S(31),y-S(58),skin,S(12));
+   line(x+dir*S(31),y-S(58),x+dir*S(62),y-S(77),accent,S(8));
+  }
   // Head, hair and graphic identity.
   circle(x,y-S(99),S(23),skin);
   rect(x-S(23),y-S(119),S(46),S(12),outline);
@@ -507,11 +701,19 @@ class Game{
  }
 
  void drawFight(){drawArenaBackground();if(shake>0){shake*=.84f;if(shake<.6f)shake=0;}
-  drawFighterArt(p1X+(int)(shake*((cell%2)?1:-1)),505,p1,true,2.15f);drawFighterArt(p2X+(int)(shake*((cell%2)?-1:1)),505,p2,false,2.15f);
+  const float cellPhase=std::clamp(std::chrono::duration<float>(Clock::now()-fightClock).count()/0.78f,0.0f,1.0f);
+  const int pose1=moves1.size()==8?(moves1[static_cast<std::size_t>(std::min(cell,7))].kind==7?2:moves1[static_cast<std::size_t>(std::min(cell,7))].kind==0?3:isAttack(moves1[static_cast<std::size_t>(std::min(cell,7))])?1:0):0;
+  const int pose2=moves2.size()==8?(moves2[static_cast<std::size_t>(std::min(cell,7))].kind==7?2:moves2[static_cast<std::size_t>(std::min(cell,7))].kind==0?3:isAttack(moves2[static_cast<std::size_t>(std::min(cell,7))])?1:0):0;
+  drawFighterArt(p1X+(int)(shake*((cell%2)?1:-1)),505,p1,true,2.15f,pose1,anim,p1Lane);
+  drawFighterArt(p2X+(int)(shake*((cell%2)?-1:1)),505,p2,false,2.15f,pose2,anim,p2Lane);
+  if(pose1==1&&cellPhase>0.3f)line(p1X+62,424,p1X+118,416,FIGHTERS[p1].accent,4);
+  if(pose2==1&&cellPhase>0.3f)line(p2X-62,424,p2X-118,416,FIGHTERS[p2].accent,4);
   if(hitFlash>0){rect(0,0,W,H,{255,246,224},false);hitFlash*=.78f;}
   float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;for(auto &p:particles){p.x+=p.vx*particleScale;p.y+=p.vy*particleScale;p.vy+=.18f*particleScale;p.life-=.025f*particleScale;circle((int)p.x,(int)p.y,2,p.kind==0?Color{255,234,180}:Color{235,83,47});}particles.erase(std::remove_if(particles.begin(),particles.end(),[](auto&p){return p.life<=0;}),particles.end());
   rect(30,22,550,62,{20,22,28});rect(700,22,550,62,{20,22,28});drawPortrait(40,27,p1);drawPortrait(705,27,p2);text(116,48,FIGHTERS[p1].name,{255,255,246});text(780,48,FIGHTERS[p2].name,{255,255,246});bar(116,58,436,hp1,maxHp(p1),false);bar(780,58,436,hp2,maxHp(p2),true);
-  text(585,55,"CELL",{245,246,248});text(615,80,std::to_string(cell+1)+" / 8",{255,230,0});if(cell>=6){rect(540,95,200,26,{184,47,39});text(560,114,"FINAL CELLS",{255,245,230});}if(Clock::now()<slowMoUntil){rect(440,130,400,36,{32,28,38});text(505,153,"JUST GUARD / 0.15x SLOW MOTION",{255,238,190});}panel(30,625,1220,62);for(int i=0;i<8;i++){int x=52+i*146;Color c=i==cell?Color{197,49,39}:i<cell?Color{172,195,149}:Color{224,213,192};rect(x,638,128,34,c);rect(x,638,128,34,{33,31,29},false);std::string leftCode=moves1[i].code;std::string rightCode=moves2[i].code;text(x+12,660,std::to_string(i+1)+"  "+leftCode+" / "+rightCode,i==cell?Color{255,255,245}:Color{34,33,31});}
+  text(585,55,"CELL",{245,246,248});text(615,80,std::to_string(cell+1)+" / 8",{255,230,0});
+  text(48,105,"METER "+std::to_string(p1Meter)+" / "+std::to_string(p2Meter),{255,230,0});
+  text(920,105,"ATTACK / FOOTWORK / MOBILE GUARD",{245,246,248});if(cell>=6){rect(540,95,200,26,{184,47,39});text(560,114,"FINAL CELLS",{255,245,230});}if(Clock::now()<slowMoUntil){rect(440,130,400,36,{32,28,38});text(505,153,"JUST GUARD / 0.15x SLOW MOTION",{255,238,190});}panel(30,625,1220,62);for(int i=0;i<8;i++){int x=52+i*146;Color c=i==cell?Color{197,49,39}:i<cell?Color{172,195,149}:Color{224,213,192};rect(x,638,128,34,c);rect(x,638,128,34,{33,31,29},false);std::string leftCode=moves1[i].code;std::string rightCode=moves2[i].code;text(x+12,660,std::to_string(i+1)+"  "+leftCode+" / "+rightCode,i==cell?Color{255,255,245}:Color{34,33,31});}
   text(48,610,log.empty()?"RESOLVING...":log.back(),{255,255,255});if(paused){rect(400,270,480,145,{243,233,212});rect(400,270,480,145,{27,27,28},false);center(325,"PAUSED",{28,28,28});center(365,"ENTER OR ESC TO RESUME",{90,80,68});}}
  void bar(int x,int y,int ww,int hp,int max,bool reverse){rect(x,y,ww,14,{60,54,49});int n=ww*std::max(0,hp)/max;if(reverse)rect(x+ww-n,y,n,14,{223,72,52});else rect(x,y,n,14,{223,72,52});}
  void drawResult(){drawPaper();center(100,"THE LAST PANEL",{33,32,32});center(150,p1Won?"PLAYER ONE WINS":"PLAYER TWO WINS",{181,47,39});center(205,FIGHTERS[p1Won?p1:p2].name,{30,30,30});panel(270,250,740,270);text(320,300,"FINAL SCORE",{32,32,32});text(320,355,FIGHTERS[p1].name+std::string("  ")+std::to_string(hp1),{35,35,35});text(320,400,FIGHTERS[p2].name+std::string("  ")+std::to_string(hp2),{35,35,35});text(320,465,"ARENA FINISHER: "+std::string(ARENAS[arena].finisher),{173,47,39});text(320,493,"WINS "+std::to_string(wins)+"    LOSSES "+std::to_string(losses),{75,68,59});text(320,520,mode==Mode::Arcade?"STORY STAGE "+std::to_string(storyStage+1)+" / 9":"LOCAL MATCH",{75,68,59});center(600,"[ENTER] CONTINUE / REMATCH     [ESC] MAIN MENU",{30,30,30});}
@@ -566,12 +768,30 @@ class Game{
   else if(k==XK_Return){if(mode!=Mode::Versus&&p2==p1)p2=(p1+1)%(int)FIGHTERS.size();player2Local=mode==Mode::Versus;initFight();}
  }
  void addInput(int who,char c){auto&n=who==1?n1:n2;auto&s=who==1?seq1:seq2;if(n>=10)return;if(c=='F'&&std::find(s.begin(),s.begin()+n,'F')!=s.begin()+n)return;s[n++]=c;}
- void planKey(KeySym k){if(k==XK_Escape){screen=Screen::Select;return;}if(k==XK_BackSpace){if(n1>0)n1--;else if(player2Local&&n2>0)n2--;return;}if(k==XK_Return){if(n1>=1&&(!player2Local||n2>=1))startResolution();return;}
-  if(k==XK_z||k==XK_Z)addInput(1,'P');else if(k==XK_x||k==XK_X)addInput(1,'K');else if(k==XK_c||k==XK_C)addInput(1,'G');else if(k==XK_space)addInput(1,'F');
-  else if(player2Local&&(k==XK_n||k==XK_N))addInput(2,'P');else if(player2Local&&(k==XK_m||k==XK_M))addInput(2,'K');else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,'G');else if(player2Local&&k==XK_period)addInput(2,'F');}
+ void planKey(KeySym k){
+  auto assign=[&](int who,char choice){
+   if(who==1){choices1[static_cast<std::size_t>(focus1)]=choice;}
+   else{choices2[static_cast<std::size_t>(focus2)]=choice;}
+   planHint="CELL "+std::to_string(who==1?focus1+1:focus2+1)+": "+(choice=='A'?"ATTACK":choice=='M'?"MANEUVER":"MOBILE GUARD");
+  };
+  if(k==XK_Escape){screen=Screen::Select;return;}
+  if(k==XK_Left||k==XK_a||k==XK_A){focus1=(focus1+7)%8;return;}
+  if(k==XK_Right||k==XK_d||k==XK_D){focus1=(focus1+1)%8;return;}
+  if(player2Local&&(k==XK_j||k==XK_J)){focus2=(focus2+7)%8;return;}
+  if(player2Local&&(k==XK_l||k==XK_L)){focus2=(focus2+1)%8;return;}
+  if(k==XK_BackSpace){choices1[static_cast<std::size_t>(focus1)]=0;planHint="P1 CELL "+std::to_string(focus1+1)+" CLEARED";return;}
+  if(player2Local&&k==XK_Delete){choices2[static_cast<std::size_t>(focus2)]=0;planHint="P2 CELL "+std::to_string(focus2+1)+" CLEARED";return;}
+  if(k==XK_Return){startResolution();return;}
+  if(k==XK_1||k==XK_z||k==XK_Z)assign(1,'A');
+  else if(k==XK_2||k==XK_x||k==XK_X)assign(1,'M');
+  else if(k==XK_3||k==XK_c||k==XK_C)assign(1,'G');
+  else if(player2Local&&(k==XK_n||k==XK_N))assign(2,'A');
+  else if(player2Local&&(k==XK_m||k==XK_M))assign(2,'M');
+  else if(player2Local&&(k==XK_comma||k==XK_less))assign(2,'G');
+ }
  void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:if(k==XK_Escape)paused=!paused;else if(paused&&k==XK_Return)paused=false;break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<8){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
  bool running=true;
- void tick(){auto now=Clock::now();float dt=std::chrono::duration<float>(now-last).count();last=now;if(now<slowMoUntil)dt*=0.15f;anim+=dt;if(screen==Screen::Fight&&!paused&&now>=hitFreezeUntil&&std::chrono::duration<float>(now-fightClock).count()>(.78f)){resolveCell();fightClock=now;}if(screen==Screen::Fight&&paused){panel(420,285,440,120);text(575,330,"PAUSED",{30,30,30});text(485,365,"ENTER: RESUME  /  ESC: RESUME",{80,70,60});}}
+ void tick(){auto now=Clock::now();float dt=std::chrono::duration<float>(now-last).count();last=now;dt=std::clamp(dt,0.0f,0.05f);if(now<slowMoUntil)dt*=0.15f;anim+=dt;if(screen==Screen::Fight&&!paused){if(now>=hitFreezeUntil)updateCombatMovement(dt);if(now>=hitFreezeUntil&&std::chrono::duration<float>(now-fightClock).count()>(.78f)){resolveCell();fightClock=now;}}if(screen==Screen::Fight&&paused){panel(420,285,440,120);text(575,330,"PAUSED",{30,30,30});text(485,365,"ENTER: RESUME  /  ESC: RESUME",{80,70,60});}}
  public:
   int selfTest(){
    if(FIGHTERS.size()!=15||ARENAS.size()!=9)return 1;
@@ -621,22 +841,22 @@ class Game{
    if(moraMoves.empty())return 18;
    passiveTest.applyPassive(moraMoves[0],1,false,FIGHTERS[1].hp);
    if(!moraMoves[0].evade)return 19;
-   Game phaseTest(true);phaseTest.p1=0;phaseTest.p2=1;phaseTest.hp1=FIGHTERS[0].hp;phaseTest.hp2=FIGHTERS[1].hp;phaseTest.cell=1;
+   Game phaseTest(true);phaseTest.p1=0;phaseTest.p2=1;phaseTest.hp1=FIGHTERS[0].hp;phaseTest.hp2=FIGHTERS[1].hp;phaseTest.p1X=400;phaseTest.p2X=500;phaseTest.cell=1;
    phaseTest.moves1.assign(8,Move{"K","LOW PRESSURE",75,4,1,1,0,false,false,true});
-   phaseTest.moves2.assign(8,Move{"—","WAIT",0,0,7,0});
+   phaseTest.moves2.assign(8,Move{"—","WAIT",0,0,8,0});
    phaseTest.resolveCell();
    if(phaseTest.hp2!=FIGHTERS[1].hp)return 20;
-   Game hitTest(true);hitTest.p1=0;hitTest.p2=1;hitTest.hp1=FIGHTERS[0].hp;hitTest.hp2=FIGHTERS[1].hp;
+   Game hitTest(true);hitTest.p1=0;hitTest.p2=1;hitTest.hp1=FIGHTERS[0].hp;hitTest.hp2=FIGHTERS[1].hp;hitTest.p1X=400;hitTest.p2X=500;
    hitTest.moves1.assign(8,Move{"P","JAB",60,3,1,1});hitTest.moves2.assign(8,Move{"F","FAKE-OUT",0,1,6,1,false,false,true});
    hitTest.resolveCell();if(hitTest.hp2>=FIGHTERS[1].hp)return 12;
-   Game blockTest(true);blockTest.p1=0;blockTest.p2=1;blockTest.hp1=FIGHTERS[0].hp;blockTest.hp2=FIGHTERS[1].hp;blockTest.p1X=600;blockTest.p2X=800;
+   Game blockTest(true);blockTest.p1=0;blockTest.p2=1;blockTest.hp1=FIGHTERS[0].hp;blockTest.hp2=FIGHTERS[1].hp;blockTest.p1X=400;blockTest.p2X=500;
    blockTest.moves1.assign(8,Move{"P","JAB",60,3,1,1});blockTest.moves2.assign(8,guard);
    blockTest.resolveCell();if(blockTest.hp1!=FIGHTERS[0].hp-18||blockTest.hp2!=FIGHTERS[1].hp)return 13;
-   Game justTest(true);justTest.p1=0;justTest.p2=1;justTest.hp1=FIGHTERS[0].hp;justTest.hp2=FIGHTERS[1].hp;
+   Game justTest(true);justTest.p1=0;justTest.p2=1;justTest.hp1=FIGHTERS[0].hp;justTest.hp2=FIGHTERS[1].hp;justTest.p1X=400;justTest.p2X=500;
    justTest.moves1.assign(8,guard);justTest.moves2.assign(8,barrage);justTest.resolveCell();
    if(justTest.hp2!=FIGHTERS[1].hp-145||justTest.slowMoUntil<=Clock::now())return 14;
    Game wallTest(true);wallTest.p1=0;wallTest.p2=1;wallTest.hp1=FIGHTERS[0].hp;wallTest.hp2=FIGHTERS[1].hp;
-   wallTest.p1X=700;wallTest.p2X=wallTest.W-170;wallTest.cell=6;
+   wallTest.p1X=wallTest.W-340;wallTest.p2X=wallTest.W-170;wallTest.cell=6;barrage.range=260;
    wallTest.moves1.assign(8,barrage);wallTest.moves2.assign(8,Move{"K","KICK",75,4,1,1,true});
    wallTest.resolveCell();
    if(wallTest.hp2>=FIGHTERS[1].hp||std::none_of(wallTest.log.begin(),wallTest.log.end(),[](const std::string&entry){return entry.find("WALL-SPLAT")!=std::string::npos;}))return 15;
@@ -649,7 +869,7 @@ class Game{
    if(shchMoves.empty()||shchMoves[0].code!="KPGPK")return 23;
    passiveTest.applyPassive(shchMoves[0],14,true,FIGHTERS[14].hp);
    if(!shchMoves[0].unblockable||shchMoves[0].damage!=320)return 24;
-   Game pocketTest(true);pocketTest.p1=14;pocketTest.p2=0;pocketTest.hp1=FIGHTERS[14].hp;pocketTest.hp2=FIGHTERS[0].hp;pocketTest.p1X=600;pocketTest.p2X=800;
+   Game pocketTest(true);pocketTest.p1=14;pocketTest.p2=0;pocketTest.hp1=FIGHTERS[14].hp;pocketTest.hp2=FIGHTERS[0].hp;pocketTest.p1X=600;pocketTest.p2X=700;
    pocketTest.moves1.assign(8,guard);pocketTest.moves2.assign(8,Move{"P","JAB",60,3,1,1});
    pocketTest.resolveCell();if(pocketTest.hp2!=FIGHTERS[0].hp-12)return 25;
    Game ledgerTest(true);ledgerTest.p1=14;ledgerTest.p2=0;ledgerTest.hp1=FIGHTERS[14].hp;ledgerTest.hp2=FIGHTERS[0].hp;ledgerTest.p1X=600;ledgerTest.p2X=800;
@@ -657,6 +877,20 @@ class Game{
    ledgerTest.resolveCell();ledgerTest.resolveCell();
    if(!ledgerTest.burnNextP2||std::none_of(ledgerTest.log.begin(),ledgerTest.log.end(),[](const std::string&entry){return entry.find("ROW LEDGER")!=std::string::npos;}))return 26;
    ledgerTest.resolveCell();if(ledgerTest.burnNextP2)return 27;
+   Game planTest(true);
+   std::array<char,8> sampleChoices={'A','M','G','A','M','G','A','G'};
+   int planMeter=0,planCounter=0;
+   auto planned=planTest.buildMoves(sampleChoices,0,FIGHTERS[0].hp,planMeter,planCounter);
+   if(planned.size()!=8||planned[0].kind==7||planned[1].kind!=7||planned[2].kind!=0)return 28;
+   Game movementTest(true);movementTest.p1=0;movementTest.p2=1;movementTest.p1X=420;movementTest.p2X=720;
+   movementTest.moves1.assign(8,Move{"G","MOBILE GUARD",0,10,0});
+   movementTest.moves2.assign(8,Move{"A","PRESSURE STRIKE",60,5,1,1});
+   movementTest.anim=0.7f;const int oldP1=movementTest.p1X,oldP2=movementTest.p2X;
+   movementTest.updateCombatMovement(0.25f);
+   if(movementTest.p1X==oldP1&&movementTest.p2X==oldP2)return 29;
+   Game adaptiveTest(true);adaptiveTest.p1=0;adaptiveTest.p2=1;adaptiveTest.p1X=420;adaptiveTest.p2X=600;
+   adaptiveTest.choices1.fill('A');adaptiveTest.cpuDifficulty=2;adaptiveTest.cpuPlan();
+   if(std::none_of(adaptiveTest.choices2.begin(),adaptiveTest.choices2.end(),[](char c){return c=='M';}))return 30;
    return 0;
   }
   explicit Game(bool self=false){loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby — 15 unlocked fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");loadPortraitAtlas();XMapWindow(d,w);XFlush(d);}}
@@ -667,6 +901,6 @@ class Game{
 int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}if(argc>1&&std::string(argv[1])=="--help"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --self-test  run deterministic gameplay tests\n  --version    print version\n  --help       print this help\n";return 0;}if(argc>1&&std::string(argv[1])=="--self-test"){
   Game dummy(true);auto check=dummy.selfTest();auto count=FIGHTERS.size();int totalHp=0;for(auto&f:FIGHTERS)totalHp+=f.hp;if(check){std::cerr<<"POTREBY SELF-TEST FAIL (case "<<check<<")\n";return 1;}
   std::cout<<"POTREBY SELF-TEST PASS\n"<<"fighters="<<count<<" arenas="<<ARENAS.size()<<" hp_checksum="<<totalHp<<"\n";
-  std::cout<<"mechanics: 15 unique signatures and comeback routes, PCG32 seed, anti-spam, Ivan rhythm, Mora phase shift, Shcherbaty Row Ledger, Pickpocket Guard, guard-break, Fake-Out, Just Guard and Wall-Splat tested\n";return 0;
+  std::cout<<"mechanics: 15 fighter signatures, eight 3-choice cells, adaptive CPU, live footwork, attack range, evasion counters, mobile guard, meter and dynamic combat poses tested\n";return 0;
  }
  try{Game game;return game.run();}catch(const std::exception&e){std::cerr<<"POTREBY: "<<e.what()<<"\n";return 2;}}

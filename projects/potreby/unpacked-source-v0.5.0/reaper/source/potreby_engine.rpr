@@ -119,18 +119,21 @@ export craft step_fighter(fighter, input, arena_width) {
         make move := data["move_definition"](fighter[2], fighter[10])
         make next_frame := fighter[9] + 1
         make total_frames := move[2] + move[3] + move[4]
+        # Direction remains live during the attack animation: fighters may chase,
+        # angle out, or make a short retreat while respecting arena bounds.
+        make attack_x := clamp_number(fighter[3] + axis * stats[2], 60, arena_width - 60)
         when next_frame >= total_frames {
             when button > 0 and not guard {
-                make recovered := fighter_replace(fighter, fighter[3], fighter[4], fighter[5], stamina,
+                make recovered := fighter_replace(fighter, attack_x, fighter[4], fighter[5], stamina,
                                                   fighter[7], "idle", 0, 0, false, combo,
                                                   false, fighter[14], fighter[15])
                 yield begin_attack(recovered, button)
             }
-            yield fighter_replace(fighter, fighter[3], fighter[4], fighter[5], stamina,
+            yield fighter_replace(fighter, attack_x, fighter[4], fighter[5], stamina,
                                   fighter[7], "idle", 0, 0, false, combo,
                                   false, fighter[14], fighter[15])
         }
-        yield fighter_replace(fighter, fighter[3], fighter[4], fighter[5], stamina,
+        yield fighter_replace(fighter, attack_x, fighter[4], fighter[5], stamina,
                               fighter[7], "attack", next_frame, fighter[10],
                               fighter[11], combo, false, fighter[14], fighter[15])
     }
@@ -143,7 +146,8 @@ export craft step_fighter(fighter, input, arena_width) {
     }
 
     when guard {
-        yield fighter_replace(fighter, fighter[3], fighter[4], fighter[5], stamina,
+        make guard_x := clamp_number(fighter[3] + axis * stats[2], 60, arena_width - 60)
+        yield fighter_replace(fighter, guard_x, fighter[4], fighter[5], stamina,
                               fighter[7], "block", 0, 0, false, combo,
                               true, fighter[14], fighter[15])
     }

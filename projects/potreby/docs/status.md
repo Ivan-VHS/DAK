@@ -1,43 +1,36 @@
-# Potreby status — 0.5.0
+# Potreby status — 0.6.0
 
-- Ростер открыт: 15 playable fighters; 14 портретов из Library `/Potreby/Character Art` + Щербатый/GAPJACK из уже существующей ветки проекта.
-- Все 14 library fighter IDs 1–14 сохранены без перестановки; Shcherbaty — ID 15 и получает процедурную графику, не подменяющую чужой портрет.
-- Select/Gallery: раскладка 5×3; вертикальный шаг выбора равен пяти; title/training/HUD тексты обновлены.
-- Reaper fighter data и Arcade opponent rotation используют 15 именованных бойцов.
-- Щербатый: Row Ledger, Pickpocket Guard (12 reflect, range 270), Lost Fruit guard-break, +12% damage, Reaper meter theft до 8.
-- Native combat regression tests расширены для signature, guard break, close reflect и Row Ledger.
-- Native RNG переведён на PCG32; начальный seed включается в match trace.
-- Сохранены девять арен, Иванов rhythm/last stand и Морин phase shift/guard reflection.
+## Current playable native host
+
+- 15 бойцов, stable fighter IDs 1–15 и девять арен сохранены.
+- Перед раундом игрок заполняет восемь тактических ячеек. Каждая принимает ровно один из трёх вариантов: Attack, Maneuver, Mobile Guard.
+- Enter запускает раунд только после заполнения всех восьми ячеек.
+- Native C++20/X11 combat loop продолжает движение и footwork на протяжении каждого тактического окна: сближение, отход, управление дистанцией, боковая линия и динамические action poses.
+- Удары проверяют дальность и могут промахнуться. Манёвр может уклониться от угрожающей атаки и создать окно контратаки. Защита остаётся мобильной и накапливает meter.
+- CPU учитывает повтор атак/защиты, манёвры, дистанцию, скорость бойца и здоровье. Сложность меняет глубину реакции.
+- Meter за попадания, блок и уклонение открывает фирменные атаки бойцов.
+- Визуальные эффекты используют существующий X11 renderer: action-pose overlays, частицы, hitstop, slow motion, flash, shake и wall-splat.
+
+## Fighter content
+
+- 14 подтверждённых Library fighters остаются в ID 1–14; Щербатый/GAPJACK остаётся оригинальным fighter ID 15.
+- Сохранены уникальные сигнатуры, Иванов rhythm/last-stand, Морин phase shift/guard reflection, Row Ledger, Pickpocket Guard и Lost Fruit.
+- Вне подтверждённого списка ростер не расширяется.
 
 ## Verification
 
-This document records intended v0.5.0 checks. Build/test results are published only after a clean package extraction, Release build, CTest and `--self-test`. Reaper acceptance tests are authored but require the Reaper reference runtime; they are not claimed as executed.
+CMake/CTest и native self-test для 0.6.0 должны выполняться из editable source tree через .github/workflows/potreby-check.yml. Сам факт изменения исходника или отправки commit не является PASS. Reaper acceptance tests требуют отдельного Reaper reference runtime и не отмечаются выполненными без него.
 
-## Integration boundaries
+## Runtime boundaries
 
-- Reaper core contract: deterministic 60 Hz logic.
-- Native host: C++20/X11 tactical presentation and input; shared DAK animation C ABI, a C++20 host adapter and a backend-neutral sprite packet builder are present.
-- The adapter can expand a composed animation pose into renderer draw records. The packet builder resolves atlas/page metadata, texture-array layers, UVs, sampler/alpha compatibility, stable sorting and batches, plus a resident fallback for streaming misses.
-- The full atlas catalog is validated at load/refresh, not per frame. Frame buffers and scratch storage are caller-owned; no allocation or lock is performed by the packet-building hot path.
-- The packaged X11 render loop still does not consume these packets. GPU context/shaders/uploads, host streamer/eviction, complete fighter atlases, rendered screenshot regressions and p50/p95/p99 GPU/frame-pacing qualification remain unverified. Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, online PvP and Duck shell atomic-update wiring also remain unqualified.
-
-## Live sprite rendering and time-based timeline increment
-
-- DAK now exposes a backend-neutral sprite packet builder alongside its shared C17 animation ABI. Atlas catalog validation, composite pose expansion, per-frame asset resolution, stable layer/depth ordering and caller-owned GPU instance/batch records are separate from the platform renderer.
-- Atlas pages declare RGBA8 or INDEX8. Indexed pages are nearest-sampled before palette lookup; transparent colour pages use premultiplied alpha. Pixel-art nearest sampling, texel-centre linear UVs, mip-safe extruded frames and resident fallback behavior have explicit contracts and C test coverage.
-- Immutable Reaper animation clips can be flattened into GPU-uploadable clip/frame/part/timeline-entry tables. Per-actor tracks use Q16.16 start time, playback rate, world-time scale and local-time offset; CPU resolver provides the deterministic reference for once/loop/ping-pong.
-- This is presentation-only. Gameplay events, attack phases, collision, hit confirms and accepted root motion remain on the Reaper simulation timeline.
-- The packaged X11 host render loop still does not consume the packet/timeline API. GPU shaders/context/uploads, real atlas streaming/eviction, visual screenshot regressions and measured frame/GPU performance remain unqualified. GitHub Actions results must be checked before calling the increment verified.
-
-## Shared animation runtime increment
-
-- DAK owns a C17 clip player inside the shared dak_game_engine library; clips and frame arrays remain immutable host-owned data with no fixed engine clip table.
-- Supported presentation data: once/loop/ping-pong playback, Q16.16 time scale and hitstop, move-phase tags, support anchors, draw offsets, root-motion deltas, independent palettes, composite image parts and silhouette flags.
-- The host receives bounded prefetch asset-ID hints; actual asynchronous package I/O, cache eviction, decode and GPU uploads remain host responsibilities.
-- Potreby has a C++20 bridge and standalone CI link-test. This proves the ABI boundary, not a completed render-loop or artwork integration.
+- Native C++20/X11 host реализует playable eight-cell live tactical round.
+- Reaper сохраняет отдельную deterministic 60 Hz simulation; его CPU и step_fighter получили контекстное движение во время атаки и защиты.
+- Versioned adapter между Reaper authority и native host ещё не подключён; эти runtime не выдаются за единую end-to-end authoritative simulation.
+- DAK shared animation ABI и sprite packet builder существуют, но полноценный GPU render backend, async texture streaming и full-body fighter sheets не завершены.
+- Rollback/replay, online PvP, zero-allocation combat hot path, визуальные screenshot regressions и performance qualification остаются release gates.
 
 ## Source maintenance
 
-- The release bundle remains the verified v0.5.0 baseline.
-- The Potreby CI job expands the checksum-verified bundle to `unpacked-source-v0.5.0/` after the package build, test and self-test gates.
-- Subsequent implementation work should modify the editable source tree and roll changes into a new versioned package only after repeatable build evidence exists.
+- source-package-v0.5.0.tar.xz.b64 остаётся checksum-verified историческим baseline.
+- Активный исходник 0.6.0 находится в unpacked-source-v0.5.0/. Папка сохранена для совместимости со ссылками прежнего snapshot; CMake VERSION и project.json задают реальную версию 0.6.0.
+- CI проверяет исторический archive checksum, но собирает и тестирует активный editable source. Архив больше не распаковывается поверх актуального кода.

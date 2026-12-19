@@ -1,44 +1,75 @@
-# POTREBY — deterministic opponent controller.
-# Difficulty 1 is readable; 2 mixes defense and pressure; 3 spends meter aggressively.
+# POTREBY — adaptive tactical opponent controller.
+# CPU decisions are deterministic at the 60 Hz world tick and always include useful footwork.
+# Difficulty 1 reads spacing; 2 adapts to repeated actions; 3 uses meter and counter windows.
 
 import "potreby_data.rpr" as data
 import "potreby_engine.rpr" as engine
 
-export craft choose_cpu_input(cpu, human, difficulty) {
+export craft choose_cpu_input(cpu, human, difficulty, tick) {
     make distance := engine["distance_between"](cpu, human)
     make stats := data["fighter_stats"](cpu[2])
     make special := data["move_definition"](cpu[2], 3)
+    make toward := 1
+    when cpu[3] > human[3] { change toward := -1 }
+    make retreat := 0 - toward
 
-    when cpu[8] == "attack" or cpu[8] == "hitstun" or cpu[8] == "blockstun" or cpu[8] == "ko" {
+    # Hard stun and KO are the only states where voluntary movement is impossible.
+    when cpu[8] == "hitstun" or cpu[8] == "blockstun" or cpu[8] == "ko" {
         yield [0, false, 0]
     }
 
-    when human[8] == "attack" and distance <= 128 {
-        yield [0, true, 0]
+    # Keep advancing while an authored attack is in progress; the engine applies
+    # axis movement during startup/recovery, so attacks do not freeze the actor.
+    when cpu[8] == "attack" {
+        when distance > 150 { yield [toward, false, 0] }
+        when human[8] == "attack" and distance < 120 { yield [retreat, false, 0] }
+        yield [toward, false, 0]
     }
 
-    when difficulty >= 2 and cpu[7] >= special[10] and distance <= special[8] {
-        yield [0, false, 3]
+    # Defend with retreating footwork rather than a planted guard.
+    when human[8] == "attack" and distance <= 150 {
+        yield [retreat, true, 0]
     }
 
+    when difficulty >= 3 and cpu[7] >= special[10] and distance <= special[8] {
+        yield [toward, false, 3]
+    }
+
+    # A distant opponent is chased; this is a movement action, not an idle wait.
     when distance > 150 {
-        when cpu[3] < human[3] { yield [1, false, 0] }
-        yield [-1, false, 0]
+        yield [toward, false, 0]
     }
 
-    when distance <= 78 and difficulty >= 2 {
-        when difficulty == 3 { yield [0, false, 2] }
-        yield [0, false, 1]
+    # Read the opponent's rhythm: repeated guarding invites a feinting angle change,
+    # repeated attacks invite a retreat-and-counter, and movement is met by pressure.
+    when difficulty >= 2 and human[8] == "block" {
+        when (tick // 2) * 2 == tick { yield [toward, false, 0] }
+        yield [retreat, false, 0]
+    }
+
+    when difficulty >= 2 and distance < 92 {
+        yield [retreat, false, 0]
+    }
+
+    when difficulty >= 2 and human[8] == "walk" {
+        yield [toward, false, 2]
+    }
+
+    when difficulty >= 2 and stats[2] >= 8 {
+        when (tick // 2) * 2 == tick { yield [toward, false, 1] }
+        yield [retreat, false, 1]
     }
 
     when distance <= 112 {
-        yield [0, false, 1]
+        yield [toward, false, 1]
     }
 
-    yield [0, true, 0]
+    # Close-range idle is replaced by small deterministic advance/retreat steps.
+    when (tick // 2) * 2 == tick { yield [toward, false, 0] }
+    yield [retreat, false, 0]
 }
 
 export craft step_vs_cpu(world, human_input, difficulty) {
-    make cpu_input := choose_cpu_input(world[1], world[0], difficulty)
+    make cpu_input := choose_cpu_input(world[1], world[0], difficulty, world[2])
     yield engine["step_world"](world, human_input, cpu_input)
 }

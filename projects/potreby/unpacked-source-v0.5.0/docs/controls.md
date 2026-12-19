@@ -1,24 +1,40 @@
 # Управление
 
-## Native tactical prototype (current host)
+## Выбор бойца и арены
 
-| Экран | Управление |
+| Действие | Управление |
 |---|---|
-| Главное меню | `1` Arcade, `2` Local Versus, `3` Training, `4` Gallery, `Esc` Exit |
-| Fighter / arena select | `A` Ivan, `D` Mora для P1; `J` Ivan, `L` Mora для P2; `W/S` арена; `1/2/3` уровень CPU; `Tab` day/night; `Enter` подтвердить |
-| Tactical plan — P1 | `Z` Punch, `X` Kick, `C` Guard, `Space` Fake-Out |
-| Tactical plan — P2 | `N` Punch, `M` Kick, `,` Guard, `.` Fake-Out |
-| Tactical plan | `Enter` resolve, `Backspace` удалить последний ввод, `Esc` назад |
-| Fight / Result | `Esc` pause/resume; `Enter` continue/rematch |
+| Главное меню | 1 Arcade, 2 Local Versus, 3 Training, 4 Gallery, Esc Exit |
+| Выбор бойца P1 | A/D или стрелки влево/вправо; W/S перемещают по сетке |
+| Выбор бойца P2 | J/L, I/K |
+| Арена / CPU | [ и ] — арена; 1/2/3 — сложность CPU; Tab — day/night; Enter — подтвердить |
 
-Старый native-прототип планирует до 10 вводов и разрешает их за 8 клеток. Это отдельный tactical ruleset, не Reaper real-time ruleset.
+## Тактический раунд: 8 ячеек × 3 варианта
 
-## Reaper action simulation
+В каждой ячейке P1 выбирает ровно один вариант. Все восемь ячеек должны быть заполнены до старта раунда.
 
-Host sends one packet per logical tick: `[horizontal_axis, guard_held, button_edge]`.
+| Вариант | Значение в бою |
+|---|---|
+| 1 / Z — Attack | Удар; при накопленном meter в подходящей ячейке доступен фирменный приём |
+| 2 / X — Maneuver | Смена угла, сближение/отход, уклонение и подготовка контратаки |
+| 3 / C — Mobile Guard | Подвижная защита, отступление под давлением и накопление meter |
 
-- `horizontal_axis`: `-1`, `0`, `1`.
-- `guard_held`: `false`, `true`.
-- `button_edge`: `0` none, `1` light, `2` heavy, `3` fighter special.
+P1 выбирает ячейку клавишами A/D или стрелками. P2 в Local Versus использует J/L, а варианты задаёт клавишами N/M/,. У P2 также восемь ячеек.
 
-`button_edge` is emitted on press only; the host sends `0` on following ticks until a new press. Guard is a held state. Sample rate: fixed 60 Hz.
+Enter — начать раунд после заполнения всех ячеек; Backspace — очистить текущую ячейку P1; Delete — очистить ячейку P2; Esc — назад.
+
+## Исполнение раунда
+
+После старта бойцы непрерывно двигаются между разрешениями ячеек: сближаются для атаки, регулируют дистанцию, смещаются по линии, отходят под давлением и сопровождают защиту работой ног. Манёвр уклоняет от находящейся в радиусе атаки и открывает окно контратаки. Удары проверяют дальность и могут промахнуться. Во время оглушения, hitstop и паузы движение ограничено по правилам состояния.
+
+CPU учитывает дистанцию, повторяющиеся атаки/защиту/манёвры, скорость бойца, запас здоровья и уровень сложности.
+
+## Reaper 60 Hz input contract
+
+Standalone Reaper simulation принимает пакет на логический тик: [horizontal_axis, guard_held, button_edge].
+
+- horizontal_axis: -1, 0, 1.
+- guard_held: false, true.
+- button_edge: 0 нет, 1 light, 2 heavy, 3 fighter special.
+
+Движение по оси применяется также во время атаки и мобильной защиты. Тик симуляции фиксирован: 60 Hz. Версионированное соединение Reaper authority с native host остаётся отдельным integration gate.

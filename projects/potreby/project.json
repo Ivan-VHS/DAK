@@ -1,6 +1,6 @@
 {
   "schema": "potreby.project.v1",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "id": "potreby",
   "name": "Potreby",
   "product": "Duck",
@@ -10,11 +10,11 @@
   "source_of_truth": {
     "fighter_roster": "data/fighters.v1.json",
     "arenas": "data/arenas.v1.json",
-    "reaper_public_api": "reaper/source/potreby.rpr",
-    "reaper_combat_engine": "reaper/source/potreby_engine.rpr",
-    "reaper_game_data": "reaper/source/potreby_data.rpr",
-    "reaper_cpu": "reaper/source/potreby_ai.rpr",
-    "reaper_campaign": "reaper/source/potreby_arcade.rpr",
+    "reaper_public_api": "unpacked-source-v0.5.0/reaper/source/potreby.rpr",
+    "reaper_combat_engine": "unpacked-source-v0.5.0/reaper/source/potreby_engine.rpr",
+    "reaper_game_data": "unpacked-source-v0.5.0/reaper/source/potreby_data.rpr",
+    "reaper_cpu": "unpacked-source-v0.5.0/reaper/source/potreby_ai.rpr",
+    "reaper_campaign": "unpacked-source-v0.5.0/reaper/source/potreby_arcade.rpr",
     "visual_standard": "docs/visual-standard.md",
     "implementation_status": "docs/status.md"
   },
@@ -45,8 +45,8 @@
   "host_prototype": {
     "language": "C++20",
     "backend": "X11",
-    "mode": "legacy-tactical-presentation",
-    "entrypoint": "source/main.cpp",
+    "mode": "eight-cell real-time tactical combat host",
+    "entrypoint": "unpacked-source-v0.5.0/source/main.cpp",
     "build_target": "potreby",
     "dependencies": [
       "X11",
@@ -96,6 +96,24 @@
     "authoritative_tick_source": "Reaper/Potreby 60 Hz simulation",
     "asset_catalog_owner": "Potreby host",
     "streaming_policy": "bounded host cache; deterministic prefetch hints",
-    "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
+    "integration_status": "native X11 host has live pose overlays and continuous tactical movement; shared GPU render packet hookup, streamed full-body sprite sheets and GPU performance qualification remain pending"
+  },
+  "combat_runtime": {
+    "model": "eight sequential tactical cells, resolved as a live round",
+    "choices_per_cell": [
+      "attack",
+      "maneuver",
+      "mobile_guard"
+    ],
+    "movement": "continuous frame-loop footwork, approach, retreat, spacing and lateral lane changes",
+    "reactions": [
+      "range checks and whiffs",
+      "evasion against threatened attacks",
+      "counter windows",
+      "mobile guard and meter gain",
+      "wall-splat pressure"
+    ],
+    "cpu": "context-aware response to repeated attacks, guards, movement, spacing, fighter speed and health",
+    "integration_boundary": "native C++20 host combat and the standalone Reaper 60 Hz ruleset remain separate until a versioned authority adapter is implemented"
   }
 }
