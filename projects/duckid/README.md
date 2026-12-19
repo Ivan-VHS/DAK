@@ -191,7 +191,7 @@ Do not print the token, write it to logs, or persist it outside the OS credentia
 
 ## Secret storage and supported systems
 
-The keyring package uses the host's native credential store (Windows Credential Manager, macOS Keychain, or a supported Linux Secret Service backend). DuckID deliberately fails closed if no secure backend is available. It does not fall back to plaintext files, environment files, or a home-grown weak encryption scheme.
+The keyring package uses the host's native credential store (Windows Credential Manager, macOS Keychain, Linux Secret Service or KWallet). DuckID explicitly checks the backend class and refuses file-based/plaintext keyrings even if a third-party backend reports a positive priority. It deliberately fails closed if no supported system backend is available. It does not fall back to plaintext files, environment files, or a home-grown weak encryption scheme.
 
 ## Security boundaries
 
