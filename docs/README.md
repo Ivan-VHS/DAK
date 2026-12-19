@@ -1,5 +1,8 @@
 # DAK documentation
 
+- [Duck userland vertical slice v1](DUCK_USERLAND_VERTICAL_SLICE_V1.md) — exact Boot → Kernel → DABI64 → Ring 3 → Mora → system-app gates and current host/native maturity boundaries.
+
+
 ## Documentation governance
 
 - [Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared terminology, status, evidence and consolidation rules.
