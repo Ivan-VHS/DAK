@@ -238,10 +238,23 @@ static uint16_t pass_for(uint16_t blend) {
 
 static int key_before(const DakGameRenderSortKey *a, const DakGameRenderSortKey *b) {
     if (a->pass != b->pass) return a->pass < b->pass;
-    /* Preserve authored layer order before optimizing state changes. */
+    /* Authored layers are always composed from background to foreground. */
     if (a->layer != b->layer) return a->layer < b->layer;
-    if (a->pass == 1U && a->depth_q16 != b->depth_q16)
-        return a->depth_q16 > b->depth_q16;
+
+    if (a->pass == 1U) {
+        /*
+         * Premultiplied transparency is order-dependent. Sort far-to-near,
+         * then preserve stable authored order for equal depth. Never move a
+         * transparent sprite across another one merely to reduce texture binds.
+         */
+        if (a->depth_q16 != b->depth_q16)
+            return a->depth_q16 > b->depth_q16;
+        if (a->stable_order != b->stable_order)
+            return a->stable_order < b->stable_order;
+        return a->source_index < b->source_index;
+    }
+
+    /* Opaque and additive passes may optimize texture state after layer order. */
     if (a->texture_set_id != b->texture_set_id)
         return a->texture_set_id < b->texture_set_id;
     if (a->blend_mode != b->blend_mode) return a->blend_mode < b->blend_mode;
