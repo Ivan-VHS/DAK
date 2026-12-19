@@ -38,6 +38,11 @@ DakGameStatus DakAnimationBridge::expandRenderSprites(const DakGameAnimationPose
                                        &required_count_out);
 }
 
+DakGameStatus DakAnimationBridge::validateRenderCatalog(
+    const DakGameRenderCatalog &catalog) const noexcept {
+    return dak_game_render_catalog_validate(&catalog);
+}
+
 bool DakAnimationBridge::initialized() const noexcept {
     return player_.initialized == 1U;
 }
