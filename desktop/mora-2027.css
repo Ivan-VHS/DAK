@@ -17,7 +17,7 @@
 #appDialog.is-dragging{transition:none!important}
 .mora-window-strip{position:fixed;z-index:2100;right:18px;bottom:94px;display:flex;flex-wrap:wrap;gap:8px;max-width:min(560px,calc(100vw - 36px))}
 .mora-window-strip[hidden]{display:none}
-.mora-window-chip{display:flex;align-items:center;gap:8px;min-height:38px;padding:7px 12px;border:1px solid rgba(242,194,48,.55);border-radius:11px;color:#fff;background:#171717;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer;font:600 11px/1.2 inherit}
+.mora-window-chip{display:flex;align-items:center;gap:8px;min-height:38px;padding:7px 12px;border:1px solid rgba(242,194,48,.55);border-radius:11px;color:#fff;background:#171717;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer;font:600 11px/1.2 "DM Sans","Segoe UI",sans-serif}
 .mora-window-chip:before{content:"";width:7px;height:7px;border-radius:50%;background:#f2c230}
 .mora-window-chip:hover{background:#292929}
 .unify-shell{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:510px;background:var(--surface);color:var(--text)}
@@ -32,7 +32,7 @@
 .unify-page-head h2{margin:0;color:var(--text);font-size:clamp(20px,2.5vw,27px);letter-spacing:-.04em}
 .unify-page-head p{max-width:660px;margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.55}
 .unify-kicker{color:#f2c230;font-size:9px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
-.unify-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;color:var(--text);background:var(--surface-strong);font:700 10px/1.2 inherit;cursor:pointer}
+.unify-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;color:var(--text);background:var(--surface-strong);font:700 10px/1.2 "DM Sans","Segoe UI",sans-serif;cursor:pointer}
 .unify-button:hover{border-color:rgba(242,194,48,.65)}
 .unify-button.primary{border-color:#f2c230;color:#111;background:#f2c230}
 .unify-button.ghost{background:transparent}
