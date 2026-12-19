@@ -89,6 +89,12 @@ The Reaper repository already contains a Beelzebul 66-rule **repository scanner*
 
 Reaper also defines `dakos.bav.defense-context.v1` and `security/defense-context.v1.tsv`, a 60-term descriptive vocabulary grouped into WMD/CBRN, Chinese military-platform and air-defence context. A match means only that content discusses a listed subject. It MUST NOT raise malware confidence, create a malicious verdict, block execution/builds, trigger quarantine or revoke capabilities. Keep these context tags separate from malware evidence and the detection-rule engine.
 
+A report means only that content discusses a listed subject. It MUST NOT raise malware confidence, create a malicious verdict, block execution/builds, trigger quarantine or revoke capabilities. Keep these context tags separate from malware evidence and the detection-rule engine.
+
+For optional developer/repository assurance evidence, Duck may ingest the Reaper report contract `bav.security.report.v1`. Its versioned schema snapshot is `schemas/reaper-bav-security-report.v1.schema.json` (sourced from Reaper's `schemas/bav.security.report.v1.schema.json`). This is a **repository scan report**, not a malware verdict for a user file and not a signed `.bav` detection bundle. The required report fields explicitly state `scan.read_only=true` and `scan.project_code_executed=false`. Duck BAV MUST keep this input in a separate repository-assurance channel: it MUST NOT trigger quarantine, execution blocking, bundle activation, trust-store changes or kernel policy decisions.
+
+The report contract is structural evidence only. It does not prove that a Reaper scan is complete, that a detection signature is valid, or that the scanned host is clean. Missing, stale, malformed or unsupported reports are `unknown/incomplete`, never `clear`.
+
 The Reaper defensive-security doctrine describes a Java context-classification library and self-test. The named Java source paths were not independently retrievable from the current default-branch file view during this integration audit; therefore the Dak integration MUST treat the TSV taxonomy as the confirmed data contract and the Java classifier implementation as requiring source/CI re-verification before it is called delivered.
 
 Dak may later ingest Beelzebul reports and context tags only through explicit versioned, bounded schemas. Do not import Reaper Python modules into a native Dak service or use a context-tag result as a privileged decision.
