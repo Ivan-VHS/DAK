@@ -15,15 +15,33 @@ java -cp "$CLASSES" ai.duckos.beelzebub.Main --help >/dev/null
 
 CLI_TMP="$(mktemp -d)"
 trap 'rm -rf "$CLI_TMP"' EXIT
+CLI_DATA="$CLI_TMP/data"
+if command -v cygpath >/dev/null 2>&1; then CLI_DATA="$(cygpath -m "$CLI_DATA")"; fi
+bav_cli() { java "-Ddak.bav.data=$CLI_DATA" -cp "$CLASSES" ai.duckos.beelzebub.Main "$@"; }
 printf 'BAV CLI authenticated quarantine integration test\n' > "$CLI_TMP/payload.txt"
-QUARANTINE_JSON="$(BAV_DATA_DIR="$CLI_TMP/data" java -cp "$CLASSES" ai.duckos.beelzebub.Main --quarantine "$CLI_TMP/payload.txt")"
+QUARANTINE_JSON="$(bav_cli --quarantine "$CLI_TMP/payload.txt")"
 [ ! -e "$CLI_TMP/payload.txt" ]
 QUARANTINE_ID="$(printf '%s\n' "$QUARANTINE_JSON" | sed -E 's/.*"id":"([0-9a-f-]+)".*/\1/')"
 [ -n "$QUARANTINE_ID" ]
-LIST_JSON="$(BAV_DATA_DIR="$CLI_TMP/data" java -cp "$CLASSES" ai.duckos.beelzebub.Main --quarantine-list)"
+LIST_JSON="$(bav_cli --quarantine-list)"
 case "$LIST_JSON" in *"$QUARANTINE_ID"*) ;; *) echo "Encrypted quarantine entry was not listed" >&2; exit 1 ;; esac
-BAV_DATA_DIR="$CLI_TMP/data" java -cp "$CLASSES" ai.duckos.beelzebub.Main --restore "$QUARANTINE_ID"
+bav_cli --restore "$QUARANTINE_ID"
 grep -qx 'BAV CLI authenticated quarantine integration test' "$CLI_TMP/payload.txt"
+
+mkdir -p "$CLI_TMP/scan"
+printf 'BAV CLI signature import integration test\n' > "$CLI_TMP/scan/known.bin"
+KNOWN_HASH="$(sha256sum "$CLI_TMP/scan/known.bin" | awk '{print $1}')"
+printf '%s|HIGH|CLI signature integration indicator\n' "$KNOWN_HASH" > "$CLI_TMP/feed.txt"
+IMPORT_JSON="$(bav_cli --import-signatures "$CLI_TMP/feed.txt")"
+case "$IMPORT_JSON" in *'"imported":1'*) ;; *) echo "CLI signature import did not persist one indicator" >&2; exit 1 ;; esac
+if bav_cli --scan "$CLI_TMP/scan" > "$CLI_TMP/scan-report.json"; then
+  echo "CLI scan missed the imported test indicator" >&2
+  exit 1
+else
+  scan_status=$?
+  [ "$scan_status" -eq 1 ] || exit "$scan_status"
+fi
+grep -q 'CLI signature integration indicator' "$CLI_TMP/scan-report.json"
 
 if [ -L "$TEST_CLASSES" ] || [ -L "$BUILD/test-sources.list" ]; then
   echo "Refusing to compile tests through a symbolic link." >&2
