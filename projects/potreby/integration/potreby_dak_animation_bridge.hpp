@@ -2,6 +2,7 @@
 #define POTREBY_DAK_ANIMATION_BRIDGE_HPP
 
 #include <dak/game/animation.h>
+#include <dak/game/render.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -24,6 +25,11 @@ public:
                            std::uint64_t *asset_ids,
                            std::size_t asset_capacity,
                            std::size_t &required_count_out) const noexcept;
+    DakGameStatus expandRenderSprites(const DakGameAnimationPose &pose,
+                                      const DakGameRenderSprite &actor,
+                                      DakGameRenderSprite *sprites,
+                                      std::size_t sprite_capacity,
+                                      std::size_t &required_count_out) const noexcept;
 
     bool initialized() const noexcept;
     const DakGameAnimationPlayer &player() const noexcept;
