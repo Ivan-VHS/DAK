@@ -24,8 +24,16 @@ def provider_token_key(name: str) -> str:
 
 
 def _https_or_loopback(url: str) -> bool:
-    parsed = urlsplit(url)
-    return parsed.scheme == "https" or (parsed.scheme == "http" and parsed.hostname in {"127.0.0.1", "localhost"})
+    try:
+        parsed = urlsplit(url)
+        _ = parsed.port
+    except (TypeError, ValueError):
+        return False
+    if not parsed.netloc or not parsed.hostname or parsed.username or parsed.password or parsed.fragment:
+        return False
+    if parsed.scheme == "https":
+        return True
+    return parsed.scheme == "http" and parsed.hostname == "127.0.0.1"
 
 
 def discover(issuer: str) -> dict[str, Any]:
@@ -35,6 +43,12 @@ def discover(issuer: str) -> dict[str, Any]:
     request = urllib.request.Request(issuer + "/.well-known/openid-configuration", headers={"Accept": "application/json", "User-Agent": "DuckID/0.3"})
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
+            final_url = urlsplit(response.geturl())
+            initial_url = urlsplit(issuer + "/.well-known/openid-configuration")
+            if (final_url.scheme != initial_url.scheme
+                    or final_url.hostname != initial_url.hostname
+                    or final_url.port != initial_url.port):
+                raise DuckIDError("OIDC discovery must not redirect to another origin or downgrade transport.")
             metadata = json.loads(response.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise DuckIDError("Could not load the provider's OIDC discovery document.") from exc
