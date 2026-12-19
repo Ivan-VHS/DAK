@@ -23,6 +23,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <set>
 
 namespace potreby {
 namespace {
@@ -53,7 +54,15 @@ struct Vertex {
 struct TextureArray {
     std::uint32_t texture_set_id{};
     std::uint16_t pixel_format{};
+    std::uint32_t depth{};
     GLuint texture{};
+};
+
+struct PageLayout {
+    std::uint32_t width{};
+    std::uint32_t height{};
+    std::uint16_t mip_levels{};
+    std::uint16_t pixel_format{};
 };
 
 struct PaletteLayer {
@@ -283,6 +292,8 @@ struct PotrebyX11Renderer::Impl {
     std::string renderer_name;
     std::vector<TextureArray> texture_arrays;
     std::vector<PaletteLayer> palette_layers;
+    std::map<std::pair<std::uint32_t, std::uint32_t>, PageLayout> page_layouts;
+    std::set<std::pair<std::uint32_t, std::uint32_t>> resident_pages;
     std::vector<Vertex> vertices;
     std::array<double, kTimingWindow> frame_times{};
     std::size_t timing_count{};
@@ -327,20 +338,23 @@ struct PotrebyX11Renderer::Impl {
         if (palette_texture != 0U) glDeleteTextures(1, &palette_texture);
         texture_arrays.clear();
         palette_layers.clear();
+        page_layouts.clear();
+        resident_pages.clear();
         palette_texture = 0U;
     }
 
     void destroy() noexcept {
-        if (display != nullptr && context != nullptr) {
-            (void)glXMakeCurrent(display, None, nullptr);
-        }
-        if (display != nullptr && context != nullptr) {
+        const bool has_current_context =
+            display != nullptr && context != nullptr && window != 0U &&
+            glXMakeCurrent(display, window, context) != False;
+        if (has_current_context) {
+            releaseAssets();
             if (program != 0U) glDeleteProgram(program);
             if (vertex_buffer != 0U) glDeleteBuffers(1, &vertex_buffer);
             if (vao != 0U) glDeleteVertexArrays(1, &vao);
             glDeleteSamplers(3, samplers);
+            (void)glXMakeCurrent(display, None, nullptr);
         }
-        releaseAssets();
         if (display != nullptr && window != 0U) XDestroyWindow(display, window);
         if (display != nullptr && colormap != 0U) XFreeColormap(display, colormap);
         if (display != nullptr && context != nullptr) glXDestroyContext(display, context);
@@ -350,6 +364,10 @@ struct PotrebyX11Renderer::Impl {
         colormap = 0U;
         context = nullptr;
         open = false;
+    }
+
+    bool isResident(std::uint32_t set_id, std::uint32_t layer) const {
+        return resident_pages.find({set_id, layer}) != resident_pages.end();
     }
 
     void recordFrame(double milliseconds) {
