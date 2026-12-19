@@ -35,6 +35,43 @@ target_link_libraries(dak_frame_allocator PRIVATE
     dak_kernel_invariants
 )
 
+add_library(dak_address_fabric STATIC
+    foundation/dak_address_fabric.c
+    foundation/dak_address_fabric.h
+)
+target_include_directories(dak_address_fabric PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+
+add_library(dak_page_table STATIC
+    foundation/page_table.c
+    foundation/page_table.h
+)
+target_include_directories(dak_page_table PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+
+add_library(dak_x86_address_space STATIC
+    kernel/arch/x86_64/address_space.c
+    kernel/arch/x86_64/address_space.h
+)
+target_include_directories(dak_x86_address_space PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+)
+target_link_libraries(dak_x86_address_space
+    PUBLIC dak_address_fabric dak_page_table
+    PRIVATE dak_frame_allocator
+)
+
+add_library(dakboot_elf64 STATIC
+    duckboot/core/elf64.c
+    duckboot/include/duckboot/elf64.h
+)
+target_include_directories(dakboot_elf64 PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/duckboot/include
+)
+
 add_library(dak_idt STATIC
     foundation/idt.c
     foundation/idt.h
@@ -108,6 +145,10 @@ target_include_directories(dak_boot_contract INTERFACE
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
     dak_frame_allocator
+    dak_address_fabric
+    dak_page_table
+    dak_x86_address_space
+    dakboot_elf64
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
@@ -119,6 +160,10 @@ foreach(target
     dak_boot_info
     dak_kernel_invariants
     dak_frame_allocator
+    dak_address_fabric
+    dak_page_table
+    dak_x86_address_space
+    dakboot_elf64
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
@@ -158,6 +203,10 @@ if(DAK_ENABLE_SANITIZERS)
             dak_boot_info
             dak_kernel_invariants
             dak_frame_allocator
+            dak_address_fabric
+            dak_page_table
+            dak_x86_address_space
+            dakboot_elf64
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
@@ -311,10 +360,42 @@ endif()
 
 include(CTest)
 
+# One canonical freestanding build target for the pinned Limine image and
+# embedded DABI64 Ring 3 smoke process.
+add_custom_target(dak-boot-iso
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/dakos-boot"
+    COMMAND ${CMAKE_COMMAND} -E env "TMPDIR=${CMAKE_BINARY_DIR}/tmp"
+        bash "${CMAKE_SOURCE_DIR}/boot/build-iso.sh"
+        --work-dir "${CMAKE_BINARY_DIR}/dakos-boot"
+        --output "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
+    BYPRODUCTS
+        "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
+        "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso.sha256"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    COMMENT "Build the Duck Limine image with the DABI64 Ring 3 smoke process"
+    VERBATIM
+)
+
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_address_fabric_tests tests/test_dak_address_fabric.c)
+    target_link_libraries(dak_address_fabric_tests PRIVATE dak_address_fabric)
+    add_test(NAME dak-address-fabric-128-level COMMAND dak_address_fabric_tests)
+
+    add_executable(dak_page_table_tests tests/test_page_table.c)
+    target_link_libraries(dak_page_table_tests PRIVATE dak_page_table)
+    add_test(NAME dak-x86-page-table-contracts COMMAND dak_page_table_tests)
+
+    add_executable(dak_x86_address_space_tests tests/test_x86_address_space.c)
+    target_link_libraries(dak_x86_address_space_tests PRIVATE dak_x86_address_space)
+    add_test(NAME dak-x86-process-address-space-isolation COMMAND dak_x86_address_space_tests)
+
+    add_executable(dakboot_elf64_tests tests/test_elf64.c)
+    target_link_libraries(dakboot_elf64_tests PRIVATE dakboot_elf64)
+    add_test(NAME duckboot-elf64-pt-load-contracts COMMAND dakboot_elf64_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
