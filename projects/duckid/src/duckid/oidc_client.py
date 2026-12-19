@@ -43,7 +43,7 @@ def _post_form(url: str, form: dict[str, str]) -> dict[str, Any]:
 
 
 def _session_key(client_id: str) -> str:
-    return "oidcs-" + hashlib.sha256(client_id.encode("utf-8")).hexdigest()[:24]
+    return "oidc-session-" + hashlib.sha256(client_id.encode("utf-8")).hexdigest()[:24]
 
 
 class LocalOIDCClient:
