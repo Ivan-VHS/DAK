@@ -4,6 +4,8 @@
 #include <cassert>
 #include <cstdint>
 #include <cstdlib>
+#include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <span>
 #include <string>
@@ -270,6 +272,30 @@ int main(int argc, char **argv) {
     }
 
     const FramePacingStats pacing = renderer.framePacing();
+    const std::string metrics_path = argc > 2
+        ? argv[2] : "potreby-x11-renderer-metrics.json";
+    std::ofstream metrics(metrics_path, std::ios::trunc);
+    if (!metrics) {
+        std::cerr << "cannot write frame-pacing JSON: " << metrics_path << '\\n';
+        return 13;
+    }
+    metrics << std::fixed << std::setprecision(4)
+            << "{\\n"
+            << "  \\"schema\\": \\"potreby.x11-frame-pacing.v1\\",\\n"
+            << "  \\"frames_rendered\\": " << pacing.frames_rendered << ",\\n"
+            << "  \\"p50_frame_ms\\": " << pacing.p50_frame_ms << ",\\n"
+            << "  \\"p95_frame_ms\\": " << pacing.p95_frame_ms << ",\\n"
+            << "  \\"p99_frame_ms\\": " << pacing.p99_frame_ms << ",\\n"
+            << "  \\"width\\": " << renderer.width() << ",\\n"
+            << "  \\"height\\": " << renderer.height() << ",\\n"
+            << "  \\"center_rgba\\": [" << red << ',' << green << ',' << blue << ',' << alpha << "],\\n"
+            << "  \\"corner_rg\\": [" << corner_red << ',' << corner_green << "]\\n"
+            << "}\\n";
+    if (!metrics.good()) {
+        std::cerr << "frame-pacing JSON write failed: " << metrics_path << '\\n';
+        return 14;
+    }
+
     std::cout << "POTREBY_X11_GLX_RENDERER_V1:PASS"
               << " renderer=" << renderer.rendererName()
               << " frames=" << pacing.frames_rendered
