@@ -30,6 +30,10 @@ ctest --test-dir build/game --output-on-failure -R 'dak-game-engine-core|dak-gam
 
 C++20 bridge умеет преобразовать pose в draw records, а C17 tests покрывают пакетирование, порядок слоёв, UV-границы, alpha/sampler contract и streaming fallback. Но это пока packet builder, а не оконченное рисование: финальное подключение к render loop упакованного X11 host, GPU context/shaders/texture uploads, асинхронный streamer, реальные fighter sheets и GPU screenshot/performance gates остаются отдельной работой. Наличие API и тестов не выдаётся за завершённый GPU backend.
 
+## Editable source tree
+
+The v0.5.0 release bundle remains the checksum-verified source snapshot. The Potreby validation workflow now expands that exact archive into `unpacked-source-v0.5.0/` after package validation, so the native game implementation can be reviewed and maintained as ordinary files. The expanded tree is a faithful snapshot of v0.5.0, not a claim that the remaining renderer, artwork, rollback or online-play gates are complete.
+
 ## Сборка
 
 Архив хранится в Git как текстовый Base64-файл, а CI декодирует его перед сборкой. Локальная распаковка:
