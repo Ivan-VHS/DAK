@@ -81,7 +81,7 @@ def test_native_client_redirects_are_loopback_only(store):
 def test_local_identity_is_stable_and_app_revocation_is_persistent(store):
     import hashlib
     before = store.profile()["sub"]
-    app = store.register_client("Mora", "http://127.0.0.1:43123/callback", ["openid", "profile", "offline_access"])
+    app = store.register_client("Mora", "http://127.0.0.1:43123/callback")
     assert store.profile()["sub"] == before
     assert store.get_client(app["client_id"])["client_name"] == "Mora"
 
@@ -138,7 +138,7 @@ def test_authorization_requires_registered_redirect(store):
 
 
 def test_pkce_code_is_one_time_and_refresh_token_rotates(store):
-    app = store.register_client("Mora", "http://127.0.0.1:43123/callback")
+    app = store.register_client("Mora", "http://127.0.0.1:43123/callback", ["openid", "profile", "offline_access"])
     server = DuckIDOIDCServer(store, port=0)
     thread = threading.Thread(target=server.httpd.serve_forever, daemon=True)
     thread.start()
