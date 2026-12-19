@@ -29,6 +29,15 @@ DakGameStatus DakAnimationBridge::prefetch(const DakGameAnimationClip &clip,
                                                 &required_count_out);
 }
 
+DakGameStatus DakAnimationBridge::expandRenderSprites(const DakGameAnimationPose &pose,
+                                                       const DakGameRenderSprite &actor,
+                                                       DakGameRenderSprite *sprites,
+                                                       std::size_t sprite_capacity,
+                                                       std::size_t &required_count_out) const noexcept {
+    return dak_game_render_expand_pose(&actor, &pose, sprites, sprite_capacity,
+                                       &required_count_out);
+}
+
 bool DakAnimationBridge::initialized() const noexcept {
     return player_.initialized == 1U;
 }
