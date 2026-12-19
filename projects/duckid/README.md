@@ -12,10 +12,17 @@ The preferred mode is a **GitHub App installation**. Install the App once on the
 
 ### One-command setup
 
-Install DuckID, then run the local setup wizard:
+From the repository root, install DuckID and run the local setup wizard:
 
 ~~~powershell
-py -3.11 -m pip install .
+py -3.11 -m pip install ./projects/duckid
+duckid bootstrap github-app
+~~~
+
+On Linux/macOS:
+
+~~~sh
+python3.11 -m pip install ./projects/duckid
 duckid bootstrap github-app
 ~~~
 
