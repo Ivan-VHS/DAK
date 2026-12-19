@@ -18,3 +18,10 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - Reaper core contract: deterministic 60 Hz logic.
 - Native host: C++20/X11 tactical presentation and input; still a separate adapter.
 - Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, complete animation atlases, online PvP and Duck shell atomic-update wiring remain unqualified.
+
+## Shared animation runtime increment
+
+- DAK owns a C17 clip player inside the shared dak_game_engine library; clips and frame arrays remain immutable host-owned data with no fixed engine clip table.
+- Supported presentation data: once/loop/ping-pong playback, Q16.16 time scale and hitstop, move-phase tags, support anchors, draw offsets, root-motion deltas, independent palettes, composite image parts and silhouette flags.
+- The host receives bounded prefetch asset-ID hints; actual asynchronous package I/O, cache eviction, decode and GPU uploads remain host responsibilities.
+- Potreby has a C++20 bridge and standalone CI link-test. This proves the ABI boundary, not a completed render-loop or artwork integration.
