@@ -1,0 +1,33 @@
+{
+  "schema": "potreby.artwork-release-manifest.v1",
+  "version": "0.6.0",
+  "roster_count": 15,
+  "character_pngs": {
+    "directory": "assets/fighters/characters",
+    "expected_count": 15,
+    "layout": "one full-body reference PNG per fighter"
+  },
+  "action_atlases": {
+    "columns": 5,
+    "rows": 3,
+    "cell_width": 256,
+    "cell_height": 384,
+    "actions": ["idle", "punch", "kick", "guard"],
+    "fps": 60,
+    "presentation_steps": 15,
+    "hand_authored_cels_per_move": false,
+    "generation": "runtime pose/effect interpolation over one authored action pose per fighter/action"
+  },
+  "arenas": {
+    "count": 9,
+    "required_layers": ["background", "parallax_far", "parallax_mid", "foreground", "lighting"],
+    "current_state": "procedural_x11_scene",
+    "layered_art_complete": false
+  },
+  "release_gates": [
+    "replace interpolated pose sweeps with frame-authored cels for every approved move",
+    "align frame-by-frame hitboxes and hurtboxes to Reaper 60 Hz move data",
+    "deliver five individually validated visual layers for each of the nine arenas",
+    "run fixed-seed screenshot regressions on the packaged game host"
+  ]
+}
