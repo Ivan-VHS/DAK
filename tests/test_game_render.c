@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define Q16 INT32_C(65536)
@@ -203,9 +204,49 @@ static void test_missing_page_uses_fallback_and_reports_capacity(void) {
     assert(report.placeholder_count == 1U && report.required_instances == 1U);
 }
 
+static void test_large_instance_stream_batches_without_growth(void) {
+    const size_t count = 4096U;
+    DakGameRenderPage pages[1] = {page_make(1U, 0U, DAK_RENDER_ALPHA_OPAQUE, 1U)};
+    DakGameRenderFrame frames[2] = {
+        frame_make(10U, 1U, 0U, DAK_RENDER_FRAME_PIXEL_ART),
+        frame_make(99U, 1U, 32U, DAK_RENDER_FRAME_PIXEL_ART)
+    };
+    DakGameRenderCatalog cat = {frames, 2U, pages, 1U, 99U};
+    DakGameRenderConfig cfg = config_make();
+    DakGameRenderSprite *sprites = (DakGameRenderSprite *)calloc(count, sizeof(*sprites));
+    DakGameRenderSortKey *keys = (DakGameRenderSortKey *)calloc(count, sizeof(*keys));
+    DakGameRenderSortKey *scratch = (DakGameRenderSortKey *)calloc(count, sizeof(*scratch));
+    DakGameSpriteInstance *instances = (DakGameSpriteInstance *)calloc(count, sizeof(*instances));
+    DakGameRenderBatch *batches = (DakGameRenderBatch *)calloc(count, sizeof(*batches));
+    DakGameRenderReport report;
+
+    assert(sprites != NULL && keys != NULL && scratch != NULL &&
+           instances != NULL && batches != NULL);
+    for (size_t i = 0U; i < count; ++i) {
+        sprites[i] = sprite_make(10U, DAK_RENDER_OPAQUE, 0, (uint64_t)i + 1U);
+        sprites[i].world_x_q16 = (int32_t)((i % 128U) * (size_t)Q16);
+        sprites[i].world_y_q16 = (int32_t)((i / 128U) * (size_t)Q16);
+    }
+
+    assert(dak_game_render_build_frame(&cat, &cfg, sprites, count, keys, count,
+        scratch, count, instances, count, batches, count, &report) == DAK_GAME_OK);
+    assert(report.instance_count == count);
+    assert(report.batch_count == 1U);
+    assert(report.placeholder_count == 0U);
+    assert(instances[0].sampler == DAK_RENDER_NEAREST);
+    assert(instances[count - 1U].asset_id == 10U);
+
+    free(batches);
+    free(instances);
+    free(scratch);
+    free(keys);
+    free(sprites);
+}
+
 int main(void) {
     test_pose_expansion_keeps_composite_parts_aligned();
     test_array_layers_batch_and_pixel_art();
+    test_large_instance_stream_batches_without_growth();
     test_translucency_premult_and_uv_centres();
     test_layer_order_survives_texture_batching();
     test_missing_page_uses_fallback_and_reports_capacity();
