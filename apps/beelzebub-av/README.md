@@ -10,6 +10,12 @@ The Java application is not the similarly named Go honeypot runtime. The Go comp
 ./build.sh
 java -jar build/beelzebub-av.jar
 java -jar build/beelzebub-av.jar --scan "$HOME/Downloads"
+java -jar build/beelzebub-av.jar --version
+java -jar build/beelzebub-av.jar --help
+java -jar build/beelzebub-av.jar --import-signatures ./trusted-feed.txt
+java -jar build/beelzebub-av.jar --quarantine ./suspicious-file.bin
+java -jar build/beelzebub-av.jar --quarantine-list
+java -jar build/beelzebub-av.jar --restore <quarantine-uuid>
 java -jar build/beelzebub-av.jar advanced version
 java -jar build/beelzebub-av.jar advanced scan "$HOME/Downloads" --clam-port 3310 --json
 ./test.sh
@@ -19,7 +25,7 @@ The build targets JDK 21 and uses no third-party Java runtime libraries in the s
 
 ## Windows executable package
 
-The CI Windows package job builds a portable app-image containing `BeelzebubAV.exe` (GUI) and `BAVCLI.exe` (console) with a bundled JRE. The output is a ZIP artifact; it is not an MSI installer.
+The CI Windows package job builds a portable app-image containing `BeelzebubAV.exe` (GUI) and `BAVCLI.exe` (console) with a bundled JRE. It executes `BAVCLI.exe --version`, `--help` and `--self-test` before creating the ZIP artifact. The output is a ZIP app-image; it is not an MSI installer.
 
 ## Integrated components
 
@@ -28,8 +34,8 @@ The CI Windows package job builds a portable app-image containing `BeelzebubAV.e
 - **Advanced Multi-Engine:** scans one immutable private snapshot with ClamAV INSTREAM and the signed SHA-256 database; optional YARA-X inspects the same snapshot. A missing/expired/rolled-back feed, unavailable ClamAV, timeout or malformed engine output produces `INDETERMINATE`, never `CLEAN`. ClamAV must be reachable on loopback (default TCP port 3310). YARA-X and its ruleset are operator-installed local files; there is no auto-download.
 - **Quick Signature Catalogue:** exact SHA-256 matching against manually imported local indicators. The built-in quick-list corpus is intentionally empty; these imports are unsigned and are not authenticated publisher intelligence.
 - **Signed Threat Intelligence:** the advanced core verifies a detached Ed25519 signature over the SHA-256 database, checks expiry and version bounds, and maintains a local anti-rollback high-water mark. The operator must provision a trusted public key and signed feed; no key or third-party feed is bundled.
-- **Quick Quarantine / Recovery:** explicit user-approved reversible move, private storage where supported, bounded metadata and digest checks. It does not delete or disinfect.
-- **Encrypted Quarantine:** optional AES-256-GCM authenticated container; the original source is never deleted. Generate a local key with `java -jar build/beelzebub-av.jar advanced keygen --output /secure/path/bav.key`; protect that key separately or encrypted quarantine cannot be restored.
+- **Quick Quarantine / Recovery:** explicit user-approved move into chunked AES-256-GCM encrypted storage (BAVQ2, independently authenticated 64 KiB records), digest/path-bound restore, tamper rejection and no-overwrite recovery. The encrypted original is deleted only after the encrypted blob and metadata are committed and the source is revalidated; a failed transaction rolls back or retains evidence.
+- **Advanced Encrypted Evidence Store:** the multi-engine path retains an encrypted snapshot for engine inspection and audit; the original is not modified by that analysis flow. Its owner-managed key is provisioned separately with `java -jar build/beelzebub-av.jar advanced keygen --output /secure/path/bav.key`.
 - **Live Guard:** Java WatchService observation for explicitly selected directories. It is not a kernel filter and may miss transient events or changes outside watched trees.
 - **Context Review:** bounded Java 21 NFKC whole-phrase classifier, loaded from the packaged `defense-context.v1.tsv`. It works on an explicitly selected text/source file and emits descriptive category/term tags only. It does not infer intent or create malware verdicts.
 - **Honeypot Intel:** optional local Go event bridge with authenticated loopback ingestion and redacted event persistence. Honeypot events are decoy telemetry, not proof of host compromise, and never trigger quarantine.
@@ -71,6 +77,6 @@ The quick-scan SHA-256 catalogue contains no third-party malware corpus, and qui
 
 ## Verification
 
-Run `./test.sh` with JDK 21 or newer. It compiles the application and runs the Java self-test for EICAR (including a ZIP member), unsupported and nested archive coverage, SHA-256 feed import, script heuristics, symlink rejection, quarantine integrity, restore collision and tampering. It then compiles and runs the ContextClassifier self-test for all taxonomy categories, ordinary-text non-matches, whole-phrase boundaries, size limits and packaged catalogue loading. The script also compares the packaged taxonomy with the canonical repository copy when both are present.
+Run `./test.sh` with JDK 21 or newer. It compiles the application, runs the quick scanner self-test, verifies CLI `--version`/`--help`, performs a persistent signature-import-to-scan round trip, and quarantines/lists/restores a file through the same CLI. The Java regression suite covers streaming byte signatures across a 64 KiB boundary, malformed/high-entropy PE fixtures, chunked AES-256-GCM quarantine, multi-chunk restore, collision refusal, ciphertext tampering and restore-path tampering. The ContextClassifier tests cover the packaged taxonomy and boundary cases. The POSIX permission probe in the advanced security self-test runs on Linux; Windows CI skips only that POSIX-specific probe and still compiles the full source tree and runs the cross-platform scanner/quarantine/CLI tests.
 
 The CI workflow separately runs Java 21 integrated application/source-bundle tests, Go bridge tests and strict C11 authorization tests. A CI pass proves only the exercised tests; it does not prove complete host protection.
