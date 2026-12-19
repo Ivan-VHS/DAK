@@ -51,6 +51,13 @@ jobs:
           jpackage --type app-image --name BeelzebubAV --app-version 0.1.0 --input dist/input --main-jar beelzebub-av.jar --main-class ai.duckos.beelzebub.Main --dest dist --vendor Ivan-VHS --description "DAK BAV local-first security workbench" --add-launcher "BAVCLI=dist/BAVCLI.properties"
           if (-not (Test-Path "dist/BeelzebubAV/BeelzebubAV.exe")) { throw "GUI launcher was not produced." }
           if (-not (Test-Path "dist/BeelzebubAV/BAVCLI.exe")) { throw "CLI launcher was not produced." }
+          $env:BAV_DATA_DIR = Join-Path $env:RUNNER_TEMP "bav-windows-cli-test"
+          & "dist/BeelzebubAV/BAVCLI.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "CLI version command failed." }
+          & "dist/BeelzebubAV/BAVCLI.exe" --help
+          if ($LASTEXITCODE -ne 0) { throw "CLI help command failed." }
+          & "dist/BeelzebubAV/BAVCLI.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Packaged CLI self-test failed." }
           Compress-Archive -Path "dist/BeelzebubAV" -DestinationPath "dist/BeelzebubAV-Windows-x64.zip" -Force
       - name: Publish verified Windows package
         uses: actions/upload-artifact@v4
