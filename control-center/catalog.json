@@ -17,6 +17,12 @@
       "title": "Системные приложения",
       "items": [
         {
+          "name": "Mora Mini Tools",
+          "path": "mini-apps/index.html",
+          "detail": "Локальная оболочка с 9 мини-приложениями этого репозитория.",
+          "status": "host"
+        },
+        {
           "name": "Native Desktop Shell",
           "path": "native/desktop/shell/main.c",
           "detail": "Native shell entrypoint.",

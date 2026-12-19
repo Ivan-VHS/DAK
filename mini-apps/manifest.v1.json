@@ -1,0 +1,102 @@
+{
+  "schema": "ivhs.repo-mini-app-suite.v1",
+  "version": 1,
+  "application": {
+    "id": "dak-mini-app-suite",
+    "name": "Mora Mini Tools",
+    "tagline": "Небольшие системные приложения и помощники Duck",
+    "description": "Небольшие системные приложения и помощники Duck. Отдельное приложение-контейнер с 9 мини-приложениями только этого репозитория; исходники сохраняют свои места и доменные границы."
+  },
+  "repository": {
+    "full_name": "Ivan-VHS/DAK",
+    "default_branch": "main"
+  },
+  "categories": [
+    {
+      "id": "desktop",
+      "title": "Desktop"
+    },
+    {
+      "id": "system",
+      "title": "Система"
+    },
+    {
+      "id": "build",
+      "title": "Сборка и запуск"
+    }
+  ],
+  "apps": [
+    {
+      "id": "native-shell",
+      "name": "Native Desktop Shell",
+      "category": "desktop",
+      "description": "Точка входа native desktop shell.",
+      "path": "native/desktop/shell/main.c",
+      "status": "partial"
+    },
+    {
+      "id": "native-compositor",
+      "name": "Native Compositor",
+      "category": "desktop",
+      "description": "Экспериментальная поверхность композитора окон.",
+      "path": "native/desktop/compositor/main.c",
+      "status": "partial"
+    },
+    {
+      "id": "package-manager",
+      "name": "Package Manager",
+      "category": "system",
+      "description": "Локальные операции пакетного менеджера.",
+      "path": "native/pkg/duckpkg.py",
+      "status": "partial"
+    },
+    {
+      "id": "digital-necropolis",
+      "name": "Digital Necropolis",
+      "category": "system",
+      "description": "Изолированный манифест отдельного приложения.",
+      "path": "apps/digital-necropolis/manifest.v1.json",
+      "status": "docs"
+    },
+    {
+      "id": "mora-hardware-panel",
+      "name": "Mora Hardware Panel",
+      "category": "desktop",
+      "description": "Host-side панель аппаратной информации.",
+      "path": "mora/hardware/index.html",
+      "status": "partial"
+    },
+    {
+      "id": "live-image-builder",
+      "name": "Live Image Builder",
+      "category": "build",
+      "description": "Сценарий сборки live-образа Duck.",
+      "path": "tools/build-live-image.sh",
+      "status": "tool"
+    },
+    {
+      "id": "desktop-runner-powershell",
+      "name": "Desktop Runner PowerShell",
+      "category": "build",
+      "description": "Host-side сценарий запуска desktop-разработки в PowerShell.",
+      "path": "scripts/run-duck-desktop.ps1",
+      "status": "tool"
+    },
+    {
+      "id": "desktop-runner-shell",
+      "name": "Desktop Runner Shell",
+      "category": "build",
+      "description": "Host-side сценарий запуска desktop-разработки в shell.",
+      "path": "scripts/run-duck-desktop.sh",
+      "status": "tool"
+    },
+    {
+      "id": "structure-check",
+      "name": "Structure Check",
+      "category": "build",
+      "description": "Проверка структуры репозитория.",
+      "path": "scripts/verify_repository_structure.sh",
+      "status": "tool"
+    }
+  ]
+}
