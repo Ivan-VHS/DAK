@@ -1,6 +1,6 @@
 # DuckID
 
-**DuckID is the shared identity and credential broker for Duck applications.**
+**DuckID is the shared identity and credential broker for Duck applications.** See the [security model](SECURITY.md) for trust boundaries and deployment constraints.
 
 It removes repeated sign-ins from applications that integrate with it. DuckID keeps provider credentials in the operating system's credential manager and gives trusted local applications a small SDK/CLI interface.
 
