@@ -33,3 +33,7 @@ Kernel code owns privileged mechanisms; user-space services own orchestration an
 ## Readiness gates
 
 A feature is complete only when contract, implementation, tests, documentation and release packaging agree. Distinguish `specified`, `implemented`, `tested`, `integrated` and `release-verified`. A host mockup or catalogue entry is not a kernel feature. The operating system is not 100% complete until every required kernel, service, native desktop, recovery, security and hardware acceptance test passes on its declared target.
+
+## Universal application access
+
+Every application discovered or shipped through Mora is a **read/write application**. Each first-party system app and each integrated workbench MUST provide a real write workflow for its own scoped state: settings, user workspaces, records, queues, reports, backups, annotations or generated artifacts. Mora and the host services expose scoped storage and workspace capabilities; no app is globally read-only. Hardware, driver, package, firmware, network and other privileged effects remain separate brokered capabilities. If a system app lacks its write backend, that specific capability is partial/missing and the app is not release-complete.
