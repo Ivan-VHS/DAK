@@ -20,7 +20,7 @@
 | # | Stage / outcome | Dependency and acceptance evidence | Risk / contingency | Confidence | Status |
 |---|---|---|---|---|---|
 | 1 | Inspect DAK ownership, native desktop entrypoints, catalogue schema and build gates | Read AGENTS, language profile, desktop spec, `ApplicationCatalog`, `DesktopWindow`, native CMake and current Control Center metadata | Incomplete path inventory; inspect relevant files before coding | High | Verified |
-| 2 | Define a bounded C11 repository-relative path policy | C API rejects absolute paths, traversal, empty/dot segments, reserved characters and overlong paths; preserves UTF-8 relative paths | Cross-platform separator differences; normalize in Qt and reject backslashes in C | High | Ready |
+| 2 | Define a bounded C11 repository-relative path policy | C API rejects absolute paths, traversal, empty/dot segments, reserved characters and overlong paths; preserves UTF-8 relative paths | Cross-platform separator differences; normalize in Qt and reject backslashes in C | High | In progress |
 | 3 | Add positive/negative/boundary regression coverage for the C11 policy | CTest executable covers valid files, UTF-8, traversal, POSIX/drive/UNC absolute paths, malformed segments and length limit | C compiler warnings; use target C11 flags and fix warnings | High | Predicted |
 | 4 | Implement a Qt 6 Control Center dialog over `control-center/catalog.json` | Schema validation, search, group filter, component selection, details and visible status | Malformed/partial catalogue; fail closed and show a clear error | High | Predicted |
 | 5 | Gate local opening and GitHub navigation | C11 validation + canonical-path containment check; GitHub URL restricted to HTTPS github.com | Symlink escape or invalid external link; deny and report | High | Predicted |
@@ -33,5 +33,10 @@
 ## Execution record
 
 - **Stage 1:** repository reconnaissance completed from current source and policy files.
-- **First ready stage:** C11 path policy and tests, followed by Qt catalogue dialog and desktop integration.
-- No stage beyond reconnaissance is marked Verified until the corresponding code and test evidence exists.
+- **Stage 2:** C11 validator added in `foundation/repository_path_policy.c`; the policy's narrow standalone test was compiled and run in the current environment after mirroring the source contract. The committed target still needs the DAK CI build.
+- **Stage 3:** C11 tests added under `desktop-native/tests/test_repository_path_policy.c`.
+- **Stages 4–6:** Qt dialog, checked local/remote open actions and Mora toolbar entry added; Qt compile has not yet been observed.
+- **Stages 7–8:** offscreen smoke mode and CMake targets/tests added; CI verification pending.
+- **Stage 9:** README, desktop documentation, Control Center guide and catalogue's main-application pointer updated.
+- **Stage 10:** draft PR and review pending.
+- **Known limitation:** C11 validation is lexical; canonical filesystem containment is enforced by the Qt adapter immediately before opening. No kernel compositor, driver authority or HTML application logic is claimed as migrated.
