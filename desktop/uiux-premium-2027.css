@@ -47,6 +47,19 @@
   background: linear-gradient(180deg, #FFFFFF, #F5F4EF);
   color: #0A0A0A;
 }
+#shell[data-theme="light"] .topbar .brand,
+#shell[data-theme="light"] .topbar .top-context,
+#shell[data-theme="light"] .topbar .top-context strong,
+#shell[data-theme="light"] .topbar .icon-button,
+#shell[data-theme="light"] .topbar .user-chip,
+#shell[data-theme="light"] .topbar .user-label strong {
+  color: #0A0A0A;
+}
+#shell[data-theme="light"] .topbar .brand-channel {
+  color: #A66A00;
+  border-color: rgba(166,106,0,.28);
+  background: rgba(166,106,0,.06);
+}
 #shell .brand {
   gap: 12px;
   font-size: 17px;
@@ -248,6 +261,16 @@
   background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(235,234,228,.98));
   border-color: rgba(10,10,10,.15);
   box-shadow: 0 14px 34px rgba(32,28,18,.16), inset 0 1px 0 #FFFFFF;
+}
+#shell[data-theme="light"] .dock-app,
+#shell[data-theme="light"] .dock-home {
+  color: #0A0A0A;
+}
+#shell[data-theme="light"] .dock-app:hover,
+#shell[data-theme="light"] .dock-home:hover,
+#shell[data-theme="light"] .dock-app.active {
+  color: #A66A00;
+  background: rgba(166,106,0,.09);
 }
 #shell .dock-app,
 #shell .dock-home {
