@@ -1,0 +1,40 @@
+# Duck DABI64 Ring 3 bootstrap v1
+
+**Target:** active Limine x86-64 kernel, single BSP  
+**Status:** source-integrated in `feat/duck-ring3-dabi64-first-process-20261219`; exact BIOS/UEFI QEMU evidence pending.
+
+## Active boot path
+
+`kernel/boot/entry.c` remains the entry path for the Stage 1 ISO. It takes ownership of the kernel page tables, verifies two private address spaces, records the boot handoff and starts `duck-init` through `dak_user_process_run_smoke`. The separate cooperative prototype under `kernel/src` is not used.
+
+## Address spaces
+
+- Each process receives a separate four-level PML4 root.
+- Only supervisor-only kernel subtrees are borrowed from the kernel root; user mappings remain private.
+- Page mappings require USER permissions and reject W+X. Newly allocated data pages are zeroed before publication.
+- CR3 activation switches the current BSP address space. Changes to an active address space invalidate pages with `invlpg`.
+- Owned private page tables and data pages are released on explicit destruction; an active address space cannot be destroyed.
+- The mechanism is single CPU. Per-CPU root tracking, remote TLB shootdown, AP startup and preemptive scheduling are not yet implemented.
+
+## DABI64 trap
+
+Vector `0x80` is installed as a present DPL3 interrupt gate. The assembly entry saves the general registers and preserves the CPL3 return frame. The CPU pushes `RIP, CS, RFLAGS, RSP, SS`; the canonical Reaper DABI64 v1 frame stores `RIP, RFLAGS, RSP, CS, SS`. Kernel code converts between these layouts explicitly.
+
+The first process supports two syscall IDs:
+
+| RAX | Name | Inputs | Admission |
+|---:|---|---|---|
+| 1 | `console.write` | RDI=stdout handle 1, RSI=user buffer, RDX=length | Requires `console.write`; maximum 512 bytes; every user page is validated and read through HHDM |
+| 2 | `process.exit` | RDI=exit status | Requires `process.exit`; marks PID 1 exited and stops the one-shot QEMU smoke image |
+
+Unknown IDs return `-ENOSYS`; invalid handles, lengths, ranges or missing write capability return a negative error. Invalid return frames are rejected before dispatch. This is a narrow kernel DABI64 implementation for one bootstrap process, not a general syscall service.
+
+## ELF64 and first user process
+
+The builder creates a separate ELF64 x86-64 `ET_EXEC`. DuckBoot validates its bounded `PT_LOAD` metadata. The current loader supports a small page-aligned, contiguous, non-overlapping, non-W+X image within the reserved 64 TiB user window. It maps the load segment into private pages, copies file bytes through HHDM, allocates one RW user stack page, updates TSS.RSP0 and enters CPL3 with `iretq`.
+
+The embedded `duck-init` smoke process calls `console.write` to print `DUCK_DABI64_RING3_OK`, checks the returned byte count and calls `process.exit(0)`. The QEMU harness requires both supervisor and user output/exit markers for BIOS and UEFI before it reports Ring 3 smoke success.
+
+## Explicit limits
+
+This first process starts directly at kernel boot, not from Mora. It is not preemptively scheduled and does not prove a package manager or application catalogue. General dynamic ELF loading, relocations, TLS, argv/envp, VFS, IPC, process reaping, multi-process scheduling, SMP TLB shootdown, user-mode service supervisor, display/input services, compositor, Mora session and Mora-launched system application remain subsequent gates.
