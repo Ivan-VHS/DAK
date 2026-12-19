@@ -21,6 +21,8 @@ public:
         dak_global_state_store *continuumStore,
         QWidget *parent = nullptr);
 
+    void openControlCenter();
+
 private:
     void buildUi();
     void rebuildGrid();
