@@ -14,12 +14,25 @@ This page describes the *active Limine boot path*. The separate `kernel/src` coo
 | Firmware → Limine → Stage 1 | Partial native target path | `kernel/boot/entry.c`, `boot/build-iso.sh`, `boot/test-qemu.sh`, `boot-image.yml` | A user session or process is not started; Stage 1 halts. |
 | Kernel bootstrap | Partial native target path | GDT/TSS/IST, exception IDT, page-table takeover, mapping checks, capability-ledger core | Per-process address spaces, APIC/timers/preemption, SMP TLB shootdown and user/supervisor mapping lifecycle. |
 | DABI64 kernel boundary | Host contract only | `native/reaper/src/dabi64_process.c`, `native/reaper/src/dabi64_program.c` and native tests | A syscall entry/dispatcher wired into the active Limine kernel. |
-| ELF64 → Ring 3 process | Not implemented | ELF64 header/program-header inspection; separate cooperative kernel task prototype | Segment loader, process address space, user stack, Ring 3 transition, syscall return and isolation. |
+| ELF64 → Ring 3 process | Source integrated; QEMU pending | Bounded ET_EXEC/PT_LOAD loader, private address space, RW user stack, `iretq` entry and embedded `duck-init` test executable | Exact BIOS/UEFI QEMU proof, broader ELF coverage, process scheduling and general executable support. |
 | Mora session | Host only | Qt host application and browser shell | Duck-native compositor, session supervisor, input service and kernel-launched Mora. |
 | System application launch | Catalogue only | `mora/apps.json`, application-manifest schema, browser/host surfaces | A signed/verified Duck-native package started by Mora as a DABI64 process. |
 
 The machine-readable source of truth is [`.architecture/duck-userland-vertical-slice.v1.json`](../.architecture/duck-userland-vertical-slice.v1.json), validated by its [JSON Schema](../.architecture/duck-userland-vertical-slice.v1.schema.json) and [CI validator](../tools/validate_duck_userland_vertical_slice.py).
 
+## First user-process integration slice — 2026-12-19
+
+The implementation branch extends the active Limine image rather than substituting the separate `kernel/src/process.c` cooperative prototype.
+
+- Private PML4 roots, borrowed supervisor-only kernel subtrees, private user pages, W^X checks, CR3 activation and active-root INVLPG are integrated. The mechanism remains single-BSP; SMP shootdown and preemptive scheduling are not implemented.
+- The active IDT installs a DPL3 `int 0x80` gate. The assembly stub saves general registers, and kernel code converts the CPU frame to the canonical Reaper DABI64 v1 process-frame before validation.
+- A small static ELF64 ET_EXEC image is embedded in the kernel ELF, inspected and mapped into a private user address space with one RW user stack page. The process enters CPL3 through `iretq`.
+- The first process is `duck-init` (PID 1, generation 1) with only `console.write` and `process.exit`. It writes a DABI64 marker and exits with status 0.
+- User-buffer reads are translated page-by-page and copied through HHDM; the kernel does not blindly dereference user virtual pointers.
+- Host contracts and source integration exist. Exact-head BIOS/UEFI QEMU execution remains pending.
+
+**Not implemented by this slice:** general multi-process scheduling, process reaping/restart, argv/envp, a filesystem/VFS, service orchestration, user compositor, input service, kernel-launched Mora, or launching an application from Mora. The first process starts directly from kernel boot to prove the Ring 3/ABI boundary.
+ 
 ## Important execution boundaries
 
 ### The active boot path
