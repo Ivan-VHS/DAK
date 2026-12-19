@@ -44,6 +44,34 @@ static DakGameRenderConfig config_make(void) {
     return c;
 }
 
+static void test_catalog_validation_checks_static_tables(void) {
+    DakGameRenderPage pages[2] = {
+        page_make(1U, 0U, DAK_RENDER_ALPHA_OPAQUE, 1U),
+        page_make(2U, 0U, DAK_RENDER_ALPHA_OPAQUE, 1U)
+    };
+    DakGameRenderFrame frames[3] = {
+        frame_make(10U, 1U, 0U, 0U),
+        frame_make(20U, 2U, 24U, 0U),
+        frame_make(99U, 1U, 48U, 0U)
+    };
+    DakGameRenderCatalog catalog = {frames, 3U, pages, 2U, 99U};
+
+    assert(dak_game_render_catalog_validate(&catalog) == DAK_GAME_INVALID_ARGUMENT);
+    pages[1].texture_layer = 1U;
+    assert(dak_game_render_catalog_validate(&catalog) == DAK_GAME_OK);
+
+    pages[0].resident = 0U;
+    assert(dak_game_render_catalog_validate(&catalog) == DAK_GAME_NOT_FOUND);
+    pages[0].resident = 1U;
+
+    frames[1].asset_id = 5U;
+    assert(dak_game_render_catalog_validate(&catalog) == DAK_GAME_INVALID_ARGUMENT);
+    frames[1].asset_id = 20U;
+
+    frames[0].x = 250U;
+    assert(dak_game_render_catalog_validate(&catalog) == DAK_GAME_INVALID_ARGUMENT);
+}
+
 static void test_pose_expansion_keeps_composite_parts_aligned(void) {
     DakGameAnimationPart parts[2];
     DakGameAnimationPose pose;
@@ -120,6 +148,7 @@ static void test_array_layers_batch_and_pixel_art(void) {
     DakGameSpriteInstance instances[2];
     DakGameRenderBatch batches[2];
     DakGameRenderReport report;
+    assert(dak_game_render_catalog_validate(&cat) == DAK_GAME_OK);
     assert(dak_game_render_build_frame(&cat, &cfg, sprites, 2U, keys, 2U, scratch, 2U,
         instances, 2U, batches, 2U, &report) == DAK_GAME_OK);
     assert(report.instance_count == 2U && report.batch_count == 1U);
@@ -152,6 +181,7 @@ static void test_translucency_premult_and_uv_centres(void) {
     DakGameSpriteInstance instances[2];
     DakGameRenderBatch batches[2];
     DakGameRenderReport report;
+    assert(dak_game_render_catalog_validate(&cat) == DAK_GAME_OK);
     assert(dak_game_render_build_frame(&cat, &cfg, sprites, 2U, keys, 2U, scratch, 2U,
         instances, 2U, batches, 2U, &report) == DAK_GAME_OK);
     assert(instances[0].texture_layer == 1U);
@@ -179,12 +209,14 @@ static void test_mip_sampling_requires_mip_safe_atlas_frame(void) {
     DakGameRenderReport report;
 
     pages[0].mip_levels = 4U;
+    assert(dak_game_render_catalog_validate(&cat) == DAK_GAME_OK);
     sprite.sampler = DAK_RENDER_LINEAR_MIPMAP;
     assert(dak_game_render_build_frame(&cat, &cfg, &sprite, 1U, key, 1U,
         scratch, 1U, instance, 1U, batch, 1U, &report) == DAK_GAME_INVALID_ARGUMENT);
 
     frames[0].flags = DAK_RENDER_FRAME_MIP_SAFE;
     frames[0].extrusion_pixels = 2U;
+    assert(dak_game_render_catalog_validate(&cat) == DAK_GAME_OK);
     assert(dak_game_render_build_frame(&cat, &cfg, &sprite, 1U, key, 1U,
         scratch, 1U, instance, 1U, batch, 1U, &report) == DAK_GAME_OK);
 
@@ -218,6 +250,7 @@ static void test_layer_order_survives_texture_batching(void) {
     pages[1].texture_set_id = 2U;
     sprites[0].layer = 5;
     sprites[1].layer = 1;
+    assert(dak_game_render_catalog_validate(&cat) == DAK_GAME_OK);
     assert(dak_game_render_build_frame(&cat, &cfg, sprites, 2U, keys, 2U,
         scratch, 2U, instances, 2U, batches, 2U, &report) == DAK_GAME_OK);
     /* Earlier authored layer must render first, even across texture arrays. */
@@ -240,6 +273,7 @@ static void test_missing_page_uses_fallback_and_reports_capacity(void) {
     DakGameRenderSortKey key[1], scratch[1];
     DakGameRenderReport report;
     cfg.allow_unknown_placeholder = 1U;
+    assert(dak_game_render_catalog_validate(&cat) == DAK_GAME_OK);
     assert(dak_game_render_build_frame(&cat, &cfg, &s, 1U, key, 1U, scratch, 1U,
         NULL, 0U, NULL, 0U, &report) == DAK_GAME_BUFFER_TOO_SMALL);
     assert(report.placeholder_count == 1U && report.required_instances == 1U);
@@ -264,6 +298,7 @@ static void test_large_instance_stream_batches_without_growth(void) {
 
     assert(sprites != NULL && keys != NULL && scratch != NULL &&
            instances != NULL && batches != NULL);
+    assert(dak_game_render_catalog_validate(&cat) == DAK_GAME_OK);
     for (size_t i = 0U; i < count; ++i) {
         sprites[i] = sprite_make(10U, DAK_RENDER_OPAQUE, 0, (uint64_t)i + 1U);
         sprites[i].world_x_q16 = (int32_t)((i % 128U) * (size_t)Q16);
@@ -286,6 +321,7 @@ static void test_large_instance_stream_batches_without_growth(void) {
 }
 
 int main(void) {
+    test_catalog_validation_checks_static_tables();
     test_pose_expansion_keeps_composite_parts_aligned();
     test_array_layers_batch_and_pixel_art();
     test_large_instance_stream_batches_without_growth();
