@@ -37,3 +37,5 @@ A feature is complete only when contract, implementation, tests, documentation a
 ## Universal application access
 
 Every application discovered or shipped through Mora is a **read/write application**. Each first-party system app and each integrated workbench MUST provide a real write workflow for its own scoped state: settings, user workspaces, records, queues, reports, backups, annotations or generated artifacts. Mora and the host services expose scoped storage and workspace capabilities; no app is globally read-only. Hardware, driver, package, firmware, network and other privileged effects remain separate brokered capabilities. If a system app lacks its write backend, that specific capability is partial/missing and the app is not release-complete.
+
+Normative access rule: [Universal Application Access Policy v1](https://github.com/Ivan-VHS/DAK/blob/main/docs/APPLICATION_ACCESS_POLICY_V1.md) applies to this product and every application across the Ivan-VHS ecosystem. Every application must have meaningful writable application-owned state; `read-only` is operation-level only.
