@@ -84,3 +84,11 @@ jobs:
               raise SystemExit("Beelzebul returned an unexpected report schema")
           print("Beelzebul PASS:", report.get("verdict"), "findings:", report.get("findings_count"))
           PY
+
+      - name: Publish tested Java engine core
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Core-JAR-Linux
+          path: apps/beelzebub-av/build/beelzebub-av.jar
+          if-no-files-found: error
+          retention-days: 30
