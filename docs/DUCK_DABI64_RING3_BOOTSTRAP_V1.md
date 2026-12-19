@@ -27,7 +27,7 @@ The first process supports two syscall IDs:
 | 1 | `console.write` | RDI=stdout handle 1, RSI=user buffer, RDX=length | Requires `console.write`; maximum 512 bytes; every user page is validated and read through HHDM |
 | 2 | `process.exit` | RDI=exit status | Requires `process.exit`; marks PID 1 exited and stops the one-shot QEMU smoke image |
 
-Unknown IDs return `-ENOSYS`; invalid handles, lengths, ranges or missing write capability return a negative error. Invalid return frames are rejected before dispatch. This is a narrow kernel DABI64 implementation for one bootstrap process, not a general syscall service.
+Unknown IDs return `-ENOSYS`; invalid handles, lengths, ranges or missing write capability return a negative error. The structural DABI64 frame validator is a standalone freestanding C module with host CTest cases for ABI version/size, user bounds, selectors, stack alignment and privileged RFLAGS. Invalid return frames are rejected before dispatch. This is a narrow kernel DABI64 implementation for one bootstrap process, not a general syscall service.
 
 ## ELF64 and first user process
 
