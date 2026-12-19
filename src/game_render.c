@@ -341,7 +341,7 @@ DakGameStatus dak_game_render_timeline_resolve(
         catalog->clips == NULL || catalog->clip_count == 0U ||
         catalog->frames == NULL || catalog->frame_count == 0U ||
         catalog->entries == NULL || track->clip_index >= catalog->clip_count ||
-        track->reserved != 0U ||
+        (track->direction != 1 && track->direction != -1) ||
         track->playback_rate_q16 == 0U ||
         track->playback_rate_q16 > DAK_GAME_RENDER_MAX_RATE_Q16 ||
         track->world_time_scale_q16 > DAK_GAME_RENDER_MAX_RATE_Q16 ||
@@ -365,22 +365,41 @@ DakGameStatus dak_game_render_timeline_resolve(
     status = multiply_q16_u64(current_time_q16 - track->start_time_q16,
                               combined_rate_q16, &elapsed_q16);
     if (status != DAK_GAME_OK) return status;
-    if (elapsed_q16 > UINT64_MAX - track->local_time_offset_q16)
-        return DAK_GAME_NUMERIC_OVERFLOW;
-    elapsed_q16 += track->local_time_offset_q16;
-
     resolved_out->completed = 0U;
     if (clip->loop_mode == (uint32_t)DAK_GAME_ANIMATION_ONCE) {
         const uint64_t total_q16 = clip->total_duration_ticks * UINT64_C(65536);
-        if (elapsed_q16 >= total_q16) {
-            position_q16 = total_q16 - UINT64_C(1);
-            resolved_out->completed = 1U;
+        if (track->direction > 0) {
+            if (elapsed_q16 > UINT64_MAX - track->local_time_offset_q16)
+                return DAK_GAME_NUMERIC_OVERFLOW;
+            elapsed_q16 += track->local_time_offset_q16;
+            if (elapsed_q16 >= total_q16) {
+                position_q16 = total_q16 - UINT64_C(1);
+                resolved_out->completed = 1U;
+            } else {
+                position_q16 = elapsed_q16;
+            }
         } else {
-            position_q16 = elapsed_q16;
+            const uint64_t start_position = track->local_time_offset_q16 >= total_q16
+                ? total_q16 - UINT64_C(1) : track->local_time_offset_q16;
+            if (elapsed_q16 >= start_position) {
+                position_q16 = 0U;
+                resolved_out->completed = 1U;
+            } else {
+                position_q16 = start_position - elapsed_q16;
+            }
         }
     } else {
         period_q16 = clip->cycle_duration_ticks * UINT64_C(65536);
-        position_q16 = elapsed_q16 % period_q16;
+        {
+            const uint64_t base = track->local_time_offset_q16 % period_q16;
+            const uint64_t delta = elapsed_q16 % period_q16;
+            if (track->direction > 0) {
+                position_q16 = base >= period_q16 - delta
+                    ? base - (period_q16 - delta) : base + delta;
+            } else {
+                position_q16 = base >= delta ? base - delta : period_q16 - (delta - base);
+            }
+        }
     }
 
     position_tick = position_q16 >> 16;
