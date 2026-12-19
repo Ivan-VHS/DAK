@@ -28,7 +28,7 @@ function validate(data) {
   if (!data || data.schema !== "ivan-vhs.duckos-full-system-roadmap.v1" || data.version !== 1) {
     return ["unsupported or missing roadmap schema/version"];
   }
-  if (data.project !== "DuckOS") errors.push("project must be DuckOS");
+  if (data.project !== "Duck") errors.push("project must be Duck");
   if (data.baseline?.architecture?.primary !== "x86_64") errors.push("primary architecture must remain x86_64");
   const vendors = data.baseline?.architecture?.primary_vendors ?? [];
   if (!vendors.includes("Intel") || !vendors.includes("AMD")) errors.push("primary target must include Intel and AMD");
@@ -131,13 +131,13 @@ try {
     for (const error of errors) console.error(`ERROR: ${error}`);
     process.exitCode = 1;
   } else {
-    console.log("DuckOS Full System roadmap: 10 domains, 5 delivery waves, dependency graph and evidence paths valid.");
+    console.log("Duck full-system roadmap: 10 domains, 5 delivery waves, dependency graph and evidence paths valid.");
   }
   if (process.argv.includes("--self-test")) {
     runSelfTests(data);
-    console.log("DuckOS Full System roadmap validator negative-case tests: passed.");
+    console.log("Duck full-system roadmap validator negative-case tests: passed.");
   }
 } catch (error) {
-  console.error(`DuckOS Full System roadmap validation failed: ${error.message}`);
+  console.error(`Duck full-system roadmap validation failed: ${error.message}`);
   process.exitCode = 1;
 }
