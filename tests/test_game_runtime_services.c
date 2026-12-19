@@ -1,3 +1,4 @@
+#include "dak/game/ecs.h"
 #include "dak/game/assets.h"
 #include "dak/game/render_graph.h"
 #include "dak/game/replay.h"
