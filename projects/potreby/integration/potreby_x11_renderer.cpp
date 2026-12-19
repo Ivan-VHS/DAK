@@ -1122,8 +1122,16 @@ bool PotrebyX11Renderer::drawFrame(
         const float tint_green = static_cast<float>((instance.tint_argb >> 8U) & 0xffU) / 255.0F;
         const float tint_blue = static_cast<float>(instance.tint_argb & 0xffU) / 255.0F;
         const TextureArray *texture = state.findTextureArray(instance.texture_set_id);
-        if (texture == nullptr) {
-            error = "render packet references a texture set that has not been uploaded";
+        if (texture == nullptr || instance.texture_layer >= texture->depth) {
+            error = "render packet references an unknown texture array or invalid layer";
+            return false;
+        }
+        if (!state.isResident(instance.texture_set_id, instance.texture_layer)) {
+            error = "render packet references an atlas page that is not resident; the CPU builder must select its fallback";
+            return false;
+        }
+        if (instance.sampler > DAK_RENDER_LINEAR_MIPMAP) {
+            error = "render packet contains an unsupported sampler value";
             return false;
         }
         const GLint palette_layer = texture->pixel_format == DAK_RENDER_PIXEL_INDEX8
@@ -1159,8 +1167,11 @@ bool PotrebyX11Renderer::drawFrame(
 
             const float u = q16(instance.u0_q16) +
                 corner.x * (q16(instance.u1_q16) - q16(instance.u0_q16));
-            const float v = q16(instance.v0_q16) +
-                corner.y * (q16(instance.v1_q16) - q16(instance.v0_q16));
+            /* DAK atlas coordinates use a top-left origin; GL uploads use bottom-left. */
+            const float v = 1.0F - (
+                q16(instance.v0_q16) +
+                corner.y * (q16(instance.v1_q16) - q16(instance.v0_q16))
+            );
 
             state.vertices.push_back({
                 ndc_x, ndc_y, u, v,
@@ -1190,17 +1201,34 @@ bool PotrebyX11Renderer::drawFrame(
     glBindTexture(GL_TEXTURE_2D_ARRAY, state.palette_texture);
     glBindSampler(1U, state.samplers[0]);
 
+    std::size_t expected_first_instance = 0U;
     for (const DakGameRenderBatch &batch : batches) {
         if (batch.instance_count == 0U ||
+            batch.first_instance != expected_first_instance ||
             batch.first_instance > instances.size() ||
             batch.instance_count > instances.size() - batch.first_instance) {
-            error = "render batch range lies outside the supplied instance array";
+            error = "render batches must form contiguous, non-empty ranges over the instance packet";
             return false;
         }
         if (batch.first_instance > static_cast<std::size_t>(std::numeric_limits<GLint>::max() / 6) ||
             batch.instance_count > static_cast<std::size_t>(std::numeric_limits<GLsizei>::max() / 6)) {
             error = "render batch exceeds the OpenGL draw range";
             return false;
+        }
+        if (batch.sampler > DAK_RENDER_LINEAR_MIPMAP) {
+            error = "render batch contains an unsupported sampler value";
+            return false;
+        }
+
+        for (std::size_t index = batch.first_instance;
+             index < batch.first_instance + batch.instance_count; ++index) {
+            const DakGameSpriteInstance &instance = instances[index];
+            if (instance.texture_set_id != batch.texture_set_id ||
+                instance.blend_mode != batch.blend_mode ||
+                instance.sampler != batch.sampler) {
+                error = "render batch key does not match its contained sprite instances";
+                return false;
+            }
         }
 
         const TextureArray *texture = state.findTextureArray(batch.texture_set_id);
@@ -1209,11 +1237,13 @@ bool PotrebyX11Renderer::drawFrame(
             return false;
         }
         if (!setBlendState(batch.blend_mode, error)) return false;
+        glBlendEquation(GL_FUNC_ADD);
 
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D_ARRAY, texture->texture);
-        std::size_t sampler_index = std::min<std::size_t>(batch.sampler, 2U);
-        if (texture->pixel_format == DAK_RENDER_PIXEL_INDEX8) sampler_index = 0U;
+        const std::size_t sampler_index =
+            texture->pixel_format == DAK_RENDER_PIXEL_INDEX8
+                ? 0U : static_cast<std::size_t>(batch.sampler);
         glBindSampler(0U, state.samplers[sampler_index]);
         glUniform1i(state.indexed_uniform,
                     texture->pixel_format == DAK_RENDER_PIXEL_INDEX8 ? 1 : 0);
@@ -1221,6 +1251,11 @@ bool PotrebyX11Renderer::drawFrame(
         const GLint first_vertex = static_cast<GLint>(batch.first_instance * 6U);
         const GLsizei vertex_count = static_cast<GLsizei>(batch.instance_count * 6U);
         glDrawArrays(GL_TRIANGLES, first_vertex, vertex_count);
+        expected_first_instance += batch.instance_count;
+    }
+    if (expected_first_instance != instances.size()) {
+        error = "render batches do not cover the full sprite instance packet";
+        return false;
     }
 
     glDepthMask(GL_TRUE);
