@@ -71,7 +71,7 @@ class OIDCIssuer:
             "id_token_signing_alg_values_supported": ["EdDSA"],
             "token_endpoint_auth_methods_supported": ["none"],
             "code_challenge_methods_supported": ["S256"],
-            "scopes_supported": ["openid", "profile"],
+            "scopes_supported": ["openid", "profile", "offline_access"],
             "claims_supported": ["iss", "sub", "aud", "iat", "exp", "nonce", "name", "preferred_username"],
         }
 
