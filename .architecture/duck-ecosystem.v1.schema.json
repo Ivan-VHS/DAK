@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/.architecture/duck-ecosystem.v1.schema.json",
+  "title": "Ivan-VHS Duck ecosystem map v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema",
+    "version",
+    "observed_at",
+    "product",
+    "github",
+    "maturity_states",
+    "repositories",
+    "integration_edges",
+    "system_layers",
+    "rollout",
+    "global_invariants"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "ivan-vhs.duck-ecosystem.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "source_repository",
+        "repository_name_is_product_name"
+      ],
+      "properties": {
+        "id": {
+          "const": "duck"
+        },
+        "name": {
+          "const": "Duck"
+        },
+        "source_repository": {
+          "const": "Ivan-VHS/DAK"
+        },
+        "repository_name_is_product_name": {
+          "const": false
+        }
+      }
+    },
+    "github": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "default_branch",
+        "federation_allowlist_owner",
+        "federation_allowlist_path",
+        "merge_method",
+        "repositories_count",
+        "note"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string"
+        },
+        "default_branch": {
+          "type": "string"
+        },
+        "federation_allowlist_owner": {
+          "type": "string"
+        },
+        "federation_allowlist_path": {
+          "type": "string"
+        },
+        "merge_method": {
+          "enum": [
+            "squash",
+            "merge",
+            "rebase"
+          ]
+        },
+        "repositories_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "maturity_states": {
+      "type": "array",
+      "minItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "proposed",
+          "specified",
+          "implemented",
+          "tested",
+          "integrated",
+          "release_verified"
+        ]
+      }
+    },
+    "repositories": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "repository",
+          "domain",
+          "ownership",
+          "canonical_sources",
+          "integrates_with",
+          "constraints",
+          "maturity"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "repository": {
+            "type": "string",
+            "pattern": "^Ivan-VHS/[A-Za-z0-9._-]+$"
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ownership": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "canonical_sources": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "integrates_with": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          "constraints": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "maturity": {
+            "enum": [
+              "proposed",
+              "specified",
+              "implemented",
+              "tested",
+              "integrated",
+              "release_verified"
+            ]
+          }
+        }
+      }
+    },
+    "integration_edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to",
+          "contract",
+          "status",
+          "direction"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "contract": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "specified",
+              "implemented",
+              "tested",
+              "integrated",
+              "release_verified"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "system_layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "owner",
+          "target",
+          "maturity"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maturity": {
+            "enum": [
+              "planned",
+              "specified",
+              "partial",
+              "host_only",
+              "implemented",
+              "tested",
+              "integrated",
+              "release_verified"
+            ]
+          }
+        }
+      }
+    },
+    "rollout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "controller",
+        "stages",
+        "rings",
+        "rule"
+      ],
+      "properties": {
+        "controller": {
+          "type": "string"
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "rings": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "canary",
+              "limited",
+              "broad",
+              "stable"
+            ]
+          }
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "global_invariants": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
