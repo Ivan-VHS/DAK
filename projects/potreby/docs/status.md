@@ -21,6 +21,14 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - The full atlas catalog is validated at load/refresh, not per frame. Frame buffers and scratch storage are caller-owned; no allocation or lock is performed by the packet-building hot path.
 - The packaged X11 render loop still does not consume these packets. GPU context/shaders/uploads, host streamer/eviction, complete fighter atlases, rendered screenshot regressions and p50/p95/p99 GPU/frame-pacing qualification remain unverified. Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, online PvP and Duck shell atomic-update wiring also remain unqualified.
 
+## Live sprite rendering and time-based timeline increment
+
+- DAK now exposes a backend-neutral sprite packet builder alongside its shared C17 animation ABI. Atlas catalog validation, composite pose expansion, per-frame asset resolution, stable layer/depth ordering and caller-owned GPU instance/batch records are separate from the platform renderer.
+- Atlas pages declare RGBA8 or INDEX8. Indexed pages are nearest-sampled before palette lookup; transparent colour pages use premultiplied alpha. Pixel-art nearest sampling, texel-centre linear UVs, mip-safe extruded frames and resident fallback behavior have explicit contracts and C test coverage.
+- Immutable Reaper animation clips can be flattened into GPU-uploadable clip/frame/part/timeline-entry tables. Per-actor tracks use Q16.16 start time, playback rate, world-time scale and local-time offset; CPU resolver provides the deterministic reference for once/loop/ping-pong.
+- This is presentation-only. Gameplay events, attack phases, collision, hit confirms and accepted root motion remain on the Reaper simulation timeline.
+- The packaged X11 host render loop still does not consume the packet/timeline API. GPU shaders/context/uploads, real atlas streaming/eviction, visual screenshot regressions and measured frame/GPU performance remain unqualified. GitHub Actions results must be checked before calling the increment verified.
+
 ## Shared animation runtime increment
 
 - DAK owns a C17 clip player inside the shared dak_game_engine library; clips and frame arrays remain immutable host-owned data with no fixed engine clip table.
