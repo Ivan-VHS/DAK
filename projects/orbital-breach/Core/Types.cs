@@ -48,7 +48,7 @@ public readonly struct SlotPlan : IEquatable<SlotPlan>
         ulong packed = 0;
         for (int i = 0; i < Length; i++)
         {
-            if (slots[i] > SlotKind.G)
+            if ((byte)slots[i] > (byte)SlotKind.G)
                 throw new ArgumentOutOfRangeException(nameof(slots), "Unknown slot action.");
             packed |= (ulong)slots[i] << (i * 2);
         }
@@ -76,7 +76,7 @@ public readonly struct SlotPlan : IEquatable<SlotPlan>
     {
         if ((uint)index >= Length)
             throw new ArgumentOutOfRangeException(nameof(index));
-        if (action > SlotKind.G)
+        if ((byte)action > (byte)SlotKind.G)
             throw new ArgumentOutOfRangeException(nameof(action));
 
         int shift = index * 2;
