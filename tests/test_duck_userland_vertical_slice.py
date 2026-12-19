@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import copy
 import unittest
+import sys
 from pathlib import Path
 
-from tools.validate_duck_userland_vertical_slice import (
-    ROOT,
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from validate_duck_userland_vertical_slice import (
     read_json,
     validate_data,
     validate_repository,
