@@ -36,14 +36,19 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Install X11, Mesa and headless GLX test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libx11-dev libgl1-mesa-dev libglx-dev xvfb xauth
+
       - name: Configure shared game runtime with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
 
       - name: Build unified DAK game and animation tests
-        run: cmake --build build --target dak_game_engine dak_game_engine_tests dak_game_animation_tests dak_game_render_tests --parallel
+        run: cmake --build build --target dak_game_engine dak_game_engine_tests dak_game_animation_tests dak_game_render_tests potreby_animation_render_bridge_tests potreby_x11_renderer_tests --parallel
 
       - name: Run native engine and animation tests
-        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-animation-stream|dak-game-live-sprite-rendering"
+        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-animation-stream|dak-game-live-sprite-rendering|potreby-animation-render-bridge|potreby-x11-glx-renderer"
 
       - name: Compile and link Potreby C++20 adapter
         run: |
@@ -59,3 +64,12 @@ jobs:
 
       - name: Run Potreby adapter link test
         run: build/potreby-dak-animation-bridge-test
+
+      - name: Upload X11 rendered regression frame
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: potreby-x11-glx-regression
+          path: build/potreby-x11-renderer-regression.ppm
+          if-no-files-found: warn
+          retention-days: 14
