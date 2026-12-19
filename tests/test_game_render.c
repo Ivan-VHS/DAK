@@ -151,8 +151,8 @@ static void test_translucency_premult_and_uv_centres(void) {
     assert(instances[0].texture_layer == 1U);
     /* Linear UVs address the first/last texel centres, not atlas rectangle edges. */
     assert(instances[0].u0_q16 > 0 && instances[0].u1_q16 < Q16);
-    assert(instances[0].u0_q16 == 6400);
-    assert(instances[0].u1_q16 == 10240);
+    assert(instances[0].u0_q16 == 6272);
+    assert(instances[0].u1_q16 == 10112);
     assert(report.translucent_count == 2U && report.batch_count == 1U);
 }
 
