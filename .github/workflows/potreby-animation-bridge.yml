@@ -10,6 +10,7 @@ on:
       - "tests/test_game_render.c"
       - "projects/potreby/integration/**"
       - "projects/potreby/tools/**"
+      - "projects/potreby/tools/**"
       - "CMakeLists.txt"
       - ".github/workflows/potreby-animation-bridge.yml"
   push:
@@ -19,6 +20,7 @@ on:
       - "src/game_animation.c"
       - "tests/test_game_animation.c"
       - "projects/potreby/integration/**"
+      - "projects/potreby/tools/**"
       - "CMakeLists.txt"
       - ".github/workflows/potreby-animation-bridge.yml"
   workflow_dispatch:
