@@ -94,7 +94,6 @@ static dak_x86_address_space process_space;
 static dak_supervised_process current_process;
 static uint8_t process_kernel_stack[32768u] __attribute__((aligned(16)));
 static uint64_t process_hhdm_offset;
-static uint32_t process_user_page_count;
 static int process_space_ready;
 
 extern void dakos_x86_enter_user(uint64_t user_rip, uint64_t user_rsp);
@@ -281,6 +280,8 @@ static int map_elf_load_segments(
                     page_physical > (uint64_t)UINTPTR_MAX ||
                     process_hhdm_offset > (uint64_t)UINTPTR_MAX - page_physical ||
                     destination_offset > DAK_USER_PAGE_SIZE ||
+                    destination_offset > (uint64_t)UINTPTR_MAX -
+                        (process_hhdm_offset + page_physical) ||
                     copy_size > DAK_USER_PAGE_SIZE - destination_offset) {
                     return 0;
                 }
@@ -348,6 +349,36 @@ static int user_range_valid(uint64_t address, uint64_t bytes)
     return 1;
 }
 
+DakDabi64ProcessStatus dak_dabi64_process_frame_validate(
+    const DakDabi64ProcessFrameV1 *frame,
+    size_t frame_size,
+    uint32_t abi_version
+)
+{
+    if (frame == NULL) return DAK_DABI64_PROCESS_INVALID_ARGUMENT;
+    if (abi_version != DAK_DABI64_PROCESS_ABI_VERSION)
+        return DAK_DABI64_PROCESS_UNSUPPORTED_ABI;
+    if (frame_size != sizeof(*frame))
+        return DAK_DABI64_PROCESS_MALFORMED_FRAME;
+    if (frame->rax != DAK_DABI64_SYSCALL_WRITE &&
+        frame->rax != DAK_DABI64_SYSCALL_EXIT)
+        return DAK_DABI64_PROCESS_UNKNOWN_SYSCALL;
+    if (!dak_dabi64_process_user_range_valid(frame->user_rip, 1u) ||
+        !dak_dabi64_process_user_range_valid(frame->user_rsp, 1u) ||
+        (frame->user_rsp & UINT64_C(0x07)) != 0u ||
+        frame->user_cs != DAK_DABI64_USER_CODE_SELECTOR ||
+        frame->user_ss != DAK_DABI64_USER_DATA_SELECTOR) {
+        return DAK_DABI64_PROCESS_INVALID_USER_RETURN;
+    }
+    /* IF remains clear for this first BSP-only smoke process. IOPL, NT and VM
+       are never admitted from a user return frame. */
+    if ((frame->user_rflags & UINT64_C(0x2)) == 0u ||
+        (frame->user_rflags & UINT64_C(0x0000000000027200)) != 0u) {
+        return DAK_DABI64_PROCESS_INVALID_USER_RETURN;
+    }
+    return DAK_DABI64_PROCESS_OK;
+}
+
 static void serial_write_user(const uint8_t *bytes, uint64_t length)
 {
     for (uint64_t index = 0u; index < length; ++index)
@@ -381,14 +412,11 @@ static int validate_hardware_frame(
     official->user_cs = hardware->user_cs;
     official->user_ss = hardware->user_ss;
 
-    if (dak_dabi64_process_user_range_valid(official->user_rip, 1u) == 0 ||
-        dak_dabi64_process_user_range_valid(official->user_rsp, 1u) == 0 ||
-        official->user_cs != DAK_DABI64_USER_CODE_SELECTOR ||
-        official->user_ss != DAK_DABI64_USER_DATA_SELECTOR ||
-        (official->user_rsp & UINT64_C(0x07)) != 0u ||
-        (official->user_rflags & UINT64_C(0x2)) == 0u ||
-        (official->user_rflags & UINT64_C(0x0000000000027000)) != 0u ||
+    if (dak_dabi64_process_frame_validate(
+            official, sizeof(*official), DAK_DABI64_PROCESS_ABI_VERSION
+        ) != DAK_DABI64_PROCESS_OK ||
         !user_page_access_valid(official->user_rip, 1) ||
+        official->user_rsp == 0u ||
         !user_page_access_valid(official->user_rsp - 1u, 0)) {
         return 0;
     }
@@ -458,7 +486,6 @@ dak_user_process_status dak_user_process_run_smoke(
     uint64_t stack_linear = 0u;
     uint64_t stack_physical = 0u;
     uint64_t user_stack_top;
-    dak_address_path stack_key = {{0u}, 0u};
 
     if (elf_image == NULL || elf_size == 0u || kernel_space == NULL ||
         frames == NULL || process_space_ready != 0) {
@@ -482,7 +509,6 @@ dak_user_process_status dak_user_process_run_smoke(
         return DAK_USER_PROCESS_UNSUPPORTED_IMAGE;
     }
 
-    address_key_from_slot(code_pages, &stack_key);
     if (!map_user_page(
             code_pages,
             DAK_ADDRESS_READ | DAK_ADDRESS_WRITE | DAK_ADDRESS_USER,
@@ -491,10 +517,9 @@ dak_user_process_status dak_user_process_run_smoke(
         )) {
         return DAK_USER_PROCESS_OUT_OF_MEMORY;
     }
-    (void)stack_key;
     (void)stack_physical;
     if (!add_u64_checked(
-            stack_linear, DAK_USER_PAGE_SIZE - 8u, &user_stack_top
+            stack_linear, DAK_USER_PAGE_SIZE - 16u, &user_stack_top
         )) {
         return DAK_USER_PROCESS_MAPPING_FAILED;
     }
