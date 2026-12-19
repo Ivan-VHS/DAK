@@ -22,6 +22,9 @@ KNOWN_REPORT_SCHEMAS = {
     "beelzebul.security.report.v1",
     "oplague.evidence-case.v1",
     "oplague.evidence.case.v1",
+    "oplage.device-snapshot.v1",
+    "udrv.v1",
+    "reaper.oplage-comparison.v1",
 }
 
 
