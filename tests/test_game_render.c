@@ -125,6 +125,12 @@ static void test_array_layers_batch_and_pixel_art(void) {
     assert(report.instance_count == 2U && report.batch_count == 1U);
     assert(instances[0].texture_layer == 0U && instances[1].texture_layer == 1U);
     assert(instances[0].sampler == DAK_RENDER_NEAREST);
+
+    sprites[0].flags |= DAK_RENDER_SPRITE_PIXEL_SNAP;
+    sprites[0].world_x_q16 = INT32_C(98304); /* 1.5 pixels */
+    assert(dak_game_render_build_frame(&cat, &cfg, sprites, 2U, keys, 2U, scratch, 2U,
+        instances, 2U, batches, 2U, &report) == DAK_GAME_OK);
+    assert(instances[1].world_x_q16 == INT32_C(131072));
 }
 
 static void test_translucency_premult_and_uv_centres(void) {
@@ -181,6 +187,10 @@ static void test_mip_sampling_requires_mip_safe_atlas_frame(void) {
     frames[0].extrusion_pixels = 2U;
     assert(dak_game_render_build_frame(&cat, &cfg, &sprite, 1U, key, 1U,
         scratch, 1U, instance, 1U, batch, 1U, &report) == DAK_GAME_OK);
+
+    pages[0].alpha_mode = DAK_RENDER_ALPHA_OPAQUE;
+    assert(dak_game_render_build_frame(&cat, &cfg, &sprite, 1U, key, 1U,
+        scratch, 1U, instance, 1U, batch, 1U, &report) == DAK_GAME_INVALID_ARGUMENT);
 }
 
 static void test_layer_order_survives_texture_batching(void) {
