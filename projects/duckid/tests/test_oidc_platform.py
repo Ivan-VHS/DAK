@@ -278,6 +278,8 @@ def test_oidc_provider_catalog_rejects_pkce_downgrade(store, monkeypatch):
             return False
         def read(self):
             return json.dumps(metadata).encode()
+        def geturl(self):
+            return "https://login.example.test/.well-known/openid-configuration"
 
     monkeypatch.setattr(provider_catalog.urllib.request, "urlopen", lambda *_args, **_kwargs: Response())
     with pytest.raises(DuckIDError, match="PKCE S256"):
