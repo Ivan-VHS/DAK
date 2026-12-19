@@ -21,10 +21,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.time.Duration;
 
 final class BeelzebubAV {
-    private static final Color BLACK = new Color(8,8,8), PANEL = new Color(21,21,21),
+    // Theme tokens are mutable so all three visual directions share the same functional UI.
+    private static Color BLACK = new Color(8,8,8), PANEL = new Color(21,21,21),
             RAISED = new Color(36,36,36), YELLOW = new Color(255,212,0),
             WHITE = Color.WHITE, MUTED = new Color(166,166,166), BORDER = new Color(58,58,58);
     private final JFrame frame = new JFrame("Beelzebub AV · DuckOS");
+    private final JComboBox<String> themeSelector = new JComboBox<>(
+            new String[] {"BRUTALIST CORE", "NEON GLASS", "NATURE TECH"});
+    private String activeTheme = "BRUTALIST CORE";
     private final CardLayout pageLayout = new CardLayout();
     private final JPanel pages = new JPanel(pageLayout);
     private final JLabel state = label("READY · Защита по запросу", 12, YELLOW);
@@ -94,6 +98,19 @@ final class BeelzebubAV {
             state.setText("ALERT · Найден объект для проверки");
         }));
         UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        themeSelector.setToolTipText("Визуальная тема: Brutalist Core / Neon Glass / Nature Tech");
+        themeSelector.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        themeSelector.setFocusable(false);
+        themeSelector.addActionListener(event -> {
+            String selected = (String) themeSelector.getSelectedItem();
+            if (selected == null || selected.equals(activeTheme)) return;
+            activeTheme = selected;
+            applyThemePalette();
+            pages.removeAll();
+            build();
+            frame.revalidate();
+            frame.repaint();
+        });
         frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         frame.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override public void windowClosing(java.awt.event.WindowEvent event) { close(); }
@@ -109,6 +126,7 @@ final class BeelzebubAV {
     private void show() { frame.setVisible(true); }
 
     private void build() {
+        pages.removeAll();
         JPanel root = new JPanel(new BorderLayout()); root.setBackground(BLACK);
         JPanel sidebar = new JPanel(); sidebar.setBackground(PANEL); sidebar.setPreferredSize(new Dimension(218,0));
         sidebar.setBorder(BorderFactory.createMatteBorder(0,0,0,1,BORDER));
@@ -134,7 +152,15 @@ final class BeelzebubAV {
         JPanel heading = new JPanel(new GridLayout(2,1,0,5)); heading.setOpaque(false);
         heading.add(label("BEELZEBUB AV",22,WHITE));
         heading.add(label("Endpoint protection · локальное сканирование",12,MUTED));
-        header.add(heading,BorderLayout.WEST); header.add(state,BorderLayout.EAST);
+        header.add(heading,BorderLayout.WEST);
+        JPanel headerActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        headerActions.setOpaque(false);
+        themeSelector.setBackground(RAISED);
+        themeSelector.setForeground(WHITE);
+        themeSelector.setBorder(BorderFactory.createLineBorder(BORDER));
+        headerActions.add(themeSelector);
+        headerActions.add(state);
+        header.add(headerActions, BorderLayout.EAST);
         pages.add(overview(),"overview"); pages.add(scanner(),"scanner"); pages.add(guard(),"guard");
         pages.add(quarantinePage(),"quarantine"); pages.add(signaturesPage(),"signatures");
         pages.add(defenderPage(),"defender"); pages.add(contextPage(),"context");
@@ -142,6 +168,38 @@ final class BeelzebubAV {
         pages.add(intelPage(),"intel");
         root.add(sidebar,BorderLayout.WEST); root.add(header,BorderLayout.NORTH); root.add(pages,BorderLayout.CENTER);
         frame.setContentPane(root);
+    }
+
+    private void applyThemePalette() {
+        switch (activeTheme) {
+            case "NEON GLASS" -> {
+                BLACK = new Color(6, 12, 25);
+                PANEL = new Color(15, 25, 47);
+                RAISED = new Color(28, 45, 78);
+                YELLOW = new Color(54, 224, 216);
+                WHITE = new Color(237, 246, 255);
+                MUTED = new Color(155, 178, 211);
+                BORDER = new Color(76, 88, 150);
+            }
+            case "NATURE TECH" -> {
+                BLACK = new Color(9, 31, 21);
+                PANEL = new Color(22, 53, 35);
+                RAISED = new Color(37, 76, 48);
+                YELLOW = new Color(224, 195, 79);
+                WHITE = new Color(240, 241, 220);
+                MUTED = new Color(174, 194, 153);
+                BORDER = new Color(67, 104, 68);
+            }
+            default -> {
+                BLACK = new Color(8, 8, 8);
+                PANEL = new Color(21, 21, 21);
+                RAISED = new Color(36, 36, 36);
+                YELLOW = new Color(255, 212, 0);
+                WHITE = Color.WHITE;
+                MUTED = new Color(166, 166, 166);
+                BORDER = new Color(58, 58, 58);
+            }
+        }
     }
 
     private void nav(JPanel sidebar,String text,String page) {
@@ -754,7 +812,7 @@ final class BeelzebubAV {
             return;
         }
 
-        java.util.List<String> command = List.of(
+        java.util.List<String> command = java.util.List.of(
                 python.toString(), root.resolve("tools/beelzebul.py").toString(),
                 "--root", root.toString(), "--policy",
                 root.resolve("security/beelzebul.v1.json").toString(), "--json");
