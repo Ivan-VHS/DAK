@@ -99,7 +99,7 @@ class ProviderCatalog:
         record = self.get(name)
         if not record:
             return False
-        record["enabled"] = False
-        self.vault.put("oidc-provider-" + name, record)
+        # A removed provider is not recoverable from a stale keyring record.
         self.vault.delete("provider-token-" + name)
+        self.vault.delete("oidc-provider-" + name)
         return True
