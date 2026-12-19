@@ -38,7 +38,7 @@ require_tool() {
         exit 1
     }
 }
-for tool in cmake ninja readelf curl tar sha256sum xorriso find make; do require_tool "$tool"; done
+for tool in gcc ld objcopy cmake ninja readelf curl tar sha256sum xorriso find make; do require_tool "$tool"; done
 
 target="$(gcc -dumpmachine)"
 case "$target" in
@@ -105,6 +105,9 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/kernel/core"
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/graphics"
+    -I "$ROOT/kernel/process"
+    -I "$ROOT/duckboot/include"
+    -I "$ROOT/native/reaper/include"
     -I "$ROOT/third_party/limine-protocol"
 )
 
@@ -113,6 +116,26 @@ compile_kernel_c() {
     local object="$2"
     gcc "${KERNEL_C_FLAGS[@]}" -c "$ROOT/$source" -o "$WORK_DIR/objects/$object"
 }
+
+# Build one freestanding, static DABI64 user executable and embed it read-only.
+gcc -m64 -march=x86-64 -mno-red-zone -ffreestanding -fno-pic -fno-pie \
+    -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -c "$ROOT/boot/user/dabi64_smoke.S" \
+    -o "$WORK_DIR/objects/dabi64-smoke-user.o"
+ld -m elf_x86_64 -nostdlib -static -z max-page-size=0x1000 \
+    -T "$ROOT/boot/user/dabi64_smoke.ld" \
+    "$WORK_DIR/objects/dabi64-smoke-user.o" \
+    -o "$WORK_DIR/dabi64-smoke.elf"
+readelf -h "$WORK_DIR/dabi64-smoke.elf" | grep -q 'Class:.*ELF64'
+readelf -h "$WORK_DIR/dabi64-smoke.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+readelf -h "$WORK_DIR/dabi64-smoke.elf" | grep -q 'Type:.*EXEC'
+readelf -l "$WORK_DIR/dabi64-smoke.elf" | grep -q 'LOAD'
+(
+    cd "$WORK_DIR"
+    ld -r -b binary dabi64-smoke.elf -o objects/dabi64-smoke-blob.o
+)
+objcopy --rename-section .data=.rodata,alloc,load,readonly,data,contents \
+    "$WORK_DIR/objects/dabi64-smoke-blob.o"
 
 # The boot image has one explicit freestanding source graph. Keep this list
 # aligned with the CMake-owned kernel target and never substitute host libraries.
@@ -133,11 +156,17 @@ compile_kernel_c foundation/predictive_guard.c predictive-guard.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
+compile_kernel_c duckboot/core/elf64.c duckboot-elf64.o
+compile_kernel_c kernel/process/user_process.c user-process.o
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/segments.S" -o "$WORK_DIR/objects/segments.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/dabi64_syscall.S" -o "$WORK_DIR/objects/dabi64-syscall.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/user_entry.S" -o "$WORK_DIR/objects/user-entry.o"
 
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
@@ -148,6 +177,11 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/page-table.o" \
     "$WORK_DIR/objects/dak-address-fabric.o" \
     "$WORK_DIR/objects/address-space.o" \
+    "$WORK_DIR/objects/duckboot-elf64.o" \
+    "$WORK_DIR/objects/user-process.o" \
+    "$WORK_DIR/objects/dabi64-syscall.o" \
+    "$WORK_DIR/objects/user-entry.o" \
+    "$WORK_DIR/objects/dabi64-smoke-blob.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
     "$WORK_DIR/objects/capability-ledger.o" \
     "$WORK_DIR/objects/event-journal.o" \
