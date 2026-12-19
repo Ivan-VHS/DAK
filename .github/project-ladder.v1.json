@@ -1,13 +1,12 @@
 {
   "schema": "dak.project-maturity.v1",
   "version": 1,
-  "project": "DAKOS",
-  "repository": "Ivan-VHS/DAKOS",
-  "current_rung": 3,
+  "project": "Duck",
+  "repository": "Ivan-VHS/DAK",
   "current_name": "Evolution",
   "assessment": "provisional",
-  "assessment_date": "2026-11-25",
-  "assessment_basis": "Repository documentation, build entry points and workflow definitions were reviewed. The underlying target tests were not re-run as part of this maturity adoption; this record is not a new CI certification.",
+  "assessment_date": "2026-12-19",
+  "assessment_basis": "Repository source, build entry points and workflow definitions were reviewed on 2026-12-19. The Limine Stage 1 source includes boot handoff validation, early frame allocation, owned GDT/TSS/IST and exception IDT, page-table takeover and live map/protect/unmap checks. This update does not certify a fresh QEMU run and does not claim a Ring 3 process, DABI64 kernel dispatcher, Mora kernel session or native system-app launch.",
   "stages": [
     {
       "number": 1,
@@ -60,20 +59,32 @@
       "evidence": [
         {
           "kind": "source",
-          "path": "boot/build-release-iso.sh",
-          "claim": "Repository-owned boot/release implementation is the entry point for the bounded Stage 1 image path.",
+          "path": "kernel/boot/entry.c",
+          "claim": "Limine Stage 1 validates the handoff, initializes early memory and owned paging, verifies kernel mappings and halts after the boot milestone.",
           "verification": "source_reviewed"
         },
         {
           "kind": "tests",
-          "path": "tests",
-          "claim": "Contains regression tests for host contracts and the implemented boot-support slice.",
-          "verification": "documentation_only"
+          "path": "tests/test_boot_info.c",
+          "claim": "Host regression tests cover the validated firmware boot information contract.",
+          "verification": "source_reviewed"
+        },
+        {
+          "kind": "tests",
+          "path": "tests/test_frame_allocator.c",
+          "claim": "Host regression tests cover bounded physical frame allocation and ownership invariants.",
+          "verification": "source_reviewed"
         },
         {
           "kind": "runtime",
-          "path": ".github/workflows/release-iso.yml",
-          "claim": "The release workflow records BIOS and UEFI QEMU boot verification for the experimental Stage 1 image.",
+          "path": "boot/test-qemu.sh",
+          "claim": "The shared QEMU harness checks BIOS and UEFI Stage 1 boot markers, capability-ledger startup and the boot smoke path.",
+          "verification": "source_reviewed"
+        },
+        {
+          "kind": "ci",
+          "path": ".github/workflows/boot-image.yml",
+          "claim": "The workflow builds the Stage 1 ISO and invokes the BIOS/UEFI QEMU boot harness on the declared target.",
           "verification": "documentation_only"
         }
       ]
@@ -129,9 +140,11 @@
   ],
   "semver_independent": true,
   "limitations": [
-    "The experimental x86-64 Stage 1 kernel image halts after early boot validation and frame allocation; it is not a usable process/service OS session.",
-    "A complete process model, syscall layer, filesystem, service supervisor, driver runtime and kernel compositor are not implemented.",
-    "The release and QEMU boot workflows were reviewed as evidence references but were not re-run during this maturity adoption.",
-    "Mora is a host-native desktop application and is not yet launched inside a DAK kernel-owned user session."
-  ]
+    "The experimental x86-64 Stage 1 kernel validates boot state, initializes early memory, GDT/TSS/IST, exception IDT and owned page-table mappings, then halts; it is not a usable process/service OS session.",
+    "The kernel/src cooperative scheduler and int 0x80 prototype are separate from the Limine Stage 1 image and do not establish Ring 3 isolation or a native DABI64 syscall dispatcher.",
+    "The DABI64 process-frame validator and program interpreter are host/native contract surfaces; neither is connected to a kernel ELF loader or user-mode transition.",
+    "Mora currently runs as a browser surface or a host-native Qt application; it is not a kernel-owned Duck desktop session.",
+    "No native Duck system application has yet been launched through a DABI64 process from a Mora session."
+  ],
+  "current_stage": 3
 }
