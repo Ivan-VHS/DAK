@@ -1,49 +1,31 @@
-# Potreby — файтинг Duck
+# Potreby — файтинг Duck 0.5.0
 
-Potreby — файтинг Duck с детерминированным Reaper-ядром на 60 логических тиков/с и нативным C++20/X11 host-прототипом. Каноническая точка проекта: `projects/potreby/` в репозитории `Ivan-VHS/DAK`.
+Ростер открыт: **15 играбельных бойцов** — 14 именованных персонажей из библиотеки `/Potreby/Character Art` и сохранённый оригинальный боец Щербатый/GAPJACK. Все доступны в Character Select, Arcade, Training и Gallery. Девять арен и прежние механики Ивана и Моры сохранены.
 
-## Ростер 0.4.0
+## Что изменено
 
-| Боец | Архетип | Фирменный приём | Механика |
-|---|---|---|---|
-| Иван | контр-боксёр / давление | Жёлтая линия (`PKP`) | приоритет связок, усиленный comeback |
-| Мора | уклонение / контроль | Фиолетовый сдвиг (`KPGK`) | фазовый сдвиг и отражение ближнего блока |
-| Щербатый — GAPJACK | контр-вор / ловушка | Плод упущения (`KPGPK`) | крадёт следующую клетку за повтор хода; ближний блок отражает 12 HP |
+- Слоты выбора и галерея перестроены в сетку 5×3, вертикальная навигация и карточки соответствуют пятнадцати бойцам.
+- ID 1–14 и 14 библиотечных портретов сохранены без перенумерации; Щербатый добавлен как ID 15 с отдельной процедурной графикой.
+- Щербатый: Row Ledger крадёт следующую ячейку за повтор атаки в соседних ячейках; Pickpocket Guard отражает 12 урона на дистанции до 270; Lost Fruit (`KPGPK`) пробивает защиту и усиливает урон на 12%.
+- В Reaper добавлены его профиль, стоимость суперприёма 48 meter, guard-break и кража до 8 meter при попадании.
+- Native host использует PCG32 с фиксированным seed; seed попадает в запись матча.
+- Валидация ростера, native self-test и Reaper acceptance tests расширены до 15 бойцов.
 
-### Щербатый / GAPJACK — The Missing Tooth
+## Сборка
 
-Бывший карманник из банды «Ряд». Он планирует бой как бухгалтерскую книгу: считает строки действий, замечает повторения и забирает то, что соперник оставил без присмотра. Из украденных деталей собрал улучшенную броню и механическое правое предплечье. У него щербатая улыбка, три отметки Ряда на плаще и медальон-плод на груди. Палитра: чёрный металл, пыльный серый и ржаво-янтарный `#DA8E3D`.
-
-**Пассивка — «Рядовой долг» (Row Ledger).** Если соперник повторяет действие в соседней клетке, Щербатый помечает следующую клетку противника как украденную: следующий ход превращается в пустой такт. Текущий удар не отменяется; эффект срабатывает один раз на повтор и виден как янтарная отметка.
-
-**Защита — «Карманный блок».** Успешный ближний блок возвращает противнику 12 урона. Это не дальняя контратака: эффект работает только на короткой дистанции.
-
-**Супер — «Плод упущения» (`KPGPK`).** Усиленный рывок с пробитием обычной защиты и повышенным уроном. В Reaper-ядре попадание дополнительно похищает до 8 единиц meter у цели. Стоимость — 48 meter. Комбинация comeback — `GPKPG`.
-
-## Архитектура и сборка
-
-- `data/fighters.v1.json` — характеристики и описания всех трёх бойцов.
-- `data/arenas.v1.json` — девять арен.
-- `source/main.cpp` — нативный host: меню, выбор бойца, бой, Training, Gallery и процедурный силуэт Щербатого.
-- `reaper/source/` — целевые игровые данные, детерминированная симуляция, CPU и arcade-кампания.
-- `reaper/tests/test_potreby.rpr` и `--self-test` — проверки механик и ростера.
-
-Исходный пакет 0.4.0: `projects/potreby/source-package-v0.4.0.tar.xz`. Пакет 0.3.0 сохранён отдельно как неизменяемый recovery snapshot.
-
-Сборка из корня DAK:
+Архив хранится в Git как текстовый Base64-файл, а CI декодирует его перед сборкой. Локальная распаковка:
 
 ```sh
-tar -xJf projects/potreby/source-package-v0.4.0.tar.xz -C projects/potreby
+base64 --decode projects/potreby/source-package-v0.5.0.tar.xz.b64 > projects/potreby/source-package-v0.5.0.tar.xz
+tar -xJf projects/potreby/source-package-v0.5.0.tar.xz -C projects/potreby
 cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/potreby --parallel
+cmake --build build/potreby --parallel 2
 ctest --test-dir build/potreby --output-on-failure
 projects/potreby/release/bin/potreby --self-test
 ```
 
-Требуются CMake 3.20+, компилятор C++20 и X11 development headers. Локальная чистая сборка: CTest **3/3 passed**; self-test: **3 fighters, 9 arenas**. Reaper acceptance tests написаны, но требуют установленного reference runtime и пока имеют статус authored-not-run.
+Зависимости: CMake 3.20+, C++20, X11 и libpng development headers.
 
-## Границы готовности
+## Честные границы
 
-Reaper combat core и нативный tactical host пока остаются разными реализациями: Reaper runtime ещё не подключён к renderer/input. Финальные sprite atlases, rollback netcode, online PvP и сохранение кампании не заявляются готовыми. Текущий native host рассчитан на Linux/X11.
-
-Полный пользовательский визуальный стандарт Potreby остаётся нормативным; инженерный checklist в `docs/visual-standard.md` не заменяет оригинал.
+Reaper combat simulation использует логический тик 60 Hz. Нативный X11 host остаётся отдельным tactical presentation/input adapter. PCG32 seed и native regression tests уже добавлены, но production rollback netcode, replay playback/rollback, zero-allocation hot loop, Reaper DSL bytecode compiler, полные анимационные spritesheets и Duck shell file associations/atomic updater остаются следующими release gates. Reaper acceptance tests написаны, но требуют Reaper reference runtime и пока не отмечаются как выполненные. Безымянные портреты с board «Roster 22» не повышаются до бойцов без подтверждённой идентичности.
