@@ -89,14 +89,24 @@ int main(int argc, char *argv[])
         ? QFileInfo(parser.value(rootOption)).canonicalFilePath()
         : discoverRoot(QCoreApplication::applicationFilePath());
     if (root.isEmpty()) {
-        QMessageBox::critical(nullptr, QStringLiteral("DAK"),
-            QStringLiteral("Не найден каталог DAK. Укажи --root PATH или установи приложение рядом с пакетом DAK."));
+        const QString message = QStringLiteral("Не найден каталог DAK. Укажи --root PATH или установи приложение рядом с пакетом DAK.");
+        if (parser.isSet(validateOption)) {
+            QTextStream errorOutput(stderr);
+            errorOutput << message << Qt::endl;
+            return 2;
+        }
+        QMessageBox::critical(nullptr, QStringLiteral("DAK"), message);
         return 2;
     }
 
     ApplicationCatalog catalog;
     QString error;
     if (!ApplicationCatalog::load(root, &catalog, &error)) {
+        if (parser.isSet(validateOption)) {
+            QTextStream errorOutput(stderr);
+            errorOutput << QStringLiteral("Catalog validation failed: ") << error << Qt::endl;
+            return 2;
+        }
         QMessageBox::critical(nullptr, QStringLiteral("DAK · Catalog error"), error);
         return 2;
     }

@@ -99,26 +99,47 @@ jobs:
         run: |
           $package = Join-Path $PWD "dist\DAK"
           $bin = Join-Path $package "release\bin"
-          New-Item -ItemType Directory -Force -Path $bin, "$package\projects", "$package\mora", "$package\catalogs", "$package\federation", "$package\scripts" | Out-Null
+          New-Item -ItemType Directory -Force -Path $bin, "$package\projects\reaper", "$package\projects\pytyliki", "$package\projects\oplague", "$package\projects\ventusample", "$package\mora", "$package\catalogs", "$package\federation", "$package\scripts" | Out-Null
           Copy-Item "build\desktop\Release\duckos-desktop.exe" "$bin\duckos-desktop.exe"
           Copy-Item "build\reaper\Release\reaper-c.exe" "$bin\reaper-c.exe"
           Copy-Item "build\pytyliki\Release\pytyliki.exe" "$bin\pytyliki.exe"
           Copy-Item "build\pytyliki\Release\pytyliki-gui.exe" "$bin\pytyliki-gui.exe"
           Copy-Item "build\ventusample\Release\VentuSample.exe" "$bin\VentuSample.exe"
-          foreach ($project in @("reaper", "pytyliki", "oplague", "ventusample")) { Copy-Item "projects\$project" "$package\projects\$project" -Recurse -Force }
+          foreach ($project in @("reaper", "pytyliki", "oplague", "ventusample")) {
+            $source = "projects\$project"
+            $destination = "$package\projects\$project"
+            if (-not (Test-Path -LiteralPath $source -PathType Container)) { throw "Missing project source directory: $source" }
+            Copy-Item -Path "$source\*" -Destination $destination -Recurse -Force
+          }
           Copy-Item "mora\apps.json" "$package\mora\apps.json"
           Copy-Item "catalogs\preinstalled-applications.v1.json" "$package\catalogs\preinstalled-applications.v1.json"
           Copy-Item "catalogs\native-launchers.v1.json" "$package\catalogs\native-launchers.v1.json"
           Copy-Item "federation\mora-workbenches.v1.json" "$package\federation\mora-workbenches.v1.json"
           Copy-Item "scripts\run-duck-desktop.ps1" "$package\scripts\run-duck-desktop.ps1"
           Copy-Item "docs\NATIVE_DESKTOP.md" "$package\NATIVE_DESKTOP.md"
-          $windeployqt = Get-Command windeployqt.exe -ErrorAction Stop
-          & $windeployqt.Source --release --no-translations "$bin\duckos-desktop.exe"
-          & $windeployqt.Source --release --no-translations "$bin\VentuSample.exe"
+          $windeployqt = Join-Path $env:QT_ROOT_DIR "bin\windeployqt.exe"
+          if (-not (Test-Path -LiteralPath $windeployqt -PathType Leaf)) { throw "windeployqt.exe was not found under QT_ROOT_DIR: $env:QT_ROOT_DIR" }
+          & $windeployqt --release --no-translations "$bin\duckos-desktop.exe"
+          & $windeployqt --release --no-translations "$bin\VentuSample.exe"
+          $requiredFiles = @(
+            "$bin\duckos-desktop.exe",
+            "$bin\reaper-c.exe",
+            "$bin\pytyliki-gui.exe",
+            "$bin\VentuSample.exe",
+            "$package\projects\reaper",
+            "$package\projects\pytyliki",
+            "$package\projects\oplague",
+            "$package\projects\ventusample"
+          )
+          foreach ($requiredPath in $requiredFiles) {
+            if (-not (Test-Path -LiteralPath $requiredPath)) { throw "Required packaged component is missing: $requiredPath" }
+          }
           $catalogReport = & "$bin\duckos-desktop.exe" --validate-catalog --root "$package" 2>&1
-          $catalogText = $catalogReport -join "`n"
+          $catalogExitCode = $LASTEXITCODE
+          $catalogText = ($catalogReport | Out-String)
           Write-Output $catalogText
-          if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches." }
+          if ($catalogExitCode -ne 0) { throw "Packaged catalog validator exited with code $catalogExitCode. $catalogText" }
+          if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches. $catalogText" }
           "DAK Native Desktop. Run scripts\run-duck-desktop.ps1. Python 3 with Tcl/Tk is required for OPlague." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Compress-Archive -Path "$package\*" -DestinationPath "dist\DAK-Native-Desktop-Windows-x64.zip" -Force
