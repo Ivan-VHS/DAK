@@ -44,9 +44,10 @@ def test_cli_initializes_profile_registers_and_revokes_an_app():
     with patch("duckid.cli._vault", return_value=vault):
         with redirect_stdout(output):
             assert main(["init", "--name", "Ivan"]) == 0
-        with redirect_stdout(output):
+        registration_output = io.StringIO()
+        with redirect_stdout(registration_output):
             assert main(["app", "register", "--name", "Mora", "--redirect-uri", "http://127.0.0.1:43123/callback"]) == 0
-        parsed = json.loads(output.getvalue().split("{", 1)[1].split("\n}", 1)[0].join(["{", "\n}"]))
+        parsed = json.loads(registration_output.getvalue())
         client_id = parsed["client_id"]
         assert client_id.startswith("duck_")
         with redirect_stdout(output):
