@@ -35,6 +35,7 @@ assert(manager["process_record_valid"](root), "protected init record is valid")
 assert(manager["process_record_valid"](launcher), "ordinary session process is valid")
 assert(not manager["process_record_valid"]([1, 1, "bad"]), "malformed process records are rejected")
 assert(manager["process_transition_valid"]("running", "blocked"), "running process may block")
+assert(manager["process_transition"]([root], 1, 1, "stopping", 0)[0] == "ERR", "protected init cannot be transitioned by ordinary process controls")
 assert(not manager["process_transition_valid"]("exited", "running"), "terminal process cannot silently restart")
 
 make root_registration := manager["process_register"]([], root, [])
