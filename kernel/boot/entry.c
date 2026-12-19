@@ -13,6 +13,7 @@
 #include "../arch/x86_64/gdt.h"
 #include "../arch/x86_64/paging.h"
 #include "../arch/x86_64/address_space.h"
+#include "../process/user_process.h"
 #include "../../foundation/rule_epoch.h"
 #include "../../foundation/predictive_guard.h"
 
@@ -44,6 +45,9 @@ extern unsigned char __rodata_start[];
 extern unsigned char __rodata_end[];
 extern unsigned char __data_start[];
 extern unsigned char __data_end[];
+
+extern const unsigned char _binary_dabi64_smoke_elf_start[];
+extern const unsigned char _binary_dabi64_smoke_elf_end[];
 
 __attribute__((used, section(".limine_requests_start"), aligned(8)))
 static volatile uint64_t requests_start[4] = LIMINE_REQUESTS_START_MARKER;
@@ -967,7 +971,7 @@ void _start(void) {
     if (!verify_128_level_process_address_spaces()) {
         boot_failure("128-level logical address-space isolation verification failed");
     }
-    serial_write("[vm] logical-depth=128 private-user-roots=2 shared-kernel-supervisor=verified\\n");
+    serial_write("[vm] logical-depth=128 private-user-roots=2 shared-kernel-supervisor=verified\n");
 
     serial_write("paging=owned-cr3 root=");
     serial_hex(kernel_page_tables.root_physical);
@@ -1021,6 +1025,16 @@ void _start(void) {
         DAK_BOOT_EVENT_STAGE1_READY,
         "Stage 1 boot handoff ready");
     serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only\n");
-    serial_write("DAK_STAGE1_SMOKE_OK\n");
-    halt_forever();
+    serial_write("DAK_USERLAND_BOOTSTRAP image=embedded-elf64 entry=duck-init\n");
+    if (dak_user_process_run_smoke(
+            _binary_dabi64_smoke_elf_start,
+            (size_t)(_binary_dabi64_smoke_elf_end -
+                     _binary_dabi64_smoke_elf_start),
+            &kernel_page_tables,
+            &early_frame_allocator,
+            hhdm_request.response->offset
+        ) != DAK_USER_PROCESS_OK) {
+        boot_failure("could not load or enter the first DABI64 Ring 3 process");
+    }
+    boot_failure("first DABI64 user process unexpectedly returned to the kernel");
 }
