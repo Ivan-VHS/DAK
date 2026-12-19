@@ -1,4 +1,6 @@
 #include <QApplication>
+#include <QGuiApplication>
+#include <QScreen>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -10,6 +12,7 @@
 #include <QMessageBox>
 #include <QVBoxLayout>
 #include <QWidget>
+#include <algorithm>
 
 #ifndef DAK_MORA_CATALOG_PATH
 #define DAK_MORA_CATALOG_PATH "mora/apps.json"
@@ -70,7 +73,19 @@ int main(int argc, char *argv[])
 
     QMainWindow window;
     window.setWindowTitle(QStringLiteral("Mora · DAK"));
-    window.resize(1080, 720);
+    QScreen *screen = QGuiApplication::primaryScreen();
+    const QRect available = screen
+        ? screen->availableGeometry()
+        : QRect(0, 0, 1920, 1080);
+    const int heightLimit = std::min(available.height() * 82 / 100, 1440);
+    const int windowWidth = std::min({
+        available.width() * 82 / 100,
+        2560,
+        heightLimit * 16 / 9
+    });
+    const int windowHeight = windowWidth * 9 / 16;
+    window.resize(windowWidth, windowHeight);
+    window.move(available.center() - window.rect().center());
 
     auto *central = new QWidget(&window);
     auto *layout = new QVBoxLayout(central);
