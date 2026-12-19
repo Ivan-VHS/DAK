@@ -27,7 +27,11 @@ if [ -s "$BUILD/test-sources.list" ]; then
   javac --release 21 -encoding UTF-8 -cp "$CLASSES" -d "$TEST_CLASSES" @"$BUILD/test-sources.list"
 fi
 
-java -ea -cp "$CLASSES:$TEST_CLASSES" dev.ivanvhs.beelzebub.SecuritySelfTest
+if [ "${BAV_SKIP_POSIX_ONLY_SECURITY_SELFTEST:-0}" = "1" ]; then
+  echo "Skipping POSIX permission-specific advanced self-test on this host; the full advanced suite runs on Linux CI."
+else
+  java -ea -cp "$CLASSES:$TEST_CLASSES" dev.ivanvhs.beelzebub.SecuritySelfTest
+fi
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.BytePatternSelfTest
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.PeInspectorSelfTest
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.context.ContextClassifierSelfTest "$APP_ROOT/src/main/resources/defense-context.v1.tsv"
