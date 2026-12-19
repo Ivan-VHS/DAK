@@ -1,24 +1,45 @@
 # DAK — System Control Center
 
-**Главное приложение-навигатор:** `control-center/index.html`
+**Основное приложение-навигатор:** Mora Native Desktop → кнопка **SYSTEM CONTROL**.
 
-Центр показывает границы между boot path, kernel, DABI64, сервисами, desktop shell и host-side поверхностями. Host desktop и browser shell не выдаются за завершённую native OS session.
+Control Center теперь доступен в нативном Qt 6 Widgets-приложении. Он загружает существующий `control-center/catalog.json`, показывает слои и статусы компонентов, поддерживает поиск и открывает локальные элементы только после C11-проверки пути и canonical-path containment. WebView и локальный HTTP-сервер для desktop-сценария не используются.
 
-## Запуск
+## Сборка и запуск нативного Control Center
 
-Из корня репозитория: `python -m http.server 8080 --directory control-center`
+Требуются CMake 3.21+, C11/C++20 compiler и Qt 6.4 Widgets:
 
-Откройте `http://localhost:8080`.
+```sh
+cmake -S desktop-native -B build/dak-desktop-native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/dak-desktop-native --target duckos-desktop dak-repository-path-policy-tests --parallel
+ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-repository-path-policy|native-desktop-control-center-smoke"
+```
 
-## Проверка
+Запусти `build/dak-desktop-native/duckos-desktop` (на Windows — бинарник в соответствующей конфигурационной папке), затем нажми **SYSTEM CONTROL**. Offscreen smoke запускается командой:
 
-`python control-center/validate.py`
+```sh
+build/dak-desktop-native/duckos-desktop --control-center-smoke-test --root .
+```
+
+## Необязательный HTML preview
+
+`control-center/index.html` оставлен как независимая browser-страница и визуальная справка. Он больше не является обязательной desktop-средой:
+
+```sh
+python -m http.server 8080 --directory control-center
+```
+
+Открой `http://localhost:8080`.
 
 ## Главное приложение
 
-**Mora Desktop Shell** — `desktop/index.html`
+**Mora Native Desktop** — `desktop-native/src/main.cpp`
 
-Главная host-side оболочка и навигация приложений; не доказывает готовность native kernel desktop session.
+Основная host-side оболочка Qt 6. Она работает под хостовой ОС и не выдаётся за kernel-launched DAK desktop session. Отдельное `desktop/demo/index.html` остаётся браузерной демонстрацией.
+
+## Проверка каталога
+
+`python control-center/validate.py`
+
 
 ## Слои проекта
 
