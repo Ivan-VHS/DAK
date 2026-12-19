@@ -43,6 +43,62 @@ static DakGameRenderConfig config_make(void) {
     return c;
 }
 
+static void test_pose_expansion_keeps_composite_parts_aligned(void) {
+    DakGameAnimationPart parts[2];
+    DakGameAnimationPose pose;
+    DakGameRenderSprite actor;
+    DakGameRenderSprite output[3];
+    size_t required = 0U;
+
+    memset(parts, 0, sizeof(parts));
+    parts[0].asset_id = 111U;
+    parts[0].offset_x_q16 = Q16;
+    parts[0].scale_x_q16 = Q16;
+    parts[0].scale_y_q16 = Q16;
+    parts[0].blend_mode = DAK_GAME_ANIMATION_BLEND_NORMAL;
+    parts[0].layer = 1;
+    parts[1].asset_id = 112U;
+    parts[1].offset_y_q16 = 2 * Q16;
+    parts[1].scale_x_q16 = Q16;
+    parts[1].scale_y_q16 = Q16;
+    parts[1].blend_mode = DAK_GAME_ANIMATION_BLEND_ADDITIVE;
+    parts[1].layer = 2;
+
+    memset(&pose, 0, sizeof(pose));
+    pose.struct_size = (uint32_t)sizeof(pose);
+    pose.abi_major = DAK_GAME_ANIMATION_ABI_MAJOR;
+    pose.abi_minor = DAK_GAME_ANIMATION_ABI_MINOR;
+    pose.clip_id = 77U;
+    pose.parts = parts;
+    pose.part_count = 2U;
+    pose.palette_id = 9U;
+    pose.draw_offset_x_q16 = 3 * Q16;
+    pose.draw_offset_y_q16 = 4 * Q16;
+    pose.layer = 5;
+
+    memset(&actor, 0, sizeof(actor));
+    actor.asset_id = 100U;
+    actor.offset_x_q16 = 10 * Q16;
+    actor.offset_y_q16 = 20 * Q16;
+    actor.scale_x_q16 = Q16;
+    actor.scale_y_q16 = Q16;
+    actor.local_scale_x_q16 = Q16;
+    actor.local_scale_y_q16 = Q16;
+    actor.layer = 2;
+
+    assert(dak_game_render_expand_pose(&actor, &pose, output, 3U, &required) == DAK_GAME_OK);
+    assert(required == 2U);
+    assert(output[0].asset_id == 111U);
+    assert(output[1].asset_id == 112U);
+    assert(output[0].layer == 8 && output[1].layer == 9);
+    assert(output[0].draw_offset_x_q16 == 3 * Q16);
+    assert(output[1].draw_offset_y_q16 == 4 * Q16);
+    assert(output[0].offset_x_q16 == 11 * Q16);
+    assert(output[1].offset_y_q16 == 22 * Q16);
+    assert(output[1].blend_mode == DAK_RENDER_ADDITIVE);
+    assert(output[0].palette_id == 9U && output[1].palette_id == 9U);
+}
+
 static void test_array_layers_batch_and_pixel_art(void) {
     DakGameRenderPage pages[2] = {
         page_make(1U, 0U, DAK_RENDER_ALPHA_OPAQUE, 1U),
@@ -148,6 +204,7 @@ static void test_missing_page_uses_fallback_and_reports_capacity(void) {
 }
 
 int main(void) {
+    test_pose_expansion_keeps_composite_parts_aligned();
     test_array_layers_batch_and_pixel_art();
     test_translucency_premult_and_uv_centres();
     test_layer_order_survives_texture_batching();
