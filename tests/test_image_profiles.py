@@ -32,6 +32,29 @@ class DuckImageProfileTests(unittest.TestCase):
         failed = {item["id"] for item in report["checks"] if not item["passed"]}
         self.assertEqual(failed, {"partition:efi", "partition:boot", "partition:rootfs"})
 
+    def test_installed_dak_cli_exposes_named_image_profile(self):
+        import json
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from pathlib import Path
+        import tempfile
+        from dak.cli import main
+
+        mib = 1024 * 1024
+        plan = plan_image([
+            {"name": "efi", "type": "system", "size_bytes": 300 * mib},
+            {"name": "boot", "type": "boot", "size_bytes": 80 * mib},
+            {"name": "rootfs", "type": "linux", "size_bytes": 2048 * mib},
+        ])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            path.write_text(json.dumps(plan), encoding="utf-8")
+            output = StringIO()
+            with redirect_stdout(output):
+                result = main(["image-profile", str(path)])
+        self.assertEqual(result, 0)
+        self.assertTrue(json.loads(output.getvalue())["passed"])
+
     def test_unknown_profile_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "unknown image profile"):
             evaluate_image_profile(self._plan(), "invented")
