@@ -157,6 +157,7 @@ int main(int argc, char **argv) {
     render_config.struct_size = static_cast<std::uint32_t>(sizeof(render_config));
     render_config.abi_major = DAK_GAME_RENDER_ABI_MAJOR;
     render_config.abi_minor = DAK_GAME_RENDER_ABI_MINOR;
+    render_config.allow_unknown_placeholder = 1U;
 
     DakGameRenderSprite sprites[2]{
         make_sprite(10U, DAK_RENDER_OPAQUE, 0, 1U),
@@ -231,6 +232,40 @@ int main(int argc, char **argv) {
     if (!renderer.writePpm(screenshot_path, error)) {
         std::cerr << "PPM screenshot write failed: " << error << '\n';
         return 8;
+    }
+
+    if (!renderer.evictPage(2U, 0U, error)) {
+        std::cerr << "INDEX8 page eviction failed: " << error << '\\n';
+        return 9;
+    }
+    pages[1].resident = 0U;
+    assert(dak_game_render_catalog_validate(&catalog) == DAK_GAME_OK);
+    assert(dak_game_render_build_frame(
+        &catalog, &render_config, sprites, 2U,
+        sort_keys, 2U, sort_scratch, 2U,
+        instances, 2U, batches, 2U, &report
+    ) == DAK_GAME_OK);
+    assert(instances[1].resolved_asset_id == 99U);
+    if (!renderer.drawFrame(
+        std::span<const DakGameSpriteInstance>(instances, report.instance_count),
+        std::span<const DakGameRenderBatch>(batches, report.batch_count),
+        camera, error
+    )) {
+        std::cerr << "fallback frame failed after eviction: " << error << '\\n';
+        return 10;
+    }
+    if (!renderer.captureRgba(screenshot, error)) {
+        std::cerr << "fallback frame readback failed: " << error << '\\n';
+        return 11;
+    }
+    const int fallback_red = screenshot[center];
+    const int fallback_green = screenshot[center + 1U];
+    const int fallback_blue = screenshot[center + 2U];
+    if (std::abs(fallback_red - 127) > 3 ||
+        fallback_green > 3 || std::abs(fallback_blue - 128) > 3) {
+        std::cerr << "evicted page did not resolve through the resident fallback: "
+                  << fallback_red << ',' << fallback_green << ',' << fallback_blue << '\\n';
+        return 12;
     }
 
     const FramePacingStats pacing = renderer.framePacing();
