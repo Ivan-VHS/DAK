@@ -14,7 +14,7 @@ from duckid.vault import CredentialVault
 
 _CLIENT_ID = re.compile(r"^duck_[A-Za-z0-9_-]{24,80}$")
 _APP_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$")
-_CLIENT_SCOPES = {"openid", "profile"}
+_CLIENT_SCOPES = {"openid", "profile", "offline_access"}
 _STORE_LOCK = threading.RLock()
 
 
@@ -94,9 +94,9 @@ class IdentityStore:
         if not _APP_NAME.fullmatch(clean_name):
             raise DuckIDError("Application name must be 1-64 safe characters.")
         callback = validate_loopback_redirect(redirect_uri)
-        selected = sorted(set(scopes or ["openid", "profile"]))
+        selected = sorted(set(scopes or ["openid", "profile", "offline_access"]))
         if not selected or "openid" not in selected or not set(selected).issubset(_CLIENT_SCOPES):
-            raise DuckIDError("Allowed local OIDC scopes are 'openid' and 'profile'; openid is required.")
+            raise DuckIDError("Allowed local OIDC scopes are 'openid', 'profile' and 'offline_access'; openid is required.")
         with _STORE_LOCK:
             record = {
                 "client_id": "duck_" + secrets.token_urlsafe(24),
