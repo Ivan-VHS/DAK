@@ -13,8 +13,8 @@ typedef struct SpriteFixture {
     DakSpriteRenderer renderer;
     DakSpriteRendererConfig config;
     DakSpriteAtlasPage pages[2];
-    DakSpriteFrame frames[2];
-    DakSpriteClip clips[2];
+    DakSpriteFrame frames[4];
+    DakSpriteClip clips[3];
     uint32_t order[8];
     uint32_t scratch[8];
     uint32_t atlas_pixels[4];
@@ -45,6 +45,22 @@ static void fixture_init(SpriteFixture *fixture) {
     fixture->frames[1].height = 1U;
     fixture->frames[1].duration_us = 10U;
 
+    fixture->frames[2].page_id = 7U;
+    fixture->frames[2].page_generation = 1U;
+    fixture->frames[2].x = 0U;
+    fixture->frames[2].y = 1U;
+    fixture->frames[2].width = 1U;
+    fixture->frames[2].height = 1U;
+    fixture->frames[2].duration_us = 10U;
+
+    fixture->frames[3].page_id = 7U;
+    fixture->frames[3].page_generation = 1U;
+    fixture->frames[3].x = 1U;
+    fixture->frames[3].y = 1U;
+    fixture->frames[3].width = 1U;
+    fixture->frames[3].height = 1U;
+    fixture->frames[3].duration_us = 10U;
+
     fixture->clips[0].asset_id = 100U;
     fixture->clips[0].first_frame = 0U;
     fixture->clips[0].frame_count = 2U;
@@ -52,10 +68,16 @@ static void fixture_init(SpriteFixture *fixture) {
     fixture->clips[0].playback_mode = DAK_SPRITE_PLAY_LOOP;
 
     fixture->clips[1].asset_id = 200U;
-    fixture->clips[1].first_frame = 1U;
+    fixture->clips[1].first_frame = 2U; /* transparent texel */
     fixture->clips[1].frame_count = 1U;
     fixture->clips[1].duration_us = 10U;
     fixture->clips[1].playback_mode = DAK_SPRITE_PLAY_ONCE;
+
+    fixture->clips[2].asset_id = 300U;
+    fixture->clips[2].first_frame = 3U; /* opaque blue texel */
+    fixture->clips[2].frame_count = 1U;
+    fixture->clips[2].duration_us = 10U;
+    fixture->clips[2].playback_mode = DAK_SPRITE_PLAY_ONCE;
 
     fixture->config.struct_size = (uint32_t)sizeof(fixture->config);
     fixture->config.abi_major = DAK_SPRITE_RENDERER_ABI_MAJOR;
@@ -63,9 +85,9 @@ static void fixture_init(SpriteFixture *fixture) {
     fixture->config.pages = fixture->pages;
     fixture->config.page_capacity = 2U;
     fixture->config.frames = fixture->frames;
-    fixture->config.frame_count = 2U;
+    fixture->config.frame_count = 4U;
     fixture->config.clips = fixture->clips;
-    fixture->config.clip_count = 2U;
+    fixture->config.clip_count = 3U;
     fixture->config.sort_order = fixture->order;
     fixture->config.sort_scratch = fixture->scratch;
     fixture->config.sort_capacity = 8U;
@@ -136,12 +158,12 @@ static void test_transparent_texels_do_not_modify_neighbour_pixels(void) {
     fixture_init(&fixture);
     fixture.target_pixels[1U * 8U + 2U] = UINT32_C(0xff112233);
 
-    /* Asset 200 uses the opaque blue second atlas texel. */
+    /* Asset 200 samples a fully transparent atlas texel. */
     assert(dak_sprite_renderer_render(&fixture.renderer, &fixture.target,
         &instance, 1U, 100U, &stats) == DAK_SPRITE_OK);
-    assert(fixture.target_pixels[1U * 8U + 1U] == UINT32_C(0xff0000ff));
+    assert(fixture.target_pixels[1U * 8U + 1U] == UINT32_C(0x00000000));
     assert(fixture.target_pixels[1U * 8U + 2U] == UINT32_C(0xff112233));
-    assert(stats.covered_pixels == 1U);
+    assert(stats.covered_pixels == 0U);
 }
 
 static void test_painter_order_is_stable_by_layer_and_y(void) {
@@ -149,7 +171,7 @@ static void test_painter_order_is_stable_by_layer_and_y(void) {
     DakSpriteRenderStats stats;
     DakSpriteInstance instances[2];
     fixture_init(&fixture);
-    instances[0] = make_instance(200U, 2, 2, 0); /* blue */
+    instances[0] = make_instance(300U, 2, 2, 0); /* blue */
     instances[1] = make_instance(100U, 2, 2, 1); /* red at time zero */
     instances[0].layer = 0;
     instances[1].layer = 1;
