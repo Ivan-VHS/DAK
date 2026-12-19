@@ -334,7 +334,7 @@ void DesktopWindow::openApplication(const QString &id)
     const ApplicationInfo *application = catalog_.find(id);
     if (!application) return;
     if (!application->nativeAction.isEmpty()) {
-        NativeApps::open(application->nativeAction, application->id, application->name, this);
+        NativeApps::open(application->nativeAction, application->id, application->name, catalog_.rootPath(), this);
         return;
     }
     if (application->launchable) {
