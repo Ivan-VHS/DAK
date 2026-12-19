@@ -2,14 +2,19 @@
   "id": "./",
   "name": "DAK ANTHEM",
   "short_name": "ANTHEM",
-  "description": "DAK ANTHEM touch-first mobile shell",
+  "description": "DAK ANTHEM touch-first shell · Mora 2027 graphite and signal gold.",
   "start_url": "./blackline.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#101216",
-  "theme_color": "#111318",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
   "icons": [
-    {"src":"./assets/dak-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+    {
+      "src": "./assets/dak-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
