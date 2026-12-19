@@ -1,41 +1,44 @@
 # DAK Gaming Center — NEXT-10 forecast
 
 **Task:** unify the native Mora gaming surface, catalogue every game project found in DAK history, and expose truthful project/PR navigation without pretending unfinished titles are playable.  
-**Base:** `main` at `4b1e2047cd7cdff469b3c6df82656a5b7cdbedbc`.  
-**Working branch:** `feat/dak-gaming-center-library-v1`.
+**Base:** `main` at `c4151c61760093f71040a6702823329ec35997dc`.  
+**Working branch:** `feat/dak-gaming-center-library-v1`.  
+**Delivery:** [PR #680](https://github.com/Ivan-VHS/DAK/pull/680).
 
 ## Known / Inferred / Unknown
 
-- **Known:** Mora currently maps `mora-boost` to a performance-preferences dialog and `illidia` to a generic string collection. There are no game binaries or installed game slots in the `main` tree.
-- **Known:** Potreby (PR #659), Arcade DX (PR #663), Arcade1B DX core (PR #662), and Ponble host integration (PR #646) exist on unmerged branches. PR #659 is still draft and its latest run includes failures/queued checks. PR #663 is open with multiple failing repository checks; it does not claim a Duck-native launch path. PR #646 explicitly says title selection-to-process launch is not implemented.
-- **Known:** the canonical Potreby playable roster is Ivan and Mora. The 15-fighter expansion in its current draft PR is not treated as an approved roster change.
-- **Known:** ORBITAL BREACH is a one-button orbital extraction/bullet-hell concept, but its named branch currently points to the `main` commit and there are no source files for it.
-- **Inferred:** Illidia should open the library tab and Mora Boost should open performance preferences within one shared Gaming Center.
-- **Unknown:** whether a later game PR will merge, whether .NET host prerequisites are installed on a target Duck system, and when a qualified game launch adapter will be available.
+- **Known:** Mora now routes Illidia and Mora Boost to one native Gaming Center. Illidia selects Games; Mora Boost selects Performance.
+- **Known:** `catalogs/games.v1.json` contains Potreby, Pendulum Latch DX, Phase Shift DX, Pulse Vault DX, Ponble and ORBITAL BREACH. All entries are non-launchable in v1.
+- **Known:** Potreby's product roster is Ivan and Mora. Draft expansion content in PR #659 is not treated as an approved roster change.
+- **Known:** Arcade1B DX is a shared runtime for three games, not a fourth title; DAK Game Engine and Reaper Game Forge/Game Tuner are tooling/runtime work, not released game titles.
+- **Known:** the Arcade DX titles and Ponble integration remain proposals on unmerged branches. ORBITAL BREACH has no source/build files in the current DAK tree.
+- **Known:** the C11 catalogue contract test passed locally under strict compiler warnings, including malformed IDs, unknown status, fake launchability and null inputs.
+- **Unknown:** Qt6 development packages are absent from the editing environment, so the Qt target has not been built locally. The PR's 88 GitHub check-runs were still queued at the latest observation; no CI pass/fail conclusion is available yet.
+- **Inferred:** all current DAK game-related workstreams are represented; Reaper's game-forge, launch and tuning modules are development/host policy tools, not standalone games.
 
 ## Rolling horizon
 
-| # | Stage / outcome | Reason and dependency | Acceptance evidence | Risk / contingency | Confidence | Status |
-|---:|---|---|---|---|---|---|
-| 1 | Inspect app routing, game-related branches/PRs, contracts, tests and repository rules | Establish accurate project inventory before editing | Paths, branch SHAs, PR states and existing mappings recorded | Repository history may contain unmerged proposals; label them separately | High | Verified |
-| 2 | Define a versioned game catalogue and explicit maturity states | UI needs one source of truth; games must not appear launchable without evidence | Schema and catalogue distinguish review, external-pending and planned; all current launchable flags false | Avoid importing proposal data as approved product scope | High | Ready |
-| 3 | Add a bounded C contract guard for game IDs/status/launch claims | Repository agreement requires a meaningful C implementation anchor for executable-source changes | C regression covers valid and invalid IDs, status values and launchable-state rejection | Keep the guard narrow; do not duplicate JSON parsing | High | Predicted |
-| 4 | Add a QtCore C++ catalogue loader with size/count/URL checks | Native UI should never trust arbitrary local manifest content | Loader tests cover canonical manifest, duplicate IDs, invalid URL, malformed and oversized input | Reject the catalogue visibly rather than silently falling back | High | Predicted |
-| 5 | Turn Mora Gaming Center into a two-tab UI: Games and Performance | Current dialog only stores preferences; games are missing | Library cards display title, genre, maturity, summary and source/PR actions; no fake Play action | Preserve existing local preference semantics | High | Predicted |
-| 6 | Route Illidia and Mora Boost into the same center with contextual default tab | Keep one canonical gaming surface | Illidia opens Library; Mora Boost opens Performance; repository root is passed explicitly | Preserve unrelated app launch mappings | High | Predicted |
-| 7 | Add schema-backed Python regression and update native catalogue checks | Keep the catalogue and desktop registry synchronized | Schema tests, catalogue expectations and C/C++ tests pass | Use existing project dependencies; no broad framework additions | High | Predicted |
-| 8 | Verify UI smoke/accessibility and inspect external-link handling | New cards are interactive user-facing UI | Offscreen native smoke and bounded HTTPS-only link checks | Qt runtime may not be available in the editor environment; CI remains authoritative | Medium | Predicted |
-| 9 | Run targeted CI for the proposal and repair only proven regressions | A green result is required before completion claim | New PR checks record exact conclusions; no test weakening or unrelated cleanup | Main branch may have unrelated existing failures; distinguish them clearly | Medium | Predicted |
-| 10 | Review complete diff and publish a focused PR, keeping game PRs unmerged | Deliver the center without accepting unverified game branches | PR links to game source PRs; no unrelated game PR merged | Do not merge if checks fail or conflicts arise | High | Predicted |
+| # | Stage / outcome | Acceptance evidence | Risk / contingency | Confidence | Status |
+|---:|---|---|---|---|---|
+| 1 | Inspect Mora routes, app registry, game branches/PRs, contracts, tests and repository rules | Existing routes, game sources, PR states and constraints recorded | Unmerged work remains distinct from approved content | High | Verified |
+| 2 | Create versioned inventory with explicit maturity states | Six unique game records; strict JSON Schema; all launchable flags false; manual schema/inventory validation reported zero errors | Keep runtime/tooling projects out of game list | High | Verified |
+| 3 | Add C11 guard for IDs, maturity states and launch claims | Strict C11 compile/test passes, including null and hostile inputs | Keep contract small and side-effect-free | High | Verified |
+| 4 | Add bounded QtCore C++ catalogue loader | Loader and native regression source added; enforces file/entry bounds, unique IDs, HTTPS GitHub URLs and non-launchable contract | Requires Qt6 CI build for actual compile evidence | High | Implemented; CI pending |
+| 5 | Replace profile-only centre with library and performance tabs | Native Mora dialog shows six cards, search, status and source links; preferences retained | UI smoke test still required | High | Implemented; CI pending |
+| 6 | Route Illidia and Mora Boost into same native window | Registry and application-catalogue regression assert both route IDs use gaming-center | Preserve all unrelated app actions | High | Implemented; CI pending |
+| 7 | Add schema, native and source-contract regression coverage | Python schema/inventory tests plus C and C++ tests wired into build | Python and C++ CI still pending | High | Implemented; CI pending |
+| 8 | Verify target accessibility and native smoke tests | Offscreen desktop smoke and Windows Qt/DPI checks complete | Local Qt6 toolchain is unavailable | Medium | Blocked on CI |
+| 9 | Run PR workflows and repair any confirmed regressions | GitHub check-runs conclude; only failures in changed scope are fixed | 88 checks were queued at last observation | Medium | In progress |
+| 10 | Final diff review and delivery | PR #680 open against current main, mergeability and check state rechecked; no game PRs merged | Do not merge until required checks/review pass | High | PR opened; merge gate pending |
 
 ## Non-goals and safety boundaries
 
 - Do not execute game binaries from catalogue metadata.
 - Do not add arbitrary shell commands, install runtimes, download external archives, or alter host settings.
 - Do not merge Potreby, Arcade DX, Arcade1B DX or Ponble PRs as part of this catalogue task.
-- ORBITAL BREACH is shown only as a concept until real source and build evidence exist.
+- ORBITAL BREACH remains a concept until real source and build evidence exist.
 - Performance controls remain local preferences; they are not claimed to change scheduler/GPU/driver hardware state.
 
 ## Reforecast trigger
 
-After the catalogue contract, native loader, UI integration and CI results, update this horizon from the observed repository state. Any game PR merge, runtime qualification or playable build is a separate evidence gate.
+When GitHub Actions finishes, update stages 4, 7, 8 and 9 from the actual build/test output. Any game PR merge, installed package or qualified game-launch adapter is a separate acceptance gate.
