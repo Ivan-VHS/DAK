@@ -198,6 +198,18 @@
           "kind": "test",
           "execution_boundary": "qemu-bios-uefi-ring3",
           "claim": "Requires DABI64 user-process output, DPL3 dispatcher readiness and successful SYS_EXIT before accepting a BIOS or UEFI run."
+        },
+        {
+          "path": "kernel/process/dabi64_frame.c",
+          "kind": "source",
+          "execution_boundary": "kernel-dabi64-frame-validator",
+          "claim": "Provides the standalone freestanding DABI64 v1 return-frame validator shared by the active kernel dispatcher."
+        },
+        {
+          "path": "tests/test_dabi64_frame.c",
+          "kind": "test",
+          "execution_boundary": "host-native-abi-contract",
+          "claim": "Covers frame size/version, lower-user ranges, selector values, stack alignment, privileged flags and unknown syscall frame admission."
         }
       ],
       "depends_on": [
