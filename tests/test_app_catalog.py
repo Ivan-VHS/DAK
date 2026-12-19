@@ -91,6 +91,25 @@ class ApplicationCatalogTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertTrue((ROOT / relative).is_file(), relative)
 
+    def test_duck_everyday_is_registered_as_a_user_initiated_browser_pwa(self) -> None:
+        registry = load_json("mora/apps.json")
+        entries = registry.get("browser_workbenches", [])
+        self.assertEqual(len(entries), 1)
+        app = entries[0]
+        self.assertEqual(app["id"], "duck-everyday")
+        self.assertEqual(app["runtime"], "browser-pwa")
+        self.assertEqual(app["external_launch"], "user_initiated_browser")
+        self.assertFalse(app["auto_execute"])
+        self.assertEqual(app["path"], "projects/duck-everyday/index.html")
+        self.assertTrue((ROOT / app["path"]).is_file())
+        self.assertTrue(any("not a native package" in value for value in app["boundaries"]))
+
+        desktop = (ROOT / "desktop/index.html").read_text(encoding="utf-8")
+        desktop_app = (ROOT / "desktop/app.js").read_text(encoding="utf-8")
+        self.assertIn('id="duckEverydayFrame"', desktop)
+        self.assertIn("isDuckEveryday", desktop_app)
+        self.assertNotIn("window.open('../projects/duck-everyday/index.html'", desktop_app)
+
     def test_native_launcher_registry_mentions_all_application_names(self) -> None:
         registry = load_json("mora/apps.json")
         expected = {"kabon" if item["id"] == "ka-bon" else item["id"] for item in self.catalog["applications"]}

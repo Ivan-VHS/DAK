@@ -214,8 +214,46 @@ bool ApplicationCatalog::addBuiltIns(const QJsonObject &mora, const QJsonObject 
     addUtility(QStringLiteral("notes"), QStringLiteral("Notes"), QStringLiteral("notes"), QStringLiteral("Productivity"));
     addUtility(QStringLiteral("calculator"), QStringLiteral("Calculator"), QStringLiteral("calculator"), QStringLiteral("Utilities"));
     addUtility(QStringLiteral("clock"), QStringLiteral("Clock"), QStringLiteral("clock"), QStringLiteral("Utilities"));
+
+    const QJsonArray browserWorkbenches = mora.value(QStringLiteral("browser_workbenches")).toArray();
+    for (const QJsonValue &value : browserWorkbenches) {
+        const QJsonObject entry = value.toObject();
+        ApplicationInfo app;
+        app.id = entry.value(QStringLiteral("id")).toString().trimmed();
+        app.name = entry.value(QStringLiteral("name")).toString().trimmed();
+        const QString relativeTarget = entry.value(QStringLiteral("path")).toString().trimmed();
+        const QString runtime = entry.value(QStringLiteral("runtime")).toString();
+        if (app.id.isEmpty() || app.name.isEmpty() || seen.contains(app.id)) {
+            if (error) *error = QStringLiteral("Browser workbench has a missing or duplicate identity.");
+            return false;
+        }
+        if (runtime != QStringLiteral("browser-pwa")
+            || entry.value(QStringLiteral("external_launch")).toString() != QStringLiteral("user_initiated_browser")
+            || entry.value(QStringLiteral("auto_execute")).toBool(true)) {
+            if (error) *error = QStringLiteral("Browser workbench %1 violates the user-initiated PWA launch policy.").arg(app.id);
+            return false;
+        }
+        const bool relativeSafe = !relativeTarget.isEmpty()
+            && !relativeTarget.startsWith(QLatin1Char('/'))
+            && !relativeTarget.startsWith(QStringLiteral(".."))
+            && !QDir::isAbsolutePath(relativeTarget);
+        const QString absoluteTarget = QDir(rootPath_).filePath(relativeTarget);
+        const QFileInfo targetInfo(absoluteTarget);
+        const bool targetSafe = relativeSafe && targetInfo.isFile()
+            && targetInfo.suffix().compare(QStringLiteral("html"), Qt::CaseInsensitive) == 0
+            && isInsideRoot(rootPath_, absoluteTarget);
+        app.category = entry.value(QStringLiteral("category")).toString(QStringLiteral("Applications"));
+        app.description = entry.value(QStringLiteral("description")).toString();
+        app.target = relativeTarget;
+        app.launchKind = QStringLiteral("browser-pwa");
+        app.state = targetSafe ? QStringLiteral("browser-pwa") : QStringLiteral("needs-install");
+        app.launchable = targetSafe;
+        if (!targetSafe) app.description += QStringLiteral(" · Local PWA entry point is missing or outside the DAK package.");
+        seen.insert(app.id);
+        applications_.push_back(std::move(app));
+    }
     return true;
-}
+
 
 bool ApplicationCatalog::addWorkbenches(const QJsonObject &workbenches, const QJsonObject &launchers, QString *error)
 {

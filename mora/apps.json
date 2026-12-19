@@ -302,6 +302,26 @@
       "native_process_launch": "not-implemented"
     }
   ],
+  "browser_workbenches": [
+    {
+      "id": "duck-everyday",
+      "name": "Duck Everyday",
+      "category": "Productivity",
+      "path": "projects/duck-everyday/index.html",
+      "runtime": "browser-pwa",
+      "maturity": "functional-local-first-preview",
+      "data_policy": "local-indexeddb-with-explicit-json-backup",
+      "external_launch": "user_initiated_browser",
+      "auto_execute": false,
+      "description": "Ten local-first applications for household costs, receipts, commute audio, shifts, inspections, meals, subscriptions, field notes, pet records and event budgets.",
+      "boundaries": [
+        "Runs in the host browser as a user-space PWA; it is not a native package or kernel service.",
+        "The native Qt desktop opens the fixed, package-contained HTML entry point only after the user selects Open.",
+        "No shell interpreter, arbitrary command, elevated operation or background host service is invoked.",
+        "OCR, offline speech recognition, spatial AR, bank feeds, real transfers and remote multi-user services are not connected."
+      ]
+    }
+  ],
   "widgets": [
     {
       "id": "kabon.expenses_today",

@@ -67,12 +67,6 @@
   }
 
   function openApp(name, description) {
-    if (name === 'Duck Everyday') {
-      const launched = window.open('../projects/duck-everyday/index.html', '_blank');
-      if (launched) launched.opener = null;
-      else showToast('Браузер заблокировал запуск Duck Everyday.');
-      return;
-    }
     if (name === 'Обзор') {
       showToast('Вы уже на главном экране DAK.');
       return;
@@ -81,24 +75,33 @@
     const details = description || appDetails[name] || 'Локальное приложение DAK.';
     const isNewsroom = name === 'Новости';
     const isFileManager = name === 'Файлы';
+    const isDuckEveryday = name === 'Duck Everyday';
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
-    genericBody.hidden = isNewsroom || isFileManager;
+    const duckEverydayFrame = document.getElementById('duckEverydayFrame');
+    genericBody.hidden = isNewsroom || isFileManager || isDuckEveryday;
     newsroomFrame.hidden = !isNewsroom;
+    duckEverydayFrame.hidden = !isDuckEveryday;
     fileWorkbench.hidden = !isFileManager;
     appDialog.classList.toggle('newsroom-open', isNewsroom);
     appDialog.classList.toggle('file-workbench-open', isFileManager);
-
+    appDialog.classList.toggle('duck-everyday-open', isDuckEveryday);
+    if (isDuckEveryday && duckEverydayFrame.dataset.loaded !== 'true') {
+      duckEverydayFrame.src = duckEverydayFrame.dataset.src;
+      duckEverydayFrame.dataset.loaded = 'true';
+    }
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
-      : isFileManager ? 'DAK Files' : name;
+      : isFileManager ? 'DAK Files' : isDuckEveryday ? 'Duck Everyday' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DAK Newsroom · live RSS/Atom'
       : isFileManager
         ? 'Файловый менеджер · локальный просмотр'
-        : (coreServiceApps.has(name)
-          ? 'DAK Core Services · пользовательский прототип'
-          : 'Приложение DAK');
+        : isDuckEveryday
+          ? '10 локальных приложений · пользовательский PWA'
+          : (coreServiceApps.has(name)
+            ? 'DAK Core Services · пользовательский прототип'
+            : 'Приложение DAK');
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     const projectRepoLink = document.getElementById('projectRepoLink');
@@ -425,6 +428,13 @@
   });
 
   document.getElementById('dialogClose').addEventListener('click', () => appDialog.close());
+  appDialog.addEventListener('close', () => {
+    const frame = document.getElementById('duckEverydayFrame');
+    if (frame.dataset.loaded === 'true') {
+      frame.src = 'about:blank';
+      frame.dataset.loaded = 'false';
+    }
+  });
   document.getElementById('dialogOk').addEventListener('click', () => appDialog.close());
   appDialog.addEventListener('close', () => {
     appDialog.classList.remove('newsroom-open', 'file-workbench-open');

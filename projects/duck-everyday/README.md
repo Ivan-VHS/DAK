@@ -30,6 +30,10 @@ Open <http://127.0.0.1:4173/>. On a supported browser, use its install action to
 
 New workspaces show clearly marked sample records so the first screen is useful. Sample content can be reset from the top bar. Data is stored in IndexedDB; if the browser does not provide it, the UI announces that the fallback is temporary memory. Backups are user-initiated JSON files and are validated before import. Photos/audio are capped at 8 MiB each and 24 MiB per backup.
 
+## DAK / Mora integration
+
+Duck Everyday is registered in DAK's Mora browser-workbench catalogue. The browser desktop opens it in an embedded Mora window; the native Qt desktop exposes a separate **Browser PWA · User Space** catalogue entry and opens the fixed `projects/duck-everyday/index.html` file in the host browser after an explicit user action. Both paths remain browser-PWA execution, not a native Duck package or kernel service. The native launcher validates that the resolved HTML file remains inside the DAK repository tree and never invokes a shell or arbitrary command.
+
 ## Verification
 
 ```sh

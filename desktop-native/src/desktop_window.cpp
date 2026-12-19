@@ -3,6 +3,9 @@
 
 #include <QApplication>
 #include <QComboBox>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFileInfo>
 #include <QDateTime>
 #include <QDialog>
 #include <QFrame>
@@ -22,6 +25,7 @@
 #include <QShortcut>
 #include <QTextCursor>
 #include <QTimer>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -318,12 +322,14 @@ void DesktopWindow::rebuildGrid()
         ++index;
         ++visible;
     }
-    status_->setText(QStringLiteral("%1 приложений · %2 нативных модулей · %3 подключаемых процессов · %4 columns")
+    status_->setText(QStringLiteral("%1 приложений · %2 нативных модулей · %3 пользовательских запусков · %4 columns")
         .arg(visible).arg(catalog_.nativeCount()).arg(catalog_.launchableCount()).arg(gridColumns_));
 }
 
 QString DesktopWindow::statusText(const ApplicationInfo &application) const
 {
+    if (application.launchKind == QStringLiteral("browser-pwa"))
+        return application.launchable ? QStringLiteral("BROWSER PWA · USER SPACE") : QStringLiteral("PWA · ENTRY POINT MISSING");
     if (!application.nativeAction.isEmpty()) return QStringLiteral("NATIVE · встроенный модуль");
     if (application.launchable) return QStringLiteral("READY · подключённый процесс");
     return QStringLiteral("NOT PORTED · спецификация / прототип");
@@ -333,6 +339,31 @@ void DesktopWindow::openApplication(const QString &id)
 {
     const ApplicationInfo *application = catalog_.find(id);
     if (!application) return;
+    if (application->launchKind == QStringLiteral("browser-pwa")) {
+        const QString canonicalRoot = QFileInfo(catalog_.rootPath()).canonicalFilePath();
+        const QFileInfo targetInfo(QDir(catalog_.rootPath()).filePath(application->target));
+        const QString canonicalTarget = targetInfo.canonicalFilePath();
+        const QString relative = QDir::fromNativeSeparators(
+            QDir::cleanPath(QDir(canonicalRoot).relativeFilePath(canonicalTarget)));
+        const bool insideRoot = !canonicalRoot.isEmpty() && !canonicalTarget.isEmpty()
+            && (relative == QStringLiteral(".")
+                || (relative != QStringLiteral("..")
+                    && !relative.startsWith(QStringLiteral("../"))
+                    && !QDir::isAbsolutePath(relative)));
+        if (!targetInfo.isFile() || !insideRoot
+            || targetInfo.suffix().compare(QStringLiteral("html"), Qt::CaseInsensitive) != 0) {
+            QMessageBox::warning(this, application->name,
+                QStringLiteral("The local PWA entry point is missing or resolves outside the DAK package."));
+            return;
+        }
+        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(canonicalTarget))) {
+            QMessageBox::warning(this, application->name,
+                QStringLiteral("The host browser could not open the local Duck Everyday workspace."));
+            return;
+        }
+        status_->setText(QStringLiteral("%1 opened in the host browser · local user-space PWA.").arg(application->name));
+        return;
+    }
     if (!application->nativeAction.isEmpty()) {
         NativeApps::open(application->nativeAction, application->id, application->name, this);
         return;
