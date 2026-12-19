@@ -17,6 +17,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPainter>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QShortcut>
@@ -26,6 +27,48 @@
 #include <QWidget>
 
 namespace {
+class MoraOrbitGraphic final : public QWidget {
+public:
+    explicit MoraOrbitGraphic(QWidget *parent = nullptr) : QWidget(parent)
+    {
+        setFixedHeight(88);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        setAccessibleName(QStringLiteral("Mora abstract orbital desktop graphic"));
+        setAccessibleDescription(QStringLiteral("Decorative monochrome orbital geometry with a yellow focus point."));
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.fillRect(rect(), QColor("#101010"));
+
+        const QPointF center(width() * 0.82, height() * 0.5);
+        painter.setPen(QPen(QColor("#343434"), 1.0));
+        for (int index = 0; index < 4; ++index) {
+            const qreal radius = 24.0 + index * 17.0;
+            painter.drawEllipse(center, radius * 1.55, radius * 0.58);
+        }
+        painter.setPen(QPen(QColor("#777777"), 1.0, Qt::DashLine));
+        painter.drawLine(QPointF(width() * 0.62, center.y()), QPointF(width() * 0.98, center.y()));
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(QColor("#FFE600"));
+        painter.drawEllipse(center, 4.5, 4.5);
+
+        painter.setPen(QColor("#FFE600"));
+        painter.setFont(QFont("Segoe UI", 9, QFont::DemiBold));
+        painter.drawText(QRect(22, 12, width() / 2, 20), Qt::AlignLeft | Qt::AlignVCenter,
+                         QStringLiteral("MORA  /  SPATIAL WORKSPACE"));
+        painter.setPen(QColor("#D4D4D4"));
+        painter.setFont(QFont("Segoe UI", 9));
+        painter.drawText(QRect(22, 35, width() / 2, 24), Qt::AlignLeft | Qt::AlignVCenter,
+                         QStringLiteral("A calm, focused surface for the Duck desktop."));
+        painter.setPen(QColor("#4A4A4A"));
+        painter.drawLine(22, height() - 10, width() - 22, height() - 10);
+    }
+};
+
 QString cardStyle()
 {
     return QStringLiteral(
@@ -80,6 +123,7 @@ void DesktopWindow::buildUi()
     subtitle->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
     layout->addWidget(headline);
     layout->addWidget(subtitle);
+    layout->addWidget(new MoraOrbitGraphic(root));
 
     auto *toolbar = new QHBoxLayout;
     search_ = new QLineEdit(root);
