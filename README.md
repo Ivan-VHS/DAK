@@ -2,7 +2,7 @@
 
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
 
-**Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
+**Главный центр приложения:** [Mora Native Desktop](docs/DAK_DESKTOP.md) · [Карта системы](CONTROL_CENTER.md) · [HTML preview](control-center/).
 
 
 ![DAK — Boot Deck](docs/uiux/hero.svg)
