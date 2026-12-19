@@ -17,7 +17,7 @@ Potreby использует общий animation ABI DAK вместо собс�
 
 Каталог кадров и кэш остаются во владении игрового хоста: движок не ограничивает число клипов статической таблицей и не загружает весь архив в RAM. Предсказатель prefetch возвращает IDs следующих кадров в ограниченный буфер; асинхронная загрузка, eviction и GPU upload выполняет host asset service.
 
-Для C++20-хоста добавлен адаптер в `integration/potreby_dak_animation_bridge.hpp`. Он принимает authoritative simulation ticks от Reaper/Potreby, а hitstop передаёт как нулевой world-time scale. Боевые решения и hitbox data остаются на стороне Reaper, не выводятся из визуального кадра.
+Для C++20-хоста добавлен адаптер в `integration/potreby_dak_animation_bridge.hpp`. Он принимает authoritative simulation ticks от Reaper/Potreby, а hitstop передаёт как нулевой world-time scale. Адаптер раскрывает составную animation pose в draw records и предоставляет `validateRenderCatalog`, которую host вызывает один раз при загрузке/смене версии атласного каталога. Боевые решения и hitbox data остаются на стороне Reaper, не выводятся из визуального кадра.
 
 Сборка и проверки общего runtime:
 ```sh
