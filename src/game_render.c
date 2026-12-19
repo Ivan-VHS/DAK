@@ -3,6 +3,12 @@
 #include <limits.h>
 #include <string.h>
 
+static int render_loop_mode_valid(uint32_t mode) {
+    return mode == (uint32_t)DAK_GAME_ANIMATION_ONCE ||
+           mode == (uint32_t)DAK_GAME_ANIMATION_LOOP ||
+           mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG;
+}
+
 #define KNOWN_FRAME_FLAGS (DAK_RENDER_FRAME_PIXEL_ART | DAK_RENDER_FRAME_MIP_SAFE)
 #define KNOWN_SPRITE_FLAGS (DAK_RENDER_SPRITE_PIXEL_ART | DAK_RENDER_SPRITE_PIXEL_SNAP | \
                             DAK_RENDER_SPRITE_FLIP_X | DAK_RENDER_SPRITE_FLIP_Y | \
@@ -242,7 +248,7 @@ DakGameStatus dak_game_render_timeline_catalog_validate(
             clip->first_entry != (uint32_t)entry_cursor ||
             clip->frame_count > catalog->frame_count - frame_cursor ||
             clip->entry_count > catalog->entry_count - entry_cursor ||
-            !loop_mode_valid(clip->loop_mode))
+            !render_loop_mode_valid(clip->loop_mode))
             return DAK_GAME_INVALID_ARGUMENT;
         if (clip->loop_mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG &&
             clip->frame_count > (SIZE_MAX / 2U) + 1U) return DAK_GAME_NUMERIC_OVERFLOW;
@@ -350,7 +356,7 @@ DakGameStatus dak_game_render_timeline_resolve(
 
     clip = &catalog->clips[track->clip_index];
     if (clip->entry_count == 0U || clip->cycle_duration_ticks == 0U ||
-        !loop_mode_valid(clip->loop_mode) ||
+        !render_loop_mode_valid(clip->loop_mode) ||
         clip->first_entry > catalog->entry_count ||
         clip->entry_count > catalog->entry_count - clip->first_entry ||
         clip->first_frame > catalog->frame_count ||
@@ -613,11 +619,24 @@ static uint16_t pass_for(uint16_t blend) {
 }
 
 static int key_before(const DakGameRenderSortKey *a, const DakGameRenderSortKey *b) {
-    if (a->pass != b->pass) return a->pass < b->pass;
-    /* Preserve authored layer order before optimizing state changes. */
+    /* Authored layers are the strongest composition boundary across all passes. */
     if (a->layer != b->layer) return a->layer < b->layer;
-    if (a->pass == 1U && a->depth_q16 != b->depth_q16)
-        return a->depth_q16 > b->depth_q16;
+    if (a->pass != b->pass) return a->pass < b->pass;
+
+    if (a->pass == 1U) {
+        /*
+         * Premultiplied transparency is order-dependent. Sort far-to-near,
+         * then preserve stable authored order for equal depth. Never move a
+         * transparent sprite across another one merely to reduce texture binds.
+         */
+        if (a->depth_q16 != b->depth_q16)
+            return a->depth_q16 > b->depth_q16;
+        if (a->stable_order != b->stable_order)
+            return a->stable_order < b->stable_order;
+        return a->source_index < b->source_index;
+    }
+
+    /* Opaque and additive passes may optimize texture state after layer order. */
     if (a->texture_set_id != b->texture_set_id)
         return a->texture_set_id < b->texture_set_id;
     if (a->blend_mode != b->blend_mode) return a->blend_mode < b->blend_mode;

@@ -31,6 +31,52 @@ public:
                                       std::size_t sprite_capacity,
                                       std::size_t &required_count_out) const noexcept;
     DakGameStatus validateRenderCatalog(const DakGameRenderCatalog &catalog) const noexcept;
+    /*
+     * Convert a pose into a complete CPU draw packet. Every array is caller
+     * owned and can be resized outside the presentation loop.
+     */
+    DakGameStatus prepareRenderFrame(
+        const DakGameAnimationPose &pose,
+        const DakGameRenderSprite &actor,
+        const DakGameRenderCatalog &catalog,
+        const DakGameRenderConfig &config,
+        DakGameRenderSprite *sprites,
+        std::size_t sprite_capacity,
+        DakGameRenderSortKey *sort_keys,
+        std::size_t sort_capacity,
+        DakGameRenderSortKey *sort_scratch,
+        std::size_t scratch_capacity,
+        DakGameSpriteInstance *instances,
+        std::size_t instance_capacity,
+        DakGameRenderBatch *batches,
+        std::size_t batch_capacity,
+        DakGameRenderReport &report_out) const noexcept;
+
+    /*
+     * Advance the presentation pose from authoritative simulation ticks and
+     * immediately prepare the render packet. On a capacity shortfall the pose
+     * and player remain advanced; resize the caller buffers and retry
+     * prepareRenderFrame with pose_out without advancing the same ticks twice.
+     */
+    DakGameStatus advanceAndPrepareRenderFrame(
+        const DakGameAnimationClip &clip,
+        std::uint64_t simulation_ticks,
+        std::uint64_t world_time_scale_q16,
+        const DakGameRenderSprite &actor,
+        const DakGameRenderCatalog &catalog,
+        const DakGameRenderConfig &config,
+        DakGameAnimationPose &pose_out,
+        DakGameRenderSprite *sprites,
+        std::size_t sprite_capacity,
+        DakGameRenderSortKey *sort_keys,
+        std::size_t sort_capacity,
+        DakGameRenderSortKey *sort_scratch,
+        std::size_t scratch_capacity,
+        DakGameSpriteInstance *instances,
+        std::size_t instance_capacity,
+        DakGameRenderBatch *batches,
+        std::size_t batch_capacity,
+        DakGameRenderReport &report_out) noexcept;
 
     bool initialized() const noexcept;
     const DakGameAnimationPlayer &player() const noexcept;

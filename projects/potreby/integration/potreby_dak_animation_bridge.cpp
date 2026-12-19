@@ -43,6 +43,62 @@ DakGameStatus DakAnimationBridge::validateRenderCatalog(
     return dak_game_render_catalog_validate(&catalog);
 }
 
+DakGameStatus DakAnimationBridge::prepareRenderFrame(
+    const DakGameAnimationPose &pose,
+    const DakGameRenderSprite &actor,
+    const DakGameRenderCatalog &catalog,
+    const DakGameRenderConfig &config,
+    DakGameRenderSprite *sprites,
+    std::size_t sprite_capacity,
+    DakGameRenderSortKey *sort_keys,
+    std::size_t sort_capacity,
+    DakGameRenderSortKey *sort_scratch,
+    std::size_t scratch_capacity,
+    DakGameSpriteInstance *instances,
+    std::size_t instance_capacity,
+    DakGameRenderBatch *batches,
+    std::size_t batch_capacity,
+    DakGameRenderReport &report_out) const noexcept {
+    std::size_t required_sprites = 0U;
+    const DakGameStatus expand_status = expandRenderSprites(
+        pose, actor, sprites, sprite_capacity, required_sprites);
+    if (expand_status != DAK_GAME_OK) return expand_status;
+
+    return dak_game_render_build_frame(
+        &catalog, &config, sprites, required_sprites,
+        sort_keys, sort_capacity, sort_scratch, scratch_capacity,
+        instances, instance_capacity, batches, batch_capacity, &report_out);
+}
+
+DakGameStatus DakAnimationBridge::advanceAndPrepareRenderFrame(
+    const DakGameAnimationClip &clip,
+    std::uint64_t simulation_ticks,
+    std::uint64_t world_time_scale_q16,
+    const DakGameRenderSprite &actor,
+    const DakGameRenderCatalog &catalog,
+    const DakGameRenderConfig &config,
+    DakGameAnimationPose &pose_out,
+    DakGameRenderSprite *sprites,
+    std::size_t sprite_capacity,
+    DakGameRenderSortKey *sort_keys,
+    std::size_t sort_capacity,
+    DakGameRenderSortKey *sort_scratch,
+    std::size_t scratch_capacity,
+    DakGameSpriteInstance *instances,
+    std::size_t instance_capacity,
+    DakGameRenderBatch *batches,
+    std::size_t batch_capacity,
+    DakGameRenderReport &report_out) noexcept {
+    const DakGameStatus advance_status = advance(
+        clip, simulation_ticks, world_time_scale_q16, pose_out);
+    if (advance_status != DAK_GAME_OK) return advance_status;
+
+    return prepareRenderFrame(
+        pose_out, actor, catalog, config, sprites, sprite_capacity,
+        sort_keys, sort_capacity, sort_scratch, scratch_capacity,
+        instances, instance_capacity, batches, batch_capacity, report_out);
+}
+
 bool DakAnimationBridge::initialized() const noexcept {
     return player_.initialized == 1U;
 }

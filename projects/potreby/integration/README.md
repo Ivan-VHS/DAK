@@ -34,3 +34,11 @@ This is still the backend-neutral packet/ABI layer. The packaged X11 host must c
 Use prefetch() before the anticipated frame transition. It returns asset identities only; the host asset service schedules bounded loading, cache residency, eviction and decode. Never block a simulation tick waiting for storage or a GPU upload.
 
 This adapter and its standalone C++ link-test are integrated into the DAK repository and CI. The source package used by the current Potreby X11 prototype is still a compressed snapshot; binding the adapter into that packaged executable's render loop is explicitly not claimed complete by this integration increment.
+
+## Unified per-frame bridge
+
+Use `advanceAndPrepareRenderFrame` to advance the presentation pose with authoritative simulation ticks and immediately build its render packet. It expands composite frames, resolves asset/page metadata and fills caller-owned instance/batch arrays. A zero time scale freezes animation during hitstop without freezing combat state.
+
+On `DAK_GAME_BUFFER_TOO_SMALL`, retain the returned pose, resize the caller-owned buffers outside the frame loop and call `prepareRenderFrame` again. Do not advance the same simulation ticks twice.
+
+For transparent layers, the packet builder sorts far-to-near and keeps stable authored order at equal depth; it does not trade alpha correctness for texture-set batching.
