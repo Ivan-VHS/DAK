@@ -102,6 +102,7 @@ class LocalOIDCClient:
             except (DuckIDError, KeyError, TypeError):
                 # Keep the old refresh credential on transient errors; a fresh
                 # interactive authorization below can replace it if it was revoked.
+                pass
         return self._interactive_login(key, open_browser, timeout)
 
     def _save_session(self, key: str, tokens: dict[str, Any]) -> None:
