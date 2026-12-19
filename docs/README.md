@@ -2,6 +2,7 @@
 
 ## Documentation governance
 
+- [Universal Application Access Policy v1](APPLICATION_ACCESS_POLICY_V1.md) — every application must provide writable application-owned state and workflows.
 - [Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared terminology, status, evidence and consolidation rules.
 - [Documentation application matrix](DOCUMENTATION_APPLICATION_MATRIX_V1.md) — repository-specific source-of-truth boundaries for all ten projects.
 - [Documentation control](DOCUMENTATION_CONTROL.md) — DAK-specific publication and review gates.
