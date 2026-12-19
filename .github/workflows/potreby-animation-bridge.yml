@@ -1,0 +1,59 @@
+name: Potreby shared animation runtime
+
+on:
+  pull_request:
+    paths:
+      - "include/dak/game/**"
+      - "src/game_animation.c"
+      - "tests/test_game_animation.c"
+      - "projects/potreby/integration/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/potreby-animation-bridge.yml"
+  push:
+    branches: ["**"]
+    paths:
+      - "include/dak/game/**"
+      - "src/game_animation.c"
+      - "tests/test_game_animation.c"
+      - "projects/potreby/integration/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/potreby-animation-bridge.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  animation-runtime-and-host-adapter:
+    name: C17 runtime and C++20 Potreby adapter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure shared game runtime with sanitizers
+        run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build unified DAK game and animation tests
+        run: cmake --build build --target dak_game_engine dak_game_engine_tests dak_game_animation_tests --parallel
+
+      - name: Run native engine and animation tests
+        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-animation-stream"
+
+      - name: Compile and link Potreby C++20 adapter
+        run: |
+          set -euo pipefail
+          engine_library="$(find build -name 'libdak_game_engine.a' -print -quit)"
+          test -n "$engine_library"
+          c++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -Iinclude -Iprojects/potreby/integration \
+            projects/potreby/integration/potreby_dak_animation_bridge.cpp \
+            projects/potreby/integration/tests/test_dak_animation_bridge.cpp \
+            "$engine_library" -o build/potreby-dak-animation-bridge-test
+
+      - name: Run Potreby adapter link test
+        run: build/potreby-dak-animation-bridge-test
