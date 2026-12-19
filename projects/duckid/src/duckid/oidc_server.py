@@ -38,12 +38,13 @@ class DuckIDOIDCServer:
         self._codes: dict[str, dict[str, Any]] = {}
         stored_revocations = self.store.vault.get("oidc-revoked-jtis") or {"items": {}}
         now = int(time.time())
-        items = stored_revocations.get("items", {})
+        raw_items = stored_revocations.get("items", {})
+        items = raw_items if isinstance(raw_items, dict) else {}
         self._revoked_jtis: set[str] = {
             jti for jti, expiry in items.items()
             if isinstance(jti, str) and isinstance(expiry, int) and expiry > now
         }
-        if len(self._revoked_jtis) != len(items):
+        if len(self._revoked_jtis) != len(items) or not isinstance(raw_items, dict):
             self.store.vault.put("oidc-revoked-jtis", {
                 "items": {jti: expiry for jti, expiry in items.items()
                           if isinstance(jti, str) and isinstance(expiry, int) and expiry > now}
