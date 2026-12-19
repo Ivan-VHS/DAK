@@ -65,7 +65,7 @@
 - Opaque pass требует depth test/write; premultiplied translucent pass сортируется far-to-near и не пишет depth. При отсутствии depth buffer renderer обязан использовать painter-order path, не переупорядочивать прозрачные кадры ради батчинга.
 - Regression набор фиксирует frame ID, palette, pivot, UV rectangle, sampler, blend mode, layer/depth и fallback state. Проверяются linear edge bleed, mip bleed, PMA halos, indexed palette seams, fractional camera motion и missing-page streaming.
 
-## 8. Гейты перед объявлением art-complete
+## 9. Гейты перед объявлением art-complete
 
 - 14 библиотечных бойцов имеют зафиксированные портреты в `assets/fighters/fighters_atlas.png`; Щербатый (fighter 15) использует отдельный процедурный портрет и силуэт. Полноразмерные turnaround/silhouette sheets и полный набор основных состояний остаются отдельным гейтом.
 - Для каждого удара существует frame-by-frame sprite sequence, связанный с move data.
