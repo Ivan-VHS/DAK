@@ -210,6 +210,12 @@
           "kind": "test",
           "execution_boundary": "host-native-abi-contract",
           "claim": "Covers frame size/version, lower-user ranges, selector values, stack alignment, privileged flags and unknown syscall frame admission."
+        },
+        {
+          "path": "kernel/process/dabi64_frame.h",
+          "kind": "source",
+          "execution_boundary": "kernel-abi-module-interface",
+          "claim": "Declares the kernel-private DABI64 frame validation API while reusing the canonical Reaper frame types without duplicate public symbols."
         }
       ],
       "depends_on": [
@@ -227,7 +233,7 @@
       "name": "ELF64 loader → isolated Ring 3 process",
       "owner": "DAK / Reaper",
       "status": "ring3_loader_source_pending_qemu",
-      "boundary": "The active Limine path now embeds a bounded static ELF64 ET_EXEC test image, validates it with DuckBoot's ELF64 inspector, maps its page-aligned RX PT_LOAD into a private process root, creates a zeroed RW user stack page and transfers CPL0→CPL3 with iretq. The Reaper-oriented user program invokes int 0x80 write and exit. This is a narrow single-image smoke subset; argv/envp, general multi-segment loading, demand paging, process scheduling and QEMU execution evidence remain pending.",
+      "boundary": "The active Limine path now embeds a bounded static ELF64 ET_EXEC test image, validates it with DuckBoot's ELF64 inspector, maps its page-aligned RX PT_LOAD into a private process root, creates a zeroed RW user stack page and transfers CPL0→CPL3 with iretq. The hand-written assembly smoke program invokes int 0x80 write and exit. This is a narrow single-image smoke subset; argv/envp, general multi-segment loading, demand paging, process scheduling and QEMU execution evidence remain pending.",
       "current_evidence": [
         {
           "path": "duckboot/core/elf64.c",
