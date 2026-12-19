@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(DuckOSNativeDesktop VERSION 0.1.0 LANGUAGES C CXX)
+project(DAKNativeDesktop VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -33,7 +33,7 @@ else()
     target_compile_options(reaper-dabi64-host-abi PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_library(duckos-desktop-core STATIC
+add_library(dak-desktop-core STATIC
     src/application_catalog.cpp
     src/application_catalog.hpp
     src/application_launcher.cpp
@@ -41,10 +41,10 @@ add_library(duckos-desktop-core STATIC
     src/native_hardware.cpp
     src/native_hardware.hpp
 )
-target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
-target_include_directories(duckos-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
+target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
+target_include_directories(dak-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
 if(WIN32)
-    target_link_libraries(duckos-desktop-core PUBLIC
+    target_link_libraries(dak-desktop-core PUBLIC
         setupapi cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
     )
 endif()
@@ -73,9 +73,9 @@ if(DAK_ENABLE_ONNXRUNTIME)
             "${ONNXRUNTIME_ROOT}/build/native"
         REQUIRED
     )
-    target_include_directories(duckos-desktop-core PUBLIC "${ONNXRUNTIME_INCLUDE_DIR}")
-    target_link_libraries(duckos-desktop-core PUBLIC "${ONNXRUNTIME_LIBRARY}")
-    target_compile_definitions(duckos-desktop-core PUBLIC DAK_HAS_ONNXRUNTIME=1)
+    target_include_directories(dak-desktop-core PUBLIC "${ONNXRUNTIME_INCLUDE_DIR}")
+    target_link_libraries(dak-desktop-core PUBLIC "${ONNXRUNTIME_LIBRARY}")
+    target_compile_definitions(dak-desktop-core PUBLIC DAK_HAS_ONNXRUNTIME=1)
 
     if(DAK_ENABLE_ONNXRUNTIME_DML)
         if(NOT WIN32)
@@ -84,7 +84,7 @@ if(DAK_ENABLE_ONNXRUNTIME)
         if(NOT EXISTS "${ONNXRUNTIME_INCLUDE_DIR}/onnxruntime/core/providers/dml/dml_provider_factory.h")
             message(FATAL_ERROR "The ONNX Runtime SDK does not contain the DirectML provider factory header.")
         endif()
-        target_compile_definitions(duckos-desktop-core PUBLIC DAK_HAS_ONNXRUNTIME_DML=1)
+        target_compile_definitions(dak-desktop-core PUBLIC DAK_HAS_ONNXRUNTIME_DML=1)
     endif()
 
     if(DAK_ENABLE_ORT_PLUGIN_EP)
@@ -94,21 +94,21 @@ if(DAK_ENABLE_ONNXRUNTIME)
            NOT _ort_cxx_inline MATCHES "RegisterExecutionProviderLibrary")
             message(FATAL_ERROR "DAK_ENABLE_ORT_PLUGIN_EP requires ONNX Runtime 1.24 or newer.")
         endif()
-        target_compile_definitions(duckos-desktop-core PUBLIC DAK_HAS_ORT_PLUGIN_EP=1)
+        target_compile_definitions(dak-desktop-core PUBLIC DAK_HAS_ORT_PLUGIN_EP=1)
     endif()
 elseif(DAK_ENABLE_ONNXRUNTIME_DML OR DAK_ENABLE_ORT_PLUGIN_EP)
     message(FATAL_ERROR "DirectML and plugin EP options require DAK_ENABLE_ONNXRUNTIME=ON.")
 endif()
-target_include_directories(duckos-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(dak-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
 if(MSVC)
-    target_compile_options(duckos-desktop-core PRIVATE
+    target_compile_options(dak-desktop-core PRIVATE
         $<$<COMPILE_LANGUAGE:CXX>:/W4>
         $<$<COMPILE_LANGUAGE:CXX>:/permissive->
         $<$<COMPILE_LANGUAGE:CXX>:/EHsc>
     )
 else()
-    target_compile_options(duckos-desktop-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak-desktop-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 add_library(dak-file-workbench STATIC
@@ -123,7 +123,7 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_executable(duckos-desktop WIN32
+add_executable(dak-desktop WIN32
     src/main.cpp
     src/desktop_window.cpp
     src/desktop_window.hpp
@@ -132,53 +132,53 @@ add_executable(duckos-desktop WIN32
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
-target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_compile_definitions(duckos-desktop PRIVATE
-    DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
-    DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+target_include_directories(dak-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_definitions(dak-desktop PRIVATE
+    DAK_DESKTOP_VERSION="${PROJECT_VERSION}"
+    DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
 )
 
 if(MSVC)
-    target_compile_options(duckos-desktop PRIVATE /W4 /permissive- /EHsc)
+    target_compile_options(dak-desktop PRIVATE /W4 /permissive- /EHsc)
 else()
-    target_compile_options(duckos-desktop PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak-desktop PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
-    target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
-    target_compile_definitions(duckos-desktop-catalog-tests PRIVATE
-        DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+    add_executable(dak-desktop-catalog-tests tests/test_application_catalog.cpp)
+    target_link_libraries(dak-desktop-catalog-tests PRIVATE dak-desktop-core Qt6::Core)
+    target_compile_definitions(dak-desktop-catalog-tests PRIVATE
+        DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
-    add_test(NAME native-desktop-catalog COMMAND duckos-desktop-catalog-tests)
+    add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
     add_test(NAME native-file-workbench-safety COMMAND dak-file-workbench-tests)
 
-    add_executable(duckos-native-hardware-tests tests/test_native_hardware.cpp)
-    target_link_libraries(duckos-native-hardware-tests PRIVATE duckos-desktop-core)
-    add_test(NAME native-hardware-adapters COMMAND duckos-native-hardware-tests "${CMAKE_CURRENT_SOURCE_DIR}/tests/models/add_float32.onnx")
+    add_executable(dak-native-hardware-tests tests/test_native_hardware.cpp)
+    target_link_libraries(dak-native-hardware-tests PRIVATE dak-desktop-core)
+    add_test(NAME native-hardware-adapters COMMAND dak-native-hardware-tests "${CMAKE_CURRENT_SOURCE_DIR}/tests/models/add_float32.onnx")
 
-    add_executable(duckos-dabi64-hardware-tests tests/test_dabi64_hardware_ops.c)
-    target_link_libraries(duckos-dabi64-hardware-tests PRIVATE reaper-dabi64-host-abi)
-    add_test(NAME native-dabi64-hardware-contract COMMAND duckos-dabi64-hardware-tests)
+    add_executable(dak-dabi64-hardware-tests tests/test_dabi64_hardware_ops.c)
+    target_link_libraries(dak-dabi64-hardware-tests PRIVATE reaper-dabi64-host-abi)
+    add_test(NAME native-dabi64-hardware-contract COMMAND dak-dabi64-hardware-tests)
 
     if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
         if(ONNXRUNTIME_DLL)
-            add_custom_command(TARGET duckos-native-hardware-tests POST_BUILD
+            add_custom_command(TARGET dak-native-hardware-tests POST_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${ONNXRUNTIME_DLL}" "$<TARGET_FILE_DIR:duckos-native-hardware-tests>"
+                    "${ONNXRUNTIME_DLL}" "$<TARGET_FILE_DIR:dak-native-hardware-tests>"
             )
         endif()
         if(ONNXRUNTIME_PROVIDER_DIR AND IS_DIRECTORY "${ONNXRUNTIME_PROVIDER_DIR}")
             file(GLOB _dak_ort_test_provider_dlls CONFIGURE_DEPENDS "${ONNXRUNTIME_PROVIDER_DIR}/*.dll")
             foreach(_provider_dll IN LISTS _dak_ort_test_provider_dlls)
-                add_custom_command(TARGET duckos-native-hardware-tests POST_BUILD
+                add_custom_command(TARGET dak-native-hardware-tests POST_BUILD
                     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                        "${_provider_dll}" "$<TARGET_FILE_DIR:duckos-native-hardware-tests>"
+                        "${_provider_dll}" "$<TARGET_FILE_DIR:dak-native-hardware-tests>"
                 )
             endforeach()
         endif()
@@ -187,18 +187,18 @@ if(BUILD_TESTING)
     # These cross-component regression sources are optional while their
     # canonical test implementations are maintained outside this repository.
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_ipc.c")
-        add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
-        target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
-        add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
+        add_executable(dak-desktop-ipc-tests ../tests/test_desktop_ipc.c)
+        target_link_libraries(dak-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
+        add_test(NAME native-desktop-ipc-queue COMMAND dak-desktop-ipc-tests)
     endif()
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_capability.c")
-        add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
-        target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
-        add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
+        add_executable(dak-desktop-capability-tests ../tests/test_desktop_capability.c)
+        target_link_libraries(dak-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
+        add_test(NAME native-desktop-capability-grants COMMAND dak-desktop-capability-tests)
     endif()
 
     add_test(NAME native-desktop-smoke
-        COMMAND duckos-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
+        COMMAND dak-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
     set_tests_properties(native-desktop-smoke PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
         TIMEOUT 15
@@ -207,20 +207,20 @@ endif()
 
 if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     if(ONNXRUNTIME_DLL)
-        add_custom_command(TARGET duckos-desktop POST_BUILD
+        add_custom_command(TARGET dak-desktop POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${ONNXRUNTIME_DLL}" "$<TARGET_FILE_DIR:duckos-desktop>"
+                "${ONNXRUNTIME_DLL}" "$<TARGET_FILE_DIR:dak-desktop>"
         )
     endif()
     if(ONNXRUNTIME_PROVIDER_DIR AND IS_DIRECTORY "${ONNXRUNTIME_PROVIDER_DIR}")
         file(GLOB _dak_ort_provider_dlls CONFIGURE_DEPENDS "${ONNXRUNTIME_PROVIDER_DIR}/*.dll")
         foreach(_provider_dll IN LISTS _dak_ort_provider_dlls)
-            add_custom_command(TARGET duckos-desktop POST_BUILD
+            add_custom_command(TARGET dak-desktop POST_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${_provider_dll}" "$<TARGET_FILE_DIR:duckos-desktop>"
+                    "${_provider_dll}" "$<TARGET_FILE_DIR:dak-desktop>"
             )
         endforeach()
     endif()
 endif()
 
-install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
+install(TARGETS dak-desktop RUNTIME DESTINATION release/bin)

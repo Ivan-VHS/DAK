@@ -1,16 +1,18 @@
 #!/bin/sh
 set -eu
 
+# The current compositor binary keeps its legacy filename until its package
+# target and all launchers move together; the session itself is DAK-native.
 COMPOSITOR=/usr/bin/duckos-compositor
-MORA_ROOT=/usr/share/duckos/mora
+MORA_ROOT=/usr/share/dak/mora
 MORA_URL=http://127.0.0.1:8760
 
 if [ -z "${DISPLAY:-}" ]; then
-    echo "DuckOS Mora requires an Xorg display. Select the DuckOS session from an X11 display manager." >&2
+    echo "DAK Mora requires an Xorg display. Select the DAK session from an X11 display manager." >&2
     exit 1
 fi
 if [ ! -x "$COMPOSITOR" ] || [ ! -d "$MORA_ROOT" ]; then
-    echo "DuckOS desktop files are missing. Reinstall the DuckOS desktop package." >&2
+    echo "DAK desktop files are missing. Reinstall the DAK desktop package." >&2
     exit 1
 fi
 

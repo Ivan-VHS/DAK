@@ -1,4 +1,4 @@
-"""Command-line entry point for DuckOS user-space services."""
+"""Command-line entry point for DAK user-space services."""
 
 from __future__ import annotations
 
@@ -24,8 +24,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--state-dir",
         type=Path,
-        default=Path.home() / ".local" / "state" / "duckos",
-        help="directory for DuckOS session state",
+        default=(Path.home() / ".local" / "state" / "dak"
+                if not (Path.home() / ".local" / "state" / "duckos").exists()
+                else Path.home() / ".local" / "state" / "duckos"),
+        help="directory for DAK session state (existing legacy state is preserved)",
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -77,7 +79,7 @@ def _parser() -> argparse.ArgumentParser:
     select = profile_commands.add_parser("set")
     select.add_argument("name", choices=tuple(PROFILES))
 
-    po = commands.add_parser("po", help="search and run registered DuckOS commands")
+    po = commands.add_parser("po", help="search and run registered DAK commands")
     po_commands = po.add_subparsers(dest="po_command", required=True)
     search = po_commands.add_parser("search")
     search.add_argument("query", nargs="?", default="")
@@ -97,7 +99,7 @@ def _parser() -> argparse.ArgumentParser:
     dispatch.add_argument("chord")
     dispatch.add_argument("--context", default="global")
 
-    news = commands.add_parser("news", help="run the DuckOS live news desk")
+    news = commands.add_parser("news", help="run the DAK live news desk")
     news_commands = news.add_subparsers(dest="news_command", required=True)
     news_commands.add_parser("status", help="show feed and cache status")
     news_commands.add_parser("refresh", help="refresh all trusted public feeds")
@@ -190,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
                 })
         return 0
     except (ServiceError, OSError, ValueError, KeyError, json.JSONDecodeError) as error:
-        print(f"duckos-services: {error}")
+        print(f"dak-services: {error}")
         return 2
 
 
