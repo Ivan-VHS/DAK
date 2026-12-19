@@ -7,7 +7,7 @@ static void *security_memset(void *destination, int value, size_t count) {
     return destination;
 }
 static void *security_memcpy(void *destination, const void *source, size_t count) {
-    unsigned char *out = (unsigned char *)destination;
+    volatile unsigned char *out = (volatile unsigned char *)destination;
     const unsigned char *in = (const unsigned char *)source;
     for (size_t index = 0u; index < count; ++index) out[index] = in[index];
     return destination;
@@ -141,7 +141,7 @@ duckos_security_status duckos_security_ingest(
     v.advisory_only = 1u;
     copy_text(v.event_id, sizeof(v.event_id), e->event_id);
 
-    engine->events[engine->next_write] = *e;
+    (void)security_memcpy(&engine->events[engine->next_write], e, sizeof(*e));
     engine->next_write = (engine->next_write + 1u) % DUCKOS_SECURITY_EVENT_CAPACITY;
     if (engine->count < DUCKOS_SECURITY_EVENT_CAPACITY) ++engine->count;
 
