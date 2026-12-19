@@ -85,7 +85,7 @@ def test_local_identity_is_stable_and_app_revocation_is_persistent(store):
     assert store.profile()["sub"] == before
     assert store.get_client(app["client_id"])["client_name"] == "Mora"
 
-    session_key = "oidc-session-" + hashlib.sha256(app["client_id"].encode("utf-8")).hexdigest()[:24]
+    session_key = "oidcs-" + hashlib.sha256(app["client_id"].encode("utf-8")).hexdigest()[:24]
     store.vault.put(session_key, {"access_token": "local-access", "refresh_token": "local-refresh"})
     store.save_refresh_tokens({"items": {"refresh-hash": {
         "client_id": app["client_id"], "sub": before, "scope": ["openid", "offline_access"], "expires_at": 9999999999
