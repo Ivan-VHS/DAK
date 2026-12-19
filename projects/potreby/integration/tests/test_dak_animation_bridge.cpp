@@ -63,5 +63,41 @@ int main() {
         render_frames, 1U, render_pages, 1U, 102U
     };
     assert(bridge.validateRenderCatalog(render_catalog) == DAK_GAME_OK);
+
+    DakGameRenderConfig render_config{};
+    render_config.struct_size = static_cast<std::uint32_t>(sizeof(render_config));
+    render_config.abi_major = DAK_GAME_RENDER_ABI_MAJOR;
+    render_config.abi_minor = DAK_GAME_RENDER_ABI_MINOR;
+
+    DakGameRenderSortKey sort_keys[1]{};
+    DakGameRenderSortKey sort_scratch[1]{};
+    DakGameSpriteInstance instances[1]{};
+    DakGameRenderBatch batches[1]{};
+    DakGameRenderReport report{};
+
+    assert(bridge.start(clip) == DAK_GAME_OK);
+    assert(bridge.advanceAndPrepareRenderFrame(
+        clip, 1U, DAK_GAME_ANIMATION_Q16_ONE, actor, render_catalog, render_config,
+        pose, nullptr, 0U, sort_keys, 1U, sort_scratch, 1U,
+        instances, 1U, batches, 1U, report) == DAK_GAME_BUFFER_TOO_SMALL);
+    assert(pose.asset_id == 102U);
+
+    /* Retry the returned pose after growing host buffers; do not tick twice. */
+    assert(bridge.prepareRenderFrame(
+        pose, actor, render_catalog, render_config,
+        render_sprites, 1U, sort_keys, 1U, sort_scratch, 1U,
+        instances, 1U, batches, 1U, report) == DAK_GAME_OK);
+    assert(report.instance_count == 1U && report.batch_count == 1U);
+    assert(instances[0].asset_id == 102U);
+    assert(instances[0].resolved_asset_id == 102U);
+
+    /* Presentation stops during hitstop while the authoritative world may tick. */
+    const std::uint64_t frozen_frame = pose.frame_index;
+    assert(bridge.advanceAndPrepareRenderFrame(
+        clip, 4U, 0U, actor, render_catalog, render_config,
+        pose, render_sprites, 1U, sort_keys, 1U, sort_scratch, 1U,
+        instances, 1U, batches, 1U, report) == DAK_GAME_OK);
+    assert(pose.frame_index == frozen_frame);
+    assert(instances[0].resolved_asset_id == 102U);
     return 0;
 }
