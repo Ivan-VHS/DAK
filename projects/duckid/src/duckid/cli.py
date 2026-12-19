@@ -108,9 +108,15 @@ def _whoami(provider: str) -> int:
     vault = CredentialVault()
     app_config = vault.get("github-app")
     if app_config is not None:
+        installation_id = app_config.get("installation_id")
+        if not isinstance(installation_id, str) or not installation_id.isdigit():
+            raise ProviderError(
+                "The GitHub App exists but is not installed yet. "
+                "Finish 'duckid bootstrap github-app' in the waiting terminal."
+            )
         installation = fetch_installation(
             str(app_config["app_id"]),
-            str(app_config["installation_id"]),
+            installation_id,
             str(app_config["private_key"]),
         )
         account = installation.get("account") or {}
