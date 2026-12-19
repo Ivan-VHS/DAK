@@ -69,6 +69,13 @@ void DesktopWindow::buildUi()
     clock_->setStyleSheet(QStringLiteral("font-size:13px; color:#F5EED6;"));
     top->addWidget(brand);
     top->addStretch();
+    auto *controlCenterButton = new QPushButton(QStringLiteral("SYSTEM CONTROL"), root);
+    controlCenterButton->setStyleSheet(QStringLiteral(
+        "QPushButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:7px; "
+        "padding:8px 12px; font-weight:800; }"));
+    connect(controlCenterButton, &QPushButton::clicked, this, [this] { openControlCenter(); });
+    top->addWidget(controlCenterButton);
+    top->addSpacing(14);
     top->addWidget(continuumStatus_);
     top->addSpacing(18);
     top->addWidget(clock_);
@@ -329,12 +336,22 @@ QString DesktopWindow::statusText(const ApplicationInfo &application) const
     return QStringLiteral("NOT PORTED · спецификация / прототип");
 }
 
+void DesktopWindow::openControlCenter()
+{
+    NativeApps::open(QStringLiteral("control-center"),
+                     QStringLiteral("control-center"),
+                     QStringLiteral("Mora System Control Center"),
+                     catalog_.rootPath(),
+                     this);
+}
+
 void DesktopWindow::openApplication(const QString &id)
 {
     const ApplicationInfo *application = catalog_.find(id);
     if (!application) return;
     if (!application->nativeAction.isEmpty()) {
-        NativeApps::open(application->nativeAction, application->id, application->name, this);
+        NativeApps::open(application->nativeAction, application->id, application->name,
+                          catalog_.rootPath(), this);
         return;
     }
     if (application->launchable) {
