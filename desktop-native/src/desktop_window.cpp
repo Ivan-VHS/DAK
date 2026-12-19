@@ -2,6 +2,7 @@
 #include "native_apps.hpp"
 
 #include <QApplication>
+#include <algorithm>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialog>
@@ -41,8 +42,20 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
     : QMainWindow(parent), catalog_(std::move(catalog)), launcher_(catalog_.rootPath(), this), continuumStore_(continuumStore)
 {
     setWindowTitle(QStringLiteral("Mora · DAK Native Desktop"));
-    resize(1440, 900);
-    setMinimumSize(960, 640);
+    QScreen *activeScreen = QGuiApplication::primaryScreen();
+    const QRect available = activeScreen
+        ? activeScreen->availableGeometry()
+        : QRect(0, 0, 1920, 1080);
+    const int heightLimit = std::min(available.height() * 82 / 100, 1440);
+    const int windowWidth = std::min({
+        available.width() * 82 / 100,
+        2560,
+        heightLimit * 16 / 9
+    });
+    const int windowHeight = windowWidth * 9 / 16;
+    resize(windowWidth, windowHeight);
+    move(available.center() - rect().center());
+    setMinimumSize(480, 270);
     setStyleSheet(QStringLiteral(
         "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
         "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; }"
