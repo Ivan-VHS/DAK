@@ -93,6 +93,8 @@ def run_github_app_bootstrap(
 ) -> int:
     """Create, install, and save a private GitHub App without exposing its PEM."""
     vault = vault or CredentialVault()
+    # Do not create a remote App unless its private key can be saved securely.
+    vault.check_available()
     state = secrets.token_urlsafe(32)
     completed = threading.Event()
     state_data: dict[str, Any] = {"app": None, "error": None}
