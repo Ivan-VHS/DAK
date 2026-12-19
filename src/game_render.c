@@ -82,6 +82,302 @@ DakGameStatus dak_game_render_catalog_validate(const DakGameRenderCatalog *catal
     return DAK_GAME_OK;
 }
 
+
+static int timeline_part_valid(const DakGameAnimationPart *part) {
+    return part != NULL && part->asset_id != 0U &&
+        part->blend_mode <= (uint16_t)DAK_GAME_ANIMATION_BLEND_SCREEN &&
+        part->scale_x_q16 >= 0 && part->scale_y_q16 >= 0 &&
+        (part->flags & (uint16_t)~(DAK_GAME_ANIMATION_FRAME_KEEP_SILHOUETTE |
+                                  DAK_GAME_ANIMATION_FRAME_DISABLE_SECONDARY_VFX)) == 0U;
+}
+
+static size_t timeline_entry_count_for_clip(const DakGameAnimationClip *clip) {
+    if (clip->loop_mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG &&
+        clip->frame_count > 1U) return (clip->frame_count * 2U) - 2U;
+    return clip->frame_count;
+}
+
+DakGameStatus dak_game_render_timeline_build(const DakGameAnimationClip *clips,
+    size_t clip_count, DakGameRenderTimelineClip *timeline_clips, size_t clip_capacity,
+    DakGameRenderTimelineFrame *timeline_frames, size_t frame_capacity,
+    DakGameAnimationPart *timeline_parts, size_t part_capacity,
+    DakGameRenderTimelineEntry *timeline_entries, size_t entry_capacity,
+    DakGameRenderTimelineBuildReport *report) {
+    size_t i, required_frames = 0U, required_parts = 0U, required_entries = 0U;
+    size_t frame_cursor = 0U, part_cursor = 0U, entry_cursor = 0U;
+
+    if (report == NULL) return DAK_GAME_INVALID_ARGUMENT;
+    memset(report, 0, sizeof(*report));
+    report->struct_size = (uint32_t)sizeof(*report);
+    report->required_clips = clip_count;
+    if (clip_count == 0U) return DAK_GAME_OK;
+    if (clips == NULL) return DAK_GAME_INVALID_ARGUMENT;
+    if (clip_count > (size_t)UINT32_MAX) return DAK_GAME_NUMERIC_OVERFLOW;
+
+    for (i = 0U; i < clip_count; ++i) {
+        DakGameStatus status = dak_game_animation_clip_validate(&clips[i]);
+        size_t j;
+        if (status != DAK_GAME_OK) return status;
+        if (clips[i].frame_count > (size_t)UINT32_MAX ||
+            clips[i].frame_count > (size_t)UINT32_MAX / 2U)
+            return DAK_GAME_NUMERIC_OVERFLOW;
+        if (required_frames > (size_t)UINT32_MAX - clips[i].frame_count)
+            return DAK_GAME_NUMERIC_OVERFLOW;
+        required_frames += clips[i].frame_count;
+        if (required_entries > (size_t)UINT32_MAX -
+            timeline_entry_count_for_clip(&clips[i])) return DAK_GAME_NUMERIC_OVERFLOW;
+        required_entries += timeline_entry_count_for_clip(&clips[i]);
+        for (j = 0U; j < clips[i].frame_count; ++j) {
+            if (required_parts > (size_t)UINT32_MAX - clips[i].frames[j].part_count)
+                return DAK_GAME_NUMERIC_OVERFLOW;
+            required_parts += clips[i].frames[j].part_count;
+        }
+    }
+
+    report->required_frames = required_frames;
+    report->required_parts = required_parts;
+    report->required_entries = required_entries;
+    if (timeline_clips == NULL || timeline_frames == NULL || timeline_entries == NULL ||
+        (required_parts != 0U && timeline_parts == NULL) ||
+        clip_capacity < clip_count || frame_capacity < required_frames ||
+        part_capacity < required_parts || entry_capacity < required_entries)
+        return DAK_GAME_BUFFER_TOO_SMALL;
+
+    for (i = 0U; i < clip_count; ++i) {
+        const DakGameAnimationClip *source = &clips[i];
+        DakGameRenderTimelineClip *target = &timeline_clips[i];
+        size_t local_frame, local_part;
+        uint64_t cycle_tick = 0U;
+        size_t local_entry = 0U;
+
+        memset(target, 0, sizeof(*target));
+        target->clip_id = source->clip_id;
+        target->total_duration_ticks = source->total_duration_ticks;
+        target->loop_mode = source->loop_mode;
+        target->first_frame = (uint32_t)frame_cursor;
+        target->frame_count = (uint32_t)source->frame_count;
+        target->first_part = (uint32_t)part_cursor;
+        target->first_entry = (uint32_t)entry_cursor;
+        target->entry_count = (uint32_t)timeline_entry_count_for_clip(source);
+
+        for (local_frame = 0U; local_frame < source->frame_count; ++local_frame) {
+            const DakGameAnimationFrame *in = &source->frames[local_frame];
+            DakGameRenderTimelineFrame *out = &timeline_frames[frame_cursor + local_frame];
+            out->asset_id = in->asset_id;
+            out->first_part = (uint32_t)part_cursor;
+            out->part_count = (uint32_t)in->part_count;
+            out->duration_ticks = in->duration_ticks;
+            out->palette_id = in->palette_id;
+            out->support_x_q16 = in->support_x_q16;
+            out->support_y_q16 = in->support_y_q16;
+            out->draw_offset_x_q16 = in->draw_offset_x_q16;
+            out->draw_offset_y_q16 = in->draw_offset_y_q16;
+            out->layer = in->layer;
+            out->phase = in->phase;
+            out->flags = in->flags;
+            for (local_part = 0U; local_part < in->part_count; ++local_part) {
+                timeline_parts[part_cursor++] = in->parts[local_part];
+            }
+        }
+
+        for (local_frame = 0U; local_frame < target->entry_count; ++local_frame) {
+            size_t frame_local;
+            DakGameRenderTimelineEntry *entry = &timeline_entries[entry_cursor + local_frame];
+            if (local_frame < source->frame_count) {
+                frame_local = local_frame;
+            } else {
+                frame_local = (source->frame_count - 2U) -
+                    (local_frame - source->frame_count);
+            }
+            entry->start_tick = cycle_tick;
+            entry->frame_index = target->first_frame + (uint32_t)frame_local;
+            entry->reserved = 0U;
+            cycle_tick += (uint64_t)source->frames[frame_local].duration_ticks;
+            ++local_entry;
+        }
+        (void)local_entry;
+        target->cycle_duration_ticks = cycle_tick;
+        frame_cursor += source->frame_count;
+        entry_cursor += target->entry_count;
+        target->part_count = (uint32_t)(part_cursor - target->first_part);
+    }
+
+    {
+        const DakGameRenderTimelineCatalog catalog = {
+            timeline_clips, clip_count, timeline_frames, required_frames,
+            timeline_parts, required_parts, timeline_entries, required_entries
+        };
+        const DakGameStatus status = dak_game_render_timeline_catalog_validate(&catalog);
+        if (status != DAK_GAME_OK) return status;
+    }
+    return DAK_GAME_OK;
+}
+
+DakGameStatus dak_game_render_timeline_catalog_validate(
+    const DakGameRenderTimelineCatalog *catalog) {
+    size_t clip_index, frame_cursor = 0U, part_cursor = 0U, entry_cursor = 0U;
+    if (catalog == NULL) return DAK_GAME_INVALID_ARGUMENT;
+    if (catalog->clip_count == 0U) {
+        return catalog->frame_count == 0U && catalog->part_count == 0U &&
+               catalog->entry_count == 0U ? DAK_GAME_OK : DAK_GAME_INVALID_ARGUMENT;
+    }
+    if (catalog->clips == NULL || catalog->frames == NULL || catalog->entries == NULL ||
+        (catalog->part_count != 0U && catalog->parts == NULL))
+        return DAK_GAME_INVALID_ARGUMENT;
+
+    for (clip_index = 0U; clip_index < catalog->clip_count; ++clip_index) {
+        const DakGameRenderTimelineClip *clip = &catalog->clips[clip_index];
+        uint64_t frame_ticks = 0U, cycle_ticks = 0U;
+        size_t local_frame, local_entry, expected_entries;
+        if (clip->clip_id == 0U || clip->total_duration_ticks == 0U ||
+            clip->total_duration_ticks > UINT64_MAX / UINT64_C(65536) ||
+            clip->frame_count == 0U || clip->first_frame != (uint32_t)frame_cursor ||
+            clip->first_part != (uint32_t)part_cursor ||
+            clip->first_entry != (uint32_t)entry_cursor ||
+            clip->frame_count > catalog->frame_count - frame_cursor ||
+            clip->entry_count > catalog->entry_count - entry_cursor ||
+            !loop_mode_valid(clip->loop_mode))
+            return DAK_GAME_INVALID_ARGUMENT;
+        expected_entries = clip->loop_mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG &&
+            clip->frame_count > 1U ? (clip->frame_count * 2U) - 2U : clip->frame_count;
+        if (clip->entry_count != expected_entries) return DAK_GAME_INVALID_ARGUMENT;
+
+        for (local_frame = 0U; local_frame < clip->frame_count; ++local_frame) {
+            const DakGameRenderTimelineFrame *frame =
+                &catalog->frames[frame_cursor + local_frame];
+            size_t p;
+            if ((frame->asset_id == 0U && frame->part_count == 0U) ||
+                frame->duration_ticks == 0U ||
+                frame->phase > (uint16_t)DAK_GAME_ANIMATION_PHASE_SETTLE ||
+                (frame->flags & (uint16_t)~(DAK_GAME_ANIMATION_FRAME_KEEP_SILHOUETTE |
+                                            DAK_GAME_ANIMATION_FRAME_DISABLE_SECONDARY_VFX)) != 0U ||
+                frame->first_part != (uint32_t)part_cursor ||
+                frame->part_count > catalog->part_count - part_cursor)
+                return DAK_GAME_INVALID_ARGUMENT;
+            for (p = 0U; p < frame->part_count; ++p) {
+                if (!timeline_part_valid(&catalog->parts[part_cursor + p]))
+                    return DAK_GAME_INVALID_ARGUMENT;
+            }
+            part_cursor += frame->part_count;
+            if (frame_ticks > UINT64_MAX - (uint64_t)frame->duration_ticks)
+                return DAK_GAME_NUMERIC_OVERFLOW;
+            frame_ticks += (uint64_t)frame->duration_ticks;
+        }
+        if (frame_ticks != clip->total_duration_ticks) return DAK_GAME_INVALID_ARGUMENT;
+
+        for (local_entry = 0U; local_entry < clip->entry_count; ++local_entry) {
+            size_t expected_local_frame;
+            const DakGameRenderTimelineEntry *entry =
+                &catalog->entries[entry_cursor + local_entry];
+            const DakGameRenderTimelineFrame *frame;
+            if (local_entry < clip->frame_count) {
+                expected_local_frame = local_entry;
+            } else {
+                expected_local_frame = (clip->frame_count - 2U) -
+                    (local_entry - clip->frame_count);
+            }
+            if (entry->reserved != 0U ||
+                entry->frame_index != clip->first_frame + (uint32_t)expected_local_frame ||
+                entry->start_tick != cycle_ticks)
+                return DAK_GAME_INVALID_ARGUMENT;
+            frame = &catalog->frames[entry->frame_index];
+            if (cycle_ticks > UINT64_MAX - (uint64_t)frame->duration_ticks)
+                return DAK_GAME_NUMERIC_OVERFLOW;
+            cycle_ticks += (uint64_t)frame->duration_ticks;
+        }
+        if (clip->loop_mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG &&
+            clip->frame_count > 1U) {
+            const uint64_t endpoints = (uint64_t)
+                catalog->frames[frame_cursor].duration_ticks +
+                (uint64_t)catalog->frames[frame_cursor + clip->frame_count - 1U].duration_ticks;
+            if (clip->total_duration_ticks > UINT64_MAX / UINT64_C(2) ||
+                cycle_ticks != (clip->total_duration_ticks * UINT64_C(2)) - endpoints)
+                return DAK_GAME_INVALID_ARGUMENT;
+        } else if (cycle_ticks != clip->total_duration_ticks) {
+            return DAK_GAME_INVALID_ARGUMENT;
+        }
+
+        frame_cursor += clip->frame_count;
+        entry_cursor += clip->entry_count;
+    }
+
+    if (frame_cursor != catalog->frame_count || part_cursor != catalog->part_count ||
+        entry_cursor != catalog->entry_count)
+        return DAK_GAME_INVALID_ARGUMENT;
+    return DAK_GAME_OK;
+}
+
+static DakGameStatus multiply_q16_u64(uint64_t value, uint64_t scale_q16,
+                                      uint64_t *result_out) {
+    if (result_out == NULL) return DAK_GAME_INVALID_ARGUMENT;
+    if (scale_q16 != 0U && value > UINT64_MAX / scale_q16)
+        return DAK_GAME_NUMERIC_OVERFLOW;
+    *result_out = (value * scale_q16) / UINT64_C(65536);
+    return DAK_GAME_OK;
+}
+
+DakGameStatus dak_game_render_timeline_resolve(
+    const DakGameRenderTimelineCatalog *catalog,
+    const DakGameRenderTimelineTrack *track,
+    uint64_t current_time_q16,
+    DakGameRenderTimelineResolved *resolved_out) {
+    const DakGameRenderTimelineClip *clip;
+    uint64_t combined_rate_q16, elapsed_q16, position_q16, period_q16;
+    uint64_t position_tick;
+    size_t low, high, local_entry;
+    DakGameStatus status;
+
+    if (catalog == NULL || track == NULL || resolved_out == NULL ||
+        catalog->clips == NULL || catalog->clip_count == 0U ||
+        track->clip_index >= catalog->clip_count || track->reserved != 0U ||
+        track->playback_rate_q16 == 0U ||
+        track->playback_rate_q16 > DAK_GAME_RENDER_MAX_RATE_Q16 ||
+        track->world_time_scale_q16 > DAK_GAME_RENDER_MAX_RATE_Q16 ||
+        track->start_time_q16 > current_time_q16)
+        return DAK_GAME_INVALID_ARGUMENT;
+
+    clip = &catalog->clips[track->clip_index];
+    if (clip->entry_count == 0U || clip->cycle_duration_ticks == 0U)
+        return DAK_GAME_INVALID_ARGUMENT;
+
+    combined_rate_q16 =
+        ((uint64_t)track->playback_rate_q16 * (uint64_t)track->world_time_scale_q16) /
+        UINT64_C(65536);
+    status = multiply_q16_u64(current_time_q16 - track->start_time_q16,
+                              combined_rate_q16, &elapsed_q16);
+    if (status != DAK_GAME_OK) return status;
+
+    resolved_out->completed = 0U;
+    if (clip->loop_mode == (uint32_t)DAK_GAME_ANIMATION_ONCE) {
+        const uint64_t total_q16 = clip->total_duration_ticks * UINT64_C(65536);
+        if (elapsed_q16 >= total_q16) {
+            position_q16 = total_q16 - UINT64_C(1);
+            resolved_out->completed = 1U;
+        } else {
+            position_q16 = elapsed_q16;
+        }
+    } else {
+        period_q16 = clip->cycle_duration_ticks * UINT64_C(65536);
+        position_q16 = elapsed_q16 % period_q16;
+    }
+
+    position_tick = position_q16 >> 16;
+    low = 0U;
+    high = clip->entry_count;
+    while (low < high) {
+        const size_t mid = low + (high - low) / 2U;
+        const DakGameRenderTimelineEntry *entry =
+            &catalog->entries[(size_t)clip->first_entry + mid];
+        if (entry->start_tick <= position_tick) low = mid + 1U;
+        else high = mid;
+    }
+    local_entry = low == 0U ? 0U : low - 1U;
+    resolved_out->frame_index =
+        catalog->entries[(size_t)clip->first_entry + local_entry].frame_index;
+    resolved_out->local_time_q16 = position_q16;
+    return DAK_GAME_OK;
+}
+
 static int32_t add_checked(int32_t a, int32_t b, int *valid) {
     const int64_t sum = (int64_t)a + (int64_t)b;
     if (sum > INT32_MAX || sum < INT32_MIN) {
