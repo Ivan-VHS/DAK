@@ -10,6 +10,7 @@
 ## Executable implementation
 
 - [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
+- [DuckOS Reaper System Manager v1](SYSTEM_MANAGER_V1.md) — generation-aware process control, DABI64 request composition, signed ELF launch admission, kernel/CPU gates and service supervision.
 
 - [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — including authenticated cross-repository evidence receipts. — SQLite archive, provenance/fixity, loopback API, observation ledger and scoped SASV evaluation.
 
