@@ -1,8 +1,10 @@
 add_library(dak_potreby_combat STATIC
     src/combat.c
     src/replay.c
+    src/round_director.c
     include/potreby/combat.h
     include/potreby/replay.h
+    include/potreby/round_director.h
 )
 target_include_directories(dak_potreby_combat PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -42,6 +44,24 @@ if(BUILD_TESTING)
         target_link_options(dak_potreby_combat_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-potreby-combat COMMAND dak_potreby_combat_tests)
+
+    add_executable(dak_potreby_round_director_tests tests/test_round_director.c)
+    target_link_libraries(dak_potreby_round_director_tests PRIVATE dak_potreby_combat)
+    set_target_properties(dak_potreby_round_director_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_potreby_round_director_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_potreby_round_director_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_potreby_round_director_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_potreby_round_director_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-potreby-round-director COMMAND dak_potreby_round_director_tests)
 endif()
 
 set(POTREBY_PACKAGE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/packages" CACHE PATH "Potreby package output directory")
@@ -53,10 +73,13 @@ add_custom_target(potreby-package
         -DAPP_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/os/app.manifest.v1.json
         -DASSET_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.v1.json
         -DROSTER=${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json
+        -DROUND_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.json
+        -DROUND_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.schema.json
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
     DEPENDS dak_potreby_combat
     VERBATIM
 )
 install(TARGETS dak_potreby_combat ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
-install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json DESTINATION share/potreby)
+install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
+    data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json DESTINATION share/potreby)

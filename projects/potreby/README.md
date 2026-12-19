@@ -11,13 +11,16 @@ Potreby is a DAK-owned fighting-game module. The playable roster is intentionall
 - Caller-owned `.rpl` recording and playback with input-event ordering, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
 - Strict fighter/asset/host manifests and Reaper input/replay policy.
 - CMake install rules and a `.pak` + SHA-256 package target.
+- **Deterministic procedural round director v1:** seeded Park–Miller selection, 3–8 beat phrases on an eight-slot rhythm grid, five authored action categories, contextual integer weights, anti-repeat history, eight mood tags, syncopated/rubato timing, transition/momentum metadata and AI-only playback into the existing input queue with per-beat revalidation.
+
+The director never overrides human input and never decides collision, hit confirmation, hitboxes, damage or recovery. See [Procedural Rounds v1](docs/PROCEDURAL_ROUNDS_V1.md) and the [versioned profile](data/procedural-rounds.v1.json).
 
 ## Build and test
 
 ```sh
 cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests potreby-package --parallel
-ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat"
+cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests potreby-package --parallel
+ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat|dak-potreby-round-director"
 python -m unittest tests.test_potreby_roster tests.test_potreby_runtime_contract -v
 ```
 
@@ -28,11 +31,17 @@ PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/comb
 PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/combat_policy_tests.rpr
 PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/combat_policy_tests.rpr
 PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/combat_policy_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/round_director_policy.rpr
+PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/round_director_policy_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/round_director_policy_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/round_director_policy_tests.rpr
 ```
 
 ## Replay contract
 
 The recorder uses caller-provided fixed-capacity storage. The host calls `potreby_replay_record_input()` after every accepted input sample, `potreby_replay_record_step()` after every successful host step (including hitstop), and `potreby_replay_record_round_transition()` immediately after a successful round transition. Playback replays the exact ordered input events and checks the deterministic digest after each step. The `.rpl` file is versioned, little-endian and CRC32 checked. CRC32 detects accidental corruption; it is not an authenticity mechanism. The match digest is regression evidence, not an anti-cheat signature.
+
+The procedural director exposes a stable plan digest, but the `.rpl` v1 event format has not yet been extended with director-decision events. Hosts must not describe those events as recorded until that format extension is implemented.
 
 ## Assets and Duck integration
 
@@ -43,6 +52,8 @@ The Duck app manifest declares the host module ABI, system/user-data locations, 
 ## Remaining release gates
 
 - Approved Ivan and Mora sprite art, animation frame data, atlas packing, LUT palettes and visual regression.
+- Host animation/camera/audio consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
+- Production authored Hand/Leg/Guard/Footwork/Breath catalogues per fighter and the final AI decision policy.
 - Actual Duck shell registrar and playable window host consuming the manifest.
 - Jump/gravity, throws/parry and rollback networking against reviewed combat specifications.
 - Full remote CI, 500 seeded soak rounds, allocation instrumentation and p99 frametime qualification on target hardware.
