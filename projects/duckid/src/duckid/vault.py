@@ -1,4 +1,4 @@
-"""OS-backed credential storage. There is intentionally no file fallback."""
+"""OS-backed secret storage. There is intentionally no file fallback."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ _PROVIDER_NAME = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
 
 
 class CredentialVault:
-    """Store provider records in the active operating-system keyring."""
+    """Store provider configuration and credentials in the OS keyring."""
 
     def __init__(self, keyring_module: Any | None = None) -> None:
         self._keyring_module = keyring_module
@@ -42,7 +42,7 @@ class CredentialVault:
         if priority <= 0:
             raise VaultUnavailable(
                 "No secure OS credential backend is configured. "
-                "DuckID will not store tokens in plaintext."
+                "DuckID will not store secrets in plaintext."
             )
         return keyring
 
@@ -66,20 +66,16 @@ class CredentialVault:
             value = json.loads(raw)
         except (TypeError, json.JSONDecodeError) as exc:
             raise VaultUnavailable(
-                "The stored DuckID credential is damaged. Remove it and sign in again."
+                "The stored DuckID record is damaged. Remove it and configure again."
             ) from exc
-        if not isinstance(value, dict) or not isinstance(value.get("access_token"), str):
-            raise VaultUnavailable(
-                "The stored DuckID credential has an invalid shape. Sign in again."
-            )
+        if not isinstance(value, dict):
+            raise VaultUnavailable("The stored DuckID record is invalid.")
         return value
 
     def put(self, provider: str, credential: dict[str, Any]) -> None:
         provider = self._validate_provider(provider)
-        if not isinstance(credential, dict) or not isinstance(
-            credential.get("access_token"), str
-        ):
-            raise ValueError("A credential record must contain an access_token.")
+        if not isinstance(credential, dict) or not credential:
+            raise ValueError("A non-empty credential record is required.")
         keyring = self._keyring()
         serialized = json.dumps(credential, separators=(",", ":"), sort_keys=True)
         try:
@@ -92,12 +88,13 @@ class CredentialVault:
     def delete(self, provider: str) -> bool:
         provider = self._validate_provider(provider)
         keyring = self._keyring()
+        delete_error = getattr(getattr(keyring, "errors", None), "PasswordDeleteError", None)
         try:
             keyring.delete_password(_SERVICE_NAME, provider)
             return True
-        except getattr(getattr(keyring, "errors", object()), "PasswordDeleteError", Exception):
-            return False
         except Exception as exc:
+            if delete_error is not None and isinstance(exc, delete_error):
+                return False
             raise VaultUnavailable(
                 "Could not remove credentials from the OS credential store."
             ) from exc
