@@ -373,7 +373,11 @@
   });
 
   function setTheme(theme) {
-    shell.dataset.theme = theme;
+    if (window.DAKShellUX && typeof window.DAKShellUX.setTheme === 'function') {
+      window.DAKShellUX.setTheme(theme);
+    } else {
+      shell.dataset.theme = theme;
+    }
     const darkEnabled = theme === 'dark';
     document.querySelectorAll('[data-toggle="dark"]').forEach((button) => {
       button.classList.toggle('selected', darkEnabled);
@@ -396,7 +400,11 @@
       if (setting === 'dark') {
         setTheme(enabled ? 'dark' : 'light');
       } else if (setting === 'motion') {
-        shell.dataset.reducedMotion = String(enabled);
+        if (window.DAKShellUX && typeof window.DAKShellUX.setReducedMotion === 'function') {
+          window.DAKShellUX.setReducedMotion(enabled);
+        } else {
+          shell.dataset.reducedMotion = String(enabled);
+        }
         button.classList.toggle('selected', enabled);
         button.setAttribute('aria-pressed', String(enabled));
         showToast(enabled ? 'Уменьшение анимации включено.' : 'Обычная анимация включена.');
