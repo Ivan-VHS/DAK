@@ -23,9 +23,12 @@ on:
     paths:
       - "include/dak/game/**"
       - "src/game_engine.c"
+      - "src/game_animation.c"
       - "src/game_render.c"
       - "tests/test_game_engine.c"
+      - "tests/test_game_animation.c"
       - "tests/test_game_render.c"
+      - "projects/potreby/integration/**"
       - "tests/test_game_engine_contract.py"
       - "schemas/dak.game-engine-command.v1.schema.json"
       - "contracts/game-engine/**"
