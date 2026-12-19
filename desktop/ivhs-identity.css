@@ -33,35 +33,26 @@
 #shell .project-nav::-webkit-scrollbar-thumb:hover {background:#FFE600}
 #shell button:focus-visible,#shell a:focus-visible,#shell input:focus-visible {outline:2px solid #FFE600;outline-offset:3px}
 #shell .project-repo-link {display:inline-flex;align-items:center;justify-content:center;margin:0 10px 10px 0;text-decoration:none}
-
-/* MONUMENTAL COMPUTING — architectural plate treatment */
-
-/* MONUMENTAL COMPUTING — architectural plate treatment */
-#shell.app-shell { border-radius: 3px; }
-#shell .sidebar { position: relative; border-right: 2px solid var(--line); }
+/* MONUMENTAL COMPUTING — architectural plate treatment, existing palette retained */
+#shell.app-shell { border-radius:3px; }
+#shell .sidebar { position:relative; border-right:2px solid var(--line); }
 #shell .sidebar::after {
-  content: ""; position: absolute; top: 18px; right: -2px; bottom: 18px;
-  width: 2px; background: linear-gradient(180deg, transparent, #FFD800 18%, #7C7D76 50%, #FFD800 82%, transparent);
-  pointer-events: none;
+  content:""; position:absolute; top:18px; right:-2px; bottom:18px; width:2px;
+  background:linear-gradient(180deg,transparent,#FFE600 18%,#4A4A4A 50%,#FFE600 82%,transparent);
+  pointer-events:none;
 }
-#shell .nav-item, #shell .project-item { border-radius: 2px; }
-#shell .project-glyph, #shell .brand-mark, #shell .system-avatar { border-radius: 2px; }
+#shell .nav-item, #shell .project-item, #shell .project-glyph,
+#shell .brand-mark, #shell .system-avatar { border-radius:2px; }
 #shell .surface, #shell .metric-card, #shell .quick-control,
 #shell .files-panel, #shell .network-panel, #shell .quick-panel,
-#shell .notifications-panel { border-radius: 3px; }
+#shell .notifications-panel, #shell .dock, #shell .toast,
+#shell .app-dialog, #shell .command-dialog { border-radius:3px; }
 #shell .hero-orb {
-  border-radius: 0; border: 1px solid #7C7D76; background: transparent;
-  box-shadow: none; clip-path: polygon(5% 0,95% 0,100% 7%,100% 93%,95% 100%,5% 100%,0 93%,0 7%);
+  border-radius:0; border:1px solid #4A4A4A; background:transparent;
+  box-shadow:none; clip-path:polygon(5% 0,95% 0,100% 7%,100% 93%,95% 100%,5% 100%,0 93%,0 7%);
 }
-#shell .orb-ring { border-radius: 0; transform: rotate(45deg); border-color: #7C7D76; }
-#shell .ring-front { border-color: #FFD800; }
-#shell .orb-core {
-  border-radius: 0; background: #090A0B; border: 2px solid #30343B;
-  box-shadow: inset 0 0 0 8px rgba(255,216,0,.035);
-}
-#shell .orb-caption, #shell .label-left, #shell .label-right {
-  border-radius: 0; font-family: "IBM Plex Mono",Consolas,monospace;
-}
-#shell .metric-card { box-shadow: inset 0 2px 0 rgba(255,255,255,.035); }
-#shell .dock { border-radius: 4px; }
-#shell .toast, #shell .app-dialog, #shell .command-dialog { border-radius: 3px; }
+#shell .orb-ring { border-radius:0; transform:rotate(45deg); border-color:#4A4A4A; }
+#shell .ring-front { border-color:#FFE600; }
+#shell .orb-core { border-radius:0; background:#050505; border:2px solid #1F1F1F; box-shadow:inset 0 0 0 8px rgba(255,230,0,.035); }
+#shell .orb-caption, #shell .label-left, #shell .label-right { border-radius:0; font-family:"IBM Plex Mono",Consolas,monospace; }
+#shell .metric-card { box-shadow:inset 0 2px 0 rgba(255,255,255,.035); }
