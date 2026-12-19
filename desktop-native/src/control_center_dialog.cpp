@@ -253,7 +253,7 @@ void ControlCenterDialog::buildUi()
     layout->addLayout(footer);
 
     connect(search_, &QLineEdit::textChanged, this, [this] { rebuildTree(); });
-    connect(groupFilter_, &QComboBox::currentIndexChanged, this, [this] { rebuildTree(); });
+    connect(groupFilter_, &QComboBox::currentTextChanged, this, [this] { rebuildTree(); });
     connect(tree_, &QTreeWidget::currentItemChanged, this,
             [this](QTreeWidgetItem *, QTreeWidgetItem *) { updateSelection(); });
     connect(openLocal_, &QPushButton::clicked, this, [this] { openSelectedLocal(); });
