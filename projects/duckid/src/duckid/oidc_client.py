@@ -98,7 +98,8 @@ class LocalOIDCClient:
                 self._save_session(key, refreshed)
                 return str(refreshed["access_token"])
             except (DuckIDError, KeyError, TypeError):
-                self.store.vault.delete(key)
+                # Keep the old refresh credential on transient errors; a fresh
+                # interactive authorization below can replace it if it was revoked.
         return self._interactive_login(key, open_browser, timeout)
 
     def _save_session(self, key: str, tokens: dict[str, Any]) -> None:
