@@ -65,7 +65,12 @@ static uint64_t *map_table_page(void *context, uint64_t physical_address)
 static void invalidate_page(void *context, uint64_t virtual_address)
 {
     (void)context;
+#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
     __asm__ volatile ("invlpg (%0)" : : "r"((uintptr_t)virtual_address) : "memory");
+#else
+    /* The host CTest backend uses fake page tables and supplies no hardware TLB. */
+    (void)virtual_address;
+#endif
 }
 
 static int zero_physical_page(
