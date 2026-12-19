@@ -606,15 +606,6 @@ public sealed class Simulation
         Ship.Velocity = new Vector2(-radial.Y, radial.X) * (Ship.AngularVelocity * Ship.Radius);
     }
 
-    private void EndForHullLoss()
-    {
-        if (Ship.Hull > 0f)
-            return;
-
-        Phase = RunPhase.Destroyed;
-        ResultMessage = "HULL LOST — the gravity well consumed the ship.";
-    }
-
     public ulong DeterministicHash()
     {
         const ulong offset = 14695981039346656037UL;
@@ -641,8 +632,6 @@ public sealed class Simulation
         MixFloat(Ship.Velocity.X);
         MixFloat(Ship.Velocity.Y);
         Mix((uint)Ship.OverloadLockTicks);
-        Mix((uint)Ship.CarriedCargo);
-        Mix((uint)Ship.DeliveredCargo);
         Mix((uint)_stallEntries);
         Mix((uint)_spawnedCargo);
         Mix((uint)_gatePhase);
