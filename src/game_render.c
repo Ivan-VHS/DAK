@@ -346,14 +346,20 @@ DakGameStatus dak_game_render_build_frame(const DakGameRenderCatalog *catalog,
     DakGameRenderBatch *batches, size_t batch_capacity, DakGameRenderReport *report) {
     size_t i, batch_count = 0U, placeholders = 0U, opaque = 0U, translucent = 0U;
     DakGameStatus status;
+
     if (report == NULL) return DAK_GAME_INVALID_ARGUMENT;
     memset(report, 0, sizeof(*report));
     report->struct_size = (uint32_t)sizeof(*report);
+    report->required_instances = count;
+    report->required_sort_keys = count;
+    report->required_batches = count;
+
     if (config == NULL || config->struct_size != (uint32_t)sizeof(*config) ||
         config->abi_major != DAK_GAME_RENDER_ABI_MAJOR ||
         config->abi_minor > DAK_GAME_RENDER_ABI_MINOR || config->reserved != 0U ||
         config->allow_unknown_placeholder > 1U || (count != 0U && sprites == NULL))
         return DAK_GAME_INVALID_ARGUMENT;
+
     /*
      * Full catalog validation is intentionally a load/refresh operation.
      * This frame loop only checks the stable table envelope; sorting the
@@ -364,38 +370,26 @@ DakGameStatus dak_game_render_build_frame(const DakGameRenderCatalog *catalog,
         catalog->pages == NULL || catalog->page_count == 0U ||
         catalog->fallback_asset_id == 0U)
         return DAK_GAME_INVALID_ARGUMENT;
-    report->required_instances = count;
-    report->required_sort_keys = count;
-    report->required_batches = count;
-    for (i = 0U; i < count; ++i) {
-        const DakGameRenderFrame *f;
-        const DakGameRenderPage *p;
-        uint16_t sampler;
-        uint32_t placeholder;
-        status = resolve_sprite(catalog, config, &sprites[i], &f, &p, &sampler, &placeholder);
-        if (status != DAK_GAME_OK) return status;
-        (void)f; (void)p; (void)sampler;
-        if (sprites[i].blend_mode == (uint16_t)DAK_RENDER_OPAQUE) ++opaque;
-        else ++translucent;
-        placeholders += placeholder != 0U ? 1U : 0U;
-    }
-    report->placeholder_count = placeholders;
-    report->opaque_count = opaque;
-    report->translucent_count = translucent;
     if (count == 0U) return DAK_GAME_OK;
     if (keys == NULL || scratch == NULL || instances == NULL || batches == NULL ||
         key_capacity < count || scratch_capacity < count ||
-        instance_capacity < count || batch_capacity < count) return DAK_GAME_BUFFER_TOO_SMALL;
+        instance_capacity < count || batch_capacity < count)
+        return DAK_GAME_BUFFER_TOO_SMALL;
 
+    /* Resolve each asset once; sorted records carry the resolved catalog indices. */
     for (i = 0U; i < count; ++i) {
         const DakGameRenderFrame *f;
         const DakGameRenderPage *p;
         uint16_t sampler;
         uint32_t placeholder;
+
         status = resolve_sprite(catalog, config, &sprites[i], &f, &p, &sampler, &placeholder);
         if (status != DAK_GAME_OK) return status;
-        (void)f; (void)placeholder;
+
         keys[i].source_index = i;
+        keys[i].resolved_frame_index = (size_t)(f - catalog->frames);
+        keys[i].resolved_page_index = (size_t)(p - catalog->pages);
+        keys[i].placeholder = placeholder;
         keys[i].texture_set_id = p->texture_set_id;
         keys[i].blend_mode = sprites[i].blend_mode;
         keys[i].sampler = sampler;
@@ -403,33 +397,45 @@ DakGameStatus dak_game_render_build_frame(const DakGameRenderCatalog *catalog,
         keys[i].reserved = 0U;
         keys[i].layer = sprites[i].layer;
         keys[i].depth_q16 = sprites[i].depth_q16;
-        keys[i].stable_order = sprites[i].stable_order != 0U ? sprites[i].stable_order : (uint64_t)i + 1U;
+        keys[i].stable_order = sprites[i].stable_order != 0U
+            ? sprites[i].stable_order : (uint64_t)i + 1U;
+
+        if (sprites[i].blend_mode == (uint16_t)DAK_RENDER_OPAQUE) ++opaque;
+        else ++translucent;
+        if (placeholder != 0U) ++placeholders;
     }
+
     stable_sort(keys, scratch, count);
     for (i = 0U; i < count; ++i) {
         const DakGameRenderSortKey *k = &keys[i];
-        const DakGameRenderFrame *f;
-        const DakGameRenderPage *p;
-        uint16_t sampler;
-        uint32_t placeholder;
-        const DakGameRenderSprite *s = &sprites[k->source_index];
-        status = resolve_sprite(catalog, config, s, &f, &p, &sampler, &placeholder);
+        const DakGameRenderFrame *f = &catalog->frames[k->resolved_frame_index];
+        const DakGameRenderPage *p = &catalog->pages[k->resolved_page_index];
+        const DakGameRenderSprite *sprite = &sprites[k->source_index];
+
+        status = fill_instance(sprite, f, p, k->sampler, k->placeholder, &instances[i]);
         if (status != DAK_GAME_OK) return status;
-        status = fill_instance(s, f, p, sampler, placeholder, &instances[i]);
-        if (status != DAK_GAME_OK) return status;
+
         if (batch_count == 0U ||
             batches[batch_count - 1U].texture_set_id != k->texture_set_id ||
             batches[batch_count - 1U].blend_mode != k->blend_mode ||
             batches[batch_count - 1U].sampler != k->sampler ||
             batches[batch_count - 1U].pass != k->pass) {
-            DakGameRenderBatch *b = &batches[batch_count++];
-            b->first_instance = i; b->instance_count = 1U;
-            b->texture_set_id = k->texture_set_id; b->blend_mode = k->blend_mode;
-            b->sampler = k->sampler; b->pass = k->pass; b->reserved = 0U;
+            DakGameRenderBatch *batch = &batches[batch_count++];
+            batch->first_instance = i;
+            batch->instance_count = 1U;
+            batch->texture_set_id = k->texture_set_id;
+            batch->blend_mode = k->blend_mode;
+            batch->sampler = k->sampler;
+            batch->pass = k->pass;
+            batch->reserved = 0U;
         } else {
             ++batches[batch_count - 1U].instance_count;
         }
     }
+
+    report->placeholder_count = placeholders;
+    report->opaque_count = opaque;
+    report->translucent_count = translucent;
     report->instance_count = count;
     report->batch_count = batch_count;
     return DAK_GAME_OK;
