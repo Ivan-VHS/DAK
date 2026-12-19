@@ -19,6 +19,7 @@
 #include <fstream>
 #include <limits>
 #include <map>
+#include <new>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -85,14 +86,6 @@ struct TextureSetBuild {
 
 float q16(std::int32_t value) {
     return static_cast<float>(static_cast<double>(value) / kQ16One);
-}
-
-Vec2 rotate(Vec2 value, std::int32_t turns_q16) {
-    const float angle = static_cast<float>(static_cast<double>(turns_q16) / kQ16One) * kTau;
-    const float cosine = std::cos(angle);
-    const float sine = std::sin(angle);
-    return {value.x * cosine - value.y * sine,
-            value.x * sine + value.y * cosine};
 }
 
 bool multiplyFits(std::size_t a, std::size_t b, std::size_t &result) {
@@ -897,6 +890,8 @@ bool PotrebyX11Renderer::streamPage(
 
     const GLenum external_format = page.pixel_format == DAK_RENDER_PIXEL_INDEX8
         ? GL_RED_INTEGER : GL_RGBA;
+    /* A failed replacement must not leave a partially updated page drawable. */
+    state.resident_pages.erase(key);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glBindTexture(GL_TEXTURE_2D_ARRAY, texture->texture);
     for (std::uint16_t level = 0U; level < page.mip_levels; ++level) {
@@ -978,6 +973,8 @@ bool PotrebyX11Renderer::evictPage(
 
     const GLenum result = glGetError();
     if (result != GL_NO_ERROR) {
+        /* Some mip levels may already be cleared; fail closed as nonresident. */
+        state.resident_pages.erase(key);
         std::ostringstream message;
         message << "atlas layer eviction failed with OpenGL error 0x"
                 << std::hex << result;
