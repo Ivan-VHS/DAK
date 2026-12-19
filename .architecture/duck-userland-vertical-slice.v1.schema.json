@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/.architecture/duck-userland-vertical-slice.v1.schema.json",
+  "title": "Duck userland vertical slice readiness v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "project",
+    "repository",
+    "updated",
+    "global_state",
+    "stages",
+    "completion_rule",
+    "invariants"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ivan-vhs.duck-userland-vertical-slice.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "project": {
+      "const": "Duck"
+    },
+    "repository": {
+      "const": "Ivan-VHS/DAK"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
+    },
+    "global_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kernel_dabi64_dispatcher_verified",
+        "ring3_entry_verified",
+        "elf64_loader_verified",
+        "mora_kernel_session_verified",
+        "system_app_duck_launch_verified",
+        "vertical_slice_complete"
+      ],
+      "properties": {
+        "kernel_dabi64_dispatcher_verified": {
+          "type": "boolean"
+        },
+        "ring3_entry_verified": {
+          "type": "boolean"
+        },
+        "elf64_loader_verified": {
+          "type": "boolean"
+        },
+        "mora_kernel_session_verified": {
+          "type": "boolean"
+        },
+        "system_app_duck_launch_verified": {
+          "type": "boolean"
+        },
+        "vertical_slice_complete": {
+          "type": "boolean"
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "order",
+          "name",
+          "owner",
+          "status",
+          "boundary",
+          "current_evidence",
+          "depends_on",
+          "acceptance_gates"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "partial_native_target",
+              "host_contract_only",
+              "not_implemented",
+              "host_only",
+              "catalogue_only",
+              "kernel_dispatcher_verified",
+              "native_user_mode_tested",
+              "duck_native_session",
+              "duck_native_app_launch"
+            ]
+          },
+          "boundary": {
+            "type": "string",
+            "minLength": 20
+          },
+          "current_evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "kind",
+                "execution_boundary",
+                "claim"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "enum": [
+                    "source",
+                    "build",
+                    "test",
+                    "workflow",
+                    "documentation",
+                    "schema",
+                    "catalogue",
+                    "manifest"
+                  ]
+                },
+                "execution_boundary": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "claim": {
+                  "type": "string",
+                  "minLength": 20
+                }
+              }
+            }
+          },
+          "depends_on": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "acceptance_gates": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 20
+            }
+          }
+        }
+      }
+    },
+    "completion_rule": {
+      "type": "string",
+      "minLength": 80
+    },
+    "invariants": {
+      "type": "array",
+      "minItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 20
+      }
+    }
+  }
+}
