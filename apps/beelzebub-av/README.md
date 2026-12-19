@@ -15,7 +15,11 @@ java -jar build/beelzebub-av.jar advanced scan "$HOME/Downloads" --clam-port 331
 ./test.sh
 ```
 
-The build targets JDK 21 and uses no third-party Java runtime libraries in the scan hot path. The Swing workbench uses the DAK Mora visual language. Available pages are Overview, Quick Scanner, Live Guard, Quarantine, Signatures, Defender Map, Context Review, Multi-Engine and Honeypot Intel.
+The build targets JDK 21 and uses no third-party Java runtime libraries in the scan hot path. The Swing workbench uses the DAK Mora visual language. Available pages are Overview, Quick Scanner, Live Guard, Quarantine, Signatures, Defender Map, Context Review, Multi-Engine and Honeypot Intel. The shell has three switchable visual skins in the window header: **Brutalist Core** (black / white / duck yellow), **Neon Glass** (midnight blue / cyan) and **Nature Tech** (forest green / gold). All skins share the same scanner, quarantine and reporting workflows.
+
+## Windows executable package
+
+The CI Windows package job builds a portable app-image containing `BeelzebubAV.exe` (GUI) and `BAVCLI.exe` (console) with a bundled JRE. The output is a ZIP artifact; it is not an MSI installer.
 
 ## Integrated components
 
