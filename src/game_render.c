@@ -371,9 +371,8 @@ DakGameStatus dak_game_render_build_frame(const DakGameRenderCatalog *catalog,
         catalog->fallback_asset_id == 0U)
         return DAK_GAME_INVALID_ARGUMENT;
     if (count == 0U) return DAK_GAME_OK;
-    if (keys == NULL || scratch == NULL || instances == NULL || batches == NULL ||
-        key_capacity < count || scratch_capacity < count ||
-        instance_capacity < count || batch_capacity < count)
+    if (keys == NULL || scratch == NULL ||
+        key_capacity < count || scratch_capacity < count)
         return DAK_GAME_BUFFER_TOO_SMALL;
 
     /* Resolve each asset once; sorted records carry the resolved catalog indices. */
@@ -406,6 +405,25 @@ DakGameStatus dak_game_render_build_frame(const DakGameRenderCatalog *catalog,
     }
 
     stable_sort(keys, scratch, count);
+
+    /* Report exact batch capacity rather than forcing one batch slot per sprite. */
+    for (i = 0U; i < count; ++i) {
+        if (i == 0U ||
+            keys[i - 1U].texture_set_id != keys[i].texture_set_id ||
+            keys[i - 1U].blend_mode != keys[i].blend_mode ||
+            keys[i - 1U].sampler != keys[i].sampler ||
+            keys[i - 1U].pass != keys[i].pass)
+            ++batch_count;
+    }
+    report->required_batches = batch_count;
+    report->placeholder_count = placeholders;
+    report->opaque_count = opaque;
+    report->translucent_count = translucent;
+    if (instances == NULL || batches == NULL ||
+        instance_capacity < count || batch_capacity < batch_count)
+        return DAK_GAME_BUFFER_TOO_SMALL;
+
+    batch_count = 0U;
     for (i = 0U; i < count; ++i) {
         const DakGameRenderSortKey *k = &keys[i];
         const DakGameRenderFrame *f = &catalog->frames[k->resolved_frame_index];
@@ -433,9 +451,6 @@ DakGameStatus dak_game_render_build_frame(const DakGameRenderCatalog *catalog,
         }
     }
 
-    report->placeholder_count = placeholders;
-    report->opaque_count = opaque;
-    report->translucent_count = translucent;
     report->instance_count = count;
     report->batch_count = batch_count;
     return DAK_GAME_OK;
