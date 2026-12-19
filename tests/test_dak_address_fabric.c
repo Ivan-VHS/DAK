@@ -202,8 +202,7 @@ static void test_nested_splits_preserve_all_128_components(void)
         paths[i].offset = 0u;
         dak_address_fabric_status unmap_status = dak_address_fabric_unmap(&fabric, &paths[i]);
         if (unmap_status != DAK_ADDRESS_FABRIC_OK) {
-            fprintf(stderr, "unmap i=%u status=%d node_count=%llu maps=%llu
-",
+            fprintf(stderr, "unmap i=%u status=%d node_count=%llu maps=%llu\n",
                 i, (int)unmap_status, (unsigned long long)fabric.node_count,
                 (unsigned long long)fabric.mapping_count);
         }
