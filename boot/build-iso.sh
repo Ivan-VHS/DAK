@@ -121,6 +121,7 @@ compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor
 compile_kernel_c foundation/boot_info.c boot-info.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
+compile_kernel_c native/kernel/src/memory.c freestanding-memory.o
 compile_kernel_c foundation/page_table.c page-table.o
 compile_kernel_c foundation/idt.c idt.o
 compile_kernel_c foundation/gdt_descriptor.c gdt-descriptor.o
@@ -141,6 +142,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
+    "$WORK_DIR/objects/freestanding-memory.o" \
     "$WORK_DIR/objects/page-table.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
     "$WORK_DIR/objects/idt.o" \
