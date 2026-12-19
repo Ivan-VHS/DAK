@@ -1,3 +1,4 @@
+#include "dak/game/ecs.h"
 #include "dak/game/assets.h"
 #include "dak/game/render_graph.h"
 #include "dak/game/replay.h"
@@ -96,7 +97,7 @@ static void test_asset_load_lifecycle_and_generation_handles(void) {
 static void test_asset_hot_reload_is_staged_and_atomic(void) {
     DakGameAssetRegistry registry;
     DakGameAssetSlot slots[1];
-    DakGameAssetDescriptor descriptor = {88u, 7u, 3u, 0u};
+    DakGameAssetDescriptor descriptor = {88u, 1u, 3u, 0u};
     DakGameAssetHandle handle;
     DakGameAssetInfo info;
     uint64_t initial_request = 0u;
