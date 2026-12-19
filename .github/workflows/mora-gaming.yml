@@ -4,6 +4,12 @@ on:
   pull_request:
     paths:
       - "mora/**"
+      - "native/retro/**"
+      - "include/dak/retro/**"
+      - "tests/test_retro_runtime.c"
+      - "schemas/retro/**"
+      - "docs/DAK_RETRO_RUNTIME_V1.md"
+      - "CMakeLists.txt"
       - "dakos/gaming/**"
       - "dakos/cli.py"
       - "catalogs/game-performance-rules.v1.json"
@@ -39,6 +45,11 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build and test DAK Retro Runtime C17 contracts
+        run: |
+          cmake -S . -B build/dak-retro -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
+          cmake --build build/dak-retro --target dak_retro_runtime_tests --parallel
+          ctest --test-dir build/dak-retro --output-on-failure -R dak-retro-runtime
       - name: Validate native Mora package data
         run: |
           python -m compileall -q duckos/mora
