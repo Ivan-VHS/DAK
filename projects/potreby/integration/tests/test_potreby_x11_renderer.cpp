@@ -37,7 +37,7 @@ DakGameRenderSprite make_sprite(
 int main(int argc, char **argv) {
     using namespace potreby;
 
-    DakGameRenderPage pages[2]{};
+    DakGameRenderPage pages[3]{};
     pages[0].page_id = 1U;
     pages[0].texture_set_id = 1U;
     pages[0].texture_layer = 0U;
@@ -56,7 +56,17 @@ int main(int argc, char **argv) {
     pages[1].mip_levels = 1U;
     pages[1].alpha_mode = DAK_RENDER_ALPHA_PREMULTIPLIED;
     pages[1].pixel_format = DAK_RENDER_PIXEL_INDEX8;
-    pages[1].resident = 1U;
+    pages[1].resident = 0U; /* streamed after the initial catalog upload */
+
+    pages[2].page_id = 3U;
+    pages[2].texture_set_id = 3U;
+    pages[2].texture_layer = 0U;
+    pages[2].width = 2U;
+    pages[2].height = 2U;
+    pages[2].mip_levels = 1U;
+    pages[2].alpha_mode = DAK_RENDER_ALPHA_PREMULTIPLIED;
+    pages[2].pixel_format = DAK_RENDER_PIXEL_RGBA8;
+    pages[2].resident = 1U; /* permanent fallback page */
 
     DakGameRenderFrame frames[3]{};
     frames[0].asset_id = 10U;
@@ -74,10 +84,14 @@ int main(int argc, char **argv) {
     frames[1].pivot_x_q16 = kQ16;
     frames[1].pivot_y_q16 = kQ16;
 
-    frames[2] = frames[0];
     frames[2].asset_id = 99U;
+    frames[2].page_id = 3U;
+    frames[2].width = 2U;
+    frames[2].height = 2U;
+    frames[2].pivot_x_q16 = kQ16;
+    frames[2].pivot_y_q16 = kQ16;
 
-    const DakGameRenderCatalog catalog{frames, 3U, pages, 2U, 99U};
+    const DakGameRenderCatalog catalog{frames, 3U, pages, 3U, 99U};
     assert(dak_game_render_catalog_validate(&catalog) == DAK_GAME_OK);
 
     std::array<std::uint8_t, 16> rgba_pixels{
@@ -85,6 +99,10 @@ int main(int argc, char **argv) {
         255U, 0U, 0U, 255U, 255U, 0U, 0U, 255U
     };
     std::array<std::uint8_t, 4> index_pixels{1U, 1U, 1U, 1U};
+    std::array<std::uint8_t, 16> fallback_pixels{
+        0U, 0U, 128U, 128U, 0U, 0U, 128U, 128U,
+        0U, 0U, 128U, 128U, 0U, 0U, 128U, 128U
+    };
     std::array<std::uint8_t, 256U * 4U> palette_pixels{};
     palette_pixels[4U] = 0U;
     palette_pixels[5U] = 128U;
@@ -97,9 +115,12 @@ int main(int argc, char **argv) {
     const MipLevelPixels index_mip{
         2U, 2U, std::span<const std::uint8_t>(index_pixels.data(), index_pixels.size())
     };
+    const MipLevelPixels fallback_mip{
+        2U, 2U, std::span<const std::uint8_t>(fallback_pixels.data(), fallback_pixels.size())
+    };
     const AtlasPagePixels uploads[2]{
         {1U, std::span<const MipLevelPixels>(&rgba_mip, 1U)},
-        {2U, std::span<const MipLevelPixels>(&index_mip, 1U)}
+        {3U, std::span<const MipLevelPixels>(&fallback_mip, 1U)}
     };
     const PalettePixels palettes[1]{
         {7U, std::span<const std::uint8_t>(palette_pixels.data(), palette_pixels.size())}
@@ -121,6 +142,16 @@ int main(int argc, char **argv) {
         std::cerr << "X11 renderer atlas upload failed: " << error << '\n';
         return 3;
     }
+
+    DakGameRenderPage streamed_page = pages[1];
+    streamed_page.resident = 1U;
+    if (!renderer.streamPage(
+        streamed_page, std::span<const MipLevelPixels>(&index_mip, 1U), error
+    )) {
+        std::cerr << "INDEX8 page streaming failed: " << error << '\n';
+        return 4;
+    }
+    pages[1].resident = 1U;
 
     DakGameRenderConfig render_config{};
     render_config.struct_size = static_cast<std::uint32_t>(sizeof(render_config));
