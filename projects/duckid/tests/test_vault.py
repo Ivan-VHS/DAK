@@ -69,3 +69,16 @@ def test_delete_missing_credential_is_idempotent():
     vault = CredentialVault(keyring_module=FakeKeyring())
 
     assert vault.delete("github") is False
+
+
+def test_vault_accepts_native_os_keyrings_and_rejects_file_backends():
+    class WindowsCredentialManager:
+        __module__ = "keyring.backends.Windows"
+        priority = 1
+
+    class FileCredentialStore:
+        __module__ = "keyring.backends.file"
+        priority = 1
+
+    assert CredentialVault._is_native_secure_backend(WindowsCredentialManager())
+    assert not CredentialVault._is_native_secure_backend(FileCredentialStore())

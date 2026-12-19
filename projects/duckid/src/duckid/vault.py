@@ -15,6 +15,25 @@ _PROVIDER_NAME = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
 class CredentialVault:
     """Store provider configuration and credentials in the OS keyring."""
 
+    _SECURE_BACKEND_PREFIXES = (
+        "keyring.backends.Windows",
+        "keyring.backends.macOS",
+        "keyring.backends.SecretService",
+        "keyring.backends.libsecret",
+        "keyring.backends.kwallet",
+    )
+
+    @classmethod
+    def _is_native_secure_backend(cls, backend: Any) -> bool:
+        try:
+            priority = float(backend.priority)
+        except (AttributeError, TypeError, ValueError):
+            return False
+        module_name = type(backend).__module__
+        return priority > 0 and any(
+            module_name.startswith(prefix) for prefix in cls._SECURE_BACKEND_PREFIXES
+        )
+
     def __init__(self, keyring_module: Any | None = None) -> None:
         self._keyring_module = keyring_module
 
@@ -31,18 +50,19 @@ class CredentialVault:
 
         try:
             backend = keyring.get_keyring()
-            priority = float(backend.priority)
+            # Validate the selected implementation below, not just its advertised priority.
         except Exception as exc:
             raise VaultUnavailable(
                 "The operating-system credential store is unavailable. "
                 "Configure Windows Credential Manager, macOS Keychain, "
-                "or a Linux Secret Service backend."
+                "or a Linux Secret Service/KWallet backend."
             ) from exc
 
-        if priority <= 0:
+        if not self._is_native_secure_backend(backend):
             raise VaultUnavailable(
-                "No secure OS credential backend is configured. "
-                "DuckID will not store secrets in plaintext."
+                "DuckID requires a native OS credential backend "
+                "(Windows Credential Manager, macOS Keychain, Linux Secret Service or KWallet). "
+                "File-based and plaintext keyring backends are deliberately refused."
             )
         return keyring
 
