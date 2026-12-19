@@ -5,7 +5,7 @@
 
 /*
  * First real DAK user process.
- * DABI64 syscall v1: RAX=operation, RDI=capability argument,
+ * DABI64 syscall v1: RAX=operation, RDI=operation-specific argument,
  * RSI=user buffer, RDX=bounded byte count; INT 0x80 enters the CPL0 dispatcher.
  */
 _start:
