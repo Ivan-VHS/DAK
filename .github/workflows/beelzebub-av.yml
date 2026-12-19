@@ -145,3 +145,38 @@ jobs:
           test -f security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/engine/AntivirusScanner.java
           test -f security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/hash/SignedHashDatabase.java
           test -f security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/quarantine/QuarantineStore.java
+
+  windows-portable-executables:
+    name: Windows x64 GUI and CLI executables
+    needs: [java-core, user-space-java-scanner, go-event-bridge, native-security-gate, security-source-bundle]
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Run the integrated BAV regression suite
+        shell: bash
+        run: ./apps/beelzebub-av/test.sh
+      - name: Build portable Windows application image
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path "dist/input" | Out-Null
+          Copy-Item "apps/beelzebub-av/build/beelzebub-av.jar" "dist/input/beelzebub-av.jar"
+          @"
+          win-console=true
+          "@ | Set-Content -Encoding ascii "dist/BAVCLI.properties"
+          jpackage --type app-image --name BeelzebubAV --app-version 0.1.0 --input dist/input --main-jar beelzebub-av.jar --main-class ai.duckos.beelzebub.Main --dest dist --vendor Ivan-VHS --description "DAK BAV local-first security workbench" --add-launcher "BAVCLI=dist/BAVCLI.properties"
+          if (-not (Test-Path "dist/BeelzebubAV/BeelzebubAV.exe")) { throw "GUI launcher was not produced." }
+          if (-not (Test-Path "dist/BeelzebubAV/BAVCLI.exe")) { throw "CLI launcher was not produced." }
+          Compress-Archive -Path "dist/BeelzebubAV" -DestinationPath "dist/BeelzebubAV-Windows-x64.zip" -Force
+      - name: Publish portable Windows application image
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Windows-x64
+          path: dist/BeelzebubAV-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
