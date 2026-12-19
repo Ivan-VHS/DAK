@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from duckid.errors import DuckIDError
 from duckid.vault import CredentialVault
 
-_PROVIDER = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
+_PROVIDER = re.compile(r"^[a-z][a-z0-9-]{1,17}$")
 
 
 def _https_or_loopback(url: str) -> bool:
@@ -50,7 +50,7 @@ class ProviderCatalog:
 
     def configure(self, name: str, issuer: str, client_id: str, redirect_uri: str, scopes: list[str] | None = None, client_secret: str | None = None) -> dict[str, Any]:
         if not isinstance(name, str) or not _PROVIDER.fullmatch(name):
-            raise DuckIDError("Provider name must be a lowercase id (2-32 letters, digits or dashes).")
+            raise DuckIDError("Provider name must be a lowercase id (2-18 letters, digits or dashes).")
         if not isinstance(client_id, str) or not client_id.strip() or len(client_id) > 256:
             raise DuckIDError("OIDC client ID is required.")
         from duckid.identity_store import validate_loopback_redirect
