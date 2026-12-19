@@ -1,4 +1,4 @@
-#include "dak/reaper/dabi64_process.h"
+#include "dabi64_frame.h"
 
 #ifdef NDEBUG
 #undef NDEBUG
@@ -22,7 +22,7 @@ static DakDabi64ProcessFrameV1 valid_frame(void)
 static void test_accepts_valid_return_frame(void)
 {
     DakDabi64ProcessFrameV1 frame = valid_frame();
-    assert(dak_dabi64_process_frame_validate(
+    assert(dakos_kernel_dabi64_process_frame_validate(
         &frame, sizeof(frame), DAK_DABI64_PROCESS_ABI_VERSION
     ) == DAK_DABI64_PROCESS_OK);
 }
@@ -30,13 +30,13 @@ static void test_accepts_valid_return_frame(void)
 static void test_rejects_null_wrong_version_and_size(void)
 {
     DakDabi64ProcessFrameV1 frame = valid_frame();
-    assert(dak_dabi64_process_frame_validate(
+    assert(dakos_kernel_dabi64_process_frame_validate(
         NULL, sizeof(frame), DAK_DABI64_PROCESS_ABI_VERSION
     ) == DAK_DABI64_PROCESS_INVALID_ARGUMENT);
-    assert(dak_dabi64_process_frame_validate(
+    assert(dakos_kernel_dabi64_process_frame_validate(
         &frame, sizeof(frame), DAK_DABI64_PROCESS_ABI_VERSION + 1u
     ) == DAK_DABI64_PROCESS_UNSUPPORTED_ABI);
-    assert(dak_dabi64_process_frame_validate(
+    assert(dakos_kernel_dabi64_process_frame_validate(
         &frame, sizeof(frame) - 8u, DAK_DABI64_PROCESS_ABI_VERSION
     ) == DAK_DABI64_PROCESS_MALFORMED_FRAME);
 }
@@ -45,20 +45,20 @@ static void test_rejects_non_user_and_overflowing_ranges(void)
 {
     DakDabi64ProcessFrameV1 frame = valid_frame();
     frame.user_rip = DAK_DABI64_USER_LIMIT;
-    assert(dak_dabi64_process_frame_validate(
+    assert(dakos_kernel_dabi64_process_frame_validate(
         &frame, sizeof(frame), DAK_DABI64_PROCESS_ABI_VERSION
     ) == DAK_DABI64_PROCESS_INVALID_USER_RANGE);
 
     frame = valid_frame();
     frame.user_rsp = 0u;
-    assert(dak_dabi64_process_frame_validate(
+    assert(dakos_kernel_dabi64_process_frame_validate(
         &frame, sizeof(frame), DAK_DABI64_PROCESS_ABI_VERSION
     ) == DAK_DABI64_PROCESS_INVALID_USER_RANGE);
 
-    assert(dak_dabi64_process_user_range_valid(
+    assert(dakos_kernel_dabi64_user_range_valid(
         DAK_DABI64_USER_LIMIT - 4u, 4u
     ));
-    assert(!dak_dabi64_process_user_range_valid(
+    assert(!dakos_kernel_dabi64_user_range_valid(
         DAK_DABI64_USER_LIMIT - 4u, 5u
     ));
 }
@@ -67,19 +67,19 @@ static void test_rejects_wrong_selectors_and_alignment(void)
 {
     DakDabi64ProcessFrameV1 frame = valid_frame();
     frame.user_cs = UINT64_C(0x08);
-    assert(dak_dabi64_process_frame_validate(
+    assert(dakos_kernel_dabi64_process_frame_validate(
         &frame, sizeof(frame), DAK_DABI64_PROCESS_ABI_VERSION
     ) == DAK_DABI64_PROCESS_INVALID_USER_RETURN);
 
     frame = valid_frame();
     frame.user_ss = UINT64_C(0x10);
-    assert(dak_dabi64_process_frame_validate(
+    assert(dakos_kernel_dabi64_process_frame_validate(
         &frame, sizeof(frame), DAK_DABI64_PROCESS_ABI_VERSION
     ) == DAK_DABI64_PROCESS_INVALID_USER_RETURN);
 
     frame = valid_frame();
     frame.user_rsp |= UINT64_C(0x7);
-    assert(dak_dabi64_process_frame_validate(
+    assert(dakos_kernel_dabi64_process_frame_validate(
         &frame, sizeof(frame), DAK_DABI64_PROCESS_ABI_VERSION
     ) == DAK_DABI64_PROCESS_INVALID_USER_RETURN);
 }
@@ -95,7 +95,7 @@ static void test_rejects_privileged_rflags(void)
     for (size_t index = 0u; index < sizeof(forbidden) / sizeof(forbidden[0]); ++index) {
         DakDabi64ProcessFrameV1 frame = valid_frame();
         frame.user_rflags |= forbidden[index];
-        assert(dak_dabi64_process_frame_validate(
+        assert(dakos_kernel_dabi64_process_frame_validate(
             &frame, sizeof(frame), DAK_DABI64_PROCESS_ABI_VERSION
         ) == DAK_DABI64_PROCESS_INVALID_USER_RETURN);
     }
