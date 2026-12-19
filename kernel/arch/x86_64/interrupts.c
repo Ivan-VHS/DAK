@@ -25,6 +25,8 @@ DECLARE_STUB(24); DECLARE_STUB(25); DECLARE_STUB(26); DECLARE_STUB(27);
 DECLARE_STUB(28); DECLARE_STUB(29); DECLARE_STUB(30); DECLARE_STUB(31);
 #undef DECLARE_STUB
 
+extern void dakos_x86_dabi64_syscall_entry(void);
+
 static dakos_idt_gate exception_idt[DAK_IDT_ENTRY_COUNT]
     __attribute__((aligned(16)));
 
@@ -62,6 +64,17 @@ int dakos_x86_interrupts_init(void) {
             return 0;
         }
     }
+
+    /* DABI64 uses an explicit DPL3 interrupt gate (vector 0x80). */
+    if (dakos_idt_gate_set(
+            &exception_idt[0x80u],
+            (uint64_t)(uintptr_t)dakos_x86_dabi64_syscall_entry,
+            code_selector,
+            0u
+        ) != DAK_IDT_OK) {
+        return 0;
+    }
+    exception_idt[0x80u].attributes = 0xeeu;
 
     const dakos_idtr descriptor = {
         (uint16_t)(sizeof(exception_idt) - 1u),
