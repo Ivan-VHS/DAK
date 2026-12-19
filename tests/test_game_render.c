@@ -149,8 +149,38 @@ static void test_translucency_premult_and_uv_centres(void) {
     assert(dak_game_render_build_frame(&cat, &cfg, sprites, 2U, keys, 2U, scratch, 2U,
         instances, 2U, batches, 2U, &report) == DAK_GAME_OK);
     assert(instances[0].texture_layer == 1U);
+    /* Linear UVs address the first/last texel centres, not atlas rectangle edges. */
     assert(instances[0].u0_q16 > 0 && instances[0].u1_q16 < Q16);
+    assert(instances[0].u0_q16 == 6400);
+    assert(instances[0].u1_q16 == 10240);
     assert(report.translucent_count == 2U && report.batch_count == 1U);
+}
+
+static void test_mip_sampling_requires_mip_safe_atlas_frame(void) {
+    DakGameRenderPage pages[1] = {
+        page_make(1U, 0U, DAK_RENDER_ALPHA_PREMULTIPLIED, 1U)
+    };
+    DakGameRenderFrame frames[2] = {
+        frame_make(10U, 1U, 0U, 0U),
+        frame_make(99U, 1U, 32U, 0U)
+    };
+    DakGameRenderCatalog cat = {frames, 2U, pages, 1U, 99U};
+    DakGameRenderConfig cfg = config_make();
+    DakGameRenderSprite sprite = sprite_make(10U, DAK_RENDER_PREMULTIPLIED, 0, 1U);
+    DakGameRenderSortKey key[1], scratch[1];
+    DakGameSpriteInstance instance[1];
+    DakGameRenderBatch batch[1];
+    DakGameRenderReport report;
+
+    pages[0].mip_levels = 4U;
+    sprite.sampler = DAK_RENDER_LINEAR_MIPMAP;
+    assert(dak_game_render_build_frame(&cat, &cfg, &sprite, 1U, key, 1U,
+        scratch, 1U, instance, 1U, batch, 1U, &report) == DAK_GAME_INVALID_ARGUMENT);
+
+    frames[0].flags = DAK_RENDER_FRAME_MIP_SAFE;
+    frames[0].extrusion_pixels = 2U;
+    assert(dak_game_render_build_frame(&cat, &cfg, &sprite, 1U, key, 1U,
+        scratch, 1U, instance, 1U, batch, 1U, &report) == DAK_GAME_OK);
 }
 
 static void test_layer_order_survives_texture_batching(void) {
@@ -250,6 +280,7 @@ int main(void) {
     test_array_layers_batch_and_pixel_art();
     test_large_instance_stream_batches_without_growth();
     test_translucency_premult_and_uv_centres();
+    test_mip_sampling_requires_mip_safe_atlas_frame();
     test_layer_order_survives_texture_batching();
     test_missing_page_uses_fallback_and_reports_capacity();
     puts("DAK_GAME_RENDER_V1:PASS");
