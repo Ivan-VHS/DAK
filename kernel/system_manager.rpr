@@ -23,6 +23,7 @@ export make DABI64_PROCESS_WAIT := 4098
 export make DABI64_PROCESS_SIGNAL := 4099
 export make DABI64_PROCESS_EXIT := 4100
 export make MAX_PROCESS_COUNT := 4096
+export make MAX_PID_HISTORY := 65536
 export make MAX_AUDIT_EVENTS := 1024
 
 craft integer_in_range(value, minimum, maximum) {
@@ -67,7 +68,8 @@ export craft process_record_valid(record) {
     when not integer_in_range(record[1], 1, 4294967295) { yield false }
     when not integer_in_range(record[2], 0, 4294967295) { yield false }
     when not integer_in_range(record[3], 0, 4294967295) { yield false }
-    when (record[2] == 0) != (record[3] == 0) { yield false }
+    when record[2] == 0 and record[3] != 0 { yield false }
+    when record[2] != 0 and record[3] == 0 { yield false }
     when kind(record[4]) != "text" or size(record[4]) == 0 or size(record[4]) > 64 { yield false }
     when not integer_in_range(record[5], 0, 255) { yield false }
     when record[6] != "created" and record[6] != "ready" and record[6] != "running" and
@@ -150,7 +152,7 @@ export craft process_find(registry, pid, generation) {
 }
 
 export craft pid_generation_history_valid(history) {
-    when kind(history) != "list" { yield false }
+    when kind(history) != "list" or size(history) > MAX_PID_HISTORY { yield false }
     each entry in history {
         when kind(entry) != "list" or size(entry) != 2 { yield false }
         when not integer_in_range(entry[0], 1, 4294967295) or not integer_in_range(entry[1], 1, 4294967295) { yield false }
@@ -269,9 +271,9 @@ export craft process_reap_decision(registry, caller_pid, caller_generation, targ
     when caller[0] != "OK" or target[0] != "OK" { yield "deny-unknown-process" }
     make parent := registry[caller[1]]
     make child := registry[target[1]]
+    when not has_capability(parent[10], "process.wait") { yield "deny-capability" }
     when child[2] != parent[0] or child[3] != parent[1] { yield "deny-not-child" }
     when child[6] != "exited" and child[6] != "failed" { yield "block-until-child-exits" }
-    when not has_capability(parent[10], "process.wait") { yield "deny-capability" }
     each record in registry {
         when record[2] == child[0] and record[3] == child[1] {
             yield "deny-unreaped-descendants"
@@ -528,6 +530,8 @@ export craft service_descriptor_valid(service) {
     when kind(service) != "list" or size(service) != 11 { yield false }
     when kind(service[0]) != "text" or size(service[0]) == 0 or size(service[0]) > 64 { yield false }
     when not integer_in_range(service[1], 0, 4294967295) or not integer_in_range(service[2], 0, 4294967295) { yield false }
+    when service[1] == 0 and service[2] != 0 { yield false }
+    when service[1] != 0 and service[2] == 0 { yield false }
     when service[3] != true and service[3] != false { yield false }
     when not integer_in_range(service[4], 0, 1000000) or not integer_in_range(service[5], 0, 1000000) { yield false }
     when service[4] > service[5] { yield false }
