@@ -89,6 +89,9 @@
     if (isDuckEveryday && duckEverydayFrame.dataset.loaded !== 'true') {
       duckEverydayFrame.src = duckEverydayFrame.dataset.src;
       duckEverydayFrame.dataset.loaded = 'true';
+    } else if (!isDuckEveryday && duckEverydayFrame.dataset.loaded === 'true') {
+      duckEverydayFrame.src = 'about:blank';
+      duckEverydayFrame.dataset.loaded = 'false';
     }
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
