@@ -1,4 +1,5 @@
 #include "user_process.h"
+#include "dabi64_frame.h"
 
 #include "address_space.h"
 #include "gdt.h"
@@ -326,7 +327,7 @@ static int user_page_access_valid(uint64_t address, int require_execute)
 static int user_range_valid(uint64_t address, uint64_t bytes)
 {
     uint64_t end;
-    if (!dak_dabi64_process_user_range_valid(address, bytes))
+    if (!dakos_kernel_dabi64_user_range_valid(address, bytes))
         return 0;
     if (bytes == 0u) return 1;
     if (!add_u64_checked(address, bytes, &end)) return 0;
@@ -342,7 +343,7 @@ static int user_range_valid(uint64_t address, uint64_t bytes)
     return 1;
 }
 
-DakDabi64ProcessStatus dak_dabi64_process_frame_validate(
+DakDabi64ProcessStatus dakos_kernel_dabi64_process_frame_validate(
     const DakDabi64ProcessFrameV1 *frame,
     size_t frame_size,
     uint32_t abi_version
@@ -353,8 +354,8 @@ DakDabi64ProcessStatus dak_dabi64_process_frame_validate(
         return DAK_DABI64_PROCESS_UNSUPPORTED_ABI;
     if (frame_size != sizeof(*frame))
         return DAK_DABI64_PROCESS_MALFORMED_FRAME;
-    if (!dak_dabi64_process_user_range_valid(frame->user_rip, 1u) ||
-        !dak_dabi64_process_user_range_valid(frame->user_rsp, 1u)) {
+    if (!dakos_kernel_dabi64_user_range_valid(frame->user_rip, 1u) ||
+        !dakos_kernel_dabi64_user_range_valid(frame->user_rsp, 1u)) {
         return DAK_DABI64_PROCESS_INVALID_USER_RANGE;
     }
     if ((frame->user_rsp & UINT64_C(0x07)) != 0u ||
@@ -435,7 +436,7 @@ static int validate_hardware_frame(
     official->user_cs = hardware->user_cs;
     official->user_ss = hardware->user_ss;
 
-    if (dak_dabi64_process_frame_validate(
+    if (dakos_kernel_dabi64_process_frame_validate(
             official, sizeof(*official), DAK_DABI64_PROCESS_ABI_VERSION
         ) != DAK_DABI64_PROCESS_OK ||
         !user_page_access_valid(official->user_rip, 1) ||
