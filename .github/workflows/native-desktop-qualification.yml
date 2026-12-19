@@ -70,6 +70,22 @@ jobs:
         run: |
           $exe = (Resolve-Path "build/desktop-native/Release/duckos-desktop.exe").Path
           $root = (Resolve-Path ".").Path
-          & "tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -ArgumentList @("--root", $root) -WorkingDirectory $root -StartupSeconds 30 -WindowTitlePattern '^Mora · DAK Native Desktop
-
-          if ($LASTEXITCODE -ne 0) { throw "Live desktop window qualification failed." }
+          [string[]]$launchArguments = @("--root", $root)
+          if ($launchArguments.Count -ne 2 -or $launchArguments[0] -cne "--root" -or $launchArguments[1] -ne $root) {
+            throw "Desktop launch arguments must contain exactly '--root' and the repository root."
+          }
+          $qualificationJson = & "tools/desktop-qa/Invoke-WindowQualification.ps1" `
+            -FilePath $exe `
+            -ArgumentList $launchArguments `
+            -WorkingDirectory $root `
+            -ExpectedRootArgument $root `
+            -StartupSeconds 30 `
+            -WindowTitlePattern '^Mora · DAK Native Desktop$'
+          $qualification = ($qualificationJson -join [Environment]::NewLine) | ConvertFrom-Json
+          $qualification | ConvertTo-Json -Depth 6 | Write-Output
+          if ($qualification.argumentListCount -ne 2 -or -not $qualification.rootArgumentVerified) {
+            throw "Window qualification did not receive the exact two-element --root argument list."
+          }
+          if ($qualification.status -ne "PASS" -or -not $qualification.cleanShutdown) {
+            throw "Live desktop window qualification did not pass with a clean shutdown."
+          }
