@@ -186,18 +186,21 @@ int main(int argc, char **argv) {
         0.0F, 0.0F, 64.0F, 64.0F, {0.0F, 0.0F, 0.0F, 1.0F}
     };
 
+    DakGameStatus game_status = DAK_GAME_OK;
     constexpr std::size_t kMeasuredFrames = 120U;
     for (std::size_t frame = 0U; frame < kMeasuredFrames; ++frame) {
         if (!renderer.pollEvents()) {
             std::cerr << "X11 window closed during the renderer regression\n";
             return 4;
         }
-        if (!renderer.drawFrame(
-            std::span<const DakGameSpriteInstance>(instances, 2U),
-            std::span<const DakGameRenderBatch>(batches, 2U),
-            camera, error
+        if (!renderer.buildAndDrawFrame(
+            catalog, render_config, sprites, 2U,
+            sort_keys, 2U, sort_scratch, 2U,
+            instances, 2U, batches, 2U, report,
+            camera, game_status, error
         )) {
-            std::cerr << "X11 draw failed: " << error << '\n';
+            std::cerr << "X11 game frame failed (DAK status "
+                      << static_cast<int>(game_status) << "): " << error << '\n';
             return 5;
         }
     }
@@ -241,20 +244,17 @@ int main(int argc, char **argv) {
     }
     pages[1].resident = 0U;
     assert(dak_game_render_catalog_validate(&catalog) == DAK_GAME_OK);
-    assert(dak_game_render_build_frame(
-        &catalog, &render_config, sprites, 2U,
+    if (!renderer.buildAndDrawFrame(
+        catalog, render_config, sprites, 2U,
         sort_keys, 2U, sort_scratch, 2U,
-        instances, 2U, batches, 2U, &report
-    ) == DAK_GAME_OK);
-    assert(instances[1].resolved_asset_id == 99U);
-    if (!renderer.drawFrame(
-        std::span<const DakGameSpriteInstance>(instances, report.instance_count),
-        std::span<const DakGameRenderBatch>(batches, report.batch_count),
-        camera, error
+        instances, 2U, batches, 2U, report,
+        camera, game_status, error
     )) {
-        std::cerr << "fallback frame failed after eviction: " << error << '\n';
+        std::cerr << "fallback frame failed after eviction (DAK status "
+                  << static_cast<int>(game_status) << "): " << error << '\n';
         return 10;
     }
+    assert(instances[1].resolved_asset_id == 99U);
     if (!renderer.captureRgba(screenshot, error)) {
         std::cerr << "fallback frame readback failed: " << error << '\n';
         return 11;
