@@ -98,6 +98,31 @@ public:
         std::string &error
     );
 
+    /*
+     * Host-loop entry point: build the canonical DAK instance/batch packet and
+     * immediately submit it to GLX. The caller owns all scratch/output buffers.
+     * A DAK capacity error is returned in game_status_out so the host can grow
+     * storage outside its simulation tick and retry the same scene snapshot.
+     */
+    bool buildAndDrawFrame(
+        const DakGameRenderCatalog &catalog,
+        const DakGameRenderConfig &config,
+        const DakGameRenderSprite *sprites,
+        std::size_t sprite_count,
+        DakGameRenderSortKey *sort_keys,
+        std::size_t sort_capacity,
+        DakGameRenderSortKey *sort_scratch,
+        std::size_t scratch_capacity,
+        DakGameSpriteInstance *instances,
+        std::size_t instance_capacity,
+        DakGameRenderBatch *batches,
+        std::size_t batch_capacity,
+        DakGameRenderReport &report_out,
+        const X11Camera &camera,
+        DakGameStatus &game_status_out,
+        std::string &error
+    );
+
     /* Read the presented front buffer into tightly packed RGBA8, bottom row first. */
     bool captureRgba(std::span<std::uint8_t> output, std::string &error) const;
     bool writePpm(const std::string &path, std::string &error) const;
