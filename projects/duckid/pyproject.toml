@@ -18,6 +18,7 @@ test = ["pytest>=8.0"]
 
 [project.scripts]
 duckid = "duckid.cli:main"
+git-credential-duckid = "duckid.git_credential:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
