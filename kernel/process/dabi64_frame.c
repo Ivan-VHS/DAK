@@ -1,9 +1,9 @@
-#include "dak/reaper/dabi64_process.h"
+#include "dabi64_frame.h"
 
 #include <stddef.h>
 #include <stdint.h>
 
-DakDabi64ProcessStatus dak_dabi64_process_frame_validate(
+DakDabi64ProcessStatus dakos_kernel_dabi64_process_frame_validate(
     const DakDabi64ProcessFrameV1 *frame,
     size_t frame_size,
     uint32_t abi_version
@@ -14,8 +14,8 @@ DakDabi64ProcessStatus dak_dabi64_process_frame_validate(
         return DAK_DABI64_PROCESS_UNSUPPORTED_ABI;
     if (frame_size != sizeof(*frame))
         return DAK_DABI64_PROCESS_MALFORMED_FRAME;
-    if (!dak_dabi64_process_user_range_valid(frame->user_rip, 1u) ||
-        !dak_dabi64_process_user_range_valid(frame->user_rsp, 1u)) {
+    if (!dakos_kernel_dabi64_user_range_valid(frame->user_rip, 1u) ||
+        !dakos_kernel_dabi64_user_range_valid(frame->user_rsp, 1u)) {
         return DAK_DABI64_PROCESS_INVALID_USER_RANGE;
     }
     if ((frame->user_rsp & UINT64_C(0x07)) != 0u ||
@@ -34,7 +34,7 @@ DakDabi64ProcessStatus dak_dabi64_process_frame_validate(
     return DAK_DABI64_PROCESS_OK;
 }
 
-int dak_dabi64_process_user_range_valid(uint64_t address, uint64_t bytes)
+int dakos_kernel_dabi64_user_range_valid(uint64_t address, uint64_t bytes)
 {
     if (bytes == 0u) return address <= DAK_DABI64_USER_LIMIT;
     if (address == 0u || address >= DAK_DABI64_USER_LIMIT) return 0;
