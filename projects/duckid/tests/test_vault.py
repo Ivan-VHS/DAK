@@ -45,6 +45,20 @@ def test_vault_round_trips_credentials_without_file_storage():
     assert vault.get("github") is None
 
 
+def test_vault_can_store_app_configuration_without_a_user_token():
+    backend = FakeKeyring()
+    vault = CredentialVault(keyring_module=backend)
+    config = {
+        "app_id": "123",
+        "installation_id": "456",
+        "private_key": "test-private-key",
+    }
+
+    vault.put("github-app", config)
+
+    assert vault.get("github-app") == config
+
+
 def test_delete_missing_credential_is_idempotent():
     vault = CredentialVault(keyring_module=FakeKeyring())
 
