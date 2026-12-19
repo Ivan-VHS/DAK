@@ -1,0 +1,315 @@
+/* UTKA / Mora — Premium tactile interface layer, 2027.
+   Presentation only: does not imply kernel, service, or device capabilities. */
+
+#shell {
+  --lux-page: #050505;
+  --lux-surface: #111315;
+  --lux-raised: #1a1c20;
+  --lux-raised-hi: #22252a;
+  --lux-edge: rgba(255,255,255,.10);
+  --lux-edge-hi: rgba(255,255,255,.18);
+  --lux-shadow: 0 18px 44px rgba(0,0,0,.30);
+  --lux-inset: inset 0 1px 0 rgba(255,255,255,.055), inset 0 -1px 0 rgba(0,0,0,.55);
+  --lux-glint: rgba(255,230,0,.18);
+  --lux-radius: 14px;
+  --lux-radius-sm: 10px;
+  --lux-motion: 160ms;
+  background: var(--lux-page);
+  font-family: "Inter", "Segoe UI Variable", "Segoe UI", sans-serif;
+  letter-spacing: -.01em;
+}
+#shell[data-theme="light"] {
+  --lux-page: #FCFBF7;
+  --lux-surface: #FFFFFF;
+  --lux-raised: #F2F2F0;
+  --lux-raised-hi: #FFFFFF;
+  --lux-edge: rgba(10,10,10,.10);
+  --lux-edge-hi: rgba(10,10,10,.18);
+  --lux-shadow: 0 16px 38px rgba(32,28,18,.09);
+  --lux-inset: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(10,10,10,.06);
+  --lux-glint: rgba(166,106,0,.10);
+}
+#shell.app-shell {
+  border: 1px solid var(--lux-edge-hi);
+  border-radius: 20px;
+  box-shadow: 0 32px 90px rgba(0,0,0,.38), 0 2px 8px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.08);
+  background:
+    radial-gradient(ellipse at 50% -12%, var(--lux-glint), transparent 43%),
+    var(--lux-page);
+}
+#shell .topbar {
+  min-height: 70px;
+  border-bottom: 1px solid var(--lux-edge);
+  background: linear-gradient(180deg, rgba(34,36,40,.96), rgba(14,15,17,.97));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 8px 22px rgba(0,0,0,.12);
+}
+#shell[data-theme="light"] .topbar {
+  background: linear-gradient(180deg, #FFFFFF, #F5F4EF);
+  color: #0A0A0A;
+}
+#shell .brand {
+  gap: 12px;
+  font-size: 17px;
+  letter-spacing: -.045em;
+}
+#shell .brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #303238, #111214 72%);
+  border: 1px solid rgba(255,230,0,.35);
+  box-shadow: 0 1px 0 rgba(255,255,255,.13), 0 5px 14px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.12);
+}
+#shell .brand-channel {
+  border-radius: 7px;
+  padding: 4px 8px;
+  letter-spacing: .16em;
+  font-size: 9px;
+}
+#shell .sidebar {
+  border-right: 1px solid var(--lux-edge);
+  box-shadow: inset -1px 0 rgba(255,255,255,.025);
+  background: linear-gradient(180deg, var(--lux-surface), var(--lux-page));
+}
+#shell[data-theme="light"] .sidebar {
+  background: linear-gradient(180deg, #F4F3EE, #FCFBF7);
+}
+#shell .sidebar-heading {
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .18em;
+  opacity: .82;
+}
+#shell .nav-item,
+#shell .project-item {
+  min-height: 40px;
+  margin: 2px 7px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: background var(--lux-motion) ease, border-color var(--lux-motion) ease, transform var(--lux-motion) ease, box-shadow var(--lux-motion) ease;
+}
+#shell .nav-item:hover,
+#shell .project-item:hover {
+  transform: translateX(1px);
+  border-color: var(--lux-edge);
+  background: linear-gradient(180deg, var(--lux-raised-hi), var(--lux-raised));
+  box-shadow: var(--lux-inset);
+}
+#shell .nav-item.active,
+#shell .project-item.active {
+  background: linear-gradient(180deg, rgba(255,230,0,.16), rgba(255,230,0,.07));
+  border-color: rgba(255,230,0,.34);
+  box-shadow: inset 3px 0 #FFE600, inset 0 1px rgba(255,255,255,.08), 0 5px 14px rgba(0,0,0,.10);
+}
+#shell .nav-icon,
+#shell .project-glyph {
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.2));
+}
+#shell .workspace {
+  background:
+    radial-gradient(ellipse at 62% 0%, rgba(255,230,0,.045), transparent 36%),
+    var(--bg);
+}
+#shell .section-heading {
+  margin-bottom: 16px;
+}
+#shell .section-heading h2 {
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.15;
+  letter-spacing: -.045em;
+  font-weight: 760;
+}
+#shell .eyebrow,
+#shell .section-kicker,
+#shell .panel-heading small {
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-weight: 700;
+}
+#shell .surface,
+#shell .metric-card,
+#shell .quick-control,
+#shell .files-panel,
+#shell .network-panel,
+#shell .file-workbench,
+#shell .quick-panel,
+#shell .notifications-panel,
+#shell .app-dialog,
+#shell .command-dialog {
+  border: 1px solid var(--lux-edge-hi);
+  border-radius: var(--lux-radius);
+  background: linear-gradient(180deg, rgba(255,255,255,.035), transparent 34%), var(--lux-surface);
+  box-shadow: var(--lux-shadow), var(--lux-inset);
+}
+#shell[data-theme="light"] .surface,
+#shell[data-theme="light"] .metric-card,
+#shell[data-theme="light"] .quick-control,
+#shell[data-theme="light"] .files-panel,
+#shell[data-theme="light"] .network-panel,
+#shell[data-theme="light"] .file-workbench,
+#shell[data-theme="light"] .quick-panel,
+#shell[data-theme="light"] .notifications-panel,
+#shell[data-theme="light"] .app-dialog,
+#shell[data-theme="light"] .command-dialog {
+  background: linear-gradient(180deg, rgba(255,255,255,.88), rgba(242,242,240,.92));
+  box-shadow: 0 12px 28px rgba(32,28,18,.075), inset 0 1px 0 rgba(255,255,255,.95);
+}
+#shell .metric-card {
+  padding: 16px;
+  transition: transform var(--lux-motion) ease, box-shadow var(--lux-motion) ease, border-color var(--lux-motion) ease;
+}
+#shell .metric-card:hover,
+#shell .quick-control:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255,230,0,.34);
+  box-shadow: 0 20px 38px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.09);
+}
+#shell .metric-icon,
+#shell .panel-icon,
+#shell .quick-symbol {
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 4px 9px rgba(0,0,0,.16);
+}
+#shell .metric-number {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(24px, 2.4vw, 31px);
+  letter-spacing: -.055em;
+}
+#shell .panel-heading h3 {
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+#shell .primary-button,
+#shell .dialog-ok {
+  min-height: 42px;
+  padding: 10px 17px;
+  border-radius: 9px;
+  font-weight: 760;
+  letter-spacing: -.015em;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.42), inset 0 -2px 0 rgba(0,0,0,.12), 0 5px 14px rgba(0,0,0,.14);
+  transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease;
+}
+#shell .primary-button:hover,
+#shell .dialog-ok:hover {
+  filter: brightness(1.045);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.46), inset 0 -2px 0 rgba(0,0,0,.12), 0 7px 18px rgba(0,0,0,.18);
+}
+#shell .primary-button:active,
+#shell .dialog-ok:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.20);
+}
+#shell .quiet-button,
+#shell .text-button,
+#shell .more-button,
+#shell .icon-button,
+#shell .user-chip {
+  min-height: 38px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, var(--lux-raised-hi), var(--lux-raised));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.075), inset 0 -1px rgba(0,0,0,.28);
+  transition: border-color var(--lux-motion) ease, background var(--lux-motion) ease, transform 120ms ease;
+}
+#shell .quiet-button:active,
+#shell .text-button:active,
+#shell .more-button:active,
+#shell .icon-button:active,
+#shell .user-chip:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.24);
+}
+#shell input,
+#shell select,
+#shell textarea {
+  min-height: 40px;
+  border-radius: 8px;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.04);
+}
+#shell .file-row,
+#shell .notification-row {
+  padding-block: 9px;
+  border-bottom: 1px solid var(--lux-edge);
+  transition: background var(--lux-motion) ease;
+}
+#shell .file-row:hover,
+#shell .notification-row:hover {
+  background: var(--lux-glint);
+}
+#shell .dock {
+  min-height: 58px;
+  border: 1px solid rgba(255,255,255,.20);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(44,46,50,.96), rgba(15,16,18,.97));
+  box-shadow: 0 18px 42px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.13), inset 0 -1px rgba(0,0,0,.55);
+}
+#shell[data-theme="light"] .dock {
+  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(235,234,228,.98));
+  border-color: rgba(10,10,10,.15);
+  box-shadow: 0 14px 34px rgba(32,28,18,.16), inset 0 1px 0 #FFFFFF;
+}
+#shell .dock-app,
+#shell .dock-home {
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 11px;
+  transition: transform 140ms ease, background 140ms ease, color 140ms ease;
+}
+#shell .dock-app:hover,
+#shell .dock-home:hover,
+#shell .dock-app.active {
+  transform: translateY(-2px);
+}
+#shell .toast {
+  border: 1px solid var(--lux-edge-hi);
+  border-radius: 12px;
+  box-shadow: 0 16px 42px rgba(0,0,0,.30), inset 0 1px rgba(255,255,255,.08);
+}
+#shell .command-dialog,
+#shell .app-dialog {
+  border-radius: 18px;
+  border: 1px solid var(--lux-edge-hi);
+  box-shadow: 0 28px 80px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.10);
+}
+#shell button:focus-visible,
+#shell a:focus-visible,
+#shell input:focus-visible,
+#shell select:focus-visible,
+#shell textarea:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(255,230,0,.14);
+}
+#shell .project-nav {
+  scrollbar-width: thin;
+  scrollbar-color: #4A4A4A transparent;
+}
+#shell .project-nav::-webkit-scrollbar-thumb {
+  border: 1px solid rgba(255,255,255,.12);
+  background: linear-gradient(180deg, #737373, #2E2E2E);
+}
+@media (max-width: 1100px) {
+  #shell.app-shell { border-radius: 16px; }
+  #shell .metric-card { padding: 13px; }
+}
+@media (max-width: 760px) {
+  #shell .topbar { min-height: 60px; }
+  #shell .surface,
+  #shell .metric-card,
+  #shell .quick-control,
+  #shell .files-panel,
+  #shell .network-panel,
+  #shell .file-workbench { border-radius: 11px; }
+  #shell .dock { max-width: calc(100vw - 24px); overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #shell *,
+  #shell *::before,
+  #shell *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
