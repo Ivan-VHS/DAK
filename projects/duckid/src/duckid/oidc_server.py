@@ -76,7 +76,7 @@ class DuckIDOIDCServer:
                     safe_app = html.escape(app_name)
                     content = (
                         f"<p><strong>{safe_app}</strong> requests access to your Duck identity.</p>"
-                        "<p>Permissions: sign in and read your local display name.</p>"
+                        f"<p>Permissions: {html.escape(owner._approval_description(challenge_id))}</p>"
                         "<form method='post' action='/approve'>"
                         f"<input type='hidden' name='challenge_id' value='{safe_id}'>"
                         "<button name='decision' value='approve'>Allow</button> "
@@ -248,7 +248,8 @@ class DuckIDOIDCServer:
                 raise DuckIDError("PKCE verification failed.")
             profile = self.store.profile()
             tokens = self.issuer.issue_pair(client, profile, record["scope"], record["nonce"])
-            if "offline_access" in record["scope"]:\n                tokens["refresh_token"] = self._new_refresh_token(client["client_id"], profile["sub"], record["scope"])
+            if "offline_access" in record["scope"]:
+                tokens["refresh_token"] = self._new_refresh_token(client["client_id"], profile["sub"], record["scope"])
             handler._json(200, tokens)
             return
         if grant_type == "refresh_token":
@@ -262,7 +263,7 @@ class DuckIDOIDCServer:
                     return
                 self.store.save_refresh_tokens(stored)
             client = self.store.get_client(record["client_id"])
-            if client is None:
+            if client is None or "offline_access" not in record.get("scope", []):
                 handler._json(400, {"error": "invalid_client"})
                 return
             tokens = self.issuer.issue_pair(client, self.store.profile(), record["scope"])
