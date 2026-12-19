@@ -5,7 +5,6 @@
 #endif
 
 #include <assert.h>
-#include <stdio.h>
 #include <limits.h>
 #include <string.h>
 
@@ -99,16 +98,6 @@ static void test_graph_transition_crossfade_and_action_routing(void) {
     assert(dak_game_animation_advance(&graph, 2u) == DAK_GAME_ANIMATION_OK);
     assert(dak_game_animation_evaluate(&graph, local, 2u, model, 2u, &required) ==
            DAK_GAME_ANIMATION_OK);
-    fprintf(stderr,
-            "ANIM_DEBUG current=%u previous=%u current_ticks=%llu previous_ticks=%llu "
-            "blend=%llu/%llu active=%u sampled_current_x=%d result_x=%d\\n",
-            graph.current_state, graph.previous_state,
-            (unsigned long long)graph.current_elapsed_ticks,
-            (unsigned long long)graph.previous_elapsed_ticks,
-            (unsigned long long)graph.blend_elapsed_ticks,
-            (unsigned long long)graph.blend_duration_ticks,
-            graph.transition_active, (int)graph.scratch_current[0].x_q16,
-            (int)local[0].x_q16);
     assert(local[0].x_q16 == 12 * DAK_GAME_ANIMATION_Q16_ONE);
     assert(model[1].x_q16 == 13 * DAK_GAME_ANIMATION_Q16_ONE);
 
