@@ -35,3 +35,14 @@ CMake/CTest и native self-test для 0.6.0 должны выполняться
 - source-package-v0.5.0.tar.xz.b64 остаётся checksum-verified историческим baseline.
 - Активный исходник 0.6.0 находится в unpacked-source-v0.5.0/. Папка сохранена для совместимости со ссылками прежнего snapshot; CMake VERSION и project.json задают реальную версию 0.6.0.
 - CI проверяет исторический archive checksum, но собирает и тестирует активный editable source. Архив больше не распаковывается поверх актуального кода.
+
+
+## Reaper deterministic core — source and CI increment
+
+- The Reaper world contract is extended with a deterministic match PRNG state; the 60 Hz step advances it once per tick, including hitstop ticks. Hitstop itself decrements on simulation ticks and freezes fighter/timer progression.
+- Added integer Q16.16/Q24.8 primitives, canonical 38-field snapshots, stable state enums and deterministic state fingerprints.
+- Replaced floating damage coefficients with integer-ratio formulas.
+- Added raw/resolved input validation, cancel masks, RTT+jitter rollback sizing, a bounded snapshot ring, versioned input-log replay and hash-verified dirty deltas.
+- Added tick/sample timecode conversion, fixed-point presentation interpolation and sample-aligned audio-cue validation.
+- Added ABI-pinned mod-kit manifest validation, size/texture limits, override/dependency conflict checks, deterministic mod ordering and training-only hot reload.
+- Reaper acceptance suite is now part of Potreby GitHub Actions. Native X11 host embedding, transport, cryptographic signatures, driver probes, GPU backend and real-time DSP remain unqualified integration gates.

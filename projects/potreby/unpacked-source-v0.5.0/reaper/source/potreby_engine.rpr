@@ -4,6 +4,7 @@
 # Button 1 = light, 2 = heavy, 3 = archetype special. Movement is on the direction axis.
 
 import "potreby_data.rpr" as data
+import "potreby_determinism.rpr" as deterministic
 
 export craft clamp_number(value, lower, upper) {
     when value < lower { yield lower }
@@ -51,16 +52,17 @@ export craft make_world(player_id, opponent_id, stage_id) {
     make right := make_fighter(opponent_id, 690)
     make p1 := set_facing(left, 1)
     make p2 := set_facing(right, -1)
-    yield [p1, p2, 0, 5940, 1, "fight", 0, stage_id, 0, 0, 0]
+    make seed := deterministic["seed_for_match"](player_id, opponent_id, stage_id, 0)
+    yield [p1, p2, 0, 5940, 1, "fight", 0, stage_id, 0, 0, 0, seed]
 }
 
-# World row: [player1,player2,tick,timer_frames,round,phase,hitstop,stage_id,
-#             round_winner_id,player1_rounds,player2_rounds]
+# World row: [player1,player2,tick,timer_frames,round,phase,hitstop_frames,stage_id,
+#             round_winner_id,player1_rounds,player2_rounds,prng_state]
 export craft place_world(world, left_x, right_x) {
     make p1 := set_position(world[0], left_x)
     make p2 := set_position(world[1], right_x)
     yield [p1, p2, world[2], world[3], world[4], world[5], world[6], world[7],
-           world[8], world[9], world[10]]
+           world[8], world[9], world[10], world[11]]
 }
 
 export craft distance_between(left, right) {
@@ -275,12 +277,18 @@ export craft finish_round(world, p1, p2, timer_left) {
 }
 
 export craft step_world(world, input_p1, input_p2) {
-    when world[5] != "fight" {
-        yield world
-    }
+    when world[5] != "fight" { yield world }
+
+    make rng := deterministic["rng_next"](world[11])
+    when size(rng) != 2 { yield world }
+    make next_seed := rng[0]
+
+    # Hitstop decrements on simulation ticks only. Fighters and round timer remain frozen.
     when world[6] > 0 {
-        yield [world[0], world[1], world[2] + 1, world[3], world[4], world[5],
-               world[6] - 1, world[7], world[8], world[9], world[10]]
+        yield [
+            world[0], world[1], world[2] + 1, world[3], world[4], world[5],
+            world[6] - 1, world[7], world[8], world[9], world[10], next_seed
+        ]
     }
 
     make p1_step := step_fighter(world[0], input_p1, 1000)
@@ -302,20 +310,29 @@ export craft step_world(world, input_p1, input_p2) {
     make timer_left := world[3] - 1
     make round_result := finish_round(world, p1, p2, timer_left)
     when round_result[3] != "fight" {
-        yield [round_result[0], round_result[1], world[2] + 1, round_result[2],
-               world[4], round_result[3], pause, world[7], round_result[4],
-               round_result[5], round_result[6]]
+        # KO and match transitions remain authoritative despite presentation hitstop.
+        yield [
+            round_result[0], round_result[1], world[2] + 1, round_result[2],
+            world[4], round_result[3], pause, world[7], round_result[4],
+            round_result[5], round_result[6], next_seed
+        ]
     }
 
-    yield [p1, p2, world[2] + 1, timer_left, world[4], "fight", pause,
-           world[7], 0, world[9], world[10]]
+    yield [
+        p1, p2, world[2] + 1, timer_left, world[4], "fight", pause,
+        world[7], 0, world[9], world[10], next_seed
+    ]
 }
 
 export craft next_round(world) {
     assert(world[5] == "round_over", "next_round requires a finished non-final round")
     make fresh := make_world(world[0][0], world[1][0], world[7])
-    yield [fresh[0], fresh[1], world[2], fresh[3], world[4] + 1, "fight", 0,
-           world[7], 0, world[9], world[10]]
+    make next_round_index := world[4] + 1
+    make next_seed := deterministic["seed_for_match"](
+        world[0][0], world[1][0], world[7], next_round_index
+    )
+    yield [fresh[0], fresh[1], world[2], fresh[3], next_round_index, "fight", 0,
+           world[7], 0, world[9], world[10], next_seed]
 }
 
 export craft reset_match(player_id, opponent_id, stage_id) {

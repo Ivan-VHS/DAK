@@ -58,11 +58,11 @@ export craft move_definition(archetype, button) {
     make power := stats[3]
 
     when button == 1 {
-        yield [1, "Джеб", 5, 2, 11, 36 + power * 0.18, 12, 7, 76, 6, 0, 12, false]
+        yield [1, "Джеб", 5, 2, 11, 36 + (power * 18) // 100, 12, 7, 76, 6, 0, 12, false]
     }
 
     when button == 2 {
-        yield [2, "Тяжёлый удар", 11, 3, 19, 62 + power * 0.28, 20, 11, 106, 15, 0, 26, false]
+        yield [2, "Тяжёлый удар", 11, 3, 19, 62 + (power * 28) // 100, 20, 11, 106, 15, 0, 26, false]
     }
 
     when button == 3 {
@@ -76,7 +76,7 @@ export craft move_definition(archetype, button) {
             # Lost Fruit: guard-break; successful contact steals up to eight meter.
             yield [3, fighter_special(archetype), 10, 4, 27, 138, 28, 0, 170, 18, stats[5], 34, true]
         }
-        yield [3, fighter_special(archetype), 10, 4, 27, 90 + power * 0.12, 26, 11, 154, 18, stats[5], 30, false]
+        yield [3, fighter_special(archetype), 10, 4, 27, 90 + (power * 12) // 100, 26, 11, 154, 18, stats[5], 30, false]
     }
 
     yield [0, "Нет приёма", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false]

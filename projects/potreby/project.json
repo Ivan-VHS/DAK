@@ -16,7 +16,11 @@
     "reaper_cpu": "unpacked-source-v0.5.0/reaper/source/potreby_ai.rpr",
     "reaper_campaign": "unpacked-source-v0.5.0/reaper/source/potreby_arcade.rpr",
     "visual_standard": "docs/visual-standard.md",
-    "implementation_status": "docs/status.md"
+    "implementation_status": "docs/status.md",
+    "reaper_determinism": "unpacked-source-v0.5.0/reaper/source/potreby_determinism.rpr",
+    "reaper_netcode": "unpacked-source-v0.5.0/reaper/source/potreby_netcode.rpr",
+    "reaper_timeline": "unpacked-source-v0.5.0/reaper/source/potreby_timeline.rpr",
+    "reaper_mod_kits": "unpacked-source-v0.5.0/reaper/source/potreby_mods.rpr"
   },
   "roster": [
     "ivan",
@@ -40,7 +44,7 @@
     "language": "Reaper",
     "source_extension": ".rpr",
     "simulation_rate_hz": 60,
-    "network_authority": "deterministic-local-simulation"
+    "network_authority": "Reaper 60 Hz deterministic rules with rollback-ready host contract; native embedding pending"
   },
   "host_prototype": {
     "language": "C++20",
@@ -96,7 +100,7 @@
     "authoritative_tick_source": "Reaper/Potreby 60 Hz simulation",
     "asset_catalog_owner": "Potreby host",
     "streaming_policy": "bounded host cache; deterministic prefetch hints",
-    "integration_status": "native X11 host has live pose overlays and continuous tactical movement; shared GPU render packet hookup, streamed full-body sprite sheets and GPU performance qualification remain pending"
+    "integration_status": "native X11 host has live pose overlays and continuous tactical movement; shared GPU render packet hookup, streamed full-body sprite sheets and GPU performance qualification remain pending; Reaper deterministic snapshot and rollback contracts added; native X11 authority bridge remains pending"
   },
   "combat_runtime": {
     "model": "eight sequential tactical cells, resolved as a live round",
@@ -115,6 +119,15 @@
       "close-range maneuver feint disrupts the opponent's next guard cell"
     ],
     "cpu": "pre-round adaptation plus one real-time re-evaluation at each cell boundary using current range, fighter health and the actual previous exchange",
-    "integration_boundary": "native C++20 host combat and the standalone Reaper 60 Hz ruleset remain separate until a versioned authority adapter is implemented"
+    "integration_boundary": "native C++20 host combat and the standalone Reaper 60 Hz ruleset remain separate until a versioned authority adapter is implemented",
+    "reaper_contracts": [
+      "integer Q16.16/Q24.8 fixed-point helpers",
+      "xorshift32 per-match PRNG",
+      "38-field canonical numeric snapshots and deterministic state fingerprints",
+      "RTT+jitter rollback sizing and bounded snapshot ring",
+      "versioned input-log replay and hash-verified dirty deltas",
+      "60 Hz tick/sample mapping and presentation-only interpolation",
+      "ABI-pinned mod-kits with deterministic conflict ordering and training-only reload"
+    ]
   }
 }

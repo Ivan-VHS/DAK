@@ -54,3 +54,22 @@ CPU анализирует выбранный игроком рисунок де
 ## Границы релиза
 
 Обновлённый X11 host пока использует процедурные силуэты и action-pose overlays; полные кадровые листы бойцов, production GPU backend/streaming, frame-by-frame visual regression и p50/p95/p99 qualification не заявляются готовыми. Также отдельными gates остаются подключение Reaper authority через версионированный host adapter, rollback/replay и online PvP. CI должен подтвердить Release build, CTest и native self-test на текущем исходнике перед признанием этого инкремента проверенным.
+
+
+## Reaper deterministic simulation increment
+
+The Reaper rules now include integer Q16.16/Q24.8 helpers, a match-seeded xorshift32
+stream, a canonical 38-field numeric snapshot and deterministic state fingerprints.
+The Reaper host contracts cover raw/resolved input separation, cancel masks,
+RTT+jitter rollback sizing, bounded snapshots, versioned input-log replay,
+hash-checked dirty-state deltas, 60 Hz tick/sample mapping and presentation-only
+fixed-point interpolation.
+
+Reaper move damage scaling no longer uses fractional IEEE-754 multipliers. Mod-kit
+manifests are ABI-pinned, budget-checked and resolved in deterministic priority order;
+hot reload is restricted to training mode.
+
+These are Reaper source contracts and CI acceptance tests. The native X11 combat host
+is still a separate execution until a versioned host authority adapter is connected.
+Sockets, public-key signature verification, GPU submission, device probes and DSP
+callbacks remain native integration work.

@@ -56,6 +56,32 @@ jobs:
           assert len(arenas) == 9
           print("Potreby canonical content: PASS (15 fighters, 14 library portraits, 9 arenas)")
           PY
+      - name: Set up Reaper reference runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Reaper deterministic sources
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          for source in \
+            projects/potreby/unpacked-source-v0.5.0/reaper/source/potreby_determinism.rpr \
+            projects/potreby/unpacked-source-v0.5.0/reaper/source/potreby_netcode.rpr \
+            projects/potreby/unpacked-source-v0.5.0/reaper/source/potreby_timeline.rpr \
+            projects/potreby/unpacked-source-v0.5.0/reaper/source/potreby_mods.rpr \
+            projects/potreby/unpacked-source-v0.5.0/reaper/source/potreby_engine.rpr \
+            projects/potreby/unpacked-source-v0.5.0/reaper/source/potreby_data.rpr \
+            projects/potreby/unpacked-source-v0.5.0/reaper/source/potreby_ai.rpr \
+            projects/potreby/unpacked-source-v0.5.0/reaper/source/potreby.rpr \
+            projects/potreby/unpacked-source-v0.5.0/reaper/tests/test_potreby.rpr \
+            projects/potreby/unpacked-source-v0.5.0/reaper/tests/test_potreby_determinism.rpr; do
+            python -m reaper --check "$source"
+          done
+      - name: Run Reaper deterministic acceptance suite
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: python -m reaper projects/potreby/unpacked-source-v0.5.0/reaper/tests/test_potreby_determinism.rpr
       - name: Configure
         run: cmake -S projects/potreby/unpacked-source-v0.5.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
       - name: Build
