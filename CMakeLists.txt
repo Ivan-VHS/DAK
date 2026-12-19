@@ -553,3 +553,11 @@ if(DAK_BUILD_NATIVE_MORA)
         message(STATUS "No C++ compiler was found; the optional native Mora target is skipped.")
     endif()
 endif()
+
+
+# Host-side, evidence-gated OS/application production-readiness ledger.
+# This target never links into the freestanding kernel.
+option(DAK_BUILD_PRODUCTION_READINESS "Build the C11 production-readiness host tool" ON)
+if(DAK_BUILD_PRODUCTION_READINESS)
+    add_subdirectory(native/production_readiness)
+endif()

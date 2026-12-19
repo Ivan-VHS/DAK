@@ -164,3 +164,8 @@ This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLO
 
 - [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+
+## Production readiness (OS and applications)
+
+The 222-point production-readiness gate, C11 host CLI, Reaper policy layer and evidence-ledger format are documented in [docs/PRODUCTION_READINESS_222.md](docs/PRODUCTION_READINESS_222.md). The gate is profile-aware and does not mark checks as passed without recorded evidence.

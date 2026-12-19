@@ -1,0 +1,16 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "production-readiness-222-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "operating-system-quality-policy-and-host-tooling",
+  "primary_language": "reaper",
+  "selected_languages": ["reaper", "c11"],
+  "rationale": "Reaper owns DAK's OS/application policy and orchestration decision; a strict C11 host-side library and CLI parse the 222-item catalog, validate profile-scoped evidence records and produce auditable summaries. The native tool is deliberately unprivileged and does not implement kernel mechanisms.",
+  "implementation_paths": [
+    "policy/specs/system/production_readiness_222.rpr",
+    "policy/tests/production_readiness_222_tests.rpr",
+    "native/production_readiness/"
+  ],
+  "compatibility": "No kernel ABI, boot protocol, filesystem layout, driver contract or Reaper runtime contract is changed."
+}
