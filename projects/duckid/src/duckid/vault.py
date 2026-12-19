@@ -50,8 +50,7 @@ class CredentialVault:
 
         try:
             backend = keyring.get_keyring()
-            priority = float(backend.priority)
-            backend_module = type(backend).__module__
+            # Validate the selected implementation below, not just its advertised priority.
         except Exception as exc:
             raise VaultUnavailable(
                 "The operating-system credential store is unavailable. "
