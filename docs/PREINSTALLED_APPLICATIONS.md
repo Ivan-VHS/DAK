@@ -349,3 +349,40 @@ The generator writes a versioned source-first package with a Reaper .rpr entry p
 The current Jora catalogue is a local per-user registry. Supported channels are experimental and verified_preview; verified_preview requires a successful Reaper static check. There is no public server, stable-release pipeline, native installer, system package manager, kernel execution or boot-image integration. A Reaper reference-runtime static check is not native compilation or a full application runtime.
 
 The canonical registry currently contains 25 base components. The larger 666-variation catalogue is not yet imported as 666 independently implemented variation records; it remains future catalogue expansion. See [Jora integration](JORA_INTEGRATION.md).
+
+## 4. Mandatory write access across all applications
+
+All 22 applications in this catalogue are **read/write applications**. Each must provide persistent application-owned state and at least one end-to-end create/update/save workflow. The machine-readable catalogue lists `application_state_persist` and the domain-specific write capabilities for every entry. The list below defines the required write surface; it is a product requirement, not a claim that all backends are already implemented.
+
+| Application | Required writable state and operations |
+|---|---|
+| Cockos | Create/edit audio projects; save recordings, mixer profiles and session state. |
+| Kavun | Create/update memory slices and story albums; save non-destructive retouch history and user annotations. |
+| Ka-bon | Save and edit receipt records, expenses, categories, subscriptions and budgets. |
+| Gloverty | Create/update automation rules, gestures, shortcuts and macros; persist enabled state. |
+| Po | Save bookmarks, tab groups, browser preferences and user-managed reading lists. |
+| Illidia | Create/update game profiles, play sessions, clips, collection state and local launch preferences. |
+| Unify | Save paired-device profiles, selected sync settings, transfer queues and receipts. |
+| Jora | Save formula drafts, generate/export source packages and maintain local catalogue entries. |
+| Abriganza | Save archive-inspection reports, annotations and comparison history; the archive payload itself remains unmodified. |
+| Concrete Thump | Save rhythm projects, sequences and presets; export WAV, prompts and Reaper timing artifacts. |
+| EXEdotEXE | Save inspection reports, hash-result history and user annotations; inspected executables remain unmodified. |
+| GameCharager | Create/update game profiles, notes and launch configurations. |
+| Love-IL | Create/update private journal entries and support archive/restore. |
+| Olaab | Create/update albums, collection labels, media tags and notes. |
+| Orriganize | Create/update projects and tasks, save task transitions and archive lists. |
+| Po-2 | Create/update routes, reorder stops and save route notes. |
+| Poi | Save quick captures, update tags and archive/restore saved items. |
+| Poi-2 | Create/update knowledge cards, collections and annotations. |
+| Sestem | Save dashboard layouts, personal annotations, watchlists and alert preferences; observing system state does not authorize changing it. |
+| SetupUP | Save theme/workspace preferences and first-run completion state. |
+| Seu-Beu | Save sharing-review records, checklist state and reusable review templates. |
+| Beelzebub AV | Save scan profiles, exception lists, quarantine/restore receipts and user-managed allowlists. |
+
+### 4.1 Access semantics and completion
+
+- `read-only` may describe an individual input operation, such as inventory collection, archive inspection, executable metadata parsing or security scanning. It never describes the whole application.
+- Each write is confined to application-owned state or a user-selected workspace, with validation, persistence, error reporting and recovery appropriate to the data.
+- Writes to operating-system state, drivers, firmware, devices, other users' files or external services require a separate typed capability and explicit authorization. These boundaries do not make the application read-only.
+- Canonical source material and protected records remain versioned. User annotations, drafts and workspaces provide the writable surface without silently changing protected source data.
+- A missing write backend is a capability-level `partial` or `missing` gap. The product is not release-complete until at least one core write workflow is verified across restart and failure paths.
