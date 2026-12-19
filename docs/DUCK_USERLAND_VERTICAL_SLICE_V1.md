@@ -25,7 +25,7 @@ The machine-readable source of truth is [`.architecture/duck-userland-vertical-s
 The implementation branch extends the active Limine image rather than substituting the separate `kernel/src/process.c` cooperative prototype.
 
 - Private PML4 roots, borrowed supervisor-only kernel subtrees, private user pages, W^X checks, CR3 activation and active-root INVLPG are integrated. The mechanism remains single-BSP; SMP shootdown and preemptive scheduling are not implemented.
-- The active IDT installs a DPL3 `int 0x80` gate. The assembly stub saves general registers, and kernel code converts the CPU frame to the canonical Reaper DABI64 v1 process-frame before validation.
+- The active IDT installs a DPL3 `int 0x80` gate. The assembly stub saves general registers, and kernel code converts the CPU frame to the canonical Reaper DABI64 v1 process-frame before validation. The pure kernel frame validator is a separately tested C module with negative cases for size/version, user range, selectors, alignment and privileged flags.
 - A small static ELF64 ET_EXEC image is embedded in the kernel ELF, inspected and mapped into a private user address space with one RW user stack page. The process enters CPL3 through `iretq`.
 - The first process is `duck-init` (PID 1, generation 1) with only `console.write` and `process.exit`. It writes a DABI64 marker and exits with status 0.
 - User-buffer reads are translated page-by-page and copied through HHDM; the kernel does not blindly dereference user virtual pointers.
