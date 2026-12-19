@@ -178,7 +178,7 @@ class ExternalOIDCProvider:
         return {"provider": self.name, "subject": credential["subject"], "profile": credential["profile"], "expires_at": expires_at}
 
     def access_token(self) -> str:
-        key = "provider-token-" + self.name
+        key = provider_token_key(self.name)
         credential = self.catalog.vault.get(key)
         if credential is None:
             raise DuckIDError(f"Provider '{self.name}' is not connected. Run 'duckid login {self.name}'.")
