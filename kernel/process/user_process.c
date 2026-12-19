@@ -379,10 +379,41 @@ DakDabi64ProcessStatus dak_dabi64_process_frame_validate(
     return DAK_DABI64_PROCESS_OK;
 }
 
-static void serial_write_user(const uint8_t *bytes, uint64_t length)
+static int serial_write_user(uint64_t user_address, uint64_t length)
 {
-    for (uint64_t index = 0u; index < length; ++index)
-        serial_putc((char)bytes[index]);
+    while (length != 0u) {
+        uint64_t physical = 0u;
+        uint64_t flags = 0u;
+        uint64_t direct_address;
+        const uint64_t page_offset = user_address &
+            (uint64_t)(DAK_USER_PAGE_SIZE - 1u);
+        uint64_t chunk = DAK_USER_PAGE_SIZE - page_offset;
+
+        if (chunk > length) chunk = length;
+        if (duckos_page_table_translate(
+                &process_space.hardware, user_address, &physical, &flags
+            ) != DUCKOS_PAGE_TABLE_OK ||
+            (flags & DUCKOS_PAGE_USER) == 0u ||
+            physical < page_offset) {
+            return 0;
+        }
+        const uint64_t physical_page = physical - page_offset;
+        if (physical_page > (uint64_t)UINTPTR_MAX ||
+            process_hhdm_offset > (uint64_t)UINTPTR_MAX - physical_page ||
+            page_offset > (uint64_t)UINTPTR_MAX -
+                (process_hhdm_offset + physical_page)) {
+            return 0;
+        }
+        direct_address = process_hhdm_offset + physical_page + page_offset;
+        const volatile uint8_t *source =
+            (const volatile uint8_t *)(uintptr_t)direct_address;
+        for (uint64_t index = 0u; index < chunk; ++index)
+            serial_putc((char)source[index]);
+
+        user_address += chunk;
+        length -= chunk;
+    }
+    return 1;
 }
 
 static int validate_hardware_frame(
@@ -449,7 +480,10 @@ void dakos_dabi64_syscall_dispatch(dakos_dabi64_hardware_frame *frame)
             frame->rax = (uint64_t)(int64_t)-13;
             return;
         }
-        serial_write_user((const uint8_t *)(uintptr_t)frame->rsi, frame->rdx);
+        if (!serial_write_user(frame->rsi, frame->rdx)) {
+            frame->rax = (uint64_t)(int64_t)-14;
+            return;
+        }
         frame->rax = frame->rdx;
         return;
     }
