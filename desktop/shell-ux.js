@@ -8,7 +8,40 @@
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}};
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   function notify(text,undo){if(!toast)return;toast.replaceChildren();toast.append(el("span","",text));if(undo){const b=el("button","ux-undo","Отменить");b.onclick=()=>{undo();toast.classList.remove("visible");notify("Действие отменено");};toast.append(b);}toast.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("visible"),4200);}
-  function apply(){shell.dataset.theme=contract.themeFor(state,new Date());shell.dataset.themeMode=state.theme;shell.dataset.layout=state.layout;shell.dataset.density=state.density;shell.dataset.reducedMotion=String(state.reducedMotion);shell.dataset.highContrast=String(state.highContrast);shell.dataset.autoHideDock=String(state.dockAutoHide);shell.dataset.focusMode=String(state.focusUntil>Date.now());shell.style.setProperty("--ux-shell-zoom",String(state.zoom));$("[data-toggle=\\\"dark\\\"]").forEach(b=>{const enabled=shell.dataset.theme==="dark";b.classList.toggle("selected",enabled);b.setAttribute("aria-pressed",String(enabled));const note=b.querySelector("small");if(note)note.textContent=enabled?"Тёмная тема":"Светлая тема";});$("[data-toggle=\\\"motion\\\"]").forEach(b=>{b.classList.toggle("selected",state.reducedMotion);b.setAttribute("aria-pressed",String(state.reducedMotion));});clearTimeout(focusTimer);if(state.focusUntil>Date.now()){focusTimer=setTimeout(()=>{state.focusUntil=0;apply();renderTools();notify("Режим фокуса завершён");},Math.min(state.focusUntil-Date.now(),2147483000));}else state.focusUntil=0;save();}
+  function apply() {
+    shell.dataset.theme=contract.themeFor(state,new Date());
+    shell.dataset.themeMode=state.theme;
+    shell.dataset.layout=state.layout;
+    shell.dataset.density=state.density;
+    shell.dataset.reducedMotion=String(state.reducedMotion);
+    shell.dataset.highContrast=String(state.highContrast);
+    shell.dataset.autoHideDock=String(state.dockAutoHide);
+    shell.dataset.focusMode=String(state.focusUntil>Date.now());
+    shell.style.setProperty("--ux-shell-zoom",String(state.zoom));
+    $$('[data-toggle="dark"]').forEach(button=>{
+      const enabled=shell.dataset.theme==="dark";
+      button.classList.toggle("selected",enabled);
+      button.setAttribute("aria-pressed",String(enabled));
+      const note=button.querySelector("small");
+      if(note)note.textContent=enabled?"Тёмная тема":"Светлая тема";
+    });
+    $$('[data-toggle="motion"]').forEach(button=>{
+      button.classList.toggle("selected",state.reducedMotion);
+      button.setAttribute("aria-pressed",String(state.reducedMotion));
+    });
+    clearTimeout(focusTimer);
+    if(state.focusUntil>Date.now()){
+      focusTimer=setTimeout(()=>{
+        state.focusUntil=0;
+        apply();
+        renderTools();
+        notify("Режим фокуса завершён");
+      },Math.min(state.focusUntil-Date.now(),2147483000));
+    } else {
+      state.focusUntil=0;
+    }
+    save();
+  }
   function button(label,run,cls){const b=el("button",cls||"ux-action",label);b.type="button";b.onclick=run;return b;}
   function sheet(title,body){closeSheet();const overlay=el("div","ux-overlay"),panel=el("section","ux-sheet"),head=el("header","ux-sheet-head"),wrap=el("div");wrap.append(el("small","","DAK / MORA SHELL"),el("h2","",title));const close=button("×",closeSheet,"ux-close");head.append(wrap,close);const content=el("div","ux-sheet-body");content.append(body);panel.append(head,content);overlay.append(panel);document.body.append(overlay);overlay.onclick=e=>{if(e.target===overlay)closeSheet();};}
   function closeSheet(){$(".ux-overlay")?.remove();}
