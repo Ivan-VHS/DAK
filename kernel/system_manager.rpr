@@ -89,6 +89,7 @@ export craft process_record_valid(record) {
     when record[12] != true and record[12] != false { yield false }
     when not integer_in_range(record[13], 0, 9223372036854775807) { yield false }
     when not integer_in_range(record[14], -2147483648, 2147483647) { yield false }
+    when record[2] == 0 and (record[0] != 1 or not record[12]) { yield false }
     when record[12] and (record[0] != 1 or record[2] != 0 or record[3] != 0 or record[6] != "running") {
         yield false
     }
