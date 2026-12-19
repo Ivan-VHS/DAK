@@ -33,3 +33,183 @@
 #shell .project-nav::-webkit-scrollbar-thumb:hover {background:#FFE600}
 #shell button:focus-visible,#shell a:focus-visible,#shell input:focus-visible {outline:2px solid #FFE600;outline-offset:3px}
 #shell .project-repo-link {display:inline-flex;align-items:center;justify-content:center;margin:0 10px 10px 0;text-decoration:none}
+
+
+/* Future Luminous Functionalism 2027 — Mora host/browser shell adapter.
+   The shell owns the material language; content and telemetry keep their own semantics. */
+#shell {
+  --page: #050505;
+  --face: #141414;
+  --raised: #1F1F1F;
+  --inset: #0D0E0F;
+  --edge: #4A4A4A;
+  --edge-lit: rgba(255,230,0,.28);
+  --brand: #FFE600;
+  --brand-rare: #F7FF00;
+  --ink: #FFFFFF;
+  --secondary-ink: #F5EED6;
+}
+#shell.app-shell {
+  border: 1px solid #4A4A4A;
+  border-radius: 16px;
+  background: #050505;
+  box-shadow: 0 28px 90px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.07);
+  backdrop-filter: none;
+}
+#shell .topbar {
+  background: linear-gradient(180deg,#191919 0%,#080808 100%);
+  border-bottom: 1px solid #4A4A4A;
+  box-shadow: inset 0 1px rgba(255,255,255,.07);
+}
+#shell .brand-mark,
+#shell .project-glyph,
+#shell .panel-icon,
+#shell .file-type,
+#shell .metric-icon {
+  box-shadow: inset 0 1px rgba(255,255,255,.12), inset 0 -2px rgba(0,0,0,.32);
+}
+#shell .sidebar {
+  background: linear-gradient(180deg,#161616 0%,#0A0A0A 100%);
+  border-right: 1px solid #3B3B3B;
+}
+#shell .sidebar-heading,
+#shell .section-kicker {
+  color: #A6A6A6;
+  letter-spacing: .18em;
+}
+#shell .nav-item,
+#shell .project-item {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  transition: background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+}
+#shell .nav-item:hover,
+#shell .project-item:hover {
+  color: #FFFFFF;
+  background: #1F1F1F;
+  border-color: #4A4A4A;
+}
+#shell .nav-item.active,
+#shell .project-item.active {
+  color: #FFFFFF;
+  background: linear-gradient(180deg,rgba(255,230,0,.16),rgba(255,230,0,.07));
+  border-color: rgba(255,230,0,.36);
+  box-shadow: inset 3px 0 #FFE600, inset 0 1px rgba(255,255,255,.08);
+}
+#shell .nav-item.active .nav-icon,
+#shell .project-item.active .project-glyph {
+  color: #FFE600;
+}
+#shell .workspace {
+  background:
+    radial-gradient(ellipse at 78% 0%,rgba(255,230,0,.045),transparent 38%),
+    linear-gradient(180deg,#0A0A0A 0%,#050505 100%);
+}
+#shell .metric-card,
+#shell .surface,
+#shell .hero-orb,
+#shell .command-dialog,
+#shell .app-dialog {
+  background: linear-gradient(160deg,#1B1B1B 0%,#111111 52%,#0B0B0B 100%);
+  border: 1px solid #4A4A4A;
+  box-shadow: inset 0 1px rgba(255,255,255,.075), inset 0 -1px rgba(0,0,0,.5), 0 10px 28px rgba(0,0,0,.2);
+}
+#shell .metric-card:hover,
+#shell .surface:hover {
+  border-color: rgba(255,230,0,.4);
+}
+#shell .panel-icon,
+#shell .project-glyph,
+#shell .system-avatar {
+  background: linear-gradient(145deg,#292929,#111111);
+  border: 1px solid #555555;
+  color: #FFE600;
+}
+#shell .primary-button,
+#shell .quick-control.selected,
+#shell .dock-app.selected,
+#shell .nav-count {
+  color: #0A0A0A;
+  background: linear-gradient(180deg,#FFF27A 0%,#FFE600 56%,#DDBD00 100%);
+  border: 1px solid #FFF27A;
+  box-shadow: inset 0 1px rgba(255,255,255,.56), inset 0 -2px rgba(0,0,0,.12), 0 3px 10px rgba(255,230,0,.10);
+}
+#shell .primary-button:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+#shell .quiet-button,
+#shell .more-button,
+#shell .text-button,
+#shell .icon-button {
+  color: #D4D4D4;
+}
+#shell .file-row,
+#shell .notification-row {
+  border-bottom: 1px solid rgba(212,212,212,.12);
+}
+#shell input,
+#shell textarea,
+#shell select,
+#shell .ux-search {
+  color: #FFFFFF;
+  background: #0D0E0F;
+  border: 1px solid #4A4A4A;
+}
+#shell button:focus-visible,
+#shell a:focus-visible,
+#shell input:focus-visible,
+#shell textarea:focus-visible,
+#shell select:focus-visible {
+  outline: 2px solid #F7FF00;
+  outline-offset: 3px;
+}
+#shell .dock {
+  background: linear-gradient(180deg,rgba(35,35,35,.96),rgba(8,8,8,.98));
+  border: 1px solid #4A4A4A;
+  box-shadow: 0 10px 34px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.10);
+}
+#shell .dock-app {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+#shell .dock-app:hover {
+  color: #FFE600;
+  background: #2E2E2E;
+  border-color: #4A4A4A;
+}
+#shell .demo-stamp,
+#shell .status-note,
+#shell .capability-state {
+  font-variant-numeric: tabular-nums;
+}
+#shell .demo-stamp {
+  color: #F5EED6;
+  border-color: rgba(255,196,0,.42);
+  background: rgba(255,196,0,.08);
+}
+#shell .toast,
+#shell .app-dialog,
+#shell .command-dialog,
+#shell .ux-sheet {
+  border-color: #5A5A5A;
+  background: #141414;
+  color: #FFFFFF;
+  box-shadow: 0 24px 80px rgba(0,0,0,.62), inset 0 1px rgba(255,255,255,.07);
+}
+@media (prefers-reduced-motion: reduce) {
+  #shell *, #shell *::before, #shell *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 900px) {
+  #shell .workspace { padding: 20px 18px 72px; }
+  #shell .metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #shell .content-grid, #shell .bottom-grid { grid-template-columns: minmax(0,1fr); }
+}
