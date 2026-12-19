@@ -124,16 +124,20 @@ export craft process_registry_valid(registry) {
     }
     when size(registry) == 0 { yield true }
     when root_count != 1 { yield false }
+    vary current_index := 0
     each record in registry {
         when record[2] > 0 {
-            vary parent_found := false
+            vary parent_index := 0
+            vary matched_parent_index := -1
             each parent in registry {
                 when parent[0] == record[2] and parent[1] == record[3] {
-                    change parent_found := true
+                    change matched_parent_index := parent_index
                 }
+                change parent_index := parent_index + 1
             }
-            when not parent_found { yield false }
+            when matched_parent_index < 0 or matched_parent_index >= current_index { yield false }
         }
+        change current_index := current_index + 1
     }
     yield true
 }
