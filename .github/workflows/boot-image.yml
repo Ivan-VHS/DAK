@@ -6,6 +6,13 @@ on:
       - "boot/**"
       - "kernel/**"
       - "foundation/**"
+      - "duckboot/**"
+      - "native/reaper/include/dak/reaper/dabi64_process.h"
+      - "tests/qemu/**"
+      - "tests/test_dak_address_fabric.c"
+      - "tests/test_page_table.c"
+      - "tests/test_x86_address_space.c"
+      - "tests/test_elf64.c"
       - "tests/test_boot_info.c"
       - "tests/test_frame_allocator.c"
       - "tests/test_idt.c"
@@ -92,7 +99,7 @@ jobs:
             printf 'qemu='
             qemu-system-x86_64 --version | head -n 1
             printf 'iso='
-            sha256sum build/DAK-Stage1-x86_64.iso
+            sha256sum build/Dak-Stage1-x86_64.iso
             printf 'ovmf_code='
             sha256sum "$OVMF_CODE_PATH"
             printf 'ovmf_vars='
