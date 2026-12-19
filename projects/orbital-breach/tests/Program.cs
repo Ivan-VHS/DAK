@@ -59,6 +59,16 @@ Check(stallRun.StallEntries > 0, "A stalled orbit must activate Gravity Drag.");
 Check(stallRun.Ship.Radius < 218f, "Gravity Drag must pull the ship inward.");
 Check(stallRun.Ship.Hull < 100f, "Gravity Drag must damage the hull.");
 
+var allocationRun = new Simulation(0xA110CA7EUL, plan);
+for (int tick = 0; tick < 120; tick++)
+    allocationRun.Update(1f / 60f, buttonPressed: false, buttonHeld: false);
+
+long allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+for (int tick = 0; tick < 240; tick++)
+    allocationRun.Update(1f / 60f, buttonPressed: false, buttonHeld: false);
+long hotLoopBytes = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
+Check(hotLoopBytes == 0, $"Core fixed-tick loop allocated {hotLoopBytes} bytes after warm-up.");
+
 var rngA = new SeedRng(seed);
 var rngB = new SeedRng(seed);
 for (int i = 0; i < 128; i++)
