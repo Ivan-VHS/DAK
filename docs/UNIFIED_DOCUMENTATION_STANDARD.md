@@ -364,3 +364,16 @@ When consolidating files, first inventory the candidate pages and their incoming
 - [ ] The consolidation can be reviewed through a focused diff and a clear commit record.
 
 This standard requires progressive, evidence-led consolidation. It does not authorize a blind repository-wide rewrite, automatic deletion of documents, mass renaming or a claim that an unaudited corpus is complete.
+
+
+## 14. Universal read/write application requirement
+
+The [Universal Application Access Policy v1](APPLICATION_ACCESS_POLICY_V1.md) is normative for every application in every Ivan-VHS repository. Every desktop, mobile, web, CLI, workbench, system utility and sub-application MUST provide working write operations for application-owned data. No application may be classified or shipped as globally `read-only`.
+
+Every application requires at least one tested end-to-end workflow that creates, updates, saves, appends, annotates, configures or exports useful application-owned state. Suitable resources include projects, workspaces, documents, preferences, presets, sessions, tasks, notes, progress, runbooks, evidence receipts, reports, histories and generated artifacts.
+
+The term `read-only` is permitted only for a particular non-mutating operation or data source, such as hardware inventory, sensor sampling, package inspection or static analysis. Such operations MUST coexist with writable product workflows.
+
+Application-owned writes and external/system mutations are separate capability domains. Ordinary writes remain scoped to application data. Operating-system, driver, firmware, hardware, other-user and production-service changes require typed, scoped authorization and audit/recovery controls; those boundaries do not justify a globally read-only application.
+
+If a write backend is not implemented, record that capability's actual maturity as `specified`, `planned`, `partial` or `missing`; never label the entire app read-only. A product is not complete/release-ready until at least one core write workflow passes persistence and failure-path tests. Existing schemas are migrated only through a new version.
