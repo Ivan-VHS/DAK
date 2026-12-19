@@ -11,6 +11,8 @@
 #include <QSet>
 #include <QUrl>
 
+#include <utility>
+
 namespace {
 constexpr qint64 kMaximumCatalogueBytes = 256 * 1024;
 constexpr int kMaximumGames = 100;
