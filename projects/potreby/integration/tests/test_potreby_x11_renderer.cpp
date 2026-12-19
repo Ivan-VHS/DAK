@@ -131,6 +131,8 @@ int main(int argc, char **argv) {
         make_sprite(10U, DAK_RENDER_OPAQUE, 0, 1U),
         make_sprite(20U, DAK_RENDER_PREMULTIPLIED, 1, 2U)
     };
+    sprites[1].scale_x_q16 = 20 * kQ16;
+    sprites[1].scale_y_q16 = 20 * kQ16;
     DakGameRenderSortKey sort_keys[2]{};
     DakGameRenderSortKey sort_scratch[2]{};
     DakGameSpriteInstance instances[2]{};
@@ -178,11 +180,19 @@ int main(int argc, char **argv) {
     const int green = screenshot[center + 1U];
     const int blue = screenshot[center + 2U];
     const int alpha = screenshot[center + 3U];
+    const std::size_t corner = (1U * 64U + 1U) * 4U;
+    const int corner_red = screenshot[corner];
+    const int corner_green = screenshot[corner + 1U];
     if (std::abs(red - 127) > 3 || std::abs(green - 128) > 3 ||
         blue > 3 || std::abs(alpha - 255) > 3) {
         std::cerr << "unexpected PMA compositing at screen center: "
                   << red << ',' << green << ',' << blue << ',' << alpha << '\n';
         return 7;
+    }
+    if (std::abs(corner_red - 255) > 3 || corner_green > 3) {
+        std::cerr << "foreground sprite unexpectedly covered the stage corner: "
+                  << corner_red << ',' << corner_green << '\n';
+        return 8;
     }
 
     const std::string screenshot_path = argc > 1
@@ -200,6 +210,7 @@ int main(int argc, char **argv) {
               << " p95_ms=" << pacing.p95_frame_ms
               << " p99_ms=" << pacing.p99_frame_ms
               << " center_rgba=" << red << ',' << green << ',' << blue << ',' << alpha
+              << " corner_rg=" << corner_red << ',' << corner_green
               << " screenshot=" << screenshot_path << '\n';
     return 0;
 }
