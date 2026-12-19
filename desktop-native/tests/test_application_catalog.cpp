@@ -50,8 +50,16 @@ int main(int argc, char *argv[])
         const ApplicationInfo *entry = catalog.find(id);
         if (!entry || !entry->launchable || entry->nativeAction != id) return 10;
     }
+    for (const QString &id : {QStringLiteral("illidia"), QStringLiteral("mora-boost")}) {
+        const ApplicationInfo *entry = catalog.find(id);
+        if (!entry || !entry->launchable || entry->nativeAction != QStringLiteral("gaming-center")) {
+            std::cerr << "Missing unified native gaming center entry: " << id.toStdString() << '\\n';
+            return 11;
+        }
+    }
+
     for (const QString &id : {QStringLiteral("kavun"), QStringLiteral("kabon"),
-                              QStringLiteral("gloverty"), QStringLiteral("illidia"),
+                              QStringLiteral("gloverty"),
                               QStringLiteral("unify"), QStringLiteral("olaab"),
                               QStringLiteral("seu-beu"), QStringLiteral("love-il"),
                               QStringLiteral("poi"), QStringLiteral("poi-2"),
