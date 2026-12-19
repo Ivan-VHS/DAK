@@ -18,7 +18,12 @@ test -f "$SOURCE_ROOT/src/main/java/dev/ivanvhs/beelzebub/Main.java"
 
 rm -rf "$CLASSES"
 mkdir -p "$CLASSES"
-find "$APP_ROOT/src/main/java" "$SOURCE_ROOT/src/main/java" -name '*.java' -print > "$BUILD/sources.list"
+if command -v cygpath >/dev/null 2>&1; then
+  find "$APP_ROOT/src/main/java" "$SOURCE_ROOT/src/main/java" -name '*.java' -print \
+    | while IFS= read -r source_file; do cygpath -m "$source_file"; done > "$BUILD/sources.list"
+else
+  find "$APP_ROOT/src/main/java" "$SOURCE_ROOT/src/main/java" -name '*.java' -print > "$BUILD/sources.list"
+fi
 javac --release 21 -encoding UTF-8 -d "$CLASSES" @"$BUILD/sources.list"
 if [ -d "$APP_ROOT/src/main/resources" ]; then cp -R "$APP_ROOT/src/main/resources/." "$CLASSES/"; fi
 jar --create --file "$BUILD/beelzebub-av.jar" --main-class ai.duckos.beelzebub.Main -C "$CLASSES" .
