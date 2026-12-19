@@ -301,6 +301,15 @@ DakGameStatus dak_game_render_timeline_resolve(
     DakGameRenderTimelineResolved *resolved_out
 );
 
+DakGameStatus dak_game_render_expand_timeline_frame(
+    const DakGameRenderTimelineCatalog *catalog,
+    uint32_t frame_index,
+    const DakGameRenderSprite *actor,
+    DakGameRenderSprite *output,
+    size_t output_capacity,
+    size_t *required_count_out
+);
+
 /*
  * Builds sorted GPU instance data without allocation or locks. Sort, scratch,
  * instance and batch buffers are owned and sized by the caller.
