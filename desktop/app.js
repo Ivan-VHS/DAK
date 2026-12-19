@@ -100,7 +100,25 @@
     'Mora Commons': 'mora',
     Jora: 'reaper',
     'Beelzebub AV': 'security',
-    Klipot: 'security'
+    Klipot: 'security',
+    Cockos: 'ventusample',
+    CineForge: 'ventusample',
+    SAMBU: 'reaper',
+    ToolNG: 'mora',
+    ReaperCripple: 'reaper',
+    Kloz: 'mora',
+    CO: 'mora',
+    SaintSI: 'reaper',
+    NUN: 'mora',
+    NUNLauncher: 'mora',
+    'Fragile-Baby': 'kungen',
+    Luci: 'automation',
+    Hellduck: 'gaming',
+    BlopScore: 'gaming',
+    '9circ': 'mora',
+    'Jungelist-Massive': 'ventusample',
+    Weelzevul: 'security',
+    Potreby: 'potreby'
   };
 
 
