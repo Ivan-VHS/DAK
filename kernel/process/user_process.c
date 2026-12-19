@@ -569,7 +569,7 @@ dak_user_process_status dak_user_process_run_smoke(
         return DAK_USER_PROCESS_MAPPING_FAILED;
     current_process.state = DAK_SUPERVISED_PROCESS_RUNNING;
 
-    serial_write("DAK_PROCESS_SUPERVISOR service=duck-init pid=1 generation=1 caps=console.write,process.exit state=running\n");
+    serial_write("DAK_PROCESS_BOOTSTRAP pid=1 generation=1 caps=console.write,process.exit state=running\n");
     serial_write("DAK_USER_PROCESS_START pid=1 entry=");
     serial_u64(entry);
     serial_write(" stack=");
