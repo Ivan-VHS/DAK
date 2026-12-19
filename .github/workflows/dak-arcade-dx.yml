@@ -45,7 +45,6 @@ jobs:
           tar -xzf "C#/ArcadeDX.Base.tar.gz" -C .
           tar -xzf "C#/ArcadeDX.Games.tar.gz" -C .
           tar -xzf "C#/ArcadeDX.Hosts.tar.gz" -C .
-          tar -xzf "C#/ArcadeDX.Docs.tar.gz" -C .
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ matrix.sdk }}
@@ -88,7 +87,6 @@ jobs:
           tar -xzf "C#/ArcadeDX.Base.tar.gz" -C .
           tar -xzf "C#/ArcadeDX.Games.tar.gz" -C .
           tar -xzf "C#/ArcadeDX.Hosts.tar.gz" -C .
-          tar -xzf "C#/ArcadeDX.Docs.tar.gz" -C .
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ matrix.sdk }}
