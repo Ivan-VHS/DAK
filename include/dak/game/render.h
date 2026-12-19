@@ -116,6 +116,9 @@ typedef struct DakGameRenderConfig {
 
 typedef struct DakGameRenderSortKey {
     size_t source_index;
+    size_t resolved_frame_index;
+    size_t resolved_page_index;
+    uint32_t placeholder;
     uint32_t texture_set_id;
     uint16_t blend_mode;
     uint16_t sampler;
