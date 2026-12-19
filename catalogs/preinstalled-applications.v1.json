@@ -163,14 +163,7 @@
         "Local catalog publication is limited to experimental and verified_preview channels",
         "No public store backend, native application installer, kernel service or boot-image integration is provided"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/jora.js",
-        "duckos/jora/engine.py",
-        "duckos/jora/packages.py"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "abriganza",
