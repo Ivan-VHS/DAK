@@ -28,7 +28,7 @@
     presentation: Object.freeze({ layout: "bento", density: "presentation", highContrast: true, dockAutoHide: false })
   });
 
-  const isClock = value => typeof value === "string" && /^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(value);
+  const isClock = value => typeof value === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
   const asBool = (value, fallback) => typeof value === "boolean" ? value : fallback;
 
   function normalizePreferences(input) {
