@@ -8,14 +8,12 @@ import subprocess
 import sys
 import time
 import webbrowser
+from pathlib import Path
 from typing import Sequence
 
 from duckid.errors import DuckIDError, ProviderError
-from duckid.github import (
-    begin_device_authorization,
-    fetch_user,
-    wait_for_device_token,
-)
+from duckid.github import begin_device_authorization, fetch_user, wait_for_device_token
+from duckid.github_app import fetch_installation
 from duckid.sdk import get_access_token
 from duckid.vault import CredentialVault
 
@@ -27,6 +25,32 @@ def _github_client_id() -> str:
             "Set DUCKID_GITHUB_CLIENT_ID to the Client ID of your GitHub OAuth App."
         )
     return value
+
+
+def _configure_github_app(args: argparse.Namespace) -> int:
+    try:
+        private_key = Path(args.private_key_file).expanduser().read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ProviderError("Could not read the GitHub App private key file.") from exc
+
+    if not args.app_id.isdigit() or not args.installation_id.isdigit():
+        raise ProviderError("App ID and installation ID must be numeric.")
+    if "-----BEGIN" not in private_key or "PRIVATE KEY-----" not in private_key:
+        raise ProviderError("The selected file does not look like a PEM private key.")
+
+    vault = CredentialVault()
+    vault.put(
+        "github-app",
+        {
+            "app_id": args.app_id,
+            "installation_id": args.installation_id,
+            "private_key": private_key,
+        },
+    )
+    vault.delete("github-installation")
+    print("GitHub App configured in the OS credential manager.")
+    print("DuckID will mint and renew installation tokens automatically.")
+    return 0
 
 
 def _login_github() -> int:
@@ -57,20 +81,43 @@ def _login_github() -> int:
         "scope": token_payload.get("scope", scopes),
     }
     CredentialVault().put("github", credential)
-    print("GitHub connected. Credentials saved in the OS credential manager.")
+    print("GitHub user connected. Credentials saved in the OS credential manager.")
     return 0
 
 
 def _status() -> int:
     vault = CredentialVault()
-    connected = vault.get("github") is not None
-    print(f"GitHub: {'connected' if connected else 'not connected'}")
+    app_configured = vault.get("github-app") is not None
+    user_connected = vault.get("github") is not None
+    if app_configured:
+        print("GitHub: connected via GitHub App (non-interactive installation identity)")
+    elif user_connected:
+        print("GitHub: connected via user OAuth")
+    else:
+        print("GitHub: not connected")
     return 0
 
 
 def _whoami(provider: str) -> int:
     if provider != "github":
         raise ProviderError(f"Provider '{provider}' is not connected yet.")
+
+    vault = CredentialVault()
+    app_config = vault.get("github-app")
+    if app_config is not None:
+        installation = fetch_installation(
+            str(app_config["app_id"]),
+            str(app_config["installation_id"]),
+            str(app_config["private_key"]),
+        )
+        account = installation.get("account") or {}
+        account_name = account.get("login") or account.get("name") or "GitHub account"
+        print(
+            f"GitHub App installation for {account_name} "
+            f"(installation {app_config['installation_id']})"
+        )
+        return 0
+
     profile = fetch_user(get_access_token(provider))
     name = profile.get("name") or profile["login"]
     print(f"{name} (@{profile['login']})")
@@ -92,6 +139,16 @@ def _run(provider: str, command: list[str]) -> int:
     return int(completed.returncode)
 
 
+def _logout_github() -> int:
+    vault = CredentialVault()
+    removed = False
+    for provider in ("github", "github-app", "github-installation"):
+        removed = vault.delete(provider) or removed
+    print("Local GitHub credentials removed." if removed else "GitHub was already disconnected.")
+    print("To revoke the App completely, uninstall it from GitHub settings.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="duckid",
@@ -99,11 +156,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     commands = parser.add_subparsers(dest="command_name", required=True)
 
-    login = commands.add_parser("login", help="Connect a provider once.")
+    configure = commands.add_parser("configure", help="Configure a non-interactive provider.")
+    configure_sub = configure.add_subparsers(dest="configure_provider", required=True)
+    github_app = configure_sub.add_parser("github-app", help="Configure a GitHub App installation.")
+    github_app.add_argument("--app-id", required=True)
+    github_app.add_argument("--installation-id", required=True)
+    github_app.add_argument("--private-key-file", required=True)
+
+    login = commands.add_parser("login", help="Connect a provider as a user.")
     login.add_argument("provider", choices=("github",))
 
-    status = commands.add_parser("status", help="Show connected providers.")
-    status.set_defaults(action="status")
+    commands.add_parser("status", help="Show connected providers.")
 
     whoami = commands.add_parser("whoami", help="Show the active provider identity.")
     whoami.add_argument("provider", choices=("github",))
@@ -121,6 +184,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.command_name == "configure" and args.configure_provider == "github-app":
+            return _configure_github_app(args)
         if args.command_name == "login":
             return _login_github()
         if args.command_name == "status":
@@ -130,9 +195,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command_name == "run":
             return _run(args.provider, args.argv)
         if args.command_name == "logout":
-            removed = CredentialVault().delete(args.provider)
-            print("GitHub disconnected." if removed else "GitHub was already disconnected.")
-            return 0
+            return _logout_github()
         parser.error("Unknown command.")
     except DuckIDError as exc:
         print(f"duckid: {exc}", file=sys.stderr)
