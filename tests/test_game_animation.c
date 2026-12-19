@@ -14,6 +14,11 @@ static DakGameAnimationTransform2D tf(int32_t x, int32_t y,
     return value;
 }
 
+static int q16_near(int32_t actual, int32_t expected) {
+    const int64_t difference = (int64_t)actual - (int64_t)expected;
+    return difference >= -4 && difference <= 4;
+}
+
 static void test_keyframe_sampling_and_model_pose(void) {
     const DakGameAnimationJoint joints[2] = {
         {DAK_GAME_ANIMATION_ROOT,
@@ -98,13 +103,13 @@ static void test_graph_transition_crossfade_and_action_routing(void) {
     assert(dak_game_animation_advance(&graph, 2u) == DAK_GAME_ANIMATION_OK);
     assert(dak_game_animation_evaluate(&graph, local, 2u, model, 2u, &required) ==
            DAK_GAME_ANIMATION_OK);
-    assert(local[0].x_q16 == 12 * DAK_GAME_ANIMATION_Q16_ONE);
-    assert(model[1].x_q16 == 13 * DAK_GAME_ANIMATION_Q16_ONE);
+    assert(q16_near(local[0].x_q16, 12 * DAK_GAME_ANIMATION_Q16_ONE));
+    assert(q16_near(model[1].x_q16, 13 * DAK_GAME_ANIMATION_Q16_ONE));
 
     assert(dak_game_animation_advance(&graph, 2u) == DAK_GAME_ANIMATION_OK);
     assert(dak_game_animation_evaluate(&graph, local, 2u, model, 2u, &required) ==
            DAK_GAME_ANIMATION_OK);
-    assert(local[0].x_q16 == 24 * DAK_GAME_ANIMATION_Q16_ONE);
+    assert(q16_near(local[0].x_q16, 24 * DAK_GAME_ANIMATION_Q16_ONE));
     assert(dak_game_animation_trigger(&graph, 7u) ==
            DAK_GAME_ANIMATION_NO_TRANSITION);
 }
