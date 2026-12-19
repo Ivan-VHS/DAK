@@ -1,0 +1,124 @@
+#include "dak/game/render.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+#define Q16 INT32_C(65536)
+
+static DakGameRenderPage page_make(uint32_t id, uint32_t layer, uint16_t alpha, uint32_t resident) {
+    DakGameRenderPage p;
+    memset(&p, 0, sizeof(p));
+    p.page_id = id; p.texture_set_id = 7U; p.texture_layer = layer;
+    p.width = 256U; p.height = 256U; p.mip_levels = 1U;
+    p.alpha_mode = alpha; p.resident = resident;
+    return p;
+}
+
+static DakGameRenderFrame frame_make(uint64_t id, uint32_t page, uint32_t x, uint32_t flags) {
+    DakGameRenderFrame f;
+    memset(&f, 0, sizeof(f));
+    f.asset_id = id; f.page_id = page; f.x = x; f.y = 8U;
+    f.width = 16U; f.height = 16U; f.flags = flags;
+    f.extrusion_pixels = 2U; f.pivot_x_q16 = 8 * Q16; f.pivot_y_q16 = 16 * Q16;
+    return f;
+}
+
+static DakGameRenderSprite sprite_make(uint64_t id, uint16_t blend, int32_t depth, uint64_t order) {
+    DakGameRenderSprite s;
+    memset(&s, 0, sizeof(s));
+    s.asset_id = id; s.scale_x_q16 = Q16; s.scale_y_q16 = Q16;
+    s.local_scale_x_q16 = Q16; s.local_scale_y_q16 = Q16;
+    s.tint_argb = UINT32_C(0xffffffff); s.blend_mode = blend;
+    s.sampler = DAK_RENDER_LINEAR; s.depth_q16 = depth; s.stable_order = order;
+    return s;
+}
+
+static DakGameRenderConfig config_make(void) {
+    DakGameRenderConfig c;
+    memset(&c, 0, sizeof(c));
+    c.struct_size = (uint32_t)sizeof(c);
+    c.abi_major = DAK_GAME_RENDER_ABI_MAJOR;
+    c.abi_minor = DAK_GAME_RENDER_ABI_MINOR;
+    return c;
+}
+
+static void test_array_layers_batch_and_pixel_art(void) {
+    DakGameRenderPage pages[2] = {
+        page_make(1U, 0U, DAK_RENDER_ALPHA_OPAQUE, 1U),
+        page_make(2U, 1U, DAK_RENDER_ALPHA_OPAQUE, 1U)
+    };
+    DakGameRenderFrame frames[3] = {
+        frame_make(10U, 1U, 0U, DAK_RENDER_FRAME_PIXEL_ART),
+        frame_make(20U, 2U, 24U, DAK_RENDER_FRAME_PIXEL_ART),
+        frame_make(99U, 1U, 48U, DAK_RENDER_FRAME_PIXEL_ART)
+    };
+    DakGameRenderCatalog cat = {frames, 3U, pages, 2U, 99U};
+    DakGameRenderConfig cfg = config_make();
+    DakGameRenderSprite sprites[2] = {
+        sprite_make(20U, DAK_RENDER_OPAQUE, 0, 2U),
+        sprite_make(10U, DAK_RENDER_OPAQUE, 0, 1U)
+    };
+    DakGameRenderSortKey keys[2], scratch[2];
+    DakGameSpriteInstance instances[2];
+    DakGameRenderBatch batches[2];
+    DakGameRenderReport report;
+    assert(dak_game_render_build_frame(&cat, &cfg, sprites, 2U, keys, 2U, scratch, 2U,
+        instances, 2U, batches, 2U, &report) == DAK_GAME_OK);
+    assert(report.instance_count == 2U && report.batch_count == 1U);
+    assert(instances[0].texture_layer == 0U && instances[1].texture_layer == 1U);
+    assert(instances[0].sampler == DAK_RENDER_NEAREST);
+}
+
+static void test_translucency_premult_and_uv_centres(void) {
+    DakGameRenderPage pages[2] = {
+        page_make(1U, 0U, DAK_RENDER_ALPHA_PREMULTIPLIED, 1U),
+        page_make(2U, 1U, DAK_RENDER_ALPHA_PREMULTIPLIED, 1U)
+    };
+    DakGameRenderFrame frames[3] = {
+        frame_make(10U, 1U, 0U, 0U), frame_make(20U, 2U, 24U, 0U),
+        frame_make(99U, 1U, 48U, 0U)
+    };
+    DakGameRenderCatalog cat = {frames, 3U, pages, 2U, 99U};
+    DakGameRenderConfig cfg = config_make();
+    DakGameRenderSprite sprites[2] = {
+        sprite_make(10U, DAK_RENDER_PREMULTIPLIED, 5 * Q16, 1U),
+        sprite_make(20U, DAK_RENDER_PREMULTIPLIED, 20 * Q16, 2U)
+    };
+    DakGameRenderSortKey keys[2], scratch[2];
+    DakGameSpriteInstance instances[2];
+    DakGameRenderBatch batches[2];
+    DakGameRenderReport report;
+    assert(dak_game_render_build_frame(&cat, &cfg, sprites, 2U, keys, 2U, scratch, 2U,
+        instances, 2U, batches, 2U, &report) == DAK_GAME_OK);
+    assert(instances[0].texture_layer == 1U);
+    assert(instances[0].u0_q16 > 0 && instances[0].u1_q16 < Q16);
+    assert(report.translucent_count == 2U && report.batch_count == 1U);
+}
+
+static void test_missing_page_uses_fallback_and_reports_capacity(void) {
+    DakGameRenderPage pages[2] = {
+        page_make(1U, 0U, DAK_RENDER_ALPHA_PREMULTIPLIED, 0U),
+        page_make(2U, 1U, DAK_RENDER_ALPHA_PREMULTIPLIED, 1U)
+    };
+    DakGameRenderFrame frames[2] = {
+        frame_make(10U, 1U, 0U, 0U),
+        frame_make(99U, 2U, 32U, DAK_RENDER_FRAME_PIXEL_ART)
+    };
+    DakGameRenderCatalog cat = {frames, 2U, pages, 2U, 99U};
+    DakGameRenderConfig cfg = config_make();
+    DakGameRenderSprite s = sprite_make(10U, DAK_RENDER_PREMULTIPLIED, 0, 1U);
+    DakGameRenderReport report;
+    cfg.allow_unknown_placeholder = 1U;
+    assert(dak_game_render_build_frame(&cat, &cfg, &s, 1U, NULL, 0U, NULL, 0U,
+        NULL, 0U, NULL, 0U, &report) == DAK_GAME_BUFFER_TOO_SMALL);
+    assert(report.placeholder_count == 1U && report.required_instances == 1U);
+}
+
+int main(void) {
+    test_array_layers_batch_and_pixel_art();
+    test_translucency_premult_and_uv_centres();
+    test_missing_page_uses_fallback_and_reports_capacity();
+    puts("DAK_GAME_RENDER_V1:PASS");
+    return 0;
+}
