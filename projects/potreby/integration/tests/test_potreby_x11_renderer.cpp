@@ -280,17 +280,17 @@ int main(int argc, char **argv) {
         return 13;
     }
     metrics << std::fixed << std::setprecision(4)
-            << "{\\n"
-            << "  \\"schema\\": \\"potreby.x11-frame-pacing.v1\\",\\n"
-            << "  \\"frames_rendered\\": " << pacing.frames_rendered << ",\\n"
-            << "  \\"p50_frame_ms\\": " << pacing.p50_frame_ms << ",\\n"
-            << "  \\"p95_frame_ms\\": " << pacing.p95_frame_ms << ",\\n"
-            << "  \\"p99_frame_ms\\": " << pacing.p99_frame_ms << ",\\n"
-            << "  \\"width\\": " << renderer.width() << ",\\n"
-            << "  \\"height\\": " << renderer.height() << ",\\n"
-            << "  \\"center_rgba\\": [" << red << ',' << green << ',' << blue << ',' << alpha << "],\\n"
-            << "  \\"corner_rg\\": [" << corner_red << ',' << corner_green << "]\\n"
-            << "}\\n";
+            << "{\n"
+            << "  \"schema\": \"potreby.x11-frame-pacing.v1\",\n"
+            << "  \"frames_rendered\": " << pacing.frames_rendered << ",\n"
+            << "  \"p50_frame_ms\": " << pacing.p50_frame_ms << ",\n"
+            << "  \"p95_frame_ms\": " << pacing.p95_frame_ms << ",\n"
+            << "  \"p99_frame_ms\": " << pacing.p99_frame_ms << ",\n"
+            << "  \"width\": " << renderer.width() << ",\n"
+            << "  \"height\": " << renderer.height() << ",\n"
+            << "  \"center_rgba\": [" << red << ',' << green << ',' << blue << ',' << alpha << "],\n"
+            << "  \"corner_rg\": [" << corner_red << ',' << corner_green << "]\n"
+            << "}\n";
     if (!metrics.good()) {
         std::cerr << "frame-pacing JSON write failed: " << metrics_path << '\\n';
         return 14;
