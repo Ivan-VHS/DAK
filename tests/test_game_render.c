@@ -75,6 +75,165 @@ static void test_catalog_validation_checks_static_tables(void) {
     assert(dak_game_render_catalog_validate(&catalog) == DAK_GAME_INVALID_ARGUMENT);
 }
 
+static DakGameAnimationFrame timeline_frame(uint64_t asset_id, uint32_t duration,
+    uint16_t phase) {
+    DakGameAnimationFrame frame;
+    memset(&frame, 0, sizeof(frame));
+    frame.asset_id = asset_id;
+    frame.duration_ticks = duration;
+    frame.phase = phase;
+    frame.support_x_q16 = 4 * Q16;
+    frame.support_y_q16 = 12 * Q16;
+    return frame;
+}
+
+static void test_time_based_animation_timeline_build_resolve_and_expand(void) {
+    DakGameAnimationPart part;
+    DakGameAnimationFrame loop_frames[3];
+    DakGameAnimationFrame ping_frames[3];
+    DakGameAnimationFrame once_frames[2];
+    DakGameAnimationClip clips[3];
+    DakGameRenderTimelineClip timeline_clips[3];
+    DakGameRenderTimelineFrame timeline_frames[8];
+    DakGameAnimationPart timeline_parts[1];
+    DakGameRenderTimelineEntry timeline_entries[9];
+    DakGameRenderTimelineBuildReport build_report;
+    DakGameRenderTimelineCatalog catalog;
+    DakGameRenderTimelineTrack track;
+    DakGameRenderTimelineResolved resolved;
+    DakGameRenderSprite actor;
+    DakGameRenderSprite draw_records[2];
+    size_t required = 0U;
+
+    memset(&part, 0, sizeof(part));
+    part.asset_id = 201U;
+    part.palette_id = 7U;
+    part.offset_x_q16 = Q16;
+    part.scale_x_q16 = Q16;
+    part.scale_y_q16 = Q16;
+    part.blend_mode = DAK_GAME_ANIMATION_BLEND_NORMAL;
+    part.layer = 2;
+
+    loop_frames[0] = timeline_frame(10U, 2U, DAK_GAME_ANIMATION_PHASE_NEUTRAL);
+    loop_frames[1] = timeline_frame(20U, 3U, DAK_GAME_ANIMATION_PHASE_ACTIVE);
+    loop_frames[1].parts = &part;
+    loop_frames[1].part_count = 1U;
+    loop_frames[1].palette_id = 5U;
+    loop_frames[1].draw_offset_x_q16 = 3 * Q16;
+    loop_frames[2] = timeline_frame(30U, 4U, DAK_GAME_ANIMATION_PHASE_RECOVERY);
+
+    ping_frames[0] = timeline_frame(40U, 1U, DAK_GAME_ANIMATION_PHASE_NEUTRAL);
+    ping_frames[1] = timeline_frame(50U, 2U, DAK_GAME_ANIMATION_PHASE_ACTIVE);
+    ping_frames[2] = timeline_frame(60U, 1U, DAK_GAME_ANIMATION_PHASE_RECOVERY);
+
+    once_frames[0] = timeline_frame(70U, 1U, DAK_GAME_ANIMATION_PHASE_STARTUP);
+    once_frames[1] = timeline_frame(80U, 2U, DAK_GAME_ANIMATION_PHASE_ACTIVE);
+
+    memset(clips, 0, sizeof(clips));
+    for (size_t i = 0U; i < 3U; ++i) {
+        clips[i].struct_size = (uint32_t)sizeof(clips[i]);
+        clips[i].abi_major = DAK_GAME_ANIMATION_ABI_MAJOR;
+        clips[i].abi_minor = DAK_GAME_ANIMATION_ABI_MINOR;
+    }
+    clips[0].clip_id = 100U;
+    clips[0].total_duration_ticks = 9U;
+    clips[0].loop_mode = DAK_GAME_ANIMATION_LOOP;
+    clips[0].frames = loop_frames;
+    clips[0].frame_count = 3U;
+    clips[1].clip_id = 200U;
+    clips[1].total_duration_ticks = 4U;
+    clips[1].loop_mode = DAK_GAME_ANIMATION_PING_PONG;
+    clips[1].frames = ping_frames;
+    clips[1].frame_count = 3U;
+    clips[2].clip_id = 300U;
+    clips[2].total_duration_ticks = 3U;
+    clips[2].loop_mode = DAK_GAME_ANIMATION_ONCE;
+    clips[2].frames = once_frames;
+    clips[2].frame_count = 2U;
+
+    assert(dak_game_render_timeline_build(clips, 3U,
+        NULL, 0U, NULL, 0U, NULL, 0U, NULL, 0U,
+        &build_report) == DAK_GAME_BUFFER_TOO_SMALL);
+    assert(build_report.required_clips == 3U);
+    assert(build_report.required_frames == 8U);
+    assert(build_report.required_parts == 1U);
+    assert(build_report.required_entries == 9U);
+
+    assert(dak_game_render_timeline_build(clips, 3U,
+        timeline_clips, 3U, timeline_frames, 8U,
+        timeline_parts, 1U, timeline_entries, 9U,
+        &build_report) == DAK_GAME_OK);
+    catalog.clips = timeline_clips;
+    catalog.clip_count = 3U;
+    catalog.frames = timeline_frames;
+    catalog.frame_count = 8U;
+    catalog.parts = timeline_parts;
+    catalog.part_count = 1U;
+    catalog.entries = timeline_entries;
+    catalog.entry_count = 9U;
+    assert(dak_game_render_timeline_catalog_validate(&catalog) == DAK_GAME_OK);
+
+    memset(&track, 0, sizeof(track));
+    track.clip_index = 0U;
+    track.start_time_q16 = UINT64_C(100) * UINT64_C(65536);
+    track.playback_rate_q16 = UINT32_C(65536);
+    track.world_time_scale_q16 = UINT32_C(65536);
+    assert(dak_game_render_timeline_resolve(&catalog, &track,
+        UINT64_C(102) * UINT64_C(65536), &resolved) == DAK_GAME_OK);
+    assert(resolved.frame_index == 1U && resolved.completed == 0U);
+    assert(dak_game_render_timeline_resolve(&catalog, &track,
+        UINT64_C(109) * UINT64_C(65536), &resolved) == DAK_GAME_OK);
+    assert(resolved.frame_index == 0U);
+
+    track.local_time_offset_q16 = UINT64_C(3) * UINT64_C(65536);
+    track.world_time_scale_q16 = 0U;
+    assert(dak_game_render_timeline_resolve(&catalog, &track,
+        UINT64_C(110) * UINT64_C(65536), &resolved) == DAK_GAME_OK);
+    assert(resolved.frame_index == 1U);
+    assert(resolved.local_time_q16 == UINT64_C(3) * UINT64_C(65536));
+
+    track.local_time_offset_q16 = 0U;
+    track.start_time_q16 = UINT64_C(100) * UINT64_C(65536);
+    track.playback_rate_q16 = UINT32_C(131072);
+    track.world_time_scale_q16 = UINT32_C(65536);
+    assert(dak_game_render_timeline_resolve(&catalog, &track,
+        UINT64_C(101) * UINT64_C(65536), &resolved) == DAK_GAME_OK);
+    assert(resolved.frame_index == 1U);
+
+    track.clip_index = 1U;
+    track.start_time_q16 = 0U;
+    track.playback_rate_q16 = UINT32_C(65536);
+    assert(dak_game_render_timeline_resolve(&catalog, &track,
+        UINT64_C(3) * UINT64_C(65536), &resolved) == DAK_GAME_OK);
+    assert(resolved.frame_index == 5U);
+    assert(dak_game_render_timeline_resolve(&catalog, &track,
+        UINT64_C(4) * UINT64_C(65536), &resolved) == DAK_GAME_OK);
+    assert(resolved.frame_index == 4U);
+    assert(dak_game_render_timeline_resolve(&catalog, &track,
+        UINT64_C(6) * UINT64_C(65536), &resolved) == DAK_GAME_OK);
+    assert(resolved.frame_index == 3U);
+
+    track.clip_index = 2U;
+    assert(dak_game_render_timeline_resolve(&catalog, &track,
+        UINT64_C(3) * UINT64_C(65536), &resolved) == DAK_GAME_OK);
+    assert(resolved.frame_index == 7U && resolved.completed == 1U);
+
+    memset(&actor, 0, sizeof(actor));
+    actor.asset_id = 999U;
+    actor.scale_x_q16 = Q16;
+    actor.scale_y_q16 = Q16;
+    actor.local_scale_x_q16 = Q16;
+    actor.local_scale_y_q16 = Q16;
+    assert(dak_game_render_expand_timeline_frame(&catalog, 1U, &actor,
+        draw_records, 2U, &required) == DAK_GAME_OK);
+    assert(required == 2U);
+    assert(draw_records[0].asset_id == 20U);
+    assert(draw_records[1].asset_id == 201U);
+    assert(draw_records[0].palette_id == 5U);
+    assert(draw_records[1].palette_id == 7U);
+    assert(draw_records[0].draw_offset_x_q16 == 3 * Q16);
+}
+
 static void test_pose_expansion_keeps_composite_parts_aligned(void) {
     DakGameAnimationPart parts[2];
     DakGameAnimationPose pose;
@@ -355,6 +514,7 @@ static void test_large_instance_stream_batches_without_growth(void) {
 }
 
 int main(void) {
+    test_time_based_animation_timeline_build_resolve_and_expand();
     test_catalog_validation_checks_static_tables();
     test_pose_expansion_keeps_composite_parts_aligned();
     test_array_layers_batch_and_pixel_art();
