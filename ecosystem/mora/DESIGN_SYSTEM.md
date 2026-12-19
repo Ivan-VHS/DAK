@@ -137,3 +137,16 @@ Progress is always state-bearing: it must be backed by a real time, byte, task o
 
 The material balance follows the reference: black canvas, two restrained charcoal/acrylic levels, a fine neutral border, one gold active-plane glint and crisp white information. Use at most two translucent layers. Keep text, tables, system telemetry and precision controls opaque; backdrop glass is progressive enhancement with a solid fallback. The gold glint is local to the active surface, not a bright outline on every card.
 
+
+
+## Mora 2027 visual refresh
+
+**Current implementation profile:** `Mora 2027 · Graphite and Signal Gold`, defined by `design-system/dak-mora-2027.json` and `design-system/dak-mora-2027.css`. This versioned supplement supersedes the older Imperial Noir & Glass material and neon-acrylic treatments for new and migrated Mora shell surfaces; those descriptions remain historical context only.
+
+- Structural chrome is matte graphite and near-black. Information surfaces use white and warm ivory; muted gold marks selection, focus and primary action only. Semantic status colours remain distinct, labelled and low-frequency.
+- The desktop composition keeps the upper system/status strip, left launcher/navigation rail, open central workspace, contextual widget column and bottom dock/taskbar. Launcher categories disclose progressively; app identities and registry IDs remain unchanged.
+- Native Qt host adapters consume the same C semantic palette as the browser/mobile layer. This keeps semantic colour roles aligned without pretending that CSS styles are a kernel compositor.
+- Browser and mobile presentation use local/system typography fallbacks and local style assets. Mobile remains touch-first and offline-capable.
+- Twelve original abstract 1920×1080 SVG backgrounds are published in `desktop/wallpapers/wallpapers.v1.json`; none contains a person, character likeness, franchise mark, remote asset or copied fictional glyph system.
+- The normal-text contrast floor remains 4.5:1, control contrast 3:1, minimum target 44 px, visible keyboard focus and reduced-motion behavior. Do not communicate status through hue alone.
+- Preview, mobile PWA and host-native Qt shell maturity remain distinct from a DAK kernel-owned compositor, display/input service or provider-backed hardware telemetry.

@@ -25,6 +25,15 @@
     "12 unique SVG files and manifest",
     "local persistent desktop wallpaper selection",
     "shared palette across desktop/mobile/native Qt",
-    "C and Node regression tests pass"
-  ]
+    "C and Node regression tests pass",
+    "C theme contract validated in an isolated host harness; GitHub CI pending for full repository tests"
+  ],
+  "status": "implementation uploaded to feat/mora-2027-visual-system; PR/CI review pending",
+  "verification": {
+    "focused_c_contract": "passed in isolated harness",
+    "full_ctest": "pending GitHub Actions",
+    "node_visual_regression": "pending GitHub Actions",
+    "native_qt_build": "pending GitHub Actions",
+    "branch_head": "177db0de11c7390f64d6bcd8d98528fe10d01d50"
+  }
 }
