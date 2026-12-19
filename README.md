@@ -40,6 +40,7 @@ The release package contains the native Qt host desktop, its configured launcher
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
 | Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
+| Reaper system manager | Generation-aware process registry, DABI64 spawn/wait/signal requests, signed static-ELF launch admission, service supervision and kernel/CPU gates | Policy and request composition are implemented; privileged process loading, DABI64 dispatch and Ring 3 return still require native adapters — [details](docs/SYSTEM_MANAGER_V1.md) |
 
 ## Architecture
 
