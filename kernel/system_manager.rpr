@@ -104,10 +104,12 @@ export craft process_transition_valid(current, next) {
 
 export craft process_registry_valid(registry) {
     when kind(registry) != "list" or size(registry) > MAX_PROCESS_COUNT { yield false }
+    each record in registry {
+        when not process_record_valid(record) { yield false }
+    }
     vary root_count := 0
     vary outer := 0
     each record in registry {
-        when not process_record_valid(record) { yield false }
         when record[0] == 1 and record[2] == 0 and record[12] { change root_count := root_count + 1 }
         vary inner := outer + 1
         loop while inner < size(registry) {
@@ -135,10 +137,12 @@ export craft process_find(registry, pid, generation) {
 
 export craft pid_generation_history_valid(history) {
     when kind(history) != "list" { yield false }
-    vary outer := 0
     each entry in history {
         when kind(entry) != "list" or size(entry) != 2 { yield false }
         when not integer_in_range(entry[0], 1, 4294967295) or not integer_in_range(entry[1], 1, 4294967295) { yield false }
+    }
+    vary outer := 0
+    each entry in history {
         vary inner := outer + 1
         loop while inner < size(history) {
             when history[inner][0] == entry[0] { yield false }
@@ -252,8 +256,8 @@ export craft process_reap_decision(registry, caller_pid, caller_generation, targ
     when child[6] != "exited" and child[6] != "failed" { yield "block-until-child-exits" }
     when not has_capability(parent[10], "process.wait") { yield "deny-capability" }
     each record in registry {
-        when record[2] == child[0] and record[3] == child[1] and record[6] != "exited" and record[6] != "failed" {
-            yield "deny-live-descendants"
+        when record[2] == child[0] and record[3] == child[1] {
+            yield "deny-unreaped-descendants"
         }
     }
     yield ["collect-exit-status", child[14]]
@@ -300,6 +304,7 @@ export craft process_signal_decision(registry, caller_pid, caller_generation, ta
     make target := registry[target_location[1]]
     when caller[6] != "running" { yield ["deny", "caller-not-running"] }
     when target[12] or target[0] == 1 { yield ["deny", "protected-process"] }
+    when target[6] == "exited" or target[6] == "failed" { yield ["deny", "process-already-terminal"] }
     when not has_capability(caller[10], "process.signal") { yield ["deny", "capability-denied"] }
     when signal == "kill" and not has_capability(caller[10], "process.kill") {
         yield ["deny", "force-kill-capability-required"]
@@ -504,6 +509,9 @@ export craft service_descriptor_valid(service) {
 
 export craft service_restart_decision(service, now_tick, healthy_dependencies, grants) {
     when not service_descriptor_valid(service) { yield "deny-invalid-service-descriptor" }
+    when not integer_in_range(now_tick, 0, 9223372036854775807) or kind(healthy_dependencies) != "list" {
+        yield "deny-invalid-clock-or-dependency-evidence"
+    }
     when not has_capability(grants, "service.restart") { yield "deny-capability" }
     when service[8] == "running" and service[10] == "healthy" { yield "already-healthy" }
     when service[4] >= service[5] { yield "deny-restart-limit" }
@@ -518,9 +526,14 @@ export craft service_restart_stage(service, now_tick, healthy_dependencies, gran
     when service_restart_decision(service, now_tick, healthy_dependencies, grants) != "admit-policy-only" {
         yield ["ERR", "service-restart-not-admitted"]
     }
+    when now_tick > 9223372036854775807 - service[7] {
+        yield ["ERR", "service-backoff-deadline-overflow"]
+    }
+    vary next_backoff := service[7] * 2
+    when service[7] >= 1800000 { change next_backoff := 3600000 }
     yield ["OK", [
         service[0], service[1], service[2], service[3],
-        service[4] + 1, service[5], now_tick + service[7], service[7] * 2,
+        service[4] + 1, service[5], now_tick + service[7], next_backoff,
         "starting", service[9], "unknown"
     ]]
 }
@@ -539,6 +552,16 @@ export craft audit_event_valid(event) {
 export craft audit_append(journal, event) {
     when kind(journal) != "list" or size(journal) >= MAX_AUDIT_EVENTS or not audit_event_valid(event) {
         yield ["ERR", "invalid-or-full-audit-journal"]
+    }
+    each prior in journal {
+        when not audit_event_valid(prior) { yield ["ERR", "corrupt-existing-audit-journal"] }
+    }
+    vary index := 1
+    loop while index < size(journal) {
+        when journal[index][0] != journal[index - 1][0] + 1 {
+            yield ["ERR", "corrupt-existing-audit-sequence"]
+        }
+        change index := index + 1
     }
     when size(journal) > 0 and event[0] != journal[size(journal) - 1][0] + 1 {
         yield ["ERR", "audit-sequence-gap-or-replay"]
