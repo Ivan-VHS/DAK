@@ -114,7 +114,7 @@
       "wall-splat pressure",
       "close-range maneuver feint disrupts the opponent's next guard cell"
     ],
-    "cpu": "context-aware response to repeated attacks, guards, movement, spacing, fighter speed and health",
+    "cpu": "pre-round adaptation plus one real-time re-evaluation at each cell boundary using current range, fighter health and the actual previous exchange",
     "integration_boundary": "native C++20 host combat and the standalone Reaper 60 Hz ruleset remain separate until a versioned authority adapter is implemented"
   }
 }

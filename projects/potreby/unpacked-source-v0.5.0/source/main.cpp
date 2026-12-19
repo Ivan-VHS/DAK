@@ -92,7 +92,7 @@ class Game{
  std::array<char,10> seq1{},seq2{}; int n1=0,n2=0; // retained by the legacy resolver regression fixtures
  std::array<char,8> choices1{},choices2{}; int focus1=0,focus2=0;
  std::vector<Move> moves1,moves2; std::vector<Particle> particles; std::vector<std::string> log;
- int p1Meter=0,p2Meter=0,counterReadyP1=0,counterReadyP2=0;
+ int p1Meter=0,p2Meter=0,counterReadyP1=0,counterReadyP2=0,lastCpuAdaptedCell=-1;
  float p1Lane=0.0f,p2Lane=0.0f,p1MoveRemainder=0.0f,p2MoveRemainder=0.0f,footstepClock=0.0f;
  std::string planHint="CHOOSE ATTACK / MANEUVER / GUARD IN ALL 8 CELLS";
  bool burnNextP1=false,burnNextP2=false;
@@ -189,7 +189,7 @@ class Game{
  void resetRoundMechanics(){
   burnNextP1=burnNextP2=false;lastActionP1.clear();lastActionP2.clear();
  }
- void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);choices1.fill(0);choices2.fill(0);focus1=focus2=0;moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;p1Meter=p2Meter=0;counterReadyP1=counterReadyP2=0;p1Lane=p2Lane=0.0f;p1MoveRemainder=p2MoveRemainder=footstepClock=0.0f;slowMoUntil=Clock::time_point{};resetRoundMechanics();planHint="CHOOSE ATTACK / MANEUVER / GUARD IN ALL 8 CELLS";addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT TACTICAL CELLS.");screen=Screen::Plan;fightClock=Clock::now();}
+ void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);choices1.fill(0);choices2.fill(0);focus1=focus2=0;moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;p1Meter=p2Meter=0;counterReadyP1=counterReadyP2=0;lastCpuAdaptedCell=-1;p1Lane=p2Lane=0.0f;p1MoveRemainder=p2MoveRemainder=footstepClock=0.0f;slowMoUntil=Clock::time_point{};resetRoundMechanics();planHint="CHOOSE ATTACK / MANEUVER / GUARD IN ALL 8 CELLS";addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT TACTICAL CELLS.");screen=Screen::Plan;fightClock=Clock::now();}
  static bool isAttack(const Move&m){return m.kind!=0&&m.kind!=6&&m.kind!=7&&m.kind!=8;}
  static bool isJustGuard(const Move&defender,const Move&attacker){return defender.kind==0&&isAttack(attacker)&&!attacker.unblockable&&attacker.priority>=9;}
  std::vector<Move> resolve(const std::array<char,10>&s,int who,int currentHp){
@@ -311,11 +311,41 @@ class Game{
   if(player2Local){
    meter=p2Meter;moves2=buildMoves(choices2,p2,hp2,meter,counterReadyP2);p2Meter=meter;
   }else cpuPlan();
-  cell=0;screen=Screen::Fight;fightClock=Clock::now();log.clear();
+  cell=0;lastCpuAdaptedCell=-1;screen=Screen::Fight;fightClock=Clock::now();log.clear();
   addLog("ROUND "+std::to_string(round)+" — LIVE TACTICAL FIGHT!");
+ }
+ void adaptCpuCell(){
+  if(player2Local||moves1.size()!=8||moves2.size()!=8||cell>=8||cell==lastCpuAdaptedCell)return;
+  lastCpuAdaptedCell=cell;
+  const std::size_t index=static_cast<std::size_t>(cell);
+  const Move&human=moves1[index];
+  const Move&planned=moves2[index];
+  if(planned.code==FIGHTERS[p2].signature)return;
+  const int distance=std::abs(p1X-p2X);
+  char choice=choices2[index];
+  if(cpuDifficulty>=1){
+   if(hp2*100<maxHp(p2)*35&&distance<260)choice='G';
+   else if(isAttack(human)&&distance<=human.range+45)choice=cpuDifficulty>=2?'M':'G';
+   else if(human.kind==0&&distance<=270)choice='M';
+   else if(human.kind==7&&distance>200)choice='A';
+  }
+  if(cpuDifficulty>=2){
+   if(human.kind==0&&distance<=270)choice='M';
+   else if(isAttack(human)&&distance<=260)choice='M';
+   else if(human.kind==7&&distance<=220)choice='A';
+  }
+  if(choice==choices2[index])return;
+  int meter=p2Meter;
+  Move response=makeChoiceMove(choice,p2,cell,hp2,meter);
+  moves2[index]=std::move(response);
+  choices2[index]=choice;
+  p2Meter=meter;
+  const std::string actionLabel=choice=='A'?"ATTACK":choice=='M'?"MANEUVER / FEINT":"MOBILE GUARD";
+  addLog("CPU READS POSITION — "+actionLabel);
  }
  void updateCombatMovement(float dt){
   if(moves1.size()!=8||moves2.size()!=8||dt<=0.0f)return;
+  adaptCpuCell();
   const Move&a=moves1[static_cast<std::size_t>(std::min(cell,7))];
   const Move&b=moves2[static_cast<std::size_t>(std::min(cell,7))];
   const float distance=static_cast<float>(std::abs(p2X-p1X));
@@ -499,7 +529,7 @@ class Game{
   if(hp1<=0||hp2<=0){if(hp1<=0&&hp2<=0)finish(false);else finish(hp1>0);return;}
   cell++;if(cell>=8){if(hp1==hp2){if(round%3==0&&arenaDamageStage<3)++arenaDamageStage;round++;addLog("DRAW — NEXT ROUND");initNextRound();}else finish(hp1>hp2);}
  }
- void initNextRound(){n1=n2=0;seq1.fill(0);seq2.fill(0);choices1.fill(0);choices2.fill(0);focus1=focus2=0;moves1.clear();moves2.clear();counterReadyP1=counterReadyP2=0;resetRoundMechanics();cell=0;planHint="CHOOSE ATTACK / MANEUVER / GUARD IN ALL 8 CELLS";screen=Screen::Plan;fightClock=Clock::now();}
+ void initNextRound(){n1=n2=0;seq1.fill(0);seq2.fill(0);choices1.fill(0);choices2.fill(0);focus1=focus2=0;moves1.clear();moves2.clear();counterReadyP1=counterReadyP2=0;lastCpuAdaptedCell=-1;resetRoundMechanics();cell=0;planHint="CHOOSE ATTACK / MANEUVER / GUARD IN ALL 8 CELLS";screen=Screen::Plan;fightClock=Clock::now();}
 
  void drawPaper(){
   rect(0,0,W,H,{9,11,14});
@@ -516,8 +546,8 @@ class Game{
   drawPaper();drawLogo(95);
   text(115,240,"FIFTEEN FIGHTERS. NINE ARENAS.",{245,246,248});
   text(115,278,"CHOOSE YOUR FIGHTER. WRITE THE LAST PANEL.",{255,230,0});
-  text(115,333,"A TACTICAL MANGA FIGHTER BUILT AROUND THREE BUTTONS.",{176,182,191});
-  text(115,362,"PLAN TEN INPUTS. WATCH THEM COLLIDE IN EIGHT CELLS.",{176,182,191});
+  text(115,333,"ATTACK. MANEUVER. MOBILE GUARD.",{176,182,191});
+  text(115,362,"EIGHT CELLS. THREE CHOICES. A LIVE FIGHT.",{176,182,191});
   panel(115,415,480,205);
   text(142,455,"[1]  ARCADE / STORY RUN",{245,246,248});
   text(142,493,"[2]  LOCAL VERSUS",{245,246,248});
@@ -895,6 +925,8 @@ class Game{
    Game adaptiveTest(true);adaptiveTest.p1=0;adaptiveTest.p2=1;adaptiveTest.p1X=420;adaptiveTest.p2X=600;
    adaptiveTest.choices1.fill('A');adaptiveTest.cpuDifficulty=2;adaptiveTest.cpuPlan();
    if(std::none_of(adaptiveTest.choices2.begin(),adaptiveTest.choices2.end(),[](char c){return c=='M';}))return 30;
+   int humanMeter=0,humanCounter=0;adaptiveTest.moves1=adaptiveTest.buildMoves(adaptiveTest.choices1,adaptiveTest.p1,adaptiveTest.hp1,humanMeter,humanCounter);
+   adaptiveTest.adaptCpuCell();if(adaptiveTest.moves2[0].kind!=7)return 32;
    return 0;
   }
   explicit Game(bool self=false){loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby — 15 unlocked fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");loadPortraitAtlas();XMapWindow(d,w);XFlush(d);}}
