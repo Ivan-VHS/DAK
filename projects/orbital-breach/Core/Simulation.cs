@@ -469,6 +469,13 @@ public sealed class Simulation
             if (projectile.Hostile)
             {
                 float distanceSquared = Vector2.DistanceSquared(projectile.Position, Ship.Position);
+                if (Ship.ParryTimer > 0f && distanceSquared < 126f * 126f)
+                {
+                    ReflectProjectile(ref projectile, 1.55f);
+                    Ship.HitStopFrames = Math.Max(Ship.HitStopFrames, 2);
+                    continue;
+                }
+
                 if (Ship.ShieldTimer > 0f && distanceSquared < 76f * 76f)
                 {
                     ReflectProjectile(ref projectile, 1.45f);
@@ -627,6 +634,22 @@ public sealed class Simulation
         MixFloat(Ship.Heat);
         MixFloat(Ship.Hull);
         MixFloat(Ship.LootMultiplier);
+        MixFloat(Ship.ShieldTimer);
+        MixFloat(Ship.ParryTimer);
+        MixFloat(Ship.PulseCooldown);
+        MixFloat(Ship.HoldTime);
+        MixFloat(Ship.Velocity.X);
+        MixFloat(Ship.Velocity.Y);
+        Mix((uint)Ship.OverloadLockTicks);
+        Mix((uint)Ship.CarriedCargo);
+        Mix((uint)Ship.DeliveredCargo);
+        Mix((uint)_stallEntries);
+        Mix((uint)_spawnedCargo);
+        Mix((uint)_gatePhase);
+        Mix((uint)_lastDeliveryTick);
+        Mix((uint)_lastAction);
+        MixFloat(_actionCooldown);
+        MixFloat(_gateBaseAngle);
         MixFloat(Ship.Position.X);
         MixFloat(Ship.Position.Y);
         Mix((uint)Ship.Score);
@@ -636,6 +659,9 @@ public sealed class Simulation
         Mix((uint)Ship.HitStopFrames);
         Mix(Gate.Open ? 1UL : 0UL);
         MixFloat(Gate.Angle);
+        MixFloat(Gate.Radius);
+        MixFloat(Gate.WindowProgress);
+        Mix((ushort)_pendingAudio);
 
         for (int i = 0; i < _projectiles.Length; i++)
         {
@@ -649,6 +675,8 @@ public sealed class Simulation
             MixFloat(p.Velocity.X);
             MixFloat(p.Velocity.Y);
             MixFloat(p.Damage);
+            MixFloat(p.Lifetime);
+            Mix(p.Reflected ? 1UL : 0UL);
         }
 
         for (int i = 0; i < _enemies.Length; i++)
@@ -661,6 +689,9 @@ public sealed class Simulation
             MixFloat(e.Radius);
             MixFloat(e.Hull);
             MixFloat(e.FireCooldown);
+            MixFloat(e.Position.X);
+            MixFloat(e.Position.Y);
+            MixFloat(e.AngularVelocity);
         }
 
         for (int i = 0; i < _cargo.Length; i++)
@@ -672,6 +703,7 @@ public sealed class Simulation
             Mix(c.Tethered ? 1UL : 0UL);
             MixFloat(c.Position.X);
             MixFloat(c.Position.Y);
+            MixFloat(c.Lifetime);
         }
 
         return hash;
