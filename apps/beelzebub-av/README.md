@@ -65,7 +65,7 @@ JSON reports expose `timed_out`, `budget_exceeded` and `coverage_complete`. A mi
 
 ## Local data and privacy
 
-Data is stored under `%LOCALAPPDATA%/DAK/BeelzebubAV` on Windows, or `$XDG_DATA_HOME/dak/beelzebub-av` (default `~/.local/share/dak/beelzebub-av`) on Linux/macOS.
+Data is stored under `%LOCALAPPDATA%/DAK/BAV` on Windows, or `$XDG_DATA_HOME/dak/bav` (default `~/.local/share/dak/bav`) on Linux/macOS. Set `BAV_DATA_DIR` or the `dak.bav.data` system property to use an isolated data directory for tests or portable deployments.
 
 File scanning and Context Review run locally. The app does not automatically upload samples or fetch signatures. The optional event bridge listens only on loopback, authenticates senders and stores a restricted, normalized event model.
 
