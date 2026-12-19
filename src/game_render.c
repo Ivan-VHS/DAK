@@ -235,15 +235,14 @@ static uint16_t pass_for(uint16_t blend) {
 
 static int key_before(const DakGameRenderSortKey *a, const DakGameRenderSortKey *b) {
     if (a->pass != b->pass) return a->pass < b->pass;
-    if (a->pass == 1U) {
-        if (a->layer != b->layer) return a->layer < b->layer;
-        if (a->depth_q16 != b->depth_q16) return a->depth_q16 > b->depth_q16;
-    } else {
-        if (a->texture_set_id != b->texture_set_id) return a->texture_set_id < b->texture_set_id;
-        if (a->blend_mode != b->blend_mode) return a->blend_mode < b->blend_mode;
-        if (a->sampler != b->sampler) return a->sampler < b->sampler;
-        if (a->layer != b->layer) return a->layer < b->layer;
-    }
+    /* Preserve authored layer order before optimizing state changes. */
+    if (a->layer != b->layer) return a->layer < b->layer;
+    if (a->pass == 1U && a->depth_q16 != b->depth_q16)
+        return a->depth_q16 > b->depth_q16;
+    if (a->texture_set_id != b->texture_set_id)
+        return a->texture_set_id < b->texture_set_id;
+    if (a->blend_mode != b->blend_mode) return a->blend_mode < b->blend_mode;
+    if (a->sampler != b->sampler) return a->sampler < b->sampler;
     if (a->stable_order != b->stable_order) return a->stable_order < b->stable_order;
     return a->source_index < b->source_index;
 }
@@ -330,9 +329,12 @@ static DakGameStatus fill_instance(const DakGameRenderSprite *s,
     out->tint_argb = s->tint_argb; out->palette_id = s->palette_id != 0U ? s->palette_id : f->palette_id;
     out->blend_mode = s->blend_mode; out->sampler = sampler;
     if (placeholder != 0U) out->flags |= DAK_RENDER_INSTANCE_PLACEHOLDER;
-    if ((s->flags & DAK_RENDER_SPRITE_PIXEL_SNAP) != 0U) out->flags |= 1U;
-    if ((s->flags & DAK_RENDER_SPRITE_FLIP_X) != 0U) out->flags |= 2U;
-    if ((s->flags & DAK_RENDER_SPRITE_FLIP_Y) != 0U) out->flags |= 4U;
+    if ((s->flags & DAK_RENDER_SPRITE_PIXEL_SNAP) != 0U)
+        out->flags |= DAK_RENDER_INSTANCE_PIXEL_SNAP;
+    if ((s->flags & DAK_RENDER_SPRITE_FLIP_X) != 0U)
+        out->flags |= DAK_RENDER_INSTANCE_FLIP_X;
+    if ((s->flags & DAK_RENDER_SPRITE_FLIP_Y) != 0U)
+        out->flags |= DAK_RENDER_INSTANCE_FLIP_Y;
     return DAK_GAME_OK;
 }
 
@@ -351,8 +353,16 @@ DakGameStatus dak_game_render_build_frame(const DakGameRenderCatalog *catalog,
         config->abi_minor > DAK_GAME_RENDER_ABI_MINOR || config->reserved != 0U ||
         config->allow_unknown_placeholder > 1U || (count != 0U && sprites == NULL))
         return DAK_GAME_INVALID_ARGUMENT;
-    status = dak_game_render_catalog_validate(catalog);
-    if (status != DAK_GAME_OK) return status;
+    /*
+     * Full catalog validation is intentionally a load/refresh operation.
+     * This frame loop only checks the stable table envelope; sorting the
+     * catalog (including its pages) here would make rendering depend on the
+     * total number of off-screen assets.
+     */
+    if (catalog == NULL || catalog->frames == NULL || catalog->frame_count == 0U ||
+        catalog->pages == NULL || catalog->page_count == 0U ||
+        catalog->fallback_asset_id == 0U)
+        return DAK_GAME_INVALID_ARGUMENT;
     report->required_instances = count;
     report->required_sort_keys = count;
     report->required_batches = count;
