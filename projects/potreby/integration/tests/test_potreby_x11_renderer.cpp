@@ -1,5 +1,6 @@
 #include "potreby_x11_renderer.hpp"
 
+#include <array>
 #include <cassert>
 #include <cstdint>
 #include <cstdlib>
@@ -231,11 +232,11 @@ int main(int argc, char **argv) {
         ? argv[1] : "potreby-x11-renderer-regression.ppm";
     if (!renderer.writePpm(screenshot_path, error)) {
         std::cerr << "PPM screenshot write failed: " << error << '\n';
-        return 8;
+        return 9;
     }
 
     if (!renderer.evictPage(2U, 0U, error)) {
-        std::cerr << "INDEX8 page eviction failed: " << error << '\\n';
+        std::cerr << "INDEX8 page eviction failed: " << error << '\n';
         return 9;
     }
     pages[1].resident = 0U;
@@ -251,11 +252,11 @@ int main(int argc, char **argv) {
         std::span<const DakGameRenderBatch>(batches, report.batch_count),
         camera, error
     )) {
-        std::cerr << "fallback frame failed after eviction: " << error << '\\n';
+        std::cerr << "fallback frame failed after eviction: " << error << '\n';
         return 10;
     }
     if (!renderer.captureRgba(screenshot, error)) {
-        std::cerr << "fallback frame readback failed: " << error << '\\n';
+        std::cerr << "fallback frame readback failed: " << error << '\n';
         return 11;
     }
     const int fallback_red = screenshot[center];
@@ -264,7 +265,7 @@ int main(int argc, char **argv) {
     if (std::abs(fallback_red - 127) > 3 ||
         fallback_green > 3 || std::abs(fallback_blue - 128) > 3) {
         std::cerr << "evicted page did not resolve through the resident fallback: "
-                  << fallback_red << ',' << fallback_green << ',' << fallback_blue << '\\n';
+                  << fallback_red << ',' << fallback_green << ',' << fallback_blue << '\n';
         return 12;
     }
 
