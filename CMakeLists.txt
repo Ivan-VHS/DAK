@@ -73,6 +73,13 @@ target_include_directories(dakboot_elf64 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/duckboot/include
 )
 
+add_library(dak_kernel_dabi64_frame STATIC
+    kernel/process/dabi64_frame.c
+)
+target_include_directories(dak_kernel_dabi64_frame PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+)
+
 add_library(dak_idt STATIC
     foundation/idt.c
     foundation/idt.h
@@ -150,6 +157,7 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_page_table
     dak_x86_address_space
     dakboot_elf64
+    dak_kernel_dabi64_frame
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
@@ -165,6 +173,7 @@ foreach(target
     dak_page_table
     dak_x86_address_space
     dakboot_elf64
+    dak_kernel_dabi64_frame
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
@@ -208,6 +217,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_page_table
             dak_x86_address_space
             dakboot_elf64
+            dak_kernel_dabi64_frame
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
@@ -397,6 +407,10 @@ if(BUILD_TESTING)
     add_executable(dakboot_elf64_tests tests/test_elf64.c)
     target_link_libraries(dakboot_elf64_tests PRIVATE dakboot_elf64)
     add_test(NAME duckboot-elf64-pt-load-contracts COMMAND dakboot_elf64_tests)
+
+    add_executable(dak_kernel_dabi64_frame_tests tests/test_dabi64_frame.c)
+    target_link_libraries(dak_kernel_dabi64_frame_tests PRIVATE dak_kernel_dabi64_frame)
+    add_test(NAME dak-kernel-dabi64-frame-contracts COMMAND dak_kernel_dabi64_frame_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
