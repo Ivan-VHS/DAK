@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 from duckid.errors import DuckIDError
 from duckid.identity_store import validate_loopback_redirect
 from duckid.oidc_issuer import b64url
-from duckid.provider_catalog import ProviderCatalog
+from duckid.provider_catalog import ProviderCatalog, provider_token_key
 
 
 def _http_json(url: str, headers: dict[str, str] | None = None) -> dict[str, Any]:
@@ -174,7 +174,7 @@ class ExternalOIDCProvider:
         }
         if not isinstance(credential["access_token"], str) or not credential["access_token"]:
             raise DuckIDError("Provider returned an empty access token.")
-        self.catalog.vault.put("provider-token-" + self.name, credential)
+        self.catalog.vault.put(provider_token_key(self.name), credential)
         return {"provider": self.name, "subject": credential["subject"], "profile": credential["profile"], "expires_at": expires_at}
 
     def access_token(self) -> str:
