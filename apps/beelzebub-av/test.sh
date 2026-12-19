@@ -10,6 +10,20 @@ TEST_CLASSES="$BUILD/test-classes"
 "$APP_ROOT/build.sh"
 java -jar "$BUILD/beelzebub-av.jar" --self-test
 java -cp "$CLASSES" dev.ivanvhs.beelzebub.Main version
+java -cp "$CLASSES" ai.duckos.beelzebub.Main --version
+java -cp "$CLASSES" ai.duckos.beelzebub.Main --help >/dev/null
+
+CLI_TMP="$(mktemp -d)"
+trap 'rm -rf "$CLI_TMP"' EXIT
+printf 'BAV CLI authenticated quarantine integration test\n' > "$CLI_TMP/payload.txt"
+QUARANTINE_JSON="$(BAV_DATA_DIR="$CLI_TMP/data" java -cp "$CLASSES" ai.duckos.beelzebub.Main --quarantine "$CLI_TMP/payload.txt")"
+[ ! -e "$CLI_TMP/payload.txt" ]
+QUARANTINE_ID="$(printf '%s\n' "$QUARANTINE_JSON" | sed -E 's/.*"id":"([0-9a-f-]+)".*/\1/')"
+[ -n "$QUARANTINE_ID" ]
+LIST_JSON="$(BAV_DATA_DIR="$CLI_TMP/data" java -cp "$CLASSES" ai.duckos.beelzebub.Main --quarantine-list)"
+case "$LIST_JSON" in *"$QUARANTINE_ID"*) ;; *) echo "Encrypted quarantine entry was not listed" >&2; exit 1 ;; esac
+BAV_DATA_DIR="$CLI_TMP/data" java -cp "$CLASSES" ai.duckos.beelzebub.Main --restore "$QUARANTINE_ID"
+grep -qx 'BAV CLI authenticated quarantine integration test' "$CLI_TMP/payload.txt"
 
 if [ -L "$TEST_CLASSES" ] || [ -L "$BUILD/test-sources.list" ]; then
   echo "Refusing to compile tests through a symbolic link." >&2
