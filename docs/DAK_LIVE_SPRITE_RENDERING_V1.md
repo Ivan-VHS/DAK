@@ -23,9 +23,15 @@ All runtime buffers are caller-owned. The hot path does not allocate or lock. On
 - Transparent atlases store premultiplied-alpha pixels. RGB must be premultiplied before filtering and mip generation. Transparent blend modes are rejected against straight-alpha or opaque page declarations.
 - Missing/nonresident assets resolve to a resident fallback frame. Requested and resolved IDs plus a placeholder flag remain available for telemetry.
 
+## Potreby frame adapter
+
+`DakAnimationBridge::advanceAndPrepareRenderFrame` is the C++20 composition entry point: it advances the presentation pose from authoritative simulation ticks, respects a zero world-time scale during hitstop, expands the pose, resolves the immutable render catalog and produces sorted instance/batch arrays. Catalog validation remains a load/refresh operation.
+
+If output capacity is too small, the animation player has already advanced and `pose_out` contains that exact pose. Resize the caller-owned buffers outside the frame loop and retry `prepareRenderFrame` with the returned pose; never replay the same simulation ticks.
+
 ## Ordering and instancing
 
-The packet builder produces opaque, regular premultiplied-translucency and additive passes. All passes preserve authored layer order before state sorting. Within an opaque/additive layer, records are grouped by texture array, blend mode and sampler. Translucent records preserve layer order and are sorted far-to-near within a layer. Distinct layers of one texture array do not split a batch. Stable authored order and original input index are deterministic tie-breakers.
+The packet builder produces opaque, regular premultiplied-translucency and additive passes. All passes preserve authored layer order before state sorting. Within an opaque/additive layer, records are grouped by texture array, blend mode and sampler. Translucent records preserve layer order, sort far-to-near within a layer, and retain stable authored/source order at equal depth. Texture-set IDs must never reorder equal-depth transparent sprites: doing so changes source-over composition and can create visible colour fringes. Distinct layers of one texture array do not split a batch. Stable authored order and original input index are deterministic tie-breakers.
 
 A backend consumes a canonical quad plus `DakGameSpriteInstance` attributes: array layer, UV rectangle, size, transform, pivot/support anchor, tint, palette, blend, sampler and flags. For INDEX8 sets, the backend binds the matching integer/index texture format and the palette table selected by `palette_id`; it must fetch the index discretely before colour lookup. The camera/view-projection matrix is supplied by the platform backend. For the depth-tested path, the backend maps layer/depth to monotonic clip-space depth, enables depth test/write for opaque, then depth test without writes for premultiplied transparency.
 
