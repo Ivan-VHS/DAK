@@ -49,6 +49,10 @@ int main(int argc, char *argv[])
         std::cerr << "Duck Everyday must resolve as a package-contained, user-launched browser PWA.\n";
         return 12;
     }
+    if (catalog.browserPwaCount() != 1 || catalog.launchableCount() != 4) {
+        std::cerr << "Browser PWA count must stay separate from the four process launchers.\n";
+        return 13;
+    }
     if (catalog.nativeCount() < 30) {
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;

@@ -27,6 +27,7 @@ public:
     QString rootPath() const;
     const ApplicationInfo *find(const QString &id) const noexcept;
     int launchableCount() const noexcept;
+    int browserPwaCount() const noexcept;
     int nativeCount() const noexcept;
 
 private:

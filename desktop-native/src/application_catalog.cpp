@@ -348,7 +348,18 @@ const ApplicationInfo *ApplicationCatalog::find(const QString &id) const noexcep
 int ApplicationCatalog::launchableCount() const noexcept
 {
     int count = 0;
-    for (const ApplicationInfo &app : applications_) if (app.launchable && app.nativeAction.isEmpty()) ++count;
+    for (const ApplicationInfo &app : applications_) {
+        if (app.launchable && app.nativeAction.isEmpty()
+            && app.launchKind != QStringLiteral("browser-pwa")) ++count;
+    }
+    return count;
+}
+int ApplicationCatalog::browserPwaCount() const noexcept
+{
+    int count = 0;
+    for (const ApplicationInfo &app : applications_) {
+        if (app.launchKind == QStringLiteral("browser-pwa")) ++count;
+    }
     return count;
 }
 int ApplicationCatalog::nativeCount() const noexcept

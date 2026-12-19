@@ -322,8 +322,9 @@ void DesktopWindow::rebuildGrid()
         ++index;
         ++visible;
     }
-    status_->setText(QStringLiteral("%1 приложений · %2 нативных модулей · %3 пользовательских запусков · %4 columns")
-        .arg(visible).arg(catalog_.nativeCount()).arg(catalog_.launchableCount()).arg(gridColumns_));
+    status_->setText(QStringLiteral("%1 приложений · %2 нативных модулей · %3 процессов · %4 browser PWA · %5 columns")
+        .arg(visible).arg(catalog_.nativeCount()).arg(catalog_.launchableCount())
+        .arg(catalog_.browserPwaCount()).arg(gridColumns_));
 }
 
 QString DesktopWindow::statusText(const ApplicationInfo &application) const
