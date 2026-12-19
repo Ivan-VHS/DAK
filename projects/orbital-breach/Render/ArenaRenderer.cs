@@ -37,16 +37,18 @@ public sealed class ArenaRenderer
 
         string[] labels = ["A  PULSE LANCE", "K  TETHER / BOOST", "G  PHASE SHIELD"];
         Color[] colors = [Amber, Lime, Cyan];
+        int cellWidth = (width - 64 - 36) / 4;
+        int cellGap = 12;
 
         for (int cell = 0; cell < SlotPlan.Length; cell++)
         {
             int column = cell % 4;
             int row = cell / 4;
-            int x = 46 + column * 300;
+            int x = 32 + column * (cellWidth + cellGap);
             int y = 128 + row * 255;
 
-            Raylib.DrawRectangle(x, y, 282, 225, Panel);
-            Raylib.DrawRectangleLines(x, y, 282, 225, new Color(45, 63, 88, 255));
+            Raylib.DrawRectangle(x, y, cellWidth, 225, Panel);
+            Raylib.DrawRectangleLines(x, y, cellWidth, 225, new Color(45, 63, 88, 255));
             Raylib.DrawText($"ORBIT CELL  {cell + 1:00}", x + 15, y + 12, 18, White);
 
             for (int choice = 0; choice < 3; choice++)
@@ -54,13 +56,13 @@ public sealed class ArenaRenderer
                 int optionY = y + 48 + choice * 54;
                 bool selected = (int)plan.At(cell) == choice;
                 Color color = colors[choice];
-                Raylib.DrawRectangle(x + 12, optionY, 258, 44,
+                Raylib.DrawRectangle(x + 10, optionY, cellWidth - 20, 44,
                     selected ? new Color(color.R, color.G, color.B, 62) : new Color(22, 31, 49, 255));
-                Raylib.DrawRectangleLines(x + 12, optionY, 258, 44,
+                Raylib.DrawRectangleLines(x + 10, optionY, cellWidth - 20, 44,
                     selected ? color : new Color(45, 63, 88, 255));
-                Raylib.DrawText(labels[choice], x + 24, optionY + 12, 16, selected ? color : Muted);
+                Raylib.DrawText(labels[choice], x + 18, optionY + 12, 14, selected ? color : Muted);
                 if (selected)
-                    Raylib.DrawText("SELECTED", x + 185, optionY + 13, 10, White);
+                    Raylib.DrawText("OK", x + cellWidth - 38, optionY + 13, 10, White);
             }
         }
 
@@ -86,16 +88,18 @@ public sealed class ArenaRenderer
             return true;
         }
 
+        int cellWidth = (width - 64 - 36) / 4;
+        int cellGap = 12;
         for (int cell = 0; cell < SlotPlan.Length; cell++)
         {
             int column = cell % 4;
             int row = cell / 4;
-            float x = 46 + column * 300;
+            float x = 32 + column * (cellWidth + cellGap);
             float y = 128 + row * 255;
 
             for (int choice = 0; choice < 3; choice++)
             {
-                var rect = new Rectangle(x + 12, y + 48 + choice * 54, 258, 44);
+                var rect = new Rectangle(x + 10, y + 48 + choice * 54, cellWidth - 20, 44);
                 if (!Raylib.CheckCollisionPointRec(mouse, rect))
                     continue;
 
@@ -218,7 +222,6 @@ public sealed class ArenaRenderer
             Raylib.DrawRectangle(x, barY, cellWidth - 3, 25,
                 i == simulation.CurrentSlot ? new Color(color.R, color.G, color.B, 92) : new Color(19, 28, 44, 255));
             Raylib.DrawRectangleLines(x, barY, cellWidth - 3, 25, i == simulation.CurrentSlot ? color : new Color(53, 67, 87, 255));
-            string label = $"{i + 1}:{(char)('A' + (int)simulation.Plan.At(i) == 0 ? 0 : 0)}";
             label = simulation.Plan.At(i) switch
             {
                 SlotKind.A => $"{i + 1}  A",
