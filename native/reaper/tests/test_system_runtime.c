@@ -69,6 +69,8 @@ static void test_cron_validation(void) {
            == DAK_SYSTEM_INVALID_FORMAT);
     assert(dak_system_cron_validate("*/0 * * * *", &error)
            == DAK_SYSTEM_INVALID_FORMAT);
+    assert(dak_system_cron_validate("1-31/31 * * * *", &error)
+           == DAK_SYSTEM_OK);
     assert(dak_system_cron_validate("1-31/32 * * * *", &error)
            == DAK_SYSTEM_INVALID_FORMAT);
     assert(dak_system_cron_validate("* * * *", &error)
