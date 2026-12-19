@@ -158,7 +158,7 @@ class Lexer:
                 self._delimiter_stack.pop()
         self.tokens.append(token)
 
-    def _token(self, kind: str, value: str) -> None
+    def _token(self, kind: str, value: str) -> None:
         self._append_token(Token(kind, value, self.line, self.column))
 
     def _skip_comment(self) -> None:
