@@ -200,10 +200,24 @@ final class ScannerEngine {
             inspected = inspectStream(input, normalized, null, MAX_FILE_BYTES, budget);
         }
 
-        verifyStableFile(normalized, before);
         if (inspected.finding() != null) {
             findings.add(inspected.finding());
         }
+
+        // Bounded PE structure/entropy checks produce review signals, not proof of malware.
+        PeInspector.Inspection pe = PeInspector.inspect(normalized);
+        for (PeInspector.Finding signal : pe.findings()) {
+            findings.add(new ScanResult.Finding(normalized, inspected.sha256(),
+                    "PE heuristic: " + signal.ruleId(), signal.severity().toUpperCase(Locale.ROOT),
+                    signal.message(), before.size()));
+        }
+        if (pe.peImage() && !pe.complete() && pe.findings().isEmpty()) {
+            findings.add(new ScanResult.Finding(normalized, inspected.sha256(),
+                    "PE inspection incomplete", "SUSPICIOUS",
+                    "PE section analysis reached a configured resource budget; manual review is required",
+                    before.size()));
+        }
+        verifyStableFile(normalized, before);
 
         if (inspected.archiveType() == ArchiveType.ZIP) {
             inspectArchive(normalized, before, budget, findings);
@@ -296,6 +310,7 @@ final class ScannerEngine {
     private StreamInspection inspectStream(InputStream input, Path source, String entryName,
                                            long maximumBytes, ScanBudget budget) throws IOException {
         MessageDigest digest = newDigest();
+        BytePatternMatcher.Scanner patternScanner = signatures.newPatternScanner();
         byte[] buffer = new byte[65536];
         byte[] tail = new byte[EICAR.length - 1];
         byte[] head = new byte[8];
@@ -317,6 +332,7 @@ final class ScannerEngine {
             budget.consume(read);
             totalRead += read;
             digest.update(buffer, 0, read);
+            patternScanner.feed(buffer, 0, read);
 
             if (headLength < head.length) {
                 int copy = Math.min(head.length - headLength, read);
@@ -339,12 +355,14 @@ final class ScannerEngine {
         }
 
         String hash = HexFormat.of().formatHex(digest.digest());
-        ScanResult.Finding finding = classify(source, entryName, hash, totalRead, eicar, sample);
-        return new StreamInspection(finding, totalRead, detectArchiveType(head, headLength));
+        ScanResult.Finding finding = classify(source, entryName, hash, totalRead, eicar,
+                patternScanner.match(), sample);
+        return new StreamInspection(finding, totalRead, hash, detectArchiveType(head, headLength));
     }
 
     private ScanResult.Finding classify(Path source, String entryName, String hash, long size,
-                                        boolean eicar, ByteArrayOutputStream sample) {
+                                        boolean eicar, BytePatternMatcher.Match bytePattern,
+                                        ByteArrayOutputStream sample) {
         SignatureCatalog.Indicator known = signatures.find(hash);
         if (known != null) {
             return new ScanResult.Finding(source, hash, known.label(), known.severity(),
@@ -353,6 +371,10 @@ final class ScannerEngine {
         if (eicar) {
             return new ScanResult.Finding(source, hash, "EICAR test file", "HIGH",
                     "Обнаружена стандартная тестовая строка EICAR", size);
+        }
+        if (bytePattern != null) {
+            return new ScanResult.Finding(source, hash, "Byte-pattern signature: " + bytePattern.label(),
+                    bytePattern.severity(), "Точное совпадение локальной байтовой сигнатуры", size);
         }
 
         String name = entryName == null
@@ -465,7 +487,8 @@ final class ScannerEngine {
         UNSUPPORTED
     }
 
-    private record StreamInspection(ScanResult.Finding finding, long bytesRead, ArchiveType archiveType) {
+    private record StreamInspection(ScanResult.Finding finding, long bytesRead, String sha256,
+                                    ArchiveType archiveType) {
     }
 
     private static final class ScanBudget {
