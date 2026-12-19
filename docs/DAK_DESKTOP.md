@@ -31,6 +31,18 @@ Run `build/dak-native/dak_desktop_native` (use the matching configuration output
 
 The native smoke test checks navigation and creation of separate top-level host windows. It does not test a DAK kernel compositor or target-OS input drivers.
 
+### Native Mora Control Center
+
+The Qt host desktop contains a **SYSTEM CONTROL** action. It opens a native Qt 6 Widgets catalogue window backed by `control-center/catalog.json`; local file openings are validated by the C11 repository-path policy and then constrained to the canonical repository root. A separate offscreen smoke test is available:
+
+```sh
+cmake -S desktop-native -B build/dak-desktop-native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/dak-desktop-native --target duckos-desktop dak-repository-path-policy-tests --parallel
+ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-repository-path-policy|native-desktop-control-center-smoke"
+```
+
+The browser Control Center and desktop demo remain optional visual references. The native desktop does not embed HTML, WebView or a local HTTP server.
+
 ## Run the HTML demo
 
 Open `desktop/demo/index.html` directly in a modern browser. It has no external dependencies and works offline. Sample device/resource values are illustrative. The local note editor writes only to browser storage.
