@@ -185,6 +185,56 @@ static void test_layer_order_survives_texture_batching(void) {
     assert(report.batch_count == 2U);
 }
 
+static void test_translucent_order_is_not_broken_by_texture_batching(void) {
+    DakGameRenderPage pages[2] = {
+        page_make(1U, 0U, DAK_RENDER_ALPHA_PREMULTIPLIED, 1U),
+        page_make(2U, 0U, DAK_RENDER_ALPHA_PREMULTIPLIED, 1U)
+    };
+    DakGameRenderFrame frames[3] = {
+        frame_make(10U, 1U, 0U, 0U),
+        frame_make(20U, 2U, 24U, 0U),
+        frame_make(99U, 1U, 48U, 0U)
+    };
+    DakGameRenderCatalog cat = {frames, 3U, pages, 2U, 99U};
+    DakGameRenderConfig cfg = config_make();
+    DakGameRenderSprite sprites[2] = {
+        sprite_make(10U, DAK_RENDER_PREMULTIPLIED, 10 * Q16, 1U),
+        sprite_make(20U, DAK_RENDER_PREMULTIPLIED, 10 * Q16, 2U)
+    };
+    DakGameRenderSortKey keys[2], scratch[2];
+    DakGameSpriteInstance instances[2];
+    DakGameRenderBatch batches[2];
+    DakGameRenderReport report;
+
+    /* Deliberately make the second sprite's texture set sort before the first. */
+    pages[0].texture_set_id = 9U;
+    pages[1].texture_set_id = 2U;
+
+    assert(dak_game_render_build_frame(&cat, &cfg, sprites, 2U, keys, 2U,
+        scratch, 2U, instances, 2U, batches, 2U, &report) == DAK_GAME_OK);
+    assert(instances[0].resolved_asset_id == 10U);
+    assert(instances[1].resolved_asset_id == 20U);
+    assert(report.batch_count == 2U);
+
+    /* Greater depth is farther away: transparent composition is back-to-front. */
+    sprites[0].depth_q16 = 5 * Q16;
+    sprites[1].depth_q16 = 20 * Q16;
+    assert(dak_game_render_build_frame(&cat, &cfg, sprites, 2U, keys, 2U,
+        scratch, 2U, instances, 2U, batches, 2U, &report) == DAK_GAME_OK);
+    assert(instances[0].resolved_asset_id == 20U);
+    assert(instances[1].resolved_asset_id == 10U);
+
+    /* A separate authored layer remains stronger than depth within that layer. */
+    sprites[0].layer = 1;
+    sprites[1].layer = 2;
+    sprites[0].depth_q16 = 0;
+    sprites[1].depth_q16 = INT32_MAX;
+    assert(dak_game_render_build_frame(&cat, &cfg, sprites, 2U, keys, 2U,
+        scratch, 2U, instances, 2U, batches, 2U, &report) == DAK_GAME_OK);
+    assert(instances[0].resolved_asset_id == 10U);
+    assert(instances[1].resolved_asset_id == 20U);
+}
+
 static void test_missing_page_uses_fallback_and_reports_capacity(void) {
     DakGameRenderPage pages[2] = {
         page_make(1U, 0U, DAK_RENDER_ALPHA_PREMULTIPLIED, 0U),
@@ -251,6 +301,7 @@ int main(void) {
     test_large_instance_stream_batches_without_growth();
     test_translucency_premult_and_uv_centres();
     test_layer_order_survives_texture_batching();
+    test_translucent_order_is_not_broken_by_texture_batching();
     test_missing_page_uses_fallback_and_reports_capacity();
     puts("DAK_GAME_RENDER_V1:PASS");
     return 0;
