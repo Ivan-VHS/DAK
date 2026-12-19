@@ -175,6 +175,7 @@ static void test_time_based_animation_timeline_build_resolve_and_expand(void) {
 
     memset(&track, 0, sizeof(track));
     track.clip_index = 0U;
+    track.direction = 1;
     track.start_time_q16 = UINT64_C(100) * UINT64_C(65536);
     track.playback_rate_q16 = UINT32_C(65536);
     track.world_time_scale_q16 = UINT32_C(65536);
@@ -218,6 +219,17 @@ static void test_time_based_animation_timeline_build_resolve_and_expand(void) {
         UINT64_C(3) * UINT64_C(65536), &resolved) == DAK_GAME_OK);
     assert(resolved.frame_index == 7U && resolved.completed == 1U);
 
+    /* Reverse playback begins at the clip tail and finishes at its first frame. */
+    track.direction = -1;
+    track.local_time_offset_q16 = UINT64_C(3) * UINT64_C(65536);
+    assert(dak_game_render_timeline_resolve(&catalog, &track,
+        UINT64_C(1) * UINT64_C(65536), &resolved) == DAK_GAME_OK);
+    assert(resolved.frame_index == 7U && resolved.completed == 0U);
+    assert(dak_game_render_timeline_resolve(&catalog, &track,
+        UINT64_C(3) * UINT64_C(65536), &resolved) == DAK_GAME_OK);
+    assert(resolved.frame_index == 6U && resolved.completed == 1U);
+
+    track.direction = 1;
     memset(&actor, 0, sizeof(actor));
     actor.asset_id = 999U;
     actor.scale_x_q16 = Q16;
