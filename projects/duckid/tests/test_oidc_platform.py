@@ -326,3 +326,28 @@ def test_short_session_without_offline_access_does_not_issue_refresh_token(store
         server.httpd.shutdown()
         server.httpd.server_close()
         thread.join(timeout=2)
+
+
+def test_access_token_revocation_is_loaded_after_issuer_restart(store):
+    app = store.register_client("Restart Test App", "http://127.0.0.1:43123/callback")
+    server = DuckIDOIDCServer(store, port=0)
+    thread = threading.Thread(target=server.httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        tokens = server.issuer.issue_pair(app, store.profile(), ["openid", "profile"])
+        claims = server.issuer.decode_access_token(tokens["access_token"])
+        status, _, _ = _form(server.issuer.issuer + "/revoke", {
+            "token": tokens["access_token"],
+        })
+        assert status == 200
+        assert claims["jti"] in server._revoked_jtis
+    finally:
+        server.httpd.shutdown()
+        server.httpd.server_close()
+        thread.join(timeout=2)
+
+    restarted = DuckIDOIDCServer(store, port=0)
+    try:
+        assert claims["jti"] in restarted._revoked_jtis
+    finally:
+        restarted.httpd.server_close()
