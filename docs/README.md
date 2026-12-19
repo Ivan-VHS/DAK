@@ -5,6 +5,8 @@
 - [Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared terminology, status, evidence and consolidation rules.
 - [Documentation application matrix](DOCUMENTATION_APPLICATION_MATRIX_V1.md) — repository-specific source-of-truth boundaries for all ten projects.
 - [Documentation control](DOCUMENTATION_CONTROL.md) — DAK-specific publication and review gates.
+- [Duck system and ecosystem blueprint v1](DUCK_ECOSYSTEM_SYSTEM_BLUEPRINT_V1.md) — repository/GitHub map, game engine, kernel/runtime/IR, system applications, builds, sites, commits and staged rollout.
+- [Machine-readable ecosystem map](../.architecture/duck-ecosystem.v1.json) — ten-repository ownership, integration edges and maturity, validated by its [schema](../.architecture/duck-ecosystem.v1.schema.json).
 
 
 ## Executable implementation
