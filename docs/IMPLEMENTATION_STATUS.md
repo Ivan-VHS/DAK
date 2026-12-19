@@ -1,5 +1,24 @@
 # DAK implementation status
 
+> **Latest native userland implementation — 2026-12-19:** a first-process Ring 3 path is source-integrated into the active Limine kernel. Host contracts and source integration are present; exact BIOS/UEFI QEMU execution is pending. See [Duck DABI64 Ring 3 bootstrap v1](DUCK_DABI64_RING3_BOOTSTRAP_V1.md) and [Duck userland vertical slice v1](DUCK_USERLAND_VERTICAL_SLICE_V1.md).
+
+## First DABI64 Ring 3 process — source integration pending target evidence
+
+- [x] Transferred the PR #612 address-space backend into the active Limine source graph: private PML4 roots, shared supervisor kernel mappings, private user pages, W^X checks, CR3 activation and active-root INVLPG.
+- [x] Added CTest targets for the logical address fabric, x86 page-table ownership, per-process address-space isolation and ELF64 PT_LOAD inspection.
+- [x] Added a DPL3 IDT gate at vector 0x80, a register-saving assembly entry stub and conversion from the CPU hardware trap frame to the shared Reaper DABI64 v1 process-frame.
+- [x] Added a bounded kernel dispatcher for `console.write` and `process.exit`, gated by kernel-owned capability bits and a checked user-memory copy through HHDM.
+- [x] Added a static ELF64 ET_EXEC smoke image, embedded read-only in the kernel ELF, mapped into one private address space with one RW user stack page, and entered through `iretq`.
+- [x] Added `duck-init` PID 1/generation 1 with only `console.write` and `process.exit`; it writes a DABI64 marker and exits with status 0.
+- [x] Added QEMU success assertions for user-process markers and a canonical CMake `dak-boot-iso` target.
+- [ ] Pass exact-head CTest, freestanding link, BIOS QEMU and UEFI QEMU. Source additions are not runtime evidence.
+- [ ] Extend beyond the single-process smoke subset: scheduler, process lifecycle/reaping, argv/envp, generic ELF segments and syscall negative/fuzz tests.
+- [ ] Connect the real capability ledger and service supervisor to a generation-bound process table.
+- [ ] Implement a user-mode display/input service, compositor, Mora session and a packaged system application launched from Mora.
+
+**Maturity:** first isolated user-process source path is integrated; native Ring 3 execution remains unverified until the exact image passes BIOS and UEFI QEMU. Mora remains host-only and does not start this process. The smoke process is launched directly by the kernel, deliberately isolating the kernel process/ABI gate from the later desktop/session gate.
+
+
 > **Current vertical-slice baseline — 2026-12-19:** this section supersedes older snapshots below where they describe the active boot/kernel path. The current Limine entry is `kernel/boot/entry.c`; the current staged readiness contract is [Duck userland vertical slice v1](DUCK_USERLAND_VERTICAL_SLICE_V1.md).
 
 ## Duck Boot → Kernel → DABI64 → user process → Mora → system app
