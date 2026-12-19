@@ -42,6 +42,10 @@ The release package contains the native Qt host desktop, its configured launcher
 | DuckID identity broker | Shared host-side GitHub App/OAuth identity, OS credential vault, Git HTTPS credential helper, and native-service SDK | Requires a one-time owner-approved GitHub App installation; not a kernel authentication subsystem |
 | Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
 
+## Canonical product identity
+
+The operating system's only product name is **DAK**. The boot identity contract and staged migration of legacy technical namespaces are documented in [DAK Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md).
+
 ## Architecture
 
 ~~~text
@@ -72,7 +76,7 @@ Open [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Stop the 
 The browser shell includes the application catalogue, panels, appearance settings and command palette. The optional local newsroom service can be started separately:
 
 ~~~sh
-PYTHONPATH=native/services python -m duckos_services news serve
+PYTHONPATH=native/services python -m dak_services news serve
 ~~~
 
 The service binds to 127.0.0.1:8765, reads RSS/Atom feeds and maintains a local cache. Without it, the shell remains usable without fabricating headlines.
@@ -126,7 +130,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 | Path | Responsibility |
 |---|---|
 | projects/duckid/ | Shared provider identity and OS credential broker |
-| native/services/ | DuckOS host-side services, including the DuckID integration bridge |
+| native/services/ | DAK user-space services, including the DuckID integration bridge |
 | kernel/ | Early kernel source and boot path |
 | foundation/ | Boot metadata and low-level contracts |
 | native/ | Native kernel, initramfs, platform services and utilities |

@@ -2,6 +2,7 @@
 #include <stdint.h>
 
 #include "boot_info.h"
+#include "product_identity.h"
 #include "idt.h"
 #include "frame_allocator.h"
 #include "invariants.h"
@@ -718,6 +719,13 @@ void _start(void) __attribute__((noreturn));
 void _start(void) {
     __asm__ volatile ("cli");
     serial_init();
+    const dak_product_identity_v1 *product = dak_product_identity_current();
+    if (!dak_product_identity_validate(product, sizeof(*product))) {
+        boot_failure("invalid DAK product identity");
+    }
+    serial_write("product=");
+    serial_write(product->product_id);
+    serial_write(" kernel bootstrap\n");
     if (!initialize_boot_security()) {
         boot_failure("could not initialize boot capability ledger and audit journal");
     }

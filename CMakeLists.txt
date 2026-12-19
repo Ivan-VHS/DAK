@@ -15,6 +15,19 @@ add_library(dak_boot_info STATIC
 )
 target_include_directories(dak_boot_info PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
 
+add_library(dak_product_identity STATIC
+    foundation/product_identity.c
+    foundation/product_identity.h
+)
+target_include_directories(dak_product_identity PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_product_identity PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
@@ -107,6 +120,7 @@ target_include_directories(dak_boot_contract INTERFACE
 )
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
+    dak_product_identity
     dak_frame_allocator
     dak_kernel_invariants
     dak_interrupt_tables
@@ -117,6 +131,7 @@ target_link_libraries(dak_boot_contract INTERFACE
 
 foreach(target
     dak_boot_info
+    dak_product_identity
     dak_kernel_invariants
     dak_frame_allocator
     dak_idt
@@ -156,6 +171,7 @@ if(DAK_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         foreach(target
             dak_boot_info
+            dak_product_identity
             dak_kernel_invariants
             dak_frame_allocator
             dak_idt
@@ -315,6 +331,15 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_product_identity_tests tests/test_product_identity.c)
+    target_link_libraries(dak_product_identity_tests PRIVATE dak_product_identity)
+    if(MSVC)
+        target_compile_options(dak_product_identity_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_product_identity_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-product-identity-contract COMMAND dak_product_identity_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)

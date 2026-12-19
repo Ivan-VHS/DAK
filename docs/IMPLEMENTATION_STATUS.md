@@ -44,7 +44,7 @@ Updated: 2026-11-25
 
 ## Nobara-informed Mora experience — 2026-11-25
 
-- [x] Added a versioned Duck-owned experience profile contract for workstation, creator, living-room and handheld presentation preferences.
+- [x] Added a versioned DAK-owned experience profile contract for workstation, creator, living-room and handheld presentation preferences.
 - [x] SetupUP stores an explicitly approved Mora host-shell profile in current-user QSettings; it does not change OS power, kernel, display or device settings.
 - [x] Sestem exposes the intended staged update order while explicitly reporting that the native updater, package manager and rollback service are not connected.
 - [x] Unify exposes the current device-service boundary; live PCI/USB enumeration and driver installation/update remain unavailable.
@@ -57,16 +57,16 @@ These features are inspired by general Nobara experience patterns and are implem
 
 ## Ecosystem source and interface integration — 2026-11-25
 
-- [x] Dak pins Reaper, Pytyliki, OPlague and VentuSample as four independent Git submodules with exact commits and preserved upstream licenses.
+- [x] DAK pins Reaper, Pytyliki, OPlague and VentuSample as four independent Git submodules with exact commits and preserved upstream licenses.
 - [x] Release ISO pipeline builds/tests the four host workbenches and packages source, notices and checksums; host binaries are not kernel executables.
 - [x] Reaper consumes Pytyliki C ABI v1 through an explicit absolute library path and checks ABI version before calls.
-- [x] Reaper validates OPlague device snapshot v1 and Dak hardware inventory v1 for read-only audit workflows.
+- [x] Reaper validates OPlague device snapshot v1 and DAK hardware inventory v1 for read-only audit workflows.
 - [x] Machine-readable integration graph and Node tests verify source pins, licenses, interface artifacts and maturity labels.
 - [x] Reaper policy adapter for normalized OPlague GPU telemetry v1 validates provider/mode/bounds and preserves unknown readings as absent.
 - [ ] Implement trusted native JSON ingestion that verifies OPlague schema and canonical digest before constructing normalized Reaper records.
 - [ ] Add publisher/build provenance verification; SHA-256 is not a signature.
 - [ ] Implement a VentuSample pack-v1 Reaper consumer; the current metadata interface remains specified-only.
-- [ ] Connect peer workbenches to a native Dak process/package service only after scheduler, syscall, filesystem and kernel capability enforcement exist.
+- [ ] Connect peer workbenches to a native DAK process/package service only after scheduler, syscall, filesystem and kernel capability enforcement exist.
 
 Peer applications and host tools remain user-space programs. None is a kernel module or an executable that the Stage 1 kernel can start.
 
@@ -82,11 +82,11 @@ Peer applications and host tools remain user-space programs. None is a kernel mo
 
 ## Newly specified contracts — 2026-11-25
 
-- [x] Dak interaction and application ergonomics standard: normative requirements for motor/visual/cognitive interaction, keyboard, focus, accessibility, windowing, errors, recovery, privacy and usability evidence. This is a specification, not proof that native desktop services meet it.
+- [x] DAK interaction and application ergonomics standard: normative requirements for motor/visual/cognitive interaction, keyboard, focus, accessibility, windowing, errors, recovery, privacy and usability evidence. This is a specification, not proof that native desktop services meet it.
 - [x] BAV Security Bundle v1 JSON contract and schema: the .bav namespace is reserved for signed declarative antivirus policy bundles; signature verification, scanner execution, quarantine and enforcement are not implemented by the schema.
 - [x] .bav / .bufspec namespace collision recorded for separate Reaper registry migration; no extension parser support is claimed.
-- [x] Reaper Beelzebul 66-rule repository scanner and defense-context TSV inspected as separate specialist inputs; neither is represented as Dak endpoint protection.
-- [ ] Re-verify the Java context-classifier source/test paths named in Reaper documentation before claiming that classifier is implemented or using it as a shipped Dak dependency.
+- [x] Reaper Beelzebul 66-rule repository scanner and defense-context TSV inspected as separate specialist inputs; neither is represented as DAK endpoint protection.
+- [ ] Re-verify the Java context-classifier source/test paths named in Reaper documentation before claiming that classifier is implemented or using it as a shipped DAK dependency.
 
 ## Reaper-VHS GPU protocol — 2026-11-25
 
@@ -96,9 +96,9 @@ Peer applications and host tools remain user-space programs. None is a kernel mo
 - [x] Added an explicitly visual-only VentuSample waveform panel that states audio playback and DSP integration are unavailable.
 - [x] Added a CMake target, headless native-window/navigation smoke test and dedicated Qt 6 CI workflow.
 - [ ] Obtain a passing Qt 6 build and smoke-test run before marking the host-native shell build gate verified.
-- [ ] Launch Mora inside a Dak user session after the process model, syscall ABI, filesystem, service supervisor, native input path and compositor exist.
+- [ ] Launch Mora inside a DAK user session after the process model, syscall ABI, filesystem, service supervisor, native input path and compositor exist.
 
-The Qt application is native to the host OS. It is not a kernel-owned Dak compositor, window manager, system service or process launcher. The bootable Stage 1 image still halts before a user session.
+The Qt application is native to the host OS. It is not a kernel-owned DAK compositor, window manager, system service or process launcher. The bootable Stage 1 image still halts before a user session.
 ## Implemented in Reaper source
 
 - [x] Boot phase sequence validation and transition validation.
@@ -130,7 +130,7 @@ The Qt application is native to the host OS. It is not a kernel-owned Dak compos
 - [x] Optional user-supplied DXVK archive installation into managed Wine prefixes with expected archive digest and installed-file verification.
 - [x] Authenticated loopback API used by Mora Bridge; Windows CI executes a real PE host process.
 
-These are host-side integrations. They do not provide kernel-level process isolation or prove that the DuckOS image boots.
+These are host-side integrations. They do not provide kernel-level process isolation or prove that the DAK image boots.
 
 ## Partial or external boundaries
 
@@ -222,7 +222,7 @@ The release bundle is a component archive, not a bootable image. Deployment plan
 These were partial browser-shell features. The native Mora launcher now exposes catalogue entries, while the corresponding native services remain partial or planned. The DAK package catalog remains at design maturity and does not indicate that those services ship in an OS image.
 
 
-## Dak Desktop optimizer — 2026-11-23
+## DAK Desktop optimizer — 2026-11-23
 
 - [x] Read-only Desktop/Рабочий стол inventory, item count and temporary-name hints.
 - [x] Ten-item default clutter threshold and machine-readable audit report.
@@ -232,16 +232,16 @@ These were partial browser-shell features. The native Mora launcher now exposes 
 - [x] Bounded process and memory snapshot; optional psutil enrichment.
 - [x] Native Tk user-space maintenance window and `dakos desktop` CLI.
 - [x] Reaper desktop policy contract for allowed actions and clutter threshold.
-- [ ] Production Dak compositor, native window manager, true virtual workspaces and shell integration.
+- [ ] Production DAK compositor, native window manager, true virtual workspaces and shell integration.
 - [ ] Native process manager, tray/notification services, capability broker and kernel-enforced resource scheduling.
 - [ ] MacOS LaunchAgents integration and machine-wide/service startup management (intentionally outside this module's scope).
 
-The native Tk tool is a user-space utility. It is not a compositor, a boot-time shell, a kernel service or proof of a bootable Dak image. The Mora panel only links to the native command; it does not access host resources from browser JavaScript. See [Dak Desktop optimization](DESKTOP_OPTIMIZATION.md).
+The native Tk tool is a user-space utility. It is not a compositor, a boot-time shell, a kernel service or proof of a bootable DAK image. The Mora panel only links to the native command; it does not access host resources from browser JavaScript. See [DAK Desktop optimization](DESKTOP_OPTIMIZATION.md).
 
 
 ## Unified capability completeness gate — 2026-11-23
 
-The shared [Engineering Evolution and Capability Completeness Standard](ENGINEERING_EVOLUTION_FRAMEWORK.md) applies to every Mora and Dak capability. A feature is complete only for its explicitly declared scope and only when source, tests, CI and documentation agree.
+The shared [Engineering Evolution and Capability Completeness Standard](ENGINEERING_EVOLUTION_FRAMEWORK.md) applies to every Mora and DAK capability. A feature is complete only for its explicitly declared scope and only when source, tests, CI and documentation agree.
 
 - Mora browser-shell behavior, local preferences and catalog entries are tracked separately from native DAK services.
 - User-space maintenance utilities are not kernel services, a compositor, a bootloader, a driver manager or proof of a bootable operating-system image.
@@ -254,7 +254,7 @@ The existing implemented/partial boundary list above remains authoritative. This
 
 ## Reaper-native system services — 2026-11-25
 
-## Dak Desktop policy core — 2026-11-25
+## DAK Desktop policy core — 2026-11-25
 
 **Evidence boundary:** these modules return `*-plan-only` decisions. The string trust state `verified` is expected from a future authenticated verifier; the Reaper policy modules do not perform cryptography. No installer, package executor, driver loader, updater or physical-hardware enforcement is claimed complete. See [DAK System Services v1](DAK_SYSTEM_SERVICES_V1.md).
 
