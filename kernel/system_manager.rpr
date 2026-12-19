@@ -84,7 +84,7 @@ export craft process_record_valid(record) {
     each tid in record[11] {
         when not integer_in_range(tid, 1, 4294967295) { yield false }
     }
-    when kind(record[12]) != "bool" { yield false }
+    when record[12] != true and record[12] != false { yield false }
     when not integer_in_range(record[13], 0, 9223372036854775807) { yield false }
     when not integer_in_range(record[14], -2147483648, 2147483647) { yield false }
     when record[12] and record[0] != 1 { yield false }
@@ -133,13 +133,59 @@ export craft process_find(registry, pid, generation) {
     yield ["ERR", "process-not-found", pid, generation]
 }
 
-export craft process_register(registry, candidate) {
-    when not process_registry_valid(registry) or not process_record_valid(candidate) {
-        yield ["ERR", "invalid-process-record-or-registry"]
+export craft pid_generation_history_valid(history) {
+    when kind(history) != "list" { yield false }
+    vary outer := 0
+    each entry in history {
+        when kind(entry) != "list" or size(entry) != 2 { yield false }
+        when not integer_in_range(entry[0], 1, 4294967295) or not integer_in_range(entry[1], 1, 4294967295) { yield false }
+        vary inner := outer + 1
+        loop while inner < size(history) {
+            when history[inner][0] == entry[0] { yield false }
+            change inner := inner + 1
+        }
+        change outer := outer + 1
+    }
+    yield true
+}
+
+export craft pid_generation_admission(history, pid, generation) {
+    when not pid_generation_history_valid(history) or
+         not integer_in_range(pid, 1, 4294967295) or
+         not integer_in_range(generation, 1, 4294967295) { yield false }
+    each entry in history {
+        when entry[0] == pid { yield generation > entry[1] }
+    }
+    yield generation == 1
+}
+
+export craft pid_generation_advance(history, pid, generation) {
+    when not pid_generation_admission(history, pid, generation) {
+        yield ["ERR", "pid-generation-replay-or-regression"]
+    }
+    vary updated := []
+    vary found := false
+    each entry in history {
+        when entry[0] == pid {
+            change updated := push(updated, [pid, generation])
+            change found := true
+        } otherwise {
+            change updated := push(updated, entry)
+        }
+    }
+    when not found { change updated := push(updated, [pid, generation]) }
+    yield ["OK", updated]
+}
+
+export craft process_register(registry, candidate, generation_history) {
+    when not process_registry_valid(registry) or not process_record_valid(candidate) or
+         not pid_generation_history_valid(generation_history) {
+        yield ["ERR", "invalid-process-record-registry-or-generation-history"]
     }
     when size(registry) >= MAX_PROCESS_COUNT { yield ["ERR", "process-table-full"] }
-    make duplicate := process_find(registry, candidate[0], candidate[1])
-    when duplicate[0] == "OK" { yield ["ERR", "duplicate-process-identity"] }
+    when not pid_generation_admission(generation_history, candidate[0], candidate[1]) {
+        yield ["ERR", "pid-generation-replay-or-regression"]
+    }
     each existing in registry {
         when existing[0] == candidate[0] { yield ["ERR", "pid-already-live-or-not-reaped"] }
     }
@@ -147,7 +193,8 @@ export craft process_register(registry, candidate) {
         when candidate[0] != 1 or candidate[2] != 0 or not candidate[12] or candidate[6] != "running" {
             yield ["ERR", "first-process-must-be-protected-init"]
         }
-        yield ["OK", push(registry, candidate)]
+        make advanced := pid_generation_advance(generation_history, candidate[0], candidate[1])
+        yield ["OK", push(registry, candidate), advanced[1]]
     }
     when candidate[2] == 0 { yield ["ERR", "only-init-may-have-no-parent"] }
     make parent := process_find(registry, candidate[2], candidate[3])
@@ -158,7 +205,8 @@ export craft process_register(registry, candidate) {
     when not capabilities_are_subset(candidate[10], parent_record[10]) {
         yield ["ERR", "child-capability-amplification"]
     }
-    yield ["OK", push(registry, candidate)]
+    make advanced := pid_generation_advance(generation_history, candidate[0], candidate[1])
+    yield ["OK", push(registry, candidate), advanced[1]]
 }
 
 export craft process_transition(registry, pid, generation, next_state, exit_code) {
@@ -212,11 +260,6 @@ export craft process_reap_decision(registry, caller_pid, caller_generation, targ
 }
 
 export craft process_reap(registry, caller_pid, caller_generation, target_pid, target_generation) {
-    when process_reap_decision(registry, caller_pid, caller_generation, target_pid, target_generation)[0] != "c" {
-        when process_reap_decision(registry, caller_pid, caller_generation, target_pid, target_generation] == "deny-capability" {
-            yield ["ERR", "capability-denied"]
-        }
-    }
     make decision := process_reap_decision(registry, caller_pid, caller_generation, target_pid, target_generation)
     when kind(decision) != "list" or decision[0] != "collect-exit-status" {
         yield ["ERR", "reap-not-admitted", decision]
@@ -234,7 +277,7 @@ export craft process_signal_decision(registry, caller_pid, caller_generation, ta
     when not integer_in_range(sequence, 1, 4294967295) or not integer_in_range(request_id, 1, 4294967295) {
         yield ["deny", "invalid-request-sequence-or-id"]
     }
-    when signal != "inspect" and signal != "stop" and signal != "continue" and signal != "terminate" and signal != "kill" {
+    when signal != "stop" and signal != "continue" and signal != "terminate" and signal != "kill" {
         yield ["deny", "unsupported-process-signal"]
     }
     make caller_location := process_find(registry, caller_pid, caller_generation)
@@ -243,19 +286,17 @@ export craft process_signal_decision(registry, caller_pid, caller_generation, ta
     make caller := registry[caller_location[1]]
     make target := registry[target_location[1]]
     when caller[6] != "running" { yield ["deny", "caller-not-running"] }
-    when signal == "inspect" {
-        when not has_capability(caller[10], "process.inspect") { yield ["deny", "capability-denied"] }
-    } otherwise {
-        when target[12] or target[0] == 1 { yield ["deny", "protected-process"] }
-        when not has_capability(caller[10], "process.signal") { yield ["deny", "capability-denied"] }
-        when signal == "kill" and not has_capability(caller[10], "process.kill") {
-            yield ["deny", "force-kill-capability-required"]
-        }
-        when signal == "terminate" and target[6] == "exited" { yield ["deny", "process-already-exited"] }
-        when signal == "continue" and target[6] != "stopped" { yield ["deny", "process-not-stopped"] }
-        when signal == "stop" and target[6] != "running" and target[6] != "ready" {
-            yield ["deny", "process-not-stoppable"]
-        }
+    when target[12] or target[0] == 1 { yield ["deny", "protected-process"] }
+    when not has_capability(caller[10], "process.signal") { yield ["deny", "capability-denied"] }
+    when signal == "kill" and not has_capability(caller[10], "process.kill") {
+        yield ["deny", "force-kill-capability-required"]
+    }
+    when signal == "terminate" and (target[6] == "exited" or target[6] == "failed") {
+        yield ["deny", "process-already-exited"]
+    }
+    when signal == "continue" and target[6] != "stopped" { yield ["deny", "process-not-stopped"] }
+    when signal == "stop" and target[6] != "running" and target[6] != "ready" {
+        yield ["deny", "process-not-stoppable"]
     }
     make header := [40, 1, DABI64_PROCESS_SIGNAL, 0, 32, request_id, 0, sequence]
     make admitted := dabi64["dabi64_authorize_request"](header, operation_grants)
@@ -330,7 +371,7 @@ export craft application_manifest_valid(manifest) {
     when not integer_in_range(manifest[9], 1, 140737488355327) { yield false }
     when not integer_in_range(manifest[10], 16384, 16777216) { yield false }
     when not integer_in_range(manifest[11], 0, 4096) { yield false }
-    when kind(manifest[12]) != "bool" { yield false }
+    when manifest[12] != true and manifest[12] != false { yield false }
     yield true
 }
 
@@ -437,7 +478,7 @@ export craft service_descriptor_valid(service) {
     when kind(service) != "list" or size(service) != 11 { yield false }
     when kind(service[0]) != "text" or size(service[0]) == 0 or size(service[0]) > 64 { yield false }
     when not integer_in_range(service[1], 0, 4294967295) or not integer_in_range(service[2], 0, 4294967295) { yield false }
-    when kind(service[3]) != "bool" { yield false }
+    when service[3] != true and service[3] != false { yield false }
     when not integer_in_range(service[4], 0, 1000000) or not integer_in_range(service[5], 0, 1000000) { yield false }
     when service[4] > service[5] { yield false }
     when not integer_in_range(service[6], 0, 9223372036854775807) or not integer_in_range(service[7], 1, 3600000) { yield false }
@@ -460,8 +501,8 @@ export craft service_restart_decision(service, now_tick, healthy_dependencies, g
     yield "admit-policy-only"
 }
 
-export craft service_restart_stage(service, now_tick, grants) {
-    when service_restart_decision(service, now_tick, service[9], grants) != "admit-policy-only" {
+export craft service_restart_stage(service, now_tick, healthy_dependencies, grants) {
+    when service_restart_decision(service, now_tick, healthy_dependencies, grants) != "admit-policy-only" {
         yield ["ERR", "service-restart-not-admitted"]
     }
     yield ["OK", [
