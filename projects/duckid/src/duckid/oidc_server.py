@@ -36,7 +36,18 @@ class DuckIDOIDCServer:
         self.port = port
         self._pending: dict[str, dict[str, Any]] = {}
         self._codes: dict[str, dict[str, Any]] = {}
-        self._revoked_jtis: set[str] = set()
+        stored_revocations = self.store.vault.get("oidc-revoked-jtis") or {"items": {}}
+        now = int(time.time())
+        items = stored_revocations.get("items", {})
+        self._revoked_jtis: set[str] = {
+            jti for jti, expiry in items.items()
+            if isinstance(jti, str) and isinstance(expiry, int) and expiry > now
+        }
+        if len(self._revoked_jtis) != len(items):
+            self.store.vault.put("oidc-revoked-jtis", {
+                "items": {jti: expiry for jti, expiry in items.items()
+                          if isinstance(jti, str) and isinstance(expiry, int) and expiry > now}
+            })
         self._lock = threading.RLock()
         owner = self
 
@@ -323,7 +334,21 @@ class DuckIDOIDCServer:
                 return
         try:
             claims = self.issuer.decode_access_token(token)
-            self._revoked_jtis.add(str(claims.get("jti", "")))
+            jti = claims.get("jti")
+            expires_at = claims.get("exp")
+            if isinstance(jti, str) and isinstance(expires_at, int) and expires_at > int(time.time()):
+                with self._lock:
+                    saved = self.store.vault.get("oidc-revoked-jtis") or {"items": {}}
+                    items = {
+                        key: expiry for key, expiry in saved.get("items", {}).items()
+                        if isinstance(key, str) and isinstance(expiry, int) and expiry > int(time.time())
+                    }
+                    items[jti] = expires_at
+                    # Access tokens are short-lived. Bound the revocation journal
+                    # to prevent untrusted local apps from growing it indefinitely.
+                    items = dict(sorted(items.items(), key=lambda item: item[1], reverse=True)[:5000])
+                    self.store.vault.put("oidc-revoked-jtis", {"items": items})
+                    self._revoked_jtis = set(items)
         except DuckIDError:
             pass
         handler._json(200, {})
