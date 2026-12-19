@@ -1,0 +1,277 @@
+{
+  "schema": "potreby.fighter-art.v1",
+  "atlas": "assets/fighters/fighters_atlas.png",
+  "atlas_size": [
+    256,
+    256
+  ],
+  "tile_size": [
+    64,
+    64
+  ],
+  "columns": 4,
+  "portrait_order": [
+    "ivan",
+    "mora",
+    "kurt",
+    "vita",
+    "r01",
+    "blop",
+    "shadow",
+    "skech",
+    "vera",
+    "leya",
+    "marta",
+    "nika",
+    "boris",
+    "max"
+  ],
+  "sources": [
+    {
+      "file": "Экран выбора персонажей Duck Fighting.png",
+      "role": "six explicitly named expansion fighters; source for Vera, Leia, Marta, Nika, Boris, Max; includes Vera pose-sequence reference"
+    },
+    {
+      "file": "Пиксельный турнир Потриби: Дуэль уток.png",
+      "role": "original eight-character pixel roster / source for Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech"
+    },
+    {
+      "file": "Экран выбора бойцов Potreby.png",
+      "role": "alternate original eight-character selection artwork"
+    },
+    {
+      "file": "Пиксельный экран выбора бойцов: Утиная битва.png",
+      "role": "expanded roster board; cross-check for named Ivan, Mora and six NEW additions; unnamed portrait tiles retained as unassigned"
+    },
+    {
+      "file": "Персонажи Potreby: Битва в закатной долине.png",
+      "role": "alternate team lineup / visual reference"
+    },
+    {
+      "file": "Потшебы: Битва у замка.png",
+      "role": "alternate eight-character lineup / visual reference; identities not assigned beyond cross-checked canon"
+    },
+    {
+      "file": "Пиксельная битва «Утка Party» у замка.png",
+      "role": "alternate eight-character party artwork / visual reference"
+    },
+    {
+      "file": "Уличная битва: Иван против Моры.png",
+      "role": "realistic duel key art / Ivan and Mora appearance reference"
+    }
+  ],
+  "fighters": [
+    {
+      "id": "ivan",
+      "name": "Ivan",
+      "fighter_id": 1,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/ivan.png",
+        "atlas_index": 0,
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Пиксельный экран выбора бойцов: Утиная битва.png"
+    },
+    {
+      "id": "mora",
+      "name": "Mora",
+      "fighter_id": 2,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/mora.png",
+        "atlas_index": 1,
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Пиксельный экран выбора бойцов: Утиная битва.png"
+    },
+    {
+      "id": "kurt",
+      "name": "Kurt",
+      "fighter_id": 3,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/kurt.png",
+        "atlas_index": 2,
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Пиксельный турнир Потриби: Дуэль уток.png"
+    },
+    {
+      "id": "vita",
+      "name": "Vita",
+      "fighter_id": 4,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/vita.png",
+        "atlas_index": 3,
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Пиксельный турнир Потриби: Дуэль уток.png"
+    },
+    {
+      "id": "r01",
+      "name": "R-01",
+      "fighter_id": 5,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/r01.png",
+        "atlas_index": 4,
+        "x": 0,
+        "y": 64,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Пиксельный турнир Потриби: Дуэль уток.png"
+    },
+    {
+      "id": "blop",
+      "name": "Blop",
+      "fighter_id": 6,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/blop.png",
+        "atlas_index": 5,
+        "x": 64,
+        "y": 64,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Пиксельный турнир Потриби: Дуэль уток.png"
+    },
+    {
+      "id": "shadow",
+      "name": "Shadow",
+      "fighter_id": 7,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/shadow.png",
+        "atlas_index": 6,
+        "x": 128,
+        "y": 64,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Пиксельный турнир Потриби: Дуэль уток.png"
+    },
+    {
+      "id": "skech",
+      "name": "Skech",
+      "fighter_id": 8,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/skech.png",
+        "atlas_index": 7,
+        "x": 192,
+        "y": 64,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Пиксельный турнир Потриби: Дуэль уток.png"
+    },
+    {
+      "id": "vera",
+      "name": "Vera",
+      "fighter_id": 9,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/vera.png",
+        "atlas_index": 8,
+        "x": 0,
+        "y": 128,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Экран выбора персонажей Duck Fighting.png"
+    },
+    {
+      "id": "leya",
+      "name": "Leia",
+      "fighter_id": 10,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/leya.png",
+        "atlas_index": 9,
+        "x": 64,
+        "y": 128,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Экран выбора персонажей Duck Fighting.png"
+    },
+    {
+      "id": "marta",
+      "name": "Marta",
+      "fighter_id": 11,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/marta.png",
+        "atlas_index": 10,
+        "x": 128,
+        "y": 128,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Экран выбора персонажей Duck Fighting.png"
+    },
+    {
+      "id": "nika",
+      "name": "Nika",
+      "fighter_id": 12,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/nika.png",
+        "atlas_index": 11,
+        "x": 192,
+        "y": 128,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Экран выбора персонажей Duck Fighting.png"
+    },
+    {
+      "id": "boris",
+      "name": "Boris",
+      "fighter_id": 13,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/boris.png",
+        "atlas_index": 12,
+        "x": 0,
+        "y": 192,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Экран выбора персонажей Duck Fighting.png"
+    },
+    {
+      "id": "max",
+      "name": "Max",
+      "fighter_id": 14,
+      "portrait": {
+        "file": "Library:/Potreby/Character Art/Portrait Crops/max.png",
+        "atlas_index": 13,
+        "x": 64,
+        "y": 192,
+        "width": 64,
+        "height": 64
+      },
+      "source": "Экран выбора персонажей Duck Fighting.png"
+    }
+  ],
+  "unassigned_portraits": {
+    "count": "14 unnamed portrait tiles outside the 8 named canon entries on the 22-slot expansion board",
+    "policy": "not promoted to playable fighters until their identities are explicitly confirmed"
+  },
+  "notes": [
+    "Portrait atlas is presentation art only; it does not define animation frames or collision boxes.",
+    "Native host uses the atlas in fighter select, gallery, and match HUD. The full-body tactical renderer remains a stylized placeholder until approved animation sheets are imported.",
+    "The six additions use the larger portrait panels in Экран выбора персонажей Duck Fighting.png; Vera also has a five-pose concept strip archived separately as reference art."
+  ],
+  "animation_references": [
+    {
+      "file": "Library:/Potreby/Character Art/Animation References/vera-select-sequence.png",
+      "fighter_id": 9,
+      "role": "five-pose concept strip from the labeled select screen; reference only, not production animation"
+    }
+  ]
+}

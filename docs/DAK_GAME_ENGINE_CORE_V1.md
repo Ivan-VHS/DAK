@@ -68,6 +68,12 @@ The output event queue contains entity lifecycle events and audio cue intents. A
 
 The snapshot builder copies transform and sprite data into a caller-owned buffer in stable entity-slot order. A too-small buffer returns the required item count without writing a partial snapshot. It does not submit GPU commands, allocate VRAM, create swapchains or present a frame.
 
+### Sprite animation playback
+
+The shared dak_game_engine target also owns the C17 sprite animation player described in docs/DAK_GAME_ANIMATION_RUNTIME_V1.md. Clip descriptors and frame arrays are immutable caller-owned views; the engine stores no fixed global clip table. Each actor owns its playback state. The player supports once, loop and ping-pong modes, Q16.16 rate/time scaling (including zero-scale hitstop), move-phase labels, support anchors, draw offsets, explicit root motion, independent palette IDs and composite raster parts. A bounded prefetch query returns upcoming opaque asset IDs but does not perform storage I/O or GPU work.
+
+This is a sprite timeline/pose contract, not a full animation graph, skeletal system or asset streamer. Reaper remains authoritative for combat and the simulation tick. Potreby's C++20 bridge consumes those ticks and exposes the resulting pose to the host; the packaged X11 render-loop call site remains a separate integration gate.
+
 ### State digest
 
 The state digest is a deterministic non-cryptographic 64-bit fingerprint over canonical simulation state. It is useful for repeatability checks and test comparisons. It is **not** a signature, message authentication code, anti-cheat proof or trust attestation.
@@ -92,16 +98,17 @@ The schema rejects unknown properties, pointer-like fields, paths and operation/
 
 ## 5. Build and verification
 
-The native target is dak_game_engine; the CTest is dak-game-engine-core.
+The native target is dak_game_engine; its CTests are dak-game-engine-core and dak-game-animation-stream.
 
     cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-    cmake --build build --target dak_game_engine_tests --parallel
-    ctest --test-dir build --output-on-failure -R dak-game-engine-core
+    cmake --build build --target dak_game_engine_tests dak_game_animation_tests --parallel
+    ctest --test-dir build --output-on-failure -R 'dak-game-engine-core|dak-game-animation-stream'
 
 The new workflow .github/workflows/dak-game-engine.yml is intended to run:
 - JSON Schema positive/negative/boundary tests;
 - Reaper source checks and tree-walk + bytecode-VM command policy tests;
-- the native C17 test executable under AddressSanitizer and UndefinedBehaviorSanitizer.
+- the native C17 engine and animation test executables under AddressSanitizer and UndefinedBehaviorSanitizer;
+- the Potreby C++20 adapter link test in .github/workflows/potreby-animation-bridge.yml.
 
 CI evidence is pending. Do not mark this increment verified until the workflow completes successfully on the exact PR head.
 
@@ -111,7 +118,7 @@ This first native slice provides a deterministic 2D world substrate, not a compl
 
 - 3D scene graph, cameras, transforms hierarchy, spatial partitioning or culling;
 - collision detection, rigid-body/soft-body physics, constraints or deterministic solver;
-- animation graphs, skeletal animation, particles or navigation;
+- full animation graphs/blend trees, skeletal deformation, particles or navigation (the separate sprite clip player is documented above);
 - asset/package loading, decompression, streaming, resource residency or hot reload;
 - Vulkan/graphics API, GPU command recording/submission, swapchains, presentation feedback, shader compilation or direct scanout;
 - audio graph, DSP/mixing, spatial audio, device streams or audio DMA;

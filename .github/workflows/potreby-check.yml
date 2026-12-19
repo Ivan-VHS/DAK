@@ -1,0 +1,97 @@
+name: Potreby build and validation
+
+on:
+  pull_request:
+    paths:
+      - "projects/potreby/**"
+      - "federation/mora-workbenches.v1.json"
+      - "catalogs/native-launchers.v1.json"
+      - "desktop-native/src/application_catalog.cpp"
+      - "desktop-native/tests/test_application_catalog.cpp"
+      - ".github/workflows/potreby-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "projects/potreby/**"
+      - "federation/mora-workbenches.v1.json"
+      - "catalogs/native-launchers.v1.json"
+      - ".github/workflows/potreby-check.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  native-build-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libx11-dev libpng-dev xz-utils
+      - name: Decode and verify source bundle
+        run: |
+          base64 --decode projects/potreby/source-package-v0.5.0.tar.xz.b64 > projects/potreby/source-package-v0.5.0.tar.xz
+          echo "2e1d193ea169747325a1d9607a26e880722b5fd94c4c4373b265f96f3e8d688d  projects/potreby/source-package-v0.5.0.tar.xz" | sha256sum --check
+      - name: Expand canonical source bundle
+        run: tar -xJf projects/potreby/source-package-v0.5.0.tar.xz -C projects/potreby
+      - name: Validate canonical content
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          project = json.loads(Path("projects/potreby/project.json").read_text(encoding="utf-8"))
+          payload = json.loads(Path("projects/potreby/data/fighters.v1.json").read_text(encoding="utf-8"))
+          fighters = payload["fighters"]
+          arenas = json.loads(Path("projects/potreby/data/arenas.v1.json").read_text(encoding="utf-8"))["arenas"]
+          expected = ["ivan", "mora", "kurt", "vita", "r01", "blop", "shadow", "skech", "vera", "leya", "marta", "nika", "boris", "max", "shcherbaty"]
+          assert project["version"] == "0.5.0"
+          assert project["roster"] == expected
+          assert [fighter["id"] for fighter in fighters] == expected
+          assert [fighter["fighter_id"] for fighter in fighters] == list(range(1, 16))
+          assert [fighter["portrait"]["index"] for fighter in fighters[:14]] == list(range(14))
+          assert fighters[14]["portrait"]["type"] == "procedural"
+          assert len(arenas) == 9
+          print("Potreby canonical content: PASS (15 fighters, 14 library portraits, 9 arenas)")
+          PY
+      - name: Configure
+        run: cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build/potreby --parallel 2
+      - name: Test
+        run: ctest --test-dir build/potreby --output-on-failure
+      - name: Self-test
+        run: projects/potreby/release/bin/potreby --self-test
+      - name: Whitespace check
+        run: git diff --check
+      - name: Materialize editable source snapshot
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/potreby-canonical-game'
+        shell: bash
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          destination="projects/potreby/unpacked-source-v0.5.0"
+          if [ -f "$destination/CMakeLists.txt" ] || [ -f "$destination/source/CMakeLists.txt" ]; then
+            echo "Editable source snapshot already exists."
+            exit 0
+          fi
+          base64 --decode projects/potreby/source-package-v0.5.0.tar.xz.b64 > "$RUNNER_TEMP/potreby-source.tar.xz"
+          echo "2e1d193ea169747325a1d9607a26e880722b5fd94c4c4373b265f96f3e8d688d  $RUNNER_TEMP/potreby-source.tar.xz" | sha256sum --check
+          mkdir -p "$destination"
+          tar -xJf "$RUNNER_TEMP/potreby-source.tar.xz" -C "$destination"
+          cmake_file="$(find "$destination" -maxdepth 4 -type f -name CMakeLists.txt -print -quit)"
+          test -n "$cmake_file"
+          printf 'Materialized source entry: %s\n' "$cmake_file"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$destination"
+          if git diff --cached --quiet; then
+            echo "No new files to commit."
+            exit 0
+          fi
+          git commit -m "build(potreby): materialize editable v0.5.0 source tree"
+          git push origin "HEAD:$TARGET_BRANCH"

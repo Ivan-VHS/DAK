@@ -1,0 +1,20 @@
+# Potreby status — 0.5.0
+
+- Ростер открыт: 15 playable fighters; 14 портретов из Library `/Potreby/Character Art` + Щербатый/GAPJACK из уже существующей ветки проекта.
+- Все 14 library fighter IDs 1–14 сохранены без перестановки; Shcherbaty — ID 15 и получает процедурную графику, не подменяющую чужой портрет.
+- Select/Gallery: раскладка 5×3; вертикальный шаг выбора равен пяти; title/training/HUD тексты обновлены.
+- Reaper fighter data и Arcade opponent rotation используют 15 именованных бойцов.
+- Щербатый: Row Ledger, Pickpocket Guard (12 reflect, range 270), Lost Fruit guard-break, +12% damage, Reaper meter theft до 8.
+- Native combat regression tests расширены для signature, guard break, close reflect и Row Ledger.
+- Native RNG переведён на PCG32; начальный seed включается в match trace.
+- Сохранены девять арен, Иванов rhythm/last stand и Морин phase shift/guard reflection.
+
+## Verification
+
+This document records intended v0.5.0 checks. Build/test results are published only after a clean package extraction, Release build, CTest and `--self-test`. Reaper acceptance tests are authored but require the Reaper reference runtime; they are not claimed as executed.
+
+## Integration boundaries
+
+- Reaper core contract: deterministic 60 Hz logic.
+- Native host: C++20/X11 tactical presentation and input; still a separate adapter.
+- Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, complete animation atlases, online PvP and Duck shell atomic-update wiring remain unqualified.

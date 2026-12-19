@@ -5,7 +5,12 @@ on:
     paths:
       - "include/dak/game/**"
       - "src/game_engine.c"
+      - "src/game_animation.c"
+      - "src/game_render.c"
       - "tests/test_game_engine.c"
+      - "tests/test_game_animation.c"
+      - "tests/test_game_render.c"
+      - "projects/potreby/integration/**"
       - "tests/test_game_engine_contract.py"
       - "schemas/dak.game-engine-command.v1.schema.json"
       - "contracts/game-engine/**"
@@ -18,7 +23,12 @@ on:
     paths:
       - "include/dak/game/**"
       - "src/game_engine.c"
+      - "src/game_animation.c"
+      - "src/game_render.c"
       - "tests/test_game_engine.c"
+      - "tests/test_game_animation.c"
+      - "tests/test_game_render.c"
+      - "projects/potreby/integration/**"
       - "tests/test_game_engine_contract.py"
       - "schemas/dak.game-engine-command.v1.schema.json"
       - "contracts/game-engine/**"
@@ -83,6 +93,6 @@ jobs:
       - name: Configure C17 engine with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
       - name: Build game engine contract tests
-        run: cmake --build build --target dak_game_engine_tests --parallel
+        run: cmake --build build --target dak_game_engine_tests dak_game_animation_tests dak_game_render_tests potreby_animation_render_bridge_tests --parallel
       - name: Run game engine contract tests
-        run: ctest --test-dir build --output-on-failure -R dak-game-engine-core
+        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-animation-stream|dak-game-live-sprite-rendering|potreby-animation-render-bridge"
