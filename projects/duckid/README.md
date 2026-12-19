@@ -35,7 +35,19 @@ duckid whoami github
 
 The private key is read once and copied into the OS credential manager. DuckID does not keep a private-key file in the project or repository; protect and remove the import copy according to your key-management policy.
 
-After setup, every duckid run github -- <command> and get_access_token("github") call uses the GitHub App installation identity by default. Installation tokens expire after one hour and are renewed on demand.
+After setup, every `duckid run github -- <command>` and `get_access_token("github")` call uses the GitHub App installation identity by default. Installation tokens expire after one hour and are renewed on demand. GitHub documents the one-hour token lifetime and the App JWT's maximum ten-minute lifetime. [Installation token docs](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app) · [JWT docs](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/obtaining-a-json-web-token-jwt-for-a-github-app).
+
+### Use DuckID for ordinary Git HTTPS operations
+
+After installing the package, configure Git once:
+
+```sh
+git config --global --replace-all credential.helper duckid
+```
+
+Git will invoke `git-credential-duckid` for HTTPS requests to `github.com`. The helper supplies the short-lived installation token through Git's standard credential pipe, and ignores `store`/ `erase` calls so Git does not persist the token itself. This helper intentionally does not handle SSH remotes or GitHub Enterprise hosts.
+
+To restore your previous credential helper, remove the DuckID setting and configure your preferred helper again.
 
 ## Optional: act as the human GitHub user
 
