@@ -7,7 +7,7 @@ static void *security_memset(void *destination, int value, size_t count) {
     return destination;
 }
 static void *security_memcpy(void *destination, const void *source, size_t count) {
-    unsigned char *out = (unsigned char *)destination;
+    volatile unsigned char *out = (volatile unsigned char *)destination;
     const unsigned char *in = (const unsigned char *)source;
     for (size_t index = 0u; index < count; ++index) out[index] = in[index];
     return destination;
