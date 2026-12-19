@@ -109,7 +109,9 @@
               "kernel_dispatcher_verified",
               "native_user_mode_tested",
               "duck_native_session",
-              "duck_native_app_launch"
+              "duck_native_app_launch",
+              "kernel_dispatcher_source_pending_qemu",
+              "ring3_loader_source_pending_qemu"
             ]
           },
           "boundary": {
