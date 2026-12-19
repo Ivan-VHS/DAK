@@ -7,6 +7,7 @@
 - [x] Transferred the PR #612 address-space backend into the active Limine source graph: private PML4 roots, shared supervisor kernel mappings, private user pages, W^X checks, CR3 activation and active-root INVLPG.
 - [x] Added CTest targets for the logical address fabric, x86 page-table ownership, per-process address-space isolation and ELF64 PT_LOAD inspection.
 - [x] Added a DPL3 IDT gate at vector 0x80, a register-saving assembly entry stub and conversion from the CPU hardware trap frame to the shared Reaper DABI64 v1 process-frame.
+- [x] Split the pure frame validator into `kernel/process/dabi64_frame.c` and added CTest coverage for ABI frame, selectors, RFLAGS and user-range admission.
 - [x] Added a bounded kernel dispatcher for `console.write` and `process.exit`, gated by kernel-owned capability bits and a checked user-memory copy through HHDM.
 - [x] Added a static ELF64 ET_EXEC smoke image, embedded read-only in the kernel ELF, mapped into one private address space with one RW user stack page, and entered through `iretq`.
 - [x] Added `duck-init` PID 1/generation 1 with only `console.write` and `process.exit`; it writes a DABI64 marker and exits with status 0.
