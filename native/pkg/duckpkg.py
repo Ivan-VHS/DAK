@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small transactional package store for DuckOS; deliberately has no install hooks."""
+"""Small transactional package store for DAK; deliberately has no install hooks."""
 
 from __future__ import annotations
 
@@ -73,6 +73,69 @@ def write_registry(path: Path, data: dict) -> None:
         os.replace(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def load_installed_registry(root: Path) -> tuple[Path, dict]:
+    """Import legacy registry records into DAK without moving old package files.
+
+    The old registry and payload directories remain untouched. Registry writes
+    and all new installs use the canonical DAK locations.
+    """
+    root = root.resolve()
+    canonical = root / "var" / "lib" / "dakpkg" / "installed.json"
+    legacy = root / "var" / "lib" / "duckpkg" / "installed.json"
+    current = read_registry(canonical)
+    previous = read_registry(legacy)
+    merged = list(current["packages"])
+    known = {
+        (item.get("name"), item.get("version"))
+        for item in merged if isinstance(item, dict)
+    }
+    for item in previous["packages"]:
+        if not isinstance(item, dict):
+            raise PackageError("legacy package registry contains an invalid record")
+        key = (item.get("name"), item.get("version"))
+        if key not in known:
+            merged.append(item)
+            known.add(key)
+    if not canonical.exists() or len(merged) != len(current["packages"]):
+        write_registry(canonical, {"packages": merged})
+    return canonical, {"packages": merged}
+
+
+def package_path_from_record(root: Path, record: dict) -> Path:
+    """Resolve a package path only inside the DAK or legacy package store."""
+    name = record.get("name")
+    version = record.get("version")
+    raw_path = record.get("path")
+    if not isinstance(name, str) or not _NAME_RE.fullmatch(name):
+        raise PackageError("installed package record has an invalid name")
+    if not isinstance(version, str) or not _VERSION_RE.fullmatch(version):
+        raise PackageError("installed package record has an invalid version")
+    if not isinstance(raw_path, str):
+        raise PackageError("installed package record has no relative path")
+    parts = safe_relative_path(raw_path).parts
+    allowed = {("opt", "dak", "packages"), ("opt", "duckos", "packages")}
+    if len(parts) != 5 or parts[:3] not in allowed or parts[3:] != (name, version):
+        raise PackageError("installed package path is outside the DAK package stores")
+
+    candidate = root.joinpath(*parts)
+    for ancestor in (
+        root / "opt",
+        root / "opt" / parts[1],
+        root / "opt" / parts[1] / "packages",
+        root / "opt" / parts[1] / "packages" / name,
+        candidate,
+    ):
+        if ancestor.is_symlink():
+            raise PackageError("refusing to follow a symlink in the package store")
+    resolved_root = root.resolve()
+    resolved_candidate = candidate.resolve()
+    if not resolved_candidate.is_relative_to(resolved_root):
+        raise PackageError("package path escaped the selected root")
+    if resolved_candidate.parent != candidate.parent.resolve():
+        raise PackageError("package path parent is not the expected package directory")
+    return candidate
 
 
 def _read_manifest(archive: tarfile.TarFile) -> dict:
@@ -153,13 +216,11 @@ def _copy_verified_member(
 
 def install_package(archive_path: Path, root: Path) -> Path:
     root = root.resolve()
-    store = root / "opt" / "duckos" / "packages"
+    store = root / "opt" / "dak" / "packages"
     staging_parent = store / ".staging"
-    registry_path = root / "var" / "lib" / "duckpkg" / "installed.json"
-
     store.mkdir(parents=True, exist_ok=True)
     staging_parent.mkdir(parents=True, exist_ok=True)
-    registry = read_registry(registry_path)
+    registry_path, registry = load_installed_registry(root)
 
     try:
         archive = tarfile.open(archive_path, mode="r:*")
@@ -223,7 +284,10 @@ def install_package(archive_path: Path, root: Path) -> Path:
         version = manifest["version"]
         target = store / package_name / version
 
-        if target.exists():
+        if target.exists() or any(
+            item.get("name") == package_name and item.get("version") == version
+            for item in registry["packages"]
+        ):
             raise PackageError(f"{package_name} {version} is already installed")
 
         with tempfile.TemporaryDirectory(prefix="install-", dir=staging_parent) as temp:
@@ -266,14 +330,13 @@ def install_package(archive_path: Path, root: Path) -> Path:
 
 
 def list_packages(root: Path) -> list[dict]:
-    registry = read_registry(root.resolve() / "var" / "lib" / "duckpkg" / "installed.json")
+    _registry_path, registry = load_installed_registry(root)
     return sorted(registry["packages"], key=lambda item: (item["name"], item["version"]))
 
 
 def verify_package(root: Path, name: str) -> list[str]:
     root = root.resolve()
-    registry_path = root / "var" / "lib" / "duckpkg" / "installed.json"
-    registry = read_registry(registry_path)
+    _registry_path, registry = load_installed_registry(root)
     records = [item for item in registry["packages"] if item.get("name") == name]
 
     if not records:
@@ -281,11 +344,12 @@ def verify_package(root: Path, name: str) -> list[str]:
 
     errors: list[str] = []
     for record in records:
-        base = root.joinpath(*safe_relative_path(record["path"]).parts)
+        base = package_path_from_record(root, record)
         for relative, expected in record.get("files", {}).items():
             file_path = base.joinpath(*safe_relative_path(relative).parts)
             try:
-                if not file_path.is_file() or file_path.is_symlink():
+                if (not file_path.is_file() or file_path.is_symlink() or
+                        not file_path.resolve().is_relative_to(base.resolve())):
                     raise OSError("not a regular file")
                 hasher = hashlib.sha256()
                 with file_path.open("rb") as stream:
@@ -305,8 +369,7 @@ def remove_package(root: Path, name: str, version: str) -> None:
         raise PackageError("invalid package name or version")
 
     root = root.resolve()
-    registry_path = root / "var" / "lib" / "duckpkg" / "installed.json"
-    registry = read_registry(registry_path)
+    registry_path, registry = load_installed_registry(root)
     matches = [
         item for item in registry["packages"]
         if item.get("name") == name and item.get("version") == version
@@ -315,15 +378,10 @@ def remove_package(root: Path, name: str, version: str) -> None:
     if not matches:
         raise PackageError(f"package is not installed: {name} {version}")
 
-    package_path = root / "opt" / "duckos" / "packages" / name / version
-    if package_path.is_symlink():
-        raise PackageError("refusing to remove a symlinked package directory")
-    if package_path.exists():
-        resolved = package_path.resolve()
-        expected_parent = (root / "opt" / "duckos" / "packages" / name).resolve()
-        if resolved.parent != expected_parent:
-            raise PackageError("package path escaped the package store")
-        shutil.rmtree(package_path)
+    for record in matches:
+        package_path = package_path_from_record(root, record)
+        if package_path.exists():
+            shutil.rmtree(package_path)
 
     registry["packages"] = [
         item for item in registry["packages"]
@@ -334,7 +392,8 @@ def remove_package(root: Path, name: str, version: str) -> None:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(os.environ.get("DUCKOS_ROOT", "rootfs")))
+    default_root = os.environ.get("DAK_ROOT", os.environ.get("DUCKOS_ROOT", "rootfs"))
+    parser.add_argument("--root", type=Path, default=Path(default_root))
     commands = parser.add_subparsers(dest="action", required=True)
 
     install = commands.add_parser("install", help="verify and install a local .tar package")
@@ -377,7 +436,7 @@ def main(argv: list[str] | None = None) -> int:
             remove_package(root, args.name, args.version)
             print(f"removed {args.name} {args.version}")
     except (OSError, PackageError, tarfile.TarError) as error:
-        print(f"duckpkg: {error}", file=sys.stderr)
+        print(f"dakpkg: {error}", file=sys.stderr)
         return 1
 
     return 0

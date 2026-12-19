@@ -8,7 +8,7 @@ if [ ! -d "$SOURCE" ]; then
 fi
 BUILD=/tmp/dak-native-build
 
-if [ ! -d "$SOURCE/duckos" ] || [ ! -d "$SOURCE/mora" ]; then
+if [ ! -d "$SOURCE/dak" ] || [ ! -d "$SOURCE/mora" ]; then
     echo "DAK source overlay is incomplete" >&2
     exit 1
 fi
