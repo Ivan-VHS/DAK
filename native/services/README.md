@@ -1,17 +1,44 @@
 # DuckOS core services
 
-The seven requested components are implemented as a small Python 3.10+ user-space
-service package. It uses the Python standard library only.
+The core components are implemented as a small Python 3.10+ user-space service
+package. Most services use the Python standard library only. The optional
+**DuckID** identity adapter uses the separate Python 3.11+ DuckID package.
+
+Install DuckID once on the machine when provider-backed identity is needed:
+
+    python -m pip install ./projects/duckid
 
 Run commands from the repository root:
 
     PYTHONPATH=native/services python -m duckos_services status
+    PYTHONPATH=native/services python -m duckos_services identity status
+    PYTHONPATH=native/services python -m duckos_services identity whoami github
     PYTHONPATH=native/services python -m duckos_services audio ports outputs
     PYTHONPATH=native/services python -m duckos_services theme audit --name high-contrast
     PYTHONPATH=native/services python -m duckos_services snapshot save --label "Before editing"
     PYTHONPATH=native/services python -m duckos_services po search snapshot
     PYTHONPATH=native/services python -m duckos_services shortcuts bind editor Ctrl+K po.open
     PYTHONPATH=native/services python -m duckos_services shortcuts dispatch Ctrl+K --context editor
+
+To configure a non-interactive GitHub App identity, first create a GitHub App,
+install it on the selected repositories, and generate its private key. Then
+import it once into the OS credential manager:
+
+    duckos-services identity configure github-app --app-id 123456 --installation-id 789012 --private-key-file "$HOME/Downloads/duckid-app.private-key.pem"
+
+Alternatively use the user-attributed OAuth device flow:
+
+    duckos-services identity login github
+
+Native Duck applications can use the in-memory SDK bridge:
+
+    from duckos_services.identity import get_access_token
+
+    token = get_access_token("github")
+
+Never print or persist the returned token. It is an in-memory capability for
+trusted applications. DuckID fails closed if no secure OS credential store is
+available; there is no plaintext fallback.
 
 Run tests:
 
@@ -42,11 +69,15 @@ The default state directory is ~/.local/state/duckos; use the global
 - **Unify** owns the user-space settings file, profile changes, event bus and
   service command registry. The event bus is currently in-process, not a
   cross-process IPC daemon.
+- **DuckID** provides one provider identity for trusted native apps and
+  integrated tools. GitHub App installation mode supports non-interactive
+  automation; OAuth device flow is available when actions must be attributed to
+  a human user. GitLab, Google, Microsoft and other provider adapters still
+  require their own supported integrations.
 
 These services are not linked into the freestanding kernel. They are an
 executable host-side foundation that can later be attached to the native
 session manager and compositor through stable adapters.
-
 
 ## Newsroom — «Вечерний курьер»
 
