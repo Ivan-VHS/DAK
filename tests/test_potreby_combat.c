@@ -73,7 +73,7 @@ static void combat_guard_test(void) {
     assert((f.report.flags&POTREBY_P1_HIT)!=0U);
     assert((f.report.flags&POTREBY_P1_BLOCKED)!=0U);
     assert(f.report.damage_to_p2>0U && f.report.damage_to_p2<52U);
-    assert(f.report.p2_stamina<100);
+    assert(f.report.p2_stamina==114); /* Mora starts at 120; a blocked hit costs 6. */
 }
 
 static void range_and_round_test(void) {
