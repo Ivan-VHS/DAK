@@ -52,3 +52,13 @@ def test_external_provider_rotates_access_token_on_refresh(monkeypatch):
     assert provider.access_token() == "fresh"
     assert calls[0][1]["grant_type"] == "refresh_token"
     assert vault.get("oidct-" + __import__("hashlib").sha256(b"example-idp").hexdigest()[:24])["refresh_token"] == "refresh-new"
+
+
+def test_provider_identifier_maps_to_bounded_stable_keyring_names():
+    from duckid.provider_catalog import provider_record_key, provider_token_key
+
+    long_name = "provider-" + "x" * 24
+    assert len(provider_record_key(long_name)) <= 32
+    assert len(provider_token_key(long_name)) <= 32
+    assert provider_record_key(long_name) == provider_record_key(long_name)
+    assert provider_record_key(long_name) != provider_record_key(long_name + "x")
