@@ -998,3 +998,32 @@ select:focus-visible, textarea:focus-visible {
   .fm-file-row > :last-child { display: none; }
   .fm-footer { flex-wrap: wrap; }
 }
+
+
+/* 16:9 UHD 4K desktop profile. Narrow viewports retain the existing reflow rules. */
+@media screen and (min-width: 2560px) and (min-height: 1440px) and (min-aspect-ratio: 16/9) {
+  html { font-size: 18px; }
+  .app-shell {
+    width: min(3440px, calc(100vw - 80px));
+    min-height: calc(100svh - 80px);
+    margin: 40px auto;
+    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-rows: 88px minmax(0, 1fr);
+    border-radius: 28px;
+  }
+  .topbar { padding-inline: 28px; }
+  .workspace { padding: clamp(44px, 2.2vw, 88px) clamp(52px, 3vw, 116px) 80px; }
+  .welcome-row { min-height: clamp(300px, 18vh, 420px); }
+  h1 { font-size: clamp(48px, 3.2vw, 88px); letter-spacing: -.055em; }
+  .welcome-copy p { max-width: 920px; font-size: 18px; }
+  .eyebrow, .section-kicker { font-size: 13px; }
+  .metric-grid { gap: 18px; }
+  .metric-card { min-height: 154px; padding: 20px 22px; }
+  .content-grid, .bottom-grid { gap: 18px; margin-top: 18px; }
+  .surface { padding: 24px; }
+  .panel-heading strong, .file-meta strong, .quick-control strong { font-size: 14px; }
+  .file-meta small, .quick-control small, .panel-footnote { font-size: 12px; }
+  .nav-item { min-height: 50px; font-size: 14px; }
+  .project-item { min-height: 58px; }
+  .primary-button { min-height: 48px; padding-inline: 20px; font-size: 13px; }
+}
