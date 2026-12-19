@@ -16,8 +16,8 @@ This document records intended v0.5.0 checks. Build/test results are published o
 ## Integration boundaries
 
 - Reaper core contract: deterministic 60 Hz logic.
-- Native host: C++20/X11 tactical presentation and input; still a separate adapter.
-- Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, complete animation atlases, online PvP and Duck shell atomic-update wiring remain unqualified.
+- Native host: C++20/X11 tactical presentation and input; shared DAK animation C ABI and a C++20 host adapter are present with standalone link coverage.
+- The adapter is not yet called from the packaged X11 render loop. Complete fighter animation atlases, host asset streaming/eviction, final renderer composition, rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, online PvP and Duck shell atomic-update wiring remain unqualified.
 
 ## Shared animation runtime increment
 
