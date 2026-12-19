@@ -59,6 +59,18 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(report["verdict"], "review")
         self.assertEqual(report["findings"][0]["rule_id"], "BAV-J-001")
 
+    def test_imports_canonical_oplage_device_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "oplage-report.json"
+            path.write_text(json.dumps({
+                "schema": "oplage.device-snapshot.v1",
+                "verdict": "clear",
+                "findings": [],
+            }), encoding="utf-8")
+            report = core.load_external_report(path)
+        self.assertEqual(report["status"], "imported")
+        self.assertEqual(report["verdict"], "clear")
+
     def test_unknown_schema_does_not_become_clear(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "report.json"
