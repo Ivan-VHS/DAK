@@ -364,8 +364,10 @@ DakDabi64ProcessStatus dak_dabi64_process_frame_validate(
         frame->rax != DAK_DABI64_SYSCALL_EXIT)
         return DAK_DABI64_PROCESS_UNKNOWN_SYSCALL;
     if (!dak_dabi64_process_user_range_valid(frame->user_rip, 1u) ||
-        !dak_dabi64_process_user_range_valid(frame->user_rsp, 1u) ||
-        (frame->user_rsp & UINT64_C(0x07)) != 0u ||
+        !dak_dabi64_process_user_range_valid(frame->user_rsp, 1u)) {
+        return DAK_DABI64_PROCESS_INVALID_USER_RANGE;
+    }
+    if ((frame->user_rsp & UINT64_C(0x07)) != 0u ||
         frame->user_cs != DAK_DABI64_USER_CODE_SELECTOR ||
         frame->user_ss != DAK_DABI64_USER_DATA_SELECTOR) {
         return DAK_DABI64_PROCESS_INVALID_USER_RETURN;
