@@ -502,38 +502,38 @@ if(BUILD_TESTING)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(dakos-boot-iso
+    add_custom_target(dak-boot-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-iso.sh"
-            --work-dir "${CMAKE_BINARY_DIR}/dakos-boot"
-            --output "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
+            --work-dir "${CMAKE_BINARY_DIR}/dak-boot"
+            --output "${CMAKE_BINARY_DIR}/DAK-Stage1-x86_64.iso"
         BYPRODUCTS
-            "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
-            "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso.sha256"
+            "${CMAKE_BINARY_DIR}/DAK-Stage1-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/DAK-Stage1-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the Dak x86_64 BIOS/UEFI stage-1 ISO"
+        COMMENT "Building the DAK x86_64 BIOS/UEFI stage-1 ISO"
     )
-    # Preserve historic target names while the canonical owner is dakos-boot-iso.
-    add_custom_target(dak-boot-iso DEPENDS dakos-boot-iso)
-    add_custom_target(duckos-boot-iso DEPENDS dakos-boot-iso)
+    # Transitional CMake aliases for older automation.
+    add_custom_target(dakos-boot-iso DEPENDS dak-boot-iso)
+    add_custom_target(duckos-boot-iso DEPENDS dak-boot-iso)
 endif()
 
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(dakos-release-iso
+    add_custom_target(dak-release-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-release-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/release"
-            --output "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso"
+            --output "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso"
         BYPRODUCTS
-            "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso"
-            "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso.sha256"
+            "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the Dak ecosystem release ISO and testing federated projects"
+        COMMENT "Building the DAK ecosystem release ISO and testing federated projects"
     )
-    # Compatibility aliases; the canonical owner is dakos-release-iso.
-    add_custom_target(dak-release-iso DEPENDS dakos-release-iso)
-    add_custom_target(duckos-release-iso DEPENDS dakos-release-iso)
+    # Transitional CMake aliases for older automation.
+    add_custom_target(dakos-release-iso DEPENDS dak-release-iso)
+    add_custom_target(duckos-release-iso DEPENDS dak-release-iso)
 endif()
 
 option(DAK_BUILD_NATIVE_MORA "Build the host-native Mora desktop shell when Qt 6 Widgets is available" ON)
