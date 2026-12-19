@@ -134,6 +134,23 @@ static void test_invalid_clips_and_stale_identity(void) {
     assert(dak_game_animation_advance(&player, &other, 1U, Q16, &pose) == DAK_GAME_STALE_HANDLE);
 }
 
+
+static void test_advance_overflow_is_transactional(void) {
+    DakGameAnimationFrame frame = frame_make(37U, 1U, 0U, DAK_GAME_ANIMATION_PHASE_NEUTRAL);
+    DakGameAnimationClip clip = clip_make(&frame, 1U, 1U, 37U,
+                                          (uint32_t)DAK_GAME_ANIMATION_LOOP);
+    DakGameAnimationPlayer player;
+    DakGameAnimationPlayer before;
+    DakGameAnimationPose pose;
+
+    assert(dak_game_animation_player_init(&player) == DAK_GAME_OK);
+    assert(dak_game_animation_play(&player, &clip, Q16) == DAK_GAME_OK);
+    before = player;
+    assert(dak_game_animation_advance(&player, &clip, UINT64_MAX, Q16,
+                                      &pose) == DAK_GAME_NUMERIC_OVERFLOW);
+    assert(memcmp(&player, &before, sizeof(player)) == 0);
+}
+
 static void test_composite_frames_and_prefetch_assets(void) {
     DakGameAnimationPart parts[2];
     DakGameAnimationFrame frames[2];
@@ -183,6 +200,7 @@ int main(void) {
     test_time_dilation_hitstop_and_once();
     test_ping_pong_and_prefetch();
     test_invalid_clips_and_stale_identity();
+    test_advance_overflow_is_transactional();
     test_composite_frames_and_prefetch_assets();
     puts("DAK_GAME_ANIMATION_V1:PASS");
     return 0;
