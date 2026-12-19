@@ -61,13 +61,21 @@ class LocalOIDCClient:
     def _verify_id_token(self, token: str, nonce: str) -> None:
         try:
             import jwt
+            from cryptography.hazmat.primitives import serialization
+            signing_record = self.store.vault.get("oidc-signing-key")
+            if not signing_record or not isinstance(signing_record.get("private_pem"), str):
+                raise ValueError("Local DuckID signing key is unavailable")
+            private_key = serialization.load_pem_private_key(signing_record["private_pem"].encode("ascii"), password=None)
+            public_key = private_key.public_key()
+            public_bytes = public_key.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+            expected_kid = hashlib.sha256(public_bytes).hexdigest()[:24]
             with urllib.request.urlopen(self.issuer + "/jwks.json", timeout=10) as response:
                 jwks = json.loads(response.read().decode("utf-8"))
-            key_data = next(item for item in jwks["keys"] if item.get("alg") == "EdDSA")
+            key_data = next(item for item in jwks["keys"] if item.get("alg") == "EdDSA" and item.get("kid") == expected_kid)
             key = jwt.PyJWK.from_dict(key_data, algorithm="EdDSA").key
             claims = jwt.decode(token, key, algorithms=["EdDSA"], issuer=self.issuer, audience=self.client_id)
         except Exception as exc:
-            raise DuckIDError("DuckID returned an invalid local ID token.") from exc
+            raise DuckIDError("DuckID returned an invalid local ID token or signing-key fingerprint.") from exc
         if claims.get("nonce") != nonce:
             raise DuckIDError("DuckID ID token nonce does not match this login.")
 
