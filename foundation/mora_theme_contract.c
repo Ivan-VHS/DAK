@@ -3,6 +3,38 @@
 #include <math.h>
 #include <stddef.h>
 
+
+/* Versioned default palettes: matte graphite, ivory text and restrained gold. */
+static const dak_mora_theme_palette mora_2027_dark = {
+    .surface = UINT32_C(0x141414), .text = UINT32_C(0xFFFFFF),
+    .secondary = UINT32_C(0xD4D4D4), .muted = UINT32_C(0xB5B5B5),
+    .brand = UINT32_C(0xCCA000), .on_brand = UINT32_C(0x0A0A0A),
+    .danger = UINT32_C(0xD27A72), .on_danger = UINT32_C(0x0A0A0A),
+    .success = UINT32_C(0x7FAE87), .warning = UINT32_C(0xE0B84C),
+    .error = UINT32_C(0xC46D65), .info = UINT32_C(0x8FB3CF),
+    .focus = UINT32_C(0xFFFFFF), .minimum_target_px = 44U
+};
+
+static const dak_mora_theme_palette mora_2027_light = {
+    .surface = UINT32_C(0xFFFFFF), .text = UINT32_C(0x141414),
+    .secondary = UINT32_C(0x3B3B3A), .muted = UINT32_C(0x737373),
+    .brand = UINT32_C(0xCCA000), .on_brand = UINT32_C(0x0A0A0A),
+    .danger = UINT32_C(0x803F49), .on_danger = UINT32_C(0xFFFFFF),
+    .success = UINT32_C(0x376247), .warning = UINT32_C(0x8A5A00),
+    .error = UINT32_C(0x96382F), .info = UINT32_C(0x355E70),
+    .focus = UINT32_C(0x0A0A0A), .minimum_target_px = 44U
+};
+
+const dak_mora_theme_palette *dak_mora_theme_2027_dark_palette(void)
+{
+    return &mora_2027_dark;
+}
+
+const dak_mora_theme_palette *dak_mora_theme_2027_light_palette(void)
+{
+    return &mora_2027_light;
+}
+
 static int color_is_valid(uint32_t color)
 {
     return (color & UINT32_C(0xFF000000)) == 0U;
