@@ -14,7 +14,7 @@
 - [x] Added QEMU success assertions for user-process markers and a canonical CMake `dak-boot-iso` target.
 - [ ] Pass exact-head CTest, freestanding link, BIOS QEMU and UEFI QEMU. Source additions are not runtime evidence.
 - [ ] Extend beyond the single-process smoke subset: scheduler, process lifecycle/reaping, argv/envp, generic ELF segments and syscall negative/fuzz tests.
-- [ ] Connect the real capability ledger and service supervisor to a generation-bound process table.
+- [ ] Connect the real capability ledger and process bootstrap record to a generation-bound process table.
 - [ ] Implement a user-mode display/input service, compositor, Mora session and a packaged system application launched from Mora.
 
 **Maturity:** first isolated user-process source path is integrated; native Ring 3 execution remains unverified until the exact image passes BIOS and UEFI QEMU. Mora remains host-only and does not start this process. The smoke process is launched directly by the kernel, deliberately isolating the kernel process/ABI gate from the later desktop/session gate.
@@ -70,7 +70,7 @@
 - [x] Added focused Reaper policy and JSON Schema conformance cases.
 - [ ] Execute and verify RMSP core, RMSP federation adapter and reused Global Hive policy cases with both Reaper tree-walk and VM engines in CI; source addition is not test evidence.
 - [ ] Select and qualify the production QUIC v1/TLS 1.3 provider and authenticated DAK device-identity/key provider.
-- [ ] Connect the service to the DAK network path, capability broker, authenticated IPC and service supervisor.
+- [ ] Connect the service to the DAK network path, capability broker, authenticated IPC and process bootstrap record.
 - [ ] Implement crash-safe desktop/mobile operation journals, atomic state commits, BLAKE3/canonical-CBOR codecs and type-specific CRDTs.
 - [ ] Verify reconnect/path migration, packet loss, duplicate/replay, sequence gaps, malformed payloads, power loss, low-battery scheduling, quota/backpressure and multi-device conflict cases.
 
@@ -133,7 +133,7 @@ Peer applications and host tools remain user-space programs. None is a kernel mo
 - [x] Added an explicitly visual-only VentuSample waveform panel that states audio playback and DSP integration are unavailable.
 - [x] Added a CMake target, headless native-window/navigation smoke test and dedicated Qt 6 CI workflow.
 - [ ] Obtain a passing Qt 6 build and smoke-test run before marking the host-native shell build gate verified.
-- [ ] Launch Mora inside a Dak user session after the process model, syscall ABI, filesystem, service supervisor, native input path and compositor exist.
+- [ ] Launch Mora inside a Dak user session after the process model, syscall ABI, filesystem, process bootstrap record, native input path and compositor exist.
 
 The Qt application is native to the host OS. It is not a kernel-owned Dak compositor, window manager, system service or process launcher. The bootable Stage 1 image still halts before a user session.
 ## Implemented in Reaper source
@@ -187,7 +187,7 @@ These are host-side integrations. They do not provide kernel-level process isola
 - [ ] BLAKE3 hashing, persistent semantic graph, structural sharing and general CRDT synchronization.
 - [ ] GPU command submission, DRM/KMS and accelerated compositor; the initial X11 compositor uses XRender.
 - [ ] Freestanding native Reaper compiler/backend and self-hosted compiler.
-- [ ] Production boot chain and usable kernel remain incomplete: no virtual-memory manager, external interrupt controller/timer path, process model, syscall layer, driver runtime, filesystem, service supervisor or compositor is present.
+- [ ] Production boot chain and usable kernel remain incomplete: no virtual-memory manager, external interrupt controller/timer path, process model, syscall layer, driver runtime, filesystem, process bootstrap record or compositor is present.
 - [ ] Process model, syscall ABI and kernel-enforced capabilities.
 - [ ] Package manager, init process tree, filesystem and installer.
 - [ ] Audio engine and Wayland-compatible compositor; the native Tk settings panel remains a user-space utility, not a compositor-integrated system settings service.
