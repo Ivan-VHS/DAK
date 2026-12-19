@@ -70,6 +70,19 @@ public:
         std::string &error
     );
 
+    /* Upload one streamed page into its preallocated texture-array layer. */
+    bool streamPage(
+        const DakGameRenderPage &page,
+        std::span<const MipLevelPixels> levels,
+        std::string &error
+    );
+    /* Drop a streamed layer from the resident set and scrub its GPU texels. */
+    bool evictPage(
+        std::uint32_t texture_set_id,
+        std::uint32_t texture_layer,
+        std::string &error
+    );
+
     /* Returns false after WM_DELETE_WINDOW or Escape. */
     bool pollEvents();
 
