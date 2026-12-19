@@ -41,5 +41,5 @@ export craft profile_valid(p) {
 }
 export craft load_profile(p) {
     when not profile_valid(p) { yield ["ERR", "invalid-dak.game-profile.v1"] }
-    yield ["OK", p, []]
+    yield ["OK", p, [] ]
 }
