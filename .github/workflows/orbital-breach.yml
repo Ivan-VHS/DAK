@@ -1,0 +1,44 @@
+name: ORBITAL BREACH — isolated build and core verification
+
+on:
+  push:
+    branches:
+      - main
+      - feat/orbital-breach-standalone-extraction-v1
+    paths:
+      - "projects/orbital-breach/**"
+      - ".github/workflows/orbital-breach.yml"
+  pull_request:
+    paths:
+      - "projects/orbital-breach/**"
+      - ".github/workflows/orbital-breach.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbital-breach-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build Raylib host and test deterministic Core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build standalone game
+        run: dotnet build projects/orbital-breach/OrbitalBreach.csproj --configuration Release
+
+      - name: Run headless deterministic core tests
+        run: dotnet run --project projects/orbital-breach/tests/OrbitalBreach.Core.Tests.csproj --configuration Release
