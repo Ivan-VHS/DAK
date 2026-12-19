@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0.0",
+  "artifactId": "urn:ivanvhs:dak:fixture-001",
+  "contractId": "org.ivanvhs.application-manifest/1.0",
+  "artifactType": "application.manifest.v1",
+  "createdAt": "2026-12-19T00:00:00Z",
+  "traceId": "6a2f20df-8ea9-4b28-a0bc-8d9bb62f6e78",
+  "producer": {
+    "id": "dak",
+    "version": "0.1.0-fixture"
+  },
+  "consumer": null,
+  "payload": {
+    "appId": "fixture.sample-app",
+    "displayName": "Sample App",
+    "entrypoint": {
+      "kind": "native",
+      "path": "bin/sample-app"
+    },
+    "targetOs": "duck",
+    "abi": "dabi64-v1",
+    "requiredCapabilities": [
+      "filesystem.read"
+    ],
+    "signatureState": "fixture-not-signed",
+    "launchPolicy": "deny-until-verified"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "28330e6da21afafd15575cc018aef8652945437cf6a31c8e36be4e2d6b7141eb"
+  },
+  "provenance": {
+    "sourceRef": "synthetic-fixture",
+    "toolVersion": "nextgen-contract-validator/1.0.0",
+    "limitations": [
+      "fixture data only; not a production execution result"
+    ]
+  }
+}

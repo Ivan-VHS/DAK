@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": {
+    "id": "dak",
+    "name": "DAK",
+    "repository": "Ivan-VHS/DAK",
+    "domain": "Duck OS kernel foundation, native ABI, Mora shell, application catalogue and services"
+  },
+  "releaseTrain": "nextgen-2026.12",
+  "contracts": {
+    "provided": [
+      {
+        "id": "org.ivanvhs.application-manifest/1.0",
+        "version": "1.0",
+        "direction": "provided"
+      },
+      {
+        "id": "org.ivanvhs.duck-capability/1.0",
+        "version": "1.0",
+        "direction": "provided"
+      }
+    ],
+    "consumed": [
+      {
+        "id": "org.ivanvhs.application-manifest/1.0",
+        "version": "1.0",
+        "direction": "consumed",
+        "mode": "validated-snapshot"
+      },
+      {
+        "id": "org.ivanvhs.compiler-diagnostic/1.0",
+        "version": "1.0",
+        "direction": "consumed",
+        "mode": "validated-snapshot"
+      },
+      {
+        "id": "org.ivanvhs.device-inventory/1.0",
+        "version": "1.0",
+        "direction": "consumed",
+        "mode": "validated-snapshot"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "duck.boot-contract",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "duck.native-abi",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "duck.app-manifest",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "mora.catalogue",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "duck.session-service",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "duck.package-policy",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    }
+  ],
+  "guardrails": [
+    "The operating system name is Duck; DAK is the repository name.",
+    "Mora is the desktop shell and must not be described as the kernel.",
+    "A host preview is not evidence of a native kernel session.",
+    "Application launch is deny-by-default and requires a validated manifest and capability policy.",
+    "Potreby remains in projects/potreby/ and is not relocated by this overlay."
+  ],
+  "qualityGates": [
+    "manifest-and-example-validation",
+    "provider-consumer-contract-graph",
+    "foreign-producer-rejection",
+    "undeclared-contract-rejection",
+    "payload-integrity-validation",
+    "project-native-ci-before-merge"
+  ]
+}
