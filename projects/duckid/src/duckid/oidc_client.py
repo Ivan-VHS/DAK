@@ -81,9 +81,11 @@ class LocalOIDCClient:
 
     def get_access_token(self, open_browser=webbrowser.open, timeout: int = 120) -> str:
         from duckid.auto_start import ensure_local_issuer
-        ensure_local_issuer(self.issuer)
-        if self.store.get_client(self.client_id) is None:
+        self.store.profile()
+        client = self.store.get_client(self.client_id)
+        if client is None:
             raise DuckIDError("This Duck application is not registered with the local DuckID issuer.")
+        ensure_local_issuer(self.issuer)
         key = _session_key(self.client_id)
         session = self.store.vault.get(key)
         if session and float(session.get("expires_at", 0)) > time.time() + 60:
@@ -103,8 +105,11 @@ class LocalOIDCClient:
         return self._interactive_login(key, open_browser, timeout)
 
     def _save_session(self, key: str, tokens: dict[str, Any]) -> None:
-        if not isinstance(tokens.get("access_token"), str) or not isinstance(tokens.get("refresh_token"), str):
-            raise DuckIDError("DuckID did not return a complete local app session.")
+        if not isinstance(tokens.get("access_token"), str):
+            raise DuckIDError("DuckID did not return a local app access token.")
+        refresh_token = tokens.get("refresh_token")
+        if refresh_token is not None and not isinstance(refresh_token, str):
+            raise DuckIDError("DuckID returned an invalid refresh token.")
         self.store.vault.put(key, {
             "access_token": tokens["access_token"],
             "refresh_token": refresh_token,
