@@ -1,0 +1,67 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "dak-game-ecosystem-upgrade-2026-12-19",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "cross-repository-game-runtime",
+  "primary_workstream": "duck-gaming",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "c++",
+    "reaper",
+    "json",
+    "markdown"
+  ],
+  "language_rationale": {
+    "c": "DAK owns the bounded C17 game runtime, public ABIs, native service implementations and contract tests.",
+    "c++": "Potreby's current native X11 host and C++20 animation adapter stay in the host/presentation layer; gameplay authority must not be duplicated there.",
+    "reaper": "Reaper remains the policy and authoritative game-rule language for combat/control contracts.",
+    "json": "Versioned game profiles, roster/arena data and machine-readable contracts.",
+    "markdown": "NEXT-10 execution forecast, evidence ledger and operational documentation."
+  },
+  "repository_ownership": {
+    "DAK": "Game world, host-facing runtime services, session and Illidia/DuckBridge integration.",
+    "Reaper": "Game policy, combat rules, command validation and deterministic gameplay contracts.",
+    "Pytyliki": "Privileged native mechanisms, CPU placement provider and bounded physics primitives.",
+    "VentuSample": "Audio/DSP processing and device-facing audio implementation.",
+    "OPlague": "Read-only gaming manifest audit and diagnostic evidence.",
+    "Kaskad": "Shared math/stream semantics where a versioned dependency is justified."
+  },
+  "changed_artifacts": [
+    "tests/test_game_engine.c",
+    "docs/engineering/next10/dak-game-ecosystem-upgrade-2026-12-19.md",
+    ".vhs/tasks/dak-game-ecosystem-upgrade-2026-12-19.json"
+  ],
+  "current_changes": [
+    {
+      "file": "tests/test_game_engine.c",
+      "kind": "regression-test-oracle",
+      "detail": "Expect DAK_GAME_STALE_SEQUENCE when the timestamp regresses even though the input sequence increases."
+    }
+  ],
+  "related_open_work": [
+    "DAK#410",
+    "DAK#617",
+    "DAK#646",
+    "DAK#659",
+    "Pytyliki#472",
+    "VentuSample#323",
+    "OPlague#348",
+    "Reaper#660"
+  ],
+  "verification": {
+    "observed_before_change": [
+      "DAK C17 game-engine sanitizer job failed at tests/test_game_engine.c because the assertion expected DAK_GAME_STALE_HANDLE.",
+      "src/game_engine.c returns DAK_GAME_STALE_SEQUENCE when input sequence or captured monotonic timestamp regresses.",
+      "The same stale assertion was present on the inspected DAK game-runtime branch."
+    ],
+    "after_change": "Pending GitHub Actions on this branch; do not mark passed until the exact branch head has completed checks.",
+    "local_build": "Not run: the execution environment cannot resolve github.com for a repository clone."
+  },
+  "non_goals_for_this_slice": [
+    "Do not merge existing open PRs.",
+    "Do not claim GPU, audio-device, native Windows game launch, online PvP or rollback readiness.",
+    "Do not move gameplay authority from Reaper into Potreby's C++ host.",
+    "Do not use Python for new game runtime implementation."
+  ]
+}
