@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from dak.image_layout import LayoutError, plan_image, validate_layout
+from dak.image_profiles import PROFILES, evaluate_image_profile
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -26,6 +27,9 @@ def build_parser() -> argparse.ArgumentParser:
     layout.add_argument("--alignment-bytes", type=int, default=1024 * 1024)
     layout.add_argument("--first-usable-byte", type=int, default=1024 * 1024)
     layout.add_argument("--output", type=Path, help="optional JSON output path")
+    profile = commands.add_parser("image-profile", aliases=["check-profile"], help="check a planned layout against a named Duck image profile")
+    profile.add_argument("plan", type=Path, help="JSON plan emitted by plan-image")
+    profile.add_argument("--profile", choices=tuple(PROFILES), default="duck-x86_64-workstation-v1")
     return parser
 
 
@@ -47,6 +51,17 @@ def _load_components(path: Path) -> list[dict[str, Any]]:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        if args.command in {"image-profile", "check-profile"}:
+            if args.plan.is_symlink() or not args.plan.is_file():
+                raise ValueError("plan input must be a regular, non-symlink file")
+            if args.plan.stat().st_size > 4 * 1024 * 1024:
+                raise ValueError("plan input exceeds 4 MiB")
+            plan = json.loads(args.plan.read_text(encoding="utf-8"))
+            report = evaluate_image_profile(plan, args.profile)
+            rendered = json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+            sys.stdout.write(rendered)
+            return 0 if report["passed"] else 1
+
         components = _load_components(args.components)
         result = plan_image(
             components,
