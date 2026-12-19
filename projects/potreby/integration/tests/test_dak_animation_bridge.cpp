@@ -44,6 +44,8 @@ int main() {
     assert(render_sprites[0].asset_id == 102U);
     assert(render_sprites[0].layer == 0);
 
+    assert(bridge.start(clip) == DAK_GAME_OK);
+
     /* A frame-level call must connect authoritative animation to actual draw packets. */
     DakGameRenderPage page{};
     page.page_id = 1U;
