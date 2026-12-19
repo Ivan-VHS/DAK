@@ -31,6 +31,23 @@ stop_qemu() {
     wait "$pid" 2>/dev/null || true
 }
 
+validate_userland_markers() {
+    local serial_log="$1"
+    local marker
+    local -a required_markers=(
+        "DUCK_DABI64_RING3_OK"
+        "DAK_PROCESS_SUPERVISOR service=duck-init pid=1 generation=1 caps=console.write,process.exit state=running"
+        "DABI64_DISPATCHER vector=0x80 dpl=3 state=ready"
+        "DAK_USER_PROCESS_EXIT status=0"
+    )
+    for marker in "${required_markers[@]}"; do
+        if ! grep -Fq -- "$marker" "$serial_log"; then
+            echo "FAIL: DAK Stage 1 marker appeared without userland evidence: $marker" >&2
+            return 1
+        fi
+    done
+}
+
 cleanup() {
     if [[ -n "$QEMU_PID" ]] && kill -0 "$QEMU_PID" 2>/dev/null; then
         kill -TERM "$QEMU_PID" 2>/dev/null || true
@@ -138,9 +155,15 @@ run_mode() {
         fi
 
         if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
+            if ! validate_userland_markers "$serial_log"; then
+                stop_qemu "$QEMU_PID"
+                QEMU_PID=""
+                print_logs "$serial_log" "$qemu_log" "$stderr_log"
+                return 1
+            fi
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
-            echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
+            echo "PASS [$mode]: first DABI64 Ring 3 process entered, wrote and exited"
             return 0
         fi
 
@@ -155,7 +178,11 @@ run_mode() {
                 return 1
             fi
             if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-                echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
+                if ! validate_userland_markers "$serial_log"; then
+                    print_logs "$serial_log" "$qemu_log" "$stderr_log"
+                    return 1
+                fi
+                echo "PASS [$mode]: first DABI64 Ring 3 process entered, wrote and exited"
                 return 0
             fi
 
@@ -179,4 +206,4 @@ run_mode() {
 run_mode bios
 run_mode uefi
 
-echo "All DAK Stage 1 QEMU smoke checks passed (BIOS and UEFI)."
+echo "All DAK Stage 1 QEMU checks passed (BIOS and UEFI), including the isolated DABI64 Ring 3 process."
