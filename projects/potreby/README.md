@@ -11,6 +11,23 @@
 - Native host использует PCG32 с фиксированным seed; seed попадает в запись матча.
 - Валидация ростера, native self-test и Reaper acceptance tests расширены до 15 бойцов.
 
+## Единый animation runtime
+
+Potreby использует общий animation ABI DAK вместо собственного фиксированного списка клипов. C17-модуль описывает одноразовое, циклическое и ping-pong воспроизведение, независимые palette IDs, фазы удара, опорную точку стоп, визуальные offsets, root motion и составные кадры из нескольких asset IDs.
+
+Каталог кадров и кэш остаются во владении игрового хоста: движок не ограничивает число клипов статической таблицей и не загружает весь архив в RAM. Предсказатель prefetch возвращает IDs следующих кадров в ограниченный буфер; асинхронная загрузка, eviction и GPU upload выполняет host asset service.
+
+Для C++20-хоста добавлен адаптер в `integration/potreby_dak_animation_bridge.hpp`. Он принимает authoritative simulation ticks от Reaper/Potreby, а hitstop передаёт как нулевой world-time scale. Боевые решения и hitbox data остаются на стороне Reaper, не выводятся из визуального кадра.
+
+Сборка и проверки общего runtime:
+```sh
+cmake -S . -B build/game -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/game --target dak_game_engine_tests dak_game_animation_tests --parallel
+ctest --test-dir build/game --output-on-failure -R 'dak-game-engine-core|dak-game-animation-stream'
+```
+
+C++20 adapter имеет отдельный link-test в GitHub Actions. Его финальное подключение к render loop внутри упакованного X11 host, а также реальная отрисовка композитных частей остаются отдельным integration gate; наличие адаптера не выдаётся за готовый GPU/asset streaming backend.
+
 ## Сборка
 
 Архив хранится в Git как текстовый Base64-файл, а CI декодирует его перед сборкой. Локальная распаковка:
