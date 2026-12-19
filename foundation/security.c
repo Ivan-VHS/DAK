@@ -141,7 +141,7 @@ duckos_security_status duckos_security_ingest(
     v.advisory_only = 1u;
     copy_text(v.event_id, sizeof(v.event_id), e->event_id);
 
-    engine->events[engine->next_write] = *e;
+    (void)security_memcpy(&engine->events[engine->next_write], e, sizeof(*e));
     engine->next_write = (engine->next_write + 1u) % DUCKOS_SECURITY_EVENT_CAPACITY;
     if (engine->count < DUCKOS_SECURITY_EVENT_CAPACITY) ++engine->count;
 
