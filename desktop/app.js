@@ -19,6 +19,7 @@
   let fileView = 'list';
 
   const appDetails = {
+    'Duck Everyday': 'Десять локальных приложений для расходов, чеков, поездок, смен, осмотров, еды, подписок, заметок, питомцев и событий.',
     'Обзор': 'Сводка рабочего пространства DAK.',
     'Новости': 'Вечерний курьер — актуальные новости из открытых RSS/Atom-источников с автообновлением, поиском и избранным.',
     'Файлы': 'Локальные пространства, документы и недавние файлы.',
@@ -66,6 +67,12 @@
   }
 
   function openApp(name, description) {
+    if (name === 'Duck Everyday') {
+      const launched = window.open('../projects/duck-everyday/index.html', '_blank');
+      if (launched) launched.opener = null;
+      else showToast('Браузер заблокировал запуск Duck Everyday.');
+      return;
+    }
     if (name === 'Обзор') {
       showToast('Вы уже на главном экране DAK.');
       return;

@@ -1,0 +1,34 @@
+{
+  "schema": "duck.everyday.product-suite.v1",
+  "version": "1.0.0",
+  "suite": "Duck Everyday",
+  "maturity": "functional-local-first-preview",
+  "execution_surface": "browser-pwa-hosted-user-space",
+  "data_policy": {
+    "primary_store": "IndexedDB",
+    "fallback": "volatile-memory-with-visible-warning",
+    "network": "no-remote-application-requests",
+    "export": "user-initiated-versioned-json-backup",
+    "import": "schema-validated-transactional-restore",
+    "attachment_max_bytes_each": 8388608,
+    "backup_max_bytes_total": 25165824
+  },
+  "applications": [
+    {"id":"splitrent","name":"SplitRent / RoomLedger","domain":"household-ledger","maturity":"implemented-local","operations":["record expense","split integer minor units","calculate zero-sum balances","simplify debts"],"external_dependencies":[]},
+    {"id":"receiptpulse","name":"ReceiptPulse","domain":"receipt-and-warranty-vault","maturity":"implemented-manual-capture","operations":["store receipt metadata","attach receipt photo","track return and warranty dates","show expiry urgency"],"boundaries":["OCR provider is not connected; extracted fields are entered and confirmed manually"]},
+    {"id":"commuteaudio","name":"CommuteAudio","domain":"offline-audio-queue","maturity":"implemented-local-playback","operations":["attach local audio clips","compose a duration-bounded queue","play local clips"],"boundaries":["No third-party audio feed or publisher content is bundled"]},
+    {"id":"shiftswap","name":"ShiftSwap","domain":"shift-coordination","maturity":"implemented-local-workflow","operations":["create shift offers","request shift","approve or reject request","track transition status"],"boundaries":["Manager decisions are recorded in this local workspace; no authenticated multi-user service or push delivery is connected"]},
+    {"id":"rentcheck","name":"RentCheck AR","domain":"inspection-report","maturity":"implemented-photo-annotation","operations":["create inspection","assign room and zone","attach evidence photo","mark condition","print report"],"boundaries":["Room/zone selection is manual; this is not spatial AR or automatic scene recognition"]},
+    {"id":"mealslot","name":"MealSlot","domain":"pantry-and-meal-planning","maturity":"implemented-local-planning","operations":["maintain pantry inventory","select starter recipes","aggregate ingredients","subtract pantry stock","build shopping list"],"external_dependencies":[]},
+    {"id":"subguard","name":"SubGuard","domain":"recurring-expense-forecast","maturity":"implemented-manual-tracking","operations":["record subscriptions","pause or cancel records","forecast charges up to 90 days","calculate monthly equivalent"],"boundaries":["No bank account connection or payment execution"]},
+    {"id":"fieldnotes","name":"FieldNotes Offline","domain":"field-notes","maturity":"implemented-local-capture","operations":["create object-tagged notes","record audio where browser permission is available","attach local audio","export backup"],"boundaries":["Transcription is manual; no offline speech model is bundled"]},
+    {"id":"petvitals","name":"PetVitals","domain":"pet-records","maturity":"implemented-record-keeping","operations":["create pet profiles","record weight and care events","maintain event timeline","print visit summary"],"boundaries":["Record keeping only; no diagnosis, dosage advice or veterinary decision support"]},
+    {"id":"eventsplit","name":"EventSplit","domain":"group-event-budget","maturity":"implemented-local-ledger","operations":["create event budget","record participant expenses","calculate participant balances","simplify settlement transfers"],"boundaries":["No real payment or bank transfer is executed"]}
+  ],
+  "suite_boundaries": [
+    "This repository subtree is an independently hosted user-space PWA preview, not a native Duck system package.",
+    "It does not require a user account and does not send workspace records to a remote service.",
+    "The browser sandbox may restrict microphone, clipboard, file and background capabilities; the UI reports unavailable capabilities rather than simulating success.",
+    "Shared accounts, real-time collaboration, remote notifications, OCR, offline transcription, spatial AR, bank feeds and payments require separate reviewed integrations."
+  ]
+}

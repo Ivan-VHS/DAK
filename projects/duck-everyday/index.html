@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f0eee7">
+  <meta name="description" content="Duck Everyday — десять локальних інструментів для дому, роботи та повсякденних рішень.">
+  <title>Duck Everyday · Local life suite</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="sidebar">
+      <a class="brand" href="#top" aria-label="Duck Everyday, огляд">
+        <span class="brand-symbol">D<span>+</span></span>
+        <span class="brand-copy"><strong>duck everyday</strong><small>LOCAL LIFE SUITE</small></span>
+      </a>
+      <div class="sidebar-caption">ВАШ ПРОСТІР</div>
+      <label class="search-wrap"><span>⌕</span><input id="appSearch" type="search" placeholder="Знайти застосунок" autocomplete="off" aria-label="Знайти застосунок"></label>
+      <nav id="appNavigation" class="app-navigation" aria-label="Каталог застосунків"></nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-security"><span class="security-mark">⌂</span><div><strong>Local first</strong><small>Без акаунта та трекерів</small></div><i></i></div>
+      <div class="sidebar-footer"><span>DUCK / USER SPACE</span><span>v0.1.0</span></div>
+    </aside>
+
+    <main class="main-column" id="top">
+      <header class="topbar">
+        <div><div class="eyebrow">DUCK OS · EVERYDAY COLLECTION</div><div class="topbar-date" id="todayLabel">Ваш робочий простір</div></div>
+        <div class="topbar-actions"><span id="storageStatus" class="storage-pill">Перевірка сховища…</span><button class="icon-button" id="themeToggle" type="button" aria-label="Змінити тему" title="Змінити тему">◐</button><button class="button secondary backup-button" id="backupImport" type="button">Імпорт</button><button class="button primary backup-button" id="backupExport" type="button">Резервна копія ↗</button><input id="backupInput" type="file" accept="application/json,.json" hidden></div>
+      </header>
+      <div id="workspace" class="workspace" aria-live="polite"></div>
+      <footer class="main-footer"><span>DUCK EVERYDAY · локальний робочий простір</span><span>Ваші дані залишаються на пристрої</span><button id="resetWorkspace" type="button">Відновити приклади</button></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
