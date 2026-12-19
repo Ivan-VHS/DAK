@@ -37,9 +37,9 @@ def test_external_provider_rotates_access_token_on_refresh(monkeypatch):
         "scopes": ["openid", "profile"],
         "metadata": {"token_endpoint": "https://idp.example.test/token"}, "enabled": True,
     }
-    vault.put("oidc-provider-example-idp", record)
+    vault.put("oidcp-" + __import__("hashlib").sha256(b"example-idp").hexdigest()[:24], record)
     catalog.add_to_index("example-idp")
-    vault.put("provider-token-example-idp", {
+    vault.put("oidct-" + __import__("hashlib").sha256(b"example-idp").hexdigest()[:24], {
         "access_token": "expired", "refresh_token": "refresh-old", "expires_at": time.time() - 10,
         "profile": {"name": "Duck User"}, "subject": "subject-1",
     })
@@ -51,4 +51,4 @@ def test_external_provider_rotates_access_token_on_refresh(monkeypatch):
     provider = ExternalOIDCProvider("example-idp", catalog)
     assert provider.access_token() == "fresh"
     assert calls[0][1]["grant_type"] == "refresh_token"
-    assert vault.get("provider-token-example-idp")["refresh_token"] == "refresh-new"
+    assert vault.get("oidct-" + __import__("hashlib").sha256(b"example-idp").hexdigest()[:24])["refresh_token"] == "refresh-new"
