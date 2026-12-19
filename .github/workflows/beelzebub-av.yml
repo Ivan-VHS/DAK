@@ -159,7 +159,7 @@ jobs:
           java-version: "21"
       - name: Run the integrated BAV regression suite
         shell: bash
-        run: ./apps/beelzebub-av/test.sh
+        run: BAV_SKIP_POSIX_ONLY_SECURITY_SELFTEST=1 ./apps/beelzebub-av/test.sh
       - name: Build portable Windows application image
         shell: pwsh
         run: |
