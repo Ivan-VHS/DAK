@@ -33,7 +33,7 @@ Unknown IDs return `-ENOSYS`; invalid handles, lengths, ranges or missing write 
 
 The builder creates a separate ELF64 x86-64 `ET_EXEC`. DuckBoot validates its bounded `PT_LOAD` metadata. The current loader supports a small page-aligned, contiguous, non-overlapping, non-W+X image within the reserved 64 TiB user window. It maps the load segment into private pages, copies file bytes through HHDM, allocates one RW user stack page, updates TSS.RSP0 and enters CPL3 with `iretq`.
 
-The embedded `duck-init` smoke process calls `console.write` to print `DUCK_DABI64_RING3_OK`, checks the returned byte count and calls `process.exit(0)`. The QEMU harness requires both supervisor and user output/exit markers for BIOS and UEFI before it reports Ring 3 smoke success.
+The embedded hand-written assembly `duck-init` smoke process calls `console.write` to print `DUCK_DABI64_RING3_OK`, checks the returned byte count and calls `process.exit(0)`. A Reaper-compiler-produced ELF64 application is not yet wired into this loader. The QEMU harness requires both supervisor and user output/exit markers for BIOS and UEFI before it reports Ring 3 smoke success.
 
 ## Explicit limits
 
