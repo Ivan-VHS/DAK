@@ -200,6 +200,23 @@ final class BeelzebubAV {
                 BORDER = new Color(58, 58, 58);
             }
         }
+
+        // These controls are long-lived fields shared across rebuilt theme pages.
+        state.setForeground(YELLOW);
+        files.setForeground(WHITE);
+        detections.setForeground(YELLOW);
+        indicators.setForeground(WHITE);
+        selectedPath.setForeground(MUTED);
+        liveState.setForeground(MUTED);
+        progressText.setForeground(MUTED);
+        progress.setForeground(YELLOW);
+        progress.setBackground(RAISED);
+        log.setBackground(BLACK);
+        log.setForeground(MUTED);
+        findingList.setBackground(PANEL);
+        findingList.setForeground(WHITE);
+        quarantineList.setBackground(PANEL);
+        quarantineList.setForeground(WHITE);
     }
 
     private void nav(JPanel sidebar,String text,String page) {
