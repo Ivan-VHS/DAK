@@ -12,13 +12,6 @@
 _Static_assert(sizeof(DakDabi64ProcessFrameV1) == 160u,
                "DABI64 process ABI v1 frame layout changed");
 
-int dak_dabi64_process_user_range_valid(uint64_t address, uint64_t bytes)
-{
-    if (bytes == 0u) return address <= DAK_DABI64_USER_LIMIT;
-    if (address == 0u || address >= DAK_DABI64_USER_LIMIT) return 0;
-    return bytes <= DAK_DABI64_USER_LIMIT - address;
-}
-
 #define DAK_USER_PAGE_SIZE 4096u
 #define DAK_USER_MAPPING_LIMIT 8u
 #define DAK_DABI64_SYSCALL_WRITE 1u
