@@ -300,6 +300,15 @@
       "domain": "file-security",
       "execution_surface": "mora-panel",
       "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "klipot",
+      "name": "Klipot",
+      "category": "security",
+      "panel": "mora/app.js#klipot",
+      "maturity": "partial_local_security_orchestrator",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     }
   ],
   "widgets": [

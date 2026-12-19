@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "klipot",
+  "name": "Klipot",
+  "summary": "Единый центр защиты Duck",
+  "description": "Локальный центр безопасности: состояние антивируса и файервола, запуск доступного on-demand сканера и объединение проверенных отчётов BAV, Beelzebul и OPlague.",
+  "category": "security",
+  "accent": "#E0B321",
+  "capabilities": [
+    "Antivirus provider status",
+    "Firewall status",
+    "On-demand file scanning",
+    "Security report aggregation",
+    "Local audit-ready evidence"
+  ],
+  "entrypoint": {
+    "kind": "python",
+    "path": "python -m klipot",
+    "platforms": ["windows", "linux", "macos"],
+    "requires": ["Python 3.10+"]
+  },
+  "integration": {
+    "theme_environment": "MORA_THEME_MODE",
+    "themes": ["dark", "light"],
+    "window_mode": "separate-native-window",
+    "local_only": true,
+    "network_default": "disabled",
+    "privileged_actions": "not-implemented"
+  },
+  "maturity": "partial_local_security_orchestrator"
+}

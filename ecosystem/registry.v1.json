@@ -102,6 +102,32 @@
       "policy": "security/beelzebul.v1.json",
       "rules": 66,
       "boundary": "read-only development-time repository scan"
+    },
+    {
+      "id": "klipot",
+      "name": "Klipot",
+      "role": "security_orchestration_center",
+      "status": "partial_local_security_orchestrator",
+      "repository": "Ivan-VHS/DAK",
+      "path": "projects/klipot",
+      "contracts": [
+        "klipot.center-status.v1",
+        "klipot.scan-report.v1",
+        "klipot.aggregate-report.v1"
+      ],
+      "integrations": [
+        "beelzebul.security.v1",
+        "bav.security.report.v1",
+        "oplage.device-snapshot.v1",
+        "udrv.v1"
+      ],
+      "boundaries": [
+        "read-only inspection of host antivirus and firewall provider state",
+        "on-demand scanning requires an installed host provider",
+        "specialist reports are imported through explicit JSON files",
+        "no firewall rule modification, automatic quarantine or file deletion",
+        "no kernel process blocking or on-access protection is claimed"
+      ]
     }
   ],
   "interfaces": [
@@ -140,6 +166,18 @@
       "status": "available_offline",
       "transport": "JSON manifest plus WAV assets",
       "owner": "ventusample"
+    },
+    {
+      "id": "klipot.center-status.v1",
+      "status": "implemented_local_cli",
+      "transport": "local read-only provider queries and versioned JSON",
+      "owner": "klipot"
+    },
+    {
+      "id": "klipot.aggregate-report.v1",
+      "status": "implemented_report_import",
+      "transport": "bounded local JSON report import; fail-closed on unknown schemas",
+      "owner": "klipot"
     }
   ],
   "policies": [
