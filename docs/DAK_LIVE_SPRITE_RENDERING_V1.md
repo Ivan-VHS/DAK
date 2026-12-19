@@ -51,3 +51,18 @@ A backend consumes a canonical quad plus `DakGameSpriteInstance` attributes: arr
 This is the CPU packet-builder/API contract, not yet a complete platform renderer. A real backend still must create the context, upload atlas pages and instance buffers, compile shaders, configure blend/sampler state, issue instanced draws, handle device loss and record GPU timings. Potreby's X11 presentation adapter must call this API for end-to-end live rendering.
 
 The new C tests cover time-based once/loop/ping-pong and reverse timeline building/resolution, paused/rebased tracks, composite timeline-frame expansion, atlas catalog validation, texture-array batching, indexed-palette filtering, layer-order preservation across texture sets, a 4,096-sprite single-batch workload, pixel-art filtering, premultiplied alpha validation, transparent sort order, UV edge isolation, fallback streaming and capacity reporting. Before merge, qualify with the repository's ASan/UBSan workflow and a backend screenshot suite containing nearest/linear/mip sampling, alpha fringes, flips, rotations, large batches and streaming misses. Record p50/p95/p99 CPU packet-build time, GPU draw time, batch/instance counts and frame pacing on the target GPU tiers; do not claim performance targets until measured.
+
+## OpenGL 3.3/GLX X11 backend
+
+The DAK repository contains `projects/potreby/integration/potreby_x11_renderer.*`, a concrete Linux X11/GLX backend:
+
+- creates a GLX OpenGL 3.3 core context and X11 window;
+- compiles GLSL 330 shaders for RGBA8 and integer INDEX8 atlas sampling plus palette-array lookup;
+- uploads immutable texture-array layouts, premultiplied RGBA layers and integer index layers;
+- streams or evicts an individual preallocated layer without reallocating the whole array;
+- validates residency, texture layer, sampler, palette and contiguous render batch ranges before issuing draws;
+- consumes the canonical `DakGameSpriteInstance`/`DakGameRenderBatch` packet and reports p50/p95/p99 frame times;
+- captures a front-buffer PPM image for fixed-pixel assertions.
+
+`PotrebyX11Renderer::buildAndDrawFrame` calls the DAK packet builder and immediately submits the resulting batches. The CTest Xvfb integration covers atlas upload, indexed palette sampling, PMA composition, a clean stage corner, stream/evict, fallback resolution, screenshot capture and frame pacing. This proves the renderer component and its packet path; it does not yet replace the legacy Xlib Pixmap render loop inside the packaged Potreby 0.6.0 `source/main.cpp`.
+
