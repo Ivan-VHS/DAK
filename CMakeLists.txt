@@ -276,6 +276,29 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_game_engine INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Allocation-free live 2D sprite renderer (host/user-space reference backend).
+add_library(dak_sprite_renderer STATIC
+    src/sprite_renderer.c
+    include/dak/game/sprite_renderer.h
+)
+target_include_directories(dak_sprite_renderer PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_sprite_renderer PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_sprite_renderer PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_sprite_renderer PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_sprite_renderer PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_sprite_renderer INTERFACE -fsanitize=address,undefined)
+endif()
+
 # DAK-owned processor control plane migrated from Reaper.
 add_library(dak_processor_control STATIC native/processor_control/processor_control.c)
 target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
@@ -365,6 +388,24 @@ if(BUILD_TESTING)
         target_link_options(dak_game_engine_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-game-engine-core COMMAND dak_game_engine_tests)
+
+    add_executable(dak_sprite_renderer_tests tests/test_sprite_renderer.c)
+    target_link_libraries(dak_sprite_renderer_tests PRIVATE dak_sprite_renderer)
+    set_target_properties(dak_sprite_renderer_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_sprite_renderer_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_sprite_renderer_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_sprite_renderer_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_sprite_renderer_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-sprite-renderer COMMAND dak_sprite_renderer_tests)
 
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
