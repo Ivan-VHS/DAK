@@ -609,8 +609,12 @@ bool PotrebyX11Renderer::uploadCatalog(
         error = "DAK render catalog validation failed";
         return false;
     }
-    if (page_uploads.size() != catalog.page_count) {
-        error = "exactly one pixel upload is required for every catalog page";
+    std::size_t resident_page_count = 0U;
+    for (std::size_t index = 0U; index < catalog.page_count; ++index) {
+        if (catalog.pages[index].resident != 0U) ++resident_page_count;
+    }
+    if (page_uploads.size() != resident_page_count) {
+        error = "upload one pixel payload for each resident page and omit evicted pages";
         return false;
     }
 
@@ -620,10 +624,10 @@ bool PotrebyX11Renderer::uploadCatalog(
     std::sort(uploads.begin(), uploads.end(), [](const auto *a, const auto *b) {
         return a->page_id < b->page_id;
     });
-    for (std::size_t index = 0U; index < catalog.page_count; ++index) {
-        if (uploads[index]->page_id != catalog.pages[index].page_id ||
-            (index != 0U && uploads[index - 1U]->page_id == uploads[index]->page_id)) {
-            error = "atlas pixel uploads must map one-to-one to sorted page IDs";
+    for (std::size_t index = 0U; index < uploads.size(); ++index) {
+        if (uploads[index]->page_id == 0U ||
+            (index != 0U && uploads[index - 1U]->page_id >= uploads[index]->page_id)) {
+            error = "atlas pixel uploads must have unique, increasing page IDs";
             return false;
         }
     }
@@ -636,32 +640,11 @@ bool PotrebyX11Renderer::uploadCatalog(
 
     for (std::size_t index = 0U; index < catalog.page_count; ++index) {
         const DakGameRenderPage &page = catalog.pages[index];
-        const AtlasPagePixels &upload = *uploads[index];
-        if (upload.levels.size() != page.mip_levels) {
-            error = "atlas upload mip count does not match its catalog page";
-            return false;
-        }
         if (page.width > static_cast<std::uint32_t>(max_texture_size) ||
             page.height > static_cast<std::uint32_t>(max_texture_size) ||
             page.texture_layer >= static_cast<std::uint32_t>(max_array_layers)) {
             error = "atlas page exceeds the OpenGL texture or array-layer limit";
             return false;
-        }
-
-        for (std::size_t level = 0U; level < upload.levels.size(); ++level) {
-            const MipLevelPixels &mip = upload.levels[level];
-            const std::uint32_t expected_width = std::max(1U, page.width >> level);
-            const std::uint32_t expected_height = std::max(1U, page.height >> level);
-            const std::size_t channels =
-                page.pixel_format == DAK_RENDER_PIXEL_INDEX8 ? 1U : 4U;
-            std::size_t expected_bytes = 0U;
-            if (mip.width != expected_width || mip.height != expected_height ||
-                !multiplyFits(expected_width, expected_height, expected_bytes) ||
-                !multiplyFits(expected_bytes, channels, expected_bytes) ||
-                mip.bytes.size() != expected_bytes) {
-                error = "atlas mip dimensions or byte count do not match the pixel format";
-                return false;
-            }
         }
 
         auto [it, inserted] = groups.try_emplace(page.texture_set_id);
@@ -682,6 +665,39 @@ bool PotrebyX11Renderer::uploadCatalog(
         }
         group.depth = std::max(group.depth, page.texture_layer + 1U);
         group.pages.push_back(&page);
+
+        if (page.resident != 0U) {
+            const auto upload_it = std::lower_bound(
+                uploads.begin(), uploads.end(), page.page_id,
+                [](const AtlasPagePixels *upload, std::uint32_t id) {
+                    return upload->page_id < id;
+                }
+            );
+            if (upload_it == uploads.end() || (*upload_it)->page_id != page.page_id) {
+                error = "resident catalog page is missing its pixel upload";
+                return false;
+            }
+            const AtlasPagePixels &upload = **upload_it;
+            if (upload.levels.size() != page.mip_levels) {
+                error = "atlas upload mip count does not match its catalog page";
+                return false;
+            }
+            for (std::size_t level = 0U; level < upload.levels.size(); ++level) {
+                const MipLevelPixels &mip = upload.levels[level];
+                const std::uint32_t expected_width = std::max(1U, page.width >> level);
+                const std::uint32_t expected_height = std::max(1U, page.height >> level);
+                const std::size_t channels =
+                    page.pixel_format == DAK_RENDER_PIXEL_INDEX8 ? 1U : 4U;
+                std::size_t expected_bytes = 0U;
+                if (mip.width != expected_width || mip.height != expected_height ||
+                    !multiplyFits(expected_width, expected_height, expected_bytes) ||
+                    !multiplyFits(expected_bytes, channels, expected_bytes) ||
+                    mip.bytes.size() != expected_bytes) {
+                    error = "atlas mip dimensions or byte count do not match the pixel format";
+                    return false;
+                }
+            }
+        }
     }
 
     for (const auto &entry : groups) {
@@ -749,12 +765,19 @@ bool PotrebyX11Renderer::uploadCatalog(
         }
 
         for (const DakGameRenderPage *page : group.pages) {
+            if (page->resident == 0U) continue;
             const auto upload_it = std::lower_bound(
                 uploads.begin(), uploads.end(), page->page_id,
                 [](const AtlasPagePixels *upload, std::uint32_t id) {
                     return upload->page_id < id;
                 }
             );
+            if (upload_it == uploads.end() || (*upload_it)->page_id != page->page_id) {
+                error = "resident page disappeared while preparing the GPU catalog";
+                glDeleteTextures(1, &texture);
+                state.releaseAssets();
+                return false;
+            }
             const AtlasPagePixels &upload = **upload_it;
             for (std::uint16_t level = 0U; level < page->mip_levels; ++level) {
                 const MipLevelPixels &mip = upload.levels[level];
@@ -770,7 +793,16 @@ bool PotrebyX11Renderer::uploadCatalog(
                         static_cast<GLint>(group.mip_levels - 1U));
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        state.texture_arrays.push_back({set_id, group.pixel_format, texture});
+        state.texture_arrays.push_back({set_id, group.pixel_format, group.depth, texture});
+    }
+
+    for (std::size_t index = 0U; index < catalog.page_count; ++index) {
+        const DakGameRenderPage &page = catalog.pages[index];
+        const auto key = std::make_pair(page.texture_set_id, page.texture_layer);
+        state.page_layouts.emplace(key, PageLayout{
+            page.width, page.height, page.mip_levels, page.pixel_format
+        });
+        if (page.resident != 0U) state.resident_pages.insert(key);
     }
 
     if (!palettes.empty()) {
