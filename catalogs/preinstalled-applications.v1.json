@@ -15,12 +15,17 @@
         "per_application_volume_mixer",
         "voice_recorder",
         "multitrack_recording",
-        "call_noise_suppression"
+        "call_noise_suppression",
+        "application_state_persist",
+        "audio_project_create_update",
+        "recording_session_save",
+        "mixer_profile_save"
       ],
       "boundaries": [
         "Visible microphone permission and recording state",
         "Per-application control depends on host audio-session support",
-        "Not specified as a professional DAW or hidden recorder"
+        "Not specified as a professional DAW or hidden recorder",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "required_before_public_distribution"
     },
@@ -37,12 +42,17 @@
         "event_place_grouping",
         "non_destructive_retouch",
         "story_albums",
-        "visual_content_search"
+        "visual_content_search",
+        "application_state_persist",
+        "memory_slice_create_update",
+        "retouch_edit_history_save",
+        "story_album_save"
       ],
       "boundaries": [
         "Slices are logical groups and need not duplicate source files",
         "Location and image indexing are user-controllable",
-        "Private media metadata requires privacy controls"
+        "Private media metadata requires privacy controls",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ]
     },
     {
@@ -56,12 +66,17 @@
         "categorized_expenses",
         "subscription_tracking",
         "recurring_payment_reminders",
-        "shared_family_budget"
+        "shared_family_budget",
+        "application_state_persist",
+        "receipt_record_update",
+        "expense_category_edit",
+        "budget_and_subscription_state_save"
       ],
       "boundaries": [
         "Extracted values require user confirmation",
         "No payment execution or automatic transfers are specified",
-        "Financial and family data require explicit access controls"
+        "Financial and family data require explicit access controls",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ]
     },
     {
@@ -74,12 +89,17 @@
         "touchpad_gesture_configuration",
         "touchscreen_gesture_configuration",
         "keyboard_shortcuts",
-        "no_code_macros"
+        "no_code_macros",
+        "application_state_persist",
+        "automation_rule_create_update",
+        "gesture_profile_save",
+        "macro_create_update"
       ],
       "boundaries": [
         "Rules expose triggers actions scope and enabled state",
         "Privileged or destructive actions require permission and confirmation",
-        "Loop prevention and failure behavior are required"
+        "Loop prevention and failure behavior are required",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ]
     },
     {
@@ -91,12 +111,17 @@
         "vertical_tabs",
         "reading_mode",
         "tracker_protection",
-        "command_address_bar"
+        "command_address_bar",
+        "application_state_persist",
+        "bookmark_create_update",
+        "tab_group_save",
+        "browser_preferences_save"
       ],
       "boundaries": [
         "Tracker protection is not anonymity",
         "Site permissions and private browsing state must be understandable",
-        "Commands must be distinguishable from URLs and searches"
+        "Commands must be distinguishable from URLs and searches",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ]
     },
     {
@@ -110,12 +135,17 @@
         "game_clip_capture",
         "user_controlled_clip_sharing",
         "achievement_profile",
-        "session_do_not_disturb"
+        "session_do_not_disturb",
+        "application_state_persist",
+        "game_profile_create_update",
+        "play_session_and_clip_save",
+        "game_collection_state_save"
       ],
       "boundaries": [
         "Cloud saves require a compatible provider and conflict handling",
         "Clip capture and sharing require user control",
-        "Do Not Disturb must be reversible"
+        "Do Not Disturb must be reversible",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ]
     },
     {
@@ -129,12 +159,17 @@
         "one_touch_file_transfer",
         "selected_settings_sync",
         "browser_tab_sync",
-        "lost_device_discovery"
+        "lost_device_discovery",
+        "application_state_persist",
+        "paired_device_profile_save",
+        "transfer_queue_and_receipt_save",
+        "sync_selection_update"
       ],
       "boundaries": [
         "Pairing must be authenticated and revocable",
         "Sharing permissions are configurable per data type",
-        "Lost-device discovery is not guaranteed live location tracking"
+        "Lost-device discovery is not guaranteed live location tracking",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ]
     },
     {
@@ -154,14 +189,19 @@
         "language_toolchain_selection",
         "reaper_source_package_generation",
         "package_sha256_validation",
-        "local_experimental_catalog"
+        "local_experimental_catalog",
+        "application_state_persist",
+        "formula_draft_save",
+        "source_package_create_export",
+        "catalog_entry_create_update"
       ],
       "boundaries": [
         "Mora browser interface previews formulas and stores drafts only in the current browser profile",
         "Native duckos jora CLI creates source-first packages and performs bounded static checks",
         "Reaper reference-runtime static checking does not prove native compilation or executable runtime behavior",
         "Local catalog publication is limited to experimental and verified_preview channels",
-        "No public store backend, native application installer, kernel service or boot-image integration is provided"
+        "No public store backend, native application installer, kernel service or boot-image integration is provided",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed",
       "prototype_status": "partial",
@@ -180,11 +220,16 @@
       "capabilities": [
         "archive_metadata_selection",
         "filename_and_size_report",
-        "bounded_file_selection"
+        "bounded_file_selection",
+        "application_state_persist",
+        "inspection_report_save",
+        "archive_annotation_save",
+        "comparison_history_save"
       ],
       "boundaries": [
         "Reads selected file metadata only",
-        "Does not extract archives, execute embedded files or scan for malware"
+        "Does not extract archives, execute embedded files or scan for malware",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed"
     },
@@ -205,7 +250,11 @@
         "local_choir_sample_chopping",
         "four_bar_wav_render",
         "production_prompt_export_500_characters",
-        "reaper_timing_helper_export"
+        "reaper_timing_helper_export",
+        "application_state_persist",
+        "rhythm_project_save",
+        "pattern_and_preset_create_update",
+        "wav_and_prompt_export"
       ],
       "boundaries": [
         "Saves BPM, swing, sequence and sample metadata in Mora browser storage; audio file bytes are not stored in the profile",
@@ -213,7 +262,8 @@
         "The browser sequencer synthesizes a bounded kick, snare, hi-hat and 808 pattern and can render a four-bar WAV",
         "Choir chops are sourced from user-selected audio; no third-party recordings are bundled or fetched",
         "The Reaper helper calculates reference swing timing markers; it does not play audio, create MIDI or control a DAW",
-        "No native DuckOS audio driver, system mixer, low-latency service, device routing or multitrack DAW is claimed"
+        "No native DuckOS audio driver, system mixer, low-latency service, device routing or multitrack DAW is claimed",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed",
       "prototype_status": "partial",
@@ -232,11 +282,16 @@
       "capabilities": [
         "pe_elf_header_inspection",
         "local_sha256_report",
-        "bounded_user_selected_file"
+        "bounded_user_selected_file",
+        "application_state_persist",
+        "inspection_report_save",
+        "hash_result_history_save",
+        "file_analysis_annotation_save"
       ],
       "boundaries": [
         "Inspects a user-selected file in the browser",
-        "Not an antivirus, publisher-signature validator or EXE runtime"
+        "Not an antivirus, publisher-signature validator or EXE runtime",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed",
       "prototype_status": "partial",
@@ -253,11 +308,16 @@
       "capabilities": [
         "local_game_profiles",
         "executable_header_inspection",
-        "game_notes"
+        "game_notes",
+        "application_state_persist",
+        "game_profile_create_update",
+        "game_notes_save",
+        "launch_configuration_save"
       ],
       "boundaries": [
         "Game entries and diagnostics remain local",
-        "Does not launch executables, install drivers or manage anti-cheat"
+        "Does not launch executables, install drivers or manage anti-cheat",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed"
     },
@@ -269,11 +329,16 @@
       "capabilities": [
         "local_text_entries",
         "entry_removal",
-        "profile_scoped_storage"
+        "profile_scoped_storage",
+        "application_state_persist",
+        "journal_entry_create_update",
+        "private_collection_save",
+        "entry_archive_restore"
       ],
       "boundaries": [
         "Journal text stays in the current Mora user-space data",
-        "No cloud sync, medical advice or secure-vault claim"
+        "No cloud sync, medical advice or secure-vault claim",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed"
     },
@@ -285,11 +350,16 @@
       "capabilities": [
         "local_album_labels",
         "media_tag_lists",
-        "collection_notes"
+        "collection_notes",
+        "application_state_persist",
+        "album_and_collection_create_update",
+        "media_tag_save",
+        "collection_notes_save"
       ],
       "boundaries": [
         "Stores text references and labels only",
-        "Does not duplicate source media or provide cloud media sync"
+        "Does not duplicate source media or provide cloud media sync",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed",
       "prototype_status": "partial",
@@ -306,11 +376,16 @@
       "capabilities": [
         "local_project_lists",
         "task_capture",
-        "manual_item_removal"
+        "manual_item_removal",
+        "application_state_persist",
+        "project_and_task_create_update",
+        "task_state_transition_save",
+        "list_archive_restore"
       ],
       "boundaries": [
         "Entries remain in the current browser profile",
-        "No OS scheduler, account sync or shared collaboration"
+        "No OS scheduler, account sync or shared collaboration",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed",
       "prototype_status": "partial",
@@ -327,11 +402,16 @@
       "capabilities": [
         "manual_stop_list",
         "ordered_waypoints",
-        "local_route_notes"
+        "local_route_notes",
+        "application_state_persist",
+        "route_create_update",
+        "stop_order_save",
+        "route_notes_save"
       ],
       "boundaries": [
         "User enters stop names manually",
-        "No GPS, live maps, navigation or location tracking"
+        "No GPS, live maps, navigation or location tracking",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed",
       "prototype_status": "partial",
@@ -348,11 +428,16 @@
       "capabilities": [
         "quick_text_capture",
         "local_saved_items",
-        "manual_item_removal"
+        "manual_item_removal",
+        "application_state_persist",
+        "quick_capture_create_save",
+        "capture_tag_update",
+        "saved_item_archive_restore"
       ],
       "boundaries": [
         "Stores short text entries locally",
-        "No system-wide search or global capture shortcut"
+        "No system-wide search or global capture shortcut",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed"
     },
@@ -364,11 +449,16 @@
       "capabilities": [
         "local_reference_cards",
         "card_capture",
-        "manual_card_removal"
+        "manual_card_removal",
+        "application_state_persist",
+        "knowledge_card_create_update",
+        "card_collection_save",
+        "card_annotation_save"
       ],
       "boundaries": [
         "Stores text cards in the Mora Mora user-space data",
-        "No semantic index, external knowledge source or cloud collaboration"
+        "No semantic index, external knowledge source or cloud collaboration",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed"
     },
@@ -380,11 +470,16 @@
       "capabilities": [
         "shell_health_summary",
         "subsystem_maturity_view",
-        "shortcuts_to_system_tools"
+        "shortcuts_to_system_tools",
+        "application_state_persist",
+        "dashboard_layout_save",
+        "user_annotations_save",
+        "watchlist_and_alert_preferences_save"
       ],
       "boundaries": [
         "Reports documented shell and project states only",
-        "Does not read native hardware sensors or claim kernel health"
+        "Does not read native hardware sensors or claim kernel health",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed"
     },
@@ -396,11 +491,16 @@
       "capabilities": [
         "theme_selection",
         "workspace_preferences",
-        "setup_completion_marker"
+        "setup_completion_marker",
+        "application_state_persist",
+        "theme_preference_save",
+        "workspace_preferences_save",
+        "setup_state_persist"
       ],
       "boundaries": [
         "Changes Mora browser-profile preferences only",
-        "Not an OS installer, disk partitioner or bootloader configurator"
+        "Not an OS installer, disk partitioner or bootloader configurator",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed"
     },
@@ -412,11 +512,16 @@
       "capabilities": [
         "recipient_checklist",
         "content_scope_checklist",
-        "retention_checklist"
+        "retention_checklist",
+        "application_state_persist",
+        "sharing_review_record_save",
+        "recipient_checklist_state_save",
+        "review_template_create_update"
       ],
       "boundaries": [
         "Provides a user-operated review checklist only",
-        "Does not encrypt, authenticate recipients or enforce OS permissions"
+        "Does not encrypt, authenticate recipients or enforce OS permissions",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed",
       "prototype_status": "partial",
@@ -440,7 +545,11 @@
         "selected_directory_change_monitoring",
         "local_beelzebub_event_ingestion",
         "redacted_honeypot_behavior_telemetry",
-        "loopback_authenticated_event_bridge"
+        "loopback_authenticated_event_bridge",
+        "application_state_persist",
+        "scan_profile_create_update",
+        "quarantine_and_restore_receipt_save",
+        "exception_and_allowlist_management"
       ],
       "boundaries": [
         "Runs as a separate Java 17+ user-space process; it is not a kernel minifilter.",
@@ -451,7 +560,8 @@
         "The Mora browser panel cannot access the host filesystem; native scanning is exposed through Duck Desktop and the DuckOS CLI.",
         "Honeypot telemetry is behavioural evidence from a decoy, not proof of host infection.",
         "The Go event bridge binds to loopback only, requires a bearer token and stores normalized metadata/hashes rather than raw credentials, commands, cookies, headers or request bodies.",
-        "Honeypot events never initiate filesystem scanning, quarantine, deletion or remediation."
+        "Honeypot events never initiate filesystem scanning, quarantine, deletion or remediation.",
+        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
       "naming_review": "not_assessed",
       "prototype_status": "partial",
