@@ -17,7 +17,12 @@ if [ -L "$TEST_CLASSES" ] || [ -L "$BUILD/test-sources.list" ]; then
 fi
 rm -rf "$TEST_CLASSES"
 mkdir -p "$TEST_CLASSES"
-find "$APP_ROOT/src/test/java" "$SOURCE_ROOT/src/test/java" -name '*.java' -print > "$BUILD/test-sources.list"
+if command -v cygpath >/dev/null 2>&1; then
+  find "$APP_ROOT/src/test/java" "$SOURCE_ROOT/src/test/java" -name '*.java' -print \
+    | while IFS= read -r source_file; do cygpath -m "$source_file"; done > "$BUILD/test-sources.list"
+else
+  find "$APP_ROOT/src/test/java" "$SOURCE_ROOT/src/test/java" -name '*.java' -print > "$BUILD/test-sources.list"
+fi
 if [ -s "$BUILD/test-sources.list" ]; then
   javac --release 21 -encoding UTF-8 -cp "$CLASSES" -d "$TEST_CLASSES" @"$BUILD/test-sources.list"
 fi
