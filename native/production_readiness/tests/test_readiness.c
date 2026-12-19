@@ -59,6 +59,12 @@ static void test_catalog_parser(void)
     CHECK(dak_readiness_parse_catalog_row("0\t1\tSection\tOS\tText", &item,
                                            error, sizeof(error)) != 0,
           "zero item id is rejected");
+    CHECK(dak_readiness_parse_catalog_row("4294967296\t1\tSection\tOS\tText", &item,
+                                           error, sizeof(error)) != 0,
+          "32-bit identifier overflow is rejected on every C ABI");
+    CHECK(dak_readiness_parse_catalog_row(" 1\t1\tSection\tOS\tText", &item,
+                                           error, sizeof(error)) != 0,
+          "leading whitespace in numeric fields is rejected");
     CHECK(dak_readiness_parse_catalog_row("1\t1\tSection\tOTHER\tText", &item,
                                            error, sizeof(error)) != 0,
           "unknown scope is rejected");

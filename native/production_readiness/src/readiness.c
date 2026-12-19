@@ -1,5 +1,6 @@
 #include "dak/production_readiness.h"
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -88,14 +89,22 @@ static int parse_unsigned(const char *text, unsigned int *value,
                           char *error, size_t error_capacity)
 {
     char *end = NULL;
+    const char *digit;
     unsigned long parsed;
 
-    if (text == NULL || value == NULL || *text == '\0' || *text == '-') {
+    if (text == NULL || value == NULL || *text == '\0') {
         set_error(error, error_capacity, "invalid-unsigned-integer");
         return -1;
     }
+    for (digit = text; *digit != '\0'; ++digit) {
+        if (*digit < '0' || *digit > '9') {
+            set_error(error, error_capacity, "invalid-unsigned-integer");
+            return -1;
+        }
+    }
+    errno = 0;
     parsed = strtoul(text, &end, 10);
-    if (end == text || *end != '\0' || parsed > 4294967295UL) {
+    if (errno == ERANGE || end == text || *end != '\0' || parsed > 4294967295UL) {
         set_error(error, error_capacity, "unsigned-integer-out-of-range");
         return -1;
     }
@@ -251,7 +260,6 @@ int dak_readiness_parse_evidence_row(const char *line,
             return -1;
         }
     } else {
-        /* Optional provenance is still copied when present; limits stay explicit. */
         if (fields[3][0] != '\0' && copy_field(evidence->command, sizeof(evidence->command),
                                                 fields[3], error, error_capacity) != 0) {
             return -1;
