@@ -205,13 +205,13 @@ class ExternalOIDCProvider:
         return updated["access_token"]
 
     def whoami(self) -> dict[str, Any]:
-        credential = self.catalog.vault.get("provider-token-" + self.name)
+        credential = self.catalog.vault.get(provider_token_key(self.name))
         if not credential:
             raise DuckIDError(f"Provider '{self.name}' is not connected.")
         return {"provider": self.name, "subject": credential.get("subject"), **(credential.get("profile") or {})}
 
     def logout(self) -> bool:
-        credential = self.catalog.vault.get("provider-token-" + self.name)
+        credential = self.catalog.vault.get(provider_token_key(self.name))
         if not credential:
             return False
         revoke_endpoint = self.record["metadata"].get("revocation_endpoint")
@@ -224,4 +224,4 @@ class ExternalOIDCProvider:
                 _post_form(revoke_endpoint, form)
             except DuckIDError:
                 pass
-        return self.catalog.vault.delete("provider-token-" + self.name)
+        return self.catalog.vault.delete(provider_token_key(self.name))
