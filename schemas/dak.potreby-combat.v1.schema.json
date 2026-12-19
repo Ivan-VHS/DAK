@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duckos.dev/schemas/dak.potreby-combat.v1.schema.json",
+  "title": "Potreby combat and cinematic scene profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "tick_rate_hz",
+    "round_seconds",
+    "rounds_to_win",
+    "fixed_point",
+    "actions",
+    "archetypes",
+    "rules",
+    "scene"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.potreby-combat.v1"
+    },
+    "tick_rate_hz": {
+      "const": 60
+    },
+    "round_seconds": {
+      "const": 99
+    },
+    "rounds_to_win": {
+      "const": 2
+    },
+    "fixed_point": {
+      "const": "Q16.16"
+    },
+    "actions": {
+      "const": [
+        "neutral",
+        "light",
+        "heavy",
+        "special",
+        "guard"
+      ]
+    },
+    "archetypes": {
+      "const": [
+        "ivan",
+        "mora"
+      ]
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "simultaneous_resolution",
+        "guard",
+        "stamina",
+        "combo_window_ticks",
+        "anti_spam",
+        "max_combo_links"
+      ],
+      "properties": {
+        "simultaneous_resolution": {
+          "const": true
+        },
+        "guard": {
+          "const": "20-percent chip damage if guard stamina threshold is met"
+        },
+        "stamina": {
+          "const": "attacks spend stamina; neutral and guard actions regenerate stamina"
+        },
+        "combo_window_ticks": {
+          "const": 45
+        },
+        "anti_spam": {
+          "const": "damage reduction after three consecutive same-action attacks"
+        },
+        "max_combo_links": {
+          "const": 8
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain_min_actions",
+        "chain_max_actions",
+        "scene_event_capacity",
+        "throwable_props",
+        "seeded_determinism",
+        "actions"
+      ],
+      "properties": {
+        "chain_min_actions": {
+          "const": 3
+        },
+        "chain_max_actions": {
+          "const": 8
+        },
+        "scene_event_capacity": {
+          "const": 8
+        },
+        "throwable_props": {
+          "const": 2
+        },
+        "seeded_determinism": {
+          "const": true
+        },
+        "actions": {
+          "const": [
+            "dash",
+            "vault",
+            "slide",
+            "side-switch",
+            "zone-rebound",
+            "throw-prop",
+            "lucky-strike",
+            "chain-strike"
+          ]
+        }
+      }
+    }
+  }
+}

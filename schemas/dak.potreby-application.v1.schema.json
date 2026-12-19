@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duckos.dev/schemas/dak.potreby-application.v1.schema.json",
+  "title": "Potreby DAK application manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "id",
+    "name",
+    "display_name",
+    "domain",
+    "owner",
+    "control_language",
+    "native_runtime",
+    "shared_engine",
+    "reaper_policy",
+    "mora_panel",
+    "category",
+    "capabilities",
+    "execution",
+    "maturity",
+    "originality",
+    "roster",
+    "scene_policy",
+    "scene_contract"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.potreby-application.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "const": "potreby"
+    },
+    "name": {
+      "const": "Potreby"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "const": "gaming/fighting"
+    },
+    "owner": {
+      "const": "DAK"
+    },
+    "control_language": {
+      "const": "Reaper"
+    },
+    "native_runtime": {
+      "const": "dak_potreby_combat"
+    },
+    "shared_engine": {
+      "const": "dak_game_engine"
+    },
+    "reaper_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mora_panel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "const": "games"
+    },
+    "capabilities": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surface",
+        "native_process_launch",
+        "requires_user_consent",
+        "privileged_access"
+      ],
+      "properties": {
+        "surface": {
+          "const": "mora-panel"
+        },
+        "native_process_launch": {
+          "const": "not-implemented"
+        },
+        "requires_user_consent": {
+          "const": true
+        },
+        "privileged_access": {
+          "const": false
+        }
+      }
+    },
+    "maturity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "combat_core",
+        "reaper_policy",
+        "mora_discovery",
+        "native_session_service",
+        "renderer",
+        "audio_service",
+        "online_services",
+        "scene_director",
+        "scene_chain"
+      ],
+      "properties": {
+        "combat_core": {
+          "const": "source-integrated"
+        },
+        "reaper_policy": {
+          "const": "source-integrated"
+        },
+        "mora_discovery": {
+          "const": "source-integrated"
+        },
+        "native_session_service": {
+          "const": "not-implemented"
+        },
+        "renderer": {
+          "const": "not-implemented"
+        },
+        "audio_service": {
+          "const": "intent-only"
+        },
+        "online_services": {
+          "const": "not-implemented"
+        },
+        "scene_director": {
+          "const": "source-integrated"
+        },
+        "scene_chain": {
+          "const": "deterministic-seeded-3-to-8-actions"
+        }
+      }
+    },
+    "originality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "characters",
+        "visual_assets",
+        "third_party_game_assets",
+        "third_party_code"
+      ],
+      "properties": {
+        "characters": {
+          "const": "original-roster-v1"
+        },
+        "visual_assets": {
+          "const": "not-included"
+        },
+        "third_party_game_assets": {
+          "const": "prohibited"
+        },
+        "third_party_code": {
+          "const": "license-and-provenance-required"
+        }
+      }
+    },
+    "roster": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scene_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scene_contract": {
+      "const": "dak.potreby.combat.v1"
+    }
+  }
+}
