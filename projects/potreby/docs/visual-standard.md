@@ -53,6 +53,16 @@
 - Утверждённые fighter/arena данные берутся из `data/*.v1.json`, арт-индекс — из `assets/fighters/fighter-art-index.json`; roster и базовые боевые параметры синхронизируются с Reaper tables.
 - Сгенерированные строки workbook placeholder не являются финальным контентом.
 
+## 8. Runtime rendering и atlas integrity
+
+- Формат каждой atlas page объявляется явно: RGBA8 или INDEX8; все страницы одного texture-array set имеют одинаковые размеры, mip levels, alpha mode и pixel format.
+- Для INDEX8 индекс читается nearest/texel-exact и лишь затем разрешается через palette ID кадра/спрайта. Нельзя билинейно фильтровать числовые индексы как RGB: это создаёт случайные цвета на границах. Палитра для прозрачных страниц хранит premultiplied RGBA.
+- Pixel-art кадры используют nearest sampling; pixel-snap округляет только визуальную позицию anchor. Gameplay coordinates, Reaper ticks, hitboxes и camera state не подменяются округлёнными render coordinates.
+- Linear RGBA sampling использует центры крайних texels кадра; mipmapped кадры помечаются mip-safe и упаковываются с edge extrusion на каждом уровне mip chain.
+- Полная проверка atlas catalog выполняется при загрузке/смене версии. На каждом кадре разрешение asset ID, сборка instance records и stable sort выполняются по заранее проверенным таблицам без аллокаций/локов.
+- Opaque pass требует depth test/write; premultiplied translucent pass сортируется far-to-near и не пишет depth. При отсутствии depth buffer renderer обязан использовать painter-order path, не переупорядочивать прозрачные кадры ради батчинга.
+- Regression набор фиксирует frame ID, palette, pivot, UV rectangle, sampler, blend mode, layer/depth и fallback state. Проверяются linear edge bleed, mip bleed, PMA halos, indexed palette seams, fractional camera motion и missing-page streaming.
+
 ## 8. Гейты перед объявлением art-complete
 
 - 14 библиотечных бойцов имеют зафиксированные портреты в `assets/fighters/fighters_atlas.png`; Щербатый (fighter 15) использует отдельный процедурный портрет и силуэт. Полноразмерные turnaround/silhouette sheets и полный набор основных состояний остаются отдельным гейтом.
