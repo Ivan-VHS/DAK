@@ -1,0 +1,119 @@
+{
+  "schema": "ivhs.language-portfolio.v1",
+  "repository": "Ivan-VHS/DAK",
+  "component_catalog": "user-supplied-300-language-components-v1",
+  "component_count": 300,
+  "project_scope": "Duck OS foundation and separate host desktop/mobile surfaces. The profile keeps freestanding C, host C++, Python services and Reaper policy contracts distinct; host applications are not kernel capabilities.",
+  "surfaces": [
+    {
+      "id": "c11-dabi64-native-contracts",
+      "language": "C11",
+      "role": "DABI64 ABI, low-level native contracts and kernel-facing interfaces",
+      "maturity": "implemented",
+      "feature_families": [
+        "types-contracts",
+        "runtime-memory",
+        "compiler-analysis",
+        "backend-optimization"
+      ],
+      "capabilities": [
+        "versioned ABI layouts",
+        "native C contract APIs",
+        "ABI regression fixtures"
+      ],
+      "source_evidence": [
+        "src/abi.c",
+        "src/abi/dabi64.c",
+        "include/duckos/abi/dabi64.h"
+      ],
+      "test_evidence": [
+        "tests/abi_contract.c",
+        "tests/abi_dabi64.c"
+      ],
+      "limits": [
+        "Passing contract tests do not establish a complete kernel service or user-space ABI implementation."
+      ]
+    },
+    {
+      "id": "reaper-system-contracts",
+      "language": "Reaper (.rpr)",
+      "role": "Duck system, driver and service policy contracts",
+      "maturity": "adapter",
+      "feature_families": [
+        "core-syntax",
+        "types-contracts",
+        "runtime-memory",
+        "compiler-analysis",
+        "formal-ai-governance"
+      ],
+      "capabilities": [
+        "kernel capability declarations",
+        "driver/runtime policy modules",
+        "source-level desktop contract checks"
+      ],
+      "source_evidence": [
+        "dak/kernel/capabilities.rpr",
+        "dak/drivers/runtime.rpr",
+        "docs/DAK_LANGUAGE_AND_EXECUTION_ARCHITECTURE_V1.md"
+      ],
+      "test_evidence": [
+        "desktop_shell_tests.rpr"
+      ],
+      "limits": [
+        "Reference-runtime policy is not native kernel authority enforcement."
+      ]
+    },
+    {
+      "id": "cpp-native-desktop",
+      "language": "C++17 / Qt",
+      "role": "MORA host desktop and native application surfaces",
+      "maturity": "partial",
+      "feature_families": [
+        "types-contracts",
+        "runtime-memory",
+        "standard-library",
+        "tooling-ecosystem"
+      ],
+      "capabilities": [
+        "native desktop application entry point",
+        "application catalogue and launch adapters",
+        "native desktop regression tests"
+      ],
+      "source_evidence": [
+        "desktop-native/src/main.cpp",
+        "desktop-native/src/application_catalog.cpp",
+        "desktop-native/src/application_launcher.cpp"
+      ],
+      "test_evidence": [
+        "desktop-native/tests/test_application_catalog.cpp",
+        "desktop-native/tests/test_file_workbench.cpp"
+      ],
+      "limits": [
+        "The desktop runs under the host operating system; it is not a kernel desktop session."
+      ]
+    },
+    {
+      "id": "python-host-services",
+      "language": "Python",
+      "role": "Host-side services and bounded system tooling",
+      "maturity": "partial",
+      "feature_families": [
+        "standard-library",
+        "tooling-ecosystem",
+        "formal-ai-governance"
+      ],
+      "capabilities": [
+        "bounded service API modules",
+        "host-side command-line entry points"
+      ],
+      "source_evidence": [
+        "dak/digital_necropolis/service.py",
+        "dak/digital_necropolis/cli.py"
+      ],
+      "test_evidence": [],
+      "limits": [
+        "Host-side Python services do not imply privileged kernel execution."
+      ]
+    }
+  ]
+}
