@@ -319,6 +319,45 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Optional Linux GLX/OpenGL host renderer for Potreby. The DAK packet ABI
+# stays platform-neutral; this target owns the X11 window and GPU resources.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER)
+    find_package(X11 REQUIRED)
+    find_package(OpenGL REQUIRED)
+
+    add_library(potreby_x11_renderer STATIC
+        projects/potreby/integration/potreby_x11_renderer.cpp
+        projects/potreby/integration/potreby_x11_renderer.hpp
+    )
+    target_include_directories(potreby_x11_renderer PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/projects/potreby/integration
+    )
+    target_link_libraries(potreby_x11_renderer PUBLIC
+        dak_game_engine
+        X11::X11
+        OpenGL::GL
+    )
+    set_target_properties(potreby_x11_renderer PROPERTIES
+        CXX_STANDARD 20
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(potreby_x11_renderer PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(potreby_x11_renderer PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(potreby_x11_renderer PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(potreby_x11_renderer PUBLIC -fsanitize=address,undefined)
+    endif()
+endif()
+
 include(CTest)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
@@ -442,6 +481,52 @@ if(BUILD_TESTING)
             )
         endif()
         add_test(NAME potreby-animation-render-bridge COMMAND potreby_animation_render_bridge_tests)
+    endif()
+
+    if(TARGET potreby_x11_renderer)
+        add_executable(potreby_x11_renderer_tests
+            projects/potreby/integration/tests/test_potreby_x11_renderer.cpp
+        )
+        target_link_libraries(potreby_x11_renderer_tests PRIVATE
+            potreby_x11_renderer
+            dak_game_engine
+        )
+        set_target_properties(potreby_x11_renderer_tests PROPERTIES
+            CXX_STANDARD 20
+            CXX_STANDARD_REQUIRED ON
+            CXX_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(potreby_x11_renderer_tests PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(potreby_x11_renderer_tests PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+            )
+        endif()
+        if(DAK_ENABLE_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(potreby_x11_renderer_tests PRIVATE
+                -fsanitize=address,undefined -fno-omit-frame-pointer
+            )
+            target_link_options(potreby_x11_renderer_tests PRIVATE
+                -fsanitize=address,undefined
+            )
+        endif()
+
+        find_program(POTREBY_XVFB_RUN xvfb-run)
+        if(POTREBY_XVFB_RUN)
+            add_test(NAME potreby-x11-glx-renderer
+                COMMAND ${POTREBY_XVFB_RUN} -a
+                    -s "-screen 0 1280x720x24 +extension GLX"
+                    $<TARGET_FILE:potreby_x11_renderer_tests>
+                    ${CMAKE_BINARY_DIR}/potreby-x11-renderer-regression.ppm
+            )
+            set_tests_properties(potreby-x11-glx-renderer PROPERTIES
+                ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;MESA_GL_VERSION_OVERRIDE=3.3"
+                TIMEOUT 90
+            )
+        else()
+            message(WARNING "xvfb-run was not found; the GLX screenshot regression is not registered.")
+        endif()
     endif()
 
 
