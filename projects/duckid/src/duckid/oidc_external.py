@@ -64,6 +64,15 @@ def _verify_id_token(record: dict[str, Any], token: str, nonce: str | None) -> d
         claims = jwt.decode(token, signing_key, algorithms=[algorithm], issuer=record["issuer"], audience=record["client_id"], leeway=10)
     except Exception as exc:
         raise DuckIDError("Identity provider returned an invalid or unverifiable ID token.") from exc
+    subject = claims.get("sub")
+    if not isinstance(subject, str) or not subject:
+        raise DuckIDError("Identity provider ID token has no valid subject.")
+    audiences = claims.get("aud")
+    if isinstance(audiences, list) and len(audiences) > 1 and claims.get("azp") != record["client_id"]:
+        raise DuckIDError("Identity provider ID token has multiple audiences without a matching authorized party.")
+    authorized_party = claims.get("azp")
+    if authorized_party is not None and authorized_party != record["client_id"]:
+        raise DuckIDError("Identity provider ID token authorized party does not match this client.")
     if nonce is not None and claims.get("nonce") != nonce:
         raise DuckIDError("Identity provider ID token nonce does not match this login.")
     return claims
