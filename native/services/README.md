@@ -6,7 +6,11 @@ package. Most services use the Python standard library only. The optional
 
 Install DuckID once on the machine when provider-backed identity is needed:
 
-    python -m pip install ./projects/duckid
+    # Windows
+    py -3.11 -m pip install ./projects/duckid
+
+    # Linux / macOS
+    python3.11 -m pip install ./projects/duckid
 
 Run commands from the repository root:
 
