@@ -1,5 +1,22 @@
 # DAK implementation status
 
+> **Current vertical-slice baseline — 2026-12-19:** this section supersedes older snapshots below where they describe the active boot/kernel path. The current Limine entry is `kernel/boot/entry.c`; the current staged readiness contract is [Duck userland vertical slice v1](DUCK_USERLAND_VERTICAL_SLICE_V1.md).
+
+## Duck Boot → Kernel → DABI64 → user process → Mora → system app
+
+- [x] The active Limine Stage 1 path validates Boot Info, initializes early boot security/audit, installs the owned bootstrap GDT/TSS/IST and exception IDT, initializes the early frame allocator, takes ownership of page tables, protects kernel sections and checks live map/protect/unmap behavior.
+- [x] The BIOS/UEFI build and QEMU harness are maintained in `boot/build-iso.sh`, `boot/test-qemu.sh` and `.github/workflows/boot-image.yml`. The current CI gate requires the Stage 1 marker and boot security marker.
+- [x] C11 host contract tests cover the Boot Info, frame allocator, GDT/TSS, IDT and DABI64 process/program helper contracts.
+- [ ] The active Limine path still halts after the Stage 1 boot handoff; there is no per-process address-space lifecycle, user-mode entry/return, APIC/timer preemptive scheduler or native Ring 3 process.
+- [ ] `native/reaper/src/dabi64_process.c` validates DABI64 frame structure in a host/native library. `native/reaper/src/dabi64_program.c` is a bounded reference interpreter. Neither is connected to an active kernel syscall dispatcher.
+- [ ] `kernel/src/process.c` and `kernel/src/syscall.c` are a separate cooperative kernel prototype, not the Limine Stage 1 process path and not Ring 3 isolation.
+- [ ] `duckboot/core/elf64.c` inspects ELF64 metadata; it does not load ELF segments, create a user address space or transfer to user mode.
+- [ ] Mora is a host-native Qt application and a browser shell. No kernel-owned Duck desktop session, native compositor or session supervisor is launched by the Stage 1 kernel.
+- [ ] `mora/apps.json` and the application-manifest schema provide catalogue/contract surfaces; no first-party system app has yet launched as a DABI64 process from a Duck Mora session.
+
+**Maturity:** Stage 1 boot and selected kernel bootstrap mechanisms are partially implemented and have dedicated target/host test paths. DABI64 is currently a host contract, Ring 3/ELF loading is not implemented, Mora remains host-only, and native system-app launch is not implemented. A policy fixture, schema, host test or successful ELF inspection must not be represented as completion of the userland vertical slice.
+
+
 ## Kavun Visual Web Search v1 — 2026-12-07
 
 - [x] Added a versioned C11 API for consent-gated Web Detection request construction and bounded response parsing.
