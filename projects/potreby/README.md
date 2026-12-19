@@ -26,7 +26,9 @@ cmake --build build/game --target dak_game_engine_tests dak_game_animation_tests
 ctest --test-dir build/game --output-on-failure -R 'dak-game-engine-core|dak-game-animation-stream'
 ```
 
-C++20 adapter имеет отдельный link-test в GitHub Actions. Его финальное подключение к render loop внутри упакованного X11 host, а также реальная отрисовка композитных частей остаются отдельным integration gate; наличие адаптера не выдаётся за готовый GPU/asset streaming backend.
+В renderer-контуре добавлен backend-neutral API `dak/game/render.h`: оно раскрывает animation pose в draw records, разрешает atlas frame/page IDs, готовит GPU instance records, сохраняет layer order, группирует texture-array layers в batches, выбирает nearest для pixel art и PMA для прозрачных кадров, а при отсутствии резидентной страницы использует fallback asset. Полный каталог проверяется при загрузке/смене версии, а не в каждом кадре; runtime буферы принадлежат host и не требуют аллокаций в frame loop.
+
+C++20 bridge умеет преобразовать pose в draw records, а C17 tests покрывают пакетирование, порядок слоёв, UV-границы, alpha/sampler contract и streaming fallback. Но это пока packet builder, а не оконченное рисование: финальное подключение к render loop упакованного X11 host, GPU context/shaders/texture uploads, асинхронный streamer, реальные fighter sheets и GPU screenshot/performance gates остаются отдельной работой. Наличие API и тестов не выдаётся за завершённый GPU backend.
 
 ## Сборка
 
