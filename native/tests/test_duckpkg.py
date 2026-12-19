@@ -104,6 +104,9 @@ class PackageManagerTests(unittest.TestCase):
             self.assertFalse(old_package.exists())
             self.assertTrue(old_registry.is_file())
             self.assertEqual(duckpkg.list_packages(root), [])
+            self.assertEqual(duckpkg.list_packages(root), [])
+            marker = root / "var" / "lib" / "dakpkg" / "legacy-import.v1.json"
+            self.assertTrue(marker.is_file())
 
     def test_rejects_package_record_outside_either_store(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

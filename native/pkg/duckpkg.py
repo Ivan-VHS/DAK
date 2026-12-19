@@ -84,22 +84,35 @@ def load_installed_registry(root: Path) -> tuple[Path, dict]:
     root = root.resolve()
     canonical = root / "var" / "lib" / "dakpkg" / "installed.json"
     legacy = root / "var" / "lib" / "duckpkg" / "installed.json"
+    import_marker = canonical.parent / "legacy-import.v1.json"
     current = read_registry(canonical)
-    previous = read_registry(legacy)
     merged = list(current["packages"])
-    known = {
-        (item.get("name"), item.get("version"))
-        for item in merged if isinstance(item, dict)
-    }
-    for item in previous["packages"]:
-        if not isinstance(item, dict):
-            raise PackageError("legacy package registry contains an invalid record")
-        key = (item.get("name"), item.get("version"))
-        if key not in known:
-            merged.append(item)
-            known.add(key)
-    if not canonical.exists() or len(merged) != len(current["packages"]):
+
+    # Import the old registry once. Keep it as recovery evidence, but never
+    # re-import its records after DAK has accepted later install/remove changes.
+    if not import_marker.exists():
+        previous = read_registry(legacy)
+        known = {
+            (item.get("name"), item.get("version"))
+            for item in merged if isinstance(item, dict)
+        }
+        for item in previous["packages"]:
+            if not isinstance(item, dict):
+                raise PackageError("legacy package registry contains an invalid record")
+            key = (item.get("name"), item.get("version"))
+            if key not in known:
+                merged.append(item)
+                known.add(key)
+        if not canonical.exists() or len(merged) != len(current["packages"]):
+            write_registry(canonical, {"packages": merged})
+        write_registry(import_marker, {
+            "schema": "dak.legacy-package-registry-import.v1",
+            "source": "var/lib/duckpkg/installed.json",
+            "imported_records": len(previous["packages"]),
+        })
+    elif not canonical.exists():
         write_registry(canonical, {"packages": merged})
+
     return canonical, {"packages": merged}
 
 
