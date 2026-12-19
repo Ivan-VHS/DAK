@@ -155,6 +155,15 @@ class DuckIDOIDCServer:
         if self.issuer.issuer != f"http://127.0.0.1:{self.port}":
             self.issuer = OIDCIssuer(self.store, self.port)
 
+    def _approval_description(self, challenge_id: str) -> str:
+        pending = self._pending.get(challenge_id, {})
+        descriptions = []
+        if "profile" in pending.get("scope", []):
+            descriptions.append("read your local display name")
+        if "offline_access" in pending.get("scope", []):
+            descriptions.append("keep this app signed in with a rotating session for up to 30 days")
+        return "sign in" + (" and " + " and ".join(descriptions) if descriptions else "")
+
     def _authorize(self, handler: BaseHTTPRequestHandler, query: dict[str, str]) -> None:
         required = ("client_id", "redirect_uri", "response_type", "scope", "state", "nonce", "code_challenge", "code_challenge_method")
         if any(not query.get(key) for key in required):
@@ -239,7 +248,7 @@ class DuckIDOIDCServer:
                 raise DuckIDError("PKCE verification failed.")
             profile = self.store.profile()
             tokens = self.issuer.issue_pair(client, profile, record["scope"], record["nonce"])
-            tokens["refresh_token"] = self._new_refresh_token(client["client_id"], profile["sub"], record["scope"])
+            if "offline_access" in record["scope"]:\n                tokens["refresh_token"] = self._new_refresh_token(client["client_id"], profile["sub"], record["scope"])
             handler._json(200, tokens)
             return
         if grant_type == "refresh_token":
