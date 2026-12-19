@@ -275,3 +275,44 @@ def test_oidc_provider_catalog_rejects_pkce_downgrade(store, monkeypatch):
             "example-idp", "https://login.example.test", "public-client",
             "http://127.0.0.1:8769/callback"
         )
+
+
+def test_short_session_without_offline_access_does_not_issue_refresh_token(store):
+    app = store.register_client("One-shot App", "http://127.0.0.1:43123/callback", ["openid", "profile"])
+    server = DuckIDOIDCServer(store, port=0)
+    thread = threading.Thread(target=server.httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        import base64
+        import hashlib
+        verifier = "v" * 43
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+        query = urllib.parse.urlencode({
+            "client_id": app["client_id"], "redirect_uri": app["redirect_uri"],
+            "response_type": "code", "scope": "openid profile", "state": "state-short",
+            "nonce": "nonce-short", "code_challenge": challenge, "code_challenge_method": "S256",
+        })
+        request = urllib.request.Request(
+            server.issuer.issuer + "/authorize?" + query,
+            headers={"Host": f"127.0.0.1:{server.port}"},
+        )
+        with urllib.request.urlopen(request) as response:
+            approval = response.read().decode()
+        challenge_id = re.search(r"name='challenge_id' value='([^']+)'", approval).group(1)
+        status, headers, _ = _form(server.issuer.issuer + "/approve", {
+            "challenge_id": challenge_id, "decision": "approve",
+        })
+        assert status == 302
+        code = urllib.parse.parse_qs(urllib.parse.urlsplit(headers["Location"]).query)["code"][0]
+        status, _, payload = _form(server.issuer.issuer + "/token", {
+            "grant_type": "authorization_code", "client_id": app["client_id"],
+            "redirect_uri": app["redirect_uri"], "code": code, "code_verifier": verifier,
+        })
+        assert status == 200
+        tokens = json.loads(payload)
+        assert tokens["access_token"]
+        assert "refresh_token" not in tokens
+    finally:
+        server.httpd.shutdown()
+        server.httpd.server_close()
+        thread.join(timeout=2)
