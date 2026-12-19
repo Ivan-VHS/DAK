@@ -454,4 +454,21 @@
   window.setInterval(updateClock, 15000);
   filterCommands('');
   installFileWorkbench();
+
+  // Local-only wallpaper preference. The accepted IDs come from this shell's catalogue.
+  const wallpaperPicker=document.getElementById('wallpaperSelect');
+  if(wallpaperPicker&&shell){
+    const wallpaperKey='dak.mora.wallpaper.v1';
+    const allowedWallpapers=new Set(Array.from(wallpaperPicker.options,option=>option.value));
+    const applyWallpaper=(value,persist)=>{
+      if(!allowedWallpapers.has(value))return;
+      shell.dataset.wallpaper=value;wallpaperPicker.value=value;
+      if(persist){try{localStorage.setItem(wallpaperKey,value)}catch(_){showToast('Обои применены только на эту сессию.')}}
+    };
+    let savedWallpaper='quiet-orbit';
+    try{const stored=localStorage.getItem(wallpaperKey);if(stored&&allowedWallpapers.has(stored))savedWallpaper=stored}catch(_){}
+    applyWallpaper(savedWallpaper,false);
+    wallpaperPicker.addEventListener('change',()=>applyWallpaper(wallpaperPicker.value,true));
+  }
+
 })();

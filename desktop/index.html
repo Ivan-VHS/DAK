@@ -3,19 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#050505">
+  <meta name="theme-color" content="#0A0A0A">
   <meta name="description" content="DAK — Mora desktop shell for the native operating-system foundation">
   <title>DAK · Mora Desktop</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="shell-ux.css">
   <link rel="stylesheet" href="uiux-v2.css">
   <link rel="stylesheet" href="ivhs-identity.css">
+  <link rel="stylesheet" href="../design-system/dak-mora-2027.css">
+  <link rel="stylesheet" href="mora-2027.css">
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
 
-  <div class="app-shell" id="shell" data-theme="light">
+  <div class="app-shell" id="shell" data-theme="dark" data-wallpaper="quiet-orbit">
     <header class="topbar">
       <a class="brand" href="#" aria-label="DAK home">
         <span class="brand-mark" aria-hidden="true">
@@ -40,6 +42,9 @@
           <span>⌕</span><kbd>Ctrl K</kbd>
         </button>
         <button class="icon-button" id="themeToggle" aria-label="Переключить тему" title="Тема">◐</button>
+        <label class="wallpaper-picker" for="wallpaperSelect"><span>Обои</span><select id="wallpaperSelect" aria-label="Обои рабочего стола">
+<option value="quiet-orbit" selected>Тихая орбита</option><option value="soft-eclipse">Мягкое затмение</option><option value="asteroid-survey">Карта астероидов</option><option value="deep-field">Глубокое поле</option><option value="monolith-geometry">Геометрия монолита</option><option value="lunar-contours">Лунные контуры</option><option value="binary-horizon">Двойной горизонт</option><option value="navigation-mesh">Навигационная сетка</option><option value="signal-circuit">Тихая схема</option><option value="nebula-drift">Туманность</option><option value="solar-compass">Солнечный компас</option><option value="dark-matter">Тёмная материя</option>
+</select></label>
         <button class="icon-button" id="notificationsTrigger" aria-label="Показать уведомления" title="Уведомления">
           ♧<span class="notification-dot"></span>
         </button>
