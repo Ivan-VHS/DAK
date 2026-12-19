@@ -48,7 +48,7 @@ else
   fail "policy has no enforced independent review gate"
 fi
 
-require_token 'cron: "*/5 * * * *"' "$MERGE_WORKFLOW" "periodic sweep"
+require_token 'cron: "17,47 * * * *"' "$MERGE_WORKFLOW" "periodic sweep"
 require_token "pull_request:" "$MERGE_WORKFLOW" "read-only PR validation event"
 require_token "if: github.event_name == 'pull_request'" "$MERGE_WORKFLOW" "read-only PR validator gate"
 require_token "pull_request_target:" "$MERGE_WORKFLOW" "trusted-base evaluator event"
@@ -88,7 +88,7 @@ done < <(jq -r '.required_workflows[]' "$POLICY")
 [[ "$workflow_count" -gt 0 ]] || fail "no required workflows checked"
 
 for token in \
-  "pull_request_target:" 'cron: "17 * * * *"' "workflow_dispatch:" \
+  "pull_request_target:" 'cron: "23 */6 * * *"' "workflow_dispatch:" \
   "contents: write" "pull-requests: write" \
   "head.repo.full_name == github.repository" '"$base_ref" != "main"' '"$draft" != "false"' \
   "PR_HEAD_SHA" "expected_head_sha=\$current_sha" "compare/main..." '"$state" == "dirty"'; do
