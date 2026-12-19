@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.21)
 project(DAKFoundation VERSION 0.1.0 LANGUAGES C)
 
+include(CheckLanguage)
+check_language(CXX)
+if(CMAKE_CXX_COMPILER)
+    enable_language(CXX)
+endif()
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -405,6 +411,38 @@ if(BUILD_TESTING)
         target_link_options(dak_game_render_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-game-live-sprite-rendering COMMAND dak_game_render_tests)
+
+    if(CMAKE_CXX_COMPILER)
+        add_executable(potreby_animation_render_bridge_tests
+            projects/potreby/integration/potreby_dak_animation_bridge.cpp
+            projects/potreby/integration/tests/test_dak_animation_bridge.cpp
+        )
+        target_include_directories(potreby_animation_render_bridge_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/projects/potreby/integration
+        )
+        target_link_libraries(potreby_animation_render_bridge_tests PRIVATE dak_game_engine)
+        set_target_properties(potreby_animation_render_bridge_tests PROPERTIES
+            CXX_STANDARD 20
+            CXX_STANDARD_REQUIRED ON
+            CXX_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(potreby_animation_render_bridge_tests PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(potreby_animation_render_bridge_tests PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+            )
+        endif()
+        if(DAK_ENABLE_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(potreby_animation_render_bridge_tests PRIVATE
+                -fsanitize=address,undefined -fno-omit-frame-pointer
+            )
+            target_link_options(potreby_animation_render_bridge_tests PRIVATE
+                -fsanitize=address,undefined
+            )
+        endif()
+        add_test(NAME potreby-animation-render-bridge COMMAND potreby_animation_render_bridge_tests)
+    endif()
 
 
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
