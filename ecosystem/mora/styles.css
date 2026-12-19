@@ -946,3 +946,85 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .window-titlebar { min-height: 66px; padding-inline: 24px; }
   .window-body { padding: 32px; }
 }
+
+
+/* Embedded HTML applications: pages live inside Mora windows, not browser tabs. */
+.app-window-embedded {
+  width: min(1120px, calc(100vw - 28px));
+  max-height: calc(100vh - 76px);
+}
+.app-window-embedded .window-body {
+  display: flex;
+  min-height: 0;
+  padding: 14px;
+  overflow: hidden;
+}
+.embedded-page-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.embedded-page-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+.embedded-page-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255,255,255,.72);
+  font-size: 11px;
+  font-weight: 650;
+}
+.embedded-page-picker select {
+  min-width: min(310px, 55vw);
+  padding: 8px 11px;
+  border: 1px solid rgba(255,215,0,.28);
+  border-radius: 9px;
+  outline: none;
+  background: #171717;
+  color: #fff;
+  font: inherit;
+}
+.embedded-page-current {
+  color: #FFD700;
+  font-size: 12px;
+  font-weight: 700;
+}
+.embedded-page-hint,
+.embedded-page-status {
+  color: rgba(255,255,255,.45);
+  font-size: 10px;
+}
+.embedded-page-frame {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: min(72vh, 760px);
+  min-height: 390px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 12px;
+  background: #080808;
+}
+.embedded-page-status {
+  margin: 0;
+  line-height: 1.4;
+}
+@media (max-width: 680px) {
+  .app-window-embedded {
+    width: calc(100vw - 16px);
+    max-height: calc(100vh - 64px);
+  }
+  .app-window-embedded .window-body { padding: 8px; }
+  .embedded-page-toolbar { align-items: flex-start; flex-direction: column; }
+  .embedded-page-picker { width: 100%; align-items: flex-start; flex-direction: column; }
+  .embedded-page-picker select { width: 100%; min-width: 0; }
+  .embedded-page-frame { height: calc(100vh - 190px); min-height: 300px; }
+}
