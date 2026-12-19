@@ -1,6 +1,7 @@
 """Local identity and native application registry for DuckID."""
 from __future__ import annotations
 
+import hashlib
 import re
 import secrets
 import threading
@@ -27,8 +28,8 @@ def validate_loopback_redirect(uri: str) -> str:
     if not isinstance(uri, str) or len(uri) > 512:
         raise DuckIDError("Redirect URI must be a short loopback HTTP URL.")
     parsed = urlsplit(uri)
-    if parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "localhost"}:
-        raise DuckIDError("Native application redirects must use HTTP loopback (127.0.0.1 or localhost).")
+    if parsed.scheme != "http" or parsed.hostname != "127.0.0.1":
+        raise DuckIDError("Native application redirects must use numeric loopback address 127.0.0.1.")
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
         raise DuckIDError("Redirect URI cannot contain credentials, query strings or fragments.")
     try:
@@ -129,6 +130,8 @@ class IdentityStore:
                     changed = True
             if changed:
                 self.vault.put("oidc-clients", {"schema_version": 1, "items": items})
+                session_key = "oidc-session-" + hashlib.sha256(client_id.encode("utf-8")).hexdigest()[:24]
+                self.vault.delete(session_key)
                 refresh = self.get_refresh_tokens()
                 refresh_items = refresh.get("items", {})
                 refresh["items"] = {
