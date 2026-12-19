@@ -78,10 +78,14 @@ int main(int argc, char *argv[])
         QStringLiteral("DAK package root containing mora/, catalogs/ and federation/."), QStringLiteral("path"));
     QCommandLineOption validateOption(QStringLiteral("validate-catalog"), QStringLiteral("Load and validate the native app catalog, then exit."));
     QCommandLineOption smokeOption(QStringLiteral("smoke-test"), QStringLiteral("Create the native shell offscreen and exit."));
+    QCommandLineOption controlCenterSmokeOption(
+        QStringLiteral("control-center-smoke-test"),
+        QStringLiteral("Create the native shell and Control Center offscreen, then exit."));
     QCommandLineOption fullscreenOption(QStringLiteral("fullscreen"), QStringLiteral("Open the desktop full-screen."));
     parser.addOption(rootOption);
     parser.addOption(validateOption);
     parser.addOption(smokeOption);
+    parser.addOption(controlCenterSmokeOption);
     parser.addOption(fullscreenOption);
     parser.process(app);
 
@@ -122,7 +126,9 @@ int main(int argc, char *argv[])
     DesktopWindow window(std::move(catalog), continuum);
     window.showMaximized();
     if (parser.isSet(fullscreenOption)) window.showFullScreen();
-    if (parser.isSet(smokeOption)) QTimer::singleShot(250, &app, &QApplication::quit);
+    if (parser.isSet(smokeOption) || parser.isSet(controlCenterSmokeOption))
+        QTimer::singleShot(350, &app, &QApplication::quit);
+    if (parser.isSet(controlCenterSmokeOption)) window.openControlCenter();
     const int exitCode = app.exec();
     dak_global_state_destroy(continuum);
     return exitCode;
