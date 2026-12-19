@@ -100,3 +100,20 @@
   #shell[data-layout="kanban"] .bottom-grid { grid-template-columns: 1fr; }
   #shell[data-density="presentation"] .workspace { padding: 18px; }
 }
+
+#shell[data-high-contrast="true"] .ux-desktop-tools,
+#shell[data-high-contrast="true"] .ux-tool,
+#shell[data-high-contrast="true"] .ux-pin,
+#shell[data-high-contrast="true"] .ux-action,
+#shell[data-high-contrast="true"] .ux-sheet,
+#shell[data-high-contrast="true"] .ux-search,
+#shell[data-high-contrast="true"] .ux-time {
+  border-color: var(--line) !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+#shell[data-high-contrast="true"] .ux-tool small,
+#shell[data-high-contrast="true"] .ux-muted,
+#shell[data-high-contrast="true"] .ux-sheet-head small {
+  color: var(--muted) !important;
+}
