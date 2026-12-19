@@ -910,3 +910,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font:10px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 .continuity-panel button:disabled { opacity:.55; cursor:progress; }
+
+
+/* 16:9 UHD 4K profile for Mora desktop. Existing compact/mobile profiles stay intact. */
+@media screen and (min-width: 2560px) and (min-height: 1440px) and (min-aspect-ratio: 16/9) {
+  .statusbar { height: 64px; padding-inline: clamp(40px, 2.5vw, 88px); font-size: 14px; }
+  .desktop-content {
+    width: min(3200px, calc(100% - 160px));
+    min-height: calc(100svh - 150px);
+    grid-template-columns: minmax(320px, .88fr) minmax(760px, 1.45fr) minmax(340px, .82fr);
+    gap: clamp(48px, 3vw, 104px);
+    padding-top: clamp(76px, 8vh, 156px);
+    padding-bottom: 160px;
+  }
+  .hero-clock { font-size: clamp(72px, 4.8vw, 128px); }
+  .hero-date { font-size: 16px; }
+  .welcome-note { max-width: 340px; font-size: 16px; }
+  .section-heading h1 { font-size: 32px; }
+  .app-grid { gap: 18px; }
+  .app-tile { min-height: 188px; padding: 26px; border-radius: 24px; }
+  .app-icon { width: 58px; height: 58px; border-radius: 18px; }
+  .app-icon svg { width: 36px; height: 36px; }
+  .app-name { font-size: 18px; }
+  .app-subtitle { font-size: 14px; }
+  .widgets { gap: 20px; }
+  .widget-card { padding: 28px; border-radius: 24px; }
+  .widget-title { font-size: 22px; }
+  .widget-amount { font-size: 28px; }
+  .device-mini-list, .widget-foot { font-size: 13px; }
+  .dock-wrap { bottom: 30px; }
+  .dock { gap: 14px; padding: 14px 18px; border-radius: 26px; }
+  .dock-item { width: 58px; height: 58px; flex-basis: 58px; border-radius: 17px; }
+  .window-layer { inset-block-start: 64px; }
+  .app-window { width: min(1100px, calc(100vw - 160px)); max-height: calc(100svh - 180px); }
+  .window-titlebar { min-height: 66px; padding-inline: 24px; }
+  .window-body { padding: 32px; }
+}
