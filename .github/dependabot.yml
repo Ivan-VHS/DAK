@@ -4,23 +4,87 @@ updates:
     directory: /
     schedule:
       interval: weekly
-      day: monday
-    open-pull-requests-limit: 10
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
     commit-message:
-      prefix: chore(actions)
+      prefix: "ci(deps-actions)"
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
+    commit-message:
+      prefix: "build(deps-npm)"
+  - package-ecosystem: npm
+    directory: /projects/reaper/editors/vscode
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
+    commit-message:
+      prefix: "build(deps-npm)"
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
     commit-message:
       prefix: "build(deps-python)"
-  - package-ecosystem: npm
-    directory: /
+  - package-ecosystem: pip
+    directory: /projects/reaper
     schedule:
       interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
     commit-message:
-      prefix: chore(npm)
+      prefix: "build(deps-python)"
+  - package-ecosystem: pip
+    directory: /tools
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
+    commit-message:
+      prefix: "build(deps-python)"
+  - package-ecosystem: gomod
+    directory: /apps/beelzebub-av/bridge
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
+    commit-message:
+      prefix: "build(deps-go)"
+  - package-ecosystem: nuget
+    directory: /projects/entropy-relay
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
+    commit-message:
+      prefix: "build(deps-dotnet)"
