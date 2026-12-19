@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import re
 import secrets
 import threading
 import time
@@ -167,11 +168,18 @@ class DuckIDOIDCServer:
         if query["response_type"] != "code" or query["code_challenge_method"] != "S256" or not set(scopes).issubset(set(client.get("scope", []))) or "openid" not in scopes:
             handler._page(400, "Unsupported authorization request", "DuckID requires authorization code flow with PKCE S256 and registered scopes.")
             return
-        if len(query["state"]) > 256 or len(query["nonce"]) > 256 or len(query["code_challenge"]) != 43:
-            handler._page(400, "Invalid authorization request", "State, nonce or PKCE challenge has an invalid length.")
+        if (len(query["state"]) > 256 or len(query["nonce"]) > 256
+                or not re.fullmatch(r"[A-Za-z0-9_-]{43}", query["code_challenge"])):
+            handler._page(400, "Invalid authorization request", "State, nonce or PKCE challenge has an invalid format.")
             return
         challenge_id = secrets.token_urlsafe(32)
         with self._lock:
+            now = time.time()
+            self._pending = {key: value for key, value in self._pending.items() if value["expires_at"] > now}
+            self._codes = {key: value for key, value in self._codes.items() if value["expires_at"] > now}
+            if len(self._pending) >= 256 or len(self._codes) >= 256:
+                handler._page(429, "Too many sign-in requests", "Close unused approval pages and try again.")
+                return
             self._pending[challenge_id] = {
                 "client_id": client["client_id"],
                 "redirect_uri": client["redirect_uri"],
@@ -223,7 +231,9 @@ class DuckIDOIDCServer:
                 raise DuckIDError("Authorization code is invalid or expired.")
             client = self.store.get_client(form.get("client_id", ""))
             verifier = form.get("code_verifier", "")
-            if not client or record["client_id"] != client["client_id"] or form.get("redirect_uri") != record["redirect_uri"] or not 43 <= len(verifier) <= 128:
+            if (not client or record["client_id"] != client["client_id"]
+                    or form.get("redirect_uri") != record["redirect_uri"]
+                    or not re.fullmatch(r"[A-Za-z0-9._~-]{43,128}", verifier)):
                 raise DuckIDError("Client, redirect URI or PKCE verifier does not match.")
             if not secrets.compare_digest(_pkce_challenge(verifier), record["code_challenge"]):
                 raise DuckIDError("PKCE verification failed.")
