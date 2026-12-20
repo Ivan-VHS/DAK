@@ -1,5 +1,6 @@
 #include "photo_asset_contract.h"
 #include <assert.h>
+#include <stddef.h>
 int main(void) {
     const vws_photo_asset photo={1048576u,1200u,1800u,VWS_IMAGE_JPEG};
     const vws_photo_asset garment={262144u,800u,900u,VWS_IMAGE_PNG};
