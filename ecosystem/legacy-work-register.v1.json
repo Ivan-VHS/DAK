@@ -54,7 +54,10 @@
       "target": "DAK",
       "destination": "workbench/experimental-lab",
       "state": "concept_recovery",
-      "note": "Keep distinct from SAM merge-policy engine; detailed module inventory must be recovered."
+      "note": "Mentioned as an experimental workbench in the integration plan; no verified independent SAMBU source directory is present in current DAK main. Keep distinct from SAM.",
+      "evidence_paths": [
+        "docs/CONTINUOUS_ECOSYSTEM_INTEGRATION.md"
+      ]
     },
     {
       "id": "toolng",
@@ -62,8 +65,14 @@
       "legacy_status": "READ-ONLY DIAGNOSTICS",
       "target": "Pytyliki",
       "destination": "tools and diagnostics suite",
-      "state": "merge_into_existing_owner",
-      "note": "Reconcile every diagnostic against current Pytyliki tools; preserve read-only behavior."
+      "state": "current_pytiliki_tools_plus_adoption_pr_pending",
+      "note": "sysmon-pulse and Pytyliki Watch exist; the additional 96-item historical utility inventory is an unmerged candidate backlog, not 96 implemented tools.",
+      "evidence_paths": [
+        "tools/sysmon_pulse.py",
+        "docs/SYSMON_PULSE.md",
+        "docs/REPLACEMENT_TOOLS.md"
+      ],
+      "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665"
     },
     {
       "id": "reapercripple",
@@ -71,8 +80,16 @@
       "legacy_status": "HOST-TESTED CORE",
       "target": "Reaper",
       "destination": "compiler core and developer tooling",
-      "state": "historical_lineage",
-      "note": "Compare with current compiler, diagnostics, LSP/DAP and native C17 source; do not fork compiler."
+      "state": "current_reaper_lineage_crosswalk_pr_pending",
+      "note": "Use the existing Reaper language/runtime/IDE; do not recreate a second compiler.",
+      "evidence_paths": [
+        "reaper/diagnostic_catalog.py",
+        "reaper/diagnostics.py",
+        "reaper/language_service.py",
+        "tests/test_diagnostics.py",
+        "tests/test_language_service.py"
+      ],
+      "adoption_pr": "https://github.com/Ivan-VHS/Reaper/pull/990"
     },
     {
       "id": "kloz",
@@ -80,8 +97,12 @@
       "legacy_status": "Core Utilities",
       "target": "Pytyliki",
       "destination": "bounded native utility modules",
-      "state": "recovery_required",
-      "note": "Only domain hint survives; recover exact tools and interfaces before implementation."
+      "state": "historical_utility_candidates_catalogued_pr_pending",
+      "note": "The utility names are candidate inventory; exact Kloz feature mapping still requires source recovery and deduplication.",
+      "evidence_paths": [
+        "docs/REPLACEMENT_TOOLS.md"
+      ],
+      "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665"
     },
     {
       "id": "co",
@@ -98,8 +119,14 @@
       "legacy_status": "HOST-TESTED C11 CORE",
       "target": "DAK",
       "destination": "foundation C11 contracts; selected host utilities to Pytyliki",
-      "state": "source_reconciliation",
-      "note": "Retain C ABI and test evidence; exact source-level overlap needs audit."
+      "state": "c11_owners_exist_historical_source_lineage_unverified",
+      "note": "Use current C11 native contracts and tests where behavior matches; original SaintSI source lineage needs exact artifact comparison.",
+      "evidence_paths": [
+        "CMakeLists.txt",
+        "include/",
+        "src/",
+        "tests/"
+      ]
     },
     {
       "id": "klipot",
@@ -107,8 +134,15 @@
       "legacy_status": "integrated local security orchestrator",
       "target": "DAK",
       "destination": "projects/klipot",
-      "state": "present_in_current_main",
-      "note": "Existing source, schema, CLI and tests are the baseline; extend, do not recreate."
+      "state": "implemented_in_current_dak_main",
+      "note": "Existing source, schema, CLI and tests are the baseline; extend, do not recreate.",
+      "evidence_paths": [
+        "projects/klipot/README.md",
+        "projects/klipot/klipot/cli.py",
+        "projects/klipot/klipot/core.py",
+        "projects/klipot/schemas/center-status.v1.schema.json",
+        "projects/klipot/tests/test_core.py"
+      ]
     },
     {
       "id": "nun",
@@ -116,8 +150,16 @@
       "legacy_status": "Early x86_64 Bring-Up",
       "target": "DAK",
       "destination": "kernel/ boot/ foundation/",
-      "state": "architecture_absorbed",
-      "note": "Transfer technical bring-up ideas only; DAK is the only OS identity."
+      "state": "absorbed_into_dak_kernel_and_boot_in_progress",
+      "note": "DAK owns the x86_64 boot/kernel line. NUN is historical lineage, not a second OS identity.",
+      "evidence_paths": [
+        "boot/build-iso.sh",
+        "boot/limine.conf",
+        "kernel/boot/entry.c",
+        "foundation/boot_info.c",
+        "docs/REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md",
+        "contracts/reaper-os-heritage-import.v1.json"
+      ]
     },
     {
       "id": "nunlauncher",
@@ -125,8 +167,14 @@
       "legacy_status": "Boot and development tools",
       "target": "DAK",
       "destination": "boot tools and Mora workbench",
-      "state": "concept_recovery",
-      "note": "Reconcile against current boot/recovery and safe-launch architecture."
+      "state": "boot_and_launcher_components_present_reconciliation_required",
+      "note": "Reconcile against current boot/recovery and safe-launch architecture.",
+      "evidence_paths": [
+        "boot/render-loader-menu.sh",
+        "boot/test-loader-menu.sh",
+        "catalogs/boot-loaders.v1.json",
+        "catalogs/native-launchers.v1.json"
+      ]
     },
     {
       "id": "fragile-baby",
@@ -158,8 +206,13 @@
       "legacy_status": "Hardware console",
       "target": "Pytyliki",
       "destination": "measurement core + DAK Mora Hardware Panel",
-      "state": "merge_into_existing_owner",
-      "note": "Use real provider evidence; simulated/unavailable data must be clearly labelled."
+      "state": "measurement_ownership_mapped_current_host_tools",
+      "note": "Pytyliki owns measurement; Mora owns presentation. Live, simulated and unavailable values remain distinct.",
+      "evidence_paths": [
+        "mora/hardware/index.html",
+        "catalogs/hardware-performance-suite.v1.json"
+      ],
+      "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665"
     },
     {
       "id": "9circ",
@@ -175,8 +228,9 @@
       "legacy_status": "Massive Jungle Catalog Workstream / SEED",
       "target": "VentuSample",
       "destination": "catalogue and sample-pack workstream",
-      "state": "assigned",
-      "note": "Music and sample assets remain exclusively under VentuSample."
+      "state": "seed_recovery_required_with_owner_crosswalk_pr_pending",
+      "note": "VentuSample owns the catalogue; original assets, taxonomy and rights must be recovered.",
+      "adoption_pr": "https://github.com/Ivan-VHS/VentuSample/pull/500"
     },
     {
       "id": "cineforge",
@@ -184,8 +238,15 @@
       "legacy_status": "Hollywood Stem & Sample Engine",
       "target": "VentuSample",
       "destination": "offline stem and cohesive pack generation",
-      "state": "assigned",
-      "note": "Audio/DSP/source-pack ownership remains exclusively under VentuSample."
+      "state": "implemented_source_present_crosswalk_pr_pending",
+      "note": "Audio/DSP/source-pack ownership remains exclusively under VentuSample.",
+      "adoption_pr": "https://github.com/Ivan-VHS/VentuSample/pull/500",
+      "evidence_paths": [
+        "src/cineforge.cpp",
+        "src/cineforge.hpp",
+        "src/cineforge_dialog.cpp",
+        "docs/CINEFORGE.md"
+      ]
     },
     {
       "id": "sam",
@@ -212,56 +273,90 @@
       "name": "KUNGEN Psycho-passport / CRIPPLE archetype",
       "target": "Kungen",
       "destination": "methodology, curriculum and identity system",
-      "state": "design_lineage",
-      "note": "Keep the KUNGEN black/white/yellow graphic identity product-specific."
+      "state": "structured_profile_crosswalk_pr_pending",
+      "note": "Authored design metadata; not psychometric or clinical measurement. Current KUNGEN naming and Japanese-language rules take precedence.",
+      "adoption_pr": "https://github.com/Ivan-VHS/Kungen/pull/110"
     },
     {
       "id": "nike-kungen-wear",
       "name": "NIKE × KUNGEN apparel concepts",
       "target": "Kungen",
       "destination": "apparel and gear design catalogue",
-      "state": "concept_only",
-      "note": "60 visual concepts in six groups; not production patterns or an official Nike release."
+      "state": "60_visual_concepts_catalogued_pr_pending",
+      "note": "Unofficial concept exploration only; not official Nike endorsement, production patterns, graded sizing or factory BOM.",
+      "adoption_pr": "https://github.com/Ivan-VHS/Kungen/pull/110"
     },
     {
       "id": "wardrobe-studio",
       "name": "Photo-based wardrobe / virtual try-on",
       "target": "DAK",
       "destination": "Mora application catalogue",
-      "state": "concept_only",
-      "note": "Separate app workflow: garment ingestion, body/photo consent, mockup preview and fit-confidence disclosure; no false size/fit guarantees."
+      "state": "local_wardrobe_and_fit_catalogue_present_tryon_not_implemented",
+      "note": "Mora Belle has wardrobe and fit entries; computer-vision garment mockup and fit prediction remain separate implementation gates.",
+      "evidence_paths": [
+        "catalogs/mora-belle-applications.v1.json"
+      ]
     },
     {
       "id": "reaper-r7-r14",
       "name": "Reaper R7-R14",
       "target": "Reaper",
       "destination": "compiler and IDE quality roadmap",
-      "state": "roadmap_reconciliation",
-      "note": "Reconcile diagnostic registry, code actions, LSP/DAP and native path against current source."
+      "state": "current_source_reconciled_pr_pending",
+      "note": "Reconcile diagnostic registry, code actions, LSP/DAP and native path against current source.",
+      "adoption_pr": "https://github.com/Ivan-VHS/Reaper/pull/990",
+      "evidence_paths": [
+        "reaper/diagnostic_catalog.py",
+        "reaper/language_service.py",
+        "docs/errors/DIAGNOSTICS.md",
+        "tests/test_diagnostics.py"
+      ]
     },
     {
       "id": "pytyliki-p7-p14",
       "name": "Pytyliki P7-P14",
       "target": "Pytyliki",
       "destination": "C11 CLI/Win32 toolchain roadmap",
-      "state": "roadmap_reconciliation",
-      "note": "Reconcile error registry, completions, selftest, fuzzing, DPI/accessibility and reproducible releases."
+      "state": "utility_backlog_and_validator_pr_pending",
+      "note": "Reconcile error registry, completions, selftest, fuzzing, DPI/accessibility and reproducible releases.",
+      "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665",
+      "evidence_paths": [
+        "tools/sysmon_pulse.py",
+        "tools/pytyliki_watch.py",
+        "docs/SYSMON_PULSE.md",
+        "docs/REPLACEMENT_TOOLS.md"
+      ]
     },
     {
       "id": "ventusample-v7-v14",
       "name": "VentuSample V7-V14",
       "target": "VentuSample",
       "destination": "offline sample/DSP roadmap",
-      "state": "roadmap_reconciliation",
-      "note": "Only VentuSample owns audio and DSP work."
+      "state": "current_feature_boundary_crosswalk_pr_pending",
+      "note": "Only VentuSample owns audio and DSP work.",
+      "adoption_pr": "https://github.com/Ivan-VHS/VentuSample/pull/500",
+      "evidence_paths": [
+        "docs/FEATURES.md",
+        "docs/AUDIO_SUITE.md",
+        "docs/PLUGINS.md",
+        "docs/ARCHITECTURE.md"
+      ]
     },
     {
       "id": "oplague-o7-o14",
       "name": "OPlague O7-O14",
       "target": "OPlague",
       "destination": "read-only inspection roadmap",
-      "state": "roadmap_reconciliation",
-      "note": "Use evidence-first and non-mutating inspection contracts."
+      "state": "item_level_scope_unrecovered_crosswalk_pr_pending",
+      "note": "Use evidence-first and non-mutating inspection contracts.",
+      "adoption_pr": "https://github.com/Ivan-VHS/OPlague/pull/534",
+      "evidence_paths": [
+        "src/inventory/linux.rs",
+        "src/inventory/windows.rs",
+        "src/snapshot.rs",
+        "src/udrv.rs",
+        "docs/DRIVER_MANAGEMENT.md"
+      ]
     },
     {
       "id": "beelzebul-66",
@@ -276,24 +371,37 @@
       "name": "Large system utility catalogue",
       "target": "Pytyliki",
       "destination": "independent bounded CLI/Win32 tools",
-      "state": "recovery_and_deduplication",
-      "note": "Each command must be compared against current tools and have bounded/read-only or explicitly approved write behavior."
+      "state": "96_historical_names_catalogued_not_implemented_pr_pending",
+      "note": "Each command must be compared against current tools and have bounded/read-only or explicitly approved write behavior.",
+      "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665"
     },
     {
       "id": "elbrus-e2k",
       "name": "Elbrus E2K optimization profile",
       "target": "Reaper",
       "destination": "optional backend/architecture profile; DAK platform qualification",
-      "state": "research_and_validation",
-      "note": "Do not affect x86_64 defaults; require actual compiler and target-hardware evidence."
+      "state": "optional_profile_exists_hardware_qualification_required",
+      "note": "Do not affect x86_64 defaults; require actual compiler and target-hardware evidence.",
+      "evidence_paths": [
+        "cmake/toolchains/elbrus-e2k.cmake",
+        "docs/ELBRUS_E2K.md"
+      ]
     },
     {
       "id": "cineforge-plugins",
       "name": "66/133 audio plugin catalogue",
       "target": "VentuSample",
       "destination": "plugin roadmap and offline DSP catalogue",
-      "state": "concept_catalogue",
-      "note": "No audio/plugin modules outside VentuSample."
+      "state": "existing_catalogues_mapped_crosswalk_pr_pending",
+      "note": "Current catalogues distinguish 20 built-in plugins, 66 Audio Suite processors and 133 Quantum module identities.",
+      "adoption_pr": "https://github.com/Ivan-VHS/VentuSample/pull/500",
+      "evidence_paths": [
+        "docs/PLUGINS.md",
+        "src/builtin_plugins.cpp",
+        "src/audio_suite.cpp",
+        "src/audio_suite.hpp",
+        "docs/QUANTUM_AUDIO_ENGINE.md"
+      ]
     },
     {
       "id": "ecosystem-contracts-dotnet9",
@@ -318,6 +426,79 @@
       "destination": "contribution and review guidelines",
       "state": "adopt_as_guidance",
       "note": "Readable names, direct flow, small functions, input guards, concise comments and useful tests."
+    },
+    {
+      "id": "dak-os-heritage-95",
+      "name": "DAK OS source heritage imported from Reaper",
+      "target": "DAK",
+      "destination": "native/reaper, boot/reaper-heritage, contracts/reaper-os-heritage-import.v1.json",
+      "state": "95_artifact_inventory_partially_migrated",
+      "evidence_paths": [
+        "contracts/reaper-os-heritage-import.v1.json",
+        "docs/REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md"
+      ],
+      "note": "DAK owns OS-specific artifacts; Reaper retains the general language/compiler/toolchain. Native build/test and QEMU gates remain separate."
+    },
+    {
+      "id": "mora-wardrobe",
+      "name": "Mora Belle wardrobe and fit surfaces",
+      "target": "DAK",
+      "destination": "catalogs/mora-belle-applications.v1.json",
+      "state": "catalogue_partial_prototype",
+      "evidence_paths": [
+        "catalogs/mora-belle-applications.v1.json"
+      ],
+      "note": "Wardrobe records and outfit guidance exist in the local browser prototype; computer-vision virtual try-on is not claimed."
+    },
+    {
+      "id": "memento-rift",
+      "name": "MEMENTO / RIFT local-first task and context system",
+      "target": "MEMENTO",
+      "destination": "rift/ and schemas",
+      "state": "existing_owner_repository",
+      "evidence_paths": [
+        "https://github.com/Ivan-VHS/MEMENTO/blob/main/docs/RIFT_V2.md",
+        "https://github.com/Ivan-VHS/MEMENTO/tree/main/rift",
+        "https://github.com/Ivan-VHS/MEMENTO/tree/main/tests"
+      ],
+      "note": "Keep lifecycle, undo, local persistence and notification projections owned by MEMENTO."
+    },
+    {
+      "id": "ynifed-archive-data",
+      "name": "Ynifed decision archive, YNI and .ynq data language",
+      "target": "Ynifed",
+      "destination": "src/ynifed, src/ynifed_core, language and database",
+      "state": "existing_owner_repository",
+      "evidence_paths": [
+        "https://github.com/Ivan-VHS/Ynifed/blob/main/docs/YNIFED_CORE_SPEC_V0_1.md",
+        "https://github.com/Ivan-VHS/Ynifed/blob/main/docs/YNIFED_DATA_LANGUAGE_V0_1.md"
+      ],
+      "note": "Keep archive storage, YNI and .ynq distinct from Reaper and MEMENTO."
+    },
+    {
+      "id": "kaskad-research",
+      "name": "Kaskad mathematical research and computational evidence",
+      "target": "Kaskad",
+      "destination": "docs, math, 08-computational-evidence",
+      "state": "existing_owner_repository",
+      "evidence_paths": [
+        "https://github.com/Ivan-VHS/Kaskad/blob/main/docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md",
+        "https://github.com/Ivan-VHS/Kaskad/blob/main/docs/08-computational-evidence/README.md"
+      ],
+      "note": "Definitions, conjectures, proofs and finite computational checks keep separate maturity states."
+    },
+    {
+      "id": "sam-merge-policy",
+      "name": "SAM merge queue and safe auto-merge policy",
+      "target": "SAM",
+      "destination": "policy/merge_queue_policy.rpr, contracts/merge_gate.v1.json, cmd/mq-orchestrator",
+      "state": "implemented_host_policy_prototype",
+      "evidence_paths": [
+        "https://github.com/Ivan-VHS/SAM/blob/main/contracts/merge_gate.v1.json",
+        "https://github.com/Ivan-VHS/SAM/tree/main/cmd/mq-orchestrator",
+        "https://github.com/Ivan-VHS/SAM/blob/main/docs/POLYGLOT_ARCHITECTURE.md"
+      ],
+      "note": "Policy evaluation and queue planning are separate from immediate merge or branch-protection operations."
     }
   ],
   "rules": {
