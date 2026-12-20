@@ -1,0 +1,148 @@
+{
+  "schema": "dak.sambu-experimental-lab.v1",
+  "version": 1,
+  "identity": {
+    "id": "sambu",
+    "name": "SAMBU Experimental Lab",
+    "historical_status": "Experimental Alpha",
+    "current_status": "recovery_workbench_scaffold",
+    "kind": "internal_workstream",
+    "canonical_repository": "Ivan-VHS/DAK",
+    "canonical_path": "workbench/experimental-lab",
+    "separate_repository": false,
+    "related_merge_policy_project": "SAM"
+  },
+  "source_basis": {
+    "merged_governance_pr": "https://github.com/Ivan-VHS/DAK/pull/77",
+    "recovery_pr": "https://github.com/Ivan-VHS/DAK/pull/719",
+    "source_state": "original_sambu_source_not_present_in_current_accessible_tree",
+    "interpretation": "conversation_context_and_current_repository_evidence_only",
+    "exact_clone_claim": false
+  },
+  "registry": {
+    "path": "ecosystem/legacy-work-register.v1.json",
+    "schema_version": 1,
+    "expected_work_item_count": 39
+  },
+  "canonical_owners": [
+    {
+      "owner": "Ivan-VHS/DAK",
+      "domains": [
+        "NUN",
+        "NUNLauncher",
+        "BlopScore host surface",
+        "Potreby",
+        "Mora applications",
+        "wardrobe"
+      ]
+    },
+    {
+      "owner": "Ivan-VHS/Reaper",
+      "domains": [
+        "ReaperCripple",
+        "R7-R14",
+        "language",
+        "compiler",
+        "runtime",
+        "IDE",
+        "diagnostics"
+      ]
+    },
+    {
+      "owner": "Ivan-VHS/Pytyliki",
+      "domains": [
+        "ToolNG",
+        "Kloz",
+        "selected SaintSI host utilities",
+        "bounded C11 diagnostics"
+      ]
+    },
+    {
+      "owner": "Ivan-VHS/OPlague",
+      "domains": [
+        "O7-O14",
+        "read-only device/package/driver evidence"
+      ]
+    },
+    {
+      "owner": "Ivan-VHS/VentuSample",
+      "domains": [
+        "CineForge",
+        "Jungelist-Massive",
+        "V7-V14",
+        "audio",
+        "DSP",
+        "samples",
+        "stems",
+        "plugins"
+      ]
+    },
+    {
+      "owner": "Ivan-VHS/SAM",
+      "domains": [
+        "merge policy",
+        "MoonTreach",
+        "queue eligibility",
+        "audit receipts"
+      ]
+    },
+    {
+      "owner": "Ivan-VHS/Kaskad",
+      "domains": [
+        "mathematical research",
+        "proofs",
+        "counterexamples",
+        "computational evidence"
+      ]
+    },
+    {
+      "owner": "Ivan-VHS/Ynifed",
+      "domains": [
+        "decision archive",
+        "YNI",
+        ".ynq",
+        "federation data contracts"
+      ]
+    },
+    {
+      "owner": "Ivan-VHS/MEMENTO",
+      "domains": [
+        "RIFT",
+        "tasks",
+        "context",
+        "persistence",
+        "recovery"
+      ]
+    },
+    {
+      "owner": "Ivan-VHS/Kungen",
+      "domains": [
+        "karate methodology",
+        "curriculum",
+        "KUNGEN identity"
+      ]
+    }
+  ],
+  "guardrails": {
+    "one_canonical_owner_per_capability": true,
+    "preserve_source_provenance_and_license": true,
+    "no_maturity_promotion_from_documentation_only": true,
+    "require_tests_and_exact_head_ci": true,
+    "default_host_operations": "read_only",
+    "separate_kernel_host_and_browser_boundaries": true,
+    "audio_dsp_owner": "Ivan-VHS/VentuSample",
+    "programming_language_owner": "Ivan-VHS/Reaper",
+    "merge_policy_owner": "Ivan-VHS/SAM"
+  },
+  "adoption_prs": [
+    "https://github.com/Ivan-VHS/Pytyliki/pull/665",
+    "https://github.com/Ivan-VHS/Reaper/pull/990",
+    "https://github.com/Ivan-VHS/OPlague/pull/534",
+    "https://github.com/Ivan-VHS/VentuSample/pull/500",
+    "https://github.com/Ivan-VHS/Kungen/pull/110",
+    "https://github.com/Ivan-VHS/SAM/pull/107",
+    "https://github.com/Ivan-VHS/Ynifed/pull/173",
+    "https://github.com/Ivan-VHS/MEMENTO/pull/154",
+    "https://github.com/Ivan-VHS/Kaskad/pull/418"
+  ]
+}
