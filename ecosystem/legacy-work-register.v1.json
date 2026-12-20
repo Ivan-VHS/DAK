@@ -1,0 +1,334 @@
+{
+  "schema": "ivhs.legacy-work-register.v1",
+  "version": "1.0.0",
+  "destination": "Ivan-VHS/DAK",
+  "source_basis": "conversation_history_and_saved_project_notes",
+  "source_completeness": "summary_recovery_not_full_transcript_export",
+  "canonical_portfolio": [
+    {
+      "repo": "Ivan-VHS/DAK",
+      "owner": "os_kernel_mora_apps_games_integration"
+    },
+    {
+      "repo": "Ivan-VHS/Reaper",
+      "owner": "language_compiler_ide_runtime_policy"
+    },
+    {
+      "repo": "Ivan-VHS/Pytyliki",
+      "owner": "c11_win32_cli_diagnostics_system_utilities"
+    },
+    {
+      "repo": "Ivan-VHS/OPlague",
+      "owner": "read_only_device_driver_package_evidence"
+    },
+    {
+      "repo": "Ivan-VHS/VentuSample",
+      "owner": "exclusive_audio_dsp_sampling_stems_plugins"
+    },
+    {
+      "repo": "Ivan-VHS/Kaskad",
+      "owner": "mathematical_research_proofs_evidence"
+    },
+    {
+      "repo": "Ivan-VHS/Ynifed",
+      "owner": "decision_archive_federation_data_contracts"
+    },
+    {
+      "repo": "Ivan-VHS/MEMENTO",
+      "owner": "local_first_context_tasks_rift_lifecycle"
+    },
+    {
+      "repo": "Ivan-VHS/SAM",
+      "owner": "merge_policy_queue_planning_provider_adapters"
+    },
+    {
+      "repo": "Ivan-VHS/Kungen",
+      "owner": "karate_methodology_psychopassport_curriculum_identity"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "sambu",
+      "name": "SAMBU",
+      "legacy_status": "Experimental Alpha",
+      "target": "DAK",
+      "destination": "workbench/experimental-lab",
+      "state": "concept_recovery",
+      "note": "Keep distinct from SAM merge-policy engine; detailed module inventory must be recovered."
+    },
+    {
+      "id": "toolng",
+      "name": "ToolNG",
+      "legacy_status": "READ-ONLY DIAGNOSTICS",
+      "target": "Pytyliki",
+      "destination": "tools and diagnostics suite",
+      "state": "merge_into_existing_owner",
+      "note": "Reconcile every diagnostic against current Pytyliki tools; preserve read-only behavior."
+    },
+    {
+      "id": "reapercripple",
+      "name": "ReaperCripple",
+      "legacy_status": "HOST-TESTED CORE",
+      "target": "Reaper",
+      "destination": "compiler core and developer tooling",
+      "state": "historical_lineage",
+      "note": "Compare with current compiler, diagnostics, LSP/DAP and native C17 source; do not fork compiler."
+    },
+    {
+      "id": "kloz",
+      "name": "Kloz",
+      "legacy_status": "Core Utilities",
+      "target": "Pytyliki",
+      "destination": "bounded native utility modules",
+      "state": "recovery_required",
+      "note": "Only domain hint survives; recover exact tools and interfaces before implementation."
+    },
+    {
+      "id": "co",
+      "name": "CO",
+      "legacy_status": "Common Objects / orchestration concept",
+      "target": "DAK",
+      "destination": "ecosystem contracts",
+      "state": "concept_recovery",
+      "note": "Separate reusable contracts from SAM merge policy and DAK privileged OS services."
+    },
+    {
+      "id": "saintsi",
+      "name": "SaintSI",
+      "legacy_status": "HOST-TESTED C11 CORE",
+      "target": "DAK",
+      "destination": "foundation C11 contracts; selected host utilities to Pytyliki",
+      "state": "source_reconciliation",
+      "note": "Retain C ABI and test evidence; exact source-level overlap needs audit."
+    },
+    {
+      "id": "klipot",
+      "name": "Klipot",
+      "legacy_status": "integrated local security orchestrator",
+      "target": "DAK",
+      "destination": "projects/klipot",
+      "state": "present_in_current_main",
+      "note": "Existing source, schema, CLI and tests are the baseline; extend, do not recreate."
+    },
+    {
+      "id": "nun",
+      "name": "NUN",
+      "legacy_status": "Early x86_64 Bring-Up",
+      "target": "DAK",
+      "destination": "kernel/ boot/ foundation/",
+      "state": "architecture_absorbed",
+      "note": "Transfer technical bring-up ideas only; DAK is the only OS identity."
+    },
+    {
+      "id": "nunlauncher",
+      "name": "NUNLauncher",
+      "legacy_status": "Boot and development tools",
+      "target": "DAK",
+      "destination": "boot tools and Mora workbench",
+      "state": "concept_recovery",
+      "note": "Reconcile against current boot/recovery and safe-launch architecture."
+    },
+    {
+      "id": "fragile-baby",
+      "name": "Fragile-Baby",
+      "target": null,
+      "destination": null,
+      "state": "unresolved",
+      "note": "Name survives without enough functional context; do not guess."
+    },
+    {
+      "id": "luci",
+      "name": "Luci",
+      "target": null,
+      "destination": null,
+      "state": "unresolved",
+      "note": "Name survives without enough functional context; do not guess."
+    },
+    {
+      "id": "hellduck",
+      "name": "Hellduck",
+      "target": null,
+      "destination": null,
+      "state": "unresolved",
+      "note": "Name survives without enough functional context; do not assume security domain from name."
+    },
+    {
+      "id": "blopscore",
+      "name": "BlopScore",
+      "legacy_status": "Hardware console",
+      "target": "Pytyliki",
+      "destination": "measurement core + DAK Mora Hardware Panel",
+      "state": "merge_into_existing_owner",
+      "note": "Use real provider evidence; simulated/unavailable data must be clearly labelled."
+    },
+    {
+      "id": "9circ",
+      "name": "9circ",
+      "target": null,
+      "destination": null,
+      "state": "unresolved",
+      "note": "Name survives without reliable scope; Kaskad is only a possible owner if research provenance confirms it."
+    },
+    {
+      "id": "jungelist-massive",
+      "name": "Jungelist-Massive",
+      "legacy_status": "Massive Jungle Catalog Workstream / SEED",
+      "target": "VentuSample",
+      "destination": "catalogue and sample-pack workstream",
+      "state": "assigned",
+      "note": "Music and sample assets remain exclusively under VentuSample."
+    },
+    {
+      "id": "cineforge",
+      "name": "CineForge",
+      "legacy_status": "Hollywood Stem & Sample Engine",
+      "target": "VentuSample",
+      "destination": "offline stem and cohesive pack generation",
+      "state": "assigned",
+      "note": "Audio/DSP/source-pack ownership remains exclusively under VentuSample."
+    },
+    {
+      "id": "sam",
+      "name": "SAM",
+      "legacy_status": "safe auto-merge policy and queue planning",
+      "target": "SAM",
+      "destination": "canonical merge policy and provider adapters",
+      "state": "already_integrated_in_ecosystem",
+      "note": "DAK exposes an operator surface; no immediate merge or branch-protection mutation."
+    },
+    {
+      "id": "potreby",
+      "name": "Potreby",
+      "legacy_status": "fighting game for DAK",
+      "target": "DAK",
+      "destination": "projects/potreby",
+      "state": "active_open_pull_request",
+      "source_ref": "https://github.com/Ivan-VHS/DAK/pull/659",
+      "branch": "feat/potreby-canonical-game",
+      "note": "Continue the canonical active branch; preserve separation of Reaper 60 Hz simulation and native C++20 host until an authority adapter is verified."
+    },
+    {
+      "id": "kungen-psychopassport",
+      "name": "KUNGEN Psycho-passport / CRIPPLE archetype",
+      "target": "Kungen",
+      "destination": "methodology, curriculum and identity system",
+      "state": "design_lineage",
+      "note": "Keep the KUNGEN black/white/yellow graphic identity product-specific."
+    },
+    {
+      "id": "nike-kungen-wear",
+      "name": "NIKE × KUNGEN apparel concepts",
+      "target": "Kungen",
+      "destination": "apparel and gear design catalogue",
+      "state": "concept_only",
+      "note": "60 visual concepts in six groups; not production patterns or an official Nike release."
+    },
+    {
+      "id": "wardrobe-studio",
+      "name": "Photo-based wardrobe / virtual try-on",
+      "target": "DAK",
+      "destination": "Mora application catalogue",
+      "state": "concept_only",
+      "note": "Separate app workflow: garment ingestion, body/photo consent, mockup preview and fit-confidence disclosure; no false size/fit guarantees."
+    },
+    {
+      "id": "reaper-r7-r14",
+      "name": "Reaper R7-R14",
+      "target": "Reaper",
+      "destination": "compiler and IDE quality roadmap",
+      "state": "roadmap_reconciliation",
+      "note": "Reconcile diagnostic registry, code actions, LSP/DAP and native path against current source."
+    },
+    {
+      "id": "pytyliki-p7-p14",
+      "name": "Pytyliki P7-P14",
+      "target": "Pytyliki",
+      "destination": "C11 CLI/Win32 toolchain roadmap",
+      "state": "roadmap_reconciliation",
+      "note": "Reconcile error registry, completions, selftest, fuzzing, DPI/accessibility and reproducible releases."
+    },
+    {
+      "id": "ventusample-v7-v14",
+      "name": "VentuSample V7-V14",
+      "target": "VentuSample",
+      "destination": "offline sample/DSP roadmap",
+      "state": "roadmap_reconciliation",
+      "note": "Only VentuSample owns audio and DSP work."
+    },
+    {
+      "id": "oplague-o7-o14",
+      "name": "OPlague O7-O14",
+      "target": "OPlague",
+      "destination": "read-only inspection roadmap",
+      "state": "roadmap_reconciliation",
+      "note": "Use evidence-first and non-mutating inspection contracts."
+    },
+    {
+      "id": "beelzebul-66",
+      "name": "Beelzebul / 66-rule scanner and 666 guard-level concept",
+      "target": "DAK",
+      "destination": "existing Beelzebul scanner + Klipot report intake",
+      "state": "merge_without_duplicate_product",
+      "note": "A rule catalogue is not endpoint enforcement; preserve current read-only and provider-backed boundaries."
+    },
+    {
+      "id": "system-utility-catalogue",
+      "name": "Large system utility catalogue",
+      "target": "Pytyliki",
+      "destination": "independent bounded CLI/Win32 tools",
+      "state": "recovery_and_deduplication",
+      "note": "Each command must be compared against current tools and have bounded/read-only or explicitly approved write behavior."
+    },
+    {
+      "id": "elbrus-e2k",
+      "name": "Elbrus E2K optimization profile",
+      "target": "Reaper",
+      "destination": "optional backend/architecture profile; DAK platform qualification",
+      "state": "research_and_validation",
+      "note": "Do not affect x86_64 defaults; require actual compiler and target-hardware evidence."
+    },
+    {
+      "id": "cineforge-plugins",
+      "name": "66/133 audio plugin catalogue",
+      "target": "VentuSample",
+      "destination": "plugin roadmap and offline DSP catalogue",
+      "state": "concept_catalogue",
+      "note": "No audio/plugin modules outside VentuSample."
+    },
+    {
+      "id": "ecosystem-contracts-dotnet9",
+      "name": "Ecosystem.Contracts / .NET 9 proposal",
+      "target": "DAK",
+      "destination": "review against current federation contracts",
+      "state": "compatibility_review",
+      "note": "Do not introduce .NET 9 as a mandatory cross-repo runtime; preserve only useful typed fields and atomic report semantics."
+    },
+    {
+      "id": "mora-visual-system",
+      "name": "Mora shell and cross-app visual system",
+      "target": "DAK",
+      "destination": "Mora canonical theme and native toolkit adapters",
+      "state": "reconcile_with_current_contract",
+      "note": "Respect current Warm Atelier / Infernal standards and preserve each app's own palette."
+    },
+    {
+      "id": "utochny-code-style",
+      "name": "Utochny / human-written code principles",
+      "target": "all",
+      "destination": "contribution and review guidelines",
+      "state": "adopt_as_guidance",
+      "note": "Readable names, direct flow, small functions, input guards, concise comments and useful tests."
+    }
+  ],
+  "rules": {
+    "os_name": "DAK",
+    "language_name": "Reaper",
+    "audio_owner": "Ivan-VHS/VentuSample",
+    "migration_mode": "semantic_port_with_evidence",
+    "preserve_history": true,
+    "preserve_licenses_and_asset_provenance": true,
+    "never_overwrite_current_source_without_comparison": true,
+    "do_not_invent_unrecovered_scope": true,
+    "no_maturity_promotion_without_tests_and_ci": true
+  }
+}
