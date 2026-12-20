@@ -13,10 +13,15 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.InputDevice
 import java.util.concurrent.Executors
+import java.io.File
+import java.util.Date
+import java.text.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -55,6 +60,7 @@ private val modules = listOf(
 
 class MainActivity : ComponentActivity() {
     private var continuum: NativeContinuumState? = null
+    private var mementoStore: MementoRiftStore? = null
     private var currentSnapshot by mutableStateOf<NativeContinuumSnapshot?>(null)
     private val ventuRenderExecutor = Executors.newSingleThreadExecutor { task ->
         Thread(task, "dak-anthem-ventu-render").apply { isDaemon = true }
@@ -63,6 +69,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         continuum = NativeContinuumState(sessionEpoch = System.currentTimeMillis().coerceAtLeast(1L))
+        mementoStore = MementoRiftStore(File(filesDir, "memento-capsule.rift"))
         publishNativeDeviceContext()
         requireNotNull(continuum).refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
         val state = requireNotNull(continuum)
@@ -74,6 +81,7 @@ class MainActivity : ComponentActivity() {
                 AnthemHome(
                     initialSnapshot = snapshot,
                     catalogModules = catalogueModules,
+                    mementoStore = requireNotNull(mementoStore),
                     onK3Evaluate = { word ->
                         val evaluation = state.evaluateK3Integer(word, SystemClock.elapsedRealtimeNanos())
                         evaluation to state.snapshot()
@@ -234,6 +242,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         ventuRenderExecutor.shutdown()
+        mementoStore?.close()
+        mementoStore = null
         continuum?.close()
         continuum = null
         super.onDestroy()
@@ -244,6 +254,7 @@ class MainActivity : ComponentActivity() {
 private fun AnthemHome(
     initialSnapshot: NativeContinuumSnapshot,
     catalogModules: List<Module>,
+    mementoStore: MementoRiftStore,
     onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>,
     onReaperEvaluate: (String) -> Pair<Long, NativeContinuumSnapshot>,
     onVentuRender: ((Result<Pair<VentuPreviewInfo, NativeContinuumSnapshot>>) -> Unit) -> Unit
