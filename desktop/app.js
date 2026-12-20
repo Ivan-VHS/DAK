@@ -20,7 +20,8 @@
 
   const appDetails = {
     'Обзор': 'Сводка рабочего пространства DAK.',
-    'Примерочная': 'Локальная виртуальная примерочная, каталог одежды и кодекс вертикальной сборки.',\n    'Новости': 'Вечерний курьер — актуальные новости из открытых RSS/Atom-источников с автообновлением, поиском и избранным.',
+    'Примерочная': 'Локальная виртуальная примерочная, каталог одежды и кодекс вертикальной сборки.',
+    'Новости': 'Вечерний курьер — актуальные новости из открытых RSS/Atom-источников с автообновлением, поиском и избранным.',
     'Файлы': 'Локальные пространства, документы и недавние файлы.',
     'Приложения': 'Каталог приложений федерации Ivan-VHS.',
     'Система': 'Системные метрики, диагностика и пользовательские инструменты DAK.',
@@ -72,22 +73,29 @@
     }
 
     const details = description || appDetails[name] || 'Локальное приложение DAK.';
-    const isWardrobe = name === 'Примерочная';\n    const wardrobeFrame = document.getElementById('wardrobeFrame');\n    const isNewsroom = name === 'Новости';
+    const isWardrobe = name === 'Примерочная';
+    const wardrobeFrame = document.getElementById('wardrobeFrame');
+    const isNewsroom = name === 'Новости';
     const isFileManager = name === 'Файлы';
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
-    genericBody.hidden = isNewsroom || isFileManager || isWardrobe;\n    if (wardrobeFrame) wardrobeFrame.hidden = !isWardrobe;
+    genericBody.hidden = isNewsroom || isFileManager || isWardrobe;
+    if (wardrobeFrame) wardrobeFrame.hidden = !isWardrobe;
     newsroomFrame.hidden = !isNewsroom;
     fileWorkbench.hidden = !isFileManager;
-    appDialog.classList.toggle('wardrobe-open', isWardrobe);\n    appDialog.classList.toggle('newsroom-open', isNewsroom);
+    appDialog.classList.toggle('wardrobe-open', isWardrobe);
+    appDialog.classList.toggle('newsroom-open', isNewsroom);
     appDialog.classList.toggle('file-workbench-open', isFileManager);
 
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
+      : isWardrobe ? 'Vertical Wardrobe Studio'
       : isFileManager ? 'DAK Files' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DAK Newsroom · live RSS/Atom'
-      : isFileManager
+      : isWardrobe
+        ? 'Виртуальная примерочная · локальная сборка образов'
+        : isFileManager
         ? 'Файловый менеджер · локальный просмотр'
         : (coreServiceApps.has(name)
           ? 'DAK Core Services · пользовательский прототип'
@@ -420,7 +428,9 @@
   document.getElementById('dialogClose').addEventListener('click', () => appDialog.close());
   document.getElementById('dialogOk').addEventListener('click', () => appDialog.close());
   appDialog.addEventListener('close', () => {
-    appDialog.classList.remove('newsroom-open', 'file-workbench-open', 'wardrobe-open');\n    const wardrobeFrame = document.getElementById('wardrobeFrame');\n    if (wardrobeFrame) wardrobeFrame.hidden = true;
+    appDialog.classList.remove('newsroom-open', 'file-workbench-open', 'wardrobe-open');
+    const wardrobeFrame = document.getElementById('wardrobeFrame');
+    if (wardrobeFrame) wardrobeFrame.hidden = true;
     document.getElementById('newsroomFrame').hidden = true;
     fileWorkbench.hidden = true;
     document.querySelector('#appDialog .dialog-body').hidden = false;
