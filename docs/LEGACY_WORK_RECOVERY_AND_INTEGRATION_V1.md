@@ -6,6 +6,8 @@
 **Important:** this register recovers authored concepts and specifications. It does not claim that missing historical source code has already been imported or that every design idea was fully specified in the surviving context.
 
 ## 1. Purpose
+> **Internal provenance only:** this document records historical source references for migration audit. Historical labels are not active application, product, executable, command or module names. The current app names and canonical owner map are defined in [SAMBU Experimental Lab](../workbench/experimental-lab/README.md).
+
 
 A large body of earlier work was developed in conversation: project architectures, feature catalogues, compiler/runtime designs, OS components, visual systems, game systems, utilities, security concepts, sample-generation tools and product concepts. The target is not to recreate the old repository names as a second ecosystem. The target is to **retain every distinct capability, move it to one canonical owner, reconcile it with current code, and implement it under the current contracts and evidence rules**.
 
