@@ -25,14 +25,14 @@ The Android target is under `android/` and uses Jetpack Compose plus a shared na
 | Kaskad | Native-limited | Canonical K3 signed-int64 integer evaluation; not arbitrary precision |
 | VentuSample | Native-limited | Bounded deterministic offline PCM generation and waveform metadata; no realtime DAW |
 | OPlague | Adapter required | Typed native summary contract exists; Android importer and schema/digest validation are not connected |
-| MEMENTO | Catalogue only | RIFT workspace mapped; Android persistence adapter not connected |
+| MEMENTO | Native-limited | RIFT C11 record lifecycle, CRC32 Capsule persistence, search and due projection; no Android notification delivery or sync |
 | SAM | Catalogue only | Read-only queue-plan review mapped; no GitHub writes or merge action |
 | Ynifed | Catalogue only | Read-only archive reader mapped; no federation writes or general `.ynq` execution |
 | Kungen | Catalogue only | Curriculum reader mapped; offline content and bookmarks are not connected |
 
 The native app reads display, battery, thermal and reduced-motion context where available. Unknown values remain unknown. The Continuum store is process-local, not kernel IPC.
 
-## Internal DAK projects\n\nPotreby is tracked through [open PR #659](https://github.com/Ivan-VHS/DAK/pull/659); the current X11/C++20 host is not an Android port. Entropy Relay is a separate C#/.NET 9 console game. Both are discoverable in ANTHEM with an explicit **Android port required** state; neither is presented as runnable on the phone. Klipot and DuckID are also catalogued as host services that still need a mobile-native trust boundary.\n\n## Unified catalogue
+## MEMENTO local-first workspace\n\nANTHEM vendors the upstream RIFT C11 library under Apache-2.0 with a pinned source commit and adjacent license/NOTICE. The Android JNI adapter uses strict UTF-8 conversion, bounded typed records, copy-validate-save-publish mutations and the upstream versioned Capsule file format in Android private app storage. It supports task/memo/alert records, archive/restore/crystallize lifecycle, search and explicit-time due projections. It does not schedule OS notifications, poll in the background, sync to cloud or claim complete RIFT reference-runtime parity.\n\n## Internal DAK projects\n\nPotreby is tracked through [open PR #659](https://github.com/Ivan-VHS/DAK/pull/659); the current X11/C++20 host is not an Android port. Entropy Relay is a separate C#/.NET 9 console game. Both are discoverable in ANTHEM with an explicit **Android port required** state; neither is presented as runnable on the phone. Klipot and DuckID are also catalogued as host services that still need a mobile-native trust boundary.\n\n## Unified catalogue
 
 `mora/apps.json` remains the canonical first-party registry. `mobile-dak/contracts/repository-adapters.v1.json` records adapter status and capability boundaries for all nine peer repositories. The generated JSON is bundled in PWA and Android assets.
 
