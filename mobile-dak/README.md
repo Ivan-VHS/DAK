@@ -12,7 +12,7 @@ python -m http.server 8000
 
 Open `http://<your-host>:8000/mobile-dak/`; HTTPS or localhost is required for service-worker installation. Use the browser's **Add to Home Screen** action to install it.
 
-The generated catalogue contains 33 first-party Mora application entries, nine repository workbenches and DAK platform surfaces. It is a discovery and informational surface: browser JavaScript cannot call Android JNI libraries or launch host processes.
+The generated catalogue contains 33 first-party Mora application entries, nine peer-repository workbenches, internal DAK projects (including Potreby and Entropy Relay) and DAK platform surfaces. It is a discovery and informational surface: browser JavaScript cannot call Android JNI libraries or launch host processes.
 
 ## Native Android companion
 
@@ -32,7 +32,7 @@ The Android target is under `android/` and uses Jetpack Compose plus a shared na
 
 The native app reads display, battery, thermal and reduced-motion context where available. Unknown values remain unknown. The Continuum store is process-local, not kernel IPC.
 
-## Unified catalogue
+## Internal DAK projects\n\nPotreby is tracked through [open PR #659](https://github.com/Ivan-VHS/DAK/pull/659); the current X11/C++20 host is not an Android port. Entropy Relay is a separate C#/.NET 9 console game. Both are discoverable in ANTHEM with an explicit **Android port required** state; neither is presented as runnable on the phone. Klipot and DuckID are also catalogued as host services that still need a mobile-native trust boundary.\n\n## Unified catalogue
 
 `mora/apps.json` remains the canonical first-party registry. `mobile-dak/contracts/repository-adapters.v1.json` records adapter status and capability boundaries for all nine peer repositories. The generated JSON is bundled in PWA and Android assets.
 
