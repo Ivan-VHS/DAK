@@ -461,6 +461,28 @@
         "mora/index.html",
         "mora/app.js"
       ]
+    },
+    {
+      "id": "vertical-wardrobe",
+      "name": "Vertical Wardrobe Studio",
+      "domain": "style_and_virtual_fitting",
+      "maturity_status": "interactive_browser_preview",
+      "entry": "projects/vertical-wardrobe/index.html",
+      "capabilities": [
+        "photo_based_fitting_canvas",
+        "garment_catalog",
+        "custom_garment_import",
+        "draggable_2d_layers",
+        "vertical_wear_code",
+        "compatibility_review",
+        "local_png_export"
+      ],
+      "boundaries": [
+        "Selected photos remain in the current browser tab and are not uploaded.",
+        "Use adult subjects and only photos you own or have permission to use.",
+        "Manual 2D overlays only; automated pose estimation, segmentation and photorealistic try-on are not implemented.",
+        "Native photo metadata contract and tests are separate from the browser preview."
+      ]
     }
   ],
   "workflows": [
