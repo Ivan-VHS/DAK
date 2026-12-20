@@ -88,6 +88,78 @@
         "full Kaskad mathematical corpus execution",
         "proof-assistant functionality"
       ]
+    },
+    {
+      "id": "memento.rift",
+      "repository": "Ivan-VHS/MEMENTO",
+      "capability": "memento.rift.workspace",
+      "status": "mobile-catalog-only-adapter-not-connected",
+      "implementation": null,
+      "scope": [],
+      "planned_mobile_scope": [
+        "touch-first RIFT task, memo and alert workspace",
+        "local-first lifecycle and explicit persistence",
+        "deterministic due-record projection"
+      ],
+      "not_provided": [
+        "Android persistence adapter",
+        "notification delivery or background polling",
+        "cloud synchronization",
+        "native RIFT API parity"
+      ]
+    },
+    {
+      "id": "sam.merge-queue",
+      "repository": "Ivan-VHS/SAM",
+      "capability": "sam.merge_queue.plan",
+      "status": "mobile-read-only-catalog-surface-only",
+      "implementation": null,
+      "scope": [],
+      "planned_mobile_scope": [
+        "read-only merge queue and policy decision review",
+        "dry-run eligibility and queue-plan inspection",
+        "audit event viewing"
+      ],
+      "not_provided": [
+        "GitHub token handling in the mobile UI",
+        "pull-request writes, approvals or immediate merges",
+        "background queue execution"
+      ]
+    },
+    {
+      "id": "ynifed.archive",
+      "repository": "Ivan-VHS/Ynifed",
+      "capability": "ynifed.archive.inspect",
+      "status": "mobile-read-only-catalog-surface-only",
+      "implementation": null,
+      "scope": [],
+      "planned_mobile_scope": [
+        "decision archive and record lookup",
+        "read-only inspection of supported Ynifed records",
+        "bounded search and provenance display"
+      ],
+      "not_provided": [
+        "archive import or migration",
+        "federation writes or peer synchronization",
+        "general .ynq execution"
+      ]
+    },
+    {
+      "id": "kungen.curriculum",
+      "repository": "Ivan-VHS/Kungen",
+      "capability": "kungen.curriculum.read",
+      "status": "mobile-reader-catalog-surface-only",
+      "implementation": null,
+      "scope": [],
+      "planned_mobile_scope": [
+        "touch-first curriculum and technique reference reader",
+        "offline reading package and local bookmarks"
+      ],
+      "not_provided": [
+        "downloaded/offline curriculum bundle",
+        "student assessment or instructor workflows",
+        "claims that educational content is a system service"
+      ]
     }
   ],
   "rules": [
@@ -95,6 +167,9 @@
     "An implemented status is limited to the exact scope and evidence declared by that adapter.",
     "Bind only public repository APIs and prove behavior with tests.",
     "Host enforces authorization, quotas, provenance and revocation.",
-    "The current GlobalState store is process-local; kernel-backed cross-process IPC is not implemented."
+    "The current GlobalState store is process-local; kernel-backed cross-process IPC is not implemented.",
+    "Catalog-only mobile entries are discovery metadata, not executable adapters.",
+    "The PWA never launches arbitrary host processes or performs privileged operations.",
+    "VentuSample is the only audio/DSP owner integrated into DAK ANTHEM."
   ]
 }
