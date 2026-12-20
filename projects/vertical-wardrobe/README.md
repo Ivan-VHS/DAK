@@ -1,27 +1,56 @@
-# Vertical Wardrobe Studio
+# Moi — AI Virtual Fitting
 
-**Integrated application:** DAK / MORA · **Path:** `projects/vertical-wardrobe/` · **Maturity:** interactive browser preview.
+**Integrated application:** DAK / MORA · **Compatibility path:** projects/vertical-wardrobe/ · **Maturity:** interactive manual preview plus optional local AI adapter.
 
-A local-first virtual fitting room and rule-based wardrobe assembly workspace. The core idea is a sportswear dress code: garment order, silhouette, graphic hierarchy, fit and functional compatibility — not a list of pre-made outfits.
+Moi continues the existing Vertical Wardrobe Studio work. The existing photo canvas, ten original apparel modules, custom garment import, draggable 2D layers, 100-rule wear code, compatibility checks, session builds and PNG export are retained.
 
-## Features
-- Photo canvas for a user-selected adult subject.
-- JPEG/PNG/WebP import with size and dimension checks.
-- Ten original apparel modules, including a micro-flamingo overshirt and double-rail cargo trousers.
-- Custom garment image import; transparent PNG/WebP is recommended.
-- Draggable overlays with scale, rotation, z-order and removal.
-- 100 wear rules in ten normative areas.
-- Live compatibility review, session-local saved builds and local PNG export.
-- MORA sidebar and application-catalogue entry.
+## Two fitting modes
 
-## Run
+### Manual 2D mode — always available
+
+- Upload a photo of an adult subject you own or have permission to use.
+- Add one of the ten original garment models or a user-selected clothing image.
+- Move, scale, rotate, reorder and remove layers.
+- Review compatibility and the 100-rule vertical wear code.
+- Save session builds and export a PNG mockup.
+
+The manual canvas remains available when AI dependencies, model weights or a compatible GPU are absent.
+
+### Optional local AI mode
+
+- DWPose keypoints and pose visualisation.
+- 18-class body/clothing semantic segmentation preview.
+- Generative virtual try-on for tops, bottoms or one-pieces, one garment category per pass.
+- Optional CPU inference or CUDA inference after the user installs a matching PyTorch build.
+
+The AI adapter is not a physical fabric solver. It does not provide certified measurements, garment patterns, or guaranteed seam/logo preservation. Generated pixels are a visual estimate, not a fit guarantee.
+
+## Run the browser application
+
 From the repository root:
-```sh
+
+~~~sh
 python -m http.server 4173
-```
-Open `http://127.0.0.1:4173/desktop/` and select «Примерочная», or open `http://127.0.0.1:4173/projects/vertical-wardrobe/`.
+~~~
 
-## Privacy and limits
-Photos remain in the current tab; no upload, network transfer or persistent photo storage. Base photos are limited to 20 MiB and 480×600–8192px; garment assets are limited to 12 MiB. Use adult subjects and only photos you own or have permission to use.
+Open http://127.0.0.1:4173/projects/vertical-wardrobe/ or launch Moi from MORA.
 
-This is a **manual 2D fitting prototype**. Pose estimation, body segmentation, automatic background removal, cloth warping/physics and photorealistic try-on are not implemented. Built-in vector garments are styling mockups, not factory-ready patterns. Saved builds are session-only; PNG export is the durable artifact.
+## Install the optional AI provider
+
+Read ai/README.md before installing. The bundled FASHN Human Parser inherits NVIDIA SegFormer licence terms limited to permitted non-commercial research/evaluation use. Do not enable it for commercial use. Commercial DAK packaging requires a replacement parser with compatible licensing. Model weights are downloaded separately and are never committed to this repository.
+
+Use Python 3.10–3.12 in a virtual environment. Select the correct CPU/CUDA PyTorch build first, then follow the commands in ai/README.md. The local service listens only on 127.0.0.1:8765 and requires explicit acknowledgement before it starts.
+
+## Privacy boundary
+
+- The browser preview does not upload photos to a cloud endpoint.
+- The optional AI browser client sends images only to the loopback Moi service on this machine after three confirmations: local AI processing consent, adult subject, and photo-use rights.
+- The service rejects remote hosts/origins, limits image bytes and pixel dimensions, strips EXIF metadata during decode, keeps image inputs/outputs in memory, and does not persist photos.
+- Local model installation is a separate, explicit action. Inference is configured for offline model access.
+- Do not expose the loopback API via LAN, proxy, tunnel or public host.
+
+## Verification and maturity
+
+The AI request boundary, licence gate and C11 admission contract have regression tests. Model weights are not included.
+
+Not verified in this repository task: actual model-weight download, live CUDA/CPU inference on target hardware, output-quality acceptance and any commercially compatible parser. The current FASHN Human Parser path remains an experimental research/evaluation adapter.

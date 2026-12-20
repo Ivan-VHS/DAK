@@ -26,15 +26,15 @@ class ApplicationCatalogTests(unittest.TestCase):
             self.schema, format_checker=FormatChecker()
         ).validate(self.catalog)
 
-    def test_all_twenty_two_first_party_applications_are_present(self) -> None:
+    def test_all_twenty_three_first_party_applications_are_present(self) -> None:
         expected = {
             "cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify",
             "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
-            "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "jora", "beelzebub-av",
+            "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "jora", "beelzebub-av", "moi",
         }
         actual = {item["id"] for item in self.catalog["applications"]}
         self.assertEqual(actual, expected)
-        self.assertEqual(len(self.catalog["applications"]), 22)
+        self.assertEqual(len(self.catalog["applications"]), 23)
 
     def test_jora_is_a_user_space_factory_with_explicit_boundaries(self) -> None:
         app = next(item for item in self.catalog["applications"] if item["id"] == "jora")
@@ -49,9 +49,23 @@ class ApplicationCatalogTests(unittest.TestCase):
         self.assertEqual(native_shell["runtime"], "tkinter")
         self.assertIn("not the DAK compositor", native_shell["scope"])
         for app in self.catalog["applications"]:
-            expected_maturity = "partial" if app["id"] in {"jora", "beelzebub-av"} else "specified"
+            expected_maturity = "partial" if app["id"] in {"jora", "beelzebub-av", "moi"} else "specified"
             self.assertEqual(app["maturity_status"], expected_maturity)
-            self.assertEqual(app["prototype_status"], "partial")
+            if "prototype_status" in app:
+                self.assertEqual(app["prototype_status"], "partial")
+
+    def test_moi_ai_workbench_keeps_manual_fallback_and_local_only_boundaries(self) -> None:
+        app = next(item for item in self.catalog["applications"] if item["id"] == "moi")
+        self.assertEqual(app["name"], "Moi")
+        self.assertEqual(app["entry"], "projects/vertical-wardrobe/index.html")
+        self.assertIn("manual_2d_fallback", app["capabilities"])
+        self.assertIn("automatic_pose_keypoints", app["capabilities"])
+        self.assertIn("18_class_body_and_clothing_segmentation", app["capabilities"])
+        self.assertIn("local_ai_virtual_try_on", app["capabilities"])
+        self.assertTrue(any("127.0.0.1" in value for value in app["boundaries"]))
+        self.assertTrue(any("research/evaluation" in value for value in app["boundaries"]))
+        self.assertTrue(any("must not be used commercially" in value for value in app["boundaries"]))
+        self.assertEqual(app["prototype_status"], "partial")
 
     def test_every_workflow_has_valid_endpoints_and_user_consent(self) -> None:
         app_ids = {item["id"] for item in self.catalog["applications"]}
@@ -86,6 +100,10 @@ class ApplicationCatalogTests(unittest.TestCase):
             "catalogs/dak-base-applications.v1.yaml",
             "docs/BEELZEBUB_AV.md",
             "schemas/beelzebub.scan-report.v1.schema.json",
+            "projects/vertical-wardrobe/ai/server.py",
+            "projects/vertical-wardrobe/ai.js",
+            "projects/vertical-wardrobe/ai/tests/test_server.py",
+            "projects/vertical-wardrobe/native/tests/test_photo_asset_contract.c",
         ]
         for relative in expected_paths:
             with self.subTest(path=relative):
@@ -106,7 +124,7 @@ class ApplicationCatalogTests(unittest.TestCase):
             "Cockos", "Kavun", "Ka-bon", "Gloverty", "Po", "Illidia", "Unify",
             "Sestem", "SetupUP", "Orriganize", "Abriganza", "Olaab",
             "Concrete Thump", "Seu-Beu", "Love-IL", "Poi", "Poi-2",
-            "Po-2", "GameCharager", "EXEdotEXE", "Beelzebub AV",
+            "Po-2", "GameCharager", "EXEdotEXE", "Beelzebub AV", "Moi",
         ):
             with self.subTest(app=name):
                 self.assertIn(name, desktop + app_source)

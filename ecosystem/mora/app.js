@@ -56,6 +56,7 @@ const appDefinitions = {
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
+  moi: { name: "Moi", subtitle: "AI-примерочная и виртуальный гардероб", color: DAK_ACCENT, glyph: "M" },
   "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" }
 };
 
@@ -77,7 +78,7 @@ const BLADE_CHANNELS = Object.freeze({
   favorites: { label: "Избранное", appIds: null },
   creation: {
     label: "Создание",
-    appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "poi", "poi-2", "love-il"]
+    appIds: ["cockos", "kavun", "moi", "gloverty", "olaab", "concrete-thump", "orriganize", "poi", "poi-2", "love-il"]
   },
   games: { label: "Игры", appIds: ["illidia", "gamecharager", "mora-boost"] },
   media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos"] },
@@ -976,6 +977,12 @@ function panelMarkup(appId) {
         '<label class="file-picker">Выбрать файл для проверки<input type="file" data-provenance-file></label>' +
         '<div class="inspection-report" data-provenance-report>Файл ещё не выбран.</div>' +
         '<div class="system-notice warning"><span class="notice-dot"></span><span>Проверка подписей и C2PA provenance manifest пока не реализована. Не считайте хеш криптографическим подтверждением происхождения.</span></div>';
+    case "moi":
+      return '<p class="window-kicker">MOI · AI VIRTUAL FITTING</p>' +
+        '<h2 class="window-heading">Moi · виртуальная примерочная</h2>' +
+        '<p class="window-copy">Ручной режим и каталог одежды работают независимо от AI. Для распознавания позы, сегментации и генеративной примерки можно включить отдельный локальный runtime; браузерная оболочка сама процессы не запускает.</p>' +
+        '<div class="moi-workbench-frame"><iframe src="../../projects/vertical-wardrobe/index.html" title="Moi — виртуальная примерочная" loading="lazy" referrerpolicy="no-referrer"></iframe></div>' +
+        '<div class="system-notice warning"><span class="notice-dot"></span><span>AI-провайдер экспериментальный. Проверь лицензии и запусти только локальный сервис на 127.0.0.1; модельные веса не входят в DAK.</span></div>';
     case "reaper-workbench":
       return federatedProjectPanel("reaper");
     case "pytyliki-workbench":

@@ -104,7 +104,7 @@ int main(int argc, char *argv[])
         return 6;
     }
 
-    for (const QString &id : {QStringLiteral("cockos"), QStringLiteral("po"), QStringLiteral("mora-ai")}) {
+    for (const QString &id : {QStringLiteral("cockos"), QStringLiteral("po"), QStringLiteral("mora-ai"), QStringLiteral("moi")}) {
         const ApplicationInfo *entry = catalog.find(id);
         if (!entry || entry->launchable || entry->state != QStringLiteral("not-ported")) {
             std::cerr << "Large legacy app must remain explicitly not ported: " << id.toStdString() << '\n';

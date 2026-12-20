@@ -1,16 +1,44 @@
 {
   "schema": "vhs.task-language-plan.v1",
-  "task_id": "vertical-wardrobe-studio-v1",
+  "task_id": "moi-ai-virtual-fitting-v1",
   "repository": "Ivan-VHS/DAK",
   "task_kind": "code",
   "primary_workstream": "MORA local-first user application",
   "primary_language": "javascript",
   "selected_languages": [
+    "javascript",
+    "python",
+    "c11",
     "html",
     "css",
-    "javascript",
-    "c",
-    "reaper"
+    "json",
+    "markdown",
+    "bash",
+    "powershell"
   ],
-  "rationale": "HTML/CSS/JavaScript implement the MORA browser preview; C11 validates bounded native photo metadata; Reaper records DAK-owned wardrobe policy predicates for future runtime integration. No privileged host or kernel capability is introduced."
+  "rationale": "JavaScript owns the Moi browser interaction and loopback API client; Python hosts the optional local FASHN adapter; C11 enforces bounded image metadata and AI request admission; HTML/CSS own the MORA page; JSON and Markdown describe registry and evidence. No kernel privilege or remote image service is introduced.",
+  "changed_artifacts": [
+    "projects/vertical-wardrobe/index.html",
+    "projects/vertical-wardrobe/app.js",
+    "projects/vertical-wardrobe/ai.js",
+    "projects/vertical-wardrobe/ai/server.py",
+    "projects/vertical-wardrobe/ai/tests/test_server.py",
+    "projects/vertical-wardrobe/native/photo_asset_contract.h",
+    "projects/vertical-wardrobe/native/photo_asset_contract.c",
+    "projects/vertical-wardrobe/native/tests/test_photo_asset_contract.c",
+    "mora/apps.json",
+    "ecosystem/mora/app.js",
+    "catalogs/preinstalled-applications.v1.json",
+    "schemas/preinstalled-applications.v1.schema.json",
+    "tests/test_app_catalog.py",
+    "docs/engineering/next10/vertical-wardrobe-studio.md",
+    ".vhs/tasks/vertical-wardrobe-studio-v1.json"
+  ],
+  "verification": {
+    "python_contract_tests": "contract tests implemented; final-branch run pending",
+    "strict_c11_contract": "contract source and test updated; final-branch run pending",
+    "javascript_syntax": "final-branch syntax check pending",
+    "live_model_inference": "not run; model weights and hardware-specific runtimes are not bundled",
+    "commercial_license": "not qualified; bundled Human Parser path remains research/evaluation only"
+  }
 }

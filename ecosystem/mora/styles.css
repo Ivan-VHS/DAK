@@ -946,3 +946,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .window-titlebar { min-height: 66px; padding-inline: 24px; }
   .window-body { padding: 32px; }
 }
+
+/* Moi is a separate, bounded project surface inside the Mora workbench. */
+.moi-workbench-frame { width:100%; overflow:hidden; border:1px solid var(--line); background:#08090a; }
+.moi-workbench-frame iframe { display:block; width:100%; height:min(78vh,980px); min-height:680px; border:0; background:#08090a; }
+@media(max-width:760px) { .moi-workbench-frame iframe { height:82vh; min-height:620px; } }

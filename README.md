@@ -23,9 +23,9 @@ DAK develops a bootable kernel foundation, native platform contracts and the MOR
 
 ![DAK mobile shell preview](assets/screenshots/dak-mobile.png)
 
-## Virtual fitting and wardrobe rules
+## Moi — virtual fitting and wardrobe rules
 
-[**Vertical Wardrobe Studio**](projects/vertical-wardrobe/README.md) — local-first fitting room, ten original apparel modules, a 100-rule wear code and PNG mockup export. Open «Примерочная» from MORA or use `http://127.0.0.1:4173/projects/vertical-wardrobe/`. The current preview uses manual 2D overlays; automatic pose estimation and photorealistic try-on are not claimed.
+[**Moi**](projects/vertical-wardrobe/README.md) — the DAK/Mora virtual fitting application. The existing ten original apparel modules, custom garment import, 100-rule wear code, manual 2D layers, session builds and PNG export remain available. The optional local AI mode adds pose keypoints, 18-class body/clothing segmentation and generative try-on behind a loopback-only service. It is an experimental image-generation estimate, not physical fabric simulation or exact sizing. Read the [AI licence and setup notes](projects/vertical-wardrobe/ai/README.md) before installing optional models. Open Moi from Mora or use `http://127.0.0.1:4173/projects/vertical-wardrobe/`.
 
 ## Desktop application downloads
 

@@ -20,7 +20,8 @@
 
   const appDetails = {
     'Обзор': 'Сводка рабочего пространства DAK.',
-    'Примерочная': 'Локальная виртуальная примерочная, каталог одежды и кодекс вертикальной сборки.',
+    'Примерочная': 'Moi — локальная виртуальная примерочная, каталог одежды и кодекс вертикальной сборки.',
+    'Moi': 'AI-примерочная DAK: ручной резервный режим и дополнительный локальный AI-контур.',
     'Новости': 'Вечерний курьер — актуальные новости из открытых RSS/Atom-источников с автообновлением, поиском и избранным.',
     'Файлы': 'Локальные пространства, документы и недавние файлы.',
     'Приложения': 'Каталог приложений федерации Ivan-VHS.',
@@ -73,7 +74,7 @@
     }
 
     const details = description || appDetails[name] || 'Локальное приложение DAK.';
-    const isWardrobe = name === 'Примерочная';
+    const isWardrobe = name === 'Примерочная' || name === 'Moi';
     const wardrobeFrame = document.getElementById('wardrobeFrame');
     const isNewsroom = name === 'Новости';
     const isFileManager = name === 'Файлы';
@@ -89,12 +90,12 @@
 
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
-      : isWardrobe ? 'Vertical Wardrobe Studio'
+      : isWardrobe ? 'Moi'
       : isFileManager ? 'DAK Files' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DAK Newsroom · live RSS/Atom'
       : isWardrobe
-        ? 'Виртуальная примерочная · локальная сборка образов'
+        ? 'Moi · ручная 2D-примерка и optional local AI'
         : isFileManager
         ? 'Файловый менеджер · локальный просмотр'
         : (coreServiceApps.has(name)

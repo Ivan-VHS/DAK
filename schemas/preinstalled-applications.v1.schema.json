@@ -119,6 +119,23 @@
               "not_assessed",
               "cleared"
             ]
+          },
+          "entry": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prototype_status": {
+            "enum": [
+              "partial",
+              "implemented",
+              "verified"
+            ]
+          },
+          "prototype_evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
