@@ -944,6 +944,12 @@
       "name": "DAK kernel",
       "status": "experimental-x86-stage-1-not-mobile",
       "detail": "Experimental x86_64 boot foundation is not an Android kernel, mobile ROM, process runtime or user session."
+    },
+    {
+      "id": "klipot-security",
+      "name": "Klipot Security Center",
+      "status": "host-native-services-not-mobile",
+      "detail": "Local-first security control plane. Current host adapters inspect Defender/ClamAV and firewall availability and can run bounded on-demand scans on supported hosts; the Android companion has no scanner, firewall control or privileged remediation."
     }
   ],
   "rules": [
@@ -954,5 +960,63 @@
     "No arbitrary host process or imported executable is launched by the mobile shell.",
     "Cross-repository integrations use public APIs, versioned contracts and explicit provenance.",
     "VentuSample is the only audio/DSP owner integrated into DAK ANTHEM."
+  ],
+  "internalProjects": [
+    {
+      "id": "internal-potreby",
+      "name": "Potreby",
+      "kind": "2D fighting game",
+      "repository": "Ivan-VHS/DAK",
+      "sourceBranch": "feat/potreby-canonical-game",
+      "sourceUrl": "https://github.com/Ivan-VHS/DAK/pull/659",
+      "domain": "Games · 8-cell live tactical combat",
+      "summary": "Potreby is a 15-fighter, 9-arena fighting game. Its current source is in open PR #659; the native C++20/X11 host and Reaper 60 Hz ruleset are separate execution paths.",
+      "mobileStatus": "mobile-port-required",
+      "mobileStatusLabel": "ANDROID PORT REQUIRED · PR #659 OPEN",
+      "mobileFeatures": [
+        "15 named fighters and 9 arenas are defined in the current upstream branch",
+        "Eight-cell live tactical combat with Attack, Maneuver and Mobile Guard",
+        "A DAK animation ABI and backend-neutral sprite packet builder exist in the source tree"
+      ],
+      "limitations": [
+        "Potreby source is in open PR #659 and is not yet on DAK main",
+        "The current host requires X11, C++20 and libpng; no Android renderer or touch-input adapter is connected",
+        "Reaper simulation and native host are not yet one end-to-end authoritative execution path",
+        "Mobile asset streaming, GPU renderer and Android package are not implemented"
+      ],
+      "integrationPlan": [
+        "Port touch input and accessibility semantics for the eight tactical cells",
+        "Build an Android renderer over the DAK animation/sprite packet ABI",
+        "Connect a versioned authoritative Reaper/native host adapter before claiming combat parity",
+        "Validate deterministic replay, frame performance, battery and thermal behavior on devices"
+      ]
+    },
+    {
+      "id": "internal-entropy-relay",
+      "name": "ENTROPY RELAY",
+      "kind": "Standalone game",
+      "repository": "Ivan-VHS/DAK",
+      "sourcePath": "projects/entropy-relay/",
+      "sourceUrl": "https://github.com/Ivan-VHS/DAK/tree/main/projects/entropy-relay",
+      "domain": "Games · one-button five-phase survival",
+      "summary": "An independent C#/.NET 9 game with five linked phases: PULSE, ORBIT, GARDEN, SIGNAL and MEMORY. Its current host is console-oriented and its runtime is deliberately isolated.",
+      "mobileStatus": "mobile-port-required",
+      "mobileStatusLabel": "ANDROID PORT REQUIRED · .NET 9 HOST",
+      "mobileFeatures": [
+        "Five deterministic game phases driven by one button",
+        "Single-seed world generation and replayable debugging",
+        "Procedural-only assets and no external NuGet dependencies"
+      ],
+      "limitations": [
+        "No Android application target or touch renderer is connected",
+        "No mobile lifecycle, suspension/resume or on-screen control surface",
+        "No shared DAK game runtime is used by the current standalone implementation"
+      ],
+      "integrationPlan": [
+        "Introduce a mobile presentation and touch-input adapter without changing deterministic phase logic",
+        "Persist the seed and run state through an explicit local save provider",
+        "Qualify pause/resume, orientation changes, accessibility and battery behavior"
+      ]
+    }
   ]
 }
