@@ -91,15 +91,20 @@
       "name": "ReaperCripple",
       "legacy_status": "HOST-TESTED CORE",
       "target": "Reaper",
-      "destination": "compiler core and developer tooling",
-      "state": "current_reaper_lineage_crosswalk_pr_pending",
-      "note": "Use the existing Reaper language/runtime/IDE; do not recreate a second compiler.",
+      "destination": "Ivan-VHS/Reaper → Reaper Developer Workbench",
+      "state": "absorbed_into_reaper_with_bounded_lsp_quickfixes_ci_action_required",
+      "note": "Language/compiler/diagnostics/editor/debugging are a single Reaper application. Bounded LSP code actions are implemented for one unmatched closing delimiter and one unambiguous unfinished opener; ambiguous cases produce no automatic edit. Full native compiler/DAP stage maturity remains partial and all exact-head checks require action approval.",
       "evidence_paths": [
         "reaper/diagnostic_catalog.py",
         "reaper/diagnostics.py",
+        "reaper/source.py",
         "reaper/language_service.py",
+        "reaper/lsp.py",
+        "reaper/dap.py",
         "tests/test_diagnostics.py",
-        "tests/test_language_service.py"
+        "tests/test_language_service.py",
+        "tests/test_dap.py",
+        "docs/REAPER_R7_R14_RECONCILIATION_V1.md"
       ],
       "adoption_pr": "https://github.com/Ivan-VHS/Reaper/pull/990"
     },
@@ -259,10 +264,14 @@
       "name": "Jungelist-Massive",
       "legacy_status": "Massive Jungle Catalog Workstream / SEED",
       "target": "VentuSample",
-      "destination": "catalogue and sample-pack workstream",
-      "state": "seed_recovery_required_with_owner_crosswalk_pr_pending",
-      "note": "VentuSample owns the catalogue; original assets, taxonomy and rights must be recovered.",
-      "adoption_pr": "https://github.com/Ivan-VHS/VentuSample/pull/500"
+      "destination": "Ivan-VHS/VentuSample → CRATE Source Catalogue",
+      "state": "absorbed_into_crate_source_catalogue_seed_only",
+      "note": "The seed-only sample/loop catalogue work has been folded into CRATE Source Catalogue. Original asset collection, taxonomy, BPM/key metadata, rights and provenance remain unrecovered; no assets or licences are fabricated.",
+      "adoption_pr": "https://github.com/Ivan-VHS/VentuSample/pull/500",
+      "evidence_paths": [
+        "docs/CRATE_STUDIO_RECONCILIATION_V1.md",
+        "ecosystem/legacy-work-adoption.v1.json"
+      ]
     },
     {
       "id": "cineforge",
@@ -333,61 +342,89 @@
       "id": "reaper-r7-r14",
       "name": "Reaper R7-R14",
       "target": "Reaper",
-      "destination": "compiler and IDE quality roadmap",
-      "state": "current_source_reconciled_pr_pending",
+      "destination": "Ivan-VHS/Reaper → Diagnostics / Language Service / Debug Adapter / Native Compiler",
+      "state": "eight_stages_reconciled_lsp_quickfix_code_added_ci_action_required",
       "note": "Reconcile diagnostic registry, code actions, LSP/DAP and native path against current source.",
       "adoption_pr": "https://github.com/Ivan-VHS/Reaper/pull/990",
       "evidence_paths": [
+        "docs/REAPER_R7_R14_RECONCILIATION_V1.md",
         "reaper/diagnostic_catalog.py",
+        "reaper/diagnostics.py",
+        "reaper/source.py",
         "reaper/language_service.py",
-        "docs/errors/DIAGNOSTICS.md",
-        "tests/test_diagnostics.py"
+        "reaper/lsp.py",
+        "reaper/dap.py",
+        "tests/test_language_service.py",
+        "CMakeLists.txt"
       ]
     },
     {
       "id": "pytyliki-p7-p14",
       "name": "Pytyliki P7-P14",
       "target": "Pytyliki",
-      "destination": "C11 CLI/Win32 toolchain roadmap",
-      "state": "utility_backlog_and_validator_pr_pending",
-      "note": "Reconcile error registry, completions, selftest, fuzzing, DPI/accessibility and reproducible releases.",
+      "destination": "Ivan-VHS/Pytyliki → Pytyliki Workbench",
+      "state": "integrated_workbench_maturity_eight_source_backed_eighty_eight_planned_ci_pending",
+      "note": "Former separate utility labels/entry points removed from active workbench surface. Eight of 96 top-level capability IDs have source-backed existing/partial implementations, 88 remain planned/disabled, and four nested supplemental actions are also disabled. File Integrity and Memory Insights are integrated in the desktop app. Windows Desktop Build and Veelsevul AppGuard passed; Beelzebul is still failing and C11/repository checks are queued.",
       "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665",
       "evidence_paths": [
-        "tools/sysmon_pulse.py",
-        "tools/pytyliki_watch.py",
-        "docs/SYSMON_PULSE.md",
-        "docs/REPLACEMENT_TOOLS.md"
+        "catalogs/workbench-capabilities.v1.json",
+        "docs/WORKBENCH_CAPABILITIES_V1.md",
+        "docs/MEMORY_INSIGHTS.md",
+        "src/file_integrity.h",
+        "src/file_integrity.c",
+        "src/workbench_cli.c",
+        "tests/test_file_integrity.c",
+        "tools/memory_insights.py",
+        "tests/test_memory_insights.py",
+        "desktop/pytyliki_desktop.py",
+        "tools/validate_workbench_capabilities.py",
+        "tests/test_workbench_capabilities.py"
       ]
     },
     {
       "id": "ventusample-v7-v14",
       "name": "VentuSample V7-V14",
       "target": "VentuSample",
-      "destination": "offline sample/DSP roadmap",
-      "state": "current_feature_boundary_crosswalk_pr_pending",
-      "note": "Only VentuSample owns audio and DSP work.",
+      "destination": "Ivan-VHS/VentuSample → CRATE Studio / Mix Booth",
+      "state": "crate_studio_stages_reconciled_mix_booth_analysis_ui_added_ci_running",
+      "note": "V7-V14 are adapted to existing source, not verbatim recovery. C11 analysis/genre profile is ported, and the analysis ABI is now invoked from the existing Qt Mix Booth for bounded PCM16 WAV input. LUFS is only requested at supported 48 kHz; no automatic genre classification or multi-stem separation is claimed. Desktop/native CI is pending.",
       "adoption_pr": "https://github.com/Ivan-VHS/VentuSample/pull/500",
       "evidence_paths": [
-        "docs/FEATURES.md",
-        "docs/AUDIO_SUITE.md",
-        "docs/PLUGINS.md",
-        "docs/ARCHITECTURE.md"
+        "docs/CRATE_STUDIO_RECONCILIATION_V1.md",
+        "src/mainwindow.hpp",
+        "src/mainwindow.cpp",
+        "src/analysis/signal_analysis_v1.h",
+        "src/analysis/signal_analysis_v1.c",
+        "src/analysis/genre_profile_v1.h",
+        "src/analysis/genre_profile_v1.c",
+        "tests/analysis/test_signal_analysis_v1.c",
+        "tests/analysis/test_genre_profile_v1.c",
+        "CMakeLists.txt"
       ]
     },
     {
       "id": "oplague-o7-o14",
       "name": "OPlague O7-O14",
       "target": "OPlague",
-      "destination": "read-only inspection roadmap",
-      "state": "item_level_scope_unrecovered_crosswalk_pr_pending",
-      "note": "Use evidence-first and non-mutating inspection contracts.",
+      "destination": "Ivan-VHS/OPlague → Device Evidence Workbench",
+      "state": "eight_device_evidence_stages_reconciled_desktop_pages_integrated_ci_running",
+      "note": "Adapted from current inventory/snapshot/INF/compatibility/registry/telemetry/dry-run/recovery modules; original item-level O7-O14 definitions are unavailable. Slint pages are wired to read-only callbacks; package, latency provider and historical snapshot features explicitly report unavailable until implemented. Current unit tests had passed on the prior code head; latest desktop build and tests are running after the Slint unsafe lint change.",
       "adoption_pr": "https://github.com/Ivan-VHS/OPlague/pull/534",
       "evidence_paths": [
+        "docs/DEVICE_EVIDENCE_WORKBENCH_V1.md",
+        "apps/desktop/ui/app.slint",
+        "apps/desktop/src/main.rs",
+        "apps/desktop/Cargo.toml",
         "src/inventory/linux.rs",
         "src/inventory/windows.rs",
         "src/snapshot.rs",
         "src/udrv.rs",
-        "docs/DRIVER_MANAGEMENT.md"
+        "tools/inf_catalog.py",
+        "tools/driver_compatibility.py",
+        "tools/device_registry.py",
+        "tools/dry_run.py",
+        "docs/GPU_TELEMETRY_BRIDGE_V1.md",
+        "docs/ROLLBACK_EVIDENCE_V1.md"
       ]
     },
     {
