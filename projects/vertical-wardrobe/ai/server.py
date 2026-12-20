@@ -120,7 +120,7 @@ def decode_image_asset(encoded: Any, declared_mime: Any, *, is_person: bool) -> 
     return ImageAsset(image=image, mime_type=declared_mime, byte_size=len(raw))
 
 
-def validate_try_on_options(payload: dict[str, Any]) -> tuple[str, str, int, int]:
+def validate_try_on_options(payload: dict[str, Any]) -> tuple[str, str, int, int, str]:
     category = payload.get("category")
     garment_type = payload.get("garment_photo_type", "flat-lay")
     steps = payload.get("num_timesteps", 20)

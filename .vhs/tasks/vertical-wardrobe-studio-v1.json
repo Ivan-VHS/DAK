@@ -32,11 +32,12 @@
     "CMakeLists.txt",
     "mora/apps.json",
     "docs/engineering/next10/vertical-wardrobe-studio.md",
-    ".vhs/tasks/vertical-wardrobe-studio-v1.json"
+    ".vhs/tasks/vertical-wardrobe-studio-v1.json",
+    "projects/vertical-wardrobe/style.css"
   ],
   "verification": {
-    "python_contract_tests": "extended for source provenance and loaded-versus-ready model states; execution pending",
-    "strict_c11_contract": "extended with garment source enum and invalid-source regression; execution pending",
+    "python_contract_tests": "source-provenance and runtime-state regressions added; execution pending",
+    "strict_c11_contract": "photograph/catalogue-reference source enum and invalid-source regression added; execution pending",
     "javascript_syntax": "final-branch syntax check pending",
     "root_cmake_ctest": "Moi photo-asset C11 library and test are registered; configure/build/CTest execution pending",
     "live_model_inference": "not run; user-installed weights and hardware-specific runtime are not bundled",

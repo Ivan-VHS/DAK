@@ -46,3 +46,6 @@
 .ai-limit-note strong { font-size:10px; color:var(--yellow); }
 @media(max-width:920px) { .ai-layout { grid-template-columns:1fr; } }
 @media(max-width:560px) { .ai-analysis-results { grid-template-columns:1fr; } .ai-runtime-bar { align-items:stretch; } }
+
+.ai-catalog-note { margin:8px 0 12px; padding:9px 10px; border-left:2px solid var(--yellow); background:#ffd7000d; color:var(--muted); font-size:10px; line-height:1.6; }
+#aiUseSelectedGarment { width:100%; margin-top:8px; text-align:left; }

@@ -9,6 +9,7 @@
 
   let personFile = null;
   let garmentFile = null;
+  let garmentSource = 'photograph';
   let generatedBlob = null;
   let personPreviewUrl = null;
   let garmentPreviewUrl = null;
@@ -98,6 +99,7 @@
         personPreviewUrl = nextUrl;
       } else {
         garmentFile = file;
+        garmentSource = 'photograph';
         garmentPreviewUrl = nextUrl;
       }
       setStatus(isPerson ? 'Фото человека подготовлено локально.' : 'Фото одежды подготовлено локально.');
@@ -162,13 +164,15 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'HTTP ' + response.status);
       if (!data.research_evaluation_allowed) {
-        setHealth('AI отключён: требуется лицензионное подтверждение', 'warning');
+        setHealth('AI заблокирован: текущий parser разрешён только для non-commercial research/evaluation', 'warning');
       } else if (!data.package_available) {
         setHealth('Локальный runtime не установлен', 'warning');
       } else if (!data.weights_available || !data.parser_cache_available) {
         setHealth('Не все веса модели загружены в локальный cache', 'warning');
       } else if (data.ready) {
-        setHealth('AI готов · ' + (data.device || 'устройство выберется при загрузке'), 'success');
+        setHealth('Модель загружена · ' + (data.device || 'локальное устройство'), 'success');
+      } else if (data.can_infer && data.runtime_state === 'ready_to_load') {
+        setHealth('Модель и веса найдены; загрузка начнётся при первом запросе', 'warning');
       } else {
         setHealth('Локальный AI runtime пока не готов', 'warning');
       }
@@ -223,7 +227,8 @@
         category: elements.category.value,
         garment_photo_type: elements.garmentType.value,
         num_timesteps: Number(elements.steps.value),
-        seed: 42
+        seed: 42,
+        garment_source: garmentSource
       };
       const data = await postLocal('/v1/try-on', payload);
       const binary = atob(data.image);
@@ -262,6 +267,7 @@
       revoke(garmentPreviewUrl);
       garmentPreviewUrl = nextUrl;
       garmentFile = file;
+      garmentSource = 'catalog_svg_reference';
       elements.garment.value = '';
       elements.garmentPreview.src = nextUrl;
       elements.garmentPreview.hidden = false;
