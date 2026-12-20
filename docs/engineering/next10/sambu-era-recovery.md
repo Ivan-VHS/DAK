@@ -2,12 +2,12 @@
 
 **Last refreshed:** 2026-12-20  
 **Task:** Recover the SAMBU-era project family into the current Ivan-VHS portfolio without inventing missing source or duplicating subsystem ownership.  
-**Current outcome:** SAMBU's internal workbench home is restored; two source-level adoption slices are on specialist review branches. Exact-head CI is pending.
+**Current outcome:** SAMBU's internal workbench and neutral recovery intake are restored. Pytyliki now has File Integrity and Memory Insights integrated in the desktop app; Reaper has bounded LSP quick fixes; OPlague and CRATE Studio have source-backed stage maps. All changes remain in specialist review branches and exact-head CI is pending.
 
 ## Known / Inferred / Unknown
 
 - **Known:** The connected account exposes ten current repositories. The merged DAK governance PR [#77](https://github.com/Ivan-VHS/DAK/pull/77) records SAMBU as an internal workstream, not a separate federation repository. The current DAK recovery register contains 39 unique work items. The original SAMBU source tree is not present in the accessible current DAK tree.
-- **Known:** Pytyliki #665 and VentuSample #500 are open review branches. They contain source edits described below; their exact-head workflows were queued/pending at the last inspection.
+- **Known:** Pytyliki #665, Reaper #990, OPlague #534 and VentuSample #500 are open review branches. Pytyliki contains native File Integrity and Memory Insights app integration; Reaper contains LSP quick fixes; OPlague and VentuSample contain adapted source-backed stage maps. Exact-head checks must pass before any merge.
 - **Inferred:** `workbench/experimental-lab` is the intended home for SAMBU's recovered coordination/inventory role, not a replacement product or a new OS.
 - **Unknown:** The exact internal SAMBU feature set and original source artifacts; the full contents of the former CO, Fragile-Baby, Luci, Hellduck and 9circ work; item-level definitions for O7–O14 and V7–V14.
 
@@ -37,20 +37,20 @@
 - **Risk / contingency:** Windows/Linux compiler or test failures; keep both PRs open and repair exact-head CI before merging.
 - **Confidence:** Medium until workflows pass.
 
-### 4. Implement the first bounded ToolNG/Kloz utility
-- **Status:** In progress — source, tests and build registration added; CI pending
-- **Outcome:** ship a read-only C11 streaming `hex-diff` CLI with capped output and EOF-aware reporting.
-- **Reason / dependency:** turn one candidate from the 96-name historical catalogue into an actual tested module.
-- **Evidence / acceptance:** Pytyliki `src/hex_diff.*`, `tests/test_hex_diff.c`, `docs/HEX_DIFF.md`, CMake target `pytyliki-hex-diff`, CTest `pytyliki-hex-diff-readonly`, catalogue status `accepted/partial`.
-- **Risk / contingency:** short-read, large-file, platform and C runtime edge cases; add regressions and keep status partial until exact-head CI passes.
+### 4. Integrate the host utility backlog into Pytyliki Workbench
+- **Status:** In progress — File Integrity and Memory Insights source/UI are integrated in the review branch; exact-head CI pending.
+- **Outcome:** retire the former standalone utility CLI/catalogue surface and expose the recoverable functions through the current Workbench applications.
+- **Reason / dependency:** user requested one current application per capability, not a second product family with old names.
+- **Evidence / acceptance:** `catalogs/workbench-capabilities.v1.json` (96 primary IDs, 8 source-backed/partial, 88 planned, 4 nested disabled actions); `src/file_integrity.*`; `src/workbench_cli.c`; `tools/memory_insights.py`; `desktop/pytyliki_desktop.py`; C tests and capability validator.
+- **Risk / contingency:** planned capabilities must not become executable placeholders. Promote only when source, negative tests, platform support and exact-head CI exist.
 - **Confidence:** Medium.
 
-### 5. Complete exact-head CI and specialist review for the source ports
-- **Status:** Blocked — latest DAK/VentuSample workflows report action_required; Pytyliki C11/Desktop/README parity are queued, and Beelzebul failed on a 231-finding repository-wide report (risk score 90).
-- **Outcome:** obtain passing C11/native and repository quality workflows, repair failures, then review both diffs before any merge.
-- **Reason / dependency:** gates stages 3 and 4.
-- **Evidence / acceptance:** all required checks completed successfully for the current PR head SHAs; reviewer approval; no branch-protection bypass. Current PR heads: DAK #719 `e49a0e1206e5873cce345b85e20b6d94bea6f8bc`; Pytyliki #665 `8e49777531589db05579cc90b48e2a781b237b89`; VentuSample #500 `005063cd065dca48df49bc4c82ae92122801bddd`.
-- **Risk / contingency:** DAK and VentuSample runs require GitHub action approval; Pytyliki's Beelzebul gate remains failed and the older all-command CLI has unrelated API drift. Re-fetch head SHA after every push and rerun the relevant workflow set.
+### 5. Complete exact-head CI and specialist review for the app migrations
+- **Status:** Blocked pending current head checks, GitHub action approval and review.
+- **Outcome:** obtain passing C11/Desktop, Reaper language-service, OPlague platform/schema and VentuSample native-audio/build workflows; repair failures without weakening gates.
+- **Reason / dependency:** gates stages 3 and 4 and the stage maps in 6, 8 and 9.
+- **Evidence / acceptance:** all required checks pass for the current PR heads: DAK #719, Pytyliki #665, Reaper #990, OPlague #534 and VentuSample #500; reviewer approval; no branch-protection bypass.
+- **Risk / contingency:** action-required or queued workflows, baseline repo-wide security findings and unrelated legacy source API drift; distinguish new-change failures from pre-existing gates and keep all checks enabled.
 - **Confidence:** Medium.
 
 ### 6. Reconcile ReaperCripple and R7–R14 with current Reaper source
@@ -95,4 +95,4 @@
 
 ## Execution notes
 
-Stages 1 and 2 are verified from repository evidence. Stages 3 and 4 have source-level changes but remain unverified until exact-head CI finishes. Stage 5 is currently blocked by `action_required`, queued workflows and the Beelzebul gate failure; the README parity structure has been repaired in the latest Pytyliki branch but its workflow is queued. Stages 5–10 are not claimed complete. The next ready actions are to approve the requested DAK/VentuSample workflow runs, resolve the Pytyliki baseline security/legacy CLI failures without weakening gates, then continue the specialist source crosswalk in dependency order.
+Stages 1 and 2 are verified from repository evidence. Stage 3 contains a real audio-analysis source port in VentuSample. Stage 4 contains File Integrity and Memory Insights source/UI integration plus a 96-primary-capability map; eight capabilities have existing/partial source evidence, while 88 planned entries and four nested actions remain disabled. Reaper/OPlague/CRATE stage maps are adapted to current source, not verbatim recovery of missing original definitions. Stage 5 remains blocked pending exact-head CI and review. No source migration or stage is considered release-verified until its owning PR passes.
