@@ -93,19 +93,27 @@
       "id": "memento.rift",
       "repository": "Ivan-VHS/MEMENTO",
       "capability": "memento.rift.workspace",
-      "status": "mobile-catalog-only-adapter-not-connected",
-      "implementation": null,
-      "scope": [],
+      "status": "native-rift-capsule-adapter-implemented",
+      "implementation": "mobile-dak/native/third_party/memento-rift + mobile-dak/android/app/src/main/cpp/continuum_state_jni.cpp",
+      "scope": [
+        "vendored upstream MEMENTO RIFT C11 validation, typed task/memo/alert records and lifecycle transitions",
+        "native Android JNI adapter with strict UTF-16 to UTF-8 conversion and bounded record/query payloads",
+        "private app-files Capsule persistence with CRC32, transactional load and atomic replace",
+        "copy-validate-save-publish mutation path so failed writes do not publish partial in-memory state",
+        "read-only case-insensitive title/body search",
+        "explicit-time deterministic due/overdue notification projection over a caller-supplied horizon"
+      ],
       "planned_mobile_scope": [
         "touch-first RIFT task, memo and alert workspace",
         "local-first lifecycle and explicit persistence",
         "deterministic due-record projection"
       ],
       "not_provided": [
-        "Android persistence adapter",
-        "notification delivery or background polling",
-        "cloud synchronization",
-        "native RIFT API parity"
+        "Android notification delivery or background polling",
+        "cloud synchronization or multi-device conflict resolution",
+        "full Reaper RIFT reference-runtime value model, graph/history/outbox and advanced layout parity",
+        "application-level encryption beyond Android private app storage sandbox and device encryption",
+        "import/export and Capsule migration UI"
       ]
     },
     {
