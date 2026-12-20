@@ -220,7 +220,7 @@
     {
       "id": "potreby-project",
       "name": "Potreby — first-party game project",
-      "path": "projects/potreby",
+      "path": "projects",
       "weight": 3,
       "purpose": "Keep game logic, fighter data, frame rules, rendering and integration bounded as a DAK project module.",
       "uplift": [
@@ -231,7 +231,14 @@
         "Keep the playable roster and project status evidence-driven."
       ],
       "exit_gate": "Potreby builds and runs as a project module without coupling game rules into the kernel.",
-      "maturity": "not_scored"
+      "maturity": "not_scored",
+      "target_path": "projects/potreby",
+      "path_status": "pending_on_main",
+      "integration_dependency": {
+        "pull_request": "https://github.com/Ivan-VHS/DAK/pull/659",
+        "branch": "feat/potreby-canonical-game",
+        "note": "The canonical project folder exists on this open integration branch but is not yet present on main."
+      }
     }
   ],
   "cross_cutting_requirements": [
