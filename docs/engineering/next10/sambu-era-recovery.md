@@ -46,10 +46,11 @@
 - **Confidence:** Medium.
 
 ### 5. Complete exact-head CI and specialist review for the app migrations
-- **Status:** Blocked pending current head checks, GitHub action approval and review.
+- **Status:** In progress / blocked on remaining CI and review. Pytyliki Windows Desktop Build has passed; Pytyliki C11 and repository/security checks remain queued. OPlague’s fixed INF fixture, Cargo formatting and pinned CodeQL action have triggered a fresh CI set, which is still queued. Reaper, VentuSample and DAK currently report `action_required`.
 - **Outcome:** obtain passing C11/Desktop, Reaper language-service, OPlague platform/schema and VentuSample native-audio/build workflows; repair failures without weakening gates.
 - **Reason / dependency:** gates stages 3 and 4 and the stage maps in 6, 8 and 9.
-- **Evidence / acceptance:** all required checks pass for the current PR heads: DAK #719, Pytyliki #665, Reaper #990, OPlague #534 and VentuSample #500; reviewer approval; no branch-protection bypass.
+- **Evidence / acceptance:** all required checks pass for current PR heads: DAK #719 `c6e9cfb7454c7ec4bbc81d55a6481dbef4bf7790`; Pytyliki #665 `51d29bb21383ea84265a544207b659e22def5b52`; Reaper #990 `336f93ca339ad381e647abf68b0f795924f2fd7c`; OPlague #534 `ba57a92223066d13b79788fa3b488e761afd929c`; VentuSample #500 `40ca75525cc276a96fd3e6d54607e13899ac0f08`. Reviewer approval and branch-protection gates remain required.
+- **Latest evidence:** Pytyliki Windows Desktop Build = success; C11/security/repository workflows queued. OPlague unit tests, CodeQL, formatting and device evidence workflows queued on the repaired head. Reaper, VentuSample and DAK workflow runs report `action_required` and no green verification.
 - **Risk / contingency:** action-required or queued workflows, baseline repo-wide security findings and unrelated legacy source API drift; distinguish new-change failures from pre-existing gates and keep all checks enabled.
 - **Confidence:** Medium.
 
@@ -95,4 +96,4 @@
 
 ## Execution notes
 
-Stages 1 and 2 are verified from repository evidence. Stage 3 contains a real audio-analysis source port in VentuSample. Stage 4 contains File Integrity and Memory Insights source/UI integration plus a 96-primary-capability map; eight capabilities have existing/partial source evidence, while 88 planned entries and four nested actions remain disabled. Reaper/OPlague/CRATE stage maps are adapted to current source, not verbatim recovery of missing original definitions. Stage 5 remains blocked pending exact-head CI and review. No source migration or stage is considered release-verified until its owning PR passes.
+Stages 1 and 2 are verified from repository evidence. Stage 3 contains a real audio-analysis source port in VentuSample. Stage 4 contains File Integrity and Memory Insights source/UI integration plus a 96-primary-capability map; eight capabilities have existing/partial source evidence, while 88 planned entries and four nested actions remain disabled. Reaper/OPlague/CRATE stage maps are adapted to current source, not verbatim recovery of missing original definitions. Stage 5 remains blocked pending exact-head CI and review. Pytyliki Desktop Build is the only newly confirmed green check for the current batch; the other tests are queued, action-required or awaiting review. No source migration or stage is considered release-verified until its owning PR passes all required gates.
