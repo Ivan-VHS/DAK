@@ -84,6 +84,11 @@ The following paths have been checked against current repository trees. Where a 
 - **Ynifed:** archive, YNI and .ynq sources remain in [Ynifed](https://github.com/Ivan-VHS/Ynifed); keep its data/federation language distinct from Reaper and MEMENTO.
 - **Kaskad:** mathematical claims, definitions, proofs and computational evidence remain owned by [Kaskad](https://github.com/Ivan-VHS/Kaskad); DAK/Pytyliki may consume bounded tools/evidence without becoming a second mathematical source of truth.
 
+- **SAM / MoonTreach:** SAM's current `src/ts/speculative-queue.ts` provides deterministic prefix-build planning, while `src/ts/merge-gate.ts` owns eligibility. Predictive test-impact analysis remains an unverified follow-on, documented in [SAM PR #107](https://github.com/Ivan-VHS/SAM/pull/107).
+- **Ynifed:** current archive, YNI, .ynq and Nexus lines are cross-mapped in [Ynifed PR #173](https://github.com/Ivan-VHS/Ynifed/pull/173).
+- **MEMENTO / RIFT:** current RIFT domain, persistence, capsule and notification contract owners are cross-mapped in [MEMENTO PR #154](https://github.com/Ivan-VHS/MEMENTO/pull/154).
+- **Kaskad / K3:** current mathematical source-of-truth, claim/proof evidence and consumer boundaries are cross-mapped in [Kaskad PR #418](https://github.com/Ivan-VHS/Kaskad/pull/418).
+
 These matches distinguish **present in source**, **partial**, **candidate only**, **PR pending**, and **unresolved**. A new registry or PR link is not proof that an implementation has merged or passed CI.
 
 ## 4. Cross-project systems and feature families
