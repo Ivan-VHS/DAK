@@ -164,6 +164,7 @@ class MainActivity : ComponentActivity() {
 
         appendEntries("builtInApps", false)
         appendEntries("repositoryWorkbenches", true)
+        appendEntries("internalProjects", true)
         appendEntries("platformModules", false)
         result
     }.getOrElse { failure ->
