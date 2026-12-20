@@ -2,7 +2,7 @@
 
 **Last refreshed:** 2026-12-20  
 **Task:** Recover the SAMBU-era project family into the current Ivan-VHS portfolio without inventing missing source or duplicating subsystem ownership.  
-**Current outcome:** SAMBU's internal workbench and neutral recovery intake are restored. Pytyliki now has File Integrity and Memory Insights integrated in the desktop app; Reaper has bounded LSP quick fixes; OPlague and CRATE Studio have source-backed stage maps. All changes remain in specialist review branches and exact-head CI is pending.
+**Current outcome:** SAMBU's internal workbench and neutral recovery intake are restored. Pytyliki has File Integrity and Memory Insights in the desktop app; Reaper has bounded LSP quick fixes; OPlague has Device Evidence UI wiring; CRATE Studio has Mix Booth signal analysis integration. Current PR checks are mixed/blocked: Pytyliki has six successes and seven completed failures with C11/other gates still queued; Reaper/OPlague/DAK have action-required or queued checks; VentuSample has DAKStory success, with its desktop/native audio checks still in progress or queued.
 
 ## Known / Inferred / Unknown
 
@@ -96,4 +96,4 @@
 
 ## Execution notes
 
-Stages 1 and 2 are verified from repository evidence. Stage 3 contains a real audio-analysis source port in VentuSample. Stage 4 contains File Integrity and Memory Insights source/UI integration plus a 96-primary-capability map; eight capabilities have existing/partial source evidence, while 88 planned entries and four nested actions remain disabled. Reaper/OPlague/CRATE stage maps are adapted to current source, not verbatim recovery of missing original definitions. Stage 5 remains blocked pending exact-head CI and review. Pytyliki Desktop Build is the only newly confirmed green check for the current batch; the other tests are queued, action-required or awaiting review. No source migration or stage is considered release-verified until its owning PR passes all required gates.
+Stages 1 and 2 are verified from repository evidence. Stage 3 contains a real audio-analysis source port in VentuSample. Stage 4 contains File Integrity and Memory Insights source/UI integration plus a 96-primary-capability map; eight capabilities have existing/partial source evidence, while 88 planned entries and four nested actions remain disabled. Reaper/OPlague/CRATE stage maps are adapted to current source, not verbatim recovery of missing original definitions. Stage 5 remains blocked pending exact-head CI, branch synchronization and review. Pytyliki Desktop Build and five other checks passed, but seven gates failed and C11 remains queued. OPlague, Reaper, VentuSample and DAK do not have a fully green exact-head gate. No source migration or stage is considered release-verified until its owning PR passes all required gates.
