@@ -1027,3 +1027,11 @@ select:focus-visible, textarea:focus-visible {
   .project-item { min-height: 58px; }
   .primary-button { min-height: 48px; padding-inline: 20px; font-size: 13px; }
 }
+
+
+/* Vertical Wardrobe Studio embedded workspace. */
+.app-dialog.wardrobe-open { width:min(1640px,calc(100vw - 24px));max-width:none;height:min(94vh,1120px);max-height:94vh;overflow:hidden;padding-bottom:0; }
+.wardrobe-frame { height:calc(94vh - 60px);min-height:520px;overflow:auto;background:#08090a; }
+.wardrobe-frame[hidden] { display:none; }
+.wardrobe-frame iframe { display:block;width:100%;height:100%;min-height:520px;border:0;background:#08090a; }
+@media(max-width:700px){.app-dialog.wardrobe-open{width:calc(100vw - 12px);height:96vh;max-height:96vh}.wardrobe-frame{height:calc(96vh - 58px);min-height:440px}}
