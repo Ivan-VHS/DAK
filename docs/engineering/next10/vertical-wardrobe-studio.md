@@ -18,7 +18,16 @@
 | 6 | Add wear-code review | 100 rules and live checks | Future garment-specific exceptions | Medium | Implemented |
 | 7 | Add native image metadata contract | Strict C11 build and negative tests | Not an image decoder | High | Implemented |
 | 8 | Save session builds and export PNG | Session restore and local composite export | Custom uploaded assets not embedded in saved metadata | High | Implemented |
-| 9 | Integrate into DAK catalogue and docs | MORA sidebar, command search, app catalog and README | Do not imply native packaging | High | In progress |
+| 9 | Integrate into DAK catalogue and docs | MORA sidebar, command search, app catalog and README | Do not imply native packaging | High | Implemented |
 | 10 | Add pose-aware fitting later | On-device landmarks, segmentation, warping and privacy tests | Model/runtime availability unverified | Low | Predicted |
 
-No automatic pose inference or photorealistic generation is claimed by the first version. Record exact commands and outcomes after browser and native tests run.
+## Local verification evidence
+
+- Strict C11 compilation with `-Wall -Wextra -Wpedantic -Werror`: passed.
+- Standalone CMake build and CTest: passed, 1/1 test.
+- V8 parse-only syntax checks for both application scripts: passed.
+- JSON parsing for application catalogue, DAK preinstalled-app registry and task manifest: passed.
+- GitHub Actions / PR gates: pending at the time of this record.
+- Full browser interaction and device-specific viewport testing remain unverified.
+
+No automatic pose inference or photorealistic generation is claimed by the first version.
