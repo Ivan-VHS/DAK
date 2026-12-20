@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.json.JSONObject
 
 private val Graphite = Color(0xFF101114)
 private val Panel = Color(0xFF1B1B20)
@@ -66,11 +67,13 @@ class MainActivity : ComponentActivity() {
         requireNotNull(continuum).refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
         val state = requireNotNull(continuum)
         currentSnapshot = state.snapshot()
+        val catalogueModules = loadMobileCatalogModules()
         setContent {
             val snapshot = currentSnapshot
             if (snapshot != null) {
                 AnthemHome(
                     initialSnapshot = snapshot,
+                    catalogModules = catalogueModules,
                     onK3Evaluate = { word ->
                         val evaluation = state.evaluateK3Integer(word, SystemClock.elapsedRealtimeNanos())
                         evaluation to state.snapshot()
@@ -100,6 +103,77 @@ class MainActivity : ComponentActivity() {
         publishNativeDeviceContext()
         state.refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
         currentSnapshot = state.snapshot()
+    }
+
+    private fun loadMobileCatalogModules(): List<Module> = runCatching {
+        val json = assets.open("mobile-app-catalog.v1.json")
+            .bufferedReader()
+            .use { it.readText() }
+        val catalog = JSONObject(json)
+        check(catalog.optString("contract") == "dak-anthem.mobile-catalog.v1") {
+            "Unsupported DAK ANTHEM mobile catalogue contract"
+        }
+
+        val result = mutableListOf<Module>()
+
+        fun appendTextList(target: MutableList<String>, item: JSONObject, key: String, heading: String) {
+            val values = item.optJSONArray(key) ?: return
+            if (values.length() == 0) return
+            target += ""
+            target += heading
+            for (index in 0 until values.length()) {
+                target += "• \${values.optString(index)}"
+            }
+        }
+
+        fun appendEntries(arrayName: String, isRepository: Boolean) {
+            val entries = catalog.optJSONArray(arrayName) ?: return
+            for (index in 0 until entries.length()) {
+                val item = entries.optJSONObject(index) ?: continue
+                val title = item.optString("name").ifBlank { item.optString("id") }
+                val status = item.optString("mobileStatusLabel")
+                    .ifBlank { item.optString("status") }
+                    .ifBlank { "CATALOGUE ENTRY" }
+                val details = mutableListOf<String>()
+                item.optString("summary").takeIf(String::isNotBlank)?.let(details::add)
+                item.optString("detail").takeIf(String::isNotBlank)?.let(details::add)
+                if (isRepository) {
+                    item.optString("domain").takeIf(String::isNotBlank)?.let {
+                        details += "DOMAIN: $it"
+                    }
+                }
+                appendTextList(details, item, "mobileFeatures", "AVAILABLE ON MOBILE")
+                appendTextList(details, item, "limitations", "CURRENT LIMITS")
+                appendTextList(details, item, "plannedScopes", "PLANNED MOBILE SCOPE")
+                val adapters = item.optJSONArray("adapterStatuses")
+                if (adapters != null && adapters.length() > 0) {
+                    details += ""
+                    details += "ADAPTER STATUS"
+                    for (adapterIndex in 0 until adapters.length()) {
+                        val adapter = adapters.optJSONObject(adapterIndex) ?: continue
+                        details += "• \${adapter.optString("id")}: \${adapter.optString("status")}"
+                    }
+                }
+                item.optString("repository").takeIf(String::isNotBlank)?.let {
+                    details += ""
+                    details += "SOURCE: $it"
+                }
+                result += Module(title, status, details.joinToString("\n"))
+            }
+        }
+
+        appendEntries("builtInApps", false)
+        appendEntries("repositoryWorkbenches", true)
+        appendEntries("platformModules", false)
+        result
+    }.getOrElse { failure ->
+        listOf(
+            Module(
+                "APP CATALOGUE",
+                "UNAVAILABLE",
+                "The bundled DAK ANTHEM mobile catalogue could not be read. \${failure.message ?: "Unknown catalogue error"}"
+            )
+        )
     }
 
     private fun publishNativeDeviceContext() {
@@ -167,6 +241,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AnthemHome(
     initialSnapshot: NativeContinuumSnapshot,
+    catalogModules: List<Module>,
     onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>,
     onReaperEvaluate: (String) -> Pair<Long, NativeContinuumSnapshot>,
     onVentuRender: ((Result<Pair<VentuPreviewInfo, NativeContinuumSnapshot>>) -> Unit) -> Unit
@@ -200,6 +275,11 @@ private fun AnthemHome(
                 "NATIVE ANDROID · ${snapshot.layoutLabel()} · ABI v1",
                 color = Muted,
                 fontSize = 10.sp
+            )
+            Text(
+                "${catalogModules.size} CATALOGUE SURFACES · 9 PEER REPOSITORIES",
+                color = Amber,
+                fontSize = 9.sp
             )
             Spacer(Modifier.height(16.dp))
             Surface(color = Panel, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
@@ -238,7 +318,7 @@ private fun AnthemHome(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(modules) { module ->
+                    items(modules + catalogModules) { module ->
                         Card(
                             onClick = { selected = module },
                             colors = CardDefaults.cardColors(containerColor = Panel),
