@@ -123,7 +123,11 @@ Preserve the distinction between repository scanning, host-provider scanning, re
 
 ### VentuSample-only audio ownership
 
-All audio-specific ideas go into VentuSample and nowhere else: automatic sample generation, MPC-oriented chop workflows, sample-pack creation, CineForge stem extraction/generation, cohesive pack manifests, offline rendering, DSP, plugin hosting and the earlier 66/133 plugin catalogues. Jungelist-Massive is a catalog workstream here.
+All audio-specific ideas go into VentuSample and nowhere else:
+#### Completed source-ownership correction (review branches)
+
+The bounded C11 signal-analysis and numeric genre-profile module formerly present in Pytyliki has now been ported into `Ivan-VHS/VentuSample` on `integration/legacy-audio-workstreams-2026-12` and removed from `integration/legacy-utility-catalog-2026-12` in Pytyliki. The VentuSample branch contains the namespaced source, focused tests, example and CMake target; the Pytyliki branch removes its former audio library, tests, example and stale audio CLI surface. The work is proposed through [VentuSample #500](https://github.com/Ivan-VHS/VentuSample/pull/500) and [Pytyliki #665](https://github.com/Ivan-VHS/Pytyliki/pull/665). Both are review branches; CI was queued/in progress at the time this record was updated, so no build-pass or merge is claimed.
+ automatic sample generation, MPC-oriented chop workflows, sample-pack creation, CineForge stem extraction/generation, cohesive pack manifests, offline rendering, DSP, plugin hosting and the earlier 66/133 plugin catalogues. Jungelist-Massive is a catalog workstream here.
 
 Earlier requests explicitly removed audio modules from all repositories except VentuSample. Therefore DAK, Reaper, Pytyliki, OPlague, Kaskad, Ynifed, MEMENTO, SAM and Kungen must not gain duplicate audio engines, plugin registries or DSP implementations. They may exchange metadata or launch an explicitly supported VentuSample workflow without taking audio ownership.
 
