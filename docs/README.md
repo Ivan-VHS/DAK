@@ -49,7 +49,8 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 ## Legacy work recovery
 
 - [Legacy work recovery and integration map v1](LEGACY_WORK_RECOVERY_AND_INTEGRATION_V1.md) — recovered concepts and specifications from prior conversation history, canonical owners across all ten repositories, duplicate-prevention rules, unresolved items and staged implementation waves.
-- [Machine-readable legacy work register](../ecosystem/legacy-work-register.v1.json) — 32 recovered work items with ownership, state and migration notes.
+- [Machine-readable legacy work register](../ecosystem/legacy-work-register.v1.json) — 39 recovered work items with ownership, state and migration notes.
+- [Neutral source recovery intake](../workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md) — unclassified source bundles remain quarantined until original source, requirements, license and provenance are recovered.
 
 ## Engineering system
 
