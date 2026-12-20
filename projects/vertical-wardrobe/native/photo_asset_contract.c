@@ -1,4 +1,5 @@
 #include "photo_asset_contract.h"
+#include <stddef.h>
 static bool format_supported(vws_image_format format) {
     return format == VWS_IMAGE_JPEG || format == VWS_IMAGE_PNG || format == VWS_IMAGE_WEBP;
 }
