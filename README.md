@@ -23,7 +23,11 @@ DAK develops a bootable kernel foundation, native platform contracts and the MOR
 
 ![DAK mobile shell preview](assets/screenshots/dak-mobile.png)
 
-## Virtual fitting and wardrobe rules\n\n[**Vertical Wardrobe Studio**](projects/vertical-wardrobe/README.md) — local-first fitting room, ten original apparel modules, a 100-rule wear code and PNG mockup export. Open «Примерочная» from MORA or use `http://127.0.0.1:4173/projects/vertical-wardrobe/`. The current preview uses manual 2D overlays; automatic pose estimation and photorealistic try-on are not claimed.\n\n## Desktop application downloads
+## Virtual fitting and wardrobe rules
+
+[**Vertical Wardrobe Studio**](projects/vertical-wardrobe/README.md) — local-first fitting room, ten original apparel modules, a 100-rule wear code and PNG mockup export. Open «Примерочная» from MORA or use `http://127.0.0.1:4173/projects/vertical-wardrobe/`. The current preview uses manual 2D overlays; automatic pose estimation and photorealistic try-on are not claimed.
+
+## Desktop application downloads
 
 [**DAK Native Desktop — Windows x64 releases**](https://github.com/Ivan-VHS/DAK/releases)
 
