@@ -65,12 +65,17 @@
       "legacy_status": "READ-ONLY DIAGNOSTICS",
       "target": "Pytyliki",
       "destination": "tools and diagnostics suite",
-      "state": "current_pytiliki_tools_plus_adoption_pr_pending",
-      "note": "sysmon-pulse and Pytyliki Watch exist; the additional 96-item historical utility inventory is an unmerged candidate backlog, not 96 implemented tools.",
+      "state": "one_recovered_utility_accepted_partial_ci_pending",
+      "note": "The 96-entry historical utility inventory is now a 95-item unverified backlog plus one implemented/accepted partial utility: hex-diff. The new C11 read-only streaming comparator, standalone CLI, focused CTest and docs are in Pytyliki PR #665; CI remains pending.",
       "evidence_paths": [
         "tools/sysmon_pulse.py",
         "docs/SYSMON_PULSE.md",
-        "docs/REPLACEMENT_TOOLS.md"
+        "docs/REPLACEMENT_TOOLS.md",
+        "src/hex_diff.h",
+        "src/hex_diff.c",
+        "src/hex_diff_cli.c",
+        "tests/test_hex_diff.c",
+        "docs/HEX_DIFF.md"
       ],
       "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665"
     },
@@ -371,9 +376,18 @@
       "name": "Large system utility catalogue",
       "target": "Pytyliki",
       "destination": "independent bounded CLI/Win32 tools",
-      "state": "96_historical_names_catalogued_not_implemented_pr_pending",
-      "note": "Each command must be compared against current tools and have bounded/read-only or explicitly approved write behavior.",
-      "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665"
+      "state": "recovery_inventory_with_first_accepted_partial_tool",
+      "note": "Candidate catalogue remains 95 unverified names plus hex-diff accepted/partial. Every additional utility still requires source, bounded effects, tests and exact-head CI before promotion.",
+      "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665",
+      "evidence_paths": [
+        "catalogs/legacy-utility-candidates.v1.json",
+        "docs/LEGACY_ECOSYSTEM_ADOPTION_V1.md",
+        "src/hex_diff.h",
+        "src/hex_diff.c",
+        "src/hex_diff_cli.c",
+        "tests/test_hex_diff.c",
+        "docs/HEX_DIFF.md"
+      ]
     },
     {
       "id": "elbrus-e2k",
