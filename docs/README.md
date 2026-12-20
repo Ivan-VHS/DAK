@@ -117,6 +117,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 ## SAMBU Experimental Lab
 
 - [SAMBU Experimental Lab](../workbench/experimental-lab/README.md) — restored internal workbench home, canonical owner map, source-recovery boundaries and machine-readable manifest.
+- [SAMBU-era NEXT-10 recovery forecast](engineering/next10/sambu-era-recovery.md) — rolling source, ownership, implementation and verification stages.
 
 ## Ecosystem and security
 
