@@ -446,6 +446,7 @@ Java_org_ivanvhs_dakanthem_NativeContinuumState_nativePublishDeviceContext(
 #include <new>
 #include <string>
 #include <sys/stat.h>
+#include <vector>
 
 namespace {
 
@@ -540,6 +541,68 @@ bool copy_java_utf8(JNIEnv *env, jstring source, char *destination, size_t capac
     if (!valid) return false;
     destination[written] = '\0';
     return true;
+}
+
+jstring new_java_string_utf8(JNIEnv *env, const std::string &value)
+{
+    std::vector<jchar> utf16;
+    utf16.reserve(value.size());
+    const auto *bytes = reinterpret_cast<const unsigned char *>(value.data());
+    size_t index = 0u;
+    while (index < value.size()) {
+        uint32_t codepoint = 0u;
+        size_t width = 0u;
+        const unsigned char first = bytes[index];
+        if (first <= 0x7fu) {
+            codepoint = first;
+            width = 1u;
+        } else if ((first & 0xe0u) == 0xc0u) {
+            codepoint = static_cast<uint32_t>(first & 0x1fu);
+            width = 2u;
+        } else if ((first & 0xf0u) == 0xe0u) {
+            codepoint = static_cast<uint32_t>(first & 0x0fu);
+            width = 3u;
+        } else if ((first & 0xf8u) == 0xf0u) {
+            codepoint = static_cast<uint32_t>(first & 0x07u);
+            width = 4u;
+        } else {
+            throw_memento(env, "java/lang/IllegalStateException", "MEMENTO_CAPSULE_CONTAINS_INVALID_UTF8");
+            return nullptr;
+        }
+        if (index + width > value.size()) {
+            throw_memento(env, "java/lang/IllegalStateException", "MEMENTO_CAPSULE_CONTAINS_TRUNCATED_UTF8");
+            return nullptr;
+        }
+        for (size_t offset = 1u; offset < width; ++offset) {
+            const unsigned char continuation = bytes[index + offset];
+            if ((continuation & 0xc0u) != 0x80u) {
+                throw_memento(env, "java/lang/IllegalStateException", "MEMENTO_CAPSULE_CONTAINS_INVALID_UTF8");
+                return nullptr;
+            }
+            codepoint = (codepoint << 6u) | static_cast<uint32_t>(continuation & 0x3fu);
+        }
+        const uint32_t minimum = width == 1u ? 0u :
+            width == 2u ? 0x80u :
+            width == 3u ? 0x800u : 0x10000u;
+        if (codepoint < minimum || codepoint > 0x10ffffu ||
+            (codepoint >= 0xd800u && codepoint <= 0xdfffu)) {
+            throw_memento(env, "java/lang/IllegalStateException", "MEMENTO_CAPSULE_CONTAINS_NONCANONICAL_UTF8");
+            return nullptr;
+        }
+        if (codepoint <= 0xffffu) {
+            utf16.push_back(static_cast<jchar>(codepoint));
+        } else {
+            const uint32_t scalar = codepoint - 0x10000u;
+            utf16.push_back(static_cast<jchar>(0xd800u + (scalar >> 10u)));
+            utf16.push_back(static_cast<jchar>(0xdc00u + (scalar & 0x3ffu)));
+        }
+        index += width;
+    }
+    if (utf16.size() > static_cast<size_t>(std::numeric_limits<jsize>::max())) {
+        throw_memento(env, "java/lang/OutOfMemoryError", "MEMENTO_JSON_RESULT_TOO_LARGE");
+        return nullptr;
+    }
+    return env->NewString(utf16.data(), static_cast<jsize>(utf16.size()));
 }
 
 void append_json_string(std::string &output, const char *value)
@@ -698,7 +761,7 @@ Java_org_ivanvhs_dakanthem_MementoRiftStore_nativeSnapshot(
             output += sticker_json(*matches[index]);
         }
         output += "]}";
-        return env->NewStringUTF(output.c_str());
+        return new_java_string_utf8(env, output);
     } catch (const std::bad_alloc &) {
         throw_memento(env, "java/lang/OutOfMemoryError", "MEMENTO_SNAPSHOT_ALLOCATION_FAILED");
         return nullptr;
@@ -852,7 +915,7 @@ Java_org_ivanvhs_dakanthem_MementoRiftStore_nativeNotifications(
             output += "}";
         }
         output += "]";
-        return env->NewStringUTF(output.c_str());
+        return new_java_string_utf8(env, output);
     } catch (const std::bad_alloc &) {
         throw_memento(env, "java/lang/OutOfMemoryError", "MEMENTO_NOTIFICATION_ALLOCATION_FAILED");
         return nullptr;
