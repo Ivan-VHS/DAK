@@ -59,7 +59,9 @@
         "docs/CONTINUOUS_ECOSYSTEM_INTEGRATION.md",
         "workbench/experimental-lab/README.md",
         "workbench/experimental-lab/manifest.v1.json",
-        "docs/engineering/next10/sambu-era-recovery.md"
+        "docs/engineering/next10/sambu-era-recovery.md",
+        "workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md",
+        "workbench/experimental-lab/recovery-intake.v1.json"
       ]
     },
     {
@@ -117,9 +119,13 @@
       "name": "CO",
       "legacy_status": "Common Objects / orchestration concept",
       "target": "DAK",
-      "destination": "ecosystem contracts",
-      "state": "concept_recovery",
-      "note": "Separate reusable contracts from SAM merge policy and DAK privileged OS services."
+      "destination": "workbench/experimental-lab/recovery-intake.v1.json#unclassified-bundle-01",
+      "state": "recovery_intake_unresolved_no_behavior_inferred",
+      "note": "Quarantined in the internal recovery intake under a neutral bundle ID. No canonical product owner or function is inferred from the historical label. Original source/specification, license and callers are required before application routing.",
+      "evidence_paths": [
+        "workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md",
+        "workbench/experimental-lab/recovery-intake.v1.json"
+      ]
     },
     {
       "id": "saintsi",
@@ -187,26 +193,38 @@
     {
       "id": "fragile-baby",
       "name": "Fragile-Baby",
-      "target": null,
-      "destination": null,
-      "state": "unresolved",
-      "note": "Name survives without enough functional context; do not guess."
+      "target": "DAK",
+      "destination": "workbench/experimental-lab/recovery-intake.v1.json#unclassified-bundle-02",
+      "state": "recovery_intake_unresolved_no_behavior_inferred",
+      "note": "Quarantined in the internal recovery intake under a neutral bundle ID. No canonical product owner or function is inferred from the historical label. Original source/specification, license and callers are required before application routing.",
+      "evidence_paths": [
+        "workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md",
+        "workbench/experimental-lab/recovery-intake.v1.json"
+      ]
     },
     {
       "id": "luci",
       "name": "Luci",
-      "target": null,
-      "destination": null,
-      "state": "unresolved",
-      "note": "Name survives without enough functional context; do not guess."
+      "target": "DAK",
+      "destination": "workbench/experimental-lab/recovery-intake.v1.json#unclassified-bundle-03",
+      "state": "recovery_intake_unresolved_no_behavior_inferred",
+      "note": "Quarantined in the internal recovery intake under a neutral bundle ID. No canonical product owner or function is inferred from the historical label. Original source/specification, license and callers are required before application routing.",
+      "evidence_paths": [
+        "workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md",
+        "workbench/experimental-lab/recovery-intake.v1.json"
+      ]
     },
     {
       "id": "hellduck",
       "name": "Hellduck",
-      "target": null,
-      "destination": null,
-      "state": "unresolved",
-      "note": "Name survives without enough functional context; do not assume security domain from name."
+      "target": "DAK",
+      "destination": "workbench/experimental-lab/recovery-intake.v1.json#unclassified-bundle-04",
+      "state": "recovery_intake_unresolved_no_behavior_inferred",
+      "note": "Quarantined in the internal recovery intake under a neutral bundle ID. No canonical product owner or function is inferred from the historical label. Original source/specification, license and callers are required before application routing.",
+      "evidence_paths": [
+        "workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md",
+        "workbench/experimental-lab/recovery-intake.v1.json"
+      ]
     },
     {
       "id": "blopscore",
@@ -225,10 +243,14 @@
     {
       "id": "9circ",
       "name": "9circ",
-      "target": null,
-      "destination": null,
-      "state": "unresolved",
-      "note": "Name survives without reliable scope; Kaskad is only a possible owner if research provenance confirms it."
+      "target": "DAK",
+      "destination": "workbench/experimental-lab/recovery-intake.v1.json#unclassified-bundle-05",
+      "state": "recovery_intake_unresolved_no_behavior_inferred",
+      "note": "Quarantined in the internal recovery intake under a neutral bundle ID. No canonical product owner or function is inferred from the historical label. Original source/specification, license and callers are required before application routing.",
+      "evidence_paths": [
+        "workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md",
+        "workbench/experimental-lab/recovery-intake.v1.json"
+      ]
     },
     {
       "id": "jungelist-massive",
