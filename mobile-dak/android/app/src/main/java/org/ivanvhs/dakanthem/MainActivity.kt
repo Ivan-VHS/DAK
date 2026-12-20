@@ -271,6 +271,18 @@ private fun AnthemHome(
     var ventuPreview by remember { mutableStateOf<VentuPreviewInfo?>(null) }
     var ventuError by remember { mutableStateOf<String?>(null) }
     var ventuRendering by remember { mutableStateOf(false) }
+    var mementoSnapshot by remember(mementoStore) {
+        mutableStateOf(runCatching { mementoStore.snapshot() }.getOrNull())
+    }
+    var mementoTitle by remember { mutableStateOf("") }
+    var mementoBody by remember { mutableStateOf("") }
+    var mementoType by remember { mutableIntStateOf(MementoRiftRecord.TYPE_TASK) }
+    var mementoPriority by remember { mutableFloatStateOf(3f) }
+    var mementoDueMs by remember { mutableStateOf("") }
+    var mementoQuery by remember { mutableStateOf("") }
+    var mementoNotices by remember { mutableStateOf<List<MementoRiftNotice>>(emptyList()) }
+    var mementoError by remember { mutableStateOf<String?>(null) }
+    var mementoMessage by remember { mutableStateOf<String?>(null) }
     val systemDensity = LocalDensity.current
     CompositionLocalProvider(
         LocalDensity provides systemDensity.copy(fontScale = systemDensity.fontScale * 2f)
