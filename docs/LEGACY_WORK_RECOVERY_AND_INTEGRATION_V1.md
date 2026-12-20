@@ -80,7 +80,7 @@ The following paths have been checked against current repository trees. Where a 
 - **DAK / NUN lineage:** current boot/kernel work is in `boot/build-iso.sh`, `boot/limine.conf`, `kernel/boot/entry.c`, `foundation/boot_info.c`, and native kernel/boot tests. DAK's Reaper OS heritage import is tracked by `contracts/reaper-os-heritage-import.v1.json` and `docs/REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md`; the initial inventory records 95 source artifacts with provenance and DAK destinations. This is a staged source migration, not proof of a complete user-session OS.
 - **NUNLauncher:** use `boot/render-loader-menu.sh`, `boot/test-loader-menu.sh`, `catalogs/boot-loaders.v1.json` and `catalogs/native-launchers.v1.json`. A host launcher is not the kernel process loader.
 - **Wardrobe / virtual fitting:** Mora Belle already has `wardrobe` and `fit` entries in `catalogs/mora-belle-applications.v1.json`. Current scope is local clothing records and outfit guidance. Photo-based body reconstruction, virtual garment draping and fit prediction remain separate implementation gates.
-- **ToolNG / Kloz / BlopScore:** Pytyliki has `tools/sysmon_pulse.py`, `tools/pytyliki_watch.py`, `docs/SYSMON_PULSE.md` and `docs/REPLACEMENT_TOOLS.md`. The 96-name historical utility inventory and validator are proposed in [Pytyliki PR #665](https://github.com/Ivan-VHS/Pytyliki/pull/665); the entries are candidates, not shipped commands.
+- **Pytyliki Workbench:** File Integrity and Memory Insights are integrated into the native desktop application. The standalone comparator and former telemetry entry points have been removed; the new capability catalogue records 96 primary destinations, eight existing/partial capabilities and 88 disabled plans. The source, tests, CMake and UI are proposed in [Pytyliki PR #665](https://github.com/Ivan-VHS/Pytyliki/pull/665).
 - **ReaperCripple / R7–R14:** Reaper has stable diagnostics in `reaper/diagnostic_catalog.py`, `reaper/diagnostics.py`, `reaper/language_service.py` and tests, including `RPR-E0013`. The lineage crosswalk is proposed in [Reaper PR #990](https://github.com/Ivan-VHS/Reaper/pull/990).
 - **OPlague O7–O14:** current device/driver evidence is represented by `src/inventory/linux.rs`, `src/inventory/windows.rs`, `src/snapshot.rs`, `src/udrv.rs` and the device snapshot schema. The missing item-level O7–O14 definition is kept unresolved in [OPlague PR #534](https://github.com/Ivan-VHS/OPlague), not invented.
 - **CineForge / Jungelist-Massive / V7–V14:** CineForge has source in `src/cineforge.cpp` and `src/cineforge.hpp`. VentuSample distinguishes 20 built-in plugins, 66 Audio Suite processors and 133 Quantum module identities. Jungelist-Massive remains a seed/catalogue recovery item; V7–V14 remains a stage-label reconciliation item. Their crosswalk is proposed in [VentuSample PR #500](https://github.com/Ivan-VHS/VentuSample/pull/500).
@@ -114,13 +114,26 @@ Recover the language grammar and `::` composition model, semantic core, AST/IR b
 
 Keep supported syntax, reference-runtime semantics, native lowering, ABI support and OS privileges as separate capabilities. The native compiler must not be called complete until the conformance corpus and backend parity gates pass.
 
-### Pytyliki and the systems-utility catalogue
+### Pytyliki Workbench — integrated system capabilities
 
-Recover the utility catalogue as individual bounded CLI/Win32 programs, not one oversized executable. Candidate families retained from earlier notes include process/FD inspection, memory mapping, filesystem inventory and repair previews, namespace/cgroup inspection, lock and signal tracing, ELF/PE inspection, device-tree and PCI/NVMe/USB reporting, CPU affinity and IRQ checks, archive integrity, compression, permissions/ACLs, pipe/socket inspection, scheduler/lock diagnostics, shared memory, IPC and boot diagnostics.
+The former utility catalogue is no longer an application family or a set of independent products. Its recoverable host-side behavior is routed into eight current application surfaces:
 
-The original command-name backlog (for example `sysmon-pulse`, `fd-watch`, `mmap-bench`, `dir-tree-diff`, `elf-section-map`, `pe-header-peek`, `strace-lite`, `nvme-smart-watch`, `seccomp-gen`, `capability-audit`, `fd-leak-hunt`, `slab-top`, `io_uring-echo`, `epoll-mux`, `atomic-write`, `zip-crc-verify`, `zstd-bench`, `memfd-exec` and related names) must be reconciled against existing Pytyliki binaries, source and tests before any new command is added. Each tool needs bounded inputs, explicit read/write behavior, stable exit codes, JSON output where useful, and deterministic tests. Potentially destructive tools remain dry-run or read-only until a separately reviewed capability exists.
+- **Process Observatory** — host health and process evidence.
+- **File Integrity** — content comparison, selected file signatures, empty-file review, line endings, BOM and control-byte evidence.
+- **Memory Insights** — CPU/RAM/swap sampling, pressure summaries, load and threshold alerts.
+- **Runtime & Boot** — DAK/Mora owns kernel and boot authority; Pytyliki contributes only bounded host-side evidence.
+- **IPC & Network Lab** — local IPC observation and bounded event-loop analysis.
+- **Security Posture** — DAK/Reaper own policy and privileged capability boundaries.
+- **Device & Storage Evidence** — OPlague owns device, driver and storage evidence.
+- **System Events** — read-only system and filesystem observations.
 
-P7–P14 is the preserved Pytyliki expansion line: stable error registry, shell completion, self-tests, fuzzing, Win32 GUI sessions, DPI/accessibility and reproducible release. The exact feature acceptance must be checked against current source before marking a stage complete.
+The machine-readable destination map is `Ivan-VHS/Pytyliki/catalogs/workbench-capabilities.v1.json`: 96 new top-level capability IDs across eight surfaces, 8 source-backed existing/partial capabilities and 88 planned capabilities. Four additional nested actions are recorded separately. Planned entries remain disabled; the catalogue does not create executable commands.
+
+The implemented File Integrity slice has a C11 read-only stream API, bounded file signature/text-marker inspection, empty-file reporting, a single native Workbench CLI and desktop actions. Memory Insights reuses the existing cross-platform CPU/RAM/swap telemetry engine through the same desktop application. Device, kernel, policy and offline-audio operations remain with OPlague, DAK, Reaper and VentuSample respectively.
+
+No one-to-one historical command-name interface survives in the active app, CLI or catalogue. The implementation queue is driven by capability IDs, owning app, effect policy, source evidence and tests. Filesystem mutation, process control, namespace changes, driver actions, boot writes, compression output and executable loading remain unavailable until the owning application has an explicit contract and approval boundary.
+
+R7–R14, O7–O14 and V7–V14 are now reconciled against current Reaper, OPlague and CRATE Studio source in their specialist review branches. Their stage maps are adaptations from surviving history, not verbatim reconstructions of missing original stage specifications.
 
 ### OPlague and Klipot security boundaries
 
