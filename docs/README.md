@@ -46,6 +46,11 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [LCO service and MORA information board](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md) — proposed local-first climate-readiness and biological-preservation research dashboard with provenance-aware telemetry, six information panels and explicit evidence maturity.
 - [LCO Observation v1 schema](../schemas/lco-observation.v1.schema.json) — non-identifying, versioned observation envelope for synchronized environmental and research measurements.
 
+## Legacy work recovery
+
+- [Legacy work recovery and integration map v1](LEGACY_WORK_RECOVERY_AND_INTEGRATION_V1.md) — recovered concepts and specifications from prior conversation history, canonical owners across all ten repositories, duplicate-prevention rules, unresolved items and staged implementation waves.
+- [Machine-readable legacy work register](../ecosystem/legacy-work-register.v1.json) — 32 recovered work items with ownership, state and migration notes.
+
 ## Engineering system
 
 - [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — documentation SSOT, build ownership, file hygiene and release evidence.
