@@ -1,61 +1,55 @@
-# SAMBU — Experimental Lab
+# SAMBU Experimental Lab
 
-**Historical state:** Experimental Alpha  
-**Current home:** `Ivan-VHS/DAK/workbench/experimental-lab/`  
-**Role:** internal recovery and integration workbench for the SAMBU-era project family  
-**Repository identity:** SAMBU is not a separate repository in the current federation. The merged DAK governance decision in [PR #77](https://github.com/Ivan-VHS/DAK/pull/77) explicitly records it as an internal workstream, distinct from SAM.
+**Role:** internal recovery and integration workbench inside DAK  
+**Canonical path:** `workbench/experimental-lab/`  
+**Current maturity:** recovery scaffold; original internal source not recovered  
+**Identity boundary:** this is not a separate repository or a second OS/application platform. It remains distinct from the SAM merge-policy application.
 
-## Why this directory exists
+## Purpose
 
-The surviving project history identifies SAMBU as an experimental workbench. Its old source tree is not present in the accessible DAK branch, and no independent SAMBU repository is part of the current Ivan-VHS ten-repository portfolio. This directory therefore restores the canonical home and operating contract for the workbench; it does **not** claim to be a byte-for-byte clone of unavailable historical source.
+The lab takes recovered requirements, code and data and routes each capability to one current canonical application. The old project boundaries are retired; the new applications own the user-facing experience and implementation.
 
-The recoverable work is catalogued in:
+## Current application map
 
-- [Legacy recovery map](../../docs/LEGACY_WORK_RECOVERY_AND_INTEGRATION_V1.md)
-- [Machine-readable 39-work-item register](../../ecosystem/legacy-work-register.v1.json)
-- [Continuous ecosystem integration doctrine](../../docs/CONTINUOUS_ECOSYSTEM_INTEGRATION.md)
-- [Machine-readable SAMBU workbench manifest](manifest.v1.json)
-
-## Responsibilities
-
-SAMBU coordinates recovery; it does not become a new owner of every subsystem.
-
-| Legacy line | Canonical owner | Current responsibility |
+| Current application | Canonical owner | Integrated capability domain |
 |---|---|---|
-| NUN, NUNLauncher, BlopScore host surface, Potreby, Mora apps and wardrobe | DAK | OS-specific integration, boot/kernel, native services, desktop and applications |
-| ReaperCripple and R7–R14 | Reaper | Language, compiler, runtime, IDE, diagnostics and policy language |
-| ToolNG, Kloz, selected SaintSI tools | Pytyliki | Bounded C11 host diagnostics and utilities |
-| O7–O14 inspection concepts | OPlague | Read-only device, package and driver evidence |
-| CineForge, Jungelist-Massive, V7–V14, audio plug-ins | VentuSample | Exclusive audio, DSP, sampling, stems and plug-in ownership |
-| Merge queue and MoonTreach | SAM | Merge-policy evaluation, eligibility, queue planning and audit |
-| Research and proof corpus | Kaskad | Mathematical claims, proofs, counterexamples and computational evidence |
-| Archive, YNI and .ynq | Ynifed | Typed archive, data-language and federation contracts |
-| RIFT and context records | MEMENTO | Local-first tasks, context, persistence and recovery |
-| KUNGEN methodology and visual identity | Kungen | Karate curriculum, teaching materials and KUNGEN-specific design |
+| Mora System Control Center / DAK platform | DAK | OS foundation, boot/runtime evidence, system services and native app integration |
+| Reaper | Reaper | Language, compiler, diagnostics, editor services, debugging and policy |
+| Pytyliki Workbench | Pytyliki | Process Observatory, File Integrity, Memory Insights, IPC/Network Lab and system diagnostics |
+| OPlague Device Evidence Workbench | OPlague | Device inventory, driver/package evidence, compatibility, snapshots and recovery evidence |
+| CRATE Studio | VentuSample | Source crates, chopping, groove, drums, loops, offline DSP, routing and audio packs |
+| SAM | SAM | Merge-policy evaluation, queue eligibility and audit receipts |
+| Kaskad | Kaskad | Mathematical research, proofs and computational evidence |
+| Ynifed | Ynifed | Typed archive, data exchange and federation contracts |
+| MEMENTO | MEMENTO | Local-first tasks, context, persistence and recovery |
+| KUNGEN | Kungen | Karate curriculum, practice methodology and its own product identity |
 
-## Admission rules
+## Recovery registers
 
-1. Recover source, requirements, license and provenance before cloning.
-2. Assign every capability to exactly one canonical owner.
-3. Keep original project history and licenses intact; integrate through versioned adapters where needed.
-4. Distinguish `implemented`, `partial`, `planned`, `blocked` and `unresolved`; a catalogue row is not implementation evidence.
-5. Require source, tests, supported-target CI and a bounded operational contract before promoting maturity.
-6. Keep host tools read-only by default; privileged or destructive work requires an explicit reviewed capability.
-7. Do not duplicate audio/DSP outside VentuSample, merge policy outside SAM, or language/compiler ownership outside Reaper.
+- [39-work-item migration register](../../ecosystem/legacy-work-register.v1.json) — owner, state and migration evidence.
+- [Neutral source recovery intake](UNCLASSIFIED_SOURCE_RECOVERY.md) — five unidentified bundles, kept out of the active app catalogue.
+- [Machine-readable intake](recovery-intake.v1.json) — neutral bundle IDs and required source evidence.
+- [NEXT-10 recovery plan](../../docs/engineering/next10/sambu-era-recovery.md) — implementation and CI gates.
 
-## Current status
+The old names are not exposed as applications, UI entries, executable commands or module names. Minimum historical aliases remain only in internal provenance fields so reviewers can establish where recovered requirements came from.
 
-- The workbench identity, canonical path and ownership map are restored in this branch.
-- The 39-item register links the current source crosswalks and specialist adoption PRs.
-- Pytyliki #665 contains the first accepted/partial implementation from the utility recovery list: `hex-diff`; 95 catalogue entries remain unverified candidates.
-- VentuSample #500 carries the C11 signal-analysis / numeric genre-profile source port and its detailed specifications.
-- The old SAMBU implementation itself remains an unresolved source-recovery item; no unavailable source is represented as cloned.
-- No source migration is considered verified until the exact owning PR's build/test workflows finish and the PR is reviewed/merged.
+## Admission and migration rules
 
-## Next execution gates
+1. Recover original code, specifications, tests, license and authorship before claiming a clone.
+2. Break recovered projects into capabilities and route each capability to exactly one current application.
+3. Reuse current source when it already implements the behavior; avoid parallel frameworks.
+4. Adapt contracts, APIs and user experience to the destination application.
+5. Keep `implemented`, `partial`, `planned`, `blocked` and `unresolved` distinct.
+6. Do not turn catalogue rows or stage labels into enabled buttons.
+7. Keep privileged and destructive behavior disabled unless the owning application has its own explicit authorization and recovery contract.
+8. Require focused tests and exact-head CI before promoting maturity.
 
-- Recover any surviving SAMBU source archive or historical repository export and compare it against the 39-item register.
-- Reconcile each recovered component with the current owner repository before importing.
-- Implement the next bounded utility and specialist slices in their canonical repositories.
-- Add DAK adapters only where an actual OS/app integration edge exists.
-- Keep the default branch protected and merge only reviewed, passing PRs.
+## Completed integration slices in review
+
+- **Pytyliki Workbench:** read-only file comparison is embedded in File Integrity; a 96-ID capability catalogue routes the remaining recovery functions to eight application surfaces, with planned capabilities disabled.
+- **Reaper:** diagnostics and editor services are reconciled; bounded delimiter quick fixes now have source and regression tests.
+- **OPlague:** device/driver evidence is mapped to the current inventory, package, compatibility, registry, telemetry, plan and recovery modules.
+- **VentuSample:** the CRATE Studio roadmap maps current sample, groove, DSP, routing, plugin, CineForge and pack source to one audio application.
+- **DAK:** neutral recovery intake is available for unresolved source bundles.
+
+These are review-branch changes, not claims of merged production releases. The original internal SAMBU source and the five unclassified bundles remain unresolved until their source artifacts are available.
