@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const catalog = JSON.parse(await readFile(new URL("../integrations.v1.json", import.meta.url), "utf8"));
+const catalog = JSON.parse(await readFile(new URL("../mobile-dak/integrations.v1.json", import.meta.url), "utf8"));
 
 test("DAK ANTHEM mobile catalogue declares its shared contract", () => {
   assert.equal(catalog.schema, "dak-anthem.ecosystem.v1");
