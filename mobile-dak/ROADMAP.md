@@ -19,8 +19,8 @@ Authenticated host identity, explicit capability grants, session epoch/revocatio
 
 ## M4 · repository-native services (partially implemented)
 - Reaper, Pytyliki, Kaskad and VentuSample: current bounded native adapters.
-- OPlague: report importer, schema/digest checks and read-only evidence rendering.
-- MEMENTO: Android RIFT adapter, local persistence and deterministic reminders with explicit permission.
+- MEMENTO: native RIFT/Capsule integration is implemented for local tasks, memos, alerts, search, lifecycle and due projection.\n- OPlague: report importer, schema/digest checks and read-only evidence rendering.
+- MEMENTO: extend the current local RIFT adapter with export/import, migrations, advanced graph/history/outbox parity and permission-based notification delivery.
 - SAM: read-only queue-plan adapter; future GitHub actions require user intent and scoped credentials.
 - Ynifed: read-only archive query/import adapter with schema and provenance checks.
 - Kungen: offline curriculum bundle and bookmark reader.
