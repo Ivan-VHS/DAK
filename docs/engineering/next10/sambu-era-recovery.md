@@ -45,12 +45,12 @@
 - **Risk / contingency:** short-read, large-file, platform and C runtime edge cases; add regressions and keep status partial until exact-head CI passes.
 - **Confidence:** Medium.
 
-### 5. Complete exact-head CI and specialist review for the two source ports
-- **Status:** Blocked on queued/pending GitHub Actions
+### 5. Complete exact-head CI and specialist review for the source ports
+- **Status:** Blocked — latest DAK/VentuSample workflows report action_required; Pytyliki C11/Desktop/README parity are queued, and Beelzebul failed on a 231-finding repository-wide report (risk score 90).
 - **Outcome:** obtain passing C11/native and repository quality workflows, repair failures, then review both diffs before any merge.
 - **Reason / dependency:** gates stages 3 and 4.
-- **Evidence / acceptance:** all required checks completed successfully for the current PR head SHAs; reviewer approval; no branch-protection bypass.
-- **Risk / contingency:** runner queue or platform-specific failures; re-fetch head SHA after every push and rerun the relevant workflow set.
+- **Evidence / acceptance:** all required checks completed successfully for the current PR head SHAs; reviewer approval; no branch-protection bypass. Current PR heads: DAK #719 `e49a0e1206e5873cce345b85e20b6d94bea6f8bc`; Pytyliki #665 `8e49777531589db05579cc90b48e2a781b237b89`; VentuSample #500 `005063cd065dca48df49bc4c82ae92122801bddd`.
+- **Risk / contingency:** DAK and VentuSample runs require GitHub action approval; Pytyliki's Beelzebul gate remains failed and the older all-command CLI has unrelated API drift. Re-fetch head SHA after every push and rerun the relevant workflow set.
 - **Confidence:** Medium.
 
 ### 6. Reconcile ReaperCripple and R7–R14 with current Reaper source
@@ -95,4 +95,4 @@
 
 ## Execution notes
 
-Stages 1 and 2 are verified from repository evidence. Stages 3 and 4 have source-level changes but remain unverified until exact-head CI finishes. Stages 5–10 are not claimed complete. The next ready action is to inspect exact-head workflow results, repair any failures, and then continue the specialist source crosswalk in dependency order.
+Stages 1 and 2 are verified from repository evidence. Stages 3 and 4 have source-level changes but remain unverified until exact-head CI finishes. Stage 5 is currently blocked by `action_required`, queued workflows and the Beelzebul gate failure; the README parity structure has been repaired in the latest Pytyliki branch but its workflow is queued. Stages 5–10 are not claimed complete. The next ready actions are to approve the requested DAK/VentuSample workflow runs, resolve the Pytyliki baseline security/legacy CLI failures without weakening gates, then continue the specialist source crosswalk in dependency order.
