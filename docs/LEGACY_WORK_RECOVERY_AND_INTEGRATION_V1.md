@@ -66,6 +66,26 @@ DAK remains the platform integration owner; it does not absorb specialist code b
 - SAM has a current DAK integration note and owns merge-policy evaluation; its operator-facing integration is not permission to merge immediately or alter branch protections.
 - Potreby is represented by open PR [#659](https://github.com/Ivan-VHS/DAK/pull/659). The PR is open, and its description explicitly distinguishes the native C++20 host path from the Reaper 60 Hz simulation and lists remaining release gates.
 
+### Verified current-source matches and active adaptation changes
+
+The following paths have been checked against current repository trees. Where a sibling PR is open, it is a proposed adoption package and is not yet part of that repository's `main`.
+
+- **DAK / NUN lineage:** current boot/kernel work is in `boot/build-iso.sh`, `boot/limine.conf`, `kernel/boot/entry.c`, `foundation/boot_info.c`, and native kernel/boot tests. DAK's Reaper OS heritage import is tracked by `contracts/reaper-os-heritage-import.v1.json` and `docs/REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md`; the initial inventory records 95 source artifacts with provenance and DAK destinations. This is a staged source migration, not proof of a complete user-session OS.
+- **NUNLauncher:** use `boot/render-loader-menu.sh`, `boot/test-loader-menu.sh`, `catalogs/boot-loaders.v1.json` and `catalogs/native-launchers.v1.json`. A host launcher is not the kernel process loader.
+- **Wardrobe / virtual fitting:** Mora Belle already has `wardrobe` and `fit` entries in `catalogs/mora-belle-applications.v1.json`. Current scope is local clothing records and outfit guidance. Photo-based body reconstruction, virtual garment draping and fit prediction remain separate implementation gates.
+- **ToolNG / Kloz / BlopScore:** Pytyliki has `tools/sysmon_pulse.py`, `tools/pytyliki_watch.py`, `docs/SYSMON_PULSE.md` and `docs/REPLACEMENT_TOOLS.md`. The 96-name historical utility inventory and validator are proposed in [Pytyliki PR #665](https://github.com/Ivan-VHS/Pytyliki/pull/665); the entries are candidates, not shipped commands.
+- **ReaperCripple / R7–R14:** Reaper has stable diagnostics in `reaper/diagnostic_catalog.py`, `reaper/diagnostics.py`, `reaper/language_service.py` and tests, including `RPR-E0013`. The lineage crosswalk is proposed in [Reaper PR #990](https://github.com/Ivan-VHS/Reaper/pull/990).
+- **OPlague O7–O14:** current device/driver evidence is represented by `src/inventory/linux.rs`, `src/inventory/windows.rs`, `src/snapshot.rs`, `src/udrv.rs` and the device snapshot schema. The missing item-level O7–O14 definition is kept unresolved in [OPlague PR #534](https://github.com/Ivan-VHS/OPlague), not invented.
+- **CineForge / Jungelist-Massive / V7–V14:** CineForge has source in `src/cineforge.cpp` and `src/cineforge.hpp`. VentuSample distinguishes 20 built-in plugins, 66 Audio Suite processors and 133 Quantum module identities. Jungelist-Massive remains a seed/catalogue recovery item; V7–V14 remains a stage-label reconciliation item. Their crosswalk is proposed in [VentuSample PR #500](https://github.com/Ivan-VHS/VentuSample/pull/500).
+- **KUNGEN Psycho-passport / apparel:** current KUNGEN brand tokens and handbook remain canonical. The archetype dossier and 60 unofficial apparel concepts are proposed in [Kungen PR #110](https://github.com/Ivan-VHS/Kungen/pull/110); dossier values are authored design metadata, not clinical or psychometric results, and the apparel is not an official Nike collaboration or manufacturing-ready product.
+- **Klipot:** current implementation is `projects/klipot/klipot/`, with CLI, schemas, tests and `projects/klipot/README.md`. Extend this source; do not build another security orchestrator.
+- **SAM:** current owner repository is [SAM](https://github.com/Ivan-VHS/SAM); DAK's `projects/sam/README.md` defines its operator boundary. SAM does not issue immediate merges or change branch protection.
+- **MEMENTO / RIFT:** implementation belongs to [MEMENTO](https://github.com/Ivan-VHS/MEMENTO), with `rift/`, `docs/RIFT_V2.md` and contract tests. DAK consumes its contracts instead of forking its lifecycle engine.
+- **Ynifed:** archive, YNI and .ynq sources remain in [Ynifed](https://github.com/Ivan-VHS/Ynifed); keep its data/federation language distinct from Reaper and MEMENTO.
+- **Kaskad:** mathematical claims, definitions, proofs and computational evidence remain owned by [Kaskad](https://github.com/Ivan-VHS/Kaskad); DAK/Pytyliki may consume bounded tools/evidence without becoming a second mathematical source of truth.
+
+These matches distinguish **present in source**, **partial**, **candidate only**, **PR pending**, and **unresolved**. A new registry or PR link is not proof that an implementation has merged or passed CI.
+
 ## 4. Cross-project systems and feature families
 
 ### DAK platform and Mora
@@ -145,7 +165,7 @@ The earlier proposed .NET 9 `Directory.Build.props` and `Ecosystem.Contracts` pa
 
 ## 7. Recovery queue and limits
 
-The surviving conversation context is a summary, not a complete export of every prior response. The names Fragile-Baby, Luci, Hellduck and 9circ survive without enough detail to safely reconstruct their functions. Some other projects are represented only by a status label or a screenshot concept. Those items remain explicitly unresolved until the original prompt, generated specification, source excerpt or artifact is available.
+The surviving conversation context is a summary, not a complete export of every prior response. Current sibling adoption PRs are [Pytyliki #665](https://github.com/Ivan-VHS/Pytyliki/pull/665), [Reaper #990](https://github.com/Ivan-VHS/Reaper/pull/990), [OPlague #534](https://github.com/Ivan-VHS/OPlague/pull/534), [VentuSample #500](https://github.com/Ivan-VHS/VentuSample/pull/500) and [Kungen #110](https://github.com/Ivan-VHS/Kungen/pull/110). Their contents remain proposals until reviewed and merged. The names Fragile-Baby, Luci, Hellduck and 9circ survive without enough detail to safely reconstruct their functions. Some other projects are represented only by a status label or a screenshot concept. Those items remain explicitly unresolved until the original prompt, generated specification, source excerpt or artifact is available.
 
 This pass does **not** claim to have merged PR #659, imported hidden source files, implemented every feature family or run builds across all repositories. It creates the canonical map needed to perform that work without losing concepts or contradicting current architecture.
 
