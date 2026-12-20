@@ -38,6 +38,11 @@ DAK remains the platform integration owner; it does not absorb specialist code b
 
 ## 3. Recovered legacy project lines
 
+### SAMBU source-recovery boundary
+
+The surviving context describes SAMBU as **Experimental Alpha** and the current destination map names `workbench/experimental-lab`. Repository-name searches in the connected `Ivan-VHS` GitHub account returned no accessible repositories named SAMBU or the old companion names ToolNG, ReaperCripple, Kloz, SaintSI, NUN, NUNLauncher, BlopScore and Jungelist-Massive. This is not proof that historical repositories never existed: they may have been private, renamed, deleted or owned elsewhere. No original SAMBU source has been cloned in this migration. The recovered work is from prior conversation context and currently verifiable new-repository sources; faithful source-level cloning needs an accessible historical URL or archive. SAMBU remains distinct from the current SAM merge-policy project.
+
+
 | Historical line | Reconstructed intent from conversation notes | Canonical destination | Recovery decision |
 |---|---|---|---|
 | **SAMBU** | Experimental platform; historical status noted as Experimental Alpha | DAK workbench / experimental application platform | Recover concept and module inventory first. Do not confuse SAMBU with SAM's merge-policy engine. |
