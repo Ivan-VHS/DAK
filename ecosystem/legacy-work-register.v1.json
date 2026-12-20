@@ -69,18 +69,20 @@
       "name": "ToolNG",
       "legacy_status": "READ-ONLY DIAGNOSTICS",
       "target": "Pytyliki",
-      "destination": "tools and diagnostics suite",
-      "state": "one_recovered_utility_accepted_partial_ci_pending",
-      "note": "The 96-entry historical utility inventory is now a 95-item unverified backlog plus one implemented/accepted partial utility: hex-diff. The new C11 read-only streaming comparator, standalone CLI, focused CTest and docs are in Pytyliki PR #665; CI remains pending.",
+      "destination": "Ivan-VHS/Pytyliki → Pytyliki Workbench → Process Observatory / File Integrity / Memory Insights",
+      "state": "absorbed_into_pytyliki_workbench_with_eight_source_backed_capabilities_ci_pending",
+      "note": "The former utility line is retired as a separate product/CLI. Its current functional map is in catalogs/workbench-capabilities.v1.json: 96 new primary capability IDs across eight app surfaces, 8 source-backed existing/partial entries and 88 planned. Four nested supplemental actions remain disabled. Implemented slices include read-only file comparison, format/text-marker/empty-file inspection and CPU/RAM/swap Memory Insights. No former utility labels are active app or command names. Exact-head CI is still required.",
       "evidence_paths": [
-        "tools/sysmon_pulse.py",
-        "docs/SYSMON_PULSE.md",
-        "docs/REPLACEMENT_TOOLS.md",
-        "src/hex_diff.h",
-        "src/hex_diff.c",
-        "src/hex_diff_cli.c",
-        "tests/test_hex_diff.c",
-        "docs/HEX_DIFF.md"
+        "catalogs/workbench-capabilities.v1.json",
+        "docs/WORKBENCH_CAPABILITIES_V1.md",
+        "docs/MEMORY_INSIGHTS.md",
+        "src/file_integrity.h",
+        "src/file_integrity.c",
+        "src/workbench_cli.c",
+        "tests/test_file_integrity.c",
+        "tools/memory_insights.py",
+        "tests/test_memory_insights.py",
+        "desktop/pytyliki_desktop.py"
       ],
       "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665"
     },
@@ -400,18 +402,16 @@
       "id": "system-utility-catalogue",
       "name": "Large system utility catalogue",
       "target": "Pytyliki",
-      "destination": "independent bounded CLI/Win32 tools",
-      "state": "recovery_inventory_with_first_accepted_partial_tool",
-      "note": "Candidate catalogue remains 95 unverified names plus hex-diff accepted/partial. Every additional utility still requires source, bounded effects, tests and exact-head CI before promotion.",
+      "destination": "Pytyliki Workbench / OPlague Device Evidence Workbench / Mora System Control Center / CRATE Studio as mapped by canonical capability owner",
+      "state": "integrated_workbench_capability_map_8_source_backed_88_primary_planned",
+      "note": "96 new primary app capability IDs across eight surfaces; 8 are source-backed existing/partial, 88 remain planned and disabled. Four nested supplemental actions also remain disabled and are not in the primary count. No one-to-one active old-name CLI catalogue remains.",
       "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665",
       "evidence_paths": [
-        "catalogs/legacy-utility-candidates.v1.json",
-        "docs/LEGACY_ECOSYSTEM_ADOPTION_V1.md",
-        "src/hex_diff.h",
-        "src/hex_diff.c",
-        "src/hex_diff_cli.c",
-        "tests/test_hex_diff.c",
-        "docs/HEX_DIFF.md"
+        "catalogs/workbench-capabilities.v1.json",
+        "tools/validate_workbench_capabilities.py",
+        "tests/test_workbench_capabilities.py",
+        "docs/WORKBENCH_CAPABILITIES_V1.md",
+        "docs/engineering/next10/sambu-era-recovery.md"
       ]
     },
     {
