@@ -38,6 +38,7 @@
     result: $('#aiResultImage'),
     download: $('#aiDownload'),
     useResult: $('#aiUseResult'),
+    useSelectedGarment: $('#aiUseSelectedGarment'),
     busy: $('#aiBusy')
   };
 
@@ -243,6 +244,37 @@
     }
   }
 
+  async function useSelectedGarment() {
+    const studio = window.VerticalWardrobeStudio;
+    const selected = studio && typeof studio.getSelectedGarmentReference === 'function'
+      ? studio.getSelectedGarmentReference()
+      : null;
+    if (!selected) {
+      setStatus('Сначала выбери в ручной примерочной одну из десяти встроенных моделей одежды. Пользовательские слои пока нужно передавать отдельным фото.', 'error');
+      return;
+    }
+
+    elements.useSelectedGarment.disabled = true;
+    try {
+      const blob = await studio.renderGarmentReference(selected.id);
+      const file = new File([blob], 'moi-' + selected.id + '-catalog-reference.png', { type: 'image/png' });
+      const nextUrl = URL.createObjectURL(file);
+      revoke(garmentPreviewUrl);
+      garmentPreviewUrl = nextUrl;
+      garmentFile = file;
+      elements.garment.value = '';
+      elements.garmentPreview.src = nextUrl;
+      elements.garmentPreview.hidden = false;
+      elements.category.value = selected.category;
+      elements.garmentType.value = 'flat-lay';
+      setStatus('Эскиз «' + selected.name + '» подключён как визуальный референс. Это SVG-модель каталога, не фото ткани или изделия; AI-результат остаётся иллюстративным.', 'warning');
+    } catch (error) {
+      setStatus(error.message || 'Не удалось подготовить эскиз каталога.', 'error');
+    } finally {
+      elements.useSelectedGarment.disabled = false;
+    }
+  }
+
   function downloadResult() {
     if (!generatedBlob) return;
     const url = URL.createObjectURL(generatedBlob);
@@ -274,6 +306,7 @@
   elements.tryOn.addEventListener('click', runTryOn);
   elements.download.addEventListener('click', downloadResult);
   elements.useResult.addEventListener('click', useResultAsBase);
+  elements.useSelectedGarment.addEventListener('click', useSelectedGarment);
   window.addEventListener('pagehide', () => {
     revoke(personPreviewUrl);
     revoke(garmentPreviewUrl);

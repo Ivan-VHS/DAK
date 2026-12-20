@@ -36,7 +36,8 @@ typedef enum vws_asset_error {
     VWS_ASSET_TOO_LARGE,
     VWS_ASSET_DIMENSIONS_TOO_SMALL,
     VWS_ASSET_DIMENSIONS_TOO_LARGE,
-    VWS_ASSET_INVALID_AI_CATEGORY
+    VWS_ASSET_INVALID_AI_CATEGORY,
+    VWS_ASSET_INVALID_GARMENT_SOURCE
 } vws_asset_error;
 
 typedef enum vws_ai_category {
@@ -45,10 +46,16 @@ typedef enum vws_ai_category {
     VWS_AI_CATEGORY_ONE_PIECES = 3
 } vws_ai_category;
 
+typedef enum vws_garment_source {
+    VWS_GARMENT_SOURCE_PHOTOGRAPH = 1,
+    VWS_GARMENT_SOURCE_CATALOG_SVG_REFERENCE = 2
+} vws_garment_source;
+
 typedef struct vws_ai_request {
     vws_photo_asset person;
     vws_photo_asset garment;
     vws_ai_category category;
+    vws_garment_source garment_source;
 } vws_ai_request;
 
 vws_asset_error vws_validate_photo_asset(const vws_photo_asset *asset);

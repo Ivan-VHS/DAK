@@ -38,11 +38,12 @@ class MoiRequestContractTests(unittest.TestCase):
     def test_all_three_supported_categories_are_valid(self) -> None:
         for category in ALLOWED_CATEGORIES:
             with self.subTest(category=category):
-                selected, garment_type, steps, seed = validate_try_on_options({"category": category})
+                selected, garment_type, steps, seed, garment_source = validate_try_on_options({"category": category})
                 self.assertEqual(selected, category)
                 self.assertEqual(garment_type, "flat-lay")
                 self.assertEqual(steps, 20)
                 self.assertEqual(seed, 42)
+                self.assertEqual(garment_source, "photograph")
 
     def test_untrusted_options_are_rejected(self) -> None:
         for payload in (
@@ -52,9 +53,17 @@ class MoiRequestContractTests(unittest.TestCase):
             {"category": "tops", "num_timesteps": True},
             {"category": "tops", "seed": -1},
             {"category": "tops", "seed": True},
+            {"category": "tops", "garment_source": "remote_url"},
         ):
             with self.subTest(payload=payload), self.assertRaises(MoiRequestError):
                 validate_try_on_options(payload)
+
+    def test_catalog_svg_reference_is_an_explicit_supported_source(self) -> None:
+        values = validate_try_on_options({
+            "category": "tops",
+            "garment_source": "catalog_svg_reference",
+        })
+        self.assertEqual(values[4], "catalog_svg_reference")
 
     def test_every_consent_gate_is_required(self) -> None:
         good = {"local_consent": True, "adult_subject": True, "photo_rights_confirmed": True}
@@ -84,10 +93,21 @@ class MoiRequestContractTests(unittest.TestCase):
         with self.assertRaises(MoiRequestError):
             decode_image_asset(self.png_base64(6000, 6000), "image/png", is_person=True)
 
+    def test_model_status_distinguishes_installed_from_loaded(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            engine = FashnLocalEngine(Path(directory), research_evaluation_allowed=True, allow_cpu=True)
+            status = engine.status()
+            self.assertFalse(status["ready"])
+            self.assertFalse(status["can_infer"])
+            self.assertIn(status["runtime_state"], {"runtime_missing", "weights_missing"})
+
     def test_parser_license_gate_is_closed_by_default(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             engine = FashnLocalEngine(Path(directory), research_evaluation_allowed=False, allow_cpu=True)
-            self.assertFalse(engine.status()["ready"])
+            status = engine.status()
+            self.assertFalse(status["ready"])
+            self.assertFalse(status["can_infer"])
+            self.assertEqual(status["runtime_state"], "license_blocked")
             with self.assertRaises(MoiPolicyError):
                 engine._require_policy()
 

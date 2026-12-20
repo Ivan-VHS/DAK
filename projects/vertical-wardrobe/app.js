@@ -44,5 +44,39 @@ $('#export').addEventListener('click',exportPng);
 $('#guides').addEventListener('click',e=>{showGuides=!showGuides;$('.guides').classList.toggle('show',showGuides);e.currentTarget.classList.toggle('selected',showGuides);});
 $('#help').addEventListener('click',()=>$('#helpDialog').showModal());$('#closeHelp').addEventListener('click',()=>$('#helpDialog').close());document.addEventListener('keydown',e=>{if(e.key==='Delete'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&current())$('#remove').click();});
 $('.guides').classList.add('show');renderCatalog();renderRules();renderBuilds();drawLayers();checkRules();
-window.VerticalWardrobeStudio={version:'1.0.0',garments:garments.map(({id,name,kind,layer})=>({id,name,kind,layer}))};
+
+async function renderGarmentReference(id){
+  const item=garments.find(g=>g.id===id);
+  if(!item) throw new Error('Модель одежды не найдена в каталоге Moi.');
+  const markup=svg(item).replace('<svg ','<svg width="440" height="480" ');
+  const sourceUrl=URL.createObjectURL(new Blob([markup],{type:'image/svg+xml;charset=utf-8'}));
+  try{
+    const image=await loadImage(sourceUrl);
+    const canvas=document.createElement('canvas');
+    canvas.width=440;
+    canvas.height=480;
+    const context=canvas.getContext('2d');
+    if(!context) throw new Error('Canvas для эскиза одежды недоступен.');
+    context.clearRect(0,0,canvas.width,canvas.height);
+    context.drawImage(image,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob) throw new Error('Не удалось подготовить PNG-эскиз одежды.');
+    return blob;
+  }finally{
+    URL.revokeObjectURL(sourceUrl);
+  }
+}
+function selectedGarmentReference(){
+  const layer=current();
+  if(!layer||layer.custom) return null;
+  const item=garments.find(g=>g.id===layer.itemId);
+  if(!item) return null;
+  return {id:item.id,name:item.name,category:item.layer==='bottom'?'bottoms':'tops'};
+}
+window.VerticalWardrobeStudio={
+  version:'1.1.0',
+  garments:garments.map(({id,name,kind,layer})=>({id,name,kind,layer})),
+  getSelectedGarmentReference:selectedGarmentReference,
+  renderGarmentReference
+};
 })();

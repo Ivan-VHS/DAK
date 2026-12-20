@@ -49,6 +49,10 @@ vws_asset_error vws_validate_ai_request(const vws_ai_request *request)
         request->category != VWS_AI_CATEGORY_ONE_PIECES) {
         return VWS_ASSET_INVALID_AI_CATEGORY;
     }
+    if (request->garment_source != VWS_GARMENT_SOURCE_PHOTOGRAPH &&
+        request->garment_source != VWS_GARMENT_SOURCE_CATALOG_SVG_REFERENCE) {
+        return VWS_ASSET_INVALID_GARMENT_SOURCE;
+    }
 
     result = vws_validate_photo_asset(&request->person);
     if (result != VWS_ASSET_OK) return result;

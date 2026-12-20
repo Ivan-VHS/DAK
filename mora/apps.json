@@ -28,10 +28,26 @@
       "category": "media-processing",
       "domain": "style_and_virtual_fitting",
       "panel": "mora/app.js#moi",
-      "maturity": "partial_local_ai_workbench",
-      "data_policy": "local_only_explicit_user_opt_in",
+      "maturity": "partial_manual_plus_optional_local_ai",
+      "data_policy": "local_only_explicit_user_opt_in_no_photo_persistence",
       "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
+      "native_process_launch": "not-implemented",
+      "capabilities": [
+        "manual_2d_virtual_fitting",
+        "ten_original_garment_catalogue",
+        "pose_keypoint_analysis",
+        "18_class_body_clothing_segmentation",
+        "local_ai_virtual_try_on",
+        "catalog_svg_garment_reference",
+        "session_only_look_builds",
+        "local_png_export"
+      ],
+      "limitations": [
+        "fashn_human_parser_non_commercial_research_evaluation_only",
+        "no_physics_grade_cloth_simulation",
+        "no_certified_body_measurements_or_fit_guarantee",
+        "model_weights_user_installed_and_not_bundled"
+      ]
     },
     {
       "id": "kabon",

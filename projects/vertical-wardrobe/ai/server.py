@@ -133,7 +133,10 @@ def validate_try_on_options(payload: dict[str, Any]) -> tuple[str, str, int, int
         raise MoiRequestError("Количество шагов модели должно быть 20, 30 или 50.")
     if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed <= 2**31 - 1:
         raise MoiRequestError("Seed должен быть целым числом от 0 до 2147483647.")
-    return category, garment_type, steps, seed
+    garment_source = payload.get("garment_source", "photograph")
+    if garment_source not in {"photograph", "catalog_svg_reference"}:
+        raise MoiRequestError("Источник одежды должен быть photograph или catalog_svg_reference.")
+    return category, garment_type, steps, seed, garment_source
 
 
 class FashnLocalEngine:
@@ -166,17 +169,34 @@ class FashnLocalEngine:
         except (ImportError, ValueError):
             packages_ready = False
         parser_cache = self._parser_cache_available()
+        can_infer = self.research_evaluation_allowed and packages_ready and not missing and parser_cache
+        loaded = self.pipeline is not None
+        if not self.research_evaluation_allowed:
+            runtime_state = "license_blocked"
+        elif not packages_ready:
+            runtime_state = "runtime_missing"
+        elif missing or not parser_cache:
+            runtime_state = "weights_missing"
+        elif loaded:
+            runtime_state = "loaded"
+        else:
+            runtime_state = "ready_to_load"
         return {
             "provider": "FASHN VTON 1.5",
+            "provider_id": "fashn-ai/fashn-vton-1.5",
+            "model_profile": "experimental-research-evaluation",
+            "license_scope": "non-commercial research/evaluation only",
+            "runtime_state": runtime_state,
             "local_only": True,
             "research_evaluation_allowed": self.research_evaluation_allowed,
             "license_gate_required": not self.research_evaluation_allowed,
             "package_available": packages_ready,
             "weights_available": not missing,
             "missing_weights": missing,
-            "loaded": self.pipeline is not None,
+            "loaded": loaded,
             "parser_cache_available": parser_cache,
-            "ready": self.research_evaluation_allowed and packages_ready and not missing and parser_cache,
+            "can_infer": can_infer,
+            "ready": loaded and can_infer,
             "weights_dir": str(self.weights_dir),
             "device": str(getattr(self.pipeline, "device", None)) if self.pipeline else None,
             "remote_inference": False,
@@ -365,7 +385,7 @@ class MoiRequestHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "not_found", "message": "Unknown Moi API endpoint."})
             return
         status = self.config.engine.status()
-        status["api_version"] = "1.0.0"
+        status["api_version"] = "1.1.0"
         status["allowed_origins"] = list(self.config.allowed_origins)
         self._send_json(200, status)
 
@@ -416,8 +436,8 @@ class MoiRequestHandler(BaseHTTPRequestHandler):
             self._send_json(500, {"error": "inference_failed", "message": "Local inference failed. No image was saved."})
 
     def _run_analysis(self, person_image: Any) -> None:
-        if not self.config.engine.status()["ready"]:
-            self._send_json(503, {"error": "model_unavailable", "message": "Local AI model is not ready. Check model setup and licence acknowledgement."})
+        if not self.config.engine.status()["can_infer"]:
+            self._send_json(503, {"error": "model_unavailable", "message": "Local AI model cannot infer yet. Check dependencies, model weights and licence acknowledgement."})
             return
         if not self.server.inference_lock.acquire(blocking=False):  # type: ignore[attr-defined]
             self._send_json(409, {"error": "busy", "message": "Moi AI is already processing another image."})
@@ -429,10 +449,10 @@ class MoiRequestHandler(BaseHTTPRequestHandler):
             self.server.inference_lock.release()  # type: ignore[attr-defined]
 
     def _run_try_on(self, payload: dict[str, Any], person_image: Any) -> None:
-        category, garment_type, steps, seed = validate_try_on_options(payload)
+        category, garment_type, steps, seed, garment_source = validate_try_on_options(payload)
         garment = decode_image_asset(payload.get("garment_image"), payload.get("garment_mime"), is_person=False)
-        if not self.config.engine.status()["ready"]:
-            self._send_json(503, {"error": "model_unavailable", "message": "Local AI model is not ready. Check model setup and licence acknowledgement."})
+        if not self.config.engine.status()["can_infer"]:
+            self._send_json(503, {"error": "model_unavailable", "message": "Local AI model cannot infer yet. Check dependencies, model weights and licence acknowledgement."})
             return
         if not self.server.inference_lock.acquire(blocking=False):  # type: ignore[attr-defined]
             self._send_json(409, {"error": "busy", "message": "Moi AI is already processing another image."})
@@ -442,7 +462,7 @@ class MoiRequestHandler(BaseHTTPRequestHandler):
             self._send_json(200, {
                 "status": "ok", "provider": "FASHN VTON 1.5", "local_only": True,
                 "mime_type": "image/png", "image": output, "category": category,
-                "num_timesteps": steps, "seed": seed,
+                "num_timesteps": steps, "seed": seed, "garment_source": garment_source,
             })
         finally:
             self.server.inference_lock.release()  # type: ignore[attr-defined]

@@ -3,10 +3,10 @@
   "version": 1,
   "application": {
     "id": "vertical-wardrobe",
-    "name": "Vertical Wardrobe Studio",
+    "name": "Moi",
     "desktop": "MORA",
     "entry": "projects/vertical-wardrobe/index.html",
-    "maturity_status": "interactive_browser_preview"
+    "maturity_status": "partial_manual_plus_optional_local_ai"
   },
   "data_policy": {
     "photo_processing": "local_browser_tab_only",
@@ -46,13 +46,19 @@
     "100_rule_wear_code",
     "live_compatibility_review",
     "session_builds",
-    "local_png_export"
+    "local_png_export",
+    "local_pose_keypoint_analysis",
+    "18_class_body_clothing_segmentation_preview",
+    "local_ai_virtual_try_on_tops_bottoms_one_pieces",
+    "catalog_svg_garment_reference_for_experimental_ai",
+    "provider_runtime_and_license_status"
   ],
   "non_claims": [
-    "automatic_pose_estimation",
-    "human_segmentation",
-    "photorealistic_virtual_try_on",
-    "cloth_physics",
+    "physics_grade_cloth_simulation",
+    "certified_body_measurements",
+    "exact_garment_sizing_or_fit_guarantee",
+    "commercial_use_of_fashn_human_parser",
+    "photorealistic_fidelity_guarantee",
     "factory_ready_patterns",
     "native_package",
     "kernel_service"
@@ -148,5 +154,39 @@
       "print": "none",
       "bulk": "heavy"
     }
-  ]
+  ],
+  "ai_contract": {
+    "runtime": "optional_loopback_only",
+    "api": "http://127.0.0.1:8765/v1",
+    "provider": "FASHN VTON 1.5",
+    "provider_profile": "experimental-research-evaluation",
+    "license_scope": "non-commercial research/evaluation only",
+    "model_weights": "explicit_user_install; never bundled",
+    "person_photo_max_bytes": 20971520,
+    "garment_photo_max_bytes": 12582912,
+    "max_image_pixels": 33554432,
+    "pose": "DWPose",
+    "segmentation": {
+      "classes": 18,
+      "purpose": "semantic body and clothing preview"
+    },
+    "try_on_categories": [
+      "tops",
+      "bottoms",
+      "one-pieces"
+    ],
+    "garment_sources": [
+      "photograph",
+      "catalog_svg_reference"
+    ],
+    "consent": [
+      "local_processing",
+      "adult_subject",
+      "photo_rights"
+    ],
+    "photo_persistence": false,
+    "remote_inference": false,
+    "cloth_physics": false,
+    "manual_fitting_fallback": true
+  }
 }

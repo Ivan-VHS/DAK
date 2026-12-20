@@ -21,9 +21,11 @@ The manual canvas remains available when AI dependencies, model weights or a com
 - DWPose keypoints and pose visualisation.
 - 18-class body/clothing semantic segmentation preview.
 - Generative virtual try-on for tops, bottoms or one-pieces, one garment category per pass.
+- AI input can use a user-supplied apparel photo or the selected built-in garment as a clearly labelled SVG catalogue reference. The latter is a schematic, not a photograph of the real product or fabric.
 - Optional CPU inference or CUDA inference after the user installs a matching PyTorch build.
+- Runtime state distinguishes a missing provider, missing weights, ready-to-load weights and an actually loaded model. Installing files alone is not reported as loaded inference.
 
-The AI adapter is not a physical fabric solver. It does not provide certified measurements, garment patterns, or guaranteed seam/logo preservation. Generated pixels are a visual estimate, not a fit guarantee.
+The AI adapter is not a physical fabric solver. It does not provide certified measurements, garment patterns, exact sizing, or guaranteed seam/logo preservation. Generated pixels are a visual estimate, not a fit guarantee. Catalogue SVG references are illustrative inputs and can produce less reliable garment details than real apparel photographs.
 
 ## Run the browser application
 

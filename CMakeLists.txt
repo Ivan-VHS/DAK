@@ -311,10 +311,45 @@ endif()
 
 include(CTest)
 
+# Moi local AI virtual-fitting request contract (host-side C11 metadata only).
+add_library(dak_moi_photo_contract STATIC
+    projects/vertical-wardrobe/native/photo_asset_contract.c
+    projects/vertical-wardrobe/native/photo_asset_contract.h
+)
+target_include_directories(dak_moi_photo_contract PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/projects/vertical-wardrobe/native
+)
+set_target_properties(dak_moi_photo_contract PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_moi_photo_contract PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_moi_photo_contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
+
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_moi_photo_contract_tests
+        projects/vertical-wardrobe/native/tests/test_photo_asset_contract.c
+    )
+    target_link_libraries(dak_moi_photo_contract_tests PRIVATE dak_moi_photo_contract)
+    set_target_properties(dak_moi_photo_contract_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_moi_photo_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_moi_photo_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME dak-moi-photo-asset-contract COMMAND dak_moi_photo_contract_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)

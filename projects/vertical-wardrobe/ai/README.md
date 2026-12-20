@@ -7,8 +7,9 @@
 - DWPose body keypoints and pose visualisation.
 - FASHN Human Parser segmentation preview (18 semantic classes: background, face, hair, clothing regions, arms, hands, legs, feet, torso and accessories).
 - FASHN VTON 1.5 image generation for one garment per pass: tops, bottoms or one-pieces.
-- Flat-lay or model-photo garment input.
+- Flat-lay or model-photo garment input. Moi also accepts a selected built-in catalogue design as a labelled SVG schematic reference; it is not a photograph of the garment or fabric.
 - Local CPU or CUDA execution. The model is not bundled with DAK; weights are fetched explicitly to the user's local cache.
+- Health responses distinguish `license_blocked`, `runtime_missing`, `weights_missing`, `ready_to_load` and `loaded`; `ready` becomes true only after the model has actually loaded.
 
 This is an image-generation estimate of clothing appearance, not a physical cloth solver. It does not produce verified garment patterns, exact sizing, reliable body measurements or physics-grade fabric simulation. Results may change body details, seams, logos or garment shape. The model supports one garment category per pass; chaining results can compound generative artefacts.
 
@@ -66,7 +67,8 @@ For another local port, pass an explicit --origin http://127.0.0.1:PORT. Do not 
 
 ## API and tests
 
-- GET /v1/health — package, model-weight, parser-cache and licence-gate state.
+- GET /v1/health — package, model-weight, parser-cache, licence-gate and actual load-state contract (`ready` means loaded; `can_infer` means all prerequisites are present).
+- POST `/v1/try-on` accepts `garment_source=photograph` or `catalog_svg_reference`; the latter explicitly marks a vector-derived catalogue illustration.
 - POST /v1/analyze — pose and segmentation previews.
 - POST /v1/try-on — one-item image-generation try-on result.
 

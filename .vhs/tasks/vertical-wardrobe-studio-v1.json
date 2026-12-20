@@ -13,32 +13,33 @@
     "css",
     "json",
     "markdown",
-    "bash",
-    "powershell"
+    "cmake"
   ],
-  "rationale": "JavaScript owns the Moi browser interaction and loopback API client; Python hosts the optional local FASHN adapter; C11 enforces bounded image metadata and AI request admission; HTML/CSS own the MORA page; JSON and Markdown describe registry and evidence. No kernel privilege or remote image service is introduced.",
+  "rationale": "JavaScript preserves the existing browser fitting workflow and bridges built-in SVG catalogue garments into explicit AI references; Python hosts the optional local-only FASHN inference API; C11 validates bounded image metadata and garment-source provenance; CMake integrates the contract test into the DAK build. No kernel privilege or remote photo inference is introduced.",
   "changed_artifacts": [
-    "projects/vertical-wardrobe/index.html",
     "projects/vertical-wardrobe/app.js",
+    "projects/vertical-wardrobe/index.html",
     "projects/vertical-wardrobe/ai.js",
     "projects/vertical-wardrobe/ai/server.py",
     "projects/vertical-wardrobe/ai/tests/test_server.py",
     "projects/vertical-wardrobe/native/photo_asset_contract.h",
     "projects/vertical-wardrobe/native/photo_asset_contract.c",
     "projects/vertical-wardrobe/native/tests/test_photo_asset_contract.c",
+    "projects/vertical-wardrobe/native/CMakeLists.txt",
+    "projects/vertical-wardrobe/catalog.v1.json",
+    "projects/vertical-wardrobe/README.md",
+    "projects/vertical-wardrobe/ai/README.md",
+    "CMakeLists.txt",
     "mora/apps.json",
-    "ecosystem/mora/app.js",
-    "catalogs/preinstalled-applications.v1.json",
-    "schemas/preinstalled-applications.v1.schema.json",
-    "tests/test_app_catalog.py",
     "docs/engineering/next10/vertical-wardrobe-studio.md",
     ".vhs/tasks/vertical-wardrobe-studio-v1.json"
   ],
   "verification": {
-    "python_contract_tests": "contract tests implemented; final-branch run pending",
-    "strict_c11_contract": "contract source and test updated; final-branch run pending",
+    "python_contract_tests": "extended for source provenance and loaded-versus-ready model states; execution pending",
+    "strict_c11_contract": "extended with garment source enum and invalid-source regression; execution pending",
     "javascript_syntax": "final-branch syntax check pending",
-    "live_model_inference": "not run; model weights and hardware-specific runtimes are not bundled",
-    "commercial_license": "not qualified; bundled Human Parser path remains research/evaluation only"
+    "root_cmake_ctest": "Moi photo-asset C11 library and test are registered; configure/build/CTest execution pending",
+    "live_model_inference": "not run; user-installed weights and hardware-specific runtime are not bundled",
+    "commercial_license": "not qualified; bundled FASHN Human Parser remains research/evaluation only"
   }
 }
