@@ -38,9 +38,9 @@ DAK remains the platform integration owner; it does not absorb specialist code b
 
 ## 3. Recovered legacy project lines
 
-### SAMBU source-recovery boundary
+### SAMBU workbench identity and source-recovery boundary
 
-The surviving context describes SAMBU as **Experimental Alpha** and the current destination map names `workbench/experimental-lab`. Repository-name searches in the connected `Ivan-VHS` GitHub account returned no accessible repositories named SAMBU or the old companion names ToolNG, ReaperCripple, Kloz, SaintSI, NUN, NUNLauncher, BlopScore and Jungelist-Massive. This is not proof that historical repositories never existed: they may have been private, renamed, deleted or owned elsewhere. No original SAMBU source has been cloned in this migration. The recovered work is from prior conversation context and currently verifiable new-repository sources; faithful source-level cloning needs an accessible historical URL or archive. SAMBU remains distinct from the current SAM merge-policy project.
+The surviving project context describes SAMBU as **Experimental Alpha**. The merged DAK governance decision in [PR #77](https://github.com/Ivan-VHS/DAK/pull/77) explicitly classifies SAMBU as an internal workstream, not a separate repository in the current federation. Its canonical home is now restored at `workbench/experimental-lab/` with a README and a versioned owner manifest. Repository-name searches in the connected `Ivan-VHS` account returned no separate SAMBU repository; the current tree also contained no original internal source directory. This workbench scaffold is reconstructed from conversation context, the merged governance decision and the current ownership register; it is not a byte-for-byte source clone and does not claim old runtime behavior. Recover any remaining original source from an archive or historical commit before claiming source fidelity. SAMBU remains distinct from the current SAM merge-policy project.
 
 
 | Historical line | Reconstructed intent from conversation notes | Canonical destination | Recovery decision |
