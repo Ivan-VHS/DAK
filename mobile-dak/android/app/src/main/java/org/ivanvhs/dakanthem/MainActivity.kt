@@ -122,7 +122,7 @@ class MainActivity : ComponentActivity() {
             target += ""
             target += heading
             for (index in 0 until values.length()) {
-                target += "• \${values.optString(index)}"
+                target += "• ${values.optString(index)}"
             }
         }
 
@@ -151,7 +151,7 @@ class MainActivity : ComponentActivity() {
                     details += "ADAPTER STATUS"
                     for (adapterIndex in 0 until adapters.length()) {
                         val adapter = adapters.optJSONObject(adapterIndex) ?: continue
-                        details += "• \${adapter.optString("id")}: \${adapter.optString("status")}"
+                        details += "• ${adapter.optString("id")}: ${adapter.optString("status")}"
                     }
                 }
                 item.optString("repository").takeIf(String::isNotBlank)?.let {
@@ -171,7 +171,7 @@ class MainActivity : ComponentActivity() {
             Module(
                 "APP CATALOGUE",
                 "UNAVAILABLE",
-                "The bundled DAK ANTHEM mobile catalogue could not be read. \${failure.message ?: "Unknown catalogue error"}"
+                "The bundled DAK ANTHEM mobile catalogue could not be read. ${failure.message ?: "Unknown catalogue error"}"
             )
         )
     }
