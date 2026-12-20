@@ -499,6 +499,20 @@
         "https://github.com/Ivan-VHS/SAM/blob/main/docs/POLYGLOT_ARCHITECTURE.md"
       ],
       "note": "Policy evaluation and queue planning are separate from immediate merge or branch-protection operations."
+    },
+    {
+      "id": "moontreach",
+      "name": "MoonTreach CI/CD acceleration and merge mediation",
+      "target": "SAM",
+      "destination": "canonical merge gate + speculative queue planning",
+      "state": "adapted_crosswalk_pr_pending",
+      "evidence_paths": [
+        "https://github.com/Ivan-VHS/SAM/blob/main/src/ts/merge-gate.ts",
+        "https://github.com/Ivan-VHS/SAM/blob/main/src/ts/speculative-queue.ts",
+        "https://github.com/Ivan-VHS/SAM/blob/main/policy/merge_queue_policy.rpr"
+      ],
+      "adoption_pr": "https://github.com/Ivan-VHS/SAM/pull/107",
+      "note": "Queue planning is present; predictive test impact remains an explicit evidence-gated backlog."
     }
   ],
   "rules": {
