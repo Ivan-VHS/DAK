@@ -53,8 +53,8 @@
       "legacy_status": "Experimental Alpha",
       "target": "DAK",
       "destination": "workbench/experimental-lab",
-      "state": "concept_recovery",
-      "note": "Mentioned as an experimental workbench in the integration plan; no verified independent SAMBU source directory is present in current DAK main. Keep distinct from SAM.",
+      "state": "conversation_recovered_original_repo_not_found_in_connected_account",
+      "note": "Historical context identifies SAMBU as Experimental Alpha and maps it to DAK workbench/experimental-lab. Repository-name searches in the connected Ivan-VHS GitHub account returned no accessible SAMBU repository (nor old-name repositories for ToolNG, ReaperCripple, Kloz, SaintSI, NUN, NUNLauncher, BlopScore or Jungelist-Massive). This does not prove those repositories never existed or cannot exist under another account/private location. No original SAMBU source has been cloned; recover from an accessible URL/archive before claiming source fidelity. Keep SAMBU distinct from SAM merge automation.",
       "evidence_paths": [
         "docs/CONTINUOUS_ECOSYSTEM_INTEGRATION.md"
       ]
