@@ -1,0 +1,16 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "vertical-wardrobe-studio-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "MORA local-first user application",
+  "primary_language": "javascript",
+  "selected_languages": [
+    "html",
+    "css",
+    "javascript",
+    "c",
+    "reaper"
+  ],
+  "rationale": "HTML/CSS/JavaScript implement the MORA browser preview; C11 validates bounded native photo metadata; Reaper records DAK-owned wardrobe policy predicates for future runtime integration. No privileged host or kernel capability is introduced."
+}
