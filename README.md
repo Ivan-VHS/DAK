@@ -139,7 +139,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 
 ## SAMBU Experimental Lab
 
-The SAMBU-era recovery workbench is now rooted at [workbench/experimental-lab](workbench/experimental-lab/README.md), with its canonical work register in [ecosystem/legacy-work-register.v1.json](ecosystem/legacy-work-register.v1.json).
+The SAMBU-era recovery workbench is now rooted at [workbench/experimental-lab](workbench/experimental-lab/README.md), with its canonical work register in [ecosystem/legacy-work-register.v1.json](ecosystem/legacy-work-register.v1.json). Unclassified source bundles are isolated in the [neutral recovery intake](workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md).
 
 ## Engineering documentation
 
