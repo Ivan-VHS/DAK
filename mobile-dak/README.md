@@ -12,6 +12,12 @@ python -m http.server 8000
 
 Open `http://<your-host>:8000/mobile-dak/`. HTTPS or localhost is required for service-worker installation. Use the browser's **Add to Home Screen** action to install the shell.
 
+## Mobile ecosystem surface
+
+The app library reads `contracts/ecosystem-catalog.v1.json` and presents the ten accessible DAK ecosystem repositories with explicit per-project mobile boundaries. A catalogue entry is not treated as an implementation claim: bounded native adapters, repository-only references and handbook links are labelled separately.
+
+The native Android companion adds **MEMENTO Pocket** using the upstream C11 RIFT and Capsule v1 implementation. Tasks, memos and alerts persist in the app-private directory; the PWA catalogue does not pretend to share or expose that native store.
+
 ## First implementation slice
 
 - safe-area aware portrait layout and compact responsive viewport;
@@ -32,7 +38,7 @@ This is a mobile shell UI, not a mobile DAK kernel, Android ROM, bootable image,
 4. Connect only implemented DAK services; surface unavailable capabilities as unavailable, never synthetic live readings.
 5. Add release signing, app packaging, update and rollback policy after the native target is buildable.
 
-**Current status:** Mobile UI/PWA foundation implemented; native package and OS session integration remain unimplemented.
+**Current status:** PWA catalogue and Android companion vertical slices are implemented. Android includes bounded Reaper, Pytyliki, Kaskad, VentuSample and MEMENTO modules plus a typed OPlague evidence boundary. This is still not a bootable DAK mobile kernel, Android ROM or complete privileged OS session.
 
 
 DAK ANTHEM is the canonical product name; BLACKLINE is its interface design language. The native Android companion scaffold is under android/. This is not yet a ROM or privileged OS integration.

@@ -25,8 +25,8 @@ android {
         applicationId = "org.ivanvhs.dakanthem"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0-continuum-preview"
+        versionCode = 3
+        versionName = "0.3.0-ecosystem-preview"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         externalNativeBuild {
             cmake {
