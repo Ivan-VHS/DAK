@@ -113,6 +113,11 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [DAK Atomic Core v1](DAK_ATOMIC_CORE_V1.md) — уплотнённый Reaper-контур правил, паспортов, моделей, предикторов, пяти секторов и обязательного цикла.
 - [x86_64 exception handling](X86_64_EXCEPTION_HANDLING.md) — current exception/interrupt progress and remaining work.
 
+
+## SAMBU Experimental Lab
+
+- [SAMBU Experimental Lab](../workbench/experimental-lab/README.md) — restored internal workbench home, canonical owner map, source-recovery boundaries and machine-readable manifest.
+
 ## Ecosystem and security
 
 - [Ecosystem integration](ECOSYSTEM_INTEGRATION.md) — peer repositories, source pins and adapters.
