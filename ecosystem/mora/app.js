@@ -40,6 +40,7 @@ const appDefinitions = {
   exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DAK_ACCENT, glyph: "E" },
   jora: { name: "Jora", subtitle: "Синтез приложений", color: DAK_ACCENT, glyph: "J" },
   "beelzebub-av": { name: "Beelzebub AV", subtitle: "Проверка и защита файлов", color: DAK_ACCENT, glyph: "◇" },
+  klipot: { name: "Klipot", subtitle: "Единый центр защиты", color: DAK_ACCENT, glyph: "⬡" },
   "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
   security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
@@ -83,7 +84,7 @@ const BLADE_CHANNELS = Object.freeze({
   tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe"] },
   system: {
     label: "Система",
-    appIds: ["sestem", "setupup", "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons"]
+    appIds: ["sestem", "setupup", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons"]
   }
 });
 
@@ -905,6 +906,21 @@ function panelMarkup(appId) {
         '<div class="approval-actions"><button class="action-button" data-action="approve-intent">Подтвердить план</button>' +
         '<button class="subtle-button" data-action="deny-intent">Отклонить</button></div></div>' +
         '<p class="window-copy">Подтверждение обязательно. Агент не исполняет shell-команды, не меняет системные файлы и не отправляет запросы в сеть.</p>';
+    case "klipot":
+      return '<p class="window-kicker">KLIPOT · SECURITY CENTER</p>' +
+        '<h2 class="window-heading">Единый центр защиты</h2>' +
+        '<div class="security-summary"><strong>Одна картина безопасности</strong><span>Антивирус, сетевой экран, аудит и доверие к компонентам.</span></div>' +
+        '<div class="device-list">' +
+        '<div class="device-row"><span class="device-symbol">◈</span><div class="device-copy"><strong>Endpoint antivirus</strong><span>Microsoft Defender / ClamAV · локальный статус и сканирование</span></div><span class="device-state">HOST</span></div>' +
+        '<div class="device-row"><span class="device-symbol">⌁</span><div class="device-copy"><strong>Firewall</strong><span>Windows Firewall / UFW / firewalld / nftables / PF</span></div><span class="device-state">HOST</span></div>' +
+        '<div class="device-row"><span class="device-symbol">◇</span><div class="device-copy"><strong>Beelzebul · BAV</strong><span>66-rule audit, Java Guard и отчёты сканеров</span></div><span class="device-state">REPORT</span></div>' +
+        '<div class="device-row"><span class="device-symbol">▣</span><div class="device-copy"><strong>OPlague</strong><span>Инвентаризация устройств, драйверов и подписей</span></div><span class="device-state">REPORT</span></div>' +
+        '</div>' +
+        '<div class="approval-actions"><button class="action-button" data-klipot-copy="python -m klipot status --json">Копировать проверку защиты</button>' +
+        '<button class="subtle-button" data-klipot-copy="python -m klipot scan PATH --json">Команда сканирования</button>' +
+        '<button class="subtle-button" data-klipot-copy="python -m klipot ingest bav-report.json beelzebul-report.json oplague-report.json">Свести отчёты модулей</button></div>' +
+        '<p class="window-copy" data-klipot-status>Панель Mora не имеет прямого доступа к защитным службам. Команды запускаются локально через Klipot CLI; PATH и имена отчётов нужно заменить реальными путями.</p>' +
+        '<p class="window-copy">Klipot v1 не меняет правила файервола, не удаляет файлы и не выполняет карантин. Недоступный провайдер остаётся UNKNOWN, а не CLEAR.</p>';
     case "security":
       return '<p class="window-kicker">SENTINEL · МОДЕЛЬ ДОВЕРИЯ</p><h2 class="window-heading">Доступы и изоляция</h2>' +
         '<div class="security-summary"><strong>По умолчанию — запрет</strong><span>Каждое право должно быть запрошено отдельно.</span></div>' +
@@ -1637,6 +1653,35 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
+  const klipotCopy = event.target.closest("[data-klipot-copy]");
+  if (klipotCopy) {
+    const command = klipotCopy.dataset.klipotCopy;
+    const status = klipotCopy.closest(".app-window")?.querySelector("[data-klipot-status]");
+    const copyFallback = () => {
+      const field = document.createElement("textarea");
+      field.value = command;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) throw new Error("Clipboard unavailable");
+    };
+    const copied = navigator.clipboard && navigator.clipboard.writeText
+      ? navigator.clipboard.writeText(command).catch(copyFallback)
+      : Promise.resolve().then(copyFallback);
+    copied.then(() => {
+      if (status) status.textContent = "Команда скопирована. Выполните её в терминале на компьютере с установленным Klipot.";
+      showToast("Команда Klipot скопирована");
+    }).catch(() => {
+      if (status) status.textContent = "Не удалось скопировать. Команда: " + command;
+      showToast("Скопируйте команду вручную");
+    });
+    return;
+  }
+
   const saveRedSparrow = event.target.closest('[data-action="save-red-sparrow"]');
   if (saveRedSparrow) {
     const owner = saveRedSparrow.closest(".app-window");
