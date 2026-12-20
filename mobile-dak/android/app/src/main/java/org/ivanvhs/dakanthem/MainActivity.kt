@@ -61,6 +61,7 @@ private val modules = listOf(
 class MainActivity : ComponentActivity() {
     private var continuum: NativeContinuumState? = null
     private var mementoStore: MementoRiftStore? = null
+    private var mementoOpenError by mutableStateOf<String?>(null)
     private var currentSnapshot by mutableStateOf<NativeContinuumSnapshot?>(null)
     private val ventuRenderExecutor = Executors.newSingleThreadExecutor { task ->
         Thread(task, "dak-anthem-ventu-render").apply { isDaemon = true }
@@ -69,7 +70,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         continuum = NativeContinuumState(sessionEpoch = System.currentTimeMillis().coerceAtLeast(1L))
-        mementoStore = MementoRiftStore(File(filesDir, "memento-capsule.rift"))
+        val mementoOpen = runCatching { MementoRiftStore(File(filesDir, "memento-capsule.rift")) }
+        mementoStore = mementoOpen.getOrNull()
+        mementoOpenError = mementoOpen.exceptionOrNull()?.message
         publishNativeDeviceContext()
         requireNotNull(continuum).refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
         val state = requireNotNull(continuum)
@@ -81,7 +84,8 @@ class MainActivity : ComponentActivity() {
                 AnthemHome(
                     initialSnapshot = snapshot,
                     catalogModules = catalogueModules,
-                    mementoStore = requireNotNull(mementoStore),
+                    mementoStore = mementoStore,
+                    mementoOpenError = mementoOpenError,
                     onK3Evaluate = { word ->
                         val evaluation = state.evaluateK3Integer(word, SystemClock.elapsedRealtimeNanos())
                         evaluation to state.snapshot()
@@ -254,7 +258,8 @@ class MainActivity : ComponentActivity() {
 private fun AnthemHome(
     initialSnapshot: NativeContinuumSnapshot,
     catalogModules: List<Module>,
-    mementoStore: MementoRiftStore,
+    mementoStore: MementoRiftStore?,
+    mementoOpenError: String?,
     onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>,
     onReaperEvaluate: (String) -> Pair<Long, NativeContinuumSnapshot>,
     onVentuRender: ((Result<Pair<VentuPreviewInfo, NativeContinuumSnapshot>>) -> Unit) -> Unit
@@ -272,7 +277,7 @@ private fun AnthemHome(
     var ventuError by remember { mutableStateOf<String?>(null) }
     var ventuRendering by remember { mutableStateOf(false) }
     var mementoSnapshot by remember(mementoStore) {
-        mutableStateOf(runCatching { mementoStore.snapshot() }.getOrNull())
+        mutableStateOf(runCatching { mementoStore?.snapshot() }.getOrNull())
     }
     var mementoTitle by remember { mutableStateOf("") }
     var mementoBody by remember { mutableStateOf("") }
