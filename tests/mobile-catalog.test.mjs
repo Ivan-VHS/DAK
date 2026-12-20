@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const readJson=async p=>JSON.parse(await readFile(new URL(p,import.meta.url),"utf8"));
+const [catalog,mora,adapters]=await Promise.all([readJson("../mobile-dak/catalog/mobile-app-catalog.v1.json"),readJson("../mora/apps.json"),readJson("../mobile-dak/contracts/repository-adapters.v1.json")]);
+test("mobile catalogue covers every canonical Mora application",()=>{assert.equal(catalog.contract,"dak-anthem.mobile-catalog.v1");assert.equal(catalog.builtInApps.length,mora.built_in_apps.length);const ids=catalog.builtInApps.map(a=>a.id);assert.equal(new Set(ids).size,ids.length);for(const a of mora.built_in_apps)assert.ok(ids.includes(a.id));});
+test("all nine peer repositories have explicit adapter boundaries",()=>{assert.equal(catalog.repositoryWorkbenches.length,9);const known=new Set(adapters.adapters.map(a=>a.id));for(const app of catalog.repositoryWorkbenches){assert.ok(app.sourceUrl.startsWith("https://github.com/Ivan-VHS/"));assert.ok(app.adapterIds.length);for(const id of app.adapterIds)assert.ok(known.has(id));}});
+test("only Reaper, Pytyliki, Kaskad and VentuSample claim connected peer adapters",()=>{const names=catalog.repositoryWorkbenches.filter(a=>a.mobileStatus==="native-limited").map(a=>a.name).sort();assert.deepEqual(names,["Kaskad","Pytyliki","Reaper","VentuSample"]);});
+test("VentuSample is the sole audio/DSP owner",()=>{for(const id of ["cockos","olaab"])assert.equal(catalog.builtInApps.find(a=>a.id===id).mobileStatus,"policy-limited");assert.ok(catalog.repositoryWorkbenches.find(a=>a.id==="repo-ventusample").mobileFeatures.some(v=>v.includes("PCM")));});
+test("kernel and identity boundaries remain explicit",()=>{assert.equal(catalog.platformModules.find(a=>a.id==="dak-kernel").status,"experimental-x86-stage-1-not-mobile");assert.equal(catalog.platformModules.find(a=>a.id==="duckid").status,"host-service-not-connected");});
