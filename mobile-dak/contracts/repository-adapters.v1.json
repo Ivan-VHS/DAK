@@ -100,7 +100,7 @@
         "native Android JNI adapter with strict UTF-16 to UTF-8 conversion and bounded record/query payloads",
         "private app-files Capsule persistence with CRC32, transactional load and atomic replace",
         "copy-validate-save-publish mutation path so failed writes do not publish partial in-memory state",
-        "read-only case-insensitive title/body search",
+        "bounded title/body substring search (ASCII case-folding)",
         "explicit-time deterministic due/overdue notification projection over a caller-supplied horizon"
       ],
       "planned_mobile_scope": [
