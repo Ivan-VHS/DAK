@@ -137,6 +137,10 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 | projects/ | Integrated project sources |
 | docs/ | Architecture, implementation status and release records |
 
+## SAMBU Experimental Lab
+
+The SAMBU-era recovery workbench is now rooted at [workbench/experimental-lab](workbench/experimental-lab/README.md), with its canonical work register in [ecosystem/legacy-work-register.v1.json](ecosystem/legacy-work-register.v1.json).
+
 ## Engineering documentation
 
 - [Documentation index](docs/README.md) — system, kernel, service and integration catalog.
