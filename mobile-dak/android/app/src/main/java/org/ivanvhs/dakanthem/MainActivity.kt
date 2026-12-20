@@ -145,6 +145,7 @@ class MainActivity : ComponentActivity() {
                 appendTextList(details, item, "mobileFeatures", "AVAILABLE ON MOBILE")
                 appendTextList(details, item, "limitations", "CURRENT LIMITS")
                 appendTextList(details, item, "plannedScopes", "PLANNED MOBILE SCOPE")
+                appendTextList(details, item, "integrationPlan", "ANDROID PORT PLAN")
                 val adapters = item.optJSONArray("adapterStatuses")
                 if (adapters != null && adapters.length() > 0) {
                     details += ""
@@ -334,6 +335,8 @@ private fun AnthemHome(
                     }
                 }
             } else {
+                Text("MOBILE STATUS · ${selected!!.status}", color = Amber, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
                 Text(selected!!.detail, color = Color(0xFFE1DFD9), fontSize = 14.sp, lineHeight = 20.sp)
                 Spacer(Modifier.height(16.dp))
                 if (selected!!.title == "FIELD NOTES") {
