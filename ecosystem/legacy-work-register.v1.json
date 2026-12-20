@@ -53,10 +53,13 @@
       "legacy_status": "Experimental Alpha",
       "target": "DAK",
       "destination": "workbench/experimental-lab",
-      "state": "conversation_recovered_original_repo_not_found_in_connected_account",
-      "note": "Historical context identifies SAMBU as Experimental Alpha and maps it to DAK workbench/experimental-lab. Repository-name searches in the connected Ivan-VHS GitHub account returned no accessible SAMBU repository (nor old-name repositories for ToolNG, ReaperCripple, Kloz, SaintSI, NUN, NUNLauncher, BlopScore or Jungelist-Massive). This does not prove those repositories never existed or cannot exist under another account/private location. No original SAMBU source has been cloned; recover from an accessible URL/archive before claiming source fidelity. Keep SAMBU distinct from SAM merge automation.",
+      "state": "workbench_scaffold_added_source_recovery_pending",
+      "note": "Merged DAK PR #77 classifies SAMBU as an internal workstream, not a separate repository in the federation. The intended internal home workbench/experimental-lab is now restored with README and manifest. Original internal SAMBU source/features are not present in the accessible tree; only historical Experimental Alpha status and recovery context are established. Keep it distinct from SAM merge automation.",
       "evidence_paths": [
-        "docs/CONTINUOUS_ECOSYSTEM_INTEGRATION.md"
+        "docs/CONTINUOUS_ECOSYSTEM_INTEGRATION.md",
+        "workbench/experimental-lab/README.md",
+        "workbench/experimental-lab/manifest.v1.json",
+        "docs/engineering/next10/sambu-era-recovery.md"
       ]
     },
     {
