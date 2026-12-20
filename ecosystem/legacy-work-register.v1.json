@@ -343,8 +343,8 @@
       "name": "Reaper R7-R14",
       "target": "Reaper",
       "destination": "Ivan-VHS/Reaper → Diagnostics / Language Service / Debug Adapter / Native Compiler",
-      "state": "adapted_eight_stage_map_lsp_quickfix_source_added_ci_action_required_branch_sync_required",
-      "note": "The Reaper Developer Workbench is the canonical surface. Bounded delimiter quick fixes and tests are added; diagnostic/source/LSP/DAP/native compiler stages are documented with maturity. Exact-head workflows are action_required and the integration branch is one commit behind main; synchronize before promotion.",
+      "state": "adapted_eight_stage_map_lsp_quickfix_added_branch_diverged_ci_action_required",
+      "note": "The Reaper Developer Workbench is the canonical surface. Bounded delimiter quick fixes and tests are added; diagnostic/source/LSP/DAP/native compiler stages are documented with maturity. The review branch has diverged from main (18 commits on the integration branch and 1 commit on main) and current checks report action_required. Reconcile the branch before promotion; no force update.",
       "adoption_pr": "https://github.com/Ivan-VHS/Reaper/pull/990",
       "evidence_paths": [
         "docs/REAPER_R7_R14_RECONCILIATION_V1.md",
