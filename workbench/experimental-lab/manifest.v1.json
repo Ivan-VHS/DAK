@@ -22,72 +22,81 @@
   "registry": {
     "path": "ecosystem/legacy-work-register.v1.json",
     "schema_version": 1,
-    "expected_work_item_count": 39
+    "expected_work_item_count": 39,
+    "recovery_intake_path": "workbench/experimental-lab/recovery-intake.v1.json",
+    "workbench_readme": "workbench/experimental-lab/README.md"
   },
   "canonical_owners": [
     {
       "owner": "Ivan-VHS/DAK",
+      "application": "Mora System Control Center / DAK platform",
       "domains": [
-        "NUN",
-        "NUNLauncher",
-        "BlopScore host surface",
-        "Potreby",
-        "Mora applications",
-        "wardrobe"
+        "OS foundation",
+        "boot and runtime evidence",
+        "native services",
+        "system app integration"
       ]
     },
     {
       "owner": "Ivan-VHS/Reaper",
+      "application": "Reaper",
       "domains": [
-        "ReaperCripple",
-        "R7-R14",
         "language",
         "compiler",
-        "runtime",
-        "IDE",
-        "diagnostics"
+        "diagnostics",
+        "editor services",
+        "debugging",
+        "policy"
       ]
     },
     {
       "owner": "Ivan-VHS/Pytyliki",
+      "application": "Pytyliki Workbench",
       "domains": [
-        "ToolNG",
-        "Kloz",
-        "selected SaintSI host utilities",
-        "bounded C11 diagnostics"
+        "Process Observatory",
+        "File Integrity",
+        "Memory Insights",
+        "IPC and Network Lab",
+        "system diagnostics"
       ]
     },
     {
       "owner": "Ivan-VHS/OPlague",
+      "application": "OPlague Device Evidence Workbench",
       "domains": [
-        "O7-O14",
-        "read-only device/package/driver evidence"
+        "device inventory",
+        "driver and package evidence",
+        "compatibility",
+        "snapshots",
+        "recovery evidence"
       ]
     },
     {
       "owner": "Ivan-VHS/VentuSample",
+      "application": "CRATE Studio",
       "domains": [
-        "CineForge",
-        "Jungelist-Massive",
-        "V7-V14",
-        "audio",
-        "DSP",
-        "samples",
-        "stems",
-        "plugins"
+        "source crates",
+        "chopping",
+        "groove",
+        "drums",
+        "loops",
+        "offline DSP",
+        "routing",
+        "audio packs"
       ]
     },
     {
       "owner": "Ivan-VHS/SAM",
+      "application": "SAM",
       "domains": [
-        "merge policy",
-        "MoonTreach",
+        "merge-policy evaluation",
         "queue eligibility",
         "audit receipts"
       ]
     },
     {
       "owner": "Ivan-VHS/Kaskad",
+      "application": "Kaskad",
       "domains": [
         "mathematical research",
         "proofs",
@@ -97,18 +106,18 @@
     },
     {
       "owner": "Ivan-VHS/Ynifed",
+      "application": "Ynifed",
       "domains": [
-        "decision archive",
-        "YNI",
-        ".ynq",
-        "federation data contracts"
+        "typed archive",
+        "data exchange",
+        "federation contracts"
       ]
     },
     {
       "owner": "Ivan-VHS/MEMENTO",
+      "application": "MEMENTO",
       "domains": [
-        "RIFT",
-        "tasks",
+        "local-first tasks",
         "context",
         "persistence",
         "recovery"
@@ -116,10 +125,11 @@
     },
     {
       "owner": "Ivan-VHS/Kungen",
+      "application": "KUNGEN",
       "domains": [
-        "karate methodology",
-        "curriculum",
-        "KUNGEN identity"
+        "karate curriculum",
+        "practice methodology",
+        "product identity"
       ]
     }
   ],
@@ -132,7 +142,9 @@
     "separate_kernel_host_and_browser_boundaries": true,
     "audio_dsp_owner": "Ivan-VHS/VentuSample",
     "programming_language_owner": "Ivan-VHS/Reaper",
-    "merge_policy_owner": "Ivan-VHS/SAM"
+    "merge_policy_owner": "Ivan-VHS/SAM",
+    "historical_names_in_active_apps": false,
+    "unknown_bundle_admission": "neutral_ids_and_source_evidence_required"
   },
   "adoption_prs": [
     "https://github.com/Ivan-VHS/Pytyliki/pull/665",
