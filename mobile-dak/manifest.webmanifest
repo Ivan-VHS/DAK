@@ -1,15 +1,12 @@
 {
   "id": "./",
-  "name": "Mobile DAK",
-  "short_name": "DAK Mobile",
-  "description": "Touch-first DAK shell companion preview",
-  "start_url": "./index.html",
+  "name": "DAK ANTHEM",
+  "short_name": "ANTHEM",
+  "description": "DAK ANTHEM touch-first mobile shell",
+  "start_url": "./blackline.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0B0E11",
-  "theme_color": "#0F151C",
-  "icons": [
-    {"src":"./assets/dak-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
-  ]
+  "background_color": "#101216",
+  "theme_color": "#111318"
 }
