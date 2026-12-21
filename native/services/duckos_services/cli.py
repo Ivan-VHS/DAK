@@ -9,6 +9,7 @@ from typing import Any
 
 from .common import ServiceError
 from .gloverty import audit_palette
+from .identity import dispatch as dispatch_identity
 from .news import NewsService, serve_api
 from .kavun import compute_layout
 from .unify import PROFILES, DuckOSHub
@@ -29,6 +30,16 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("status", help="show subsystem availability")
+
+    identity = commands.add_parser(
+        "identity",
+        help="manage the shared DuckID provider identity",
+    )
+    identity.add_argument(
+        "identity_args",
+        nargs=argparse.REMAINDER,
+        help="DuckID arguments, e.g. status, whoami github, or configure github-app",
+    )
 
     audio = commands.add_parser("audio", help="inspect and manage PipeWire links")
     audio_commands = audio.add_subparsers(dest="audio_command", required=True)
@@ -102,6 +113,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "identity":
+            return dispatch_identity(args.identity_args)
+
         if args.command == "news":
             news_service = NewsService(args.state_dir)
             if args.news_command == "status":
