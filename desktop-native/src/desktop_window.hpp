@@ -2,6 +2,7 @@
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
+#include "chrono_synapse_desktop.hpp"
 
 #include <dak/continuum_state.h>
 #include <QMainWindow>
@@ -13,6 +14,7 @@
 class QPushButton;
 
 class QComboBox;
+class QCheckBox;
 class QGridLayout;
 class QLabel;
 class QLineEdit;

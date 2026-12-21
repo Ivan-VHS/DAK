@@ -1,143 +1,182 @@
 {
   "schema_version": "1.4.0",
   "shell": {
-    "id": "ivan-vhs.duckos.mora",
+    "id": "ivan-vhs.dak.mora",
     "name": "Mora",
     "data_policy": "fictional_demo_data"
   },
   "built_in_apps": [
     {
-      "id": "cockos",
-      "name": "Cockos",
-      "category": "audio",
-      "panel": "mora/app.js#cockos"
-    },
-    {
       "id": "kavun",
       "name": "Kavun",
       "category": "photos",
-      "panel": "mora/app.js#kavun"
+      "panel": "mora/app.js#kavun",
+      "vision_search": {
+        "contract": "docs/KAVUN_VISION_SEARCH_V1.md",
+        "native_core": "dak_kavun_vision_search",
+        "maturity": "native_policy_core_v1_provider_and_viewer_pending",
+        "network_default": "disabled",
+        "original_photo_upload": false,
+        "derived_preview_upload": "explicit_opt_in"
+      },
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "kabon",
       "name": "Ka-bon",
       "category": "finance",
-      "panel": "mora/app.js#kabon"
+      "panel": "mora/app.js#kabon",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "cockos",
+      "name": "Cockos",
+      "category": "multimedia",
+      "panel": "mora/app.js#cockos",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "gloverty",
       "name": "Gloverty",
       "category": "automation",
-      "panel": "mora/app.js#gloverty"
+      "panel": "mora/app.js#gloverty",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "po",
       "name": "Po",
       "category": "compass",
-      "panel": "mora/app.js#po"
+      "panel": "mora/app.js#po",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "illidia",
       "name": "Illidia",
       "category": "games",
-      "panel": "mora/app.js#illidia"
+      "panel": "mora/app.js#illidia",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "unify",
       "name": "Unify",
       "category": "devices",
-      "panel": "mora/app.js#unify"
+      "panel": "mora/app.js#unify",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "sestem",
       "name": "Sestem",
       "category": "system",
       "panel": "mora/app.js#sestem",
-      "maturity": "partial_local_workspace"
+      "maturity": "partial_local_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "setupup",
       "name": "SetupUP",
       "category": "system",
       "panel": "mora/app.js#setupup",
-      "maturity": "partial_local_workspace"
+      "maturity": "partial_local_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "orriganize",
       "name": "ORGze",
       "category": "productivity",
       "panel": "mora/app.js#orriganize",
-      "maturity": "partial_local_workspace"
+      "maturity": "partial_local_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "abriganza",
       "name": "Abriganza",
       "category": "files",
       "panel": "mora/app.js#abriganza",
-      "maturity": "partial_local_workspace"
+      "maturity": "partial_local_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "olaab",
       "name": "Olaab",
       "category": "multimedia",
       "panel": "mora/app.js#olaab",
-      "maturity": "partial_local_workspace"
-    },
-    {
-      "id": "concrete-thump",
-      "name": "Concrete Thump",
-      "category": "audio",
-      "panel": "mora/app.js#concrete-thump",
-      "maturity": "partial_local_workspace"
+      "maturity": "partial_local_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "seu-beu",
       "name": "Seu-Beu",
       "category": "privacy",
       "panel": "mora/app.js#seu-beu",
-      "maturity": "partial_local_workspace"
+      "maturity": "partial_local_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "love-il",
       "name": "Love-IL",
       "category": "journal",
       "panel": "mora/app.js#love-il",
-      "maturity": "partial_local_workspace"
+      "maturity": "partial_local_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "poi",
       "name": "Poi",
       "category": "notes",
       "panel": "mora/app.js#poi",
-      "maturity": "partial_local_workspace"
+      "maturity": "partial_local_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "poi-2",
       "name": "Poi-2",
       "category": "knowledge",
       "panel": "mora/app.js#poi-2",
-      "maturity": "partial_local_workspace"
+      "maturity": "partial_local_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "po-2",
       "name": "Po-2",
       "category": "navigation",
       "panel": "mora/app.js#po-2",
-      "maturity": "partial_local_workspace"
+      "maturity": "partial_local_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "gamecharager",
       "name": "GameCharager",
       "category": "gaming",
       "panel": "mora/app.js#gamecharager",
-      "maturity": "partial_local_workspace"
+      "maturity": "partial_local_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "exedotexe",
       "name": "EXEdotEXE",
       "category": "compatibility",
       "panel": "mora/app.js#exedotexe",
-      "maturity": "partial_local_workspace"
+      "maturity": "partial_local_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "red-sparrow",
@@ -149,49 +188,63 @@
       "locale_profiles": [
         "ru-RU",
         "zh-CN"
-      ]
+      ],
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "mora-ai",
       "name": "Mora AI",
       "category": "system",
       "panel": "mora/app.js#mora-ai",
-      "maturity": "partial_local_rules"
+      "maturity": "partial_local_rules",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "security",
       "name": "Sentinel",
       "category": "security",
       "panel": "mora/app.js#security",
-      "maturity": "shell_policy_only"
+      "maturity": "shell_policy_only",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "updates",
       "name": "Restore",
       "category": "recovery",
       "panel": "mora/app.js#updates",
-      "maturity": "shell_snapshot_only"
+      "maturity": "shell_snapshot_only",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "runtime",
       "name": "Bridge",
       "category": "compatibility",
       "panel": "mora/app.js#runtime",
-      "maturity": "partial_pe_cli_and_prefix_foundation"
+      "maturity": "partial_pe_cli_and_prefix_foundation",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "workspace",
       "name": "Control",
       "category": "workspace",
       "panel": "mora/app.js#workspace",
-      "maturity": "shell_preferences"
+      "maturity": "shell_preferences",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "provenance",
       "name": "Proof",
       "category": "provenance",
       "panel": "mora/app.js#provenance",
-      "maturity": "sha256_only"
+      "maturity": "sha256_only",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "continuity",
@@ -199,21 +252,27 @@
       "category": "observability",
       "panel": "ecosystem/mora/app.js#continuity",
       "maturity": "implemented_local_read_only_dashboard",
-      "data_policy": "local_loopback_api_only_session_memory_token"
+      "data_policy": "local_loopback_api_only_session_memory_token",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "mora-boost",
       "name": "Mora Boost",
       "category": "gaming",
       "panel": "mora/app.js#mora-boost",
-      "maturity": "external_native_workbench"
+      "maturity": "external_native_workbench",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "desktop",
-      "name": "Duck Desktop",
+      "name": "DAK Desktop",
       "category": "workspace",
       "panel": "mora/app.js#desktop",
-      "maturity": "partial_native_userland_tool"
+      "maturity": "partial_native_userland_tool",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     },
     {
       "id": "mora-commons",
@@ -221,6 +280,12 @@
       "category": "application_catalogue",
       "panel": "mora/app.js#mora-commons",
       "maturity": "implemented_local_catalog"
+    },
+    {
+      "id": "seamvault",
+      "name": "Seamvault",
+      "category": "productivity",
+      "panel": "mora/app.js#seamvault"
     }
   ],
   "widgets": [
@@ -364,15 +429,57 @@
     {
       "id": "kaskad-k3-workbench",
       "name": "Kaskad K3",
-      "project": "pytyliki",
-      "path": "projects/pytyliki",
-      "panel": "mora/app.js#kaskad-k3-workbench",
-      "documentation": "projects/pytyliki/docs/KASKAD_K3_BOUNDED_NATIVE_V1.md",
+      "project": "kaskad",
+      "path": "projects/kaskad",
+      "panel": "desktop/app.js#Kaskad",
+      "documentation": "projects/kaskad/README.md",
       "license": "Apache-2.0",
-      "runtime_boundary": "bounded-exact radix-1000 host CLI; signed-int64 domain; native calculator in Mora",
-      "external_launch": "native_allowlisted_user_confirmed",
-      "executable": "release/bin/pytyliki-k3",
-      "interface": "pytyliki.k3.result.v1",
+      "runtime_boundary": "exact K3 mathematics and reproducible computation owned by the Kaskad repository",
+      "external_launch": "repository_link_only",
+      "auto_execute": false
+    },
+    {
+      "id": "ynifed-workbench",
+      "name": "Ynifed",
+      "project": "ynifed",
+      "path": "projects/ynifed",
+      "panel": "desktop/app.js#Ynifed",
+      "documentation": "projects/ynifed/README.md",
+      "runtime_boundary": "local-first decision ledger; current desktop surface is a Reaper catalogue preview",
+      "external_launch": "repository_link_only",
+      "auto_execute": false
+    },
+    {
+      "id": "memento-workbench",
+      "name": "MEMENTO",
+      "project": "memento",
+      "path": "projects/memento",
+      "panel": "desktop/app.js#MEMENTO",
+      "documentation": "projects/memento/README.md",
+      "runtime_boundary": "local-first RIFT/Capsule desktop; launcher starts a previously built Qt target only",
+      "external_launch": "repository_link_only",
+      "auto_execute": false
+    },
+    {
+      "id": "sam-gatehouse",
+      "name": "SAM / Gatehouse",
+      "project": "sam",
+      "path": "projects/sam",
+      "panel": "desktop/app.js#SAM",
+      "documentation": "projects/sam/README.md",
+      "runtime_boundary": "local Go merge-policy prototype; no autonomous merge",
+      "external_launch": "repository_link_only",
+      "auto_execute": false
+    },
+    {
+      "id": "kungen-handbook",
+      "name": "Kungen Handbook",
+      "project": "kungen",
+      "path": "projects/kungen",
+      "panel": "desktop/app.js#Kungen",
+      "documentation": "projects/kungen/README.md",
+      "runtime_boundary": "published learning handbook and curriculum; no native application claimed",
+      "external_launch": "repository_link_only",
       "auto_execute": false
     }
   ],
@@ -411,6 +518,13 @@
       "category": "AI",
       "description": "Run local ONNX models on CPU, optional DirectML, or a user-approved ONNX Runtime plugin execution provider.",
       "maturity": "optional_runtime_native_backend_v1"
+    },
+    {
+      "id": "application-forge",
+      "name": "Application Forge",
+      "category": "Developer Tools",
+      "description": "Offline-first requirement decomposition, source workspace evidence audit, repair planning and approval-gated project scaffold generation through Reaper.",
+      "maturity": "bounded_application_generation_v1"
     }
   ],
   "native_host_services": [

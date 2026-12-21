@@ -103,6 +103,10 @@ Its complete contract is in [DAK_CAPABILITY_LEDGER_V1.md](DAK_CAPABILITY_LEDGER_
 
 A capability is not merely a boolean permission. It is a lease over a particular object generation and resource range, bounded in time and resource cost. The authority graph can be revoked as a subtree without relying on process-name or PID lookups.
 
+The Stage 1 boot path now statically links and initializes this ledger before processing firmware state. It also initializes the fixed-capacity event journal and records boot milestones using a boot-local monotonic sequence counter. This establishes an in-memory authority/audit foundation without allocating memory or enabling interrupts. The bootstrap epoch and kernel authority identity are local to this boot instance; they are not persistent identities.
+
+This does **not** issue capabilities to processes, connect the ledger to DABI64, authorize drivers, or provide durable audit storage. The journal is a single-writer early-boot buffer; it must not be reused by interrupt or multi-CPU callers until synchronization and overflow/recovery semantics are implemented.
+
 ### Drivers and device ownership
 
 Drivers are admitted as isolated resource consumers, not ambient kernel authorities. A device lease names the device generation, permitted MMIO/port range, IRQ set, DMA domain, operation rights and expiry. Hardware ownership is serialized through the device broker. The broker verifies that DMA buffers are pinned and mapped to the intended device domain before submission, and that interrupts are routed only to the owning driver endpoint.
@@ -154,7 +158,8 @@ Recovery uses monotonically increasing object/service epochs. Recovery does not 
 | x86-64 Stage 1 boot and Boot Info validation | PARTIAL | Firmware boot evidence; not a user session |
 | Physical frame allocator and early page-table foundation | PARTIAL | Native contracts and boot checks; not a full VM |
 | GDT/TSS/IST and exception IDT | PARTIAL | Bootstrap CPU only; no complete APIC/SMP path |
-| Capability Ledger v1 | IMPLEMENTED CORE | Native C11 unit, bounded storage, standalone CMake tests and Reaper policy mirror; not yet a syscall or driver callsite |
+| Capability Ledger v1 | IMPLEMENTED BOOTSTRAP CORE | Freestanding Stage 1 image links and initializes the bounded ledger; native contract tests; no process/DABI64 or driver callsite |
+| Boot event journal | IMPLEMENTED BOOTSTRAP | Fixed-capacity, no-allocation journal records boot milestones in memory; boot-local ordering only, not persistent or multi-writer safe |
 | Process isolation and ring-3 transition | MISSING | Design only |
 | Preemptive SMP scheduler and timer delivery | MISSING/PARTIAL | Existing policy/model pieces do not prove hardware scheduling |
 | DABI64 syscall enforcement | MISSING | ABI integration remains required |
@@ -164,8 +169,8 @@ Recovery uses monotonically increasing object/service epochs. Recovery does not 
 
 ## Implementation order
 
-1. Connect the capability ledger to the boot audit journal and to the native kernel build.
-2. Build process-generation ownership and per-process DABI64 handle tables.
+1. Extend the boot-local capability ledger into process-generation ownership and per-process DABI64 handle tables; add kernel-authenticated callsites.
+2. Add synchronized multi-CPU audit writers and a durable audit provider only after the storage and service boundaries exist.
 3. Implement ring-3 entry/return, syscall entry, fault-safe user-copy and address-space isolation.
 4. Add AP startup, interrupt-controller routing, timer source and preemptive scheduling.
 5. Add the device broker with MMIO, IRQ and DMA ownership, followed by storage queues and VFS.
@@ -173,3 +178,16 @@ Recovery uses monotonically increasing object/service epochs. Recovery does not 
 7. Move graphics, input and audio into kernel-supervised services, then launch the Mora session through the DAK process model.
 
 Each step requires native tests and a matching emulator/hardware evidence path. Policy-only success never changes an implementation status from SPEC to DONE.
+
+## Reaper extended-kernel admission policies (2026-12-05)
+
+DAK now has an incremental Reaper policy slice for the VFS / ELF64 / userspace / network / framebuffer concerns raised in the extended-kernel proposal. The implementation and explicit limitations are recorded in [DAK Extended Kernel Reaper Integration v1](DAK_EXTENDED_KERNEL_REAPER_INTEGRATION_V1.md).
+
+New DAK-owned files:
+
+- `policy/specs/kernel/elf64_exec.rpr` — bounded static x86_64 ELF64 `ET_EXEC` descriptor validation; `ET_DYN`, interpreters, dynamic tables and relocations remain rejected.
+- `policy/specs/kernel/user_exec.rpr` — process-exec descriptor, user-range, `rw` stack and syscall-buffer admission policy; does not enter Ring 3 or modify page tables.
+- `policy/specs/kernel/extended_core.rpr` — composes these rules with the existing VFS, IPv4, TCP, UDP, DNS, endpoint and framebuffer policies.
+- `policy/tests/extended_kernel_core_tests.rpr` — positive, negative and boundary policy fixtures.
+
+The Reaper policy suite is checked and executed in both reference and VM lanes by `.github/workflows/reaper-os-heritage.yml`. These tests establish policy behavior only. They do not change the kernel maturity register for user processes, DABI64 syscall enforcement, VFS/block drivers, native network stack, device broker or GPU/display service.
