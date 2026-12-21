@@ -1,0 +1,16 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "dak-gaming-center-catalog-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "native-desktop-product-integration",
+  "primary_language": "cpp",
+  "selected_languages": [
+    "c",
+    "cpp",
+    "python",
+    "json",
+    "markdown"
+  ],
+  "rationale": "C++/Qt6 owns the Mora Gaming Center and bounded catalogue loader; a focused C11 contract guard provides the required native implementation anchor and can be regression-tested independently; Python validates the versioned JSON catalogue against its schema."
+}
