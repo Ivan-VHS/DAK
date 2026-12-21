@@ -1,10 +1,10 @@
 # Ivan-VHS Brand, Naming and Market Communication Standard v1
 
-**Status:** operational standard for the six-repository portfolio  
-**Scope:** DAK (Duck operating system), Reaper, Pytyliki, OPlague, VentuSample and Kaskad  
-**Canonical owner label:** Ivan-VHS  
-**Version:** 1.0.0  
-**Date:** 2026-12-02
+**Status:** operational standard for the eight-repository portfolio  
+**Scope:** DAK, Reaper, Pytyliki, OPlague, VentuSample, Kaskad, MEMENTO and Ynifed  
+**Canonical parent-brand wordmark:** Ivan-VHS  
+**Version:** 1.1.0  
+**Date:** 2026-12-08
 
 ## 1. Purpose and limits
 
@@ -18,16 +18,30 @@ The portfolio is a **federation of distinct product and research brands**, not o
 
 | Public-facing brand | Repository | Category and primary role | Naming boundary |
 |---|---|---|---|
-| **Duck** | DAK | Experimental x86_64 operating-system foundation and desktop architecture | DAK is the repository name; the operating-system brand is **Duck** |
+| **DAK** | DAK | Experimental x86_64 operating-system foundation and desktop architecture | DAK is the repository name; the operating-system brand is **DAK** |
 | **Reaper** | Reaper | Systems programming language and local developer toolchain | Use “Reaper programming language” when category clarity matters |
 | **Pytyliki** | Pytyliki | Native processor-systems workstation and bounded local diagnostics | Preserve the exact spelling **Pytyliki** |
 | **OPlague** | OPlague | Read-only device and driver-evidence workbench | Preserve **OPlague**; never imply driver installation or remediation |
 | **VentuSample** | VentuSample | Offline procedural audio and sample-pack workstation | Preserve the exact compound spelling **VentuSample** |
 | **Kaskad** | Kaskad | Mathematical research corpus, formal records and computational evidence | Describe it as a research corpus; do not market conjectures as established results |
+| **MEMENTO** | MEMENTO | Local-first attention workspace and RIFT contract archive | Present deterministic local workflows and their explicit data boundaries |
+| **Ynifed** | Ynifed | Decision-context archive and engineering rationale ledger | Distinguish recorded rationale from proof of correctness or automatic governance |
 
 Use “from Ivan-VHS” as an optional publisher/maintainer endorsement where it helps users understand provenance. Do not present Ivan-VHS as a registered company, certification body or institutional publisher unless that status is independently established. Do not prepend Ivan-VHS to every product name.
 
 Cross-promotion is permitted only when it explains a real relationship. A repository reference, possible integration or roadmap item is not proof of a shipped integration, shared support commitment or compatibility.
+
+
+## 2.1. Ivan-VHS visual identity
+
+**Canonical parent wordmark:** `Ivan-VHS` (the equals sign is part of the mark). The parent identity identifies common authorship and stewardship; it does not replace any product name or product-specific identity.
+
+- **Core palette:** signal yellow `#FFD400`, near-black `#090A0C`, warm white `#F5F2E9`, and muted grey `#A6A6A6`.
+- **Composition:** restrained engineering-grid geometry, clear typographic hierarchy, high-contrast labels and product-specific symbols.
+- **Typography:** Segoe UI / Arial for interface and display text; readable monospace for code, identifiers and diagnostics.
+- **Application:** use each repository's `assets/ivan-vhs-brand.svg` as the shared portfolio lockup. Keep the product wordmark and descriptor visible; the parent mark is an endorsement, not a product rename.
+- **Naming:** write the parent mark exactly `Ivan-VHS` in visible copy and authored artwork. Keep `Ivan-VHS` unchanged inside GitHub owner names, repository URLs, clone URLs and immutable source provenance.
+- **Product boundaries:** DAK, Reaper, Pytyliki, OPlague, VentuSample, Kaskad, MEMENTO and Ynifed retain their own names, use-cases, licences and status claims.
 
 ## 3. Terminology: keep the outcomes distinct
 
@@ -160,12 +174,14 @@ Use **not_assessed** when evidence is absent. Use a dated baseline before interp
 
 | Brand | Working descriptor | Core promise | Primary proof boundary |
 |---|---|---|---|
-| Duck | Experimental x86_64 OS foundation | Build and inspect the system layer by layer | Stage 1 boot evidence is not a complete daily-driver OS |
+| DAK | Experimental x86_64 OS foundation | Build and inspect the system layer by layer | Stage 1 boot evidence is not a complete daily-driver OS |
 | Reaper | Systems programming language and developer toolchain | Make language semantics and systems intent inspectable | Supported language slice and experimental native path must remain distinct |
 | Pytyliki | Native processor-systems workstation | Make local machine inspection bounded and reproducible | Measurements are workload- and machine-specific |
 | OPlague | Read-only device and driver-evidence workbench | Put evidence before device-changing action | Inspection is not driver installation or compatibility certification |
 | VentuSample | Offline procedural audio and sample-pack workstation | Give creators repeatable control over sample generation and export | Offline rendering and source-rights limitations remain explicit |
 | Kaskad | Mathematical research and evidence corpus | Trace claims from definitions to proof boundaries | Public visibility is not mathematical validity or scientific acceptance |
+| MEMENTO | Local-first attention workspace | Keep typed reminders and context recoverable | Local reminders are not external notifications unless explicitly integrated |
+| Ynifed | Decision-context archive | Preserve why a technical decision was made | An audit trail is not proof that a decision was correct |
 
 ## 10. Definition of done
 

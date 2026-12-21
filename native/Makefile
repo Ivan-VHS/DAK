@@ -5,7 +5,7 @@ PYTHON ?= python3
 CC = clang
 LD = ld.lld
 
-.PHONY: all kernel initramfs compositor shell iso test security-test clean
+.PHONY: all kernel initramfs compositor shell iso test security-test services-test clean
 all: kernel initramfs
 
 kernel:
@@ -36,13 +36,21 @@ shell:
 iso:
 	bash scripts/build-iso.sh
 
-test: security-test
+test: security-test services-test
 	$(PYTHON) -m unittest discover -s tests -v
+
+services-test:
+	PYTHONPATH=$(ROOT)/services $(PYTHON) -m unittest discover -s services/tests -v
 
 security-test:
 	mkdir -p $(BUILD)
-	clang -std=c11 -Wall -Wextra -Werror -I../foundation ../foundation/security.c tests/test_security_foundation.c -o $(BUILD)/security-test
+	$(CC) -std=c11 -Wall -Wextra -Werror -I../foundation ../foundation/security.c tests/test_security_foundation.c -o $(BUILD)/security-test
 	$(BUILD)/security-test
+
+resource-governor-test:
+	mkdir -p $(BUILD)
+	$(CC) -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I../foundation ../foundation/resource_governor.c ../tests/test_resource_governor.c -o $(BUILD)/resource-governor-tests
+	$(BUILD)/resource-governor-tests
 
 clean:
 	$(MAKE) -C kernel clean

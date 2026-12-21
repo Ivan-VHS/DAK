@@ -5,6 +5,7 @@ IMAGE_PATH="${1:?Usage: run-stage1-smoke.sh <ISO-or-raw-image> [output-directory
 OUT_DIR="${2:-build/qemu-smoke}"
 TIMEOUT_SEC="${TIMEOUT_SEC:-30}"
 SUCCESS_MARKER="${SUCCESS_MARKER:-DAK_STAGE1_SMOKE_OK}"
+MORA_SCENE_MARKER="${MORA_SCENE_MARKER:-mora=kernel-scene framebuffer=software-compositor}"
 QEMU_BIN="${QEMU_BIN:-qemu-system-x86_64}"
 OVMF_CODE_PATH="${OVMF_CODE_PATH:-}"
 OVMF_VARS_PATH="${OVMF_VARS_PATH:-}"
@@ -43,6 +44,7 @@ trap cleanup EXIT
 command -v "$QEMU_BIN" >/dev/null 2>&1 || fail "QEMU executable not found: $QEMU_BIN"
 [[ "$TIMEOUT_SEC" =~ ^[1-9][0-9]*$ ]] || fail "TIMEOUT_SEC must be a positive integer"
 [[ -n "$SUCCESS_MARKER" ]] || fail "SUCCESS_MARKER must not be empty"
+[[ -n "$MORA_SCENE_MARKER" ]] || fail "MORA_SCENE_MARKER must not be empty"
 
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd -- "$OUT_DIR" && pwd)"
@@ -85,7 +87,7 @@ run_mode() {
     local qemu_status=0
     # BIOS firmware may legitimately trigger page faults while probing hardware;
     # kernel-originated exceptions are identified by the kernel's serial dispatcher.
-    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DAK_BOOT_ERROR|DUCKOS_BOOT_ERROR|DAK_EXCEPTION|DUCKOS_EXCEPTION'
+    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DAK_BOOT_ERROR|DAK_EXCEPTION'
     local qemu_failure_pattern='TRIPLE[[:space:]_-]*FAULT'
     local -a qemu_args=(
         "$QEMU_BIN"
