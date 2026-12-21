@@ -38,7 +38,8 @@ The release package contains the native Qt host desktop, its configured launcher
 | Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
 | MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
-| DAK ANTHEM mobile OS | Native policy/core under mobile-os/; AOSP/GKI/Treble device-port baseline | No reference phone, bootable image, HAL integration or physical-device qualification yet |\n| DAK ANTHEM companion | Touch-first PWA and Android companion under mobile-dak/ | PWA/APK surfaces are not a mobile OS image or privileged system session |
+| DAK ANTHEM mobile OS | Native policy/core under mobile-os/; AOSP/GKI/Treble device-port baseline | No reference phone, bootable image, HAL integration or physical-device qualification yet |
+| DAK ANTHEM companion | Touch-first PWA and Android companion under mobile-dak/ | PWA/APK surfaces are not a mobile OS image or privileged system session |
 | DuckID identity platform | Independent local Duck profile and loopback OIDC authority, per-app SSO/PKCE, Ed25519/JWKS signing, rotating sessions, GitHub App/OAuth and generic external OIDC federation | Host-side identity service; does not replace OS account authentication or create a public identity service |
 | Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
 
@@ -138,7 +139,8 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 | native/ | Native kernel, initramfs, platform services and utilities |
 | desktop/ | Browser reference desktop |
 | desktop-native/ | Host-native Qt desktop |
-| mobile-os/ | DAK ANTHEM native mobile policy/core and device-port foundation |\n| mobile-dak/ | DAK ANTHEM PWA, Android companion and integration scaffolding |
+| mobile-os/ | DAK ANTHEM native mobile policy/core and device-port foundation |
+| mobile-dak/ | DAK ANTHEM PWA, Android companion and integration scaffolding |
 | projects/ | Integrated project sources |
 | docs/ | Architecture, implementation status and release records |
 
@@ -157,7 +159,9 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 - [Kernel authority and boot audit](docs/DAK_KERNEL_ARCHITECTURE_V2.md#capability-and-resource-authority)
 - [MORA desktop](docs/DAK_DESKTOP.md)
 - [Native desktop qualification](docs/NATIVE_DESKTOP_QUALIFICATION.md) — real windows, Per-Monitor-V2 DPI and multi-monitor checks.
-- [DAK + DAK ANTHEM system completion program](docs/DAK_AND_DAK_ANTHEM_SYSTEM_COMPLETION_V1.md)\n- [DAK ANTHEM native mobile OS](mobile-os/README.md)\n- [DAK ANTHEM companion shell](mobile-dak/README.md)
+- [DAK + DAK ANTHEM system completion program](docs/DAK_AND_DAK_ANTHEM_SYSTEM_COMPLETION_V1.md)
+- [DAK ANTHEM native mobile OS](mobile-os/README.md)
+- [DAK ANTHEM companion shell](mobile-dak/README.md)
 - [Native platform notes](native/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
