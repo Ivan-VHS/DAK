@@ -1,7 +1,17 @@
 import { initializeContinuityPanel, continuityPanelMarkup } from "./continuity-panel.js";
-import { initializeMoraCategories } from "./category-shell.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
-import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
+const categoryShellModule = await import("./category-shell.js").catch(() => null);
+const joraModule = await import("./jora.js").catch(() => null);
+const initializeMoraCategories =
+  typeof categoryShellModule?.initializeMoraCategories === "function"
+    ? categoryShellModule.initializeMoraCategories
+    : () => {};
+const JORA_COMPONENTS = joraModule?.COMPONENTS ?? Object.freeze({});
+const composeJoraRequest =
+  typeof joraModule?.composeJoraRequest === "function"
+    ? joraModule.composeJoraRequest
+    : () => { throw new Error("Jora composition module is not installed in this Mora build."); };
+import { advanceTick, createLedger, exportCapsule, fulfillLedgerPact, forgePact, importCapsule, ledgerScore, nextPactId, pactState, registerPact, sealLedgerPact, validateLedger } from "./seamvault.js";
 
 import {
   RECOVERY_KEY,
@@ -18,42 +28,42 @@ import {
 const DAK_ACCENT = "#FFD700";
 
 const appDefinitions = {
-  cockos: { name: "Cockos", subtitle: "Звук и запись", color: DUCK_ACCENT, glyph: "∿" },
-  kavun: { name: "Kavun", subtitle: "Фотографии", color: DUCK_ACCENT, glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DUCK_ACCENT, glyph: "₴" },
-  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DUCK_ACCENT, glyph: "ϟ" },
-  po: { name: "Po", subtitle: "Компас", color: DUCK_ACCENT, glyph: "⌖" },
-  illidia: { name: "Illidia", subtitle: "Игры", color: DUCK_ACCENT, glyph: "⌘" },
-  unify: { name: "Unify", subtitle: "Устройства", color: DUCK_ACCENT, glyph: "∞" },
-  sestem: { name: "Sestem", subtitle: "Статус системы", color: DUCK_ACCENT, glyph: "♟" },
-  setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DUCK_ACCENT, glyph: "✳" },
-  orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DUCK_ACCENT, glyph: "▦" },
-  abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DUCK_ACCENT, glyph: "▤" },
-  olaab: { name: "Olaab", subtitle: "Медиатека", color: DUCK_ACCENT, glyph: "◈" },
-  "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DUCK_ACCENT, glyph: "♫" },
-  "seu-beu": { name: "Seu-Beu", subtitle: "Проверка обмена", color: DUCK_ACCENT, glyph: "◇" },
-  "love-il": { name: "Love-IL", subtitle: "Личный дневник", color: DUCK_ACCENT, glyph: "♡" },
-  poi: { name: "Poi", subtitle: "Быстрые заметки", color: DUCK_ACCENT, glyph: "⌖" },
-  "poi-2": { name: "Poi-2", subtitle: "База знаний", color: DUCK_ACCENT, glyph: "▧" },
-  "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DUCK_ACCENT, glyph: "➤" },
-  gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DUCK_ACCENT, glyph: "▣" },
-  exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DUCK_ACCENT, glyph: "E" },
-  "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DUCK_ACCENT, glyph: "✦" },
-  security: { name: "Sentinel", subtitle: "Права и доверие", color: DUCK_ACCENT, glyph: "◇" },
-  updates: { name: "Restore", subtitle: "Обновления и откат", color: DUCK_ACCENT, glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DUCK_ACCENT, glyph: "⇄" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: DUCK_ACCENT, glyph: "⌘" },
-  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DUCK_ACCENT, glyph: "⌁" },
+  cockos: { name: "Cockos", subtitle: "Звук и запись", color: DAK_ACCENT, glyph: "∿" },
+  kavun: { name: "Kavun", subtitle: "Фотографии", color: DAK_ACCENT, glyph: "◒" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DAK_ACCENT, glyph: "₴" },
+  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DAK_ACCENT, glyph: "ϟ" },
+  po: { name: "Po", subtitle: "Компас", color: DAK_ACCENT, glyph: "⌖" },
+  illidia: { name: "Illidia", subtitle: "Игры", color: DAK_ACCENT, glyph: "⌘" },
+  unify: { name: "Unify", subtitle: "Устройства", color: DAK_ACCENT, glyph: "∞" },
+  sestem: { name: "Sestem", subtitle: "Статус системы", color: DAK_ACCENT, glyph: "♟" },
+  setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DAK_ACCENT, glyph: "✳" },
+  orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DAK_ACCENT, glyph: "▦" },
+  abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DAK_ACCENT, glyph: "▤" },
+  olaab: { name: "Olaab", subtitle: "Медиатека", color: DAK_ACCENT, glyph: "◈" },
+  "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DAK_ACCENT, glyph: "♫" },
+  "seu-beu": { name: "Seu-Beu", subtitle: "Проверка обмена", color: DAK_ACCENT, glyph: "◇" },
+  "love-il": { name: "Love-IL", subtitle: "Личный дневник", color: DAK_ACCENT, glyph: "♡" },
+  poi: { name: "Poi", subtitle: "Быстрые заметки", color: DAK_ACCENT, glyph: "⌖" },
+  "poi-2": { name: "Poi-2", subtitle: "База знаний", color: DAK_ACCENT, glyph: "▧" },
+  "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DAK_ACCENT, glyph: "➤" },
+  gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DAK_ACCENT, glyph: "▣" },
+  exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DAK_ACCENT, glyph: "E" },
+  "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
+  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
+  workspace: { name: "Control", subtitle: "Среда и питание", color: DAK_ACCENT, glyph: "⌘" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
   continuity: { name: "Continuity", subtitle: "LCO · Архив · Evidence", color: DAK_ACCENT, glyph: "◉" },
-  "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DUCK_ACCENT, glyph: "⚡" },
-  desktop: { name: "Duck Desktop", subtitle: "Оптимизация рабочего пространства", color: DUCK_ACCENT, glyph: "▦" },
-  "red-sparrow": { name: "赤雀 · Red Sparrow", subtitle: "Wuxia · постановочная лаборатория", color: DUCK_ACCENT, glyph: "雀" },
-  "mora-commons": { name: "DAK Commons", subtitle: "Единый центр приложений", color: DUCK_ACCENT, glyph: "✣" },
-  "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DUCK_ACCENT, glyph: "R" },
-  "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DUCK_ACCENT, glyph: "P" },
-  "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DUCK_ACCENT, glyph: "O" },
-  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DUCK_ACCENT, glyph: "V" },
-  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DUCK_ACCENT, glyph: "K" }
+  "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
+  desktop: { name: "DAK Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
+  "red-sparrow": { name: "赤雀 · Red Sparrow", subtitle: "Wuxia · постановочная лаборатория", color: DAK_ACCENT, glyph: "雀" },
+  "mora-commons": { name: "DAK Commons", subtitle: "Единый центр приложений", color: DAK_ACCENT, glyph: "✣" },
+  "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DAK_ACCENT, glyph: "R" },
+  "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
+  "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
+  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
+  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" }
 };
 
 const concreteThumpSessions = new WeakMap();
@@ -74,14 +84,14 @@ const BLADE_CHANNELS = Object.freeze({
   favorites: { label: "Избранное", appIds: null },
   creation: {
     label: "Создание",
-    appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "poi", "poi-2", "love-il"]
+    appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "seamvault", "poi", "poi-2", "love-il"]
   },
   games: { label: "Игры", appIds: ["illidia", "gamecharager", "mora-boost"] },
   media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos"] },
   tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe"] },
   system: {
     label: "Система",
-    appIds: ["sestem", "setupup", "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons"]
+    appIds: ["sestem", "setupup", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons"]
   }
 });
 
@@ -157,66 +167,53 @@ async function setLocale(locale) {
   return true;
 }
 
+let moraThemeDocument = null;
+
 function applyThemeDocument(themeDocument) {
   if (!themeDocument || themeDocument.schema !== "mora.theme.v1" ||
-      themeDocument.defaultPalette !== "duck") return;
-  const palette = themeDocument.palettes?.duck;
-  const materials = themeDocument.materials;
-  const motion = themeDocument.motion;
-  const shape = themeDocument.shape;
-  if (!palette || !materials || !motion || !shape) return;
+      !themeDocument.palettes || !themeDocument.shape || !themeDocument.motion) return false;
+  const mode = preferences.appearance.theme === "light" ? "light" : "dark";
+  const palette = themeDocument.palettes[mode];
+  if (!palette) return false;
   const root = document.documentElement;
+  root.dataset.theme = mode;
+  root.style.colorScheme = mode;
   const set = (key, value) => {
     if (typeof value === "string" && value.length > 0) root.style.setProperty(key, value);
   };
   const bounded = (value, min, max, fallback) =>
     Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
-  const materialColor = (material, fallback) => {
-    const color = typeof material?.fill === "string" ? material.fill : fallback;
-    const alpha = bounded(material?.opacity, 0, 1, 0.9);
-    const match = /^#([0-9a-f]{6})$/i.exec(color);
-    if (!match) return color;
-    const value = Number.parseInt(match[1], 16);
-    return "rgba(" + ((value >> 16) & 255) + "," + ((value >> 8) & 255) + "," + (value & 255) + "," + alpha + ")";
-  };
-  set("--mora-canvas", palette.canvas);
-  set("--mora-page", palette.page);
-  set("--mora-surface", palette.surface);
-  set("--mora-elevated", palette.elevated);
-  set("--mora-text", palette.text);
-  set("--mora-brand", palette.brand);
-  set("--mora-brand-hover", palette.brandHover);
-  set("--mora-border", palette.border);
-  set("--mora-selection", palette.selection);
-  set("--mora-danger", palette.danger);
-  set("--mora-secondary", "rgba(255,255,255," + bounded(themeDocument.textOpacity?.secondary, 0, 1, 0.72) + ")");
-  set("--mora-muted", "rgba(255,255,255," + bounded(themeDocument.textOpacity?.tertiary, 0, 1, 0.42) + ")");
-  set("--mora-glass-background", materialColor(materials.backgroundGlass, "rgba(7,7,7,.88)"));
-  set("--mora-glass-content", materialColor(materials.contentGlass, "rgba(17,17,17,.88)"));
-  set("--mora-glass-modal", materialColor(materials.modalGlass, "rgba(17,17,17,.94)"));
-  set("--mora-background-blur", bounded(materials.backgroundGlass.blurPx, 0, 36, 28) + "px");
-  set("--mora-content-blur", bounded(materials.contentGlass.blurPx, 0, 36, 18) + "px");
-  set("--mora-modal-blur", bounded(materials.modalGlass.blurPx, 0, 36, 32) + "px");
-  set("--mora-grain-opacity", String(bounded(materials.modalGlass.grainOpacity, 0, 0.05, 0.03)));
-  set("--mora-specular-opacity", String(bounded(materials.modalGlass.specularOpacity, 0, 0.25, 0.12)));
-  set("--mora-radius-window", bounded(shape.windowRadius, 4, 8, 6) + "px");
-  set("--mora-radius-card", bounded(shape.cardRadius, 4, 8, 6) + "px");
-  set("--mora-radius-control", bounded(shape.controlRadius, 4, 8, 4) + "px");
-  set("--motion-fast", bounded(motion.fastMs, 0, 300, 120) + "ms");
-  set("--motion-standard", bounded(motion.standardMs, 0, 300, 180) + "ms");
-  set("--motion-spatial", bounded(motion.spatialMs, 0, 300, 220) + "ms");
-  set("--motion-emphasis", bounded(motion.emphasisMs, 0, 300, 280) + "ms");
-  set("--ease-spring", motion.easing.spring);
-  set("--ease-snappy", motion.easing.snappy);
-  set("--ease-strict", motion.easing.strict);
+  for (const [token, key] of Object.entries({
+    "--mora-canvas":"canvas", "--mora-page":"page", "--mora-surface":"surface",
+    "--mora-elevated":"elevated", "--mora-text":"text", "--mora-secondary":"secondary",
+    "--mora-muted":"muted", "--mora-brand":"brand", "--mora-brand-hover":"brandHover",
+    "--mora-on-brand":"onBrand", "--mora-secondary-accent":"secondaryAccent",
+    "--mora-border":"border", "--mora-selection":"selection",
+    "--mora-selection-text":"selectionText", "--mora-focus":"focus",
+    "--mora-success":"success", "--mora-warning":"warning",
+    "--mora-danger":"danger", "--mora-info":"info", "--line":"border",
+    "--ink":"text", "--muted":"muted", "--panel":"panel"
+  })) set(token, palette[key] || (key === "secondaryAccent" ? palette.brand : ""));
+  set("--mora-radius-window", bounded(themeDocument.shape.windowRadius, 8, 24, 16) + "px");
+  set("--mora-radius-card", bounded(themeDocument.shape.cardRadius, 6, 20, 12) + "px");
+  set("--mora-radius-control", bounded(themeDocument.shape.controlRadius, 4, 16, 8) + "px");
+  set("--motion-fast", bounded(themeDocument.motion.fastMs, 0, 240, 120) + "ms");
+  set("--motion-standard", bounded(themeDocument.motion.standardMs, 0, 320, 180) + "ms");
+  set("--motion-spatial", bounded(themeDocument.motion.spatialMs, 0, 400, 240) + "ms");
+  const blur = preferences.appearance.reducedTransparency ? 0 :
+    bounded(themeDocument.materials?.backdropBlurPx, 0, 28, 16);
+  set("--mora-backdrop-blur", blur + "px");
+  return true;
 }
+
 async function loadThemeDocument() {
   try {
     const response = await fetch("./theme.json", { cache: "no-cache", credentials: "same-origin" });
     if (!response.ok) return;
-    applyThemeDocument(await response.json());
+    const themeDocument = await response.json();
+    if (applyThemeDocument(themeDocument)) moraThemeDocument = themeDocument;
   } catch {
-    /* Built-in CSS tokens remain available for file:// and offline previews. */
+    /* Built-in CSS tokens remain available offline and in static previews. */
   }
 }
 function prefersReducedMotion() {
@@ -225,10 +222,14 @@ function prefersReducedMotion() {
      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 function applyPreferences() {
-  document.documentElement.classList.toggle("reduce-motion", preferences.appearance.reducedMotion);
-  document.documentElement.dataset.theme = "dak";
+  const root = document.documentElement;
+  root.dataset.theme = preferences.appearance.theme === "light" ? "light" : "dark";
+  root.classList.toggle("reduce-motion", preferences.appearance.reducedMotion);
+  root.classList.toggle("reduce-transparency", preferences.appearance.reducedTransparency);
+  root.dataset.density = preferences.appearance.density;
   document.body.classList.toggle("focus-mode", preferences.focusMode);
   root.dataset.powerProfile = preferences.powerProfile;
+  if (moraThemeDocument) applyThemeDocument(moraThemeDocument);
 }
 
 function persistPreferences() {
@@ -345,6 +346,11 @@ function updateWorkspacePanel() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
+  panel.querySelectorAll("[data-theme-mode]").forEach((button) => {
+    const active = button.dataset.themeMode === preferences.appearance.theme;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   panel.querySelectorAll("[data-setting]").forEach((button) => {
     const enabled = button.dataset.setting === "focusMode"
       ? preferences.focusMode
@@ -450,6 +456,8 @@ function extensionPanelMarkup(appId) {
     }
     case "orriganize":
       return localCollectionPanel("orriganize","ORRIGANIZE · ПОРЯДОК ДЕЛ","Проекты и задачи","Собирайте рабочие пункты и идеи в локальном списке. Gloverty остаётся отдельным центром автоматизаций; системное расписание и синхронизация не подключены.","Новая задача или проект","Добавить пункт");
+    case "seamvault":
+      return seamvaultPanelMarkup();
     case "abriganza":
       return '<p class="window-kicker">ABRIGANZA · АРХИВНЫЙ ИНСПЕКТОР</p><h2 class="window-heading">Проверка архивного файла</h2>' +
         '<p class="window-copy">Прочитать имя, формат и размер выбранного архива. Содержимое не извлекается, не изменяется и не отправляется в сеть.</p>' +
@@ -507,6 +515,330 @@ function extensionPanelMarkup(appId) {
   }
 }
 
+
+
+function seamvaultPanelMarkup() {
+  const copy = isChinese() ? {
+    kicker: "SEAMVAULT · SEALED COMMITMENTS",
+    title: "带有证据的承诺",
+    intro: "承诺以不可变契约保存。每个契约在履行前都要经过校验；完成必须附带证据。",
+    create: "创建契约草稿",
+    titleLabel: "承诺内容",
+    weight: "权重",
+    deadline: "截止节拍",
+    dependencies: "依赖的已封存契约",
+    add: "创建草稿",
+    tick: "推进一个节拍",
+    export: "导出 .svl",
+    import: "导入 .svl",
+    graph: "因果图与契约状态",
+    tickLabel: "当前节拍",
+    score: "已履行权重",
+    count: "契约数量",
+    status: "数据只保存在此设备的浏览器配置中。",
+    integrity: "SHA-256 只验证文件完整性，不证明作者身份。设备同步、后台提醒和系统服务尚未连接。"
+  } : {
+    kicker: "SEAMVAULT · SEALED COMMITMENTS",
+    title: "Обязательства с доказательствами",
+    intro: "Решения хранятся как запечатанные контракты. Перед исполнением каждый пакт проходит проверку; завершение требует доказательства.",
+    create: "Новый пакт",
+    titleLabel: "Формулировка обязательства",
+    weight: "Вес",
+    deadline: "Дедлайн (такт)",
+    dependencies: "Зависит от запечатанных пактов",
+    add: "Создать черновик",
+    tick: "Следующий такт",
+    export: "Экспорт .svl",
+    import: "Импорт .svl",
+    graph: "Граф причинности и состояние пактов",
+    tickLabel: "Текущий такт",
+    score: "Вес исполненных",
+    count: "Всего пактов",
+    status: "Журнал хранится только в локальном профиле этого устройства.",
+    integrity: "SHA-256 проверяет целостность файла, но не подтверждает автора. Синхронизация устройств, фоновые напоминания и системный сервис не подключены."
+  };
+  return '<div class="seamvault-panel">' +
+    '<p class="window-kicker">' + copy.kicker + '</p><h2 class="window-heading">' + copy.title + '</h2>' +
+    '<p class="window-copy">' + copy.intro + '</p>' +
+    '<div class="seamvault-summary">' +
+      '<div class="seamvault-stat"><span>' + copy.tickLabel + '</span><strong data-seamvault-tick>0</strong></div>' +
+      '<div class="seamvault-stat"><span>' + copy.score + '</span><strong data-seamvault-score>0</strong></div>' +
+      '<div class="seamvault-stat"><span>' + copy.count + '</span><strong data-seamvault-count>0</strong></div>' +
+    '</div>' +
+    '<div class="seamvault-layout">' +
+      '<section class="seamvault-create"><h3>' + copy.create + '</h3>' +
+        '<form data-seamvault-create>' +
+          '<label>' + copy.titleLabel + '<input name="title" maxlength="120" required autocomplete="off"></label>' +
+          '<div class="seamvault-fields">' +
+            '<label>' + copy.weight + '<input name="weight" type="number" min="1" max="100" step="1" value="50" required></label>' +
+            '<label>' + copy.deadline + '<input name="deadlineTick" type="number" min="1" step="1" value="5" required></label>' +
+          '</div>' +
+          '<label>' + copy.dependencies + '<select name="dependencies" data-seamvault-dependencies multiple size="3"></select></label>' +
+          '<button class="action-button" type="submit">' + copy.add + '</button>' +
+        '</form>' +
+      '</section>' +
+      '<section class="seamvault-graph"><h3>' + copy.graph + '</h3><ol data-seamvault-pacts class="seamvault-pacts" aria-live="polite"></ol></section>' +
+    '</div>' +
+    '<div class="seamvault-toolbar">' +
+      '<button class="action-button" type="button" data-seamvault-tick>' + copy.tick + '</button>' +
+      '<button class="subtle-button" type="button" data-seamvault-export>' + copy.export + '</button>' +
+      '<label class="file-picker">' + copy.import + '<input type="file" accept=".svl,application/json" data-seamvault-import></label>' +
+    '</div>' +
+    '<p class="seamvault-status" data-seamvault-status role="status" aria-live="polite">' + copy.status + '</p>' +
+    '<p class="window-copy seamvault-integrity">' + copy.integrity + '</p>' +
+  '</div>';
+}
+
+function initializeSeamvaultPanel(owner) {
+  const form = owner.querySelector("[data-seamvault-create]");
+  const pactsList = owner.querySelector("[data-seamvault-pacts]");
+  const dependencies = owner.querySelector("[data-seamvault-dependencies]");
+  const status = owner.querySelector("[data-seamvault-status]");
+  const tickButton = owner.querySelector("[data-seamvault-tick]");
+  const exportButton = owner.querySelector("[data-seamvault-export]");
+  const importInput = owner.querySelector("[data-seamvault-import]");
+  if (!form || !pactsList || !dependencies || !status || !tickButton || !exportButton || !importInput) return;
+
+  const storageKey = "dak.mora.seamvault.v1";
+  let ledger = createLedger();
+  let storageBlocked = false;
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const checked = validateLedger(parsed);
+      if (!checked.ok) throw new Error(checked.error.message);
+      ledger = parsed;
+    } else {
+      localStorage.setItem(storageKey, JSON.stringify(ledger));
+    }
+  } catch (error) {
+    storageBlocked = true;
+    status.textContent = "Локальный журнал недоступен или повреждён: " + (error.message || "ошибка хранилища") + ". Исправьте хранилище или импортируйте проверенную капсулу.";
+  }
+
+  function saveLedger() {
+    try {
+      const checked = validateLedger(ledger);
+      if (!checked.ok) throw new Error(checked.error.message);
+      const serialized = JSON.stringify(ledger);
+      if (new TextEncoder().encode(serialized).byteLength > 4 * 1024 * 1024) {
+        throw new Error("Локальный журнал превысил предел 4 MiB.");
+      }
+      localStorage.setItem(storageKey, serialized);
+      storageBlocked = false;
+      status.textContent = "Изменения сохранены в локальном хранилище DAK.";
+      return true;
+    } catch (error) {
+      storageBlocked = true;
+      status.textContent = "Не удалось сохранить журнал: " + (error.message || "ошибка хранилища");
+      return false;
+    }
+  }
+
+  function makeText(tag, className, value) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = value;
+    return element;
+  }
+
+  function render() {
+    const score = ledgerScore(ledger);
+    owner.querySelector("[data-seamvault-tick]").textContent = String(ledger[2]);
+    owner.querySelector("[data-seamvault-score]").textContent = score.ok ? String(score.value) : "—";
+    owner.querySelector("[data-seamvault-count]").textContent = String(ledger[3].length);
+    dependencies.replaceChildren();
+    ledger[3].filter((pact) => pact[5]).forEach((pact) => {
+      const option = document.createElement("option");
+      option.value = pact[1];
+      option.textContent = pact[1] + " · " + pact[2];
+      dependencies.append(option);
+    });
+
+    pactsList.replaceChildren();
+    if (ledger[3].length === 0) {
+      pactsList.append(makeText("li", "seamvault-empty", "Пока нет пактов. Создайте черновик, затем отдельно запечатайте его."));
+    }
+    ledger[3].forEach((pact) => {
+      const state = pactState(ledger, pact);
+      const item = document.createElement("li");
+      item.className = "seamvault-node";
+      const heading = document.createElement("div");
+      heading.className = "seamvault-node-heading";
+      heading.append(makeText("strong", "", pact[2]), makeText("span", "seamvault-state seamvault-state-" + state, state.toUpperCase()));
+      item.append(heading);
+      item.append(makeText("p", "seamvault-node-meta",
+        pact[1] + " · вес " + pact[3] + " · дедлайн " + pact[4] + " · такт " + ledger[2]));
+      if (pact[7].length) {
+        item.append(makeText("p", "seamvault-node-dependencies", "Зависит от: " + pact[7].join(", ")));
+      }
+      if (state === "draft") {
+        const seal = document.createElement("button");
+        seal.type = "button";
+        seal.className = "action-button";
+        seal.dataset.seamvaultSeal = pact[1];
+        seal.textContent = "Запечатать условия";
+        item.append(seal);
+      } else if (state === "sealed") {
+        const evidenceForm = document.createElement("form");
+        evidenceForm.className = "seamvault-evidence-form";
+        evidenceForm.dataset.seamvaultEvidenceForm = pact[1];
+        const evidence = document.createElement("input");
+        evidence.name = "evidence";
+        evidence.maxLength = 4096;
+        evidence.required = true;
+        evidence.autocomplete = "off";
+        evidence.placeholder = "Доказательство исполнения";
+        const fulfill = document.createElement("button");
+        fulfill.type = "submit";
+        fulfill.className = "subtle-button";
+        fulfill.textContent = "Подтвердить исполнение";
+        evidenceForm.append(evidence, fulfill);
+        item.append(evidenceForm);
+      } else if (state === "fulfilled") {
+        const result = ledger[4].find((entry) => entry[1] === pact[1]);
+        item.append(makeText("p", "seamvault-evidence", "Доказательство: " + result[4]));
+      } else {
+        item.append(makeText("p", "seamvault-expired", "Дедлайн прошёл. Пакт недействителен."));
+      }
+      pactsList.append(item);
+    });
+
+    form.querySelectorAll("input,select,button").forEach((control) => {
+      control.disabled = storageBlocked;
+    });
+    tickButton.disabled = storageBlocked;
+    exportButton.disabled = !validateLedger(ledger).ok;
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (storageBlocked) return;
+    const data = new FormData(form);
+    const title = String(data.get("title") || "").trim();
+    const weight = Number(data.get("weight"));
+    const deadlineTick = Number(data.get("deadlineTick"));
+    const selectedDependencies = Array.from(dependencies.selectedOptions, (option) => option.value);
+    const drafted = forgePact({
+      id: nextPactId(ledger),
+      title,
+      weight,
+      deadlineTick,
+      originSeed: ledger[1],
+      dependencies: selectedDependencies
+    });
+    if (!drafted.ok) {
+      status.textContent = drafted.error.message;
+      return;
+    }
+    const registered = registerPact(ledger, drafted.value);
+    if (!registered.ok) {
+      status.textContent = registered.error.message;
+      return;
+    }
+    const previous = ledger;
+    ledger = registered.value;
+    if (!saveLedger()) {
+      ledger = previous;
+      render();
+      return;
+    }
+    form.reset();
+    form.elements.weight.value = "50";
+    form.elements.deadlineTick.value = String(Math.max(5, ledger[2] + 1));
+    render();
+  });
+
+  pactsList.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-seamvault-seal]");
+    if (!button || storageBlocked) return;
+    const sealed = sealLedgerPact(ledger, button.dataset.seamvaultSeal);
+    if (!sealed.ok) {
+      status.textContent = sealed.error.message;
+      return;
+    }
+    const previous = ledger;
+    ledger = sealed.value;
+    if (!saveLedger()) ledger = previous;
+    render();
+  });
+
+  pactsList.addEventListener("submit", (event) => {
+    const evidenceForm = event.target.closest("[data-seamvault-evidence-form]");
+    if (!evidenceForm || storageBlocked) return;
+    event.preventDefault();
+    const evidence = String(new FormData(evidenceForm).get("evidence") || "").trim();
+    const fulfilled = fulfillLedgerPact(ledger, evidenceForm.dataset.seamvaultEvidenceForm, evidence);
+    if (!fulfilled.ok) {
+      status.textContent = fulfilled.error.message;
+      return;
+    }
+    const previous = ledger;
+    ledger = fulfilled.value;
+    if (!saveLedger()) ledger = previous;
+    render();
+  });
+
+  tickButton.addEventListener("click", () => {
+    if (storageBlocked) return;
+    const advanced = advanceTick(ledger);
+    if (!advanced.ok) {
+      status.textContent = advanced.error.message;
+      return;
+    }
+    const previous = ledger;
+    ledger = advanced.value;
+    if (!saveLedger()) ledger = previous;
+    render();
+  });
+
+  exportButton.addEventListener("click", async () => {
+    const capsule = await exportCapsule(ledger);
+    if (!capsule.ok) {
+      status.textContent = capsule.error.message;
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([capsule.value], { type: "application/json" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "seamvault-" + ledger[1] + ".svl";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    status.textContent = "Капсула .svl сформирована. SHA-256 проверяет целостность, но не авторство.";
+  });
+
+  importInput.addEventListener("change", async () => {
+    const file = importInput.files && importInput.files[0];
+    if (!file) return;
+    if (file.size > 16 * 1024 * 1024) {
+      status.textContent = "Капсула превышает предел 16 MiB.";
+      importInput.value = "";
+      return;
+    }
+    const imported = await importCapsule(await file.text());
+    if (!imported.ok) {
+      status.textContent = imported.error.message;
+      importInput.value = "";
+      return;
+    }
+    if (!window.confirm("Заменить текущий локальный журнал данными проверенной капсулы?")) {
+      importInput.value = "";
+      return;
+    }
+    const previous = ledger;
+    ledger = imported.value;
+    if (!saveLedger()) ledger = previous;
+    else status.textContent = "Капсула проверена и импортирована. Подлинность автора не подтверждается.";
+    render();
+    importInput.value = "";
+  });
+
+  render();
+}
+
 function commonsPanelMarkup() {
   const filters = MORA_COMMONS_CATEGORIES.map((category) =>
     '<button class="commons-filter" type="button" data-commons-filter="' + category.id +
@@ -521,7 +853,7 @@ function commonsPanelMarkup() {
     escapeMarkup(id) + '"' + (defaultComponents.has(id) ? " checked" : "") +
     '><span><strong>' + escapeMarkup(component.label) + '</strong><small>' +
     escapeMarkup(component.description) + '</small></span></label>'
-  ).join("");
+  ).join("") || '<p class="jora-copy">Модуль фабрики Jora не подключён в этой сборке. Остальные приложения Mora работают независимо.</p>';
 
   return '<p class="window-kicker">JORA · ЕДИНЫЙ МАГАЗИН И ФАБРИКА ПРИЛОЖЕНИЙ</p>' +
     '<h2 class="window-heading">Соберите приложение из возможностей</h2>' +
@@ -577,7 +909,7 @@ function commonsPanelMarkup() {
         '<p class="jora-copy">Jora строит несколько графов с разными способами соединения модулей. Жёсткие зависимости остаются ацикличными; обратные события допускаются только через асинхронную шину.</p>' +
       '</fieldset>' +
       '<div class="jora-actions"><button class="action-button" type="button" data-action="jora-compose">Сформировать формулу</button><button class="subtle-button" type="button" data-action="jora-export" disabled>Экспортировать JSON</button></div>' +
-      '<div class="jora-preview" data-jora-preview aria-live="polite">Выберите модули и сформируйте комбинацию. Jora предложит имя и покажет итоговую формулу.</div>' +
+      '<div class="jora-preview" data-jora-preview role="status" aria-live="polite" aria-atomic="true">Выберите модули и сформируйте комбинацию. Jora предложит имя и покажет итоговую формулу.</div>' +
       '<p class="jora-footnote">Экспорт создаёт запрос для локальной сборки. Браузерная Mora не запускает процессы на компьютере и не устанавливает приложения самостоятельно.</p>' +
       '<p class="jora-command">duckos jora build ./jora-request.json ./Jora</p>' +
     '</section>' +
@@ -646,7 +978,7 @@ function renderCommonsDetails(detailPanel, app) {
   }
   detailPanel.appendChild(list);
 
-  if (BASE_APP_DEFINITIONS[app.id]) {
+  if (appDefinitions[app.id]) {
     const launch = makeCommonsText("button", "action-button commons-launch", "Открыть приложение");
     launch.type = "button";
     launch.dataset.commonsLaunch = app.id;
@@ -756,7 +1088,7 @@ function initializeCommonsPanel(appWindow) {
       return;
     }
     const launch = event.target.closest("[data-commons-launch]");
-    if (launch && BASE_APP_DEFINITIONS[launch.dataset.commonsLaunch]) {
+    if (launch && appDefinitions[launch.dataset.commonsLaunch]) {
       openApp(launch.dataset.commonsLaunch);
     }
   });
@@ -817,6 +1149,13 @@ function federatedProjectPanel(projectId) {
 
 function panelMarkup(appId) {
   switch (appId) {
+    case "news":
+      return '<p class="window-kicker">ВЕЧЕРНИЙ КУРЬЕР · RSS / ATOM</p>' +
+        '<h2 class="window-heading">Новости Украины и мира</h2>' +
+        '<p class="window-copy">Локальная служба агрегирует только настроенные публичные HTTPS RSS/Atom-источники. Прочитанное и избранное хранятся в профиле браузера; полные материалы остаются у издателей.</p>' +
+        '<div class="newsroom-embed" style="min-height:680px;overflow:hidden;border:1px solid var(--mora-border);border-radius:12px;background:#2e1c10">' +
+        '<iframe title="Вечерний курьер — новостная лента" src="../../desktop/newsroom/index.html" loading="lazy" style="display:block;width:100%;height:680px;border:0"></iframe></div>' +
+        '<p class="window-copy">Служба ленты работает отдельно на 127.0.0.1:8765. Если она не запущена, окно покажет инструкцию подключения и не подставит вымышленные новости. См. docs/NEWSROOM.md.</p>';
     case "cockos":
       return '<p class="window-kicker">АУДИОЦЕНТР · ДЕМО</p>' +
         '<h2 class="window-heading">Звук под контролем</h2>' +
@@ -903,6 +1242,21 @@ function panelMarkup(appId) {
         '<div class="approval-actions"><button class="action-button" data-action="approve-intent">Подтвердить план</button>' +
         '<button class="subtle-button" data-action="deny-intent">Отклонить</button></div></div>' +
         '<p class="window-copy">Подтверждение обязательно. Агент не исполняет shell-команды, не меняет системные файлы и не отправляет запросы в сеть.</p>';
+    case "klipot":
+      return '<p class="window-kicker">KLIPOT · SECURITY CENTER</p>' +
+        '<h2 class="window-heading">Единый центр защиты</h2>' +
+        '<div class="security-summary"><strong>Одна картина безопасности</strong><span>Антивирус, сетевой экран, аудит и доверие к компонентам.</span></div>' +
+        '<div class="device-list">' +
+        '<div class="device-row"><span class="device-symbol">◈</span><div class="device-copy"><strong>Endpoint antivirus</strong><span>Microsoft Defender / ClamAV · локальный статус и сканирование</span></div><span class="device-state">HOST</span></div>' +
+        '<div class="device-row"><span class="device-symbol">⌁</span><div class="device-copy"><strong>Firewall</strong><span>Windows Firewall / UFW / firewalld / nftables / PF</span></div><span class="device-state">HOST</span></div>' +
+        '<div class="device-row"><span class="device-symbol">◇</span><div class="device-copy"><strong>Beelzebul · BAV</strong><span>66-rule audit, Java Guard и отчёты сканеров</span></div><span class="device-state">REPORT</span></div>' +
+        '<div class="device-row"><span class="device-symbol">▣</span><div class="device-copy"><strong>OPlague</strong><span>Инвентаризация устройств, драйверов и подписей</span></div><span class="device-state">REPORT</span></div>' +
+        '</div>' +
+        '<div class="approval-actions"><button class="action-button" data-klipot-copy="python -m klipot status --json">Копировать проверку защиты</button>' +
+        '<button class="subtle-button" data-klipot-copy="python -m klipot scan PATH --json">Команда сканирования</button>' +
+        '<button class="subtle-button" data-klipot-copy="python -m klipot ingest bav-report.json beelzebul-report.json oplague-report.json">Свести отчёты модулей</button></div>' +
+        '<p class="window-copy" data-klipot-status>Панель Mora не имеет прямого доступа к защитным службам. Команды запускаются локально через Klipot CLI; PATH и имена отчётов нужно заменить реальными путями.</p>' +
+        '<p class="window-copy">Klipot v1 не меняет правила файервола, не удаляет файлы и не выполняет карантин. Недоступный провайдер остаётся UNKNOWN, а не CLEAR.</p>';
     case "security":
       return '<p class="window-kicker">SENTINEL · МОДЕЛЬ ДОВЕРИЯ</p><h2 class="window-heading">Доступы и изоляция</h2>' +
         '<div class="security-summary"><strong>По умолчанию — запрет</strong><span>Каждое право должно быть запрошено отдельно.</span></div>' +
@@ -941,6 +1295,7 @@ function panelMarkup(appId) {
       return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">' + (currentLocale === "zh-CN" ? "DAK 工作空间" : "Рабочая среда DAK") + '</h2>' +
         '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "界面语言" : "Язык интерфейса") + '</strong><span>' + (currentLocale === "zh-CN" ? "独立的简体中文（普通话）或俄语界面配置。" : "Отдельная настройка русского или упрощённого китайского интерфейса.") + '</span>' +
         '<select class="locale-select" data-locale-select aria-label="Interface language"><option value="ru-RU"' + (currentLocale === "ru-RU" ? " selected" : "") + '>Русский</option><option value="zh-CN"' + (currentLocale === "zh-CN" ? " selected" : "") + '>简体中文（普通话）</option></select></div>' +
+        '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "外观" : "Внешний вид") + '</strong><span>' + (currentLocale === "zh-CN" ? "MORA Light 或 MORA Dark" : "Единая система MORA: светлая или тёмная тема") + '</span><div class="profile-options"><button type="button" class="profile-option" data-theme-mode="dark" aria-pressed="' + String(preferences.appearance.theme === "dark") + '">MORA Dark</button><button type="button" class="profile-option" data-theme-mode="light" aria-pressed="' + String(preferences.appearance.theme === "light") + '">MORA Light</button></div></div>' +
         '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "资源配置" : "Профиль ресурсов") + '</strong><span>' + (currentLocale === "zh-CN" ? "仅调整桌面偏好，不控制内核调度。" : "Локальная настройка оболочки, не планировщик ядра") + '</span>' +
         '<div class="profile-options">' + profileButton("saver", currentLocale === "zh-CN" ? "节能" : "Экономия") + profileButton("balanced", currentLocale === "zh-CN" ? "均衡" : "Баланс") + profileButton("performance", currentLocale === "zh-CN" ? "性能" : "Производительность") + '</div></div>' +
         '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "专注模式" : "Режим фокуса") + '</strong><span>' + (currentLocale === "zh-CN" ? "弱化次要界面元素" : "Приглушить второстепенные элементы оболочки") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
@@ -1097,10 +1452,10 @@ function openApp(appId) {
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
-  if (BASE_APP_DEFINITIONS[appId]) initializeBaseAppPanel(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
   if (appId === "continuity") initializeContinuityPanel(appWindow);
+  if (appId === "seamvault") initializeSeamvaultPanel(appWindow);
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
@@ -1286,15 +1641,31 @@ function downloadConcreteThumpFile(fileName, source, mimeType) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function restoreWindowFocus(closingWindow) {
+  const remaining = Array.from(windowLayer.querySelectorAll(".app-window"))
+    .filter((item) => item !== closingWindow && !item.classList.contains("is-closing"))
+    .sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex));
+  const nextWindow = remaining[0];
+  const target = nextWindow
+    ? (nextWindow._lastFocusedElement?.isConnected
+        ? nextWindow._lastFocusedElement
+        : nextWindow.querySelector(".window-close, .window-titlebar"))
+    : closingWindow._launchTarget;
+  if (target?.isConnected && typeof target.focus === "function") {
+    target.focus({ preventScroll: true });
+  }
+}
+
 function closeWindow(appWindow) {
   if (!appWindow || appWindow.classList.contains("is-closing")) return;
+  appWindow.setAttribute("aria-hidden", "true");
+  restoreWindowFocus(appWindow);
   if (prefersReducedMotion()) {
     appWindow.remove();
     updateActiveApp();
     return;
   }
   appWindow.classList.add("is-closing");
-  appWindow.setAttribute("aria-hidden", "true");
   const finishClose = (event) => {
     if (event.target !== appWindow || event.animationName !== "duck-window-out") return;
     appWindow.removeEventListener("animationend", finishClose);
@@ -1635,6 +2006,35 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
+  const klipotCopy = event.target.closest("[data-klipot-copy]");
+  if (klipotCopy) {
+    const command = klipotCopy.dataset.klipotCopy;
+    const status = klipotCopy.closest(".app-window")?.querySelector("[data-klipot-status]");
+    const copyFallback = () => {
+      const field = document.createElement("textarea");
+      field.value = command;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) throw new Error("Clipboard unavailable");
+    };
+    const copied = navigator.clipboard && navigator.clipboard.writeText
+      ? navigator.clipboard.writeText(command).catch(copyFallback)
+      : Promise.resolve().then(copyFallback);
+    copied.then(() => {
+      if (status) status.textContent = "Команда скопирована. Выполните её в терминале на компьютере с установленным Klipot.";
+      showToast("Команда Klipot скопирована");
+    }).catch(() => {
+      if (status) status.textContent = "Не удалось скопировать. Команда: " + command;
+      showToast("Скопируйте команду вручную");
+    });
+    return;
+  }
+
   const saveRedSparrow = event.target.closest('[data-action="save-red-sparrow"]');
   if (saveRedSparrow) {
     const owner = saveRedSparrow.closest(".app-window");
@@ -2009,6 +2409,13 @@ document.addEventListener("input", (event) => {
   if (valueLabel) valueLabel.textContent = range.value + "%";
 });
 
+windowLayer.addEventListener("focusin", (event) => {
+  const appWindow = event.target.closest(".app-window");
+  if (appWindow && !appWindow.classList.contains("is-closing")) {
+    appWindow._lastFocusedElement = event.target;
+  }
+});
+
 windowLayer.addEventListener("pointerdown", (event) => {
   const appWindow = event.target.closest(".app-window");
   if (!appWindow) return;
@@ -2041,10 +2448,12 @@ windowLayer.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !bladeDetails.open) {
-    closeTopWindow();
+  if (event.key !== "Escape") return;
+  if (bladeDetails.open) {
+    closeBladeDetails();
+    return;
   }
-  if (event.key === "Escape") closeTopWindow();
+  closeTopWindow();
 });
 
 
@@ -2130,8 +2539,21 @@ document.addEventListener("click", (event) => {
     if (nextDensity !== "comfortable" && nextDensity !== "compact") return;
     preferences.appearance.density = nextDensity;
     persistPreferences();
+    applyPreferences();
     updateWorkspacePanel();
     showToast(nextDensity === "compact" ? "Компактная плотность включена" : "Комфортная плотность включена");
+    return;
+  }
+
+  const themeMode = event.target.closest("[data-theme-mode]");
+  if (themeMode) {
+    const mode = themeMode.dataset.themeMode;
+    if (mode !== "dark" && mode !== "light") return;
+    preferences.appearance.theme = mode;
+    persistPreferences();
+    applyPreferences();
+    updateWorkspacePanel();
+    showToast(mode === "dark" ? "MORA Dark включена" : "MORA Light включена");
     return;
   }
 
@@ -2147,6 +2569,7 @@ document.addEventListener("click", (event) => {
       return;
     }
     persistPreferences();
+    applyPreferences();
     updateWorkspacePanel();
     showToast("Настройки рабочего пространства сохранены");
     return;
@@ -2176,6 +2599,7 @@ document.addEventListener("click", (event) => {
       }
       preferences = normalizePreferences(snapshot.preferences);
       persistPreferences();
+      applyPreferences();
       updateSecurityPanel();
       updateWorkspacePanel();
       setRecoveryStatus("Настройки DAK восстановлены из точки от " + new Date(snapshot.createdAt).toLocaleString("ru-RU"));
@@ -2263,12 +2687,11 @@ void loadThemeDocument();
 updateClock();
 window.setInterval(updateClock, 1000);
 updateActiveApp();
-initializeMoraCategories();
 
 if ("serviceWorker" in navigator &&
     (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(() => {
+    navigator.serviceWorker.register("./service-worker.js", { type: "module" }).catch(() => {
       // The desktop remains usable when offline installation is unavailable.
     });
   });

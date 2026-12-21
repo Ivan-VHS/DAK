@@ -21,7 +21,7 @@ class ReaperWorkbenchTests(unittest.TestCase):
         apps = package / "apps"
         apps.mkdir()
         (apps / "__init__.py").write_text("", encoding="utf-8")
-        (apps / "manifest.json").write_text('{"schema":"reaper.application-suite.v1","applications":[]}', encoding="utf-8")
+        (apps / "manifest.json").write_text(json.dumps({"schema": "reaper.application-suite.v1", "version": 1, "applications": [{"id": "application_forge"}]}), encoding="utf-8")
         (package / "apps_cli.py").write_text("def main():\n    pass\n", encoding="utf-8")
         (self.root / "pyproject.toml").write_text("[project]\nname='reaper'\n", encoding="utf-8")
         (package / "__main__.py").write_text("from .cli import main\n", encoding="utf-8")
@@ -30,7 +30,13 @@ class ReaperWorkbenchTests(unittest.TestCase):
             'if arguments and arguments[0] == "jora":\n    pass\n',
             encoding="utf-8",
         )
-        (package / "jora.py").write_text("def main():\n    pass\n", encoding="utf-8")
+        (package / "jora.py").write_text(
+            'def main(argv=None):\n'
+            '    if argv and argv[0] in {"audit", "repair"}:\n'
+            '        return 0\n',
+            encoding="utf-8",
+        )
+        (package / "jora_quality.py").write_text("QUALITY_ENGINE = True\n", encoding="utf-8")
         (package / "desktop.py").write_text("def main():\n    pass\n", encoding="utf-8")
         (package / "typecheck.py").write_text("def main():\n    pass\n", encoding="utf-8")
         (package / "native_compiler.py").write_text("COMPILER = True\n", encoding="utf-8")
@@ -41,6 +47,25 @@ class ReaperWorkbenchTests(unittest.TestCase):
         self.source.write_text("emit 42\n", encoding="utf-8")
         self.workbench = ReaperWorkbench(self.root, python_executable="python-test")
 
+    def test_default_repository_discovery_prefers_managed_reaper_submodule(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / ".gitmodules").write_text("", encoding="utf-8")
+            module = root / "tools" / "compat" / "duckos" / "desktop"
+            module.mkdir(parents=True)
+            fake_file = module / "reaper.py"
+            fake_file.write_text("", encoding="utf-8")
+            for relative in ("ecosystem/Reaper", "federation/Reaper", "projects/reaper"):
+                candidate = root / relative
+                (candidate / "reaper").mkdir(parents=True)
+                (candidate / "pyproject.toml").write_text("[project]\nname='reaper'\n", encoding="utf-8")
+                (candidate / "reaper" / "__main__.py").write_text("", encoding="utf-8")
+                (candidate / "reaper" / "cli.py").write_text("", encoding="utf-8")
+            with patch("duckos.desktop.reaper.__file__", str(fake_file)):
+                with patch.dict("os.environ", {}, clear=True):
+                    workbench = ReaperWorkbench()
+            self.assertEqual(workbench.repository_root, root / "ecosystem" / "Reaper")
+
     def test_inspect_reports_available_native_capabilities(self):
         result = self.workbench.inspect()
         self.assertTrue(result["available"])
@@ -48,8 +73,58 @@ class ReaperWorkbenchTests(unittest.TestCase):
         self.assertEqual(result["repository"], str(self.root))
         self.assertEqual(
             result["capabilities"],
-            ["reference_runtime", "cli", "native_studio", "static_typecheck", "native_aot_subset", "jora_app_factory"],
+            [
+                "reference_runtime", "cli", "native_studio", "static_typecheck",
+                "native_aot_subset", "jora_app_factory", "jora_completeness_engine",
+            ],
         )
+
+    def test_inspect_does_not_advertise_jora_completeness_without_quality_dispatch(self):
+        (self.root / "reaper" / "jora.py").write_text(
+            "def main(argv=None):\n    return 0\n",
+            encoding="utf-8",
+        )
+        self.assertNotIn("jora_completeness_engine", self.workbench.inspect()["capabilities"])
+
+    def test_jora_audit_uses_bounded_non_shell_cli(self):
+        project = self.root / "generated"
+        project.mkdir()
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout='{"schema":"reaper.jora.quality-report.v1"}', stderr=""
+        )
+        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            result = self.workbench.jora_audit(project)
+        self.assertTrue(result["ok"])
+        command = run.call_args.args[0]
+        self.assertEqual(command[2:6], ["reaper", "jora", "audit", "--project"])
+        self.assertEqual(command[6], str(project.resolve()))
+        self.assertFalse(run.call_args.kwargs["shell"])
+        self.assertEqual(run.call_args.kwargs["timeout"], 120)
+
+    def test_jora_repair_is_dry_run_unless_apply_is_explicit(self):
+        project = self.root / "generated"
+        project.mkdir()
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout='{"schema":"reaper.jora.repair-result.v1"}', stderr=""
+        )
+        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            self.workbench.jora_repair(project)
+        self.assertNotIn("--apply", run.call_args.args[0])
+        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            self.workbench.jora_repair(project, apply=True)
+        self.assertIn("--apply", run.call_args.args[0])
+        self.assertFalse(run.call_args.kwargs["shell"])
+
+    def test_jora_bridge_rejects_a_symbolic_link_project_path(self):
+        target = self.root / "generated"
+        target.mkdir()
+        link = self.root / "generated-link"
+        try:
+            link.symlink_to(target, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("symbolic links are unavailable")
+        with self.assertRaisesRegex(ReaperIntegrationError, "symbolic links"):
+            self.workbench.jora_audit(link)
 
     def test_inspect_does_not_advertise_jora_without_generator_and_dispatch(self):
         (self.root / "reaper" / "jora.py").unlink()
@@ -74,6 +149,63 @@ class ReaperWorkbenchTests(unittest.TestCase):
         self.assertIn("--json", arguments)
         self.assertEqual(run.call_args.kwargs["shell"], False)
         self.assertEqual(run.call_args.kwargs["cwd"], self.root)
+
+    def test_application_catalog_reads_registered_first_party_apps(self):
+        catalog = self.workbench.application_catalog()
+        self.assertEqual(catalog["schema"], "reaper.application-suite.v1")
+        self.assertEqual([item["id"] for item in catalog["applications"]], ["application_forge"])
+
+    def test_application_forge_uses_bounded_stdin_and_atomic_result_file(self):
+        request = {
+            "task": "analyze",
+            "project": {"id": "sample", "name": "Sample", "domain": "visual"},
+            "requirements": [{"id": "svg", "title": "SVG export", "description": "Create safe SVG", "acceptance": ["valid output"]}],
+        }
+        application_result = {
+            "schema": "reaper.application-result.v1",
+            "app_id": "application_forge",
+            "ok": True,
+            "result": {"schema": "reaper.application-forge.analysis.v1", "release_decision": "not-certified"},
+        }
+
+        def fake_run(command, **kwargs):
+            output_path = Path(command[command.index("--output") + 1])
+            output_path.write_text(json.dumps(application_result), encoding="utf-8")
+            completion = {"ok": True, "app_id": "application_forge", "written": str(output_path.resolve())}
+            return subprocess.CompletedProcess(args=command, returncode=0, stdout=json.dumps(completion), stderr="")
+
+        with patch("duckos.desktop.reaper.subprocess.run", side_effect=fake_run) as run:
+            result = self.workbench.run_application_forge(request)
+        self.assertEqual(result, application_result)
+        command = run.call_args.args[0]
+        self.assertEqual(
+            command[2:7],
+            ["reaper", "apps", "run", "application_forge", "--input"],
+        )
+        self.assertEqual(command[7], "-")
+        self.assertIn("--output", command)
+        self.assertEqual(json.loads(run.call_args.kwargs["input"]), request)
+        self.assertEqual(run.call_args.kwargs["cwd"], self.root)
+        self.assertEqual(run.call_args.kwargs["timeout"], 30)
+        self.assertFalse(run.call_args.kwargs["shell"])
+
+    def test_application_bridge_rejects_unregistered_or_unsafe_payloads(self):
+        with self.assertRaisesRegex(ReaperIntegrationError, "not installed"):
+            self.workbench.run_application("shell", {"task": "catalog"})
+        with self.assertRaisesRegex(ReaperIntegrationError, "finite JSON"):
+            self.workbench.run_application_forge({"number": float("nan")})
+        with self.assertRaisesRegex(ReaperIntegrationError, "JSON object"):
+            self.workbench.run_application_forge(["not", "an", "object"])
+
+    def test_application_bridge_rejects_invalid_result_envelopes(self):
+        def fake_run(command, **kwargs):
+            output_path = Path(command[command.index("--output") + 1])
+            output_path.write_text('{"ok": true}', encoding="utf-8")
+            completion = {"ok": True, "app_id": "application_forge", "written": str(output_path.resolve())}
+            return subprocess.CompletedProcess(args=command, returncode=0, stdout=json.dumps(completion), stderr="")
+        with patch("duckos.desktop.reaper.subprocess.run", side_effect=fake_run):
+            with self.assertRaisesRegex(ReaperIntegrationError, "invalid result envelope"):
+                self.workbench.run_application_forge({"task": "catalog"})
 
     def test_typecheck_invokes_the_shared_reaper_checker(self):
         response = {"ok": True, "diagnostics": [], "summary": {"errors": 0}}
