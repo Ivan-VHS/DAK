@@ -107,7 +107,7 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/kernel/core"
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/graphics"
-    -I "$ROOT/kernel/console"
+    -I "$ROOT/kernel/drivers"
     -I "$ROOT/third_party/limine-protocol"
     -I "$ROOT/native/processor_control/include"
     -I "$ROOT/kernel/processor"
@@ -122,7 +122,16 @@ compile_kernel_c() {
 # The boot image has one explicit freestanding source graph. Keep this list
 # aligned with the CMake-owned kernel target and never substitute host libraries.
 compile_kernel_c kernel/boot/entry.c dakos-entry.o
-compile_kernel_c kernel/src/string.c kernel-string.o
+compile_kernel_c kernel/drivers/device.c driver-device.o
+compile_kernel_c kernel/drivers/platform_arch.c driver-platform-arch.o
+compile_kernel_c kernel/drivers/driver_package.c driver-package.o
+compile_kernel_c kernel/drivers/device_classes.c driver-device-classes.o
+compile_kernel_c kernel/drivers/firmware_inventory.c driver-firmware-inventory.o
+compile_kernel_c kernel/drivers/hw_resources.c driver-hw-resources.o
+compile_kernel_c kernel/drivers/acpi_mcfg.c driver-acpi-mcfg.o
+compile_kernel_c kernel/drivers/acpi_madt.c driver-acpi-madt.o
+compile_kernel_c kernel/drivers/pci.c driver-pci.o
+compile_kernel_c kernel/drivers/pci_x86_64.c driver-pci-x86_64.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c kernel/graphics/mora_kernel_shell.c mora-kernel-shell.o
 compile_kernel_c kernel/console/text_console.c text-console.o
@@ -153,7 +162,16 @@ gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
     "$WORK_DIR/objects/dakos-entry.o" \
-    "$WORK_DIR/objects/kernel-string.o" \
+    "$WORK_DIR/objects/driver-device.o" \
+    "$WORK_DIR/objects/driver-platform-arch.o" \
+    "$WORK_DIR/objects/driver-package.o" \
+    "$WORK_DIR/objects/driver-device-classes.o" \
+    "$WORK_DIR/objects/driver-firmware-inventory.o" \
+    "$WORK_DIR/objects/driver-hw-resources.o" \
+    "$WORK_DIR/objects/driver-acpi-mcfg.o" \
+    "$WORK_DIR/objects/driver-acpi-madt.o" \
+    "$WORK_DIR/objects/driver-pci.o" \
+    "$WORK_DIR/objects/driver-pci-x86_64.o" \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/mora-kernel-shell.o" \
     "$WORK_DIR/objects/text-console.o" \
