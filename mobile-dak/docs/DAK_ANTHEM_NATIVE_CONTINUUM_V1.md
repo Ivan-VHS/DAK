@@ -1,6 +1,6 @@
 # DAK ANTHEM Native Continuum v1
 
-**Status:** native vertical slice implemented on `feat/dak-anthem-integration`  
+**Status:** native vertical slice implemented; Android companion includes bounded repository adapters and the MEMENTO Pocket integration.  
 **Product:** DAK ANTHEM (Android companion)  
 **Desktop surface:** Mora native desktop  
 **Shared implementation:** `mobile-dak/native/`
@@ -77,6 +77,15 @@ This avoids JSON serialization and a second byte-buffer allocation for each read
 VentuSample is now connected through a bounded offline preview adapter. It calls the existing `ventu::render` and `ventu::measure` C++20 APIs. PCM is retained in a native process-local registry behind an opaque token and generation. JNI can pin a read-only direct ByteBuffer view; the Kotlin client samples a small waveform representation and releases the pin, while the PCM remains native-owned until the preview is retired. GlobalState contains only format, level, frame count and buffer identity—not a raw pointer or copied PCM array.
 
 This is deterministic offline preview generation. It is not a real-time audio callback, DAW host, VST/AU host, live hardware audio route or GPU renderer.
+
+
+### MEMENTO RIFT / Capsule Pocket
+
+The Android app links the upstream C11 RIFT and Capsule v1 sources from MEMENTO (pinned to `ce6f4eac4855f04ec2aea53fbaa806858837c113fbb79c1d02c549b0987c630c`). The native Compose workbench can create and list task, memo and alert records, set priority and a relative deadline, and apply the supported active/archive/crystallized transitions.
+
+The Capsule file lives in the Android app-private files directory. Each write uses the upstream temporary-file, durable-flush, checksum and replace path; reads reject corrupt or unsupported workspace data instead of silently presenting an empty workspace. A process-local native mutex serializes mobile store operations.
+
+This is local persistence, not a full MEMENTO client: cloud sync, push notification delivery, cross-device conflict handling, advanced thread/lens views and encrypted backup are not included. The Android sandbox protects app-private files; Capsule's CRC is an integrity check, not encryption.
 
 ## 4. Adaptive layout and rendering policy
 

@@ -1,0 +1,393 @@
+{
+  "schema": "ivan-vhs.dak-userland-vertical-slice.v1",
+  "version": 1,
+  "project": "DAK",
+  "repository": "Ivan-VHS/DAK",
+  "updated": "2026-12-19",
+  "global_state": {
+    "kernel_dabi64_dispatcher_verified": false,
+    "ring3_entry_verified": false,
+    "elf64_loader_verified": false,
+    "mora_kernel_session_verified": false,
+    "system_app_duck_launch_verified": false,
+    "vertical_slice_complete": false
+  },
+  "stages": [
+    {
+      "id": "limine-boot",
+      "order": 1,
+      "name": "Firmware → Limine → DAK Stage 1",
+      "owner": "DAK",
+      "status": "partial_native_target",
+      "boundary": "The active Limine entry validates Boot Info, initializes early native state and the kernel memory/paging base, then builds an image containing a separate embedded DABI64 ELF64 user payload. The exact boot and user-process execution remain pending the BIOS/UEFI QEMU run.",
+      "current_evidence": [
+        {
+          "path": "kernel/boot/entry.c",
+          "kind": "source",
+          "execution_boundary": "limine-stage1",
+          "claim": "Native Limine _start validates Boot Info, takes ownership of page tables, verifies isolated process address-space mechanics and then calls the first-process launcher instead of halting at Stage 1."
+        },
+        {
+          "path": "boot/build-iso.sh",
+          "kind": "build",
+          "execution_boundary": "freestanding-x86_64-image",
+          "claim": "Builds a separate static ELF64 DABI64 smoke executable, embeds it read-only into the kernel ELF and packages the pinned Limine BIOS/UEFI image."
+        },
+        {
+          "path": "boot/test-qemu.sh",
+          "kind": "test",
+          "execution_boundary": "qemu-bios-uefi",
+          "claim": "Runs the shared BIOS and UEFI harness; the success marker is emitted only after dak-init exits from Ring 3."
+        },
+        {
+          "path": ".github/workflows/boot-image.yml",
+          "kind": "workflow",
+          "execution_boundary": "github-actions-qemu",
+          "claim": "Builds host contracts and the freestanding image, then records BIOS/UEFI serial logs and checksums."
+        }
+      ],
+      "depends_on": [],
+      "acceptance_gates": [
+        "Build a reproducible ISO from the exact PR head and record the kernel/ISO checksums.",
+        "Boot BIOS and UEFI QEMU and require boot ledger markers plus DABI64 user-process write/exit markers from embedded dak-init.",
+        "Attach exact-head QEMU serial logs and CTest output as CI evidence."
+      ]
+    },
+    {
+      "id": "kernel-bootstrap",
+      "order": 2,
+      "name": "DAK kernel bootstrap → memory and CPU setup",
+      "owner": "DAK",
+      "status": "partial_native_target",
+      "boundary": "The active Limine kernel now owns a private per-process four-level PML4 backend with supervisor-only kernel subtrees borrowed from the kernel root, private USER mappings, W^X validation, CR3 switching and INVLPG on the active root. It remains a single-BSP mechanism: no preemptive scheduler, AP startup or SMP TLB shootdown.",
+      "current_evidence": [
+        {
+          "path": "kernel/arch/x86_64/gdt.c",
+          "kind": "source",
+          "execution_boundary": "limine-stage1",
+          "claim": "Installs the bootstrap GDT, TSS, RSP0 and dedicated IST stacks."
+        },
+        {
+          "path": "kernel/arch/x86_64/interrupts.c",
+          "kind": "source",
+          "execution_boundary": "limine-stage1",
+          "claim": "Installs CPU exception gates; maskable device interrupts remain disabled."
+        },
+        {
+          "path": "kernel/arch/x86_64/paging.c",
+          "kind": "source",
+          "execution_boundary": "limine-stage1",
+          "claim": "Takes ownership of the current x86-64 paging hierarchy and enables kernel mapping protection."
+        },
+        {
+          "path": "kernel/arch/x86_64/virtual_memory.c",
+          "kind": "source",
+          "execution_boundary": "kernel-mapping-smoke",
+          "claim": "Provides the current mapping primitives used by the kernel's live map/protect/unmap smoke check; this is not a per-process VM manager."
+        },
+        {
+          "path": "kernel/core/capability_ledger.c",
+          "kind": "source",
+          "execution_boundary": "kernel-core-contract",
+          "claim": "Implements the bounded kernel-core capability ledger; it is not yet connected to user-process syscall dispatch."
+        },
+        {
+          "path": "tests/test_gdt.c",
+          "kind": "test",
+          "execution_boundary": "host-native-contract",
+          "claim": "Checks GDT/TSS descriptor layout and bootstrap table invariants."
+        },
+        {
+          "path": "tests/test_idt.c",
+          "kind": "test",
+          "execution_boundary": "host-native-contract",
+          "claim": "Checks exception IDT descriptor and vector-to-IST contracts."
+        },
+        {
+          "path": "tests/test_frame_allocator.c",
+          "kind": "test",
+          "execution_boundary": "host-native-contract",
+          "claim": "Checks early physical frame allocator ownership and range invariants."
+        },
+        {
+          "path": "foundation/page_table.c",
+          "kind": "source",
+          "execution_boundary": "kernel-vm-native-and-host",
+          "claim": "Clones private PML4 roots with borrowed supervisor kernel branches and prevents process roots from mutating borrowed mappings."
+        },
+        {
+          "path": "foundation/dak_address_fabric.c",
+          "kind": "source",
+          "execution_boundary": "kernel-logical-address-fabric",
+          "claim": "Provides the bounded 128-component logical-address key tree used to bind pages to each private hardware address space."
+        },
+        {
+          "path": "kernel/arch/x86_64/address_space.c",
+          "kind": "source",
+          "execution_boundary": "limine-kernel-address-spaces",
+          "claim": "Allocates zeroed user frames, binds logical pages, enforces W^X and supports current-CPU address-space activation and destruction."
+        },
+        {
+          "path": "kernel/arch/x86_64/paging.c",
+          "kind": "source",
+          "execution_boundary": "limine-kernel-tlb",
+          "claim": "Switches CR3 roots on the current CPU and invalidates changed active virtual pages."
+        },
+        {
+          "path": "tests/test_page_table.c",
+          "kind": "test",
+          "execution_boundary": "host-native-vm-contract",
+          "claim": "Covers private root ownership, borrowed supervisor mappings, rollback and permission invariants."
+        },
+        {
+          "path": "tests/test_x86_address_space.c",
+          "kind": "test",
+          "execution_boundary": "host-native-vm-integration",
+          "claim": "Covers separate process roots, private user frames, shared supervisor kernel pages and root activation lifecycle."
+        },
+        {
+          "path": "tests/test_dak_address_fabric.c",
+          "kind": "test",
+          "execution_boundary": "host-logical-vm-contract",
+          "claim": "Covers logical key insert, lookup, protection, unmap and tree branch collapse."
+        }
+      ],
+      "depends_on": [
+        "limine-boot"
+      ],
+      "acceptance_gates": [
+        "Preserve independent per-process PML4 roots and private user mappings while sharing only supervisor kernel mappings.",
+        "Keep W^X, user/supervisor checks, rollback, resource release and current-CPU CR3/invlpg lifecycle passing in host tests.",
+        "Add APIC/IOAPIC and timer routing, per-CPU TSS/IST, SMP startup and acknowledged cross-CPU TLB shootdown before multi-core scheduling."
+      ]
+    },
+    {
+      "id": "dabi64-kernel-boundary",
+      "order": 3,
+      "name": "Kernel syscall entry → DABI64 dispatcher",
+      "owner": "DAK / Reaper",
+      "status": "kernel_dispatcher_source_pending_qemu",
+      "boundary": "The active Limine image now installs a DPL3 interrupt gate at vector 0x80, enters a kernel assembly trap stub, converts the hardware CPL3 frame into the canonical Reaper DABI64 process-frame v1 layout and dispatches bounded console.write and process.exit operations against kernel-owned per-process capabilities. This is one boot-time process, not a general syscall service or scheduled multi-process runtime; exact QEMU confirmation is pending.",
+      "current_evidence": [
+        {
+          "path": "kernel/arch/x86_64/interrupts.c",
+          "kind": "source",
+          "execution_boundary": "limine-kernel-idt",
+          "claim": "Installs a present DPL3 interrupt gate at vector 0x80 before loading the owned IDT."
+        },
+        {
+          "path": "kernel/arch/x86_64/dabi64_syscall.S",
+          "kind": "source",
+          "execution_boundary": "cpl3-to-cpl0-trap",
+          "claim": "Saves the general registers, preserves the hardware CPL3 return frame, calls the kernel dispatcher and restores the register frame before iretq."
+        },
+        {
+          "path": "kernel/process/user_process.c",
+          "kind": "source",
+          "execution_boundary": "limine-kernel-dabi64-dispatch",
+          "claim": "Converts the processor hardware frame to Reaper DABI64 v1, validates ABI/version/user ranges and gates write/exit by kernel-owned capability bits."
+        },
+        {
+          "path": "native/reaper/include/dak/reaper/dabi64_process.h",
+          "kind": "documentation",
+          "execution_boundary": "shared-dabi64-frame-contract",
+          "claim": "Defines DABI64 process-frame v1, user address limit and user selectors consumed by the native dispatcher."
+        },
+        {
+          "path": "tests/qemu/run-stage1-smoke.sh",
+          "kind": "test",
+          "execution_boundary": "qemu-bios-uefi-ring3",
+          "claim": "Requires DABI64 user-process output, DPL3 dispatcher readiness and successful SYS_EXIT before accepting a BIOS or UEFI run."
+        },
+        {
+          "path": "kernel/process/dabi64_frame.c",
+          "kind": "source",
+          "execution_boundary": "kernel-dabi64-frame-validator",
+          "claim": "Provides the standalone freestanding DABI64 v1 return-frame validator shared by the active kernel dispatcher."
+        },
+        {
+          "path": "tests/test_dabi64_frame.c",
+          "kind": "test",
+          "execution_boundary": "host-native-abi-contract",
+          "claim": "Covers frame size/version, lower-user ranges, selector values, stack alignment, privileged flags and unknown syscall frame admission."
+        },
+        {
+          "path": "kernel/process/dabi64_frame.h",
+          "kind": "source",
+          "execution_boundary": "kernel-abi-module-interface",
+          "claim": "Declares the kernel-private DABI64 frame validation API while reusing the canonical Reaper frame types without duplicate public symbols."
+        }
+      ],
+      "depends_on": [
+        "kernel-bootstrap"
+      ],
+      "acceptance_gates": [
+        "Pass BIOS and UEFI QEMU tests for the active Limine DPL3 vector-0x80 gate and canonical DABI64 v1 hardware-frame conversion.",
+        "Add negative QEMU tests for malformed frames, wrong CS/SS, privileged RFLAGS, invalid user buffers, missing capabilities and unknown syscall IDs.",
+        "Bind future syscall operations to generation-bound process handles and the native capability ledger; the current smoke has only kernel-owned console.write/process.exit capability bits."
+      ]
+    },
+    {
+      "id": "user-mode-process",
+      "order": 4,
+      "name": "ELF64 loader → isolated Ring 3 process",
+      "owner": "DAK / Reaper",
+      "status": "ring3_loader_source_pending_qemu",
+      "boundary": "The active Limine path now embeds a bounded static ELF64 ET_EXEC test image, validates it with DAKBoot's ELF64 inspector, maps its page-aligned RX PT_LOAD into a private process root, creates a zeroed RW user stack page and transfers CPL0→CPL3 with iretq. The hand-written assembly smoke program invokes int 0x80 write and exit. This is a narrow single-image smoke subset; argv/envp, general multi-segment loading, demand paging, process scheduling and QEMU execution evidence remain pending.",
+      "current_evidence": [
+        {
+          "path": "dakboot/core/elf64.c",
+          "kind": "source",
+          "execution_boundary": "kernel-elf64-inspection",
+          "claim": "Validates ELF64 ET_EXEC headers, x86-64 PT_LOAD bounds, alignment, canonical addresses, overlap, entry point and W^X before the kernel maps the supported subset."
+        },
+        {
+          "path": "kernel/process/user_process.c",
+          "kind": "source",
+          "execution_boundary": "limine-kernel-elf-loader",
+          "claim": "Maps the bounded load segment into a private user address space, copies file bytes through HHDM, allocates a writable user stack and prepares Ring 3 entry."
+        },
+        {
+          "path": "kernel/arch/x86_64/user_entry.S",
+          "kind": "source",
+          "execution_boundary": "cpl0-to-cpl3-entry",
+          "claim": "Builds a constrained iretq return frame with user CS/SS selectors and IF disabled for the first BSP-only smoke process."
+        },
+        {
+          "path": "boot/user/dabi64_smoke.S",
+          "kind": "source",
+          "execution_boundary": "freestanding-dabi64-user-program",
+          "claim": "Contains the first user-mode executable, which writes its success line and exits through DABI64 int 0x80 calls."
+        },
+        {
+          "path": "boot/user/dabi64_smoke.ld",
+          "kind": "build",
+          "execution_boundary": "elf64-et-exec-link",
+          "claim": "Produces a small static ET_EXEC test image at the reserved user virtual base with an RX PT_LOAD."
+        },
+        {
+          "path": "boot/build-iso.sh",
+          "kind": "build",
+          "execution_boundary": "kernel-user-payload-embedding",
+          "claim": "Builds the user ELF independently, embeds it as read-only kernel data and links the loader/entry/syscall objects into the active Limine ELF."
+        },
+        {
+          "path": "tests/test_elf64.c",
+          "kind": "test",
+          "execution_boundary": "host-elf-admission-contract",
+          "claim": "Covers accepted RX PT_LOAD, W+X rejection and truncated load-segment rejection."
+        },
+        {
+          "path": "tests/qemu/run-stage1-smoke.sh",
+          "kind": "test",
+          "execution_boundary": "qemu-bios-uefi-ring3",
+          "claim": "Requires the user program output and successful exit status before reporting Ring 3 smoke success."
+        }
+      ],
+      "depends_on": [
+        "dabi64-kernel-boundary"
+      ],
+      "acceptance_gates": [
+        "Pass BIOS and UEFI QEMU with the exact embedded ET_EXEC image: verify DABI64 write output, exit status 0 and isolation from supervisor mappings.",
+        "Add malformed ELF, wrong entry, overlapping PT_LOAD, invalid pointer, W+X and user/supervisor permission negative tests.",
+        "Expand the bounded loader to verified segment layouts, guarded user stacks, argv/envp and generation-bound process lifecycle before general applications."
+      ]
+    },
+    {
+      "id": "mora-kernel-session",
+      "order": 5,
+      "name": "Mora → native DAK user session",
+      "owner": "DAK",
+      "status": "host_only",
+      "boundary": "Mora exists as a host-native Qt application and a browser shell. Neither is launched by the DAK kernel; there is no kernel user session, native compositor, window manager, input service or supervised desktop process tree.",
+      "current_evidence": [
+        {
+          "path": "mora/native/main.cpp",
+          "kind": "source",
+          "execution_boundary": "host-qt-desktop",
+          "claim": "Implements the Qt host-native Mora shell, running under the host operating system."
+        },
+        {
+          "path": "ecosystem/mora/index.html",
+          "kind": "source",
+          "execution_boundary": "browser-shell",
+          "claim": "Provides the browser-based Mora shell and does not run as a DAK kernel process."
+        },
+        {
+          "path": ".github/workflows/native-mora.yml",
+          "kind": "workflow",
+          "execution_boundary": "host-qt-ci",
+          "claim": "Builds and tests the host-native Qt Mora application; it does not boot Mora inside DAK."
+        },
+        {
+          "path": "docs/MORA_INTEGRATION.md",
+          "kind": "documentation",
+          "execution_boundary": "host-integration-boundary",
+          "claim": "Documents host-native Mora integration and the kernel/session boundary."
+        }
+      ],
+      "depends_on": [
+        "user-mode-process"
+      ],
+      "acceptance_gates": [
+        "Implement a user-space framebuffer/display service, input service and multi-client compositor API.",
+        "Launch a native login/session supervisor as a DABI64 user process.",
+        "Start Mora from the DAK session and prove window creation, focus, input routing, shutdown and crash recovery under QEMU.",
+        "Keep the host Qt and browser implementations as separate targets and label them accordingly."
+      ]
+    },
+    {
+      "id": "system-app-launch",
+      "order": 6,
+      "name": "Mora catalogue → DAK-native system application",
+      "owner": "DAK",
+      "status": "catalogue_only",
+      "boundary": "The app catalogue and versioned application-manifest schema exist, and host launch surfaces exist. No first-party system application has been launched as a DAK-native DABI64 process through Mora.",
+      "current_evidence": [
+        {
+          "path": "mora/apps.json",
+          "kind": "catalogue",
+          "execution_boundary": "host-catalogue",
+          "claim": "Lists Mora application identities and host-facing launch metadata."
+        },
+        {
+          "path": "schemas/mora-application-manifest.v1.schema.json",
+          "kind": "schema",
+          "execution_boundary": "manifest-validation",
+          "claim": "Defines the application manifest shape; schema validity does not prove an executable target or launch permission."
+        },
+        {
+          "path": "ecosystem/mora/manifest.webmanifest",
+          "kind": "manifest",
+          "execution_boundary": "browser-pwa",
+          "claim": "Declares the browser application manifest, not a DAK-native executable."
+        },
+        {
+          "path": "ecosystem/mora/tools/test_mora_browser.mjs",
+          "kind": "test",
+          "execution_boundary": "browser-e2e",
+          "claim": "Exercises the browser Mora experience and does not launch an OS process."
+        }
+      ],
+      "depends_on": [
+        "mora-kernel-session"
+      ],
+      "acceptance_gates": [
+        "Publish a signed/verified DAK-native application package with exact target triple, ABI version, runtime requirements and dependency manifest.",
+        "Resolve an application identity to a verified executable artifact; never execute untrusted command strings from a catalogue.",
+        "Request least-privilege DABI64 capabilities and create a supervised process through the kernel process service.",
+        "Launch a first native system application from Mora, exchange service IPC, close it cleanly and recover it after a crash."
+      ]
+    }
+  ],
+  "completion_rule": "The vertical slice is complete only when the active Limine path launches a Reaper-built ELF64 program in an isolated Ring 3 process, that program reaches a kernel DABI64 syscall dispatcher, Mora runs inside a supervised DAK user session and a first system application launches from Mora with least-privilege capabilities. Every gate must pass on the exact same recorded source/artifact target; host tests, policy fixtures, ELF inspection and host-native Mora do not satisfy this rule.",
+  "invariants": [
+    "The active boot path is kernel/boot/entry.c and the Limine Stage 1 image; separate Multiboot/cooperative prototypes are not silently substituted.",
+    "DABI64 host frame validation or reference interpretation does not prove a kernel syscall dispatcher.",
+    "ELF64 inspection does not prove ELF loading or process launch.",
+    "A host Qt or browser Mora build is not a DAK kernel desktop session.",
+    "An application catalogue or manifest schema is not proof of a launchable DAK-native application.",
+    "No stage can be promoted by documentation, schema validity or a host-only test alone.",
+    "Every evidence path is repository-relative and every integration edge preserves its execution boundary."
+  ]
+}

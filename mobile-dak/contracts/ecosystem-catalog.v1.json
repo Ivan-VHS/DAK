@@ -1,0 +1,244 @@
+{
+  "contract": "dak-anthem.ecosystem-catalog.v1",
+  "version": 1,
+  "owner": "Ivan-VHS",
+  "productBoundary": "DAK ANTHEM is the mobile companion and application surface for the DAK ecosystem. It is not a bootable Android ROM or a claim that the Stage-1 kernel already provides Android-equivalent device services.",
+  "products": [
+    {
+      "id": "dak",
+      "name": "DAK / DAK ANTHEM",
+      "repository": "Ivan-VHS/DAK",
+      "category": "mobile-platform",
+      "summary": "Mobile system shell, capability boundary, native GlobalState and app catalogue.",
+      "mobile": {
+        "status": "android-companion-preview",
+        "surfaces": [
+          "Native Android Compose companion",
+          "Installable PWA preview"
+        ],
+        "available": [
+          "device context snapshot",
+          "adaptive layout hints",
+          "versioned capability bridge",
+          "native shared-state ABI"
+        ],
+        "notAvailable": [
+          "custom Android ROM",
+          "bootable mobile kernel",
+          "kernel-backed cross-process IPC",
+          "full device-driver and telephony stack"
+        ]
+      },
+      "links": {
+        "repository": "https://github.com/Ivan-VHS/DAK"
+      }
+    },
+    {
+      "id": "pytyliki",
+      "name": "Pytyliki Workbench",
+      "repository": "Ivan-VHS/Pytyliki",
+      "category": "diagnostics",
+      "summary": "Hardware inventory, bounded diagnostics, benchmark plans and reproducible measurement receipts.",
+      "mobile": {
+        "status": "native-provider-bounded",
+        "available": [
+          "logical CPU count",
+          "physical and available memory where reported"
+        ],
+        "notAvailable": [
+          "benchmark execution in the UI path",
+          "sampled CPU utilization",
+          "temperature sensors",
+          "full Workbench"
+        ]
+      },
+      "links": {
+        "repository": "https://github.com/Ivan-VHS/Pytyliki"
+      }
+    },
+    {
+      "id": "reaper",
+      "name": "Reaper Studio",
+      "repository": "Ivan-VHS/Reaper",
+      "category": "developer-tools",
+      "summary": "Programming language, compiler toolchain and developer environment.",
+      "mobile": {
+        "status": "native-i64-expression-slice",
+        "available": [
+          "pure signed-int64 expression lexing and parsing",
+          "typed IR verification",
+          "checked arithmetic execution",
+          "result event journal"
+        ],
+        "notAvailable": [
+          "general .rpr runtime",
+          "file, network, shell or process effects",
+          "full compiler and Studio"
+        ]
+      },
+      "links": {
+        "repository": "https://github.com/Ivan-VHS/Reaper"
+      }
+    },
+    {
+      "id": "oplague",
+      "name": "OPlague Inspector",
+      "repository": "Ivan-VHS/OPlague",
+      "category": "device-evidence",
+      "summary": "Device inventory, driver package evidence and controlled hardware lifecycle planning.",
+      "mobile": {
+        "status": "typed-read-only-adapter-import-pending",
+        "available": [
+          "bounded typed summary publication",
+          "read-only source requirement",
+          "digest and count provenance"
+        ],
+        "notAvailable": [
+          "Android content-URI importer",
+          "package signature verification",
+          "driver installation or device changes"
+        ]
+      },
+      "links": {
+        "repository": "https://github.com/Ivan-VHS/OPlague"
+      }
+    },
+    {
+      "id": "ventusample",
+      "name": "VentuSample Workstation",
+      "repository": "Ivan-VHS/VentuSample",
+      "category": "audio",
+      "summary": "The single ecosystem owner for sample generation, music production, routing and DSP.",
+      "mobile": {
+        "status": "native-offline-preview",
+        "available": [
+          "bounded deterministic stereo PCM render",
+          "native PCM ownership",
+          "peak/RMS metadata",
+          "downsampled waveform preview"
+        ],
+        "notAvailable": [
+          "real-time audio callback",
+          "DAW or VST/AU hosting",
+          "live hardware routing",
+          "GPU DSP"
+        ]
+      },
+      "links": {
+        "repository": "https://github.com/Ivan-VHS/VentuSample"
+      }
+    },
+    {
+      "id": "kaskad",
+      "name": "Kaskad Workbench",
+      "repository": "Ivan-VHS/Kaskad",
+      "category": "mathematics",
+      "summary": "Canonical K3 notation, exact mathematical computation and evidence-labelled research.",
+      "mobile": {
+        "status": "native-k3-int64-slice",
+        "available": [
+          "strict canonical K3 integer parsing and formatting",
+          "exact signed-int64 evaluation",
+          "overflow rejection"
+        ],
+        "notAvailable": [
+          "arbitrary precision",
+          "proof assistant",
+          "full research corpus"
+        ]
+      },
+      "links": {
+        "repository": "https://github.com/Ivan-VHS/Kaskad"
+      }
+    },
+    {
+      "id": "memento",
+      "name": "MEMENTO Pocket",
+      "repository": "Ivan-VHS/MEMENTO",
+      "category": "personal-workspace",
+      "summary": "Local-first tasks, memos and alerts using the upstream RIFT/Capsule data model.",
+      "mobile": {
+        "status": "native-rift-capsule-local",
+        "available": [
+          "create task, memo and alert records",
+          "priority and relative deadline",
+          "archive, restore and terminal crystallization",
+          "private offline persistence with checksum validation"
+        ],
+        "notAvailable": [
+          "cloud sync",
+          "push notification delivery",
+          "thread graph and advanced lenses"
+        ]
+      },
+      "links": {
+        "repository": "https://github.com/Ivan-VHS/MEMENTO"
+      }
+    },
+    {
+      "id": "ynifed",
+      "name": "Ynifed Decisions",
+      "repository": "Ivan-VHS/Ynifed",
+      "category": "knowledge",
+      "summary": "Canonical local-first decision archive, alternatives, evidence links and decision graph.",
+      "mobile": {
+        "status": "canonical-repository-link-only",
+        "available": [
+          "open the authoritative project"
+        ],
+        "notAvailable": [
+          "native mobile Workbench",
+          "duplicated decision store",
+          "mobile decision writes"
+        ]
+      },
+      "links": {
+        "repository": "https://github.com/Ivan-VHS/Ynifed"
+      }
+    },
+    {
+      "id": "sam",
+      "name": "SAM / Gatehouse",
+      "repository": "Ivan-VHS/SAM",
+      "category": "delivery-policy",
+      "summary": "Policy-first merge control plane and operator-facing Gatehouse prototype.",
+      "mobile": {
+        "status": "policy-reference-only",
+        "available": [
+          "open canonical policy project"
+        ],
+        "notAvailable": [
+          "authenticated GitHub checks",
+          "auto-merge actuation",
+          "PR merge",
+          "protection changes"
+        ]
+      },
+      "links": {
+        "repository": "https://github.com/Ivan-VHS/SAM"
+      }
+    },
+    {
+      "id": "kungen",
+      "name": "Kungen Handbook",
+      "repository": "Ivan-VHS/Kungen",
+      "category": "learning",
+      "summary": "Authoritative Okinawan New-School Shotokan curriculum and digital handbook.",
+      "mobile": {
+        "status": "published-handbook-link-only",
+        "available": [
+          "open mobile-readable handbook"
+        ],
+        "notAvailable": [
+          "offline curriculum mirror",
+          "training progress sync",
+          "curriculum editing"
+        ]
+      },
+      "links": {
+        "repository": "https://github.com/Ivan-VHS/Kungen",
+        "product": "https://ivan-vhs.github.io/Kungen/"
+      }
+    }
+  ]
+}

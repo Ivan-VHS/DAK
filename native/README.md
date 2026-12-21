@@ -1,4 +1,4 @@
-# DuckOS native platform
+# DAK native platform
 
 The native tree is an early x86-64 bring-up track. It runs alongside Mora, host user-space services and the C++ Windows compatibility utility.
 
@@ -23,9 +23,19 @@ The kernel needs Clang/LLD. The Windows compatibility tool needs CMake 3.20+ and
 | Wayland compositor | Preview bring-up | wlroots backend, renderer, output frame path, compositor and xdg-shell globals; input seat/focus and desktop policy remain unfinished |
 | Package manager | Local prototype | SHA-256 verified, traversal-safe, staged package store with list/verify/remove |
 | Driver ABI | Contract only | Versioned C header; security admission policy exists in Reaper branch, but no kernel module loader or device model exists yet |
-| GPU acceleration | Host integration only | wlroots/Mesa EGL-GLES renderer path; no GPU driver or DRM subsystem in the DuckOS kernel |
+| GPU acceleration | Host integration only | wlroots/Mesa EGL-GLES renderer path; no GPU driver or DRM subsystem in the DAK kernel |
 | AI sandbox | Linux host wrapper | Bubblewrap namespaces, network isolation, reduced filesystem view and resource limits; not a kernel security boundary |
 | Installer image | Builder integrated | Hybrid BIOS/UEFI ISO staging; it currently boots the bring-up kernel, not a complete desktop installation |
+
+## DAK service entry point
+
+The canonical import/launcher namespace is:
+
+```sh
+PYTHONPATH=native/services python -m dak_services status
+```
+
+The older `duckos_services` module remains an import-only compatibility implementation while callers migrate.
 
 ## Compatibility CLI
 

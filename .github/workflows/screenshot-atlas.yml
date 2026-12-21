@@ -1,0 +1,99 @@
+name: Screenshot Atlas
+
+on:
+  pull_request:
+    paths:
+      - "desktop/**"
+      - "mobile-dak/**"
+      - "control-center/**"
+      - "design-system/functional-shell.css"
+      - "docs/screenshot-atlas/**"
+      - "tools/screenshot-atlas/**"
+      - ".github/workflows/screenshot-atlas.yml"
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "mobile-dak/**"
+      - "control-center/**"
+      - "design-system/functional-shell.css"
+      - "docs/screenshot-atlas/**"
+      - "tools/screenshot-atlas/**"
+      - ".github/workflows/screenshot-atlas.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshot-atlas-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    name: Capture real browser shells
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact revision
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python static host
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install isolated capture dependency
+        run: npm install --no-save --package-lock=false playwright
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Capture desktop, mobile and control center
+        run: node tools/screenshot-atlas/capture.mjs
+
+      - name: Upload reviewable capture set
+        uses: actions/upload-artifact@v4
+        with:
+          name: dak-screenshot-atlas
+          path: |
+            docs/screenshot-atlas/captures/
+            docs/screenshot-atlas/latest.json
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Commit refreshed atlas on main
+    needs: capture
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download capture artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dak-screenshot-atlas
+          path: docs/screenshot-atlas
+
+      - name: Commit only changed screenshots and manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshot-atlas/captures docs/screenshot-atlas/latest.json
+          if git diff --cached --quiet; then
+            echo "Screenshot Atlas is already current."
+            exit 0
+          fi
+          git commit -m "docs(screenshots): refresh Screenshot Atlas [skip ci]"
+          git push origin HEAD:main

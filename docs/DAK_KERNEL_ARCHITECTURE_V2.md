@@ -27,7 +27,7 @@ The kernel owns these boundaries:
 
 ~~~mermaid
 flowchart TB
-  FW["Firmware / Limine / DuckBoot handoff"] --> BOOT["Boot contract validation"]
+  FW["Firmware / Limine / DAKBoot handoff"] --> BOOT["Boot contract validation"]
   BOOT --> CPU["CPU, GDT/TSS, IDT, per-CPU state"]
   BOOT --> PMM["Physical frame allocator"]
   CPU --> VM["Owned page tables / virtual memory"]

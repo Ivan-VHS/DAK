@@ -1,0 +1,1042 @@
+{
+  "contract": "dak-anthem.mobile-catalog.v1",
+  "version": 1,
+  "product": "DAK ANTHEM",
+  "generatedFrom": [
+    "mora/apps.json",
+    "mobile-dak/contracts/repository-adapters.v1.json"
+  ],
+  "sourceOfTruth": {
+    "applicationCatalogue": "mora/apps.json",
+    "repositoryAdapterContracts": "mobile-dak/contracts/repository-adapters.v1.json",
+    "rule": "Each repository owns its domain implementation; ANTHEM owns mobile presentation and scoped adapters."
+  },
+  "builtInApps": [
+    {
+      "id": "kavun",
+      "name": "Kavun",
+      "category": "photos",
+      "domain": null,
+      "maturity": "catalogued",
+      "summary": "Photo library and image-search workspace. Original-photo upload is disabled; derived-preview export requires explicit opt-in.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "kabon",
+      "name": "Ka-bon",
+      "category": "finance",
+      "domain": null,
+      "maturity": "catalogued",
+      "summary": "Local expenses and money workspace. No bank connection, payment execution or financial-account access is exposed.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "cockos",
+      "name": "Cockos",
+      "category": "multimedia",
+      "domain": null,
+      "maturity": "catalogued",
+      "summary": "Legacy multimedia identity retained for discovery. Audio/DSP execution is reserved exclusively for VentuSample.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "policy-limited",
+      "mobileStatusLabel": "CATALOGUE · VENTUSAMPLE OWNS AUDIO",
+      "limitations": [
+        "Audio/DSP execution is reserved for VentuSample; this app does not ship a second mobile audio engine."
+      ]
+    },
+    {
+      "id": "gloverty",
+      "name": "Gloverty",
+      "category": "automation",
+      "domain": null,
+      "maturity": "catalogued",
+      "summary": "Automation and gesture-rule workspace. Device-wide triggers require a future native permission and service.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "po",
+      "name": "Po",
+      "category": "compass",
+      "domain": null,
+      "maturity": "catalogued",
+      "summary": "Compass and orientation surface. Sensor values are never fabricated when unavailable.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "illidia",
+      "name": "Illidia",
+      "category": "games",
+      "domain": null,
+      "maturity": "catalogued",
+      "summary": "Game library and release catalogue. Launch, install and compatibility execution remain native-service gates.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "unify",
+      "name": "Unify",
+      "category": "devices",
+      "domain": null,
+      "maturity": "catalogued",
+      "summary": "Connected-device catalogue. Live device control and discovery require a trusted DAK service.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "sestem",
+      "name": "Sestem",
+      "category": "system",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "System overview and local workspace. It does not report disconnected kernel capabilities.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "setupup",
+      "name": "SetupUP",
+      "category": "system",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "First-run onboarding and local setup checklist.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "orriganize",
+      "name": "ORGze",
+      "category": "productivity",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "Personal organization and local workflow board.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "abriganza",
+      "name": "Abriganza",
+      "category": "files",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "Archive inspection. Metadata inspection is distinct from extraction or execution.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "olaab",
+      "name": "Olaab",
+      "category": "multimedia",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "Legacy multimedia identity retained for discovery. Audio/DSP execution is reserved exclusively for VentuSample.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "policy-limited",
+      "mobileStatusLabel": "CATALOGUE · VENTUSAMPLE OWNS AUDIO",
+      "limitations": [
+        "Audio/DSP execution is reserved for VentuSample; this app does not ship a second mobile audio engine."
+      ]
+    },
+    {
+      "id": "seu-beu",
+      "name": "Seu-Beu",
+      "category": "privacy",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "User-operated sharing checklist; no claim of encryption, identity verification or secure transport.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "love-il",
+      "name": "Love-IL",
+      "category": "journal",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "Personal journal surface with local-first data handling.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "poi",
+      "name": "Poi",
+      "category": "notes",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "Notes and sticker workspace.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "poi-2",
+      "name": "Poi-2",
+      "category": "knowledge",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "Knowledge and reference workspace with bounded local records.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "po-2",
+      "name": "Po-2",
+      "category": "navigation",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "Navigation surface. GPS and routing services are not connected by the mobile preview.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "gamecharager",
+      "name": "GameCharager",
+      "category": "gaming",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "Game profile and library organization. It does not start native game processes.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "exedotexe",
+      "name": "EXEdotEXE",
+      "category": "compatibility",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "Executable metadata inspection. Static inspection never implies execution or sandboxing.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "red-sparrow",
+      "name": "Red Sparrow / 赤雀",
+      "category": "creative",
+      "domain": null,
+      "maturity": "partial_local_workspace",
+      "summary": "Creative writing and local notes with ru-RU and zh-CN locale profiles.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "mora-ai",
+      "name": "Mora AI",
+      "category": "system",
+      "domain": null,
+      "maturity": "partial_local_rules",
+      "summary": "Mora rules and assistant shell. No model endpoint or autonomous agent runtime is implied.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "security",
+      "name": "Sentinel",
+      "category": "security",
+      "domain": null,
+      "maturity": "shell_policy_only",
+      "summary": "Sentinel security overview. No background scan, malware verdict or privileged remediation is claimed.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "updates",
+      "name": "Restore",
+      "category": "recovery",
+      "domain": null,
+      "maturity": "shell_snapshot_only",
+      "summary": "Restore and recovery information. No disk write, OTA installation or rollback is exposed.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "runtime",
+      "name": "Bridge",
+      "category": "compatibility",
+      "domain": null,
+      "maturity": "partial_pe_cli_and_prefix_foundation",
+      "summary": "Compatibility inventory and launch-plan overview. Execution stays disabled until host and sandbox are verified.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "workspace",
+      "name": "Control",
+      "category": "workspace",
+      "domain": null,
+      "maturity": "shell_preferences",
+      "summary": "Control and workspace preferences for the mobile shell.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "provenance",
+      "name": "Proof",
+      "category": "provenance",
+      "domain": null,
+      "maturity": "sha256_only",
+      "summary": "Proof and provenance display. A checksum is not a publisher signature or trust decision.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "continuity",
+      "name": "Continuity",
+      "category": "observability",
+      "domain": null,
+      "maturity": "implemented_local_read_only_dashboard",
+      "summary": "Read-only local continuity dashboard. Only explicitly connected sources may be shown.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "mora-boost",
+      "name": "Mora Boost",
+      "category": "gaming",
+      "domain": null,
+      "maturity": "external_native_workbench",
+      "summary": "External native gaming workbench catalogue card. No mobile performance service is connected.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "desktop",
+      "name": "DAK Desktop",
+      "category": "workspace",
+      "domain": null,
+      "maturity": "partial_native_userland_tool",
+      "summary": "DAK desktop utility catalogue card, not a mobile compositor or window manager.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "mora-commons",
+      "name": "Mora Commons",
+      "category": "application_catalogue",
+      "domain": null,
+      "maturity": "implemented_local_catalog",
+      "summary": "Local application catalogue and discovery surface.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "jora",
+      "name": "Jora",
+      "category": "development",
+      "domain": "application-synthesis",
+      "maturity": "catalogued",
+      "summary": "Application synthesis and development workspace. Generated output is not executed by this shell.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "beelzebub-av",
+      "name": "Beelzebub AV",
+      "category": "security",
+      "domain": "file-security",
+      "maturity": "catalogued",
+      "summary": "Security policy and file-inspection workspace; active antivirus enforcement is not implied.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    },
+    {
+      "id": "klipot",
+      "name": "Klipot",
+      "category": "security",
+      "domain": null,
+      "maturity": "partial_local_security_orchestrator",
+      "summary": "Local security-orchestration surface; it does not replace kernel-enforced capabilities or a verified scanner.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mora/apps.json",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/main/mora/apps.json"
+      },
+      "mobileStatus": "catalog-surface",
+      "mobileStatusLabel": "MORA APP · MOBILE SURFACE",
+      "limitations": [
+        "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
+        "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
+      ]
+    }
+  ],
+  "repositoryWorkbenches": [
+    {
+      "id": "repo-reaper",
+      "name": "Reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "domain": "Programming language, semantics and toolchain",
+      "summary": "Reaper is the language and compiler workbench. ANTHEM exposes only the checked pure signed-int64 expression path through the native C ABI.",
+      "mobileStatus": "native-limited",
+      "mobileStatusLabel": "NATIVE · BOUNDED I64",
+      "adapterIds": [
+        "reaper.policy"
+      ],
+      "mobileFeatures": [
+        "Pure signed-int64 arithmetic expressions",
+        "Lexer, parser, typed integer IR verification and checked execution",
+        "Overflow and division-by-zero failures are explicit"
+      ],
+      "limitations": [
+        "No general .rpr program execution",
+        "No file, network, shell, process or arbitrary module effects",
+        "No full compiler/backend parity"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/Reaper",
+      "adapterStatuses": [
+        {
+          "id": "reaper.policy",
+          "capability": "reaper.policy.evaluate",
+          "status": "bounded-native-i64-expression-adapter-implemented",
+          "implementation": "mobile-dak/native/src/repository_adapters.c"
+        }
+      ]
+    },
+    {
+      "id": "repo-pytyliki",
+      "name": "Pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "domain": "C11 processor diagnostics and bounded measurement",
+      "summary": "Read-only processor and memory snapshot based on Pytyliki's native public API.",
+      "mobileStatus": "native-limited",
+      "mobileStatusLabel": "NATIVE · READ-ONLY",
+      "adapterIds": [
+        "pytyliki.processor"
+      ],
+      "mobileFeatures": [
+        "Logical CPU topology and processor metadata",
+        "Physical and available memory snapshot",
+        "Unknown values remain unknown; no synthetic sensor data"
+      ],
+      "limitations": [
+        "No benchmark execution from the mobile UI",
+        "No CPU utilization sampling or temperature sensor readings",
+        "No clock, voltage, affinity, firmware or device tuning"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/Pytyliki",
+      "adapterStatuses": [
+        {
+          "id": "pytyliki.processor",
+          "capability": "pytyliki.processor.snapshot",
+          "status": "native-read-only-adapter-implemented",
+          "implementation": "mobile-dak/native/src/repository_adapters.c"
+        }
+      ]
+    },
+    {
+      "id": "repo-oplague",
+      "name": "OPlague",
+      "repository": "Ivan-VHS/OPlague",
+      "domain": "Read-only system, package and device inspection",
+      "summary": "An evidence viewer is reserved for user-selected OPlague reports. The Android JSON importer and source validation are not connected yet.",
+      "mobileStatus": "adapter-required",
+      "mobileStatusLabel": "IMPORT PENDING · READ-ONLY",
+      "adapterIds": [
+        "oplague.evidence"
+      ],
+      "mobileFeatures": [
+        "The native continuum has a typed summary publication contract",
+        "Future import must preserve origin, timestamp, digest and uncertainty"
+      ],
+      "limitations": [
+        "No Android JSON importer or schema/digest validation",
+        "No live scanning, package install, driver loading or quarantine",
+        "SHA-256 fixity is not a publisher signature"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/OPlague",
+      "adapterStatuses": [
+        {
+          "id": "oplague.evidence",
+          "capability": "oplague.evidence.inspect",
+          "status": "read-only-adapter-required",
+          "implementation": null
+        }
+      ]
+    },
+    {
+      "id": "repo-ventusample",
+      "name": "VentuSample",
+      "repository": "Ivan-VHS/VentuSample",
+      "domain": "Offline audio generation and DSP",
+      "summary": "VentuSample is the exclusive audio/DSP owner in DAK ANTHEM and is connected to the bounded native offline preview path.",
+      "mobileStatus": "native-limited",
+      "mobileStatusLabel": "NATIVE · OFFLINE DSP",
+      "adapterIds": [
+        "ventusample.assets"
+      ],
+      "mobileFeatures": [
+        "Deterministic bounded stereo PCM preview",
+        "Native PCM ownership with opaque token and generation",
+        "Waveform, peak, RMS, frame count and sample-rate metadata"
+      ],
+      "limitations": [
+        "No realtime callback, DAW host or VST/AU hosting",
+        "No live microphone/device routing or kernel audio IPC",
+        "Offline generation does not mean audio playback"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/VentuSample",
+      "adapterStatuses": [
+        {
+          "id": "ventusample.assets",
+          "capability": "ventusample.asset.render",
+          "status": "bounded-native-offline-preview-adapter-implemented",
+          "implementation": "mobile-dak/native/src/ventusample_adapter.cpp"
+        }
+      ]
+    },
+    {
+      "id": "repo-kaskad",
+      "name": "Kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "domain": "K3 positional mathematics and research evidence",
+      "summary": "Exact K3 positional-integer workbench adapted from the shared native reference implementation.",
+      "mobileStatus": "native-limited",
+      "mobileStatusLabel": "NATIVE · SIGNED I64",
+      "adapterIds": [
+        "kaskad.expression"
+      ],
+      "mobileFeatures": [
+        "Canonical K3 integer parsing and formatting",
+        "Exact signed-int64 evaluation and K3 depth publication",
+        "Phone/tablet layout depth is bounded"
+      ],
+      "limitations": [
+        "No arbitrary precision",
+        "No complete research corpus or proof assistant",
+        "A finite calculation is not a proof of a conjecture"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/Kaskad",
+      "adapterStatuses": [
+        {
+          "id": "kaskad.expression",
+          "capability": "kaskad.expression.evaluate",
+          "status": "bounded-native-k3-int64-adapter-implemented",
+          "implementation": "mobile-dak/native/src/repository_adapters.c"
+        }
+      ]
+    },
+    {
+      "id": "repo-memento",
+      "name": "MEMENTO",
+      "repository": "Ivan-VHS/MEMENTO",
+      "domain": "Local-first tasks, memos, alerts and RIFT records",
+      "summary": "MEMENTO RIFT is integrated through its C11 native record validator, lifecycle engine and Capsule persistence. ANTHEM provides local tasks, memos, alerts, search and a deterministic due-date projection.",
+      "mobileStatus": "native-limited",
+      "mobileStatusLabel": "NATIVE ANDROID · RIFT CAPSULE",
+      "adapterIds": [
+        "memento.rift"
+      ],
+      "mobileFeatures": [
+        "Create typed task, memo and alert records with bounded UTF-8 fields",
+        "Validate record invariants and apply the canonical active/archive/crystallized lifecycle",
+        "Persist through the upstream versioned Capsule format with CRC32 validation and atomic replacement",
+        "Search title/body and list records from the local mobile workspace",
+        "Project upcoming/overdue records using an explicit host timestamp and bounded horizon"
+      ],
+      "limitations": [
+        "No Android system notification delivery or hidden background polling",
+        "No cloud sync, multi-device merge or conflict resolution",
+        "RIFT advanced graph/history/outbox and full Reaper reference-runtime parity are not connected",
+        "Data is stored in Android private app files; this adapter does not add a separate application encryption layer",
+        "No record import/export or Capsule migration UI yet"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/MEMENTO",
+      "adapterStatuses": [
+        {
+          "id": "memento.rift",
+          "capability": "memento.rift.workspace",
+          "status": "native-rift-capsule-adapter-implemented",
+          "implementation": "mobile-dak/native/third_party/memento-rift + mobile-dak/android/app/src/main/cpp/continuum_state_jni.cpp"
+        }
+      ],
+      "implementationScopes": [
+        "vendored upstream MEMENTO RIFT C11 validation, typed task/memo/alert records and lifecycle transitions",
+        "native Android JNI adapter with strict UTF-16 to UTF-8 conversion and bounded record/query payloads",
+        "private app-files Capsule persistence with CRC32, transactional load and atomic replace",
+        "copy-validate-save-publish mutation path so failed writes do not publish partial in-memory state",
+        "read-only case-insensitive title/body search",
+        "explicit-time deterministic due/overdue notification projection over a caller-supplied horizon"
+      ],
+      "adapterLimitations": [
+        "Android notification delivery or background polling",
+        "cloud synchronization or multi-device conflict resolution",
+        "full Reaper RIFT reference-runtime value model, graph/history/outbox and advanced layout parity",
+        "application-level encryption beyond Android private app storage sandbox and device encryption",
+        "import/export and Capsule migration UI"
+      ]
+    },
+    {
+      "id": "repo-sam",
+      "name": "SAM",
+      "repository": "Ivan-VHS/SAM",
+      "domain": "Safe auto-merge policy and queue planning",
+      "summary": "Future read-only mobile review surface for queue plans, policy decisions and audit evidence.",
+      "mobileStatus": "catalog-only",
+      "mobileStatusLabel": "QUEUE REVIEW · PLAN ONLY",
+      "adapterIds": [
+        "sam.merge-queue"
+      ],
+      "mobileFeatures": [
+        "Read-only decision and dry-run queue-plan review",
+        "Audit evidence and policy outcome presentation"
+      ],
+      "limitations": [
+        "No GitHub token storage in the mobile shell",
+        "No approvals, pull-request writes or merge action",
+        "No background queue executor"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/SAM",
+      "adapterStatuses": [
+        {
+          "id": "sam.merge-queue",
+          "capability": "sam.merge_queue.plan",
+          "status": "mobile-read-only-catalog-surface-only",
+          "implementation": null
+        }
+      ]
+    },
+    {
+      "id": "repo-ynifed",
+      "name": "Ynifed",
+      "repository": "Ivan-VHS/Ynifed",
+      "domain": "Decision archive, federation language and data contracts",
+      "summary": "A read-only decision/archive reader is reserved while mobile import and federation contracts are designed.",
+      "mobileStatus": "catalog-only",
+      "mobileStatusLabel": "ARCHIVE READER · NOT CONNECTED",
+      "adapterIds": [
+        "ynifed.archive"
+      ],
+      "mobileFeatures": [
+        "Bounded archive lookup and record inspection",
+        "Provenance-aware read-only presentation"
+      ],
+      "limitations": [
+        "No archive import or migration adapter",
+        "No federation writes or peer synchronization",
+        "No general .ynq execution"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/Ynifed",
+      "adapterStatuses": [
+        {
+          "id": "ynifed.archive",
+          "capability": "ynifed.archive.inspect",
+          "status": "mobile-read-only-catalog-surface-only",
+          "implementation": null
+        }
+      ]
+    },
+    {
+      "id": "repo-kungen",
+      "name": "Kungen",
+      "repository": "Ivan-VHS/Kungen",
+      "domain": "Okinawan Neo-Modern Shotokan curriculum",
+      "summary": "A touch-first curriculum and technique-reference reader is reserved as an educational application, not a system service.",
+      "mobileStatus": "catalog-only",
+      "mobileStatusLabel": "CURRICULUM · NOT CONNECTED",
+      "adapterIds": [
+        "kungen.curriculum"
+      ],
+      "mobileFeatures": [
+        "Curriculum and technique reference reading",
+        "Offline reader and bookmarks are planned"
+      ],
+      "limitations": [
+        "No offline content bundle or bookmark persistence",
+        "No assessment or instructor workflow",
+        "Traditional lineage and original synthesis remain distinct"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/Kungen",
+      "adapterStatuses": [
+        {
+          "id": "kungen.curriculum",
+          "capability": "kungen.curriculum.read",
+          "status": "mobile-reader-catalog-surface-only",
+          "implementation": null
+        }
+      ]
+    }
+  ],
+  "platformModules": [
+    {
+      "id": "anthem-shell",
+      "name": "DAK ANTHEM shell",
+      "status": "pwa-preview-and-compose-scaffold",
+      "detail": "Touch-first PWA and native Android Compose companion. Not a DAK ROM or mobile kernel session."
+    },
+    {
+      "id": "continuum-state",
+      "name": "Native Continuum",
+      "status": "native-c11-android-abi-v1",
+      "detail": "Process-local typed state, device context, layout and render-budget projection. Not kernel IPC."
+    },
+    {
+      "id": "capability-bridge",
+      "name": "Capability bridge",
+      "status": "allowlisted-contract-preview",
+      "detail": "Versioned requests, capability allowlist, bounded payloads, correlation IDs and session-epoch checks. No arbitrary shell."
+    },
+    {
+      "id": "duckid",
+      "name": "DuckID",
+      "status": "host-service-not-connected",
+      "detail": "Shared identity authority remains a separate host service; Android account authentication and mobile SSO are not connected."
+    },
+    {
+      "id": "dak-kernel",
+      "name": "DAK kernel",
+      "status": "experimental-x86-stage-1-not-mobile",
+      "detail": "Experimental x86_64 boot foundation is not an Android kernel, mobile ROM, process runtime or user session."
+    },
+    {
+      "id": "klipot-security",
+      "name": "Klipot Security Center",
+      "status": "host-native-services-not-mobile",
+      "detail": "Local-first security control plane. Current host adapters inspect Defender/ClamAV and firewall availability and can run bounded on-demand scans on supported hosts; the Android companion has no scanner, firewall control or privileged remediation."
+    }
+  ],
+  "rules": [
+    "A catalogue card is discovery metadata, not proof of implementation.",
+    "Native-limited means only the listed adapter functions are connected.",
+    "The browser PWA cannot call Android JNI libraries.",
+    "Unknown and unavailable telemetry must never be replaced with synthetic values.",
+    "No arbitrary host process or imported executable is launched by the mobile shell.",
+    "Cross-repository integrations use public APIs, versioned contracts and explicit provenance.",
+    "VentuSample is the only audio/DSP owner integrated into DAK ANTHEM."
+  ],
+  "internalProjects": [
+    {
+      "id": "internal-potreby",
+      "name": "Potreby",
+      "kind": "2D fighting game",
+      "repository": "Ivan-VHS/DAK",
+      "sourceBranch": "feat/potreby-canonical-game",
+      "sourceUrl": "https://github.com/Ivan-VHS/DAK/pull/659",
+      "domain": "Games · 8-cell live tactical combat",
+      "summary": "Potreby is a 15-fighter, 9-arena fighting game. Its current source is in open PR #659; the native C++20/X11 host and Reaper 60 Hz ruleset are separate execution paths.",
+      "mobileStatus": "mobile-port-required",
+      "mobileStatusLabel": "ANDROID PORT REQUIRED · PR #659 OPEN",
+      "mobileFeatures": [
+        "15 named fighters and 9 arenas are defined in the current upstream branch",
+        "Eight-cell live tactical combat with Attack, Maneuver and Mobile Guard",
+        "A DAK animation ABI and backend-neutral sprite packet builder exist in the source tree"
+      ],
+      "limitations": [
+        "Potreby source is in open PR #659 and is not yet on DAK main",
+        "The current host requires X11, C++20 and libpng; no Android renderer or touch-input adapter is connected",
+        "Reaper simulation and native host are not yet one end-to-end authoritative execution path",
+        "Mobile asset streaming, GPU renderer and Android package are not implemented"
+      ],
+      "integrationPlan": [
+        "Port touch input and accessibility semantics for the eight tactical cells",
+        "Build an Android renderer over the DAK animation/sprite packet ABI",
+        "Connect a versioned authoritative Reaper/native host adapter before claiming combat parity",
+        "Validate deterministic replay, frame performance, battery and thermal behavior on devices"
+      ]
+    },
+    {
+      "id": "internal-entropy-relay",
+      "name": "ENTROPY RELAY",
+      "kind": "Standalone game",
+      "repository": "Ivan-VHS/DAK",
+      "sourcePath": "projects/entropy-relay/",
+      "sourceUrl": "https://github.com/Ivan-VHS/DAK/tree/main/projects/entropy-relay",
+      "domain": "Games · one-button five-phase survival",
+      "summary": "An independent C#/.NET 9 game with five linked phases: PULSE, ORBIT, GARDEN, SIGNAL and MEMORY. Its current host is console-oriented and its runtime is deliberately isolated.",
+      "mobileStatus": "mobile-port-required",
+      "mobileStatusLabel": "ANDROID PORT REQUIRED · .NET 9 HOST",
+      "mobileFeatures": [
+        "Five deterministic game phases driven by one button",
+        "Single-seed world generation and replayable debugging",
+        "Procedural-only assets and no external NuGet dependencies"
+      ],
+      "limitations": [
+        "No Android application target or touch renderer is connected",
+        "No mobile lifecycle, suspension/resume or on-screen control surface",
+        "No shared DAK game runtime is used by the current standalone implementation"
+      ],
+      "integrationPlan": [
+        "Introduce a mobile presentation and touch-input adapter without changing deterministic phase logic",
+        "Persist the seed and run state through an explicit local save provider",
+        "Qualify pause/resume, orientation changes, accessibility and battery behavior"
+      ]
+    }
+  ]
+}
