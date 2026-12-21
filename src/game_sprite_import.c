@@ -574,28 +574,37 @@ static void rollback_uploads(
     }
 }
 
-static void rollback_registry(
+static int rollback_registry(
     DakGameSpriteImporter *importer,
     SpriteImportUpload *uploads,
     size_t count) {
     size_t index;
+    int complete = 1;
+
     for (index = count; index > 0u; --index) {
         SpriteImportUpload *upload = &uploads[index - 1u];
         if (upload->registered == 0u) {
             continue;
         }
-        if (upload->requested != 0u && upload->completed == 0u) {
-            (void)dak_game_asset_fail(
+
+        if (upload->requested != 0u && upload->completed == 0u &&
+            dak_game_asset_fail(
                 importer->asset_registry,
                 upload->asset_handle,
-                upload->request_sequence);
+                upload->request_sequence) != DAK_GAME_ASSET_OK) {
+            complete = 0;
         }
+
         if (dak_game_asset_unregister(
                 importer->asset_registry, upload->asset_handle) ==
             DAK_GAME_ASSET_OK) {
             upload->registered = 0u;
+        } else {
+            complete = 0;
         }
     }
+
+    return complete;
 }
 
 static void free_uploads(SpriteImportUpload *uploads, size_t count) {
@@ -923,8 +932,7 @@ rollback:
     (void)registered_count;
     (void)completed_count;
     rollback_uploads(importer, uploads, uploaded_count);
-    rollback_registry(importer, uploads, source_count);
-    if (result == DAK_GAME_SPRITE_IMPORT_OK) {
+    if (rollback_registry(importer, uploads, source_count) == 0) {
         result = DAK_GAME_SPRITE_IMPORT_ROLLBACK_FAILED;
     }
 
@@ -1060,14 +1068,6 @@ DakGameSpriteImportStatus dak_game_sprite_import_remove(
     }
     if (page_index == importer->page_count) {
         return DAK_GAME_SPRITE_IMPORT_CATALOG_INVALID;
-    }
-
-    if (dak_game_asset_inspect(importer->asset_registry,
-            (DakGameAssetHandle){
-                .index = 0u,
-                .generation = 0u
-            }, &info) == DAK_GAME_ASSET_OK) {
-        return DAK_GAME_SPRITE_IMPORT_ASSET_REGISTRY_FAILED;
     }
 
     {
