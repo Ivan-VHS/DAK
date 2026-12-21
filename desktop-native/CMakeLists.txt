@@ -223,4 +223,8 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     endif()
 endif()
 
-install(TARGETS dak-desktop RUNTIME DESTINATION release/bin)
+install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
+
+
+# Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.
+add_subdirectory(ui-foundry)

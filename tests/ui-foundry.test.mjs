@@ -1,65 +1,52 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  buildCssVariables,
-  buildQtStyleSheet,
-  contrastRatio,
-  createMaterialSvg,
-  createStressFixtures,
-  resolveTokens,
-  springSamples,
-  validateCopyLabels
-} from '../tools/ui-foundry/engine.mjs';
+import { readFile } from 'node:fs/promises';
 
-const tokens = {
-  schema: 'test',
-  colors: { canvas:'#050505', text:'#FFFFFF', accent:'{colors.text}' },
-  geometry: { radius:'12px' }
-};
+const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
-test('token references resolve and CSS variables are generated', () => {
-  const resolved = resolveTokens(tokens);
-  assert.equal(resolved.colors.accent, '#FFFFFF');
-  assert.match(buildCssVariables(tokens), /--uf-colors-accent: #FFFFFF;/);
+test('UI Foundry exposes a bounded native layout contract', async () => {
+  const header = await read('../desktop-native/ui-foundry/include/dak/ui_foundry_layout.h');
+  const source = await read('../desktop-native/ui-foundry/src/ui_foundry_layout.c');
+
+  assert.match(header, /DAK_UI_FOUNDRY_MAX_NODES\s+256u/);
+  assert.match(header, /DAK_UI_FLOW_GRID/);
+  assert.match(header, /pixel_width/);
+  assert.match(source, /node_count > DAK_UI_FOUNDRY_MAX_NODES/);
+  assert.match(source, /memcpy\(output, temporary/);
+  assert.doesNotMatch(source, /\b(malloc|calloc|realloc)\s*\(/);
 });
 
-test('cyclic token references fail with a useful error', () => {
-  assert.throws(() => resolveTokens({ a:'{b}', b:'{a}' }), /Circular token reference/);
+test('native scene studio contains reusable material and interaction primitives', async () => {
+  const [cmake, main, surface, depth, fold, button, adapter, theme] = await Promise.all([
+    read('../desktop-native/ui-foundry/CMakeLists.txt'),
+    read('../desktop-native/ui-foundry/qml/Main.qml'),
+    read('../desktop-native/ui-foundry/qml/components/MaterialSurface.qml'),
+    read('../desktop-native/ui-foundry/qml/components/DepthCard.qml'),
+    read('../desktop-native/ui-foundry/qml/components/FoldSurface.qml'),
+    read('../desktop-native/ui-foundry/qml/components/PrismButton.qml'),
+    read('../desktop-native/ui-foundry/src/foundry_layout_engine.cpp'),
+    read('../desktop-native/ui-foundry/qml/components/Theme.qml'),
+  ]);
+
+  assert.match(cmake, /Qt6::Quick/);
+  assert.match(main, /LayoutEngine/);
+  assert.match(surface, /property string material/);
+  assert.match(depth, /elevation/);
+  assert.match(fold, /ShapePath/);
+  assert.match(button, /Accessible\.role/);
+  assert.match(adapter, /dak_ui_foundry_layout/);
+  assert.match(theme, /property color accent: "#FFE600"/);
+  assert.match(adapter, /sourceNodes\.size\(\) > static_cast<qsizetype>\(DAK_UI_FOUNDRY_MAX_NODES\)/);
 });
 
-test('Qt style sheet includes target size, focus and surface rules', () => {
-  const qss = buildQtStyleSheet({
-    colors:{canvas:'#050505',surface:'#111111',surfaceRaised:'#222222',text:'#FFFFFF',border:'#333333',accent:'#FFD700'},
-    geometry:{radiusCard:'16px',radiusControl:'10px',targetMin:'44px',space2:'8px',space4:'16px'},
-    typography:{uiFamily:'Segoe UI'}
-  });
-  assert.match(qss,/QPushButton:focus/);
-  assert.match(qss,/min-height: 44px/);
-});
+test('scene studio remains explicitly host-side and respects reduced visual noise', async () => {
+  const docs = await read('../docs/UI_FOUNDRY_RENDERER_V1.md');
+  const main = await read('../desktop-native/ui-foundry/qml/Main.qml');
 
-test('spring solver returns a sampled physical response', () => {
-  const curve = springSamples({mass:1,stiffness:260,damping:25,durationMs:900,fps:60});
-  assert.equal(curve.samples[0].value,0);
-  assert.ok(curve.samples.length > 30);
-  assert.ok(curve.samples.at(-1).value > 0.9);
-});
-
-test('WCAG contrast gives 21:1 for white on black', () => {
-  assert.equal(contrastRatio('#FFFFFF','#000000'),21);
-  assert.ok(contrastRatio('#FFD700','#050505') > 4.5);
-  assert.throws(() => contrastRatio('#FFF','#000000'),/six-digit/);
-});
-
-test('stress fixtures are deterministic and retain mixed alphabets', () => {
-  const first = createStressFixtures(1234,12);
-  const second = createStressFixtures(1234,12);
-  assert.deepEqual(first,second);
-  assert.equal(first.length,12);
-  assert.ok(first.some(item => /研究|Довгий|very long/.test(item.title)));
-});
-
-test('material SVG generation and microcopy lint are deterministic', () => {
-  assert.equal(createMaterialSvg('brass',42),createMaterialSvg('brass',42));
-  assert.match(createMaterialSvg('paper',42),/<svg/);
-  assert.equal(validateCopyLabels(['Open','A label that is far too long'],12).filter(item => !item.passed).length,1);
+  assert.match(docs, /host-side/);
+  assert.match(docs, /kernel compositor/i);
+  assert.match(docs, /C11/);
+  assert.match(main, /theme\.accent/);
+  assert.match(main, /theme\.page/);
+  assert.doesNotMatch(main, /NumberAnimation|RotationAnimation|SequentialAnimation/);
 });
