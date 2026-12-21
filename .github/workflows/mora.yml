@@ -5,6 +5,11 @@ on:
     branches: [main, "feature/**"]
     paths:
       - "mora/**"
+      - "ecosystem/mora/**"
+      - "dak/digital_necropolis/**"
+      - "dak/life_continuity/**"
+      - "dak/ecosystem/**"
+      - "tests/test_digital_necropolis_api.py"
       - "native/**"
       - "tests/mora-contract.test.mjs"
       - "tests/serein_tests.cpp"
