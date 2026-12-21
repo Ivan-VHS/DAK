@@ -1,6 +1,13 @@
 name: Ivan-VHS portfolio integration audit
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/portfolio_monolith_audit.py"
+      - "tests/test_portfolio_monolith_audit.py"
+      - ".architecture/monolith-binding.v1.json"
+      - ".github/workflows/portfolio-integration-audit.yml"
   workflow_dispatch:
   workflow_call:
 
