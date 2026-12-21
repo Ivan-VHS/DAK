@@ -23,6 +23,20 @@ target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
+# Bounded, allocation-free SPSC transport for kernel message channels.
+add_library(dak_kernel_ipc_ring STATIC
+    kernel/core/ipc_ring.c
+    kernel/core/ipc_ring.h
+)
+target_include_directories(dak_kernel_ipc_ring PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+set_target_properties(dak_kernel_ipc_ring PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
     foundation/frame_allocator.h
@@ -107,6 +121,7 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_frame_allocator
     dak_buddy_allocator
     dak_kernel_invariants
+    dak_kernel_ipc_ring
     dak_interrupt_tables
     dak_event_journal
     dak_mora_theme_contract
@@ -115,6 +130,7 @@ target_link_libraries(dak_boot_contract INTERFACE
 foreach(target
     dak_boot_info
     dak_kernel_invariants
+    dak_kernel_ipc_ring
     dak_frame_allocator
     dak_buddy_allocator
     dak_idt
@@ -154,6 +170,7 @@ if(DAK_ENABLE_SANITIZERS)
         foreach(target
             dak_boot_info
             dak_kernel_invariants
+            dak_kernel_ipc_ring
             dak_frame_allocator
             dak_buddy_allocator
             dak_idt
@@ -648,6 +665,24 @@ if(BUILD_TESTING)
         target_link_options(dak_vm_config_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-vm-config-contract COMMAND dak_vm_config_tests)
+
+    add_executable(dak_kernel_ipc_ring_tests tests/test_kernel_ipc_ring.c)
+    target_link_libraries(dak_kernel_ipc_ring_tests PRIVATE dak_kernel_ipc_ring)
+    set_target_properties(dak_kernel_ipc_ring_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kernel_ipc_ring_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_ipc_ring_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kernel_ipc_ring_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kernel_ipc_ring_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kernel-ipc-ring COMMAND dak_kernel_ipc_ring_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)

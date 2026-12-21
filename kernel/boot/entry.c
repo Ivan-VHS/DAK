@@ -14,6 +14,7 @@
 #include "../arch/x86_64/context.h"
 #include "capability_ledger.h"
 #include "event_journal.h"
+#include "ipc_ring.h"
 #include "limine.h"
 #include "initramfs.h"
 #include "interrupts.h"
@@ -36,8 +37,7 @@ enum {
     DAK_BOOT_EVENT_INTEGRITY_READY = 7u,
     DAK_BOOT_EVENT_PAGING_READY = 8u,
     DAK_BOOT_EVENT_STAGE1_READY = 9u,
-    DAK_BOOT_EVENT_BUDDY_READY = 10u,
-    DAK_BOOT_EVENT_SCHEDULER_READY = 11u,
+    DAK_BOOT_EVENT_IPC_READY = 10u,
     DAK_BOOT_EVENT_FAILURE = 255u
 };
 
@@ -123,9 +123,14 @@ static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
 static dak_rule_registry active_rule_models;
 static dak_predictor install_predictor;
-static dak_firmware_inventory firmware_inventory;
-static duckos_power_manager power_manager;
-static duckos_resource_manager resource_manager;
+
+/* Boot-only state: interrupts remain disabled and all storage is static. */
+static dak_event_journal boot_audit_journal;
+static dak_event_record boot_audit_storage[DAK_BOOT_AUDIT_RECORDS];
+static dak_capability_ledger boot_capabilities;
+static uint64_t boot_audit_tick;
+static int boot_audit_ready;
+static dak_kernel_ipc_ring kernel_ipc_ring;
 
 #define BOOT_SURFACE_MAX_WIDTH 1280u
 #define BOOT_SURFACE_MAX_HEIGHT 720u
@@ -188,6 +193,45 @@ static void serial_decimal(uint64_t value) {
         value /= 10u;
     } while (value != 0u && length < sizeof(buffer));
     while (length != 0u) serial_putc(buffer[--length]);
+}
+
+static int initialize_kernel_ipc_ring(void) {
+    dak_kernel_ipc_message outgoing = {0};
+    dak_kernel_ipc_message incoming = {0};
+    const uint8_t boot_event[] = {0x44u, 0x41u, 0x4bu, 0x01u};
+
+    if (dak_kernel_ipc_ring_init(&kernel_ipc_ring, 8u) != DAK_KERNEL_IPC_OK) {
+        return 0;
+    }
+
+    outgoing.sender_id = 1u;
+    outgoing.receiver_id = 2u;
+    outgoing.sequence = 1u;
+    outgoing.kind = 1u;
+    outgoing.payload_size = (uint32_t)sizeof boot_event;
+    for (uint32_t index = 0u; index < outgoing.payload_size; ++index) {
+        outgoing.payload[index] = boot_event[index];
+    }
+
+    if (dak_kernel_ipc_ring_push(&kernel_ipc_ring, &outgoing) != DAK_KERNEL_IPC_OK) {
+        return 0;
+    }
+    if (dak_kernel_ipc_ring_pop(&kernel_ipc_ring, &incoming) != DAK_KERNEL_IPC_OK) {
+        return 0;
+    }
+    if (incoming.sender_id != outgoing.sender_id ||
+        incoming.receiver_id != outgoing.receiver_id ||
+        incoming.sequence != outgoing.sequence ||
+        incoming.kind != outgoing.kind ||
+        incoming.payload_size != outgoing.payload_size) {
+        return 0;
+    }
+    for (uint32_t index = 0u; index < outgoing.payload_size; ++index) {
+        if (incoming.payload[index] != outgoing.payload[index]) {
+            return 0;
+        }
+    }
+    return dak_kernel_ipc_ring_count(&kernel_ipc_ring) == 0u;
 }
 
 static void halt_forever(void) __attribute__((noreturn));
@@ -785,7 +829,14 @@ void _start(void) {
     if (duckos_power_manager_init(&power_manager, &power_config, NULL) != DUCKOS_POWER_OK) {
         boot_failure("AETHER-2X power policy initialization failed");
     }
-    serial_write("[power] AETHER-2X policy=ready backend=none apply=disabled\n");
+    if (!initialize_kernel_ipc_ring()) {
+        boot_failure("could not initialize bounded kernel IPC ring");
+    }
+    record_boot_milestone(
+        DAK_BOOT_EVENT_IPC_READY,
+        "bounded SPSC kernel IPC ring self-check passed");
+    serial_write("ipc=bounded-spsc capacity=8 memory=static self_check=passed\n");
+    serial_write("security=capability-ledger-v1 audit=bounded-memory-journal\n");
     if (!dakos_x86_gdt_init()) {
         boot_failure("could not install owned x86_64 GDT/TSS");
     }
