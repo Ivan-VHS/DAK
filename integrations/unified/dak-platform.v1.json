@@ -1,0 +1,12 @@
+{
+  "schema": "dak.project-platform-grant/v1",
+  "project": "Unified / Ynifed",
+  "repository": "Ivan-VHS/Ynifed",
+  "role": "workspace-and-effect-metadata-validation",
+  "default_policy": "deny",
+  "allowed_operations": ["filesystem.open", "filesystem.read", "filesystem.close", "clock.monotonic", "ipc.create", "ipc.send", "ipc.receive", "system.log_append", "runtime.telemetry_emit"],
+  "required_resources": ["storage", "clock", "ipc_endpoint", "event_stream", "telemetry"],
+  "forbidden_operations": ["process.create", "driver.bind", "device.mmio_write", "device.dma_map", "filesystem.mount", "package.install", "virtualization.vm_create"],
+  "authority": "workspace-confined-policy-validation",
+  "notes": "The Unified layer validates .rpr manifests and workspace paths; it does not execute privileged code or convert metadata into kernel authority."
+}

@@ -17,6 +17,12 @@
       "title": "Системные приложения",
       "items": [
         {
+          "name": "Mora Mini Tools",
+          "path": "mini-apps/index.html",
+          "detail": "Локальная оболочка с 9 мини-приложениями этого репозитория.",
+          "status": "host"
+        },
+        {
           "name": "Native Desktop Shell",
           "path": "native/desktop/shell/main.c",
           "detail": "Native shell entrypoint.",
@@ -44,6 +50,12 @@
           "name": "Mora Hardware Panel",
           "path": "mora/hardware/index.html",
           "detail": "Host-side панель аппаратной информации.",
+          "status": "partial"
+        },
+        {
+          "name": "HopeYouRise Game Workbench",
+          "path": "projects/reaper/applications/hope_you_rise/manifest.v1.json",
+          "detail": "HYR standalone engine with Reaper combat/presentation policy and a Duck user-space host-adapter boundary; native launch providers remain pending.",
           "status": "partial"
         }
       ]
