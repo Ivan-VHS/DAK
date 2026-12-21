@@ -1,11 +1,10 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
-#include "ui_layout_policy.h"
+#include "dak_desktop_motion.h"
 
 #include <algorithm>
 #include <QApplication>
-#include <QAbstractButton>
-#include <QButtonGroup>
+#include <QAbstractAnimation>
 #include <QComboBox>
 #include <QCheckBox>
 #include <QSignalBlocker>
@@ -14,6 +13,9 @@
 #include <QFrame>
 #include <QGridLayout>
 #include <QGuiApplication>
+#include <QPropertyAnimation>
+#include <QEasingCurve>
+#include <QSettings>
 #include <QInputDevice>
 #include <QScreen>
 #include <QStringList>
@@ -39,15 +41,58 @@
 #include <QWidget>
 
 namespace {
+uint32_t desktopMotionFlags()
+{
+    const QSettings settings;
+    const QString reducedOverride = qEnvironmentVariable("UI_REDUCED_MOTION").trimmed().toLower();
+    const QString ecoOverride = qEnvironmentVariable("DAK_ECO_VISUALS").trimmed().toLower();
+    const bool reduced = settings.value(QStringLiteral("ui/reduceMotion"), false).toBool()
+        || reducedOverride == QStringLiteral("1")
+        || reducedOverride == QStringLiteral("true")
+        || reducedOverride == QStringLiteral("yes")
+        || reducedOverride == QStringLiteral("on");
+    const bool eco = settings.value(QStringLiteral("ui/ecoVisuals"), false).toBool()
+        || ecoOverride == QStringLiteral("1")
+        || ecoOverride == QStringLiteral("true")
+        || ecoOverride == QStringLiteral("yes")
+        || ecoOverride == QStringLiteral("on");
+    return (reduced ? DAK_DESKTOP_MOTION_REDUCED : 0u)
+        | (eco ? DAK_DESKTOP_MOTION_ECO : 0u);
+}
+
 QString cardStyle()
 {
     const dak_desktop_palette *palette = dak_desktop_default_palette();
     return QStringLiteral(
-        "QFrame#appCard { background:#141414; border:1px solid #4A4A4A; border-radius:12px; }"
-        "QFrame#appCard:hover { border:1px solid #FFE600; background:#1F1F1F; }"
+        "QFrame#appCard { background:#141414; border:1px solid #343434; border-radius:14px; }"
+        "QFrame#appCard:hover { border:1px solid #FFE600; background:#1B1B1B; }"
         "QLabel#appName { color:#FFFFFF; font-size:15px; font-weight:700; }"
-        "QLabel#appState { color:#D4D4D4; font-size:11px; }"
-        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:10px 16px; min-height:44px; font-weight:700; }");
+        "QLabel#appState { color:#A6A6A6; font-size:10px; letter-spacing:1px; }"
+        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:9px; padding:10px 16px; min-height:22px; font-weight:700; }"
+        "QPushButton#launchButton:hover { background:#F5D000; }"
+        "QPushButton#launchButton:focus { border:2px solid #FFFFFF; }");
+}
+
+QFrame *makeMetricCard(const QString &value, const QString &caption, QWidget *parent)
+{
+    auto *card = new QFrame(parent);
+    card->setObjectName(QStringLiteral("metricCard"));
+    card->setMinimumWidth(112);
+    card->setStyleSheet(QStringLiteral(
+        "QFrame#metricCard { background:#101010; border:1px solid #343434; border-radius:12px; }"));
+    auto *layout = new QVBoxLayout(card);
+    layout->setContentsMargins(13, 11, 13, 11);
+    layout->setSpacing(3);
+
+    auto *number = new QLabel(value, card);
+    number->setStyleSheet(QStringLiteral("font-size:22px; font-weight:800; color:#FFE600;"));
+    number->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    auto *label = new QLabel(caption.toUpper(), card);
+    label->setWordWrap(true);
+    label->setStyleSheet(QStringLiteral("font-size:9px; font-weight:700; color:#A6A6A6; letter-spacing:1px;"));
+    layout->addWidget(number);
+    layout->addWidget(label);
+    return card;
 }
 }
 
@@ -78,20 +123,24 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
 void DesktopWindow::buildUi()
 {
     auto *root = new QWidget(this);
-    rootLayout_ = new QVBoxLayout(root);
-    rootLayout_->setContentsMargins(32, 24, 32, 20);
-    rootLayout_->setSpacing(18);
+    auto *layout = new QVBoxLayout(root);
+    layout->setContentsMargins(28, 24, 28, 20);
+    layout->setSpacing(16);
 
     auto *top = new QHBoxLayout;
-    top->setSpacing(14);
-    auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
-    brand->setObjectName(QStringLiteral("brandLabel"));
+    auto *brand = new QLabel(QStringLiteral("MORA  /  DAK"), root);
+    brand->setStyleSheet(QStringLiteral("font-size:16px; font-weight:900; letter-spacing:2px; color:#FFE600;"));
+    auto *publisher = new QLabel(QStringLiteral("IVAN-VHS"), root);
+    publisher->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; letter-spacing:2px; color:#A6A6A6;"));
     continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
-    continuumStatus_->setObjectName(QStringLiteral("statusPill"));
+    continuumStatus_->setStyleSheet(QStringLiteral("font-size:10px; color:#A6A6A6;"));
     clock_ = new QLabel(root);
     clock_->setObjectName(QStringLiteral("desktopClock"));
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    clock_->setStyleSheet(QStringLiteral("font-size:12px; color:#F5F2E9; font-weight:600;"));
     top->addWidget(brand);
+    top->addSpacing(12);
+    top->addWidget(publisher);
     top->addStretch();
     top->addWidget(continuumStatus_);
     top->addSpacing(18);
@@ -103,75 +152,55 @@ void DesktopWindow::buildUi()
     top->addWidget(focusButton_);
     rootLayout_->addLayout(top);
 
-    headline_ = new QLabel(QStringLiteral("СПОКОЙНОЕ РАБОЧЕЕ ПРОСТРАНСТВО"), root);
-    headline_->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; letter-spacing:2px; color:#F5EED6;"));
-    subtitle_ = new QLabel(QStringLiteral("Чистая рабочая поверхность · локальные пространства · быстрый доступ к инструментам"), root);
-    subtitle_->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
-    rootLayout_->addWidget(headline_);
-    rootLayout_->addWidget(subtitle_);
+    auto *hero = new QFrame(root);
+    hero->setObjectName(QStringLiteral("workspaceHero"));
+    hero->setStyleSheet(QStringLiteral(
+        "QFrame#workspaceHero { background:#111111; border:1px solid #3A3A3A; border-radius:18px; }"));
+    auto *heroLayout = new QHBoxLayout(hero);
+    heroLayout->setContentsMargins(22, 20, 22, 20);
+    heroLayout->setSpacing(18);
 
-    workspaceBar_ = new QWidget(root);
-    auto *workspaceLayout = new QHBoxLayout(workspaceBar_);
-    workspaceLayout->setContentsMargins(0, 0, 0, 0);
-    workspaceLayout->setSpacing(8);
-    workspaceGroup_ = new QButtonGroup(this);
-    workspaceGroup_->setExclusive(true);
-    const QList<QPair<QString, QString>> workspaces{
-        {QStringLiteral("Главная"), QStringLiteral("home")},
-        {QStringLiteral("Студия"), QStringLiteral("studio")},
-        {QStringLiteral("Игры"), QStringLiteral("play")},
-        {QStringLiteral("Система"), QStringLiteral("system")}
-    };
-    for (const auto &entry : workspaces) {
-        auto *button = new QPushButton(entry.first, workspaceBar_);
-        button->setCheckable(true);
-        button->setMinimumHeight(44);
-        button->setProperty("workspaceId", entry.second);
-        workspaceGroup_->addButton(button);
-        workspaceLayout->addWidget(button);
-        connect(button, &QPushButton::clicked, this, [this, id = entry.second] {
-            setWorkspace(id);
-        });
-        if (entry.second == activeWorkspace_) button->setChecked(true);
-    }
-    workspaceLayout->addStretch();
-    rootLayout_->addWidget(workspaceBar_);
+    auto *heroCopy = new QVBoxLayout;
+    heroCopy->setSpacing(6);
+    auto *eyebrow = new QLabel(QStringLiteral("YOUR NATIVE WORKSPACE"), hero);
+    eyebrow->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; letter-spacing:2px; color:#FFE600;"));
+    auto *heroTitle = new QLabel(QStringLiteral("Всё необходимое — под рукой."), hero);
+    heroTitle->setWordWrap(true);
+    heroTitle->setStyleSheet(QStringLiteral("font-size:25px; font-weight:800; color:#F5F2E9;"));
+    auto *heroDescription = new QLabel(
+        QStringLiteral("Нативные приложения, системные инструменты и подключённые рабочие процессы."),
+        hero);
+    heroDescription->setWordWrap(true);
+    heroDescription->setStyleSheet(QStringLiteral("font-size:12px; color:#A6A6A6;"));
+    heroCopy->addWidget(eyebrow);
+    heroCopy->addWidget(heroTitle);
+    heroCopy->addWidget(heroDescription);
+    heroCopy->addStretch(1);
+    heroLayout->addLayout(heroCopy, 1);
 
-    auto *chronoRow = new QHBoxLayout;
-    auto *chronoConsent = new QCheckBox(
-        QStringLiteral("CHRONO-SYNAPSE · разрешить локальные интервалы событий внутри DAK"),
-        root);
-    chronoConsent->setStyleSheet(QStringLiteral("color:#dddddd; font-size:16px;"));
-    chronoStatus_ = new QLabel(QStringLiteral("OFF · события не собираются"), root);
-    chronoStatus_->setStyleSheet(QStringLiteral("color:#a1a1a1; font-size:14px;"));
-    chronoRow->addWidget(chronoConsent);
-    chronoRow->addStretch();
-    chronoRow->addWidget(chronoStatus_);
-    layout->addLayout(chronoRow);
-    connect(chronoConsent, &QCheckBox::toggled, this, [this, chronoConsent](bool enabled) {
-        if (!enabled) {
-            chronoSession_.stop();
-            chronoStatus_->setText(QStringLiteral("OFF · буфер очищен"));
-            return;
-        }
-        if (!chronoSession_.start()) {
-            const QSignalBlocker blocker(chronoConsent);
-            chronoConsent->setChecked(false);
-            chronoStatus_->setText(QStringLiteral("UNAVAILABLE · локальная сессия не запущена"));
-            return;
-        }
-        chronoStatus_->setText(QStringLiteral("ON · только тип события и интервалы · без содержимого"));
-    });
+    auto *metrics = new QHBoxLayout;
+    metrics->setSpacing(8);
+    metrics->addWidget(makeMetricCard(
+        QString::number(catalog_.applications().size()), QStringLiteral("Applications"), hero));
+    metrics->addWidget(makeMetricCard(
+        QString::number(catalog_.nativeCount()), QStringLiteral("Native modules"), hero));
+    metrics->addWidget(makeMetricCard(
+        QString::number(catalog_.launchableCount()), QStringLiteral("Launchable"), hero));
+    heroLayout->addLayout(metrics);
+    layout->addWidget(hero);
 
     auto *toolbar = new QHBoxLayout;
     search_ = new QLineEdit(root);
-    search_->setPlaceholderText(QStringLiteral("Найти приложение…"));
-    search_->setMinimumHeight(44);
+    search_->setPlaceholderText(QStringLiteral("Найти приложение или инструмент…"));
+    search_->setAccessibleName(QStringLiteral("Поиск по каталогу приложений"));
+    search_->setMinimumHeight(42);
     category_ = new QComboBox(root);
     category_->setMinimumHeight(44);
     category_->addItems({QStringLiteral("Все приложения"), QStringLiteral("System"), QStringLiteral("Developer Tools"),
                          QStringLiteral("Productivity"), QStringLiteral("Multimedia"), QStringLiteral("Games"),
                          QStringLiteral("Tools"), QStringLiteral("Applications"), QStringLiteral("Utilities")});
+    category_->setAccessibleName(QStringLiteral("Фильтр категории приложений"));
+    category_->setMinimumHeight(42);
     toolbar->addWidget(search_, 1);
     toolbar->addWidget(category_);
     rootLayout_->addLayout(toolbar);
@@ -201,10 +230,10 @@ void DesktopWindow::buildUi()
     refreshViewActions();
 
     auto *catalogHeading = new QHBoxLayout;
-    auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
-    catalogLabel->setObjectName(QStringLiteral("sectionTitle"));
+    auto *catalogLabel = new QLabel(QStringLiteral("APP LIBRARY"), root);
+    catalogLabel->setStyleSheet(QStringLiteral("font-size:11px; font-weight:900; letter-spacing:2px; color:#F5F2E9;"));
     status_ = new QLabel(root);
-    status_->setObjectName(QStringLiteral("catalogStatus"));
+    status_->setStyleSheet(QStringLiteral("color:#A6A6A6; font-size:10px;"));
     catalogHeading->addWidget(catalogLabel);
     catalogHeading->addStretch();
     catalogHeading->addWidget(status_);
@@ -219,6 +248,7 @@ void DesktopWindow::buildUi()
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     gridHost_ = new QWidget(scroll);
     gridHost_->setObjectName(QStringLiteral("appGridHost"));
     grid_ = new QGridLayout(gridHost_);
@@ -228,44 +258,20 @@ void DesktopWindow::buildUi()
     scroll->setWidget(gridHost_);
     content->addWidget(scroll, 1);
 
-    auto *contextCard = new QFrame(root);
-    contextCard->setObjectName(QStringLiteral("contextRail"));
-    contextCard->setMinimumWidth(210);
-    contextCard->setMaximumWidth(260);
-    contextCard->setStyleSheet(QStringLiteral(
-        "QFrame#contextRail { background:#111111; border:1px solid #343434; border-radius:12px; }"
-        "QLabel { background:transparent; border:0; }"));
-    auto *contextLayout = new QVBoxLayout(contextCard);
-    contextLayout->setContentsMargins(16, 16, 16, 16);
-    contextLayout->setSpacing(10);
-    contextTitle_ = new QLabel(QStringLiteral("Главная"), contextCard);
-    contextTitle_->setStyleSheet(QStringLiteral("font-size:16px; font-weight:700; color:#FFFFFF;"));
-    contextSummary_ = new QLabel(contextCard);
-    contextSummary_->setWordWrap(true);
-    contextSummary_->setStyleSheet(QStringLiteral("font-size:11px; color:#FFE600;"));
-    contextBody_ = new QLabel(contextCard);
-    contextBody_->setWordWrap(true);
-    contextBody_->setAlignment(Qt::AlignTop | Qt::AlignLeft);
-    contextBody_->setStyleSheet(QStringLiteral("font-size:12px; color:#D4D4D4;"));
-    contextLayout->addWidget(contextTitle_);
-    contextLayout->addWidget(contextSummary_);
-    contextLayout->addWidget(contextBody_, 1);
-    contextPanel_ = contextCard;
-    content->addWidget(contextPanel_);
-    rootLayout_->addLayout(content, 1);
-
-    auto *dockScroll = new QScrollArea(root);
-    dockScroll->setWidgetResizable(true);
-    dockScroll->setFrameShape(QFrame::NoFrame);
-    dockScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    dockScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    dockHost_ = new QWidget(dockScroll);
-    auto *dock = new QHBoxLayout(dockHost_);
-    dock->setContentsMargins(6, 4, 6, 4);
+    auto *dockFrame = new QFrame(root);
+    dockFrame->setObjectName(QStringLiteral("dockFrame"));
+    dockFrame->setStyleSheet(QStringLiteral(
+        "QFrame#dockFrame { background:#111111; border:1px solid #343434; border-radius:14px; }"));
+    auto *dock = new QHBoxLayout(dockFrame);
+    dock->setContentsMargins(10, 8, 10, 8);
     dock->setSpacing(8);
-    const auto addDockButton = [dock, root, this](const QString &title, const QString &id) {
-        auto *button = new QPushButton(title, dockHost_);
-        button->setMinimumSize(88, 44);
+    const auto addDockButton = [dock, root](const QString &title, const QString &id) {
+        auto *button = new QPushButton(title, root);
+        button->setMinimumHeight(42);
+        button->setStyleSheet(QStringLiteral(
+            "QPushButton { background:#1C1C1C; color:#F5F2E9; border:1px solid #343434; border-radius:10px; padding:8px 15px; }"
+            "QPushButton:hover { border-color:#FFE600; color:#FFE600; }"
+            "QPushButton:focus { border:2px solid #FFE600; }"));
         QObject::connect(button, &QPushButton::clicked, root, [root, id] {
             auto *window = qobject_cast<DesktopWindow *>(root->window());
             if (window) window->openApplication(id);
@@ -278,10 +284,7 @@ void DesktopWindow::buildUi()
     addDockButton(QStringLiteral("Settings"), QStringLiteral("setupup"));
     addDockButton(QStringLiteral("System"), QStringLiteral("sestem"));
     dock->addStretch();
-    dockScroll->setWidget(dockHost_);
-    dockScroll->setMinimumHeight(58);
-    dockScroll->setMaximumHeight(66);
-    rootLayout_->addWidget(dockScroll);
+    layout->addWidget(dockFrame);
 
     setCentralWidget(root);
     connect(search_, &QLineEdit::textChanged, this, &DesktopWindow::rebuildGrid);
@@ -368,10 +371,21 @@ void DesktopWindow::buildUi()
     timer->start(1000);
     clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm:ss")));
     refreshContinuumContext();
-    applyLayoutProfile();
-    setWorkspace(QStringLiteral("home"));
-}
+    rebuildGrid();
 
+    const uint32_t duration = dak_desktop_motion_duration_ms(220u, desktopMotionFlags());
+    if (duration > 0u) {
+        QTimer::singleShot(0, this, [this, duration] {
+            setWindowOpacity(0.0);
+            auto *entrance = new QPropertyAnimation(this, "windowOpacity", this);
+            entrance->setDuration(static_cast<int>(duration));
+            entrance->setStartValue(0.0);
+            entrance->setEndValue(1.0);
+            entrance->setEasingCurve(QEasingCurve::OutCubic);
+            entrance->start(QAbstractAnimation::DeleteWhenStopped);
+        });
+    }
+}
 
 void DesktopWindow::refreshContinuumContext()
 {
