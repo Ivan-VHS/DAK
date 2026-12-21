@@ -1,0 +1,2 @@
+-r requirements-fashn-research.txt
+onnxruntime-gpu>=1.17.0

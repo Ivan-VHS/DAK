@@ -286,6 +286,27 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_game_engine INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Bounded native bridge for host-rendered Arcade DX pixel frames.
+add_library(dak_arcade_dx_bridge STATIC
+    src/arcade_bridge.c
+    include/dak/game/arcade_bridge.h
+)
+target_include_directories(dak_arcade_dx_bridge PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_arcade_dx_bridge PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_arcade_dx_bridge PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_arcade_dx_bridge PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_arcade_dx_bridge PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_arcade_dx_bridge INTERFACE -fsanitize=address,undefined)
+endif()
+
 # DAK-owned processor control plane migrated from Reaper.
 add_library(dak_processor_control STATIC native/processor_control/processor_control.c)
 target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
@@ -320,6 +341,9 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 include(CTest)
+
+# Potreby deterministic round director and bounded RNG contracts.
+add_subdirectory(projects/potreby)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)

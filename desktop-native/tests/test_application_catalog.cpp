@@ -2,8 +2,10 @@
 #include "application_launcher.hpp"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include <iostream>
 
@@ -38,17 +40,47 @@ int main(int argc, char *argv[])
             return 3;
         }
     }
+    const ApplicationInfo *kaskad = catalog.find(QStringLiteral("kaskad-research-workbench"));
+    if (!kaskad || !kaskad->launchable
+        || kaskad->launchKind != QStringLiteral("static-document")
+        || kaskad->target != QStringLiteral("projects/kaskad/site/index.html")) {
+        std::cerr << "Kaskad must be available as a package-contained read-only research portal.\\n";
+        return 12;
+    }
+
     if (catalog.nativeCount() < 30) {
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;
+    }
+    const ApplicationInfo *potreby = catalog.find(QStringLiteral("potreby"));
+    if (!potreby || potreby->name != QStringLiteral("Potreby")
+        || potreby->category != QStringLiteral("Games")) {
+        std::cerr << "Potreby must be registered in the Games category.\n";
+        return 12;
+    }
+    const bool packagedPotrebyBinary = !potreby->target.isEmpty()
+        && QFileInfo(QDir(root).filePath(potreby->target)).isFile();
+    const QString expectedPotrebyState = packagedPotrebyBinary
+        ? QStringLiteral("ready") : QStringLiteral("needs-build");
+    if (potreby->launchable != packagedPotrebyBinary || potreby->state != expectedPotrebyState) {
+        std::cerr << "Potreby catalog readiness must follow the real package-contained executable.\n";
+        return 13;
     }
     for (const QString &id : {QStringLiteral("hardware-monitor"),
                               QStringLiteral("driver-manager"),
                               QStringLiteral("gamepad-hardware"),
                               QStringLiteral("audio-routing"),
-                              QStringLiteral("ai-inference")}) {
+                              QStringLiteral("ai-inference"),
+                              QStringLiteral("virtualization-lab")}) {
         const ApplicationInfo *entry = catalog.find(id);
         if (!entry || !entry->launchable || entry->nativeAction != id) return 10;
+    }
+
+    const ApplicationInfo *vmCenter = catalog.find(QStringLiteral("vm-center"));
+    if (!vmCenter || !vmCenter->launchable
+        || vmCenter->nativeAction != QStringLiteral("virtual-machine-center")) {
+        std::cerr << "Virtual Machine Center is not registered as a native host app.\n";
+        return 12;
     }
     for (const QString &id : {QStringLiteral("kavun"), QStringLiteral("kabon"),
                               QStringLiteral("gloverty"), QStringLiteral("illidia"),
@@ -94,7 +126,7 @@ int main(int argc, char *argv[])
     safe.launchable = true;
     ApplicationLauncher safeLauncher(packageRoot.path());
     if (safeLauncher.resolveTarget(safe, &error).isEmpty()) {
-        std::cerr << "Package-contained path was incorrectly rejected: " << error.toStdString() << '\\n';
+        std::cerr << "Package-contained path was incorrectly rejected: " << error.toStdString() << '\n';
         return 10;
     }
 
@@ -118,6 +150,123 @@ int main(int argc, char *argv[])
             return 8;
         }
     }
+
+    // DAK user-space app registry is discovered dynamically and only after
+    // checking publisher provenance, host target, marker and all installed hashes.
+    QTemporaryDir installedRoot;
+    if (!installedRoot.isValid()) return 12;
+#ifdef Q_OS_WIN
+    const QString testOs = QStringLiteral("windows");
+#elif defined(Q_OS_MACOS)
+    const QString testOs = QStringLiteral("macos");
+#else
+    const QString testOs = QStringLiteral("linux");
+#endif
+    QString testArch = QSysInfo::currentCpuArchitecture().toLower();
+    if (testArch == QStringLiteral("amd64") || testArch == QStringLiteral("x64")) testArch = QStringLiteral("x86_64");
+    if (testArch == QStringLiteral("arm64")) testArch = QStringLiteral("aarch64");
+    if (testArch == QStringLiteral("i386") || testArch == QStringLiteral("i686")) testArch = QStringLiteral("x86");
+    const QString testTarget = testOs + QLatin1Char('-') + testArch;
+
+    const QString appId = QStringLiteral("sample-app");
+    const QString version = QStringLiteral("1.0.0");
+    const QString packageRelative = QStringLiteral("apps/sample-app/versions/1.0.0");
+    const QString packageRoot = QDir(installedRoot.path()).filePath(packageRelative);
+    const QString packageBin = QDir(packageRoot).filePath(QStringLiteral("bin"));
+    if (!QDir().mkpath(packageBin)) return 13;
+    const QString appBinaryPath = QDir(packageBin).filePath(QStringLiteral("sample-app"));
+    QFile appBinary(appBinaryPath);
+    if (!appBinary.open(QIODevice::WriteOnly) || appBinary.write("verified-app") != 12) return 14;
+    appBinary.close();
+#ifndef Q_OS_WIN
+    if (!appBinary.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner)) return 15;
+#endif
+    QFile hashInput(appBinaryPath);
+    if (!hashInput.open(QIODevice::ReadOnly)) return 16;
+    const QString appDigest = QString::fromLatin1(QCryptographicHash::hash(hashInput.readAll(), QCryptographicHash::Sha256).toHex());
+    hashInput.close();
+
+    QJsonObject files;
+    files.insert(QStringLiteral("bin/sample-app"), appDigest);
+    QJsonObject symlinks;
+    QJsonObject marker;
+    marker.insert(QStringLiteral("schema"), QStringLiteral("dak.ivhs.installed-package.v1"));
+    marker.insert(QStringLiteral("package_id"), appId);
+    marker.insert(QStringLiteral("name"), QStringLiteral("Sample IVHS App"));
+    marker.insert(QStringLiteral("version"), version);
+    marker.insert(QStringLiteral("repository"), QStringLiteral("Ivan-VHS/Reaper"));
+    marker.insert(QStringLiteral("target"), testTarget);
+    marker.insert(QStringLiteral("sha256"), QString(64, QLatin1Char('a')));
+    marker.insert(QStringLiteral("release_sequence"), 1);
+    marker.insert(QStringLiteral("security_epoch"), 1);
+    marker.insert(QStringLiteral("entrypoint"), QStringLiteral("bin/sample-app"));
+    marker.insert(QStringLiteral("arguments"), QJsonArray{});
+    marker.insert(QStringLiteral("files"), files);
+    marker.insert(QStringLiteral("symlinks"), symlinks);
+    marker.insert(QStringLiteral("provenance"), QStringLiteral("github-artifact-attestation-verified"));
+    marker.insert(QStringLiteral("installed_at"), 1);
+    QFile markerFile(QDir(packageRoot).filePath(QStringLiteral(".dak-app-package.json")));
+    if (!markerFile.open(QIODevice::WriteOnly)
+        || markerFile.write(QJsonDocument(marker).toJson(QJsonDocument::Indented)) <= 0) return 17;
+    markerFile.close();
+
+    QJsonObject versionRecord;
+    versionRecord.insert(QStringLiteral("version"), version);
+    versionRecord.insert(QStringLiteral("target"), testTarget);
+    versionRecord.insert(QStringLiteral("repository"), QStringLiteral("Ivan-VHS/Reaper"));
+    versionRecord.insert(QStringLiteral("sha256"), QString(64, QLatin1Char('a')));
+    versionRecord.insert(QStringLiteral("release_sequence"), 1);
+    versionRecord.insert(QStringLiteral("path"), packageRelative);
+    versionRecord.insert(QStringLiteral("entrypoint"), QStringLiteral("bin/sample-app"));
+    versionRecord.insert(QStringLiteral("arguments"), QJsonArray{});
+    QJsonArray versions;
+    versions.push_back(versionRecord);
+    QJsonObject packageRecord;
+    packageRecord.insert(QStringLiteral("package_id"), appId);
+    packageRecord.insert(QStringLiteral("name"), QStringLiteral("Sample IVHS App"));
+    packageRecord.insert(QStringLiteral("current_version"), version);
+    packageRecord.insert(QStringLiteral("current_sequence"), 1);
+    packageRecord.insert(QStringLiteral("minimum_security_epoch"), 1);
+    packageRecord.insert(QStringLiteral("versions"), versions);
+    packageRecord.insert(QStringLiteral("history"), QJsonArray{});
+    QJsonObject registry;
+    registry.insert(QStringLiteral("schema"), QStringLiteral("dak.ivhs.app-install-state.v1"));
+    registry.insert(QStringLiteral("packages"), QJsonArray{packageRecord});
+    const QString registryDirectory = QDir(installedRoot.path()).filePath(QStringLiteral(".dak"));
+    if (!QDir().mkpath(registryDirectory)) return 18;
+    QFile registryFile(QDir(registryDirectory).filePath(QStringLiteral("installed-apps.v1.json")));
+    if (!registryFile.open(QIODevice::WriteOnly)
+        || registryFile.write(QJsonDocument(registry).toJson(QJsonDocument::Indented)) <= 0) return 19;
+    registryFile.close();
+
+    qputenv("DAK_APPLICATION_ROOT", installedRoot.path().toUtf8());
+    ApplicationCatalog installedCatalog;
+    if (!ApplicationCatalog::load(root, &installedCatalog, &error)) {
+        std::cerr << "Verified application discovery failed: " << error.toStdString() << '\n';
+        return 20;
+    }
+    const ApplicationInfo *installed = installedCatalog.find(appId);
+    if (!installed || !installed->installedPackage || !installed->launchable
+        || installed->packageVersion != version || installed->packageRepository != QStringLiteral("Ivan-VHS/Reaper")
+        || installed->packageTarget != testTarget || installed->packageRoot != QFileInfo(packageRoot).canonicalFilePath()) {
+        std::cerr << "MORA did not register the verified DAK app package.\n";
+        return 21;
+    }
+    ApplicationLauncher installedLauncher(root);
+    if (installedLauncher.resolveTarget(*installed, &error).isEmpty()) {
+        std::cerr << "MORA could not resolve a DAK user-space package: " << error.toStdString() << '\n';
+        return 22;
+    }
+
+    QFile altered(appBinaryPath);
+    if (!altered.open(QIODevice::WriteOnly | QIODevice::Truncate) || altered.write("tampered-app") <= 0) return 23;
+    altered.close();
+    ApplicationCatalog tamperedCatalog;
+    if (ApplicationCatalog::load(root, &tamperedCatalog, &error)) {
+        std::cerr << "MORA accepted an installed application after its file hash changed.\n";
+        return 24;
+    }
+    qunsetenv("DAK_APPLICATION_ROOT");
 
     std::cout << "Native app catalog passed: " << catalog.applications().size()
               << " entries, " << catalog.nativeCount() << " built-in modules, "
