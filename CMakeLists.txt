@@ -53,7 +53,7 @@ target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
-# Bounded kernel capability ledger: quota reservation, delegation and revocation.
+# Fixed-capacity kernel capability authority used by system IPC and resource brokers.
 add_library(dak_capability_ledger STATIC
     kernel/core/capability_ledger.c
     kernel/core/capability_ledger.h
@@ -66,6 +66,21 @@ set_target_properties(dak_capability_ledger PROPERTIES
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
+if(MSVC)
+    target_compile_options(dak_capability_ledger PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_capability_ledger PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_capability_ledger PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_capability_ledger INTERFACE
+        -fsanitize=address,undefined
+    )
+endif()
 
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
@@ -182,12 +197,13 @@ endforeach()
 add_library(duckos_desktop_ipc STATIC
     foundation/desktop_ipc.c
     foundation/desktop_ipc.h
-    projects/reaper/src/system.c
-    projects/reaper/src/dabi64_desktop.c
 )
+# Keep the historic target name as a compatibility surface. The implementation
+# now consumes the DAK-owned DABI64 system catalogue and validators.
+add_library(dak_system_ipc ALIAS duckos_desktop_ipc)
 target_include_directories(duckos_desktop_ipc PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-    ${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
 )
 set_target_properties(duckos_desktop_ipc PROPERTIES
     C_STANDARD 17
@@ -211,7 +227,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
-            dak_noo_lan_policy
+            duckos_desktop_ipc
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -249,6 +265,45 @@ if(MSVC)
     target_compile_options(dak_system_runtime PRIVATE /W4 /sdl)
 else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+# General DAK Shell <-> Kernel service bridge: DABI64 frames over the existing
+# bounded IPC queues, admitted by the kernel Capability Ledger.
+target_link_libraries(duckos_desktop_ipc PUBLIC dak_reaper_system_abi)
+
+add_library(dak_system_bridge STATIC
+    kernel/core/system_bridge.c
+    kernel/core/system_bridge.h
+)
+target_include_directories(dak_system_bridge PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+)
+target_link_libraries(dak_system_bridge PUBLIC
+    dak_capability_ledger
+    dak_system_ipc
+    dak_reaper_system_abi
+)
+set_target_properties(dak_system_bridge PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_system_bridge PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_system_bridge PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_system_bridge PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_system_bridge INTERFACE
+        -fsanitize=address,undefined
+    )
 endif()
 
 
@@ -433,23 +488,53 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
-    add_executable(dak_privacy_guard_tests tests/test_privacy_guard.c)
-    target_link_libraries(dak_privacy_guard_tests PRIVATE dak_privacy_guard)
-    set_target_properties(dak_privacy_guard_tests PROPERTIES
+    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
+    target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
+    set_target_properties(dak_capability_ledger_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_privacy_guard_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_privacy_guard_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        target_compile_options(dak_capability_ledger_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
     endif()
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_privacy_guard_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_privacy_guard_tests PRIVATE -fsanitize=address,undefined)
+    add_test(NAME dak-capability-ledger COMMAND dak_capability_ledger_tests)
+
+    add_executable(dak_desktop_ipc_tests tests/test_desktop_ipc.c)
+    target_link_libraries(dak_desktop_ipc_tests PRIVATE dak_system_ipc)
+    set_target_properties(dak_desktop_ipc_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_desktop_ipc_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_desktop_ipc_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
     endif()
-    add_test(NAME dak-privacy-guard-contracts COMMAND dak_privacy_guard_tests)
+    add_test(NAME dak-system-ipc-transport COMMAND dak_desktop_ipc_tests)
+
+    add_executable(dak_system_bridge_tests tests/test_system_bridge.c)
+    target_link_libraries(dak_system_bridge_tests PRIVATE dak_system_bridge)
+    set_target_properties(dak_system_bridge_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_system_bridge_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_system_bridge_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-system-bridge-contracts COMMAND dak_system_bridge_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
