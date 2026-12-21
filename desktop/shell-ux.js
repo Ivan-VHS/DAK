@@ -43,8 +43,45 @@
     save();
   }
   function button(label,run,cls){const b=el("button",cls||"ux-action",label);b.type="button";b.onclick=run;return b;}
-  function sheet(title,body){closeSheet();const overlay=el("div","ux-overlay"),panel=el("section","ux-sheet"),head=el("header","ux-sheet-head"),wrap=el("div");wrap.append(el("small","","DAK / MORA SHELL"),el("h2","",title));const close=button("×",closeSheet,"ux-close");head.append(wrap,close);const content=el("div","ux-sheet-body");content.append(body);panel.append(head,content);overlay.append(panel);document.body.append(overlay);overlay.onclick=e=>{if(e.target===overlay)closeSheet();};}
-  function closeSheet(){$(".ux-overlay")?.remove();}
+  function sheet(title,body){
+    closeSheet();
+    sheetReturnFocus=document.activeElement;
+    const overlay=el("div","ux-overlay"),panel=el("section","ux-sheet"),head=el("header","ux-sheet-head"),wrap=el("div");
+    const heading=el("h2","",title);
+    heading.id="dak-shell-sheet-title";
+    wrap.append(el("small","","DAK / MORA SHELL"),heading);
+    panel.setAttribute("role","dialog");
+    panel.setAttribute("aria-modal","true");
+    panel.setAttribute("aria-labelledby",heading.id);
+    panel.tabIndex=-1;
+    const close=button("×",closeSheet,"ux-close");
+    close.setAttribute("aria-label","Закрыть окно");
+    head.append(wrap,close);
+    const content=el("div","ux-sheet-body");
+    content.append(body);
+    panel.append(head,content);
+    overlay.append(panel);
+    document.body.append(overlay);
+    overlay.addEventListener("keydown",event=>{
+      if(event.key!=="Tab")return;
+      const nodes=Array.from(panel.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'));
+      if(!nodes.length){event.preventDefault();panel.focus();return;}
+      const first=nodes[0],last=nodes[nodes.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    });
+    overlay.onclick=e=>{if(e.target===overlay)closeSheet();};
+    const initial=panel.querySelector("input,button")||panel;
+    initial.focus({preventScroll:true});
+  }
+  function closeSheet(){
+    const overlay=$(".ux-overlay");
+    if(!overlay)return;
+    overlay.remove();
+    const target=sheetReturnFocus;
+    sheetReturnFocus=null;
+    if(target&&target.isConnected&&typeof target.focus==="function")target.focus({preventScroll:true});
+  }
   function setPref(key,value){const old=state[key];state[key]=value;apply();renderTools();notify("Настройка сохранена",()=>{state[key]=old;apply();renderTools();});}
   function focus(minutes){state.focusUntil=Date.now()+minutes*60000;apply();renderTools();notify("Фокус включён на "+minutes+" минут");}
   const appNames=()=>$$("[data-app]").map(n=>({name:n.dataset.app,description:n.dataset.description||"",run:()=>n.click()})).filter((v,i,a)=>v.name&&a.findIndex(x=>x.name===v.name)===i);

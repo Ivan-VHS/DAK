@@ -1,0 +1,36 @@
+/* DAK ANTHEM adapter for Mora 2027. */
+:root{color-scheme:dark;font-family:var(--mora-2027-font);--bg:var(--mora-2027-canvas);--surface:var(--mora-2027-page);--surface2:var(--mora-2027-surface);--line:var(--mora-2027-border);--text:var(--mora-2027-text);--muted:var(--mora-2027-muted);--gold:var(--mora-2027-accent);--green:var(--mora-2027-success);--radius:18px}
+html[data-theme="light"]{color-scheme:light}
+body{background:#0A0A0A;color:var(--mora-2027-text);font-family:var(--mora-2027-font)}
+.device{background:#141414;border:1px solid #343434;box-shadow:0 18px 52px rgba(0,0,0,.2)}
+.status{color:#FFF;letter-spacing:.04em}.status-right{color:#D4D4D4}
+.hero .eyebrow,.eyebrow{color:#B5B5B5;letter-spacing:.18em}.live-dot,.signal{background:#7FAE87;box-shadow:none}
+h1,h2{letter-spacing:-.035em}h1 span{color:#CCA000}.muted,.subtle,.footnote{color:#B5B5B5}
+.avatar{background:#1F1F1F;color:#FFE600;border-color:#4A4A4A}
+.system-card,.panel-card{background:#1F1F1F;border:1px solid #4A4A4A;border-radius:16px;box-shadow:none}
+.label{color:#D4D4D4;letter-spacing:.12em}.pill{color:#FFE600;background:#2E2E2E;border-color:#4A4A4A}
+.system-title{color:#FFF;letter-spacing:-.025em}.system-card p,.card-foot{color:#B5B5B5}.card-foot{border-color:#4A4A4A}
+.section-head h2{letter-spacing:-.025em}.text-button,.back{color:#CCA000}
+.app-icon{border:1px solid #4A4A4A;border-radius:14px;box-shadow:none}
+.icon-files,.icon-control,.icon-proof,.icon-poi{background:#2E2E2E;color:#F5EED6}
+.app-tile{min-height:44px}.list-card{border-color:rgba(212,212,212,.12)}
+.list-symbol{background:#2E2E2E;color:#D4D4D4}.list-symbol.amber{color:#CCA000}.chevron{color:#B5B5B5}
+.bottom-nav{background:rgba(20,20,20,.97);border-top:1px solid #4A4A4A;backdrop-filter:none;box-shadow:0 -8px 24px rgba(0,0,0,.16)}
+.nav-item{min-height:44px;color:#B5B5B5}.nav-item.active{color:#FFE600}
+.search{color:#D4D4D4;background:#1F1F1F;border-color:#4A4A4A;border-radius:12px}.search input{color:#FFF}.search kbd{color:#D4D4D4;border-color:#4A4A4A}
+.settings-card{border-color:#4A4A4A}.settings-card strong{color:#FFF}.settings-card span,.settings-card>div>span{color:#B5B5B5}
+.toggle{background:#2E2E2E;border-color:#4A4A4A}.toggle[aria-pressed="true"]{background:#CCA000;border-color:#CCA000}.toggle[aria-pressed="true"] span{background:#0A0A0A}
+.check{color:#7FAE87!important}.panel-state{background:#2E2E2E;color:#D4D4D4;border:1px solid #4A4A4A}
+.toast{background:#1F1F1F;color:#FFF;border-color:#4A4A4A;box-shadow:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #FFF;outline-offset:3px}
+html[data-theme="light"]{--bg:#FCFBF7;--surface:#FFF;--surface2:#F2F2F0;--line:#D4D4D4;--text:#141414;--muted:#737373;--gold:#A66A00;background:#FCFBF7}
+html[data-theme="light"] body{background:#FCFBF7;color:#141414}
+html[data-theme="light"] .device{background:#FCFBF7;border-color:#D4D4D4}
+html[data-theme="light"] .status,html[data-theme="light"] .system-title,html[data-theme="light"] .settings-card strong,html[data-theme="light"] .search input{color:#141414}
+html[data-theme="light"] .status-right,html[data-theme="light"] .muted,html[data-theme="light"] .subtle,html[data-theme="light"] .settings-card span{color:#737373}
+html[data-theme="light"] .system-card,html[data-theme="light"] .panel-card,html[data-theme="light"] .search,html[data-theme="light"] .toast{background:#FFF;color:#141414;border-color:#D4D4D4}
+html[data-theme="light"] .bottom-nav{background:rgba(252,251,247,.97);border-color:#D4D4D4}
+html[data-theme="light"] .app-icon,html[data-theme="light"] .list-symbol{background:#F2F2F0;color:#2E2E2E;border-color:#D4D4D4}
+html[data-theme="light"] .pill{color:#0A0A0A;background:#FFF9B0;border-color:#D4D4D4}
+@media(prefers-reduced-motion:reduce){.screen,.toggle span,.toast{animation:none!important;transition:none!important}}
+@media(prefers-contrast:more){.system-card,.panel-card,.search,.list-card{border-width:2px;border-color:currentColor}}
