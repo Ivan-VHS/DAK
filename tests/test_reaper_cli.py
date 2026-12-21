@@ -29,9 +29,18 @@ class ReaperCliTests(unittest.TestCase):
         (self.root / "pyproject.toml").write_text("[project]\nname='reaper'\n", encoding="utf-8")
         (package / "__main__.py").write_text("from .cli import main\n", encoding="utf-8")
         (package / "cli.py").write_text(
-            'if arguments and arguments[0] == "typecheck":\n    pass\nif arguments and arguments[0] == "apps":\n    pass\n',
+            'if arguments and arguments[0] == "typecheck":\n    pass\n'
+            'if arguments and arguments[0] == "apps":\n    pass\n'
+            'if arguments and arguments[0] == "jora":\n    pass\n',
             encoding="utf-8",
         )
+        (package / "jora.py").write_text(
+            'def main(argv=None):\n'
+            '    if argv and argv[0] in {"audit", "repair"}:\n'
+            '        return 0\n',
+            encoding="utf-8",
+        )
+        (package / "jora_quality.py").write_text("QUALITY_ENGINE = True\n", encoding="utf-8")
         (package / "desktop.py").write_text("def main():\n    pass\n", encoding="utf-8")
         (package / "typecheck.py").write_text("def main():\n    pass\n", encoding="utf-8")
         target = self.root / "targets" / "duckos"

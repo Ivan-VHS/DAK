@@ -62,6 +62,22 @@ Services declare budgets rather than relying on ambient unlimited resources. Int
 
 The initial Reaper contracts model restart decisions, bounded IPC, resource selection, recovery and telemetry. They do not yet preempt threads, allocate physical pages, map shared memory or enforce CPU/memory quotas.
 
+### 2.4 Cross-device session synchronization — RMSP v1
+
+The `org.ivanvhs.dak.mesh-sync` service owns opt-in, authenticated synchronization of approved session state between registered desktop and mobile devices. Its application protocol is [DAK Mesh Sync Service — RMSP v1](DAK_MESH_SYNC_PROTOCOL_V1.md).
+
+- **Placement:** user-space service above the QUIC provider and authenticated local IPC. RMSP is not a kernel protocol and does not grant authority to a peer.
+- **Dependencies:** network/socket provider, authenticated device identity and trust store, existing Tier 13 Global Hive peer-admission policy (`global_hive.rpr`) through the RMSP federation adapter, capability broker, bounded IPC, service supervisor, durable operation journal, storage transaction provider and audit event source. The Global Hive policy owns peer trust/consent/freshness/resource/capability admission; RMSP does not create a parallel peer registry. Until required dependencies are available, service readiness is blocked or explicitly degraded.
+- **Transport:** QUIC v1 with TLS 1.3 and ALPN `rmsp/1`. No listener or outbound connection is enabled by default. Device pairing, session membership and remote synchronization are explicit, revocable user/administrator choices.
+- **Identity and authorization:** authenticated transport identity is mapped to a device ID, generation and generation-bound replica ID; the existing Global Hive policy evaluates peer trust, consent, freshness, resources and declared federation capabilities. Packet-supplied role or device names are claims only. Every session and operation is separately authorized against scoped DAK capabilities and current session epoch.
+- **State semantics:** vector clocks establish causality; Lamport clocks provide logical ordering; per-device sequence numbers and operation IDs provide gap detection and idempotent replay. CRDT/PN-Counter rules are type-specific; snapshot seals and audit events are append-only.
+- **Durability:** local mutations enter a bounded durable outbox before they are reported as safely queued. ACK is emitted only after atomic application and journal consistency. A disconnect keeps unacknowledged operations pending; queue exhaustion produces backpressure rather than data loss.
+- **Mobile power:** only schema-declared replaceable latest-value telemetry/preferences may be coalesced or deferred. Counters, document edits, deletes, state transitions, audit events and snapshot seals are preserved.
+- **Authority separation:** DAK local kernel/device safety policy, capability revocation and hardware guards override remote UI requests. A remote Desktop role does not automatically win conflicts or clear safety state.
+- **Projection boundary:** Desktop and Mobile render projections of the same committed state. The UI submits typed intents; it does not write the replica store or kernel state directly.
+
+**Maturity:** RMSP v1 is specified and has a Reaper policy mirror/schema/conformance corpus. It is not yet a running network service. Production readiness requires a qualified QUIC/TLS provider, DAK network path, authenticated device/key provider, service lifecycle and IPC integration, crash-safe desktop/mobile journals, CRDT implementations, and reconnect/loss/replay/power/security tests. Reaper policy success alone is not evidence of transport or native enforcement. RMSP reuses Global Hive admission and the existing versioned CRDT provider boundary rather than duplicating federation trust or persistent merge infrastructure.
+
 ## 3. Service security and trust
 
 ### 3.1 Least authority

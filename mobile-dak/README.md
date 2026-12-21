@@ -1,6 +1,6 @@
-# DAK ANTHEM
+# Mobile DAK
 
-DAK ANTHEM is the first touch-first, installable shell surface in the DAK repository. It is intentionally shipped as a dependency-free PWA foundation so the UX can be exercised on real phone browsers while the native mobile host and kernel session integration are designed and implemented.
+Mobile DAK is the first touch-first, installable shell surface in the DAK repository. It is intentionally shipped as a dependency-free PWA foundation so the UX can be exercised on real phone browsers while the native mobile host and kernel session integration are designed and implemented.
 
 ## Run
 
@@ -33,6 +33,3 @@ This is a mobile shell UI, not a mobile DAK kernel, Android ROM, bootable image,
 5. Add release signing, app packaging, update and rollback policy after the native target is buildable.
 
 **Current status:** Mobile UI/PWA foundation implemented; native package and OS session integration remain unimplemented.
-
-
-DAK ANTHEM is the canonical product name; BLACKLINE is its interface design language. The native Android companion scaffold is under android/. This is not yet a ROM or privileged OS integration.

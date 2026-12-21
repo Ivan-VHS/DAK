@@ -2,7 +2,7 @@
 # Grants are explicit tuples: [principal, object, operation].
 # Wildcards, implicit inheritance and ambient authority are not accepted here.
 
-craft valid_grant(grant) {
+export craft valid_grant(grant) {
     when size(grant) != 3 {
         yield false
     }
@@ -15,7 +15,7 @@ craft valid_grant(grant) {
     yield true
 }
 
-craft grant_set_valid(grants) {
+export craft grant_set_valid(grants) {
     each grant in grants {
         when not valid_grant(grant) {
             yield false
@@ -24,7 +24,7 @@ craft grant_set_valid(grants) {
     yield true
 }
 
-craft authorize(grants, principal, object, operation) {
+export craft authorize(grants, principal, object, operation) {
     when principal == "" or object == "" or operation == "" {
         yield false
     }

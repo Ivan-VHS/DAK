@@ -1,0 +1,10 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://github.com/Ivan-VHS/DAK/blob/main/schemas/delivery-manifest.v1.schema.json","title":"Immutable Delivery Artifact Manifest","type":"object","additionalProperties":false,
+  "required":["schema","project","channel","version","source","bundle","files"],
+  "properties":{
+    "schema":{"const":"ivan-vhs.delivery-manifest.v1"},"project":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"channel":{"enum":["nightly","beta","stable","research"]},"version":{"type":"string","minLength":1},
+    "source":{"type":"object","additionalProperties":false,"required":["repository","ref","commit","workflow_run_id"],"properties":{"repository":{"type":"string"},"ref":{"type":"string"},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"},"workflow_run_id":{"type":"string"}}},
+    "bundle":{"type":"object","additionalProperties":false,"required":["file","size_bytes","sha256"],"properties":{"file":{"const":"release-bundle.tar.gz"},"size_bytes":{"type":"integer","minimum":1},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}},
+    "files":{"type":"array","minItems":1,"items":{"type":"object","required":["path","size_bytes","sha256"],"properties":{"path":{"type":"string","minLength":1},"size_bytes":{"type":"integer","minimum":0},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}},"additionalProperties":false}}
+  }
+}

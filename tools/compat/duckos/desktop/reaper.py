@@ -18,6 +18,7 @@ MAX_OUTPUT_CHARS = 1_000_000
 MAX_APPLICATION_INPUT_BYTES = 4 * 1024 * 1024
 MAX_APPLICATION_OUTPUT_BYTES = 16 * 1024 * 1024
 COMMAND_TIMEOUT_SECONDS = 30
+JORA_TIMEOUT_SECONDS = 120
 SOURCE_SUFFIXES = {".rpr", ".most"}
 APPLICATION_ID_CHARS = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_")
 
@@ -128,6 +129,19 @@ class ReaperWorkbench:
             capabilities.append("static_typecheck")
         if (root / "reaper" / "native_compiler.py").is_file():
             capabilities.append("native_aot_subset")
+        jora_source = root / "reaper" / "jora.py"
+        jora_quality_source = root / "reaper" / "jora_quality.py"
+        try:
+            jora_cli_source = jora_source.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            jora_cli_source = ""
+        if jora_source.is_file() and 'arguments[0] == "jora"' in cli_source:
+            capabilities.append("jora_app_factory")
+            if (
+                jora_quality_source.is_file()
+                and 'in {"audit", "repair"}' in jora_cli_source
+            ):
+                capabilities.append("jora_completeness_engine")
 
         return {
             "schema": "dakos.reaper-workbench.v1",
