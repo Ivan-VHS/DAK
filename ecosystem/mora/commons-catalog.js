@@ -1,5 +1,5 @@
 export const MORA_COMMONS_CATEGORIES = [
-  { id: "system", title: "Система", description: "Рабочая среда, настройки и состояние DuckOS." },
+  { id: "system", title: "Система", description: "Рабочая среда, настройки и состояние DAK." },
   { id: "files", title: "Файлы", description: "Выбор, организация и локальный учёт файлов." },
   { id: "productivity", title: "Продуктивность", description: "Задачи, планы, приоритеты и рабочие процессы." },
   { id: "documents", title: "Документы", description: "Текст, заметки, редактирование и экспорт." },
@@ -18,7 +18,7 @@ export const MORA_COMMONS_APPS = [
   {
     id: "deskline", name: "Deskline", category: "system", glyph: "⌘",
     subtitle: "Пульт рабочего пространства",
-    description: "Стартовая панель DuckOS с быстрыми переходами к приложениям и понятным обзором возможностей текущей оболочки.",
+    description: "Стартовая панель DAK с быстрыми переходами к приложениям и понятным обзором возможностей текущей оболочки.",
     capabilities: ["Быстрые переходы к системным инструментам", "Обзор доступных модулей Mora", "Понятные границы браузерных и нативных функций", "Работа без учётной записи"],
     keywords: ["система", "рабочий стол", "настройки", "оболочка", "панель"], runtime: "local_browser"
   },
@@ -255,13 +255,33 @@ export const MORA_COMMONS_APPS = [
     description: "Минималистичный планировщик ключевых задач без навязчивой геймификации, рейтингов и перегруженных уведомлений.",
     capabilities: ["Три главные задачи дня", "Время старта", "Краткий итог недели", "Локальные напоминания по выбору пользователя"],
     keywords: ["задачи", "план", "приоритеты", "фокус", "дисциплина"]
+  },
+  {
+    id: "seamvault", name: "Seamvault", category: "productivity", glyph: "⟐",
+    subtitle: "Запечатанные обязательства",
+    description: "Контракты личных обязательств с печатью, инвариантами, доказательствами исполнения, причинными зависимостями и переносом проверяемых .svl-капсул вручную.",
+    capabilities: [
+      "Создание и необратимое запечатывание условий пакта",
+      "Проверка дедлайна и явный отказ при нарушении инвариантов",
+      "Фиксация результата PactResult с доказательством",
+      "Детерминированный журнал и причинный DAG без циклов",
+      "Импорт и экспорт локальных .svl-капсул с проверкой SHA-256"
+    ],
+    keywords: ["обязательство", "пакт", "контракт", "доказательство", "печать", "причинность"],
+    boundaries: [
+      "Local browser prototype only; one profile on one device.",
+      "Manual tick advancement; no background reminders or scheduler.",
+      "SHA-256 checks integrity but does not authenticate the author.",
+      "No peer sync, cloud sync or native service provider."
+    ]
   }
+
 ];
 
 export const MORA_COMMONS_POLICY = {
   audience: "everyone",
   genderSegmentation: false,
-  maturity: "13_local_first_apps_15_specialist_specs",
+  maturity: "13_local_first_apps_16_specialist_specs",
   principles: [
     "Equal access to every application regardless of gender.",
     "No male-only or female-only application categories.",
