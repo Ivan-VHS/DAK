@@ -106,4 +106,18 @@ For backend API limits and safety guarantees, see [DAK Native Shell Backend](DAK
 
 The `reaper-workbench` launcher now opens the actual `projects/reaper/reaper_desktop.py` Studio entry point with the local Python reference runtime. It is not routed to the C17 `--capabilities` diagnostic command anymore. The launcher is a fixed `python-script` manifest entry; `ApplicationLauncher` verifies the script and working directory remain inside the DAK package, selects the host Python interpreter and starts it with `QProcess` without a shell. Reaper Studio's existing native Tk desktop provides the project explorer, editor, diagnostics, run output, language services and debug tooling described in the [Reaper IDE guide](../projects/reaper/docs/REAPER_IDE.md).
 
-Reaper Studio requires Python 3.10–3.12 and Tkinter on the host. The native C17 `reaper-c` target remains separately built and shipped as an experimental command-line tool; it is not presented as feature-equivalent to the Python reference runtime.
+These remain host OS services. The Reaper System Runtime and DABI64 codec now define distinct operations and capabilities for these features, and the in-memory queue has host tests, but DAK does not yet create a ring-3 desktop process or expose a kernel-attested desktop IPC endpoint. See [DAK Host Hardware Services v1](DAK_HOST_HARDWARE_V1.md) and [DABI64 Desktop Host v1](DABI64_DESKTOP_HOST_V1.md).
+
+
+## MORA visual layer
+
+The browser presentation is provided by desktop/mora-cinematic.css and
+desktop/mora-cinematic.js. Its assets and semantic palette are defined by
+desktop/wallpapers/wallpapers.v1.json and design-system/mora-visual-tokens.v1.json.
+The 13 wallpapers are local SVG files; tools/mora-art/ supplies the offline
+preview gallery, safe-area checks, SVG validator and template.
+
+The MORA canvas is a presentation layer over the existing browser app shell.
+It must continue to route app launches through the established application
+catalog and must not infer kernel compositor, virtual desktop, process, or
+hardware telemetry capabilities from browser-only state.
