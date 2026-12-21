@@ -10,6 +10,11 @@ class QLabel;
 class QListWidget;
 class QSpinBox;
 class QDoubleSpinBox;
+class QCheckBox;
+class QLineEdit;
+class QPlainTextEdit;
+class QPushButton;
+class QProcess;
 
 class MoraInnovationHub final : public QDialog {
     Q_OBJECT
@@ -33,6 +38,10 @@ private:
     void refreshSpatialEndpoints();
     void playSpatialPreview();
     void validateSandboxEnvelope();
+    void chooseSandboxWorkspace();
+    void chooseSandboxProgram();
+    void runSandboxProcess();
+    void stopSandboxProcess();
     void previewKineticGesture();
     void copyContextEnvelope();
     void exportOfflineHandoff();
@@ -49,6 +58,13 @@ private:
     QDoubleSpinBox *spatialZ_ = nullptr;
     QDoubleSpinBox *spatialGain_ = nullptr;
     QLabel *sandboxStatus_ = nullptr;
+    QLineEdit *sandboxWorkspace_ = nullptr;
+    QLineEdit *sandboxProgram_ = nullptr;
+    QLineEdit *sandboxArguments_ = nullptr;
+    QCheckBox *sandboxReadOnly_ = nullptr;
+    QPlainTextEdit *sandboxOutput_ = nullptr;
+    QPushButton *sandboxRunButton_ = nullptr;
+    QProcess *sandboxProcess_ = nullptr;
     QLabel *kineticStatus_ = nullptr;
     QLabel *contextStatus_ = nullptr;
     QLabel *peerStatus_ = nullptr;
