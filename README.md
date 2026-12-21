@@ -87,4 +87,67 @@ The MORA shell uses a local host boundary. Application launch is restricted to r
 
 [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Release edition](docs/RELEASE_EDITION.md) · [Ecosystem integration](docs/ECOSYSTEM_INTEGRATION.md) · [System services](docs/DAK_SYSTEM_SERVICES_V1.md) · [Documentation index](docs/README.md)
 
-Each federated project retains its own release state, license and notices. Start with [CONTRIBUTING.md](CONTRIBUTING.md); consult the project-specific security and attribution documents before distributing builds.
+DAK now records **x86_64 as the primary target for Intel and AMD**. The architecture policy retains **Elbrus as a compatibility-preserved track**; this recognition does not claim that an Elbrus compiler backend, boot image or physical-hardware test matrix is already available. The x86_64 target is vendor-neutral and does not split Intel and AMD into incompatible code paths.
+
+## Contribute
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md). Architecture changes require an ADR when they alter ownership, public contracts or system invariants. Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
+
+```sh
+git submodule update --init --recursive
+```
+
+The peer projects remain separate repositories with independent ownership, licenses, contracts and release cycles:
+
+- [Reaper](https://github.com/Ivan-VHS/Reaper)
+- [Pytyliki](https://github.com/Ivan-VHS/Pytyliki)
+- [OPlague](https://github.com/Ivan-VHS/OPlague)
+- [VentuSample](https://github.com/Ivan-VHS/VentuSample)
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Bootable image](docs/BOOTABLE_IMAGE.md)
+- [Core subsystem MVP](docs/CORE_MVP_V1.md)
+- [Ecosystem integration](docs/ECOSYSTEM_INTEGRATION.md)
+- [Project evolution ladder](docs/PROJECT_EVOLUTION_LADDER.md)
+- [Native Reaper integration](docs/REAPER_INTEGRATION.md)
+- [Documentation index](docs/README.md)
+
+The implementation-status ledger, bootable-image guide and project evolution ladder are the authoritative records for delivered and pending system layers.
+
+## License and legal status
+
+No LICENSE file or license declaration is present at the repository root. Do not assume MIT, Apache-2.0 or redistribution rights. A license must be selected and approved by the rights holder before distribution.
+
+Do not redistribute bundled or third-party materials outside the applicable license grants. A Git submodule pin records a source revision; it does not change ownership or license terms.
+
+## Licensing and attribution
+
+The federated workbenches remain independently licensed. Their declared license identifiers and pinned source revisions are recorded in [the repository federation manifest](federation/repositories.v1.json). Preserve each upstream repository's `LICENSE` file and applicable notices with its source; federation does not relicense or transfer ownership of those components.
+
+The Dak root repository currently has no root-level `LICENSE` file, so this README does not claim a single project-wide license for Dak-owned files or for the federated source. A root-project license remains an explicit governance decision and should be published before a common license grant is claimed.
+
+## Engineering rule
+
+Describe behavior from source, tests, schemas, build output and CI evidence. A catalogue or roadmap is not proof of implementation. Browser preferences are not kernel enforcement; PE inspection is not process execution; a checksum is not proof of authorship.
+
+## DAK ANTHEM — mobile product
+
+**DAK ANTHEM** is the canonical mobile product name; **BLACKLINE** is its visual design language. The current feature branch contains a PWA shell and native Android companion scaffold, with capability-safe preview states and versioned ecosystem adapter contracts.
+
+- Mobile source: [mobile-dak](mobile-dak/)
+- Native Android scaffold: [mobile-dak/android](mobile-dak/android/)
+- Architecture and integration: [mobile architecture](mobile-dak/docs/DAK_ANTHEM_MOBILE_ARCHITECTURE_V1.md), [ecosystem integration](docs/DAK_ANTHEM_ECOSYSTEM_INTEGRATION_V1.md)
+- Security/release: [threat model](mobile-dak/docs/DAK_ANTHEM_THREAT_MODEL_V1.md), [release gates](mobile-dak/docs/DAK_ANTHEM_RELEASE_GATES.md), [signing setup](mobile-dak/docs/DAK_ANTHEM_SIGNING_SETUP.md)
+- Status: preview scaffold; not yet a signed public APK, connected native service suite, bootable OS image or verified device release.
+## Mora across the Ivan-VHS repositories
+
+DAK hosts Mora. The cross-repository registry now covers the four existing native workbench contracts plus panel-only contracts for Kaskad, Ynifed and MEMENTO. The three new entries are specified integration surfaces, not activated native launchers. Kaskad Research Atlas is distinct from the Kaskad K3 calculator panel associated with Pytyliki.
+
+See the [Mora ecosystem workbench map](docs/MORA_ECOSYSTEM_WORKBENCHES_V1.md), [external workbench registry](federation/mora-external-workbenches.v1.json) and [shared descriptor schema](schemas/mora-workbench.v1.schema.json).
+
+## Mora window interaction profile
+
+The cross-project adaptation of the supplied window-management prototype is documented in [Mora Window Interaction Profile v1](docs/MORA_WINDOW_INTERACTION_PROFILE_V1.md) and the [DAK shell profile](mora/window-profile.v1.json). DAK owns desktop windows, focus routing and the dock; applications publish task-specific surfaces and do not duplicate shell chrome. The profile is declarative and does not by itself claim a newly activated renderer.
