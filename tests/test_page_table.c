@@ -95,6 +95,22 @@ static void test_canonical_addresses(void) {
     assert(duckos_page_table_is_canonical(0xffff800000000000ULL));
     assert(!duckos_page_table_is_canonical(0x0000800000000000ULL));
     assert(!duckos_page_table_is_canonical(0xffff7fffffffffffULL));
+
+    assert(duckos_page_table_is_canonical_for_levels(
+        0x0001000000000000ULL, 5u
+    ));
+    assert(!duckos_page_table_is_canonical_for_levels(
+        0x0001000000000000ULL, 4u
+    ));
+    assert(duckos_page_table_is_canonical_for_levels(
+        0x00ffffffffffffffULL, 5u
+    ));
+    assert(duckos_page_table_is_canonical_for_levels(
+        0xff00000000000000ULL, 5u
+    ));
+    assert(!duckos_page_table_is_canonical_for_levels(
+        0x0100000000000000ULL, 5u
+    ));
 }
 
 static void test_map_translate_protect_and_unmap(void) {
@@ -149,6 +165,62 @@ static void test_map_translate_protect_and_unmap(void) {
     assert(space.root_physical != 0u);
     assert(count_used(&pool) == 1u);
 
+    space.active = 0u;
+    duckos_page_table_destroy(&space);
+    assert(space.root_physical == 0u);
+    assert(count_used(&pool) == 0u);
+}
+
+static void test_maps_2m_pages_and_splits_only_on_subpage_change(void) {
+    reset_pool();
+    const duckos_page_table_ops ops = test_ops(&pool);
+    duckos_page_table_space space = {0};
+    uint64_t physical = 0u;
+    uint64_t flags = 0u;
+
+    assert(duckos_page_table_create(&space, 48u, 1, &ops) ==
+        DUCKOS_PAGE_TABLE_OK);
+    assert(duckos_page_table_map_2m(
+        &space, 0x400000u, 0x200000u,
+        DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE | DUCKOS_PAGE_NX
+    ) == DUCKOS_PAGE_TABLE_OK);
+
+    /* PML4 + PDPT + PD only; no 4 KiB PT is allocated for this 2 MiB span. */
+    assert(count_used(&pool) == 3u);
+    assert(duckos_page_table_translate(
+        &space, 0x401234u, &physical, &flags
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(physical == 0x201234u);
+    assert((flags & DUCKOS_PAGE_LARGE) != 0u);
+    assert((flags & (DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE |
+                     DUCKOS_PAGE_NX)) ==
+        (DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE | DUCKOS_PAGE_NX));
+
+    assert(duckos_page_table_map_2m(
+        &space, 0x400000u, 0x400000u,
+        DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_NX
+    ) == DUCKOS_PAGE_TABLE_ALREADY_MAPPED);
+    assert(duckos_page_table_map_2m(
+        &space, 0x600000u, 0x201000u,
+        DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_NX
+    ) == DUCKOS_PAGE_TABLE_INVALID_ADDRESS);
+
+    /* Editing one 4 KiB page splits the large leaf and preserves its neighbors. */
+    space.active = 1u;
+    assert(duckos_page_table_unmap(&space, 0x401000u) ==
+        DUCKOS_PAGE_TABLE_OK);
+    assert(pool.invalidations == 1u);
+    assert(count_used(&pool) == 4u);
+    assert(duckos_page_table_translate(
+        &space, 0x401000u, &physical, NULL
+    ) == DUCKOS_PAGE_TABLE_NOT_MAPPED);
+    assert(duckos_page_table_translate(
+        &space, 0x402000u, &physical, NULL
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(physical == 0x202000u);
+
+    duckos_page_table_destroy(&space);
+    assert(space.root_physical != 0u);
     space.active = 0u;
     duckos_page_table_destroy(&space);
     assert(space.root_physical == 0u);
@@ -289,6 +361,151 @@ static void test_clones_existing_hierarchy_into_owned_pages(void) {
     assert(count_used(&pool) == 0u);
 }
 
+static void test_map_rolls_back_intermediate_tables_on_exhaustion(void) {
+    reset_pool();
+    const duckos_page_table_ops ops = test_ops(&pool);
+    duckos_page_table_space space = {0};
+    uint64_t physical = 0u;
+
+    assert(duckos_page_table_create(&space, 48u, 1, &ops) == DUCKOS_PAGE_TABLE_OK);
+    pool.next_page = TEST_PAGE_COUNT - 1u;
+    assert(duckos_page_table_map(
+        &space, 0x0000400000000000ULL, 0x9000u,
+        DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE | DUCKOS_PAGE_USER |
+            DUCKOS_PAGE_NX
+    ) == DUCKOS_PAGE_TABLE_OUT_OF_MEMORY);
+    assert(count_used(&pool) == 1u);
+    assert(duckos_page_table_translate(
+        &space, 0x0000400000000000ULL, &physical, NULL
+    ) == DUCKOS_PAGE_TABLE_NOT_MAPPED);
+    duckos_page_table_destroy(&space);
+    assert(count_used(&pool) == 0u);
+}
+
+static void test_protect_prevalidates_all_ancestors(void) {
+    reset_pool();
+    const duckos_page_table_ops ops = test_ops(&pool);
+    duckos_page_table_space space = {0};
+    uint64_t *root;
+    uint64_t *pdpt;
+    uint64_t pdpt_physical;
+    uint64_t physical = 0u;
+
+    assert(duckos_page_table_create(&space, 48u, 1, &ops) == DUCKOS_PAGE_TABLE_OK);
+    assert(duckos_page_table_map(
+        &space, 0x4000u, 0x9000u,
+        DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE | DUCKOS_PAGE_NX
+    ) == DUCKOS_PAGE_TABLE_OK);
+    root = test_map_page(&pool, space.root_physical);
+    assert(root != NULL);
+    pdpt_physical = root[0] & UINT64_C(0x000ffffffffff000);
+    pdpt = test_map_page(&pool, pdpt_physical);
+    assert(pdpt != NULL);
+    pdpt[0] |= DUCKOS_PAGE_NX;
+
+    assert(duckos_page_table_protect(
+        &space, 0x4000u, DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_USER
+    ) == DUCKOS_PAGE_TABLE_PERMISSION_CONFLICT);
+    assert((root[0] & DUCKOS_PAGE_USER) == 0u);
+    assert(duckos_page_table_translate(
+        &space, 0x4000u, &physical, NULL
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(physical == 0x9000u);
+    duckos_page_table_destroy(&space);
+    assert(count_used(&pool) == 0u);
+}
+
+static void test_kernel_shared_clone_keeps_supervisor_tree_borrowed(void) {
+    reset_pool();
+    const duckos_page_table_ops ops = test_ops(&pool);
+    duckos_page_table_space kernel = {0};
+    duckos_page_table_space process = {0};
+    const uint64_t kernel_address = 0xffff800000001000ULL;
+    const uint64_t user_address = 0x0000400000000000ULL;
+    uint64_t physical = 0u;
+    const uint32_t kernel_root_index =
+        (uint32_t)((kernel_address >> 39u) & 0x1ffu);
+    const uint64_t kernel_bit =
+        UINT64_C(1) << (kernel_root_index & 63u);
+
+    assert(duckos_page_table_create(&kernel, 48u, 1, &ops) == DUCKOS_PAGE_TABLE_OK);
+    assert(duckos_page_table_map(
+        &kernel, kernel_address, 0x300000u,
+        DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE | DUCKOS_PAGE_NX
+    ) == DUCKOS_PAGE_TABLE_OK);
+    const uint32_t kernel_pages = count_used(&pool);
+
+    assert(duckos_page_table_clone_kernel_shared(
+        &process, kernel.root_physical, 48u, 1, &ops
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(process.root_physical != kernel.root_physical);
+    assert((process.borrowed_root_entries[kernel_root_index >> 6u] & kernel_bit) != 0u);
+    assert(duckos_page_table_root_slot_available(&process, user_address));
+
+    assert(duckos_page_table_translate(
+        &process, kernel_address, &physical, NULL
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(physical == 0x300000u);
+    assert(duckos_page_table_map(
+        &process, kernel_address + 0x1000u, 0x301000u,
+        DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_NX
+    ) == DUCKOS_PAGE_TABLE_UNSUPPORTED);
+    assert(duckos_page_table_unmap(&process, kernel_address) ==
+        DUCKOS_PAGE_TABLE_UNSUPPORTED);
+    assert(duckos_page_table_protect(
+        &process, kernel_address,
+        DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_NX
+    ) == DUCKOS_PAGE_TABLE_UNSUPPORTED);
+
+    assert(duckos_page_table_map(
+        &process, user_address, 0x500000u,
+        DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_USER | DUCKOS_PAGE_WRITABLE |
+            DUCKOS_PAGE_NX
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(duckos_page_table_translate(
+        &kernel, user_address, &physical, NULL
+    ) == DUCKOS_PAGE_TABLE_NOT_MAPPED);
+    assert(duckos_page_table_unmap(&process, user_address) == DUCKOS_PAGE_TABLE_OK);
+
+    duckos_page_table_destroy(&process);
+    assert(count_used(&pool) == kernel_pages);
+    assert(duckos_page_table_translate(
+        &kernel, kernel_address, &physical, NULL
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(physical == 0x300000u);
+    duckos_page_table_destroy(&kernel);
+    assert(count_used(&pool) == 0u);
+}
+
+static void test_kernel_clone_rejects_inherited_user_mappings(void) {
+    reset_pool();
+    const duckos_page_table_ops ops = test_ops(&pool);
+    duckos_page_table_space kernel = {0};
+    duckos_page_table_space process = {0};
+    uint64_t physical = 0u;
+    const uint64_t user_address = 0x4000u;
+
+    assert(duckos_page_table_create(&kernel, 48u, 1, &ops) == DUCKOS_PAGE_TABLE_OK);
+    assert(duckos_page_table_map(
+        &kernel, user_address, 0x5000u,
+        DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_USER | DUCKOS_PAGE_NX
+    ) == DUCKOS_PAGE_TABLE_OK);
+    const uint32_t kernel_pages = count_used(&pool);
+
+    assert(duckos_page_table_clone_kernel_shared(
+        &process, kernel.root_physical, 48u, 1, &ops
+    ) == DUCKOS_PAGE_TABLE_UNSUPPORTED);
+    assert(process.root_physical == 0u);
+    assert(count_used(&pool) == kernel_pages);
+    assert(duckos_page_table_translate(
+        &kernel, user_address, &physical, NULL
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(physical == 0x5000u);
+
+    duckos_page_table_destroy(&kernel);
+    assert(count_used(&pool) == 0u);
+}
+
 static void test_rejects_writable_executable_and_unsupported_nx(void) {
     reset_pool();
     const duckos_page_table_ops ops = test_ops(&pool);
@@ -311,12 +528,58 @@ static void test_rejects_writable_executable_and_unsupported_nx(void) {
     assert(count_used(&pool) == 0u);
 }
 
+static void test_five_level_address_space(void) {
+    reset_pool();
+    const duckos_page_table_ops ops = test_ops(&pool);
+    duckos_page_table_space source = {0};
+    duckos_page_table_space clone = {0};
+    const uint64_t virtual_address = UINT64_C(0x0001000000000000);
+    const uint64_t page_flags =
+        DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE | DUCKOS_PAGE_NX;
+    uint64_t physical = 0u;
+
+    assert(duckos_page_table_create_levels(
+        &source, 48u, 1, 5u, &ops
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(source.levels == 5u);
+    assert(duckos_page_table_map(
+        &source, virtual_address, 0x9000u, page_flags
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(duckos_page_table_translate(
+        &source, virtual_address + 0x123u, &physical, NULL
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(physical == 0x9123u);
+
+    assert(duckos_page_table_clone_levels(
+        &clone, source.root_physical, 48u, 1, 5u, &ops
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(clone.levels == 5u);
+    assert(duckos_page_table_translate(
+        &clone, virtual_address + 0x321u, &physical, NULL
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(physical == 0x9321u);
+
+    assert(duckos_page_table_map(
+        &source, UINT64_C(0x0100000000000000), 0xa000u, page_flags
+    ) == DUCKOS_PAGE_TABLE_INVALID_ADDRESS);
+
+    duckos_page_table_destroy(&clone);
+    duckos_page_table_destroy(&source);
+    assert(count_used(&pool) == 0u);
+}
+
 int main(void) {
     test_canonical_addresses();
+    test_five_level_address_space();
     test_map_translate_protect_and_unmap();
+    test_maps_2m_pages_and_splits_only_on_subpage_change();
     test_splits_two_megabyte_mapping_before_modifying_one_page();
     test_splits_one_gigabyte_mapping_before_modifying_one_page();
     test_clones_existing_hierarchy_into_owned_pages();
+    test_map_rolls_back_intermediate_tables_on_exhaustion();
+    test_protect_prevalidates_all_ancestors();
+    test_kernel_shared_clone_keeps_supervisor_tree_borrowed();
+    test_kernel_clone_rejects_inherited_user_mappings();
     test_rejects_writable_executable_and_unsupported_nx();
     puts("DuckOS x86_64 page-table tests passed");
     return 0;

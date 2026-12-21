@@ -22,8 +22,18 @@ xdg_shell_code = custom_target('xdg-shell-client-code',
   output: 'xdg-shell-protocol.c',
   command: [wayland_scanner, 'private-code', '@INPUT@', '@OUTPUT@'])
 
+shell_layout = static_library('dak-shell-layout', 'shell_layout.c')
+shell_layout_dep = declare_dependency(
+  link_with: shell_layout,
+  include_directories: include_directories('.'))
+
 executable('duckos-shell',
   ['main.c', xdg_shell_header, xdg_shell_code],
-  dependencies: [wayland_client, wayland_egl, egl, gles],
+  dependencies: [wayland_client, wayland_egl, egl, gles, shell_layout_dep],
   install: true,
   install_dir: get_option('bindir'))
+
+shell_layout_tests = executable('shell-layout-tests',
+  'test_shell_layout.c',
+  dependencies: [shell_layout_dep])
+test('native shell layout contract', shell_layout_tests)
