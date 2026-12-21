@@ -271,7 +271,11 @@ protected:
                 socket->abort();
                 return;
             }
-            if (owner_) owner_->receiveValidatedHandoff(message);
+            const bool accepted = owner_ && owner_->receiveValidatedHandoff(message);
+            if (!accepted) {
+                socket->abort();
+                return;
+            }
 
             QJsonObject acknowledgement;
             acknowledgement.insert(QStringLiteral("schema"), QStringLiteral("dak.mora.swarm.ack.v1"));
@@ -330,9 +334,12 @@ bool MoraSwarmPeerService::validateHandoff(const QJsonObject &message, QString *
         return false;
     }
 
+    const QDateTime createdAt = QDateTime::fromString(
+        message.value(QStringLiteral("created_at")).toString(), Qt::ISODateWithMs);
     if (QUuid(message.value(QStringLiteral("message_id")).toString()).isNull() ||
-        !QDateTime::fromString(message.value(QStringLiteral("created_at")).toString(), Qt::ISODateWithMs).isValid()) {
-        if (error) *error = QStringLiteral("Message ID or timestamp is invalid.");
+        !createdAt.isValid() ||
+        qAbs(createdAt.secsTo(QDateTime::currentDateTimeUtc())) > 24 * 60 * 60) {
+        if (error) *error = QStringLiteral("Message ID or timestamp is invalid, stale or too far in the future.");
         return false;
     }
 
@@ -486,8 +493,16 @@ bool MoraSwarmPeerService::sendHandoff(const QString &host, quint16 port,
     return true;
 }
 
-void MoraSwarmPeerService::receiveValidatedHandoff(const QJsonObject &message)
+bool MoraSwarmPeerService::receiveValidatedHandoff(const QJsonObject &message)
 {
+    const QString messageId = message.value(QStringLiteral("message_id")).toString();
+    if (messageId.isEmpty() || receivedMessageIds_.contains(messageId)) {
+        emit statusChanged(QStringLiteral("Swarm rejected a duplicate handoff message ID."));
+        return false;
+    }
+    if (receivedMessageIds_.size() >= 256) receivedMessageIds_.erase(receivedMessageIds_.begin());
+    receivedMessageIds_.insert(messageId);
     emit handoffReceived(message);
+    return true;
 }
 
