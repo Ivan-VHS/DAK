@@ -1,0 +1,14 @@
+/* DAK / Mora 2027 semantic tokens; JSON contract is canonical. */
+:root,[data-theme="dark"],#shell[data-theme="dark"]{
+ color-scheme:dark;--mora-2027-canvas:#0A0A0A;--mora-2027-page:#141414;--mora-2027-surface:#1F1F1F;--mora-2027-elevated:#2E2E2E;
+ --mora-2027-text:#FFFFFF;--mora-2027-secondary:#D4D4D4;--mora-2027-muted:#B5B5B5;--mora-2027-border:#4A4A4A;
+ --mora-2027-accent:#CCA000;--mora-2027-accent-strong:#FFE600;--mora-2027-accent-hover:#E09F00;--mora-2027-selection:#3B3B3A;--mora-2027-focus:#FFFFFF;
+ --mora-2027-success:#7FAE87;--mora-2027-warning:#E0B84C;--mora-2027-danger:#D27A72;--mora-2027-info:#8FB3CF;
+ --mora-2027-shadow:0 14px 36px rgba(0,0,0,.22);--mora-2027-font:Inter,"Segoe UI",system-ui,sans-serif;--mora-2027-code-font:"Cascadia Code","SFMono-Regular",Consolas,monospace;
+}
+[data-theme="light"],#shell[data-theme="light"]{
+ color-scheme:light;--mora-2027-canvas:#FCFBF7;--mora-2027-page:#F2F2F0;--mora-2027-surface:#FFFFFF;--mora-2027-elevated:#F2F2F0;
+ --mora-2027-text:#141414;--mora-2027-secondary:#3B3B3A;--mora-2027-muted:#737373;--mora-2027-border:#D4D4D4;
+ --mora-2027-accent:#CCA000;--mora-2027-accent-strong:#FFE600;--mora-2027-accent-hover:#A66A00;--mora-2027-selection:#FFF9B0;--mora-2027-focus:#0A0A0A;
+ --mora-2027-success:#376247;--mora-2027-warning:#8A5A00;--mora-2027-danger:#803F49;--mora-2027-info:#355E70;--mora-2027-shadow:0 12px 30px rgba(10,10,10,.08);
+}

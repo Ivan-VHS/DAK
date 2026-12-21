@@ -106,9 +106,9 @@ fi
 
 run_mode() {
     local mode="$1"
-    local serial_log="$OUT_DIR/stage1-$mode.serial.log"
-    local qemu_log="$OUT_DIR/stage1-$mode.qemu.log"
-    local stderr_log="$OUT_DIR/stage1-$mode.stderr.log"
+    local serial_log="$OUT_DIR/stage2-$mode.serial.log"
+    local qemu_log="$OUT_DIR/stage2-$mode.qemu.log"
+    local stderr_log="$OUT_DIR/stage2-$mode.stderr.log"
     local vars_copy="$OUT_DIR/OVMF_VARS-$mode.fd"
     local started_at
     local qemu_status=0
@@ -212,4 +212,4 @@ run_mode() {
 run_mode bios
 run_mode uefi
 
-echo "All DAK Stage 1 QEMU smoke checks passed (BIOS and UEFI)."
+echo "All DAK Stage 2 QEMU smoke checks passed (BIOS and UEFI)."

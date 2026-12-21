@@ -10,6 +10,7 @@ on:
       - "scripts/write_boot_manifest.py"
       - "tests/test_boot_info.c"
       - "tests/test_frame_allocator.c"
+      - "tests/test_page_table.c"
       - "tests/test_idt.c"
       - "tests/test_gdt.c"
       - "tests/test_boot_log_assert.c"
@@ -76,7 +77,7 @@ jobs:
         run: |
           bash boot/build-iso.sh \
             --work-dir build/dakos-boot \
-            --output build/Dak-Stage1-x86_64.iso
+            --output build/Dak-Stage2-x86_64.iso
 
       - name: Verify the generated ISO checksum
         run: |
@@ -108,7 +109,7 @@ jobs:
           QEMU_MEMORY_MB: "256"
         run: |
           bash boot/test-qemu.sh \
-            --iso build/Dak-Stage1-x86_64.iso \
+            --iso build/Dak-Stage2-x86_64.iso \
             --output-dir build/qemu \
             --ovmf-code "$OVMF_CODE_PATH" \
             --ovmf-vars "$OVMF_VARS_PATH" \
