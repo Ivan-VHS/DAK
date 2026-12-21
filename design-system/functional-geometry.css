@@ -1,0 +1,285 @@
+/* DAK responsive geometry contract.
+   An 8pt spacing rhythm, bounded content widths, stable ratios and explicit
+   layout breakpoints are shared by Mora Desktop and DAK ANTHEM. */
+:root{
+  --dak-space-1:4px;
+  --dak-space-2:8px;
+  --dak-space-3:12px;
+  --dak-space-4:16px;
+  --dak-space-5:24px;
+  --dak-space-6:32px;
+  --dak-space-7:40px;
+  --dak-space-8:48px;
+  --dak-content-max:1540px;
+  --dak-sidebar-width:clamp(224px,16vw,280px);
+  --dak-control-size:44px;
+  --dak-grid-gap:clamp(12px,1.25vw,20px);
+}
+
+/* Desktop: keep the work area centred inside the space left by the sidebar. */
+#shell.app-shell{
+  grid-template-columns:var(--dak-sidebar-width) minmax(0,1fr);
+  grid-template-rows:clamp(68px,7.2vh,82px) minmax(0,1fr);
+  min-height:max(720px,calc(100svh - 40px));
+}
+#shell .topbar{min-width:0;gap:clamp(12px,1.8vw,28px)}
+#shell .top-actions{gap:clamp(4px,.55vw,9px);flex:0 0 auto}
+#shell .icon-button{width:var(--dak-control-size);height:var(--dak-control-size);min-width:var(--dak-control-size);min-height:var(--dak-control-size)}
+#shell .user-chip{min-height:var(--dak-control-size)}
+#shell .sidebar{min-width:0;overflow-y:auto;overscroll-behavior:contain}
+#shell .workspace{
+  min-width:0;
+  min-height:0;
+  width:100%;
+  max-width:calc(var(--dak-content-max) + 2 * clamp(20px,2.4vw,42px));
+  margin-inline:auto;
+  padding:clamp(24px,2.5vw,42px) clamp(20px,2.4vw,42px) 112px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  scrollbar-gutter:stable;
+}
+#shell .welcome-row{
+  width:100%;
+  grid-template-columns:minmax(0,1.12fr) minmax(260px,.88fr);
+  gap:clamp(20px,3vw,52px);
+  min-height:clamp(220px,25vh,300px);
+}
+#shell .welcome-copy{min-width:0;max-width:720px;padding-block:18px}
+#shell h1{max-width:100%;font-size:clamp(34px,3vw,50px);line-height:1.06;letter-spacing:-.055em;overflow-wrap:normal}
+#shell .welcome-copy p{max-width:54ch;font-size:clamp(13px,.9vw,15px);line-height:1.7}
+#shell .welcome-actions{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:clamp(18px,2vw,26px)}
+#shell .hero-orb{
+  width:min(100%,300px);
+  height:clamp(220px,22vw,300px);
+  min-height:0;
+  aspect-ratio:1;
+  justify-self:center;
+}
+#shell .orb-ring{max-width:85%;max-height:85%}
+#shell .metric-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--dak-grid-gap)}
+#shell .metric-card{min-width:0;min-height:132px;padding:clamp(14px,1.15vw,19px)}
+#shell .metric-number{font-variant-numeric:tabular-nums}
+#shell .content-grid{
+  grid-template-columns:minmax(0,1.18fr) minmax(300px,.82fr);
+  gap:var(--dak-grid-gap);
+  margin-top:var(--dak-grid-gap);
+}
+#shell .bottom-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--dak-grid-gap);
+  margin-top:var(--dak-grid-gap);
+}
+#shell .surface{min-width:0;padding:clamp(16px,1.35vw,22px)}
+#shell .panel-heading{min-width:0;flex-wrap:wrap}
+#shell .panel-heading>div{min-width:0}
+#shell .panel-heading h3{font-size:12px;line-height:1.4}
+#shell .file-row{min-width:0;gap:10px}
+#shell .file-size{max-width:28%;overflow:hidden;text-overflow:ellipsis}
+#shell .quick-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#shell .quick-control{min-width:0;min-height:56px;padding:10px}
+#shell .quick-control>span:nth-child(2){min-width:0}
+#shell .quick-control strong,#shell .quick-control small{overflow:hidden;text-overflow:ellipsis}
+#shell .notification-row{min-width:0;gap:10px}
+#shell .notification-row>div{min-width:0}
+#shell .notification-row time{white-space:nowrap}
+#shell .dock{
+  left:calc(50% + var(--dak-sidebar-width)/2);
+  bottom:clamp(12px,2vh,24px);
+  transform:translateX(-50%);
+  max-width:min(760px,calc(100vw - var(--dak-sidebar-width) - 64px));
+  overflow-x:auto;
+  scrollbar-width:thin;
+}
+#shell .dock-app{width:40px;height:40px;flex:0 0 40px}
+#shell .workspace-footer{right:clamp(18px,2.4vw,42px);left:clamp(18px,2.4vw,42px);gap:12px}
+
+/* Medium desktop and landscape tablet: reflow content before columns get cramped. */
+@media(max-width:1180px){
+  :root{--dak-sidebar-width:216px}
+  #shell .workspace{padding-inline:24px}
+  #shell .welcome-row{grid-template-columns:minmax(0,1fr) minmax(210px,.7fr);gap:18px}
+  #shell .hero-orb{height:220px;width:220px}
+  #shell .content-grid{grid-template-columns:minmax(0,1fr) minmax(270px,.9fr)}
+  #shell .metric-card{min-height:120px}
+}
+@media(max-width:900px){
+  #shell.app-shell{width:100%;min-height:100svh;margin:0;border-radius:0;grid-template-columns:204px minmax(0,1fr);grid-template-rows:68px minmax(0,1fr)}
+  #shell .topbar{padding-inline:16px}
+  #shell .workspace{padding:22px 20px 112px}
+  #shell .welcome-row{grid-template-columns:minmax(0,1fr) minmax(170px,.65fr);min-height:210px}
+  #shell .hero-orb{width:190px;height:190px}
+  #shell .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #shell .content-grid,#shell .bottom-grid{grid-template-columns:minmax(0,1fr)}
+  #shell .dock{left:calc(50% + 102px);max-width:calc(100vw - 240px)}
+}
+@media(max-width:640px){
+  #shell.app-shell{
+    width:100%;
+    min-height:100svh;
+    margin:0;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:64px auto minmax(0,1fr);
+    border:0;
+    border-radius:0;
+  }
+  #shell .topbar{grid-column:1;grid-row:1;min-height:64px;padding-inline:12px;gap:8px}
+  #shell .brand{min-width:0;gap:8px;font-size:15px}
+  #shell .brand-mark{width:34px;height:34px}
+  #shell .brand-channel,#shell .top-context,#shell .user-label,#shell .top-divider{display:none}
+  #shell .top-actions{gap:4px}
+  #shell .search-trigger{width:40px;min-width:40px;padding:0}
+  #shell .search-trigger kbd{display:none}
+  #shell .sidebar{
+    grid-column:1;
+    grid-row:2;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    min-height:58px;
+    max-height:68px;
+    width:100%;
+    padding:7px 10px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    border-right:0;
+    border-bottom:1px solid rgba(255,255,255,.12);
+    overscroll-behavior-x:contain;
+    scrollbar-width:thin;
+  }
+  #shell .sidebar-heading,#shell .sidebar-footer{display:none}
+  #shell .main-nav,#shell .project-nav{display:flex;flex:0 0 auto;flex-direction:row;gap:5px;margin:0;max-height:none;overflow:visible}
+  #shell .nav-item{
+    display:flex;
+    flex:0 0 auto;
+    width:42px;
+    min-width:42px;
+    min-height:42px;
+    justify-content:center;
+    padding:0;
+    font-size:0;
+  }
+  #shell .nav-icon{width:auto;font-size:18px}
+  #shell .nav-key,#shell .nav-count{display:none}
+  #shell .project-item{
+    display:flex;
+    flex:0 0 auto;
+    width:auto;
+    min-width:42px;
+    min-height:42px;
+    padding:4px 7px;
+  }
+  #shell .project-glyph{width:30px;height:30px}
+  #shell .project-item>span:nth-child(2){max-width:74px}
+  #shell .project-item strong{font-size:9px}
+  #shell .project-item small{display:none}
+  #shell .workspace{
+    grid-column:1;
+    grid-row:3;
+    width:100%;
+    min-height:0;
+    padding:20px 16px calc(116px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+    overflow-y:auto;
+  }
+  #shell .welcome-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}
+  #shell .welcome-copy{padding:8px 0 0}
+  #shell h1{margin:14px 0 10px;font-size:clamp(30px,8vw,38px);letter-spacing:-.06em}
+  #shell .welcome-copy p{font-size:13px}
+  #shell .welcome-actions{gap:10px 16px;margin-top:18px}
+  #shell .primary-button{min-height:44px}
+  #shell .hero-orb{width:min(100%,220px);height:190px;min-height:0;margin:0 auto}
+  #shell .orb-ring{transform:scale(.72)}
+  #shell .section-heading{align-items:flex-start;flex-wrap:wrap;margin:18px 0 14px}
+  #shell .section-heading h2{font-size:18px}
+  #shell .demo-stamp{font-size:9px;letter-spacing:1.2px}
+  #shell .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #shell .metric-card{min-height:112px;padding:13px}
+  #shell .metric-number{font-size:25px}
+  #shell .content-grid,#shell .bottom-grid{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+  #shell .surface{padding:15px}
+  #shell .file-size{max-width:24%}
+  #shell .dock{
+    left:50%;
+    bottom:calc(10px + env(safe-area-inset-bottom));
+    width:max-content;
+    max-width:calc(100vw - 20px);
+    padding:7px;
+    gap:5px;
+    transform:translateX(-50%);
+  }
+  #shell .dock-app{width:38px;height:38px;flex-basis:38px}
+  #shell .workspace-footer{right:14px;bottom:8px;left:14px;font-size:8px;letter-spacing:1px}
+  #shell .workspace-footer>span:nth-child(2){display:none}
+}
+@media(max-width:380px){
+  #shell .workspace{padding-inline:12px}
+  #shell .metric-card{padding:11px}
+  #shell .metric-number{font-size:23px}
+  #shell .surface{padding:13px}
+  #shell .file-size{display:none}
+  #shell .dock-app{width:35px;height:35px;flex-basis:35px}
+  #shell .demo-stamp{letter-spacing:.4px}
+}
+@media(prefers-reduced-motion:reduce){
+  #shell *,#shell *::before,#shell *::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+/* Mobile PWA: safe areas, a balanced 4-column app grid and touch-sized controls. */
+.device{
+  width:min(100%,480px);
+  max-width:480px;
+  min-width:0;
+  margin-inline:auto;
+  overflow-x:hidden;
+}
+.device .status{
+  min-height:58px;
+  height:auto;
+  padding:calc(env(safe-area-inset-top) + 12px) clamp(16px,5.5vw,26px) 8px;
+  gap:10px;
+}
+.device .status-right{gap:clamp(8px,3vw,15px);white-space:nowrap}
+.device .screen{
+  width:100%;
+  min-width:0;
+  padding-inline:clamp(16px,5.35vw,26px);
+}
+.device .hero-row{gap:12px;align-items:center}
+.device .hero-row>div{min-width:0}
+.device h1{font-size:clamp(27px,7.8vw,36px);line-height:1.05;letter-spacing:-.065em;overflow-wrap:anywhere}
+.device .system-card{min-width:0;padding:clamp(16px,5vw,22px);aspect-ratio:auto}
+.device .card-top,.device .card-foot{flex-wrap:wrap;row-gap:8px}
+.device .label{font-size:clamp(8px,2.1vw,10px);letter-spacing:.16em}
+.device .system-title{font-size:clamp(18px,5vw,21px)}
+.device .section-head{gap:12px;align-items:flex-end}
+.device .section-head h2{font-size:clamp(18px,5vw,22px)}
+.device .app-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,2.4vw,12px)}
+.device .app-tile{min-width:0;min-height:104px;justify-content:flex-start;padding:7px 2px}
+.device .app-icon{width:min(100%,64px);height:auto;aspect-ratio:1;border-radius:clamp(15px,4.5vw,20px)}
+.device .app-tile>span:nth-child(2){max-width:100%;overflow-wrap:anywhere;text-align:center}
+.device .app-tile small{max-width:100%;overflow-wrap:anywhere;text-align:center}
+.device .list-card{min-width:0;gap:11px}
+.device .list-copy{min-width:0}
+.device .list-copy strong,.device .list-copy span{overflow-wrap:anywhere}
+.device .bottom-nav{
+  display:flex;
+  justify-content:space-around;
+  gap:8px;
+  min-height:calc(82px + env(safe-area-inset-bottom));
+  padding-inline:clamp(12px,5vw,22px);
+}
+.device .nav-item{flex:1 1 0;min-width:0;min-height:56px}
+.device .toast{max-width:calc(100% - 32px);white-space:normal;text-align:center}
+@media(min-width:481px){
+  .device{width:min(480px,calc(100% - 48px))}
+}
+@media(max-width:360px){
+  .device .screen{padding-inline:16px}
+  .device .app-grid{gap:5px}
+  .device .app-icon{width:min(100%,58px)}
+  .device .app-tile{min-height:96px}
+  .device .app-tile small{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .device *, .device *::before, .device *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}

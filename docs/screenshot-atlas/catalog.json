@@ -5,14 +5,18 @@
   "captureProfiles": {
     "desktop": {
       "viewport": "1600x1000",
-      "deviceScaleFactor": 1,
-      "format": "PNG"
+      "deviceScaleFactor": 3.1622776601683795,
+      "format": "PNG · lossless",
+      "expectedPixels": "5060x3162"
     },
     "mobile": {
       "viewport": "430x932",
-      "deviceScaleFactor": 2,
-      "format": "PNG"
-    }
+      "deviceScaleFactor": 3.1622776601683795,
+      "format": "PNG · lossless",
+      "expectedPixels": "1361x2947"
+    },
+    "pixelMultiplier": 10,
+    "resolutionPolicy": "Ten times the total pixel count at unchanged CSS viewport geometry and aspect ratio."
   },
   "projects": [
     {

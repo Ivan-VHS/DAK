@@ -11,6 +11,8 @@ const captureDirectory = path.join(atlasDirectory, "captures");
 const port = Number(process.env.SCREENSHOT_ATLAS_PORT || 4173);
 const baseUrl = process.env.SCREENSHOT_ATLAS_BASE_URL || ("http://127.0.0.1:" + port);
 const python = process.env.PYTHON || (process.platform === "win32" ? "py" : "python3");
+const PIXEL_MULTIPLIER = 10;
+const DEVICE_SCALE_FACTOR = Math.sqrt(PIXEL_MULTIPLIER);
 const pythonArgs = process.platform === "win32" && python === "py"
   ? ["-3", "-m", "http.server", String(port), "--bind", "127.0.0.1"]
   : ["-m", "http.server", String(port), "--bind", "127.0.0.1"];
@@ -54,7 +56,7 @@ const surfaces = [
     path: "/desktop/",
     file: "mora-desktop.png",
     viewport: { width: 1600, height: 1000 },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: DEVICE_SCALE_FACTOR,
     selector: "#shell",
     ready: "() => { const node = document.querySelector('#shell .workspace'); return !!node && node.textContent.trim().length > 120; }"
   },
@@ -64,7 +66,7 @@ const surfaces = [
     path: "/mobile-dak/",
     file: "anthem-mobile.png",
     viewport: { width: 430, height: 932 },
-    deviceScaleFactor: 2,
+    deviceScaleFactor: DEVICE_SCALE_FACTOR,
     isMobile: true,
     hasTouch: true,
     selector: ".device",
@@ -76,7 +78,7 @@ const surfaces = [
     path: "/control-center/",
     file: "control-center.png",
     viewport: { width: 1600, height: 1000 },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: DEVICE_SCALE_FACTOR,
     selector: ".app-frame",
     ready: "() => { const node = document.querySelector('#screen'); return !!node && !node.querySelector('.loading-state') && node.textContent.trim().length > 100; }"
   }
@@ -106,13 +108,38 @@ async function captureSurface(browser, surface) {
       throw new Error(surface.name + " returned HTTP " + (response ? response.status() : "no response"));
     }
     await waitForReady(page, surface.selector, surface.ready);
+    const layoutMetrics = await page.evaluate(() => {
+      const root = document.documentElement;
+      const surfaceNode = document.querySelector("#shell") ||
+        document.querySelector(".device") ||
+        document.querySelector(".app-frame");
+      const bounds = surfaceNode ? surfaceNode.getBoundingClientRect() : null;
+      const horizontalOverflow = Math.max(0, root.scrollWidth - window.innerWidth);
+      return {
+        viewport: { width: window.innerWidth, height: window.innerHeight },
+        document: { width: root.scrollWidth, height: root.scrollHeight },
+        horizontalOverflow,
+        surface: bounds ? {
+          x: Math.round(bounds.x * 100) / 100,
+          y: Math.round(bounds.y * 100) / 100,
+          width: Math.round(bounds.width * 100) / 100,
+          height: Math.round(bounds.height * 100) / 100,
+          aspectRatio: Math.round((bounds.width / Math.max(1, bounds.height)) * 10000) / 10000
+        } : null
+      };
+    });
+    if (layoutMetrics.horizontalOverflow > 2) {
+      throw new Error(surface.name + " has " + layoutMetrics.horizontalOverflow +
+        " CSS pixels of horizontal overflow at " + surface.viewport.width + "px.");
+    }
     const outputPath = path.join(captureDirectory, surface.file);
     await page.screenshot({
       path: outputPath,
       type: "png",
       fullPage: false,
       animations: "disabled",
-      caret: "hide"
+      caret: "hide",
+      scale: "device"
     });
     return {
       id: surface.id,
@@ -122,6 +149,12 @@ async function captureSurface(browser, surface) {
       source: surface.path,
       viewport: surface.viewport,
       deviceScaleFactor: surface.deviceScaleFactor,
+      pixelMultiplier: PIXEL_MULTIPLIER,
+      expectedImagePixels: {
+        width: Math.round(surface.viewport.width * surface.deviceScaleFactor),
+        height: Math.round(surface.viewport.height * surface.deviceScaleFactor)
+      },
+      layoutMetrics,
       status: "captured",
       runtimeErrors: pageErrors
     };
@@ -166,6 +199,8 @@ async function main() {
       capturedAt: capturedAt,
       commit: process.env.GITHUB_SHA || "local",
       browser: "Chromium " + browser.version(),
+      pixelMultiplier: PIXEL_MULTIPLIER,
+      deviceScaleFactor: DEVICE_SCALE_FACTOR,
       captureSource: process.env.SCREENSHOT_ATLAS_BASE_URL
         ? "configured-running-host"
         : "local-static-server-from-current-checkout",
