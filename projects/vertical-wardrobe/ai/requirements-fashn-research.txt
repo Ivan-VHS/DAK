@@ -1,0 +1,10 @@
+# Optional local AI provider. Install torch/torchvision for the target platform separately.
+safetensors>=0.3.0
+huggingface_hub>=0.20.0
+Pillow>=10.0.0
+numpy>=1.24.0
+opencv-python>=4.8.0
+tqdm>=4.65.0
+einops>=0.6.0
+matplotlib>=3.5.0
+fashn-human-parser>=0.1.1
