@@ -31,3 +31,7 @@ Dak hosts the canonical shared standards for the Ivan-VHS project ecosystem. Pro
 ## Governance
 
 Update a shared rule here first. Keep product-specific implementation notes in the owning repository and link to the relevant local source, schema, tests and validation workflow. A shared policy document is not evidence that a project has implemented it.
+
+## Eight-repository ecosystem mesh
+
+- [Ivan-VHS Eight-Repository Mesh v1](IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md) — reciprocal capability contracts, peer ownership, evidence provenance and integration gates across DAK, Reaper, Pytyliki, OPlague, VentuSample, Kaskad, Ynifed and MEMENTO.
