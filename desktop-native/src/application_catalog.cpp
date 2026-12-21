@@ -79,6 +79,14 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("driver-manager"), QStringLiteral("driver-manager")},
         {QStringLiteral("gamepad-hardware"), QStringLiteral("gamepad-hardware")},
         {QStringLiteral("audio-routing"), QStringLiteral("audio-routing")},
+        {QStringLiteral("dak-store"), QStringLiteral("app-catalog-v2")},
+        {QStringLiteral("dak-settings"), QStringLiteral("settings-v2")},
+        {QStringLiteral("reaper-terminal"), QStringLiteral("terminal")},
+        {QStringLiteral("workspaces"), QStringLiteral("workspaces")},
+        {QStringLiteral("expedition"), QStringLiteral("file-manager")},
+        {QStringLiteral("system-monitor"), QStringLiteral("system-monitor")},
+        {QStringLiteral("vhs-planet"), QStringLiteral("media-studio")},
+        {QStringLiteral("dak-cloud"), QStringLiteral("cloud-backup")},
         {QStringLiteral("ai-inference"), QStringLiteral("ai-inference")}
     };
     return actions.value(id);
