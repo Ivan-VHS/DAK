@@ -2,7 +2,12 @@
 
 **A verifiable x86-64 operating-system foundation, with MORA as its user-facing desktop environment.**
 
-DAK is an operating-system engineering project built in layers: firmware handoff, kernel foundations, native host services, policy contracts and reproducible application sources. **MORA** is the shared desktop experience and visual system used by the Ivan-VHS application family. These layers are related, but they are not interchangeable: a desktop preview is not a kernel feature, and a policy contract is not proof of privileged hardware enforcement.
+## DAK ANTHEM — Mobile OS
+
+DAK ANTHEM is the canonical mobile product in DAK. Its consolidated source map, architecture boundaries, install/build tracks, integration milestones and truthful implementation status are maintained in the [DAK ANTHEM Mobile Integration Master](mobile-dak/DAK_ANTHEM_INTEGRATION_MASTER.md). The [mobile shell](mobile-dak/README.md) is a PWA/native scaffold—not a bootable mobile firmware. The mobile-specific [visual system](mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md) and assets remain separate from the Mora desktop profile.
+
+
+[Open Mora](desktop/index.html) · [MORA shell specification](docs/DAK_MORA_SHELL_CONSOLIDATED_V1.md) · [Gaming Experience 133](docs/DAK_GAMING_EXPERIENCE_133.md) · [Release edition](docs/RELEASE_EDITION.md) · [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Native roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 
 [Open MORA](ecosystem/mora/index.html) · [MORA desktop guide](docs/MORA_DESKTOP.md) · [Release edition](docs/RELEASE_EDITION.md) · [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 
