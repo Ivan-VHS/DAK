@@ -226,6 +226,23 @@ jobs:
           python -m reaper --engine vm core_mvp_tests.rpr
           python -m reaper --engine vm system_platform_tests.rpr
 
+      - name: Run Tier 13 Reaper policy suites with the VM
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          for suite in \
+            policy/specs/kernel/omniscient_core_tests.rpr \
+            policy/specs/runtime/morph_code_tests.rpr \
+            policy/specs/applications/bio_link_tests.rpr \
+            policy/specs/network/global_hive_tests.rpr \
+            policy/specs/system/tier13_tests.rpr
+          do
+            echo "=== Tier 13 VM test: $suite ==="
+            python -m reaper --engine vm "$suite"
+          done
+
       - name: Run GENREFLOW MIDI admission with the Reaper VM
         shell: bash
         env:

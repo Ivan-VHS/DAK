@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "DAK ANTHEM",
+  "short_name": "ANTHEM",
+  "description": "DAK ANTHEM touch-first mobile shell",
+  "start_url": "./blackline.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101216",
+  "theme_color": "#111318",
+  "icons": [
+    {"src":"./assets/dak-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

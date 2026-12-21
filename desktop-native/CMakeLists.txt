@@ -9,7 +9,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Widgets Concurrent)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Concurrent)
+
+set(DAK_CONTINUUM_BUILD_TESTS OFF CACHE BOOL "Desktop consumes the shared continuum core" FORCE)
+add_subdirectory(
+    "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native"
+    "${CMAKE_CURRENT_BINARY_DIR}/dak-continuum"
+)
 
 add_library(reaper-dabi64-host-abi STATIC
     ../projects/reaper/src/system.c
@@ -35,7 +41,8 @@ add_library(duckos-desktop-core STATIC
     src/native_hardware.cpp
     src/native_hardware.hpp
 )
-target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core reaper-dabi64-host-abi)
+target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
+target_include_directories(duckos-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
 if(WIN32)
     target_link_libraries(duckos-desktop-core PUBLIC
         setupapi cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
@@ -104,6 +111,18 @@ else()
     target_compile_options(duckos-desktop-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+add_library(dak-file-workbench STATIC
+    src/file_workbench.cpp
+    src/file_workbench.hpp
+)
+target_link_libraries(dak-file-workbench PUBLIC Qt6::Widgets)
+target_include_directories(dak-file-workbench PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(MSVC)
+    target_compile_options(dak-file-workbench PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_executable(duckos-desktop WIN32
     src/main.cpp
     src/desktop_window.cpp
@@ -113,7 +132,7 @@ add_executable(duckos-desktop WIN32
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -134,6 +153,10 @@ if(BUILD_TESTING)
         DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-desktop-catalog COMMAND duckos-desktop-catalog-tests)
+
+    add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
+    target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
+    add_test(NAME native-file-workbench-safety COMMAND dak-file-workbench-tests)
 
     add_executable(duckos-native-hardware-tests tests/test_native_hardware.cpp)
     target_link_libraries(duckos-native-hardware-tests PRIVATE duckos-desktop-core)
@@ -161,12 +184,18 @@ if(BUILD_TESTING)
         endif()
     endif()
 
-    add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
-    target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
-    add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
-    add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
-    target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
-    add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
+    # These cross-component regression sources are optional while their
+    # canonical test implementations are maintained outside this repository.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_ipc.c")
+        add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
+        target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
+        add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_capability.c")
+        add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
+        target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
+        add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
+    endif()
 
     add_test(NAME native-desktop-smoke
         COMMAND duckos-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
