@@ -15,6 +15,7 @@ struct ApplicationInfo {
     QString launchKind;
     QString target;
     QString workingDirectory;
+    QString sourceRepository;
     QStringList arguments;
     QStringList pythonArguments;
     bool launchable = false;
@@ -27,6 +28,7 @@ public:
     QString rootPath() const;
     const ApplicationInfo *find(const QString &id) const noexcept;
     int launchableCount() const noexcept;
+    int browserPwaCount() const noexcept;
     int nativeCount() const noexcept;
 
 private:
@@ -34,4 +36,5 @@ private:
     QVector<ApplicationInfo> applications_;
     bool addBuiltIns(const QJsonObject &mora, const QJsonObject &preinstalled, QString *error);
     bool addWorkbenches(const QJsonObject &workbenches, const QJsonObject &launchers, QString *error);
+    bool addExternalWorkbenches(const QJsonObject &externalWorkbenches, QString *error);
 };

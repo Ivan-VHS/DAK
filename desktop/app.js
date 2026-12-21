@@ -1,3 +1,5 @@
+import * as ExperienceShell from "./experience-shell.js";
+
 (() => {
   const shell = document.getElementById('shell');
   const appDialog = document.getElementById('appDialog');
@@ -13,12 +15,260 @@
   const fileCurrentPath = document.getElementById('fileCurrentPath');
   const fileStatus = document.getElementById('fileStatus');
   let toastTimer;
-  let localFiles = [];
-  let selectedLocalFile = null;
-  let fileSort = 'name';
-  let fileView = 'list';
+  const journal = new ExperienceShell.UndoJournal();
+  const snapshotStorageKey = "dak.semantic-workspace.snapshot.v1";
+  const ownerStorageKey = "dak.local-owner.v1";
+  let stateRevision = 0;
+  let activeApp = "Обзор";
+  let activeIntentPlan = null;
+  let brightnessStart = null;
+
+  function localOwnerId() {
+    try {
+      let id = window.localStorage.getItem(ownerStorageKey);
+      if (!id) {
+        id = window.crypto?.randomUUID?.() || `local-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        window.localStorage.setItem(ownerStorageKey, id);
+      }
+      return id;
+    } catch {
+      return "ephemeral-local-session";
+    }
+  }
+
+  const ownerId = localOwnerId();
+
+  function readUiState() {
+    return ExperienceShell.normalizeUiState({
+      theme: shell.dataset.theme,
+      reducedMotion: shell.dataset.reducedMotion === "true",
+      ecoMode: shell.dataset.ecoMode === "true",
+      brightness: Number(document.getElementById("brightness")?.value ?? 100),
+      activeApp,
+    });
+  }
+
+  function captureView() {
+    const notices = document.querySelector(".notification-list");
+    return {
+      state: readUiState(),
+      noticeNodes: notices ? Array.from(notices.children, (node) => node.cloneNode(true)) : [],
+    };
+  }
+
+  function applyUiState(state) {
+    const safe = ExperienceShell.normalizeUiState(state);
+    setTheme(safe.theme);
+    shell.dataset.reducedMotion = String(safe.reducedMotion);
+    shell.dataset.ecoMode = String(safe.ecoMode);
+    const brightness = document.getElementById("brightness");
+    const brightnessValue = document.getElementById("brightnessValue");
+    if (brightness) brightness.value = String(safe.brightness);
+    if (brightnessValue) brightnessValue.textContent = safe.brightness + "%";
+    activeApp = safe.activeApp;
+    document.querySelectorAll(".nav-item").forEach((item) => {
+      item.classList.toggle("active", item.dataset.app === activeApp);
+    });
+    document.querySelectorAll(".dock-app").forEach((item) => {
+      item.classList.toggle("selected", item.dataset.app === activeApp);
+    });
+  }
+
+  function applyView(view) {
+    applyUiState(view.state);
+    const notices = document.querySelector(".notification-list");
+    if (notices) notices.replaceChildren(...view.noticeNodes.map((node) => node.cloneNode(true)));
+    stateRevision += 1;
+    refreshJournalControls();
+  }
+
+  function refreshJournalControls() {
+    const status = journal.status();
+    const undo = document.getElementById("undoAction");
+    const redo = document.getElementById("redoAction");
+    const restoreSnapshot = document.getElementById("restoreSnapshotTrigger");
+    if (restoreSnapshot) restoreSnapshot.disabled = !hasSavedSemanticSnapshot();
+    if (undo) {
+      undo.disabled = !status.canUndo;
+      undo.setAttribute("aria-label", status.canUndo ? "Отменить: " + journalLabel("undo") : "Нет действий для отмены");
+    }
+    if (redo) {
+      redo.disabled = !status.canRedo;
+      redo.setAttribute("aria-label", status.canRedo ? "Повторить последнее действие" : "Нет действий для повтора");
+    }
+  }
+
+  function journalLabel(direction) {
+    return direction === "undo" ? "последнее изменение" : "изменение";
+  }
+
+  function recordViewChange(label, mutation) {
+    const before = captureView();
+    mutation();
+    const after = captureView();
+    journal.record({
+      label,
+      undo: () => applyView(before),
+      redo: () => applyView(after),
+    });
+    stateRevision += 1;
+    refreshJournalControls();
+    return after;
+  }
+
+  function renderEphemeralActions(appName) {
+    const surface = document.getElementById("contextSurface");
+    if (!surface) return;
+    const context = appName === "Настройки" ? "settings"
+      : appName === "Файлы" ? "files"
+      : appName === "Система" ? "system" : "default";
+    const actions = ExperienceShell.ephemeralActionsFor(context);
+    surface.replaceChildren();
+    const heading = document.createElement("strong");
+    heading.textContent = "ДЕЙСТВИЯ ДЛЯ ТЕКУЩЕГО КОНТЕКСТА";
+    surface.appendChild(heading);
+    for (const action of actions) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.action = action.id;
+      button.textContent = action.label;
+      button.addEventListener("click", () => {
+        if (action.id === "snapshot") saveSemanticSnapshot();
+        else if (action.id === "privacy") openPrivacyPreview();
+        else if (action.id === "eco") recordViewChange("Экономичный режим", () => { shell.dataset.ecoMode = "true"; });
+        else if (action.id === "motion") recordViewChange("Уменьшение движения", () => { shell.dataset.reducedMotion = "true"; });
+        else openIntentPreview();
+      });
+      surface.appendChild(button);
+    }
+    surface.hidden = false;
+  }
+
+  function hasSavedSemanticSnapshot() {
+    try {
+      const snapshot = JSON.parse(window.localStorage.getItem(snapshotStorageKey) || "null");
+      return ExperienceShell.validateSemanticSnapshot(snapshot, ownerId);
+    } catch {
+      return false;
+    }
+  }
+
+  function saveSemanticSnapshot() {
+    try {
+      const snapshot = ExperienceShell.createSemanticSnapshot({
+        state: readUiState(),
+        ownerId,
+        workspaceId: "main",
+      });
+      const serialized = JSON.stringify(snapshot);
+      const previous = window.localStorage.getItem(snapshotStorageKey);
+      window.localStorage.setItem(snapshotStorageKey, serialized);
+      journal.record({
+        label: "Создать снимок состояния",
+        undo: () => previous === null
+          ? window.localStorage.removeItem(snapshotStorageKey)
+          : window.localStorage.setItem(snapshotStorageKey, previous),
+        redo: () => window.localStorage.setItem(snapshotStorageKey, serialized),
+      });
+      stateRevision += 1;
+      refreshJournalControls();
+      showToast("Локальный снимок сохранён. Файлы и учётные данные не включены.");
+    } catch {
+      showToast("Не удалось сохранить локальный снимок: хранилище недоступно.");
+    }
+  }
+
+  function restoreSemanticSnapshot() {
+    let snapshot;
+    try {
+      snapshot = JSON.parse(window.localStorage.getItem(snapshotStorageKey) || "null");
+    } catch {
+      showToast("Снимок повреждён или недоступен.");
+      return;
+    }
+    if (!ExperienceShell.validateSemanticSnapshot(snapshot, ownerId)) {
+      showToast("Нет действительного снимка для этой локальной учётной записи.");
+      return;
+    }
+    if (!window.confirm("Восстановить только параметры оболочки и активный раздел?")) return;
+    recordViewChange("Восстановить снимок оболочки", () => applyUiState(snapshot.state));
+    showToast("Снимок оболочки восстановлен.");
+  }
+
+  function openIntentPreview() {
+    const dialog = document.getElementById("intentDialog");
+    if (!dialog) return;
+    activeIntentPlan = null;
+    document.getElementById("intentInput").value = "";
+    renderIntentPlan();
+    if (!dialog.open) dialog.showModal();
+    document.getElementById("intentInput").focus();
+  }
+
+  function renderIntentPlan() {
+    const input = document.getElementById("intentInput");
+    const preview = document.getElementById("intentPreview");
+    const approve = document.getElementById("intentApprove");
+    if (!input || !preview || !approve) return;
+    activeIntentPlan = ExperienceShell.buildIntentPlan(input.value, readUiState(), stateRevision);
+    preview.replaceChildren();
+    const title = document.createElement("strong");
+    const description = document.createElement("p");
+    const boundary = document.createElement("small");
+    if (activeIntentPlan.valid) {
+      title.textContent = activeIntentPlan.title;
+      description.textContent = activeIntentPlan.description;
+      boundary.textContent = "LOCAL · 1 шаг · предварительный просмотр · требуется подтверждение";
+    } else {
+      title.textContent = "Ничего не выполняется";
+      description.textContent = activeIntentPlan.explanation || "Поддерживается ограниченный набор локальных действий.";
+      boundary.textContent = activeIntentPlan.reason === "unsupported-intent"
+        ? "Нет безопасного обработчика для этой команды."
+        : "Введите команду длиной до 160 символов.";
+    }
+    preview.append(title, description, boundary);
+    approve.disabled = !activeIntentPlan.valid;
+  }
+
+  function executeIntentPlan() {
+    if (!activeIntentPlan) return;
+    const decision = ExperienceShell.intentExecutionDecision(activeIntentPlan, {
+      approved: true,
+      currentRevision: stateRevision,
+      sameLocalSession: true,
+    });
+    if (decision !== "dispatch-approved-local-action") {
+      showToast("План устарел или не прошёл проверку. Сформируйте его заново.");
+      renderIntentPlan();
+      return;
+    }
+    const action = activeIntentPlan.steps[0].action;
+    if (action.type === "snapshot.create") {
+      document.getElementById("intentDialog").close();
+      saveSemanticSnapshot();
+      return;
+    }
+    recordViewChange(activeIntentPlan.title, () => {
+      if (action.type === "preference.ecoMode") shell.dataset.ecoMode = String(action.value);
+      else if (action.type === "preference.reducedMotion") shell.dataset.reducedMotion = "true";
+      else if (action.type === "preference.theme.toggle") setTheme(shell.dataset.theme === "dark" ? "light" : "dark");
+      else if (action.type === "navigation.open") {
+        activeApp = action.target;
+        document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.app === activeApp));
+        document.querySelectorAll(".dock-app").forEach((item) => item.classList.toggle("selected", item.dataset.app === activeApp));
+      }
+    });
+    document.getElementById("intentDialog").close();
+    showToast("Подтверждённое локальное действие выполнено.");
+  }
+
+  function openPrivacyPreview() {
+    const dialog = document.getElementById("privacyDialog");
+    if (dialog && !dialog.open) dialog.showModal();
+  }
 
   const appDetails = {
+    'Duck Everyday': 'Десять локальных приложений для расходов, чеков, поездок, смен, осмотров, еды, подписок, заметок, питомцев и событий.',
     'Обзор': 'Сводка рабочего пространства DAK.',
     'Новости': 'Вечерний курьер — актуальные новости из открытых RSS/Atom-источников с автообновлением, поиском и избранным.',
     'Файлы': 'Локальные пространства, документы и недавние файлы.',
@@ -27,19 +277,19 @@
     'Настройки': 'Внешний вид, доступность и поведение оболочки.',
     'Pytyliki': 'Процессорная рабочая станция: CPU, память и ограниченные измерения.',
     'Reaper': 'Язык программирования, reference runtime и локальная Studio.',
-    'OPlague': 'Read-only инвентаризация устройств и проверка метаданных драйверов.',
+    'OPlague': 'Инвентаризация устройств, проверка пакетов и подготовка контролируемых планов изменений.',
     'VentuSample': 'Генерация сэмплов и офлайн-обработка аудио.',
     'Kaskad': 'Точная математическая среда K3: вычисления, конечные эксперименты и воспроизводимые результаты.',
     'Ynifed': 'Локальная система решений и доказательств: альтернативы, источники и пересмотр решений.',
     'MEMENTO': 'Локальная рабочая станция задач, заметок, напоминаний и восстановления.',
     'SAM': 'Gatehouse: проверка политик pull request, планирование очередей и подтверждённые действия.',
     'Kungen': 'Цифровой учебник Kungen: kihon, kata, bunkai, kumite и аттестация.',
-    'Kavun': 'Планировщик тайловых, сеточных и плавающих геометрий окон.',
-    'Ka-bon': 'Контекстные сочетания клавиш и маршрутизация разрешённых действий.',
-    'Gloverty': 'Семантические палитры и аудит контрастности интерфейса.',
-    'Po': 'Поиск зарегистрированных системных команд без выполнения произвольной shell-строки.',
-    'Illidia': 'Контрольные точки настроек и рабочего пространства с проверкой целостности.',
-    'Unify': 'Профили, общая конфигурация и событийная шина пользовательских служб.',
+    'Kavun': 'Фотогалерея и библиотека воспоминаний: альбомы, визуальный поиск и недеструктивная обработка.',
+    'Ka-bon': 'Локальный учёт доходов и расходов, категории, квитанции и планирование бюджета; финансовые действия не выполняются.',
+    'Gloverty': 'Автоматизация и жесты: правила if/then, триггеры, макросы и явные границы разрешений.',
+    'Po': 'Браузер и рабочее пространство веб-навигации: вертикальные вкладки, чтение и контроль разрешений сайтов.',
+    'Illidia': 'Игровая библиотека и DuckBridge: запуск совместимых игр зависит от установленных провайдеров и слоёв совместимости.',
+    'Unify': 'Связь устройств: аутентифицированное сопряжение, передача файлов и выборочная синхронизация.',
     'Профиль': 'Локальная учётная запись и настройки пользовательской сессии.',
     'Проект DAK': 'Архитектура и пользовательская оболочка DAK.'
   };
@@ -57,6 +307,70 @@
   };
 
   const coreServiceApps = new Set(['Kavun', 'Ka-bon', 'Gloverty', 'Po', 'Illidia', 'Unify']);
+  const productThemes = {
+    Duck: 'mora',
+    Reaper: 'reaper',
+    Pytyliki: 'pytyliki',
+    OPlague: 'security',
+    VentuSample: 'ventusample',
+    Kaskad: 'kaskad',
+    Ynifed: 'ledger',
+    MEMENTO: 'memento',
+    SAM: 'sam',
+    Kungen: 'kungen',
+    Potreby: 'potreby',
+    Kavun: 'kavun',
+    'Ka-bon': 'finance',
+    Gloverty: 'automation',
+    Po: 'browser',
+    Illidia: 'gaming',
+    Unify: 'connectivity',
+    Sestem: 'mora',
+    SetupUP: 'mora',
+    ORGze: 'finance',
+    Abriganza: 'ledger',
+    Olaab: 'ventusample',
+    'Seu-Beu': 'security',
+    'Love-IL': 'kungen',
+    Poi: 'browser',
+    'Poi-2': 'kungen',
+    'Po-2': 'browser',
+    GameCharager: 'gaming',
+    EXEdotEXE: 'security',
+    'Red Sparrow / 赤雀': 'ventusample',
+    'Mora AI': 'automation',
+    Sentinel: 'security',
+    Restore: 'security',
+    Bridge: 'connectivity',
+    Control: 'mora',
+    Proof: 'ledger',
+    Continuity: 'security',
+    'Mora Boost': 'gaming',
+    'DAK Desktop': 'mora',
+    'Mora Commons': 'mora',
+    Jora: 'reaper',
+    'Beelzebub AV': 'security',
+    Klipot: 'security',
+    Cockos: 'ventusample',
+    CineForge: 'ventusample',
+    SAMBU: 'reaper',
+    ToolNG: 'mora',
+    ReaperCripple: 'reaper',
+    Kloz: 'mora',
+    CO: 'mora',
+    SaintSI: 'reaper',
+    NUN: 'mora',
+    NUNLauncher: 'mora',
+    'Fragile-Baby': 'kungen',
+    Luci: 'automation',
+    Hellduck: 'gaming',
+    BlopScore: 'gaming',
+    '9circ': 'mora',
+    'Jungelist-Massive': 'ventusample',
+    Weelzevul: 'security',
+    Potreby: 'potreby'
+  };
+
 
   function showToast(message) {
     toast.textContent = message;
@@ -66,32 +380,48 @@
   }
 
   function openApp(name, description) {
+    activeApp = name === "Обзор" ? "Обзор" : name;
+    stateRevision += 1;
     if (name === 'Обзор') {
       showToast('Вы уже на главном экране DAK.');
       return;
     }
 
     const details = description || appDetails[name] || 'Локальное приложение DAK.';
+    const productTheme = productThemes[name] || 'mora';
+    appDialog.dataset.productTheme = productTheme;
     const isNewsroom = name === 'Новости';
     const isFileManager = name === 'Файлы';
+    const isDuckEveryday = name === 'Duck Everyday';
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
-    genericBody.hidden = isNewsroom || isFileManager;
+    const duckEverydayFrame = document.getElementById('duckEverydayFrame');
+    genericBody.hidden = isNewsroom || isFileManager || isDuckEveryday;
     newsroomFrame.hidden = !isNewsroom;
+    duckEverydayFrame.hidden = !isDuckEveryday;
     fileWorkbench.hidden = !isFileManager;
     appDialog.classList.toggle('newsroom-open', isNewsroom);
     appDialog.classList.toggle('file-workbench-open', isFileManager);
-
+    appDialog.classList.toggle('duck-everyday-open', isDuckEveryday);
+    if (isDuckEveryday && duckEverydayFrame.dataset.loaded !== 'true') {
+      duckEverydayFrame.src = duckEverydayFrame.dataset.src;
+      duckEverydayFrame.dataset.loaded = 'true';
+    } else if (!isDuckEveryday && duckEverydayFrame.dataset.loaded === 'true') {
+      duckEverydayFrame.src = 'about:blank';
+      duckEverydayFrame.dataset.loaded = 'false';
+    }
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
-      : isFileManager ? 'DAK Files' : name;
+      : isFileManager ? 'DAK Files' : isDuckEveryday ? 'Duck Everyday' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DAK Newsroom · live RSS/Atom'
       : isFileManager
         ? 'Файловый менеджер · локальный просмотр'
-        : (coreServiceApps.has(name)
-          ? 'DAK Core Services · пользовательский прототип'
-          : 'Приложение DAK');
+        : isDuckEveryday
+          ? '10 локальных приложений · пользовательский PWA'
+          : (coreServiceApps.has(name)
+            ? 'DAK Core Services · пользовательский прототип'
+            : 'Приложение DAK');
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     const projectRepoLink = document.getElementById('projectRepoLink');
@@ -103,6 +433,7 @@
     }
     if (isFileManager) renderLocalFiles();
     if (typeof appDialog.showModal === 'function' && !appDialog.open) appDialog.showModal();
+    renderEphemeralActions(name);
 
     document.querySelectorAll('.nav-item').forEach((item) => {
       item.classList.toggle('active', item.dataset.app === name);
@@ -362,6 +693,16 @@
   });
 
   document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+      event.preventDefault();
+      const result = event.shiftKey ? journal.redo() : journal.undo();
+      if (result.applied) {
+        stateRevision += 1;
+        refreshJournalControls();
+        showToast((event.shiftKey ? "Повторено: " : "Отменено: ") + result.label);
+      }
+      return;
+    }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       if (window.DAKShellUX && typeof window.DAKShellUX.openPalette === 'function') {
@@ -373,7 +714,11 @@
   });
 
   function setTheme(theme) {
-    shell.dataset.theme = theme;
+    if (window.DAKShellUX && typeof window.DAKShellUX.setTheme === 'function') {
+      window.DAKShellUX.setTheme(theme);
+    } else {
+      shell.dataset.theme = theme;
+    }
     const darkEnabled = theme === 'dark';
     document.querySelectorAll('[data-toggle="dark"]').forEach((button) => {
       button.classList.toggle('selected', darkEnabled);
@@ -383,8 +728,42 @@
     });
   }
 
+  document.getElementById("undoAction").addEventListener("click", () => {
+    const result = journal.undo();
+    if (result.applied) {
+      stateRevision += 1;
+      refreshJournalControls();
+      showToast("Отменено: " + result.label);
+    }
+  });
+  document.getElementById("redoAction").addEventListener("click", () => {
+    const result = journal.redo();
+    if (result.applied) {
+      stateRevision += 1;
+      refreshJournalControls();
+      showToast("Повторено: " + result.label);
+    }
+  });
+
+  document.getElementById("intentTrigger").addEventListener("click", openIntentPreview);
+  document.getElementById("intentClose").addEventListener("click", () => document.getElementById("intentDialog").close());
+  document.getElementById("intentCancel").addEventListener("click", () => document.getElementById("intentDialog").close());
+  document.getElementById("intentInput").addEventListener("input", renderIntentPlan);
+  document.getElementById("intentInput").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      renderIntentPlan();
+    }
+  });
+  document.getElementById("intentApprove").addEventListener("click", executeIntentPlan);
+  document.getElementById("snapshotTrigger").addEventListener("click", saveSemanticSnapshot);
+  document.getElementById("restoreSnapshotTrigger").addEventListener("click", restoreSemanticSnapshot);
+  document.getElementById("privacyTrigger").addEventListener("click", openPrivacyPreview);
+  document.getElementById("privacyClose").addEventListener("click", () => document.getElementById("privacyDialog").close());
+  document.getElementById("privacyCloseButton").addEventListener("click", () => document.getElementById("privacyDialog").close());
+
   document.getElementById('themeToggle').addEventListener('click', () => {
-    setTheme(shell.dataset.theme === 'dark' ? 'light' : 'dark');
+    recordViewChange("Изменение темы", () => setTheme(shell.dataset.theme === "dark" ? "light" : "dark"));
     showToast(shell.dataset.theme === 'dark' ? 'Тёмная тема включена.' : 'Светлая тема включена.');
   });
 
@@ -396,7 +775,11 @@
       if (setting === 'dark') {
         setTheme(enabled ? 'dark' : 'light');
       } else if (setting === 'motion') {
-        shell.dataset.reducedMotion = String(enabled);
+        if (window.DAKShellUX && typeof window.DAKShellUX.setReducedMotion === 'function') {
+          window.DAKShellUX.setReducedMotion(enabled);
+        } else {
+          shell.dataset.reducedMotion = String(enabled);
+        }
         button.classList.toggle('selected', enabled);
         button.setAttribute('aria-pressed', String(enabled));
         showToast(enabled ? 'Уменьшение анимации включено.' : 'Обычная анимация включена.');
@@ -409,21 +792,54 @@
           note.textContent = enabled ? 'Включён' : 'Выключен';
           showToast(label + ': ' + (enabled ? 'включён' : 'выключен') + ' в демонстрации.');
         }
+      });
+      if (setting === "motion") {
+        showToast(enabled ? "Уменьшение анимации включено." : "Обычная анимация включена.");
+      } else if (setting === "wifi" || setting === "bluetooth") {
+        const label = setting === "wifi" ? "Wi-Fi" : "Bluetooth";
+        showToast(label + ": " + (enabled ? "включён" : "выключен") + " в демонстрации.");
       }
     });
   });
 
-  document.getElementById('brightness').addEventListener('input', (event) => {
-    document.getElementById('brightnessValue').textContent = event.target.value + '%';
+  const brightnessControl = document.getElementById("brightness");
+  brightnessControl.addEventListener("pointerdown", () => { brightnessStart = captureView(); });
+  brightnessControl.addEventListener("keydown", () => { if (!brightnessStart) brightnessStart = captureView(); });
+  brightnessControl.addEventListener("input", (event) => {
+    document.getElementById("brightnessValue").textContent = event.target.value + "%";
+  });
+  brightnessControl.addEventListener("change", () => {
+    const before = brightnessStart || captureView();
+    brightnessStart = null;
+    const after = captureView();
+    journal.record({
+      label: "Яркость интерфейса",
+      undo: () => applyView(before),
+      redo: () => applyView(after),
+    });
+    stateRevision += 1;
+    refreshJournalControls();
   });
 
   document.getElementById('dialogClose').addEventListener('click', () => appDialog.close());
+  appDialog.addEventListener('close', () => {
+    const frame = document.getElementById('duckEverydayFrame');
+    if (frame.dataset.loaded === 'true') {
+      frame.src = 'about:blank';
+      frame.dataset.loaded = 'false';
+    }
+  });
   document.getElementById('dialogOk').addEventListener('click', () => appDialog.close());
   appDialog.addEventListener('close', () => {
     appDialog.classList.remove('newsroom-open', 'file-workbench-open');
     document.getElementById('newsroomFrame').hidden = true;
-    fileWorkbench.hidden = true;
+    document.getElementById('pomniFrame').hidden = true;
     document.querySelector('#appDialog .dialog-body').hidden = false;
+    const surface = document.getElementById("contextSurface");
+    if (surface) {
+      surface.replaceChildren();
+      surface.hidden = true;
+    }
   });
   appDialog.addEventListener('click', (event) => {
     if (event.target === appDialog) appDialog.close();
@@ -436,10 +852,22 @@
     window.setTimeout(() => panel.classList.remove('notification-focus'), 850);
   });
 
-  document.getElementById('clearNotifications').addEventListener('click', () => {
-    const list = document.querySelector('.notification-list');
-    list.innerHTML = '<div class="empty-notices"><span>✓</span><strong>Всё просмотрено</strong><small>Новых уведомлений нет</small></div>';
-    showToast('Уведомления очищены в этой сессии.');
+  document.getElementById("clearNotifications").addEventListener("click", () => {
+    recordViewChange("Очистить уведомления", () => {
+      const list = document.querySelector(".notification-list");
+      list.replaceChildren();
+      const empty = document.createElement("div");
+      empty.className = "empty-notices";
+      const icon = document.createElement("span");
+      icon.textContent = "✓";
+      const title = document.createElement("strong");
+      title.textContent = "Всё просмотрено";
+      const note = document.createElement("small");
+      note.textContent = "Новых уведомлений нет";
+      empty.append(icon, title, note);
+      list.appendChild(empty);
+    });
+    showToast("Уведомления очищены. Действие можно отменить.");
   });
 
   function updateClock() {
@@ -454,4 +882,21 @@
   window.setInterval(updateClock, 15000);
   filterCommands('');
   installFileWorkbench();
+
+  // Local-only wallpaper preference. The accepted IDs come from this shell's catalogue.
+  const wallpaperPicker=document.getElementById('wallpaperSelect');
+  if(wallpaperPicker&&shell){
+    const wallpaperKey='dak.mora.wallpaper.v1';
+    const allowedWallpapers=new Set(Array.from(wallpaperPicker.options,option=>option.value));
+    const applyWallpaper=(value,persist)=>{
+      if(!allowedWallpapers.has(value))return;
+      shell.dataset.wallpaper=value;wallpaperPicker.value=value;
+      if(persist){try{localStorage.setItem(wallpaperKey,value)}catch(_){showToast('Обои применены только на эту сессию.')}}
+    };
+    let savedWallpaper='quiet-orbit';
+    try{const stored=localStorage.getItem(wallpaperKey);if(stored&&allowedWallpapers.has(stored))savedWallpaper=stored}catch(_){}
+    applyWallpaper(savedWallpaper,false);
+    wallpaperPicker.addEventListener('change',()=>applyWallpaper(wallpaperPicker.value,true));
+  }
+
 })();

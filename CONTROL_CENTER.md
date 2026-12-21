@@ -1,4 +1,4 @@
-# DAK — System Control Center
+# System Control Center
 
 **Основное приложение-навигатор:** Mora Native Desktop → кнопка **SYSTEM CONTROL**.
 

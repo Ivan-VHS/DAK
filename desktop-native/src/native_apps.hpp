@@ -18,5 +18,5 @@ private:
     static void showCalculator(QWidget *parent);
     static void showSystemOverview(QWidget *parent);
     static void showRhythmProfile(QWidget *parent);
-    static void showGamingCenter(QWidget *parent);
+    static void showGamingCenter(const QString &rootPath, const QString &appId, QWidget *parent);
 };
