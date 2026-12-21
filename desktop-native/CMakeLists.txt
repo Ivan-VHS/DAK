@@ -147,6 +147,8 @@ add_executable(duckos-desktop WIN32
     src/desktop_window.hpp
     src/innovation_hub.cpp
     src/innovation_hub.hpp
+    src/chrono_vault.cpp
+    src/chrono_vault.hpp
     src/native_apps.cpp
     src/native_apps.hpp
     src/native_hardware_panels.cpp
