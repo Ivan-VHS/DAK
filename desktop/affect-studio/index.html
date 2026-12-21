@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0c">
+  <meta name="description" content="DAK Affect Studio — управляемая выразительность без изменения исходного смысла.">
+  <title>DAK · Affect Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090a0c;
+      --panel: rgba(20, 22, 26, .88);
+      --panel-2: rgba(28, 31, 36, .8);
+      --line: rgba(245, 242, 233, .11);
+      --text: #f5f2e9;
+      --muted: #a6a6a6;
+      --yellow: #ffd400;
+      --mint: #8ce4c2;
+      --violet: #b6a0ff;
+      --blue: #8cb9ff;
+      --warmth: 72;
+      --intensity: 42;
+      --restraint: 78;
+      --clarity: 92;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px; min-height: 100vh; margin: 0; color: var(--text);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(255,212,0,.09), transparent 36%),
+        radial-gradient(ellipse at 92% 90%, rgba(140,228,194,.07), transparent 32%),
+        linear-gradient(145deg, #090a0c, #101216 56%, #090a0c);
+    }
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid var(--yellow); outline-offset: 3px;
+    }
+    .shell { width: min(1500px, calc(100% - 32px)); min-height: calc(100vh - 32px); margin: 16px auto; display: grid; grid-template-columns: 226px minmax(0,1fr); grid-template-rows: 68px minmax(0,1fr); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: rgba(13,15,18,.76); box-shadow: 0 28px 100px #0009; backdrop-filter: blur(24px); }
+    header { grid-column: 1/-1; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:0 24px; border-bottom:1px solid var(--line); background:rgba(255,255,255,.025); }
+    .brand { display:flex; align-items:center; gap:11px; color:var(--text); text-decoration:none; font-weight:850; letter-spacing:.08em; }
+    .brand-mark { display:grid; place-items:center; width:32px; height:32px; border-radius:11px; color:#101114; background:var(--yellow); font-weight:950; }
+    .brand small { color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.18em; }
+    .status { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:12px; }
+    .dot { width:7px; height:7px; border-radius:50%; background:var(--mint); box-shadow:0 0 14px var(--mint); }
+    .back { color:var(--muted); text-decoration:none; font-size:12px; }
+    aside { padding:24px 14px; border-right:1px solid var(--line); background:rgba(255,255,255,.018); }
+    .group-label { margin:0 10px 10px; color:#777d86; font-size:9px; font-weight:800; letter-spacing:.2em; }
+    .nav { display:grid; gap:5px; margin-bottom:28px; }
+    .nav button { display:flex; align-items:center; gap:11px; width:100%; min-height:42px; padding:0 11px; border:1px solid transparent; border-radius:11px; background:transparent; color:var(--muted); text-align:left; cursor:pointer; }
+    .nav button.active { border-color:rgba(255,212,0,.22); color:var(--text); background:rgba(255,212,0,.075); }
+    .nav .glyph { width:20px; color:var(--yellow); text-align:center; }
+    .side-note { padding:13px; border:1px solid var(--line); border-radius:14px; color:var(--muted); background:rgba(255,255,255,.025); font-size:11px; line-height:1.55; }
+    .side-note strong { display:block; margin-bottom:5px; color:var(--text); font-size:12px; }
+    main { min-width:0; padding:clamp(18px,3vw,38px); }
+    .eyebrow { display:flex; align-items:center; gap:9px; color:var(--yellow); font-size:10px; font-weight:800; letter-spacing:.2em; }
+    .eyebrow:before { content:""; width:22px; height:1px; background:var(--yellow); }
+    h1 { margin:13px 0 8px; font-size:clamp(30px,4vw,52px); line-height:1.03; letter-spacing:-.05em; }
+    h1 span { color:var(--yellow); }
+    .lead { max-width:720px; margin:0; color:var(--muted); font-size:14px; line-height:1.65; }
+    .hero { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:28px; }
+    .lock { flex:none; display:flex; align-items:center; gap:8px; padding:9px 12px; border:1px solid rgba(140,228,194,.25); border-radius:30px; color:var(--mint); background:rgba(140,228,194,.06); font-size:10px; font-weight:800; letter-spacing:.08em; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(310px,.95fr); gap:14px; align-items:start; }
+    .card { min-width:0; border:1px solid var(--line); border-radius:18px; background:var(--panel); box-shadow:0 14px 40px #0003; }
+    .card-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 19px 13px; border-bottom:1px solid var(--line); }
+    .card-head strong { font-size:13px; }
+    .card-head small { color:var(--muted); font-size:10px; }
+    .controls { padding:15px 19px 19px; }
+    .control { display:grid; grid-template-columns:1fr auto; gap:9px 14px; padding:13px 0; border-bottom:1px solid rgba(255,255,255,.055); }
+    .control:last-child { border-bottom:0; }
+    .control label { color:var(--text); font-size:12px; font-weight:700; }
+    .control p { grid-column:1; margin:0; color:var(--muted); font-size:10px; }
+    output { color:var(--yellow); font-size:12px; font-variant-numeric:tabular-nums; }
+    input[type=range] { grid-column:1/-1; width:100%; accent-color:var(--yellow); cursor:pointer; }
+    .presets { display:flex; flex-wrap:wrap; gap:7px; padding:14px 19px 18px; border-top:1px solid var(--line); }
+    .preset { padding:8px 11px; border:1px solid var(--line); border-radius:9px; color:var(--muted); background:var(--panel-2); cursor:pointer; font-size:10px; }
+    .preset:hover, .preset:focus-visible { border-color:rgba(255,212,0,.5); color:var(--text); }
+    .preview-wrap { padding:18px; }
+    .preview-top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:15px; color:var(--muted); font-size:10px; }
+    .preview-badge { color:var(--mint); }
+    .source-label { display:block; margin-bottom:7px; color:var(--muted); font-size:10px; font-weight:700; }
+    textarea { width:100%; min-height:76px; resize:vertical; padding:12px; border:1px solid var(--line); border-radius:11px; color:var(--text); background:rgba(0,0,0,.2); font-size:12px; line-height:1.5; }
+    .preview-box { --glow: .1; min-height:148px; margin-top:13px; padding:19px; border:1px solid color-mix(in srgb, var(--yellow) calc(var(--warmth) * 1%), var(--line)); border-radius:14px; background:linear-gradient(135deg,rgba(255,212,0,calc(var(--warmth) * .0008)),rgba(140,228,194,.025)); box-shadow:0 0 calc(var(--restraint) * .32px) rgba(255,212,0,.12); transition:background .2s ease, border-color .2s ease; }
+    .preview-box .preview-text { margin:0; color:var(--text); font-size:calc(14px + var(--clarity) * .07px); font-weight:calc(400 + var(--intensity) * 2); line-height:calc(1.3 + var(--clarity) * .004); letter-spacing:calc((100 - var(--restraint)) * .001em); overflow-wrap:anywhere; }
+    .preview-caption { margin-top:18px; color:var(--muted); font-size:10px; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:13px; }
+    .chip { padding:6px 8px; border:1px solid var(--line); border-radius:7px; color:var(--muted); background:rgba(255,255,255,.03); font-size:9px; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; padding:0 18px 18px; }
+    .btn { min-height:39px; padding:0 13px; border:1px solid var(--line); border-radius:10px; color:var(--text); background:var(--panel-2); cursor:pointer; font-size:11px; font-weight:700; }
+    .btn.primary { border-color:var(--yellow); color:#111; background:var(--yellow); }
+    .btn:hover { filter:brightness(1.08); }
+    .lower { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; margin-top:14px; }
+    .settings { padding:16px 18px; }
+    .toggle-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; color:var(--muted); font-size:11px; }
+    .toggle-row input { width:17px; height:17px; accent-color:var(--yellow); }
+    .code { padding:16px 18px; }
+    pre { margin:10px 0 0; padding:13px; border:1px solid var(--line); border-radius:11px; color:#c5d5e7; background:#080a0e; font:11px/1.65 Consolas, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .maturity { margin-top:10px; color:var(--muted); font-size:10px; line-height:1.5; }
+    footer { display:flex; justify-content:space-between; gap:12px; padding:18px 2px 0; color:#757b84; font-size:9px; letter-spacing:.12em; }
+    .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); opacity:0; pointer-events:none; padding:11px 15px; border:1px solid var(--line); border-radius:11px; color:var(--text); background:#171a20; box-shadow:0 15px 40px #0009; font-size:11px; transition:opacity .18s, transform .18s; }
+    .toast.visible { opacity:1; transform:translate(-50%,0); }
+    .high-contrast .card, .high-contrast textarea, .high-contrast pre { border-color:rgba(255,255,255,.55); }
+    .high-contrast .lead, .high-contrast .control p, .high-contrast .maturity { color:#fff; }
+    .reduced-motion *, .reduced-motion *:before, .reduced-motion *:after { transition-duration:.001ms !important; animation-duration:.001ms !important; scroll-behavior:auto !important; }
+    @media(max-width:980px) { .shell { grid-template-columns:72px minmax(0,1fr); } aside { padding:20px 9px; } .group-label,.nav button span:not(.glyph),.side-note { display:none; } .nav button { justify-content:center; padding:0; } .glyph { font-size:18px; } .layout { grid-template-columns:1fr; } }
+    @media(max-width:640px) { .shell { width:100%; min-height:100vh; margin:0; grid-template-columns:1fr; grid-template-rows:58px auto; border:0; border-radius:0; } header { padding:0 15px; } aside { display:none; } main { padding:22px 14px; } .hero { align-items:flex-start; flex-direction:column; } .layout,.lower { grid-template-columns:1fr; } .status { display:none; } footer { flex-direction:column; } }
+    @media(prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto !important; transition-duration:.001ms !important; animation-duration:.001ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <header>
+      <a class="brand" href="../index.html" aria-label="Вернуться на рабочий стол DAK">
+        <span class="brand-mark">D</span><span>DAK <small> AFFECT STUDIO</small></span>
+      </a>
+      <div class="status"><span class="dot"></span><span id="selectionState">Профиль не выбран</span></div>
+      <a class="back" href="../index.html">← Рабочий стол</a>
+    </header>
+    <aside>
+      <p class="group-label">AFFECT LAYER</p>
+      <nav class="nav" aria-label="Разделы студии">
+        <button class="active" data-tab="profile"><span class="glyph">◈</span><span>Профиль</span></button>
+        <button data-tab="preview"><span class="glyph">◎</span><span>Предпросмотр</span></button>
+        <button data-tab="syntax"><span class="glyph">⌘</span><span>Reaper</span></button>
+      </nav>
+      <div class="side-note"><strong>Смысл под защитой</strong>Профиль меняет оформление, выразительность и форму подачи. Исходный текст, данные и решения остаются неизменными.</div>
+    </aside>
+    <main>
+      <div class="hero">
+        <div>
+          <div class="eyebrow">ЯЗЫКОВОЙ СЛОЙ ВЫРАЗИТЕЛЬНОСТИ</div>
+          <h1>Управляй подачей.<br><span>Не меняй смысл.</span></h1>
+          <p class="lead">Четыре явных параметра задают тон представления. Никакого распознавания эмоций или скрытого профилирования — только выбранные тобой настройки.</p>
+        </div>
+        <div class="lock"><span>●</span> SEMANTIC LOCK · ON</div>
+      </div>
+
+      <section class="layout" id="profilePanel" aria-label="Параметры профиля">
+        <article class="card">
+          <div class="card-head"><strong>Параметры выразительности</strong><small>0—100 · USER CONTROLLED</small></div>
+          <div class="controls">
+            <div class="control"><label for="warmth">Теплота</label><output id="warmthValue" for="warmth">72</output><p>Дружелюбие и мягкость визуальной подачи.</p><input id="warmth" type="range" min="0" max="100" value="72"></div>
+            <div class="control"><label for="intensity">Интенсивность</label><output id="intensityValue" for="intensity">42</output><p>Выразительность акцентов и типографики.</p><input id="intensity" type="range" min="0" max="100" value="42"></div>
+            <div class="control"><label for="restraint">Сдержанность</label><output id="restraintValue" for="restraint">78</output><p>Уровень декоративности и визуального шума.</p><input id="restraint" type="range" min="0" max="100" value="78"></div>
+            <div class="control"><label for="clarity">Ясность</label><output id="clarityValue" for="clarity">92</output><p>Контраст, ритм и удобство чтения.</p><input id="clarity" type="range" min="0" max="100" value="92"></div>
+          </div>
+          <div class="presets">
+            <button class="preset" data-preset="calm">Спокойная ясность</button>
+            <button class="preset" data-preset="warm">Тёплая студия</button>
+            <button class="preset" data-preset="precise">Точная подача</button>
+          </div>
+        </article>
+
+        <article class="card" id="previewCard">
+          <div class="card-head"><strong>Живой предпросмотр</strong><small class="preview-badge">DETERMINISTIC</small></div>
+          <div class="preview-wrap">
+            <div class="preview-top"><span>Оригинал и визуальная проекция</span><span>LOCAL ONLY</span></div>
+            <label class="source-label" for="sourceText">Исходное сообщение</label>
+            <textarea id="sourceText" maxlength="600" spellcheck="true">Система готова. Все проверки завершены успешно.</textarea>
+            <div class="preview-box" id="previewBox" aria-live="polite">
+              <p class="preview-text" id="previewText">Система готова. Все проверки завершены успешно.</p>
+              <div class="preview-caption">Та же строка · изменяются только параметры представления</div>
+            </div>
+            <div class="chips" id="profileChips"></div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="applyProfile">Применить профиль</button>
+            <button class="btn" id="resetProfile">Сбросить</button>
+            <button class="btn" id="copyProfile">Копировать JSON</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="lower" id="settingsPanel">
+        <article class="card">
+          <div class="card-head"><strong>Доступность всегда главнее декора</strong><small>ACCESSIBILITY OVERRIDES</small></div>
+          <div class="settings">
+            <label class="toggle-row"><span>Уменьшить движение</span><input id="reducedMotion" type="checkbox"></label>
+            <label class="toggle-row"><span>Высокая контрастность</span><input id="highContrast" type="checkbox"></label>
+            <p class="maturity">Настройки доступны в этой локальной сессии. Они не меняют системную тему или параметры оконного менеджера.</p>
+          </div>
+        </article>
+        <article class="card code" id="syntaxPanel">
+          <div class="card-head"><strong>Reaper · направление синтаксиса</strong><small>PROPOSED FORM</small></div>
+          <pre id="reaperPreview">affect_profile "calm_focus" {
+    warmth = 0.72;
+    intensity = 0.42;
+    restraint = 0.78;
+    clarity = 0.92;
+}</pre>
+          <p class="maturity">Проектный пример расширения языка. Это не заявление о поддержке синтаксиса текущим компилятором Reaper.</p>
+        </article>
+      </section>
+      <footer><span>DAK · AFFECT PROFILE v1</span><span>EXPLICIT SELECTION · MEANING PRESERVED · LOCAL PREVIEW</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      "use strict";
+      const defaults = { warmth:72, intensity:42, restraint:78, clarity:92 };
+      const keys = Object.keys(defaults);
+      const root = document.documentElement;
+      const shell = document.getElementById("shell");
+      const source = document.getElementById("sourceText");
+      const preview = document.getElementById("previewText");
+      const previewBox = document.getElementById("previewBox");
+      const state = { ...defaults };
+      let explicitlySelected = false;
+      let toastTimer = 0;
+
+      function currentProfile() {
+        return {
+          schema: "vhs.affect-profile.v1",
+          profile_id: "custom",
+          warmth: state.warmth,
+          intensity: state.intensity,
+          restraint: state.restraint,
+          clarity: state.clarity,
+          selection: "user_explicit",
+          semantic_lock: true,
+          deterministic_preview: true
+        };
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("visible");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2200);
+      }
+
+      function update() {
+        keys.forEach((key) => {
+          const control = document.getElementById(key);
+          const value = Number(control.value);
+          state[key] = value;
+          document.getElementById(key + "Value").value = String(value);
+          root.style.setProperty("--" + key, String(value));
+        });
+        preview.textContent = source.value;
+        previewBox.style.setProperty("--warmth", String(state.warmth));
+        const chips = keys.map((key) => {
+          const labels = { warmth:"Теплота", intensity:"Интенсивность", restraint:"Сдержанность", clarity:"Ясность" };
+          return labels[key] + " " + state[key];
+        });
+        document.getElementById("profileChips").replaceChildren(...chips.map((value) => {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          chip.textContent = value;
+          return chip;
+        }));
+        document.getElementById("reaperPreview").textContent =
+          'affect_profile "custom" {\n' +
+          "    warmth = " + (state.warmth / 100).toFixed(2) + ";\n" +
+          "    intensity = " + (state.intensity / 100).toFixed(2) + ";\n" +
+          "    restraint = " + (state.restraint / 100).toFixed(2) + ";\n" +
+          "    clarity = " + (state.clarity / 100).toFixed(2) + ";\n}";
+        document.getElementById("selectionState").textContent = explicitlySelected ? "Профиль выбран вручную" : "Профиль не выбран";
+      }
+
+      function setProfile(values, name) {
+        keys.forEach((key) => { document.getElementById(key).value = String(values[key]); });
+        explicitlySelected = true;
+        update();
+        const profile = currentProfile();
+        profile.profile_id = name || "custom";
+        try { localStorage.setItem("dak.affect-profile.v1", JSON.stringify(profile)); } catch (_) {}
+      }
+
+      keys.forEach((key) => {
+        document.getElementById(key).addEventListener("input", () => {
+          explicitlySelected = true;
+          update();
+          try { localStorage.setItem("dak.affect-profile.v1", JSON.stringify(currentProfile())); } catch (_) {}
+        });
+      });
+      source.addEventListener("input", update);
+
+      document.querySelectorAll("[data-preset]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const profiles = {
+            calm: { warmth:72, intensity:30, restraint:90, clarity:96 },
+            warm: { warmth:92, intensity:58, restraint:62, clarity:86 },
+            precise: { warmth:44, intensity:36, restraint:88, clarity:100 }
+          };
+          setProfile(profiles[button.dataset.preset], button.dataset.preset);
+          showToast("Профиль выбран и сохранён локально.");
+        });
+      });
+
+      document.getElementById("applyProfile").addEventListener("click", () => {
+        explicitlySelected = true;
+        update();
+        try { localStorage.setItem("dak.affect-profile.v1", JSON.stringify(currentProfile())); } catch (_) {}
+        showToast("Профиль применён к предпросмотру.");
+      });
+      document.getElementById("resetProfile").addEventListener("click", () => {
+        keys.forEach((key) => { document.getElementById(key).value = String(defaults[key]); });
+        explicitlySelected = false;
+        try { localStorage.removeItem("dak.affect-profile.v1"); } catch (_) {}
+        update();
+        showToast("Настройки сброшены.");
+      });
+      document.getElementById("copyProfile").addEventListener("click", async () => {
+        const text = JSON.stringify(currentProfile(), null, 2);
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("JSON профиля скопирован.");
+        } catch (_) {
+          const field = document.createElement("textarea");
+          field.value = text;
+          document.body.append(field);
+          field.select();
+          const copied = document.execCommand("copy");
+          field.remove();
+          showToast(copied ? "JSON профиля скопирован." : "Копирование недоступно в этом браузере.");
+        }
+      });
+
+      document.getElementById("reducedMotion").addEventListener("change", (event) => {
+        shell.classList.toggle("reduced-motion", event.target.checked);
+      });
+      document.getElementById("highContrast").addEventListener("change", (event) => {
+        shell.classList.toggle("high-contrast", event.target.checked);
+      });
+      document.querySelectorAll("[data-tab]").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll("[data-tab]").forEach((item) => item.classList.toggle("active", item === button));
+          const target = button.dataset.tab === "syntax" ? document.getElementById("syntaxPanel") :
+            button.dataset.tab === "preview" ? document.getElementById("previewCard") :
+            document.getElementById("profilePanel");
+          target.scrollIntoView({ behavior: shell.classList.contains("reduced-motion") ? "auto" : "smooth", block: "center" });
+        });
+      });
+
+      update();
+    })();
+  </script>
+</body>
+</html>
