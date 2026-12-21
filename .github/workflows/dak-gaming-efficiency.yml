@@ -1,0 +1,92 @@
+name: DAK gaming efficiency contracts
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "native/gaming/**"
+      - "kernel/processor/**"
+      - "tests/test_processor_scheduler.c"
+      - "services/game-loop-scheduler/**"
+      - "tests/reaper/game_loop_policy_tests.rpr"
+      - "docs/DAK_GAME_LOOP_SCHEDULER_V1.md"
+      - "docs/DAK_GAMING_EFFICIENCY_V1.md"
+      - "CMakeLists.txt"
+      - ".github/workflows/dak-gaming-efficiency.yml"
+  pull_request:
+    paths:
+      - "native/gaming/**"
+      - "kernel/processor/**"
+      - "tests/test_processor_scheduler.c"
+      - "services/game-loop-scheduler/**"
+      - "tests/reaper/game_loop_policy_tests.rpr"
+      - "docs/DAK_GAME_LOOP_SCHEDULER_V1.md"
+      - "docs/DAK_GAMING_EFFICIENCY_V1.md"
+      - "CMakeLists.txt"
+      - ".github/workflows/dak-gaming-efficiency.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-placement:
+    name: C11 placement and energy primitives
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Configure bounded C11 tests with sanitizers
+        run: >-
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+          -DBUILD_TESTING=ON -DDAK_ENABLE_SANITIZERS=ON
+          -DDAK_BUILD_NATIVE_MORA=OFF
+      - name: Build the gaming native contract target
+        run: cmake --build build --target dak_gaming_native_tests dak_kernel_processor_scheduler_tests --parallel 2
+      - name: Run C11 gaming contract tests
+        run: ctest --test-dir build --output-on-failure -R "dak-gaming-native-contracts|dak-kernel-processor-scheduler"
+
+  reaper-placement:
+    name: Reaper placement policy on reference runtime and VM
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the gaming service modules and conformance suite
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          for source in \
+            services/game-loop-scheduler/profile_loader.rpr \
+            services/game-loop-scheduler/affinity_planner.rpr \
+            services/game-loop-scheduler/budget_guard.rpr \
+            services/game-loop-scheduler/kapi_bridge.rpr \
+            services/game-loop-scheduler/dak_sched_daemon.rpr \
+            tests/reaper/game_loop_policy_tests.rpr
+          do
+            python -m reaper --check "$source"
+          done
+      - name: Run gaming policy with the reference engine
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          python -m reaper tests/reaper/game_loop_policy_tests.rpr | tee gaming-policy.txt
+          grep -qx "DAK_GAME_LOOP_SCHEDULER_POLICY:PASS" gaming-policy.txt
+      - name: Run gaming policy with the Reaper VM
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --engine vm tests/reaper/game_loop_policy_tests.rpr | tee gaming-policy-vm.txt
+          grep -qx "DAK_GAME_LOOP_SCHEDULER_POLICY:PASS" gaming-policy-vm.txt
