@@ -6,7 +6,6 @@
 #include <dak/continuum_state.h>
 #include <QMainWindow>
 #include <QProcess>
-#include <QPointer>
 
 class QComboBox;
 class QGridLayout;
@@ -37,7 +36,7 @@ private:
     ApplicationCatalog catalog_;
     ApplicationLauncher launcher_;
     dak_global_state_store *continuumStore_ = nullptr;
-    QPointer<MoraInnovationHub> innovationHub_;
+    MoraInnovationHub *innovationHub_ = nullptr; // Owned by this QMainWindow.
     uint32_t gridColumns_ = 4u;
     QString layoutLabel_ = QStringLiteral("DESKTOP");
     QLineEdit *search_ = nullptr;
