@@ -1,9 +1,9 @@
 # DAK Native System Services v1
 
-**Status:** Reaper reference-runtime contracts implemented; native privileged providers pending.  
+**Status:** Reaper reference-runtime contracts implemented, including capsule migration and system restore-point policy; native privileged providers pending.  
 **Language:** Reaper (`.rpr`) for all four system services and their shared audit policy.  
 **Primary platform:** Intel/AMD x86-64. Elbrus remains a preserved compatibility track.  
-**Scope:** Installer, driver runtime, package manager, update system and shared audit journal.
+**Scope:** Installer, driver runtime, package manager, update system, system restore-point/capsule migration policy and shared audit journal.
 
 ## 1. Architecture
 
@@ -119,13 +119,23 @@ Transaction path: `idle → verified → staged → armed → boot_pending → c
 - `transition_valid(current, next) -> bool`
 - `boot_result_policy(health, attempts, max_attempts) -> decision`
 
-## 8. Verification matrix
+## 8. Capsule migration and system restore points
+
+The dedicated policy contracts are documented in [DAK_RESTORE_POINTS_V1.md](DAK_RESTORE_POINTS_V1.md):
+
+- `dak/system/capsule_migration.rpr` validates a signed capsule, target OS/architecture and source generation, then requires a linked system restore point before stage/commit.
+- `dak/system/restore_points.rpr` validates a durable read-back descriptor, preflights space/consent/capabilities and controls exact-generation restore.
+- The mandatory order is capsule verification → restore-point creation and read-back verification → staging → atomic commit gate → boot-health confirmation; failed boot requires the linked restore point.
+- These are Reaper policy decisions only. The native Pytyliki/kernel storage provider, actual snapshot writes, flush/read-back, boot control and recovery execution remain pending.
+- Illidia's existing session snapshots do not satisfy the system restore-point requirement.
+
+## 9. Verification matrix
 
 The DAK Reaper contract workflow must validate every `.rpr` file under `dak/`, then execute `contract_tests.rpr` under both the tree-walk engine and VM.
 
 Audit coverage includes malformed request identities, non-consecutive sequences, broken prior-digest links and append-capacity exhaustion. Package-path coverage includes embedded POSIX and Windows separators inside components. Required negative coverage includes: missing consent, unverified/revoked provenance, missing recovery, malformed and overlapping partitions, driver bus/architecture/ABI/capability/resource mismatch, active DMA/IRQ during unload, missing dependencies, path traversal, protected package removal, version and sequence rollback, invalid A/B slot, skipped state transitions and unhealthy boot confirmation.
 
-## 9. Native implementation gates
+## 10. Native implementation gates
 
 These Reaper contracts are not a disk installer, package extractor, driver loader or updater. A privileged implementation must not be marked delivered until the following independent gates exist and pass:
 
@@ -154,3 +164,22 @@ AETHER-PULSE is specified separately in [AETHER-PULSE v1](AETHER_PULSE_ARCHITECT
 - The only candidate automatic adjustment is lowering priority for an AETHER-PULSE-owned worker after the user enables it. Changes to global policy or another process are prohibited.
 
 The product label `1.0.0-FINAL` is reserved as a requested release target. This architecture change does not ship a desktop/mobile executable, privileged provider, sensor collector or signed release.
+
+
+## dak.seamvault.v1 — local commitment ledger, specified provider boundary
+
+Seamvault is an application-owned contract and journal, not a general system task scheduler. The browser prototype uses a namespaced local profile record and user-selected `.svl` capsule files. Reaper modules specify the domain invariants and pure ledger transitions. The DAK service ID is registered in the base package design catalogue, but there is no native service provider or kernel capability implementation in this change.
+
+### Contract boundary
+
+- Pact state is `draft → sealed → fulfilled`, or `void` after `current_tick > deadline_tick`. Sealing makes pact conditions immutable for the domain API.
+- Adjudication rejects unsealed or expired pacts. Fulfillment requires a bounded, non-empty evidence note and yields a typed `PactResult`.
+- The ledger accepts at most one result per pact, validates result-to-pact identity/weight, and records an ordered event history.
+- A causal dependency may reference only an earlier sealed pact. This insertion rule produces an acyclic graph without trusting an unbounded external graph traversal.
+- Ledger seed, tick and ordered entries determine the same report for the same event sequence. No wall-clock scheduling is implied by logical ticks.
+- Capsule import/export is manual. The digest is SHA-256 over a canonical payload and protects integrity only; there is no publisher signature, trusted-key or author authentication contract.
+- The current Mora prototype is local to one browser profile. It does not implement RMSP/peer sync, cloud sync, notifications, background jobs, process launch, filesystem-wide access or kernel scheduling.
+
+### API and integration status
+
+The design registration `dak.seamvault.v1` is a proposed application service boundary. The current implementation surface is a Reaper policy package plus a browser user-space panel. A future native provider must use the DAK storage transaction contract: append and flush the WAL entry before publishing a new state/index or emitting any sync delta. It must also version durable recovery semantics, VFS capability checks, event retention, conflict policy and authenticated capsule provenance before it can be marked implemented. Until those gates pass, native service status remains **specified**, not implemented.

@@ -43,6 +43,7 @@ trap cleanup EXIT
 command -v "$QEMU_BIN" >/dev/null 2>&1 || fail "QEMU executable not found: $QEMU_BIN"
 [[ "$TIMEOUT_SEC" =~ ^[1-9][0-9]*$ ]] || fail "TIMEOUT_SEC must be a positive integer"
 [[ -n "$SUCCESS_MARKER" ]] || fail "SUCCESS_MARKER must not be empty"
+[[ -n "$MORA_SCENE_MARKER" ]] || fail "MORA_SCENE_MARKER must not be empty"
 
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd -- "$OUT_DIR" && pwd)"
@@ -85,7 +86,7 @@ run_mode() {
     local qemu_status=0
     # BIOS firmware may legitimately trigger page faults while probing hardware;
     # kernel-originated exceptions are identified by the kernel's serial dispatcher.
-    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DUCKOS_BOOT_ERROR|DUCKOS_EXCEPTION'
+    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DAK_BOOT_ERROR|DAK_EXCEPTION'
     local qemu_failure_pattern='TRIPLE[[:space:]_-]*FAULT'
     local -a qemu_args=(
         "$QEMU_BIN"
@@ -138,9 +139,16 @@ run_mode() {
         fi
 
         if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
+            if ! grep -Fq -- "$VM_MARKER" "$serial_log"; then
+                stop_qemu "$QEMU_PID"
+                QEMU_PID=""
+                echo "FAIL [$mode]: Stage 1 reached its marker without 128-level address-space isolation evidence" >&2
+                print_logs "$serial_log" "$qemu_log" "$stderr_log"
+                return 1
+            fi
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
-            echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
+            echo "PASS [$mode]: verified Stage 1 and 128-level address-space isolation"
             return 0
         fi
 
@@ -155,7 +163,12 @@ run_mode() {
                 return 1
             fi
             if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-                echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
+                if ! grep -Fq -- "$VM_MARKER" "$serial_log"; then
+                    echo "FAIL [$mode]: Stage 1 reached its marker without 128-level address-space isolation evidence" >&2
+                    print_logs "$serial_log" "$qemu_log" "$stderr_log"
+                    return 1
+                fi
+                echo "PASS [$mode]: verified Stage 1 and 128-level address-space isolation"
                 return 0
             fi
 

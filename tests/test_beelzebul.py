@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from tools.beelzebul import PolicyError, load_policy, scan_repository
@@ -102,6 +103,15 @@ class BeelzebulTests(unittest.TestCase):
         before = (self.root / "src/plain.py").read_bytes()
         self.report()
         self.assertEqual((self.root / "src/plain.py").read_bytes(), before)
+
+    def test_gitlink_directory_is_not_opened_as_a_regular_file(self):
+        self.write("src/plain.py", "value = 1\\n")
+        (self.root / "ecosystem" / "Reaper").mkdir(parents=True)
+        listing = b"ecosystem/Reaper\\0src/plain.py\\0"
+        completed = type("Completed", (), {"returncode": 0, "stdout": listing})()
+        with patch("tools.beelzebul.subprocess.run", return_value=completed):
+            report = self.report()
+        self.assertNotIn("A-04", {item["rule_id"] for item in report["findings"]})
 
     def test_metadata_only_pull_request_target_is_review_not_code_execution(self):
         self.write(".github/workflows/update.yml", """name: updater

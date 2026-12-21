@@ -1,20 +1,14 @@
-# Dak native implementation roadmap
+# DAK native implementation roadmap
 
 **Reviewed:** 2026-11-25  
-**Product:** Dak operating-system foundation; Mora has a browser reference preview and a host-native Qt 6 Widgets desktop application.  
+**Product:** DAK operating-system foundation; Mora has a browser reference preview and a host-native Qt 6 Widgets desktop application.  
 **Source of truth:** native source, Reaper contracts, tests, CMake targets, CI and the versioned system-capability profile.
-
-## DAK Gaming Experience 133
-
-The gaming feature programme is specified in [DAK Gaming Experience 133](DAK_GAMING_EXPERIENCE_133.md). It consolidates Nobara-inspired setup/runtime ergonomics and Bazzite-inspired deployment/recovery behavior into DAK-owned services. The catalogue contains exactly 133 numbered functions across library/launch, compatibility, graphics, performance, input, audio/capture, package/update/recovery, security/network and handheld/HTPC.
-
-P0 adds a strict profile schema, safe default, Reaper policy validation, policy tests and a local MORA Gaming Center preference panel. These are contracts and user-level preferences, not a kernel gaming stack. P1–P4 remain gated on native DAK process/session services, filesystem/package lifecycle, graphics/compositor, device/driver, audio/input, signed image and recovery enforcement.
 
 ## Product maturity contract
 
-Dak currently combines three distinct surfaces. They must never be conflated:
+DAK currently combines three distinct surfaces. They must never be conflated:
 
-1. **Mora host surfaces:** a Qt 6 Widgets host-native application plus a retained browser reference preview. The native app uses host OS top-level windows but cannot enforce Dak kernel privileges or start Dak processes.
+1. **Mora host surfaces:** a Qt 6 Widgets host-native application plus a retained browser reference preview. The native app uses host OS top-level windows but cannot enforce DAK kernel privileges or start DAK processes.
 2. **Reaper reference contracts:** executable policy models for boot sequencing, memory arithmetic, scheduling decisions, IPC admission, capabilities, service restart and telemetry classification. Passing these tests proves policy behavior on the Reaper reference runtime only.
 3. **Native foundation:** a host-buildable C11 boot-handoff validation library plus an experimental x86_64 freestanding Stage 1 kernel and reproducible Limine BIOS/UEFI ISO pipeline. The Stage 1 target is not yet a process runtime, scheduler, driver stack or bootable desktop OS.
 
@@ -27,34 +21,16 @@ Dak currently combines three distinct surfaces. They must never be conflated:
 
 A policy model, browser preference, catalogue entry, manifest, generated archive or host-side unit test cannot be relabelled as a native kernel, driver, boot service or physical-device capability.
 
-## Reaper 666 function categories
-
-DuckOS consumes the canonical seven-category taxonomy owned by Reaper: `kernel-runtime` (121), `language-compiler` (260), `desktop-ui` (22), `network-distributed` (21), `storage-data` (121), `security-resilience` (100) and `ecosystem-tooling` (21). The seven categories cover all 666 stable function IDs while preserving Reaper's original 13 registry groups. The category-to-subsystem mapping, ownership rules and implementation sequence are maintained in [Reaper 666 category integration](REAPER_666_CATEGORIES.md). This taxonomy is a planning and traceability layer, not evidence that all 666 functions are implemented.
-
 ## Current delivered foundation
 
 | Area | Delivered scope | Explicit boundary |
 |---|---|---|
 | C11 build | Host CMake/CTest plus freestanding x86_64 kernel target | The freestanding entry is a narrow C11 platform bridge; Reaper is not yet a freestanding kernel compiler |
 | Boot handoff | Versioned Boot Info v1, Limine BIOS/UEFI handoff and native kernel entry | Limine is a pinned third-party bootloader; no in-house UEFI loader or Secure Boot policy |
-| Validation and early memory | Boot Info and memory-map validation; bounded single-core 4 KiB physical-frame extent allocator with contiguous alignment, release, coalescing and HHDM allocate/free/reuse smoke test | Page tables, heap, SMP locking, reclaim and virtual-memory manager remain pending |
+| Validation and early memory | Boot Info and memory-map validation; monotonic 4 KiB allocator over validated USABLE regions, allocating and clearing one HHDM-mapped frame | No free/reclaim, page tables, heap or virtual-memory manager |
 | Reaper contracts | Boot phases, resource budgets, scheduling/IPC policies, capabilities and service restart decisions | Reference-runtime policy, not kernel enforcement |
-| Mora | Qt 6 Widgets host-native shell, local app catalogue, native host windows and a retained browser reference preview | Not yet a kernel-launched Dak desktop or privileged shell |
+| Mora | Qt 6 Widgets host-native shell, local app catalogue, native host windows and a retained browser reference preview | Not yet a kernel-launched DAK desktop or privileged shell |
 | Release tooling | Deterministic component archive, SHA-256 inventory, optional Ed25519 manifest signature, non-destructive deployment planning and an experimental x86_64 Stage 1 ISO pipeline | No disk installer, production image, verified boot chain or supported hardware matrix |
-
-## Nobara-informed experience extension (clean-room)
-
-Mora now has local host-shell profiles for Workstation, Creator, Living-room and Handheld presentation. SetupUP persists the selected preference; Sestem, Unify and Mora Boost explain the current system, device and gaming boundaries. These are useful host-shell surfaces but are not operating-system services.
-
-The Reaper reference contracts define a future update transaction order (kernel, graphics, system core, desktop, optional packages), check update preconditions and reject unsafe rollback claims. They do not install or update packages. Software-source contracts distinguish metadata discovery from package admission; no source is currently allowed to install software because the native package service is absent.
-
-### Next native gates
-
-- **Package lifecycle:** filesystem, trust store, package manifests, signature verification, dependency solver, atomic transaction journal and recovery before enabling installation.
-- **Update service:** staged update engine with disk-space and boot-partition preflight, signed repository metadata, dependency-conflict diagnostics, per-group backups, last-known-good kernel retention, boot-success confirmation, failure recovery and A/B slot support.
-- **Hardware center:** native PCI/USB/ACPI discovery, signed driver packages, isolated driver execution, permissions and hardware test matrix.
-- **Gaming and creator runtime:** native process/session model, input/controller service, audio and graphics stack, compositor and independently validated GPU providers; only then evaluate GPU overlays, instant replay, capture APIs and encode/decode matrices.
-- **Installer and first boot:** disk layout planner, destructive-action preview, image verification, boot recovery and guided first-run setup after persistent storage and user-session services exist.
 
 ## Native implementation sequence
 
@@ -78,14 +54,14 @@ The Reaper reference contracts define a future update transaction order (kernel,
 - The Limine loader remains an attributed, pinned third-party component; this milestone does not implement an in-house UEFI application or bootloader.
 - Secure Boot signing/enrolment, verified boot policy, AP startup and other firmware services remain separate future work.
 
-**Stage-1 boot evidence: passed.** The freestanding kernel and ISO build, host Boot Info and frame-allocator CTests, ISO checksum, and pinned QEMU BIOS plus OVMF UEFI runs all succeeded. Both serial logs contain `DAK_BOOT_OK stage=1`; see [verified workflow run](https://github.com/Ivan-VHS/Dak/actions/runs/45527148367). The wider D1 milestone remains partial until reusable memory management, page tables, interrupt/timer setup and a supported freestanding Reaper target are implemented and verified.
+**Stage-1 boot evidence: passed.** The freestanding kernel and ISO build, host Boot Info and frame-allocator CTests, ISO checksum, and pinned QEMU BIOS plus OVMF UEFI runs all succeeded. Both serial logs contain `DAK_BOOT_OK stage=1`; see [verified workflow run](https://github.com/Ivan-VHS/DAK/actions/runs/45527148367). The wider D1 milestone remains partial until reusable memory management, page tables, interrupt/timer setup and a supported freestanding Reaper target are implemented and verified.
 
 ### D2 — Physical memory and virtual address spaces
 
 **Status: Partial — reusable single-core frame allocator and owned four-level page-table bootstrap are implemented; demand paging and process address spaces remain pending.**
 
 - Implement a physical page-frame allocator from the validated firmware memory map.
-- **Delivered in Stage 1:** bounded freestanding 4 KiB extent allocation from validated USABLE regions, a 1 MiB low-memory floor, power-of-two alignment for contiguous runs, tracked release, adjacent-range coalescing and HHDM allocate/clear/release/reallocate verification. It remains single-core; there is no page-table construction, virtual-memory manager, heap or SMP locking yet.
+- **Delivered in Stage 1:** freestanding 4 KiB monotonic allocation from validated USABLE regions, with a 1 MiB low-memory floor and HHDM zeroing of the first allocated frame. There is no free/reclaim path, page-table construction or heap yet.
 - Reserve firmware, kernel, initramfs, framebuffer, ACPI and boot-service regions before allocating.
 - **Delivered in this increment:** four-level page-table create/clone/map/translate/protect/unmap; 2 MiB and 1 GiB splitting; canonical-address and physical-width validation; active-page invalidation callback; reclamation of empty intermediate tables; CR3 takeover and kernel section permissions.
 - **Host conformance:** the exact `foundation/page_table.c` source is registered as a strict C11 CMake/CTest library with negative, huge-page, clone-ownership and allocation-failure cleanup tests.
@@ -155,38 +131,38 @@ The Reaper reference contracts define a future update transaction order (kernel,
 
 ### D8 — Native desktop, input, graphics and audio
 
-**Status: Planned for the Dak kernel session. A separate host-native Qt 6 Widgets Mora application now exists; its build gate is pending CI evidence.**
+**Status: Planned for the DAK kernel session. A separate host-native Qt 6 Widgets Mora application now exists; its build gate is pending CI evidence.**
 
 - Keep the host-native Mora application as a separate delivery surface while the kernel session is unavailable. It uses host OS top-level windows and must not be packaged or described as a kernel service.
 - Preserve the Figma composition: compact system top bar, left navigation rail, black radial/folded workspace, restrained yellow selection, application catalogue and bottom dock. Application windows remain independently movable and focusable host windows.
-- Do not route shell launch actions through manifest command strings. A later Dak launcher must resolve installed trusted binaries and obtain capabilities through the native broker.
+- Do not route shell launch actions through manifest command strings. A later DAK launcher must resolve installed trusted binaries and obtain capabilities through the native broker.
 - Choose a native display and windowing architecture for the initial hardware target.
 - Implement graphics buffer ownership, input event routing, focus, accessibility and display-mode failure recovery.
 - Add font shaping and text input only with a defined Unicode and fallback policy.
 - Treat audio engine/device scheduling as a separate bounded subsystem.
-- Apply [Dak interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) to Mora and native apps: keyboard-complete primary workflows, visible focus, semantic accessibility tree, text scaling, reduced motion, recoverable dialogs, saved workspace geometry and safe display migration.
+- Apply [DAK interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) to Mora and native apps: keyboard-complete primary workflows, visible focus, semantic accessibility tree, text scaling, reduced motion, recoverable dialogs, saved workspace geometry and safe display migration.
 - Keep the Mora visual system as a design reference, not as proof of compositor or GPU implementation.
 
-**Host-shell exit evidence:** Qt 6 C++20 Linux and Windows builds, native catalog validation, offscreen UI smoke test, no WebEngine/WebView dependency, QProcess argv/path policy and portable Windows bundle. This does not satisfy the kernel-desktop exit gate until D2-D7 provide a real userspace runtime.
+**Exit evidence:** emulator screenshot capture; keyboard and assistive-technology conformance tests; display-loss and DPI-change recovery; touch/pointer target tests; reduced-motion and text-scaling tests; P50/P95/P99 input-to-feedback and frame-time measurements on named targets; supported hardware matrix.
 
 ### D9 — Installer, image assembly and release qualification
 
 **Status: Partial — experimental x86_64 hybrid ISO build and emulator boot gate; installer and production qualification remain planned.**
 
-- Build a reproducible x86_64 BIOS/UEFI Stage 1 ISO from the pinned Limine bootloader, Dak ELF entry and explicit boot configuration; attach a SHA-256 sidecar.
+- Build a reproducible x86_64 BIOS/UEFI Stage 1 ISO from the pinned Limine bootloader, DAK ELF entry and explicit boot configuration; attach a SHA-256 sidecar.
 - Boot-test the image in QEMU BIOS and OVMF UEFI in CI, retaining serial logs and the ISO artifact.
 - Add a native installer, disk writes and USB provisioning only behind explicit operator approval and destructive-operation preview.
 - Add verified boot only after signing identity, key custody, revocation and recovery policy are implemented.
 - Implement A/B slot update, boot-success confirmation and recovery only after filesystem and boot stages are qualified.
 - Keep cloud targets out of the release matrix until a real format conversion and target boot test exist.
 
-**Stage-1 image exit evidence: passed.** A reproducible ISO, SHA-256 verification, BIOS and UEFI emulator boot, and QEMU serial logs are published in the [verified Stage 1 workflow run](https://github.com/Ivan-VHS/Dak/actions/runs/45527148367). Production release additionally requires USB/installer qualification, a supported hardware matrix, verified signing policy, installation rollback and recovery drill.
+**Stage-1 image exit evidence: passed.** A reproducible ISO, SHA-256 verification, BIOS and UEFI emulator boot, and QEMU serial logs are published in the [verified Stage 1 workflow run](https://github.com/Ivan-VHS/DAK/actions/runs/45527148367). Production release additionally requires USB/installer qualification, a supported hardware matrix, verified signing policy, installation rollback and recovery drill.
 
 ### D10 — BAV malware inspection and policy service
 
 **Status: Planned; the .bav v1 bundle contract and JSON Schema are specified only.**
 
-- Reserve the .bav extension exclusively for Beelzebub AV signed declarative security bundles. The earlier OS(2).txt buffer-allocation proposal must use the distinct .bufspec extension; update Reaper's registry only in a separate reviewed change. Reaper's existing dakos.bav.defense-context.v1 identifier and defense-context.v1.tsv file are a metadata vocabulary, not .bav bundle files.
+- Reserve the .bav extension exclusively for Beelzebub AV signed declarative security bundles. The earlier OS(2).txt buffer-allocation proposal must use the distinct .bufspec extension; update Reaper's registry only in a separate reviewed change. Reaper's existing DAK.bav.defense-context.v1 identifier and defense-context.v1.tsv file are a metadata vocabulary, not .bav bundle files.
 - Preserve Reaper's existing Beelzebul 66-rule read-only repository scanner as a separate developer/supply-chain assurance tool. Its report must not be represented as a host endpoint scan. Sensitive-context tags from the TSV taxonomy must never affect malware verdicts or privileged response actions.
 - Implement a trust verifier using a device-owner-controlled trust root, Ed25519 signatures over RFC 8785 canonical JSON, signer revocation, expiry checks and monotonic per-publisher/channel sequence tracking.
 - Implement a read-only user-space scan worker with bounded file sizes, parse depth, archive expansion, time, memory and concurrency. Treat unsupported or incomplete inspection as unknown, never as clean.
@@ -213,8 +189,8 @@ Every native stage must have:
 
 ## Current non-goals
 
-A hosted web service, remote orchestration control plane, automatic driver installation, arbitrary shell execution, unattended destructive disk writes and unsupported cloud deployment are not implied by the current Dak product. Add them only through an explicit product decision, threat model, owner and acceptance plan.
+A hosted web service, remote orchestration control plane, automatic driver installation, arbitrary shell execution, unattended destructive disk writes and unsupported cloud deployment are not implied by the current DAK product. Add them only through an explicit product decision, threat model, owner and acceptance plan.
 
 ## Release rule
 
-Do not claim Dak is a complete or usable desktop operating system until D1 through D9 prerequisites for the declared target have passed their target-specific acceptance gates. The x86_64 Stage 1 image now boots in QEMU BIOS and UEFI, but it halts after validated Boot Info v1 handoff and does not yet run a scheduler, processes, services or Mora.
+Do not claim DAK is a complete or usable desktop operating system until D1 through D9 prerequisites for the declared target have passed their target-specific acceptance gates. The x86_64 Stage 1 image now boots in QEMU BIOS and UEFI, but it halts after validated Boot Info v1 handoff and does not yet run a scheduler, processes, services or Mora.

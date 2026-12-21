@@ -2,9 +2,6 @@
 
 DAK is an experimental x86_64 operating-system project that combines an early Limine-based kernel boot path, native system contracts, a host-native MORA desktop and a touch-first mobile web shell. The kernel, host desktop and browser/PWA interfaces are separate execution surfaces; building a shell does not demonstrate kernel or device-service support.
 
-[![DAK CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
-
 ## Project surfaces
 
 | Surface | Current purpose | Implementation boundary |
@@ -19,14 +16,6 @@ DAK is an experimental x86_64 operating-system project that combines an early Li
 ## Desktop and mobile previews
 
 The images below are Chromium captures of the actual checked-in browser interfaces. They show host/browser UI only; they are not screenshots of a running DAK kernel.
-
-<p align="center">
-  <img src="assets/screenshots/dak-desktop.png" alt="DAK MORA browser desktop shell rendered from the repository desktop interface" width="100%">
-</p>
-
-<p align="center">
-  <img src="assets/screenshots/dak-mobile.png" alt="DAK ANTHEM touch-first mobile PWA rendered at a phone viewport" width="390">
-</p>
 
 ## Run the browser desktop shell
 

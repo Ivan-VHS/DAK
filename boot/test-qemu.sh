@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "$BASH_SOURCE")/.." && pwd)"
 ISO=""
-OUTPUT_DIR="/tmp/dakos-qemu-test"
+OUTPUT_DIR="/tmp/dak-qemu-test"
 OVMF_CODE=""
 OVMF_VARS=""
 TIMEOUT_SECONDS=30

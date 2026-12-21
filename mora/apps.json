@@ -16,15 +16,7 @@
       "id": "kavun",
       "name": "Kavun",
       "category": "photos",
-      "panel": "mora/app.js#kavun",
-      "vision_search": {
-        "contract": "docs/KAVUN_VISION_SEARCH_V1.md",
-        "native_core": "dak_kavun_vision_search",
-        "maturity": "native_policy_core_v1_provider_and_viewer_pending",
-        "network_default": "disabled",
-        "original_photo_upload": false,
-        "derived_preview_upload": "explicit_opt_in"
-      }
+      "panel": "mora/app.js#kavun"
     },
     {
       "id": "kabon",
@@ -202,14 +194,6 @@
       "maturity": "sha256_only"
     },
     {
-      "id": "continuity",
-      "name": "Continuity",
-      "category": "observability",
-      "panel": "ecosystem/mora/app.js#continuity",
-      "maturity": "implemented_local_read_only_dashboard",
-      "data_policy": "local_loopback_api_only_session_memory_token"
-    },
-    {
       "id": "mora-boost",
       "name": "Mora Boost",
       "category": "gaming",
@@ -313,11 +297,6 @@
       "id": "desktop-optimizer",
       "maturity": "partial_native_userland",
       "scope": "read-only local desktop/process audit, reversible current-user startup controls, confirmed move-to-Inbox operation and native Tk maintenance window; no compositor or kernel enforcement"
-    },
-    {
-      "id": "lco-digital-necropolis-api",
-      "maturity": "implemented_local_loopback_v1",
-      "scope": "authenticated read-only observations and evidence listing; explicit local CORS origins; no remote ingress or device actuation"
     }
   ],
   "ecosystem_workbenches": [
@@ -381,6 +360,18 @@
       "external_launch": "native_allowlisted_user_confirmed",
       "executable": "release/bin/pytyliki-k3",
       "interface": "pytyliki.k3.result.v1",
+      "auto_execute": false
+    },
+    {
+      "id": "kaskad-research-workbench",
+      "name": "Kaskad Research",
+      "project": "kaskad",
+      "path": "projects/kaskad",
+      "panel": "mora/app.js#kaskad-research-workbench",
+      "documentation": "projects/kaskad/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "static mathematics-first research corpus; authoritative source documents remain read-only",
+      "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false
     }
   ],

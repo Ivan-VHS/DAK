@@ -31,7 +31,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dakos-boot-iso-${{ github.event.pull_request.head.ref || github.ref }}
+  group: dak-boot-iso-${{ github.event.pull_request.head.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
