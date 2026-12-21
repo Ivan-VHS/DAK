@@ -46,6 +46,8 @@
 #include <QStyle>
 #include <QTextBrowser>
 #include <QWidget>
+#include <QPushButton>
+#include "settings_center.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1397,6 +1399,73 @@ int main(int argc, char* argv[])
         return 0;
     }
 
+    bool hasSettingsCenter = false;
+    for (const QJsonValue &value : apps) {
+        if (value.toObject().value(QStringLiteral("id")).toString() == QStringLiteral("settings")) {
+            hasSettingsCenter = true;
+            break;
+        }
+    }
+
+    if (application.arguments().contains(QStringLiteral("--self-test"))) {
+        return !apps.isEmpty() && hasSettingsCenter ? 0 : 3;
+    }
+
+    QMainWindow window;
+    window.setWindowTitle(QStringLiteral("Mora · DAK"));
+    window.resize(1080, 720);
+
+    auto *central = new QWidget(&window);
+    auto *layout = new QVBoxLayout(central);
+    auto *title = new QLabel(QStringLiteral("Mora"), central);
+    QFont titleFont = title->font();
+    titleFont.setPointSize(24);
+    titleFont.setBold(true);
+    title->setFont(titleFont);
+
+    auto *search = new QLineEdit(central);
+    search->setPlaceholderText(QStringLiteral("Search applications"));
+    auto *list = new QListWidget(central);
+    for (const QJsonValue &value : apps) {
+        const QJsonObject app = value.toObject();
+        auto *item = new QListWidgetItem(
+            QStringLiteral("%1  ·  %2")
+                .arg(app.value(QStringLiteral("name")).toString(),
+                     app.value(QStringLiteral("category")).toString()),
+            list
+        );
+        item->setData(Qt::UserRole, app.value(QStringLiteral("id")).toString());
+        item->setToolTip(app.value(QStringLiteral("panel")).toString());
+    }
+
+    QObject::connect(search, &QLineEdit::textChanged, list, [list](const QString &query) {
+        for (int index = 0; index < list->count(); ++index) {
+            QListWidgetItem *item = list->item(index);
+            item->setHidden(!item->text().contains(query, Qt::CaseInsensitive));
+        }
+    });
+
+    auto *openButton = new QPushButton(QStringLiteral("Открыть выбранное"), central);
+    const auto openSelected = [&window, list]() {
+        QListWidgetItem *item = list->currentItem();
+        if (item == nullptr) return;
+        if (item->data(Qt::UserRole).toString() == QStringLiteral("settings")) {
+            SettingsCenterDialog dialog(&window);
+            dialog.exec();
+            return;
+        }
+        QMessageBox::information(&window, QStringLiteral("Mora"),
+            QStringLiteral("Для этого приложения ещё не подключена native launch surface."));
+    };
+    QObject::connect(openButton, &QPushButton::clicked, &window, openSelected);
+    QObject::connect(list, &QListWidget::itemActivated, &window,
+        [&openSelected](QListWidgetItem *) { openSelected(); });
+
+    layout->addWidget(title);
+    layout->addWidget(search);
+    layout->addWidget(list, 1);
+    layout->addWidget(openButton);
+    window.setCentralWidget(central);
     window.show();
     return application.exec();
 }

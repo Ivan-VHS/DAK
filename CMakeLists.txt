@@ -391,75 +391,21 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
-# Shared fixed-point money ABI for Reaper, C++ and .NET host adapters.
-include(CheckLanguage)
-check_language(CXX)
-set(DAK_APPROVAL_HAS_CXX OFF)
-if(CMAKE_CXX_COMPILER)
-    enable_language(CXX)
-    set(DAK_APPROVAL_HAS_CXX ON)
-    set(CMAKE_CXX_STANDARD 17)
-    set(CMAKE_CXX_STANDARD_REQUIRED ON)
-    set(CMAKE_CXX_EXTENSIONS OFF)
-endif()
-
-add_library(dak_approval_money SHARED
-    native/approval/money.c
-    include/dak/approval/money.h
+# Host-testable settings source precedence and bounded scalar validation.
+add_library(dak_settings_contract STATIC
+    foundation/settings_contract.c
+    foundation/settings_contract.h
 )
-target_include_directories(dak_approval_money PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-target_compile_definitions(dak_approval_money PRIVATE DAK_APPROVAL_MONEY_BUILD)
-set_target_properties(dak_approval_money PROPERTIES
+target_include_directories(dak_settings_contract PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+set_target_properties(dak_settings_contract PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/approval/bin"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/approval/bin"
-    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/approval/lib"
 )
-foreach(configuration DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
-    set_target_properties(dak_approval_money PROPERTIES
-        LIBRARY_OUTPUT_DIRECTORY_${configuration} "${CMAKE_BINARY_DIR}/approval/bin"
-        RUNTIME_OUTPUT_DIRECTORY_${configuration} "${CMAKE_BINARY_DIR}/approval/bin"
-        ARCHIVE_OUTPUT_DIRECTORY_${configuration} "${CMAKE_BINARY_DIR}/approval/lib"
-    )
-endforeach()
 if(MSVC)
-    target_compile_options(dak_approval_money PRIVATE /W4 /sdl)
+    target_compile_options(dak_settings_contract PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_approval_money PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    )
-endif()
-
-if(DAK_APPROVAL_HAS_CXX)
-    add_library(dak_approval_cpp STATIC bindings/cpp/src/money.cpp)
-    target_include_directories(dak_approval_cpp PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/bindings/cpp/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-    )
-    target_link_libraries(dak_approval_cpp PUBLIC dak_approval_money)
-    set_target_properties(dak_approval_cpp PROPERTIES
-        CXX_STANDARD 17
-        CXX_STANDARD_REQUIRED ON
-        CXX_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_approval_cpp PRIVATE /W4 /permissive-)
-    else()
-        target_compile_options(dak_approval_cpp PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-        )
-    endif()
-endif()
-
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_approval_money PRIVATE
-        -fsanitize=address,undefined -fno-omit-frame-pointer
-    )
-    target_link_options(dak_approval_money PRIVATE -fsanitize=address,undefined)
+    target_compile_options(dak_settings_contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 include(CTest)
@@ -541,6 +487,20 @@ if(BUILD_TESTING)
         endif()
         add_test(NAME dak-approval-cpp-adapter COMMAND dak_approval_cpp_tests)
     endif()
+
+    add_executable(dak_settings_contract_tests tests/test_settings_contract.c)
+    target_link_libraries(dak_settings_contract_tests PRIVATE dak_settings_contract)
+    set_target_properties(dak_settings_contract_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_settings_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_settings_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-settings-scope-contract COMMAND dak_settings_contract_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
@@ -826,8 +786,10 @@ if(DAK_BUILD_NATIVE_MORA)
         if(Qt6_FOUND)
             add_executable(dak_mora_native
                 mora/native/main.cpp
+                mora/native/settings_center.cpp
+                mora/native/settings_center.h
             )
-            target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets)
+            target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets dak_settings_contract)
             target_compile_definitions(dak_mora_native PRIVATE
                 DAK_MORA_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"

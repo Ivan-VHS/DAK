@@ -20,7 +20,7 @@ on:
     paths:
       - "mora/**"
       - "ecosystem/mora/**"
-      - "mora_host.py"
+      - "native/**"
       - "tests/mora-contract.test.mjs"
       - "tests/mora-ui-contract.test.mjs"
       - "tests/mora-jora.test.mjs"
@@ -48,7 +48,10 @@ jobs:
           node-version: 22
 
       - name: Check JavaScript syntax
-        run: node --check ecosystem/mora/app.js
+        run: |
+          node --check ecosystem/mora/app.js
+          node --check ecosystem/mora/core.js
+          node --check ecosystem/mora/settings-center.js
 
       - name: Check Jora module syntax
         run: node --check mora/jora.js
